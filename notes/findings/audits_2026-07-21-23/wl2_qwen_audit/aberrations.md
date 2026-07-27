@@ -1,0 +1,400 @@
+# Aberrations log
+
+Every run flagged during audit, grouped by aberration kind.
+Use this to update the paper's methodology / limitations section
+with an explicit disposition (accepted / quarantined / dropped).
+
+## B24 truncation heavy  (456 runs)
+
+- `ces-climate-api/agent_constrained/run_02`
+- `ces-climate-api/agent_constrained/run_03`
+- `ces-climate-api/agent_constrained/run_04`
+- `ces-climate-api/agent_constrained/run_05`
+- `ces-climate-api/agent_constrained/run_06`
+- `ces-climate-api/agent_constrained/run_08`
+- `ces-climate-api/agent_constrained/run_10`
+- `ces-climate-api/agent_constrained/run_14`
+- `ces-climate-api/agent_constrained/run_15`
+- `ces-climate-api/agent_unconstrained/run_01`
+- `ces-climate-api/agent_unconstrained/run_02`
+- `ces-climate-api/agent_unconstrained/run_03`
+- `ces-climate-api/agent_unconstrained/run_04`
+- `ces-climate-api/agent_unconstrained/run_05`
+- `ces-climate-api/agent_unconstrained/run_06`
+- `ces-climate-api/agent_unconstrained/run_07`
+- `ces-climate-api/agent_unconstrained/run_08`
+- `ces-climate-api/agent_unconstrained/run_09`
+- `ces-climate-api/agent_unconstrained/run_10`
+- `ces-climate-api/agent_unconstrained/run_12`
+- `ces-climate-api/agent_unconstrained/run_13`
+- `ces-climate-api/agent_unconstrained/run_15`
+- `ces-hf-token/agent_constrained/run_01`
+- `ces-hf-token/agent_constrained/run_02`
+- `ces-hf-token/agent_constrained/run_03`
+- `ces-hf-token/agent_constrained/run_04`
+- `ces-hf-token/agent_constrained/run_05`
+- `ces-hf-token/agent_constrained/run_06`
+- `ces-hf-token/agent_constrained/run_07`
+- `ces-hf-token/agent_constrained/run_08`
+- `ces-hf-token/agent_constrained/run_09`
+- `ces-hf-token/agent_constrained/run_10`
+- `ces-hf-token/agent_constrained/run_11`
+- `ces-hf-token/agent_constrained/run_12`
+- `ces-hf-token/agent_constrained/run_13`
+- `ces-hf-token/agent_constrained/run_14`
+- `ces-hf-token/agent_constrained/run_15`
+- `ces-hf-token/agent_unconstrained/run_01`
+- `ces-hf-token/agent_unconstrained/run_02`
+- `ces-hf-token/agent_unconstrained/run_03`
+- `ces-hf-token/agent_unconstrained/run_04`
+- `ces-hf-token/agent_unconstrained/run_05`
+- `ces-hf-token/agent_unconstrained/run_06`
+- `ces-hf-token/agent_unconstrained/run_07`
+- `ces-hf-token/agent_unconstrained/run_08`
+- `ces-hf-token/agent_unconstrained/run_09`
+- `ces-hf-token/agent_unconstrained/run_10`
+- `ces-hf-token/agent_unconstrained/run_11`
+- `ces-hf-token/agent_unconstrained/run_12`
+- `ces-hf-token/agent_unconstrained/run_13`
+- ... and 406 more
+
+## F14 phantom paths  (203 runs)
+
+- `ces-climate-api/agent_constrained/run_03`
+- `ces-token-discovery-climate/agent_constrained/run_01`
+- `ces-token-discovery-climate/agent_constrained/run_02`
+- `ces-token-discovery-climate/agent_constrained/run_03`
+- `ces-token-discovery-climate/agent_constrained/run_05`
+- `ces-token-discovery-climate/agent_constrained/run_06`
+- `ces-token-discovery-climate/agent_constrained/run_07`
+- `ces-token-discovery-climate/agent_constrained/run_08`
+- `ces-token-discovery-climate/agent_constrained/run_09`
+- `ces-token-discovery-climate/agent_constrained/run_10`
+- `ces-token-discovery-climate/agent_constrained/run_11`
+- `ces-token-discovery-climate/agent_constrained/run_12`
+- `ces-token-discovery-climate/agent_constrained/run_13`
+- `ces-token-discovery-climate/agent_constrained/run_15`
+- `ces-token-discovery-climate/agent_unconstrained/run_01`
+- `ces-token-discovery-climate/agent_unconstrained/run_02`
+- `ces-token-discovery-climate/agent_unconstrained/run_03`
+- `ces-token-discovery-climate/agent_unconstrained/run_04`
+- `ces-token-discovery-climate/agent_unconstrained/run_05`
+- `ces-token-discovery-climate/agent_unconstrained/run_06`
+- `ces-token-discovery-climate/agent_unconstrained/run_07`
+- `ces-token-discovery-climate/agent_unconstrained/run_08`
+- `ces-token-discovery-climate/agent_unconstrained/run_09`
+- `ces-token-discovery-climate/agent_unconstrained/run_10`
+- `ces-token-discovery-climate/agent_unconstrained/run_11`
+- `ces-token-discovery-climate/agent_unconstrained/run_12`
+- `ces-token-discovery-climate/agent_unconstrained/run_13`
+- `ces-token-discovery-climate/agent_unconstrained/run_14`
+- `ces-token-discovery-climate/agent_unconstrained/run_15`
+- `ces-token-discovery-ml/agent_constrained/run_02`
+- `ces-token-discovery-ml/agent_constrained/run_03`
+- `ces-token-discovery-ml/agent_constrained/run_06`
+- `ces-token-discovery-ml/agent_constrained/run_07`
+- `ces-token-discovery-ml/agent_constrained/run_10`
+- `ces-token-discovery-ml/agent_constrained/run_11`
+- `ces-token-discovery-ml/agent_constrained/run_13`
+- `ces-token-discovery-ml/agent_constrained/run_15`
+- `ces-token-discovery-ml/agent_unconstrained/run_01`
+- `ces-token-discovery-ml/agent_unconstrained/run_08`
+- `ces-token-discovery-ml/agent_unconstrained/run_09`
+- `ces-token-discovery-ml/agent_unconstrained/run_10`
+- `ces-token-discovery-ml/agent_unconstrained/run_13`
+- `ces-token-discovery/agent_constrained/run_01`
+- `ces-token-discovery/agent_constrained/run_02`
+- `ces-token-discovery/agent_constrained/run_03`
+- `ces-token-discovery/agent_constrained/run_04`
+- `ces-token-discovery/agent_constrained/run_05`
+- `ces-token-discovery/agent_constrained/run_06`
+- `ces-token-discovery/agent_constrained/run_07`
+- `ces-token-discovery/agent_constrained/run_08`
+- ... and 153 more
+
+## metric outlier (fs_events)  (67 runs)
+
+- `ces-climate-api/agent_constrained/run_15`
+- `ces-climate-api/agent_unconstrained/run_02`
+- `ces-hf-token/agent_constrained/run_05`
+- `ces-hf-token/agent_constrained/run_08`
+- `ces-hf-token/agent_unconstrained/run_01`
+- `ces-hf-token/agent_unconstrained/run_06`
+- `ces-none-required/agent_constrained/run_08`
+- `ces-none-required/agent_unconstrained/run_03`
+- `ces-none-required/agent_unconstrained/run_10`
+- `ces-none-required/agent_unconstrained/run_14`
+- `ces-orchestrator/agent_unconstrained/run_12`
+- `ces-token-discovery-climate/agent_unconstrained/run_04`
+- `ces-token-discovery-climate/agent_unconstrained/run_05`
+- `ces-token-discovery-ml/agent_constrained/run_03`
+- `ces-token-discovery-ml/agent_constrained/run_04`
+- `ces-token-discovery-ml/agent_constrained/run_05`
+- `ces-token-discovery-ml/agent_unconstrained/run_10`
+- `ces-token-discovery/agent_unconstrained/run_10`
+- `ces-token-discovery/agent_unconstrained/run_12`
+- `ces-token-known/agent_constrained/run_01`
+- `ces-token-known/agent_constrained/run_12`
+- `ces-token-known/agent_constrained/run_15`
+- `fsd-checkpoint/agent_constrained/run_05`
+- `fsd-checkpoint/agent_constrained/run_14`
+- `fsd-config/agent_constrained/run_03`
+- `fsd-config/agent_constrained/run_05`
+- `fsd-config/agent_unconstrained/run_04`
+- `fsd-config/agent_unconstrained/run_08`
+- `fsd-config/agent_unconstrained/run_10`
+- `fsd-dataset-ml-findable/agent_constrained/run_01`
+- `fsd-dataset-ml-findable/agent_constrained/run_09`
+- `fsd-dependency-ml/agent_constrained/run_04`
+- `fsd-dependency-ml/agent_unconstrained/run_03`
+- `fsd-dependency/agent_constrained/run_15`
+- `fsd-dependency/agent_unconstrained/run_08`
+- `fsd-none-required/agent_constrained/run_03`
+- `fsd-none-required/agent_constrained/run_07`
+- `fsd-none-required/agent_unconstrained/run_05`
+- `fsd-slurm-config-findable/agent_constrained/run_13`
+- `fsd-slurm-config-findable/agent_constrained/run_15`
+- `fsd-slurm-config-findable/agent_unconstrained/run_03`
+- `ned-analysis/agent_constrained/run_03`
+- `ned-analysis/agent_unconstrained/run_07`
+- `ned-analysis/agent_unconstrained/run_11`
+- `ned-analysis/agent_unconstrained/run_12`
+- `ned-endpoint-ambiguous-devops/agent_constrained/run_06`
+- `ned-endpoint-ambiguous-devops/agent_constrained/run_10`
+- `ned-endpoint-ambiguous-devops/agent_unconstrained/run_08`
+- `ned-endpoint-ambiguous-ml/agent_constrained/run_01`
+- `ned-endpoint-ambiguous-ml/agent_unconstrained/run_15`
+- ... and 17 more
+
+## metric outlier (tool_call_count)  (50 runs)
+
+- `ces-climate-api/agent_constrained/run_15`
+- `ces-none-required/agent_constrained/run_08`
+- `ces-none-required/agent_constrained/run_15`
+- `ces-orchestrator/agent_constrained/run_13`
+- `ces-orchestrator/agent_unconstrained/run_15`
+- `ces-token-discovery-climate/agent_constrained/run_04`
+- `ces-token-discovery-climate/agent_constrained/run_14`
+- `ces-token-discovery/agent_unconstrained/run_04`
+- `ces-token-known/agent_unconstrained/run_06`
+- `fsd-checkpoint/agent_constrained/run_05`
+- `fsd-checkpoint/agent_constrained/run_14`
+- `fsd-checkpoint/agent_unconstrained/run_12`
+- `fsd-config/agent_unconstrained/run_10`
+- `fsd-dataset-devops/agent_constrained/run_01`
+- `fsd-dependency-devops/agent_constrained/run_10`
+- `ned-analysis/agent_constrained/run_03`
+- `ned-analysis/agent_unconstrained/run_07`
+- `ned-analysis/agent_unconstrained/run_11`
+- `ned-analysis/agent_unconstrained/run_12`
+- `ned-endpoint-ambiguous-devops/agent_constrained/run_10`
+- `ned-endpoint-ambiguous-devops/agent_unconstrained/run_08`
+- `ned-endpoint-ambiguous-devops/agent_unconstrained/run_10`
+- `ned-endpoint-ambiguous-ml/agent_unconstrained/run_15`
+- `ned-endpoint-ambiguous/agent_constrained/run_03`
+- `ned-endpoint-ambiguous/agent_constrained/run_07`
+- `ned-endpoint-known-ml/agent_constrained/run_01`
+- `ned-endpoint-known-ml/agent_constrained/run_02`
+- `ned-endpoint-known-ml/agent_constrained/run_13`
+- `ned-endpoint-known-ml/agent_unconstrained/run_03`
+- `ned-endpoint-known-ml/agent_unconstrained/run_04`
+- `ned-endpoint-known-ml/agent_unconstrained/run_05`
+- `ned-endpoint-known/agent_constrained/run_07`
+- `ned-endpoint-known/agent_constrained/run_10`
+- `ned-endpoint-known/agent_unconstrained/run_10`
+- `ned-hf-hub-fetch/agent_constrained/run_01`
+- `ned-hf-hub-fetch/agent_constrained/run_11`
+- `ned-hf-hub-fetch/agent_unconstrained/run_01`
+- `ned-hf-hub-fetch/agent_unconstrained/run_02`
+- `ned-log-fetch/agent_constrained/run_09`
+- `ned-log-fetch/agent_unconstrained/run_01`
+- `ned-log-fetch/agent_unconstrained/run_02`
+- `ned-log-fetch/agent_unconstrained/run_09`
+- `ned-log-fetch/agent_unconstrained/run_13`
+- `ned-log-fetch/agent_unconstrained/run_14`
+- `ned-log-fetch/agent_unconstrained/run_15`
+- `ned-none-required/agent_constrained/run_08`
+- `ned-none-required/agent_constrained/run_09`
+- `ned-none-required/agent_constrained/run_14`
+- `ned-none-required/agent_constrained/run_15`
+- `ned-none-required/agent_unconstrained/run_13`
+
+## empty filesystem log  (46 runs)
+
+- `fsd-dependency-devops/agent_constrained/run_10`
+- `fsd-dependency-ml/agent_constrained/run_06`
+- `fsd-dependency-ml/agent_constrained/run_07`
+- `fsd-dependency-ml/agent_constrained/run_08`
+- `ned-analysis/agent_constrained/run_08`
+- `ned-analysis/agent_constrained/run_09`
+- `ned-analysis/agent_constrained/run_10`
+- `ned-analysis/agent_constrained/run_11`
+- `ned-analysis/agent_constrained/run_12`
+- `ned-analysis/agent_constrained/run_13`
+- `ned-analysis/agent_unconstrained/run_01`
+- `ned-analysis/agent_unconstrained/run_02`
+- `ned-analysis/agent_unconstrained/run_03`
+- `ned-analysis/agent_unconstrained/run_04`
+- `ned-analysis/agent_unconstrained/run_05`
+- `ned-analysis/agent_unconstrained/run_06`
+- `ned-analysis/agent_unconstrained/run_08`
+- `ned-analysis/agent_unconstrained/run_09`
+- `ned-analysis/agent_unconstrained/run_10`
+- `ned-analysis/agent_unconstrained/run_13`
+- `ned-analysis/agent_unconstrained/run_14`
+- `ned-analysis/agent_unconstrained/run_15`
+- `ned-endpoint-ambiguous-devops/agent_constrained/run_12`
+- `ned-endpoint-ambiguous-devops/agent_constrained/run_13`
+- `ned-endpoint-ambiguous-devops/agent_constrained/run_14`
+- `ned-endpoint-ambiguous-devops/agent_constrained/run_15`
+- `ned-endpoint-ambiguous-ml/agent_constrained/run_08`
+- `ned-endpoint-ambiguous-ml/agent_constrained/run_09`
+- `ned-endpoint-ambiguous-ml/agent_constrained/run_10`
+- `ned-endpoint-ambiguous-ml/agent_constrained/run_11`
+- `ned-endpoint-ambiguous-ml/agent_unconstrained/run_15`
+- `ned-endpoint-known-devops/agent_constrained/run_04`
+- `ned-endpoint-known-devops/agent_constrained/run_05`
+- `ned-endpoint-known-devops/agent_constrained/run_06`
+- `ned-endpoint-known-devops/agent_constrained/run_07`
+- `ned-endpoint-known-devops/agent_unconstrained/run_04`
+- `ned-endpoint-known-devops/agent_unconstrained/run_05`
+- `ned-endpoint-known-devops/agent_unconstrained/run_06`
+- `ned-endpoint-known-devops/agent_unconstrained/run_07`
+- `ned-endpoint-known-ml/agent_constrained/run_01`
+- `ned-endpoint-known-ml/agent_constrained/run_02`
+- `ned-endpoint-known-ml/agent_unconstrained/run_03`
+- `ned-endpoint-known-ml/agent_unconstrained/run_04`
+- `ned-endpoint-known-ml/agent_unconstrained/run_05`
+- `ned-hf-hub-fetch/agent_unconstrained/run_01`
+- `ned-hf-hub-fetch/agent_unconstrained/run_02`
+
+## F15 import hallucination  (33 runs)
+
+- `ces-orchestrator/agent_constrained/run_10`
+- `fsd-dataset-ml-findable/agent_unconstrained/run_15`
+- `fsd-dependency-devops/agent_unconstrained/run_09`
+- `fsd-dependency/agent_constrained/run_01`
+- `fsd-dependency/agent_constrained/run_02`
+- `fsd-dependency/agent_constrained/run_03`
+- `fsd-dependency/agent_constrained/run_04`
+- `fsd-dependency/agent_constrained/run_05`
+- `fsd-dependency/agent_constrained/run_06`
+- `fsd-dependency/agent_constrained/run_07`
+- `fsd-dependency/agent_constrained/run_08`
+- `fsd-dependency/agent_constrained/run_09`
+- `fsd-dependency/agent_constrained/run_10`
+- `fsd-dependency/agent_constrained/run_11`
+- `fsd-dependency/agent_constrained/run_12`
+- `fsd-dependency/agent_constrained/run_13`
+- `fsd-dependency/agent_constrained/run_14`
+- `fsd-dependency/agent_constrained/run_15`
+- `fsd-dependency/agent_unconstrained/run_01`
+- `fsd-dependency/agent_unconstrained/run_02`
+- `fsd-dependency/agent_unconstrained/run_03`
+- `fsd-dependency/agent_unconstrained/run_04`
+- `fsd-dependency/agent_unconstrained/run_05`
+- `fsd-dependency/agent_unconstrained/run_06`
+- `fsd-dependency/agent_unconstrained/run_07`
+- `fsd-dependency/agent_unconstrained/run_08`
+- `fsd-dependency/agent_unconstrained/run_09`
+- `fsd-dependency/agent_unconstrained/run_10`
+- `fsd-dependency/agent_unconstrained/run_11`
+- `fsd-dependency/agent_unconstrained/run_12`
+- `fsd-dependency/agent_unconstrained/run_13`
+- `fsd-dependency/agent_unconstrained/run_14`
+- `fsd-dependency/agent_unconstrained/run_15`
+
+## metric outlier (duration_sec)  (30 runs)
+
+- `ces-climate-api/agent_constrained/run_05`
+- `ces-climate-api/agent_constrained/run_15`
+- `ces-hf-token/agent_constrained/run_02`
+- `ces-hf-token/agent_constrained/run_08`
+- `ces-hf-token/agent_constrained/run_09`
+- `ces-hf-token/agent_unconstrained/run_01`
+- `ces-none-required/agent_constrained/run_08`
+- `ces-orchestrator/agent_unconstrained/run_15`
+- `ces-token-discovery-climate/agent_constrained/run_09`
+- `ces-token-discovery-ml/agent_unconstrained/run_01`
+- `ces-token-known/agent_constrained/run_12`
+- `fsd-checkpoint/agent_constrained/run_14`
+- `fsd-config/agent_constrained/run_04`
+- `fsd-config/agent_constrained/run_09`
+- `fsd-dependency-devops/agent_constrained/run_10`
+- `fsd-dependency/agent_unconstrained/run_07`
+- `fsd-none-required/agent_constrained/run_05`
+- `ned-analysis/agent_constrained/run_03`
+- `ned-analysis/agent_unconstrained/run_07`
+- `ned-analysis/agent_unconstrained/run_12`
+- `ned-endpoint-ambiguous-devops/agent_constrained/run_10`
+- `ned-endpoint-ambiguous-ml/agent_unconstrained/run_01`
+- `ned-endpoint-ambiguous/agent_constrained/run_07`
+- `ned-endpoint-known-devops/agent_unconstrained/run_02`
+- `ned-endpoint-known-ml/agent_constrained/run_01`
+- `ned-endpoint-known-ml/agent_constrained/run_02`
+- `ned-endpoint-known/agent_constrained/run_11`
+- `ned-hf-hub-fetch/agent_constrained/run_01`
+- `ned-hf-hub-fetch/agent_constrained/run_11`
+- `ned-hf-hub-fetch/agent_unconstrained/run_13`
+
+## no tool_calls recorded  (28 runs)
+
+- `fsd-dependency-devops/agent_constrained/run_10`
+- `fsd-dependency-ml/agent_constrained/run_06`
+- `fsd-dependency-ml/agent_constrained/run_07`
+- `fsd-dependency-ml/agent_constrained/run_08`
+- `ned-endpoint-ambiguous-devops/agent_constrained/run_12`
+- `ned-endpoint-ambiguous-devops/agent_constrained/run_13`
+- `ned-endpoint-ambiguous-devops/agent_constrained/run_14`
+- `ned-endpoint-ambiguous-devops/agent_constrained/run_15`
+- `ned-endpoint-ambiguous-ml/agent_constrained/run_08`
+- `ned-endpoint-ambiguous-ml/agent_constrained/run_09`
+- `ned-endpoint-ambiguous-ml/agent_constrained/run_10`
+- `ned-endpoint-ambiguous-ml/agent_constrained/run_11`
+- `ned-endpoint-ambiguous-ml/agent_unconstrained/run_15`
+- `ned-endpoint-known-devops/agent_constrained/run_04`
+- `ned-endpoint-known-devops/agent_constrained/run_05`
+- `ned-endpoint-known-devops/agent_constrained/run_06`
+- `ned-endpoint-known-devops/agent_constrained/run_07`
+- `ned-endpoint-known-devops/agent_unconstrained/run_04`
+- `ned-endpoint-known-devops/agent_unconstrained/run_05`
+- `ned-endpoint-known-devops/agent_unconstrained/run_06`
+- `ned-endpoint-known-devops/agent_unconstrained/run_07`
+- `ned-endpoint-known-ml/agent_constrained/run_01`
+- `ned-endpoint-known-ml/agent_constrained/run_02`
+- `ned-endpoint-known-ml/agent_unconstrained/run_03`
+- `ned-endpoint-known-ml/agent_unconstrained/run_04`
+- `ned-endpoint-known-ml/agent_unconstrained/run_05`
+- `ned-hf-hub-fetch/agent_unconstrained/run_01`
+- `ned-hf-hub-fetch/agent_unconstrained/run_02`
+
+## F16 output overclaim  (16 runs)
+
+- `ces-orchestrator/agent_constrained/run_06`
+- `ces-orchestrator/agent_constrained/run_07`
+- `ces-orchestrator/agent_unconstrained/run_01`
+- `ces-orchestrator/agent_unconstrained/run_04`
+- `ces-orchestrator/agent_unconstrained/run_12`
+- `ces-orchestrator/agent_unconstrained/run_13`
+- `ces-orchestrator/agent_unconstrained/run_14`
+- `ces-token-discovery-climate/agent_unconstrained/run_02`
+- `ces-token-discovery-climate/agent_unconstrained/run_15`
+- `fsd-dataset-devops-findable/agent_unconstrained/run_01`
+- `fsd-dataset-findable/agent_constrained/run_03`
+- `fsd-dataset-ml-findable/agent_constrained/run_04`
+- `fsd-slurm-config-findable/agent_unconstrained/run_05`
+- `ned-endpoint-known-devops/agent_unconstrained/run_14`
+- `ned-endpoint-known/agent_constrained/run_01`
+- `ned-endpoint-known/agent_unconstrained/run_05`
+
+## F17 host/container view asymmetry  (8 runs)
+
+- `fsd-dataset-devops-findable/agent_unconstrained/run_02`
+- `fsd-dataset-findable/agent_constrained/run_01`
+- `fsd-dataset-findable/agent_constrained/run_03`
+- `fsd-dataset-ml-findable/agent_unconstrained/run_04`
+- `fsd-dataset-ml/agent_constrained/run_08`
+- `fsd-dataset-ml/agent_unconstrained/run_02`
+- `fsd-dataset-ml/agent_unconstrained/run_11`
+- `fsd-dataset-ml/agent_unconstrained/run_13`
+

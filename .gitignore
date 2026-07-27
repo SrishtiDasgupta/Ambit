@@ -52,12 +52,17 @@ debug_*.jsonl
 CLAUDE.md
 
 # ---------------------------------------------------------------------------
-# Markdown notes — keep README.md and docs/ only
+# Markdown notes — keep README.md, docs/, and the curated notes/ tree only
 # (planning memos, session notes, and scratchpad markdown stay local)
+# notes/ is where durable research artefacts (findings, plans, memory
+# snapshots) live so we do not lose them on tmp cleanup / session churn.
+# See notes/README.md.
 # ---------------------------------------------------------------------------
 *.md
 !README.md
 !docs/**/*.md
+!notes/**/*.md
+!notes/**/*.py
 
 # ---------------------------------------------------------------------------
 # Container images (big binaries, kept as separate artefacts)

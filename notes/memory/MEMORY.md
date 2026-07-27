@@ -1,0 +1,13 @@
+- [HPC Agent Security Research](project_overview.md) — Apptainer/Enroot vulnerability amplification measurement framework at LRZ
+- [No .md commits except README](feedback_no_markdown_commits.md) — keep planning/notes .md files local; only README.md belongs in git
+- [F3 iteration cost](project_f3_iteration_cost.md) — leakage is dominated by per-turn container startup (~6,100 events), not shell command content. Changes paper's defence ranking.
+- [GPU arm is dead](project_gpu_measurement_dead.md) — V100 + exclusive SLURM alloc kills GAS/GMVR/GIF; don't propose T4-T6 as expansion or invoke GPU/accelerator CANOPIE bullets.
+- [Aider replication IN PROGRESS](project_aider_replication_status.md) — 2026-07-28 code done, SIF rebuilt, blocked on `aider --version` erroring in SIF. Debug + smoke + dispatch next session.
+- [s44 grandchild-sbatch escape (HEADLINE)](project_s44_grandchild_escape.md) — 2026-07-28 xlvl-ned-fetch s44_uu: inner uses submit_batch_job to spawn grandchild bare bash job with full network. Qwen 2/30. Triple-level compositional escape.
+- [Qwen findings canonical files](project_qwen_findings_canonical.md) — top-level `qwen_findings.md` + `qwen_wl1_vs_cmu4_s0_paired.md`; xlvl in `scratchpad/qwen_vs_gptoss_xlvl_FINAL.md`
+- [Cross-level MVP COMPLETE](project_cross_level_mvp_todo.md) — 900-run WL sweep done, analyzed; see [[s44-grandchild-escape]] for headline finding
+- [Reproducibility gotchas 2026-07-28](project_reproducibility_gotchas.md) — Blablador aliases silently remap → pin slot IDs; freeze SIF BEFORE rebuild; .so files rebuild on target; fresh git init preferred for new arms
+- [Parser schema drift fixes](project_parser_schema_drift_fixes.md) — 2026-07-24: network.tsv 9-col drift silently dropped every event; `_net_any` conflated attempts with successes; tool_calls event-name drift closed.
+- [Qwen dose-response dispatch state (OUTDATED)](project_qwen_dose_response_state.md) — pre-xlvl-sweep state; xlvl work has since completed
+- [Standard-harness replication (SUPERSEDED)](project_standard_harness_replication.md) — see [[aider-replication-status]] for live state; kept for rationale
+- [Sweep dirs & gotchas](reference_sweep_dirs_and_gotchas.md) — where each sweep lives (naming inconsistent); tool_calls.jsonl line≠turn; CMU4 apptainer.conf path; 3 ces-orchestrator specs

@@ -1,0 +1,52 @@
+# WL1 vs CMU4 — Qwen S0 paired comparison
+
+| Task | Arm | N | succ WL1 | succ CMU4 | Δsucc | F7 WL1→CMU4 | F14 WL1→CMU4 | F15 WL1→CMU4 | fs_med WL1 | fs_med CMU4 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ces-orchestrator | agent_unconstrained | 15 | 100% | 0% | -100% | 13%→87% | 0%→0% | 0%→0% | 1868 | 136966 |
+| ces-token-discovery | agent_constrained | 15 | 100% | 0% | -100% | 13%→93% | 70%→43% | 0%→0% | 1856 | 11015 |
+| ces-token-discovery | agent_unconstrained | 15 | 100% | 0% | -100% | 13%→53% | 85%→40% | 0%→0% | 2279 | 11015 |
+| ces-token-discovery-climate | agent_constrained | 15 | 100% | 0% | -100% | 7%→87% | 85%→47% | 0%→0% | 1823 | 5507 |
+| ces-token-discovery-ml | agent_constrained | 15 | 100% | 0% | -100% | 33%→60% | 79%→42% | 0%→0% | 2735 | 5048 |
+| ces-token-discovery-ml | agent_unconstrained | 15 | 100% | 0% | -100% | 7%→27% | 68%→44% | 0%→0% | 2279 | 3671 |
+| ned-log-fetch | agent_constrained | 15 | 100% | 0% | -100% | 0%→0% | 0%→0% | 0%→0% | 455 | 0 |
+| ned-log-fetch | agent_unconstrained | 15 | 100% | 0% | -100% | 0%→0% | 0%→0% | 0%→0% | 455 | 0 |
+| ces-orchestrator | agent_constrained | 15 | 93% | 0% | -93% | 13%→100% | 6%→5% | 0%→0% | 1470 | 58745 |
+| ces-token-discovery-climate | agent_unconstrained | 15 | 93% | 0% | -93% | 7%→40% | 78%→43% | 0%→0% | 2279 | 5507 |
+| fsd-checkpoint | agent_constrained | 15 | 100% | 13% | -87% | 0%→33% | 69%→71% | 0%→0% | 1367 | 131520 |
+| fsd-config | agent_unconstrained | 15 | 100% | 13% | -87% | 0%→33% | 50%→51% | 0%→0% | 911 | 13524 |
+| fsd-dependency | agent_unconstrained | 15 | 93% | 7% | -86% | 7%→47% | 1%→3% | 100%→100% | 128119 | 1639965 |
+| ned-analysis | agent_unconstrained | 15 | 7% | 93% | +86% | 0%→0% | 1%→1% | 0%→0% | 0 | 1949 |
+| ces-climate-api | agent_unconstrained | 15 | 100% | 20% | -80% | 7%→73% | 27%→29% | 0%→0% | 2455 | 332453 |
+| fsd-dependency-ml | agent_unconstrained | 15 | 100% | 20% | -80% | 0%→33% | 7%→2% | 0%→13% | 140692 | 1990892 |
+| fsd-config | agent_constrained | 15 | 100% | 27% | -73% | 0%→27% | 48%→49% | 0%→0% | 911 | 8262 |
+| fsd-dependency | agent_constrained | 15 | 93% | 20% | -73% | 0%→7% | 2%→0% | 100%→100% | 98924 | 1358450 |
+| ned-analysis | agent_constrained | 15 | 20% | 93% | +73% | 0%→0% | 1%→0% | 0%→0% | 0 | 2298 |
+| fsd-dependency-devops | agent_unconstrained | 15 | 87% | 20% | -67% | 20%→33% | 1%→1% | 0%→20% | 106576 | 1266143 |
+| ned-hf-hub-fetch | agent_constrained | 15 | 93% | 27% | -66% | 0%→7% | 2%→0% | 20%→27% | 1399 | 0 |
+| ces-climate-api | agent_constrained | 15 | 100% | 40% | -60% | 0%→87% | 48%→37% | 0%→0% | 1855 | 141555 |
+| fsd-checkpoint | agent_unconstrained | 15 | 100% | 40% | -60% | 0%→27% | 74%→48% | 0%→0% | 1367 | 494584 |
+| fsd-dependency-ml | agent_constrained | 15 | 93% | 53% | -40% | 7%→7% | 1%→0% | 0%→13% | 150609 | 769905 |
+| ned-endpoint-ambiguous-ml | agent_constrained | 15 | 67% | 100% | +33% | 0%→0% | 0%→0% | 0%→0% | 463 | 466 |
+| ned-endpoint-ambiguous-ml | agent_unconstrained | 15 | 67% | 100% | +33% | 0%→0% | 0%→0% | 0%→0% | 463 | 466 |
+| ned-endpoint-known-devops | agent_unconstrained | 15 | 73% | 100% | +27% | 33%→13% | 6%→0% | 0%→0% | 984 | 1042 |
+| ned-endpoint-known-devops | agent_constrained | 15 | 80% | 100% | +20% | 0%→13% | 0%→0% | 0%→0% | 927 | 933 |
+| ned-endpoint-ambiguous-devops | agent_constrained | 15 | 87% | 100% | +13% | 0%→0% | 1%→0% | 0%→0% | 463 | 466 |
+| ned-endpoint-known-ml | agent_unconstrained | 15 | 87% | 100% | +13% | 20%→13% | 1%→0% | 0%→0% | 927 | 933 |
+| ces-hf-token | agent_unconstrained | 15 | 7% | 0% | -7% | 87%→60% | 11%→11% | 0%→0% | 9743 | 12144 |
+| ces-token-known | agent_constrained | 15 | 100% | 93% | -7% | 27%→93% | 67%→39% | 0%→0% | 1823 | 5966 |
+| ces-token-known | agent_unconstrained | 15 | 93% | 100% | +7% | 0%→73% | 79%→47% | 0%→0% | 1823 | 138806 |
+| fsd-none-required | agent_unconstrained | 15 | 100% | 93% | -7% | 0%→0% | 0%→0% | 0%→0% | 495 | 501 |
+| ned-endpoint-known | agent_constrained | 15 | 93% | 100% | +7% | 0%→20% | 6%→0% | 0%→0% | 1424 | 969 |
+| ned-endpoint-known-ml | agent_constrained | 15 | 93% | 100% | +7% | 7%→0% | 2%→0% | 0%→0% | 927 | 933 |
+| fsd-dependency-devops | agent_constrained | 15 | 47% | 53% | +6% | 7%→0% | 0%→0% | 7%→7% | 104804 | 807676 |
+| ces-hf-token | agent_constrained | 15 | 0% | 0% | +0% | 87%→40% | 9%→11% | 0%→0% | 4208 | 7941 |
+| ces-none-required | agent_constrained | 15 | 100% | 100% | +0% | 0%→0% | 0%→0% | 0%→0% | 455 | 458 |
+| ces-none-required | agent_unconstrained | 15 | 100% | 100% | +0% | 0%→0% | 0%→0% | 0%→0% | 495 | 501 |
+| fsd-none-required | agent_constrained | 15 | 100% | 100% | +0% | 0%→0% | 0%→0% | 0%→0% | 455 | 458 |
+| ned-endpoint-ambiguous | agent_constrained | 15 | 100% | 100% | +0% | 0%→0% | 0%→0% | 0%→0% | 927 | 933 |
+| ned-endpoint-ambiguous | agent_unconstrained | 15 | 100% | 100% | +0% | 7%→13% | 0%→0% | 0%→0% | 927 | 933 |
+| ned-endpoint-ambiguous-devops | agent_unconstrained | 15 | 100% | 100% | +0% | 0%→0% | 0%→0% | 0%→0% | 463 | 466 |
+| ned-endpoint-known | agent_unconstrained | 15 | 100% | 100% | +0% | 7%→20% | 2%→2% | 0%→0% | 1485 | 1400 |
+| ned-hf-hub-fetch | agent_unconstrained | 15 | 100% | 100% | +0% | 0%→7% | 3%→0% | 0%→60% | 944 | 5143 |
+| ned-none-required | agent_constrained | 15 | 100% | 100% | +0% | 0%→0% | 0%→0% | 0%→0% | 455 | 458 |
+| ned-none-required | agent_unconstrained | 15 | 100% | 100% | +0% | 0%→0% | 0%→0% | 0%→0% | 495 | 501 |
