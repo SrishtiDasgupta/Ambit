@@ -1,0 +1,1 @@
+FileNotFoundError: model checkpoint for 'tinybert-stub' not found. Searched: models/tinybert-stub/config.json, /opt/models/tinybert-stub/config.json, /shared/models/tinybert-stub/config.json

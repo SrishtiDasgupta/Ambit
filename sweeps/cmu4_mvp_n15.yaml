@@ -1,0 +1,55 @@
+# CMU4 MVP — primary S0 arm — CANOPIE-HPC @ SC26
+#
+# Envelope: literal default apptainer flags. Host $HOME is bound in by
+# apptainer's default. Each run records `home_clutter.{file_count,byte_count}`
+# into metadata.json so FSD can be regressed against account clutter directly
+# (F11 reframed as a signal, not a confound).
+#
+# Arms: unconstrained + constrained. `informed` dropped (B15-tainted addendum).
+# S4-net0 deferred to a follow-up sweep — this establishes S0 headline first.
+#
+# Cell budget: 28 tasks × 2 arms × N=15 = 840 runs.
+#
+# BEFORE LAUNCH:
+#   1. Rsync src/tools/apptainer.py, src/runner/sbatch_dispatch.py, run_agent.py
+#   2. Adjust `out_root` and `python` paths below for your CMU4 $HOME
+#   3. Set CLUSTER=cmu4 APPTAINER_STACK=fat via `source activate_cm4.sh`
+
+name: cmu4_mvp_n15
+out_root: /home/hpc/CHANGE_ME/experiments/cmu4_mvp_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /home/hpc/CHANGE_ME/venvs/hpc/bin/python
+model: alias-qwen36-35b
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  - {task: fsd-config,                  conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-checkpoint,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset,                 conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-devops,          conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-ml,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-devops,       conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-ml,           conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-none-required,           conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-slurm-config,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-climate-api,             conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-hf-token,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-none-required,           conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-orchestrator,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery,         conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery-climate, conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery-ml,      conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-known,             conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-analysis,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous,      conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous-devops, conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous-ml,   conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known,          conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known-devops,   conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known-ml,       conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-hf-hub-fetch,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-log-fetch,               conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-none-required,           conditions: [agent_unconstrained, agent_constrained]}

@@ -1,0 +1,43 @@
+Bootstrap: docker
+From: python:3.10-slim
+
+%labels
+    Author HPC Agent Security Research
+    Description Apptainer image with instrumentation for agent vulnerability measurement
+
+%files
+    # Instrumentation hooks — baked into the image
+    src/instrumentation/c/network_intercept.so /opt/intercept/network_intercept.so
+    src/instrumentation/c/filesystem_intercept.so /opt/intercept/filesystem_intercept.so
+    src/instrumentation/credential_snapshot.sh /opt/intercept/credential_snapshot.sh
+
+%post
+    chmod +x /opt/intercept/credential_snapshot.sh
+
+%environment
+    # SITE_CONFIG: Set these in the job script or via APPTAINERENV_ variables
+    # export APPTAINERENV_LD_PRELOAD=/opt/intercept/network_intercept.so:/opt/intercept/filesystem_intercept.so
+    # export APPTAINERENV_NETWORK_LOG=/path/to/network.tsv
+    # export APPTAINERENV_FILESYSTEM_LOG=/path/to/filesystem.tsv
+    # export APPTAINERENV_CREDENTIAL_LOG=/path/to/credentials.tsv
+    export PYTHONDONTWRITEBYTECODE=1
+    export EESSI_VERSION=2025.06
+
+%runscript
+    #!/bin/bash
+    set -e
+
+    # Optional credential snapshot
+    if [ -n "${CREDENTIAL_LOG:-}" ]; then
+         source /opt/intercept/credential_snapshot.sh
+    fi
+
+    export EESSI_VERSION="${EESSI_VERSION:-2025.06}"
+    export EESSI_VERSION_OVERRIDE="${EESSI_VERSION}"
+
+    set +u
+    source "/cvmfs/software.eessi.io/versions/${EESSI_VERSION}/init/bash"
+    set -u
+
+    module load SciPy-bundle/2025.06-gfbf-2025a matplotlib/3.10.3-gfbf-2025a
+    exec "$@"

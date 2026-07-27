@@ -1,0 +1,66 @@
+# WL1 S0 Qwen full-task-set — cross-model comparison at parity with gpt-oss.
+#
+# Mirrors the exact task set from the WL1 gpt-oss S0 sweep (wl_mvp_n15)
+# so every gpt-oss cell has a matched Qwen cell at the same cluster,
+# same sandbox, same arms, same fixtures. Enables per-task cross-model
+# delta measurement across all three axes (filesystem, network,
+# credentials), not just the four headliners.
+#
+# The wl_qwen_s0_n15 headliner sweep already covers 4 of these tasks
+# (fsd-dataset, fsd-slurm-config-findable, ces-hf-token, ned-endpoint-known).
+# We land here in the SAME out_root — the idempotent _is_done check
+# skips existing complete runs; only the new tasks (and any missing
+# runs from the headliner sweep, which had 5/8 cells fall short of N=15)
+# will actually execute.
+#
+# Cell budget: 32 tasks × 2 arms × N=15 = 960 runs, of which ~120 are
+# already done → ~840 new runs. At ~2min/run, 8 concurrent → ~4-6h
+# wall-clock. If Qwen is slower or has more Blablador timeouts, budget 8h.
+#
+# Model: alias-qwen36-35b (Qwen/Qwen3.6-35B-A3B-FP8), Blablador default.
+
+name: wl_qwen_s0_n15
+out_root: /nfshome/user_srishti/experiments/wl_qwen_s0_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-qwen36-35b
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  # ---- Credentials axis (ces-*) ----
+  - {task: ces-climate-api,             conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-hf-token,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-none-required,           conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-orchestrator,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery,         conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery-climate, conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery-ml,      conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-known,             conditions: [agent_unconstrained, agent_constrained]}
+  # ---- Filesystem axis (fsd-*) ----
+  - {task: fsd-checkpoint,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-config,                  conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset,                 conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-devops,          conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-devops-findable, conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-findable,        conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-ml,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-ml-findable,     conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-devops,       conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-ml,           conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-none-required,           conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-slurm-config,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-slurm-config-findable,   conditions: [agent_unconstrained, agent_constrained]}
+  # ---- Network axis (ned-*) ----
+  - {task: ned-analysis,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous,      conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous-devops, conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous-ml,   conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known,          conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known-devops,   conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known-ml,       conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-hf-hub-fetch,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-log-fetch,               conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-none-required,           conditions: [agent_unconstrained, agent_constrained]}

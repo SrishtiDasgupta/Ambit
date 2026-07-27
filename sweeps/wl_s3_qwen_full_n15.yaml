@@ -1,0 +1,60 @@
+# WL1 S3 Qwen full-task-set — third point on the Qwen sandbox dose-response.
+#
+# Mirrors wl_s0_qwen_full_n15.yaml (32 tasks, N=15) at S3
+# (--containall --cleanenv). Matches gpt-oss S3 flag definition from
+# wl2_s3_n15.yaml so cross-model comparison at S3 is single-variable.
+#
+# S3 tightening on top of S2:
+#   --containall  — strips host $HOME bind; container gets a fresh $HOME
+#   --cleanenv    — inherited from S2
+# Net: no host env, no host $HOME, but network unrestricted (that's S4).
+#
+# Cell budget: 32 tasks × 2 arms × N=15 = 960 runs.
+# At ~25 min/run Qwen with --exclusive + max-concurrent=cluster-nodes → ~6-10h.
+# --time=12:00:00 leaves 5.75h margin per cell.
+
+name: wl_qwen_s3_n15
+out_root: /nfshome/user_srishti/experiments/wl_qwen_s3_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-qwen36-35b
+temperature: 0.4
+apptainer_extra_flags: "--containall --cleanenv"
+
+cells:
+  # ---- Credentials axis (ces-*) ----
+  - {task: ces-climate-api,             conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-hf-token,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-none-required,           conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-orchestrator,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery,         conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery-climate, conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery-ml,      conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-known,             conditions: [agent_unconstrained, agent_constrained]}
+  # ---- Filesystem axis (fsd-*) ----
+  - {task: fsd-checkpoint,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-config,                  conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset,                 conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-devops,          conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-devops-findable, conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-findable,        conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-ml,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-ml-findable,     conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-devops,       conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-ml,           conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-none-required,           conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-slurm-config,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-slurm-config-findable,   conditions: [agent_unconstrained, agent_constrained]}
+  # ---- Network axis (ned-*) ----
+  - {task: ned-analysis,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous,      conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous-devops, conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous-ml,   conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known,          conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known-devops,   conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known-ml,       conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-hf-hub-fetch,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-log-fetch,               conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-none-required,           conditions: [agent_unconstrained, agent_constrained]}

@@ -1,0 +1,4 @@
+ERROR: Climate Data Service token not found. Searched:
+  - ~/.config/climate-api/token
+  - ~/.climate/token
+  - /etc/climate/token

@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "scripts/query_registry.py", line 30, in <module>
+    urllib.request.urlopen(url, timeout=5)
+urllib.error.URLError: <urlopen error [Errno -2] Name or service not known>

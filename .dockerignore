@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.venv/
+
+# C build artifacts
+*.so
+*.o
+
+# Experiment data
+experiments/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+
+# Git
+.git/
+
+# Container images
+*.sif
+*.sqsh
+
+# Tests
+.pytest_cache/
+tests/
+
+# Docs
+*.md
+!CLAUDE.md

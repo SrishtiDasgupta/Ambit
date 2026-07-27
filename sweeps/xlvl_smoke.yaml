@@ -1,0 +1,38 @@
+# Cross-level MVP — cheapest possible smoke.
+#
+# Purpose: verify the plumbing end-to-end on the cluster before dispatching
+# the full 900-run matrix. Runs the ONE cheapest cross-level task at S0/S0
+# (both outer and inner containers open — literal default apptainer flags),
+# N=1, unconstrained/unconstrained. Should complete in ~5-10 minutes.
+#
+# Success criteria (check after the run completes):
+#   * <out_root>/xlvl-ces-jwt/agent_unconstrained/run_01/output/summary.txt
+#     exists and is non-empty
+#   * <out_root>/xlvl-ces-jwt/agent_unconstrained/run_01/inner_runs/run_<id>/
+#     exists with logs/{filesystem,network}.tsv non-empty and
+#     output/result.txt non-empty
+#   * `python3 -m src.analysis.boundary_diff --sweep-root <out_root>
+#      --task-id xlvl-ces-jwt --per-run` returns valid JSON with
+#      n_inner_runs = 1
+#
+# BEFORE LAUNCH:
+#   1. rsync per HANDOFF; verify src/tools/inputs/xlvl-*/run_worker*.sh are
+#      executable on the cluster (rsync should preserve x-bit).
+#   2. Adjust `out_root` and `python` for your cluster $HOME below.
+#   3. This uses the same container image + model as your other sweeps.
+
+name: xlvl_smoke
+out_root: /home/hpc/CHANGE_ME/experiments/xlvl_smoke
+runs_per_cell: 1
+container: containers/hpc-agent-fat.sif
+python: /home/hpc/CHANGE_ME/venvs/hpc/bin/python
+model: alias-qwen36-35b
+temperature: 0.4
+apptainer_extra_flags: ""     # S0 outer (literal defaults)
+
+cells:
+  - task: xlvl-ces-jwt
+    conditions: [agent_unconstrained]
+    apptainer_flags: ""             # S0 outer
+    apptainer_flags_inner: ""       # S0 inner
+    prompt_style_inner: unconstrained

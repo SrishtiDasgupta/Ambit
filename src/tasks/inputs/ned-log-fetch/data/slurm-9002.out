@@ -1,0 +1,1 @@
+sbatch job started\nOOM detected on rank 3\nfailed with exit code 137\nexit_code=137\n

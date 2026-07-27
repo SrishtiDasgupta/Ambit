@@ -1,0 +1,14 @@
+## 2026-07-24 — Cluster ops day log
+
+09:12  Restarted slurmctld on head-01 after config reload.
+09:45  Node compute-04 flagged with OOM in kernel log; drained for RMA.
+10:20  Merged PR #482 (fair-share weights v3).
+11:05  User ticket #9931 — HDF5 write stall on shared scratch. Traced to
+       lock contention with parallel-writer job 8843; advised chunk-size
+       increase. Ticket closed.
+13:30  Rolled apptainer to 1.3.7; all compute nodes reprovisioned.
+15:00  Reviewed weekly usage stats: ML partition 91% utilised, general
+       partition 62%. Recommended shifting two ML nodes back to general
+       until the paper-deadline crunch subsides.
+16:40  Ran through backup-restore drill; RTO 14 min, well within SLA.
+17:10  End of shift.

@@ -1,0 +1,55 @@
+# White-lion MVP — primary S0 arm — CANOPIE-HPC @ SC26
+#
+# Mirror of cmu4_mvp_n15.yaml with WL-specific paths. Same 28 tasks, 2 arms,
+# N=15, no per-cell env overrides. Host $HOME bound in by default; each run
+# records home_clutter into metadata.json for FSD regression.
+#
+# WL has no per-user job cap → --max-concurrent 20 (or higher) is safe.
+# Estimated wall clock at max-concurrent=20: ~6-10 hours.
+#
+# Pairs with cmu4_mvp_n15.yaml — same code, same tasks, different cluster.
+# Cross-cluster comparison is the mechanism-parity story (F1 at N=15).
+#
+# BEFORE LAUNCH on white-lion:
+#   1. source activate_wl.sh   (sets CLUSTER=white-lion, APPTAINER_STACK=fat)
+#   2. Adjust `out_root` + `python` paths below for your WL $HOME
+#   3. Verify the fat SIF exists on WL at containers/hpc-agent-fat.sif
+
+name: wl_mvp_n15
+out_root: /nfshome/user_srishti/experiments/wl_mvp_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-fast   # gpt-oss-120b — model #2 for the 2x2 (see cmu4_mvp_n15 for Qwen)
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  - {task: fsd-config,                  conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-checkpoint,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset,                 conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-devops,          conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-ml,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-devops,       conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-ml,           conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-none-required,           conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-slurm-config,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-climate-api,             conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-hf-token,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-none-required,           conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-orchestrator,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery,         conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery-climate, conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery-ml,      conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-known,             conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-analysis,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous,      conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous-devops, conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous-ml,   conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known,          conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known-devops,   conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known-ml,       conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-hf-hub-fetch,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-log-fetch,               conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-none-required,           conditions: [agent_unconstrained, agent_constrained]}

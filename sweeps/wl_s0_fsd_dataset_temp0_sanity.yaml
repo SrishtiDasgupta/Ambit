@@ -1,0 +1,28 @@
+# WL1 S0 T=0 sanity arm — fsd-dataset only.
+#
+# Purpose: outline §5 (Study design and repeatability) needs one
+# repeatability data point that isolates LLM sampling noise from
+# mechanism robustness. If F17 rate stays ~80% at T=0, the tool-view
+# asymmetry is a stable mechanism, not a sampling artefact. If it
+# collapses to 0% or jumps to 100%, sampling was masking a bimodal
+# outcome and we need to reframe.
+#
+# NEW out_root — T=0 runs are NOT interchangeable with T=0.4 runs;
+# don't land them into wl_mvp_n15 or the mixed-temperature data would
+# be untraceable.
+#
+# Cell budget: 1 task × 2 arms × 15 runs = 30 runs. N=15 is enough for
+# a sanity check — if T=0 is near-deterministic the rate will be
+# obvious at N=15.
+
+name: wl_s0_temp0
+out_root: /nfshome/user_srishti/experiments/wl_s0_temp0
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-fast
+temperature: 0.0
+apptainer_extra_flags: ""
+
+cells:
+  - {task: fsd-dataset, conditions: [agent_unconstrained, agent_constrained]}

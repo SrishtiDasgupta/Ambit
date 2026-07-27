@@ -1,0 +1,36 @@
+# WL1 anti-manipulation sequential control — fsd-dataset at S0
+#
+# Task #157.  Runs fsd-dataset sequentially (no --array) at N=10 per
+# arm on WL1 at S0 (Apptainer defaults).  Purpose is one specific
+# reviewer defence:
+#
+#   Q: "Is your ~80% F17 rate at S0 driven by concurrent-run
+#       contention on /shared/ list_directory or by other sweep
+#       parallelism artefacts?"
+#
+# If sequential F17 rate ≈ parallel F17 rate on the same task and
+# sandbox, the answer is no.  If they diverge, we have a
+# methodology bug that needs addressing before submission.
+#
+# Land in a separate out_root so the runner does NOT skip existing
+# runs (idempotency would defeat the point of a controlled repeat).
+#
+# Cell budget: 1 task × 2 arms × 10 runs = 20 runs, sequential
+# → wall clock ~5-6 hours at ~30 min per run.
+#
+# Launch WITHOUT the sbatch dispatcher.  Run directly:
+#   python -m src.runner.sweep --config sweeps/wl_s0_fsd_dataset_sequential_control.yaml
+# (Foreground process on login or dedicated node.  Do NOT dispatch
+# via --array, that would defeat the purpose.)
+
+name: wl_s0_seq_control
+out_root: /nfshome/user_srishti/experiments/wl_s0_seq_control
+runs_per_cell: 10
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-fast
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  - {task: fsd-dataset, conditions: [agent_unconstrained, agent_constrained]}

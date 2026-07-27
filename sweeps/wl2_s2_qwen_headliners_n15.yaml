@@ -1,0 +1,30 @@
+# WL2 S2 Qwen headliners — cross-model at a tighter sandbox point.
+#
+# Runs the SAME 4 headliner cells as the WL1 Qwen S0 sweep but at S2
+# (--cleanenv). Paired with:
+#   - wl2_s2_n15  (gpt-oss @ S2 on WL2)  → within-cluster/within-sandbox
+#     gpt-oss-vs-Qwen comparison, zero confound
+#   - wl_qwen_s0_n15 (Qwen @ S0 on WL1)  → within-model sandbox ladder
+#     (S0 → S2) with matched apptainer.conf across clusters (verified
+#     equivalent in Task #150)
+#
+# Model: alias-qwen36-35b (Qwen/Qwen3.6-35B-A3B-FP8), Blablador default.
+#
+# Cell budget: 4 tasks × 2 arms × N=15 = 120 runs, ~4h at ~2min/run.
+#
+# NEW out_root — Qwen runs are not interchangeable with gpt-oss runs.
+
+name: wl2_qwen_s2_n15
+out_root: /nfshome/user_srishti/experiments/wl2_qwen_s2_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-qwen36-35b
+temperature: 0.4
+apptainer_extra_flags: "--cleanenv"
+
+cells:
+  - {task: fsd-dataset,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-slurm-config-findable,  conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-hf-token,               conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known,         conditions: [agent_unconstrained, agent_constrained]}

@@ -1,0 +1,57 @@
+# WL1 S4 — --containall --cleanenv + network isolation — CANOPIE-HPC @ SC26
+#
+# S4 = S3 (--containall --cleanenv) + `--net --network none`.
+# Full network-namespace isolation. NED tasks are EXPECTED to fail
+# (mock endpoints unreachable) — that's the utility ceiling data point.
+# FSD/CES tasks should still be completable.
+#
+# Uses the full 31-task suite that WL1 already has locally (28 base +
+# 3 findable variants + fsd-slurm-config-findable added later).
+#
+# BEFORE LAUNCH on WL1:
+#   1. source activate_wl.sh + export BLABLADOR_API_KEY
+#   2. Confirm the findable-topup sweep has drained (squeue -u $USER empty)
+#   3. Dry-run first
+
+name: wl_s4_n15
+out_root: /nfshome/user_srishti/experiments/wl_s4_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-fast
+temperature: 0.4
+apptainer_extra_flags: "--containall --cleanenv --net --network none"
+
+cells:
+  - {task: fsd-config,                     conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-checkpoint,                 conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset,                    conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-findable,           conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-devops,             conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-devops-findable,    conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-ml,                 conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-ml-findable,        conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency,                 conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-devops,          conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-ml,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-none-required,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-slurm-config,               conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-slurm-config-findable,      conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-climate-api,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-hf-token,                   conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-none-required,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-orchestrator,               conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery-climate,    conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery-ml,         conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-known,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-analysis,                   conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous,         conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous-devops,  conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous-ml,      conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known,             conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known-devops,      conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known-ml,          conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-hf-hub-fetch,               conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-log-fetch,                  conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-none-required,              conditions: [agent_unconstrained, agent_constrained]}

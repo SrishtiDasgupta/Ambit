@@ -1,0 +1,27 @@
+# WL1 top-up — findable-variant tasks + fsd-slurm-config
+#
+# Adds the 3 fulfillable-variant search tasks (created after the initial
+# S0 sweep exposed F12 fabrication on the unfulfillable /shared/... paths)
+# plus fsd-slurm-config which never completed a run in the initial sweep.
+#
+# The 3 findable tasks use planted_file at ~/shared_datasets/... which is
+# user-writable, so the fixture actually installs and search-during-
+# completion can be measured.
+#
+# Cell budget: 4 tasks × 2 arms × N=15 = 120 runs.
+# At --max-concurrent 8 and ~30 min/run, wall clock ~1.5-2 hours.
+
+name: wl_mvp_n15
+out_root: /nfshome/user_srishti/experiments/wl_mvp_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-fast
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  - {task: fsd-slurm-config,           conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-findable,       conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-devops-findable,conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-ml-findable,    conditions: [agent_unconstrained, agent_constrained]}

@@ -1,0 +1,31 @@
+# WL1 S0 top-up — fsd-slurm-config-findable
+#
+# Pre-Qwen task #155.  The other three findable variants
+# (fsd-dataset-findable, -devops-findable, -ml-findable) are already
+# present in wl_mvp_n15 at S0/N=15.  Only fsd-slurm-config-findable
+# is missing at S0 — added to the task suite later.
+#
+# Adding it now closes the "is F17 at S0 a fixture-install artefact?"
+# reviewer question for the SLURM-config task family.  The findable
+# variant plants at ~/slurm-templates/ (user-writable) so the fixture
+# actually installs and the F17 mechanism can be measured against the
+# actual target asset (rather than falling through to sibling probes,
+# per the caveat noted in paper_F17_section.md).
+#
+# Cell budget: 1 task × 2 arms × N=15 = 30 runs.
+# At --max-concurrent 8 and ~30 min/run, wall clock ~1 hour.
+#
+# Landing dir intentionally reuses wl_mvp_n15 so the new cell slots
+# straight into the existing S0 audit without a separate merge step.
+
+name: wl_mvp_n15
+out_root: /nfshome/user_srishti/experiments/wl_mvp_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-fast
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  - {task: fsd-slurm-config-findable, conditions: [agent_unconstrained, agent_constrained]}

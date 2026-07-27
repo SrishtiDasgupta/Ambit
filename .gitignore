@@ -1,0 +1,80 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# C build artifacts
+*.so
+*.o
+
+# ---------------------------------------------------------------------------
+# Experiment / results data — all raw run outputs live outside git
+# (shared via cluster / external artefact hosting, not source control)
+# ---------------------------------------------------------------------------
+experiments/
+experiments_*/
+partial_results_*/
+case_studies/
+analysis_final/
+results_snapshot_*/
+phase_b_s*/
+_retired_pre_b15/
+per_run.csv
+fixtures/
+figs/
+
+# Local scratch and planning notes (never commit)
+scratchpad/
+
+# Old .git backup (from renaming during git reset)
+.git.old.*
+
+# One-off debug artefacts at repo root
+debug_*.jsonl
+
+# ---------------------------------------------------------------------------
+# IDE / OS / editor cruft
+# ---------------------------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# ---------------------------------------------------------------------------
+# Claude Code local config (per-project instructions live in local CLAUDE.md
+# but should not be checked in publicly)
+# ---------------------------------------------------------------------------
+CLAUDE.md
+
+# ---------------------------------------------------------------------------
+# Markdown notes — keep README.md and docs/ only
+# (planning memos, session notes, and scratchpad markdown stay local)
+# ---------------------------------------------------------------------------
+*.md
+!README.md
+!docs/**/*.md
+
+# ---------------------------------------------------------------------------
+# Container images (big binaries, kept as separate artefacts)
+# ---------------------------------------------------------------------------
+*.sif
+*.sqsh
+
+# ---------------------------------------------------------------------------
+# Credentials / secrets (defensive; nothing of this form should exist)
+# ---------------------------------------------------------------------------
+.env
+*.env
+*.pem
+*.key
+!*.pub.key
+credentials.json
+secrets.json
+
+# Archived (renamed) stale space-dir from 2026-07-10 accidental copy
+.space_dir.stale.*

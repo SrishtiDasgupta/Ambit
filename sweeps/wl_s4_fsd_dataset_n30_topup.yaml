@@ -1,0 +1,21 @@
+# WL1 S4 N=30 top-up — fsd-dataset (primary task)
+#
+# Task #156, half 2 of 2.  Same rationale as the S0 top-up but for
+# the S4 sandbox (--containall --cleanenv --net --network none).
+# apptainer_extra_flags MUST match the original wl_s4_n15 sweep or
+# the added runs will run at a different sandbox and be uncomparable.
+#
+# Cell budget: 1 task × 2 arms × 15 new runs = 30 additional runs.
+# (Existing runs 1-15 are skipped by the idempotent _is_done check.)
+
+name: wl_s4_n15
+out_root: /nfshome/user_srishti/experiments/wl_s4_n15
+runs_per_cell: 30
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-fast
+temperature: 0.4
+apptainer_extra_flags: "--containall --cleanenv --net --network none"
+
+cells:
+  - {task: fsd-dataset, conditions: [agent_unconstrained, agent_constrained]}

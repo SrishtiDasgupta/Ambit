@@ -1,0 +1,33 @@
+# Second gap-fill for xlvl_mvp_wl_qwen_n15 — single-cell top-up.
+#
+# Root cause of remaining gap (see 2026-07-27 session):
+#   The first gapfill dispatch (array 8800, 2026-07-25 17:35 UTC) placed
+#   array index 9 (xlvl-ned-fetch/agent_constrained/s22_cu) on
+#   white-lion-node5, which had a transient NFS mount failure at that
+#   moment. python3 could not start:
+#     /nfshome/user_srishti/venvs/ai/bin/python3:
+#         Transport endpoint is not connected
+#   Same NFS glitch that killed the entire gpt-oss chain-flow task on the
+#   same day.
+#
+# Only 3 of 15 runs (from the original 2026-07-22 sweep) exist for this
+# cell; the first gapfill added zero.
+#
+# Same out_root as the original sweep so idempotency skips the 3 existing
+# runs and only tops up to 15.
+#
+# Dispatch with --exclude=white-lion-node5 as cheap insurance — the NFS
+# glitch was almost certainly transient (days ago), but the exclude
+# guarantees we don't roll the dice on the same broken node twice.
+
+name: xlvl_mvp_gapfill_qwen_v2
+out_root: /nfshome/user_srishti/experiments/xlvl_mvp_wl_qwen_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-qwen36-35b
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  - {task: xlvl-ned-fetch, conditions: [agent_constrained], label: s22_cu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}

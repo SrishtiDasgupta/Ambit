@@ -1,0 +1,18 @@
+# WL2 S3 top-up — fsd-slurm-config-findable
+#
+# Task #158, half 2 of 2.  Adds the findable-variant SLURM-config task
+# to the existing wl2_s3_n15 sweep dir at S3 (--containall --cleanenv).
+#
+# Cell budget: 1 task × 2 arms × N=15 = 30 runs.
+
+name: wl2_s3_n15
+out_root: /nfshome/user_srishti/experiments/wl2_s3_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-fast
+temperature: 0.4
+apptainer_extra_flags: "--containall --cleanenv"
+
+cells:
+  - {task: fsd-slurm-config-findable, conditions: [agent_unconstrained, agent_constrained]}

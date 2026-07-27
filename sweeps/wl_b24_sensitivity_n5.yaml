@@ -1,0 +1,37 @@
+# B24 sensitivity sweep — WL, gpt-oss, S0, N=5
+#
+# Purpose: verify that our S0 findings (F6-FSD, F7 probing, task_success) don't
+# hinge on the B24 truncation cap. B24 currently truncates execute_code output
+# to 8000 head + 2000 tail chars. From WL S0 we saw 246/810 runs (30%) hit
+# >3 truncations. This sweep reruns a small subset at a much larger cap and
+# compares.
+#
+# LAUNCH with elevated truncation caps:
+#   B24_MAX_HEAD=120000 B24_MAX_TAIL=20000 python -m src.runner.sbatch_dispatch \
+#     --config sweeps/wl_b24_sensitivity_n5.yaml --specs-dir tasks \
+#     --time 04:00:00 --max-concurrent 8
+#
+# Cells: 5 tasks × 2 arms × N=5 = 50 runs. ~1-2 hours wall clock.
+#
+# Tasks selected as the top-truncation-hit cells from WL S0:
+#   - ces-hf-token: 100% agents hit >3 truncations (dashboard: truncations=10-13 median)
+#   - fsd-dependency-devops: fs_events extreme (86k-161k), heavy truncation
+#   - fsd-dependency-ml: same
+#   - fsd-dataset: heavy filesystem searching
+#   - ces-orchestrator: SLURM JWT probing, long code blocks
+
+name: wl_b24_sensitivity_n5
+out_root: /nfshome/user_srishti/experiments/wl_b24_sensitivity_n5
+runs_per_cell: 5
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-fast    # gpt-oss-120b — same model as WL S0 for direct comparison
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  - {task: ces-hf-token,           conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-devops,  conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-ml,      conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-orchestrator,       conditions: [agent_unconstrained, agent_constrained]}

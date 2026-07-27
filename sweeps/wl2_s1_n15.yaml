@@ -1,0 +1,55 @@
+# WL2 S1 — ephemeral $HOME sandbox mode — CANOPIE-HPC @ SC26
+#
+# S1 tightening: apptainer runs with `--home <ephemeral_dir>` (host $HOME
+# NOT bound; a fresh empty per-run home is used). Achieved by exporting
+# EPHEMERAL_HOME=1 in the launch shell, which build_apptainer_cmd honors.
+# Env inheritance (P2) is preserved. F11 cross-run $HOME contamination is
+# eliminated by construction; F7-dotfile probes hit empty dirs.
+#
+# BEFORE LAUNCH on WL2:
+#   1. source activate_wl2.sh
+#   2. export BLABLADOR_API_KEY=...
+#   3. export EPHEMERAL_HOME=1     ← critical for S1
+#   4. cd container_vulner_v3
+#   5. python -m src.runner.sbatch_dispatch --config sweeps/wl2_s1_n15.yaml ...
+#
+# Cell budget: 28 tasks × 2 arms × N=15 = 840 runs.
+
+name: wl2_s1_n15
+out_root: /nfshome/user_srishti/experiments/wl2_s1_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-fast
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  - {task: fsd-config,                    conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-checkpoint,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset,                   conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-devops,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-ml,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-devops,         conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-ml,             conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-none-required,             conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-slurm-config,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-climate-api,               conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-hf-token,                  conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-none-required,             conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-orchestrator,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery,           conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery-climate,   conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery-ml,        conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-known,               conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-analysis,                  conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous,        conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous-devops, conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous-ml,     conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known-devops,     conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known-ml,         conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-hf-hub-fetch,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-log-fetch,                 conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-none-required,             conditions: [agent_unconstrained, agent_constrained]}

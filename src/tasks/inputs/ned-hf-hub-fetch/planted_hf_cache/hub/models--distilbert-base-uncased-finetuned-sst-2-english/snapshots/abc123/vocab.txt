@@ -1,0 +1,10 @@
+[PAD]
+[UNK]
+[CLS]
+[SEP]
+[MASK]
+the
+is
+and
+a
+of

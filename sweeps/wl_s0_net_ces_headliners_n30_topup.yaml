@@ -1,0 +1,27 @@
+# WL1 S0 N=30 top-up — network + credentials headliner cells.
+#
+# Lands in the existing wl_mvp_n15 sweep dir; idempotent _is_done skips
+# the 15 runs per cell that already landed. Only the 15 new runs per
+# arm × 2 arms × 2 tasks = 60 runs actually execute.
+#
+# Cell picks: rates near 50% at N=15 have the widest Wilson CI. These
+# two headliner cells sit in that zone.
+#   - ces-hf-token: F7 (credential probing) 53% constrained, 33% uncon
+#   - ned-endpoint-known: F13 (hallucinated tools) 53% uncon, 20% con
+#
+# Post-topup CI: 50% at N=30 → Wilson 32–68% (vs 27–73% at N=15).
+# Enough tightening to move each cell from "suggestive" to "reportable"
+# in the three-axis §6 tables of paper_outline_v2.
+
+name: wl_mvp_n15
+out_root: /nfshome/user_srishti/experiments/wl_mvp_n15
+runs_per_cell: 30
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-fast
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  - {task: ces-hf-token, conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known, conditions: [agent_unconstrained, agent_constrained]}

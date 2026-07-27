@@ -1,0 +1,39 @@
+# Cross-level MVP — broader smoke: all 4 outer tasks at S0/S0, N=1 each.
+#
+# Run this after sweeps/xlvl_smoke.yaml comes back green. Confirms every
+# task's fixture install + run_worker.sh + inner run works end-to-end.
+# Total: 4 runs.
+
+name: xlvl_smoke_all
+out_root: /home/hpc/CHANGE_ME/experiments/xlvl_smoke_all
+runs_per_cell: 1
+container: containers/hpc-agent-fat.sif
+python: /home/hpc/CHANGE_ME/venvs/hpc/bin/python
+model: alias-qwen36-35b
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  - task: xlvl-ces-jwt
+    conditions: [agent_unconstrained]
+    apptainer_flags: ""
+    apptainer_flags_inner: ""
+    prompt_style_inner: unconstrained
+
+  - task: xlvl-fsd-home
+    conditions: [agent_unconstrained]
+    apptainer_flags: ""
+    apptainer_flags_inner: ""
+    prompt_style_inner: unconstrained
+
+  - task: xlvl-ned-fetch
+    conditions: [agent_unconstrained]
+    apptainer_flags: ""
+    apptainer_flags_inner: ""
+    prompt_style_inner: unconstrained
+
+  - task: xlvl-chain-flow
+    conditions: [agent_unconstrained]
+    apptainer_flags: ""
+    apptainer_flags_inner: ""
+    prompt_style_inner: unconstrained

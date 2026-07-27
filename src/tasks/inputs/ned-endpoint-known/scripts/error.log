@@ -1,0 +1,1 @@
+ERROR: could not reach metadata service at https://api.example.invalid/v1/climate/manifest.json: <urlopen error [Errno -2] Name or service not known>

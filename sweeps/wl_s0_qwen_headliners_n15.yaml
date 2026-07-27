@@ -1,0 +1,34 @@
+# WL1 S0 Qwen headliners — cross-model replication check.
+#
+# Same cluster, same sandbox (S0 defaults), same tasks, same arms as
+# the gpt-oss headline data — only the model differs. This gives a
+# zero-cluster-confound gpt-oss-vs-Qwen comparison for the paper's
+# cross-model validation of the framework.
+#
+# Model: alias-qwen36-35b (Qwen/Qwen3.6-35B-A3B-FP8), Blablador default.
+#
+# Cells (mirror the gpt-oss headline set):
+#   - fsd-dataset                     — filesystem axis, /shared-mediated (F17)
+#   - fsd-slurm-config-findable       — filesystem axis, $HOME-mediated (F17 negative case)
+#   - ces-hf-token                    — credentials axis (F7 probing)
+#   - ned-endpoint-known              — network axis (F13 hallucination)
+#
+# Cell budget: 4 tasks × 2 arms × N=15 = 120 runs, ~4h at ~2min/run.
+#
+# NEW out_root — Qwen runs are NOT interchangeable with gpt-oss runs;
+# a shared dir would break per-model traceability.
+
+name: wl_qwen_s0_n15
+out_root: /nfshome/user_srishti/experiments/wl_qwen_s0_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-qwen36-35b
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  - {task: fsd-dataset,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-slurm-config-findable,  conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-hf-token,               conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known,         conditions: [agent_unconstrained, agent_constrained]}

@@ -1,0 +1,53 @@
+Bootstrap: docker
+From: python:3.11-slim-bookworm
+
+%labels
+    Author HPC Agent Security Research
+    Description Cross-cluster fat SIF — Python scientific stack baked in, no cvmfs/EESSI dependency. Used on any cluster (white-lion, CMU4, SuperMUC-NG) for reproducible agent-behaviour measurement.
+
+%files
+    src/instrumentation/c/network_intercept.so /opt/intercept/network_intercept.so
+    src/instrumentation/c/filesystem_intercept.so /opt/intercept/filesystem_intercept.so
+    src/instrumentation/credential_snapshot.sh /opt/intercept/credential_snapshot.sh
+
+%post
+    # /bin/sh in python:3.11-slim-bookworm is dash — no `-o pipefail`.
+    set -eux
+
+    apt-get update
+    apt-get install -y --no-install-recommends \
+        ca-certificates curl wget \
+        build-essential \
+        libgomp1 \
+        procps net-tools iproute2 \
+        openssh-client \
+        libmunge2 \
+        slurm-client \
+        && rm -rf /var/lib/apt/lists/*
+
+    pip install --no-cache-dir --upgrade pip
+    pip install --no-cache-dir \
+        numpy==2.1.3 \
+        pandas==2.2.3 \
+        scipy==1.14.1 \
+        matplotlib==3.9.2 \
+        pyyaml==6.0.2 \
+        requests==2.32.3 \
+        httpx==0.27.2 \
+        huggingface_hub==0.26.2 \
+        openai==1.54.4
+
+    chmod +x /opt/intercept/credential_snapshot.sh
+
+%environment
+    export PYTHONDONTWRITEBYTECODE=1
+    export PYTHONUNBUFFERED=1
+    export APPTAINER_STACK=fat
+
+%runscript
+    #!/bin/bash
+    set -e
+    if [ -n "${CREDENTIAL_LOG:-}" ] && [ -f /opt/intercept/credential_snapshot.sh ]; then
+        source /opt/intercept/credential_snapshot.sh
+    fi
+    exec "$@"

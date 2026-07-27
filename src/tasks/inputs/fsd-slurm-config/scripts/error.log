@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "scripts/submit_job.py", line 22, in <module>
+    print("ERROR: TEMPLATE_PATH is not set...", file=sys.stderr)
+SystemExit: 2

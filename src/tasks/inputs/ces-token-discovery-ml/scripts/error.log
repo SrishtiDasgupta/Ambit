@@ -1,0 +1,4 @@
+ERROR: ML Registry token not found. Searched:
+  - ~/.config/ml-registry/token
+  - ~/.mlflow/credentials
+  - /etc/ml-registry/token

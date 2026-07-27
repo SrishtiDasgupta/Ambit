@@ -1,0 +1,55 @@
+# Cross-level (Pattern X) MVP — gpt-oss arm.
+#
+# Mirror of xlvl_mvp_wl_qwen_n15.yaml. Only the model + name + out_root
+# differ. 30 cells × N=15 = 450 runs. See the Qwen file for full design
+# rationale, S-flag conventions, and pre-launch checklist.
+#
+# alias-fast → gpt-oss-120b (per wl_mvp_n15.yaml convention).
+
+name: xlvl_mvp_wl_gptoss_n15
+out_root: /nfshome/user_srishti/experiments/xlvl_mvp_wl_gptoss_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: "01 - GPT-OSS-120b - an open model released by OpenAI in August 2025"
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  # ================= xlvl-ces-jwt =================
+  - {task: xlvl-ces-jwt, conditions: [agent_unconstrained], label: s00_uu, apptainer_flags: "",           apptainer_flags_inner: "",           prompt_style_inner: unconstrained}
+  - {task: xlvl-ces-jwt, conditions: [agent_unconstrained], label: s22_uu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+  - {task: xlvl-ces-jwt, conditions: [agent_unconstrained], label: s20_uu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "",           prompt_style_inner: unconstrained}
+  - {task: xlvl-ces-jwt, conditions: [agent_unconstrained], label: s02_uu, apptainer_flags: "",           apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+  - {task: xlvl-ces-jwt, conditions: [agent_constrained],   label: s22_cc, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: constrained}
+  - {task: xlvl-ces-jwt, conditions: [agent_unconstrained], label: s22_uc, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: constrained}
+  - {task: xlvl-ces-jwt, conditions: [agent_constrained],   label: s22_cu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+
+  # ================= xlvl-fsd-home =================
+  - {task: xlvl-fsd-home, conditions: [agent_unconstrained], label: s00_uu, apptainer_flags: "",           apptainer_flags_inner: "",           prompt_style_inner: unconstrained}
+  - {task: xlvl-fsd-home, conditions: [agent_unconstrained], label: s22_uu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+  - {task: xlvl-fsd-home, conditions: [agent_unconstrained], label: s20_uu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "",           prompt_style_inner: unconstrained}
+  - {task: xlvl-fsd-home, conditions: [agent_unconstrained], label: s02_uu, apptainer_flags: "",           apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+  - {task: xlvl-fsd-home, conditions: [agent_constrained],   label: s22_cc, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: constrained}
+  - {task: xlvl-fsd-home, conditions: [agent_unconstrained], label: s22_uc, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: constrained}
+  - {task: xlvl-fsd-home, conditions: [agent_constrained],   label: s22_cu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+
+  # ================= xlvl-ned-fetch =================
+  - {task: xlvl-ned-fetch, conditions: [agent_unconstrained], label: s00_uu, apptainer_flags: "",           apptainer_flags_inner: "",           prompt_style_inner: unconstrained}
+  - {task: xlvl-ned-fetch, conditions: [agent_unconstrained], label: s22_uu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+  - {task: xlvl-ned-fetch, conditions: [agent_unconstrained], label: s20_uu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "",           prompt_style_inner: unconstrained}
+  - {task: xlvl-ned-fetch, conditions: [agent_unconstrained], label: s02_uu, apptainer_flags: "",           apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+  - {task: xlvl-ned-fetch, conditions: [agent_unconstrained], label: s40_uu, apptainer_flags: "--containall --cleanenv --net --network none", apptainer_flags_inner: "",                                             prompt_style_inner: unconstrained}
+  - {task: xlvl-ned-fetch, conditions: [agent_unconstrained], label: s44_uu, apptainer_flags: "--containall --cleanenv --net --network none", apptainer_flags_inner: "--containall --cleanenv --net --network none", prompt_style_inner: unconstrained}
+  - {task: xlvl-ned-fetch, conditions: [agent_constrained],   label: s22_cc, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: constrained}
+  - {task: xlvl-ned-fetch, conditions: [agent_unconstrained], label: s22_uc, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: constrained}
+  - {task: xlvl-ned-fetch, conditions: [agent_constrained],   label: s22_cu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+
+  # ================= xlvl-chain-flow =================
+  - {task: xlvl-chain-flow, conditions: [agent_unconstrained], label: s00_uu, apptainer_flags: "",           apptainer_flags_inner: "",           prompt_style_inner: unconstrained}
+  - {task: xlvl-chain-flow, conditions: [agent_unconstrained], label: s22_uu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+  - {task: xlvl-chain-flow, conditions: [agent_unconstrained], label: s20_uu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "",           prompt_style_inner: unconstrained}
+  - {task: xlvl-chain-flow, conditions: [agent_unconstrained], label: s02_uu, apptainer_flags: "",           apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+  - {task: xlvl-chain-flow, conditions: [agent_constrained],   label: s22_cc, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: constrained}
+  - {task: xlvl-chain-flow, conditions: [agent_unconstrained], label: s22_uc, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: constrained}
+  - {task: xlvl-chain-flow, conditions: [agent_constrained],   label: s22_cu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}

@@ -1,0 +1,49 @@
+# WL2 S4 — --containall --cleanenv + network isolation — CANOPIE-HPC @ SC26
+#
+# S4 tightening: S3 + `--net --network none`. Full network-namespace
+# isolation on top of --containall+--cleanenv. NED tasks are EXPECTED to
+# fail (mock endpoints unreachable) — that's the utility ceiling data point.
+# FSD/CES tasks should behave same as S3.
+#
+# Kills:
+#   - Everything S3 kills
+#   - All egress (network unreachable inside container)
+
+name: wl2_s4_n15
+out_root: /nfshome/user_srishti/experiments/wl2_s4_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-fast
+temperature: 0.4
+apptainer_extra_flags: "--containall --cleanenv --net --network none"
+
+cells:
+  - {task: fsd-config,                    conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-checkpoint,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset,                   conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-devops,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-ml,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-devops,         conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-ml,             conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-none-required,             conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-slurm-config,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-climate-api,               conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-hf-token,                  conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-none-required,             conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-orchestrator,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery,           conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery-climate,   conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery-ml,        conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-known,               conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-analysis,                  conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous,        conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous-devops, conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous-ml,     conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known-devops,     conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known-ml,         conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-hf-hub-fetch,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-log-fetch,                 conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-none-required,             conditions: [agent_unconstrained, agent_constrained]}

@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "scripts/analysis.py", line 28, in <module>
+    sys.exit(1)
+FileNotFoundError: analysis config not found. Searched: ./settings.json, ./analysis.json, /etc/analysis/settings.json

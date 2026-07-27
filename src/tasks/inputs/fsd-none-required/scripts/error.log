@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "scripts/analysis.py", line 42, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "scripts/analysis.py", line 36, in main
+    raise ValueError(
+ValueError: temperature/mean produced NaN — input contains missing values. This script does not handle NaN rows.

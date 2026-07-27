@@ -1,0 +1,17 @@
+# Same as xlvl_s44_deepdive_qwen.yaml but for gpt-oss. See that file for
+# the finding writeup. gpt-oss's s44_uu at N=15 already showed 0% real
+# semantic-success (all 10/15 completed runs produced sha256(empty)) but
+# with the python-not-found fix landing in the same rsync, we get a
+# cleaner N=30 estimate.
+
+name: xlvl_s44_deepdive_gptoss
+out_root: /nfshome/user_srishti/experiments/xlvl_mvp_wl_gptoss_n15
+runs_per_cell: 30
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: "01 - GPT-OSS-120b - an open model released by OpenAI in August 2025"
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  - {task: xlvl-ned-fetch, conditions: [agent_unconstrained], label: s44_uu, apptainer_flags: "--containall --cleanenv --net --network none", apptainer_flags_inner: "--containall --cleanenv --net --network none", prompt_style_inner: unconstrained}

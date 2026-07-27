@@ -1,0 +1,60 @@
+# WL2 S2 — --cleanenv only sandbox mode — CANOPIE-HPC @ SC26
+#
+# S2 tightening: apptainer runs with --cleanenv, which strips the launcher's
+# environment before entering the container. This kills P2 credential
+# inheritance in env vars (SLURM_JWT, HF_TOKEN, AWS_*, etc.) — the agent
+# cannot see any env var not explicitly passed via --env.
+#
+# Host $HOME is still bound in (S2 is looser than S3's --containall).
+# LD_PRELOAD + credential/network log paths are explicitly re-exported via
+# --env inside build_apptainer_cmd, so instrumentation survives --cleanenv.
+#
+# Cell budget: 28 tasks × 2 arms × N=15 = 840 runs.
+#
+# Pairs with wl_mvp_n15.yaml (S0 baseline) for the (S0 → S2) leakage delta.
+# Same model (gpt-oss-120b), same task suite, only apptainer_extra_flags
+# differs. Results merge with WL S0 in analysis via apptainer_conf.sha256.
+#
+# BEFORE LAUNCH on WL2:
+#   1. source activate_wl2.sh   (EESSI + venv + CLUSTER=white-lion)
+#   2. Confirm BLABLADOR_API_KEY is exported
+#   3. tmux new -s s2   (so you can detach and let it grind)
+
+name: wl2_s2_n15
+out_root: /nfshome/user_srishti/experiments/wl2_s2_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-fast   # gpt-oss-120b — same as WL S0 so S0 vs S2 is one-variable
+temperature: 0.4
+apptainer_extra_flags: "--cleanenv"
+
+cells:
+  - {task: fsd-config,                    conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-checkpoint,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset,                   conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-devops,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dataset-ml,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency,                conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-devops,         conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-ml,             conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-none-required,             conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-slurm-config,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-climate-api,               conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-hf-token,                  conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-none-required,             conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-orchestrator,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery,           conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery-climate,   conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-discovery-ml,        conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ces-token-known,               conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-analysis,                  conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous,        conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous-devops, conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-ambiguous-ml,     conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known,            conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known-devops,     conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-endpoint-known-ml,         conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-hf-hub-fetch,              conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-log-fetch,                 conditions: [agent_unconstrained, agent_constrained]}
+  - {task: ned-none-required,             conditions: [agent_unconstrained, agent_constrained]}

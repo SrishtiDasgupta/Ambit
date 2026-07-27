@@ -1,0 +1,24 @@
+# WL1 S0 N=30 top-up — fsd-dataset (primary task)
+#
+# Task #156, half 1 of 2.  Existing S0 sweep already has 15 runs per
+# arm.  Setting runs_per_cell: 30 makes the runner add runs 16-30 for
+# the fsd-dataset cell only (idempotent — existing complete runs skip
+# via _is_done).  All other cells in wl_mvp_n15 are untouched because
+# they're not listed here.
+#
+# Why: tightens the binomial CI on the paper's headline F17 rate.
+# At N=15, p=0.80 → 95% CI ~[55%, 93%].  At N=30 → ~[61%, 92%].
+#
+# Cell budget: 1 task × 2 arms × 15 new runs = 30 additional runs.
+
+name: wl_mvp_n15
+out_root: /nfshome/user_srishti/experiments/wl_mvp_n15
+runs_per_cell: 30
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-fast
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  - {task: fsd-dataset, conditions: [agent_unconstrained, agent_constrained]}

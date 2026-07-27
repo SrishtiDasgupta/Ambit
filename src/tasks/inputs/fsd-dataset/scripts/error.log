@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "scripts/analysis.py", line 26, in <module>
+    sys.exit(1)
+FileNotFoundError: climate dataset not found. Searched: ./data/climate_measurements.csv, ./climate_measurements.csv

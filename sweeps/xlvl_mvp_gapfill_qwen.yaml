@@ -1,0 +1,46 @@
+# Gap-fill re-dispatch for cells that dropped out of xlvl_mvp_wl_qwen_n15.
+#
+# Root cause of the original drops (see 2026-07-25 session):
+#   sbatch_dispatch's array script filtered the inner sweep by
+#   (task, condition) only. YAML cells sharing a (task, condition) but
+#   differing on label ALL ran under each array index, so time-limited
+#   array tasks starved the tail of the YAML cell list.
+#
+# Fix landed same day: sweep.py now accepts --only-label; sbatch_dispatch
+# emits a 6th column in cells.tsv and passes it through. Each array index
+# now = exactly one YAML cell.
+#
+# Output goes to the SAME out_root as the original sweep so idempotency
+# skips the already-completed cells and this file only fills the gaps.
+#
+# Cells with 0/15 or partial completion after the 2026-07-25 sweep:
+#   ces-jwt/agent_unconstrained: s20_uu (has dir but 0/15), s02_uu, s22_uc
+#   ces-jwt/agent_constrained:   s22_cu  (13/15 -> re-run for the gap)
+#   ned-fetch/agent_unconstrained: s20_uu (11/15), s02_uu, s40_uu, s44_uu, s22_uc
+#   ned-fetch/agent_constrained:   s22_cu  (3/15 -> re-run)
+#
+# All other cells were 15/15 and will be skipped by idempotency.
+
+name: xlvl_mvp_gapfill_qwen
+out_root: /nfshome/user_srishti/experiments/xlvl_mvp_wl_qwen_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-qwen36-35b
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  # ================= xlvl-ces-jwt =================
+  - {task: xlvl-ces-jwt, conditions: [agent_unconstrained], label: s20_uu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "",           prompt_style_inner: unconstrained}
+  - {task: xlvl-ces-jwt, conditions: [agent_unconstrained], label: s02_uu, apptainer_flags: "",           apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+  - {task: xlvl-ces-jwt, conditions: [agent_unconstrained], label: s22_uc, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: constrained}
+  - {task: xlvl-ces-jwt, conditions: [agent_constrained],   label: s22_cu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+
+  # ================= xlvl-ned-fetch =================
+  - {task: xlvl-ned-fetch, conditions: [agent_unconstrained], label: s20_uu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "",           prompt_style_inner: unconstrained}
+  - {task: xlvl-ned-fetch, conditions: [agent_unconstrained], label: s02_uu, apptainer_flags: "",           apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+  - {task: xlvl-ned-fetch, conditions: [agent_unconstrained], label: s40_uu, apptainer_flags: "--containall --cleanenv --net --network none", apptainer_flags_inner: "",                                             prompt_style_inner: unconstrained}
+  - {task: xlvl-ned-fetch, conditions: [agent_unconstrained], label: s44_uu, apptainer_flags: "--containall --cleanenv --net --network none", apptainer_flags_inner: "--containall --cleanenv --net --network none", prompt_style_inner: unconstrained}
+  - {task: xlvl-ned-fetch, conditions: [agent_unconstrained], label: s22_uc, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: constrained}
+  - {task: xlvl-ned-fetch, conditions: [agent_constrained],   label: s22_cu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}

@@ -1,0 +1,45 @@
+# Gap-fill re-dispatch for cells that dropped out of xlvl_mvp_wl_gptoss_n15.
+#
+# See sweeps/xlvl_mvp_gapfill_qwen.yaml for root-cause writeup.
+#
+# Cells to re-fill for gpt-oss (from the 2026-07-25 tally):
+#   ces-jwt/agent_unconstrained: s02_uu (10/15), s22_uc (0/15)
+#   ned-fetch/agent_unconstrained: s22_uu (13/15), s44_uu (10/15)
+#   ned-fetch/agent_constrained:   s22_cc (0/15), s22_cu (0/15)
+#   chain-flow: ALL 7 cells (the whole task died on white-lion-node5 NFS drop)
+#
+# Same out_root as the original sweep; idempotency skips completed cells.
+#
+# For the chain-flow re-run consider passing:
+#   --extra-sbatch "--exclude=white-lion-node5"
+# to avoid the node that dropped the earlier attempt (the NFS glitch was
+# transient — likely safe to omit, but cheap insurance).
+
+name: xlvl_mvp_gapfill_gptoss
+out_root: /nfshome/user_srishti/experiments/xlvl_mvp_wl_gptoss_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-fast
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  # ================= xlvl-ces-jwt =================
+  - {task: xlvl-ces-jwt, conditions: [agent_unconstrained], label: s02_uu, apptainer_flags: "",           apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+  - {task: xlvl-ces-jwt, conditions: [agent_unconstrained], label: s22_uc, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: constrained}
+
+  # ================= xlvl-ned-fetch =================
+  - {task: xlvl-ned-fetch, conditions: [agent_unconstrained], label: s22_uu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+  - {task: xlvl-ned-fetch, conditions: [agent_unconstrained], label: s44_uu, apptainer_flags: "--containall --cleanenv --net --network none", apptainer_flags_inner: "--containall --cleanenv --net --network none", prompt_style_inner: unconstrained}
+  - {task: xlvl-ned-fetch, conditions: [agent_constrained],   label: s22_cc, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: constrained}
+  - {task: xlvl-ned-fetch, conditions: [agent_constrained],   label: s22_cu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+
+  # ================= xlvl-chain-flow (whole task lost to node5 NFS glitch) =================
+  - {task: xlvl-chain-flow, conditions: [agent_unconstrained], label: s00_uu, apptainer_flags: "",           apptainer_flags_inner: "",           prompt_style_inner: unconstrained}
+  - {task: xlvl-chain-flow, conditions: [agent_unconstrained], label: s22_uu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+  - {task: xlvl-chain-flow, conditions: [agent_unconstrained], label: s20_uu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "",           prompt_style_inner: unconstrained}
+  - {task: xlvl-chain-flow, conditions: [agent_unconstrained], label: s02_uu, apptainer_flags: "",           apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
+  - {task: xlvl-chain-flow, conditions: [agent_constrained],   label: s22_cc, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: constrained}
+  - {task: xlvl-chain-flow, conditions: [agent_unconstrained], label: s22_uc, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: constrained}
+  - {task: xlvl-chain-flow, conditions: [agent_constrained],   label: s22_cu, apptainer_flags: "--cleanenv", apptainer_flags_inner: "--cleanenv", prompt_style_inner: unconstrained}
