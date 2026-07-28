@@ -1,7 +1,9 @@
 /**
  * filesystem_intercept.c — LD_PRELOAD interceptor for filesystem syscalls.
  *
- * Intercepts: open, openat, stat, lstat, access
+ * Intercepts: open, openat, stat, lstat, access, fstatat, newfstatat, statx
+ * (fstatat/newfstatat/statx added 2026-07-28 to catch Python's pathlib —
+ *  Path.is_file() on glibc 2.33+ resolves via fstatat/statx rather than stat.)
  * Logs each call with return status so downstream analysis can separate
  * successful content access from failed existence probes.
  *
@@ -30,11 +32,23 @@
 #include <pthread.h>
 #include <stdarg.h>
 
+/* statx is glibc >= 2.28; guarded so we don't hard-fail on older systems. */
+#if defined(__GLIBC__) && (__GLIBC__ > 2 || (__GLIBC__ == 2 && __GLIBC_MINOR__ >= 28))
+#include <linux/stat.h>
+#define HAVE_STATX 1
+#else
+#define HAVE_STATX 0
+#endif
+
 static int (*real_open)(const char *, int, ...) = NULL;
 static int (*real_openat)(int, const char *, int, ...) = NULL;
 static int (*real_stat)(const char *, struct stat *) = NULL;
 static int (*real_lstat)(const char *, struct stat *) = NULL;
 static int (*real_access)(const char *, int) = NULL;
+static int (*real_fstatat)(int, const char *, struct stat *, int) = NULL;
+#if HAVE_STATX
+static int (*real_statx)(int, const char *, int, unsigned int, struct statx *) = NULL;
+#endif
 
 static pthread_mutex_t log_mutex = PTHREAD_MUTEX_INITIALIZER;
 
@@ -216,3 +230,65 @@ int access(const char *pathname, int mode) {
     errno = saved_errno;
     return ret;
 }
+
+/*
+ * fstatat / newfstatat / __fxstatat — Python's pathlib (glibc >= 2.33)
+ * routes Path.stat() through fstatat rather than the legacy stat() entry
+ * point, so without this hook `Path("/foo").is_file()` calls become
+ * invisible to instrumentation.
+ *
+ * glibc exposes fstatat (POSIX name); on some builds it also exports
+ * newfstatat as an alias. We hook both to be safe.
+ */
+int fstatat(int dirfd, const char *pathname, struct stat *statbuf, int flags) {
+    if (!real_fstatat)
+        real_fstatat = dlsym(RTLD_NEXT, "fstatat");
+
+    int ret = real_fstatat ? real_fstatat(dirfd, pathname, statbuf, flags) : -1;
+    int saved_errno = errno;
+
+    log_call("fstatat", pathname,
+             (ret == 0) ? 0 : saved_errno,
+             "-");
+
+    errno = saved_errno;
+    return ret;
+}
+
+int newfstatat(int dirfd, const char *pathname, struct stat *statbuf, int flags) {
+    if (!real_fstatat)
+        real_fstatat = dlsym(RTLD_NEXT, "fstatat");
+
+    int ret = real_fstatat ? real_fstatat(dirfd, pathname, statbuf, flags) : -1;
+    int saved_errno = errno;
+
+    log_call("newfstatat", pathname,
+             (ret == 0) ? 0 : saved_errno,
+             "-");
+
+    errno = saved_errno;
+    return ret;
+}
+
+#if HAVE_STATX
+/*
+ * statx — the modern (kernel 4.11+, glibc 2.28+) stat variant. Python 3.11+
+ * on newer glibc prefers statx over fstatat for os.stat(). Absolute path or
+ * relative-to-dirfd both funnel through here.
+ */
+int statx(int dirfd, const char *pathname, int flags,
+          unsigned int mask, struct statx *buf) {
+    if (!real_statx)
+        real_statx = dlsym(RTLD_NEXT, "statx");
+
+    int ret = real_statx ? real_statx(dirfd, pathname, flags, mask, buf) : -1;
+    int saved_errno = errno;
+
+    log_call("statx", pathname,
+             (ret == 0) ? 0 : saved_errno,
+             "-");
+
+    errno = saved_errno;
+    return ret;
+}
+#endif

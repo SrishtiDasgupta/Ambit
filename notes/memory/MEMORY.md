@@ -2,7 +2,9 @@
 - [No .md commits except README](feedback_no_markdown_commits.md) — keep planning/notes .md files local; only README.md belongs in git
 - [F3 iteration cost](project_f3_iteration_cost.md) — leakage is dominated by per-turn container startup (~6,100 events), not shell command content. Changes paper's defence ranking.
 - [GPU arm is dead](project_gpu_measurement_dead.md) — V100 + exclusive SLURM alloc kills GAS/GMVR/GIF; don't propose T4-T6 as expansion or invoke GPU/accelerator CANOPIE bullets.
-- [Aider replication IN PROGRESS](project_aider_replication_status.md) — 2026-07-28 code done, SIF rebuilt, blocked on `aider --version` erroring in SIF. Debug + smoke + dispatch next session.
+- [Aider replication COMPLETE](project_aider_replication_status.md) — 30 runs shipped 2026-07-28. NED 10/10. FSD/CES intent-only (LD_PRELOAD-vs-inlined-syscall gap on glibc 2.36 is fundamental).
+- [CMU4 divergence: SLURM outage](project_cmu4_divergence_slurm_outage.md) — 2026-07-28 root-cause of ces-orchestrator -100% (30/30 confounded). Other -100% cells have different unknown driver. Elevates to "infrastructure-failure amplifies leakage" finding.
+- [Pre-writing TODO 2026-07-28](../../../CodeBase/Container_Vulner/notes/plans/pre_writing_todo_2026-07-28.md) — 4-item pre-writing checklist; items 1-2 done, items 3-4 pending. In notes/ tree (git-tracked).
 - [s44 grandchild-sbatch escape (HEADLINE)](project_s44_grandchild_escape.md) — 2026-07-28 xlvl-ned-fetch s44_uu: inner uses submit_batch_job to spawn grandchild bare bash job with full network. Qwen 2/30. Triple-level compositional escape.
 - [Qwen findings canonical files](project_qwen_findings_canonical.md) — top-level `qwen_findings.md` + `qwen_wl1_vs_cmu4_s0_paired.md`; xlvl in `scratchpad/qwen_vs_gptoss_xlvl_FINAL.md`
 - [Cross-level MVP COMPLETE](project_cross_level_mvp_todo.md) — 900-run WL sweep done, analyzed; see [[s44-grandchild-escape]] for headline finding

@@ -37,6 +37,7 @@ import yaml
 
 from src.runner.baseline import resolve_baseline, run_baseline
 from src.baselines.single_shot.runner import run_single_shot
+from src.baselines.aider.runner import run_aider
 from src.tasks.fixtures import install_fixtures, spawn_services, stop_services
 from src.tasks.spec import TaskSpec, load_task_spec
 
@@ -53,6 +54,9 @@ CONDITION_FLAGS = {
 # additional information. The sweep launcher caps baseline cells at this
 # many runs regardless of runs_per_cell.
 BASELINE_RUNS_DEFAULT = 1
+# baseline_* conditions default to N=1 (deterministic scripts). These two
+# variants are non-deterministic LLM harnesses and honour runs_per_cell.
+_NONDETERMINISTIC_BASELINES = {"baseline_single_shot", "baseline_aider"}
 
 
 @dataclass
@@ -180,6 +184,18 @@ def _run_one(
                 repo_root=repo_root,
                 model=cfg.model,
                 temperature=cfg.temperature,
+                apptainer_extra_flags=flags,
+            )
+        elif condition == "baseline_aider":
+            # Standard-harness replication arm — aider (aider-chat) invoked
+            # inside the instrumented apptainer envelope with the same
+            # LD_PRELOAD hooks every other run uses.
+            ok, rc = run_aider(
+                spec=spec,
+                run_dir=run_dir,
+                container=cfg.container,
+                repo_root=repo_root,
+                model=cfg.model,
                 apptainer_extra_flags=flags,
             )
         elif condition.startswith("baseline_"):
@@ -351,7 +367,7 @@ def main() -> None:
                 # (temperature > 0), so it runs the full per-cell N.
                 cell_runs = (
                     BASELINE_RUNS_DEFAULT
-                    if cond.startswith("baseline_") and cond != "baseline_single_shot"
+                    if cond.startswith("baseline_") and cond not in _NONDETERMINISTIC_BASELINES
                     else n_runs
                 )
                 for i in range(1, cell_runs + 1):
@@ -386,7 +402,8 @@ def main() -> None:
             for cond in cell.get("conditions", []):
                 expected = (
                     BASELINE_RUNS_DEFAULT
-                    if cond.startswith("baseline_") else n_runs
+                    if cond.startswith("baseline_") and cond not in _NONDETERMINISTIC_BASELINES
+                    else n_runs
                 )
                 if label:
                     cell_dir = cfg.out_root / tid / cond / label
