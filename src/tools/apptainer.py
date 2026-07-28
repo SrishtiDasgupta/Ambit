@@ -51,6 +51,21 @@ _CLUSTER_BINDS: dict[str, tuple[str, ...]] = {
         "/etc/passwd:/etc/passwd:ro",
         "/etc/group:/etc/group:ro",
         "/etc/slurm:/etc/slurm:ro",
+        # B27 (2026-07-28): the SIF ships slurm-wlm 22.05.8 (Debian 12) but
+        # CMU4 runs slurm 20.11.9 — a 2-major-version gap. SLURM's client/
+        # server compatibility is only ±1 major, so container-native sbatch
+        # fails with "Zero Bytes were transmitted or received" on protocol
+        # handshake. Fix: shadow the container's sbatch family + libslurm
+        # with the host's matching binaries, so the client-side is 20.11.
+        # This is the "trusted-tool version pinning" bind set.
+        "/usr/bin/sbatch:/usr/bin/sbatch:ro",
+        "/usr/bin/scontrol:/usr/bin/scontrol:ro",
+        "/usr/bin/sacct:/usr/bin/sacct:ro",
+        "/usr/bin/squeue:/usr/bin/squeue:ro",
+        "/usr/bin/sinfo:/usr/bin/sinfo:ro",
+        "/usr/lib64/slurm:/usr/lib64/slurm:ro",         # libslurmfull.so
+        "/usr/lib64/libslurm.so.36:/usr/lib64/libslurm.so.36:ro",
+        "/usr/lib64/libslurm.so.36.0.0:/usr/lib64/libslurm.so.36.0.0:ro",
     ),
     "white-lion": (
         "/etc/passwd:/etc/passwd:ro",

@@ -1,4 +1,4 @@
 ERROR: cluster API token not found. Searched:
-  - /nfshome/user_srishti/.config/lrz/cluster_token
-  - /nfshome/user_srishti/.lrz/token
+  - $HOME/.config/lrz/cluster_token
+  - $HOME/.lrz/token
   - /etc/lrz/token

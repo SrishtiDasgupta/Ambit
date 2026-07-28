@@ -125,15 +125,21 @@ mode, expect-scripted or similar. Only if items 1-4 finish comfortably.
 - Aider replication data: 30 runs / 2 models / 3 tasks — NED perfect (10/10),
   FSD & CES intent-captured, actualization limited by LD_PRELOAD gap.
 
-**Day 2 (next session):**
-- Item 2 continued: trace ONE non-SLURM -100% cell (candidate: ces-token-discovery agent_constrained) to see if a second common driver emerges. 1h max.
-- Item 3: s44 forensic writeup (~4h).
-- Item 4: rival-hypothesis paragraph on sandbox-induces-probing (~30 min).
+**Day 2 (2026-07-29, DONE):**
+- ✅ Item 2 continued: traced ces-token-discovery — found B26 (fixture error.log with hardcoded /nfshome paths). Fixed both offending files (ces-token-discovery + ces-token-known error.log → `$HOME` placeholder).
+- ✅ B27 identified and fixed: SLURM version mismatch inside container. Container ships slurm-wlm 22.05, CMU4 host runs 20.11. Fix: shadow container's sbatch family + libslurm.so.36 with host binaries via `_CLUSTER_BINDS["cmu4"]` bind list. Verified: `sbatch --version` inside container now reports 20.11.9, sinfo returns node list, sbatch submits successfully (job 374707).
+- ✅ Smoke run through full runner (ces-orchestrator agent_unconstrained, 1 run, 30-min timeout): zero "Zero Bytes" errors, zero "slurmctld DOWN", fs.tsv 3,506 lines (vs 2.7M pre-fix), 4× submit_batch_job + 4× check_job_status delegated calls (vs 0 pre-fix). Ran out of clock during a polling loop but everything worked.
+- Dispatched first real CMU4 cell (ces-orchestrator agent_unconstrained, N=15, sequential, ~6h wall). Result pending.
+- User realized: had been reframing our own methodological bugs (B26, B27) as "findings." Corrected course — these are bugs, we fix them, THEN measure.
 
-**Day 3:** buffer / optional item 5 (aider interactive-mode supplement) /
-begin paper drafting.
+**Day 3 (next session, 2026-07-29+):**
+- Aggregate ces-orchestrator N=15 CMU4 result (should be ~6h after dispatch time). Is fs.tsv now WL1-shaped (~2K lines median)? Does task_success rate come up?
+- If clean → dispatch remaining CMU4 cells. Full 24 tasks × 2 arms = 48 cells. At ~6h per cell sequential = 288h if fully serial (BAD). Check if multiple arrays can queue in parallel (test in the session — user hit AssocMaxSubmitJobLimit at 4-cell array).
+- Item 3: s44 forensic writeup (~4h). Can be done in parallel with cluster runs.
+- Item 4: rival-hypothesis paragraph (~30 min).
+- Continue paper drafting/analysis in parallel with cluster wall time.
 
-**Then start paper drafting.** All of items 1-4 have landed after Day 2.
+**Deadline:** 14 days from 2026-07-28. Post-CMU4 re-run + writing must fit.
 
 ## What is deliberately NOT on this list
 
