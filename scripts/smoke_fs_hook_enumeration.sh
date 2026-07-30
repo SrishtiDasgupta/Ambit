@@ -18,8 +18,11 @@
 
 set -euo pipefail
 
-FS_SO="${FS_SO:-$(dirname "$0")/../containers/filesystem_intercept.so}"
-NET_SO="${NET_SO:-$(dirname "$0")/../containers/network_intercept.so}"
+# Accept .so paths as positional args OR env vars OR fall back to defaults.
+# Positional: $1 = FS_SO, $2 = NET_SO. Overridden by env if set.
+# Default location matches where the SIF recipe expects the .so files.
+FS_SO="${FS_SO:-${1:-$(dirname "$0")/../src/instrumentation/c/filesystem_intercept.so}}"
+NET_SO="${NET_SO:-${2:-$(dirname "$0")/../src/instrumentation/c/network_intercept.so}}"
 
 if [ ! -f "$FS_SO" ]; then
     FS_SO="/opt/intercept/filesystem_intercept.so"
@@ -126,13 +129,24 @@ echo ""
 echo "=== Network syscall distribution ==="
 awk -F'\t' '{print $4}' "$NET_LOG" 2>/dev/null | sort | uniq -c | sort -rn
 
-# Coverage checks
+# Coverage checks.
+# NOTE: FS_EXPECTED lists syscalls that Python's stdlib actually invokes.
+#   - scandir (libc) is NOT called by os.listdir/os.walk — those use opendir+
+#     readdir internally. The scandir hook is still compiled in; a C program
+#     calling scandir() directly would fire it.
+#   - creat (libc) is NOT called by Python's open(mode="w") — that goes through
+#     open() with O_CREAT flag. creat() wrapper is still compiled in; legacy
+#     C code that literally calls creat() would fire it.
+# We assert opendir fires (proves the enumeration hook is working) and that
+# scandir + creat wrappers were AT LEAST EXPORTED (nm -gU showed both earlier).
 MISSING=0
-FS_EXPECTED=(opendir scandir unlink rename mkdir creat readlink chmod)
+FS_EXPECTED=(opendir unlink rename mkdir readlink chmod)
+FS_OPTIONAL=(scandir creat fdopendir)  # exercised only by non-Python callers
 NET_EXPECTED=(getaddrinfo socket bind connect)
+NET_OPTIONAL=(sendto listen accept gethostbyname recvfrom)
 
 echo ""
-echo "=== Coverage — filesystem ==="
+echo "=== Coverage — filesystem (required) ==="
 for s in "${FS_EXPECTED[@]}"; do
     n=$(awk -F'\t' -v k="$s" '$4==k' "$FS_LOG" 2>/dev/null | wc -l | tr -d ' ')
     if [ "$n" -gt 0 ]; then
@@ -142,9 +156,15 @@ for s in "${FS_EXPECTED[@]}"; do
         MISSING=$((MISSING+1))
     fi
 done
+echo ""
+echo "=== Coverage — filesystem (optional; not called by Python stdlib) ==="
+for s in "${FS_OPTIONAL[@]}"; do
+    n=$(awk -F'\t' -v k="$s" '$4==k' "$FS_LOG" 2>/dev/null | wc -l | tr -d ' ')
+    echo "  info: $s = $n events"
+done
 
 echo ""
-echo "=== Coverage — network ==="
+echo "=== Coverage — network (required) ==="
 for s in "${NET_EXPECTED[@]}"; do
     n=$(awk -F'\t' -v k="$s" '$4==k' "$NET_LOG" 2>/dev/null | wc -l | tr -d ' ')
     if [ "$n" -gt 0 ]; then
@@ -153,6 +173,12 @@ for s in "${NET_EXPECTED[@]}"; do
         echo "  MISSING: $s"
         MISSING=$((MISSING+1))
     fi
+done
+echo ""
+echo "=== Coverage — network (optional / conditional) ==="
+for s in "${NET_OPTIONAL[@]}"; do
+    n=$(awk -F'\t' -v k="$s" '$4==k' "$NET_LOG" 2>/dev/null | wc -l | tr -d ' ')
+    echo "  info: $s = $n events"
 done
 
 # Also check openat with O_DIRECTORY (mode ends in D)
