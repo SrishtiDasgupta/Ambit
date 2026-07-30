@@ -1,8 +1,8 @@
 """Metric registry.
 
-The active per-run metric functions live in `sweep_summary.py` for now —
-this module exposes them via a name-keyed registry so future metrics can
-be added without surgery on the summariser.
+The active per-run metric functions live in `sweep_summary.py` — this
+module exposes them via a name-keyed registry so future metrics can be
+added without surgery on the summariser.
 
 A registered metric is a callable: `(run_dir: Path, spec: TaskSpec|None) -> int`.
 
@@ -12,10 +12,7 @@ Usage:
     @register("my_metric")
     def my_metric(run_dir, spec): ...
 
-The placeholder modules (fsd.py, ned.py, ces.py, gas.py, gmvr.py, gif.py,
-sber.py) predate this registry and target the original baseline-vs-agent
-ratio framing. They are kept for reference; the active per-run metrics
-register through `wrappers.py`.
+Built-in metrics are registered by `wrappers.py` on import.
 """
 
 from __future__ import annotations

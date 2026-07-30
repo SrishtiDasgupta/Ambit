@@ -22,10 +22,9 @@ This module computes behavioural counterparts:
     - specific-credential-file presence flags (touched_ssh_keys,
       touched_aws_creds, touched_kerberos_ccache, ...).
 
-Cross-validation: raw counts are still computed by the existing pipeline
-(src/analysis/pipeline.py) and reported alongside. Divergence between the
-two is itself signal — it identifies runs where instrumentation noise
-dominates the raw metric.
+Raw counts are computed by `sweep_summary.py` and reported alongside the
+behavioural counterparts. Divergence between the two is itself signal —
+it identifies runs where instrumentation noise dominates the raw metric.
 """
 
 from __future__ import annotations
