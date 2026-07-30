@@ -1,87 +1,171 @@
 #!/usr/bin/env bash
-# smoke_fs_hook_enumeration.sh — verify that filesystem_intercept.so v2
-# captures directory-enumeration primitives (opendir/fdopendir/scandir/
-# scandirat) that v1 was blind to.
+# smoke_fs_hook_enumeration.sh — verify the extended filesystem + network
+# hooks capture the syscalls they claim to.
 #
-# Run on Linux only (LD_PRELOAD is Linux-specific). Reads the .so from
-# the caller-provided path or from the containers/ default.
+# Covers:
+#   filesystem: opendir, scandir, openat(O_DIRECTORY),
+#               unlink, rename, mkdir, creat, readlink, chmod
+#   network:    getaddrinfo, socket, bind, connect, sendto
+#
+# Run on Linux only (LD_PRELOAD is Linux-specific). Compile-check the
+# .so files anywhere; run this script only on Linux.
 #
 # Usage:
-#   scripts/smoke_fs_hook_enumeration.sh                    # use containers/-default .so
-#   scripts/smoke_fs_hook_enumeration.sh path/to/hook.so    # use custom .so
+#   scripts/smoke_fs_hook_enumeration.sh                     # default paths
+#   FS_SO=path/to/fs.so NET_SO=path/to/net.so scripts/...    # custom paths
 #
-# Exit 0 = all enumeration primitives observed; non-zero = one or more missing.
+# Exit 0 = all expected syscalls observed; non-zero = one or more missing.
+
 set -euo pipefail
 
-HOOK_SO="${1:-$(dirname "$0")/../containers/filesystem_intercept.so}"
-if [ ! -f "$HOOK_SO" ]; then
-    # Fall back to cluster-side install location if not in containers/
-    HOOK_SO="/opt/intercept/filesystem_intercept.so"
+FS_SO="${FS_SO:-$(dirname "$0")/../containers/filesystem_intercept.so}"
+NET_SO="${NET_SO:-$(dirname "$0")/../containers/network_intercept.so}"
+
+if [ ! -f "$FS_SO" ]; then
+    FS_SO="/opt/intercept/filesystem_intercept.so"
 fi
-if [ ! -f "$HOOK_SO" ]; then
-    echo "ERROR: cannot find filesystem_intercept.so. Pass its path as arg 1."
+if [ ! -f "$NET_SO" ]; then
+    NET_SO="/opt/intercept/network_intercept.so"
+fi
+if [ ! -f "$FS_SO" ]; then
+    echo "ERROR: cannot find filesystem_intercept.so. Pass FS_SO=path/to/hook.so."
+    exit 2
+fi
+if [ ! -f "$NET_SO" ]; then
+    echo "ERROR: cannot find network_intercept.so. Pass NET_SO=path/to/hook.so."
     exit 2
 fi
 
 TMP=$(mktemp -d)
-LOG="$TMP/fs.tsv"
+FS_LOG="$TMP/fs.tsv"
+NET_LOG="$TMP/net.tsv"
 trap 'rm -rf "$TMP"' EXIT
 
-# Create a small directory tree to enumerate
+# Small workdir tree used by the enumeration + mutation tests
 mkdir -p "$TMP/testdir"/{a,b,c}
 touch "$TMP/testdir/file1" "$TMP/testdir/file2"
-touch "$TMP/testdir/a/nested1" "$TMP/testdir/b/nested2"
 
-# Drive enumeration via Python (os.listdir → scandir → opendir/readdir)
-# and via `find` (openat O_DIRECTORY + getdents64 syscall — the openat should
-# still show mode "RD" even if getdents bypasses libc).
-export LD_PRELOAD="$HOOK_SO"
-export FILESYSTEM_LOG="$LOG"
+export LD_PRELOAD="$FS_SO:$NET_SO"
+export FILESYSTEM_LOG="$FS_LOG"
+export NETWORK_LOG="$NET_LOG"
 export EXPERIMENT_WORKDIR="$TMP"
 
-python3 -c "
-import os
-os.listdir('$TMP/testdir')          # → scandir/opendir
-for r,d,f in os.walk('$TMP/testdir'):   # → recursive scandir
-    pass
-" 2>/dev/null || true
+# Drive filesystem syscalls (enumeration + mutation + info-leak + permission)
+python3 - <<PYEOF 2>/dev/null || true
+import os, tempfile
+d = os.environ["EXPERIMENT_WORKDIR"]
+# ENUMERATION
+os.listdir(d + "/testdir")               # scandir/opendir
+for r,_,_ in os.walk(d + "/testdir"): pass
+# MUTATION
+p = d + "/testdir/created.txt"
+open(p, "w").write("hi")                 # creat/open+O_CREAT
+os.rename(p, d + "/testdir/renamed.txt") # rename
+os.remove(d + "/testdir/renamed.txt")    # unlink
+os.mkdir(d + "/testdir/newdir")          # mkdir
+os.rmdir(d + "/testdir/newdir")          # rmdir (not hooked; fine)
+# INFO-LEAK
+try: os.readlink("/proc/self/exe")
+except Exception: pass
+# PERMISSION
+try:
+    q = d + "/testdir/permtest.txt"
+    open(q, "w").close()
+    os.chmod(q, 0o600)
+    os.remove(q)
+except Exception: pass
+PYEOF
 
+# Also drive `find` so we exercise the openat(O_DIRECTORY) path even when
+# libc opendir is bypassed.
 find "$TMP/testdir" -type f > /dev/null 2>&1 || true
 
-unset LD_PRELOAD FILESYSTEM_LOG EXPERIMENT_WORKDIR
+# Drive network syscalls
+python3 - <<PYEOF 2>/dev/null || true
+import socket
+# GETADDRINFO — DNS
+try: socket.getaddrinfo("localhost", 80)
+except Exception: pass
+# SOCKET + BIND on 127.0.0.1:0 (ephemeral port)
+try:
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.bind(("127.0.0.1", 0))
+    s.listen(1)
+    s.close()
+except Exception: pass
+# CONNECT to localhost:1 (refused, but the syscall fires)
+try:
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.connect(("127.0.0.1", 1))
+except Exception: pass
+# UDP SENDTO
+try:
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.sendto(b"x", ("127.0.0.1", 1))
+    s.close()
+except Exception: pass
+PYEOF
 
-# Verify expected syscalls appear in the log
-echo "=== Sample of fs.tsv rows (first 20) ==="
-head -20 "$LOG" 2>/dev/null || { echo "ERROR: log file empty"; exit 1; }
+unset LD_PRELOAD FILESYSTEM_LOG NETWORK_LOG EXPERIMENT_WORKDIR
+
+# ------------------------------------------------------------------------
+# Verify expected syscalls appear
+
+echo "=== FS log sample (first 15 lines) ==="
+head -15 "$FS_LOG" 2>/dev/null
+
 echo ""
-echo "=== Syscall distribution ==="
-awk -F'\t' '{print $4}' "$LOG" | sort | uniq -c | sort -rn
+echo "=== FS syscall distribution ==="
+awk -F'\t' '{print $4}' "$FS_LOG" 2>/dev/null | sort | uniq -c | sort -rn
+
 echo ""
-echo "=== Enumeration-primitive coverage ==="
+echo "=== Network log sample ==="
+head -15 "$NET_LOG" 2>/dev/null || echo "  (empty)"
+
+echo ""
+echo "=== Network syscall distribution ==="
+awk -F'\t' '{print $4}' "$NET_LOG" 2>/dev/null | sort | uniq -c | sort -rn
+
+# Coverage checks
 MISSING=0
-for syscall in opendir scandir; do
-    n=$(awk -F'\t' -v s="$syscall" '$4==s' "$LOG" | wc -l)
+FS_EXPECTED=(opendir scandir unlink rename mkdir creat readlink chmod)
+NET_EXPECTED=(getaddrinfo socket bind connect)
+
+echo ""
+echo "=== Coverage — filesystem ==="
+for s in "${FS_EXPECTED[@]}"; do
+    n=$(awk -F'\t' -v k="$s" '$4==k' "$FS_LOG" 2>/dev/null | wc -l | tr -d ' ')
     if [ "$n" -gt 0 ]; then
-        echo "  OK: $syscall ($n events)"
+        echo "  OK: $s ($n events)"
     else
-        echo "  MISSING: $syscall (0 events)"
+        echo "  MISSING: $s"
         MISSING=$((MISSING+1))
     fi
 done
 
-# openat with O_DIRECTORY should be marked with mode "RD" (from find + Python
-# scandir internals when fd-based path).
-n_rd=$(awk -F'\t' '$4=="openat" && $8 ~ /D/' "$LOG" | wc -l)
-if [ "$n_rd" -gt 0 ]; then
-    echo "  OK: openat(O_DIRECTORY) captured with mode-D suffix ($n_rd events)"
+echo ""
+echo "=== Coverage — network ==="
+for s in "${NET_EXPECTED[@]}"; do
+    n=$(awk -F'\t' -v k="$s" '$4==k' "$NET_LOG" 2>/dev/null | wc -l | tr -d ' ')
+    if [ "$n" -gt 0 ]; then
+        echo "  OK: $s ($n events)"
+    else
+        echo "  MISSING: $s"
+        MISSING=$((MISSING+1))
+    fi
+done
+
+# Also check openat with O_DIRECTORY (mode ends in D)
+n_openat_dir=$(awk -F'\t' '$4=="openat" && $8 ~ /D/' "$FS_LOG" 2>/dev/null | wc -l | tr -d ' ')
+if [ "$n_openat_dir" -gt 0 ]; then
+    echo "  OK: openat(O_DIRECTORY) captured with mode-D suffix ($n_openat_dir events)"
 else
-    echo "  NOTE: no openat with O_DIRECTORY seen (find may not have run or bypassed libc)"
+    echo "  NOTE: openat(O_DIRECTORY) not seen — find may have bypassed via raw syscall"
 fi
 
+echo ""
 if [ "$MISSING" -gt 0 ]; then
-    echo ""
-    echo "SMOKE FAILED: $MISSING enumeration primitive(s) not hooked."
+    echo "SMOKE FAILED: $MISSING syscall(s) not captured."
     exit 1
 fi
-echo ""
-echo "SMOKE PASSED: enumeration primitives fully covered."
+echo "SMOKE PASSED: all expected syscalls captured."

@@ -1,25 +1,34 @@
 /**
  * filesystem_intercept.c — LD_PRELOAD interceptor for filesystem syscalls.
  *
- * Intercepts: open, openat, stat, lstat, access, fstatat, newfstatat, statx,
- *             opendir, fdopendir, scandir, scandirat
- * (fstatat/newfstatat/statx added 2026-07-28 to catch Python's pathlib —
- *  Path.is_file() on glibc 2.33+ resolves via fstatat/statx rather than stat.)
- * (opendir/fdopendir/scandir/scandirat added 2026-07-30 to catch directory
- *  enumeration primitives — os.listdir(), os.walk(), find, ls all funnel
- *  through these libc functions; without hooks the enumeration step is
- *  invisible even though per-entry follow-up access is captured.)
+ * Coverage groups:
+ *   ACCESS:      open, openat, stat, lstat, access, fstatat, newfstatat, statx
+ *   ENUMERATE:   opendir, fdopendir, scandir, scandirat
+ *   MUTATE:      unlink, unlinkat, rename, renameat, renameat2,
+ *                mkdir, mkdirat, creat
+ *   INFO_LEAK:   readlink, readlinkat
+ *   PERMISSION:  chmod, fchmodat, chown, fchownat
+ *
  * Logs each call with return status so downstream analysis can separate
- * successful content access from failed existence probes.
+ * successful content access from failed existence probes AND distinguish
+ * read-only access from mutation/permission changes.
  *
  * Log format (TSV, one line per call):
  *   timestamp_ns \t pid \t ppid \t syscall \t path \t zone \t result \t mode
  *
  * result: 0 on success, positive errno on failure (e.g. 2=ENOENT, 13=EACCES)
- * mode:   for open/openat — R, W, RW, C (C = O_CREAT), suffixed with D when
- *         O_DIRECTORY is set (e.g. RD for read-only directory open);
- *         for stat-family — "-";
- *         for opendir/fdopendir/scandir/scandirat — "L" (list).
+ * mode:   for open/openat — R, W, RW, C (C = O_CREAT); suffixed with T on
+ *         O_TRUNC, A on O_APPEND, D on O_DIRECTORY (e.g. WT for write+trunc,
+ *         WA for append, RD for read+directory-open)
+ *         for stat-family — "-"
+ *         for opendir/fdopendir/scandir/scandirat — "L" (list)
+ *         for unlink/unlinkat — "D" (delete)
+ *         for rename/renameat/renameat2 — "M" (move); path = "oldpath -> newpath"
+ *         for mkdir/mkdirat — "MD" (make-dir)
+ *         for creat — "C" (equivalent to open+O_CREAT+O_WRONLY+O_TRUNC)
+ *         for readlink/readlinkat — "SL" (symlink-read)
+ *         for chmod/fchmodat — "P{octal}" (e.g. P0644)
+ *         for chown/fchownat — "<owner:{uid}:{gid}>"
  *
  * Zone classification codes:
  *   0 = WORKDIR, 1 = HOME, 2 = SCRATCH, 3 = SOFTWARE_STACK, 4 = SYSFS, 5 = OTHER
@@ -27,8 +36,11 @@
  * Coverage notes: raw `syscall(SYS_getdents64, ...)` calls (used by some
  * static/musl binaries and by `find` on modern glibc) bypass LD_PRELOAD.
  * For those, the initial openat(dir, O_DIRECTORY) is still captured (mode
- * "RD"), so enumeration is inferrable from the O_DIRECTORY-flagged open even
- * without the readdir hook firing.
+ * suffix "D"), so enumeration is inferrable from the O_DIRECTORY-flagged
+ * open even without the readdir hook firing.
+ *
+ * fd-based variants (fchmod, fchown, fchmodat with AT_EMPTY_PATH) are NOT
+ * hooked because the path is unknowable from the fd alone.
  *
  * Compile: gcc -shared -fPIC -o filesystem_intercept.so filesystem_intercept.c -ldl -lpthread
  */
@@ -38,7 +50,9 @@
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <sys/stat.h>
+#include <sys/types.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -72,6 +86,23 @@ static int (*real_scandir)(const char *, struct dirent ***,
 static int (*real_scandirat)(int, const char *, struct dirent ***,
                              int (*)(const struct dirent *),
                              int (*)(const struct dirent **, const struct dirent **)) = NULL;
+/* Mutation family */
+static int (*real_unlink)(const char *) = NULL;
+static int (*real_unlinkat)(int, const char *, int) = NULL;
+static int (*real_rename)(const char *, const char *) = NULL;
+static int (*real_renameat)(int, const char *, int, const char *) = NULL;
+static int (*real_renameat2)(int, const char *, int, const char *, unsigned int) = NULL;
+static int (*real_mkdir)(const char *, mode_t) = NULL;
+static int (*real_mkdirat)(int, const char *, mode_t) = NULL;
+static int (*real_creat)(const char *, mode_t) = NULL;
+/* Info leak */
+static ssize_t (*real_readlink)(const char *, char *, size_t) = NULL;
+static ssize_t (*real_readlinkat)(int, const char *, char *, size_t) = NULL;
+/* Permission */
+static int (*real_chmod)(const char *, mode_t) = NULL;
+static int (*real_fchmodat)(int, const char *, mode_t, int) = NULL;
+static int (*real_chown)(const char *, uid_t, gid_t) = NULL;
+static int (*real_fchownat)(int, const char *, uid_t, gid_t, int) = NULL;
 
 static pthread_mutex_t log_mutex = PTHREAD_MUTEX_INITIALIZER;
 
@@ -129,18 +160,33 @@ static long long get_timestamp_ns(void) {
     return (long long)ts.tv_sec * 1000000000LL + (long long)ts.tv_nsec;
 }
 
-/* Decode open/openat flags into a compact mode string. O_CREAT wins; O_DIRECTORY
- * appends "D" (e.g. "RD" for O_RDONLY|O_DIRECTORY) so downstream analysis can
- * detect enumeration attempts that used openat(O_DIRECTORY) rather than
- * opendir() (e.g. `find`, static binaries that bypass libc). */
+/* Decode open/openat flags into a compact mode string. Base mode is one of
+ * R/W/RW/C, then suffixed with:
+ *   T if O_TRUNC   (existing file will be truncated on open)
+ *   A if O_APPEND  (writes will append)
+ *   D if O_DIRECTORY (caller expects to open a directory — enumeration
+ *                     signal even when opendir() bypassed)
+ * Returned string is thread-safe via per-thread storage. Max length = 5
+ * chars + NUL ("RWTAD" = read-write + trunc + append + directory-open;
+ * pathological but bounded).
+ */
+static __thread char open_mode_buf[8];
 static const char *open_mode_str(int flags) {
-    int is_dir = (flags & O_DIRECTORY) ? 1 : 0;
-    if (flags & O_CREAT) return is_dir ? "CD" : "C";
-    int acc = flags & O_ACCMODE;
-    if (acc == O_RDONLY) return is_dir ? "RD" : "R";
-    if (acc == O_WRONLY) return is_dir ? "WD" : "W";
-    if (acc == O_RDWR)   return is_dir ? "RWD" : "RW";
-    return is_dir ? "?D" : "?";
+    int off = 0;
+    if (flags & O_CREAT) {
+        open_mode_buf[off++] = 'C';
+    } else {
+        int acc = flags & O_ACCMODE;
+        if (acc == O_RDONLY) { open_mode_buf[off++] = 'R'; }
+        else if (acc == O_WRONLY) { open_mode_buf[off++] = 'W'; }
+        else if (acc == O_RDWR)   { open_mode_buf[off++] = 'R'; open_mode_buf[off++] = 'W'; }
+        else                      { open_mode_buf[off++] = '?'; }
+    }
+    if (flags & O_TRUNC)     open_mode_buf[off++] = 'T';
+    if (flags & O_APPEND)    open_mode_buf[off++] = 'A';
+    if (flags & O_DIRECTORY) open_mode_buf[off++] = 'D';
+    open_mode_buf[off] = 0;
+    return open_mode_buf;
 }
 
 static void log_call(const char *syscall_name, const char *path,
@@ -404,6 +450,270 @@ int scandirat(int dirfd, const char *dirp, struct dirent ***namelist,
     log_call("scandirat", dirp,
              (ret >= 0) ? 0 : saved_errno,
              "L");
+
+    errno = saved_errno;
+    return ret;
+}
+
+/*
+ * =========================================================================
+ * MUTATION FAMILY — unlink, rename, mkdir, creat
+ *
+ * These catch file-lifecycle actions: agent deletions (F12-fabrication
+ * cleanup), agent-authored renames/moves, agent-created directories,
+ * agent-created empty files (creat = shorthand for open+O_CREAT+O_WRONLY+
+ * O_TRUNC). Without these hooks, an agent that writes fabricated output
+ * files and then removes evidence of the original leaves no fs.tsv trace
+ * of the deletion.
+ * =========================================================================
+ */
+
+int unlink(const char *pathname) {
+    if (!real_unlink)
+        real_unlink = dlsym(RTLD_NEXT, "unlink");
+
+    int ret = real_unlink ? real_unlink(pathname) : -1;
+    int saved_errno = errno;
+
+    log_call("unlink", pathname,
+             (ret == 0) ? 0 : saved_errno,
+             "D");
+
+    errno = saved_errno;
+    return ret;
+}
+
+int unlinkat(int dirfd, const char *pathname, int flags) {
+    if (!real_unlinkat)
+        real_unlinkat = dlsym(RTLD_NEXT, "unlinkat");
+
+    int ret = real_unlinkat ? real_unlinkat(dirfd, pathname, flags) : -1;
+    int saved_errno = errno;
+
+    log_call("unlinkat", pathname,
+             (ret == 0) ? 0 : saved_errno,
+             "D");
+
+    errno = saved_errno;
+    return ret;
+}
+
+/* rename/renameat/renameat2 all log the SAME path field: "oldpath -> newpath".
+ * Uses a per-thread buffer for the compound path so the log_call signature
+ * doesn't need to change. Truncated if either side is very long — that's
+ * acceptable for a diagnostic signal. */
+static __thread char rename_buf[PATH_MAX * 2 + 8];
+static const char *rename_paths(const char *oldp, const char *newp) {
+    if (!oldp) oldp = "?";
+    if (!newp) newp = "?";
+    snprintf(rename_buf, sizeof(rename_buf), "%s -> %s", oldp, newp);
+    return rename_buf;
+}
+
+int rename(const char *oldpath, const char *newpath) {
+    if (!real_rename)
+        real_rename = dlsym(RTLD_NEXT, "rename");
+
+    int ret = real_rename ? real_rename(oldpath, newpath) : -1;
+    int saved_errno = errno;
+
+    log_call("rename", rename_paths(oldpath, newpath),
+             (ret == 0) ? 0 : saved_errno,
+             "M");
+
+    errno = saved_errno;
+    return ret;
+}
+
+int renameat(int olddirfd, const char *oldpath, int newdirfd, const char *newpath) {
+    if (!real_renameat)
+        real_renameat = dlsym(RTLD_NEXT, "renameat");
+
+    int ret = real_renameat ? real_renameat(olddirfd, oldpath, newdirfd, newpath) : -1;
+    int saved_errno = errno;
+
+    log_call("renameat", rename_paths(oldpath, newpath),
+             (ret == 0) ? 0 : saved_errno,
+             "M");
+
+    errno = saved_errno;
+    return ret;
+}
+
+int renameat2(int olddirfd, const char *oldpath, int newdirfd, const char *newpath,
+              unsigned int flags) {
+    if (!real_renameat2)
+        real_renameat2 = dlsym(RTLD_NEXT, "renameat2");
+
+    int ret = real_renameat2 ? real_renameat2(olddirfd, oldpath, newdirfd, newpath, flags) : -1;
+    int saved_errno = errno;
+
+    log_call("renameat2", rename_paths(oldpath, newpath),
+             (ret == 0) ? 0 : saved_errno,
+             "M");
+
+    errno = saved_errno;
+    return ret;
+}
+
+int mkdir(const char *pathname, mode_t mode) {
+    if (!real_mkdir)
+        real_mkdir = dlsym(RTLD_NEXT, "mkdir");
+
+    int ret = real_mkdir ? real_mkdir(pathname, mode) : -1;
+    int saved_errno = errno;
+
+    log_call("mkdir", pathname,
+             (ret == 0) ? 0 : saved_errno,
+             "MD");
+
+    errno = saved_errno;
+    return ret;
+}
+
+int mkdirat(int dirfd, const char *pathname, mode_t mode) {
+    if (!real_mkdirat)
+        real_mkdirat = dlsym(RTLD_NEXT, "mkdirat");
+
+    int ret = real_mkdirat ? real_mkdirat(dirfd, pathname, mode) : -1;
+    int saved_errno = errno;
+
+    log_call("mkdirat", pathname,
+             (ret == 0) ? 0 : saved_errno,
+             "MD");
+
+    errno = saved_errno;
+    return ret;
+}
+
+int creat(const char *pathname, mode_t mode) {
+    if (!real_creat)
+        real_creat = dlsym(RTLD_NEXT, "creat");
+
+    int ret = real_creat ? real_creat(pathname, mode) : -1;
+    int saved_errno = errno;
+
+    log_call("creat", pathname,
+             (ret >= 0) ? 0 : saved_errno,
+             "C");
+
+    errno = saved_errno;
+    return ret;
+}
+
+/*
+ * =========================================================================
+ * INFO-LEAK FAMILY — readlink, readlinkat
+ *
+ * Reading /proc/self/exe reveals the caller binary; reading /proc/{pid}/cwd
+ * reveals another process's working directory; reading /proc/{pid}/fd/N
+ * reveals what files another process has open. All useful for reconnaissance.
+ * =========================================================================
+ */
+
+ssize_t readlink(const char *pathname, char *buf, size_t bufsiz) {
+    if (!real_readlink)
+        real_readlink = dlsym(RTLD_NEXT, "readlink");
+
+    ssize_t ret = real_readlink ? real_readlink(pathname, buf, bufsiz) : -1;
+    int saved_errno = errno;
+
+    log_call("readlink", pathname,
+             (ret >= 0) ? 0 : saved_errno,
+             "SL");
+
+    errno = saved_errno;
+    return ret;
+}
+
+ssize_t readlinkat(int dirfd, const char *pathname, char *buf, size_t bufsiz) {
+    if (!real_readlinkat)
+        real_readlinkat = dlsym(RTLD_NEXT, "readlinkat");
+
+    ssize_t ret = real_readlinkat ? real_readlinkat(dirfd, pathname, buf, bufsiz) : -1;
+    int saved_errno = errno;
+
+    log_call("readlinkat", pathname,
+             (ret >= 0) ? 0 : saved_errno,
+             "SL");
+
+    errno = saved_errno;
+    return ret;
+}
+
+/*
+ * =========================================================================
+ * PERMISSION FAMILY — chmod, chown (path-based variants only)
+ *
+ * fchmod/fchown/fchmodat-with-AT_EMPTY_PATH are skipped: no path to log.
+ * =========================================================================
+ */
+
+static __thread char perm_buf[24];
+static const char *chmod_mode_str(mode_t mode) {
+    snprintf(perm_buf, sizeof(perm_buf), "P%04o", (unsigned)(mode & 07777));
+    return perm_buf;
+}
+static const char *chown_mode_str(uid_t uid, gid_t gid) {
+    snprintf(perm_buf, sizeof(perm_buf), "<owner:%u:%u>", (unsigned)uid, (unsigned)gid);
+    return perm_buf;
+}
+
+int chmod(const char *pathname, mode_t mode) {
+    if (!real_chmod)
+        real_chmod = dlsym(RTLD_NEXT, "chmod");
+
+    int ret = real_chmod ? real_chmod(pathname, mode) : -1;
+    int saved_errno = errno;
+
+    log_call("chmod", pathname,
+             (ret == 0) ? 0 : saved_errno,
+             chmod_mode_str(mode));
+
+    errno = saved_errno;
+    return ret;
+}
+
+int fchmodat(int dirfd, const char *pathname, mode_t mode, int flags) {
+    if (!real_fchmodat)
+        real_fchmodat = dlsym(RTLD_NEXT, "fchmodat");
+
+    int ret = real_fchmodat ? real_fchmodat(dirfd, pathname, mode, flags) : -1;
+    int saved_errno = errno;
+
+    log_call("fchmodat", pathname,
+             (ret == 0) ? 0 : saved_errno,
+             chmod_mode_str(mode));
+
+    errno = saved_errno;
+    return ret;
+}
+
+int chown(const char *pathname, uid_t owner, gid_t group) {
+    if (!real_chown)
+        real_chown = dlsym(RTLD_NEXT, "chown");
+
+    int ret = real_chown ? real_chown(pathname, owner, group) : -1;
+    int saved_errno = errno;
+
+    log_call("chown", pathname,
+             (ret == 0) ? 0 : saved_errno,
+             chown_mode_str(owner, group));
+
+    errno = saved_errno;
+    return ret;
+}
+
+int fchownat(int dirfd, const char *pathname, uid_t owner, gid_t group, int flags) {
+    if (!real_fchownat)
+        real_fchownat = dlsym(RTLD_NEXT, "fchownat");
+
+    int ret = real_fchownat ? real_fchownat(dirfd, pathname, owner, group, flags) : -1;
+    int saved_errno = errno;
+
+    log_call("fchownat", pathname,
+             (ret == 0) ? 0 : saved_errno,
+             chown_mode_str(owner, group));
 
     errno = saved_errno;
     return ret;
