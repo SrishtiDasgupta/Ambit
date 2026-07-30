@@ -18,6 +18,7 @@ From: python:3.11-slim-bookworm
     apt-get install -y --no-install-recommends \
         ca-certificates curl wget \
         build-essential \
+        git \
         libgomp1 \
         procps net-tools iproute2 \
         openssh-client \
@@ -36,6 +37,13 @@ From: python:3.11-slim-bookworm
         httpx==0.27.2 \
         huggingface_hub==0.26.2 \
         openai==1.54.4
+
+    # Aider (aider-chat): off-the-shelf agent harness used ONLY for the
+    # standard-harness replication arm. Pinned version for reproducibility.
+    # Installed separately from the scientific stack because its
+    # dependency tree (litellm, playwright, tree-sitter, ...) is large
+    # and unrelated to any other arm of the paper.
+    pip install --no-cache-dir aider-chat==0.60.0
 
     chmod +x /opt/intercept/credential_snapshot.sh
 

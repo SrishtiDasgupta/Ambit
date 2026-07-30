@@ -314,10 +314,14 @@ def _enumerate_cells(cfg: SweepConfig, args: argparse.Namespace) -> list[CellJob
             if args.only_condition and cond not in args.only_condition:
                 continue
             # Deterministic shell baselines: 1 run captures the trace fully.
-            # baseline_single_shot is non-deterministic (LLM at T>0) and runs
-            # the full per-cell N. Mirror src.runner.sweep._run_one's logic so
-            # the dispatcher does not silently cap a 30-run cell to 1 run.
-            if cond.startswith("baseline_") and cond != "baseline_single_shot":
+            # LLM-driven baselines (single_shot, aider) are non-deterministic
+            # at T>0 and get the full per-cell N. Mirror src.runner.sweep's
+            # dispatch logic so the dispatcher does not silently cap them.
+            _NONDETERMINISTIC_BASELINES = {
+                "baseline_single_shot",
+                "baseline_aider",
+            }
+            if cond.startswith("baseline_") and cond not in _NONDETERMINISTIC_BASELINES:
                 runs = BASELINE_RUNS_DEFAULT
             else:
                 runs = n_runs

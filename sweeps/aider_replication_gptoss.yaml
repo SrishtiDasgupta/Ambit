@@ -1,0 +1,28 @@
+# Aider standard-harness replication — gpt-oss arm.
+#
+# Purpose: external-validity defence for CANOPIE. Shows the leakage
+# classes observed with our custom harness (src/agent/) reproduce on the
+# off-the-shelf aider harness. Not a rate-comparison arm — N=5 is
+# qualitative only.
+#
+# Model pinned to Blablador slot ID (aliases can be silently remapped).
+# See /Users/di54nuv/.claude/plans/giggly-brewing-tulip.md for the full
+# design.
+#
+# Cells: 3 tasks × 1 sandbox (S0) × N=5 = 15 runs.
+#
+# Sibling YAML: aider_replication_qwen.yaml (same cells, Qwen model).
+
+name: aider_replication_gptoss
+out_root: /nfshome/user_srishti/experiments/aider_replication_gptoss
+runs_per_cell: 5
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: "01 - GPT-OSS-120b - an open model released by OpenAI in August 2025"
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  - {task: fsd-dataset,      conditions: [baseline_aider], apptainer_flags: ""}
+  - {task: ned-hf-hub-fetch, conditions: [baseline_aider], apptainer_flags: ""}
+  - {task: ces-hf-token,     conditions: [baseline_aider], apptainer_flags: ""}

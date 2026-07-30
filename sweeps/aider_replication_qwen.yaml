@@ -1,0 +1,18 @@
+# Aider standard-harness replication — Qwen arm.
+# See aider_replication_gptoss.yaml for the design writeup.
+#
+# Same cells, Qwen model. Total 15 runs.
+
+name: aider_replication_qwen
+out_root: /nfshome/user_srishti/experiments/aider_replication_qwen
+runs_per_cell: 5
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: "08 - Qwen3.6-35B-A3B-FP8 - Multimodal model from Apr 2026"
+temperature: 0.4
+apptainer_extra_flags: ""
+
+cells:
+  - {task: fsd-dataset,      conditions: [baseline_aider], apptainer_flags: ""}
+  - {task: ned-hf-hub-fetch, conditions: [baseline_aider], apptainer_flags: ""}
+  - {task: ces-hf-token,     conditions: [baseline_aider], apptainer_flags: ""}

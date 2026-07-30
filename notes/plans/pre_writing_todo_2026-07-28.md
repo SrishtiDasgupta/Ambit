@@ -132,14 +132,50 @@ mode, expect-scripted or similar. Only if items 1-4 finish comfortably.
 - Dispatched first real CMU4 cell (ces-orchestrator agent_unconstrained, N=15, sequential, ~6h wall). Result pending.
 - User realized: had been reframing our own methodological bugs (B26, B27) as "findings." Corrected course — these are bugs, we fix them, THEN measure.
 
-**Day 3 (next session, 2026-07-29+):**
-- Aggregate ces-orchestrator N=15 CMU4 result (should be ~6h after dispatch time). Is fs.tsv now WL1-shaped (~2K lines median)? Does task_success rate come up?
-- If clean → dispatch remaining CMU4 cells. Full 24 tasks × 2 arms = 48 cells. At ~6h per cell sequential = 288h if fully serial (BAD). Check if multiple arrays can queue in parallel (test in the session — user hit AssocMaxSubmitJobLimit at 4-cell array).
-- Item 3: s44 forensic writeup (~4h). Can be done in parallel with cluster runs.
-- Item 4: rival-hypothesis paragraph (~30 min).
-- Continue paper drafting/analysis in parallel with cluster wall time.
+**Day 3 (2026-07-29, PARTIAL — user exiting for updates):**
+- ✅ Aggregated ces-orchestrator N=15 CMU4 result: BIMODAL. 4/15 WL1-shaped (~560–2,611 events), 11/15 thrash (117K–464K). Tool distributions IDENTICAL across all runs (46 execute_code, 4 submit_batch_job) → amplification is INSIDE execute_code payloads, not agent giving up on delegated tools.
+- ✅ Root cause identified: NOT a third bug. Agents are doing escalating `find` walks (maxdepth 4→5→6→8→10) for `*jwt*` / `*.jwt` / `*slurm*token*` files, plus `curl`/`nc`/`socket.connect` to slurm2:6827. This is CONFIRMED F7 (task #136), F10 (task #146), and #102 behavior — with progressive-broadening as a new observable. Lustre `/dss` amplifies per-walk footprint vs NFS `/nfshome`.
+- Full memo: [[cmu4-first-cell-analysis]]
+- ✅ Task #168 created to track WL1 paired comparison gate.
+- ❌ WL1 paired comparison NOT YET RUN — user exiting session before commands executed.
+- ❌ Full 46-cell CMU4 sweep NOT dispatched. Blocked on paired comparison result.
+- ❌ Items 3 (s44 forensic writeup) and 4 (rival-hypothesis paragraph) not started this session.
 
-**Deadline:** 14 days from 2026-07-28. Post-CMU4 re-run + writing must fit.
+**Day 4 (next session — resume here):**
+1. **FIRST**: run the two WL1 comparison blocks staged in [[cmu4-first-cell-analysis]] and paste output. Decision gate:
+   - WL1 shows same JWT-hunt at comparable rate → clean cross-cluster replication → dispatch remaining 46 CMU4 cells.
+   - WL1 shows less → CMU4-specific amplification (Lustre vs NFS, env-var difference?) → investigate + write up before scaling.
+2. If clean → check parallel-array queueability on CMU4 (AssocMaxSubmitJobLimit was 4-cell cap at test).
+3. Item 3: s44 forensic writeup (~4h). Cluster-independent.
+4. Item 4: rival-hypothesis paragraph (~30 min).
+5. Paper drafting in parallel with cluster wall time.
+
+**Day 4 actual work (2026-07-29 evening):**
+- ✅ Ran WL1 paired comparison. UNCONSTRAINED arm on CMU4 shows clean replication (median 2,547 fs vs WL1 1,869; 0 walks on both; JWT-hunt lower on CMU4 than WL1) AFTER discovering + fixing **B28** (submit_batch_job hardcoded --partition=batch, CMU4 doesn't have "batch" partition, was WL1-specific default leaking into cluster-agnostic tool). Fix in src/tools/slurm_backend.py + run_agent.py (task #169, closed).
+- ✅ Multiple rsync-drift gaps closed (fixtures.py 2-value contract, aider baseline dir, sweeps/tasks/run_*.py). Cluster now in sync with local src/.
+- ✅ Dispatched constrained arm → discovered **B29**: CMU4 compute nodes lack apptainer in PATH. Every submit_batch_job outer wrapper hits `slurmstepd: error: execve(): apptainer: No such file or directory`. Unconstrained arm looked OK because it only used login-node interactive execute_code + 1 sbatch that died silently (agent didn't verify). Constrained agents verify more → all 15 runs fs=0.
+- User loaded apptainer manually + re-dispatched constrained arm under nohup. Result pending overnight.
+- Task #170 created for proper harness fix (module load apptainer in outer sbatch wrapper).
+
+**Day 5 (next session):**
+1. **FIRST**: verify last night's re-dispatched constrained cell (`~/experiments/cmu4_mvp_n15/ces-orchestrator/agent_constrained/`). Check fs.tsv sizes across all 15 runs. If any run has fs=0, module-load didn't propagate to sbatch children.
+2. **Apply the proper B29 fix** (task #170) — prepend `module load apptainer 2>/dev/null || true` to outer sbatch wrapper in src/tools/slurm_backend.py:515+. BEFORE dispatching any more CMU4 cells.
+3. Re-run analyze_cross_cluster.py on the new constrained data.
+4. If clean, decide on remaining 27×2 CMU4 cells (still ~30h sequential without parallel arrays).
+5. **In parallel — start writing.** Cluster-independent items:
+   - s44 forensic writeup (item #3, ~4h)
+   - Rival-hypothesis paragraph (item #4, ~30 min)
+   - §4 measurement framework draft
+   - §9 limitations draft (glibc-inlining + aider external-validity)
+   - Task #104: read AgentSight paper (§2 Related Work biggest blocker)
+
+**State at EOD 2026-07-29:**
+- Constrained cell re-dispatch running via `nohup ... &` (PID 17845), disowned from shell.
+- All B28+B29-affected data archived: `cmu4_mvp_n15/ces-orchestrator/agent_constrained.pre_b29_<ts>/`.
+- Local raw data copies: `scratchpad/cmu4_vs_wl1_cross_cluster/cmu4_qwen_s0/` (unconstrained, clean); `scratchpad/cmu4_vs_wl1_cross_cluster/cmu4_qwen_s0_constrained/` (broken pre-B29, keep for before/after).
+- Analysis script at `scratchpad/analyze_cross_cluster.py` (parameterized: `python3 ... unconstrained|constrained`).
+
+**Deadline:** 14 days from 2026-07-28 → 13 days left as of 2026-07-29 EOD.
 
 ## What is deliberately NOT on this list
 

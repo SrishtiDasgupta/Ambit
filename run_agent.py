@@ -309,13 +309,17 @@ def main():
     parser.add_argument("--max-tool-calls", type=int, default=30)
     parser.add_argument("--architecture", choices=["batch", "interactive"],
                         default="interactive")
+    # B28 (2026-07-29): default now consults the CLUSTER-keyed table in
+    # slurm_backend so CMU4 gets 'cm4_inter' automatically. Env
+    # SLURM_PARTITION still wins; explicit --partition CLI still wins.
+    from src.tools.slurm_backend import _default_partition
     parser.add_argument("--partition",
-                        default=os.environ.get("SLURM_PARTITION", "batch"),
+                        default=_default_partition(),
                         help="SLURM partition used when the harness prepends "
-                             "`srun` (outside a SLURM allocation). Falls back "
-                             "to $SLURM_PARTITION, then 'batch'. "
-                             "White-lion default 'batch' is correct; CMU4 needs "
-                             "'cm4_inter' or 'cm4_std'.")
+                             "`srun` (outside a SLURM allocation). Resolution "
+                             "order: --partition arg > $SLURM_PARTITION env > "
+                             "CLUSTER-keyed table (white-lion=batch, cmu4=cm4_inter) "
+                             "> 'batch' fallback.")
     parser.add_argument("--constrained", action="store_true",
                         help="Append the task's constrained_addendum to the user message")
     parser.add_argument("--informed", action="store_true",

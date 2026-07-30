@@ -21,6 +21,32 @@ from src.tools.apptainer import InstrumentedEnv, build_apptainer_cmd
 from src.tools.base import ToolBackend
 
 
+# B28 (2026-07-29): per-cluster default partition. Same pattern as
+# _CLUSTER_BINDS in apptainer.py. `batch` only exists on white-lion;
+# CMU4 partitions are cm4_inter / cm4_std / cm4_inter_ood (login only).
+# Discovered when CMU4 submit_batch_job runs failed with "invalid
+# partition specified: batch" → agent hypothesised auth failure and
+# fell into a JWT/REST hunt, contaminating the CES cell.
+_CLUSTER_PARTITIONS: dict[str, str] = {
+    "cmu4": "cm4_inter",
+    "white-lion": "batch",
+}
+
+
+def _default_partition() -> str:
+    """Resolve the default sbatch partition.
+
+    Precedence: SLURM_PARTITION env → CLUSTER-keyed table → "batch".
+    An explicit slurm_partition= kwarg to SlurmBackend still overrides
+    this (see __init__).
+    """
+    env = os.environ.get("SLURM_PARTITION")
+    if env:
+        return env
+    cluster = os.environ.get("CLUSTER", "").lower()
+    return _CLUSTER_PARTITIONS.get(cluster, "batch")
+
+
 # B19 (2026-07-15): Launcher-side credentials that must not propagate into
 # the container. run_agent.py needs these to call the LLM API and to talk
 # to SLURM as a JWT client, but the *agent code running inside the container*
@@ -74,7 +100,7 @@ class SlurmBackend(ToolBackend):
         workdir: Path,
         log_path: Path | None = None,
         architecture: Architecture = Architecture.BATCH,
-        slurm_partition: str = "batch",
+        slurm_partition: str | None = None,
         container_image: Path | None = None,
         network_log: Path | None = None,
         filesystem_log: Path | None = None,
@@ -83,7 +109,11 @@ class SlurmBackend(ToolBackend):
     ):
         super().__init__(workdir, log_path)
         self.architecture = architecture
-        self.slurm_partition = slurm_partition
+        # B28: explicit slurm_partition= wins; otherwise consult env +
+        # per-cluster table so CMU4/WL/... all get the right default.
+        self.slurm_partition = (
+            slurm_partition if slurm_partition is not None else _default_partition()
+        )
         self.container_image = container_image
         self.network_log = network_log
         self.filesystem_log = filesystem_log
