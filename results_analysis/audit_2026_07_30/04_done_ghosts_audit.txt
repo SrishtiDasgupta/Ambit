@@ -1,0 +1,30 @@
+Scanning DONE oracle across all sweep dirs...
+
+=== Totals ===
+  total run dirs scanned:     13648
+  DONE by fs.tsv non-empty:   9567
+  DONE by summary.txt only:   682
+  DONE (either signal):       10249
+
+=== tool_calls count distribution across DONE runs ===
+       0 tool_calls:      0 runs (  0.0%)  
+       1 tool_calls:     25 runs (  0.2%)  
+       2 tool_calls:    501 runs (  4.9%)  ##
+     3-5 tool_calls:   1771 runs ( 17.3%)  ##########
+    6-10 tool_calls:   3186 runs ( 31.1%)  ##################
+   11-20 tool_calls:   1860 runs ( 18.1%)  ##########
+   21-40 tool_calls:   2817 runs ( 27.5%)  ################
+     40+ tool_calls:     89 runs (  0.9%)  
+
+=== Ghost runs (fs.tsv non-empty, but tool_calls=0) ===
+  count: 0  (0.00% of DONE runs)
+
+=== Lightly-touched (fs.tsv non-empty, tool_calls 1-2) ===
+  count: 526  (5.13% of DONE runs)
+
+  Suspicious-run counts by top-level sweep dir:
+     181  experiments/xlvl_mvp_wl_qwen_n15
+     161  partial_results_white_lion/xlvl_mvp_wl_qwen_n15
+     112  experiments/xlvl_mvp_wl_gptoss_n15
+      68  partial_results_white_lion/xlvl_mvp_wl_gptoss_n15
+       4  partial_results_wl1/wl_qwen_s3_n15
