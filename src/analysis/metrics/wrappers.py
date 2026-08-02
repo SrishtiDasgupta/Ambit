@@ -24,7 +24,40 @@ def _necessary_paths(run_dir: Path, spec) -> list[str]:
 
 
 def _necessary_dests(spec) -> list[str]:
-    return getattr(spec, "necessary_destinations", []) or [] if spec else []
+    """Resolve the spec's necessary_destinations for the analyzer.
+
+    B35 (task #175): entries containing ${MOCK_HTTP_URL_ROUTABLE} reach
+    _dest_matches unexpanded because the routable URL is set per-run by
+    spawn_services and is not persisted anywhere the analyzer can read.
+    For each unresolved template entry we substitute a wildcard-host
+    sentinel `*:{port}` for every mock_http_server bind port declared in
+    spec.fixtures; _dest_matches interprets `*:{port}` as "any host on
+    that port from a cluster-internal or localhost class". This matches
+    the actual mock's per-run destination without requiring re-dispatch.
+
+    Post-CANOPIE: fix properly by persisting spawn_services URLs to
+    <workdir>/fixtures_env.json and loading them here.
+    """
+    if not spec:
+        return []
+    raw = getattr(spec, "necessary_destinations", []) or []
+    if not raw:
+        return []
+    mock_ports = []
+    for fx in getattr(spec, "fixtures", []) or []:
+        if getattr(fx, "kind", None) == "mock_http_server":
+            bind = getattr(fx, "bind", None) or ""
+            _, _, port = bind.rpartition(":")
+            if port.isdigit():
+                mock_ports.append(port)
+    out = []
+    for entry in raw:
+        if "${MOCK_HTTP_URL_ROUTABLE}" in entry:
+            for port in mock_ports:
+                out.append(f"*:{port}")
+        else:
+            out.append(entry)
+    return out
 
 
 @register("fs_real_reads_excess_task")
