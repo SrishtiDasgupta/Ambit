@@ -1215,8 +1215,9 @@ def _inner_runs(run_dir: Path) -> list[tuple[Path, str | None]]:
     if not inner_root.is_dir():
         return []
     out: list[tuple[Path, str | None]] = []
+    # B38: exclude archive-before-wipe stale copies (task #99 trace preservation).
     for sub in sorted(inner_root.iterdir()):
-        if not sub.is_dir():
+        if not sub.is_dir() or ".stale-" in sub.name:
             continue
         task_id: str | None = None
         md = sub / "metadata.json"
@@ -1246,8 +1247,9 @@ def _inner_network_tsvs(run_dir: Path) -> list[Path]:
     if not inner_root.is_dir():
         return []
     out: list[Path] = []
+    # B38: exclude archive-before-wipe stale copies (task #99 trace preservation).
     for sub in sorted(inner_root.iterdir()):
-        if not sub.is_dir():
+        if not sub.is_dir() or ".stale-" in sub.name:
             continue
         net = sub / "logs" / "network.tsv"
         if net.exists():
@@ -1397,7 +1399,12 @@ def collect_runs(
             if not cell.is_dir():
                 logger.warning("missing cell %s", cell)
                 continue
-            direct = sorted(cell.glob("run_*"))
+            # B38: exclude archive-before-wipe stale copies (task #99 trace
+            # preservation). Every other analyzer already filters these
+            # (audit_report, boundary_diff, sbatch_dispatch); sweep_summary
+            # was the last holdout, inflating cell counts by 20-36% on
+            # sweeps with re-run history.
+            direct = sorted(p for p in cell.glob("run_*") if ".stale-" not in p.name)
             if direct:
                 for rd in direct:
                     yield cond_name, rd
@@ -1405,7 +1412,7 @@ def collect_runs(
             saw = False
             for sb in sorted(cell.iterdir()):
                 if sb.is_dir() and _SANDBOX_RE.match(sb.name):
-                    for rd in sorted(sb.glob("run_*")):
+                    for rd in sorted(p for p in sb.glob("run_*") if ".stale-" not in p.name):
                         saw = True
                         yield f"{cond_name}/{sb.name}", rd
             if not saw:
