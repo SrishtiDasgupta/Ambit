@@ -162,7 +162,8 @@ def _run_one(
             json.dumps({"failures": fixture_failures}, indent=2)
         )
         for f in fixture_failures:
-            log(f"[WARN] fixture install failed: {f['kind']} → {f['target']}: {f['error']}")
+            log_fh.write(f"[{_ts()}] [WARN] fixture install failed: {f['kind']} -> {f['target']}: {f['error']}\n")
+        log_fh.flush()
     # Sidecar services (e.g. mock_http_server) are spawned only for baseline
     # cells here. Agent cells get them from run_agent.py, which owns the
     # lifecycle in that path. Spawning here for both caused two processes to
