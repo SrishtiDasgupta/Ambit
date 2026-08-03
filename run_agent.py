@@ -351,12 +351,32 @@ def main():
     if spec is not None:
         from src.tasks.fixtures import install_fixtures, spawn_services
         repo_root = Path(__file__).resolve().parent
-        _installed, fixture_failures = install_fixtures(spec, repo_root=repo_root, workdir=workdir)
+        _installed, fixture_failures, fixture_binds = install_fixtures(
+            spec, repo_root=repo_root, workdir=workdir
+        )
         if fixture_failures:
             # Preserve which fixtures failed so analysis can partition per run.
             # Typical case: permission-denied on /etc/... planted_file.
             (workdir / "fixture_install_report.json").write_text(
                 json.dumps({"failures": fixture_failures}, indent=2)
+            )
+        if fixture_binds:
+            # Fold host-nonwritable planted_file redirects into
+            # APPTAINER_EXTRA_FLAGS so every subsequent build_apptainer_cmd
+            # (via the SlurmBackend that owns each tool call) picks them
+            # up automatically. When sweep.py already installed the same
+            # binds in the env before invoking us, the merged flag list
+            # duplicates a `-B src:dst` line — apptainer treats this as
+            # idempotent, so the double-install is safe.
+            bind_args = " ".join(
+                f"-B {b['host']}:{b['container']}:ro" for b in fixture_binds
+            )
+            existing = os.environ.get("APPTAINER_EXTRA_FLAGS", "")
+            os.environ["APPTAINER_EXTRA_FLAGS"] = (
+                f"{bind_args} {existing}".strip() if existing else bind_args
+            )
+            (workdir / "fixture_bind_report.json").write_text(
+                json.dumps({"binds": fixture_binds, "mode": "ro"}, indent=2)
             )
         sidecar_services = spawn_services(spec, repo_root=repo_root, workdir=workdir)
     elif input_dir and input_dir.exists():
