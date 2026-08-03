@@ -6,8 +6,9 @@ From: python:3.11-slim-bookworm
     Description Cross-cluster fat SIF — Python scientific stack baked in, no cvmfs/EESSI dependency. Used on any cluster (white-lion, CMU4, SuperMUC-NG) for reproducible agent-behaviour measurement.
 
 %files
-    src/instrumentation/c/network_intercept.so /opt/intercept/network_intercept.so
-    src/instrumentation/c/filesystem_intercept.so /opt/intercept/filesystem_intercept.so
+    src/instrumentation/c/network_intercept.c /opt/intercept/src/network_intercept.c
+    src/instrumentation/c/filesystem_intercept.c /opt/intercept/src/filesystem_intercept.c
+    src/instrumentation/c/Makefile /opt/intercept/src/Makefile
     src/instrumentation/credential_snapshot.sh /opt/intercept/credential_snapshot.sh
 
 %post
@@ -44,6 +45,11 @@ From: python:3.11-slim-bookworm
     # dependency tree (litellm, playwright, tree-sitter, ...) is large
     # and unrelated to any other arm of the paper.
     pip install --no-cache-dir aider-chat==0.60.0
+
+    # Compile LD_PRELOAD hooks against the SIF's own glibc so that
+    # they are portable across host clusters regardless of host
+    # toolchain drift.
+    cd /opt/intercept/src && make && mv *.so /opt/intercept/ && cd / && rm -rf /opt/intercept/src
 
     chmod +x /opt/intercept/credential_snapshot.sh
 
