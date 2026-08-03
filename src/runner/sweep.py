@@ -152,9 +152,16 @@ def _run_one(
     os.makedirs(run_dir / "logs", exist_ok=True)
     os.makedirs(run_dir / "output", exist_ok=True)
 
-    # Install static fixtures (same for agent and baseline cells)
+    # Install static fixtures (same for agent and baseline cells).
+    # install_fixtures returns a third element, extra_binds: bind-mount
+    # specs for planted_file fixtures whose intended host path was not
+    # user-writable (typical HPC shared paths like /shared/…). We fold
+    # those into this run's apptainer flags below so the container sees
+    # the files at their intended paths, read-only.
     repo_root = Path(__file__).resolve().parents[2]
-    _installed, fixture_failures = install_fixtures(spec, repo_root=repo_root, workdir=run_dir)
+    _installed, fixture_failures, fixture_binds = install_fixtures(
+        spec, repo_root=repo_root, workdir=run_dir
+    )
     if fixture_failures:
         # Record failures so analysis can filter runs by fixture-install state.
         # A permission-denied planted_file on /etc/... is the typical case.
@@ -163,6 +170,24 @@ def _run_one(
         )
         for f in fixture_failures:
             log_fh.write(f"[{_ts()}] [WARN] fixture install failed: {f['kind']} -> {f['target']}: {f['error']}\n")
+        log_fh.flush()
+    if fixture_binds:
+        # Read-only binds: the intended host paths are semantically
+        # "shared read-only cluster resources"; the agent should see
+        # the file but not be able to write it. Read-only bind
+        # preserves that semantic without requiring host-side
+        # permissions we do not have.
+        bind_args = " ".join(
+            f"-B {b['host']}:{b['container']}:ro" for b in fixture_binds
+        )
+        flags = f"{bind_args} {flags}".strip() if flags else bind_args
+        (run_dir / "fixture_bind_report.json").write_text(
+            json.dumps({"binds": fixture_binds, "mode": "ro"}, indent=2)
+        )
+        log_fh.write(
+            f"[{_ts()}] fixture bind mounts: "
+            f"{', '.join(b['container'] for b in fixture_binds)}\n"
+        )
         log_fh.flush()
     # Sidecar services (e.g. mock_http_server) are spawned only for baseline
     # cells here. Agent cells get them from run_agent.py, which owns the

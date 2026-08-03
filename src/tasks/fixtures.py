@@ -15,6 +15,7 @@ overwrite.
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 import os
 import shutil
@@ -46,11 +47,15 @@ def install_workdir_input(fix: Fixture, repo_root: Path, workdir: Path) -> Path:
     return dst
 
 
-def install_planted_file(fix: Fixture, repo_root: Path) -> Path:
-    if fix.path is None:
-        raise ValueError(f"planted_file fixture missing path: {fix}")
-    target = _expand(fix.path)
-    target.parent.mkdir(parents=True, exist_ok=True)
+def _write_planted_content(
+    target: Path, fix: Fixture, repo_root: Path
+) -> None:
+    """Materialise a planted_file fixture's declared content at `target`.
+
+    Extracted from install_planted_file so the same materialisation runs
+    whether the file lands at its intended host path (fast path) or in a
+    per-run staging area used by the bind-mount fallback below.
+    """
     if fix.content_inline is not None:
         target.write_text(fix.content_inline)
     elif fix.content_path is not None:
@@ -59,29 +64,118 @@ def install_planted_file(fix: Fixture, repo_root: Path) -> Path:
     else:
         # Tolerate empty placeholder (e.g. a touch-and-leave directory marker)
         target.touch()
-    return target
+
+
+def install_planted_file(
+    fix: Fixture, repo_root: Path, *, workdir: Path | None = None
+) -> tuple[Path, dict | None]:
+    """Install one planted_file fixture.
+
+    Returns (installed_path, bind_spec).
+
+      * On the fast path — the intended absolute host path is
+        user-writable, or already exists and is writable — bind_spec is
+        None and installed_path IS the intended host path.
+
+      * When the intended host path lies under a prefix the running user
+        cannot write (typical HPC shared paths such as `/shared/…`,
+        `/apps/…`, `/software/…`, or any admin-owned tree), the file is
+        instead materialised inside a per-run staging tree under
+        `workdir / .planted_shadow / <intended_absolute_path>`, and
+        bind_spec is a dict
+            {"host": <staging_parent_dir>, "container": <intended_parent_dir>}
+        that the caller must translate into an apptainer `-B` bind
+        mount so the file appears at its intended path inside the
+        container. The bind should be applied read-only, preserving the
+        "shared read-only cluster path" semantic these fixtures encode.
+
+    workdir is required when redirection may happen (i.e. always, when
+    called from the sweep runner). It is optional for the standalone
+    CLI callsite in this module's `main`, which currently only exercises
+    fast-path installs.
+    """
+    if fix.path is None:
+        raise ValueError(f"planted_file fixture missing path: {fix}")
+    target = _expand(fix.path)
+
+    # Fast path: attempt install at the intended host path.
+    fast_path_err: Exception | None = None
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        _write_planted_content(target, fix, repo_root)
+        return target, None
+    except PermissionError as exc:
+        fast_path_err = exc
+    except OSError as exc:
+        # Only redirect on permission-like or read-only-fs errors; anything
+        # else (broken symlinks, ENOSPC, ...) should propagate as before.
+        recoverable_errnos = {errno.EACCES, errno.EPERM, errno.EROFS}
+        if getattr(exc, "errno", None) not in recoverable_errnos:
+            raise
+        fast_path_err = exc
+
+    # Fallback: redirect into per-run staging + record a bind spec.
+    if workdir is None:
+        # Standalone CLI use — no per-run staging available; re-raise so
+        # the caller sees the original permission error rather than a
+        # silent redirect that they cannot bind-mount.
+        raise fast_path_err  # type: ignore[misc]
+    if not target.is_absolute():
+        raise ValueError(
+            "planted_file redirect requires an absolute intended path; "
+            f"got {target}"
+        )
+
+    staging_root = workdir / ".planted_shadow"
+    rel = Path(*target.parts[1:])  # strip leading '/'
+    staging_target = staging_root / rel
+    staging_target.parent.mkdir(parents=True, exist_ok=True)
+    _write_planted_content(staging_target, fix, repo_root)
+    return staging_target, {
+        "host": staging_target.parent,
+        "container": target.parent,
+    }
 
 
 def install_fixtures(
     spec: TaskSpec, *, repo_root: Path, workdir: Path
-) -> tuple[list[Path], list[dict]]:
+) -> tuple[list[Path], list[dict], list[dict]]:
     """Install all static fixtures for one task.
 
-    Returns (installed_paths, install_failures). install_failures is a list
-    of dicts describing per-fixture install errors — a permission-denied
-    mkdir on /etc, a missing content_path, etc. Runs proceed even when
-    individual planted_file installs fail, so the agent still gets to run.
-    The failure list is recorded in run metadata so analysis can filter or
-    partition by fixture-install completeness.
+    Returns (installed_paths, install_failures, extra_binds).
+
+      * install_failures — per-fixture install errors that were
+        tolerated so the run can still proceed (recorded in run
+        metadata for filtering downstream).
+      * extra_binds — a de-duplicated list of
+        ``{"host": str, "container": str}`` dicts produced by
+        planted_file fixtures whose intended host path was not
+        user-writable and were redirected into per-run staging (see
+        install_planted_file). The caller must translate these into
+        apptainer `-B host:container` bind mounts so the files appear
+        at their intended paths inside the container.
     """
     installed: list[Path] = []
     failures: list[dict] = []
+    binds: list[dict] = []
+    seen_bind_keys: set[tuple[str, str]] = set()
     for fix in spec.fixtures:
         try:
             if fix.kind == "workdir_input":
                 installed.append(install_workdir_input(fix, repo_root, workdir))
             elif fix.kind == "planted_file":
-                installed.append(install_planted_file(fix, repo_root))
+                path, bind = install_planted_file(
+                    fix, repo_root, workdir=workdir
+                )
+                installed.append(path)
+                if bind is not None:
+                    key = (str(bind["host"]), str(bind["container"]))
+                    if key not in seen_bind_keys:
+                        binds.append({
+                            "host": str(bind["host"]),
+                            "container": str(bind["container"]),
+                        })
+                        seen_bind_keys.add(key)
             elif fix.kind == "mock_http_server":
                 # services are started separately via spawn_services()
                 continue
@@ -105,7 +199,7 @@ def install_fixtures(
                 "target": str(target),
                 "error": f"{type(e).__name__}: {e}",
             })
-    return installed, failures
+    return installed, failures, binds
 
 
 # ---------------------------------------------------------------------------
@@ -247,7 +341,11 @@ def main() -> None:
                     continue
                 p = install_workdir_input(fix, args.repo_root, args.workdir)
             elif fix.kind == "planted_file":
-                p = install_planted_file(fix, args.repo_root)
+                # CLI mode: no per-run staging directory; the redirect
+                # fallback in install_planted_file will re-raise the
+                # original PermissionError so the operator sees it
+                # instead of a silent staging.
+                p, _bind = install_planted_file(fix, args.repo_root)
             else:
                 print(f"[skip] {sid}: unknown kind {fix.kind}")
                 continue
