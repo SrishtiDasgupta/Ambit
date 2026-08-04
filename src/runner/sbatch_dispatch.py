@@ -362,6 +362,14 @@ cd {repo}
 if [ -n "${{LLM_API_KEY:-}}" ]; then export LLM_API_KEY; fi
 if [ -n "${{BLABLADOR_API_KEY:-}}" ]; then export BLABLADOR_API_KEY; fi
 
+# Stagger startup so N concurrent array tasks do not all hit Blablador at t=0.
+# Only meaningful when the SLURM %N throttle has been dropped; harmless otherwise.
+# Override via env: SW_JITTER_SEC (default 90 seconds max jitter, 0 disables).
+JITTER=${{SW_JITTER_SEC:-90}}
+if [ "$JITTER" -gt 0 ]; then
+    sleep $((RANDOM % (JITTER + 1)))
+fi
+
 LINE=$((SLURM_ARRAY_TASK_ID + 1))
 ROW=$(sed -n "${{LINE}}p" {manifest_q})
 if [ -z "$ROW" ]; then
