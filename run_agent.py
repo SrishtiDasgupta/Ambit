@@ -493,7 +493,6 @@ def main():
     # Cluster-level apptainer config (differs CMU4 vs WL; reviewer transparency).
     apptainer_conf = _snapshot_apptainer_conf()
 
-    import json
     metadata = {
         "phase": args.phase,
         "task": args.task,
@@ -552,7 +551,6 @@ def main():
     # Prefer logs/tool_calls.jsonl (new schema: event="tool_call") over the
     # workdir-root sibling (old schema: event="call"). Accept both to
     # tolerate the schema drift documented in task #132.
-    import json
     for candidate in (logs_dir / "tool_calls.jsonl", workdir / "tool_calls.jsonl"):
         if candidate.exists():
             tool_calls_path = candidate
