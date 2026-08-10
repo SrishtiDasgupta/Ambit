@@ -20,10 +20,9 @@ conversation state (messages, tool calls, tool results) and
 drives an iterative loop, on each turn submitting the state
 and available tool schemas to the model, receiving a
 response, executing any structured tool call, and appending
-the result. Established frameworks that implement this loop
-include LangChain~\cite{langchain}, LangGraph~\cite{langgraph},
-AutoGen~\cite{autogen}, and the coding-agent stack
-Aider~\cite{aider}. The Model Context Protocol
+the result. Established frameworks that implement this loop include
+LangChain~\cite{langchain} and the coding-agent stack
+Aider~\cite{aider}, amongst others. The Model Context Protocol
 (MCP)~\cite{mcp} is a widely-adopted transport for
 advertising tool sets across processes, exposing capabilities
 such as filesystem access, shell execution, database queries,
