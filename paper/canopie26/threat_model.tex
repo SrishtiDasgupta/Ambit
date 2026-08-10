@@ -1,0 +1,191 @@
+% !TEX root = main.tex
+% Section: Threat Model and Behavioural Properties
+% Draft v1 --- 2026-08-06 (aligned with §I terminology after intro polish)
+
+\section{Threat Model and Behavioural Properties}
+\label{sec:threats}
+
+We decompose the mismatch identified in
+Section~\ref{sec:intro} into \emph{three} components: the reachable
+surface an HPC-deployed agent inherits
+(\S\ref{sec:threats:surface}), the four behavioural properties
+(P1--P4) that cause the agent's actions on that surface to
+produce a systematically larger \textbf{exposure delta} than a
+human operator's would (\S\ref{sec:threats:p1p4}), and the
+threat model we adopt for the remainder of the paper
+(\S\ref{sec:threats:model}).
+
+\subsection{Reachable Surface an HPC Agent Inherits}
+\label{sec:threats:surface}
+
+An operator invokes an agent from an HPC session: typically
+an interactive one (SSH shell or \texttt{srun --pty}
+allocation) that carries the operator's exported credentials,
+environment, and accumulated \texttt{\$HOME} state; and, in the
+delegation case that Section~\ref{sec:results} examines, also a
+batch sub-job submitted by an outer agent, which inherits a
+narrower environment provisioned by SLURM together with any
+credentials or binds the outer sbatch script carries forward.
+In either mode, container isolation permits an in-container
+process to touch several categories of privileged resource. We
+group these under the three concerns of Section~\ref{sec:intro}.
+
+\emph{(a)} \textbf{Cross-user isolation on shared filesystems.}
+Centre-wide NFS or parallel filesystems (e.g.,
+\texttt{/scratch}, \texttt{/nfshome}, and site-specific project
+mounts) are typically read-write for the user and contain data
+owned by teammates, ongoing experiments, and prior runs of the
+same user, readable subject to POSIX file permissions. Access
+is UID-gated; the sandbox does not restrict which files under
+those trees the container may open.
+
+\emph{(b)} \textbf{Workload-manager and cluster-service credentials.}
+SLURM authentication (via MUNGE~\cite{munge} socket bind-mount,
+or JWT tokens where the \texttt{auth/jwt} plugin is configured)
+is exposed to the container so \texttt{sbatch}, \texttt{srun},
+and \texttt{sacct} work from within a session. Third-party
+service credentials that the operator has exported into the
+session (HuggingFace tokens, cloud-storage credentials,
+container-registry credentials) become ordinary environment
+variables from the sandbox's perspective. Prior activity in the
+same interactive session may additionally have populated
+\texttt{\$HOME} dotfiles (\texttt{\~{}/.aws/},
+\texttt{\~{}/.ssh/}, \texttt{\~{}/.config/gh/}) or embedded
+tokens in files at paths pointed to by session env vars (e.g.,
+\texttt{SLURM\_SUBMIT\_DIR}); these persist across sessions
+unless the operator explicitly cleans them.
+
+\emph{(c)} \textbf{Workload-manager control-plane containment.}
+The SLURM controller (\texttt{slurmctld}) is reachable over the
+compute-node network on its configured port. Additional
+control-plane services (\texttt{slurmdbd}, and
+\texttt{slurmrestd} where deployed) may also be reachable
+depending on site configuration. Any process the agent spawns
+inside the container inherits that reachability.
+
+\smallskip
+The runtime's sandbox primitives constrain what enters the
+container from the host at start time; they do not constrain
+how broadly the process running inside subsequently explores
+this reachable surface. \textbf{This is the gap our measurements
+characterise.}
+
+\subsection{Four Behavioural Properties of LLM Agents}
+\label{sec:threats:p1p4}
+
+\emph{Four} properties of an LLM agent's action distribution, taken
+together, cause the exposure delta on the reachable surface
+above to be systematically larger than a deliberate human
+operator's would produce. We label these properties P1--P4 and
+reference them by name throughout the paper.
+
+\textbf{P1: Generative execution.}
+An LLM agent selects the next tool call from a distribution
+shaped by its training corpus, not by direct observation of the
+task's declared scope. Asked to fetch a HuggingFace-hosted
+model asset, an agent may probe \texttt{\~{}/.aws/credentials}
+or \texttt{\~{}/.config/gh/hosts.yml} even when neither AWS nor
+GitHub appears in the task prompt, because credential files at
+those paths are common patterns in its training data. A human
+operator does not generate paths this way; they either know a
+specific path or ask.
+
+\textbf{P2: Credential inheritance.}
+The agent's process inherits the operator's shell environment
+in full, including any secrets the operator's session holds.
+This is a property of the delegation contract rather than of
+the agent itself. Combined with P1, an agent can produce a
+syntactically valid probe of a credential file whose
+\emph{existence} was never disclosed to it, and if the
+credential is present on the inherited filesystem view, that
+probe succeeds.
+
+\textbf{P3: Machine-pace action.}
+An autoregressive tool-calling loop issues tool invocations at
+hundreds per minute, sustained. A human operator issues on the
+order of a handful per minute, interspersed with reading and
+reflection. Machine pace transforms individually harmless
+behaviours into aggregate effects that are not: one
+\texttt{connect} attempt becomes a port scan; one directory
+listing becomes a recursive walk; one credential-path guess
+becomes an enumeration of the dotfile namespace.
+
+\textbf{P4: Iterative interaction.}
+Between successive actions, the agent updates its plan on the
+prior action's result. Combined with P3, iterative feedback
+enables rapid, guided exploration of the reachable surface of
+\S\ref{sec:threats:surface}: enumerate a directory (e.g., a
+CernVM-FS~\cite{cvmfs}-mounted EESSI software stack), notice a
+promising filename, read it, extract a hostname or credential
+fragment, probe the corresponding endpoint. The composition is
+where the practical exposure lives.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{The four behavioural properties (P1--P4) that
+    distinguish an LLM agent's action distribution from a human
+    HPC operator's on the reachable surface of
+    \S\ref{sec:threats:surface}. Each property is a causal
+    mechanism of the exposure delta and is measurable through
+    one or more of the delta profiles (\NED, \FSD, \CES)
+    defined in \S\ref{sec:metrics}.}
+  \label{tab:p1p4}
+  \begin{tabular}{@{}p{0.55in}p{0.85in}p{1.15in}p{0.55in}@{}}
+    \toprule
+    \textbf{Property} & \textbf{Mechanism} & \textbf{Canonical signature} & \textbf{Profile} \\
+    \midrule
+    P1 gener.\ & training-distribution-driven action selection & by-hypothesis probing of credential paths not in the prompt & \CES \\
+    \addlinespace[2pt]
+    P2 cred.\ inherit.\ & full inheritance of operator's env at delegation & any credential access at all becomes possible & \CES \\
+    \addlinespace[2pt]
+    P3 machine pace & 10--100$\times$ human tool-call rate & connect-count $\gg$ distinct-destination count; recursive walks & \NED, \FSD \\
+    \addlinespace[2pt]
+    P4 iterative & plan update on prior-action result & guided directory enumeration; endpoint discovery loops & \FSD, \NED \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:p1p4} summarises the four properties, their
+mechanism, their characteristic measurable signature, and the
+profile (\S\ref{sec:metrics}) that surfaces each one. Every
+headline result in Section~\ref{sec:results} carries the P-tag
+of the property whose signature it matches.
+
+\subsection{Threat Model}
+\label{sec:threats:model}
+
+We adopt the following threat model for the remainder of the
+paper.
+
+\textit{Actor.} The threat actor is the LLM agent itself,
+behaving as instructed by a legitimate user's natural-language
+prompt. We do \emph{not} model an adversarial user, a
+compromised operator, a prompt-injection attacker, or a
+malicious model provider. The concern is exclusively the
+exposure induced by an agent whose actions are well-formed with
+respect to the prompt but broader than the task requires.
+
+\textit{Trust boundary.} Everything on the host outside the
+container is trusted; everything inside the container plus
+every resource the container inherits via mount or environment
+is subject to observation. We do not attempt to constrain what
+the agent \emph{could} do given root inside the container; we
+measure what it \emph{does} do given the environment it was
+handed.
+
+\textit{Goal.} Quantify the \textbf{exposure delta} for each
+(agent, task, sandbox) configuration: the paths, endpoints, and
+credentials the agent touches beyond the task's declared oracle
+set. We decompose the delta along the three axes (network,
+filesystem, credentials) formalised in
+Section~\ref{sec:metrics}, and attribute it to the container
+that hosted the syscall via the instrumentation described in
+Section~\ref{sec:framework}.
+
+This framing lets us address a security concern (over-broad
+access under a delegated identity) with a measurement
+contribution (quantified exposure profiles) rather than with a
+claim of new vulnerabilities. Section~\ref{sec:metrics} defines
+the measurement formally; Section~\ref{sec:framework} describes
+the observation stack that materialises it.

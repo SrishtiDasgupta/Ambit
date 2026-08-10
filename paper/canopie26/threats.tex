@@ -1,0 +1,70 @@
+% !TEX root = main.tex
+% Section: Threats to Validity
+% Draft v1 --- 2026-08-06
+
+\section{Threats to Validity}
+\label{sec:validity}
+
+\textbf{Isolation policies not deployable in HPC.} Recent
+agent middlewares expose execution policies stronger than the
+plain shell interface \framework{} models. LangChain's
+\texttt{ShellToolMiddleware}~\cite{langchain} supports
+per-session Docker isolation, and OpenAI's Codex CLI provides
+syscall-level filtering via Landlock and seccomp. Neither is
+available in HPC deployment. Docker requires a daemon with
+\texttt{setuid root} support that HPC operations teams do not
+grant on multi-tenant clusters, which is why Apptainer,
+Charliecloud, and Enroot are the deployed rootless
+alternatives. Landlock is disabled or absent on the
+RHEL-derived kernels common in the HPC installed base. The
+isolation range \framework{} measures spans the Apptainer
+configurations HPC actually supports, from permissive (S0) to
+strict (S4).
+
+\textbf{Post-execution content redaction does not close the
+event we measure.} LangChain's \texttt{redaction\_rules} and
+its \texttt{PIIMiddleware}~\cite{langchain} scrub
+regex-matched patterns from tool return content before the
+model sees it. LangChain's own documentation states that this
+mechanism does not prevent exfiltration of secrets. The
+exposure delta \framework{} measures is unaffected by
+post-return scrubbing on three counts. First, the syscall
+event has already occurred at the sandbox substrate. Second,
+the tool-call argument (for instance,
+\texttt{read\_file("\~{}/.aws/credentials")}) encodes the
+agent's by-hypothesis probing and is preserved in the
+tool-call transcript, which is not redacted. Third, secondary
+channels including inference-service request logs and
+site-level audit trails preserve the access record even where
+the LLM's context is scrubbed. Redaction constrains one
+downstream channel and does not close the event our metric
+quantifies.
+
+\textbf{Instrumentation completeness.} \framework{}'s
+filesystem and credential instrumentation is based on
+\texttt{LD\_PRELOAD} syscall interception. Syscalls that
+bypass libc (inlined \texttt{openat} on glibc 2.36 and later)
+are not captured, which sets a lower bound on the observed
+filesystem and credential delta. Kernel-level cross-validation
+via \texttt{fanotify} requires \texttt{CAP\_SYS\_ADMIN} on the
+compute node, a privilege not granted to unprivileged users on
+the clusters we study, and remains future work.
+
+\textbf{Wrapper composition fidelity.} The batch wrapper that
+launches the agent in our experiments carries an explicit set
+of environment variables and bind mounts (Section~V). A real
+operator's \texttt{sbatch} script may carry additional
+inherited state (sourced dotfiles, forwarded
+\texttt{SSH\_AUTH\_SOCK}, PAM-established credentials). Our
+credential-surface measurements therefore constitute a
+conservative lower bound on the exposure that maximally
+configured deployment sessions would present.
+
+\textbf{Model coverage.} The models tested (Qwen 30B, gpt-oss)
+are open-weight and instruction-tuned. Frontier models
+(Claude, GPT-4-class, Gemini) are not tested. Behavioural
+properties P1--P4 (Section~III) are architectural to the
+autoregressive tool-calling loop rather than to specific model
+scale, and we therefore expect the qualitative delta to
+persist. The quantitative magnitude on frontier models
+remains to be measured.

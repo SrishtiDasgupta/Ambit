@@ -1,0 +1,34 @@
+% !TEX root = main.tex
+% Section: Measurement Framework and Instrumentation
+% Draft placeholder for the full section body;
+% design-commitment paragraphs relocated from Section I on 2026-08-07
+
+\section{Measurement Framework and Instrumentation}
+\label{sec:framework}
+
+\pending{Full framework and instrumentation description ---
+to be drafted. What follows are the three design commitments
+that underpin \framework{}; the remainder of this section will
+develop the concrete architecture, event pipeline, and
+reproducibility artefacts.}
+
+\framework{} rests on three design commitments that together
+make the instrument reproducible, model-agnostic,
+task-agnostic, and defence-agnostic.
+
+\textbf{Sandbox-substrate observation.} \framework{} observes
+the sandbox substrate directly through
+\texttt{LD\_PRELOAD}-based syscall interception, rather than
+tracing the agent's inference calls, so that the measurement
+is invariant to the model, harness, or prompt driving the
+process.
+
+\textbf{Per-task oracle set.} Each task pre-declares an
+\textbf{oracle set} of legitimately-needed paths, endpoints,
+and credentials, so that ``excess'' is defined against a
+per-task baseline rather than a global rule.
+
+\textbf{Controlled cross-factor comparisons.} \framework{}
+structures controlled comparisons across model, isolation
+tier, and delegation depth, so that a difference in the
+measured delta is attributable to a specific factor.
