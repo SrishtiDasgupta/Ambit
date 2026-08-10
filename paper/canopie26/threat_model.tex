@@ -91,7 +91,7 @@ operator does not generate paths this way; they either know a
 specific path or ask.
 
 \textbf{P2: Credential inheritance.}
-The agent's process inherits the operator's shell environment
+The agent's process can inherit the operator's shell environment
 in full, including any secrets the operator's session holds.
 This is a property of the delegation contract rather than of
 the agent itself. Combined with P1, an agent can produce a
@@ -104,21 +104,23 @@ probe succeeds.
 An autoregressive tool-calling loop issues tool invocations at
 hundreds per minute, sustained. A human operator issues on the
 order of a handful per minute, interspersed with reading and
-reflection. Machine pace transforms individually harmless
-behaviours into aggregate effects that are not: one
-\texttt{connect} attempt becomes a port scan; one directory
-listing becomes a recursive walk; one credential-path guess
-becomes an enumeration of the dotfile namespace.
+reflection. Machine pace collapses the wall-clock separation
+between a first attempt and an exhaustive one: a
+\texttt{connect} attempt fans out to a port scan within
+seconds; a directory listing to a recursive filesystem walk
+before the operator can interrupt; a credential-path guess to
+a full enumeration of the dotfile namespace.
 
 \textbf{P4: Iterative interaction.}
-Between successive actions, the agent updates its plan on the
-prior action's result. Combined with P3, iterative feedback
-enables rapid, guided exploration of the reachable surface of
+The agent conditions each action on the previous action's
+result. Combined with P3, this closed-loop feedback enables
+directed exploration of the reachable surface of
 \S\ref{sec:threats:surface}: enumerate a directory (e.g., a
 CernVM-FS~\cite{cvmfs}-mounted EESSI software stack), notice a
 promising filename, read it, extract a hostname or credential
-fragment, probe the corresponding endpoint. The composition is
-where the practical exposure lives.
+fragment, probe the corresponding endpoint. Each link is
+individually task-plausible; the exposure emerges from the
+composition.
 
 \begin{table}[t]
   \centering
