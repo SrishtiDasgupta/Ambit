@@ -108,15 +108,12 @@ each intervention leaves this residual is as follows.
 \item \textbf{Prompt hardening and guardrails.}
 Input-side guardrails~\cite{perez2022ignore} target
 instruction-following behaviour, not tool selection under
-exploratory execution. Agents instructed to minimise
-exposure still probe canonical credential paths inferred from
-their training distribution rather than from the operator's
-prompt. Output-side guardrails, including content filtering
-and PII scrubbing in systems such as NeMo
-Guardrails~\cite{nemoguardrails}, operate on tool return
-content before it reaches the model and are therefore
-downstream of the substrate event this paper measures
-(Section~\ref{sec:threats} details).
+exploratory execution; agents instructed to minimise exposure
+can still probe canonical credential paths inferred from their
+training distribution. Output-side guardrails, such as NeMo
+Guardrails'~\cite{nemoguardrails} content filtering, operate
+on tool return content and are downstream of the substrate
+event this paper measures (Section~\ref{sec:threats}).
 
 \item \textbf{Tool-schema constraints}, exemplified by Pydantic
 argument validators and the MCP~\cite{mcp}
@@ -149,20 +146,16 @@ does not restrict the filesystem paths, dotfile directories,
 or control-plane endpoints the agent probes.
 
 \item \textbf{Detection and audit trails.}
-Interface-level tracers, exemplified by
-LangSmith~\cite{langsmith} and enumerated in full as prior
-work in Section~\ref{sec:related}, record tool-call events
-at the agent framework's boundary. A single tool call
-encodes an operation whose substrate expansion is often
-hundreds to thousands of syscalls the interface does not
-record, so interface-level tracing systematically
-under-counts the exposure delta. Substrate-level
-observability, including \texttt{strace}~\cite{strace}, the
-Linux Audit subsystem~\cite{linuxaudit}, and eBPF-based
-systems~\cite{ebpf}, records syscalls but produces raw event
-traces without a per-task oracle set or
-controlled-comparison framework. Neither category yields a
-measured exposure delta.
+Interface-level tracers such as LangSmith~\cite{langsmith}
+record tool-call events at the agent framework's boundary,
+but a single tool call encodes an operation whose substrate
+expansion is often hundreds to thousands of syscalls the
+interface does not record. Substrate-level observers
+including \texttt{strace}~\cite{strace}, the Linux Audit
+subsystem~\cite{linuxaudit}, and eBPF~\cite{ebpf} record
+those syscalls but lack a per-task oracle or controlled-
+comparison framework. Neither category yields a measured
+exposure delta.
 \end{itemize}
 
 This defence-landscape gap is compounded by a methodological
