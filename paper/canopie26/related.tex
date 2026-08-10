@@ -50,20 +50,15 @@ delta comparable across interventions and configurations.
 \end{table*}
 
 \textbf{Adversarial LLM security.} This literature examines
-LLM behaviour under adversarial input. Perez and
-Ribeiro~\cite{perez2022ignore} demonstrated that model
-behaviour can be steered by adversarial suffixes prepended or
-appended to the operator's prompt. Zou et
-al.~\cite{zou2023universal} extended this to universal
-adversarial suffixes that transfer across models. Greshake et
-al.~\cite{greshake2023} identified indirect prompt injection,
-in which the adversarial instruction reaches the model via a
-tool return value or retrieved document rather than through
-the operator's channel. All three lines of work target the
-adversarial-input threat model and operate at the LLM
-prompt/output surface. \framework{} holds the model, prompt,
-and tool inputs non-adversarial, and measures what the
-resulting agent nevertheless touches beyond its task.
+LLM behaviour under adversarial input: adversarial suffixes on
+the operator's prompt~\cite{perez2022ignore}, universal
+transfer suffixes~\cite{zou2023universal}, and indirect
+injection via tool return values or retrieved
+documents~\cite{greshake2023}. All target the
+adversarial-input threat model at the LLM prompt/output
+surface. \framework{} holds model, prompt, and tool inputs
+non-adversarial and measures what the resulting agent
+nevertheless touches beyond its task.
 
 \textbf{LLM agent observability and tracing.}
 AgentSight~\cite{zheng2025agentsight} instruments the sandbox
@@ -141,27 +136,12 @@ them empirically: it measures how far a non-adversarial LLM
 agent's actions expand beyond a per-task authority set under
 container isolation as currently deployed.
 
-\textbf{Positioning.} The literatures surveyed above address
-distinct facets of agentic execution. Work on adversarial LLM
-security establishes attack constructions against
-language-model behaviour. Work on LLM agent observability
-instruments individual runs to support post-hoc analysis and
-adversarial detection. Agent benchmarks quantify
-task-success rates over end-to-end workloads. Work on HPC
-container runtimes provides analytical assessments of
-isolation primitives. None of these lines of work yields a
-vector-valued, per-configuration exposure measurement against
-which a proposed intervention on the accidental-overreach
-dimension can be evaluated in terms of before/after
-distributional change on a common baseline. \framework{}
-contributes such a measurement and specifies the instrument
-by which it is obtained.
-To the authors' knowledge, \framework{} constitutes the first
-such instrument for the accidental-overreach dimension on HPC
-container runtimes, designed to remain reproducible across
-models, tasks, sandbox configurations, and deployed
-interventions. Each of the axes in
-Table~\ref{tab:related_comparison} has been examined in
-isolation. Their integration into a measurement instrument
-for the exposure delta of non-adversarial agents on ordinary
-HPC tasks has not previously been reported.
+\textbf{Positioning.} Work on adversarial LLM security
+produces attack constructions; agent observability produces
+case studies and traces; agent benchmarks produce task-success
+scores; HPC container work produces analytical assessments.
+None yields a vector-valued, per-configuration exposure
+measurement comparable before and after any deployed
+intervention. \framework{} does. To our knowledge it is the
+first such instrument for the accidental-overreach dimension
+on HPC container runtimes.

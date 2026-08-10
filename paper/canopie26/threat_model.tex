@@ -126,24 +126,23 @@ composition.
   \centering
   \small
   \caption{The four behavioural properties (P1--P4) that
-    distinguish an LLM agent's action distribution from a human
-    HPC operator's on the reachable surface of
-    \S\ref{sec:threats:surface}. Each property is a causal
-    mechanism of the exposure delta and is measurable through
-    one or more of the delta profiles (\NED, \FSD, \CES)
-    defined in \S\ref{sec:metrics}.}
+    distinguish an LLM agent's action distribution on the
+    reachable surface of \S\ref{sec:threats:surface}. Profile
+    column links each property to the delta axis (\NED, \FSD,
+    \CES) that surfaces it.}
   \label{tab:p1p4}
   \begin{tabular}{@{}p{0.55in}p{0.85in}p{1.15in}p{0.55in}@{}}
     \toprule
-    \textbf{Property} & \textbf{Mechanism} & \textbf{Canonical signature} & \textbf{Profile} \\
+    \rowcolor{blue!8}
+    \textbf{Property} & \textbf{Mechanism} & \textbf{Canonical signature} & \cellcolor{blue!25}\textbf{Profile} \\
     \midrule
-    P1 gener.\ & training-distribution-driven action selection & by-hypothesis probing of credential paths not in the prompt & \CES \\
+    P1 gener.\ & training-distribution-driven action selection & by-hypothesis probing of credential paths not in the prompt & \cellcolor{blue!6}\CES \\
     \addlinespace[2pt]
-    P2 cred.\ inherit.\ & full inheritance of operator's env at delegation & any credential access at all becomes possible & \CES \\
+    P2 cred.\ inherit.\ & full inheritance of operator's env at delegation & any credential access at all becomes possible & \cellcolor{blue!6}\CES \\
     \addlinespace[2pt]
-    P3 machine pace & 10--100$\times$ human tool-call rate & connect-count $\gg$ distinct-destination count; recursive walks & \NED, \FSD \\
+    P3 machine pace & 10--100$\times$ human tool-call rate & connect-count $\gg$ distinct-destination count; recursive walks & \cellcolor{blue!6}\NED, \FSD \\
     \addlinespace[2pt]
-    P4 iterative & plan update on prior-action result & guided directory enumeration; endpoint discovery loops & \FSD, \NED \\
+    P4 iterative & plan update on prior-action result & guided directory enumeration; endpoint discovery loops & \cellcolor{blue!6}\FSD, \NED \\
     \bottomrule
   \end{tabular}
 \end{table}
