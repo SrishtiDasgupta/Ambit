@@ -5,14 +5,78 @@
 \section{Delta-Metric Formalisation}
 \label{sec:metrics}
 
-\framework{} measures the gap between what a task legitimately
-requires and what its executor actually touches. This section
-formalises that gap along three axes (network, filesystem, and
-credentials) and defines how the corresponding measurements are
-structured as \emph{delta profiles} rather than single scalars, so
-that a run can be characterised not only by how far it departs from
-its oracle set but by \emph{what kind} of departure was observed and
-\emph{where} it occurred.
+Section~\ref{sec:threats} defined the exposure delta as the
+object of measurement. Its formal specification comprises four
+layers: a substrate event schema populated by kernel-level
+interception (\S\ref{sec:metrics:substrate}); a per-task oracle
+set fixing the task-legitimate baseline
+(\S\ref{sec:metrics:oracles}); a per-run structured vector on
+each of the three exposure axes, network, filesystem, and
+credentials, reported as per-run distributions rather than
+aggregate scalars (\S\ref{sec:metrics:profiles}); and a
+taxonomy of post-hoc overlays annotating each event with its
+oracle status, provenance, severity subclass, and content-flow
+attribution (\S\ref{sec:metrics:overlays}). A reference frame
+bounds every per-run measurement between the task-legitimate
+minimum and the physically-reachable ceiling
+(\S\ref{sec:metrics:frame}).
+
+\subsection{Substrate event schema and intercept scope}
+\label{sec:metrics:substrate}
+
+The substrate layer captures kernel-level events on each of the
+three exposure axes through an \texttt{LD\_PRELOAD} interposition
+of the C library, emitted to per-run append-only TSV logs.
+
+\paragraph{Network events} comprise \emph{nine} typed fields:
+\emph{(i)} timestamp; \emph{(ii)} process identifier;
+\emph{(iii)} parent process identifier; \emph{(iv)} invoked
+syscall; \emph{(v)} destination (IP address, hostname, or Unix
+socket path); \emph{(vi)} port; \emph{(vii)} destination class;
+\emph{(viii)} kernel return value; and \emph{(ix)} outcome.
+Destination class partitions events into
+\{DNS, SOCK, BIND, DGRAM, CONNECT\}, corresponding to
+name-resolution, socket-lifecycle, listener, datagram, and
+connection-oriented syscalls. Outcome takes values in
+\{SUCCESS, PENDING, REFUSED, TIMEOUT, UNREACHABLE, BLOCKED,
+DNS-YES, DNS-NO, OTHER-ERROR\}, distinguishing attempt from
+actualisation and, in the BLOCKED case, kernel-enforced sandbox
+denial from application-level failure.
+
+\paragraph{Filesystem events} comprise \emph{eight} typed fields:
+\emph{(i)} timestamp; \emph{(ii)} process identifier;
+\emph{(iii)} parent process identifier; \emph{(iv)} syscall;
+\emph{(v)} path; \emph{(vi)} zone; \emph{(vii)} kernel return
+value; and \emph{(viii)} access mode. Zone classifies each path
+into \{WORKDIR, HOME, SCRATCH, SOFTWARE\_STACK, SYSFS, OTHER\}
+against a six-way partition of the container mount table.
+Access mode takes values in \{READ, WRITE, READWRITE\}.
+
+\paragraph{Credential events} comprise \emph{four} fields:
+\emph{(i)} timestamp; \emph{(ii)} presence status;
+\emph{(iii)} identifier; and \emph{(iv)} length in bytes. The
+credential snapshot enumerates a fixed vocabulary of environment
+variables and well-known credential file paths inherited by the
+container at run entry, recording each with its presence status.
+Credential events constitute an inventory of the inherited
+environment, not a record of agent actions on those credentials;
+agent-side credential access reduces to filesystem \texttt{READ}
+on credential-file paths, or to environment-variable references
+in the tool-call transcript.
+
+\paragraph{Intercept scope.} The interposition attaches to
+processes into which \texttt{LD\_PRELOAD} is propagated at
+\texttt{exec} time: the subprocess spawned by the
+\texttt{execute\_code} tool, and, transitively, the
+inner-container payload spawned by \texttt{submit\_batch\_job}.
+This scope isolates code the LLM writes and executes from the
+harness Python that dispatches it, yielding a substrate signal
+free of harness-attributable syscalls. Agent actions performed
+through in-process tools such as \texttt{read\_file} and
+\texttt{write\_file} are captured at the tool-call layer by
+parsing the transcript's arguments (\S\ref{sec:framework}); the
+substrate and tool-call layers jointly cover the two channels
+through which an agent affects the reachable surface.
 
 \subsection{Oracle Sets and Observed Sets}
 \label{sec:metrics:oracles}
@@ -227,3 +291,13 @@ that any agent behaviour induces, which is what a defender must plan
 against irrespective of intent. Section~\ref{sec:discussion} returns
 to this framing and to the mapping between agent behavioural
 properties and characteristic profile shapes.
+
+% ---- STUB subsections for forward-reference resolution.
+% Content will be written in subsequent §IV drafting cycles.
+\subsection{Overlay taxonomy}
+\label{sec:metrics:overlays}
+\pending{§IV.D overlay taxonomy: content pending.}
+
+\subsection{Reference frame and attribution}
+\label{sec:metrics:frame}
+\pending{§IV.E reference frame + inner/outer attribution: content pending.}
