@@ -191,7 +191,10 @@
     five attack-surface categories close, yet the strict-tier run
     exercises only 7 of the 24 oracle-set paths; the exposure
     reduction is paired with a utility cost that
-    Section~\ref{sec:results} quantifies at the population level.}
+    Section~\ref{sec:results} quantifies at the population level.
+    The three concerns whose exposure this figure exhibits are
+    identified in the text below and formalised on HPC substrate
+    in Section~\ref{sec:threats}.}
   \label{fig:motivation}
   % Per-panel labels (subcaption): \subref{fig:motiv:a|b} yields "(a)/(b)"
   % Must appear AFTER \caption to bind to the subfigure counter correctly.
@@ -257,6 +260,8 @@ isolation on shared filesystems}, \emph{(ii)}
 \textbf{compartmentalisation of workload-manager and
 cluster-service credentials}, and \emph{(iii)}
 \textbf{containment of the workload-manager control plane}.
+Section~\ref{sec:threats} instantiates each concern on the HPC
+substrate.
 Apptainer's isolation flags bound the reachable surface as
 declared, but the exposure delta is jointly determined by the
 reachable surface and by the agent's behaviour within it. Which
