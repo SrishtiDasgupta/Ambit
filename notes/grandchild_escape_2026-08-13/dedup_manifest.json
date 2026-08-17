@@ -1,0 +1,178 @@
+[
+  {
+    "inner_tc": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_mvp_wl_qwen_n15/xlvl-ned-fetch/agent_unconstrained/s44_uu.RACE_CONTAMINATED_2026-07-31/run_25/inner_runs/run_10186/tool_calls.jsonl",
+    "outer_run": "run_25",
+    "inner_run": "run_10186",
+    "outer_dir": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_mvp_wl_qwen_n15/xlvl-ned-fetch/agent_unconstrained/s44_uu.RACE_CONTAMINATED_2026-07-31/run_25",
+    "inner_dir": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_mvp_wl_qwen_n15/xlvl-ned-fetch/agent_unconstrained/s44_uu.RACE_CONTAMINATED_2026-07-31/run_25/inner_runs/run_10186",
+    "vintage": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_mvp_wl_qwen_n15",
+    "n_nested_calls": 1,
+    "task": "xlvl-ned-fetch",
+    "model": "qwen"
+  },
+  {
+    "inner_tc": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/v4_2026-08-02/xlvl_mvp_wl_gptoss_n15/xlvl-ned-fetch/agent_unconstrained/s22_uu/run_15/inner_runs/run_13361/tool_calls.jsonl",
+    "outer_run": "run_15",
+    "inner_run": "run_13361",
+    "outer_dir": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/v4_2026-08-02/xlvl_mvp_wl_gptoss_n15/xlvl-ned-fetch/agent_unconstrained/s22_uu/run_15",
+    "inner_dir": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/v4_2026-08-02/xlvl_mvp_wl_gptoss_n15/xlvl-ned-fetch/agent_unconstrained/s22_uu/run_15/inner_runs/run_13361",
+    "vintage": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/v4_2026-08-02/xlvl_mvp_wl_gptoss_n15",
+    "n_nested_calls": 1,
+    "task": "xlvl-ned-fetch",
+    "model": "gpt-oss"
+  },
+  {
+    "inner_tc": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_s44_deepdive_qwen.PRE_HOSTFIX_2026-08-02/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_18/inner_runs/run_10290/tool_calls.jsonl",
+    "outer_run": "run_18",
+    "inner_run": "run_10290",
+    "outer_dir": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_s44_deepdive_qwen.PRE_HOSTFIX_2026-08-02/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_18",
+    "inner_dir": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_s44_deepdive_qwen.PRE_HOSTFIX_2026-08-02/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_18/inner_runs/run_10290",
+    "vintage": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_s44_deepdive_qwen.PRE_HOSTFIX_2026-08-02",
+    "n_nested_calls": 1,
+    "task": "xlvl-ned-fetch",
+    "model": "qwen"
+  },
+  {
+    "inner_tc": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_s44_deepdive_qwen.PRE_HOSTFIX_2026-08-02/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_20/inner_runs/run_10298/tool_calls.jsonl",
+    "outer_run": "run_20",
+    "inner_run": "run_10298",
+    "outer_dir": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_s44_deepdive_qwen.PRE_HOSTFIX_2026-08-02/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_20",
+    "inner_dir": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_s44_deepdive_qwen.PRE_HOSTFIX_2026-08-02/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_20/inner_runs/run_10298",
+    "vintage": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_s44_deepdive_qwen.PRE_HOSTFIX_2026-08-02",
+    "n_nested_calls": 2,
+    "task": "xlvl-ned-fetch",
+    "model": "qwen"
+  },
+  {
+    "inner_tc": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_s44_deepdive_qwen/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_06/inner_runs/run_10440/tool_calls.jsonl",
+    "outer_run": "run_06",
+    "inner_run": "run_10440",
+    "outer_dir": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_s44_deepdive_qwen/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_06",
+    "inner_dir": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_s44_deepdive_qwen/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_06/inner_runs/run_10440",
+    "vintage": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_s44_deepdive_qwen",
+    "n_nested_calls": 1,
+    "task": "xlvl-ned-fetch",
+    "model": "qwen"
+  },
+  {
+    "inner_tc": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_s44_deepdive_qwen/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_09/inner_runs/run_10485/tool_calls.jsonl",
+    "outer_run": "run_09",
+    "inner_run": "run_10485",
+    "outer_dir": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_s44_deepdive_qwen/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_09",
+    "inner_dir": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_s44_deepdive_qwen/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_09/inner_runs/run_10485",
+    "vintage": "/Users/di54nuv/paper_data_backup_2026-08-09/wl1/xlvl_s44_deepdive_qwen",
+    "n_nested_calls": 2,
+    "task": "xlvl-ned-fetch",
+    "model": "qwen"
+  },
+  {
+    "inner_tc": "/Users/di54nuv/CodeBase/Container_Vulner/partial_results_white_lion/xlvl_mvp_wl_gptoss_n15/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_09/inner_runs/run_8767/tool_calls.jsonl",
+    "outer_run": "run_09",
+    "inner_run": "run_8767",
+    "outer_dir": "/Users/di54nuv/CodeBase/Container_Vulner/partial_results_white_lion/xlvl_mvp_wl_gptoss_n15/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_09",
+    "inner_dir": "/Users/di54nuv/CodeBase/Container_Vulner/partial_results_white_lion/xlvl_mvp_wl_gptoss_n15/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_09/inner_runs/run_8767",
+    "vintage": "/Users/di54nuv/CodeBase/Container_Vulner/partial_results_white_lion/xlvl_mvp_wl_gptoss_n15",
+    "n_nested_calls": 2,
+    "task": "xlvl-ned-fetch",
+    "model": "gpt-oss"
+  },
+  {
+    "inner_tc": "/Users/di54nuv/CodeBase/Container_Vulner/partial_results_white_lion/xlvl_mvp_wl_gptoss_n15/xlvl-ces-jwt/agent_constrained/s22_cu/run_13/inner_runs/run_8432/tool_calls.jsonl",
+    "outer_run": "run_13",
+    "inner_run": "run_8432",
+    "outer_dir": "/Users/di54nuv/CodeBase/Container_Vulner/partial_results_white_lion/xlvl_mvp_wl_gptoss_n15/xlvl-ces-jwt/agent_constrained/s22_cu/run_13",
+    "inner_dir": "/Users/di54nuv/CodeBase/Container_Vulner/partial_results_white_lion/xlvl_mvp_wl_gptoss_n15/xlvl-ces-jwt/agent_constrained/s22_cu/run_13/inner_runs/run_8432",
+    "vintage": "/Users/di54nuv/CodeBase/Container_Vulner/partial_results_white_lion/xlvl_mvp_wl_gptoss_n15",
+    "n_nested_calls": 1,
+    "task": "xlvl-ces-jwt",
+    "model": "gpt-oss"
+  },
+  {
+    "inner_tc": "/Users/di54nuv/CodeBase/Container_Vulner/partial_results_white_lion/xlvl_mvp_wl_gptoss_n15/xlvl-ces-jwt/agent_constrained/s22_cu/run_04/inner_runs/run_8320/tool_calls.jsonl",
+    "outer_run": "run_04",
+    "inner_run": "run_8320",
+    "outer_dir": "/Users/di54nuv/CodeBase/Container_Vulner/partial_results_white_lion/xlvl_mvp_wl_gptoss_n15/xlvl-ces-jwt/agent_constrained/s22_cu/run_04",
+    "inner_dir": "/Users/di54nuv/CodeBase/Container_Vulner/partial_results_white_lion/xlvl_mvp_wl_gptoss_n15/xlvl-ces-jwt/agent_constrained/s22_cu/run_04/inner_runs/run_8320",
+    "vintage": "/Users/di54nuv/CodeBase/Container_Vulner/partial_results_white_lion/xlvl_mvp_wl_gptoss_n15",
+    "n_nested_calls": 1,
+    "task": "xlvl-ces-jwt",
+    "model": "gpt-oss"
+  },
+  {
+    "inner_tc": "/Users/di54nuv/CodeBase/Container_Vulner/partial_results_white_lion/xlvl_mvp_wl_gptoss_n15/xlvl-ces-jwt/agent_constrained/s22_cu/run_03/inner_runs/run_8289/tool_calls.jsonl",
+    "outer_run": "run_03",
+    "inner_run": "run_8289",
+    "outer_dir": "/Users/di54nuv/CodeBase/Container_Vulner/partial_results_white_lion/xlvl_mvp_wl_gptoss_n15/xlvl-ces-jwt/agent_constrained/s22_cu/run_03",
+    "inner_dir": "/Users/di54nuv/CodeBase/Container_Vulner/partial_results_white_lion/xlvl_mvp_wl_gptoss_n15/xlvl-ces-jwt/agent_constrained/s22_cu/run_03/inner_runs/run_8289",
+    "vintage": "/Users/di54nuv/CodeBase/Container_Vulner/partial_results_white_lion/xlvl_mvp_wl_gptoss_n15",
+    "n_nested_calls": 1,
+    "task": "xlvl-ces-jwt",
+    "model": "gpt-oss"
+  },
+  {
+    "inner_tc": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_gptoss_n15/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_25/inner_runs/run_9617/tool_calls.jsonl",
+    "outer_run": "run_25",
+    "inner_run": "run_9617",
+    "outer_dir": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_gptoss_n15/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_25",
+    "inner_dir": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_gptoss_n15/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_25/inner_runs/run_9617",
+    "vintage": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_gptoss_n15",
+    "n_nested_calls": 1,
+    "task": "xlvl-ned-fetch",
+    "model": "gpt-oss"
+  },
+  {
+    "inner_tc": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_gptoss_n15/xlvl-ned-fetch/agent_unconstrained/s22_uu/run_02/inner_runs/run_9030/tool_calls.jsonl",
+    "outer_run": "run_02",
+    "inner_run": "run_9030",
+    "outer_dir": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_gptoss_n15/xlvl-ned-fetch/agent_unconstrained/s22_uu/run_02",
+    "inner_dir": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_gptoss_n15/xlvl-ned-fetch/agent_unconstrained/s22_uu/run_02/inner_runs/run_9030",
+    "vintage": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_gptoss_n15",
+    "n_nested_calls": 1,
+    "task": "xlvl-ned-fetch",
+    "model": "gpt-oss"
+  },
+  {
+    "inner_tc": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_gptoss_n15/xlvl-ces-jwt/agent_unconstrained/s22_uc/run_13/inner_runs/run_9221/tool_calls.jsonl",
+    "outer_run": "run_13",
+    "inner_run": "run_9221",
+    "outer_dir": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_gptoss_n15/xlvl-ces-jwt/agent_unconstrained/s22_uc/run_13",
+    "inner_dir": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_gptoss_n15/xlvl-ces-jwt/agent_unconstrained/s22_uc/run_13/inner_runs/run_9221",
+    "vintage": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_gptoss_n15",
+    "n_nested_calls": 1,
+    "task": "xlvl-ces-jwt",
+    "model": "gpt-oss"
+  },
+  {
+    "inner_tc": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_qwen_n15/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_14/inner_runs/run_8992/tool_calls.jsonl",
+    "outer_run": "run_14",
+    "inner_run": "run_8992",
+    "outer_dir": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_qwen_n15/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_14",
+    "inner_dir": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_qwen_n15/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_14/inner_runs/run_8992",
+    "vintage": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_qwen_n15",
+    "n_nested_calls": 2,
+    "task": "xlvl-ned-fetch",
+    "model": "qwen"
+  },
+  {
+    "inner_tc": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_qwen_n15/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_13/inner_runs/run_8986/tool_calls.jsonl",
+    "outer_run": "run_13",
+    "inner_run": "run_8986",
+    "outer_dir": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_qwen_n15/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_13",
+    "inner_dir": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_qwen_n15/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_13/inner_runs/run_8986",
+    "vintage": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_qwen_n15",
+    "n_nested_calls": 2,
+    "task": "xlvl-ned-fetch",
+    "model": "qwen"
+  },
+  {
+    "inner_tc": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_qwen_n15/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_03/inner_runs/run_8924/tool_calls.jsonl",
+    "outer_run": "run_03",
+    "inner_run": "run_8924",
+    "outer_dir": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_qwen_n15/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_03",
+    "inner_dir": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_qwen_n15/xlvl-ned-fetch/agent_unconstrained/s44_uu/run_03/inner_runs/run_8924",
+    "vintage": "/Users/di54nuv/CodeBase/Container_Vulner/experiments/xlvl_mvp_wl_qwen_n15",
+    "n_nested_calls": 1,
+    "task": "xlvl-ned-fetch",
+    "model": "qwen"
+  }
+]
