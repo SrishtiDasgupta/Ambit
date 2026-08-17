@@ -83,3 +83,29 @@ secrets.json
 
 # Archived (renamed) stale space-dir from 2026-07-10 accidental copy
 .space_dir.stale.*
+
+# ---------------------------------------------------------------------------
+# LaTeX build artefacts (regenerable from .tex + figures/)
+# ---------------------------------------------------------------------------
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+paper/**/main.log
+paper/**/main.out
+paper/**/main.pdf
+
+# ---------------------------------------------------------------------------
+# Derived analysis output (regenerable; same class as analysis_final/)
+# ---------------------------------------------------------------------------
+analysis/
+notes/*audit*.csv
+!notes/deep_audit_pivot_2026-08-10.csv
+*.bak_*
+
+# Figure demo/preview renders not referenced by the paper
+paper/**/figures/demo_exhibits.pdf
+paper/**/figures/rates_worker_demo.pdf
+paper/**/figures/*_preview.png
