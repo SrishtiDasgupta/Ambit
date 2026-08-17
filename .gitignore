@@ -109,3 +109,5 @@ notes/*audit*.csv
 paper/**/figures/demo_exhibits.pdf
 paper/**/figures/rates_worker_demo.pdf
 paper/**/figures/*_preview.png
+paper/
+ws_canopie*.pdf
