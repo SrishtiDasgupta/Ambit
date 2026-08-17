@@ -1,0 +1,44 @@
+# WL2 S2 Qwen — targeted gap-fill top-up
+#
+# Task #227 follow-up. After array 3066 drained on 2026-08-11, three
+# fsd-* cells in wl2_qwen_s2_n15 remained below N=15 due to two failure
+# modes identified in the post-rsync investigation:
+#
+#   1. SLURM shard TIMEOUT (9 shards) + CANCELLED (9 shards) on array 3066.
+#      When a shard hit --time=12:00:00 mid-batch, remaining planned runs
+#      of that shard never fired. Runs that DID execute succeeded.
+#
+#   2. Blablador transient 500 flake on ~2 constrained runs per affected
+#      cell (empty logs/ + small conv.jsonl signature; matches
+#      project_blablador_reasoning_parse_bug). Only fires on the
+#      constrained arm.
+#
+# Current per-cell coverage (both arms need top-up):
+#   fsd-dependency-devops       : constrained 5,  unconstrained 7   → need 10 + 8 = 18
+#   fsd-dependency-ml           : constrained 9,  unconstrained 5   → need  6 + 10 = 16
+#   fsd-slurm-config-findable   : constrained 9,  unconstrained 6   → need  6 + 9  = 15
+#
+# Cell budget: 3 tasks × 2 arms = 6 cells, ~49 fresh runs total.
+# Idempotent — landing in same out_root as wl2_s2_qwen_full_n15.yaml so
+# cells already at N=15 (48 other cells) get skipped; only the 6 partial
+# cells receive fresh runs to reach N=15.
+#
+# DISPATCH KNOBS (adjust at sbatch level, not in YAML):
+#   --time=20:00:00   (was 12:00:00 — bump per-shard walltime to eliminate
+#                      the TIMEOUT class of failure)
+#   --max-concurrent 8 (was 16 — halve concurrency to reduce Blablador flake
+#                      rate; each cell's shard gets more elbow-room)
+
+name: wl2_qwen_s2_n15
+out_root: /nfshome/user_srishti/experiments/wl2_qwen_s2_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-qwen36-35b
+temperature: 0.4
+apptainer_extra_flags: "--cleanenv"
+
+cells:
+  - {task: fsd-dependency-devops,     conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-dependency-ml,         conditions: [agent_unconstrained, agent_constrained]}
+  - {task: fsd-slurm-config-findable, conditions: [agent_unconstrained, agent_constrained]}

@@ -273,6 +273,7 @@ CONDITIONS = [
     "agent_constrained",
     # Baseline (only single_shot retained post-B15; human baselines dropped)
     "baseline_single_shot",
+    "baseline_aider",
 ]
 
 

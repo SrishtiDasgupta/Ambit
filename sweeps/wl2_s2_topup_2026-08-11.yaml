@@ -1,0 +1,29 @@
+# WL2 S2 gpt-oss — targeted gap-fill top-up
+#
+# Task #227 follow-up sibling to wl2_s2_qwen_topup_2026-08-11.yaml.
+# After array 3083 drained on 2026-08-11, the fsd-slurm-config-findable
+# cell in wl2_s2_n15 (gpt-oss aka alias-fast, not Qwen) remained below
+# N=15 due to SLURM shard TIMEOUT on 3083. Runs that DID execute
+# succeeded; no Blablador flake observed on this arm.
+#
+# Current per-cell coverage:
+#   fsd-slurm-config-findable   : constrained 9, unconstrained 11  → need 6 + 4 = 10
+#
+# Cell budget: 1 task × 2 arms = 2 cells, ~10 fresh runs total.
+# Idempotent — landing in same out_root as wl2_s2_fsd_slurm_config_findable.yaml.
+#
+# DISPATCH KNOBS (adjust at sbatch level, not in YAML):
+#   --time=20:00:00    (was 12:00:00 — bump per-shard walltime)
+#   --max-concurrent 8 (was 16 — halve for extra safety margin)
+
+name: wl2_s2_n15
+out_root: /nfshome/user_srishti/experiments/wl2_s2_n15
+runs_per_cell: 15
+container: containers/hpc-agent-fat.sif
+python: /nfshome/user_srishti/venvs/ai/bin/python
+model: alias-fast
+temperature: 0.4
+apptainer_extra_flags: "--cleanenv"
+
+cells:
+  - {task: fsd-slurm-config-findable, conditions: [agent_unconstrained, agent_constrained]}
