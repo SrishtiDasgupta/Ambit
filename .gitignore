@@ -111,3 +111,6 @@ paper/**/figures/rates_worker_demo.pdf
 paper/**/figures/*_preview.png
 paper/
 ws_canopie*.pdf
+reviews.txt
+result_analysis/
+results_analysis/
