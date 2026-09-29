@@ -1,0 +1,92 @@
+from __future__ import annotations
+
+import src.ambit as ambit
+import src.ambit.schemas as schemas
+
+
+RUNTIME_RELATIONSHIP_EXPORTS = (
+    "RuntimeEntityReference",
+    "RuntimeEntityType",
+    "RuntimeRelationship",
+    "RuntimeRelationshipRecord",
+    "RuntimeRelationshipRecordValidationError",
+)
+
+
+RUN_ARTIFACT_EXPORTS = ("EvidenceSourceRole",)
+
+EVIDENCE_RESOLUTION_EXPORTS = (
+    "EvidenceResolutionError",
+    "ResolvedEvidenceReference",
+    "ResolvedRecordEvidence",
+    "resolve_record_evidence",
+)
+
+GRAPH_BUILD_REPORT_EXPORTS = (
+    "GraphBuildReport",
+    "GraphBuildReportValidationError",
+    "GraphRecordDisposition",
+    "GraphRecordDispositionEntry",
+    "validate_graph_build_accounting",
+    "validate_graph_build_outputs",
+)
+
+GRAPH_EVIDENCE_POLICY_EXPORTS = (
+    "PILOT_GRAPH_EVIDENCE_POLICY_V01",
+    "GraphEvidenceAssessment",
+    "GraphEvidenceDecision",
+    "GraphEvidencePolicyError",
+    "assess_runtime_relationship",
+)
+
+RUNTIME_PROJECTION_EXPORTS = (
+    "RuntimeRelationshipProjection",
+    "RuntimeRelationshipProjectionError",
+    "project_runtime_relationships",
+)
+
+
+def test_runtime_relationship_types_are_part_of_schema_public_api() -> None:
+    for name in RUNTIME_RELATIONSHIP_EXPORTS:
+        assert name in schemas.__all__
+        assert getattr(schemas, name) is not None
+
+
+def test_runtime_relationship_types_are_part_of_ambit_public_api() -> None:
+    for name in RUNTIME_RELATIONSHIP_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_evidence_source_role_is_part_of_both_public_apis() -> None:
+    for name in RUN_ARTIFACT_EXPORTS:
+        assert name in schemas.__all__
+        assert getattr(schemas, name) is not None
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_evidence_resolution_is_part_of_ambit_public_api() -> None:
+    for name in EVIDENCE_RESOLUTION_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_graph_build_report_is_part_of_both_public_apis() -> None:
+    for name in GRAPH_BUILD_REPORT_EXPORTS:
+        assert name in schemas.__all__
+        assert getattr(schemas, name) is not None
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_graph_evidence_policy_is_part_of_ambit_public_api() -> None:
+    for name in GRAPH_EVIDENCE_POLICY_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_runtime_projection_is_part_of_ambit_public_api() -> None:
+    for name in RUNTIME_PROJECTION_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
