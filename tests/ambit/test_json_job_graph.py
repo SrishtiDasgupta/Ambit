@@ -20,6 +20,7 @@ from src.ambit.schemas.run_artifacts import VersionedReference
 from src.ambit.storage.json_job_graph import (
     JobGraphAlreadyExistsError,
     JobGraphDecodeError,
+    encode_job_graph,
     read_job_graph,
     write_job_graph,
 )
@@ -178,6 +179,17 @@ def test_json_bytes_are_canonical(tmp_path: Path) -> None:
 
     assert payload.endswith(b"\n")
     assert b" " not in payload
+
+
+def test_in_memory_encoder_matches_persisted_canonical_bytes(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "job-graph.json"
+    value = graph()
+
+    write_job_graph(path, value)
+
+    assert encode_job_graph(value) == path.read_bytes()
 
 
 def test_identical_graphs_produce_identical_bytes(tmp_path: Path) -> None:

@@ -22,6 +22,10 @@ from .runtime_relationship_projection import (
     RuntimeRelationshipProjectionError,
     project_runtime_relationships,
 )
+from .runtime_graph_build import (
+    RuntimeGraphBuildResult,
+    build_runtime_job_graph,
+)
 
 from .schemas.run_artifacts import (
     CollectionStatus,
@@ -158,6 +162,7 @@ __all__ = [
     "RunPlan",
     "RuntimeRelationshipProjection",
     "RuntimeRelationshipProjectionError",
+    "RuntimeGraphBuildResult",
     "ResolvedEvidenceReference",
     "ResolvedRecordEvidence",
     "RuntimeEntityReference",
@@ -190,5 +195,6 @@ __all__ = [
     "resolve_terminal_binding",
     "resolve_record_evidence",
     "assess_runtime_relationship",
+    "build_runtime_job_graph",
     "project_runtime_relationships",
 ]

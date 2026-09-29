@@ -230,15 +230,12 @@ def _graph_from_data(value: Any) -> JobGraph:
     )
 
 
-def write_job_graph(path: Path, graph: JobGraph) -> None:
-    """Atomically publish a new deterministic graph without overwriting."""
+def encode_job_graph(graph: JobGraph) -> bytes:
+    """Return the exact canonical bytes used to persist one job graph."""
 
     if not isinstance(graph, JobGraph):
         raise TypeError("graph must be a JobGraph")
-    destination = Path(path)
-    if not destination.parent.is_dir():
-        raise FileNotFoundError(destination.parent)
-    payload = (
+    return (
         json.dumps(
             _graph_to_data(graph),
             allow_nan=False,
@@ -248,6 +245,15 @@ def write_job_graph(path: Path, graph: JobGraph) -> None:
         )
         + "\n"
     ).encode("utf-8")
+
+
+def write_job_graph(path: Path, graph: JobGraph) -> None:
+    """Atomically publish a new deterministic graph without overwriting."""
+
+    destination = Path(path)
+    if not destination.parent.is_dir():
+        raise FileNotFoundError(destination.parent)
+    payload = encode_job_graph(graph)
 
     fd, temporary_name = tempfile.mkstemp(
         dir=destination.parent,

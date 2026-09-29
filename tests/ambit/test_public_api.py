@@ -45,6 +45,11 @@ RUNTIME_PROJECTION_EXPORTS = (
     "project_runtime_relationships",
 )
 
+RUNTIME_GRAPH_BUILD_EXPORTS = (
+    "RuntimeGraphBuildResult",
+    "build_runtime_job_graph",
+)
+
 
 def test_runtime_relationship_types_are_part_of_schema_public_api() -> None:
     for name in RUNTIME_RELATIONSHIP_EXPORTS:
@@ -88,5 +93,11 @@ def test_graph_evidence_policy_is_part_of_ambit_public_api() -> None:
 
 def test_runtime_projection_is_part_of_ambit_public_api() -> None:
     for name in RUNTIME_PROJECTION_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_runtime_graph_build_is_part_of_ambit_public_api() -> None:
+    for name in RUNTIME_GRAPH_BUILD_EXPORTS:
         assert name in ambit.__all__
         assert getattr(ambit, name) is not None

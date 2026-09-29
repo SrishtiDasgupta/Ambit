@@ -26,6 +26,7 @@ from .jsonl_canonical_records import (
 from .json_job_graph import (
     JobGraphAlreadyExistsError,
     JobGraphDecodeError,
+    encode_job_graph,
     read_job_graph,
     write_job_graph,
 )
@@ -48,6 +49,7 @@ __all__ = [
     "GraphBuildReportDecodeError",
     "decode_canonical_record_line",
     "encode_canonical_record",
+    "encode_job_graph",
     "read_evidence_manifest",
     "read_graph_build_report",
     "read_job_graph",
