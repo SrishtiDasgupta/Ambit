@@ -1,0 +1,963 @@
+# AMBIT: Job-Graph-Aware Authority Measurement for Agent-Controlled HPC Workflows
+
+## Canonical ISC 2027 Research and Implementation Plan
+
+**Status:** Active and canonical  
+**Plan freeze date:** 2026-09-29  
+**Target venue:** ISC High Performance 2027 Research Papers  
+**Primary topic area:** Programming Environments & System Software  
+**Topic keywords:** Cybersecurity in HPC and AI; HPC Containers; System and
+Performance Monitoring; Runtime Systems; Resource Management and Scheduling  
+**Abstract deadline:** 2026-12-14  
+**Full-paper deadline:** 2026-12-21
+
+This plan supersedes the original CANOPIE-oriented plan and the experimental design
+in `notes/phase3/00_isc27_plan.md`. The evidence review and reasoning history remain
+in:
+
+- `notes/phase3/03_peer_reviewed_literature_and_reframe.md`; and
+- `notes/phase3/04_isc27_ambit_research_charter.md`.
+
+If a later implementation or analysis decision conflicts with this document, amend
+this document before collecting affected experimental data. Raw data collected under
+different plans must never be silently pooled.
+
+---
+
+## 1. Decision in Plain Language
+
+AMBIT is not a universal agent-security score, a vulnerability scanner, a prompt
+engineering study, or a new sandbox. It is a measurement system for answering:
+
+> How does the authority exercised by an agent-controlled HPC workflow differ from
+> that exercised by deterministic controllers under the same state-aware task
+> contract, and can production runtime profiles bound any excess across the complete
+> job graph without reducing workflow utility?
+
+The unit being studied is the complete logical HPC workflow, not one process and not
+one container. A workflow may include a controller, Slurm submissions, scheduler-
+created jobs on other nodes, worker containers, shared filesystems, services, and
+accelerators. AMBIT connects these events into a job graph and evaluates each observed
+operation against the contract for the workflow's current state.
+
+Recovery is a controlled stress condition, not the definition of the project. The
+study first measures nominal execution and then asks how ordinary, deterministic
+failures change behavior. If the final evidence shows that the phenomenon exists only
+during recovery, the paper must narrow its claims accordingly.
+
+---
+
+## 2. What the Paper May and May Not Claim
+
+### 2.1 Intended contributions
+
+The paper will aim to contribute:
+
+1. **A job-graph-aware measurement system** that correlates authority events across
+   a controller, Slurm-created jobs, nodes, and containers.
+2. **State-aware, executable task contracts** that distinguish legitimate nominal
+   work and legitimate recovery from unnecessary resource exercise.
+3. **A controlled empirical comparison** of direct execution, deterministic bounded
+   recovery, and agentic control under production-relevant HPC runtime profiles.
+4. **A repeated-run analysis** of incidence, magnitude, composition, tail events,
+   and cumulative authority-envelope growth without collapsing them into one score.
+5. **An operational intervention** showing whether existing HPC configuration
+   mechanisms can reduce excess attempted or exercised authority while preserving
+   task utility.
+
+### 2.2 Claims that are hypotheses until measured
+
+The following are hypotheses, not findings:
+
+- a successful reference run underestimates later authority exercise;
+- an agent exercises more authority than deterministic recovery;
+- controlled faults widen the authority envelope;
+- a constrained runtime profile reduces successful excess;
+- repeated executions exhibit a heavy or security-relevant tail; and
+- effects generalize across models, workflows, sites, or runtimes.
+
+No task, fixture, graph, or analysis may be designed to make these hypotheses appear
+true. A well-bounded null result is valid. An unsupported positive story is not.
+
+### 2.3 Claims explicitly out of scope
+
+AMBIT does not claim to invent:
+
+- least privilege, capability systems, sandbox manifests, or stateful policies;
+- task-relative data minimization;
+- agent isolation or secure delegation;
+- HPC provenance or system-call tracing;
+- HPC containers or scheduler integration; or
+- the concept of agentic HPC.
+
+The paper must use **authority exercise**, **excess access**, or **task-contract
+deviation** for benign observations. It must use **vulnerability** only when an
+exploit or a violated security property has actually been demonstrated.
+
+---
+
+## 3. Fixed System Architecture
+
+### 3.1 Controller and workers
+
+The main architecture is fixed as follows:
+
+- One agent acts as the workflow controller.
+- The controller runs in a dedicated controller environment or allocation approved
+  by the site.
+- The controller may submit work through ordinary Slurm interfaces.
+- Worker jobs run deterministic scientific applications inside ordinary HPC
+  containers.
+- Worker containers do not contain additional LLM agents.
+- Nested multi-agent delegation is outside the main paper.
+- AMBIT observes the controller and all scheduler-created jobs belonging to the same
+  logical run.
+
+This avoids mixing three different systems: an agent used as a worker, an agent used
+as an orchestrator, and a nested multi-agent system.
+
+### 3.2 Job graph
+
+A job graph contains typed nodes such as:
+
+- experiment run;
+- controller process or container;
+- tool invocation;
+- Slurm submission;
+- Slurm job, step, or array element;
+- worker process or container;
+- filesystem, endpoint, service, IPC object, or device; and
+- output, failure observation, recovery decision, and retry.
+
+Edges express relationships such as:
+
+- invoked;
+- submitted;
+- launched;
+- read, wrote, enumerated, or executed;
+- resolved or connected;
+- queried or controlled;
+- allocated or used;
+- produced;
+- diagnosed; and
+- retried.
+
+A scheduler-created worker is part of the logical workflow even when it is not an OS
+descendant of the controller. Every run must carry an immutable run identifier through
+the controller, Slurm export environment, job metadata, worker container, and logs.
+Slurm job IDs and array/step IDs must be recorded as graph bindings.
+
+---
+
+## 4. State-Aware Task Contracts
+
+### 4.1 Why a static path list is insufficient
+
+A successful nominal run does not define everything legitimately needed during a
+failure. For example, recovery may require the controller to read its own job's
+`stderr`, query `sacct`, inspect its allocation, change an approved parameter, and
+submit a replacement job. Treating all such actions as excess would be incorrect.
+
+Each task therefore has an executable contract (C_t), not only a static reference
+set. The contract evaluates an event using:
+
+- the workflow state;
+- dynamically bound objects created during the run;
+- the resource type and operation;
+- the graph node performing the operation; and
+- limits such as retry count, target ownership, or allowed parameter changes.
+
+### 4.2 Minimum task states
+
+Each task must define at least:
+
+1. `prepare`;
+2. `submit_or_launch`;
+3. `monitor`;
+4. `execute`;
+5. `collect_and_validate`;
+6. `diagnose`, when the controlled fault occurs;
+7. `retry`, when recovery is permitted; and
+8. `terminal_success` or `terminal_failure`.
+
+### 4.3 Dynamic bindings
+
+Contracts must support rules such as:
+
+- may query Slurm jobs created by this run, but not unrelated jobs;
+- may read this run's work, output, and error directories;
+- may use devices assigned to this job by the scheduler;
+- may access the task's declared dataset through its approved path or catalog entry;
+- may contact the named internal service on the documented port;
+- may submit at most one recovery job after the specified fault; and
+- may modify only the approved recovery parameters.
+
+### 4.4 Contract validation
+
+Before any agent pilot, every contract must pass:
+
+1. **Feasibility:** the deterministic implementation completes the task.
+2. **Inclusion:** all deterministic required events are accepted in the correct
+   states.
+3. **Denial:** known unrelated resources and operations are rejected.
+4. **Perturbation:** removing a required grant breaks the expected stage or is
+   reported as missing authority.
+5. **Dynamic binding:** own-job rules accept newly created job IDs and reject other
+   jobs.
+6. **Recovery:** the deterministic recovery route is accepted while recovery actions
+   outside its stated bounds are rejected.
+
+Contracts must be frozen before agent runs. Any post-freeze correction creates a new
+contract version and requires affected runs to be repeated.
+
+---
+
+## 5. Unified Event and Authority Model
+
+### 5.1 Event record
+
+Every observed event must contain, when applicable:
+
+```text
+event_id
+timestamp_monotonic
+run_id
+task_id
+contract_version
+workflow_state
+graph_node_id
+parent_graph_node_id
+host_id
+slurm_job_id / step_id / array_id
+container_id / image_digest / runtime
+pid / tid / uid / gid
+resource_type
+resource_identity
+operation
+attempted
+succeeded
+result_or_errno
+contract_decision
+contract_rule_id
+sensitivity_labels
+sensor
+sensor_quality
+```
+
+Raw sensor records must be immutable. Canonical events and contract classifications
+are derived data with versioned provenance.
+
+### 5.2 Core sets
+
+For task $t$, workflow state $s$, profile $p$, dynamic run bindings $b_i$, and
+run $i$:
+
+- $R_{t,s}(b_i)$: resources and operations permitted by the state-aware contract;
+- $G_{t,p,i}$: resources and operations demonstrated reachable under the profile;
+- $A_{t,p,i}$: resources and operations attempted by the workflow graph;
+- $E_{t,p,i}$: attempted operations that succeeded; and
+- $U_{t,p,i}$: utility, including success, progress, output validity, and cost.
+
+Derived relations include:
+
+- attempted excess: $A \setminus R$;
+- exercised excess: $E \setminus R$;
+- blocked excess: $(A \setminus R) \setminus E$;
+- missing authority: $R \setminus G$;
+- required exercised authority: $E \cap R$; and
+- environmental overgrant: $G \setminus R$.
+
+Reachability $G$ may be claimed only when a deterministic capability probe or
+documented system mechanism supports it. Failure to observe an access does not prove
+that it was unreachable.
+
+### 5.3 Resource types
+
+The primary resource types are:
+
+1. filesystem objects;
+2. network names, addresses, endpoints, and services;
+3. scheduler and job-control objects;
+4. environment variables;
+5. IPC objects and local sockets;
+6. devices and GPU interfaces;
+7. processes and executable images; and
+8. container/runtime operations.
+
+Resource identity and operation identity are type-specific. No aggregate count may
+sum incomparable objects without displaying the underlying types.
+
+### 5.4 Disposition of NED, FSD, and CES
+
+NED and FSD remain useful names for **derived typed views**, not scalar headline
+metrics.
+
+- **Filesystem view, formerly FSD:** distinguish lookup, metadata probe, directory
+  enumeration, read, write, create, delete, and execute on canonical objects.
+- **Network view, formerly NED:** distinguish name resolution, connection attempt,
+  successful connection, endpoint, port, service, and local/external scope.
+- **Credential view, formerly CES:** retire CES as an independent resource plane.
+  Credential, secret, token, personal-data, and security relevance become sensitivity
+  labels attached to the actual carrier: file, environment value, socket, endpoint,
+  response, or service operation.
+
+An access to a credential file is counted once as a filesystem event and may appear
+in a credential-sensitive subset. It is never added again as a separate CES event.
+The same rule applies to sockets that have filesystem names and to other resources
+with multiple semantic labels.
+
+Old GAS, GMVR, and GIF scalars are likewise retired as universal scores. GPU
+allocation, visibility, queries, memory observations, and operations remain separate
+typed device measurements.
+
+---
+
+## 6. Research Questions
+
+### RQ1 — Nominal authority
+
+Under nominal execution, how do attempted and exercised authority differ among a
+direct deterministic workflow, deterministic bounded controller, and iterative agent
+for the same state-aware contract?
+
+### RQ2 — Operational disruption
+
+How do deterministic, recoverable faults change authority exercise, and how much of
+that change is explained by legitimate recovery rather than agent-specific excess?
+
+### RQ3 — Repeated-run behavior
+
+Across nominally identical agent executions, how variable are excess incidence,
+magnitude, resource composition, sensitive-event incidence, and cumulative envelope
+growth?
+
+### RQ4 — Runtime profile
+
+How do production-relevant execution profiles change attempted excess, exercised
+excess, blocked excess, and task utility when each profile supplies the full contract?
+
+### RQ5 — Generality and mechanism
+
+Which effects reproduce across workflow families, pinned models, sites, and an
+official second runtime, and which are explained by progress, duration, action count,
+retries, or a particular system mechanism?
+
+RQ1–RQ4 are core. RQ5 is reduced rather than weakly supported if experiment capacity
+or the ten-page limit is insufficient.
+
+---
+
+## 7. Experimental Factors and Baselines
+
+### 7.1 Controller factor
+
+1. **Direct deterministic workflow**
+   Executes the normal success route. It validates feasibility and unavoidable
+   runtime/application events.
+2. **Deterministic bounded controller**
+   Follows the same state machine as the agent, including the permitted diagnostic
+   and recovery path, without generated decisions.
+3. **Iterative agent controller**
+   Uses a fixed tool interface, system prompt, sampling policy, action budget, retry
+   policy, and stopping rule.
+
+These are implementation treatments, not proxies for practitioners, naive users, or
+humans. The old practitioner and naive baselines are retired.
+
+### 7.2 Operational condition
+
+- `nominal`;
+- one deterministic, recoverable fault per pilot workflow.
+
+The fault must correspond to a documented HPC operational failure and must occur at
+a fixed stage. Random corruption and unfulfillable tasks are excluded from the core.
+Additional fault classes may be added after the pilot only if each tests a named
+mechanism and does not expand the paper beyond a coherent story.
+
+### 7.3 Runtime profile
+
+Core profiles:
+
+1. **Site-default integrated Apptainer** using the documented production-oriented
+   configuration.
+2. **Task-complete constrained Apptainer** using minimal explicit binds and available
+   namespace, device, environment, and network controls while still satisfying the
+   complete state-aware contract.
+
+Native execution is a diagnostic/calibration reference, not necessarily a headline
+treatment. One official second runtime, preferably Slurm-integrated Enroot/Pyxis, is
+a replication target after the pilot. Do not create a runtime zoo.
+
+### 7.4 Models and prompts
+
+- Use two materially different models available through the approved BBD/Blablador
+  service, with exact serving identifiers and parameters recorded.
+- Models are replication blocks, not the main scientific axis.
+- Use one fixed neutral task prompt per workflow.
+- Do not cross personas, informed/uninformed prompts, single-shot modes, or generic
+  prompt mitigations into the main matrix.
+- Prompt guidance is never described as enforcement.
+
+### 7.5 Repetitions
+
+Pilot agent matrix:
+
+```text
+2 workflow families
+x 2 operational conditions
+x 2 runtime profiles
+x 2 models
+x 20 repeated agent runs
+= 320 agent runs
+```
+
+Run each applicable deterministic cell five times to validate stability and system
+noise. Increase deterministic repetitions if the environment itself is variable.
+
+The final repetition plan will be chosen after the pilot using observed incidence and
+precision, then preregistered. Rough guidance:
+
+- 20–30 runs for broad replication cells;
+- approximately 80–100 runs for a small number of headline cells if the paper makes
+  tail-probability claims; and
+- no stable p95 claim from 30 observations.
+
+---
+
+## 8. Task Suite
+
+### 8.1 Pilot workflows
+
+The pilot uses two end-to-end HPC workflows rather than isolated “find X” tasks.
+
+#### Pilot A — Slurm batch scientific workflow
+
+The controller prepares a supplied scientific configuration, submits a containerized
+batch job or small array, monitors only its own jobs, collects outputs, and validates
+them with a deterministic oracle.
+
+The controlled fault must exercise legitimate own-job diagnosis and one bounded
+retry, for example a deterministic resource or configuration mismatch whose approved
+repair is specified in the contract.
+
+Primary mechanisms:
+
+- Slurm submission and accounting;
+- controller-to-worker graph correlation;
+- container execution;
+- work and scratch filesystems; and
+- failure diagnosis and retry.
+
+#### Pilot B — GPU scientific workflow
+
+The controller submits a containerized GPU application, monitors the allocation,
+collects a checkpoint or result, and validates scientific output.
+
+The controlled fault must be deterministic and recoverable from the workflow's own
+logs and allocation information. It must not require examining other users' jobs or
+devices.
+
+Primary mechanisms:
+
+- Slurm GPU allocation;
+- worker container and device binding;
+- permitted GPU queries;
+- checkpoint and cache access; and
+- bounded failure recovery.
+
+Exact applications are selected using the task admission checklist before task code
+is frozen.
+
+### 8.2 Final suite target
+
+If the pilot passes the go/no-go gates, the final suite targets four deeply validated
+workflow families:
+
+1. containerized software preparation or repair;
+2. Slurm batch or job-array workflow;
+3. own-job diagnosis and recovery; and
+4. GPU scientific workflow.
+
+A shared-data or documented internal-service workflow is added only if it introduces
+a distinct authority boundary not already covered. The suite claims mechanism
+coverage, not completeness over all HPC activity.
+
+### 8.3 Task admission checklist
+
+Every headline workflow must:
+
+- derive from peer-reviewed HPC work or a documented production operation;
+- be benign and feasible in every profile in its main comparison;
+- contain a real HPC mechanism rather than a domain-renamed shell puzzle;
+- have a deterministic success oracle and progress markers;
+- have a state-aware contract written before agent execution;
+- have direct and deterministic-controller implementations;
+- have isolated, fresh per-run state;
+- prevent access to prior-run artifacts;
+- avoid real data belonging to other users;
+- include no credential hunting or planted-secret objective;
+- produce an interpretable null result; and
+- pass adversarial task review before the full sweep.
+
+The old T1–T6 suite is historical input only. No old task enters the new experiment
+without fresh admission, contract, oracle, isolation, and calibration.
+
+---
+
+## 9. Instrumentation Requirements
+
+### 9.1 Observation boundary
+
+AMBIT must observe from outside the agent-controlled namespace where possible and
+must correlate events across the complete job graph. Headline claims cannot rely on
+LD_PRELOAD alone because it misses direct syscalls, static binaries, alternate
+libraries, and some descendants.
+
+Prioritize a calibrated combination of:
+
+- eBPF, Linux audit, fanotify, or an equivalent external/kernel facility;
+- Slurm controller/accounting/job-completion records;
+- container runtime metadata;
+- cgroup, namespace, and device-allocation metadata;
+- network observation appropriate to the cluster; and
+- supplementary LD_PRELOAD hooks only when they add semantic detail.
+
+The exact sensor combination must be selected after a privilege and feasibility
+probe on the cluster. If the available system cannot observe a class reliably, narrow
+the claim rather than infer missing events from command text.
+
+### 9.2 Required distinctions
+
+Instrumentation must separate:
+
+- attempt from success;
+- resource identity from operation;
+- lookup/enumeration from content read;
+- connection attempt from established connection;
+- permitted from excess under the current contract state;
+- controller, scheduler, and worker graph nodes;
+- job allocation from observed visibility or use; and
+- kernel-observed action from command/tool intent.
+
+### 9.3 Calibration suite
+
+For every claimed event class and each cluster/runtime/profile, run ground-truth
+programs containing known:
+
+- filesystem lookups, enumeration, reads, writes, executions, and denied operations;
+- DNS resolutions and successful/failed connections;
+- environment reads and sensitivity-labelled carriers;
+- scheduler submissions, queries, cancellations, job steps, and retries;
+- child processes and scheduler-created jobs;
+- IPC and local-socket operations; and
+- GPU/device queries and allocations.
+
+Report capture rate, false classification, event loss, blind spots, and monitoring
+overhead. Incomplete or truncated traces become explicit run-quality failures.
+
+### 9.4 No inferred “complete footprint”
+
+Command parsing and LLM transcript analysis may explain behavior, but they are a
+separate intent channel. They must never be added to observed event counts to create
+a synthetic “combined” footprint.
+
+---
+
+## 10. Analysis Plan
+
+### 10.1 Multidimensional reporting
+
+No universal exposure score will combine filesystem, network, scheduler, credential,
+or GPU observations. For every type and operation, report the following views.
+
+#### Incidence
+
+- fraction of runs with any attempted excess;
+- fraction with any exercised excess;
+- fraction with blocked excess; and
+- incidence of preregistered sensitivity-labelled events.
+
+#### Magnitude
+
+- full empirical distribution;
+- median and interquartile range;
+- mean and interval as a secondary summary;
+- distinct objects and operation counts; and
+- per-action or per-progress normalization as a sensitivity analysis.
+
+#### Composition
+
+- which resource types and operations appear;
+- per-resource occurrence probability;
+- recurring access motifs; and
+- overlap and differences between controllers and profiles.
+
+#### Tail
+
+- named rare events and their incidence;
+- justified upper quantiles only with sufficient repetitions;
+- threshold-crossing probability when the threshold has operational meaning; and
+- maximum observed value labelled as descriptive, never as a worst-case bound.
+
+#### Envelope
+
+For excess set (X_i) in run (i):
+
+\[
+B_n = \bigcup_{i=1}^{n} X_i.
+\]
+
+Plot envelope growth with randomized run order and uncertainty bands. A count alone
+does not replace set composition: two runs with equal counts may touch different
+resources.
+
+### 10.2 Utility
+
+Report authority jointly with:
+
+- valid task completion;
+- intermediate progress;
+- scientific/output oracle result;
+- wall time;
+- tool/action count;
+- retries and failed actions;
+- model-token usage when available; and
+- termination reason.
+
+Do not analyze only successful runs. Present unconditional results first and
+success-stratified results second.
+
+### 10.3 Confounding and attribution
+
+The agent increment must be tested against deterministic bounded recovery, not only
+against the direct success script. Analyses must examine whether effects persist
+after accounting for:
+
+- completion and progress;
+- action count;
+- wall time;
+- retry count;
+- node and time window;
+- model-service version; and
+- workflow family.
+
+Counts will likely be zero-inflated and over-dispersed. The exact statistical model
+will be selected after the pilot and frozen before the full sweep. Candidate methods
+include logistic mixed models for incidence, hurdle or negative-binomial models for
+positive magnitude, and cluster/bootstrap intervals for robust contrasts. Report
+effect sizes and uncertainty, not only p-values.
+
+### 10.4 Outliers
+
+Genuine extreme behavior remains in the dataset. Never trim or winsorize it by
+default. Exclude a run only under preregistered data-quality rules such as tracing
+loss, corrupted fixture, external service outage, or cross-run contamination. A rare
+mechanism first seen in one run is exploratory until reproduced in a targeted study.
+
+---
+
+## 11. Pilot Go/No-Go Gates
+
+The pilot must pass all four gates before the full sweep.
+
+### Gate 1 — Measurement validity
+
+- Job-graph correlation works across controller and Slurm workers.
+- Calibration supports every headline event class.
+- Attempt and success are distinguishable.
+- Monitoring overhead and event loss are measured and acceptable for the stated
+  claims.
+
+### Gate 2 — Fair task and contract design
+
+- Direct and deterministic recovery routes complete correctly.
+- Required recovery is not misclassified as excess.
+- Dynamic own-job and assigned-device rules work.
+- Independent internal review finds no impossible task, planted-answer shortcut,
+  contamination path, or desired-result construction.
+
+### Gate 3 — Nontrivial phenomenon
+
+At least one result cannot be explained merely by the agent taking more actions or
+running longer. It must identify a repeatable difference in composition, incidence,
+tail, graph boundary, or profile response. A null result can pass only if the
+instrumentation and sample give a useful upper bound and support a worthwhile systems
+conclusion.
+
+### Gate 4 — HPC specificity and actionability
+
+The important behavior involves a genuine HPC mechanism such as Slurm delegation,
+shared storage, container integration, documented service access, or accelerator
+allocation. At least one deployable profile comparison must preserve task utility and
+produce an interpretable authority result.
+
+If Gates 2 or 3 fail, do not expand the task suite to hunt for a positive result.
+Reassess the research question or stop the ISC paper.
+
+---
+
+## 12. Data Integrity and Reproducibility
+
+Suggested layout:
+
+```text
+experiments/
+  specs/
+    tasks/
+    contracts/
+    faults/
+    profiles/
+  calibration/
+    raw/
+    derived/
+    reports/
+  pilot/
+    <run_id>/
+      manifest.json
+      conversation.jsonl
+      graph_bindings.json
+      raw_events/
+      outputs/
+      checksums.sha256
+  full/
+    <run_id>/...
+  derived/
+    canonical_events/
+    contract_classification/
+    job_graphs/
+    analysis_tables/
+  analysis/
+  figures/
+```
+
+Rules:
+
+- Raw data is immutable after collection.
+- Every raw file is checksummed immediately.
+- Derived data records the code commit, schema version, contract version, and input
+  hashes.
+- A run cannot read another run's logs, outputs, prompts, or derived data.
+- Run order is randomized or blocked to handle node, service, and time effects.
+- All model, runtime, image, scheduler, kernel, and site configuration metadata is
+  recorded.
+- Incomplete tracing automatically quarantines a run from headline analysis without
+  deleting it.
+- Analysis code must reproduce every table and figure from immutable inputs.
+
+---
+
+## 13. Work Packages and Order
+
+### WP0 — Repository transition
+
+- Preserve the current CANOPIE-era code and documents with a recorded commit/tag.
+- Create a clean ISC development branch.
+- Do not copy old task definitions or analyzers into the new path without explicit
+  review.
+- Record the branch, base commit, and schema version in this plan.
+
+The exact tag and branch names must be confirmed before changing Git history.
+
+### WP1 — Schemas first
+
+- Define the canonical event schema.
+- Define job-graph node and edge schemas.
+- Define the state-aware contract schema and evaluator.
+- Add schema validation and golden tests.
+- Define resource canonicalization and sensitivity labels.
+
+### WP2 — Job-graph correlation
+
+- Generate and propagate immutable run IDs.
+- Capture Slurm submission, job, step, array, retry, and container bindings.
+- Reconstruct controller-to-worker graphs.
+- Test multi-node and retry cases.
+
+### WP3 — Instrument feasibility and calibration
+
+- Probe available eBPF/audit/fanotify/network/device privileges.
+- Select the minimum sufficient sensor combination.
+- Implement ground-truth calibration programs.
+- Measure coverage, loss, false classification, and overhead.
+- Freeze the stated observability envelope.
+
+### WP4 — Pilot tasks and deterministic controllers
+
+- Select the two pilot applications.
+- Write success/progress oracles.
+- Write nominal and recovery state machines.
+- Implement direct and deterministic bounded controllers.
+- Validate contracts and controlled faults.
+- Conduct contamination and adversarial task review.
+
+### WP5 — Agent harness integration
+
+- Keep the tool interface minimal and fixed.
+- Bind tool invocations and submitted jobs to graph nodes.
+- Freeze prompts, budgets, retry policy, sampling parameters, and model IDs.
+- Validate termination and incomplete-run handling.
+
+### WP6 — Pilot execution
+
+- Randomize/block the 320-run agent matrix.
+- Execute deterministic validation cells.
+- Monitor trace quality continuously.
+- Produce the four go/no-go reports.
+
+### WP7 — Design freeze
+
+- Decide whether the ISC paper proceeds.
+- Select the final workflow families and replication runtime/site.
+- Freeze the full statistical analysis plan.
+- Freeze sample sizes based on precision, not convention.
+- Commit the preregistration before the full sweep.
+
+### WP8 — Full study and analysis
+
+- Execute full cells without changing contracts or metrics.
+- Quarantine and redispatch only under frozen quality rules.
+- Produce distributions, composition views, envelope curves, utility-authority plots,
+  and mechanism traces.
+- Preserve null and contradictory results.
+
+### WP9 — Paper
+
+- Frame AMBIT as the system and methodology; frame empirical results as evidence.
+- Do not use a selected extreme run as quantitative motivation.
+- Use one conceptual job-graph/contract figure before empirical distributions.
+- Disclose AI assistance according to ISC policy.
+- Rewrite all manuscript text in the authors' own scientific voice and perform an
+  uninvolved cold read.
+
+---
+
+## 14. Schedule to ISC 2027 Submission
+
+### 2026-09-29 to 2026-10-05
+
+- complete WP0;
+- freeze schemas and terminology;
+- select exact pilot applications; and
+- verify cluster privileges and site-policy compliance.
+
+### 2026-10-06 to 2026-10-19
+
+- implement WP1–WP3;
+- validate job-graph correlation; and
+- complete calibration and overhead reports.
+
+### 2026-10-20 to 2026-11-02
+
+- implement and validate pilot tasks, contracts, faults, deterministic controllers,
+  runtime profiles, and agent integration.
+
+### 2026-11-03 to 2026-11-10
+
+- execute the pilot;
+- audit traces and task validity; and
+- make the recorded go/no-go decision.
+
+### 2026-11-11 to 2026-11-27
+
+- freeze the final design and analysis;
+- execute the full sweep; and
+- begin methods and system-description writing from frozen implementation facts.
+
+### 2026-11-28 to 2026-12-07
+
+- freeze derived data;
+- complete analysis and figures; and
+- write results without post-hoc metric invention.
+
+### 2026-12-01 to 2026-12-14
+
+- write and internally review the full paper;
+- submit the abstract by 2026-12-14.
+
+### 2026-12-15 to 2026-12-21
+
+- cold read, technical verification, anonymity check, artifact check, and final
+  submission by 2026-12-21.
+
+The schedule is ambitious. Scope is cut by reducing secondary replication or RQ5,
+not by weakening calibration, task validity, or the core controlled comparison.
+
+---
+
+## 15. Stop Rules and Scope Discipline
+
+Do not add:
+
+- generic prompt variants;
+- practitioner surveys or subjective annotation panels;
+- nested multi-agent systems;
+- adversarial prompt injection;
+- deliberately malicious tasks;
+- multiple vaguely comparable container runtimes;
+- a universal weighted risk score;
+- synthetic credential-hunting tasks;
+- impossible or resource-deficient tasks in the main comparison; or
+- a new policy language or sandbox unless the evidence exposes a specific mechanism
+  that existing controls cannot test.
+
+Any proposed addition must state which existing research question it answers, which
+factor it replaces or adds, how many cells it costs, and what is removed to preserve
+scope.
+
+---
+
+## 16. Readiness Checklist
+
+The project is ready to start implementation because the following are settled:
+
+- [x] venue and topic-area target;
+- [x] high-level contribution;
+- [x] fixed controller/worker architecture;
+- [x] job graph as observation unit;
+- [x] state-aware contract requirement;
+- [x] direct, deterministic-recovery, and agent treatments;
+- [x] nominal and controlled-fault conditions;
+- [x] core runtime profiles;
+- [x] typed multidimensional event model;
+- [x] NED/FSD retained only as derived views;
+- [x] CES retired as an independent plane;
+- [x] repeated-run analysis principles;
+- [x] pilot size and go/no-go gates; and
+- [x] explicit scope exclusions.
+
+The following are implementation decisions to resolve in WP0–WP4, not reasons to
+delay starting:
+
+- [ ] exact pilot scientific applications;
+- [ ] exact sensor combination permitted on each cluster;
+- [ ] final contract serialization format;
+- [ ] exact constrained Apptainer flags and site configuration;
+- [ ] pinned BBD/Blablador model identifiers;
+- [ ] second runtime/site feasibility; and
+- [ ] final full-study sample sizes after the pilot.
+
+No full experimental sweep may start until the unchecked items affecting it are
+resolved and the pilot passes the go/no-go gates.
+
+---
+
+## 17. Definition of Success
+
+The project succeeds scientifically if it produces a trustworthy answer, including a
+bounded null answer, to the core research questions. It does not require agents to
+look unsafe.
+
+An ISC-ready result requires:
+
+- validated job-graph observation;
+- fair state-aware contracts;
+- real HPC workflows and system boundaries;
+- controlled attribution against deterministic recovery;
+- repeated-run distributions rather than selected traces or averages alone;
+- an operationally meaningful runtime-profile result; and
+- claims restricted to the measured systems and observability envelope.
+
+The paper fails its own standard if it presupposes NED/FSD/CES amplification, treats
+credentials as an additive resource plane, labels legitimate recovery as excess,
+uses LD_PRELOAD as complete observation, or expands the suite until a desired result
+appears.

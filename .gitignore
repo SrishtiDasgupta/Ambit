@@ -60,6 +60,7 @@ CLAUDE.md
 # ---------------------------------------------------------------------------
 *.md
 !README.md
+!agentic_hpc_security_plan.md
 !docs/**/*.md
 !notes/**/*.md
 !notes/**/*.py
@@ -114,3 +115,6 @@ ws_canopie*.pdf
 reviews.txt
 result_analysis/
 results_analysis/
+
+# Personal research notes
+/notes/phase3/
