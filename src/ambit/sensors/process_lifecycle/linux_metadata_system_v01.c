@@ -239,11 +239,12 @@ static int system_process_identity(
     if (
         process_id <= 0
         || (uintmax_t)process_id > UINT32_MAX
-        || (uintmax_t)effective_user_id > UINT32_MAX
     )
         return -1;
     *pid = (ambit_u32)process_id;
     *euid = (ambit_u32)effective_user_id;
+    if ((uid_t)*euid != effective_user_id)
+        return -1;
     return 0;
 }
 
