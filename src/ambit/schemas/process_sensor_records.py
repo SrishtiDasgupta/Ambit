@@ -142,6 +142,8 @@ class ProcessSensorContext:
     sensor_instance_id: str
     cluster_name: str
     node_name: str
+    collector_pid: int
+    collector_euid: int
     boot_id: str
     sensor_name: str
     sensor_version: str
@@ -171,6 +173,12 @@ class ProcessSensorContext:
         ):
             _require_text(field_name, getattr(self, field_name))
         _require_uuid("boot_id", self.boot_id)
+        _require_int_range(
+            "collector_pid", self.collector_pid, minimum=1, maximum=_MAX_U32
+        )
+        _require_int_range(
+            "collector_euid", self.collector_euid, minimum=0, maximum=_MAX_U32
+        )
         _require_sha256("sensor_binary_sha256", self.sensor_binary_sha256)
         _require_sha256("btf_sha256", self.btf_sha256)
         if not isinstance(self.scope_type, ProcessSensorScopeType):

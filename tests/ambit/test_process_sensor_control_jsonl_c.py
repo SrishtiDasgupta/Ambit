@@ -55,6 +55,8 @@ static int context_record(void)
         .sensor_instance_id = "process-sensor:test",
         .cluster_name = "white-\"lion\\\n雪",
         .node_name = "white-lion-node3",
+        .collector_pid = 2401U,
+        .collector_euid = 0U,
         .boot_id = "292742ba-1227-4ef5-972e-12856c2032cd",
         .sensor_name = "ambit-process-lifecycle-sensor",
         .sensor_version = "0.1",
@@ -164,6 +166,8 @@ static int invalid_records(void)
         .sensor_instance_id = "process-sensor:test",
         .cluster_name = "white-lion",
         .node_name = "white-lion-node3",
+        .collector_pid = 2401U,
+        .collector_euid = 0U,
         .boot_id = "292742ba-1227-4ef5-972e-12856c2032cd",
         .sensor_name = "ambit-process-lifecycle-sensor",
         .sensor_version = "0.1",
@@ -177,6 +181,11 @@ static int invalid_records(void)
         .target_cgroup_id = 4182U,
         .target_cgroup_path = "/"
     };
+    CHECK(ambit_process_context_jsonl_v01(
+        &context, output, sizeof(output), &required
+    ) == AMBIT_PROCESS_CONTROL_JSONL_VALUE);
+    context.target_cgroup_path = "/system.slice/job.scope";
+    context.collector_pid = 0U;
     CHECK(ambit_process_context_jsonl_v01(
         &context, output, sizeof(output), &required
     ) == AMBIT_PROCESS_CONTROL_JSONL_VALUE);
@@ -214,6 +223,8 @@ def expected_context() -> bytes:
             sensor_instance_id=SENSOR_ID,
             cluster_name='white-"lion\\\n雪',
             node_name="white-lion-node3",
+            collector_pid=2_401,
+            collector_euid=0,
             boot_id="292742ba-1227-4ef5-972e-12856c2032cd",
             sensor_name="ambit-process-lifecycle-sensor",
             sensor_version="0.1",

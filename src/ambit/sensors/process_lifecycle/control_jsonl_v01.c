@@ -66,6 +66,7 @@ static int valid_context(
     return nonempty(context->sensor_instance_id)
         && nonempty(context->cluster_name)
         && nonempty(context->node_name)
+        && context->collector_pid != 0U
         && nonempty(context->boot_id)
         && nonempty(context->sensor_name)
         && nonempty(context->sensor_version)
@@ -122,6 +123,10 @@ enum ambit_process_control_jsonl_status_v01 ambit_process_context_jsonl_v01(
     append_json_string(&builder, context->btf_sha256);
     append_literal(&builder, ",\"cluster_name\":");
     append_json_string(&builder, context->cluster_name);
+    append_literal(&builder, ",\"collector_euid\":");
+    append_u64(&builder, context->collector_euid);
+    append_literal(&builder, ",\"collector_pid\":");
+    append_u64(&builder, context->collector_pid);
     append_literal(&builder, ",\"kernel_release\":");
     append_json_string(&builder, context->kernel_release);
     append_literal(&builder, ",\"node_name\":");

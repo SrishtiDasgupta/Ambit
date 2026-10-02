@@ -35,6 +35,8 @@ def context(**changes: object) -> ProcessSensorContext:
         "sensor_instance_id": SENSOR_ID,
         "cluster_name": "white-lion",
         "node_name": "white-lion-node3",
+        "collector_pid": 2_401,
+        "collector_euid": 0,
         "boot_id": BOOT_ID,
         "sensor_name": "ambit-process-lifecycle-sensor",
         "sensor_version": "0.1",
@@ -81,6 +83,8 @@ def test_context_retains_exact_host_boot_binary_kernel_and_btf_identity() -> Non
     assert value.schema_version == PROCESS_SENSOR_SCHEMA_V01
     assert value.cluster_name == "white-lion"
     assert value.node_name == "white-lion-node3"
+    assert value.collector_pid == 2_401
+    assert value.collector_euid == 0
     assert value.boot_id == BOOT_ID
     assert value.sensor_binary_sha256 == SHA_A
     assert value.kernel_release == "5.15.0-194-generic"
@@ -100,6 +104,10 @@ def test_context_retains_exact_host_boot_binary_kernel_and_btf_identity() -> Non
         ("sensor_instance_id", "", "sensor_instance_id"),
         ("cluster_name", "", "cluster_name"),
         ("node_name", "", "node_name"),
+        ("collector_pid", 0, "collector_pid"),
+        ("collector_pid", 1 << 32, "collector_pid"),
+        ("collector_euid", -1, "collector_euid"),
+        ("collector_euid", 1 << 32, "collector_euid"),
         ("boot_id", "not-a-uuid", "boot_id"),
         ("sensor_name", "", "sensor_name"),
         ("sensor_version", "", "sensor_version"),

@@ -44,6 +44,8 @@ def context() -> ProcessSensorContext:
         sensor_instance_id=SENSOR_ID,
         cluster_name="white-lion",
         node_name="white-lion-node3",
+        collector_pid=2_401,
+        collector_euid=0,
         boot_id=BOOT_ID,
         sensor_name="ambit-process-lifecycle-sensor",
         sensor_version="0.1",
@@ -248,6 +250,8 @@ def test_context_encoding_preserves_raw_collection_scope() -> None:
     assert payload["target_cgroup_path"] == (
         "/system.slice/slurmstepd.scope/job_14109/step_0"
     )
+    assert payload["collector_pid"] == 2_401
+    assert payload["collector_euid"] == 0
 
 
 def test_encoding_is_canonical_newline_terminated_and_deterministic() -> None:

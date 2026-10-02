@@ -32,6 +32,8 @@ struct ambit_process_context_jsonl_v01 {
     const char *sensor_instance_id;
     const char *cluster_name;
     const char *node_name;
+    ambit_u32 collector_pid;
+    ambit_u32 collector_euid;
     const char *boot_id;
     const char *sensor_name;
     const char *sensor_version;
