@@ -100,6 +100,7 @@ def health(
     submitted: int,
     reserve_failures: int,
     received: int,
+    rejected: int,
     written: int,
     write_failures: int,
     error_code: str | None = None,
@@ -112,6 +113,7 @@ def health(
         ring_events_submitted=submitted,
         ring_reservation_failures=reserve_failures,
         userspace_events_received=received,
+        abi_records_rejected=rejected,
         events_written=written,
         userspace_write_failures=write_failures,
         error_code=error_code,
@@ -126,6 +128,7 @@ def started() -> ProcessSensorHealth:
         submitted=0,
         reserve_failures=0,
         received=0,
+        rejected=0,
         written=0,
         write_failures=0,
     )
@@ -139,6 +142,7 @@ def snapshot() -> ProcessSensorHealth:
         submitted=2,
         reserve_failures=1,
         received=2,
+        rejected=0,
         written=2,
         write_failures=0,
     )
@@ -152,8 +156,24 @@ def stopped() -> ProcessSensorHealth:
         submitted=3,
         reserve_failures=1,
         received=3,
+        rejected=0,
         written=3,
         write_failures=0,
+    )
+
+
+def failed_with_rejection() -> ProcessSensorHealth:
+    return health(
+        ProcessSensorStatus.FAILED,
+        boot_ns=105,
+        observed=5,
+        submitted=4,
+        reserve_failures=1,
+        received=4,
+        rejected=1,
+        written=3,
+        write_failures=0,
+        error_code="abi-record-rejected",
     )
 
 
@@ -171,7 +191,15 @@ def complete_records() -> tuple[object, ...]:
 
 @pytest.mark.parametrize(
     "record",
-    [context(), started(), fork(), execute(), exit_event(), stopped()],
+    [
+        context(),
+        started(),
+        fork(),
+        execute(),
+        exit_event(),
+        stopped(),
+        failed_with_rejection(),
+    ],
 )
 def test_each_record_round_trips_without_type_or_byte_loss(record: object) -> None:
     encoded = encode_process_sensor_record(record)
@@ -199,6 +227,12 @@ def test_encoding_has_exact_root_shape_and_explicit_jsonl_version() -> None:
     }
 
 
+def test_health_encoding_includes_explicit_abi_rejection_count() -> None:
+    decoded = json.loads(encode_process_sensor_record(failed_with_rejection()))
+
+    assert decoded["payload"]["abi_records_rejected"] == 1
+
+
 def test_encoding_is_canonical_newline_terminated_and_deterministic() -> None:
     first = encode_process_sensor_record(execute())
     second = encode_process_sensor_record(execute())
@@ -215,6 +249,15 @@ def test_complete_stream_round_trips_in_evidence_order(tmp_path: Path) -> None:
     write_process_sensor_stream(path, expected)
 
     assert read_process_sensor_stream(path) == expected
+
+
+def test_failed_stream_preserves_explained_decoder_loss(tmp_path: Path) -> None:
+    path = tmp_path / "failed-process-events.jsonl"
+    records = (*complete_records()[:-1], failed_with_rejection())
+
+    write_process_sensor_stream(path, records)
+
+    assert read_process_sensor_stream(path) == records
 
 
 def test_writer_is_deterministic_without_sorting_evidence(tmp_path: Path) -> None:
@@ -300,7 +343,7 @@ def test_terminal_record_must_be_last_and_unique() -> None:
 
 
 def test_terminal_written_count_must_equal_event_lines() -> None:
-    terminal = replace(stopped(), events_written=2)
+    terminal = replace(failed_with_rejection(), events_written=2)
 
     with pytest.raises(ProcessSensorStreamValidationError, match="events_written"):
         validate_process_sensor_stream((*complete_records()[:-1], terminal))

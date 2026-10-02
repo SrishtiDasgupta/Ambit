@@ -254,6 +254,7 @@ def health(**changes: object) -> ProcessSensorHealth:
         "ring_events_submitted": 11,
         "ring_reservation_failures": 1,
         "userspace_events_received": 11,
+        "abi_records_rejected": 0,
         "events_written": 10,
         "userspace_write_failures": 1,
         "error_code": None,
@@ -269,6 +270,7 @@ def test_health_retains_cumulative_loss_and_write_counters() -> None:
     assert value.ring_events_submitted == 11
     assert value.ring_reservation_failures == 1
     assert value.userspace_events_received == 11
+    assert value.abi_records_rejected == 0
     assert value.events_written == 10
     assert value.userspace_write_failures == 1
 
@@ -280,6 +282,7 @@ def test_started_health_requires_zero_counters_and_no_error() -> None:
         ring_events_submitted=0,
         ring_reservation_failures=0,
         userspace_events_received=0,
+        abi_records_rejected=0,
         events_written=0,
         userspace_write_failures=0,
     )
@@ -303,7 +306,11 @@ def test_failed_health_requires_error_and_other_statuses_forbid_it() -> None:
 
 
 def test_terminal_health_requires_counter_conservation() -> None:
-    stopped = health(status=ProcessSensorStatus.STOPPED)
+    stopped = health(
+        status=ProcessSensorStatus.STOPPED,
+        events_written=11,
+        userspace_write_failures=0,
+    )
     assert stopped.kernel_events_observed == (
         stopped.ring_events_submitted + stopped.ring_reservation_failures
     )
@@ -312,7 +319,43 @@ def test_terminal_health_requires_counter_conservation() -> None:
         health(
             status=ProcessSensorStatus.STOPPED,
             kernel_events_observed=13,
+            events_written=11,
+            userspace_write_failures=0,
         )
+
+
+def test_clean_stop_requires_complete_decode_and_delivery() -> None:
+    clean = health(
+        status=ProcessSensorStatus.STOPPED,
+        events_written=11,
+        userspace_write_failures=0,
+    )
+    assert clean.abi_records_rejected == 0
+
+    with pytest.raises(ProcessSensorRecordValidationError, match="rejected"):
+        replace(clean, abi_records_rejected=1)
+    with pytest.raises(ProcessSensorRecordValidationError, match="write failures"):
+        replace(clean, userspace_write_failures=1)
+    with pytest.raises(ProcessSensorRecordValidationError, match="submitted"):
+        replace(
+            clean,
+            ring_events_submitted=12,
+            kernel_events_observed=13,
+        )
+    with pytest.raises(ProcessSensorRecordValidationError, match="written"):
+        replace(clean, events_written=10)
+
+
+def test_failed_health_can_report_rejected_abi_records() -> None:
+    failed = health(
+        status=ProcessSensorStatus.FAILED,
+        abi_records_rejected=1,
+        events_written=10,
+        userspace_write_failures=0,
+        error_code="abi-record-rejected",
+    )
+
+    assert failed.abi_records_rejected == 1
 
 
 @pytest.mark.parametrize(
@@ -324,6 +367,7 @@ def test_terminal_health_requires_counter_conservation() -> None:
         ("ring_events_submitted", -1),
         ("ring_reservation_failures", -1),
         ("userspace_events_received", -1),
+        ("abi_records_rejected", -1),
         ("events_written", -1),
         ("userspace_write_failures", -1),
     ],
@@ -341,6 +385,8 @@ def test_health_rejects_impossible_counter_relationships() -> None:
         health(userspace_events_received=12)
     with pytest.raises(ProcessSensorRecordValidationError, match="written"):
         health(events_written=11, userspace_events_received=10)
+    with pytest.raises(ProcessSensorRecordValidationError, match="rejected"):
+        health(abi_records_rejected=2, events_written=10)
 
 
 def test_values_are_immutable() -> None:

@@ -283,6 +283,7 @@ class ProcessSensorHealth:
     ring_events_submitted: int
     ring_reservation_failures: int
     userspace_events_received: int
+    abi_records_rejected: int
     events_written: int
     userspace_write_failures: int
     error_code: str | None
@@ -299,6 +300,7 @@ class ProcessSensorHealth:
             "ring_events_submitted",
             "ring_reservation_failures",
             "userspace_events_received",
+            "abi_records_rejected",
             "events_written",
             "userspace_write_failures",
         )
@@ -326,9 +328,13 @@ class ProcessSensorHealth:
             raise ProcessSensorRecordValidationError(
                 "userspace events received cannot exceed submitted ring events"
             )
-        if self.events_written > self.userspace_events_received:
+        if (
+            self.events_written + self.abi_records_rejected
+            > self.userspace_events_received
+        ):
             raise ProcessSensorRecordValidationError(
-                "events written cannot exceed userspace events received"
+                "events written plus rejected ABI records cannot exceed "
+                "userspace events received"
             )
         if self.status in (
             ProcessSensorStatus.STOPPED,
@@ -340,3 +346,23 @@ class ProcessSensorHealth:
                 "terminal kernel events must equal submitted events plus "
                 "ring reservation failures"
             )
+
+        if self.status is ProcessSensorStatus.STOPPED:
+            if self.abi_records_rejected != 0:
+                raise ProcessSensorRecordValidationError(
+                    "clean stopped health forbids rejected ABI records"
+                )
+            if self.userspace_write_failures != 0:
+                raise ProcessSensorRecordValidationError(
+                    "clean stopped health forbids userspace write failures"
+                )
+            if self.userspace_events_received != self.ring_events_submitted:
+                raise ProcessSensorRecordValidationError(
+                    "clean stopped health requires all submitted ring events "
+                    "to be received"
+                )
+            if self.events_written != self.userspace_events_received:
+                raise ProcessSensorRecordValidationError(
+                    "clean stopped health requires all received events to be "
+                    "written"
+                )
