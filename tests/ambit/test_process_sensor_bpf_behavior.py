@@ -243,6 +243,33 @@ done:
     return outcome;
 }
 
+static int zero_tail(
+    const ambit_u8 *bytes, ambit_u8 length, size_t capacity
+)
+{
+    size_t index;
+
+    if ((size_t)length > capacity)
+        return 0;
+    for (index = (size_t)length; index < capacity; ++index) {
+        if (bytes[index] != 0U)
+            return 0;
+    }
+    return 1;
+}
+
+static void print_hex(
+    const char *label, const ambit_u8 *bytes, size_t count
+)
+{
+    size_t index;
+
+    fprintf(stderr, "%s=", label);
+    for (index = 0U; index < count; ++index)
+        fprintf(stderr, "%02x", (unsigned int)bytes[index]);
+    fputc('\n', stderr);
+}
+
 static int capture(void *opaque, const void *data, size_t size)
 {
     struct captured_events *captured = opaque;
@@ -271,6 +298,34 @@ static int capture(void *opaque, const void *data, size_t size)
             (unsigned int)header.record_size,
             (unsigned int)header.comm_len
         );
+        fprintf(
+            stderr,
+            "common_zero_tail=%d accepted_before_failure=%zu\n",
+            zero_tail(header.comm, header.comm_len, sizeof(header.comm)),
+            captured->count
+        );
+        print_hex("common_comm", header.comm, sizeof(header.comm));
+        if (
+            header.record_type == AMBIT_PROCESS_RECORD_EXIT
+            && size == sizeof(struct ambit_process_exit_record_v01)
+        ) {
+            struct ambit_process_exit_record_v01 exit_record;
+
+            memcpy(&exit_record, data, sizeof(exit_record));
+            fprintf(
+                stderr,
+                "exit_comm_len=%u exit_zero_tail=%d\n",
+                (unsigned int)exit_record.comm_len,
+                zero_tail(
+                    exit_record.comm,
+                    exit_record.comm_len,
+                    sizeof(exit_record.comm)
+                )
+            );
+            print_hex(
+                "exit_comm", exit_record.comm, sizeof(exit_record.comm)
+            );
+        }
         return -1;
     }
     captured->count++;
