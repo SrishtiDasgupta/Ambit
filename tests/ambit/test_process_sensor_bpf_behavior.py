@@ -246,15 +246,33 @@ done:
 static int capture(void *opaque, const void *data, size_t size)
 {
     struct captured_events *captured = opaque;
+    struct ambit_process_event_header_v01 header;
+    enum ambit_process_decode_status_v01 status;
 
-    if (captured->count >= EVENT_CAPACITY)
+    if (captured->count >= EVENT_CAPACITY) {
+        fprintf(stderr, "capture capacity exceeded: %zu\n", captured->count);
         return -1;
-    if (
-        ambit_process_decode_v01(
-            data, size, &captured->events[captured->count]
-        ) != AMBIT_PROCESS_DECODE_OK
-    )
+    }
+    status = ambit_process_decode_v01(
+        data, size, &captured->events[captured->count]
+    );
+    if (status != AMBIT_PROCESS_DECODE_OK) {
+        memset(&header, 0, sizeof(header));
+        if (size >= sizeof(header))
+            memcpy(&header, data, sizeof(header));
+        fprintf(
+            stderr,
+            "decoder rejected record: status=%d size=%zu abi=%u type=%u "
+            "record_size=%u comm_len=%u\n",
+            (int)status,
+            size,
+            (unsigned int)header.abi_version,
+            (unsigned int)header.record_type,
+            (unsigned int)header.record_size,
+            (unsigned int)header.comm_len
+        );
         return -1;
+    }
     captured->count++;
     return 0;
 }
@@ -339,6 +357,7 @@ static int exercise_mode(
     struct ambit_process_bpf_runtime_config_v01 config;
     struct ambit_process_bpf_runtime_v01 state;
     struct ambit_process_bpf_runtime_result_v01 result;
+    enum ambit_process_bpf_runtime_status_v01 poll_status;
     const ambit_u64 expected_events =
         scope_match == AMBIT_PROCESS_BPF_SCOPE_EXACT ? 4U : 8U;
 
@@ -360,10 +379,10 @@ static int exercise_mode(
     CHECK(run_workload(calibration_child, &child_workload) == 0);
     child_workload.cgroup_id = child_id;
     CHECK(run_workload(NULL, &outside_workload) == 0);
-    CHECK(
-        ambit_process_bpf_runtime_poll_v01(&state, 0)
-        == AMBIT_PROCESS_BPF_RUNTIME_OK
-    );
+    poll_status = ambit_process_bpf_runtime_poll_v01(&state, 0);
+    if (poll_status != AMBIT_PROCESS_BPF_RUNTIME_OK)
+        fprintf(stderr, "runtime poll failed: status=%d\n", (int)poll_status);
+    CHECK(poll_status == AMBIT_PROCESS_BPF_RUNTIME_OK);
     CHECK(
         ambit_process_bpf_runtime_stop_v01(&state, &result)
         == AMBIT_PROCESS_BPF_RUNTIME_OK
