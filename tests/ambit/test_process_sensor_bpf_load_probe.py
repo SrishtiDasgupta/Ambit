@@ -24,25 +24,58 @@ LOADER_SOURCE = SENSOR_DIR / "bpf_load_v01.c"
 HARNESS = r"""
 #include <errno.h>
 #include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
 
 #include "bpf_load_v01.h"
 
 #define CHECK(condition) do { if (!(condition)) return __LINE__; } while (0)
 
-int main(int argc, char **argv)
+static int validate_failures(const char *object_path)
+{
+    struct ambit_process_bpf_load_v01 state;
+
+    memset(&state, 0xa5, sizeof(state));
+    CHECK(ambit_process_bpf_load_v01(
+        NULL, 1048576U, &state
+    ) == AMBIT_PROCESS_BPF_LOAD_NULL_ARGUMENT);
+    CHECK(state.object == NULL);
+    CHECK(ambit_process_bpf_load_v01(
+        object_path, 1048576U, NULL
+    ) == AMBIT_PROCESS_BPF_LOAD_NULL_ARGUMENT);
+    CHECK(ambit_process_bpf_load_v01(
+        object_path, 0U, &state
+    ) == AMBIT_PROCESS_BPF_LOAD_CONFIGURATION);
+    CHECK(ambit_process_bpf_load_v01(
+        object_path, 4095U, &state
+    ) == AMBIT_PROCESS_BPF_LOAD_CONFIGURATION);
+    CHECK(ambit_process_bpf_load_v01(
+        object_path, 12288U, &state
+    ) == AMBIT_PROCESS_BPF_LOAD_CONFIGURATION);
+    if (geteuid() != 0U) {
+        CHECK(ambit_process_bpf_load_v01(
+            object_path, 1048576U, &state
+        ) == AMBIT_PROCESS_BPF_LOAD_PRIVILEGE);
+        CHECK(state.object == NULL);
+    }
+    ambit_process_bpf_unload_v01(NULL);
+    ambit_process_bpf_unload_v01(&state);
+    return 0;
+}
+
+static int load_and_close(const char *object_path, const char *capacity_text)
 {
     char *end = NULL;
     unsigned long capacity;
     struct ambit_process_bpf_load_v01 state;
 
-    CHECK(argc == 3);
     errno = 0;
-    capacity = strtoul(argv[2], &end, 10);
+    capacity = strtoul(capacity_text, &end, 10);
     CHECK(errno == 0);
     CHECK(end != NULL && *end == '\0');
     CHECK(capacity <= 0xffffffffUL);
     CHECK(ambit_process_bpf_load_v01(
-        argv[1], (ambit_u32)capacity, &state
+        object_path, (ambit_u32)capacity, &state
     ) == AMBIT_PROCESS_BPF_LOAD_OK);
     CHECK(state.object != NULL);
     CHECK(state.ring_buffer_capacity_bytes == (ambit_u32)capacity);
@@ -50,6 +83,14 @@ int main(int argc, char **argv)
     CHECK(state.object == NULL);
     CHECK(state.ring_buffer_capacity_bytes == 0U);
     return 0;
+}
+
+int main(int argc, char **argv)
+{
+    CHECK(argc == 3);
+    if (strcmp(argv[1], "validate") == 0)
+        return validate_failures(argv[2]);
+    return load_and_close(argv[1], argv[2]);
 }
 """
 
@@ -132,3 +173,5 @@ def test_nonattaching_load_probe_builds_for_privileged_execution(
     assert compile_probe.returncode == 0, compile_probe.stderr
     assert bpf_object.is_file()
     assert probe.is_file()
+    validated = run([str(probe), "validate", str(bpf_object)])
+    assert validated.returncode == 0, validated.stderr
