@@ -30,6 +30,24 @@ flowchart LR
 
 The collector does not normalize events into graph relationships and does not perform
 task-authority classification. It writes raw, versioned process evidence and health.
+In particular, it contains no Slurm-job discovery, Apptainer discovery, graph
+construction, or authority-policy logic.
+
+## Version 0.1 collector contract
+
+The first collector receives only trusted, administrator-controlled inputs:
+
+- the BPF object path;
+- target cgroup path and independently resolved expected cgroup ID;
+- exact or target-and-descendants scope mode;
+- ring-buffer capacity;
+- cluster and sensor identity;
+- output directory, partial name, and final name; and
+- metadata, boot-clock, and BPF-runtime provider boundaries.
+
+The provider boundaries make orchestration failures testable without loading BPF or
+requiring root. Production wiring still uses the real metadata and BPF runtime.
+Neither the measured agent nor its output may supply collector configuration.
 
 ## Startup and shutdown sequence
 
@@ -47,7 +65,7 @@ sequenceDiagram
     C->>FS: open target cgroup with O_NOFOLLOW
     FS-->>C: cgroup file descriptor
     C->>C: derive ID and compare with expected ID
-    C->>C: acquire immutable host/build context
+    C->>C: acquire immutable host/build context and expected cgroup ID
     C->>W: create exclusive partial artifact
     C->>W: write context
     C->>K: open object, reject pins, resize ring, load
@@ -77,14 +95,36 @@ sequenceDiagram
     C-->>L: terminal result
 ```
 
-The exact ordering between writer initialization and BPF loading must be finalized in
-the collector test. The invariants are:
+The version 0.1 ordering is metadata acquisition, exclusive partial creation, context
+write, BPF start, durable `started` health, and only then return `ACTIVE`. The
+invariants are:
 
 - no measured event is accepted before context and started state can be represented;
 - collection is enabled only after all tracepoints attach;
 - collection is disabled before detach;
 - queued records are drained before final counters are evaluated; and
 - a final artifact is published only with an explicit terminal record.
+
+If any step after partial creation fails before `ACTIVE`, the collector stops or
+unwinds any live runtime, aborts the writer, preserves the partial artifact, and never
+publishes the final name. A metadata failure can happen before an artifact exists.
+
+## Collector state machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> Initial
+    Initial --> Active: complete atomic start
+    Initial --> Aborted: startup failure
+    Active --> Active: successful poll
+    Active --> Finalized: clean stop or trustworthy failed terminal
+    Active --> Aborted: evidence cannot be sealed reliably
+```
+
+`FINALIZED` means that a trustworthy terminal record was durably published. The
+terminal record itself distinguishes `stopped` from `failed`. `ABORTED` means only a
+partial artifact may remain. Start is atomic from its caller's point of view: it
+either returns `ACTIVE`, or returns with no live sensor.
 
 ## BPF runtime state machine
 
@@ -195,9 +235,11 @@ failure evidence over pretending the trace is complete.
 | BPF verifier or load failure | Unwind; no clean stream | Trace failure |
 | Partial attachment failure | Detach everything and unload | Trace failure; no partial active state |
 | Ring reservation failure | Increment kernel loss counter | No unqualified completeness claim |
-| ABI decoder rejection | Count rejection and fail or qualify | Preserve failure evidence; never coerce record |
-| Callback failure | Return explicit callback status | Stop and preserve diagnostic evidence |
+| ABI decoder rejection | Count rejection, stop, and try to publish terminal `failed` | Preserve failure evidence; never coerce record |
+| BPF poll/callback failure | Stop and try to publish terminal `failed` | Handled collection failure if counters remain trustworthy |
 | Write or sync failure | Enter I/O-failed state; retain partial file | Trace failure or explicitly qualified trace |
+| Ring reservation loss | Publish terminal `failed`, never `stopped` | Complete account of a known-loss trace, not a complete event trace |
+| Counter disagreement | Abort and retain partial file | Counters are not trustworthy enough to seal |
 | Collector crash | Terminal record absent | Incomplete trace; never synthesize clean stop |
 | Host reboot | New boot ID; old instance ends | Affected trace is incomplete unless already sealed |
 | Missing artifact | Manifest records missing status | Policy cannot treat it as collected |
@@ -260,8 +302,9 @@ Before the production collector is implemented, tests should define:
 6. ring/callback failure cleanup;
 7. no final artifact without terminal health;
 8. no map, program, process, descriptor, or temporary file leak; and
-9. repeat-safe refusal to overwrite existing evidence.
+9. repeat-safe refusal to overwrite existing evidence;
+10. state misuse and null-input rejection; and
+11. cleanup after every injected runtime failure.
 
 Deployment-specific start and stop ownership is covered in
 [the deployment document](07_deployment.md).
-
