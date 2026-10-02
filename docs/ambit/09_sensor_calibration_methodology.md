@@ -112,6 +112,12 @@ changing this formula. For an exec-heavy run with `W` workers and `E` self-execs
 worker, the expected counts are `W` forks, `W*E` execs, and `W+1` exits, or
 `W*(E+2)+1` total events.
 
+Before any load sweep, these formulas are frozen and checked against the real sensor
+with three small cases: sequential `N=3`, burst `N=5, B=3`, and exec-heavy
+`W=2, E=3`. Each case uses its own exact-scope cgroup and stream. A mismatch is
+investigated as a workload, tracepoint-semantics, or sensor defect; the formula is not
+changed merely to fit the observed trace.
+
 Every generator invocation must record its requested operation count, completed
 operation count, start and end times, profile, concurrency or burst size, and exit
 status. Expected kernel-event counts must be derived from a separately tested workload
@@ -337,8 +343,9 @@ D062 proceeds test-first in narrow checkpoints:
 
 1. **D062a — implemented and White Lion verified:** make drain interval a validated
    trusted input and record it in every immutable context;
-2. **D062b — implemented locally:** define and test deterministic stress-workload
-   contracts;
+2. **D062b — standalone White Lion verified:** define and test deterministic
+   stress-workload contracts; the small formula-vs-sensor calibration remains before
+   the runner;
 3. **D062c:** implement a manifest-driven calibration runner and result schema;
 4. **D062d:** validate loss detection using an intentionally inadequate setting;
 5. **D062e:** execute screening and boundary confirmation on White Lion;

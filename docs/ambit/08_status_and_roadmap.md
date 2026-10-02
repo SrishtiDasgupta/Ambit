@@ -54,7 +54,7 @@ other resource dimensions, or agent behavior.
 | Durable stream writer | Yes | Yes | Composed on White Lion | Final artifacts verified |
 | Process collector core | Yes | Yes | Fake and real runtime | Exact and descendants verified |
 | Collector executable | Yes | Yes | Privileged White Lion rerun after D062a | Ring/drain settings recorded; needs stress calibration and Slurm ownership |
-| Calibration workload generator | Yes | Yes | Not yet White Lion verified | Sequential, burst, and exec-heavy deterministic profiles |
+| Calibration workload generator | Yes | Yes | Standalone White Lion verified | Real-sensor formula check remains |
 | Slurm integration | Designed at boundary | No | No | Mechanism open |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
