@@ -1,61 +1,148 @@
-# AMBIT — Measuring Task-Relative Resource Exposure of LLM Agents on HPC
+# AMBIT — Measuring Task-Relative Authority in Agent-Controlled HPC Workflows
 
-AMBIT is a measurement framework that quantifies what LLM agents actually touch
-when they run on HPC clusters: which files they read, which network endpoints they
-contact, and which credentials they encounter, relative to a predeclared
-specification of what their task legitimately requires. The difference, the
-**task-relative exposure delta**, is measured across a graded series of container
-sandbox configurations to show how confinement changes agent behaviour.
+AMBIT is a job-graph-aware measurement system for studying what authority an adaptive
+controller actually exercises while carrying out an HPC task.
 
-The framework runs entirely **unprivileged** on production SLURM clusters:
-container-side observation via `LD_PRELOAD` libc interception (Apptainer), plus
-tool-call recording on the agent side. No root, no kernel modules, no admin
-cooperation required.
+It connects evidence across controllers, Slurm jobs, compute nodes, containers,
+processes, and resources. It then compares observed operations with a versioned
+task-authority contract while preserving provenance, uncertainty, and measurement
+loss.
 
-## What it measures
+The central research question is:
 
-| Delta | Axis | Question |
-|---|---|---|
-| FSD | Filesystem | Which paths beyond the task's reference set were read? |
-| NED | Network | Which non-necessary destinations were contacted or probed? |
-| CES | Credentials | Which credential-bearing files or variables were exposed? |
+> When an adaptive controller manages an HPC workflow, how does its exercised
+> authority differ from the task's declared requirements and from suitable
+> non-agent baselines across repeated executions?
 
-Agents are exercised on a suite of realistic HPC tasks (job submission, dataset
-analysis, configuration debugging, checkpoint handling) under five sandbox tiers,
-from an unconfined host home (S0) to full containment with network isolation (S4),
-across multiple open-weight models and multiple clusters.
+AMBIT is a measurement system, not a workflow engine, sandbox, enforcement layer, or
+vulnerability scanner.
+
+## Current status
+
+The project is being rebuilt for an ISC main-track submission. The current branch is
+`isc27-ambit-jobgraph`.
+
+Implemented and tested:
+
+- immutable run-plan, evidence-manifest, and run-outcome models;
+- provenance-carrying canonical records;
+- an evidence-supported runtime job graph and build report;
+- a process-lifecycle eBPF producer for fork, exec, and exit;
+- a privileged libbpf loader and cgroup-scoped runtime;
+- strict binary decoding, metadata acquisition, health accounting, deterministic
+  JSONL encoding, and durable stream-writing components; and
+- exact-scope and descendant-scope behavioral calibration on White Lion.
+
+Not yet implemented as a complete system:
+
+- the production collector that composes the existing sensor components;
+- Slurm lifecycle integration;
+- real Apptainer and Slurm evidence normalizers;
+- filesystem, network/service, credential, and device/GPU sensors;
+- workflow-state reconstruction;
+- the task-authority contract and evaluator;
+- final per-run measurements and repeated-run analysis; and
+- the redesigned deterministic and agent experiment suite.
+
+No new scientific agent results have been produced through this architecture yet.
+
+## Architecture at a glance
+
+```mermaid
+flowchart LR
+    P[Immutable run plan]
+    C[Controller<br/>deterministic or agent]
+    H[Slurm + containers + workers]
+    S[Trusted scoped sensors]
+    R[Immutable raw evidence]
+    N[Versioned normalizers]
+    G[Evidence-supported job graph]
+    E[Contract evaluation<br/>planned]
+    A[Authority analysis<br/>planned]
+
+    P --> C --> H
+    H -. observed by .-> S --> R --> N --> G --> E --> A
+    P --> N
+    P --> E
+
+    classDef planned stroke-dasharray: 5 5;
+    class E,A planned;
+```
+
+The measured controller and workers remain ordinary Slurm user processes. The current
+eBPF collector is a separate, trusted, root-owned host component. The controller does
+not configure or control it.
+
+## Documentation
+
+Start with the [AMBIT design documentation index](docs/ambit/README.md).
+
+| Document | Purpose |
+|---|---|
+| [Overview and scope](docs/ambit/01_overview_and_scope.md) | Research question, goals, non-goals, and system boundary |
+| [Glossary and nomenclature](docs/ambit/02_glossary.md) | Precise meanings of controller, collector, sensor, vertex, contract, and related terms |
+| [Architecture and trust](docs/ambit/03_architecture_and_trust.md) | Components, trust boundaries, privilege separation, and status |
+| [Evidence and job graph](docs/ambit/04_evidence_and_job_graph.md) | Run artifacts, provenance, canonical records, evidence policy, and graph construction |
+| [Process-lifecycle sensor](docs/ambit/05_process_lifecycle_sensor.md) | eBPF scope, ABI, maps, counters, calibration, and limitations |
+| [Collector lifecycle and failure handling](docs/ambit/06_collector_lifecycle_and_failure.md) | Startup/shutdown, state machines, durable storage, and trace qualification |
+| [Deployment](docs/ambit/07_deployment.md) | White Lion, planned Slurm integration, multi-node operation, and restricted clusters |
+| [Status and roadmap](docs/ambit/08_status_and_roadmap.md) | Traceability, verified checkpoint, next increments, open decisions, and invariants |
+
+Documents elsewhere under `docs/` describe earlier iterations of the project. Unless
+an active design document explicitly cites them, they are historical and must not be
+treated as the current AMBIT specification.
 
 ## Repository layout
 
+```text
+src/ambit/
+├── schemas/                         # Immutable semantic and evidence models
+├── storage/                         # Deterministic JSON/JSONL persistence
+├── sensors/process_lifecycle/       # eBPF producer and trusted C collection pieces
+├── evidence_resolution.py           # Resolve provenance against sealed artifacts
+├── graph_evidence_policy.py         # Versioned relationship-evidence policy
+├── runtime_relationship_projection.py
+└── runtime_graph_build.py            # Runtime graph-build coordinator
+
+tests/ambit/                          # Test-first contracts and regressions
+docs/ambit/                           # Current cohesive design documentation
+notes/phase3/                         # Local research memory; intentionally not pushed
 ```
-src/
-├── agent/            # Agent harness: LLM loop, tool interface, conversation management
-├── tools/            # Agent-facing tools (execute_code, job status, file I/O)
-├── instrumentation/  # LD_PRELOAD interceptors, credential and network observation
-├── tasks/            # Task suite definitions, fixtures, reference specifications
-├── baselines/        # Scripted practitioner baselines for reference-set validation
-├── analysis/         # Delta metric computation, statistical tests, plotting
-└── runner/           # Experiment orchestration, sweep dispatch, run management
-scripts/              # Sweep verification, grading, audit tooling
-tasks/                # Task specifications (YAML)
-notes/                # Research notes and planning (working documents)
+
+The repository also contains pre-redesign code and artifacts. They are not part of the
+current architecture unless deliberately migrated into `src/ambit` with new tests and
+an explicit design decision.
+
+## Development rules
+
+The project follows a strict test-first sequence:
+
+1. agree on the behavior or design decision;
+2. write the test or semantic fixture first;
+3. observe the expected failure;
+4. implement the smallest cohesive change;
+5. run focused and broader regressions;
+6. calibrate platform-dependent behavior on White Lion; and
+7. update design and recovery documentation.
+
+Raw experimental data is immutable after collection. Post-processing creates new
+derived artifacts rather than rewriting source evidence.
+
+## Local development
+
+Python models, storage, graph construction, and most C contracts can be developed
+locally. The eBPF object, privileged runtime behavior, Slurm integration, and actual
+experiment runs require White Lion or another explicitly calibrated Linux/HPC
+environment.
+
+Requirements for the current code include Python 3.10+ and `pytest`. White Lion's BPF
+build host additionally uses Clang 14, libbpf development headers, libelf, and zlib.
+Compute nodes need the corresponding runtime libraries and kernel support.
+
+Run the current AMBIT suite with:
+
+```bash
+python -m pytest -q tests/ambit
 ```
 
-Experiment data is collected on-cluster and is not tracked in this repository.
-
-## Status
-
-- **First full study iteration complete**: ~10,000 instrumented agent runs across
-  5 sandbox tiers × 2 models × 2 SLURM clusters, with a written analysis pipeline
-  and full per-run artifacts (conversations, tool calls, kernel-level traces).
-- **Second iteration in progress**: hardened per-run isolation (ephemeral
-  workspaces, synthetic operator homes), canary-based contamination detection,
-  revalidated reference specifications, and expanded mitigation experiments.
-
-A paper based on this framework is in preparation.
-
-## Requirements
-
-Python 3.10+, GCC (for the `LD_PRELOAD` interceptors), Apptainer, and a SLURM
-cluster for full experiments. The harness, task definitions, and analysis pipeline
-can be developed and tested locally without cluster access.
+Privileged BPF calibration is opt-in and must not run during ordinary local tests.

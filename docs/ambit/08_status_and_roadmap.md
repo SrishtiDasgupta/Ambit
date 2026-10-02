@@ -1,0 +1,255 @@
+# AMBIT Implementation Status and Roadmap
+
+[Previous: Deployment](07_deployment.md) · [Documentation index](README.md) ·
+[Project README](../../README.md)
+
+This document is the status authority for the current implementation. Detailed design
+belongs in the focused documents linked throughout this page.
+
+## Verified checkpoint
+
+The current checkpoint begins at commit `2a4a9b3`, the first passing real-kernel
+process-sensor behavioral calibration.
+
+White Lion has verified that:
+
+1. a cgroup-v2 target can be opened and matched to its trusted numeric identity;
+2. the BPF object loads under the Linux 5.15.0-194 verifier;
+3. fork, exec, and exit programs attach;
+4. exact mode includes the target and excludes its child cgroup;
+5. descendant mode includes target and child cgroups;
+6. an outside-cgroup workload is excluded;
+7. real records pass the strict ABI decoder after producer canonicalization;
+8. expected PIDs and cgroup IDs are retained;
+9. observed, submitted, and received counts agree with zero ring loss;
+10. stop detaches and unloads maps and programs; and
+11. the post-run audit finds no calibration cgroup, AMBIT program, or AMBIT map.
+
+This proves one narrow vertical slice:
+
+```text
+kernel tracepoint
+    -> cgroup filter
+    -> ring buffer
+    -> privileged runtime
+    -> strict decoder
+```
+
+It does not prove durable stream composition, Slurm job targeting, Apptainer ancestry,
+other resource dimensions, or agent behavior.
+
+## Implementation status by subsystem
+
+| Subsystem | Represented | Implemented | White Lion verified | Notes |
+|---|---:|---:|---:|---|
+| Run plan, manifest, outcome | Yes | Yes | Core models platform-independent | Immutable run artifacts |
+| Canonical record envelope | Yes | Yes | Not platform-dependent | Five record families |
+| Runtime job graph | Yes | Yes | Synthetic golden inputs | Real normalizers absent |
+| Process raw semantic schema | Yes | Yes | Cross-language pieces exercised | Portable JSONL model |
+| Process eBPF producer | Yes | Yes | Yes | Fork, exec, exit only |
+| BPF load/runtime boundary | Yes | Yes | Yes | Root, cgroup scoped, unpinned |
+| Strict process decoder | Yes | Yes | Yes | Caught real stale-tail defect |
+| Metadata provider | Yes | Yes | Core Linux path verified | Needs collector composition |
+| Health builder | Yes | Yes | Unit tested | Needs real composed run |
+| Durable stream writer | Yes | Yes | Unit tested | Needs real composed run |
+| Production process collector | Designed | No | No | Next code increment |
+| Slurm integration | Designed at boundary | No | No | Mechanism open |
+| Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
+| Slurm normalizer | Partial semantics | No | No | Needs native source decision |
+| Filesystem sensor | Conceptual only | No | No | Scope must follow pilot need |
+| Network/service sensor | Conceptual only | No | No | Not next by default |
+| Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
+| Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
+| Workflow-state reconstruction | Golden semantics only | No | No | After real vertical trace |
+| Task-authority contract | Golden semantics only | No | No | Schema not frozen |
+| Contract classification | Conceptual only | No | No | Depends on graph and state |
+| Authority measurements | Research design only | No | No | Preserve dimensions |
+| Redesigned task suite | Candidate design | No | No | Pilot before expansion |
+| Agent experiment harness | Legacy code exists | Not in new architecture | No | Rebuild after deterministic pilot |
+
+## Implementation traceability
+
+| Design element | Main source | Main tests |
+|---|---|---|
+| Run plan, manifest, outcome | [`run_artifacts.py`](../../src/ambit/schemas/run_artifacts.py) | `test_run_artifacts.py`, `test_json_run_artifact_store.py` |
+| Canonical envelope | [`canonical_records.py`](../../src/ambit/schemas/canonical_records.py) | `test_canonical_record_envelope.py`, `test_jsonl_canonical_records.py` |
+| Operations | [`operation_records.py`](../../src/ambit/schemas/operation_records.py) | `test_operation_records.py` |
+| State changes | [`state_change_records.py`](../../src/ambit/schemas/state_change_records.py) | `test_state_change_records.py` |
+| Bindings | [`binding_records.py`](../../src/ambit/schemas/binding_records.py) | `test_binding_records.py` |
+| Runtime relationships | [`runtime_relationship_records.py`](../../src/ambit/schemas/runtime_relationship_records.py) | `test_runtime_relationship_records.py` |
+| Canonical sensor health | [`sensor_health_records.py`](../../src/ambit/schemas/sensor_health_records.py) | `test_sensor_health_records.py` |
+| Job graph | [`job_graph.py`](../../src/ambit/schemas/job_graph.py) | `test_job_graph.py`, `test_json_job_graph.py` |
+| Evidence resolution | [`evidence_resolution.py`](../../src/ambit/evidence_resolution.py) | `test_evidence_resolution.py` |
+| Evidence policy | [`graph_evidence_policy.py`](../../src/ambit/graph_evidence_policy.py) | `test_graph_evidence_policy.py` |
+| Runtime projection | [`runtime_relationship_projection.py`](../../src/ambit/runtime_relationship_projection.py) | `test_runtime_relationship_projection.py` |
+| Graph coordinator | [`runtime_graph_build.py`](../../src/ambit/runtime_graph_build.py) | `test_runtime_graph_build.py` |
+| Process raw schema | [`process_sensor_records.py`](../../src/ambit/schemas/process_sensor_records.py) | `test_process_sensor_records.py`, `test_jsonl_process_sensor_records.py` |
+| Process binary ABI | [`abi_v01.h`](../../src/ambit/sensors/process_lifecycle/abi_v01.h) | `test_process_sensor_abi_header.py`, `test_process_sensor_abi_decoder.py` |
+| BPF producer | [`process_lifecycle_v01.bpf.c`](../../src/ambit/sensors/process_lifecycle/process_lifecycle_v01.bpf.c) | `test_process_sensor_bpf_object.py`, `test_process_sensor_bpf_behavior.py` |
+| BPF loader | [`bpf_load_v01.c`](../../src/ambit/sensors/process_lifecycle/bpf_load_v01.c) | `test_process_sensor_bpf_load_probe.py` |
+| Attached runtime | [`bpf_runtime_v01.c`](../../src/ambit/sensors/process_lifecycle/bpf_runtime_v01.c) | `test_process_sensor_bpf_runtime.py`, `test_process_sensor_bpf_behavior.py` |
+| Decoder | [`decoder_v01.c`](../../src/ambit/sensors/process_lifecycle/decoder_v01.c) | `test_process_sensor_abi_decoder.py`, `test_process_sensor_bpf_behavior.py` |
+| Metadata acquisition | [`metadata_v01.c`](../../src/ambit/sensors/process_lifecycle/metadata_v01.c) and Linux providers | `test_process_sensor_metadata_c.py`, Linux metadata tests |
+| JSONL encoders | `control_jsonl_v01.c`, `event_jsonl_v01.c` | C/Python JSONL parity tests |
+| Health assembly | [`health_builder_v01.c`](../../src/ambit/sensors/process_lifecycle/health_builder_v01.c) | `test_process_sensor_health_builder_c.py` |
+| Durable writer | [`stream_writer_v01.c`](../../src/ambit/sensors/process_lifecycle/stream_writer_v01.c) | `test_process_sensor_stream_writer_c.py` |
+
+## What the White Lion calibration caught
+
+The first privileged behavioral run did not pass immediately. It exposed a real
+kernel-record issue:
+
+```text
+declared command: true
+raw fixed-width exit field: true\0ehavior_ca\0
+```
+
+The tracepoint field retained bytes from the process's earlier command after its first
+NUL. The decoder rejected the record as non-canonical. The fix was made in the
+producer, which now zeros all bytes after the first NUL for every command field. The
+decoder was not weakened.
+
+This is the intended test-first process: a real calibration found a defect hidden by
+synthetic unit records.
+
+## Next implementation increments
+
+```mermaid
+flowchart TB
+    C[1. Compose production process collector]
+    V[2. Calibrate sealed JSONL vertical slice]
+    S[3. Add trusted Slurm lifecycle integration]
+    P[4. Run deterministic Apptainer pilot]
+    N[5. Build only evidence adapters/sensors<br/>required by that pilot]
+    T[6. Implement state and task contract]
+    A[7. Add deterministic and agent treatments]
+    E[8. Run repeated experiments]
+
+    C --> V --> S --> P --> N --> T --> A --> E
+```
+
+### 1. Compose the production process collector
+
+Join trusted metadata acquisition, durable writer, BPF runtime, decoder, health
+builder, and cleanup behind one small executable. Write orchestration tests first.
+See [collector lifecycle](06_collector_lifecycle_and_failure.md).
+
+### 2. Calibrate the composed collector
+
+Repeat the deterministic cgroup workload and verify:
+
+- exact JSONL order and bytes;
+- context accuracy;
+- terminal health equalities;
+- artifact publication and digest;
+- failure-path partial artifacts; and
+- no resource leaks.
+
+### 3. Implement Slurm lifecycle ownership
+
+Select a site-controlled mechanism that targets a verified job hierarchy and starts
+before measured work. Validate batch, nested `srun`, cancellation, and multi-node
+behavior. See [deployment](07_deployment.md).
+
+### 4. Run the deterministic Apptainer vertical pilot
+
+Produce one real end-to-end run containing:
+
+- frozen run plan;
+- deterministic controller;
+- Slurm job and placement evidence;
+- Apptainer launch and worker evidence;
+- process raw stream;
+- sealed manifest;
+- normalized runtime relationships; and
+- resulting runtime job graph and build report.
+
+Do this before reintroducing an LLM controller.
+
+### 5. Add only pilot-required observation
+
+Use missing facts from the real vertical trace to choose the next sensor or adapter.
+Do not build filesystem, network, credential, and GPU systems simultaneously.
+
+### 6. Implement state, contract, and classification
+
+Derive the smallest workflow-state and task-authority models needed by the real pilot.
+Keep interpretation versioned and downstream from raw evidence.
+
+### 7. Add controller treatments
+
+Only after the deterministic path is reproducible should the same task be run through
+agent controllers, model blocks, faults, and runtime profiles.
+
+### 8. Execute repeated experiments
+
+Report distributions and tails. Means alone are insufficient for stochastic agent
+behavior. Retain task result, trace quality, duration, action count, recovery path,
+model, controller policy, runtime, and placement.
+
+## Open design decisions
+
+### Collector and deployment
+
+- final collector command-line/configuration boundary;
+- writer-versus-loader startup order under failure;
+- periodic snapshot interval;
+- shutdown and drain timeout;
+- final ring-buffer capacity after load testing;
+- Slurm hook, plugin, or service mechanism;
+- per-node artifact staging and root-squash handling; and
+- behavior for requeue, cancellation, timeout, and node failure.
+
+### Identity and evidence
+
+- canonical process identity across PID reuse and namespaces;
+- Apptainer-native evidence sufficient to confirm container and worker ancestry;
+- exact Slurm native source for job/step placement and state;
+- treatment of arrays, heterogeneous jobs, and nested steps;
+- cross-host causal relationships beyond synchronized clocks; and
+- policy requirements for corroborating process ancestry.
+
+### Measurement and experiments
+
+- final deterministic pilot task;
+- task-suite breadth and coverage argument;
+- task-authority contract schema;
+- condition/state model for recovery operations;
+- typed filesystem, network/service, credential, and device measurements;
+- rules for qualified traces;
+- model and controller treatments;
+- number of repetitions based on pilot variance; and
+- second runtime or site replication.
+
+## Design invariants
+
+Future changes must preserve these rules unless a new version explicitly replaces
+them:
+
+1. Raw evidence is never rewritten after sealing.
+2. Derived claims identify raw evidence and producer version.
+3. Controller claims alone do not confirm platform relationships.
+4. Missing evidence remains visible.
+5. Uncertainty is represented, not erased.
+6. Task correctness and trace quality remain separate.
+7. Sensor loss is measured at every owned boundary.
+8. No sensor claims coverage outside its observable.
+9. The measured agent never configures the trusted collector.
+10. The generic graph term is *vertex*; *compute node* means an HPC host.
+11. Cross-host timestamps alone never establish causal order.
+12. Experimental expansion follows a working vertical slice.
+13. Different authority dimensions are not collapsed into one universal score.
+14. Platform-dependent behavior is calibrated before scientific experiments.
+15. Tests or semantic fixtures are written before implementation changes.
+
+## Documentation update checklist
+
+When a new checkpoint is reached:
+
+- update this status table and verified checkpoint;
+- update the focused design document;
+- update [deployment](07_deployment.md) for platform changes;
+- update the root [README](../../README.md) for user-visible status;
+- update local recovery notes before ending the session; and
+- keep historical documents clearly separated from current design authority.
+

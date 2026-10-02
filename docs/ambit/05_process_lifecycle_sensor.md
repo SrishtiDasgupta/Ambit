@@ -1,0 +1,331 @@
+# AMBIT Process-Lifecycle Sensor
+
+[Previous: Evidence and job graph](04_evidence_and_job_graph.md) ·
+[Documentation index](README.md) ·
+[Next: Collector lifecycle and failure](06_collector_lifecycle_and_failure.md)
+
+This document defines the current eBPF process sensor, its evidence boundary, and the
+behavior verified on White Lion. For the collector state machines and durable writer,
+see [collector lifecycle and failure](06_collector_lifecycle_and_failure.md).
+
+## Scope
+
+Version 0.1 observes exactly three Linux tracepoints:
+
+- `sched:sched_process_fork`;
+- `sched:sched_process_exec`; and
+- `sched:sched_process_exit`.
+
+It does not observe:
+
+- filesystem access;
+- network or service communication;
+- credentials or environment use;
+- Slurm API meaning;
+- container identity;
+- devices or accelerators; or
+- task-contract classification.
+
+Those require other evidence sources and separately calibrated sensors.
+
+## Component structure
+
+```mermaid
+flowchart LR
+    TP[Kernel tracepoints]
+    BP[eBPF programs]
+    CFG[Configuration map]
+    CG[Cgroup scope map]
+    CNT[Per-CPU counters]
+    RB[Ring buffer]
+    RT[libbpf runtime]
+    DEC[Strict ABI decoder]
+    HB[Health builder]
+    WR[Durable JSONL writer]
+    RAW[Sealed raw artifact]
+
+    TP --> BP
+    CFG --> BP
+    CG --> BP
+    BP --> CNT
+    BP --> RB --> RT --> DEC
+    CNT --> RT
+    RT --> HB
+    DEC --> WR
+    HB --> WR --> RAW
+
+    classDef notComposed stroke-dasharray: 5 5;
+    class HB,WR,RAW notComposed;
+```
+
+All shown components exist. The dashed components are not yet composed with the BPF
+runtime into one production collector executable. The current White Lion behavioral
+harness supplies the callback and decoder.
+
+## Kernel maps
+
+| Map | Type | Purpose |
+|---|---|---|
+| `ambit_config` | Array | Target cgroup ID and matching mode; a zero target disables collection |
+| `ambit_scope` | Cgroup array | Open cgroup used for descendant-membership checks |
+| `ambit_counts` | Per-CPU array | Observed, submitted, and ring-reservation-failure counters |
+| `ambit_events` | Ring buffer | Bounded delivery of binary lifecycle records |
+
+Maps and programs are not pinned. Closing the loaded object removes them. White Lion
+post-run checks found no remaining AMBIT map or program.
+
+## Scope filtering
+
+Filtering occurs before ring-buffer reservation.
+
+### Exact mode
+
+An event is accepted only when `bpf_get_current_cgroup_id()` equals the configured
+numeric target ID.
+
+### Target-and-descendants mode
+
+An event is accepted when the current task belongs to the opened target cgroup or any
+descendant according to `bpf_current_task_under_cgroup`.
+
+```mermaid
+flowchart TB
+    E[Tracepoint fires]
+    ON{Collection enabled?}
+    MODE{Scope mode}
+    EQ{Current cgroup ID<br/>equals target?}
+    UNDER{Current task under<br/>target hierarchy?}
+    DROP[Ignore event]
+    COUNT[Increment observed]
+    RES{Reserve ring record?}
+    LOSS[Increment reservation failure]
+    SEND[Fill and submit record]
+
+    E --> ON
+    ON -->|no| DROP
+    ON -->|yes| MODE
+    MODE -->|exact| EQ
+    MODE -->|descendants| UNDER
+    EQ -->|no| DROP
+    UNDER -->|no| DROP
+    EQ -->|yes| COUNT
+    UNDER -->|yes| COUNT
+    COUNT --> RES
+    RES -->|no| LOSS
+    RES -->|yes| SEND
+```
+
+Early filtering reduces unrelated collection and ring pressure. It does not replace
+trusted target selection.
+
+## Target verification
+
+The userspace runtime:
+
+1. requires an absolute canonical non-root cgroup path;
+2. opens it with `O_DIRECTORY`, `O_CLOEXEC`, and `O_NOFOLLOW`;
+3. verifies that it is on cgroup v2;
+4. derives the numeric ID from the opened directory handle; and
+5. requires that ID to equal the trusted expected ID.
+
+The open file descriptor, not a later path lookup, populates the cgroup map. This
+prevents a path replacement from silently selecting a different scope.
+
+## Binary ABI
+
+The ring buffer carries native-byte-order, same-host ABI v0.1 records. It is a
+transport boundary, not the portable persistence format.
+
+### Common fields
+
+Every event retains:
+
+- ABI version, record type, and exact record size;
+- `CLOCK_BOOTTIME` timestamp in nanoseconds;
+- numeric cgroup ID;
+- CPU number;
+- current host PID and TGID;
+- current UID and GID; and
+- current command bytes with an explicit length.
+
+### Fork fields
+
+- parent PID;
+- child PID;
+- parent command bytes; and
+- child command bytes.
+
+A fork record does not prove that the child later executed a particular program.
+
+### Exec fields
+
+- PID;
+- old PID;
+- tracepoint filename bytes; and
+- explicit filename-truncation flag.
+
+The observed filename is not automatically a resolved path, content digest, or path
+in every mount namespace.
+
+### Exit fields
+
+- PID;
+- command bytes; and
+- priority.
+
+The tracepoint does not supply an exit code, so AMBIT does not invent one.
+
+## Strict decoding
+
+The decoder rejects:
+
+- null or too-short input;
+- unknown ABI version or record type;
+- delivered size or declared size mismatch;
+- nonzero reserved bytes;
+- invalid string lengths;
+- impossible values; and
+- nonzero unused bytes after declared string length.
+
+It copies accepted fields into an independent decoded structure. No decoded field
+aliases ring-buffer memory.
+
+## Command-field canonicalization
+
+White Lion exposed an important real-kernel behavior. An exit tracepoint record for
+`true` contained this fixed-width array:
+
+```text
+true\0ehavior_ca\0
+```
+
+The bytes after the first NUL were stale bytes from the process's earlier command
+name. The strict decoder rejected the record as `UNUSED_BYTES`.
+
+The producer now canonicalizes every fixed-width command field:
+
+1. locate the first NUL;
+2. record the meaningful length; and
+3. zero every later byte.
+
+This applies to common, fork-parent, fork-child, and exit commands. Bytes after the
+first NUL are not part of the name. Zeroing them enforces deterministic evidence and
+prevents stale-data disclosure; the decoder remains strict.
+
+## Ring capacity
+
+The trusted configuration selects the ring-buffer capacity. The loader requires:
+
+- at least 4096 bytes;
+- a power of two;
+- representation in the 32-bit map API; and
+- compatibility with the host page size.
+
+The loader resizes only the expected ring map before kernel load. The actual capacity
+is recorded in sensor context because queue size affects loss probability. The final
+experimental capacity remains open pending stress calibration.
+
+## Counter ownership
+
+| Counter | Owner |
+|---|---|
+| Kernel events observed | eBPF producer |
+| Ring events submitted | eBPF producer |
+| Ring reservation failures | eBPF producer |
+| Userspace events received | Ring consumer/runtime |
+| ABI records rejected | Decoder/collector |
+| Events written | Durable writer |
+| Userspace write failures | Durable writer |
+
+For a clean terminal stream:
+
+```text
+kernel_events_observed
+    = ring_events_submitted + ring_reservation_failures
+
+userspace_events_received = ring_events_submitted
+abi_records_rejected = 0
+events_written = userspace_events_received
+userspace_write_failures = 0
+```
+
+See [collector lifecycle and failure](06_collector_lifecycle_and_failure.md) for how
+these counters determine terminal status.
+
+## Immutable sensor context
+
+One sensor instance records:
+
+- opaque instance ID;
+- cluster and compute-node name;
+- collector PID and effective UID;
+- host boot UUID;
+- sensor name and version;
+- sensor binary SHA-256;
+- kernel release and BTF SHA-256;
+- scope type and match mode;
+- ring capacity;
+- target cgroup path and numeric ID; and
+- UTC and boot-clock start times.
+
+The Linux machine ID is deliberately excluded. Boot identity changes after reboot and
+must be captured when collection starts.
+
+## White Lion behavioral calibration
+
+The privileged calibration creates one temporary parent cgroup and one child cgroup.
+Synchronized launchers are moved into each before they fork and execute `/bin/true`.
+A third workload remains outside the target.
+
+```mermaid
+flowchart TB
+    ROOT[Temporary target cgroup]
+    CHILD[Descendant cgroup]
+    OUT[Outside control]
+    W1[Known fork/exec/exit workload]
+    W2[Known fork/exec/exit workload]
+    W3[Known fork/exec/exit workload]
+
+    ROOT --> W1
+    ROOT --> CHILD --> W2
+    OUT --> W3
+```
+
+Verified on `white-lion-node3`:
+
+- exact mode included only the target workload;
+- descendant mode included target and child workloads;
+- the outside workload was excluded;
+- every included workload produced the expected fork, exec, payload exit, and
+  launcher exit;
+- expected PIDs and cgroup IDs were preserved;
+- observed, submitted, and received counters matched;
+- ring reservation failures were zero;
+- all real records passed the strict decoder after command canonicalization; and
+- no temporary cgroup, AMBIT map, or AMBIT program remained.
+
+## Known platform behavior
+
+On White Lion's Linux 5.15/libbpf 0.5 combination, libbpf first attempts to create the
+`ambit_scope` cgroup-array with map BTF. The kernel returns error `-524`, and libbpf
+retries that map without map BTF. Loading then succeeds.
+
+This fallback concerns key/value BTF metadata on that map. It does not remove the
+program's CO-RE BTF or change the map's cgroup-membership semantics. The fallback
+remains visible in calibration logs and must not be hidden.
+
+## Limitations
+
+- Process events do not show resource access beyond process creation and execution.
+- PID identity is host- and boot-local and can be reused.
+- Command names are short diagnostic labels, not executable identities.
+- Exec filenames can be truncated and are not automatically canonical paths.
+- Exit status is unavailable from the selected tracepoint.
+- Current behavior is calibrated on one representative White Lion compute node.
+- Sustained-load loss behavior and final ring capacity are uncalibrated.
+- Real Slurm-job and Apptainer ancestry have not yet been validated.
+- The runtime is not yet composed with durable stream writing.
+
+Implementation files and next steps are listed in
+[status and roadmap](08_status_and_roadmap.md).
+

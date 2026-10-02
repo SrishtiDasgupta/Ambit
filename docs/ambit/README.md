@@ -1,0 +1,70 @@
+# AMBIT Design Documentation
+
+[Project README](../../README.md)
+
+This directory is the current technical design reference for AMBIT. The documents are
+split by concern so implementation, experimental design, and paper writing can refer
+to a stable section without searching through one large file.
+
+## Recommended reading order
+
+1. [Overview and scope](01_overview_and_scope.md)
+2. [Glossary and nomenclature](02_glossary.md)
+3. [Architecture and trust](03_architecture_and_trust.md)
+4. [Evidence and job graph](04_evidence_and_job_graph.md)
+5. [Process-lifecycle sensor](05_process_lifecycle_sensor.md)
+6. [Collector lifecycle and failure handling](06_collector_lifecycle_and_failure.md)
+7. [Deployment](07_deployment.md)
+8. [Implementation status and roadmap](08_status_and_roadmap.md)
+
+## How the documents fit together
+
+```mermaid
+flowchart TB
+    O[01 Overview and scope]
+    T[02 Glossary]
+    A[03 Architecture and trust]
+    E[04 Evidence and job graph]
+    S[05 Process sensor]
+    C[06 Collector lifecycle and failure]
+    D[07 Deployment]
+    R[08 Status and roadmap]
+
+    O --> T --> A
+    A --> E
+    A --> S
+    S --> C --> D
+    E --> R
+    D --> R
+```
+
+## Status language
+
+Every document uses the same labels:
+
+- **Implemented:** present under `src/ambit` and covered by tests.
+- **White Lion verified:** exercised against the real White Lion kernel or platform.
+- **Planned:** required by the design but not yet implemented.
+- **Open decision:** deliberately unresolved and requiring agreement before coding.
+
+Representability, implementation, and platform verification are different claims. A
+schema that can represent a relationship does not prove that a real adapter observes
+it. A calibrated sensor does not prove the complete experiment.
+
+## Version and maintenance
+
+The documentation describes the design at and after commit `2a4a9b3`, the first
+passing White Lion process-sensor behavioral checkpoint.
+
+When implementation changes:
+
+1. update the focused document that owns the behavior;
+2. update cross-references if a boundary changes;
+3. update [status and roadmap](08_status_and_roadmap.md);
+4. update the root [README](../../README.md) when user-visible scope or status changes;
+   and
+5. never describe planned behavior as implemented.
+
+Older files directly under `docs/` belong to earlier project iterations unless one of
+these current documents explicitly incorporates them.
+

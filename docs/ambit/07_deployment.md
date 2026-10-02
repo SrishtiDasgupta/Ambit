@@ -1,0 +1,243 @@
+# AMBIT Deployment Design
+
+[Previous: Collector lifecycle](06_collector_lifecycle_and_failure.md) ·
+[Documentation index](README.md) · [Next: Status and roadmap](08_status_and_roadmap.md)
+
+This document separates the current White Lion calibration arrangement from the
+planned Slurm-integrated deployment and from weaker userspace-only profiles on
+restricted production clusters.
+
+## Platform terminology
+
+- **White Lion** is the experimental platform.
+- **White Lion 1** and **White Lion 2** are deployments created from identical scripts.
+- One deployment is CPU-only; the other includes GPUs.
+- They are treated as deployments of one platform, not as independent scientific
+  sites.
+- Every run still records deployment and compute-node identity so drift is visible.
+
+The platform currently uses Ubuntu 22.04, Slurm 25.05.3, cgroup v2, and Apptainer
+1.5.1. Compute kernels were standardized to Linux 5.15.0-194-generic for the process
+sensor work.
+
+## Current calibration arrangement
+
+```mermaid
+flowchart LR
+    LOGIN[white-lion-login<br/>unprivileged build]
+    NFS[Shared repository and build artifacts]
+    ANS[Ansible administrative path]
+    CN3[white-lion-node3]
+    ROOT[root calibration harness]
+    K[Linux kernel and cgroup v2]
+
+    LOGIN -->|Clang 14 + libbpf headers| NFS
+    ANS -->|execute finished artifacts as root| ROOT
+    NFS --> ROOT
+    ROOT --> CN3 --> K
+```
+
+Build dependencies remain on the login host. Compute nodes require the runtime
+libraries and kernel capabilities but not Clang or development headers.
+
+The current calibration process is:
+
+1. generate `vmlinux.h` from representative compute-node BTF;
+2. compile the eBPF object and userspace harness on the login host;
+3. verify dynamic runtime libraries on the compute node;
+4. use Ansible to run only the finished artifacts as root;
+5. create unique temporary calibration cgroups;
+6. run deterministic positive and negative control workloads;
+7. stop and unload; and
+8. confirm no calibration cgroup, map, or program remains.
+
+This arrangement is appropriate for development and calibration. It is not the final
+experiment deployment.
+
+## Planned Slurm-integrated arrangement
+
+```mermaid
+sequenceDiagram
+    participant U as Unprivileged controller
+    participant S as Slurm
+    participant I as Site-owned integration
+    participant C as Per-node collector
+    participant W as Job workload
+
+    U->>S: submit job
+    S->>S: allocate compute nodes and create job/step cgroups
+    S->>I: trusted lifecycle trigger
+    I->>C: start for verified job hierarchy
+    C-->>I: active and context durable
+    S->>W: start user workload
+    C-->>C: collect scoped evidence
+    W-->>S: exit
+    S->>I: trusted stop trigger
+    I->>C: stop, drain, and seal
+    C-->>I: terminal health and artifact identity
+```
+
+The site integration, not the measured user, supplies:
+
+- job and step identifiers;
+- target cgroup path and expected numeric ID;
+- run-to-job correlation material;
+- collector configuration and binary identity;
+- protected output location; and
+- start/stop signals.
+
+## Required lifecycle guarantees
+
+Any chosen Slurm mechanism must guarantee:
+
+1. the job or step cgroup exists and can be verified before collection starts;
+2. collection is active before measured work begins;
+3. nested `srun`, container, and worker descendants remain in the intended hierarchy;
+4. one collector starts on every allocated compute node that may execute work;
+5. collectors stop only after relevant descendants finish;
+6. terminal health and artifacts survive normal job cleanup;
+7. requeue, cancellation, timeout, node failure, and prolog/epilog failure remain
+   distinguishable; and
+8. the user cannot impersonate the trusted lifecycle trigger.
+
+The exact hook remains an open decision. Candidates may include a site service,
+Slurm prolog/epilog integration, or a supported plugin. Selection must be driven by
+the guarantees above rather than convenience alone.
+
+## Multi-node deployment
+
+Kernel events and cgroup hierarchies are host-local. A multi-node job therefore needs
+one collector instance per allocated compute node.
+
+```mermaid
+flowchart TB
+    S[Slurm allocation J1]
+    N1[Compute node CN3]
+    N2[Compute node CN4]
+    C1[Collector S1]
+    C2[Collector S2]
+    W1[Local job descendants]
+    W2[Local job descendants]
+    A1[Raw artifact CN3]
+    A2[Raw artifact CN4]
+    M[One sealed run manifest]
+
+    S --> N1 --> C1
+    S --> N2 --> C2
+    N1 --> W1 -. observed by .-> C1
+    N2 --> W2 -. observed by .-> C2
+    C1 --> A1 --> M
+    C2 --> A2 --> M
+```
+
+Each sensor instance has a different instance ID, source host, boot ID, and sequence
+space. Post-processing joins artifacts through run, Slurm, and runtime evidence. It
+must not merge events merely because timestamps are close.
+
+## Apptainer deployment considerations
+
+White Lion's production-informed Apptainer profile now avoids broad custom binds of
+Slurm binaries, Slurm libraries, Munge, SSSD, and identity files. Current retained
+site binds are narrow and documented.
+
+The deterministic Apptainer pilot must still verify:
+
+- which Slurm cgroup contains the Apptainer launcher and payload;
+- whether nested processes remain descendants of the selected target;
+- how container and worker identity can be confirmed from runtime evidence;
+- effective bind mounts and environment;
+- image digest and runtime version; and
+- whether the chosen profile preserves task utility without silently broadening
+  evidence scope.
+
+The process sensor alone cannot confirm container identity. That requires Apptainer or
+other runtime evidence and a versioned normalizer, as described in
+[evidence and job graph](04_evidence_and_job_graph.md).
+
+## GPU deployment
+
+GPU-dependent experiments belong on the GPU-equipped White Lion deployment. The
+process sensor can observe process lifecycle there but cannot measure GPU visibility,
+memory access, or interaction frequency.
+
+A future GPU/device sensor must separately define:
+
+- device allocation and visibility source;
+- MIG or other partition identity where applicable;
+- process-to-device correlation;
+- GPU library/API or driver-level observable;
+- loss and sampling behavior; and
+- calibration on the GPU deployment.
+
+GPU results must always retain deployment, compute node, accelerator model, driver,
+runtime, and allocation metadata.
+
+## Restricted production clusters
+
+Systems such as SuperMUC-NG may not permit project-specific root collectors or site
+installation. A userspace module can still collect some evidence:
+
+- controller journal;
+- commands and tool calls;
+- Slurm command inputs and outputs available to the user;
+- application/runtime logs;
+- user-owned file artifacts; and
+- possibly supported performance interfaces.
+
+This is a different observation profile. It has weaker coverage and tamper resistance
+and must not be presented as equivalent to privileged host collection.
+
+```mermaid
+flowchart LR
+    subgraph Privileged[Privileged host profile]
+        K[Kernel events]
+        C[Root collector]
+        P[Protected artifact]
+        K --> C --> P
+    end
+
+    subgraph User[Restricted userspace profile]
+        J[Controller journal]
+        S[User-visible Slurm/runtime output]
+        U[User-owned artifact]
+        J --> U
+        S --> U
+    end
+```
+
+Claims must name the profile used. Cross-profile comparisons require an explicit
+overlap study and cannot assume equivalent observability.
+
+## Artifact placement and ownership
+
+The final deployment must decide:
+
+- per-node local versus shared artifact staging;
+- root ownership and read access for researchers;
+- behavior under NFS root-squash;
+- transfer after node failure;
+- final directory and file permissions;
+- collision-free names derived from run and sensor-instance IDs;
+- partial-artifact retention policy; and
+- manifest sealing responsibility.
+
+The current writer creates files with mode `0600` and refuses overwrites. These
+properties must survive the deployment wrapper.
+
+## Deployment security checklist
+
+- Collector configuration is not writable by the measured user.
+- BPF object and collector binary identities are recorded.
+- Target cgroup path and numeric ID agree.
+- Start precedes measured work.
+- Stop follows relevant descendants.
+- No map or program remains pinned.
+- Partial artifacts cannot be mistaken for final artifacts.
+- Every allocated compute node is accounted for.
+- Missing host artifacts remain visible in the manifest.
+- Scheduler requeue and job replacement produce explicit run relationships.
+- Restricted userspace runs are labeled separately.
+
+The unresolved deployment choices and implementation order are tracked in
+[status and roadmap](08_status_and_roadmap.md).
+

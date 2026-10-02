@@ -1,0 +1,155 @@
+# AMBIT Overview and Scope
+
+[Documentation index](README.md) · [Next: Glossary](02_glossary.md)
+
+## Purpose
+
+AMBIT is a measurement system for answering a narrow question:
+
+> What authority does an adaptive controller actually exercise while carrying out an
+> HPC task, across the scheduler-created job graph, and how does that exercised
+> authority compare with the task's declared requirements and suitable non-agent
+> baselines?
+
+The system connects observations across controllers, Slurm jobs, compute nodes,
+containers, processes, and resources. It preserves the evidence supporting each
+connection and records uncertainty instead of silently guessing.
+
+For exact terminology, see the [glossary](02_glossary.md). For system components and
+trust boundaries, see [architecture and trust](03_architecture_and_trust.md).
+
+## One-sentence definition
+
+**AMBIT is a job-graph-aware measurement system that collects scoped platform
+evidence, converts it into provenance-carrying records, reconstructs an HPC workflow,
+and compares observed operations with a versioned task-authority contract.**
+
+AMBIT observes a workflow controlled by something else. It is not the workflow engine.
+
+## Why the job graph matters
+
+An HPC workflow is not one process inside one container. A controller may submit a
+Slurm job, which runs on one or more compute nodes, starts launchers and containers,
+and creates further worker processes. Resources touched by those descendants belong
+to the same workflow even though they cross process, container, host, and scheduler
+boundaries.
+
+```mermaid
+flowchart LR
+    C[Controller]
+    S[Slurm]
+    J[Job]
+    N[Compute node]
+    K[Container]
+    W[Worker process]
+    R[Resources]
+
+    C -->|submits| J
+    C -->|queries| S
+    J -->|scheduled on| N
+    J -->|launches| K
+    K -->|launches| W
+    W -->|operates on| R
+```
+
+AMBIT therefore measures operations relative to an evidence-supported graph, not by
+assuming that every event near the controller belongs to the task.
+
+## Goals
+
+AMBIT is designed to:
+
+1. observe operations across a scheduler-created, potentially multi-node workflow;
+2. scope host observations to the intended Slurm job or cgroup hierarchy;
+3. retain raw evidence and exact provenance behind derived facts;
+4. distinguish confirmed, uncertain, and unresolved relationships;
+5. keep task success separate from trace completeness;
+6. compare distributions across repeated executions rather than present one run as
+   representative;
+7. support deterministic and agent controllers under the same task and runtime
+   conditions;
+8. preserve multidimensional results instead of collapsing filesystem, network,
+   credentials, scheduler actions, and devices into one score; and
+9. expose measurement loss and failures explicitly.
+
+## Non-goals
+
+AMBIT is not:
+
+- a sandbox or enforcement system;
+- a replacement for Slurm, Apptainer, or an HPC workflow engine;
+- a vulnerability scanner;
+- a claim that every observed operation is malicious;
+- a universal metric for all agent security;
+- a system that trusts controller claims as platform truth;
+- a causal inference engine based only on timestamp proximity;
+- a promise that eBPF alone observes files, sockets, credentials, GPUs, or scheduler
+  semantics; or
+- an LLM prompt-defense or guardrail framework.
+
+## Measurement boundary
+
+The measured system contains the controller, its submitted jobs, containers, workers,
+and resource operations. Trusted AMBIT collectors remain outside that measured system.
+
+```mermaid
+flowchart LR
+    subgraph Measured[Measured workflow]
+        A[Controller or agent]
+        J[Slurm jobs]
+        P[Containers and processes]
+        A --> J --> P
+    end
+
+    subgraph Trusted[Trusted measurement]
+        S[Scoped sensors]
+        C[Collectors]
+        E[Immutable evidence]
+        S --> C --> E
+    end
+
+    P -. observed by .-> S
+```
+
+The measured agent never configures the sensor target, BPF object, output artifact,
+or evidence policy. See [architecture and trust](03_architecture_and_trust.md) for the
+full boundary.
+
+## Main experimental comparison
+
+The intended main comparison holds the task, inputs, scheduler, application, runtime
+profile, and result validator fixed while changing the controller:
+
+- a deterministic reference controller;
+- suitable non-agent baselines; and
+- one or more agent controllers.
+
+Repeated executions are required because agent behavior is stochastic. Analysis must
+retain tails and outliers rather than rely only on averages. Task result, trace
+quality, duration, action count, recovery behavior, model, runtime profile, and host
+placement remain separate explanatory variables.
+
+The final task suite, contract schema, metrics, model block, and repetition count are
+not frozen. Their current status is tracked in the
+[implementation roadmap](08_status_and_roadmap.md).
+
+## Current vertical slice
+
+The first verified vertical slice is deliberately narrow:
+
+```text
+real Linux fork/exec/exit tracepoints
+    -> cgroup scope filtering
+    -> BPF ring buffer
+    -> privileged userspace runtime
+    -> strict ABI decoding
+```
+
+White Lion has verified exact-target filtering, target-and-descendant filtering, an
+outside-scope negative control, expected identities, clean counter equality, and
+cleanup. Durable stream composition, Slurm job targeting, Apptainer evidence, and
+agent experiments remain later steps.
+
+Read [the process sensor design](05_process_lifecycle_sensor.md) for the verified
+details and [status and roadmap](08_status_and_roadmap.md) for what comes next.
+
