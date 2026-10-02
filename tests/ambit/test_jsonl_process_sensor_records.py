@@ -54,6 +54,7 @@ def context() -> ProcessSensorContext:
         btf_sha256="b" * 64,
         scope_type=ProcessSensorScopeType.CGROUP_V2,
         scope_match=ProcessSensorScopeMatch.TARGET_AND_DESCENDANTS,
+        ring_buffer_capacity_bytes=1 << 20,
         target_cgroup_id=4_182,
         target_cgroup_path="/system.slice/slurmstepd.scope/job_14109/step_0",
         started_at_utc=NOW,
@@ -246,6 +247,7 @@ def test_context_encoding_preserves_raw_collection_scope() -> None:
 
     assert payload["scope_type"] == "cgroup_v2"
     assert payload["scope_match"] == "target_and_descendants"
+    assert payload["ring_buffer_capacity_bytes"] == 1 << 20
     assert payload["target_cgroup_id"] == 4_182
     assert payload["target_cgroup_path"] == (
         "/system.slice/slurmstepd.scope/job_14109/step_0"

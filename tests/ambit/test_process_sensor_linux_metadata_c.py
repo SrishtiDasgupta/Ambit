@@ -156,6 +156,7 @@ static struct ambit_process_metadata_config_v01 config(void)
         .sensor_version = "0.1",
         .scope_type = AMBIT_PROCESS_SCOPE_CGROUP_V2,
         .scope_match = AMBIT_PROCESS_SCOPE_EXACT,
+        .ring_buffer_capacity_bytes = 1048576U,
         .target_cgroup_path =
             "/system.slice/slurmstepd.scope/job_14109/step_0"
     };

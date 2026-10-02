@@ -67,6 +67,7 @@ static int context_record(void)
             "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         .scope_type = AMBIT_PROCESS_SCOPE_CGROUP_V2,
         .scope_match = AMBIT_PROCESS_SCOPE_TARGET_AND_DESCENDANTS,
+        .ring_buffer_capacity_bytes = 1048576U,
         .target_cgroup_id = 4182U,
         .target_cgroup_path =
             "/system.slice/slurmstepd.scope/job_14109/step_0",
@@ -178,9 +179,15 @@ static int invalid_records(void)
             "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         .scope_type = AMBIT_PROCESS_SCOPE_CGROUP_V2,
         .scope_match = AMBIT_PROCESS_SCOPE_EXACT,
+        .ring_buffer_capacity_bytes = 1048576U,
         .target_cgroup_id = 4182U,
         .target_cgroup_path = "/"
     };
+    CHECK(ambit_process_context_jsonl_v01(
+        &context, output, sizeof(output), &required
+    ) == AMBIT_PROCESS_CONTROL_JSONL_VALUE);
+    context.collector_pid = 2401U;
+    context.ring_buffer_capacity_bytes = 12288U;
     CHECK(ambit_process_context_jsonl_v01(
         &context, output, sizeof(output), &required
     ) == AMBIT_PROCESS_CONTROL_JSONL_VALUE);
@@ -233,6 +240,7 @@ def expected_context() -> bytes:
             btf_sha256="b" * 64,
             scope_type=ProcessSensorScopeType.CGROUP_V2,
             scope_match=ProcessSensorScopeMatch.TARGET_AND_DESCENDANTS,
+            ring_buffer_capacity_bytes=1 << 20,
             target_cgroup_id=4_182,
             target_cgroup_path=(
                 "/system.slice/slurmstepd.scope/job_14109/step_0"

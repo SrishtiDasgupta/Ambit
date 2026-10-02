@@ -20,6 +20,7 @@ struct ambit_process_metadata_config_v01 {
     const char *sensor_version;
     enum ambit_process_scope_type_v01 scope_type;
     enum ambit_process_scope_match_v01 scope_match;
+    ambit_u32 ring_buffer_capacity_bytes;
     const char *target_cgroup_path;
 };
 

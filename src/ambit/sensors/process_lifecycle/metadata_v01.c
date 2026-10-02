@@ -235,6 +235,14 @@ enum ambit_process_metadata_status_v01 ambit_process_acquire_context_v01(
         || !canonical_nonroot_path(config->target_cgroup_path)
     )
         return AMBIT_PROCESS_METADATA_SCOPE;
+    if (
+        config->ring_buffer_capacity_bytes < 4096U
+        || (
+            config->ring_buffer_capacity_bytes
+            & (config->ring_buffer_capacity_bytes - 1U)
+        ) != 0U
+    )
+        return AMBIT_PROCESS_METADATA_VALUE;
 
     memset(&host, 0, sizeof(host));
     if (provider->snapshot(provider_context, &host) != 0)
@@ -289,6 +297,8 @@ enum ambit_process_metadata_status_v01 ambit_process_acquire_context_v01(
     output->record.btf_sha256 = output->btf_sha256;
     output->record.scope_type = config->scope_type;
     output->record.scope_match = config->scope_match;
+    output->record.ring_buffer_capacity_bytes =
+        config->ring_buffer_capacity_bytes;
     output->record.target_cgroup_id = cgroup_id;
     output->record.target_cgroup_path = output->target_cgroup_path;
     output->record.started_at_utc = output->started_at_utc;

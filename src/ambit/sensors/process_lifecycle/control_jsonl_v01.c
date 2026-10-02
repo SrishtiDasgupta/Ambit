@@ -63,6 +63,8 @@ static int valid_context(
     const struct ambit_process_context_jsonl_v01 *context
 )
 {
+    const ambit_u32 ring_capacity = context->ring_buffer_capacity_bytes;
+
     return nonempty(context->sensor_instance_id)
         && nonempty(context->cluster_name)
         && nonempty(context->node_name)
@@ -79,6 +81,8 @@ static int valid_context(
             || context->scope_match
                 == AMBIT_PROCESS_SCOPE_TARGET_AND_DESCENDANTS
         )
+        && ring_capacity >= 4096U
+        && (ring_capacity & (ring_capacity - 1U)) == 0U
         && context->target_cgroup_id != 0U
         && canonical_nonroot_cgroup_path(context->target_cgroup_path)
         && nonempty(context->started_at_utc);
@@ -131,6 +135,8 @@ enum ambit_process_control_jsonl_status_v01 ambit_process_context_jsonl_v01(
     append_json_string(&builder, context->kernel_release);
     append_literal(&builder, ",\"node_name\":");
     append_json_string(&builder, context->node_name);
+    append_literal(&builder, ",\"ring_buffer_capacity_bytes\":");
+    append_u64(&builder, context->ring_buffer_capacity_bytes);
     append_literal(
         &builder,
         ",\"schema_version\":\"ambit.process-lifecycle-sensor/v0.1\""

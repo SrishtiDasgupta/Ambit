@@ -152,6 +152,7 @@ class ProcessSensorContext:
     btf_sha256: str
     scope_type: ProcessSensorScopeType
     scope_match: ProcessSensorScopeMatch
+    ring_buffer_capacity_bytes: int
     target_cgroup_id: int
     target_cgroup_path: str
     started_at_utc: datetime
@@ -188,6 +189,18 @@ class ProcessSensorContext:
         if not isinstance(self.scope_match, ProcessSensorScopeMatch):
             raise ProcessSensorRecordValidationError(
                 "scope_match must be a supported ProcessSensorScopeMatch"
+            )
+        _require_int_range(
+            "ring_buffer_capacity_bytes",
+            self.ring_buffer_capacity_bytes,
+            minimum=4_096,
+            maximum=_MAX_U32,
+        )
+        if self.ring_buffer_capacity_bytes & (
+            self.ring_buffer_capacity_bytes - 1
+        ):
+            raise ProcessSensorRecordValidationError(
+                "ring_buffer_capacity_bytes must be a power of two"
             )
         _require_int_range(
             "target_cgroup_id", self.target_cgroup_id, minimum=1, maximum=_MAX_U64

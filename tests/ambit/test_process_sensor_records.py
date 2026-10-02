@@ -45,6 +45,7 @@ def context(**changes: object) -> ProcessSensorContext:
         "btf_sha256": SHA_B,
         "scope_type": ProcessSensorScopeType.CGROUP_V2,
         "scope_match": ProcessSensorScopeMatch.EXACT,
+        "ring_buffer_capacity_bytes": 1 << 20,
         "target_cgroup_id": 4_182,
         "target_cgroup_path": (
             "/system.slice/slurmstepd.scope/job_14109/step_0"
@@ -91,6 +92,7 @@ def test_context_retains_exact_host_boot_binary_kernel_and_btf_identity() -> Non
     assert value.btf_sha256 == SHA_B
     assert value.scope_type is ProcessSensorScopeType.CGROUP_V2
     assert value.scope_match is ProcessSensorScopeMatch.EXACT
+    assert value.ring_buffer_capacity_bytes == 1 << 20
     assert value.target_cgroup_id == 4_182
     assert value.target_cgroup_path.endswith("/job_14109/step_0")
     assert value.started_at_utc is NOW
@@ -116,6 +118,10 @@ def test_context_retains_exact_host_boot_binary_kernel_and_btf_identity() -> Non
         ("btf_sha256", "short", "SHA-256"),
         ("scope_type", "cgroup_v2", "scope_type"),
         ("scope_match", "exact", "scope_match"),
+        ("ring_buffer_capacity_bytes", 0, "ring_buffer_capacity_bytes"),
+        ("ring_buffer_capacity_bytes", 4_095, "ring_buffer_capacity_bytes"),
+        ("ring_buffer_capacity_bytes", 12_288, "ring_buffer_capacity_bytes"),
+        ("ring_buffer_capacity_bytes", 1 << 32, "ring_buffer_capacity_bytes"),
         ("target_cgroup_id", 0, "target_cgroup_id"),
         ("target_cgroup_id", 1 << 64, "target_cgroup_id"),
         ("target_cgroup_path", "relative/path", "target_cgroup_path"),

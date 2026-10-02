@@ -42,6 +42,7 @@ struct ambit_process_context_jsonl_v01 {
     const char *btf_sha256;
     enum ambit_process_scope_type_v01 scope_type;
     enum ambit_process_scope_match_v01 scope_match;
+    ambit_u32 ring_buffer_capacity_bytes;
     ambit_u64 target_cgroup_id;
     const char *target_cgroup_path;
     const char *started_at_utc;
