@@ -111,6 +111,12 @@ AMBIT-named BPF programs/maps before and after. This functional calibration does
 choose the final ring capacity or polling interval; those require a later stress and
 loss experiment.
 
+This functional calibration passed on `white-lion-node3`: exact and descendant
+scope, outside-scope exclusion, SIGTERM and SIGINT shutdown, loss-free terminal
+counters, final-artifact validation, temporary-cgroup removal, and BPF inventory
+restoration all satisfied the contract. The retained artifacts are calibration
+evidence, not scientific agent-study results.
+
 ## Planned Slurm-integrated arrangement
 
 ```mermaid

@@ -6,7 +6,8 @@
 This document describes how the process-sensor components are composed into the
 version 0.1 collector core, how durable output is published, and how failures affect
 trace quality. The core is locally tested through injected runtime and clock
-boundaries; production libbpf wiring and White Lion calibration remain pending.
+boundaries, and its real Linux/libbpf executable has passed privileged White Lion
+calibration.
 
 ## Collector responsibility
 

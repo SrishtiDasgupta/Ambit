@@ -32,12 +32,14 @@ Implemented and tested:
 - strict binary decoding, metadata acquisition, health accounting, deterministic
   JSONL encoding, and durable stream-writing components;
 - a tested collector orchestration core that composes those boundaries and preserves
-  explicit failed or incomplete evidence; and
-- exact-scope and descendant-scope behavioral calibration on White Lion.
+  explicit failed or incomplete evidence;
+- a strict foreground Linux collector executable using the real metadata and libbpf
+  boundaries; and
+- exact-scope and descendant-scope behavioral calibration of both the BPF runtime
+  and the complete collector executable on White Lion.
 
 Not yet implemented as a complete system:
 
-- production wiring and a command-line boundary for the collector core;
 - Slurm lifecycle integration;
 - real Apptainer and Slurm evidence normalizers;
 - filesystem, network/service, credential, and device/GPU sensors;

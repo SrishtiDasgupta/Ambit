@@ -49,11 +49,11 @@ other resource dimensions, or agent behavior.
 | Process eBPF producer | Yes | Yes | Yes | Fork, exec, exit only |
 | BPF load/runtime boundary | Yes | Yes | Yes | Root, cgroup scoped, unpinned |
 | Strict process decoder | Yes | Yes | Yes | Caught real stale-tail defect |
-| Metadata provider | Yes | Yes | Core Linux path verified | Composed locally |
-| Health builder | Yes | Yes | Unit tested | Composed locally; needs real run |
-| Durable stream writer | Yes | Yes | Unit tested | Composed locally; needs real run |
-| Process collector core | Yes | Yes | Fake-runtime orchestration | Needs real libbpf wiring and calibration |
-| Collector executable | Designed at boundary | No | No | Next code increment |
+| Metadata provider | Yes | Yes | Composed on White Lion | Real Linux path verified |
+| Health builder | Yes | Yes | Composed on White Lion | Loss-free real run |
+| Durable stream writer | Yes | Yes | Composed on White Lion | Final artifacts verified |
+| Process collector core | Yes | Yes | Fake and real runtime | Exact and descendants verified |
+| Collector executable | Yes | Yes | Privileged White Lion run | Needs stress calibration and Slurm ownership |
 | Slurm integration | Designed at boundary | No | No | Mechanism open |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
@@ -129,16 +129,18 @@ flowchart TB
     C --> V --> S --> P --> N --> T --> A --> E
 ```
 
-### 1. Wire and calibrate the production process collector
+### 1. Production process collector — completed functional slice
 
-The tested core now joins trusted metadata acquisition, durable writer, an injected
-BPF runtime, decoder, health builder, clock, and cleanup. Next, bind it to the real
-libbpf runtime behind a small executable, then calibrate that exact composition on
-White Lion. See [collector lifecycle](06_collector_lifecycle_and_failure.md).
+The core, real Linux/libbpf wiring, foreground executable, signals, durable output,
+scope filtering, and cleanup have passed functional White Lion calibration. See
+[collector lifecycle](06_collector_lifecycle_and_failure.md).
 
-### 2. Calibrate the composed collector
+### 2. Stress and loss-calibrate the composed collector
 
-Repeat the deterministic cgroup workload and verify:
+Before freezing operational parameters, vary event rate, ring capacity, and drain
+interval to determine the supported loss-free envelope. Preserve distributions and
+failure thresholds rather than selecting a convenient single run. Functional checks
+already verified:
 
 - exact JSONL order and bytes;
 - context accuracy;
