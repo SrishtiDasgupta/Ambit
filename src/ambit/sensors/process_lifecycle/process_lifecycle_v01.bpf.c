@@ -35,18 +35,24 @@ struct {
 } ambit_events SEC(".maps");
 
 
-static __always_inline ambit_u8 byte_length(
-    const ambit_u8 value[AMBIT_PROCESS_COMM_CAPACITY]
+static __always_inline ambit_u8 canonicalize_comm(
+    ambit_u8 value[AMBIT_PROCESS_COMM_CAPACITY]
 )
 {
     ambit_u8 index;
+    ambit_u8 length = AMBIT_PROCESS_COMM_CAPACITY;
+    int ended = 0;
 
 #pragma unroll
     for (index = 0U; index < AMBIT_PROCESS_COMM_CAPACITY; ++index) {
-        if (value[index] == 0U)
-            return index;
+        if (ended)
+            value[index] = 0U;
+        else if (value[index] == 0U) {
+            length = index;
+            ended = 1;
+        }
     }
-    return AMBIT_PROCESS_COMM_CAPACITY;
+    return length;
 }
 
 
@@ -102,7 +108,7 @@ static __always_inline void fill_common(
     header->uid = (ambit_u32)uid_gid;
     header->gid = (ambit_u32)(uid_gid >> 32U);
     bpf_get_current_comm(header->comm, sizeof(header->comm));
-    header->comm_len = byte_length(header->comm);
+    header->comm_len = canonicalize_comm(header->comm);
 }
 
 
@@ -143,8 +149,8 @@ int on_process_fork(struct trace_event_raw_sched_process_fork *context)
         sizeof(record->child_comm),
         &context->child_comm
     );
-    record->parent_comm_len = byte_length(record->parent_comm);
-    record->child_comm_len = byte_length(record->child_comm);
+    record->parent_comm_len = canonicalize_comm(record->parent_comm);
+    record->child_comm_len = canonicalize_comm(record->child_comm);
     count->ring_events_submitted++;
     bpf_ringbuf_submit(record, 0U);
     return 0;
@@ -229,7 +235,7 @@ int on_process_exit(struct trace_event_raw_sched_process_template *context)
     record->pid = (ambit_u32)BPF_CORE_READ(context, pid);
     record->priority = (ambit_i32)BPF_CORE_READ(context, prio);
     bpf_core_read(record->comm, sizeof(record->comm), &context->comm);
-    record->comm_len = byte_length(record->comm);
+    record->comm_len = canonicalize_comm(record->comm);
     count->ring_events_submitted++;
     bpf_ringbuf_submit(record, 0U);
     return 0;
