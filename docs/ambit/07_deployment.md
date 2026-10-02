@@ -65,6 +65,7 @@ supplies:
 - an absolute target cgroup-v2 path;
 - `exact` or `descendants` scope;
 - ring-buffer capacity in bytes;
+- drain interval in microseconds, from 1 through 1,000,000;
 - an absolute, already-existing output directory; and
 - distinct simple partial and final filenames.
 
@@ -72,9 +73,11 @@ The sensor name and version are fixed by the executable rather than relabelled f
 the command line. The executable initializes the real Linux metadata provider, the
 real libbpf runtime, and a `CLOCK_BOOTTIME` terminal clock. It prints `ACTIVE` only
 after the context and started-health records are durable and the BPF runtime is
-active. It then performs a nonblocking drain every 10 milliseconds. This first
-calibration value is fixed in the versioned binary rather than exposed as an
-unrecorded experiment option; its loss behavior must be measured before the pilot.
+active. It then performs nonblocking drains at the trusted selected interval. The
+first functional calibration used 10 milliseconds; that value is now an explicit
+option and is recorded in the immutable stream context. Its loss behavior must still
+be measured before the pilot; making it configurable does not qualify any particular
+value.
 
 `SIGTERM` and `SIGINT` request orderly stop; their handlers only set a
 `sig_atomic_t` flag. The normal control path disables collection, detaches, drains,

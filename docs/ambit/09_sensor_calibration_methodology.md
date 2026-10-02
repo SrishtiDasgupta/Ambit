@@ -1,0 +1,335 @@
+# AMBIT Process-Sensor Calibration Methodology
+
+[Previous: Status and roadmap](08_status_and_roadmap.md) ·
+[Documentation index](README.md) · [Project README](../../README.md)
+
+This document defines how AMBIT will establish the operating envelope and observer
+overhead of its process-lifecycle collector before using that collector in scientific
+agent experiments. It is a measurement-validity study for one sensor on one
+calibrated platform. It is not an agent benchmark, a task-suite result, or a claim
+about every eBPF collector.
+
+## 1. Why this calibration is required
+
+The process sensor transfers kernel events through a finite ring buffer. The trusted
+collector must drain that buffer, validate each record, and write it durably. A run
+can therefore lose evidence when events arrive faster than the collector can consume
+them. Ring capacity and drain interval directly affect that risk, while aggressive
+polling and large buffers have resource costs.
+
+A single successful run proves functional composition only. It does not establish
+that later experimental traces are complete at the event rates those experiments
+produce. AMBIT therefore calibrates the sensor before choosing and freezing its
+operational parameters.
+
+The calibration asks:
+
+> Under controlled process-event patterns on White Lion, where does the AMBIT
+> process collector cease to produce complete traces, and what CPU and memory cost
+> does a safely selected configuration impose?
+
+The intended outputs are:
+
+1. a measured loss-free operating envelope for the tested platform and sensor build;
+2. a justified ring-buffer capacity and drain interval for the pilot;
+3. evidence that loss is detected and marks a trace failed rather than silently
+   biasing results; and
+4. a bounded estimate of observer overhead under the tested workload profiles.
+
+## 2. Claim boundary
+
+The calibration supports the statement that a named sensor build, kernel, BTF image,
+host configuration, ring capacity, drain interval, and workload profile were tested
+up to a stated offered load. It does not support any of these broader statements:
+
+- all eBPF tracing is loss-free;
+- the selected configuration is sufficient on every cluster;
+- synthetic process creation reproduces every agent workload;
+- a loss-free process stream makes other sensors complete; or
+- the observer has zero effect on application behavior.
+
+If the kernel, sensor ABI, collector, node type, or relevant operating parameters
+change, the applicable calibration must be rerun or explicitly qualified.
+
+## 3. Experimental boundary
+
+The first calibration changes only the process-lifecycle vertical slice:
+
+```mermaid
+flowchart LR
+    W[Deterministic workload generator]
+    K[Kernel fork, exec, exit tracepoints]
+    B[Finite BPF ring buffer]
+    C[Trusted AMBIT collector]
+    J[Immutable JSONL stream]
+    H[Terminal health counters]
+
+    W --> K --> B --> C --> J
+    K -. observed and submitted .-> H
+    B -. reservation failures .-> H
+    C -. received, rejected, written .-> H
+```
+
+Included in D062:
+
+- configurable and recorded drain interval;
+- deterministic stress generators;
+- ring-loss boundary measurement;
+- collector CPU and peak-memory measurement;
+- workload completion and elapsed time; and
+- selection of the provisional pilot configuration.
+
+Excluded from D062:
+
+- LLM or other adaptive controllers;
+- Slurm lifecycle integration;
+- Apptainer behavior;
+- filesystem, network, credential, or GPU sensors;
+- runtime job-graph construction;
+- task-authority contracts and classifications; and
+- scientific comparisons between agent and non-agent conditions.
+
+This separation prevents instrumentation tuning from becoming entangled with the
+phenomenon the paper ultimately measures.
+
+## 4. Independent variables
+
+### 4.1 Workload profiles
+
+The deterministic generator will produce three bounded event patterns:
+
+| Profile | Pattern | Purpose |
+|---|---|---|
+| Sequential command | fork, exec, wait, then repeat | Approximates command-at-a-time controller activity and provides the easiest correctness case |
+| Bursty groups | launch a controlled group, then wait for the group | Exercises short arrival-rate peaks that a mean rate would hide |
+| Exec-heavy | repeated execution with minimal intervening work | Deliberately harsh transport case; a stress bound, not a claim that it is a normal agent workload |
+
+Every generator invocation must record its requested operation count, completed
+operation count, start and end times, profile, concurrency or burst size, and exit
+status. Expected kernel-event counts must be derived from a separately tested workload
+contract, not inferred from the collector output being evaluated.
+
+Descendant scope is the main sweep because later HPC workflows create process and
+cgroup descendants. A smaller exact-scope confirmation checks that the selected
+configuration is not accidentally dependent on descendant matching.
+
+### 4.2 Collector settings
+
+The initial candidates are:
+
+| Setting | Candidate values |
+|---|---|
+| Ring-buffer capacity | 64 KiB, 256 KiB, 1 MiB, 4 MiB |
+| Drain interval | 1 ms, 10 ms, 100 ms |
+
+The command-line setting is `--drain-interval-us`. Its recorded semantic and JSON
+field is `drain_interval_microseconds`. Accepted values are integers from 1 through
+1,000,000 microseconds. Ring capacity and drain interval are protected collector
+inputs and cannot be supplied by the measured agent.
+
+The study will not blindly run a very large Cartesian product. It uses staged,
+adaptive load search so repetitions concentrate near useful and failing boundaries.
+At least one intentionally inadequate configuration must be included to verify that
+the health counters and terminal status expose real loss.
+
+### 4.3 Offered load
+
+Load increases geometrically within each workload profile until one of these stopping
+conditions is reached:
+
+- a trace records ring reservation loss;
+- the workload or collector fails for another diagnosed reason;
+- a predefined safety/runtime ceiling is reached; or
+- the tested rate is already safely above the later pilot's observed peak density.
+
+The exact load schedule and safety ceilings must be fixed in the calibration manifest
+before the repeated boundary runs. Adaptation chooses the next predefined level; it
+must not silently redefine success after seeing a preferred outcome.
+
+## 5. Measured outputs
+
+Each run preserves both configuration and outcomes:
+
+| Group | Measures |
+|---|---|
+| Workload | profile, requested/completed operations, duration, offered events per second, burst size or concurrency, completion status |
+| Configuration | sensor build digest, kernel/BTF identity, scope, ring capacity, drain interval, CPU placement |
+| Kernel transport | events observed, events submitted, ring reservation failures |
+| User-space pipeline | records received, ABI records rejected, events written, write failures |
+| Artifact | terminal status, final/partial state, byte size, digest |
+| Observer cost | collector CPU time and peak resident memory |
+| Workload cost | elapsed time and successful completion, with and without collection for the overhead stage |
+
+For a clean trace, the existing terminal equalities must hold:
+
+```text
+kernel observed
+    = ring submitted + ring reservation failures
+
+ring submitted
+    = userspace received
+
+userspace received
+    = events written + ABI records rejected + write failures
+```
+
+Scientific runs may be called loss-free only when reservation failures, decoder
+rejections, and write failures are all zero and the terminal record is `stopped`.
+Expected workload counts provide an additional independent correctness check; the
+sensor's own counters are not used as their own ground truth.
+
+## 6. Staged execution plan
+
+```mermaid
+flowchart TD
+    F[Functional check<br/>1 run per candidate]
+    S[Screening<br/>3 repetitions]
+    B[Boundary confirmation<br/>10 repetitions near transition]
+    C[Chosen configuration<br/>30 loss-free repetitions per profile]
+    O[Paired overhead study<br/>30 pairs per profile]
+    P[Freeze pilot settings<br/>and calibration record]
+
+    F --> S --> B --> C --> O --> P
+    B -. loss at all practical settings .-> X[Stop and redesign or narrow claims]
+    C -. any loss .-> B
+```
+
+### Stage 1 — Functional correctness
+
+Run each candidate configuration once at a small load. Confirm workload counts,
+stream structure, health equalities, permissions, cleanup, and that the new recorded
+drain interval equals the actual collector setting. Configuration errors are fixed
+before performance conclusions are drawn.
+
+### Stage 2 — Screening
+
+Use three repetitions at geometrically increasing load levels to locate broadly safe
+and failing regions. Screening removes obviously unsuitable combinations; it does not
+establish a final loss-free claim.
+
+### Stage 3 — Boundary confirmation
+
+Run ten repetitions for configurations and loads around each apparent transition.
+The boundary is reported as a distribution of outcomes, not a single maximum number.
+A configuration that loses evidence intermittently remains outside the demonstrated
+loss-free envelope.
+
+### Stage 4 — Selected-configuration confirmation
+
+The candidate selected for the pilot must complete 30 loss-free repetitions for each
+workload profile at the chosen qualification load. Exact-scope confirmation may be
+smaller but must be declared in advance. Any loss returns the setting to boundary
+evaluation; it is not averaged away.
+
+### Stage 5 — Observer-overhead study
+
+For each profile, run 30 paired trials with collection enabled and disabled. Alternate
+or randomize within each pair to reduce temporal bias from host noise. Pin the workload
+to one virtual CPU and the collector to the other on the selected two-vCPU White Lion
+node. Record scheduling and placement failures rather than quietly accepting them.
+
+The overhead result is specific to White Lion's VM and CPU allocation. It estimates
+observer cost for this deployment; it is not a bare-metal or universal performance
+claim.
+
+## 7. Analysis and reporting
+
+Do not summarize stochastic runs with means alone. For duration, rate, CPU, memory,
+and overhead, report at least median, interquartile range, 95th percentile, and
+maximum. For completeness, report:
+
+- number and fraction of runs with any loss;
+- loss amount in each affected run;
+- which health boundary failed;
+- first offered-load level at which loss appeared; and
+- all outliers rather than deleting them without a preregistered technical reason.
+
+Plots should show individual runs wherever readable. Boundary plots should keep ring
+capacity, drain interval, profile, and offered load visible rather than collapsing
+them into one score.
+
+The calibration distinguishes three outcomes:
+
+1. **clean:** workload completes, terminal status is `stopped`, all loss/error
+   counters are zero, and expected counts agree;
+2. **detected incomplete:** loss or rejection is recorded and the stream is sealed
+   `failed`; and
+3. **unqualified:** no trustworthy terminal evidence exists, such as abrupt death or
+   an unpublishable partial artifact.
+
+Only the first outcome may support an experimental authority measurement. The second
+demonstrates useful failure detection but cannot support a completeness-sensitive
+scientific result. The third must be retained and reported as an infrastructure/run
+failure.
+
+## 8. Configuration-selection rule
+
+The pilot setting is selected by rule, not by whichever result looks best. It must:
+
+1. produce zero loss in all 30 confirmation repetitions for all three profiles;
+2. have a demonstrated event-density margin above the later deterministic pilot's
+   observed peak burst and sustained rate;
+3. impose acceptable measured CPU and memory cost on White Lion; and
+4. remain fixed across experimental controller conditions.
+
+Use the smallest qualifying ring capacity and the longest qualifying drain interval
+unless the next safer setting has negligible cost and materially increases margin.
+That final trade-off and its numeric threshold must be recorded before selection.
+
+After the deterministic Apptainer pilot, compare its actual peak event density and
+burst structure with the calibrated envelope. If the pilot lacks sufficient margin,
+recalibrate or increase the fixed setting before any agent experiment. Never use a
+successful low-rate calibration to qualify a higher-rate scientific run.
+
+## 9. Reproducibility artifacts
+
+The calibration release must retain:
+
+- the frozen calibration plan and candidate settings;
+- workload-generator source and build digest;
+- collector and BPF-object digests;
+- White Lion node, kernel, BTF, boot, and relevant configuration identity;
+- per-run immutable process JSONL and workload records;
+- resource-usage observations and CPU-affinity records;
+- a machine-readable run table including failed and incomplete trials;
+- analysis code and derived tables/figures; and
+- the final setting decision with the exact selection rule applied.
+
+Raw artifacts remain immutable. Corrections to analysis create a new derived result
+and preserve the input digests.
+
+## 10. Threats and limits to carry into the paper
+
+- Synthetic generators cover controlled event shapes, not the full behavior of an
+  adaptive agent or an HPC application.
+- VM scheduling noise may widen performance distributions and makes overhead results
+  deployment-specific.
+- Expected event counts depend on the generator contract and kernel tracepoint
+  semantics; both require independent tests.
+- CPU pinning improves repeatability but differs from every future Slurm placement.
+- Loss can occur in future sensors at boundaries not covered by this process-sensor
+  study.
+- A 30-run zero-loss result is empirical evidence within a tested envelope, not proof
+  that loss is impossible.
+- Changes to kernel, BPF program, collector, storage path, or node class may invalidate
+  the envelope.
+
+These limits are part of the result. They must not be hidden behind the phrase
+“negligible overhead” or a single average.
+
+## 11. Implementation sequence
+
+D062 proceeds test-first in narrow checkpoints:
+
+1. **D062a:** make drain interval a validated trusted input and record it in every
+   immutable context;
+2. **D062b:** define and test deterministic stress-workload contracts;
+3. **D062c:** implement a manifest-driven calibration runner and result schema;
+4. **D062d:** validate loss detection using an intentionally inadequate setting;
+5. **D062e:** execute screening and boundary confirmation on White Lion;
+6. **D062f:** execute selected-configuration and paired-overhead runs; and
+7. **D062g:** freeze the pilot setting and publish the derived calibration report.
+
+Each checkpoint follows the repository rule: agree, write tests or semantic fixtures,
+observe the intended red failure, implement the smallest cohesive change, run focused
+and broad regressions, and update documentation and recovery notes.

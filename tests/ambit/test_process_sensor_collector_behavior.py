@@ -271,6 +271,8 @@ def exercise_mode(
         mode,
         "--ring-capacity-bytes",
         "1048576",
+        "--drain-interval-us",
+        "10000",
         "--output-directory",
         str(output),
         "--partial-name",
@@ -318,6 +320,7 @@ def exercise_mode(
     assert context.sensor_binary_sha256 == sha256(collector)
     assert context.target_cgroup_path == str(cgroup_root)
     assert context.ring_buffer_capacity_bytes == 1_048_576
+    assert context.drain_interval_microseconds == 10_000
     assert context.scope_match is (
         ProcessSensorScopeMatch.EXACT
         if mode == "exact"

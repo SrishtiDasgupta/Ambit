@@ -34,7 +34,7 @@ Implemented and tested:
 - a tested collector orchestration core that composes those boundaries and preserves
   explicit failed or incomplete evidence;
 - a strict foreground Linux collector executable using the real metadata and libbpf
-  boundaries; and
+  boundaries, with validated and recorded ring/drain configuration; and
 - exact-scope and descendant-scope behavioral calibration of both the BPF runtime
   and the complete collector executable on White Lion.
 
@@ -91,6 +91,7 @@ Start with the [AMBIT design documentation index](docs/ambit/README.md).
 | [Collector lifecycle and failure handling](docs/ambit/06_collector_lifecycle_and_failure.md) | Startup/shutdown, state machines, durable storage, and trace qualification |
 | [Deployment](docs/ambit/07_deployment.md) | White Lion, planned Slurm integration, multi-node operation, and restricted clusters |
 | [Status and roadmap](docs/ambit/08_status_and_roadmap.md) | Traceability, verified checkpoint, next increments, open decisions, and invariants |
+| [Sensor calibration methodology](docs/ambit/09_sensor_calibration_methodology.md) | Stress design, loss boundary, overhead measurement, and operational-parameter selection |
 
 Documents elsewhere under `docs/` describe earlier iterations of the project. Unless
 an active design document explicitly cites them, they are historical and must not be

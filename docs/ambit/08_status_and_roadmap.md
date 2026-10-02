@@ -53,7 +53,7 @@ other resource dimensions, or agent behavior.
 | Health builder | Yes | Yes | Composed on White Lion | Loss-free real run |
 | Durable stream writer | Yes | Yes | Composed on White Lion | Final artifacts verified |
 | Process collector core | Yes | Yes | Fake and real runtime | Exact and descendants verified |
-| Collector executable | Yes | Yes | Privileged White Lion run | Needs stress calibration and Slurm ownership |
+| Collector executable | Yes | Yes | Privileged White Lion run | Ring/drain settings recorded; needs stress calibration and Slurm ownership |
 | Slurm integration | Designed at boundary | No | No | Mechanism open |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
@@ -149,6 +149,9 @@ already verified:
 - failure-path partial artifacts; and
 - no resource leaks.
 
+The bounded study design, repetition stages, measurements, configuration rule, and
+limits are specified in [sensor calibration methodology](09_sensor_calibration_methodology.md).
+
 ### 3. Implement Slurm lifecycle ownership
 
 Select a site-controlled mechanism that targets a verified job hierarchy and starts
@@ -200,6 +203,7 @@ model, controller policy, runtime, and placement.
 - periodic snapshot interval;
 - shutdown and drain timeout;
 - final ring-buffer capacity after load testing;
+- final drain interval after load testing;
 - Slurm hook, plugin, or service mechanism;
 - per-node artifact staging and root-squash handling; and
 - behavior for requeue, cancellation, timeout, and node failure.
@@ -256,3 +260,5 @@ When a new checkpoint is reached:
 - update the root [README](../../README.md) for user-visible status;
 - update local recovery notes before ending the session; and
 - keep historical documents clearly separated from current design authority.
+
+[Next: Sensor calibration methodology](09_sensor_calibration_methodology.md)

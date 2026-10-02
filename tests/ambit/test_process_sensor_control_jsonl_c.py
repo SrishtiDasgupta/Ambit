@@ -68,6 +68,7 @@ static int context_record(void)
         .scope_type = AMBIT_PROCESS_SCOPE_CGROUP_V2,
         .scope_match = AMBIT_PROCESS_SCOPE_TARGET_AND_DESCENDANTS,
         .ring_buffer_capacity_bytes = 1048576U,
+        .drain_interval_microseconds = 10000U,
         .target_cgroup_id = 4182U,
         .target_cgroup_path =
             "/system.slice/slurmstepd.scope/job_14109/step_0",
@@ -180,6 +181,7 @@ static int invalid_records(void)
         .scope_type = AMBIT_PROCESS_SCOPE_CGROUP_V2,
         .scope_match = AMBIT_PROCESS_SCOPE_EXACT,
         .ring_buffer_capacity_bytes = 1048576U,
+        .drain_interval_microseconds = 10000U,
         .target_cgroup_id = 4182U,
         .target_cgroup_path = "/"
     };
@@ -191,6 +193,16 @@ static int invalid_records(void)
     CHECK(ambit_process_context_jsonl_v01(
         &context, output, sizeof(output), &required
     ) == AMBIT_PROCESS_CONTROL_JSONL_VALUE);
+    context.ring_buffer_capacity_bytes = 1048576U;
+    context.drain_interval_microseconds = 0U;
+    CHECK(ambit_process_context_jsonl_v01(
+        &context, output, sizeof(output), &required
+    ) == AMBIT_PROCESS_CONTROL_JSONL_VALUE);
+    context.drain_interval_microseconds = 1000001U;
+    CHECK(ambit_process_context_jsonl_v01(
+        &context, output, sizeof(output), &required
+    ) == AMBIT_PROCESS_CONTROL_JSONL_VALUE);
+    context.drain_interval_microseconds = 10000U;
     context.target_cgroup_path = "/system.slice/job.scope";
     context.collector_pid = 0U;
     CHECK(ambit_process_context_jsonl_v01(
@@ -241,6 +253,7 @@ def expected_context() -> bytes:
             scope_type=ProcessSensorScopeType.CGROUP_V2,
             scope_match=ProcessSensorScopeMatch.TARGET_AND_DESCENDANTS,
             ring_buffer_capacity_bytes=1 << 20,
+            drain_interval_microseconds=10_000,
             target_cgroup_id=4_182,
             target_cgroup_path=(
                 "/system.slice/slurmstepd.scope/job_14109/step_0"

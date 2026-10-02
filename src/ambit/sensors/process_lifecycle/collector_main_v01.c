@@ -14,8 +14,6 @@
 #define AMBIT_PROCESS_COLLECTOR_SENSOR_NAME \
     "ambit-process-lifecycle-sensor"
 #define AMBIT_PROCESS_COLLECTOR_SENSOR_VERSION "0.1"
-#define AMBIT_PROCESS_COLLECTOR_POLL_INTERVAL_NS 10000000L
-
 #define OPTION_BPF_OBJECT (1U << 0)
 #define OPTION_CLUSTER (1U << 1)
 #define OPTION_TARGET_CGROUP (1U << 2)
@@ -24,7 +22,8 @@
 #define OPTION_OUTPUT_DIRECTORY (1U << 5)
 #define OPTION_PARTIAL_NAME (1U << 6)
 #define OPTION_FINAL_NAME (1U << 7)
-#define ALL_OPTIONS ((1U << 8) - 1U)
+#define OPTION_DRAIN_INTERVAL (1U << 8)
+#define ALL_OPTIONS ((1U << 9) - 1U)
 
 enum ambit_process_collector_exit_v01 {
     AMBIT_PROCESS_COLLECTOR_EXIT_CLEAN = 0,
@@ -40,6 +39,7 @@ struct command_options_v01 {
     const char *target_cgroup;
     enum ambit_process_scope_match_v01 scope;
     ambit_u32 ring_capacity_bytes;
+    ambit_u32 drain_interval_microseconds;
     const char *output_directory;
     const char *partial_name;
     const char *final_name;
@@ -54,7 +54,8 @@ static void usage(FILE *stream, const char *program)
         stream,
         "usage: %s --bpf-object ABSOLUTE_PATH --cluster NAME "
         "--target-cgroup ABSOLUTE_PATH --scope exact|descendants "
-        "--ring-capacity-bytes BYTES --output-directory ABSOLUTE_PATH "
+        "--ring-capacity-bytes BYTES --drain-interval-us MICROSECONDS "
+        "--output-directory ABSOLUTE_PATH "
         "--partial-name NAME --final-name NAME\n",
         program
     );
@@ -121,6 +122,28 @@ static int parse_capacity(const char *value, ambit_u32 *result)
 }
 
 
+static int parse_drain_interval(const char *value, ambit_u32 *result)
+{
+    char *end = NULL;
+    unsigned long parsed;
+
+    if (
+        value == NULL || value[0] == '\0'
+        || value[0] == '+' || value[0] == '-'
+    )
+        return -1;
+    errno = 0;
+    parsed = strtoul(value, &end, 10);
+    if (
+        errno != 0 || end == value || *end != '\0'
+        || parsed < 1U || parsed > 1000000U
+    )
+        return -1;
+    *result = (ambit_u32)parsed;
+    return 0;
+}
+
+
 static int claim_option(unsigned int *seen, unsigned int option)
 {
     if ((*seen & option) != 0U)
@@ -172,6 +195,14 @@ static int parse_options(
             if (
                 claim_option(&seen, OPTION_RING_CAPACITY) != 0
                 || parse_capacity(value, &options->ring_capacity_bytes) != 0
+            )
+                return -1;
+        } else if (strcmp(option, "--drain-interval-us") == 0) {
+            if (
+                claim_option(&seen, OPTION_DRAIN_INTERVAL) != 0
+                || parse_drain_interval(
+                    value, &options->drain_interval_microseconds
+                ) != 0
             )
                 return -1;
         } else if (strcmp(option, "--output-directory") == 0) {
@@ -268,10 +299,7 @@ int main(int argc, char **argv)
         .poll = ambit_process_bpf_runtime_poll_v01,
         .stop = ambit_process_bpf_runtime_stop_v01
     };
-    static const struct timespec poll_interval = {
-        .tv_sec = 0,
-        .tv_nsec = AMBIT_PROCESS_COLLECTOR_POLL_INTERVAL_NS
-    };
+    struct timespec poll_interval;
     struct command_options_v01 options;
     struct ambit_process_linux_system_provider_v01 provider_state;
     struct ambit_process_metadata_provider_v01 provider;
@@ -287,6 +315,11 @@ int main(int argc, char **argv)
         usage(stderr, argv[0]);
         return AMBIT_PROCESS_COLLECTOR_EXIT_USAGE;
     }
+    poll_interval.tv_sec =
+        (time_t)(options.drain_interval_microseconds / 1000000U);
+    poll_interval.tv_nsec = (long)(
+        options.drain_interval_microseconds % 1000000U
+    ) * 1000L;
     if (
         install_signal_handlers() != 0
         || ambit_process_linux_system_provider_init_v01(
@@ -304,6 +337,8 @@ int main(int argc, char **argv)
     config.metadata.scope_type = AMBIT_PROCESS_SCOPE_CGROUP_V2;
     config.metadata.scope_match = options.scope;
     config.metadata.ring_buffer_capacity_bytes = options.ring_capacity_bytes;
+    config.metadata.drain_interval_microseconds =
+        options.drain_interval_microseconds;
     config.metadata.target_cgroup_path = options.target_cgroup;
     config.metadata_provider = &provider;
     config.metadata_context = &provider_state.metadata;

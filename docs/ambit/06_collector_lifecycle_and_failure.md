@@ -43,6 +43,7 @@ The first collector receives only trusted, administrator-controlled inputs:
 - target cgroup path and independently resolved expected cgroup ID;
 - exact or target-and-descendants scope mode;
 - ring-buffer capacity;
+- drain interval in microseconds;
 - cluster and sensor identity;
 - output directory, partial name, and final name; and
 - metadata, boot-clock, and BPF-runtime provider boundaries.

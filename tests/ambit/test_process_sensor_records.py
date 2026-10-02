@@ -46,6 +46,7 @@ def context(**changes: object) -> ProcessSensorContext:
         "scope_type": ProcessSensorScopeType.CGROUP_V2,
         "scope_match": ProcessSensorScopeMatch.EXACT,
         "ring_buffer_capacity_bytes": 1 << 20,
+        "drain_interval_microseconds": 10_000,
         "target_cgroup_id": 4_182,
         "target_cgroup_path": (
             "/system.slice/slurmstepd.scope/job_14109/step_0"
@@ -93,6 +94,7 @@ def test_context_retains_exact_host_boot_binary_kernel_and_btf_identity() -> Non
     assert value.scope_type is ProcessSensorScopeType.CGROUP_V2
     assert value.scope_match is ProcessSensorScopeMatch.EXACT
     assert value.ring_buffer_capacity_bytes == 1 << 20
+    assert value.drain_interval_microseconds == 10_000
     assert value.target_cgroup_id == 4_182
     assert value.target_cgroup_path.endswith("/job_14109/step_0")
     assert value.started_at_utc is NOW
@@ -122,6 +124,9 @@ def test_context_retains_exact_host_boot_binary_kernel_and_btf_identity() -> Non
         ("ring_buffer_capacity_bytes", 4_095, "ring_buffer_capacity_bytes"),
         ("ring_buffer_capacity_bytes", 12_288, "ring_buffer_capacity_bytes"),
         ("ring_buffer_capacity_bytes", 1 << 32, "ring_buffer_capacity_bytes"),
+        ("drain_interval_microseconds", 0, "drain_interval_microseconds"),
+        ("drain_interval_microseconds", 1_000_001, "drain_interval_microseconds"),
+        ("drain_interval_microseconds", True, "drain_interval_microseconds"),
         ("target_cgroup_id", 0, "target_cgroup_id"),
         ("target_cgroup_id", 1 << 64, "target_cgroup_id"),
         ("target_cgroup_path", "relative/path", "target_cgroup_path"),

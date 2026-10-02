@@ -65,6 +65,7 @@ _CONTEXT_FIELDS = {
     "scope_type",
     "scope_match",
     "ring_buffer_capacity_bytes",
+    "drain_interval_microseconds",
     "target_cgroup_id",
     "target_cgroup_path",
     "started_at_utc",
@@ -197,6 +198,7 @@ def _context_to_data(value: ProcessSensorContext) -> dict[str, Any]:
         "scope_type": value.scope_type.value,
         "scope_match": value.scope_match.value,
         "ring_buffer_capacity_bytes": value.ring_buffer_capacity_bytes,
+        "drain_interval_microseconds": value.drain_interval_microseconds,
         "target_cgroup_id": value.target_cgroup_id,
         "target_cgroup_path": value.target_cgroup_path,
         "started_at_utc": _timestamp(value.started_at_utc),
@@ -224,6 +226,7 @@ def _context_from_data(value: Any) -> ProcessSensorContext:
             ProcessSensorScopeMatch, data["scope_match"], "scope_match"
         ),
         ring_buffer_capacity_bytes=data["ring_buffer_capacity_bytes"],
+        drain_interval_microseconds=data["drain_interval_microseconds"],
         target_cgroup_id=data["target_cgroup_id"],
         target_cgroup_path=data["target_cgroup_path"],
         started_at_utc=_parse_timestamp(data["started_at_utc"], "started_at_utc"),

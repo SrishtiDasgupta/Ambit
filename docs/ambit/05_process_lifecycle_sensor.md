@@ -212,7 +212,7 @@ This applies to common, fork-parent, fork-child, and exit commands. Bytes after 
 first NUL are not part of the name. Zeroing them enforces deterministic evidence and
 prevents stale-data disclosure; the decoder remains strict.
 
-## Ring capacity
+## Ring capacity and drain interval
 
 The trusted configuration selects the ring-buffer capacity. The loader requires:
 
@@ -224,6 +224,13 @@ The trusted configuration selects the ring-buffer capacity. The loader requires:
 The loader resizes only the expected ring map before kernel load. The actual capacity
 is recorded in sensor context because queue size affects loss probability. The final
 experimental capacity remains open pending stress calibration.
+
+The trusted collector also accepts `--drain-interval-us` from 1 through 1,000,000
+microseconds. That value controls the delay between nonblocking drains and is recorded
+as `drain_interval_microseconds` in the same immutable context. Recording both
+parameters is necessary because queue size and consumer frequency jointly affect
+loss. The final experimental interval also remains open pending the bounded study in
+[sensor calibration methodology](09_sensor_calibration_methodology.md).
 
 ## Counter ownership
 
@@ -328,4 +335,3 @@ remains visible in calibration logs and must not be hidden.
 
 Implementation files and next steps are listed in
 [status and roadmap](08_status_and_roadmap.md).
-

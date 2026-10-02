@@ -16,6 +16,7 @@ to a stable section without searching through one large file.
 6. [Collector lifecycle and failure handling](06_collector_lifecycle_and_failure.md)
 7. [Deployment](07_deployment.md)
 8. [Implementation status and roadmap](08_status_and_roadmap.md)
+9. [Sensor calibration methodology](09_sensor_calibration_methodology.md)
 
 ## How the documents fit together
 
@@ -29,6 +30,7 @@ flowchart TB
     C[06 Collector lifecycle and failure]
     D[07 Deployment]
     R[08 Status and roadmap]
+    M[09 Sensor calibration methodology]
 
     O --> T --> A
     A --> E
@@ -36,6 +38,9 @@ flowchart TB
     S --> C --> D
     E --> R
     D --> R
+    S --> M
+    C --> M
+    R --> M
 ```
 
 ## Status language
@@ -67,4 +72,3 @@ When implementation changes:
 
 Older files directly under `docs/` belong to earlier project iterations unless one of
 these current documents explicitly incorporates them.
-

@@ -153,6 +153,7 @@ class ProcessSensorContext:
     scope_type: ProcessSensorScopeType
     scope_match: ProcessSensorScopeMatch
     ring_buffer_capacity_bytes: int
+    drain_interval_microseconds: int
     target_cgroup_id: int
     target_cgroup_path: str
     started_at_utc: datetime
@@ -202,6 +203,12 @@ class ProcessSensorContext:
             raise ProcessSensorRecordValidationError(
                 "ring_buffer_capacity_bytes must be a power of two"
             )
+        _require_int_range(
+            "drain_interval_microseconds",
+            self.drain_interval_microseconds,
+            minimum=1,
+            maximum=1_000_000,
+        )
         _require_int_range(
             "target_cgroup_id", self.target_cgroup_id, minimum=1, maximum=_MAX_U64
         )

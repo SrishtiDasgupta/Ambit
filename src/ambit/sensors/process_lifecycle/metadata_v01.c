@@ -241,6 +241,8 @@ enum ambit_process_metadata_status_v01 ambit_process_acquire_context_v01(
             config->ring_buffer_capacity_bytes
             & (config->ring_buffer_capacity_bytes - 1U)
         ) != 0U
+        || config->drain_interval_microseconds < 1U
+        || config->drain_interval_microseconds > 1000000U
     )
         return AMBIT_PROCESS_METADATA_VALUE;
 
@@ -299,6 +301,8 @@ enum ambit_process_metadata_status_v01 ambit_process_acquire_context_v01(
     output->record.scope_match = config->scope_match;
     output->record.ring_buffer_capacity_bytes =
         config->ring_buffer_capacity_bytes;
+    output->record.drain_interval_microseconds =
+        config->drain_interval_microseconds;
     output->record.target_cgroup_id = cgroup_id;
     output->record.target_cgroup_path = output->target_cgroup_path;
     output->record.started_at_utc = output->started_at_utc;

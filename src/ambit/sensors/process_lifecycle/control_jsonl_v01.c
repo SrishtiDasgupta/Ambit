@@ -83,6 +83,8 @@ static int valid_context(
         )
         && ring_capacity >= 4096U
         && (ring_capacity & (ring_capacity - 1U)) == 0U
+        && context->drain_interval_microseconds >= 1U
+        && context->drain_interval_microseconds <= 1000000U
         && context->target_cgroup_id != 0U
         && canonical_nonroot_cgroup_path(context->target_cgroup_path)
         && nonempty(context->started_at_utc);
@@ -131,6 +133,8 @@ enum ambit_process_control_jsonl_status_v01 ambit_process_context_jsonl_v01(
     append_u64(&builder, context->collector_euid);
     append_literal(&builder, ",\"collector_pid\":");
     append_u64(&builder, context->collector_pid);
+    append_literal(&builder, ",\"drain_interval_microseconds\":");
+    append_u64(&builder, context->drain_interval_microseconds);
     append_literal(&builder, ",\"kernel_release\":");
     append_json_string(&builder, context->kernel_release);
     append_literal(&builder, ",\"node_name\":");

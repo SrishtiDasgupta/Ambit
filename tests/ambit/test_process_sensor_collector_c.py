@@ -244,6 +244,7 @@ static struct ambit_process_collector_config_v01 config_for(
             .scope_type = AMBIT_PROCESS_SCOPE_CGROUP_V2,
             .scope_match = AMBIT_PROCESS_SCOPE_EXACT,
             .ring_buffer_capacity_bytes = 1048576U,
+            .drain_interval_microseconds = 10000U,
             .target_cgroup_path =
                 "/system.slice/slurmstepd.scope/job_14109/step_0"
         },
@@ -283,6 +284,7 @@ static int clean(const char *directory)
     CHECK(captured.target_cgroup_id == 4182U);
     CHECK(captured.scope_match == AMBIT_PROCESS_BPF_SCOPE_EXACT);
     CHECK(captured.ring_buffer_capacity_bytes == 1048576U);
+    CHECK(state.context.record.drain_interval_microseconds == 10000U);
     CHECK(ambit_process_collector_poll_v01(&state, 0)
         == AMBIT_PROCESS_COLLECTOR_OK);
     CHECK(ambit_process_collector_stop_v01(&state)

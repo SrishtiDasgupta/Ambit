@@ -106,6 +106,7 @@ static struct ambit_process_metadata_config_v01 config(void)
         .scope_type = AMBIT_PROCESS_SCOPE_CGROUP_V2,
         .scope_match = AMBIT_PROCESS_SCOPE_EXACT,
         .ring_buffer_capacity_bytes = 1048576U,
+        .drain_interval_microseconds = 10000U,
         .target_cgroup_path =
             "/system.slice/slurmstepd.scope/job_14109/step_0"
     };
@@ -141,6 +142,7 @@ static int valid(void)
     CHECK(acquired.record.collector_euid == 0U);
     CHECK(acquired.record.target_cgroup_id == 4182U);
     CHECK(acquired.record.ring_buffer_capacity_bytes == 1048576U);
+    CHECK(acquired.record.drain_interval_microseconds == 10000U);
     CHECK(acquired.record.scope_match == AMBIT_PROCESS_SCOPE_EXACT);
     CHECK(acquired.record.started_boot_ns == 123456789U);
 
@@ -174,6 +176,16 @@ static int invalid(void)
         &cfg, &source, &host, &acquired
     ) == AMBIT_PROCESS_METADATA_VALUE);
     cfg.ring_buffer_capacity_bytes = 1048576U;
+
+    cfg.drain_interval_microseconds = 0U;
+    CHECK(ambit_process_acquire_context_v01(
+        &cfg, &source, &host, &acquired
+    ) == AMBIT_PROCESS_METADATA_VALUE);
+    cfg.drain_interval_microseconds = 1000001U;
+    CHECK(ambit_process_acquire_context_v01(
+        &cfg, &source, &host, &acquired
+    ) == AMBIT_PROCESS_METADATA_VALUE);
+    cfg.drain_interval_microseconds = 10000U;
 
     host.cgroup_id = 0U;
     CHECK(ambit_process_acquire_context_v01(

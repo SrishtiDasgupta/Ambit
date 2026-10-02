@@ -157,6 +157,7 @@ static struct ambit_process_metadata_config_v01 config(void)
         .scope_type = AMBIT_PROCESS_SCOPE_CGROUP_V2,
         .scope_match = AMBIT_PROCESS_SCOPE_EXACT,
         .ring_buffer_capacity_bytes = 1048576U,
+        .drain_interval_microseconds = 10000U,
         .target_cgroup_path =
             "/system.slice/slurmstepd.scope/job_14109/step_0"
     };
@@ -189,6 +190,7 @@ static int valid(void)
         "1970-01-01T00:00:00.123456Z") == 0);
     CHECK(acquired.record.started_boot_ns == 10000000042ULL);
     CHECK(acquired.record.target_cgroup_id == 4182U);
+    CHECK(acquired.record.drain_interval_microseconds == 10000U);
     return 0;
 }
 
