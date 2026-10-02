@@ -40,7 +40,8 @@ The intended outputs are:
 
 The calibration supports the statement that a named sensor build, kernel, BTF image,
 host configuration, ring capacity, drain interval, and workload profile were tested
-up to a stated offered load. It does not support any of these broader statements:
+at stated workload intensities and achieved event rates. It does not support any of
+these broader statements:
 
 - all eBPF tracing is loss-free;
 - the selected configuration is sufficient on every cluster;
@@ -104,6 +105,13 @@ The deterministic generator will produce three bounded event patterns:
 | Bursty groups | launch a controlled group, then wait for the group | Exercises short arrival-rate peaks that a mean rate would hide |
 | Exec-heavy | repeated execution with minimal intervening work | Deliberately harsh transport case; a stress bound, not a claim that it is a normal agent workload |
 
+For a successful sequential or burst run with `N` child operations, the independent
+expected counts are `N` forks, `N` execs, and `N+1` exits, or `3N+1` total events.
+The additional exit is the coordinator. Burst size changes arrival density without
+changing this formula. For an exec-heavy run with `W` workers and `E` self-execs per
+worker, the expected counts are `W` forks, `W*E` execs, and `W+1` exits, or
+`W*(E+2)+1` total events.
+
 Every generator invocation must record its requested operation count, completed
 operation count, start and end times, profile, concurrency or burst size, and exit
 status. Expected kernel-event counts must be derived from a separately tested workload
@@ -132,10 +140,16 @@ adaptive load search so repetitions concentrate near useful and failing boundari
 At least one intentionally inadequate configuration must be included to verify that
 the health counters and terminal status expose real loss.
 
-### 4.3 Offered load
+### 4.3 Workload intensity and achieved rate
 
-Load increases geometrically within each workload profile until one of these stopping
-conditions is reached:
+The generator does not claim to set an exact events-per-second rate: kernel and VM
+scheduling affect how quickly requested work is produced. Sequential operation count
+mainly changes duration. Burst size and exec-worker concurrency change arrival
+intensity. AMBIT records those controlled inputs, then measures achieved event rate
+and peak event density from timestamps.
+
+Intensity increases geometrically within each workload profile until one of these
+stopping conditions is reached:
 
 - a trace records ring reservation loss;
 - the workload or collector fails for another diagnosed reason;
@@ -152,7 +166,7 @@ Each run preserves both configuration and outcomes:
 
 | Group | Measures |
 |---|---|
-| Workload | profile, requested/completed operations, duration, offered events per second, burst size or concurrency, completion status |
+| Workload | profile, requested/completed operations, duration, achieved expected-event rate, peak event density, burst size or concurrency, completion status |
 | Configuration | sensor build digest, kernel/BTF identity, scope, ring capacity, drain interval, CPU placement |
 | Kernel transport | events observed, events submitted, ring reservation failures |
 | User-space pipeline | records received, ABI records rejected, events written, write failures |
@@ -241,12 +255,12 @@ maximum. For completeness, report:
 - number and fraction of runs with any loss;
 - loss amount in each affected run;
 - which health boundary failed;
-- first offered-load level at which loss appeared; and
+- first workload-intensity level and achieved rate at which loss appeared; and
 - all outliers rather than deleting them without a preregistered technical reason.
 
 Plots should show individual runs wherever readable. Boundary plots should keep ring
-capacity, drain interval, profile, and offered load visible rather than collapsing
-them into one score.
+capacity, drain interval, profile, controlled intensity, and achieved rate visible
+rather than collapsing them into one score.
 
 The calibration distinguishes three outcomes:
 
@@ -321,9 +335,10 @@ These limits are part of the result. They must not be hidden behind the phrase
 
 D062 proceeds test-first in narrow checkpoints:
 
-1. **D062a:** make drain interval a validated trusted input and record it in every
-   immutable context;
-2. **D062b:** define and test deterministic stress-workload contracts;
+1. **D062a — implemented and White Lion verified:** make drain interval a validated
+   trusted input and record it in every immutable context;
+2. **D062b — implemented locally:** define and test deterministic stress-workload
+   contracts;
 3. **D062c:** implement a manifest-driven calibration runner and result schema;
 4. **D062d:** validate loss detection using an intentionally inadequate setting;
 5. **D062e:** execute screening and boundary confirmation on White Lion;

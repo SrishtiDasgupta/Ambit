@@ -36,7 +36,9 @@ Implemented and tested:
 - a strict foreground Linux collector executable using the real metadata and libbpf
   boundaries, with validated and recorded ring/drain configuration; and
 - exact-scope and descendant-scope behavioral calibration of both the BPF runtime
-  and the complete collector executable on White Lion.
+  and the complete collector executable on White Lion; and
+- a deterministic, bounded process-stress generator with sequential, burst, and
+  exec-heavy profiles and independent expected-event formulas.
 
 Not yet implemented as a complete system:
 

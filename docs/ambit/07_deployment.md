@@ -120,6 +120,12 @@ counters, final-artifact validation, temporary-cgroup removal, and BPF inventory
 restoration all satisfied the contract. The retained artifacts are calibration
 evidence, not scientific agent-study results.
 
+After D062a made the drain interval configurable and immutable context, the Linux
+build/CLI tests and the same privileged calibration passed again with an explicit
+10,000-microsecond interval. Both resulting streams recorded that exact value. This
+verifies configuration propagation on White Lion, but still does not establish the
+stress-tested operating envelope.
+
 ## Planned Slurm-integrated arrangement
 
 ```mermaid
