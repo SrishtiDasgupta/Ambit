@@ -14,6 +14,9 @@ from src.ambit.schemas.process_sensor_records import (
     ProcessSensorStatus,
 )
 from src.ambit.storage.jsonl_process_sensor_records import read_process_sensor_stream
+from src.ambit.storage.jsonl_process_sensor_records import (
+    decode_process_sensor_record_line,
+)
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
@@ -37,7 +40,8 @@ enum scenario {
     SCENARIO_DECODE_FAILURE = 4,
     SCENARIO_RING_LOSS = 5,
     SCENARIO_COUNTER_MISMATCH = 6,
-    SCENARIO_STORAGE_FAILURE = 7
+    SCENARIO_STORAGE_FAILURE = 7,
+    SCENARIO_DRAIN_DECODE_FAILURE = 8
 };
 
 static enum scenario selected;
@@ -182,6 +186,17 @@ static enum ambit_process_bpf_runtime_status_v01 fake_stop(
     state->phase = AMBIT_PROCESS_BPF_RUNTIME_NEW;
     if (selected == SCENARIO_STOP_FAILURE)
         return AMBIT_PROCESS_BPF_RUNTIME_COUNTER;
+    if (selected == SCENARIO_DRAIN_DECODE_FAILURE) {
+        struct ambit_process_exit_record_v01 record = exit_record();
+        record.header.reserved[0] = 1U;
+        result->kernel.kernel_events_observed = 1U;
+        result->kernel.ring_events_submitted = 1U;
+        result->userspace_events_received = 1U;
+        CHECK(captured.record(
+            captured.record_context, &record, sizeof(record)
+        ) != 0);
+        return AMBIT_PROCESS_BPF_RUNTIME_CALLBACK;
+    }
     if (selected == SCENARIO_CLEAN) {
         struct ambit_process_exit_record_v01 record = exit_record();
         if (captured.record(captured.record_context, &record, sizeof(record)) != 0)
@@ -318,6 +333,23 @@ static int ring_loss(const char *directory)
     return 0;
 }
 
+static int drain_decode_failure(const char *directory)
+{
+    struct ambit_process_collector_v01 state;
+    struct ambit_process_collector_config_v01 config = config_for(
+        directory, "drain-decode.partial", "drain-decode.jsonl"
+    );
+    reset(SCENARIO_DRAIN_DECODE_FAILURE);
+    ambit_process_collector_init_v01(&state);
+    CHECK(ambit_process_collector_start_v01(&config, &state)
+        == AMBIT_PROCESS_COLLECTOR_OK);
+    CHECK(ambit_process_collector_stop_v01(&state)
+        == AMBIT_PROCESS_COLLECTOR_DECODE);
+    CHECK(state.phase == AMBIT_PROCESS_COLLECTOR_FINALIZED);
+    CHECK(runtime_stop_calls == 1U);
+    return 0;
+}
+
 static int aborted(const char *directory, enum scenario scenario)
 {
     struct ambit_process_collector_v01 state;
@@ -372,13 +404,25 @@ static int state_and_overwrite(const char *directory)
         directory, "state.partial", "state.jsonl"
     );
     reset(SCENARIO_POLL_FAILURE);
+    ambit_process_collector_init_v01(NULL);
     ambit_process_collector_init_v01(&state);
+    CHECK(ambit_process_collector_start_v01(NULL, &state)
+        == AMBIT_PROCESS_COLLECTOR_NULL_ARGUMENT);
+    CHECK(ambit_process_collector_start_v01(&config, NULL)
+        == AMBIT_PROCESS_COLLECTOR_NULL_ARGUMENT);
+    CHECK(ambit_process_collector_poll_v01(NULL, 0)
+        == AMBIT_PROCESS_COLLECTOR_NULL_ARGUMENT);
+    CHECK(ambit_process_collector_stop_v01(NULL)
+        == AMBIT_PROCESS_COLLECTOR_NULL_ARGUMENT);
     CHECK(ambit_process_collector_poll_v01(&state, 0)
         == AMBIT_PROCESS_COLLECTOR_STATE);
     CHECK(ambit_process_collector_stop_v01(&state)
         == AMBIT_PROCESS_COLLECTOR_STATE);
     CHECK(ambit_process_collector_start_v01(&config, &state)
         == AMBIT_PROCESS_COLLECTOR_OK);
+    CHECK(ambit_process_collector_poll_v01(&state, -1)
+        == AMBIT_PROCESS_COLLECTOR_CONFIGURATION);
+    CHECK(state.phase == AMBIT_PROCESS_COLLECTOR_ACTIVE);
     CHECK(ambit_process_collector_start_v01(&config, &state)
         == AMBIT_PROCESS_COLLECTOR_STATE);
     CHECK(ambit_process_collector_poll_v01(&state, 0)
@@ -413,6 +457,8 @@ int main(int argc, char **argv)
             "poll.partial", "poll.jsonl", AMBIT_PROCESS_COLLECTOR_RUNTIME_POLL
         );
     if (strcmp(argv[1], "loss") == 0) return ring_loss(argv[2]);
+    if (strcmp(argv[1], "drain-decode") == 0)
+        return drain_decode_failure(argv[2]);
     if (strcmp(argv[1], "counter") == 0)
         return aborted(argv[2], SCENARIO_COUNTER_MISMATCH);
     if (strcmp(argv[1], "storage") == 0)
@@ -497,6 +543,12 @@ def test_clean_poll_and_stop_drain_publish_ordered_stream(
     ("case", "name", "status", "error_code"),
     [
         ("decode", "decode", ProcessSensorStatus.FAILED, "abi-record-rejected"),
+        (
+            "drain-decode",
+            "drain-decode",
+            ProcessSensorStatus.FAILED,
+            "abi-record-rejected",
+        ),
         ("poll", "poll", ProcessSensorStatus.FAILED, "bpf-runtime-poll"),
         ("loss", "loss", ProcessSensorStatus.FAILED, "ring-reservation-loss"),
     ],
@@ -543,8 +595,9 @@ def test_runtime_start_failure_unwinds_without_claiming_active_collection(
     partial = tmp_path / "startup.partial"
     assert partial.exists()
     assert not (tmp_path / "startup.jsonl").exists()
-    records = read_process_sensor_stream(partial, require_terminal=False)
-    assert [type(record) for record in records] == [ProcessSensorContext]
+    lines = partial.read_bytes().splitlines(keepends=True)
+    assert len(lines) == 1
+    assert isinstance(decode_process_sensor_record_line(lines[0]), ProcessSensorContext)
 
 
 def test_state_misuse_and_overwrite_are_rejected_without_replacing_evidence(

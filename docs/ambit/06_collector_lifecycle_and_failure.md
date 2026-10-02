@@ -3,9 +3,10 @@
 [Previous: Process-lifecycle sensor](05_process_lifecycle_sensor.md) ·
 [Documentation index](README.md) · [Next: Deployment](07_deployment.md)
 
-This document describes how the existing process-sensor components must be composed
-into a collector, how durable output is published, and how failures affect trace
-quality. The composition itself is the next planned code increment.
+This document describes how the process-sensor components are composed into the
+version 0.1 collector core, how durable output is published, and how failures affect
+trace quality. The core is locally tested through injected runtime and clock
+boundaries; production libbpf wiring and White Lion calibration remain pending.
 
 ## Collector responsibility
 

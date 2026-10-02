@@ -30,12 +30,14 @@ Implemented and tested:
 - a process-lifecycle eBPF producer for fork, exec, and exit;
 - a privileged libbpf loader and cgroup-scoped runtime;
 - strict binary decoding, metadata acquisition, health accounting, deterministic
-  JSONL encoding, and durable stream-writing components; and
+  JSONL encoding, and durable stream-writing components;
+- a tested collector orchestration core that composes those boundaries and preserves
+  explicit failed or incomplete evidence; and
 - exact-scope and descendant-scope behavioral calibration on White Lion.
 
 Not yet implemented as a complete system:
 
-- the production collector that composes the existing sensor components;
+- production wiring and a command-line boundary for the collector core;
 - Slurm lifecycle integration;
 - real Apptainer and Slurm evidence normalizers;
 - filesystem, network/service, credential, and device/GPU sensors;

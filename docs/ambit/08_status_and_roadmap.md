@@ -49,10 +49,11 @@ other resource dimensions, or agent behavior.
 | Process eBPF producer | Yes | Yes | Yes | Fork, exec, exit only |
 | BPF load/runtime boundary | Yes | Yes | Yes | Root, cgroup scoped, unpinned |
 | Strict process decoder | Yes | Yes | Yes | Caught real stale-tail defect |
-| Metadata provider | Yes | Yes | Core Linux path verified | Needs collector composition |
-| Health builder | Yes | Yes | Unit tested | Needs real composed run |
-| Durable stream writer | Yes | Yes | Unit tested | Needs real composed run |
-| Production process collector | Designed | No | No | Next code increment |
+| Metadata provider | Yes | Yes | Core Linux path verified | Composed locally |
+| Health builder | Yes | Yes | Unit tested | Composed locally; needs real run |
+| Durable stream writer | Yes | Yes | Unit tested | Composed locally; needs real run |
+| Process collector core | Yes | Yes | Fake-runtime orchestration | Needs real libbpf wiring and calibration |
+| Collector executable | Designed at boundary | No | No | Next code increment |
 | Slurm integration | Designed at boundary | No | No | Mechanism open |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
@@ -128,11 +129,12 @@ flowchart TB
     C --> V --> S --> P --> N --> T --> A --> E
 ```
 
-### 1. Compose the production process collector
+### 1. Wire and calibrate the production process collector
 
-Join trusted metadata acquisition, durable writer, BPF runtime, decoder, health
-builder, and cleanup behind one small executable. Write orchestration tests first.
-See [collector lifecycle](06_collector_lifecycle_and_failure.md).
+The tested core now joins trusted metadata acquisition, durable writer, an injected
+BPF runtime, decoder, health builder, clock, and cleanup. Next, bind it to the real
+libbpf runtime behind a small executable, then calibrate that exact composition on
+White Lion. See [collector lifecycle](06_collector_lifecycle_and_failure.md).
 
 ### 2. Calibrate the composed collector
 
@@ -252,4 +254,3 @@ When a new checkpoint is reached:
 - update the root [README](../../README.md) for user-visible status;
 - update local recovery notes before ending the session; and
 - keep historical documents clearly separated from current design authority.
-
