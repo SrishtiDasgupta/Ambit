@@ -208,6 +208,7 @@ def serializer_harness(tmp_path_factory: pytest.TempPathFactory) -> Path:
             str(SENSOR_DIR),
             str(source),
             str(SENSOR_DIR / "event_jsonl_v01.c"),
+            str(SENSOR_DIR / "json_writer_v01.c"),
             "-o",
             str(executable),
         ],
