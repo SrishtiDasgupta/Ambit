@@ -72,7 +72,9 @@ The sensor name and version are fixed by the executable rather than relabelled f
 the command line. The executable initializes the real Linux metadata provider, the
 real libbpf runtime, and a `CLOCK_BOOTTIME` terminal clock. It prints `ACTIVE` only
 after the context and started-health records are durable and the BPF runtime is
-active. It then polls at a fixed, documented interval.
+active. It then performs a nonblocking drain every 10 milliseconds. This first
+calibration value is fixed in the versioned binary rather than exposed as an
+unrecorded experiment option; its loss behavior must be measured before the pilot.
 
 `SIGTERM` and `SIGINT` request orderly stop; their handlers only set a
 `sig_atomic_t` flag. The normal control path disables collection, detaches, drains,
