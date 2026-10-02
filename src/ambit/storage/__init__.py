@@ -36,6 +36,16 @@ from .json_graph_build_report import (
     read_graph_build_report,
     write_graph_build_report,
 )
+from .jsonl_process_sensor_records import (
+    ProcessSensorRecordDecodeError,
+    ProcessSensorStreamAlreadyExistsError,
+    ProcessSensorStreamValidationError,
+    decode_process_sensor_record_line,
+    encode_process_sensor_record,
+    read_process_sensor_stream,
+    validate_process_sensor_stream,
+    write_process_sensor_stream,
+)
 
 __all__ = [
     "ArtifactAlreadyExistsError",
@@ -47,8 +57,13 @@ __all__ = [
     "JobGraphDecodeError",
     "GraphBuildReportAlreadyExistsError",
     "GraphBuildReportDecodeError",
+    "ProcessSensorRecordDecodeError",
+    "ProcessSensorStreamAlreadyExistsError",
+    "ProcessSensorStreamValidationError",
     "decode_canonical_record_line",
+    "decode_process_sensor_record_line",
     "encode_canonical_record",
+    "encode_process_sensor_record",
     "encode_job_graph",
     "read_evidence_manifest",
     "read_graph_build_report",
@@ -56,6 +71,7 @@ __all__ = [
     "read_run_outcome",
     "read_run_plan",
     "read_canonical_record_stream",
+    "read_process_sensor_stream",
     "sha256_file",
     "write_evidence_manifest",
     "write_graph_build_report",
@@ -63,4 +79,6 @@ __all__ = [
     "write_run_outcome",
     "write_run_plan",
     "write_canonical_record_stream",
+    "validate_process_sensor_stream",
+    "write_process_sensor_stream",
 ]
