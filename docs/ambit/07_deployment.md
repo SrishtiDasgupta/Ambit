@@ -54,6 +54,45 @@ The current calibration process is:
 This arrangement is appropriate for development and calibration. It is not the final
 experiment deployment.
 
+## Standalone collector executable contract
+
+Before Slurm integration, the tested collector core is exposed through one narrow
+Linux executable for controlled White Lion calibration. Its trusted administrator
+supplies:
+
+- an absolute BPF object path;
+- cluster name;
+- an absolute target cgroup-v2 path;
+- `exact` or `descendants` scope;
+- ring-buffer capacity in bytes;
+- an absolute, already-existing output directory; and
+- distinct simple partial and final filenames.
+
+The sensor name and version are fixed by the executable rather than relabelled from
+the command line. The executable initializes the real Linux metadata provider, the
+real libbpf runtime, and a `CLOCK_BOOTTIME` terminal clock. It prints `ACTIVE` only
+after the context and started-health records are durable and the BPF runtime is
+active. It then polls at a fixed, documented interval.
+
+`SIGTERM` and `SIGINT` request orderly stop; their handlers only set a
+`sig_atomic_t` flag. The normal control path disables collection, detaches, drains,
+checks counters, and seals the artifact. The process neither daemonizes nor elevates
+privilege, creates output directories, discovers cgroups, interprets Slurm or
+Apptainer, nor deletes partial evidence.
+
+Exit meanings are stable:
+
+| Code | Meaning |
+|---:|---|
+| 0 | Clean terminal `stopped` artifact |
+| 2 | Invalid command line |
+| 3 | Startup failed |
+| 4 | Trustworthy terminal `failed` artifact |
+| 5 | Incomplete or aborted trace |
+
+This executable is a calibration and deployment building block. It is not yet the
+site-controlled Slurm lifecycle integration described below.
+
 ## Planned Slurm-integrated arrangement
 
 ```mermaid
@@ -240,4 +279,3 @@ properties must survive the deployment wrapper.
 
 The unresolved deployment choices and implementation order are tracked in
 [status and roadmap](08_status_and_roadmap.md).
-
