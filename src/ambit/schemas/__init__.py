@@ -86,6 +86,19 @@ from .graph_build_report import (
     validate_graph_build_accounting,
     validate_graph_build_outputs,
 )
+from .process_sensor_records import (
+    PROCESS_SENSOR_SCHEMA_V01,
+    ExecEvent,
+    ExitEvent,
+    ForkEvent,
+    ProcessEventCommon,
+    ProcessEventKind,
+    ProcessLifecycleEvent,
+    ProcessSensorContext,
+    ProcessSensorHealth,
+    ProcessSensorRecordValidationError,
+    ProcessSensorStatus,
+)
 
 __all__ = [
     "CanonicalRecordEnvelope",
@@ -124,6 +137,17 @@ __all__ = [
     "OperationOutcome",
     "OperationRecord",
     "OperationRecordValidationError",
+    "PROCESS_SENSOR_SCHEMA_V01",
+    "ExecEvent",
+    "ExitEvent",
+    "ForkEvent",
+    "ProcessEventCommon",
+    "ProcessEventKind",
+    "ProcessLifecycleEvent",
+    "ProcessSensorContext",
+    "ProcessSensorHealth",
+    "ProcessSensorRecordValidationError",
+    "ProcessSensorStatus",
     "ProcessState",
     "RunArtifactValidationError",
     "RunOutcome",

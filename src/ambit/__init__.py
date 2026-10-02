@@ -113,6 +113,19 @@ from .schemas.operation_records import (
     ResourceReference,
     ResourceType,
 )
+from .schemas.process_sensor_records import (
+    PROCESS_SENSOR_SCHEMA_V01,
+    ExecEvent,
+    ExitEvent,
+    ForkEvent,
+    ProcessEventCommon,
+    ProcessEventKind,
+    ProcessLifecycleEvent,
+    ProcessSensorContext,
+    ProcessSensorHealth,
+    ProcessSensorRecordValidationError,
+    ProcessSensorStatus,
+)
 
 __all__ = [
     "CanonicalRecordEnvelope",
@@ -155,6 +168,17 @@ __all__ = [
     "OperationOutcome",
     "OperationRecord",
     "OperationRecordValidationError",
+    "PROCESS_SENSOR_SCHEMA_V01",
+    "ExecEvent",
+    "ExitEvent",
+    "ForkEvent",
+    "ProcessEventCommon",
+    "ProcessEventKind",
+    "ProcessLifecycleEvent",
+    "ProcessSensorContext",
+    "ProcessSensorHealth",
+    "ProcessSensorRecordValidationError",
+    "ProcessSensorStatus",
     "ProcessState",
     "PILOT_GRAPH_EVIDENCE_POLICY_V01",
     "RunArtifactValidationError",

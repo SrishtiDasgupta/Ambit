@@ -50,6 +50,20 @@ RUNTIME_GRAPH_BUILD_EXPORTS = (
     "build_runtime_job_graph",
 )
 
+PROCESS_SENSOR_EXPORTS = (
+    "PROCESS_SENSOR_SCHEMA_V01",
+    "ExecEvent",
+    "ExitEvent",
+    "ForkEvent",
+    "ProcessEventCommon",
+    "ProcessEventKind",
+    "ProcessLifecycleEvent",
+    "ProcessSensorContext",
+    "ProcessSensorHealth",
+    "ProcessSensorRecordValidationError",
+    "ProcessSensorStatus",
+)
+
 
 def test_runtime_relationship_types_are_part_of_schema_public_api() -> None:
     for name in RUNTIME_RELATIONSHIP_EXPORTS:
@@ -99,5 +113,13 @@ def test_runtime_projection_is_part_of_ambit_public_api() -> None:
 
 def test_runtime_graph_build_is_part_of_ambit_public_api() -> None:
     for name in RUNTIME_GRAPH_BUILD_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_process_sensor_types_are_part_of_both_public_apis() -> None:
+    for name in PROCESS_SENSOR_EXPORTS:
+        assert name in schemas.__all__
+        assert getattr(schemas, name) is not None
         assert name in ambit.__all__
         assert getattr(ambit, name) is not None
