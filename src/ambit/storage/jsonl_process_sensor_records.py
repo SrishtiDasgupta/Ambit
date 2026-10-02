@@ -21,6 +21,8 @@ from src.ambit.schemas.process_sensor_records import (
     ProcessLifecycleEvent,
     ProcessSensorContext,
     ProcessSensorHealth,
+    ProcessSensorScopeMatch,
+    ProcessSensorScopeType,
     ProcessSensorStatus,
 )
 
@@ -58,6 +60,10 @@ _CONTEXT_FIELDS = {
     "sensor_binary_sha256",
     "kernel_release",
     "btf_sha256",
+    "scope_type",
+    "scope_match",
+    "target_cgroup_id",
+    "target_cgroup_path",
     "started_at_utc",
     "started_boot_ns",
 }
@@ -183,6 +189,10 @@ def _context_to_data(value: ProcessSensorContext) -> dict[str, Any]:
         "sensor_binary_sha256": value.sensor_binary_sha256,
         "kernel_release": value.kernel_release,
         "btf_sha256": value.btf_sha256,
+        "scope_type": value.scope_type.value,
+        "scope_match": value.scope_match.value,
+        "target_cgroup_id": value.target_cgroup_id,
+        "target_cgroup_path": value.target_cgroup_path,
         "started_at_utc": _timestamp(value.started_at_utc),
         "started_boot_ns": value.started_boot_ns,
     }
@@ -201,6 +211,12 @@ def _context_from_data(value: Any) -> ProcessSensorContext:
         sensor_binary_sha256=data["sensor_binary_sha256"],
         kernel_release=data["kernel_release"],
         btf_sha256=data["btf_sha256"],
+        scope_type=_enum(ProcessSensorScopeType, data["scope_type"], "scope_type"),
+        scope_match=_enum(
+            ProcessSensorScopeMatch, data["scope_match"], "scope_match"
+        ),
+        target_cgroup_id=data["target_cgroup_id"],
+        target_cgroup_path=data["target_cgroup_path"],
         started_at_utc=_parse_timestamp(data["started_at_utc"], "started_at_utc"),
         started_boot_ns=data["started_boot_ns"],
         schema_version=data["schema_version"],

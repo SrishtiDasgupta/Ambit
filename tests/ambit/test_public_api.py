@@ -61,6 +61,8 @@ PROCESS_SENSOR_EXPORTS = (
     "ProcessSensorContext",
     "ProcessSensorHealth",
     "ProcessSensorRecordValidationError",
+    "ProcessSensorScopeMatch",
+    "ProcessSensorScopeType",
     "ProcessSensorStatus",
 )
 

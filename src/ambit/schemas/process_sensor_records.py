@@ -35,6 +35,15 @@ class ProcessSensorStatus(str, enum.Enum):
     FAILED = "failed"
 
 
+class ProcessSensorScopeType(str, enum.Enum):
+    CGROUP_V2 = "cgroup_v2"
+
+
+class ProcessSensorScopeMatch(str, enum.Enum):
+    EXACT = "exact"
+    TARGET_AND_DESCENDANTS = "target_and_descendants"
+
+
 def _require_text(field_name: str, value: str) -> None:
     if not isinstance(value, str) or not value.strip():
         raise ProcessSensorRecordValidationError(
@@ -60,6 +69,21 @@ def _require_sha256(field_name: str, value: str) -> None:
     if not isinstance(value, str) or not _SHA256_RE.fullmatch(value):
         raise ProcessSensorRecordValidationError(
             f"{field_name} must be a lowercase 64-character SHA-256 digest"
+        )
+
+
+def _require_canonical_cgroup_path(field_name: str, value: str) -> None:
+    _require_text(field_name, value)
+    if (
+        value == "/"
+        or not value.startswith("/")
+        or value.endswith("/")
+        or "\x00" in value
+        or "//" in value
+        or any(component in (".", "..") for component in value.split("/"))
+    ):
+        raise ProcessSensorRecordValidationError(
+            f"{field_name} must be a canonical absolute non-root cgroup path"
         )
 
 
@@ -124,6 +148,10 @@ class ProcessSensorContext:
     sensor_binary_sha256: str
     kernel_release: str
     btf_sha256: str
+    scope_type: ProcessSensorScopeType
+    scope_match: ProcessSensorScopeMatch
+    target_cgroup_id: int
+    target_cgroup_path: str
     started_at_utc: datetime
     started_boot_ns: int
     schema_version: str = PROCESS_SENSOR_SCHEMA_V01
@@ -145,6 +173,20 @@ class ProcessSensorContext:
         _require_uuid("boot_id", self.boot_id)
         _require_sha256("sensor_binary_sha256", self.sensor_binary_sha256)
         _require_sha256("btf_sha256", self.btf_sha256)
+        if not isinstance(self.scope_type, ProcessSensorScopeType):
+            raise ProcessSensorRecordValidationError(
+                "scope_type must be a supported ProcessSensorScopeType"
+            )
+        if not isinstance(self.scope_match, ProcessSensorScopeMatch):
+            raise ProcessSensorRecordValidationError(
+                "scope_match must be a supported ProcessSensorScopeMatch"
+            )
+        _require_int_range(
+            "target_cgroup_id", self.target_cgroup_id, minimum=1, maximum=_MAX_U64
+        )
+        _require_canonical_cgroup_path(
+            "target_cgroup_path", self.target_cgroup_path
+        )
         _require_utc("started_at_utc", self.started_at_utc)
         _require_int_range("started_boot_ns", self.started_boot_ns, minimum=0)
 

@@ -11,6 +11,33 @@ static int nonempty(const char *value)
 }
 
 
+static int canonical_nonroot_cgroup_path(const char *value)
+{
+    const char *component;
+    const char *cursor;
+
+    if (value == NULL || value[0] != '/' || value[1] == '\0')
+        return 0;
+    component = value + 1;
+    for (cursor = component; ; ++cursor) {
+        if (*cursor != '/' && *cursor != '\0')
+            continue;
+        if (
+            cursor == component
+            || (cursor - component == 1 && component[0] == '.')
+            || (
+                cursor - component == 2
+                && component[0] == '.' && component[1] == '.'
+            )
+        )
+            return 0;
+        if (*cursor == '\0')
+            return 1;
+        component = cursor + 1;
+    }
+}
+
+
 static enum ambit_process_control_jsonl_status_v01 finish(
     struct json_builder *builder,
     char *output,
@@ -45,7 +72,26 @@ static int valid_context(
         && nonempty(context->sensor_binary_sha256)
         && nonempty(context->kernel_release)
         && nonempty(context->btf_sha256)
+        && context->scope_type == AMBIT_PROCESS_SCOPE_CGROUP_V2
+        && (
+            context->scope_match == AMBIT_PROCESS_SCOPE_EXACT
+            || context->scope_match
+                == AMBIT_PROCESS_SCOPE_TARGET_AND_DESCENDANTS
+        )
+        && context->target_cgroup_id != 0U
+        && canonical_nonroot_cgroup_path(context->target_cgroup_path)
         && nonempty(context->started_at_utc);
+}
+
+
+static const char *scope_match(enum ambit_process_scope_match_v01 match)
+{
+    switch (match) {
+    case AMBIT_PROCESS_SCOPE_EXACT: return "exact";
+    case AMBIT_PROCESS_SCOPE_TARGET_AND_DESCENDANTS:
+        return "target_and_descendants";
+    default: return NULL;
+    }
 }
 
 
@@ -84,6 +130,9 @@ enum ambit_process_control_jsonl_status_v01 ambit_process_context_jsonl_v01(
         &builder,
         ",\"schema_version\":\"ambit.process-lifecycle-sensor/v0.1\""
     );
+    append_literal(&builder, ",\"scope_match\":");
+    append_json_string(&builder, scope_match(context->scope_match));
+    append_literal(&builder, ",\"scope_type\":\"cgroup_v2\"");
     append_literal(&builder, ",\"sensor_binary_sha256\":");
     append_json_string(&builder, context->sensor_binary_sha256);
     append_literal(&builder, ",\"sensor_instance_id\":");
@@ -96,6 +145,10 @@ enum ambit_process_control_jsonl_status_v01 ambit_process_context_jsonl_v01(
     append_json_string(&builder, context->started_at_utc);
     append_literal(&builder, ",\"started_boot_ns\":");
     append_u64(&builder, context->started_boot_ns);
+    append_literal(&builder, ",\"target_cgroup_id\":");
+    append_u64(&builder, context->target_cgroup_id);
+    append_literal(&builder, ",\"target_cgroup_path\":");
+    append_json_string(&builder, context->target_cgroup_path);
     append_literal(
         &builder,
         "},\"record_kind\":\"context\",\"schema_version\":"

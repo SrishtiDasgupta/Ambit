@@ -11,6 +11,8 @@ import pytest
 from src.ambit.schemas.process_sensor_records import (
     ProcessSensorContext,
     ProcessSensorHealth,
+    ProcessSensorScopeMatch,
+    ProcessSensorScopeType,
     ProcessSensorStatus,
 )
 from src.ambit.storage.jsonl_process_sensor_records import (
@@ -61,6 +63,11 @@ static int context_record(void)
         .kernel_release = "5.15.0-194-generic",
         .btf_sha256 =
             "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        .scope_type = AMBIT_PROCESS_SCOPE_CGROUP_V2,
+        .scope_match = AMBIT_PROCESS_SCOPE_TARGET_AND_DESCENDANTS,
+        .target_cgroup_id = 4182U,
+        .target_cgroup_path =
+            "/system.slice/slurmstepd.scope/job_14109/step_0",
         .started_at_utc = "2026-10-02T10:00:00Z",
         .started_boot_ns = 18446744073709551610ULL
     };
@@ -153,6 +160,27 @@ static int invalid_records(void)
         &context, output, sizeof(output), &required
     ) == AMBIT_PROCESS_CONTROL_JSONL_VALUE);
 
+    context = (struct ambit_process_context_jsonl_v01){
+        .sensor_instance_id = "process-sensor:test",
+        .cluster_name = "white-lion",
+        .node_name = "white-lion-node3",
+        .boot_id = "292742ba-1227-4ef5-972e-12856c2032cd",
+        .sensor_name = "ambit-process-lifecycle-sensor",
+        .sensor_version = "0.1",
+        .sensor_binary_sha256 =
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        .kernel_release = "5.15.0-194-generic",
+        .btf_sha256 =
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        .scope_type = AMBIT_PROCESS_SCOPE_CGROUP_V2,
+        .scope_match = AMBIT_PROCESS_SCOPE_EXACT,
+        .target_cgroup_id = 4182U,
+        .target_cgroup_path = "/"
+    };
+    CHECK(ambit_process_context_jsonl_v01(
+        &context, output, sizeof(output), &required
+    ) == AMBIT_PROCESS_CONTROL_JSONL_VALUE);
+
     health.status = AMBIT_PROCESS_HEALTH_STARTED;
     CHECK(ambit_process_health_jsonl_v01(
         &health, output, sizeof(output), &required
@@ -192,6 +220,12 @@ def expected_context() -> bytes:
             sensor_binary_sha256="a" * 64,
             kernel_release="5.15.0-194-generic",
             btf_sha256="b" * 64,
+            scope_type=ProcessSensorScopeType.CGROUP_V2,
+            scope_match=ProcessSensorScopeMatch.TARGET_AND_DESCENDANTS,
+            target_cgroup_id=4_182,
+            target_cgroup_path=(
+                "/system.slice/slurmstepd.scope/job_14109/step_0"
+            ),
             started_at_utc=datetime(2026, 10, 2, 10, 0, tzinfo=timezone.utc),
             started_boot_ns=18_446_744_073_709_551_610,
         )

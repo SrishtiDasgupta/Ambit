@@ -17,6 +17,8 @@ from src.ambit.schemas.process_sensor_records import (
     ProcessSensorContext,
     ProcessSensorHealth,
     ProcessSensorRecordValidationError,
+    ProcessSensorScopeMatch,
+    ProcessSensorScopeType,
     ProcessSensorStatus,
 )
 
@@ -39,6 +41,12 @@ def context(**changes: object) -> ProcessSensorContext:
         "sensor_binary_sha256": SHA_A,
         "kernel_release": "5.15.0-194-generic",
         "btf_sha256": SHA_B,
+        "scope_type": ProcessSensorScopeType.CGROUP_V2,
+        "scope_match": ProcessSensorScopeMatch.EXACT,
+        "target_cgroup_id": 4_182,
+        "target_cgroup_path": (
+            "/system.slice/slurmstepd.scope/job_14109/step_0"
+        ),
         "started_at_utc": NOW,
         "started_boot_ns": 123_456_789,
     }
@@ -77,6 +85,10 @@ def test_context_retains_exact_host_boot_binary_kernel_and_btf_identity() -> Non
     assert value.sensor_binary_sha256 == SHA_A
     assert value.kernel_release == "5.15.0-194-generic"
     assert value.btf_sha256 == SHA_B
+    assert value.scope_type is ProcessSensorScopeType.CGROUP_V2
+    assert value.scope_match is ProcessSensorScopeMatch.EXACT
+    assert value.target_cgroup_id == 4_182
+    assert value.target_cgroup_path.endswith("/job_14109/step_0")
     assert value.started_at_utc is NOW
     assert value.started_boot_ns == 123_456_789
     assert not hasattr(value, "machine_id")
@@ -94,6 +106,16 @@ def test_context_retains_exact_host_boot_binary_kernel_and_btf_identity() -> Non
         ("sensor_binary_sha256", "A" * 64, "SHA-256"),
         ("kernel_release", "", "kernel_release"),
         ("btf_sha256", "short", "SHA-256"),
+        ("scope_type", "cgroup_v2", "scope_type"),
+        ("scope_match", "exact", "scope_match"),
+        ("target_cgroup_id", 0, "target_cgroup_id"),
+        ("target_cgroup_id", 1 << 64, "target_cgroup_id"),
+        ("target_cgroup_path", "relative/path", "target_cgroup_path"),
+        ("target_cgroup_path", "/", "target_cgroup_path"),
+        ("target_cgroup_path", "/job//step", "target_cgroup_path"),
+        ("target_cgroup_path", "/job/../step", "target_cgroup_path"),
+        ("target_cgroup_path", "/job/step/", "target_cgroup_path"),
+        ("target_cgroup_path", "/job/\x00step", "target_cgroup_path"),
         ("started_boot_ns", -1, "started_boot_ns"),
         ("schema_version", "ambit.process-lifecycle-sensor/v0.2", "schema"),
     ],

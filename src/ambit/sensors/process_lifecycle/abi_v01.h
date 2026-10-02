@@ -29,6 +29,17 @@ typedef __UINT32_TYPE__ ambit_u32;
 typedef __UINT64_TYPE__ ambit_u64;
 typedef __INT32_TYPE__ ambit_i32;
 
+/*
+ * Per-CPU BPF map value owned by the kernel producer. Events are counted only
+ * after they match the configured cgroup scope. For a stable terminal sample,
+ * kernel_events_observed equals submitted plus reservation failures.
+ */
+struct ambit_process_kernel_counters_v01 {
+    ambit_u64 kernel_events_observed;
+    ambit_u64 ring_events_submitted;
+    ambit_u64 ring_reservation_failures;
+};
+
 /* Common observation fields present at the start of every event record. */
 struct ambit_process_event_header_v01 {
     ambit_u16 abi_version;

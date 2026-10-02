@@ -137,6 +137,19 @@ int main(void) { return 0; }
     )
 
 
+def test_kernel_counter_map_value_has_exact_layout(tmp_path: Path) -> None:
+    _compile_contract(
+        tmp_path,
+        r"""
+_Static_assert(sizeof(struct ambit_process_kernel_counters_v01) == 24U, "counter size");
+_Static_assert(offsetof(struct ambit_process_kernel_counters_v01, kernel_events_observed) == 0U, "observed offset");
+_Static_assert(offsetof(struct ambit_process_kernel_counters_v01, ring_events_submitted) == 8U, "submitted offset");
+_Static_assert(offsetof(struct ambit_process_kernel_counters_v01, ring_reservation_failures) == 16U, "reservation offset");
+int main(void) { return 0; }
+""",
+    )
+
+
 def test_header_is_usable_from_cpp_without_layout_changes(tmp_path: Path) -> None:
     source = tmp_path / "abi_contract.cpp"
     executable = tmp_path / "abi_contract_cpp"
@@ -148,6 +161,7 @@ static_assert(sizeof(ambit_process_event_header_v01) == 64U, "header size");
 static_assert(sizeof(ambit_process_fork_record_v01) == 112U, "fork size");
 static_assert(sizeof(ambit_process_exec_record_v01) == 592U, "exec size");
 static_assert(sizeof(ambit_process_exit_record_v01) == 96U, "exit size");
+static_assert(sizeof(ambit_process_kernel_counters_v01) == 24U, "counter size");
 int main() { return 0; }
 """,
         encoding="utf-8",

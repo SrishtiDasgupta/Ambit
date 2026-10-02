@@ -17,6 +17,8 @@ from src.ambit.schemas.process_sensor_records import (
     ProcessLifecycleEvent,
     ProcessSensorContext,
     ProcessSensorHealth,
+    ProcessSensorScopeMatch,
+    ProcessSensorScopeType,
     ProcessSensorStatus,
 )
 from src.ambit.storage.jsonl_process_sensor_records import (
@@ -48,6 +50,10 @@ def context() -> ProcessSensorContext:
         sensor_binary_sha256="a" * 64,
         kernel_release="5.15.0-194-generic",
         btf_sha256="b" * 64,
+        scope_type=ProcessSensorScopeType.CGROUP_V2,
+        scope_match=ProcessSensorScopeMatch.TARGET_AND_DESCENDANTS,
+        target_cgroup_id=4_182,
+        target_cgroup_path="/system.slice/slurmstepd.scope/job_14109/step_0",
         started_at_utc=NOW,
         started_boot_ns=100,
     )
@@ -231,6 +237,17 @@ def test_health_encoding_includes_explicit_abi_rejection_count() -> None:
     decoded = json.loads(encode_process_sensor_record(failed_with_rejection()))
 
     assert decoded["payload"]["abi_records_rejected"] == 1
+
+
+def test_context_encoding_preserves_raw_collection_scope() -> None:
+    payload = json.loads(encode_process_sensor_record(context()))["payload"]
+
+    assert payload["scope_type"] == "cgroup_v2"
+    assert payload["scope_match"] == "target_and_descendants"
+    assert payload["target_cgroup_id"] == 4_182
+    assert payload["target_cgroup_path"] == (
+        "/system.slice/slurmstepd.scope/job_14109/step_0"
+    )
 
 
 def test_encoding_is_canonical_newline_terminated_and_deterministic() -> None:

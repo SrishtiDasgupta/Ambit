@@ -19,6 +19,15 @@ enum ambit_process_health_status_v01 {
     AMBIT_PROCESS_HEALTH_FAILED = 4
 };
 
+enum ambit_process_scope_type_v01 {
+    AMBIT_PROCESS_SCOPE_CGROUP_V2 = 1
+};
+
+enum ambit_process_scope_match_v01 {
+    AMBIT_PROCESS_SCOPE_EXACT = 1,
+    AMBIT_PROCESS_SCOPE_TARGET_AND_DESCENDANTS = 2
+};
+
 struct ambit_process_context_jsonl_v01 {
     const char *sensor_instance_id;
     const char *cluster_name;
@@ -29,6 +38,10 @@ struct ambit_process_context_jsonl_v01 {
     const char *sensor_binary_sha256;
     const char *kernel_release;
     const char *btf_sha256;
+    enum ambit_process_scope_type_v01 scope_type;
+    enum ambit_process_scope_match_v01 scope_match;
+    ambit_u64 target_cgroup_id;
+    const char *target_cgroup_path;
     const char *started_at_utc;
     ambit_u64 started_boot_ns;
 };

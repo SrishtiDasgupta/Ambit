@@ -18,6 +18,8 @@ from src.ambit.schemas.process_sensor_records import (
     ProcessLifecycleEvent,
     ProcessSensorContext,
     ProcessSensorHealth,
+    ProcessSensorScopeMatch,
+    ProcessSensorScopeType,
     ProcessSensorStatus,
 )
 from src.ambit.storage.jsonl_process_sensor_records import (
@@ -52,6 +54,11 @@ static struct ambit_process_context_jsonl_v01 context_record(void)
         .kernel_release = "5.15.0-194-generic",
         .btf_sha256 =
             "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        .scope_type = AMBIT_PROCESS_SCOPE_CGROUP_V2,
+        .scope_match = AMBIT_PROCESS_SCOPE_EXACT,
+        .target_cgroup_id = 4182U,
+        .target_cgroup_path =
+            "/system.slice/slurmstepd.scope/job_14109/step_0",
         .started_at_utc = "2026-10-02T10:00:00Z",
         .started_boot_ns = 100U
     };
@@ -310,6 +317,10 @@ def context() -> ProcessSensorContext:
         sensor_binary_sha256="a" * 64,
         kernel_release="5.15.0-194-generic",
         btf_sha256="b" * 64,
+        scope_type=ProcessSensorScopeType.CGROUP_V2,
+        scope_match=ProcessSensorScopeMatch.EXACT,
+        target_cgroup_id=4_182,
+        target_cgroup_path="/system.slice/slurmstepd.scope/job_14109/step_0",
         started_at_utc=datetime(2026, 10, 2, 10, 0, tzinfo=timezone.utc),
         started_boot_ns=100,
     )

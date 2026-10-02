@@ -97,6 +97,8 @@ from .process_sensor_records import (
     ProcessSensorContext,
     ProcessSensorHealth,
     ProcessSensorRecordValidationError,
+    ProcessSensorScopeMatch,
+    ProcessSensorScopeType,
     ProcessSensorStatus,
 )
 
@@ -147,6 +149,8 @@ __all__ = [
     "ProcessSensorContext",
     "ProcessSensorHealth",
     "ProcessSensorRecordValidationError",
+    "ProcessSensorScopeMatch",
+    "ProcessSensorScopeType",
     "ProcessSensorStatus",
     "ProcessState",
     "RunArtifactValidationError",
