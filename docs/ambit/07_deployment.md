@@ -95,6 +95,22 @@ Exit meanings are stable:
 This executable is a calibration and deployment building block. It is not yet the
 site-controlled Slurm lifecycle integration described below.
 
+### Privileged composed calibration
+
+Before any scheduler integration, the real executable must pass an opt-in root
+calibration on a representative compute node. The calibration uses unique temporary
+parent and child cgroups plus an outside negative control. It runs both exact and
+descendant scope, stops through both `SIGTERM` and `SIGINT`, and retains the two final
+JSONL artifacts for inspection.
+
+Acceptance requires the expected four lifecycle records per included deterministic
+workload, no outside-scope records, continuous userspace sequence numbers, a clean
+terminal health record with zero losses or failures, mode-`0600` final artifacts, no
+partial artifact after success, removal of both temporary cgroups, and the same set of
+AMBIT-named BPF programs/maps before and after. This functional calibration does not
+choose the final ring capacity or polling interval; those require a later stress and
+loss experiment.
+
 ## Planned Slurm-integrated arrangement
 
 ```mermaid
