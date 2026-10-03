@@ -98,3 +98,11 @@ def test_collector_main_uses_only_the_dedicated_readiness_descriptor() -> None:
     assert "--ready-fd" in source
     assert "ambit_process_announce_ready_v01(options.ready_fd)" in source
     assert 'fputs("ACTIVE\\n", stdout)' not in source
+
+
+def test_collector_distinguishes_incomplete_trace_from_shutdown_failure() -> None:
+    source = MAIN_SOURCE.read_text(encoding="utf-8")
+
+    assert "trace finalized incomplete status=%d" in source
+    assert "shutdown failed status=%d" in source
+    assert "collector.phase == AMBIT_PROCESS_COLLECTOR_FINALIZED" in source

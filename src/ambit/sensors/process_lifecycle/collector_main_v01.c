@@ -430,10 +430,18 @@ int main(int argc, char **argv)
     status = ambit_process_collector_stop_v01(&collector);
     if (status == AMBIT_PROCESS_COLLECTOR_OK)
         return AMBIT_PROCESS_COLLECTOR_EXIT_CLEAN;
-    fprintf(
-        stderr,
-        "ambit-process-collector: shutdown failed status=%d\n",
-        (int)status
-    );
+    if (collector.phase == AMBIT_PROCESS_COLLECTOR_FINALIZED) {
+        fprintf(
+            stderr,
+            "ambit-process-collector: trace finalized incomplete status=%d\n",
+            (int)status
+        );
+    } else {
+        fprintf(
+            stderr,
+            "ambit-process-collector: shutdown failed status=%d\n",
+            (int)status
+        );
+    }
     return result_exit_code(status, &collector);
 }

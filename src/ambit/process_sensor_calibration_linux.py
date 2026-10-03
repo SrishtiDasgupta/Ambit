@@ -159,7 +159,9 @@ class LinuxCalibrationBackend(Protocol):
 
     def stop_collector(
         self, handle: LinuxCollectorHandle, timeout_seconds: int
-    ) -> bool: ...
+    ) -> bool:
+        """Return whether the collector finalized, clean or incomplete."""
+        ...
 
     def remove_cgroup(self, path: Path) -> bool: ...
 
@@ -194,7 +196,7 @@ def make_linux_calibration_executor(
         created: list[Path] = []
         handle: LinuxCollectorHandle | None = None
         stop_attempted = False
-        stop_clean = True
+        collector_finalized = True
         cleanup_clean = True
         inventory_after: tuple[str, ...] | None = None
         collector_affinity: tuple[int, ...] | None = None
@@ -245,7 +247,7 @@ def make_linux_calibration_executor(
                 )
             )
             stop_attempted = True
-            stop_clean = backend.stop_collector(
+            collector_finalized = backend.stop_collector(
                 handle, configuration.stop_timeout_seconds
             )
         finally:
@@ -269,7 +271,7 @@ def make_linux_calibration_executor(
         assert inventory_after is not None
 
         failures: set[CalibrationFailure] = set()
-        if not stop_clean:
+        if not collector_finalized:
             failures.add(CalibrationFailure.COLLECTOR_STOP_FAILED)
         if not cleanup_clean:
             failures.add(CalibrationFailure.CGROUP_CLEANUP_FAILED)

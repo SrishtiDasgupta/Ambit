@@ -20,6 +20,7 @@ from src.ambit.process_sensor_calibration_linux import (
 )
 from src.ambit.process_sensor_calibration_linux_system import (
     LinuxCalibrationSystemError,
+    SystemCollectorHandle,
     SystemLinuxCalibrationBackend,
     SystemLinuxBackendConfiguration,
     build_collector_command,
@@ -272,6 +273,75 @@ def test_bpf_inventory_ignores_legitimate_unnamed_platform_objects() -> None:
 def test_bpf_inventory_rejects_malformed_or_incomplete_entries(payload: bytes) -> None:
     with pytest.raises(LinuxCalibrationSystemError):
         parse_bpf_inventory(payload, b"[]")
+
+
+class FinishedCollectorProcess:
+    def __init__(self, returncode: int, stdout: bytes = b"") -> None:
+        self.returncode = returncode
+        self.stdout = stdout
+        self.signals: list[int] = []
+
+    def poll(self) -> int:
+        return self.returncode
+
+    def send_signal(self, selected: int) -> None:
+        self.signals.append(selected)
+
+    def communicate(self, timeout: int) -> tuple[bytes, bytes]:
+        assert timeout == 15
+        return self.stdout, b""
+
+
+def stop_backend() -> SystemLinuxCalibrationBackend:
+    return SystemLinuxCalibrationBackend(
+        SystemLinuxBackendConfiguration(
+            launcher_executable=Path("/opt/ambit/launcher"),
+            cgroup_probe_executable=Path("/opt/ambit/cgroup-probe"),
+            bpftool_executable=Path("/opt/ambit/bpftool"),
+            boot_id_path=Path("/proc/sys/kernel/random/boot_id"),
+            kernel_btf_path=Path("/sys/kernel/btf/vmlinux"),
+            launch_timeout_seconds=10,
+        )
+    )
+
+
+@pytest.mark.parametrize("returncode", [0, 4])
+def test_collector_stop_accepts_both_finalized_exit_codes(returncode: int) -> None:
+    process = FinishedCollectorProcess(returncode)
+    handle = SystemCollectorHandle(
+        process=process,  # type: ignore[arg-type]
+        ready_read_fd=-1,
+        actual_affinity=(1,),
+    )
+
+    assert stop_backend().stop_collector(handle, timeout_seconds=15)
+    assert process.signals == []
+
+
+@pytest.mark.parametrize("returncode", [2, 3, 5, -9])
+def test_collector_stop_rejects_nonfinalized_or_unexpected_exit_codes(
+    returncode: int,
+) -> None:
+    process = FinishedCollectorProcess(returncode)
+    handle = SystemCollectorHandle(
+        process=process,  # type: ignore[arg-type]
+        ready_read_fd=-1,
+        actual_affinity=(1,),
+    )
+
+    assert not stop_backend().stop_collector(handle, timeout_seconds=15)
+
+
+@pytest.mark.parametrize("returncode", [0, 4])
+def test_collector_stop_rejects_stdout_even_after_finalization(returncode: int) -> None:
+    process = FinishedCollectorProcess(returncode, stdout=b"unexpected\n")
+    handle = SystemCollectorHandle(
+        process=process,  # type: ignore[arg-type]
+        ready_read_fd=-1,
+        actual_affinity=(1,),
+    )
+
+    assert not stop_backend().stop_collector(handle, timeout_seconds=15)
 
 
 def executable(path: Path, body: str) -> Path:

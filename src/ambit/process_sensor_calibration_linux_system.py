@@ -28,6 +28,11 @@ _LAUNCH_STATUS_RE = re.compile(
 )
 _CGROUP_ID_RE = re.compile(rb"ambit-cgroup-id-v0\.1 ([0-9]+)\n")
 _PROGRAM_NAMES = {"on_process_fork", "on_process_exec", "on_process_exit"}
+_COLLECTOR_EXIT_CLEAN = 0
+_COLLECTOR_EXIT_FAILED_TRACE = 4
+_COLLECTOR_FINALIZED_EXIT_CODES = frozenset(
+    (_COLLECTOR_EXIT_CLEAN, _COLLECTOR_EXIT_FAILED_TRACE)
+)
 
 
 class LinuxCalibrationSystemError(RuntimeError):
@@ -502,6 +507,8 @@ class SystemLinuxCalibrationBackend:
     def stop_collector(
         self, handle: SystemCollectorHandle, timeout_seconds: int
     ) -> bool:
+        """Stop the process and report whether it finalized a trace artifact."""
+
         if handle.ready_read_fd >= 0:
             os.close(handle.ready_read_fd)
             handle.ready_read_fd = -1
@@ -514,7 +521,10 @@ class SystemLinuxCalibrationBackend:
             process.kill()
             process.communicate()
             return False
-        return process.returncode == 0 and stdout == b""
+        return (
+            process.returncode in _COLLECTOR_FINALIZED_EXIT_CODES
+            and stdout == b""
+        )
 
     def remove_cgroup(self, path: Path) -> bool:
         try:

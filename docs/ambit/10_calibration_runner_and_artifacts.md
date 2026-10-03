@@ -359,3 +359,31 @@ if the existing collector and validator satisfy it unchanged, D062d needs no
 manufactured implementation change. Local portable regression reports 755 passes and
 18 expected platform/privilege skips. The single privileged test must now run on
 White Lion without changing its parameters in response to the result.
+
+### First D062d White Lion result and lifecycle correction
+
+The unchanged test passed on `white-lion-node3`. The workload completed all 256
+operations and the kernel observed all 769 formula events. Only 30 records entered
+the ring and reached userspace; 739 reservations failed. The accounting closes
+exactly: `30 submitted + 739 reservation failures = 769 observed`. Decoder rejection
+and userspace write loss were both zero. AMBIT sealed the evidence as
+`detected-incomplete`, with task and trace-quality failure while retaining controller
+completion.
+
+The result also exposed one lifecycle-label defect. The collector's exit code 4 means
+that it finalized an incomplete trace, but the Linux backend treated every nonzero
+exit as failure to stop. This added the false `collector-stop-failed` label even
+though the final health record and evidence file were sealed. Tests now distinguish:
+
+- exit 0: finalized clean trace;
+- exit 4: finalized incomplete trace;
+- timeout, aborted finalization, unexpected exit, or standard-output contamination:
+  collector stop failure.
+
+The C diagnostic likewise distinguishes `trace finalized incomplete` from a genuine
+`shutdown failed` path. The specific trace checks—ring loss, count mismatch, missing
+coordinator exit, and failed terminal health—remain separate categorical findings;
+they must not be summed as independent lost-event amounts. Focused tests report 34
+passes and the complete local suite reports 764 passes with 18 expected skips. The
+collector must be rebuilt and D062d rerun unchanged on White Lion to confirm that the
+false lifecycle label disappears while the exact loss accounting remains.
