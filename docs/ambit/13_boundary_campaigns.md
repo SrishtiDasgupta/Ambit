@@ -102,7 +102,37 @@ design. The command first strictly decodes the complete Phase A report and recom
 its grouped view from the 54 individual rows. It does not trust stored group values
 independently of those runs.
 
-## 6. Current verification and boundary
+## 6. Boundary outcome and execution
+
+Boundary execution has its own `boundary-outcome.json`; it does not reuse or weaken
+the Phase A screening outcome. The outcome binds both the selection and plan digests,
+indexes every attempted sealed run, and separately counts clean,
+detected-incomplete, and unqualified results.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Validated: verify selection and plan
+    Validated --> Running: publish both inputs in partial directory
+    Running --> Running: clean or detected-incomplete
+    Running --> Completed: all 180 attempted
+    Running --> StoppedUnqualified: first unqualified result
+    Running --> PartialRetained: infrastructure exception
+    Completed --> [*]
+    StoppedUnqualified --> [*]
+    PartialRetained --> [*]
+```
+
+Detected loss is the boundary measurement and does not stop execution. Unqualified
+evidence stops the campaign after sealing that run. An unexpected exception leaves
+the plan, selection, prior sealed runs, and current partial evidence under the
+`.partial` directory.
+
+The privileged production command requires root and an explicit confirmation flag.
+It reads the frozen design rather than regenerating it, uses the existing verified
+Linux calibration backend, and performs post-run BPF-inventory and cgroup-cleanup
+audits. Pytest verifies composition but is not the experiment runner.
+
+## 7. Current verification and boundary
 
 The pure builder, schema, canonical storage, strict Phase A reader, and atomic command
 are implemented. Tests cover valid selection, exact plan composition, rotation,
@@ -111,10 +141,11 @@ Phase A does not bracket the transition.
 
 A disposable local run against the verified White Lion `phase-a.json` successfully
 produced 180 entries with burst 64/256 and exec-heavy 4/16. This validates design
-generation only. No Phase B campaign has run, and the existing screening coordinator
-has not been changed to accept boundary-stage cells.
+generation only. The separate boundary outcome, portable coordinator, and production
+command are also implemented and locally tested. No Phase B campaign has run on White
+Lion.
 
-## 7. Implementation traceability
+## 8. Implementation traceability
 
 | Concern | Implementation | Tests |
 |---|---|---|
@@ -123,5 +154,8 @@ has not been changed to accept boundary-stage cells.
 | Pure selection and 180-run builder | `src/ambit/process_sensor_boundary_campaign.py` | `test_process_sensor_boundary_campaign.py` |
 | Strict Phase A report reader | `src/ambit/process_sensor_screening_analysis.py` | `test_process_sensor_screening_analysis.py` |
 | Atomic design command | `src/ambit/process_sensor_boundary_campaign_cli.py` | `test_process_sensor_boundary_campaign.py` |
+| Boundary outcome schema and storage | `src/ambit/schemas/process_sensor_boundary_outcome.py`, `src/ambit/storage/json_process_sensor_boundary_outcome.py` | `test_process_sensor_boundary_run.py` |
+| Cross-artifact validation and portable coordinator | `src/ambit/process_sensor_boundary_validation.py`, `src/ambit/process_sensor_boundary_run.py` | `test_process_sensor_boundary_run.py` |
+| Privileged production command | `src/ambit/process_sensor_boundary_execute_cli.py` | `test_process_sensor_boundary_execute_cli.py` |
 
 [Back to documentation index](README.md)

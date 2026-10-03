@@ -144,14 +144,21 @@ PROCESS_SENSOR_SCREENING_ANALYSIS_EXPORTS = (
 PROCESS_SENSOR_BOUNDARY_EXPORTS = (
     "PROCESS_SENSOR_BOUNDARY_SELECTION_POLICY_V01",
     "PROCESS_SENSOR_BOUNDARY_SELECTION_SCHEMA_V01",
+    "PROCESS_SENSOR_BOUNDARY_OUTCOME_SCHEMA_V01",
+    "CalibrationBoundaryTermination",
     "ProcessSensorBoundarySelection",
     "ProcessSensorBoundarySelectionValidationError",
+    "ProcessSensorBoundaryOutcomeValidationError",
+    "ProcessSensorCalibrationBoundaryOutcome",
 )
 
 PROCESS_SENSOR_BOUNDARY_SERVICE_EXPORTS = (
+    "CalibrationBoundaryExecutionError",
     "ProcessSensorBoundaryCampaignDesign",
     "ProcessSensorBoundaryCampaignError",
     "build_process_sensor_boundary_campaign",
+    "execute_calibration_boundary_campaign",
+    "validate_calibration_boundary_artifacts",
 )
 
 

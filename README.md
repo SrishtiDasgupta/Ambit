@@ -64,7 +64,9 @@ Implemented and tested:
   repetition in per-run and grouped views without averaging, outlier deletion, or
   automatic Phase B selection; and
 - a source-bound Phase B selector and frozen 180-run boundary-plan builder, verified
-  against the preserved White Lion Phase A report but not yet executed.
+  against the preserved White Lion Phase A report, plus a separate digest-bound
+  outcome, loss-preserving coordinator, and privileged production command. Phase B
+  has not yet run on White Lion.
 
 Not yet implemented as a complete system:
 
@@ -150,6 +152,9 @@ src/ambit/
 ├── process_sensor_screening_analysis_cli.py
 ├── process_sensor_boundary_campaign.py
 ├── process_sensor_boundary_campaign_cli.py
+├── process_sensor_boundary_run.py
+├── process_sensor_boundary_validation.py
+├── process_sensor_boundary_execute_cli.py
 ├── process_sensor_calibration_linux.py
 ├── process_sensor_calibration_linux_system.py
 ├── runtime_relationship_projection.py

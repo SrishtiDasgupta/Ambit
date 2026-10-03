@@ -139,6 +139,12 @@ from .process_sensor_boundary import (
     ProcessSensorBoundarySelection,
     ProcessSensorBoundarySelectionValidationError,
 )
+from .process_sensor_boundary_outcome import (
+    PROCESS_SENSOR_BOUNDARY_OUTCOME_SCHEMA_V01,
+    CalibrationBoundaryTermination,
+    ProcessSensorBoundaryOutcomeValidationError,
+    ProcessSensorCalibrationBoundaryOutcome,
+)
 
 __all__ = [
     "CanonicalRecordEnvelope",
@@ -213,11 +219,15 @@ __all__ = [
     "PROCESS_SENSOR_CALIBRATION_SCREENING_OUTCOME_SCHEMA_V01",
     "PROCESS_SENSOR_BOUNDARY_SELECTION_POLICY_V01",
     "PROCESS_SENSOR_BOUNDARY_SELECTION_SCHEMA_V01",
+    "PROCESS_SENSOR_BOUNDARY_OUTCOME_SCHEMA_V01",
+    "CalibrationBoundaryTermination",
     "CalibrationScreeningTermination",
     "ProcessSensorCalibrationScreeningOutcome",
     "ProcessSensorCalibrationScreeningValidationError",
     "ProcessSensorBoundarySelection",
     "ProcessSensorBoundarySelectionValidationError",
+    "ProcessSensorBoundaryOutcomeValidationError",
+    "ProcessSensorCalibrationBoundaryOutcome",
     "ProcessStressWorkload",
     "ProcessState",
     "RunArtifactValidationError",

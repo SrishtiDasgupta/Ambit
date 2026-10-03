@@ -75,6 +75,13 @@ from .process_sensor_boundary_campaign import (
     ProcessSensorBoundaryCampaignError,
     build_process_sensor_boundary_campaign,
 )
+from .process_sensor_boundary_run import (
+    CalibrationBoundaryExecutionError,
+    execute_calibration_boundary_campaign,
+)
+from .process_sensor_boundary_validation import (
+    validate_calibration_boundary_artifacts,
+)
 
 from .schemas.run_artifacts import (
     CollectionStatus,
@@ -215,6 +222,12 @@ from .schemas.process_sensor_boundary import (
     ProcessSensorBoundarySelection,
     ProcessSensorBoundarySelectionValidationError,
 )
+from .schemas.process_sensor_boundary_outcome import (
+    PROCESS_SENSOR_BOUNDARY_OUTCOME_SCHEMA_V01,
+    CalibrationBoundaryTermination,
+    ProcessSensorBoundaryOutcomeValidationError,
+    ProcessSensorCalibrationBoundaryOutcome,
+)
 
 __all__ = [
     "CampaignAnalysisError",
@@ -299,6 +312,9 @@ __all__ = [
     "PROCESS_SENSOR_SCREENING_ANALYSIS_SCHEMA_V01",
     "PROCESS_SENSOR_BOUNDARY_SELECTION_POLICY_V01",
     "PROCESS_SENSOR_BOUNDARY_SELECTION_SCHEMA_V01",
+    "PROCESS_SENSOR_BOUNDARY_OUTCOME_SCHEMA_V01",
+    "CalibrationBoundaryTermination",
+    "CalibrationBoundaryExecutionError",
     "CalibrationScreeningTermination",
     "CalibrationScreeningExecutionError",
     "ProcessSensorCalibrationScreeningOutcome",
@@ -311,6 +327,8 @@ __all__ = [
     "ProcessSensorBoundaryCampaignError",
     "ProcessSensorBoundarySelection",
     "ProcessSensorBoundarySelectionValidationError",
+    "ProcessSensorBoundaryOutcomeValidationError",
+    "ProcessSensorCalibrationBoundaryOutcome",
     "ProcessStressWorkload",
     "ProcessState",
     "PILOT_GRAPH_EVIDENCE_POLICY_V01",
@@ -364,10 +382,12 @@ __all__ = [
     "build_process_sensor_boundary_campaign",
     "execute_calibration_campaign",
     "execute_calibration_screening_campaign",
+    "execute_calibration_boundary_campaign",
     "make_calibration_campaign_run_plan_builder",
     "project_runtime_relationships",
     "validate_process_sensor_calibration",
     "validate_calibration_campaign_artifacts",
     "validate_calibration_screening_artifacts",
+    "validate_calibration_boundary_artifacts",
     "write_process_screening_analysis",
 ]
