@@ -65,8 +65,12 @@ Implemented and tested:
   automatic Phase B selection; and
 - a source-bound Phase B selector and frozen 180-run boundary-plan builder, verified
   against the preserved White Lion Phase A report, plus a separate digest-bound
-  outcome, loss-preserving coordinator, and privileged production command. Phase B
-  has not yet run on White Lion.
+  outcome, loss-preserving coordinator, and privileged production command. The full
+  White Lion campaign completed all 180 runs with 171 clean, nine
+  detected-incomplete, and zero unqualified traces; and
+- a test-first Phase B qualification analyzer that preserves all runs, builds the
+  60-cell workload matrix, qualifies each of the 12 settings over 15 runs, and uses
+  a predeclared operating-point rule without averaging away loss.
 
 Not yet implemented as a complete system:
 
@@ -155,6 +159,8 @@ src/ambit/
 ├── process_sensor_boundary_run.py
 ├── process_sensor_boundary_validation.py
 ├── process_sensor_boundary_execute_cli.py
+├── process_sensor_boundary_analysis.py
+├── process_sensor_boundary_analysis_cli.py
 ├── process_sensor_calibration_linux.py
 ├── process_sensor_calibration_linux_system.py
 ├── runtime_relationship_projection.py

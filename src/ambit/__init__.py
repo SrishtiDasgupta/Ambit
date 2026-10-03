@@ -82,6 +82,19 @@ from .process_sensor_boundary_run import (
 from .process_sensor_boundary_validation import (
     validate_calibration_boundary_artifacts,
 )
+from .process_sensor_boundary_analysis import (
+    PROCESS_SENSOR_BOUNDARY_ANALYSIS_SCHEMA_V01,
+    PROCESS_SENSOR_BOUNDARY_OPERATING_POINT_POLICY_V01,
+    ProcessSensorBoundaryAnalysisError,
+    ProcessSensorBoundaryAnalysisReport,
+    ProcessSensorBoundaryRunRow,
+    ProcessSensorBoundarySetting,
+    ProcessSensorBoundarySettingQualification,
+    ProcessSensorBoundaryWorkloadGroup,
+    analyze_process_boundary_campaign,
+    read_process_boundary_analysis,
+    write_process_boundary_analysis,
+)
 
 from .schemas.run_artifacts import (
     CollectionStatus,
@@ -374,8 +387,10 @@ __all__ = [
     "resolve_campaign_run_artifacts",
     "resolve_record_evidence",
     "read_process_screening_analysis",
+    "read_process_boundary_analysis",
     "assess_runtime_relationship",
     "analyze_process_screening_campaign",
+    "analyze_process_boundary_campaign",
     "build_runtime_job_graph",
     "build_functional_candidate_campaign",
     "build_screening_sentinel_campaign",
@@ -390,4 +405,13 @@ __all__ = [
     "validate_calibration_screening_artifacts",
     "validate_calibration_boundary_artifacts",
     "write_process_screening_analysis",
+    "write_process_boundary_analysis",
+    "PROCESS_SENSOR_BOUNDARY_ANALYSIS_SCHEMA_V01",
+    "PROCESS_SENSOR_BOUNDARY_OPERATING_POINT_POLICY_V01",
+    "ProcessSensorBoundaryAnalysisError",
+    "ProcessSensorBoundaryAnalysisReport",
+    "ProcessSensorBoundaryRunRow",
+    "ProcessSensorBoundarySetting",
+    "ProcessSensorBoundarySettingQualification",
+    "ProcessSensorBoundaryWorkloadGroup",
 ]

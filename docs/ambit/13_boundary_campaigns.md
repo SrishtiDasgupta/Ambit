@@ -21,10 +21,11 @@ flowchart LR
     A[Source-bound Phase A analysis]
     S[Boundary selection record]
     P[Frozen 180-run plan]
-    X[Future boundary execution]
+    X[Sealed boundary execution]
+    Q[Digest-bound qualification]
 
     E --> A --> S --> P
-    P -. not implemented yet .-> X
+    P --> X --> Q
 ```
 
 ## 2. Mechanical load selection
@@ -132,20 +133,44 @@ It reads the frozen design rather than regenerating it, uses the existing verifi
 Linux calibration backend, and performs post-run BPF-inventory and cgroup-cleanup
 audits. Pytest verifies composition but is not the experiment runner.
 
-## 7. Current verification and boundary
+## 7. Analysis and operating-point rule
+
+Analysis is read-only and writes outside the immutable campaign. It retains all 180
+runs, constructs 60 workload/configuration groups with three repetitions each, and
+qualifies each of the 12 sensor settings over its 15 runs. A setting qualifies only
+when all 15 traces are clean. Detected loss is retained rather than averaged away.
+
+Each group records its exact dispositions, loss counts, duration values, range, and
+median. Individual rows retain the complete transport counters. Peak rates from an
+incomplete trace are lower bounds and are not interpreted as the workload's true
+peak. Three repetitions support qualification only; they are not used to claim
+statistical significance.
+
+The operating point is selected from fully qualified settings by longest drain
+interval and then smallest ring capacity. This deterministic rule was frozen before
+the nine run-level losses were inspected. It chooses a less-aggressive collector
+configuration; it is not a measured performance optimum. Every later trace must
+still pass terminal-health validation.
+
+## 8. Current verification and boundary
 
 The pure builder, schema, canonical storage, strict Phase A reader, and atomic command
 are implemented. Tests cover valid selection, exact plan composition, rotation,
 canonical round-trip, no-overwrite behavior, source and plan digests, and refusal when
 Phase A does not bracket the transition.
 
-A disposable local run against the verified White Lion `phase-a.json` successfully
-produced 180 entries with burst 64/256 and exec-heavy 4/16. This validates design
-generation only. The separate boundary outcome, portable coordinator, and production
-command are also implemented and locally tested. No Phase B campaign has run on White
-Lion.
+A source-bound production campaign ran on `white-lion-node3` from commit
+`025b188af247befb57d48cadd90111b1d34faacc`. All 180 planned runs sealed: 171 were
+clean, nine detected explicit loss, and none were unqualified. The plan, selection,
+and outcome SHA-256 values are respectively
+`64d9c5dd5ac94fe4bd6d8be2c9fd2d48cb7e89553668305974505e45c1a61367`,
+`a6a1f0c485eb2090657b3f08ee88f50f9f365257ccf252afda53791fb45deeeb`, and
+`d68652157be4b8d8bea42916957c72197da31c835c0239d30ce4588caa3dd4b2`.
+The verified archive is preserved on White Lion NFS and the research laptop. The
+qualification analyzer is implemented test-first; the real run-level analysis has
+not yet been generated.
 
-## 8. Implementation traceability
+## 9. Implementation traceability
 
 | Concern | Implementation | Tests |
 |---|---|---|
@@ -157,5 +182,6 @@ Lion.
 | Boundary outcome schema and storage | `src/ambit/schemas/process_sensor_boundary_outcome.py`, `src/ambit/storage/json_process_sensor_boundary_outcome.py` | `test_process_sensor_boundary_run.py` |
 | Cross-artifact validation and portable coordinator | `src/ambit/process_sensor_boundary_validation.py`, `src/ambit/process_sensor_boundary_run.py` | `test_process_sensor_boundary_run.py` |
 | Privileged production command | `src/ambit/process_sensor_boundary_execute_cli.py` | `test_process_sensor_boundary_execute_cli.py` |
+| Read-only qualification and CLI | `src/ambit/process_sensor_boundary_analysis.py`, `src/ambit/process_sensor_boundary_analysis_cli.py` | `test_process_sensor_boundary_analysis.py` |
 
 [Back to documentation index](README.md)
