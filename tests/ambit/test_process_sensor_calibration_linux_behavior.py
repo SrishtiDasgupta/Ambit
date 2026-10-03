@@ -19,6 +19,7 @@ from src.ambit.process_sensor_calibration_linux_system import (
 )
 from src.ambit.process_sensor_calibration_run import execute_calibration_run
 from src.ambit.schemas.process_sensor_calibration import (
+    CalibrationFailure,
     CalibrationStage,
     CalibrationTraceDisposition,
     ProcessSensorCalibrationCell,
@@ -28,8 +29,11 @@ from src.ambit.schemas.process_sensor_calibration import (
 from src.ambit.schemas.process_sensor_records import ProcessSensorScopeMatch
 from src.ambit.schemas.run_artifacts import (
     ControllerKind,
+    ControllerTermination,
     FrozenInput,
     RunPlan,
+    TaskResult,
+    TraceQuality,
     VersionedReference,
 )
 from src.ambit.storage.json_process_sensor_calibration import (
@@ -37,6 +41,7 @@ from src.ambit.storage.json_process_sensor_calibration import (
     read_calibration_provenance,
     read_calibration_result,
 )
+from src.ambit.storage.json_run_artifacts import read_run_outcome
 
 
 pytestmark = pytest.mark.skipif(
@@ -83,6 +88,26 @@ def calibration_cell(scope: ProcessSensorScopeMatch) -> ProcessSensorCalibration
         scope_match=scope,
         ring_capacity_bytes=1 << 20,
         drain_interval_microseconds=10_000,
+        workload_cpu=0,
+        collector_cpu=1,
+        timeout_seconds=30,
+        expected_events=workload.expected_events,
+    )
+
+
+def deliberately_inadequate_cell() -> ProcessSensorCalibrationCell:
+    workload = ProcessStressWorkload(
+        profile=StressWorkloadProfile.BURST,
+        operation_count=256,
+        burst_size=256,
+    )
+    return ProcessSensorCalibrationCell(
+        cell_id="white-lion-deliberate-loss",
+        stage=CalibrationStage.BOUNDARY,
+        workload=workload,
+        scope_match=ProcessSensorScopeMatch.TARGET_AND_DESCENDANTS,
+        ring_capacity_bytes=4096,
+        drain_interval_microseconds=1_000_000,
         workload_cpu=0,
         collector_cpu=1,
         timeout_seconds=30,
@@ -203,3 +228,88 @@ def test_real_linux_executor_seals_exact_and_descendant_runs() -> None:
                 provenance.target_cgroup_path
             )
             assert provenance.workload_cgroup_id != provenance.target_cgroup_id
+
+
+def test_real_linux_executor_detects_and_seals_deliberate_loss() -> None:
+    if os.environ.get(OPT_IN) != "1":
+        pytest.skip(f"set {OPT_IN}=1 only for the privileged calibration run")
+    assert os.geteuid() == 0, "privileged Linux executor calibration must run as root"
+
+    collector = required_file("AMBIT_LINUX_CALIBRATION_COLLECTOR")
+    bpf_object = required_file("AMBIT_LINUX_CALIBRATION_BPF_OBJECT")
+    workload = required_file("AMBIT_LINUX_CALIBRATION_WORKLOAD")
+    launcher = required_file("AMBIT_LINUX_CALIBRATION_LAUNCHER")
+    cgroup_probe = required_file("AMBIT_LINUX_CALIBRATION_CGROUP_PROBE")
+    bpftool = required_file("AMBIT_BPFTOOL")
+    output_parent = Path(
+        os.environ.get("AMBIT_LINUX_CALIBRATION_OUTPUT_ROOT", "/var/tmp")
+    ).resolve()
+    assert output_parent.is_dir()
+    retained = Path(
+        tempfile.mkdtemp(prefix="ambit-linux-loss-detection-", dir=output_parent)
+    )
+    print(f"retained Linux loss-detection evidence: {retained}")
+
+    backend = SystemLinuxCalibrationBackend(
+        SystemLinuxBackendConfiguration(
+            launcher_executable=launcher,
+            cgroup_probe_executable=cgroup_probe,
+            bpftool_executable=bpftool,
+            boot_id_path=Path("/proc/sys/kernel/random/boot_id"),
+            kernel_btf_path=Path("/sys/kernel/btf/vmlinux"),
+            launch_timeout_seconds=10,
+        )
+    )
+    clock = Clock()
+    executor = make_linux_calibration_executor(
+        LinuxCalibrationConfiguration(
+            collector_executable=collector,
+            bpf_object=bpf_object,
+            workload_executable=workload,
+            cgroup_parent=Path("/sys/fs/cgroup"),
+            cluster_name="white-lion",
+            readiness_timeout_seconds=10,
+            stop_timeout_seconds=15,
+            collector_version=ref("process-lifecycle-collector"),
+            validator_version=ref("process-sensor-calibration-validator"),
+        ),
+        backend=backend,
+        clock=clock,
+    )
+
+    selected = deliberately_inadequate_cell()
+    run_id = f"ambit-calibration-deliberate-loss-{uuid.uuid4().hex}"
+    final = execute_calibration_run(
+        root=retained,
+        plan=run_plan(run_id, selected, 1, clock()),
+        cell=selected,
+        executor=executor,
+        clock=clock,
+    )
+
+    result = read_calibration_result(final / "derived/calibration-validation.json")
+    provenance = read_calibration_provenance(final / "raw/provenance.json")
+    outcome = read_run_outcome(final / "run-outcome.json")
+
+    assert result.workload_completed
+    assert result.trace_disposition is CalibrationTraceDisposition.DETECTED_INCOMPLETE
+    assert CalibrationFailure.RING_RESERVATION_LOSS in result.failures
+    assert CalibrationFailure.EVENT_COUNT_MISMATCH in result.failures
+    assert result.observed_events != selected.expected_events
+    assert outcome.controller_termination is ControllerTermination.COMPLETED
+    assert outcome.task_result is TaskResult.FAIL
+    assert outcome.trace_quality is TraceQuality.FAIL
+    assert not Path(provenance.target_cgroup_path).exists()
+    assert final.is_dir()
+    assert not final.with_name(f"{run_id}.partial").exists()
+    for relative_path in (
+        "raw/process.jsonl",
+        "raw/workload.json",
+        "raw/collector.stderr",
+        "raw/workload.stderr",
+        "raw/provenance.json",
+        "derived/calibration-validation.json",
+        "evidence-manifest.json",
+        "run-outcome.json",
+    ):
+        assert (final / relative_path).is_file()

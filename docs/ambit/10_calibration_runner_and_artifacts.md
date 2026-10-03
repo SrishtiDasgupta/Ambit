@@ -332,3 +332,30 @@ therefore retained as a platform diagnostic, not silently discarded and not trea
 as evidence loss. The next agreed checkpoint is D062d: demonstrate real-platform
 loss detection using an intentionally inadequate collector setting before beginning
 the screening matrix or Slurm integration.
+
+## D062d deliberate-loss contract
+
+D062d is a detection check, not a search for the loss boundary. Its privileged test
+freezes one descendant-scope boundary cell before execution:
+
+- burst profile with 256 operations released as one 256-process burst;
+- independently expected counts of 256 fork, 256 exec, and 257 exit events;
+- the smallest valid 4 KiB ring buffer;
+- the slowest supported 1,000,000 microsecond drain interval;
+- workload and collector pinned separately to CPUs 0 and 1; and
+- a 30-second workload timeout.
+
+The workload must complete even though the deliberately inadequate collector loses
+records. The validator must report `detected-incomplete`, include both
+`ring-reservation-loss` and `event-count-mismatch`, and must not reproduce the
+expected event counts. The generic outcome must preserve controller completion while
+reporting task failure and trace-quality failure. The incomplete raw stream,
+workload record, diagnostics, provenance, validation, manifest, and outcome must all
+be sealed and retained. The target cgroup must still be removed and the Linux
+executor's existing BPF-inventory audit must still pass.
+
+The test was written before real-platform execution. It adds no production behavior:
+if the existing collector and validator satisfy it unchanged, D062d needs no
+manufactured implementation change. Local portable regression reports 755 passes and
+18 expected platform/privilege skips. The single privileged test must now run on
+White Lion without changing its parameters in response to the result.
