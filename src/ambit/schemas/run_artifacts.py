@@ -53,6 +53,7 @@ class EvidenceSourceRole(str, enum.Enum):
     ACTIVE_SENSOR = "active-sensor"
     CONTROLLER_JOURNAL = "controller-journal"
     VALIDATOR = "validator"
+    EXPERIMENT_HARNESS = "experiment-harness"
 
 
 class ControllerTermination(str, enum.Enum):

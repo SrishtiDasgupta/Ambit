@@ -2,8 +2,10 @@
 
 #include "collector_v01.h"
 #include "linux_metadata_system_provider_v01.h"
+#include "readiness_v01.h"
 
 #include <errno.h>
+#include <limits.h>
 #include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -23,7 +25,8 @@
 #define OPTION_PARTIAL_NAME (1U << 6)
 #define OPTION_FINAL_NAME (1U << 7)
 #define OPTION_DRAIN_INTERVAL (1U << 8)
-#define ALL_OPTIONS ((1U << 9) - 1U)
+#define OPTION_READY_FD (1U << 9)
+#define ALL_OPTIONS ((1U << 10) - 1U)
 
 enum ambit_process_collector_exit_v01 {
     AMBIT_PROCESS_COLLECTOR_EXIT_CLEAN = 0,
@@ -40,6 +43,7 @@ struct command_options_v01 {
     enum ambit_process_scope_match_v01 scope;
     ambit_u32 ring_capacity_bytes;
     ambit_u32 drain_interval_microseconds;
+    int ready_fd;
     const char *output_directory;
     const char *partial_name;
     const char *final_name;
@@ -55,6 +59,7 @@ static void usage(FILE *stream, const char *program)
         "usage: %s --bpf-object ABSOLUTE_PATH --cluster NAME "
         "--target-cgroup ABSOLUTE_PATH --scope exact|descendants "
         "--ring-capacity-bytes BYTES --drain-interval-us MICROSECONDS "
+        "--ready-fd FD "
         "--output-directory ABSOLUTE_PATH "
         "--partial-name NAME --final-name NAME\n",
         program
@@ -144,6 +149,28 @@ static int parse_drain_interval(const char *value, ambit_u32 *result)
 }
 
 
+static int parse_ready_fd(const char *value, int *result)
+{
+    char *end = NULL;
+    unsigned long parsed;
+
+    if (
+        value == NULL || value[0] == '\0'
+        || value[0] == '+' || value[0] == '-'
+    )
+        return -1;
+    errno = 0;
+    parsed = strtoul(value, &end, 10);
+    if (
+        errno != 0 || end == value || *end != '\0'
+        || parsed < 3U || parsed > (unsigned long)INT_MAX
+    )
+        return -1;
+    *result = (int)parsed;
+    return 0;
+}
+
+
 static int claim_option(unsigned int *seen, unsigned int option)
 {
     if ((*seen & option) != 0U)
@@ -205,6 +232,12 @@ static int parse_options(
                 ) != 0
             )
                 return -1;
+        } else if (strcmp(option, "--ready-fd") == 0) {
+            if (
+                claim_option(&seen, OPTION_READY_FD) != 0
+                || parse_ready_fd(value, &options->ready_fd) != 0
+            )
+                return -1;
         } else if (strcmp(option, "--output-directory") == 0) {
             if (claim_option(&seen, OPTION_OUTPUT_DIRECTORY) != 0)
                 return -1;
@@ -254,6 +287,9 @@ static int install_signal_handlers(void)
     if (sigaction(SIGTERM, &action, NULL) != 0)
         return -1;
     if (sigaction(SIGINT, &action, NULL) != 0)
+        return -1;
+    action.sa_handler = SIG_IGN;
+    if (sigaction(SIGPIPE, &action, NULL) != 0)
         return -1;
     return 0;
 }
@@ -359,7 +395,11 @@ int main(int argc, char **argv)
         );
         return AMBIT_PROCESS_COLLECTOR_EXIT_STARTUP;
     }
-    if (fputs("ACTIVE\n", stdout) == EOF || fflush(stdout) != 0) {
+    if (
+        ambit_process_announce_ready_v01(options.ready_fd)
+            != AMBIT_PROCESS_READINESS_OK
+    ) {
+        fprintf(stderr, "ambit-process-collector: readiness announcement failed\n");
         status = ambit_process_collector_stop_v01(&collector);
         (void)status;
         return AMBIT_PROCESS_COLLECTOR_EXIT_ABORTED_TRACE;

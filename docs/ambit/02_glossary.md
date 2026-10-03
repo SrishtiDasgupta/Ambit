@@ -54,12 +54,16 @@ components.
 
 | Term | Meaning |
 |---|---|
-| **Authority** | The ability to attempt an operation on a resource under the workflow's effective platform permissions and context. |
-| **Exercised authority** | Typed operations actually attempted or performed during a run. |
+| **Authority** | The ability or permission to perform a typed operation on a resource in a particular workflow context. It must be qualified using one of the terms below. |
+| **Available authority** | Operations the effective platform permissions and runtime context would allow, whether or not the task needs or uses them. |
+| **Granted authority** | Operations explicitly permitted by the applicable task-authority contract. This is a normative contract set, not a claim about operating-system permissions. |
+| **Attempted authority** | Typed operations the workflow initiated, whether they succeeded or failed. |
+| **Exercised authority** | Typed operations that successfully took effect during the run. |
+| **Observed authority** | Attempted or exercised operations represented in AMBIT evidence. It may be incomplete and is always limited by stated sensor coverage and trace quality. |
 | **Task-authority contract** | A versioned description of operations/resources that are required, conditionally allowed, or outside the task. It is planned, not implemented. |
 | **Required authority** | Authority needed for a declared successful task path under the contract. |
 | **Conditionally allowed authority** | Authority permitted only in a declared state or recovery condition. |
-| **Excess** | An observed operation classified outside the applicable contract rule. It is not automatically a vulnerability or malicious act. |
+| **Excess** | An attempted or exercised operation classified outside the applicable contract rule. Reports must state which of those two sets is being classified. It is not automatically a vulnerability or malicious act. |
 | **Unresolved classification** | AMBIT lacks sufficient identity, state, or evidence to classify the operation safely. |
 
 ## Sensor terms
@@ -109,9 +113,10 @@ container ancestry, or kernel activity.
   mechanism inside or feeding it.
 - Use **raw evidence** before normalization and **canonical record** after normalization.
 - Use **task success** and **trace quality** as separate fields.
+- Do not use available, granted, attempted, exercised, and observed authority as
+  interchangeable terms.
 - Do not use “oracle” for the result validator, evidence policy, or contract evaluator.
 
 See [evidence and job graph](04_evidence_and_job_graph.md) for how these terms interact
 and [collector lifecycle](06_collector_lifecycle_and_failure.md) for their runtime
 states.
-

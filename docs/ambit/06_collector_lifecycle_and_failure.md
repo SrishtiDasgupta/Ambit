@@ -45,7 +45,8 @@ The first collector receives only trusted, administrator-controlled inputs:
 - ring-buffer capacity;
 - drain interval in microseconds;
 - cluster and sensor identity;
-- output directory, partial name, and final name; and
+- output directory, partial name, and final name;
+- a dedicated inherited readiness file descriptor; and
 - metadata, boot-clock, and BPF-runtime provider boundaries.
 
 The provider boundaries make orchestration failures testable without loading BPF or
@@ -77,7 +78,7 @@ sequenceDiagram
     C->>K: attach fork, exec, exit
     C->>K: write nonzero config last
     C->>W: write and sync started health
-    C-->>L: ACTIVE
+    C-->>L: write versioned readiness token; close descriptor
 
     loop while workflow runs
         L->>C: poll
@@ -99,7 +100,8 @@ sequenceDiagram
 ```
 
 The version 0.1 ordering is metadata acquisition, exclusive partial creation, context
-write, BPF start, durable `started` health, and only then return `ACTIVE`. The
+write, BPF start, durable `started` health, and only then enter `ACTIVE` and announce
+readiness through the dedicated descriptor. Standard output is not a control channel. The
 invariants are:
 
 - no measured event is accepted before context and started state can be represented;
@@ -107,6 +109,11 @@ invariants are:
 - collection is disabled before detach;
 - queued records are drained before final counters are evaluated; and
 - a final artifact is published only with an explicit terminal record.
+
+The readiness token is `ambit-process-collector-ready-v0.1` followed by a newline.
+The collector closes the descriptor after the complete token. End-of-file without the
+token is a startup failure. A broken readiness pipe produces a controlled abort path;
+`SIGPIPE` cannot bypass collector cleanup.
 
 If any step after partial creation fails before `ACTIVE`, the collector stops or
 unwinds any live runtime, aborts the writer, preserves the partial artifact, and never

@@ -22,6 +22,7 @@ MAIN_SOURCE = SENSOR_DIR / "collector_main_v01.c"
 
 SOURCES = [
     MAIN_SOURCE,
+    SENSOR_DIR / "readiness_v01.c",
     SENSOR_DIR / "collector_v01.c",
     SENSOR_DIR / "linux_metadata_system_provider_v01.c",
     SENSOR_DIR / "linux_metadata_system_v01.c",
@@ -94,6 +95,8 @@ def valid_arguments(output_directory: Path) -> list[str]:
         "1048576",
         "--drain-interval-us",
         "10000",
+        "--ready-fd",
+        "3",
         "--output-directory",
         str(output_directory),
         "--partial-name",
@@ -123,6 +126,7 @@ def test_help_documents_the_complete_trusted_input_boundary(
         "--scope",
         "--ring-capacity-bytes",
         "--drain-interval-us",
+        "--ready-fd",
         "--output-directory",
         "--partial-name",
         "--final-name",
@@ -147,6 +151,8 @@ def invalid_argument_sets(output_directory: Path) -> list[list[str]]:
         replace_value(valid, "--drain-interval-us", "0"),
         replace_value(valid, "--drain-interval-us", "1000001"),
         replace_value(valid, "--drain-interval-us", "not-a-number"),
+        replace_value(valid, "--ready-fd", "2"),
+        replace_value(valid, "--ready-fd", "not-a-number"),
         replace_value(valid, "--bpf-object", "relative.bpf.o"),
         replace_value(valid, "--target-cgroup", "relative/cgroup"),
         replace_value(valid, "--output-directory", "relative/output"),

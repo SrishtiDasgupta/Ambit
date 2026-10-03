@@ -36,9 +36,18 @@ Implemented and tested:
 - a strict foreground Linux collector executable using the real metadata and libbpf
   boundaries, with validated and recorded ring/drain configuration; and
 - exact-scope and descendant-scope behavioral calibration of both the BPF runtime
-  and the complete collector executable on White Lion; and
+  and the complete collector executable on White Lion;
 - a deterministic, bounded process-stress generator with sequential, burst, and
-  exec-heavy profiles and independent expected-event formulas.
+  exec-heavy profiles and independent expected-event formulas;
+- immutable process-sensor calibration cells, provenance, validation results, and a
+  portable fake-executor-tested run assembler that preserves partial runs and seals
+  generic AMBIT manifests and outcomes; and
+- a pure semantic calibration validator that strictly decodes evidence, verifies
+  configuration, scope, counts, sequence, health and coordinator exit, and derives
+  event-span and fixed-window peak-density measurements; and
+- a fake-backend-tested Linux calibration lifecycle coordinator plus narrow C helpers
+  for pre-exec CPU affinity and kernel cgroup-v2 identity; the helpers still require
+  White Lion runtime verification.
 
 Not yet implemented as a complete system:
 
@@ -94,6 +103,7 @@ Start with the [AMBIT design documentation index](docs/ambit/README.md).
 | [Deployment](docs/ambit/07_deployment.md) | White Lion, planned Slurm integration, multi-node operation, and restricted clusters |
 | [Status and roadmap](docs/ambit/08_status_and_roadmap.md) | Traceability, verified checkpoint, next increments, open decisions, and invariants |
 | [Sensor calibration methodology](docs/ambit/09_sensor_calibration_methodology.md) | Stress design, loss boundary, overhead measurement, and operational-parameter selection |
+| [Calibration runner and artifacts](docs/ambit/10_calibration_runner_and_artifacts.md) | Calibration schemas, immutable directory lifecycle, evidence roles, and executor boundary |
 
 Documents elsewhere under `docs/` describe earlier iterations of the project. Unless
 an active design document explicitly cites them, they are historical and must not be
@@ -108,6 +118,8 @@ src/ambit/
 ├── sensors/process_lifecycle/       # eBPF producer and trusted C collection pieces
 ├── evidence_resolution.py           # Resolve provenance against sealed artifacts
 ├── graph_evidence_policy.py         # Versioned relationship-evidence policy
+├── process_sensor_calibration_validator.py
+├── process_sensor_calibration_linux.py
 ├── runtime_relationship_projection.py
 └── runtime_graph_build.py            # Runtime graph-build coordinator
 

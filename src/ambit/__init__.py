@@ -26,6 +26,9 @@ from .runtime_graph_build import (
     RuntimeGraphBuildResult,
     build_runtime_job_graph,
 )
+from .process_sensor_calibration_validator import (
+    validate_process_sensor_calibration,
+)
 
 from .schemas.run_artifacts import (
     CollectionStatus,
@@ -128,6 +131,22 @@ from .schemas.process_sensor_records import (
     ProcessSensorScopeType,
     ProcessSensorStatus,
 )
+from .schemas.process_sensor_calibration import (
+    PROCESS_SENSOR_CALIBRATION_CELL_SCHEMA_V01,
+    PROCESS_SENSOR_CALIBRATION_PROVENANCE_SCHEMA_V01,
+    PROCESS_SENSOR_CALIBRATION_RESULT_SCHEMA_V01,
+    CalibrationProvenance,
+    CalibrationFailure,
+    CalibrationStage,
+    CalibrationTraceDisposition,
+    PeakEventCounts,
+    ProcessEventCounts,
+    ProcessSensorCalibrationCell,
+    ProcessSensorCalibrationResult,
+    ProcessSensorCalibrationValidationError,
+    ProcessStressWorkload,
+    StressWorkloadProfile,
+)
 
 __all__ = [
     "CanonicalRecordEnvelope",
@@ -171,6 +190,13 @@ __all__ = [
     "OperationRecord",
     "OperationRecordValidationError",
     "PROCESS_SENSOR_SCHEMA_V01",
+    "PROCESS_SENSOR_CALIBRATION_CELL_SCHEMA_V01",
+    "PROCESS_SENSOR_CALIBRATION_PROVENANCE_SCHEMA_V01",
+    "PROCESS_SENSOR_CALIBRATION_RESULT_SCHEMA_V01",
+    "CalibrationProvenance",
+    "CalibrationFailure",
+    "CalibrationStage",
+    "CalibrationTraceDisposition",
     "ExecEvent",
     "ExitEvent",
     "ForkEvent",
@@ -183,6 +209,12 @@ __all__ = [
     "ProcessSensorScopeMatch",
     "ProcessSensorScopeType",
     "ProcessSensorStatus",
+    "PeakEventCounts",
+    "ProcessEventCounts",
+    "ProcessSensorCalibrationCell",
+    "ProcessSensorCalibrationResult",
+    "ProcessSensorCalibrationValidationError",
+    "ProcessStressWorkload",
     "ProcessState",
     "PILOT_GRAPH_EVIDENCE_POLICY_V01",
     "RunArtifactValidationError",
@@ -215,6 +247,7 @@ __all__ = [
     "ResourceType",
     "TaskResult",
     "TraceQuality",
+    "StressWorkloadProfile",
     "VersionedReference",
     "WorkflowStage",
     "validate_run_artifact_set",
@@ -225,4 +258,5 @@ __all__ = [
     "assess_runtime_relationship",
     "build_runtime_job_graph",
     "project_runtime_relationships",
+    "validate_process_sensor_calibration",
 ]

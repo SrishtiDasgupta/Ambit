@@ -210,6 +210,10 @@ def test_each_evidence_source_role_is_representable(
     assert artifact.source is source
 
 
+def test_experiment_harness_is_a_distinct_evidence_source_role() -> None:
+    assert EvidenceSourceRole.EXPERIMENT_HARNESS.value == "experiment-harness"
+
+
 def test_free_form_evidence_source_is_rejected() -> None:
     with pytest.raises(RunArtifactValidationError, match="source"):
         EvidenceArtifact(

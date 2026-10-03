@@ -17,6 +17,7 @@ to a stable section without searching through one large file.
 7. [Deployment](07_deployment.md)
 8. [Implementation status and roadmap](08_status_and_roadmap.md)
 9. [Sensor calibration methodology](09_sensor_calibration_methodology.md)
+10. [Calibration runner and artifacts](10_calibration_runner_and_artifacts.md)
 
 ## How the documents fit together
 
@@ -31,6 +32,7 @@ flowchart TB
     D[07 Deployment]
     R[08 Status and roadmap]
     M[09 Sensor calibration methodology]
+    U[10 Calibration runner and artifacts]
 
     O --> T --> A
     A --> E
@@ -41,6 +43,7 @@ flowchart TB
     S --> M
     C --> M
     R --> M
+    M --> U
 ```
 
 ## Status language

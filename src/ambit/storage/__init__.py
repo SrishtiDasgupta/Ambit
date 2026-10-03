@@ -46,6 +46,17 @@ from .jsonl_process_sensor_records import (
     validate_process_sensor_stream,
     write_process_sensor_stream,
 )
+from .json_process_sensor_calibration import (
+    ProcessSensorCalibrationAlreadyExistsError,
+    ProcessSensorCalibrationDecodeError,
+    calibration_cell_sha256,
+    read_calibration_cell,
+    read_calibration_provenance,
+    read_calibration_result,
+    write_calibration_cell,
+    write_calibration_provenance,
+    write_calibration_result,
+)
 
 __all__ = [
     "ArtifactAlreadyExistsError",
@@ -60,6 +71,9 @@ __all__ = [
     "ProcessSensorRecordDecodeError",
     "ProcessSensorStreamAlreadyExistsError",
     "ProcessSensorStreamValidationError",
+    "ProcessSensorCalibrationAlreadyExistsError",
+    "ProcessSensorCalibrationDecodeError",
+    "calibration_cell_sha256",
     "decode_canonical_record_line",
     "decode_process_sensor_record_line",
     "encode_canonical_record",
@@ -72,6 +86,9 @@ __all__ = [
     "read_run_plan",
     "read_canonical_record_stream",
     "read_process_sensor_stream",
+    "read_calibration_cell",
+    "read_calibration_provenance",
+    "read_calibration_result",
     "sha256_file",
     "write_evidence_manifest",
     "write_graph_build_report",
@@ -81,4 +98,7 @@ __all__ = [
     "write_canonical_record_stream",
     "validate_process_sensor_stream",
     "write_process_sensor_stream",
+    "write_calibration_cell",
+    "write_calibration_provenance",
+    "write_calibration_result",
 ]

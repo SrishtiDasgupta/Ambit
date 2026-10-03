@@ -126,6 +126,15 @@ build/CLI tests and the same privileged calibration passed again with an explici
 verifies configuration propagation on White Lion, but still does not establish the
 stress-tested operating envelope.
 
+The next frozen formula check also passed on its first unchanged privileged run. The
+real sensor observed exactly the independently declared counts for sequential
+`N=3` (3 fork, 3 exec, 4 exit), burst `N=5, B=3` (5 fork, 5 exec, 6 exit), and
+exec-heavy `W=2, E=3` (2 fork, 6 exec, 3 exit). Each profile used a separate
+exact-scope cgroup and produced a clean, sealed, root-owned stream; temporary cgroups
+and BPF objects were cleaned up. This establishes formula/tracepoint agreement for
+the three small cases. It is not evidence of the sensor's maximum sustainable load
+and does not select the final ring capacity or drain interval.
+
 ## Planned Slurm-integrated arrangement
 
 ```mermaid

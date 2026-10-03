@@ -46,6 +46,7 @@ WORKLOAD_SCHEMA = "ambit.process-stress-workload/v0.1"
 
 COLLECTOR_SOURCES = [
     SENSOR_DIR / "collector_main_v01.c",
+    SENSOR_DIR / "readiness_v01.c",
     SENSOR_DIR / "collector_v01.c",
     SENSOR_DIR / "linux_metadata_system_provider_v01.c",
     SENSOR_DIR / "linux_metadata_system_v01.c",
@@ -196,14 +197,17 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def wait_until_active(process: subprocess.Popen[str]) -> None:
-    assert process.stdout is not None
-    readable, _, _ = select.select([process.stdout], [], [], 10.0)
+READY_TOKEN = b"ambit-process-collector-ready-v0.1\n"
+
+
+def wait_until_active(process: subprocess.Popen[str], ready_fd: int) -> None:
+    readable, _, _ = select.select([ready_fd], [], [], 10.0)
     if not readable:
         process.terminate()
         _, stderr = process.communicate(timeout=10)
         pytest.fail(f"collector did not announce ACTIVE: {stderr}")
-    assert process.stdout.readline() == "ACTIVE\n"
+    assert os.read(ready_fd, len(READY_TOKEN)) == READY_TOKEN
+    assert os.read(ready_fd, 1) == b""
 
 
 def expected_total(expected: dict[str, int]) -> int:
@@ -243,6 +247,7 @@ def exercise_case(
     output.mkdir(mode=0o700)
     partial_name = "process.partial"
     final_name = "process.jsonl"
+    ready_read, ready_write = os.pipe()
     command = [
         str(collector),
         "--bpf-object",
@@ -257,6 +262,8 @@ def exercise_case(
         "1048576",
         "--drain-interval-us",
         "10000",
+        "--ready-fd",
+        str(ready_write),
         "--output-directory",
         str(output),
         "--partial-name",
@@ -269,9 +276,11 @@ def exercise_case(
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        pass_fds=(ready_write,),
     )
+    os.close(ready_write)
     try:
-        wait_until_active(process)
+        wait_until_active(process, ready_read)
         workload_result = run(
             [
                 str(workload),
@@ -287,9 +296,11 @@ def exercise_case(
         summary = json.loads(workload_result.stdout)
         assert_workload_summary(summary, case)
         process.send_signal(signal.SIGTERM)
-        _, stderr = process.communicate(timeout=15)
+        stdout, stderr = process.communicate(timeout=15)
         assert process.returncode == 0, stderr
+        assert stdout == ""
     finally:
+        os.close(ready_read)
         if process.poll() is None:
             process.kill()
             process.communicate(timeout=10)

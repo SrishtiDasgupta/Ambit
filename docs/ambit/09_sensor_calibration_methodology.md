@@ -22,11 +22,14 @@ that later experimental traces are complete at the event rates those experiments
 produce. AMBIT therefore calibrates the sensor before choosing and freezing its
 operational parameters.
 
-The calibration asks:
+The primary calibration asks:
 
 > Under controlled process-event patterns on White Lion, where does the AMBIT
-> process collector cease to produce complete traces, and what CPU and memory cost
-> does a safely selected configuration impose?
+> process collector cease to produce complete traces?
+
+A later, bounded supporting check asks whether enabling the selected collector
+materially changes workload completion time. That check validates the measuring
+instrument; it is not an authority metric or a second research question.
 
 The intended outputs are:
 
@@ -76,8 +79,8 @@ Included in D062:
 - configurable and recorded drain interval;
 - deterministic stress generators;
 - ring-loss boundary measurement;
-- collector CPU and peak-memory measurement;
-- workload completion and elapsed time; and
+- workload completion and elapsed time;
+- a bounded, later collector-on/collector-off overhead check; and
 - selection of the provisional pilot configuration.
 
 Excluded from D062:
@@ -154,6 +157,11 @@ mainly changes duration. Burst size and exec-worker concurrency change arrival
 intensity. AMBIT records those controlled inputs, then measures achieved event rate
 and peak event density from timestamps.
 
+Peak density is the maximum number of events in any sliding half-open monotonic-time
+window `[t, t + width)`. AMBIT records maxima for 1 ms, 10 ms, and 100 ms. An event
+exactly at the upper boundary is excluded from that window. This avoids dependence on
+arbitrary clock-aligned buckets and makes boundary timestamps deterministic.
+
 Intensity increases geometrically within each workload profile until one of these
 stopping conditions is reached:
 
@@ -177,8 +185,7 @@ Each run preserves both configuration and outcomes:
 | Kernel transport | events observed, events submitted, ring reservation failures |
 | User-space pipeline | records received, ABI records rejected, events written, write failures |
 | Artifact | terminal status, final/partial state, byte size, digest |
-| Observer cost | collector CPU time and peak resident memory |
-| Workload cost | elapsed time and successful completion, with and without collection for the overhead stage |
+| Supporting overhead, D062f only | workload elapsed time and successful completion with and without collection; collector CPU time may be reported as instrument cost |
 
 For a clean trace, the existing terminal equalities must hold:
 
@@ -254,8 +261,8 @@ claim.
 
 ## 7. Analysis and reporting
 
-Do not summarize stochastic runs with means alone. For duration, rate, CPU, memory,
-and overhead, report at least median, interquartile range, 95th percentile, and
+Do not summarize stochastic runs with means alone. For duration, rate, and the
+supporting overhead check, report at least median, interquartile range, 95th percentile, and
 maximum. For completeness, report:
 
 - number and fraction of runs with any loss;
@@ -289,7 +296,8 @@ The pilot setting is selected by rule, not by whichever result looks best. It mu
 1. produce zero loss in all 30 confirmation repetitions for all three profiles;
 2. have a demonstrated event-density margin above the later deterministic pilot's
    observed peak burst and sustained rate;
-3. impose acceptable measured CPU and memory cost on White Lion; and
+3. avoid materially perturbing workload completion time in the bounded supporting
+   overhead check; and
 4. remain fixed across experimental controller conditions.
 
 Use the smallest qualifying ring capacity and the longest qualifying drain interval
@@ -310,7 +318,7 @@ The calibration release must retain:
 - collector and BPF-object digests;
 - White Lion node, kernel, BTF, boot, and relevant configuration identity;
 - per-run immutable process JSONL and workload records;
-- resource-usage observations and CPU-affinity records;
+- CPU-affinity records and the bounded overhead observations from D062f;
 - a machine-readable run table including failed and incomplete trials;
 - analysis code and derived tables/figures; and
 - the final setting decision with the exact selection rule applied.
@@ -343,10 +351,16 @@ D062 proceeds test-first in narrow checkpoints:
 
 1. **D062a — implemented and White Lion verified:** make drain interval a validated
    trusted input and record it in every immutable context;
-2. **D062b — standalone White Lion verified:** define and test deterministic
-   stress-workload contracts; the small formula-vs-sensor calibration remains before
-   the runner;
-3. **D062c:** implement a manifest-driven calibration runner and result schema;
+2. **D062b — real-sensor White Lion verified:** define and test deterministic
+   stress-workload contracts, then confirm the three frozen small-case formulas
+   against clean real-kernel traces before implementing the runner;
+3. **D062c — in progress:** implement a manifest-driven calibration runner;
+   D062c1 froze the platform-independent records and D062c2 implemented canonical
+   JSON plus the fake-executor-tested immutable assembler; D062c3a implemented the
+   dedicated readiness contract; subsequent portable work froze distinct target and
+   workload cgroup provenance plus sealed collector/workload diagnostic streams,
+   and implemented the pure semantic validator, while the privileged Linux executor
+   remains;
 4. **D062d:** validate loss detection using an intentionally inadequate setting;
 5. **D062e:** execute screening and boundary confirmation on White Lion;
 6. **D062f:** execute selected-configuration and paired-overhead runs; and
@@ -355,3 +369,63 @@ D062 proceeds test-first in narrow checkpoints:
 Each checkpoint follows the repository rule: agree, write tests or semantic fixtures,
 observe the intended red failure, implement the smallest cohesive change, run focused
 and broad regressions, and update documentation and recovery notes.
+
+### 11.1 D062c1 schema boundary
+
+The implemented calibration cell contains only facts that must be fixed before one
+collector-enabled run: calibration stage, deterministic workload shape, scope mode,
+ring capacity, drain interval, distinct workload/collector CPU placement, timeout,
+and the independently derived expected fork/exec/exit counts. It deliberately omits
+run identity, node identity, component digests, and artifact paths because those
+belong to the generic run plan, runtime evidence, or manifest.
+
+The validation result records the run identity and cell digest, whether the workload
+completed, observed event counts, the complete-trace time span, fixed-window peak
+counts at 1 ms, 10 ms, and 100 ms, and machine-readable failure reasons. Its three
+dispositions are:
+
+- `clean`: complete metrics, completed workload, and no validation failure;
+- `detected-incomplete`: trace metrics exist, but one or more explicit completeness
+  checks failed; and
+- `unqualified`: trustworthy complete trace metrics are unavailable and the reason
+  is retained.
+
+The schemas contain no authority classification and no CPU-time or memory-overhead
+measure. D062c1 also does not execute commands or create files. Those responsibilities
+remain outside the immutable domain records.
+
+The D062c2 directory lifecycle, evidence roles, sequence, invariants, implemented
+boundary, and remaining Linux work are specified separately in
+[calibration runner and artifacts](10_calibration_runner_and_artifacts.md).
+
+For exact-scope cells, the collector target and workload placement are the same
+cgroup. For descendant-scope cells, the workload is placed in a strict child of the
+collector target. Both paths and numeric identities are recorded and cross-checked.
+This is a validity condition: merely selecting the descendant filter while running
+the workload in the target would not test descendant capture.
+
+### 11.2 Semantic validation boundary
+
+The implemented validator is read-only and platform-independent. It strictly decodes
+the workload JSON and process JSONL, then checks:
+
+- the recorded workload request and formula against the frozen cell;
+- process-sensor context against the cell and execution provenance;
+- exact or descendant target/workload placement;
+- every event's cgroup identity against the workload placement;
+- continuous event sequence beginning at one;
+- observed fork, exec, and exit counts against the independent formula;
+- exactly one coordinator exit;
+- terminal status and loss, ABI-rejection, and write-failure counters; and
+- event span plus sliding 1 ms, 10 ms, and 100 ms peak counts.
+
+A syntactically valid zero-event stream retains zero-valued metrics and becomes
+`detected-incomplete` when it contradicts the workload formula. Malformed or
+unsupported machine evidence cannot support trustworthy metrics and becomes
+`unqualified` with `evidence-decode-failed`. This is intentionally distinct from
+`decoder-rejection`, which means the collector rejected a kernel ABI record.
+
+Cleanup, timeout, collector lifecycle, artifact publication, and before/after BPF
+inventory checks are supplied as explicit trusted executor failures. The validator
+combines them with evidence-derived failures; it does not pretend they can be inferred
+from JSONL.

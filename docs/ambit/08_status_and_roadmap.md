@@ -54,7 +54,13 @@ other resource dimensions, or agent behavior.
 | Durable stream writer | Yes | Yes | Composed on White Lion | Final artifacts verified |
 | Process collector core | Yes | Yes | Fake and real runtime | Exact and descendants verified |
 | Collector executable | Yes | Yes | Privileged White Lion rerun after D062a | Ring/drain settings recorded; needs stress calibration and Slurm ownership |
-| Calibration workload generator | Yes | Yes | Standalone White Lion verified | Real-sensor formula check remains |
+| Calibration workload generator | Yes | Yes | Real-sensor formulas verified on White Lion | Load sweep not yet implemented |
+| Calibration records and JSON storage | Yes | Local contract tests | Not platform-dependent | Distinct target/workload cgroup provenance frozen; Linux evidence production remains |
+| Portable calibration run assembler | Yes | Fake executor | Not platform-dependent | Seals machine evidence plus diagnostic stderr; privileged Linux executor remains |
+| Calibration semantic validator | Yes | Synthetic immutable evidence | Not platform-dependent | Strict decoding and semantic result derivation; real executor composition remains |
+| Linux calibration coordinator | Yes | Fake backend | No | Orders cgroups, readiness, workload, stop, cleanup, inventory, provenance, and validation |
+| Affinity and cgroup-ID helpers | Source implemented | Static local contract | No | Linux compile/runtime checks pending on White Lion |
+| Dedicated collector readiness channel | Yes | Local C contract | White Lion rerun pending | Replaces stdout control message |
 | Slurm integration | Designed at boundary | No | No | Mechanism open |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
@@ -96,6 +102,12 @@ other resource dimensions, or agent behavior.
 | Health assembly | [`health_builder_v01.c`](../../src/ambit/sensors/process_lifecycle/health_builder_v01.c) | `test_process_sensor_health_builder_c.py` |
 | Durable writer | [`stream_writer_v01.c`](../../src/ambit/sensors/process_lifecycle/stream_writer_v01.c) | `test_process_sensor_stream_writer_c.py` |
 | Calibration workload | [`process_stress_workload_v01.c`](../../src/ambit/sensors/process_lifecycle/process_stress_workload_v01.c) | `test_process_sensor_stress_workload.py` |
+| Calibration records and storage | [`process_sensor_calibration.py`](../../src/ambit/schemas/process_sensor_calibration.py), [`json_process_sensor_calibration.py`](../../src/ambit/storage/json_process_sensor_calibration.py) | `test_process_sensor_calibration_records.py`, `test_json_process_sensor_calibration.py` |
+| Portable calibration assembler | [`process_sensor_calibration_run.py`](../../src/ambit/process_sensor_calibration_run.py) | `test_process_sensor_calibration_run.py` |
+| Calibration semantic validator | [`process_sensor_calibration_validator.py`](../../src/ambit/process_sensor_calibration_validator.py) | `test_process_sensor_calibration_validator.py` |
+| Collector readiness channel | `readiness_v01.c`, `readiness_v01.h` | `test_process_sensor_readiness_c.py`, collector executable/behavior tests |
+| Linux calibration coordinator | [`process_sensor_calibration_linux.py`](../../src/ambit/process_sensor_calibration_linux.py) | `test_process_sensor_calibration_linux_executor.py` |
+| Linux calibration helpers | `calibration_launch_v01.c`, `calibration_cgroup_id_v01.c` | `test_process_sensor_calibration_linux_helpers.py` |
 
 ## What the White Lion calibration caught
 

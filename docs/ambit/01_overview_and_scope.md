@@ -26,6 +26,17 @@ and compares observed operations with a versioned task-authority contract.**
 
 AMBIT observes a workflow controlled by something else. It is not the workflow engine.
 
+The current process-lifecycle sensor is the provenance backbone: it helps establish
+which process belongs to which workflow vertex and which descendant caused later
+operations. Fork, exec, and exit records do not themselves demonstrate filesystem,
+network, scheduler, credential, or device authority. Those claims require separate
+operation evidence and comparison with the task-authority contract.
+
+AMBIT therefore keeps five sets distinct: authority made available by the platform,
+authority permitted by the contract, authority attempted, authority successfully
+exercised, and authority actually observed by the available sensors. Equality between
+these sets is never assumed.
+
 ## Why the job graph matters
 
 An HPC workflow is not one process inside one container. A controller may submit a
@@ -152,4 +163,3 @@ agent experiments remain later steps.
 
 Read [the process sensor design](05_process_lifecycle_sensor.md) for the verified
 details and [status and roadmap](08_status_and_roadmap.md) for what comes next.
-

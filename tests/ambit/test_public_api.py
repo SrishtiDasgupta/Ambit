@@ -66,6 +66,27 @@ PROCESS_SENSOR_EXPORTS = (
     "ProcessSensorStatus",
 )
 
+PROCESS_SENSOR_CALIBRATION_EXPORTS = (
+    "PROCESS_SENSOR_CALIBRATION_CELL_SCHEMA_V01",
+    "PROCESS_SENSOR_CALIBRATION_PROVENANCE_SCHEMA_V01",
+    "PROCESS_SENSOR_CALIBRATION_RESULT_SCHEMA_V01",
+    "CalibrationProvenance",
+    "CalibrationFailure",
+    "CalibrationStage",
+    "CalibrationTraceDisposition",
+    "PeakEventCounts",
+    "ProcessEventCounts",
+    "ProcessSensorCalibrationCell",
+    "ProcessSensorCalibrationResult",
+    "ProcessSensorCalibrationValidationError",
+    "ProcessStressWorkload",
+    "StressWorkloadProfile",
+)
+
+PROCESS_SENSOR_CALIBRATION_SERVICE_EXPORTS = (
+    "validate_process_sensor_calibration",
+)
+
 
 def test_runtime_relationship_types_are_part_of_schema_public_api() -> None:
     for name in RUNTIME_RELATIONSHIP_EXPORTS:
@@ -123,5 +144,19 @@ def test_process_sensor_types_are_part_of_both_public_apis() -> None:
     for name in PROCESS_SENSOR_EXPORTS:
         assert name in schemas.__all__
         assert getattr(schemas, name) is not None
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_process_sensor_calibration_types_are_part_of_both_public_apis() -> None:
+    for name in PROCESS_SENSOR_CALIBRATION_EXPORTS:
+        assert name in schemas.__all__
+        assert getattr(schemas, name) is not None
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_process_sensor_calibration_validator_is_part_of_ambit_public_api() -> None:
+    for name in PROCESS_SENSOR_CALIBRATION_SERVICE_EXPORTS:
         assert name in ambit.__all__
         assert getattr(ambit, name) is not None
