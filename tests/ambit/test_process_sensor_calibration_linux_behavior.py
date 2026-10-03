@@ -91,12 +91,15 @@ def calibration_cell(scope: ProcessSensorScopeMatch) -> ProcessSensorCalibration
 
 
 def run_plan(
-    run_id: str, selected: ProcessSensorCalibrationCell, repeat: int
+    run_id: str,
+    selected: ProcessSensorCalibrationCell,
+    repeat: int,
+    created_at_utc: datetime,
 ) -> RunPlan:
     return RunPlan(
         run_id=run_id,
         run_label=f"white_lion_linux_executor_{selected.scope_match.value}",
-        created_at_utc=datetime.now(timezone.utc),
+        created_at_utc=created_at_utc,
         task=ref("process-sensor-calibration-cell"),
         contract=ref("process-sensor-calibration-contract"),
         result_validator=ref("process-sensor-calibration-validator"),
@@ -178,7 +181,7 @@ def test_real_linux_executor_seals_exact_and_descendant_runs() -> None:
         run_id = f"ambit-calibration-{scope.value}-{uuid.uuid4().hex}"
         final = execute_calibration_run(
             root=retained,
-            plan=run_plan(run_id, selected, repeat),
+            plan=run_plan(run_id, selected, repeat, clock()),
             cell=selected,
             executor=executor,
             clock=clock,

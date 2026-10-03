@@ -298,3 +298,10 @@ normal systemd cgroup programs have valid IDs and types but may omit `name`. The
 parser now ignores such unnamed background objects while continuing to require valid
 IDs and strict structure and to inventory every named AMBIT object. This was a
 platform-compatibility correction, not a relaxation of AMBIT leak detection.
+
+The following rerun reached final artifact validation but was rejected because the
+test's synthetic sealing clock had been initialized just before the run plan used the
+real clock. It therefore supplied a sealing timestamp earlier than plan creation. The
+harness now uses the same strictly increasing clock for plan creation, manifest
+sealing, and outcome creation. The generic temporal invariant was preserved; no
+production validator rule was weakened.
