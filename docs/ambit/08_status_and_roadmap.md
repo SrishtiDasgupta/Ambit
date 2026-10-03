@@ -65,6 +65,8 @@ other resource dimensions, or agent behavior.
 | Calibration campaign coordinator | Yes | Yes | Portable fake-executor composition | Fail-fast immutable lifecycle |
 | Calibration campaign production run-plan boundary | Yes | Yes | Yes | Typed shared metadata; entry fixes identity, repeat, controller, and cell digest |
 | Complete functional calibration campaign | Yes | Yes | White Lion node 3 | All 36 cells clean; functional validation only |
+| Phase A screening plan and outcome | Yes | Yes | Pending | 54 endpoint runs; detected loss is retained and does not stop execution |
+| Phase A screening coordinator | Yes | Yes | Portable fake-executor composition | Stops on unqualified evidence or infrastructure failure |
 | Slurm integration | Designed at boundary | No | No | Mechanism open |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
@@ -118,6 +120,7 @@ other resource dimensions, or agent behavior.
 | Calibration campaign coordinator | [`process_sensor_calibration_campaign_run.py`](../../src/ambit/process_sensor_calibration_campaign_run.py) | `test_process_sensor_calibration_campaign_run.py` |
 | Campaign production run-plan builder | [`process_sensor_calibration_campaign_run_plan.py`](../../src/ambit/process_sensor_calibration_campaign_run_plan.py) | `test_process_sensor_calibration_campaign_run_plan.py` |
 | Complete privileged campaign composition | Existing production calibration components | `test_process_sensor_calibration_campaign_linux_behavior.py` |
+| Screening plan, outcome, and coordinator | [screening design](12_screening_campaigns.md) and corresponding `process_sensor_calibration_*` modules | `test_process_sensor_calibration_screening_*.py` |
 
 ## What the White Lion calibration caught
 

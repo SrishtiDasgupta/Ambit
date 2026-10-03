@@ -100,6 +100,7 @@ PROCESS_SENSOR_CALIBRATION_CAMPAIGN_EXPORTS = (
 
 PROCESS_SENSOR_CALIBRATION_CAMPAIGN_SERVICE_EXPORTS = (
     "build_functional_candidate_campaign",
+    "build_screening_sentinel_campaign",
     "CalibrationCampaignExecutionError",
     "CalibrationCampaignRunPlanBuilder",
     "CalibrationCampaignRunPlanConfiguration",
@@ -107,6 +108,19 @@ PROCESS_SENSOR_CALIBRATION_CAMPAIGN_SERVICE_EXPORTS = (
     "execute_calibration_campaign",
     "make_calibration_campaign_run_plan_builder",
     "validate_calibration_campaign_artifacts",
+)
+
+PROCESS_SENSOR_CALIBRATION_SCREENING_EXPORTS = (
+    "PROCESS_SENSOR_CALIBRATION_SCREENING_OUTCOME_SCHEMA_V01",
+    "CalibrationScreeningTermination",
+    "ProcessSensorCalibrationScreeningOutcome",
+    "ProcessSensorCalibrationScreeningValidationError",
+)
+
+PROCESS_SENSOR_CALIBRATION_SCREENING_SERVICE_EXPORTS = (
+    "CalibrationScreeningExecutionError",
+    "execute_calibration_screening_campaign",
+    "validate_calibration_screening_artifacts",
 )
 
 
@@ -194,5 +208,19 @@ def test_process_sensor_campaign_types_are_part_of_both_public_apis() -> None:
 
 def test_process_sensor_campaign_builder_is_part_of_ambit_public_api() -> None:
     for name in PROCESS_SENSOR_CALIBRATION_CAMPAIGN_SERVICE_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_process_sensor_screening_types_are_part_of_both_public_apis() -> None:
+    for name in PROCESS_SENSOR_CALIBRATION_SCREENING_EXPORTS:
+        assert name in schemas.__all__
+        assert getattr(schemas, name) is not None
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_process_sensor_screening_services_are_part_of_ambit_public_api() -> None:
+    for name in PROCESS_SENSOR_CALIBRATION_SCREENING_SERVICE_EXPORTS:
         assert name in ambit.__all__
         assert getattr(ambit, name) is not None

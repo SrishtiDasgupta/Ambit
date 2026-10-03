@@ -54,7 +54,11 @@ Implemented and tested:
   a portable fail-fast campaign coordinator, a digest-bound outcome index, and a
   typed production run-plan builder; and
 - one opt-in root-only White Lion test that composes those parts into the complete
-  36-run functional campaign, now verified clean across all 36 cells on White Lion.
+  36-run functional campaign, now verified clean across all 36 cells on White Lion;
+  and
+- a frozen 54-run endpoint screening plan and screening-specific coordinator that
+  records detected loss and continues, while stopping on unqualified evidence. Its
+  privileged White Lion execution is pending.
 
 Not yet implemented as a complete system:
 
@@ -112,6 +116,7 @@ Start with the [AMBIT design documentation index](docs/ambit/README.md).
 | [Sensor calibration methodology](docs/ambit/09_sensor_calibration_methodology.md) | Stress design, loss boundary, overhead measurement, and operational-parameter selection |
 | [Calibration runner and artifacts](docs/ambit/10_calibration_runner_and_artifacts.md) | Calibration schemas, immutable directory lifecycle, evidence roles, and executor boundary |
 | [Calibration campaign planning](docs/ambit/11_calibration_campaigns.md) | Predeclared matrix, immutable campaign lifecycle, production run plans, and privileged functional check |
+| [Process-sensor screening campaigns](docs/ambit/12_screening_campaigns.md) | Phase A endpoint loads, loss-as-data outcomes, stopping rules, and planned Phase B selection |
 
 Documents elsewhere under `docs/` describe earlier iterations of the project. Unless
 an active design document explicitly cites them, they are historical and must not be
@@ -131,6 +136,8 @@ src/ambit/
 ├── process_sensor_calibration_campaign_run.py
 ├── process_sensor_calibration_campaign_run_plan.py
 ├── process_sensor_calibration_campaign_validation.py
+├── process_sensor_calibration_screening_run.py
+├── process_sensor_calibration_screening_validation.py
 ├── process_sensor_calibration_linux.py
 ├── process_sensor_calibration_linux_system.py
 ├── runtime_relationship_projection.py

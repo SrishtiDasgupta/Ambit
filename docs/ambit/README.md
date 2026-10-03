@@ -20,6 +20,8 @@ to a stable section without searching through one large file.
 10. [Calibration runner and artifacts](10_calibration_runner_and_artifacts.md)
 11. [Calibration campaign planning](11_calibration_campaigns.md) — frozen matrix,
     fail-fast lifecycle, production run plans, and the privileged functional check.
+12. [Process-sensor screening campaigns](12_screening_campaigns.md) — bounded sentinel
+    loads, loss-as-data outcome semantics, and the screening execution lifecycle.
 
 ## How the documents fit together
 
@@ -36,6 +38,7 @@ flowchart TB
     M[09 Sensor calibration methodology]
     U[10 Calibration runner and artifacts]
     P[11 Calibration campaign planning]
+    L[12 Screening campaigns]
 
     O --> T --> A
     A --> E
@@ -46,7 +49,7 @@ flowchart TB
     S --> M
     C --> M
     R --> M
-    M --> U --> P
+    M --> U --> P --> L
 ```
 
 ## Status language

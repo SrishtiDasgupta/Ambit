@@ -234,6 +234,24 @@ Use three repetitions at geometrically increasing load levels to locate broadly 
 and failing regions. Screening removes obviously unsuitable combinations; it does not
 establish a final loss-free claim.
 
+D062e2 implements screening in two bounded phases. Phase A uses only the expected
+weak endpoint (64 KiB, 100 ms) and expected strong endpoint (4 MiB, 1 ms). It runs a
+sequential `N=2048` sustained check, burst levels 16/64/256/1024 with operations equal
+to burst size, and exec-heavy worker levels 4/16/64/256 with eight execs per worker,
+each repeated three times. These labels are hypotheses; the results determine whether
+they behave as expected.
+
+Phase B uses the first burst or exec-heavy load where the weak endpoint shows any
+detected loss and its immediately preceding load, then compares all 12 candidate
+settings with three repetitions. It separately runs all 12 settings on the sequential
+sustained check. If Phase A does not provide this bracket, Phase B is not generated
+and the ladder is reconsidered explicitly. See
+[screening campaigns](12_screening_campaigns.md).
+
+Detected-incomplete traces are expected measured outcomes in screening and do not
+stop the campaign. Unqualified evidence stops it. This screening-specific completion
+meaning does not weaken the all-clean functional campaign contract.
+
 ### Stage 3 — Boundary confirmation
 
 Run ten repetitions for configurations and loads around each apparent transition.
@@ -354,15 +372,17 @@ D062 proceeds test-first in narrow checkpoints:
 2. **D062b — real-sensor White Lion verified:** define and test deterministic
    stress-workload contracts, then confirm the three frozen small-case formulas
    against clean real-kernel traces before implementing the runner;
-3. **D062c — in progress:** implement a manifest-driven calibration runner;
+3. **D062c — implemented and White Lion verified:** implement a manifest-driven calibration runner;
    D062c1 froze the platform-independent records and D062c2 implemented canonical
    JSON plus the fake-executor-tested immutable assembler; D062c3a implemented the
    dedicated readiness contract; subsequent portable work froze distinct target and
    workload cgroup provenance plus sealed collector/workload diagnostic streams,
-   and implemented the pure semantic validator, while the privileged Linux executor
-   remains;
-4. **D062d:** validate loss detection using an intentionally inadequate setting;
-5. **D062e:** execute screening and boundary confirmation on White Lion;
+   and implemented the pure semantic validator and privileged Linux executor;
+4. **D062d — White Lion verified:** validate loss detection using an intentionally
+   inadequate setting;
+5. **D062e — in progress:** D062e1 completed the 36-run functional campaign;
+   D062e2 implements Phase A screening locally, with privileged White Lion execution
+   pending; boundary confirmation follows only after Phase A and Phase B analysis;
 6. **D062f:** execute selected-configuration and paired-overhead runs; and
 7. **D062g:** freeze the pilot setting and publish the derived calibration report.
 

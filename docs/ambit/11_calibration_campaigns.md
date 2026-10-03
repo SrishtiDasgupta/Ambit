@@ -257,4 +257,5 @@ coordinator, production run-plan builder, and public API boundaries. Exact curre
 test counts are recorded in the status roadmap and local recovery notes after each
 completed regression run.
 
+[Next: Process-sensor screening campaigns](12_screening_campaigns.md) ·
 [Back to documentation index](README.md)
