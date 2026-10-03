@@ -50,7 +50,8 @@ Implemented and tested:
   cgroup-v2 identity;
 - White-Lion-verified sealed exact, descendant, and deliberate-loss runs with exact
   kernel-to-userspace loss accounting; and
-- an immutable, canonical campaign plan for the 36-run functional collector matrix.
+- an immutable, canonical campaign plan for the 36-run functional collector matrix,
+  plus a portable fail-fast campaign coordinator and digest-bound outcome index.
 
 Not yet implemented as a complete system:
 
@@ -124,6 +125,8 @@ src/ambit/
 ├── graph_evidence_policy.py         # Versioned relationship-evidence policy
 ├── process_sensor_calibration_validator.py
 ├── process_sensor_calibration_campaign.py
+├── process_sensor_calibration_campaign_run.py
+├── process_sensor_calibration_campaign_validation.py
 ├── process_sensor_calibration_linux.py
 ├── process_sensor_calibration_linux_system.py
 ├── runtime_relationship_projection.py

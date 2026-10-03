@@ -32,6 +32,13 @@ from .process_sensor_calibration_validator import (
 from .process_sensor_calibration_campaign import (
     build_functional_candidate_campaign,
 )
+from .process_sensor_calibration_campaign_run import (
+    CalibrationCampaignExecutionError,
+    execute_calibration_campaign,
+)
+from .process_sensor_calibration_campaign_validation import (
+    validate_calibration_campaign_artifacts,
+)
 
 from .schemas.run_artifacts import (
     CollectionStatus,
@@ -151,9 +158,13 @@ from .schemas.process_sensor_calibration import (
     StressWorkloadProfile,
 )
 from .schemas.process_sensor_calibration_campaign import (
+    PROCESS_SENSOR_CALIBRATION_CAMPAIGN_OUTCOME_SCHEMA_V01,
     PROCESS_SENSOR_CALIBRATION_CAMPAIGN_PLAN_SCHEMA_V01,
     CalibrationCampaignEntry,
+    CalibrationCampaignRunIndexEntry,
+    CalibrationCampaignTermination,
     ProcessSensorCalibrationCampaignPlan,
+    ProcessSensorCalibrationCampaignOutcome,
     ProcessSensorCalibrationCampaignValidationError,
 )
 
@@ -203,7 +214,11 @@ __all__ = [
     "PROCESS_SENSOR_CALIBRATION_PROVENANCE_SCHEMA_V01",
     "PROCESS_SENSOR_CALIBRATION_RESULT_SCHEMA_V01",
     "PROCESS_SENSOR_CALIBRATION_CAMPAIGN_PLAN_SCHEMA_V01",
+    "PROCESS_SENSOR_CALIBRATION_CAMPAIGN_OUTCOME_SCHEMA_V01",
     "CalibrationCampaignEntry",
+    "CalibrationCampaignExecutionError",
+    "CalibrationCampaignRunIndexEntry",
+    "CalibrationCampaignTermination",
     "CalibrationProvenance",
     "CalibrationFailure",
     "CalibrationStage",
@@ -226,6 +241,7 @@ __all__ = [
     "ProcessSensorCalibrationResult",
     "ProcessSensorCalibrationValidationError",
     "ProcessSensorCalibrationCampaignPlan",
+    "ProcessSensorCalibrationCampaignOutcome",
     "ProcessSensorCalibrationCampaignValidationError",
     "ProcessStressWorkload",
     "ProcessState",
@@ -271,6 +287,8 @@ __all__ = [
     "assess_runtime_relationship",
     "build_runtime_job_graph",
     "build_functional_candidate_campaign",
+    "execute_calibration_campaign",
     "project_runtime_relationships",
     "validate_process_sensor_calibration",
+    "validate_calibration_campaign_artifacts",
 ]

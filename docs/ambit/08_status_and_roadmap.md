@@ -61,7 +61,8 @@ other resource dimensions, or agent behavior.
 | Linux calibration coordinator | Yes | Fake backend, portable subprocesses, and privileged execution | Yes | Owns subprocesses, descriptors, private files, cgroups, host facts, and BPF inventory |
 | Affinity and cgroup-ID helpers | Yes | Yes | White Lion node 3 | Strict build plus affinity-before-exec and cgroup-v2 identity runtime checks passed |
 | Dedicated collector readiness channel | Yes | Local C contract | Yes | Replaces stdout control message |
-| Calibration campaign plan | Yes | Yes | Not platform-dependent | Fixed 36-cell functional matrix; campaign executor remains planned |
+| Calibration campaign plan and outcome | Yes | Yes | Not platform-dependent | Fixed 36-cell functional matrix and digest-bound result index |
+| Calibration campaign coordinator | Yes | Yes | Portable fake-executor composition | Fail-fast immutable lifecycle; production run-plan builder and White Lion execution remain |
 | Slurm integration | Designed at boundary | No | No | Mechanism open |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
@@ -111,6 +112,8 @@ other resource dimensions, or agent behavior.
 | Linux calibration helpers | `calibration_launch_v01.c`, `calibration_cgroup_id_v01.c` | `test_process_sensor_calibration_linux_helpers.py` |
 | Concrete Linux calibration backend | [`process_sensor_calibration_linux_system.py`](../../src/ambit/process_sensor_calibration_linux_system.py) | `test_process_sensor_calibration_linux_system.py`, `test_process_sensor_calibration_linux_behavior.py` |
 | Calibration campaign plan | [campaign builder](../../src/ambit/process_sensor_calibration_campaign.py), [campaign schema](../../src/ambit/schemas/process_sensor_calibration_campaign.py) | `test_process_sensor_calibration_campaign.py` |
+| Calibration campaign outcome and validation | [campaign schema](../../src/ambit/schemas/process_sensor_calibration_campaign.py), [campaign validation](../../src/ambit/process_sensor_calibration_campaign_validation.py) | `test_process_sensor_calibration_campaign_outcome.py` |
+| Calibration campaign coordinator | [`process_sensor_calibration_campaign_run.py`](../../src/ambit/process_sensor_calibration_campaign_run.py) | `test_process_sensor_calibration_campaign_run.py` |
 
 ## What the White Lion calibration caught
 

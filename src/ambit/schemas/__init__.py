@@ -118,9 +118,13 @@ from .process_sensor_calibration import (
     StressWorkloadProfile,
 )
 from .process_sensor_calibration_campaign import (
+    PROCESS_SENSOR_CALIBRATION_CAMPAIGN_OUTCOME_SCHEMA_V01,
     PROCESS_SENSOR_CALIBRATION_CAMPAIGN_PLAN_SCHEMA_V01,
     CalibrationCampaignEntry,
+    CalibrationCampaignRunIndexEntry,
+    CalibrationCampaignTermination,
     ProcessSensorCalibrationCampaignPlan,
+    ProcessSensorCalibrationCampaignOutcome,
     ProcessSensorCalibrationCampaignValidationError,
 )
 
@@ -166,7 +170,10 @@ __all__ = [
     "PROCESS_SENSOR_CALIBRATION_PROVENANCE_SCHEMA_V01",
     "PROCESS_SENSOR_CALIBRATION_RESULT_SCHEMA_V01",
     "PROCESS_SENSOR_CALIBRATION_CAMPAIGN_PLAN_SCHEMA_V01",
+    "PROCESS_SENSOR_CALIBRATION_CAMPAIGN_OUTCOME_SCHEMA_V01",
     "CalibrationCampaignEntry",
+    "CalibrationCampaignRunIndexEntry",
+    "CalibrationCampaignTermination",
     "CalibrationProvenance",
     "CalibrationFailure",
     "CalibrationStage",
@@ -189,6 +196,7 @@ __all__ = [
     "ProcessSensorCalibrationResult",
     "ProcessSensorCalibrationValidationError",
     "ProcessSensorCalibrationCampaignPlan",
+    "ProcessSensorCalibrationCampaignOutcome",
     "ProcessSensorCalibrationCampaignValidationError",
     "ProcessStressWorkload",
     "ProcessState",

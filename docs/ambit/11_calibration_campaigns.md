@@ -15,26 +15,26 @@ A campaign plan prevents an experimenter from assembling a favorable matrix afte
 seeing results. It fixes the ordered cells, run identities, and repetition numbers
 before privileged execution begins.
 
-The implemented D062e1a checkpoint builds and stores plans only. It does not execute
-runs, select collector settings, aggregate results, resume interrupted campaigns, or
-make performance claims. Those behaviors require separately agreed tests.
+The implemented D062e1a checkpoint builds and stores plans. D062e1b adds the portable
+fail-fast coordinator and final outcome/index. These components do not select
+collector settings, resume interrupted campaigns, or make performance claims. Real
+White Lion campaign execution and its production run-plan configuration remain
+separate checkpoints.
 
 ```mermaid
 flowchart LR
     M[Agreed methodology]
     B[Pure campaign builder]
     P[Immutable campaign-plan.json]
-    X[Campaign executor<br/>planned]
+    X[Portable campaign executor]
     R[Immutable sealed run directories]
-    O[Campaign outcome/index<br/>planned]
+    O[Immutable campaign outcome/index]
 
     M --> B --> P
     P --> X
     X --> R
     R --> O
 
-    classDef planned stroke-dasharray: 5 5;
-    class X,O planned;
 ```
 
 ## D062e1 functional candidate matrix
@@ -109,7 +109,25 @@ The canonical JSON decoder rejects missing and unknown fields. Publication uses 
 temporary file plus a no-overwrite hard link, matching AMBIT's immutable evidence
 rule. The plan digest covers the exact canonical bytes, including the nested cells.
 
-## Planned execution boundary
+## Campaign outcome and index
+
+A final `campaign-outcome.json` records:
+
+- the campaign ID and exact campaign-plan digest;
+- a UTC completion time;
+- `completed` or `stopped-non-clean` termination;
+- planned, attempted, and clean-run counts;
+- the stopping run ID when applicable; and
+- one ordered entry per attempted run with its ordinal, run ID, relative path, trace
+  disposition, run-outcome digest, and calibration-validation digest.
+
+The outcome schema enforces complete accounting. A completed campaign contains every
+planned run and all are clean. A stopped campaign contains a clean prefix followed by
+exactly its first non-clean run. Cross-artifact validation checks the campaign ID,
+plan digest, timestamps, planned count, and indexed run prefix against the frozen
+plan.
+
+## Execution boundary
 
 Execution is deliberately separate from plan construction:
 
@@ -124,11 +142,18 @@ stateDiagram-v2
     Stopped --> [*]
 ```
 
-The agreed fail-fast rule is that the functional campaign stops on its first
-non-clean result or infrastructure error. It retains every completed or partial run.
-A correction uses a new campaign ID rather than editing the old plan or overwriting
-evidence. The precise outcome/index schema and exception behavior remain the next
-test-first checkpoint.
+The portable coordinator creates `<campaign-id>.partial`, writes the plan before it
+asks for any run plan or starts any run, and delegates each entry to the existing
+per-run assembler. Clean runs advance in frozen order. The first sealed non-clean run
+causes a truthful stopped outcome and final campaign publication. An unexpected
+exception is re-raised and leaves the partial campaign, any earlier sealed runs, and
+the current partial run untouched; it never creates a misleading final outcome.
+
+Existing partial or final campaign directories are rejected. The v0.1 design has no
+resume operation. A correction uses a new campaign ID rather than editing the old
+plan or overwriting evidence. The injected run-plan builder must preserve each
+entry's run ID and repetition, while the existing per-run assembler verifies the
+cell digest and remaining run-plan invariants.
 
 ## Implementation traceability
 
@@ -137,10 +162,14 @@ test-first checkpoint.
 | Campaign records | `src/ambit/schemas/process_sensor_calibration_campaign.py` | `test_process_sensor_calibration_campaign.py` |
 | Fixed functional matrix | `src/ambit/process_sensor_calibration_campaign.py` | `test_process_sensor_calibration_campaign.py` |
 | Canonical plan storage | `src/ambit/storage/json_process_sensor_calibration_campaign.py` | `test_process_sensor_calibration_campaign.py` |
+| Campaign outcome/index | `src/ambit/schemas/process_sensor_calibration_campaign.py`, `src/ambit/storage/json_process_sensor_calibration_campaign.py` | `test_process_sensor_calibration_campaign_outcome.py` |
+| Cross-artifact validation | `src/ambit/process_sensor_calibration_campaign_validation.py` | `test_process_sensor_calibration_campaign_outcome.py` |
+| Fail-fast coordinator | `src/ambit/process_sensor_calibration_campaign_run.py` | `test_process_sensor_calibration_campaign_run.py` |
 | Public API | `src/ambit/__init__.py`, `src/ambit/schemas/__init__.py` | `test_public_api.py` |
 
-The first implementation followed two visible red checkpoints: the absent campaign
-module and the absent schema-package exports. Focused tests report 29 passes; the full
-supported AMBIT suite reports 782 passes and 18 expected platform/privilege skips.
+The implementation preserved separate red checkpoints for the absent plan, outcome,
+coordinator, and public API boundaries. Focused campaign/public tests report 49
+passes; the full supported AMBIT suite reports 802 passes and 18 expected
+platform/privilege skips.
 
 [Back to documentation index](README.md)

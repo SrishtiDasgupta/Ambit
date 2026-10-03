@@ -89,13 +89,20 @@ PROCESS_SENSOR_CALIBRATION_SERVICE_EXPORTS = (
 
 PROCESS_SENSOR_CALIBRATION_CAMPAIGN_EXPORTS = (
     "PROCESS_SENSOR_CALIBRATION_CAMPAIGN_PLAN_SCHEMA_V01",
+    "PROCESS_SENSOR_CALIBRATION_CAMPAIGN_OUTCOME_SCHEMA_V01",
     "CalibrationCampaignEntry",
+    "CalibrationCampaignRunIndexEntry",
+    "CalibrationCampaignTermination",
     "ProcessSensorCalibrationCampaignPlan",
+    "ProcessSensorCalibrationCampaignOutcome",
     "ProcessSensorCalibrationCampaignValidationError",
 )
 
 PROCESS_SENSOR_CALIBRATION_CAMPAIGN_SERVICE_EXPORTS = (
     "build_functional_candidate_campaign",
+    "CalibrationCampaignExecutionError",
+    "execute_calibration_campaign",
+    "validate_calibration_campaign_artifacts",
 )
 
 
