@@ -23,6 +23,8 @@ to a stable section without searching through one large file.
 12. [Process-sensor screening campaigns](12_screening_campaigns.md) — bounded sentinel
     loads, loss-as-data outcome semantics, screening execution, and source-bound
     per-run/grouped analysis.
+13. [Process-sensor boundary campaigns](13_boundary_campaigns.md) — source-bound
+    Phase B selection, the frozen 180-run matrix, and deterministic order rotation.
 
 ## How the documents fit together
 
@@ -40,6 +42,7 @@ flowchart TB
     U[10 Calibration runner and artifacts]
     P[11 Calibration campaign planning]
     L[12 Screening campaigns]
+    B[13 Boundary campaigns]
 
     O --> T --> A
     A --> E
@@ -50,7 +53,7 @@ flowchart TB
     S --> M
     C --> M
     R --> M
-    M --> U --> P --> L
+    M --> U --> P --> L --> B
 ```
 
 ## Status language

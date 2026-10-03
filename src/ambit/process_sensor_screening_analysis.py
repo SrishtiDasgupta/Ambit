@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import tempfile
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -37,6 +38,7 @@ from .storage.jsonl_process_sensor_records import decode_process_sensor_record_l
 PROCESS_SENSOR_SCREENING_ANALYSIS_SCHEMA_V01 = (
     "ambit.process-sensor-screening-analysis/v0.1"
 )
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 class ProcessSensorScreeningAnalysisError(ValueError):
@@ -310,6 +312,325 @@ def _json_value(value: Any) -> Any:
     if isinstance(value, dict):
         return {key: _json_value(item) for key, item in value.items()}
     return value
+
+
+def _object(value: object, fields: set[str], context: str) -> Mapping[str, Any]:
+    if not isinstance(value, Mapping) or set(value) != fields:
+        raise ProcessSensorScreeningAnalysisError(
+            f"{context} contains missing or unknown fields"
+        )
+    return value
+
+
+def _integer(value: object, field: str, *, minimum: int = 0) -> int:
+    if not isinstance(value, int) or isinstance(value, bool) or value < minimum:
+        raise ProcessSensorScreeningAnalysisError(
+            f"{field} must be an integer >= {minimum}"
+        )
+    return value
+
+
+def _optional_integer(value: object, field: str) -> int | None:
+    return None if value is None else _integer(value, field)
+
+
+def _text(value: object, field: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise ProcessSensorScreeningAnalysisError(f"{field} must be non-empty text")
+    return value
+
+
+def _counts(value: object, context: str) -> ProcessEventCounts:
+    data = _object(value, {"fork", "exec", "exit"}, context)
+    return ProcessEventCounts(
+        fork=_integer(data["fork"], f"{context}.fork"),
+        exec=_integer(data["exec"], f"{context}.exec"),
+        exit=_integer(data["exit"], f"{context}.exit"),
+    )
+
+
+def _peaks(value: object, context: str) -> PeakEventCounts:
+    data = _object(
+        value,
+        {
+            "one_millisecond",
+            "ten_milliseconds",
+            "one_hundred_milliseconds",
+        },
+        context,
+    )
+    return PeakEventCounts(
+        one_millisecond=_integer(
+            data["one_millisecond"], f"{context}.one_millisecond"
+        ),
+        ten_milliseconds=_integer(
+            data["ten_milliseconds"], f"{context}.ten_milliseconds"
+        ),
+        one_hundred_milliseconds=_integer(
+            data["one_hundred_milliseconds"],
+            f"{context}.one_hundred_milliseconds",
+        ),
+    )
+
+
+_RUN_FIELDS = {
+    "ordinal",
+    "run_id",
+    "experimental_repeat",
+    "cell_id",
+    "profile",
+    "operation_count",
+    "burst_size",
+    "worker_count",
+    "execs_per_worker",
+    "ring_capacity_bytes",
+    "drain_interval_microseconds",
+    "trace_disposition",
+    "workload_completed",
+    "workload_duration_nanoseconds",
+    "expected_events",
+    "observed_events",
+    "event_span_nanoseconds",
+    "peak_event_counts",
+    "failures",
+    "health_status",
+    "health_error_code",
+    "kernel_events_observed",
+    "ring_events_submitted",
+    "ring_reservation_failures",
+    "userspace_events_received",
+    "abi_records_rejected",
+    "events_written",
+    "userspace_write_failures",
+}
+
+
+def _run_row(value: object) -> ProcessSensorScreeningRunRow:
+    data = _object(value, _RUN_FIELDS, "run row")
+    failures = data["failures"]
+    if not isinstance(failures, list):
+        raise ProcessSensorScreeningAnalysisError("failures must be an array")
+    if not isinstance(data["workload_completed"], bool):
+        raise ProcessSensorScreeningAnalysisError(
+            "workload_completed must be boolean"
+        )
+    error_code = data["health_error_code"]
+    if error_code is not None and not isinstance(error_code, str):
+        raise ProcessSensorScreeningAnalysisError(
+            "health_error_code must be text or null"
+        )
+    try:
+        observed = (
+            None
+            if data["observed_events"] is None
+            else _counts(data["observed_events"], "observed_events")
+        )
+        peaks = (
+            None
+            if data["peak_event_counts"] is None
+            else _peaks(data["peak_event_counts"], "peak_event_counts")
+        )
+        return ProcessSensorScreeningRunRow(
+            ordinal=_integer(data["ordinal"], "ordinal", minimum=1),
+            run_id=_text(data["run_id"], "run_id"),
+            experimental_repeat=_integer(
+                data["experimental_repeat"], "experimental_repeat", minimum=1
+            ),
+            cell_id=_text(data["cell_id"], "cell_id"),
+            profile=StressWorkloadProfile(data["profile"]),
+            operation_count=_optional_integer(
+                data["operation_count"], "operation_count"
+            ),
+            burst_size=_optional_integer(data["burst_size"], "burst_size"),
+            worker_count=_optional_integer(data["worker_count"], "worker_count"),
+            execs_per_worker=_optional_integer(
+                data["execs_per_worker"], "execs_per_worker"
+            ),
+            ring_capacity_bytes=_integer(
+                data["ring_capacity_bytes"], "ring_capacity_bytes", minimum=1
+            ),
+            drain_interval_microseconds=_integer(
+                data["drain_interval_microseconds"],
+                "drain_interval_microseconds",
+                minimum=1,
+            ),
+            trace_disposition=CalibrationTraceDisposition(
+                data["trace_disposition"]
+            ),
+            workload_completed=data["workload_completed"],
+            workload_duration_nanoseconds=_integer(
+                data["workload_duration_nanoseconds"],
+                "workload_duration_nanoseconds",
+            ),
+            expected_events=_counts(data["expected_events"], "expected_events"),
+            observed_events=observed,
+            event_span_nanoseconds=_optional_integer(
+                data["event_span_nanoseconds"], "event_span_nanoseconds"
+            ),
+            peak_event_counts=peaks,
+            failures=tuple(CalibrationFailure(item) for item in failures),
+            health_status=ProcessSensorStatus(data["health_status"]),
+            health_error_code=error_code,
+            kernel_events_observed=_integer(
+                data["kernel_events_observed"], "kernel_events_observed"
+            ),
+            ring_events_submitted=_integer(
+                data["ring_events_submitted"], "ring_events_submitted"
+            ),
+            ring_reservation_failures=_integer(
+                data["ring_reservation_failures"], "ring_reservation_failures"
+            ),
+            userspace_events_received=_integer(
+                data["userspace_events_received"], "userspace_events_received"
+            ),
+            abi_records_rejected=_integer(
+                data["abi_records_rejected"], "abi_records_rejected"
+            ),
+            events_written=_integer(data["events_written"], "events_written"),
+            userspace_write_failures=_integer(
+                data["userspace_write_failures"], "userspace_write_failures"
+            ),
+        )
+    except (TypeError, ValueError) as exc:
+        if isinstance(exc, ProcessSensorScreeningAnalysisError):
+            raise
+        raise ProcessSensorScreeningAnalysisError("invalid run row") from exc
+
+
+_GROUP_FIELDS = {
+    "profile",
+    "operation_count",
+    "burst_size",
+    "worker_count",
+    "execs_per_worker",
+    "ring_capacity_bytes",
+    "drain_interval_microseconds",
+    "run_ordinals",
+    "experimental_repeats",
+    "trace_dispositions",
+    "ring_reservation_failures",
+    "workload_durations_nanoseconds",
+    "peak_event_counts",
+}
+
+
+def _integer_tuple(value: object, field: str, *, minimum: int = 0) -> tuple[int, ...]:
+    if not isinstance(value, list):
+        raise ProcessSensorScreeningAnalysisError(f"{field} must be an array")
+    return tuple(_integer(item, field, minimum=minimum) for item in value)
+
+
+def _group_row(value: object) -> ProcessSensorScreeningGroup:
+    data = _object(value, _GROUP_FIELDS, "group row")
+    dispositions = data["trace_dispositions"]
+    peak_values = data["peak_event_counts"]
+    if not isinstance(dispositions, list) or not isinstance(peak_values, list):
+        raise ProcessSensorScreeningAnalysisError(
+            "group dispositions and peaks must be arrays"
+        )
+    try:
+        return ProcessSensorScreeningGroup(
+            profile=StressWorkloadProfile(data["profile"]),
+            operation_count=_optional_integer(
+                data["operation_count"], "operation_count"
+            ),
+            burst_size=_optional_integer(data["burst_size"], "burst_size"),
+            worker_count=_optional_integer(data["worker_count"], "worker_count"),
+            execs_per_worker=_optional_integer(
+                data["execs_per_worker"], "execs_per_worker"
+            ),
+            ring_capacity_bytes=_integer(
+                data["ring_capacity_bytes"], "ring_capacity_bytes", minimum=1
+            ),
+            drain_interval_microseconds=_integer(
+                data["drain_interval_microseconds"],
+                "drain_interval_microseconds",
+                minimum=1,
+            ),
+            run_ordinals=_integer_tuple(
+                data["run_ordinals"], "run_ordinals", minimum=1
+            ),
+            experimental_repeats=_integer_tuple(
+                data["experimental_repeats"],
+                "experimental_repeats",
+                minimum=1,
+            ),
+            trace_dispositions=tuple(
+                CalibrationTraceDisposition(item) for item in dispositions
+            ),
+            ring_reservation_failures=_integer_tuple(
+                data["ring_reservation_failures"], "ring_reservation_failures"
+            ),
+            workload_durations_nanoseconds=_integer_tuple(
+                data["workload_durations_nanoseconds"],
+                "workload_durations_nanoseconds",
+            ),
+            peak_event_counts=tuple(
+                None if item is None else _peaks(item, "peak_event_counts")
+                for item in peak_values
+            ),
+        )
+    except (TypeError, ValueError) as exc:
+        if isinstance(exc, ProcessSensorScreeningAnalysisError):
+            raise
+        raise ProcessSensorScreeningAnalysisError("invalid group row") from exc
+
+
+def read_process_screening_analysis(
+    path: Path,
+) -> ProcessSensorScreeningAnalysisReport:
+    """Read and cross-check one exact canonical screening analysis report."""
+
+    try:
+        value = json.loads(Path(path).read_text(encoding="utf-8"))
+        data = _object(
+            value,
+            {
+                "schema_version",
+                "campaign_id",
+                "campaign_plan_sha256",
+                "screening_outcome_sha256",
+                "runs",
+                "groups",
+            },
+            "screening analysis",
+        )
+        if data["schema_version"] != PROCESS_SENSOR_SCREENING_ANALYSIS_SCHEMA_V01:
+            raise ProcessSensorScreeningAnalysisError(
+                "unsupported screening analysis schema"
+            )
+        for field in ("campaign_plan_sha256", "screening_outcome_sha256"):
+            if not isinstance(data[field], str) or not _SHA256_RE.fullmatch(data[field]):
+                raise ProcessSensorScreeningAnalysisError(
+                    f"{field} must be a lowercase SHA-256 digest"
+                )
+        if not isinstance(data["runs"], list) or not isinstance(data["groups"], list):
+            raise ProcessSensorScreeningAnalysisError(
+                "runs and groups must be arrays"
+            )
+        runs = tuple(_run_row(item) for item in data["runs"])
+        groups = tuple(_group_row(item) for item in data["groups"])
+    except ProcessSensorScreeningAnalysisError:
+        raise
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError) as exc:
+        raise ProcessSensorScreeningAnalysisError(
+            f"invalid screening analysis JSON in {path}"
+        ) from exc
+    if tuple(item.ordinal for item in runs) != tuple(range(1, len(runs) + 1)):
+        raise ProcessSensorScreeningAnalysisError(
+            "run ordinals must be contiguous from one"
+        )
+    if _group(runs) != groups:
+        raise ProcessSensorScreeningAnalysisError(
+            "grouped measurements do not match the individual runs"
+        )
+    return ProcessSensorScreeningAnalysisReport(
+        campaign_id=_text(data["campaign_id"], "campaign_id"),
+        campaign_plan_sha256=data["campaign_plan_sha256"],
+        screening_outcome_sha256=data["screening_outcome_sha256"],
+        runs=runs,
+        groups=groups,
+    )
 
 
 def write_process_screening_analysis(

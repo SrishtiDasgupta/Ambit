@@ -209,4 +209,5 @@ sealed runs and 54 validation reports with no partial directory. These aggregate
 counts do not determine Phase B; the new analyzer must first expose their per-load,
 per-endpoint, per-repetition structure.
 
+[Next: Boundary campaigns](13_boundary_campaigns.md) ·
 [Back to documentation index](README.md)

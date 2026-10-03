@@ -62,7 +62,9 @@ Implemented and tested:
   unqualified runs; and
 - a read-only, digest-bound screening analyzer that preserves every run and every
   repetition in per-run and grouped views without averaging, outlier deletion, or
-  automatic Phase B selection.
+  automatic Phase B selection; and
+- a source-bound Phase B selector and frozen 180-run boundary-plan builder, verified
+  against the preserved White Lion Phase A report but not yet executed.
 
 Not yet implemented as a complete system:
 
@@ -121,6 +123,7 @@ Start with the [AMBIT design documentation index](docs/ambit/README.md).
 | [Calibration runner and artifacts](docs/ambit/10_calibration_runner_and_artifacts.md) | Calibration schemas, immutable directory lifecycle, evidence roles, and executor boundary |
 | [Calibration campaign planning](docs/ambit/11_calibration_campaigns.md) | Predeclared matrix, immutable campaign lifecycle, production run plans, and privileged functional check |
 | [Process-sensor screening campaigns](docs/ambit/12_screening_campaigns.md) | Phase A endpoint loads, loss-as-data outcomes, stopping rules, and planned Phase B selection |
+| [Process-sensor boundary campaigns](docs/ambit/13_boundary_campaigns.md) | Source-bound Phase B selection, 180-run matrix, and frozen order rotation |
 
 Documents elsewhere under `docs/` describe earlier iterations of the project. Unless
 an active design document explicitly cites them, they are historical and must not be
@@ -145,6 +148,8 @@ src/ambit/
 ├── campaign_analysis.py
 ├── process_sensor_screening_analysis.py
 ├── process_sensor_screening_analysis_cli.py
+├── process_sensor_boundary_campaign.py
+├── process_sensor_boundary_campaign_cli.py
 ├── process_sensor_calibration_linux.py
 ├── process_sensor_calibration_linux_system.py
 ├── runtime_relationship_projection.py

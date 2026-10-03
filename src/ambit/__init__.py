@@ -67,7 +67,13 @@ from .process_sensor_screening_analysis import (
     ProcessSensorScreeningGroup,
     ProcessSensorScreeningRunRow,
     analyze_process_screening_campaign,
+    read_process_screening_analysis,
     write_process_screening_analysis,
+)
+from .process_sensor_boundary_campaign import (
+    ProcessSensorBoundaryCampaignDesign,
+    ProcessSensorBoundaryCampaignError,
+    build_process_sensor_boundary_campaign,
 )
 
 from .schemas.run_artifacts import (
@@ -203,6 +209,12 @@ from .schemas.process_sensor_calibration_screening import (
     ProcessSensorCalibrationScreeningOutcome,
     ProcessSensorCalibrationScreeningValidationError,
 )
+from .schemas.process_sensor_boundary import (
+    PROCESS_SENSOR_BOUNDARY_SELECTION_POLICY_V01,
+    PROCESS_SENSOR_BOUNDARY_SELECTION_SCHEMA_V01,
+    ProcessSensorBoundarySelection,
+    ProcessSensorBoundarySelectionValidationError,
+)
 
 __all__ = [
     "CampaignAnalysisError",
@@ -285,6 +297,8 @@ __all__ = [
     "ProcessSensorCalibrationCampaignValidationError",
     "PROCESS_SENSOR_CALIBRATION_SCREENING_OUTCOME_SCHEMA_V01",
     "PROCESS_SENSOR_SCREENING_ANALYSIS_SCHEMA_V01",
+    "PROCESS_SENSOR_BOUNDARY_SELECTION_POLICY_V01",
+    "PROCESS_SENSOR_BOUNDARY_SELECTION_SCHEMA_V01",
     "CalibrationScreeningTermination",
     "CalibrationScreeningExecutionError",
     "ProcessSensorCalibrationScreeningOutcome",
@@ -293,6 +307,10 @@ __all__ = [
     "ProcessSensorScreeningAnalysisReport",
     "ProcessSensorScreeningGroup",
     "ProcessSensorScreeningRunRow",
+    "ProcessSensorBoundaryCampaignDesign",
+    "ProcessSensorBoundaryCampaignError",
+    "ProcessSensorBoundarySelection",
+    "ProcessSensorBoundarySelectionValidationError",
     "ProcessStressWorkload",
     "ProcessState",
     "PILOT_GRAPH_EVIDENCE_POLICY_V01",
@@ -337,11 +355,13 @@ __all__ = [
     "resolve_terminal_binding",
     "resolve_campaign_run_artifacts",
     "resolve_record_evidence",
+    "read_process_screening_analysis",
     "assess_runtime_relationship",
     "analyze_process_screening_campaign",
     "build_runtime_job_graph",
     "build_functional_candidate_campaign",
     "build_screening_sentinel_campaign",
+    "build_process_sensor_boundary_campaign",
     "execute_calibration_campaign",
     "execute_calibration_screening_campaign",
     "make_calibration_campaign_run_plan_builder",

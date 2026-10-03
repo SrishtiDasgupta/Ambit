@@ -13,6 +13,7 @@ from src.ambit.process_sensor_calibration_campaign import (
 from src.ambit.process_sensor_screening_analysis import (
     ProcessSensorScreeningAnalysisError,
     analyze_process_screening_campaign,
+    read_process_screening_analysis,
     write_process_screening_analysis,
 )
 from src.ambit.process_sensor_screening_analysis_cli import main
@@ -208,8 +209,21 @@ def test_analysis_output_is_canonical_no_overwrite_and_source_bound(
     assert len(payload["runs"]) == 6
     assert len(payload["groups"]) == 2
     assert destination.read_bytes().endswith(b"\n")
+    assert read_process_screening_analysis(destination) == report
     with pytest.raises(FileExistsError):
         write_process_screening_analysis(destination, report)
+
+
+def test_analysis_reader_rejects_unknown_fields(tmp_path: Path) -> None:
+    report = analyze_process_screening_campaign(make_campaign(tmp_path))
+    destination = tmp_path / "screening-analysis.json"
+    write_process_screening_analysis(destination, report)
+    value = json.loads(destination.read_text(encoding="utf-8"))
+    value["not_in_v01"] = True
+    destination.write_text(json.dumps(value) + "\n", encoding="utf-8")
+
+    with pytest.raises(ProcessSensorScreeningAnalysisError):
+        read_process_screening_analysis(destination)
 
 
 def test_analysis_rejects_tampered_raw_health(tmp_path: Path) -> None:

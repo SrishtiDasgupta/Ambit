@@ -137,7 +137,21 @@ PROCESS_SENSOR_SCREENING_ANALYSIS_EXPORTS = (
     "ProcessSensorScreeningGroup",
     "ProcessSensorScreeningRunRow",
     "analyze_process_screening_campaign",
+    "read_process_screening_analysis",
     "write_process_screening_analysis",
+)
+
+PROCESS_SENSOR_BOUNDARY_EXPORTS = (
+    "PROCESS_SENSOR_BOUNDARY_SELECTION_POLICY_V01",
+    "PROCESS_SENSOR_BOUNDARY_SELECTION_SCHEMA_V01",
+    "ProcessSensorBoundarySelection",
+    "ProcessSensorBoundarySelectionValidationError",
+)
+
+PROCESS_SENSOR_BOUNDARY_SERVICE_EXPORTS = (
+    "ProcessSensorBoundaryCampaignDesign",
+    "ProcessSensorBoundaryCampaignError",
+    "build_process_sensor_boundary_campaign",
 )
 
 
@@ -251,5 +265,19 @@ def test_campaign_analysis_is_part_of_ambit_public_api() -> None:
 
 def test_process_sensor_screening_analysis_is_part_of_ambit_public_api() -> None:
     for name in PROCESS_SENSOR_SCREENING_ANALYSIS_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_process_sensor_boundary_types_are_part_of_both_public_apis() -> None:
+    for name in PROCESS_SENSOR_BOUNDARY_EXPORTS:
+        assert name in schemas.__all__
+        assert getattr(schemas, name) is not None
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_process_sensor_boundary_services_are_part_of_ambit_public_api() -> None:
+    for name in PROCESS_SENSOR_BOUNDARY_SERVICE_EXPORTS:
         assert name in ambit.__all__
         assert getattr(ambit, name) is not None
