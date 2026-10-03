@@ -278,14 +278,15 @@ Implemented and locally tested:
 
 Not yet implemented:
 
-- White Lion verification of the frozen exact/descendant end-to-end executor test;
+- real-platform detection of trace loss under an intentionally inadequate collector
+  setting;
 - crash-durability testing of the directory rename itself.
 
-The current checkpoint is D062c3. The real backend is implemented and has passed a
-portable subprocess integration using harmless fake executables. Its opt-in test
+Checkpoint D062c3 is complete. The real backend passed both a portable subprocess
+integration using harmless fake executables and the opt-in White Lion test. That test
 freezes two real sealed runs—exact and descendant—through the production collector,
-helpers, semantic validator, assembler, cleanup, and BPF-inventory audit. Those runs
-must now pass unchanged on White Lion before screening begins.
+helpers, semantic validator, assembler, cleanup, and BPF-inventory audit. The next
+checkpoint is D062d loss detection; screening must not begin before it passes.
 
 The two helper contracts compiled with warnings-as-errors and passed unchanged on
 `white-lion-node3`: the launcher verified singleton affinity before executing
@@ -305,3 +306,29 @@ real clock. It therefore supplied a sealing timestamp earlier than plan creation
 harness now uses the same strictly increasing clock for plan creation, manifest
 sealing, and outcome creation. The generic temporal invariant was preserved; no
 production validator rule was weakened.
+
+### White Lion end-to-end result
+
+After the timestamp correction, the unchanged privileged test passed on
+`white-lion-node3` on 2026-10-03. It published two immutable, root-owned, mode-0600
+runs below `/var/tmp/ambit-linux-executor-mz4lwua9`:
+
+| Scope | Cgroup relation | Fork / exec / exit | Total | Span | Peaks at 1 / 10 / 100 ms | Result |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| exact | target ID = workload ID = 17786 | 3 / 3 / 4 | 10 | 4,274,738 ns | 3 / 10 / 10 | clean |
+| target and descendants | workload ID 17884 is the `worker` child of target ID 17835 | 3 / 3 / 4 | 10 | 4,185,470 ns | 3 / 10 / 10 | clean |
+
+Both outcomes report controller completion, task result `pass`, trace quality `pass`,
+no semantic failures, and workload completion. The collector and workload were
+pinned to distinct verified CPUs 1 and 0. Both runs used the same measured collector,
+BPF object, workload, kernel release, kernel BTF digest, and boot identity. The
+post-run checks also established that the temporary target cgroups were removed and
+that the named AMBIT BPF inventory returned to its starting state.
+
+The collector diagnostic contains libbpf's
+`bpf_create_map_xattr(...): ... Retrying without BTF` message in both runs. The
+fallback succeeded and neither trace reported loss or validation failure. It is
+therefore retained as a platform diagnostic, not silently discarded and not treated
+as evidence loss. The next agreed checkpoint is D062d: demonstrate real-platform
+loss detection using an intentionally inadequate collector setting before beginning
+the screening matrix or Slurm integration.
