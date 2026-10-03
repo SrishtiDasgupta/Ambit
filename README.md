@@ -51,7 +51,10 @@ Implemented and tested:
 - White-Lion-verified sealed exact, descendant, and deliberate-loss runs with exact
   kernel-to-userspace loss accounting; and
 - an immutable, canonical campaign plan for the 36-run functional collector matrix,
-  plus a portable fail-fast campaign coordinator and digest-bound outcome index.
+  a portable fail-fast campaign coordinator, a digest-bound outcome index, and a
+  typed production run-plan builder; and
+- one opt-in root-only White Lion test that composes those parts into the complete
+  36-run functional campaign. Cluster verification is still pending.
 
 Not yet implemented as a complete system:
 
@@ -108,7 +111,7 @@ Start with the [AMBIT design documentation index](docs/ambit/README.md).
 | [Status and roadmap](docs/ambit/08_status_and_roadmap.md) | Traceability, verified checkpoint, next increments, open decisions, and invariants |
 | [Sensor calibration methodology](docs/ambit/09_sensor_calibration_methodology.md) | Stress design, loss boundary, overhead measurement, and operational-parameter selection |
 | [Calibration runner and artifacts](docs/ambit/10_calibration_runner_and_artifacts.md) | Calibration schemas, immutable directory lifecycle, evidence roles, and executor boundary |
-| [Calibration campaign planning](docs/ambit/11_calibration_campaigns.md) | Predeclared candidate matrices, immutable campaign plans, ordering, and planned execution boundary |
+| [Calibration campaign planning](docs/ambit/11_calibration_campaigns.md) | Predeclared matrix, immutable campaign lifecycle, production run plans, and privileged functional check |
 
 Documents elsewhere under `docs/` describe earlier iterations of the project. Unless
 an active design document explicitly cites them, they are historical and must not be
@@ -126,6 +129,7 @@ src/ambit/
 ├── process_sensor_calibration_validator.py
 ├── process_sensor_calibration_campaign.py
 ├── process_sensor_calibration_campaign_run.py
+├── process_sensor_calibration_campaign_run_plan.py
 ├── process_sensor_calibration_campaign_validation.py
 ├── process_sensor_calibration_linux.py
 ├── process_sensor_calibration_linux_system.py

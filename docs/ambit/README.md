@@ -18,7 +18,8 @@ to a stable section without searching through one large file.
 8. [Implementation status and roadmap](08_status_and_roadmap.md)
 9. [Sensor calibration methodology](09_sensor_calibration_methodology.md)
 10. [Calibration runner and artifacts](10_calibration_runner_and_artifacts.md)
-11. [Calibration campaign planning](11_calibration_campaigns.md)
+11. [Calibration campaign planning](11_calibration_campaigns.md) — frozen matrix,
+    fail-fast lifecycle, production run plans, and the privileged functional check.
 
 ## How the documents fit together
 

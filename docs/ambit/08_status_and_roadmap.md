@@ -62,7 +62,9 @@ other resource dimensions, or agent behavior.
 | Affinity and cgroup-ID helpers | Yes | Yes | White Lion node 3 | Strict build plus affinity-before-exec and cgroup-v2 identity runtime checks passed |
 | Dedicated collector readiness channel | Yes | Local C contract | Yes | Replaces stdout control message |
 | Calibration campaign plan and outcome | Yes | Yes | Not platform-dependent | Fixed 36-cell functional matrix and digest-bound result index |
-| Calibration campaign coordinator | Yes | Yes | Portable fake-executor composition | Fail-fast immutable lifecycle; production run-plan builder and White Lion execution remain |
+| Calibration campaign coordinator | Yes | Yes | Portable fake-executor composition | Fail-fast immutable lifecycle |
+| Calibration campaign production run-plan boundary | Yes | Yes | Opt-in test pending | Typed shared metadata; entry fixes identity, repeat, controller, and cell digest |
+| Complete functional calibration campaign | Yes | Opt-in test implemented | Pending | 36 real runs; functional validation only |
 | Slurm integration | Designed at boundary | No | No | Mechanism open |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
@@ -114,6 +116,8 @@ other resource dimensions, or agent behavior.
 | Calibration campaign plan | [campaign builder](../../src/ambit/process_sensor_calibration_campaign.py), [campaign schema](../../src/ambit/schemas/process_sensor_calibration_campaign.py) | `test_process_sensor_calibration_campaign.py` |
 | Calibration campaign outcome and validation | [campaign schema](../../src/ambit/schemas/process_sensor_calibration_campaign.py), [campaign validation](../../src/ambit/process_sensor_calibration_campaign_validation.py) | `test_process_sensor_calibration_campaign_outcome.py` |
 | Calibration campaign coordinator | [`process_sensor_calibration_campaign_run.py`](../../src/ambit/process_sensor_calibration_campaign_run.py) | `test_process_sensor_calibration_campaign_run.py` |
+| Campaign production run-plan builder | [`process_sensor_calibration_campaign_run_plan.py`](../../src/ambit/process_sensor_calibration_campaign_run_plan.py) | `test_process_sensor_calibration_campaign_run_plan.py` |
+| Complete privileged campaign composition | Existing production calibration components | `test_process_sensor_calibration_campaign_linux_behavior.py` |
 
 ## What the White Lion calibration caught
 
@@ -171,6 +175,8 @@ already verified:
 
 The bounded study design, repetition stages, measurements, configuration rule, and
 limits are specified in [sensor calibration methodology](09_sensor_calibration_methodology.md).
+The complete 36-cell functional-campaign test is implemented but has not yet run on
+White Lion. The current local suite reports 818 passes and 19 expected skips.
 
 ### 3. Implement Slurm lifecycle ownership
 

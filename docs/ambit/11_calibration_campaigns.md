@@ -16,22 +16,26 @@ seeing results. It fixes the ordered cells, run identities, and repetition numbe
 before privileged execution begins.
 
 The implemented D062e1a checkpoint builds and stores plans. D062e1b adds the portable
-fail-fast coordinator and final outcome/index. These components do not select
-collector settings, resume interrupted campaigns, or make performance claims. Real
-White Lion campaign execution and its production run-plan configuration remain
-separate checkpoints.
+fail-fast coordinator and final outcome/index. D062e1c adds the typed production
+run-plan boundary and one opt-in privileged test that executes the complete matrix on
+White Lion. These components do not resume interrupted campaigns or make performance
+claims. The first complete White Lion campaign result remains a separate verification
+checkpoint until that opt-in test has passed on the cluster.
 
 ```mermaid
 flowchart LR
     M[Agreed methodology]
     B[Pure campaign builder]
     P[Immutable campaign-plan.json]
+    C[Typed production metadata]
+    RP[Pure per-entry RunPlan builder]
     X[Portable campaign executor]
     R[Immutable sealed run directories]
     O[Immutable campaign outcome/index]
 
     M --> B --> P
-    P --> X
+    C --> RP
+    P --> RP --> X
     X --> R
     R --> O
 
@@ -109,6 +113,41 @@ The canonical JSON decoder rejects missing and unknown fields. Publication uses 
 temporary file plus a no-overwrite hard link, matching AMBIT's immutable evidence
 rule. The plan digest covers the exact canonical bytes, including the nested cells.
 
+## Production run-plan boundary
+
+The campaign entry fixes what is being tested. A separate immutable configuration
+fixes the shared meaning and software identities used to describe every run:
+
+- task, task-contract, result-validator, decision-policy, and White Lion runtime
+  profile references;
+- collector, workload, affinity launcher, and cgroup identity-probe versions; and
+- one simple run-label prefix.
+
+The production builder is pure: the same entry, timestamp, and configuration produce
+the same `RunPlan`. It copies the run ID and repetition from the entry, hard-codes the
+controller as deterministic, and computes the sole frozen input digest from the
+entry's calibration cell. There is no parameter through which a caller can silently
+change those four facts.
+
+```mermaid
+flowchart LR
+    E[Frozen campaign entry<br/>run ID, repeat, complete cell]
+    C[Campaign-wide configuration<br/>semantic and component references]
+    T[UTC run creation time]
+    B[Pure production builder]
+    R[RunPlan<br/>deterministic controller<br/>cell digest bound]
+
+    E --> B
+    C --> B
+    T --> B
+    B --> R
+```
+
+This boundary records component versions as declared experiment metadata. Executable
+content is independently bound later by the SHA-256 hashes in calibration provenance.
+Both are needed: a human-readable version alone does not identify bytes, while a hash
+alone does not explain the intended component release.
+
 ## Campaign outcome and index
 
 A final `campaign-outcome.json` records:
@@ -155,6 +194,27 @@ plan or overwriting evidence. The injected run-plan builder must preserve each
 entry's run ID and repetition, while the existing per-run assembler verifies the
 cell digest and remaining run-plan invariants.
 
+## Privileged functional-campaign check
+
+The D062e1c White Lion test is deliberately opt-in and root-only. It creates a unique
+campaign ID, freezes the 36-cell plan before execution, and uses the real Linux
+backend, production run-plan builder, portable campaign coordinator, and existing
+per-run assembler. A successful check requires all of the following:
+
+- all 36 entries run in their declared order and seal as clean;
+- the final outcome accounts for every planned run and has no stopping run;
+- every indexed run-outcome and validation digest matches its retained file;
+- every per-run cgroup has been removed;
+- the named BPF inventory after the campaign equals the inventory before it; and
+- no campaign `.partial` directory remains.
+
+The evidence root is retained under `/var/tmp` and printed by the test. A sealed
+non-clean run produces the coordinator's truthful fail-fast campaign outcome, after
+which the test fails because the campaign was not complete. An unexpected
+infrastructure exception fails the test and preserves the partial campaign for
+diagnosis. This is functional validation of the candidate matrix; it is not a
+performance benchmark, a screening study, or the final choice of collector settings.
+
 ## Implementation traceability
 
 | Concern | Implementation | Tests |
@@ -165,11 +225,13 @@ cell digest and remaining run-plan invariants.
 | Campaign outcome/index | `src/ambit/schemas/process_sensor_calibration_campaign.py`, `src/ambit/storage/json_process_sensor_calibration_campaign.py` | `test_process_sensor_calibration_campaign_outcome.py` |
 | Cross-artifact validation | `src/ambit/process_sensor_calibration_campaign_validation.py` | `test_process_sensor_calibration_campaign_outcome.py` |
 | Fail-fast coordinator | `src/ambit/process_sensor_calibration_campaign_run.py` | `test_process_sensor_calibration_campaign_run.py` |
+| Production run-plan boundary | `src/ambit/process_sensor_calibration_campaign_run_plan.py` | `test_process_sensor_calibration_campaign_run_plan.py` |
+| Real 36-cell Linux campaign | Existing campaign, run-plan, coordinator, and Linux backend components | `test_process_sensor_calibration_campaign_linux_behavior.py` |
 | Public API | `src/ambit/__init__.py`, `src/ambit/schemas/__init__.py` | `test_public_api.py` |
 
 The implementation preserved separate red checkpoints for the absent plan, outcome,
-coordinator, and public API boundaries. Focused campaign/public tests report 49
-passes; the full supported AMBIT suite reports 802 passes and 18 expected
-platform/privilege skips.
+coordinator, production run-plan builder, and public API boundaries. Exact current
+test counts are recorded in the status roadmap and local recovery notes after each
+completed regression run.
 
 [Back to documentation index](README.md)

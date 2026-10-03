@@ -101,7 +101,11 @@ PROCESS_SENSOR_CALIBRATION_CAMPAIGN_EXPORTS = (
 PROCESS_SENSOR_CALIBRATION_CAMPAIGN_SERVICE_EXPORTS = (
     "build_functional_candidate_campaign",
     "CalibrationCampaignExecutionError",
+    "CalibrationCampaignRunPlanBuilder",
+    "CalibrationCampaignRunPlanConfiguration",
+    "CalibrationCampaignRunPlanConfigurationError",
     "execute_calibration_campaign",
+    "make_calibration_campaign_run_plan_builder",
     "validate_calibration_campaign_artifacts",
 )
 

@@ -36,6 +36,12 @@ from .process_sensor_calibration_campaign_run import (
     CalibrationCampaignExecutionError,
     execute_calibration_campaign,
 )
+from .process_sensor_calibration_campaign_run_plan import (
+    CalibrationCampaignRunPlanBuilder,
+    CalibrationCampaignRunPlanConfiguration,
+    CalibrationCampaignRunPlanConfigurationError,
+    make_calibration_campaign_run_plan_builder,
+)
 from .process_sensor_calibration_campaign_validation import (
     validate_calibration_campaign_artifacts,
 )
@@ -217,6 +223,9 @@ __all__ = [
     "PROCESS_SENSOR_CALIBRATION_CAMPAIGN_OUTCOME_SCHEMA_V01",
     "CalibrationCampaignEntry",
     "CalibrationCampaignExecutionError",
+    "CalibrationCampaignRunPlanBuilder",
+    "CalibrationCampaignRunPlanConfiguration",
+    "CalibrationCampaignRunPlanConfigurationError",
     "CalibrationCampaignRunIndexEntry",
     "CalibrationCampaignTermination",
     "CalibrationProvenance",
@@ -288,6 +297,7 @@ __all__ = [
     "build_runtime_job_graph",
     "build_functional_candidate_campaign",
     "execute_calibration_campaign",
+    "make_calibration_campaign_run_plan_builder",
     "project_runtime_relationships",
     "validate_process_sensor_calibration",
     "validate_calibration_campaign_artifacts",
