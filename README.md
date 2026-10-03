@@ -34,20 +34,23 @@ Implemented and tested:
 - a tested collector orchestration core that composes those boundaries and preserves
   explicit failed or incomplete evidence;
 - a strict foreground Linux collector executable using the real metadata and libbpf
-  boundaries, with validated and recorded ring/drain configuration; and
+  boundaries, with validated and recorded ring/drain configuration;
 - exact-scope and descendant-scope behavioral calibration of both the BPF runtime
   and the complete collector executable on White Lion;
 - a deterministic, bounded process-stress generator with sequential, burst, and
   exec-heavy profiles and independent expected-event formulas;
 - immutable process-sensor calibration cells, provenance, validation results, and a
   portable fake-executor-tested run assembler that preserves partial runs and seals
-  generic AMBIT manifests and outcomes; and
+  generic AMBIT manifests and outcomes;
 - a pure semantic calibration validator that strictly decodes evidence, verifies
   configuration, scope, counts, sequence, health and coordinator exit, and derives
-  event-span and fixed-window peak-density measurements; and
+  event-span and fixed-window peak-density measurements;
 - a Linux calibration lifecycle coordinator and concrete no-shell subprocess backend,
   plus White-Lion-verified narrow C helpers for pre-exec CPU affinity and kernel
-  cgroup-v2 identity; the complete sealed executor run remains to be verified there.
+  cgroup-v2 identity;
+- White-Lion-verified sealed exact, descendant, and deliberate-loss runs with exact
+  kernel-to-userspace loss accounting; and
+- an immutable, canonical campaign plan for the 36-run functional collector matrix.
 
 Not yet implemented as a complete system:
 
@@ -104,6 +107,7 @@ Start with the [AMBIT design documentation index](docs/ambit/README.md).
 | [Status and roadmap](docs/ambit/08_status_and_roadmap.md) | Traceability, verified checkpoint, next increments, open decisions, and invariants |
 | [Sensor calibration methodology](docs/ambit/09_sensor_calibration_methodology.md) | Stress design, loss boundary, overhead measurement, and operational-parameter selection |
 | [Calibration runner and artifacts](docs/ambit/10_calibration_runner_and_artifacts.md) | Calibration schemas, immutable directory lifecycle, evidence roles, and executor boundary |
+| [Calibration campaign planning](docs/ambit/11_calibration_campaigns.md) | Predeclared candidate matrices, immutable campaign plans, ordering, and planned execution boundary |
 
 Documents elsewhere under `docs/` describe earlier iterations of the project. Unless
 an active design document explicitly cites them, they are historical and must not be
@@ -119,6 +123,7 @@ src/ambit/
 ├── evidence_resolution.py           # Resolve provenance against sealed artifacts
 ├── graph_evidence_policy.py         # Versioned relationship-evidence policy
 ├── process_sensor_calibration_validator.py
+├── process_sensor_calibration_campaign.py
 ├── process_sensor_calibration_linux.py
 ├── process_sensor_calibration_linux_system.py
 ├── runtime_relationship_projection.py

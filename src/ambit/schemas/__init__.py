@@ -117,6 +117,12 @@ from .process_sensor_calibration import (
     ProcessStressWorkload,
     StressWorkloadProfile,
 )
+from .process_sensor_calibration_campaign import (
+    PROCESS_SENSOR_CALIBRATION_CAMPAIGN_PLAN_SCHEMA_V01,
+    CalibrationCampaignEntry,
+    ProcessSensorCalibrationCampaignPlan,
+    ProcessSensorCalibrationCampaignValidationError,
+)
 
 __all__ = [
     "CanonicalRecordEnvelope",
@@ -159,6 +165,8 @@ __all__ = [
     "PROCESS_SENSOR_CALIBRATION_CELL_SCHEMA_V01",
     "PROCESS_SENSOR_CALIBRATION_PROVENANCE_SCHEMA_V01",
     "PROCESS_SENSOR_CALIBRATION_RESULT_SCHEMA_V01",
+    "PROCESS_SENSOR_CALIBRATION_CAMPAIGN_PLAN_SCHEMA_V01",
+    "CalibrationCampaignEntry",
     "CalibrationProvenance",
     "CalibrationFailure",
     "CalibrationStage",
@@ -180,6 +188,8 @@ __all__ = [
     "ProcessSensorCalibrationCell",
     "ProcessSensorCalibrationResult",
     "ProcessSensorCalibrationValidationError",
+    "ProcessSensorCalibrationCampaignPlan",
+    "ProcessSensorCalibrationCampaignValidationError",
     "ProcessStressWorkload",
     "ProcessState",
     "RunArtifactValidationError",

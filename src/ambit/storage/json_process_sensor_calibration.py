@@ -254,6 +254,20 @@ def _cell_from_data(data: Mapping[str, Any]) -> ProcessSensorCalibrationCell:
     )
 
 
+def calibration_cell_to_data(value: ProcessSensorCalibrationCell) -> dict[str, Any]:
+    """Return the exact JSON object used for a nested calibration cell."""
+
+    if not isinstance(value, ProcessSensorCalibrationCell):
+        raise TypeError("value must be a ProcessSensorCalibrationCell")
+    return _cell_to_data(value)
+
+
+def calibration_cell_from_data(value: Any) -> ProcessSensorCalibrationCell:
+    """Decode one exact calibration-cell object embedded in another record."""
+
+    return _cell_from_data(_mapping(value, "calibration cell"))
+
+
 def _peaks_to_data(value: PeakEventCounts) -> dict[str, int]:
     return {
         "one_millisecond": value.one_millisecond,

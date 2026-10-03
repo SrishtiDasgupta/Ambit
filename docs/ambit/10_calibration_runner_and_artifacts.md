@@ -387,3 +387,12 @@ they must not be summed as independent lost-event amounts. Focused tests report 
 passes and the complete local suite reports 764 passes with 18 expected skips. The
 collector must be rebuilt and D062d rerun unchanged on White Lion to confirm that the
 false lifecycle label disappears while the exact loss accounting remains.
+
+The rebuilt collector passed that unchanged rerun. The kernel again observed 769
+events, with 30 submitted and written plus 739 ring reservation failures. The
+validation result contains `ring-reservation-loss`, `event-count-mismatch`,
+`coordinator-exit-missing`, and `terminal-health-failed`, but no
+`collector-stop-failed`. Its diagnostic now reports `trace finalized incomplete
+status=13`. D062d is therefore complete: AMBIT detects, accounts for, seals, and
+rejects a known-incomplete real-platform trace without mislabeling orderly collector
+finalization as a lifecycle failure.

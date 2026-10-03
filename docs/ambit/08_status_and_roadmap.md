@@ -53,14 +53,15 @@ other resource dimensions, or agent behavior.
 | Health builder | Yes | Yes | Composed on White Lion | Loss-free real run |
 | Durable stream writer | Yes | Yes | Composed on White Lion | Final artifacts verified |
 | Process collector core | Yes | Yes | Fake and real runtime | Exact and descendants verified |
-| Collector executable | Yes | Yes | Privileged White Lion rerun after D062a | Ring/drain settings recorded; needs stress calibration and Slurm ownership |
+| Collector executable | Yes | Yes | Clean and deliberate-loss runs | Ring/drain settings recorded; needs screening and Slurm ownership |
 | Calibration workload generator | Yes | Yes | Real-sensor formulas verified on White Lion | Load sweep not yet implemented |
-| Calibration records and JSON storage | Yes | Local contract tests | Not platform-dependent | Distinct target/workload cgroup provenance frozen; Linux evidence production remains |
-| Portable calibration run assembler | Yes | Fake executor | Not platform-dependent | Seals machine evidence plus diagnostic stderr; privileged Linux executor remains |
-| Calibration semantic validator | Yes | Synthetic immutable evidence | Not platform-dependent | Strict decoding and semantic result derivation; real executor composition remains |
-| Linux calibration coordinator | Yes | Fake backend plus portable real-process integration | No | Concrete backend owns subprocesses, descriptors, private files, cgroups, host facts, and BPF inventory |
+| Calibration records and JSON storage | Yes | Local contract tests | Used by sealed White Lion runs | Distinct target/workload cgroup provenance frozen |
+| Portable calibration run assembler | Yes | Fake executor and real Linux executor | Yes | Seals clean and detected-incomplete evidence plus diagnostics |
+| Calibration semantic validator | Yes | Synthetic and real immutable evidence | Yes | Strict decoding, completeness checks, and metrics |
+| Linux calibration coordinator | Yes | Fake backend, portable subprocesses, and privileged execution | Yes | Owns subprocesses, descriptors, private files, cgroups, host facts, and BPF inventory |
 | Affinity and cgroup-ID helpers | Yes | Yes | White Lion node 3 | Strict build plus affinity-before-exec and cgroup-v2 identity runtime checks passed |
-| Dedicated collector readiness channel | Yes | Local C contract | White Lion rerun pending | Replaces stdout control message |
+| Dedicated collector readiness channel | Yes | Local C contract | Yes | Replaces stdout control message |
+| Calibration campaign plan | Yes | Yes | Not platform-dependent | Fixed 36-cell functional matrix; campaign executor remains planned |
 | Slurm integration | Designed at boundary | No | No | Mechanism open |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
@@ -109,6 +110,7 @@ other resource dimensions, or agent behavior.
 | Linux calibration coordinator | [`process_sensor_calibration_linux.py`](../../src/ambit/process_sensor_calibration_linux.py) | `test_process_sensor_calibration_linux_executor.py` |
 | Linux calibration helpers | `calibration_launch_v01.c`, `calibration_cgroup_id_v01.c` | `test_process_sensor_calibration_linux_helpers.py` |
 | Concrete Linux calibration backend | [`process_sensor_calibration_linux_system.py`](../../src/ambit/process_sensor_calibration_linux_system.py) | `test_process_sensor_calibration_linux_system.py`, `test_process_sensor_calibration_linux_behavior.py` |
+| Calibration campaign plan | [campaign builder](../../src/ambit/process_sensor_calibration_campaign.py), [campaign schema](../../src/ambit/schemas/process_sensor_calibration_campaign.py) | `test_process_sensor_calibration_campaign.py` |
 
 ## What the White Lion calibration caught
 

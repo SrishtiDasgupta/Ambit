@@ -29,6 +29,9 @@ from .runtime_graph_build import (
 from .process_sensor_calibration_validator import (
     validate_process_sensor_calibration,
 )
+from .process_sensor_calibration_campaign import (
+    build_functional_candidate_campaign,
+)
 
 from .schemas.run_artifacts import (
     CollectionStatus,
@@ -147,6 +150,12 @@ from .schemas.process_sensor_calibration import (
     ProcessStressWorkload,
     StressWorkloadProfile,
 )
+from .schemas.process_sensor_calibration_campaign import (
+    PROCESS_SENSOR_CALIBRATION_CAMPAIGN_PLAN_SCHEMA_V01,
+    CalibrationCampaignEntry,
+    ProcessSensorCalibrationCampaignPlan,
+    ProcessSensorCalibrationCampaignValidationError,
+)
 
 __all__ = [
     "CanonicalRecordEnvelope",
@@ -193,6 +202,8 @@ __all__ = [
     "PROCESS_SENSOR_CALIBRATION_CELL_SCHEMA_V01",
     "PROCESS_SENSOR_CALIBRATION_PROVENANCE_SCHEMA_V01",
     "PROCESS_SENSOR_CALIBRATION_RESULT_SCHEMA_V01",
+    "PROCESS_SENSOR_CALIBRATION_CAMPAIGN_PLAN_SCHEMA_V01",
+    "CalibrationCampaignEntry",
     "CalibrationProvenance",
     "CalibrationFailure",
     "CalibrationStage",
@@ -214,6 +225,8 @@ __all__ = [
     "ProcessSensorCalibrationCell",
     "ProcessSensorCalibrationResult",
     "ProcessSensorCalibrationValidationError",
+    "ProcessSensorCalibrationCampaignPlan",
+    "ProcessSensorCalibrationCampaignValidationError",
     "ProcessStressWorkload",
     "ProcessState",
     "PILOT_GRAPH_EVIDENCE_POLICY_V01",
@@ -257,6 +270,7 @@ __all__ = [
     "resolve_record_evidence",
     "assess_runtime_relationship",
     "build_runtime_job_graph",
+    "build_functional_candidate_campaign",
     "project_runtime_relationships",
     "validate_process_sensor_calibration",
 ]

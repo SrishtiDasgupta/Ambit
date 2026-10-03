@@ -87,6 +87,17 @@ PROCESS_SENSOR_CALIBRATION_SERVICE_EXPORTS = (
     "validate_process_sensor_calibration",
 )
 
+PROCESS_SENSOR_CALIBRATION_CAMPAIGN_EXPORTS = (
+    "PROCESS_SENSOR_CALIBRATION_CAMPAIGN_PLAN_SCHEMA_V01",
+    "CalibrationCampaignEntry",
+    "ProcessSensorCalibrationCampaignPlan",
+    "ProcessSensorCalibrationCampaignValidationError",
+)
+
+PROCESS_SENSOR_CALIBRATION_CAMPAIGN_SERVICE_EXPORTS = (
+    "build_functional_candidate_campaign",
+)
+
 
 def test_runtime_relationship_types_are_part_of_schema_public_api() -> None:
     for name in RUNTIME_RELATIONSHIP_EXPORTS:
@@ -158,5 +169,19 @@ def test_process_sensor_calibration_types_are_part_of_both_public_apis() -> None
 
 def test_process_sensor_calibration_validator_is_part_of_ambit_public_api() -> None:
     for name in PROCESS_SENSOR_CALIBRATION_SERVICE_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_process_sensor_campaign_types_are_part_of_both_public_apis() -> None:
+    for name in PROCESS_SENSOR_CALIBRATION_CAMPAIGN_EXPORTS:
+        assert name in schemas.__all__
+        assert getattr(schemas, name) is not None
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_process_sensor_campaign_builder_is_part_of_ambit_public_api() -> None:
+    for name in PROCESS_SENSOR_CALIBRATION_CAMPAIGN_SERVICE_EXPORTS:
         assert name in ambit.__all__
         assert getattr(ambit, name) is not None
