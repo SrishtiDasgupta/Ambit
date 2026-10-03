@@ -108,7 +108,60 @@ An unexpected exception does not create a misleading screening outcome. The
 partial run remain available for diagnosis. Version 0.1 has no resume operation; a
 retry uses a new campaign ID.
 
-## 5. Phase B rule — agreed but not implemented
+## 5. Read-only Phase A analysis
+
+Screening results are analyzed outside the immutable campaign directory. The analyzer
+first validates the plan and screening outcome, verifies the plan and per-run indexed
+digests, and then reads each run's calibration result, workload record, and terminal
+sensor-health record.
+
+It emits two views in one canonical JSON document:
+
+- one row per run, including the complete workload configuration, repetition,
+  disposition, expected and observed event counts, every transport counter, workload
+  duration, fixed-window peaks, and failure labels; and
+- one row per shared workload/transport configuration, containing ordered tuples of
+  all repetition values rather than means or selected observations.
+
+The report also binds the SHA-256 digests of its source campaign plan and screening
+outcome. It is created without overwrite outside the source directory. This makes the
+analysis reproducible while preserving the campaign as immutable evidence.
+
+```mermaid
+flowchart LR
+    P[Immutable campaign plan]
+    O[Immutable screening outcome]
+    R[Digest-bound sealed runs]
+    V[Validate sources and indices]
+    A[Per-run rows]
+    G[Grouped repetition vectors]
+    J[External canonical JSON]
+
+    P --> V
+    O --> V
+    R --> V
+    V --> A --> J
+    A --> G --> J
+```
+
+The analyzer deliberately does not average repetitions, remove outliers, add
+overlapping failure counts, or select Phase B loads. Selection happens only after the
+grouped measurements have been inspected under the predeclared rule.
+
+The retained White Lion evidence is root-owned and mode `0600`. After pulling the
+implementation, run the analyzer through the same root Ansible path used for the
+calibration. The output directory must not be inside the campaign:
+
+```bash
+cd /nfshome/user_srishti/Ambit/Ambit
+mkdir -p /var/tmp/ambit-screening-analysis
+/nfshome/user_srishti/Ambit/.venv/bin/python \
+  -m src.ambit.process_sensor_screening_analysis_cli \
+  /var/tmp/ambit-screening-sentinel-xw3t_q1a/white-lion-screening-sentinel-320790c229f1443984a0e5597673393d \
+  /var/tmp/ambit-screening-analysis/phase-a.json
+```
+
+## 6. Phase B rule — agreed but not implemented
 
 After inspecting Phase A, burst and exec-heavy each select two adjacent loads by the
 predeclared rule:
@@ -124,7 +177,7 @@ If the expected-weak endpoint never loses, or the expected-strong endpoint loses
 the lowest load, Phase B is not generated. The load ladder or generator must be
 reviewed explicitly; AMBIT does not silently add levels after seeing results.
 
-## 6. Scope of the result
+## 7. Scope of the result
 
 Phase A can show that an endpoint was clean or lost evidence at particular achieved
 event densities on one calibrated White Lion node. It cannot select the pilot
@@ -136,7 +189,7 @@ CPU time and peak memory are not authority measurements and are not collected by
 screening layer. The later overhead study may collect explicitly justified instrument
 costs under its own contract.
 
-## 7. Implementation traceability
+## 8. Implementation traceability
 
 | Concern | Implementation | Tests |
 |---|---|---|
@@ -146,8 +199,14 @@ costs under its own contract.
 | Cross-artifact validation | `src/ambit/process_sensor_calibration_screening_validation.py` | `test_process_sensor_calibration_screening_outcome.py` |
 | Screening coordinator | `src/ambit/process_sensor_calibration_screening_run.py` | `test_process_sensor_calibration_screening_run.py` |
 | Real 54-run composition | Existing Linux executor and production run-plan builder | `test_process_sensor_calibration_campaign_linux_behavior.py` |
+| Digest-bound campaign resolver | `src/ambit/campaign_analysis.py` | `test_campaign_analysis.py` |
+| Per-run and grouped screening analysis | `src/ambit/process_sensor_screening_analysis.py` | `test_process_sensor_screening_analysis.py` |
+| White Lion analysis command | `src/ambit/process_sensor_screening_analysis_cli.py` | `test_process_sensor_screening_analysis.py` |
 
-The local implementation reports 848 passes and 20 expected platform/privilege
-skips. The privileged Phase A White Lion campaign has not yet run.
+The privileged Phase A White Lion campaign completed all 54 runs on 2026-10-03:
+36 were clean, 18 detected incomplete, and none were unqualified. It retained 54
+sealed runs and 54 validation reports with no partial directory. These aggregate
+counts do not determine Phase B; the new analyzer must first expose their per-load,
+per-endpoint, per-repetition structure.
 
 [Back to documentation index](README.md)

@@ -57,8 +57,12 @@ Implemented and tested:
   36-run functional campaign, now verified clean across all 36 cells on White Lion;
   and
 - a frozen 54-run endpoint screening plan and screening-specific coordinator that
-  records detected loss and continues, while stopping on unqualified evidence. Its
-  privileged White Lion execution is pending.
+  records detected loss and continues, while stopping on unqualified evidence; its
+  White Lion execution completed with 36 clean, 18 detected-incomplete, and zero
+  unqualified runs; and
+- a read-only, digest-bound screening analyzer that preserves every run and every
+  repetition in per-run and grouped views without averaging, outlier deletion, or
+  automatic Phase B selection.
 
 Not yet implemented as a complete system:
 
@@ -138,6 +142,9 @@ src/ambit/
 ├── process_sensor_calibration_campaign_validation.py
 ├── process_sensor_calibration_screening_run.py
 ├── process_sensor_calibration_screening_validation.py
+├── campaign_analysis.py
+├── process_sensor_screening_analysis.py
+├── process_sensor_screening_analysis_cli.py
 ├── process_sensor_calibration_linux.py
 ├── process_sensor_calibration_linux_system.py
 ├── runtime_relationship_projection.py

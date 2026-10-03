@@ -4,6 +4,13 @@ The package intentionally has no dependency on the legacy task taxonomy, scalar
 metrics, sweep analyzer, or experiment runner.
 """
 
+from .campaign_analysis import (
+    CampaignAnalysisError,
+    ResolvedCampaignArtifacts,
+    ResolvedCampaignRunArtifacts,
+    resolve_campaign_run_artifacts,
+)
+
 from .evidence_resolution import (
     EvidenceResolutionError,
     ResolvedEvidenceReference,
@@ -52,6 +59,15 @@ from .process_sensor_calibration_screening_validation import (
 from .process_sensor_calibration_screening_run import (
     CalibrationScreeningExecutionError,
     execute_calibration_screening_campaign,
+)
+from .process_sensor_screening_analysis import (
+    PROCESS_SENSOR_SCREENING_ANALYSIS_SCHEMA_V01,
+    ProcessSensorScreeningAnalysisError,
+    ProcessSensorScreeningAnalysisReport,
+    ProcessSensorScreeningGroup,
+    ProcessSensorScreeningRunRow,
+    analyze_process_screening_campaign,
+    write_process_screening_analysis,
 )
 
 from .schemas.run_artifacts import (
@@ -189,6 +205,7 @@ from .schemas.process_sensor_calibration_screening import (
 )
 
 __all__ = [
+    "CampaignAnalysisError",
     "CanonicalRecordEnvelope",
     "CanonicalRecordValidationError",
     "BindingRecord",
@@ -267,10 +284,15 @@ __all__ = [
     "ProcessSensorCalibrationCampaignOutcome",
     "ProcessSensorCalibrationCampaignValidationError",
     "PROCESS_SENSOR_CALIBRATION_SCREENING_OUTCOME_SCHEMA_V01",
+    "PROCESS_SENSOR_SCREENING_ANALYSIS_SCHEMA_V01",
     "CalibrationScreeningTermination",
     "CalibrationScreeningExecutionError",
     "ProcessSensorCalibrationScreeningOutcome",
     "ProcessSensorCalibrationScreeningValidationError",
+    "ProcessSensorScreeningAnalysisError",
+    "ProcessSensorScreeningAnalysisReport",
+    "ProcessSensorScreeningGroup",
+    "ProcessSensorScreeningRunRow",
     "ProcessStressWorkload",
     "ProcessState",
     "PILOT_GRAPH_EVIDENCE_POLICY_V01",
@@ -281,6 +303,8 @@ __all__ = [
     "RuntimeRelationshipProjectionError",
     "RuntimeGraphBuildResult",
     "ResolvedEvidenceReference",
+    "ResolvedCampaignArtifacts",
+    "ResolvedCampaignRunArtifacts",
     "ResolvedRecordEvidence",
     "RuntimeEntityReference",
     "RuntimeEntityType",
@@ -311,8 +335,10 @@ __all__ = [
     "validate_graph_build_accounting",
     "validate_graph_build_outputs",
     "resolve_terminal_binding",
+    "resolve_campaign_run_artifacts",
     "resolve_record_evidence",
     "assess_runtime_relationship",
+    "analyze_process_screening_campaign",
     "build_runtime_job_graph",
     "build_functional_candidate_campaign",
     "build_screening_sentinel_campaign",
@@ -323,4 +349,5 @@ __all__ = [
     "validate_process_sensor_calibration",
     "validate_calibration_campaign_artifacts",
     "validate_calibration_screening_artifacts",
+    "write_process_screening_analysis",
 ]

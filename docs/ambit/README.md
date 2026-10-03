@@ -21,7 +21,8 @@ to a stable section without searching through one large file.
 11. [Calibration campaign planning](11_calibration_campaigns.md) — frozen matrix,
     fail-fast lifecycle, production run plans, and the privileged functional check.
 12. [Process-sensor screening campaigns](12_screening_campaigns.md) — bounded sentinel
-    loads, loss-as-data outcome semantics, and the screening execution lifecycle.
+    loads, loss-as-data outcome semantics, screening execution, and source-bound
+    per-run/grouped analysis.
 
 ## How the documents fit together
 

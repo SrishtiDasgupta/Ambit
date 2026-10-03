@@ -123,6 +123,23 @@ PROCESS_SENSOR_CALIBRATION_SCREENING_SERVICE_EXPORTS = (
     "validate_calibration_screening_artifacts",
 )
 
+CAMPAIGN_ANALYSIS_EXPORTS = (
+    "CampaignAnalysisError",
+    "ResolvedCampaignArtifacts",
+    "ResolvedCampaignRunArtifacts",
+    "resolve_campaign_run_artifacts",
+)
+
+PROCESS_SENSOR_SCREENING_ANALYSIS_EXPORTS = (
+    "PROCESS_SENSOR_SCREENING_ANALYSIS_SCHEMA_V01",
+    "ProcessSensorScreeningAnalysisError",
+    "ProcessSensorScreeningAnalysisReport",
+    "ProcessSensorScreeningGroup",
+    "ProcessSensorScreeningRunRow",
+    "analyze_process_screening_campaign",
+    "write_process_screening_analysis",
+)
+
 
 def test_runtime_relationship_types_are_part_of_schema_public_api() -> None:
     for name in RUNTIME_RELATIONSHIP_EXPORTS:
@@ -222,5 +239,17 @@ def test_process_sensor_screening_types_are_part_of_both_public_apis() -> None:
 
 def test_process_sensor_screening_services_are_part_of_ambit_public_api() -> None:
     for name in PROCESS_SENSOR_CALIBRATION_SCREENING_SERVICE_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_campaign_analysis_is_part_of_ambit_public_api() -> None:
+    for name in CAMPAIGN_ANALYSIS_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_process_sensor_screening_analysis_is_part_of_ambit_public_api() -> None:
+    for name in PROCESS_SENSOR_SCREENING_ANALYSIS_EXPORTS:
         assert name in ambit.__all__
         assert getattr(ambit, name) is not None
