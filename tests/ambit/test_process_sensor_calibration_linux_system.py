@@ -254,9 +254,20 @@ def test_bpf_inventory_is_order_independent_and_filters_to_ambit_objects() -> No
     )
 
 
+def test_bpf_inventory_ignores_legitimate_unnamed_platform_objects() -> None:
+    programs = json.dumps(
+        [
+            {"id": 3, "type": "cgroup_device"},
+            {"id": 4, "type": "cgroup_skb"},
+        ]
+    ).encode("utf-8")
+
+    assert parse_bpf_inventory(programs, b"[]") == ()
+
+
 @pytest.mark.parametrize(
     "payload",
-    [b"not-json", b"{}", b'[{"name":"ambit_scope"}]', b'[{"id":1}]'],
+    [b"not-json", b"{}", b'[{"name":"ambit_scope"}]', b"[1]"],
 )
 def test_bpf_inventory_rejects_malformed_or_incomplete_entries(payload: bytes) -> None:
     with pytest.raises(LinuxCalibrationSystemError):

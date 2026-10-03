@@ -232,12 +232,17 @@ def _inventory_document(payload: bytes, kind: str) -> list[dict[str, Any]]:
             not isinstance(identifier, int)
             or isinstance(identifier, bool)
             or identifier < 1
-            or not isinstance(name, str)
         ):
             raise LinuxCalibrationSystemError(
-                f"bpftool {kind} entry lacks a valid id or name"
+                f"bpftool {kind} entry lacks a valid id"
             )
-        result.append(item)
+        if name is not None and not isinstance(name, str):
+            raise LinuxCalibrationSystemError(
+                f"bpftool {kind} entry has an invalid name"
+            )
+        normalized = dict(item)
+        normalized["name"] = "" if name is None else name
+        result.append(normalized)
     return result
 
 

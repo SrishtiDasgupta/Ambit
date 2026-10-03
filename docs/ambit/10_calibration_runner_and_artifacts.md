@@ -291,3 +291,10 @@ The two helper contracts compiled with warnings-as-errors and passed unchanged o
 `white-lion-node3`: the launcher verified singleton affinity before executing
 `/bin/true`, and the cgroup probe returned a positive kernel identity for the cgroup-v2
 filesystem.
+
+The first full-executor attempt stopped before creating measured work because the
+strict bpftool parser assumed every platform BPF object had a name. White Lion's
+normal systemd cgroup programs have valid IDs and types but may omit `name`. The
+parser now ignores such unnamed background objects while continuing to require valid
+IDs and strict structure and to inventory every named AMBIT object. This was a
+platform-compatibility correction, not a relaxation of AMBIT leak detection.
