@@ -45,9 +45,9 @@ Implemented and tested:
 - a pure semantic calibration validator that strictly decodes evidence, verifies
   configuration, scope, counts, sequence, health and coordinator exit, and derives
   event-span and fixed-window peak-density measurements; and
-- a fake-backend-tested Linux calibration lifecycle coordinator plus narrow C helpers
-  for pre-exec CPU affinity and kernel cgroup-v2 identity; the helpers still require
-  White Lion runtime verification.
+- a Linux calibration lifecycle coordinator and concrete no-shell subprocess backend,
+  plus White-Lion-verified narrow C helpers for pre-exec CPU affinity and kernel
+  cgroup-v2 identity; the complete sealed executor run remains to be verified there.
 
 Not yet implemented as a complete system:
 
@@ -120,6 +120,7 @@ src/ambit/
 ├── graph_evidence_policy.py         # Versioned relationship-evidence policy
 ├── process_sensor_calibration_validator.py
 ├── process_sensor_calibration_linux.py
+├── process_sensor_calibration_linux_system.py
 ├── runtime_relationship_projection.py
 └── runtime_graph_build.py            # Runtime graph-build coordinator
 

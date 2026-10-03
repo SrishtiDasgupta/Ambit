@@ -58,8 +58,8 @@ other resource dimensions, or agent behavior.
 | Calibration records and JSON storage | Yes | Local contract tests | Not platform-dependent | Distinct target/workload cgroup provenance frozen; Linux evidence production remains |
 | Portable calibration run assembler | Yes | Fake executor | Not platform-dependent | Seals machine evidence plus diagnostic stderr; privileged Linux executor remains |
 | Calibration semantic validator | Yes | Synthetic immutable evidence | Not platform-dependent | Strict decoding and semantic result derivation; real executor composition remains |
-| Linux calibration coordinator | Yes | Fake backend | No | Orders cgroups, readiness, workload, stop, cleanup, inventory, provenance, and validation |
-| Affinity and cgroup-ID helpers | Source implemented | Static local contract | No | Linux compile/runtime checks pending on White Lion |
+| Linux calibration coordinator | Yes | Fake backend plus portable real-process integration | No | Concrete backend owns subprocesses, descriptors, private files, cgroups, host facts, and BPF inventory |
+| Affinity and cgroup-ID helpers | Yes | Yes | White Lion node 3 | Strict build plus affinity-before-exec and cgroup-v2 identity runtime checks passed |
 | Dedicated collector readiness channel | Yes | Local C contract | White Lion rerun pending | Replaces stdout control message |
 | Slurm integration | Designed at boundary | No | No | Mechanism open |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
@@ -108,6 +108,7 @@ other resource dimensions, or agent behavior.
 | Collector readiness channel | `readiness_v01.c`, `readiness_v01.h` | `test_process_sensor_readiness_c.py`, collector executable/behavior tests |
 | Linux calibration coordinator | [`process_sensor_calibration_linux.py`](../../src/ambit/process_sensor_calibration_linux.py) | `test_process_sensor_calibration_linux_executor.py` |
 | Linux calibration helpers | `calibration_launch_v01.c`, `calibration_cgroup_id_v01.c` | `test_process_sensor_calibration_linux_helpers.py` |
+| Concrete Linux calibration backend | [`process_sensor_calibration_linux_system.py`](../../src/ambit/process_sensor_calibration_linux_system.py) | `test_process_sensor_calibration_linux_system.py`, `test_process_sensor_calibration_linux_behavior.py` |
 
 ## What the White Lion calibration caught
 

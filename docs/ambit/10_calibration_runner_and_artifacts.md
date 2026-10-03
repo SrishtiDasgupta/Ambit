@@ -269,20 +269,25 @@ Implemented and locally tested:
   semantic validation;
 - narrow C helper sources for verified singleton CPU affinity before `exec` and for
   reading the kernel cgroup-v2 identity;
+- a concrete no-shell Linux backend with strict command/output parsing, inherited
+  control descriptors, private diagnostic files, bounded waits, graceful/forced stop,
+  host identity, cgroup operations, and filtered BPF inventory;
 - final directory publication only after validation and sealing; and
 - a dedicated versioned readiness descriptor signalled only after BPF startup and
   durable context/started records, without using standard output as a control channel.
 
 Not yet implemented:
 
-- the real Linux backend behind the lifecycle coordinator;
-- real cgroup creation and cleanup through that backend;
-- Linux compilation and runtime verification of the affinity and cgroup-ID helpers;
-- real collector/workload process supervision, timeouts, signals, and diagnostic
-  redirection;
-- composition of semantic validation inside the privileged executor; and
+- White Lion verification of the frozen exact/descendant end-to-end executor test;
 - crash-durability testing of the directory rename itself.
 
-The current checkpoint is D062c3. Its remaining work must implement the real backend
-behind the tested coordinator, exercise the helper contracts and one sealed run on
-White Lion, and make only evidence-driven corrections before screening begins.
+The current checkpoint is D062c3. The real backend is implemented and has passed a
+portable subprocess integration using harmless fake executables. Its opt-in test
+freezes two real sealed runs—exact and descendant—through the production collector,
+helpers, semantic validator, assembler, cleanup, and BPF-inventory audit. Those runs
+must now pass unchanged on White Lion before screening begins.
+
+The two helper contracts compiled with warnings-as-errors and passed unchanged on
+`white-lion-node3`: the launcher verified singleton affinity before executing
+`/bin/true`, and the cgroup probe returned a positive kernel identity for the cgroup-v2
+filesystem.
