@@ -19,8 +19,7 @@ The implemented D062e1a checkpoint builds and stores plans. D062e1b adds the por
 fail-fast coordinator and final outcome/index. D062e1c adds the typed production
 run-plan boundary and one opt-in privileged test that executes the complete matrix on
 White Lion. These components do not resume interrupted campaigns or make performance
-claims. The first complete White Lion campaign result remains a separate verification
-checkpoint until that opt-in test has passed on the cluster.
+claims. The first complete White Lion campaign passed all 36 cells on 2026-10-03.
 
 ```mermaid
 flowchart LR
@@ -214,6 +213,30 @@ which the test fails because the campaign was not complete. An unexpected
 infrastructure exception fails the test and preserves the partial campaign for
 diagnosis. This is functional validation of the candidate matrix; it is not a
 performance benchmark, a screening study, or the final choice of collector settings.
+
+### First White Lion result
+
+The unchanged opt-in test passed on `white-lion-node3` on 2026-10-03. It retained
+2.1 MiB of evidence at:
+
+```text
+/var/tmp/ambit-functional-campaign-icj5k75l/
+  white-lion-functional-fb7f89c495c841d3ad792db9ddaffd49/
+```
+
+The campaign contained 36 sealed run outcomes and 36 calibration-validation reports,
+with zero partial directories. The campaign plan SHA-256 was
+`2de3d6553d6a7cae5a4e8835d12361c4c0080ad724239e749eaeb5222cbfd198`; the outcome
+SHA-256 was
+`3cc55ef69e476e7e795faf9ec06790ddb9acf01497578718d5d807abf0bdfe22`.
+Because the test passed, all 36 dispositions were clean, their indexed digests
+matched the retained artifacts, every cgroup was removed, and the named BPF inventory
+returned to its pre-campaign state.
+
+This result shows that all candidate configurations can carry the three small
+functional workloads without detected loss on this calibrated node. It does not show
+where loss begins under increasing load, quantify overhead, or justify selecting one
+configuration for later experiments.
 
 ## Implementation traceability
 

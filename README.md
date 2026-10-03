@@ -54,7 +54,7 @@ Implemented and tested:
   a portable fail-fast campaign coordinator, a digest-bound outcome index, and a
   typed production run-plan builder; and
 - one opt-in root-only White Lion test that composes those parts into the complete
-  36-run functional campaign. Cluster verification is still pending.
+  36-run functional campaign, now verified clean across all 36 cells on White Lion.
 
 Not yet implemented as a complete system:
 

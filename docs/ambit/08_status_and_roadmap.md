@@ -63,8 +63,8 @@ other resource dimensions, or agent behavior.
 | Dedicated collector readiness channel | Yes | Local C contract | Yes | Replaces stdout control message |
 | Calibration campaign plan and outcome | Yes | Yes | Not platform-dependent | Fixed 36-cell functional matrix and digest-bound result index |
 | Calibration campaign coordinator | Yes | Yes | Portable fake-executor composition | Fail-fast immutable lifecycle |
-| Calibration campaign production run-plan boundary | Yes | Yes | Opt-in test pending | Typed shared metadata; entry fixes identity, repeat, controller, and cell digest |
-| Complete functional calibration campaign | Yes | Opt-in test implemented | Pending | 36 real runs; functional validation only |
+| Calibration campaign production run-plan boundary | Yes | Yes | Yes | Typed shared metadata; entry fixes identity, repeat, controller, and cell digest |
+| Complete functional calibration campaign | Yes | Yes | White Lion node 3 | All 36 cells clean; functional validation only |
 | Slurm integration | Designed at boundary | No | No | Mechanism open |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
@@ -175,8 +175,12 @@ already verified:
 
 The bounded study design, repetition stages, measurements, configuration rule, and
 limits are specified in [sensor calibration methodology](09_sensor_calibration_methodology.md).
-The complete 36-cell functional-campaign test is implemented but has not yet run on
-White Lion. The current local suite reports 818 passes and 19 expected skips.
+The complete 36-cell functional campaign passed on White Lion node 3 on 2026-10-03.
+All 36 runs sealed clean in declared order, all 36 validation reports were retained,
+the pre/post BPF inventories matched, every run cgroup was removed, and no partial
+campaign directory remained. This verifies functional composition; it does not yet
+select an operating point or support a performance claim. The current local suite
+reports 818 passes and 19 expected skips.
 
 ### 3. Implement Slurm lifecycle ownership
 
