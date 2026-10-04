@@ -24,7 +24,7 @@ class SlurmSnapshotDecodeError(SlurmSnapshotValidationError):
 
 _FIELDS = {
     "schema_version", "snapshot_id", "run_id", "kind", "cluster_name",
-    "job_id", "step_id", "command_argv", "slurm_version", "collector_host",
+    "job_id", "step_id", "command_argv", "timeout_seconds", "slurm_version", "collector_host",
     "started_at_utc", "finished_at_utc", "command_status", "exit_code",
     "payload_disposition", "record_count", "match_count", "warning_count",
     "error_count", "stdout_relative_path", "stdout_sha256",
@@ -61,6 +61,7 @@ def _to_data(value: SlurmSnapshotResult) -> dict[str, Any]:
         "job_id": value.job_id,
         "step_id": value.step_id,
         "command_argv": list(value.command_argv),
+        "timeout_seconds": value.timeout_seconds,
         "slurm_version": value.slurm_version,
         "collector_host": value.collector_host,
         "started_at_utc": _timestamp(value.started_at_utc),
@@ -105,6 +106,7 @@ def _from_data(value: object) -> SlurmSnapshotResult:
             job_id=value["job_id"],
             step_id=value["step_id"],
             command_argv=tuple(argv),
+            timeout_seconds=value["timeout_seconds"],
             slurm_version=value["slurm_version"],
             collector_host=value["collector_host"],
             started_at_utc=_parse_timestamp(value["started_at_utc"], "started_at_utc"),

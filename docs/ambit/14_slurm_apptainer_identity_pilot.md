@@ -280,6 +280,23 @@ or final directories are never reused. A recognized source rejection publishes a
 final rejected report; an infrastructure exception retains the partial directory and
 does not manufacture a rejection. Neither path modifies or copies the raw evidence.
 
+### 7.3 Frozen production capture command boundary
+
+The first production command captures and normalizes exactly one requested Slurm
+snapshot. It runs as an ordinary user and never submits, cancels, or modifies a job.
+Inputs are limited to the snapshot kind, cluster/job/optional-step locator, unique
+snapshot and normalization IDs, existing raw and derived roots, absolute Slurm
+binary paths, and a bounded timeout. It invokes fixed arguments directly without a
+shell and obtains hostname and Slurm version from the execution environment rather
+than accepting them as asserted CLI text.
+
+The raw sidecar records the configured timeout. If the Slurm process times out after
+producing stdout or stderr, those partial bytes remain raw evidence even though the
+command has no payload disposition. The command runs raw collection followed by
+normalization, prints both final directories and the final disposition, and exits
+nonzero for failed/timed-out collection or rejected normalization. It creates no
+reconciliation or graph claim.
+
 ## 8. Expected graph fragment
 
 The target is evidence support for this fragment, with a step vertex added only if
@@ -379,9 +396,14 @@ this first pilot.
    red checkpoint, and implement the pure typed normalizer.
 8. **Completed locally:** persist successful observations and rejected normalization
    reports through a separately named, immutable partial-to-final lifecycle.
-9. Build the frozen SIF and deterministic batch/barrier artifacts.
-10. Run one manual administrator-coordinated identity calibration.
-11. Use its evidence to decide whether the job graph needs explicit step and cgroup
+9. **Completed locally:** implement the ordinary-user, one-snapshot production
+   capture-and-normalize command, including recorded timeout and partial timeout-byte
+   preservation.
+10. Validate live job, live step, final job, and final accounting capture through the
+    new interface on White Lion.
+11. Build the frozen SIF and deterministic batch/barrier artifacts.
+12. Run one manual administrator-coordinated identity calibration.
+13. Use its evidence to decide whether the job graph needs explicit step and cgroup
     vertices and which production Slurm lifecycle mechanism is justified.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site

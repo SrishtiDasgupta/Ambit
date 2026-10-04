@@ -9,6 +9,7 @@ import pytest
 
 from src.ambit.slurm_snapshot_collector import (
     SlurmCommandResult,
+    SlurmCommandTimedOut,
     SlurmSnapshotCollectorConfiguration,
     collect_slurm_snapshot,
 )
@@ -40,6 +41,8 @@ class Clock:
 class FakeRunner:
     result: SlurmCommandResult | None = None
     timeout: bool = False
+    timeout_stdout: bytes = b""
+    timeout_stderr: bytes = b""
 
     def __post_init__(self) -> None:
         self.calls: list[tuple[tuple[str, ...], int]] = []
@@ -49,6 +52,10 @@ class FakeRunner:
     ) -> SlurmCommandResult:
         self.calls.append((argv, timeout_seconds))
         if self.timeout:
+            if self.timeout_stdout or self.timeout_stderr:
+                raise SlurmCommandTimedOut(
+                    self.timeout_stdout, self.timeout_stderr
+                )
             raise TimeoutError("injected timeout")
         assert self.result is not None
         return self.result
@@ -142,6 +149,7 @@ def test_collector_constructs_fixed_commands_and_seals_matching_payload(
     result = read_slurm_snapshot_result(final / "snapshot.json")
     assert runner.calls == [(expected, 10)]
     assert result.command_argv == expected
+    assert result.timeout_seconds == 10
     assert result.command_status is SlurmCommandStatus.SUCCEEDED
     assert result.payload_disposition is SlurmPayloadDisposition.MATCHED
     assert result.record_count == result.match_count == 1
@@ -286,8 +294,37 @@ def test_failed_and_timed_out_commands_have_no_payload_disposition(
     assert failed_result.payload_disposition is None
     assert (failed / "stderr.txt").read_bytes() == b"not found\n"
     assert timed_out_result.command_status is SlurmCommandStatus.TIMED_OUT
+    assert timed_out_result.timeout_seconds == 10
     assert timed_out_result.exit_code is None
     assert timed_out_result.payload_disposition is None
+
+
+def test_timed_out_command_preserves_partial_stdout_and_stderr(
+    tmp_path: Path,
+) -> None:
+    final = collect_slurm_snapshot(
+        root=tmp_path,
+        request=request(
+            SlurmSnapshotKind.LIVE_JOB, snapshot_id="partial-timeout"
+        ),
+        configuration=configuration(),
+        runner=FakeRunner(
+            timeout=True,
+            timeout_stdout=b'{"jobs":[',
+            timeout_stderr=b"timed out after partial response\n",
+        ),
+        clock=Clock(),
+    )
+
+    result = read_slurm_snapshot_result(final / "snapshot.json")
+    assert result.command_status is SlurmCommandStatus.TIMED_OUT
+    assert result.payload_disposition is None
+    assert (final / "stdout.json").read_bytes() == b'{"jobs":['
+    assert (final / "stderr.txt").read_bytes() == (
+        b"timed out after partial response\n"
+    )
+    assert result.stdout_sha256 == sha256_file(final / "stdout.json")
+    assert result.stderr_sha256 == sha256_file(final / "stderr.txt")
 
 
 def test_existing_snapshot_or_partial_directory_is_never_reused(

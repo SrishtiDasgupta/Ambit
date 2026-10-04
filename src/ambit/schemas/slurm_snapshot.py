@@ -104,6 +104,7 @@ class SlurmSnapshotResult:
     job_id: int
     step_id: str | None
     command_argv: tuple[str, ...]
+    timeout_seconds: int
     slurm_version: str
     collector_host: str
     started_at_utc: datetime
@@ -143,6 +144,14 @@ class SlurmSnapshotResult:
         ):
             raise SlurmSnapshotValidationError(
                 "command_argv must be a non-empty tuple of strings"
+            )
+        if (
+            not isinstance(self.timeout_seconds, int)
+            or isinstance(self.timeout_seconds, bool)
+            or self.timeout_seconds < 1
+        ):
+            raise SlurmSnapshotValidationError(
+                "timeout_seconds must be a positive integer"
             )
         for field in ("slurm_version", "collector_host"):
             if not isinstance(getattr(self, field), str) or not getattr(self, field):

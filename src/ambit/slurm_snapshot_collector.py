@@ -33,6 +33,17 @@ class SlurmCommandResult:
             raise TypeError("stdout and stderr must be bytes")
 
 
+class SlurmCommandTimedOut(TimeoutError):
+    """A command timeout carrying every byte captured before termination."""
+
+    def __init__(self, stdout: bytes, stderr: bytes) -> None:
+        super().__init__("Slurm command timed out")
+        if not isinstance(stdout, bytes) or not isinstance(stderr, bytes):
+            raise TypeError("timeout stdout and stderr must be bytes")
+        self.stdout = stdout
+        self.stderr = stderr
+
+
 @dataclass(frozen=True)
 class SlurmSnapshotCollectorConfiguration:
     scontrol_path: Path
@@ -176,6 +187,12 @@ def collect_slurm_snapshot(
     started = clock()
     try:
         command_result = runner(argv, configuration.timeout_seconds)
+    except SlurmCommandTimedOut as exc:
+        status = SlurmCommandStatus.TIMED_OUT
+        exit_code = None
+        stdout = exc.stdout
+        stderr = exc.stderr
+        summary = None
     except TimeoutError:
         status = SlurmCommandStatus.TIMED_OUT
         exit_code = None
@@ -206,6 +223,7 @@ def collect_slurm_snapshot(
         job_id=request.job_id,
         step_id=request.step_id,
         command_argv=argv,
+        timeout_seconds=configuration.timeout_seconds,
         slurm_version=configuration.slurm_version,
         collector_host=configuration.collector_host,
         started_at_utc=started,

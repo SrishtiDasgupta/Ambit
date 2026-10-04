@@ -83,9 +83,12 @@ Implemented and tested:
 - an immutable normalization lifecycle that stores canonical observations and
   digest-bound reports separately from raw evidence. Recognized source rejection is
   retained as evidence without an observation, while infrastructure failure keeps a
-  partial directory. These Slurm layers are locally tested but have not yet been
-  exercised through their new interfaces on White Lion or converted into reconciled
-  graph evidence.
+  partial directory; and
+- an ordinary-user production command that discovers host and Slurm version, invokes
+  fixed Slurm queries without a shell, preserves partial timeout output, and runs the
+  complete raw-to-normalized path for one snapshot. These Slurm layers are locally
+  tested but have not yet been exercised through their new interfaces on White Lion
+  or converted into reconciled graph evidence.
 
 Not yet implemented as a complete system:
 

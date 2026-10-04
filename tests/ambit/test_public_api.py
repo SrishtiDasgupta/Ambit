@@ -173,6 +173,7 @@ SLURM_SNAPSHOT_EXPORTS = (
 
 SLURM_SNAPSHOT_SERVICE_EXPORTS = (
     "SlurmCommandResult",
+    "SlurmCommandTimedOut",
     "SlurmSnapshotCollectorConfiguration",
     "collect_slurm_snapshot",
 )

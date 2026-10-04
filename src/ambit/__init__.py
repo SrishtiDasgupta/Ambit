@@ -97,6 +97,7 @@ from .process_sensor_boundary_analysis import (
 )
 from .slurm_snapshot_collector import (
     SlurmCommandResult,
+    SlurmCommandTimedOut,
     SlurmSnapshotCollectorConfiguration,
     collect_slurm_snapshot,
 )
@@ -418,6 +419,7 @@ __all__ = [
     "SLURM_NORMALIZER_IDENTIFIER",
     "SLURM_NORMALIZER_VERSION",
     "SlurmCommandResult",
+    "SlurmCommandTimedOut",
     "SlurmCommandStatus",
     "SlurmPayloadDisposition",
     "SlurmExitObservation",
