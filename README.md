@@ -98,8 +98,9 @@ Implemented and tested:
   source identities, and run identities before reconciliation. It alone converts a
   proven successful-empty final-job query into acceptable absence, preserves other
   attempts as unusable, and seals both semantic results and digest-bound provenance.
-  The White Lion production observations have not yet been exercised through this
-  new lifecycle or converted into graph evidence.
+  The preserved White Lion observations for job `14122` passed this lifecycle as
+  `consistent`, with the aged-out final-job query explicitly retained as empty. They
+  have not yet been converted into graph evidence.
 
 Not yet implemented as a complete system:
 

@@ -315,9 +315,8 @@ This establishes that the raw collector, version-specific normalizer, successful
 derived lifecycle, and rejected derived lifecycle all work against native Slurm
 25.05.3 output. It also demonstrates that post-completion `scontrol` evidence is
 time-sensitive under White Lion's controller retention, while `sacct` accounting
-remains available. Whether reconciliation treats a missing late final-job snapshot
-as optional or disqualifying remains an explicit next decision; the evidence does not
-permit silently substituting accounting for a missing source.
+remains available. Section 7.5 records the subsequently agreed reconciliation rule;
+accounting is not silently substituted for the missing source.
 
 The source directory is
 `/nfshome/user_srishti/ambit-private-evidence/slurm-capture-validation-2026-10-04`.
@@ -356,6 +355,26 @@ When a final-job observation exists, its final state must agree with accounting.
 explicit live step must appear among accounting's steps. Every incomplete or conflict
 result carries stable issue codes and exact source snapshot identifiers. Accounting
 exit facts remain authoritative; reconciliation does not manufacture missing facts.
+
+### 7.6 White Lion reconciliation validation
+
+The artifact verifier and immutable reconciliation lifecycle were validated on White
+Lion from commit `9ed2d6c`. All 94 Slurm-focused and public-interface tests passed
+unchanged before the preserved native evidence was loaded.
+
+The lifecycle verified the four raw/normalized pairs for job `14122`: live job, live
+explicit step `14122.0`, final accounting, and the delayed final-job attempt. It
+sealed a `consistent` result for job `14122` on `white-lion-node-small`, with no issue
+codes and four source references. The delayed query remained explicitly
+`explicit-empty`; it was not converted into an observed final-job record. The
+reconciliation result digest is
+`643927f26807faed6800de5b6243abb72e967b1e46b6d854275b7d97dde08ccb`.
+
+The source reconciliation directory is
+`/nfshome/user_srishti/ambit-private-evidence/slurm-reconciliation-validation-2026-10-04`.
+The verified archive is under
+`slurm-reconciliation-validation-preserved-2026-10-04`; its `SHA256SUMS` digest is
+`77180c4a0cc79f0e6a81f088523819118b12ade2519fb273ff66ee7deba7b127`.
 
 ## 8. Expected graph fragment
 
@@ -473,7 +492,8 @@ this first pilot.
     explicitly unusable. Seal the result and a digest-bound four-source report through
     an immutable partial-to-final lifecycle. The tests were written first and produced
     the intended missing-module red checkpoints.
-13. Exercise the reconciliation lifecycle against the preserved White Lion snapshots.
+13. **Completed:** exercise the reconciliation lifecycle against the preserved White
+    Lion snapshots; see Section 7.6.
 14. Build the frozen SIF and deterministic batch/barrier artifacts.
 15. Run one manual administrator-coordinated identity calibration.
 16. Use its evidence to decide whether the job graph needs explicit step and cgroup
