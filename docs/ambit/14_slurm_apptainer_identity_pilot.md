@@ -211,6 +211,39 @@ cgroup before releasing `srun`, then verifies the step and step cgroup before
 releasing Apptainer. A timeout, mismatch, premature transition, or reused barrier
 makes the pilot unqualified.
 
+### 5.1 Frozen coordination-record contract
+
+The four records use schema `ambit.pilot-barrier/v0.1` and a fixed 120-second wait
+timeout. Queue waiting is outside this timeout. Every record contains a filesystem-safe
+run ID, a fresh 256-bit nonce represented by 64 lowercase hexadecimal characters, its
+record type, a canonical UTC creation time, writer identity, and subject identity.
+
+Writer identity consists of role, host name, boot ID, PID, and process start ticks.
+Subject identity consists of cluster, numeric job ID, optional native step ID, node,
+boot ID, PID, process start ticks, absolute cgroup path, and numeric cgroup ID. PID is
+therefore never treated as a process identity by itself. Step records require a step
+ID belonging to their job; job-level records forbid one.
+
+The permitted shapes are deliberately non-interchangeable:
+
+| Record | Writer | Subject | Additional binding |
+|---|---|---|---|
+| `job-ready` | batch gate | job process and job cgroup | none |
+| `job-release` | admin harness | independently verified job process and cgroup | collector instance and durable context digest |
+| `step-ready` | step gate | explicit-step process and step cgroup | none |
+| `workload-release` | admin harness | independently verified step process and cgroup | exact SIF digest and complete Apptainer/worker argument vector |
+
+Ready records cannot carry release bindings. A job release must carry collector
+evidence and cannot name a step. A workload release must name a step and carry the
+exact workload binding. The nonce correlates records but grants no authority.
+
+The canonical codec sorts keys, emits compact UTF-8 JSON with exactly one final
+newline, rejects unknown or missing fields, rejects noncanonical timestamps and JSON
+bytes, and does not coerce booleans or floating-point values into integers. This
+prevents two actors from accepting different meanings for the same coordination
+file. Atomic publication, NFS polling, timeout handling, harness journaling, and the
+compiled gate remain later layers; this schema performs no I/O and no Slurm action.
+
 ## 6. Raw evidence to retain
 
 Native evidence is retained before normalization. Exact supported command forms will

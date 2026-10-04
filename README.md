@@ -110,7 +110,13 @@ Implemented and tested:
   The corrected SIF was built and qualified on White Lion: its internal test passed,
   and Slurm job `14124` ran it on `white-lion-node3` with `--cleanenv --containall`,
   explicit input/output binds, empty stdout/stderr, the exact 118-byte result, and an
-  independent validator pass. Barrier-controlled tracing is not yet implemented.
+  independent validator pass; and
+- the typed coordination-record boundary for the two-stage pilot barrier. Its four
+  record kinds bind a safe run ID, fresh 256-bit nonce, writer process, target
+  job/step process and cgroup, fixed 120-second timeout, active collector evidence,
+  or exact SIF command as appropriate. Strict decoding accepts only canonical JSON.
+  Atomic publication, waiting launchers, and barrier-controlled tracing are not yet
+  implemented.
 
 Not yet implemented as a complete system:
 

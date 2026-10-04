@@ -76,6 +76,11 @@ from .json_slurm_reconciliation import (
     write_slurm_reconciliation_result,
     write_slurm_reconciliation_run_report,
 )
+from .json_pilot_barrier import (
+    PilotBarrierDecodeError,
+    decode_pilot_barrier_record,
+    encode_pilot_barrier_record,
+)
 
 __all__ = [
     "ArtifactAlreadyExistsError",
@@ -92,13 +97,16 @@ __all__ = [
     "ProcessSensorStreamValidationError",
     "ProcessSensorCalibrationAlreadyExistsError",
     "ProcessSensorCalibrationDecodeError",
+    "PilotBarrierDecodeError",
     "SlurmSnapshotDecodeError",
     "SlurmNormalizationDecodeError",
     "calibration_cell_sha256",
     "decode_canonical_record_line",
     "decode_process_sensor_record_line",
+    "decode_pilot_barrier_record",
     "encode_canonical_record",
     "encode_process_sensor_record",
+    "encode_pilot_barrier_record",
     "encode_job_graph",
     "read_evidence_manifest",
     "read_graph_build_report",
