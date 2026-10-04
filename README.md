@@ -92,13 +92,18 @@ Implemented and tested:
 - a pure, source-aware Slurm reconciler that requires live job, live explicit step,
   final accounting, and proof of a final-job capture attempt. It distinguishes
   consistent, incomplete, and conflicting evidence, keeps accounting authoritative
-  for final outcomes, and does not create graph claims. The production observations
-  have not yet been loaded through a persisted reconciliation lifecycle or converted
-  into graph evidence.
+  for final outcomes, and does not create graph claims; and
+- a reconciliation artifact verifier and immutable lifecycle. It rechecks all four
+  raw sidecars, raw byte hashes, normalization reports, normalized observations,
+  source identities, and run identities before reconciliation. It alone converts a
+  proven successful-empty final-job query into acceptable absence, preserves other
+  attempts as unusable, and seals both semantic results and digest-bound provenance.
+  The White Lion production observations have not yet been exercised through this
+  new lifecycle or converted into graph evidence.
 
 Not yet implemented as a complete system:
 
-- persisted Slurm reconciliation and lifecycle integration;
+- production Slurm reconciliation composition and lifecycle integration;
 - a real Apptainer evidence normalizer;
 - filesystem, network/service, credential, and device/GPU sensors;
 - workflow-state reconstruction;

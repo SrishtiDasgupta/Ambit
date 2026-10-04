@@ -69,6 +69,13 @@ from .json_slurm_normalization import (
     write_slurm_normalization_report,
     write_slurm_normalized_snapshot,
 )
+from .json_slurm_reconciliation import (
+    SlurmReconciliationDecodeError,
+    read_slurm_reconciliation_result,
+    read_slurm_reconciliation_run_report,
+    write_slurm_reconciliation_result,
+    write_slurm_reconciliation_run_report,
+)
 
 __all__ = [
     "ArtifactAlreadyExistsError",
@@ -105,6 +112,8 @@ __all__ = [
     "read_calibration_result",
     "read_slurm_snapshot_result",
     "read_slurm_normalization_report",
+    "read_slurm_reconciliation_result",
+    "read_slurm_reconciliation_run_report",
     "read_slurm_normalized_snapshot",
     "sha256_file",
     "write_evidence_manifest",
@@ -120,5 +129,8 @@ __all__ = [
     "write_calibration_result",
     "write_slurm_snapshot_result",
     "write_slurm_normalization_report",
+    "write_slurm_reconciliation_result",
+    "write_slurm_reconciliation_run_report",
+    "SlurmReconciliationDecodeError",
     "write_slurm_normalized_snapshot",
 ]

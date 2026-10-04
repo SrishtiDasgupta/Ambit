@@ -114,6 +114,17 @@ from .slurm_snapshot_normalization_run import (
     run_slurm_snapshot_normalization,
 )
 from .slurm_snapshot_reconciler import reconcile_slurm_snapshots
+from .slurm_reconciliation_artifacts import (
+    SlurmReconciliationArtifactError,
+    SlurmReconciliationArtifactFailure,
+    load_slurm_reconciliation_artifacts,
+    reconcile_slurm_artifacts,
+)
+from .slurm_reconciliation_run import (
+    SLURM_RECONCILER_IDENTIFIER,
+    SLURM_RECONCILER_VERSION,
+    run_slurm_reconciliation,
+)
 
 from .schemas.run_artifacts import (
     CollectionStatus,
@@ -292,10 +303,19 @@ from .schemas.slurm_reconciliation import (
     SLURM_RECONCILIATION_SCHEMA_V01,
     SlurmFinalJobEmptyEvidence,
     SlurmFinalJobEvidenceKind,
+    SlurmFinalJobUnusableEvidence,
     SlurmReconciliationDisposition,
     SlurmReconciliationIssueCode,
     SlurmReconciliationResult,
     SlurmReconciliationValidationError,
+)
+from .schemas.slurm_reconciliation_artifacts import (
+    SlurmReconciliationArtifactReference,
+    SlurmReconciliationArtifacts,
+)
+from .schemas.slurm_reconciliation_run_report import (
+    SLURM_RECONCILIATION_RUN_REPORT_SCHEMA_V01,
+    SlurmReconciliationRunReport,
 )
 
 __all__ = [
@@ -424,6 +444,9 @@ __all__ = [
     "SLURM_NORMALIZATION_REPORT_SCHEMA_V01",
     "SLURM_NORMALIZED_SNAPSHOT_SCHEMA_V01",
     "SLURM_RECONCILIATION_SCHEMA_V01",
+    "SLURM_RECONCILIATION_RUN_REPORT_SCHEMA_V01",
+    "SLURM_RECONCILER_IDENTIFIER",
+    "SLURM_RECONCILER_VERSION",
     "SLURM_SNAPSHOT_SCHEMA_V01",
     "SUPPORTED_DATA_PARSER",
     "SUPPORTED_SLURM_RELEASE",
@@ -436,6 +459,7 @@ __all__ = [
     "SlurmExitObservation",
     "SlurmFinalJobEmptyEvidence",
     "SlurmFinalJobEvidenceKind",
+    "SlurmFinalJobUnusableEvidence",
     "SlurmJobIdentity",
     "SlurmJobLocator",
     "SlurmJobObservation",
@@ -448,8 +472,13 @@ __all__ = [
     "SlurmNormalizedSnapshotValidationError",
     "SlurmReportedProcessLocator",
     "SlurmReconciliationDisposition",
+    "SlurmReconciliationArtifactError",
+    "SlurmReconciliationArtifactFailure",
+    "SlurmReconciliationArtifactReference",
+    "SlurmReconciliationArtifacts",
     "SlurmReconciliationIssueCode",
     "SlurmReconciliationResult",
+    "SlurmReconciliationRunReport",
     "SlurmReconciliationValidationError",
     "SlurmSourceMessage",
     "SlurmSnapshotCollectorConfiguration",
@@ -504,6 +533,9 @@ __all__ = [
     "normalize_slurm_snapshot",
     "run_slurm_snapshot_normalization",
     "reconcile_slurm_snapshots",
+    "load_slurm_reconciliation_artifacts",
+    "reconcile_slurm_artifacts",
+    "run_slurm_reconciliation",
     "PROCESS_SENSOR_BOUNDARY_ANALYSIS_SCHEMA_V01",
     "PROCESS_SENSOR_BOUNDARY_OPERATING_POINT_POLICY_V01",
     "ProcessSensorBoundaryAnalysisError",

@@ -9,6 +9,7 @@ from .schemas.slurm_normalized_snapshot import (
 from .schemas.slurm_reconciliation import (
     SlurmFinalJobEmptyEvidence,
     SlurmFinalJobEvidenceKind,
+    SlurmFinalJobUnusableEvidence,
     SlurmReconciliationDisposition,
     SlurmReconciliationIssueCode,
     SlurmReconciliationResult,
@@ -22,13 +23,18 @@ def _source_ids(
     accounting: SlurmNormalizedSnapshot | None,
     final_job: SlurmNormalizedSnapshot | None,
     empty: SlurmFinalJobEmptyEvidence | None,
+    unusable: SlurmFinalJobUnusableEvidence | None,
 ) -> tuple[str, ...]:
     values = tuple(
         value.snapshot_id
         for value in (live_job, live_step, accounting, final_job)
         if value is not None
     )
-    return values + ((empty.source_snapshot_id,) if empty is not None else ())
+    if empty is not None:
+        values += (empty.source_snapshot_id,)
+    if unusable is not None:
+        values += (unusable.source_snapshot_id,)
+    return values
 
 
 def _result(
@@ -75,6 +81,7 @@ def reconcile_slurm_snapshots(
     final_accounting_observation: SlurmNormalizedSnapshot | None,
     final_job_observation: SlurmNormalizedSnapshot | None,
     final_job_empty_evidence: SlurmFinalJobEmptyEvidence | None,
+    final_job_unusable_evidence: SlurmFinalJobUnusableEvidence | None = None,
 ) -> SlurmReconciliationResult:
     """Compare one single-node pilot's normalized scheduler observations."""
 
@@ -84,6 +91,7 @@ def reconcile_slurm_snapshots(
         final_accounting_observation,
         final_job_observation,
         final_job_empty_evidence,
+        final_job_unusable_evidence,
     )
     evidence = (
         SlurmFinalJobEvidenceKind.OBSERVED
@@ -95,7 +103,15 @@ def reconcile_slurm_snapshots(
         )
     )
 
-    if final_job_observation is not None and final_job_empty_evidence is not None:
+    final_evidence_count = sum(
+        value is not None
+        for value in (
+            final_job_observation,
+            final_job_empty_evidence,
+            final_job_unusable_evidence,
+        )
+    )
+    if final_evidence_count > 1:
         return _result(
             run_id=run_id,
             disposition=SlurmReconciliationDisposition.INCOMPLETE,
@@ -114,7 +130,10 @@ def reconcile_slurm_snapshots(
     if final_accounting_observation is None:
         missing.append(SlurmReconciliationIssueCode.FINAL_ACCOUNTING_MISSING)
     if final_job_observation is None and final_job_empty_evidence is None:
-        missing.append(SlurmReconciliationIssueCode.FINAL_JOB_ATTEMPT_MISSING)
+        if final_job_unusable_evidence is None:
+            missing.append(SlurmReconciliationIssueCode.FINAL_JOB_ATTEMPT_MISSING)
+        else:
+            missing.append(SlurmReconciliationIssueCode.FINAL_JOB_ATTEMPT_UNUSABLE)
     if missing:
         return _result(
             run_id=run_id,
@@ -137,6 +156,8 @@ def reconcile_slurm_snapshots(
         run_ids.add(final_job_observation.run_id)
     if final_job_empty_evidence is not None:
         run_ids.add(final_job_empty_evidence.run_id)
+    if final_job_unusable_evidence is not None:
+        run_ids.add(final_job_unusable_evidence.run_id)
     if run_ids != {run_id}:
         return _result(
             run_id=run_id,

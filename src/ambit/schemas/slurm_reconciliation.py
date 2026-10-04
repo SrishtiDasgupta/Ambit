@@ -34,6 +34,7 @@ class SlurmReconciliationIssueCode(str, enum.Enum):
     LIVE_STEP_MISSING = "live-step-missing"
     FINAL_ACCOUNTING_MISSING = "final-accounting-missing"
     FINAL_JOB_ATTEMPT_MISSING = "final-job-attempt-missing"
+    FINAL_JOB_ATTEMPT_UNUSABLE = "final-job-attempt-unusable"
     FINAL_JOB_EVIDENCE_AMBIGUOUS = "final-job-evidence-ambiguous"
     RUN_ID_MISMATCH = "run-id-mismatch"
     SOURCE_KIND_MISMATCH = "source-kind-mismatch"
@@ -77,6 +78,32 @@ class SlurmFinalJobEmptyEvidence:
 
     def __post_init__(self) -> None:
         for field in ("run_id", "source_snapshot_id", "normalization_id"):
+            _text(getattr(self, field), field)
+        _digest(
+            self.source_snapshot_sidecar_sha256,
+            "source_snapshot_sidecar_sha256",
+        )
+        _digest(self.normalization_report_sha256, "normalization_report_sha256")
+
+
+@dataclass(frozen=True)
+class SlurmFinalJobUnusableEvidence:
+    """Digests identifying a final-job attempt that cannot be reconciled."""
+
+    run_id: str
+    source_snapshot_id: str
+    normalization_id: str
+    source_snapshot_sidecar_sha256: str
+    normalization_report_sha256: str
+    failure_code: str
+
+    def __post_init__(self) -> None:
+        for field in (
+            "run_id",
+            "source_snapshot_id",
+            "normalization_id",
+            "failure_code",
+        ):
             _text(getattr(self, field), field)
         _digest(
             self.source_snapshot_sidecar_sha256,

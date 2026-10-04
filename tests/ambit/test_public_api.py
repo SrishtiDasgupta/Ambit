@@ -217,6 +217,7 @@ SLURM_RECONCILIATION_EXPORTS = (
     "SLURM_RECONCILIATION_SCHEMA_V01",
     "SlurmFinalJobEmptyEvidence",
     "SlurmFinalJobEvidenceKind",
+    "SlurmFinalJobUnusableEvidence",
     "SlurmReconciliationDisposition",
     "SlurmReconciliationIssueCode",
     "SlurmReconciliationResult",
@@ -225,6 +226,26 @@ SLURM_RECONCILIATION_EXPORTS = (
 
 SLURM_RECONCILIATION_SERVICE_EXPORTS = (
     "reconcile_slurm_snapshots",
+)
+
+SLURM_RECONCILIATION_ARTIFACT_EXPORTS = (
+    "SlurmReconciliationArtifactReference",
+    "SlurmReconciliationArtifacts",
+)
+
+SLURM_RECONCILIATION_ARTIFACT_SERVICE_EXPORTS = (
+    "SlurmReconciliationArtifactError",
+    "SlurmReconciliationArtifactFailure",
+    "load_slurm_reconciliation_artifacts",
+    "reconcile_slurm_artifacts",
+)
+
+SLURM_RECONCILIATION_RUN_EXPORTS = (
+    "SLURM_RECONCILIATION_RUN_REPORT_SCHEMA_V01",
+    "SLURM_RECONCILER_IDENTIFIER",
+    "SLURM_RECONCILER_VERSION",
+    "SlurmReconciliationRunReport",
+    "run_slurm_reconciliation",
 )
 
 
@@ -405,5 +426,22 @@ def test_slurm_reconciliation_is_part_of_both_public_apis() -> None:
         assert getattr(schemas, name) is not None
         assert getattr(ambit, name) is not None
     for name in SLURM_RECONCILIATION_SERVICE_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_slurm_reconciliation_artifacts_are_part_of_public_apis() -> None:
+    for name in SLURM_RECONCILIATION_ARTIFACT_EXPORTS:
+        assert name in schemas.__all__
+        assert name in ambit.__all__
+        assert getattr(schemas, name) is not None
+        assert getattr(ambit, name) is not None
+    for name in SLURM_RECONCILIATION_ARTIFACT_SERVICE_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_slurm_reconciliation_run_is_part_of_ambit_public_api() -> None:
+    for name in SLURM_RECONCILIATION_RUN_EXPORTS:
         assert name in ambit.__all__
         assert getattr(ambit, name) is not None

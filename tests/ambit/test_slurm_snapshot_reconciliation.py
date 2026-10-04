@@ -17,6 +17,7 @@ from src.ambit.schemas.slurm_normalized_snapshot import (
 from src.ambit.schemas.slurm_reconciliation import (
     SlurmFinalJobEmptyEvidence,
     SlurmFinalJobEvidenceKind,
+    SlurmFinalJobUnusableEvidence,
     SlurmReconciliationDisposition,
     SlurmReconciliationIssueCode,
 )
@@ -154,6 +155,17 @@ def empty_final_job() -> SlurmFinalJobEmptyEvidence:
     )
 
 
+def unusable_final_job() -> SlurmFinalJobUnusableEvidence:
+    return SlurmFinalJobUnusableEvidence(
+        run_id=RUN_ID,
+        source_snapshot_id="final-job-unusable",
+        normalization_id="normalize-final-job-unusable",
+        source_snapshot_sidecar_sha256=DIGEST_A,
+        normalization_report_sha256=DIGEST_B,
+        failure_code="snapshot-not-matched",
+    )
+
+
 def reconcile(
     *,
     live_job_observation: SlurmNormalizedSnapshot | None = None,
@@ -161,6 +173,7 @@ def reconcile(
     final_accounting_observation: SlurmNormalizedSnapshot | None = None,
     final_job_observation: SlurmNormalizedSnapshot | None = None,
     final_job_empty_evidence: SlurmFinalJobEmptyEvidence | None = None,
+    final_job_unusable_evidence: SlurmFinalJobUnusableEvidence | None = None,
 ):
     return reconcile_slurm_snapshots(
         run_id=RUN_ID,
@@ -178,6 +191,7 @@ def reconcile(
         ),
         final_job_observation=final_job_observation,
         final_job_empty_evidence=final_job_empty_evidence,
+        final_job_unusable_evidence=final_job_unusable_evidence,
     )
 
 
@@ -218,6 +232,17 @@ def test_silently_omitting_the_final_job_attempt_is_incomplete() -> None:
     )
 
 
+def test_unusable_final_job_attempt_is_not_relabelled_as_missing() -> None:
+    result = reconcile(final_job_unusable_evidence=unusable_final_job())
+
+    assert result.disposition is SlurmReconciliationDisposition.INCOMPLETE
+    assert result.final_job_evidence is SlurmFinalJobEvidenceKind.MISSING_OR_INVALID
+    assert result.source_snapshot_ids[-1] == "final-job-unusable"
+    assert result.issue_codes == (
+        SlurmReconciliationIssueCode.FINAL_JOB_ATTEMPT_UNUSABLE,
+    )
+
+
 @pytest.mark.parametrize(
     ("missing", "expected"),
     (
@@ -248,6 +273,7 @@ def test_each_required_source_is_reported_as_incomplete(
         explicit_step_component="0",
         final_job_observation=None,
         final_job_empty_evidence=empty_final_job(),
+        final_job_unusable_evidence=None,
         **values,
     )
 

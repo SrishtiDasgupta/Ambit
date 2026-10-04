@@ -465,10 +465,18 @@ this first pilot.
     snapshots without creating graph claims; see Section 7.5. The behavior tests were
     written first and stopped at collection because the reconciliation schema did not
     exist. The minimal schema and pure reconciler now pass their focused tests and the
-    full AMBIT regression suite. Artifact loading and persistence remain separate work.
-12. Build the frozen SIF and deterministic batch/barrier artifacts.
-13. Run one manual administrator-coordinated identity calibration.
-14. Use its evidence to decide whether the job graph needs explicit step and cgroup
+    full AMBIT regression suite.
+12. **Artifact verification and persistence completed locally:** verify each raw
+    sidecar, raw byte digest, normalization report, normalized observation, source
+    identity, and run identity before reconciliation. Only a proven successful-empty
+    final-job query becomes acceptable absence; other attempted outcomes remain
+    explicitly unusable. Seal the result and a digest-bound four-source report through
+    an immutable partial-to-final lifecycle. The tests were written first and produced
+    the intended missing-module red checkpoints.
+13. Exercise the reconciliation lifecycle against the preserved White Lion snapshots.
+14. Build the frozen SIF and deterministic batch/barrier artifacts.
+15. Run one manual administrator-coordinated identity calibration.
+16. Use its evidence to decide whether the job graph needs explicit step and cgroup
     vertices and which production Slurm lifecycle mechanism is justified.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site

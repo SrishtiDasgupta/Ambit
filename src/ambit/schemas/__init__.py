@@ -177,10 +177,19 @@ from .slurm_reconciliation import (
     SLURM_RECONCILIATION_SCHEMA_V01,
     SlurmFinalJobEmptyEvidence,
     SlurmFinalJobEvidenceKind,
+    SlurmFinalJobUnusableEvidence,
     SlurmReconciliationDisposition,
     SlurmReconciliationIssueCode,
     SlurmReconciliationResult,
     SlurmReconciliationValidationError,
+)
+from .slurm_reconciliation_artifacts import (
+    SlurmReconciliationArtifactReference,
+    SlurmReconciliationArtifacts,
+)
+from .slurm_reconciliation_run_report import (
+    SLURM_RECONCILIATION_RUN_REPORT_SCHEMA_V01,
+    SlurmReconciliationRunReport,
 )
 
 __all__ = [
@@ -283,10 +292,12 @@ __all__ = [
     "SLURM_NORMALIZATION_REPORT_SCHEMA_V01",
     "SLURM_NORMALIZED_SNAPSHOT_SCHEMA_V01",
     "SLURM_RECONCILIATION_SCHEMA_V01",
+    "SLURM_RECONCILIATION_RUN_REPORT_SCHEMA_V01",
     "SLURM_SNAPSHOT_SCHEMA_V01",
     "SlurmExitObservation",
     "SlurmFinalJobEmptyEvidence",
     "SlurmFinalJobEvidenceKind",
+    "SlurmFinalJobUnusableEvidence",
     "SlurmJobIdentity",
     "SlurmJobLocator",
     "SlurmJobObservation",
@@ -297,8 +308,11 @@ __all__ = [
     "SlurmNormalizedSnapshotValidationError",
     "SlurmReportedProcessLocator",
     "SlurmReconciliationDisposition",
+    "SlurmReconciliationArtifactReference",
+    "SlurmReconciliationArtifacts",
     "SlurmReconciliationIssueCode",
     "SlurmReconciliationResult",
+    "SlurmReconciliationRunReport",
     "SlurmReconciliationValidationError",
     "SlurmSourceMessage",
     "SlurmStepKind",
