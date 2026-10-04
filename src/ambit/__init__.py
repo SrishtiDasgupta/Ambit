@@ -113,6 +113,7 @@ from .slurm_snapshot_normalization_run import (
     SLURM_NORMALIZER_VERSION,
     run_slurm_snapshot_normalization,
 )
+from .slurm_snapshot_reconciler import reconcile_slurm_snapshots
 
 from .schemas.run_artifacts import (
     CollectionStatus,
@@ -287,6 +288,15 @@ from .schemas.slurm_normalization_report import (
     SlurmNormalizationReport,
     SlurmNormalizationReportValidationError,
 )
+from .schemas.slurm_reconciliation import (
+    SLURM_RECONCILIATION_SCHEMA_V01,
+    SlurmFinalJobEmptyEvidence,
+    SlurmFinalJobEvidenceKind,
+    SlurmReconciliationDisposition,
+    SlurmReconciliationIssueCode,
+    SlurmReconciliationResult,
+    SlurmReconciliationValidationError,
+)
 
 __all__ = [
     "CampaignAnalysisError",
@@ -413,6 +423,7 @@ __all__ = [
     "SensorLossReport",
     "SLURM_NORMALIZATION_REPORT_SCHEMA_V01",
     "SLURM_NORMALIZED_SNAPSHOT_SCHEMA_V01",
+    "SLURM_RECONCILIATION_SCHEMA_V01",
     "SLURM_SNAPSHOT_SCHEMA_V01",
     "SUPPORTED_DATA_PARSER",
     "SUPPORTED_SLURM_RELEASE",
@@ -423,6 +434,8 @@ __all__ = [
     "SlurmCommandStatus",
     "SlurmPayloadDisposition",
     "SlurmExitObservation",
+    "SlurmFinalJobEmptyEvidence",
+    "SlurmFinalJobEvidenceKind",
     "SlurmJobIdentity",
     "SlurmJobLocator",
     "SlurmJobObservation",
@@ -434,6 +447,10 @@ __all__ = [
     "SlurmNormalizedSnapshot",
     "SlurmNormalizedSnapshotValidationError",
     "SlurmReportedProcessLocator",
+    "SlurmReconciliationDisposition",
+    "SlurmReconciliationIssueCode",
+    "SlurmReconciliationResult",
+    "SlurmReconciliationValidationError",
     "SlurmSourceMessage",
     "SlurmSnapshotCollectorConfiguration",
     "SlurmSnapshotKind",
@@ -486,6 +503,7 @@ __all__ = [
     "collect_slurm_snapshot",
     "normalize_slurm_snapshot",
     "run_slurm_snapshot_normalization",
+    "reconcile_slurm_snapshots",
     "PROCESS_SENSOR_BOUNDARY_ANALYSIS_SCHEMA_V01",
     "PROCESS_SENSOR_BOUNDARY_OPERATING_POINT_POLICY_V01",
     "ProcessSensorBoundaryAnalysisError",

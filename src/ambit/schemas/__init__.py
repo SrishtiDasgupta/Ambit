@@ -173,6 +173,15 @@ from .slurm_normalization_report import (
     SlurmNormalizationReport,
     SlurmNormalizationReportValidationError,
 )
+from .slurm_reconciliation import (
+    SLURM_RECONCILIATION_SCHEMA_V01,
+    SlurmFinalJobEmptyEvidence,
+    SlurmFinalJobEvidenceKind,
+    SlurmReconciliationDisposition,
+    SlurmReconciliationIssueCode,
+    SlurmReconciliationResult,
+    SlurmReconciliationValidationError,
+)
 
 __all__ = [
     "CanonicalRecordEnvelope",
@@ -273,8 +282,11 @@ __all__ = [
     "SensorLossReport",
     "SLURM_NORMALIZATION_REPORT_SCHEMA_V01",
     "SLURM_NORMALIZED_SNAPSHOT_SCHEMA_V01",
+    "SLURM_RECONCILIATION_SCHEMA_V01",
     "SLURM_SNAPSHOT_SCHEMA_V01",
     "SlurmExitObservation",
+    "SlurmFinalJobEmptyEvidence",
+    "SlurmFinalJobEvidenceKind",
     "SlurmJobIdentity",
     "SlurmJobLocator",
     "SlurmJobObservation",
@@ -284,6 +296,10 @@ __all__ = [
     "SlurmNormalizedSnapshot",
     "SlurmNormalizedSnapshotValidationError",
     "SlurmReportedProcessLocator",
+    "SlurmReconciliationDisposition",
+    "SlurmReconciliationIssueCode",
+    "SlurmReconciliationResult",
+    "SlurmReconciliationValidationError",
     "SlurmSourceMessage",
     "SlurmStepKind",
     "SlurmStepObservation",

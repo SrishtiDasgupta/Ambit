@@ -326,6 +326,37 @@ The verified archive is under
 `f443dbec67af22bd793de625fa405bf685ed0fbff2b5f9df366b82165ee81a99`.
 No partial directories remained.
 
+### 7.5 Frozen cross-snapshot reconciliation boundary
+
+Reconciliation compares already-normalized Slurm evidence. It does not parse native
+JSON again, create graph edges, infer cgroup or container identity, or decide whether
+the complete experiment is qualified.
+
+The required observations are the live job, live explicit step, and final accounting
+record. Final accounting is authoritative for the final job state, exit status, and
+recorded steps. A final `scontrol` job observation is supplementary because White
+Lion demonstrated that this controller record expires. However, the capture attempt
+itself is required: reconciliation accepts either a valid final-job observation or
+digest-bound evidence that the command succeeded and returned zero matching records.
+An omitted attempt, timeout, source error, malformed response, ambiguous response, or
+identity mismatch is incomplete rather than an acceptable absence.
+
+Reconciliation has three dispositions:
+
+- `consistent`: all required evidence exists, the final-job attempt has an acceptable
+  outcome, and the sources agree;
+- `incomplete`: required evidence or trustworthy provenance is missing; and
+- `conflict`: complete sources disagree about identity, placement, the explicit step,
+  or final state.
+
+The first single-node pilot compares the job identity, job name, partition, allocated
+node, explicit step identity, and applicable final state. A live `RUNNING` state and
+an accounting `COMPLETED` state are successive observations, not a contradiction.
+When a final-job observation exists, its final state must agree with accounting. The
+explicit live step must appear among accounting's steps. Every incomplete or conflict
+result carries stable issue codes and exact source snapshot identifiers. Accounting
+exit facts remain authoritative; reconciliation does not manufacture missing facts.
+
 ## 8. Expected graph fragment
 
 The target is evidence support for this fragment, with a step vertex added only if
@@ -430,9 +461,14 @@ this first pilot.
    preservation.
 10. **Completed:** validate live job, live step, final job, and final accounting
     capture through the new interface on White Lion; see Section 7.4.
-11. Build the frozen SIF and deterministic batch/barrier artifacts.
-12. Run one manual administrator-coordinated identity calibration.
-13. Use its evidence to decide whether the job graph needs explicit step and cgroup
+11. **Pure reconciliation completed locally:** reconcile the normalized Slurm
+    snapshots without creating graph claims; see Section 7.5. The behavior tests were
+    written first and stopped at collection because the reconciliation schema did not
+    exist. The minimal schema and pure reconciler now pass their focused tests and the
+    full AMBIT regression suite. Artifact loading and persistence remain separate work.
+12. Build the frozen SIF and deterministic batch/barrier artifacts.
+13. Run one manual administrator-coordinated identity calibration.
+14. Use its evidence to decide whether the job graph needs explicit step and cgroup
     vertices and which production Slurm lifecycle mechanism is justified.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site

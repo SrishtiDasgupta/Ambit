@@ -213,6 +213,20 @@ SLURM_NORMALIZATION_RUN_EXPORTS = (
     "run_slurm_snapshot_normalization",
 )
 
+SLURM_RECONCILIATION_EXPORTS = (
+    "SLURM_RECONCILIATION_SCHEMA_V01",
+    "SlurmFinalJobEmptyEvidence",
+    "SlurmFinalJobEvidenceKind",
+    "SlurmReconciliationDisposition",
+    "SlurmReconciliationIssueCode",
+    "SlurmReconciliationResult",
+    "SlurmReconciliationValidationError",
+)
+
+SLURM_RECONCILIATION_SERVICE_EXPORTS = (
+    "reconcile_slurm_snapshots",
+)
+
 
 def test_runtime_relationship_types_are_part_of_schema_public_api() -> None:
     for name in RUNTIME_RELATIONSHIP_EXPORTS:
@@ -380,5 +394,16 @@ def test_slurm_normalization_report_is_part_of_both_public_apis() -> None:
 
 def test_slurm_normalization_run_is_part_of_ambit_public_api() -> None:
     for name in SLURM_NORMALIZATION_RUN_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_slurm_reconciliation_is_part_of_both_public_apis() -> None:
+    for name in SLURM_RECONCILIATION_EXPORTS:
+        assert name in schemas.__all__
+        assert name in ambit.__all__
+        assert getattr(schemas, name) is not None
+        assert getattr(ambit, name) is not None
+    for name in SLURM_RECONCILIATION_SERVICE_EXPORTS:
         assert name in ambit.__all__
         assert getattr(ambit, name) is not None

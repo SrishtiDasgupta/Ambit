@@ -88,13 +88,18 @@ Implemented and tested:
   fixed Slurm queries without a shell, preserves partial timeout output, and runs the
   complete raw-to-normalized path for one snapshot. White Lion validation normalized
   live job, live step, immediate final job, and final accounting records and retained
-  an aged-out final-job query as an explicit rejection. These observations have not
-  yet been reconciled or converted into graph evidence.
+  an aged-out final-job query as an explicit rejection; and
+- a pure, source-aware Slurm reconciler that requires live job, live explicit step,
+  final accounting, and proof of a final-job capture attempt. It distinguishes
+  consistent, incomplete, and conflicting evidence, keeps accounting authoritative
+  for final outcomes, and does not create graph claims. The production observations
+  have not yet been loaded through a persisted reconciliation lifecycle or converted
+  into graph evidence.
 
 Not yet implemented as a complete system:
 
-- Slurm lifecycle integration;
-- real Apptainer and Slurm evidence normalizers;
+- persisted Slurm reconciliation and lifecycle integration;
+- a real Apptainer evidence normalizer;
 - filesystem, network/service, credential, and device/GPU sensors;
 - workflow-state reconstruction;
 - the task-authority contract and evaluator;
