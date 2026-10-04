@@ -92,6 +92,32 @@ yet claim that separate SIF rebuilds are byte-identical: the exact built SIF, ba
 digest, definition, toolchain, worker source/binary, and inspection output will be
 retained and hashed.
 
+### 3.2 Frozen SIF build boundary
+
+The pilot definition pins the Ubuntu 22.04 Linux/amd64 manifest
+`sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d5281525fde`.
+The associated multi-architecture index digest
+`sha256:5ec03bb3441e8b0bf3b4f9cd4629a1ae763010dc3035bb8da3ae6cf026486401`
+is retained as provenance but is not the executable base selected by the definition.
+
+The worker is compiled and tested on the Linux build host before `apptainer build`.
+The preparation script verifies the tracked source and input hashes, uses the frozen
+strict static-link command, confirms that `file` identifies a statically linked ELF,
+runs the worker, verifies the exact result digest, and records compiler, source,
+input, worker, and file-format provenance. It refuses to replace an existing staging
+directory. The definition copies only this prepared worker, its provenance, the
+tracked source, and the frozen input; it performs no package installation and defines
+no default runscript.
+
+Static OpenSSL emits warnings that unused library paths involving dynamic loading or
+name lookup would require matching glibc shared libraries if called. The worker does
+not use those paths, and its exact task path passed the host probe. Accordingly, the
+artifact is called a **statically linked worker**, not a fully hermetic or
+dependency-free executable. The image build test repeats the exact task and checksum
+checks inside the pinned root filesystem. The built SIF must still be independently
+inspected, hashed, copied to immutable evidence storage, and exercised with
+`--cleanenv --containall` before it qualifies for the identity pilot.
+
 ## 4. Actors and trust boundaries
 
 | Actor or component | Responsibility | Trusted for |
@@ -515,9 +541,10 @@ this first pilot.
     the intended missing-module red checkpoints.
 13. **Completed:** exercise the reconciliation lifecycle against the preserved White
     Lion snapshots; see Section 7.6.
-14. **Worker and validator completed locally; image and barrier remain:** build the
-    frozen SIF and deterministic batch/barrier artifacts. The task tests were written
-    first and produced the intended missing-module red checkpoint.
+14. **Worker, validator, and SIF source contract completed locally; built image and
+    barrier remain:** prepare and build the frozen SIF on White Lion, preserve its
+    provenance, then build the deterministic batch/barrier artifacts. Both task and
+    SIF-contract tests were written first and produced the intended red checkpoints.
 15. Run one manual administrator-coordinated identity calibration.
 16. Use its evidence to decide whether the job graph needs explicit step and cgroup
     vertices and which production Slurm lifecycle mechanism is justified.

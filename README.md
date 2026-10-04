@@ -104,8 +104,10 @@ Implemented and tested:
 - the frozen `pilot-csv-summary/0.1` task boundary: a tracked 12-byte input, a strict
   compiled C worker, and an independent validator. The worker computes the digest and
   summary, emits only the exact 118-byte result, refuses overwrite and symlink targets,
-  and has stable failure exits. The SIF and barrier-controlled Slurm execution are not
-  yet built.
+  and has stable failure exits. A test-first SIF definition now pins the exact Ubuntu
+  22.04 Linux/amd64 manifest, stages the statically linked worker without installing a
+  toolchain in the image, and verifies the frozen input and output during image build.
+  The actual SIF and barrier-controlled Slurm execution are not yet built.
 
 Not yet implemented as a complete system:
 

@@ -1,0 +1,42 @@
+Bootstrap: docker
+From: ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d5281525fde
+
+%labels
+    org.opencontainers.image.title AMBIT deterministic CSV-summary pilot
+    org.opencontainers.image.version 0.1
+    ambit.task.id pilot-csv-summary/0.1
+    ambit.base.index.digest sha256:5ec03bb3441e8b0bf3b4f9cd4629a1ae763010dc3035bb8da3ae6cf026486401
+    ambit.base.manifest.digest sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d5281525fde
+    ambit.worker.source.sha256 c122e0c0fbe3498ed7c8f9222aec81797b8d6503bbad3b70a18123da632eacad
+    ambit.task.input.sha256 4bf52ef5f6a4bb4d36efed5a331d561e4f0a7d2d25f77f48345f89ba364374e0
+    ambit.task.output.sha256 9f2926a86bcdbde6b2704d75758be510ad30c76e47fc62879507c414c7d2d2fe
+
+%files
+    build/pilot-sif-v01/pilot-csv-summary /opt/ambit/bin/pilot-csv-summary
+    src/ambit/pilot/csv_summary_worker_v01.c /opt/ambit/share/csv_summary_worker_v01.c
+    src/ambit/pilot/input_v01.csv /opt/ambit/share/input_v01.csv
+    build/pilot-sif-v01/worker-build-provenance.txt /opt/ambit/share/worker-build-provenance.txt
+
+%post
+    chmod 0555 /opt/ambit/bin/pilot-csv-summary
+    chmod 0444 /opt/ambit/share/csv_summary_worker_v01.c
+    chmod 0444 /opt/ambit/share/input_v01.csv
+    chmod 0444 /opt/ambit/share/worker-build-provenance.txt
+
+%environment
+    export LC_ALL=C
+    export TZ=UTC
+
+%test
+    set -eu
+    export LC_ALL=C
+    export TZ=UTC
+    result="$(mktemp /tmp/ambit-pilot-csv-summary.XXXXXX)"
+    rm -f "$result"
+    trap 'rm -f "$result"' EXIT HUP INT TERM
+
+    echo "4bf52ef5f6a4bb4d36efed5a331d561e4f0a7d2d25f77f48345f89ba364374e0  /opt/ambit/share/input_v01.csv" \
+        | sha256sum --check --status
+    /opt/ambit/bin/pilot-csv-summary /opt/ambit/share/input_v01.csv "$result"
+    echo "9f2926a86bcdbde6b2704d75758be510ad30c76e47fc62879507c414c7d2d2fe  $result" \
+        | sha256sum --check --status
