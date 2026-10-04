@@ -191,6 +191,14 @@ from .slurm_reconciliation_run_report import (
     SLURM_RECONCILIATION_RUN_REPORT_SCHEMA_V01,
     SlurmReconciliationRunReport,
 )
+from .pilot_csv_summary import (
+    PILOT_CSV_SUMMARY_EXPECTED_OUTPUT,
+    PILOT_CSV_SUMMARY_EXPECTED_OUTPUT_SHA256,
+    PILOT_CSV_SUMMARY_INPUT,
+    PILOT_CSV_SUMMARY_INPUT_SHA256,
+    PilotCsvSummaryValidationDisposition,
+    PilotCsvSummaryValidationResult,
+)
 
 __all__ = [
     "CanonicalRecordEnvelope",
@@ -255,6 +263,12 @@ __all__ = [
     "ProcessSensorScopeType",
     "ProcessSensorStatus",
     "PeakEventCounts",
+    "PILOT_CSV_SUMMARY_EXPECTED_OUTPUT",
+    "PILOT_CSV_SUMMARY_EXPECTED_OUTPUT_SHA256",
+    "PILOT_CSV_SUMMARY_INPUT",
+    "PILOT_CSV_SUMMARY_INPUT_SHA256",
+    "PilotCsvSummaryValidationDisposition",
+    "PilotCsvSummaryValidationResult",
     "ProcessEventCounts",
     "ProcessSensorCalibrationCell",
     "ProcessSensorCalibrationResult",

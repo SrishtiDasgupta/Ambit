@@ -100,7 +100,12 @@ Implemented and tested:
   attempts as unusable, and seals both semantic results and digest-bound provenance.
   The preserved White Lion observations for job `14122` passed this lifecycle as
   `consistent`, with the aged-out final-job query explicitly retained as empty. They
-  have not yet been converted into graph evidence.
+  have not yet been converted into graph evidence; and
+- the frozen `pilot-csv-summary/0.1` task boundary: a tracked 12-byte input, a strict
+  compiled C worker, and an independent validator. The worker computes the digest and
+  summary, emits only the exact 118-byte result, refuses overwrite and symlink targets,
+  and has stable failure exits. The SIF and barrier-controlled Slurm execution are not
+  yet built.
 
 Not yet implemented as a complete system:
 

@@ -71,6 +71,27 @@ The process collector uses the qualified White Lion profile:
 Calibration does not make later loss acceptable. Any non-clean sensor terminal state
 prevents graph conclusions from being treated as qualified.
 
+### 3.1 Frozen worker and validator boundary
+
+The first task implementation uses a compiled C worker so the pilot has one clear
+worker executable rather than conflating a language interpreter, script, and imported
+modules. It accepts exactly an input path and output path, reads only the frozen
+12-byte CSV, independently computes its SHA-256 and summary, and creates the exact
+118-byte result without stdout. It refuses malformed input, extra arguments, existing
+output, and input/output symlink targets. Stable exit codes distinguish usage, input,
+internal, output-creation, and I/O failures.
+
+The independent Python validator checks regular non-symlink artifacts, exact input
+and output bytes and digests, the exact four-field JSON schema and value types, and
+the expected semantic values. It reports failure without repairing either artifact.
+The worker and validator share frozen constants but the expected answer was defined in
+the earlier human-authored golden-trace specification before either implementation.
+
+The eventual image is described as a frozen, content-identified SIF. AMBIT does not
+yet claim that separate SIF rebuilds are byte-identical: the exact built SIF, base OCI
+digest, definition, toolchain, worker source/binary, and inspection output will be
+retained and hashed.
+
 ## 4. Actors and trust boundaries
 
 | Actor or component | Responsibility | Trusted for |
@@ -494,7 +515,9 @@ this first pilot.
     the intended missing-module red checkpoints.
 13. **Completed:** exercise the reconciliation lifecycle against the preserved White
     Lion snapshots; see Section 7.6.
-14. Build the frozen SIF and deterministic batch/barrier artifacts.
+14. **Worker and validator completed locally; image and barrier remain:** build the
+    frozen SIF and deterministic batch/barrier artifacts. The task tests were written
+    first and produced the intended missing-module red checkpoint.
 15. Run one manual administrator-coordinated identity calibration.
 16. Use its evidence to decide whether the job graph needs explicit step and cgroup
     vertices and which production Slurm lifecycle mechanism is justified.

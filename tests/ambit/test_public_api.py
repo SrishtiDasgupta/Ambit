@@ -248,6 +248,16 @@ SLURM_RECONCILIATION_RUN_EXPORTS = (
     "run_slurm_reconciliation",
 )
 
+PILOT_CSV_SUMMARY_EXPORTS = (
+    "PILOT_CSV_SUMMARY_EXPECTED_OUTPUT",
+    "PILOT_CSV_SUMMARY_EXPECTED_OUTPUT_SHA256",
+    "PILOT_CSV_SUMMARY_INPUT",
+    "PILOT_CSV_SUMMARY_INPUT_SHA256",
+    "PilotCsvSummaryValidationDisposition",
+    "PilotCsvSummaryValidationResult",
+    "validate_pilot_csv_summary",
+)
+
 
 def test_runtime_relationship_types_are_part_of_schema_public_api() -> None:
     for name in RUNTIME_RELATIONSHIP_EXPORTS:
@@ -443,5 +453,11 @@ def test_slurm_reconciliation_artifacts_are_part_of_public_apis() -> None:
 
 def test_slurm_reconciliation_run_is_part_of_ambit_public_api() -> None:
     for name in SLURM_RECONCILIATION_RUN_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_pilot_csv_summary_contract_is_part_of_ambit_public_api() -> None:
+    for name in PILOT_CSV_SUMMARY_EXPORTS:
         assert name in ambit.__all__
         assert getattr(ambit, name) is not None

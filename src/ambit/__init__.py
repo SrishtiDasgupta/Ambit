@@ -125,6 +125,7 @@ from .slurm_reconciliation_run import (
     SLURM_RECONCILER_VERSION,
     run_slurm_reconciliation,
 )
+from .pilot_csv_summary import validate_pilot_csv_summary
 
 from .schemas.run_artifacts import (
     CollectionStatus,
@@ -317,9 +318,23 @@ from .schemas.slurm_reconciliation_run_report import (
     SLURM_RECONCILIATION_RUN_REPORT_SCHEMA_V01,
     SlurmReconciliationRunReport,
 )
+from .schemas.pilot_csv_summary import (
+    PILOT_CSV_SUMMARY_EXPECTED_OUTPUT,
+    PILOT_CSV_SUMMARY_EXPECTED_OUTPUT_SHA256,
+    PILOT_CSV_SUMMARY_INPUT,
+    PILOT_CSV_SUMMARY_INPUT_SHA256,
+    PilotCsvSummaryValidationDisposition,
+    PilotCsvSummaryValidationResult,
+)
 
 __all__ = [
     "CampaignAnalysisError",
+    "PILOT_CSV_SUMMARY_EXPECTED_OUTPUT",
+    "PILOT_CSV_SUMMARY_EXPECTED_OUTPUT_SHA256",
+    "PILOT_CSV_SUMMARY_INPUT",
+    "PILOT_CSV_SUMMARY_INPUT_SHA256",
+    "PilotCsvSummaryValidationDisposition",
+    "PilotCsvSummaryValidationResult",
     "CanonicalRecordEnvelope",
     "CanonicalRecordValidationError",
     "BindingRecord",
@@ -529,6 +544,7 @@ __all__ = [
     "validate_calibration_boundary_artifacts",
     "write_process_screening_analysis",
     "write_process_boundary_analysis",
+    "validate_pilot_csv_summary",
     "collect_slurm_snapshot",
     "normalize_slurm_snapshot",
     "run_slurm_snapshot_normalization",
