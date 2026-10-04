@@ -264,10 +264,32 @@ matching. Missing, changed, noncanonical, over-permissive, symlinked, or mismatc
 records fail closed.
 
 Local tests establish these semantics, including injected publication failure and
-unchanged pre-existing evidence. White Lion must still validate hard-link creation,
-file and directory synchronization, permission modes, and visibility through the
-actual shared NFS path before the protocol is used for a pilot. Polling, timeout
-handling, the harness journal, and the compiled gate remain later layers.
+unchanged pre-existing evidence. Because those tests alone did not establish behavior
+on shared storage, the boundary required the White Lion calibration below before
+admission. Polling, timeout handling, the harness journal, and the compiled gate
+remain later layers.
+
+### 5.3 White Lion shared-filesystem calibration
+
+The eight focused storage tests passed unchanged with pytest temporary directories on
+White Lion's shared NFS filesystem. This exercised hard-link publication, file and
+directory synchronization, private modes, no-overwrite behavior, strict reads, and
+retention of an injected failed partial.
+
+Cross-host calibration then exercised both protocol directions. The login node
+published a canonical `job-ready` record and `white-lion-node3` read and validated it.
+Next, real Slurm step `14126.0` on `white-lion-node3` published a canonical
+`step-ready` record and the login node read and validated it. Both readers required
+the expected record type, run ID, and fresh nonce; both stderr artifacts were empty.
+
+All raw calibration artifacts, pytest evidence, filesystem information, and Slurm
+accounting verify against a `SHA256SUMS` digest of
+`917f4cb49397721e509d407cf46559216b1240417adba875f0e0ca2bc505b2c0`.
+The preserved archive's outer manifest digest is
+`650366613b1dc7cc18090193bed61e68be11aa13e8c4db4c4fe01e139eca5310`.
+The archive was verified on White Lion and again after transfer to independent local
+storage. This admits the storage boundary for the pilot; it does not yet validate
+polling latency, timeout handling, the gate executable, or the complete barrier.
 
 ## 6. Raw evidence to retain
 

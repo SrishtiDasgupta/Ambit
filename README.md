@@ -117,8 +117,10 @@ Implemented and tested:
   or exact SIF command as appropriate. Strict decoding accepts only canonical JSON.
   The filesystem adapter publishes flushed private records atomically without
   replacing existing final names, strictly rechecks records when reading, and retains
-  failed partial artifacts. Waiting launchers and barrier-controlled tracing are not
-  yet implemented.
+  failed partial artifacts. Its focused tests passed on White Lion's shared NFS, and
+  canonical records were successfully published and read in both login-to-compute
+  and compute-to-login directions. Waiting launchers and barrier-controlled tracing
+  are not yet implemented.
 
 Not yet implemented as a complete system:
 
