@@ -291,6 +291,25 @@ The archive was verified on White Lion and again after transfer to independent l
 storage. This admits the storage boundary for the pilot; it does not yet validate
 polling latency, timeout handling, the gate executable, or the complete barrier.
 
+### 5.4 Frozen bounded-wait boundary
+
+Waiting uses the local monotonic clock and the frozen 120-second deadline. It polls
+for one fixed final filename at 100-millisecond intervals and never examines partial
+filenames. The wall clock and cross-node timestamp comparison do not control the
+deadline.
+
+Only absence of the final name is retryable. Once a final name is visible, the strict
+reader runs exactly once. Malformed, symlinked, over-permissive, changed, wrong-type,
+wrong-run, or wrong-nonce evidence fails immediately rather than being treated as
+eventual consistency. A final record first observed at or after the deadline is too
+late. Timeout creates no record and does not replace or repair evidence.
+
+The clock and sleeper are injected at the implementation boundary so tests advance a
+deterministic clock instead of waiting 120 real seconds. Production callers receive
+the system monotonic clock and sleeper by default. This layer performs no Slurm
+operation, cancellation, collector control, journaling, or command execution. The
+compiled gate and administrator harness own those later responsibilities.
+
 ## 6. Raw evidence to retain
 
 Native evidence is retained before normalization. Exact supported command forms will

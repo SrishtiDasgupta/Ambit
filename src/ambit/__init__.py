@@ -126,6 +126,11 @@ from .slurm_reconciliation_run import (
     run_slurm_reconciliation,
 )
 from .pilot_csv_summary import validate_pilot_csv_summary
+from .pilot_barrier_wait import (
+    PILOT_BARRIER_POLL_INTERVAL_SECONDS_V01,
+    PilotBarrierTimeoutError,
+    wait_for_pilot_barrier_record,
+)
 
 from .schemas.run_artifacts import (
     CollectionStatus,
@@ -333,6 +338,8 @@ __all__ = [
     "PILOT_CSV_SUMMARY_EXPECTED_OUTPUT_SHA256",
     "PILOT_CSV_SUMMARY_INPUT",
     "PILOT_CSV_SUMMARY_INPUT_SHA256",
+    "PILOT_BARRIER_POLL_INTERVAL_SECONDS_V01",
+    "PilotBarrierTimeoutError",
     "PilotCsvSummaryValidationDisposition",
     "PilotCsvSummaryValidationResult",
     "CanonicalRecordEnvelope",
@@ -545,6 +552,7 @@ __all__ = [
     "write_process_screening_analysis",
     "write_process_boundary_analysis",
     "validate_pilot_csv_summary",
+    "wait_for_pilot_barrier_record",
     "collect_slurm_snapshot",
     "normalize_slurm_snapshot",
     "run_slurm_snapshot_normalization",

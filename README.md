@@ -119,8 +119,10 @@ Implemented and tested:
   replacing existing final names, strictly rechecks records when reading, and retains
   failed partial artifacts. Its focused tests passed on White Lion's shared NFS, and
   canonical records were successfully published and read in both login-to-compute
-  and compute-to-login directions. Waiting launchers and barrier-controlled tracing
-  are not yet implemented.
+  and compute-to-login directions. A monotonic bounded waiter now polls only for an
+  absent final name, times out after the frozen 120 seconds without creating data,
+  and immediately rejects malformed or mismatched final evidence. Compiled waiting
+  launchers and barrier-controlled tracing are not yet implemented.
 
 Not yet implemented as a complete system:
 
