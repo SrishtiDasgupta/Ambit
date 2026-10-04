@@ -107,6 +107,11 @@ from .slurm_snapshot_normalizer import (
     SlurmNormalizationFailure,
     normalize_slurm_snapshot,
 )
+from .slurm_snapshot_normalization_run import (
+    SLURM_NORMALIZER_IDENTIFIER,
+    SLURM_NORMALIZER_VERSION,
+    run_slurm_snapshot_normalization,
+)
 
 from .schemas.run_artifacts import (
     CollectionStatus,
@@ -275,6 +280,12 @@ from .schemas.slurm_normalized_snapshot import (
     SlurmStepKind,
     SlurmStepObservation,
 )
+from .schemas.slurm_normalization_report import (
+    SLURM_NORMALIZATION_REPORT_SCHEMA_V01,
+    SlurmNormalizationDisposition,
+    SlurmNormalizationReport,
+    SlurmNormalizationReportValidationError,
+)
 
 __all__ = [
     "CampaignAnalysisError",
@@ -399,10 +410,13 @@ __all__ = [
     "SensorHealthStatus",
     "SensorInstanceReference",
     "SensorLossReport",
+    "SLURM_NORMALIZATION_REPORT_SCHEMA_V01",
     "SLURM_NORMALIZED_SNAPSHOT_SCHEMA_V01",
     "SLURM_SNAPSHOT_SCHEMA_V01",
     "SUPPORTED_DATA_PARSER",
     "SUPPORTED_SLURM_RELEASE",
+    "SLURM_NORMALIZER_IDENTIFIER",
+    "SLURM_NORMALIZER_VERSION",
     "SlurmCommandResult",
     "SlurmCommandStatus",
     "SlurmPayloadDisposition",
@@ -412,6 +426,9 @@ __all__ = [
     "SlurmJobObservation",
     "SlurmNormalizationError",
     "SlurmNormalizationFailure",
+    "SlurmNormalizationDisposition",
+    "SlurmNormalizationReport",
+    "SlurmNormalizationReportValidationError",
     "SlurmNormalizedSnapshot",
     "SlurmNormalizedSnapshotValidationError",
     "SlurmReportedProcessLocator",
@@ -466,6 +483,7 @@ __all__ = [
     "write_process_boundary_analysis",
     "collect_slurm_snapshot",
     "normalize_slurm_snapshot",
+    "run_slurm_snapshot_normalization",
     "PROCESS_SENSOR_BOUNDARY_ANALYSIS_SCHEMA_V01",
     "PROCESS_SENSOR_BOUNDARY_OPERATING_POINT_POLICY_V01",
     "ProcessSensorBoundaryAnalysisError",

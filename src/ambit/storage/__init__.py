@@ -62,6 +62,13 @@ from .json_slurm_snapshot import (
     read_slurm_snapshot_result,
     write_slurm_snapshot_result,
 )
+from .json_slurm_normalization import (
+    SlurmNormalizationDecodeError,
+    read_slurm_normalization_report,
+    read_slurm_normalized_snapshot,
+    write_slurm_normalization_report,
+    write_slurm_normalized_snapshot,
+)
 
 __all__ = [
     "ArtifactAlreadyExistsError",
@@ -79,6 +86,7 @@ __all__ = [
     "ProcessSensorCalibrationAlreadyExistsError",
     "ProcessSensorCalibrationDecodeError",
     "SlurmSnapshotDecodeError",
+    "SlurmNormalizationDecodeError",
     "calibration_cell_sha256",
     "decode_canonical_record_line",
     "decode_process_sensor_record_line",
@@ -96,6 +104,8 @@ __all__ = [
     "read_calibration_provenance",
     "read_calibration_result",
     "read_slurm_snapshot_result",
+    "read_slurm_normalization_report",
+    "read_slurm_normalized_snapshot",
     "sha256_file",
     "write_evidence_manifest",
     "write_graph_build_report",
@@ -109,4 +119,6 @@ __all__ = [
     "write_calibration_provenance",
     "write_calibration_result",
     "write_slurm_snapshot_result",
+    "write_slurm_normalization_report",
+    "write_slurm_normalized_snapshot",
 ]

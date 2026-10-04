@@ -79,9 +79,13 @@ Implemented and tested:
 - a source-specific Slurm 25.05.3 normalizer that rechecks raw integrity and produces
   typed job and step observations. It distinguishes a temporary job locator from a
   submission-time-qualified job identity and treats the live `srun` PID only as a
-  reported locator. The raw collector and normalizer are locally tested but have not
-  yet been exercised through their new interfaces on White Lion or converted into
-  reconciled graph evidence.
+  reported locator; and
+- an immutable normalization lifecycle that stores canonical observations and
+  digest-bound reports separately from raw evidence. Recognized source rejection is
+  retained as evidence without an observation, while infrastructure failure keeps a
+  partial directory. These Slurm layers are locally tested but have not yet been
+  exercised through their new interfaces on White Lion or converted into reconciled
+  graph evidence.
 
 Not yet implemented as a complete system:
 

@@ -199,6 +199,19 @@ SLURM_NORMALIZER_SERVICE_EXPORTS = (
     "normalize_slurm_snapshot",
 )
 
+SLURM_NORMALIZATION_REPORT_EXPORTS = (
+    "SLURM_NORMALIZATION_REPORT_SCHEMA_V01",
+    "SlurmNormalizationDisposition",
+    "SlurmNormalizationReport",
+    "SlurmNormalizationReportValidationError",
+)
+
+SLURM_NORMALIZATION_RUN_EXPORTS = (
+    "SLURM_NORMALIZER_IDENTIFIER",
+    "SLURM_NORMALIZER_VERSION",
+    "run_slurm_snapshot_normalization",
+)
+
 
 def test_runtime_relationship_types_are_part_of_schema_public_api() -> None:
     for name in RUNTIME_RELATIONSHIP_EXPORTS:
@@ -352,5 +365,19 @@ def test_normalized_slurm_types_are_part_of_both_public_apis() -> None:
 
 def test_slurm_normalizer_is_part_of_ambit_public_api() -> None:
     for name in SLURM_NORMALIZER_SERVICE_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_slurm_normalization_report_is_part_of_both_public_apis() -> None:
+    for name in SLURM_NORMALIZATION_REPORT_EXPORTS:
+        assert name in schemas.__all__
+        assert getattr(schemas, name) is not None
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_slurm_normalization_run_is_part_of_ambit_public_api() -> None:
+    for name in SLURM_NORMALIZATION_RUN_EXPORTS:
         assert name in ambit.__all__
         assert getattr(ambit, name) is not None

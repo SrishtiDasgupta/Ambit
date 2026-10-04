@@ -266,6 +266,20 @@ fields remain allowed because the byte-exact source is retained. Missing or malf
 required fields, unsupported versions, and raw-integrity failure reject
 normalization. Warnings remain source messages rather than automatic rejection.
 
+Normalized evidence is published separately from raw evidence under an explicit,
+unique normalization ID. A successful directory contains a canonical observation
+and a canonical report. A source rejection contains only the report. Rejections are
+sealed outcomes rather than discarded attempts, preventing analysis from retaining
+only conveniently parseable snapshots. The report binds the source sidecar digest,
+the declared and independently observed raw digest, normalizer identity/version,
+timestamps, disposition, stable failure code, and output digest/counts where
+available.
+
+Publication uses a mode-0700 partial directory and mode-0600 files. Existing partial
+or final directories are never reused. A recognized source rejection publishes a
+final rejected report; an infrastructure exception retains the partial directory and
+does not manufacture a rejection. Neither path modifies or copies the raw evidence.
+
 ## 8. Expected graph fragment
 
 The target is evidence support for this fragment, with a step vertex added only if
@@ -362,11 +376,12 @@ this first pilot.
 6. **Completed:** agree on source-specific normalization using captured native
    fixtures, including the job-locator/job-identity distinction.
 7. **Completed locally:** write the normalizer tests first, observe the missing-schema
-   red checkpoint, and implement the pure typed normalizer. Canonical persistence and
-   cross-snapshot reconciliation remain separate later increments.
-8. Build the frozen SIF and deterministic batch/barrier artifacts.
-9. Run one manual administrator-coordinated identity calibration.
-10. Use its evidence to decide whether the job graph needs explicit step and cgroup
+   red checkpoint, and implement the pure typed normalizer.
+8. **Completed locally:** persist successful observations and rejected normalization
+   reports through a separately named, immutable partial-to-final lifecycle.
+9. Build the frozen SIF and deterministic batch/barrier artifacts.
+10. Run one manual administrator-coordinated identity calibration.
+11. Use its evidence to decide whether the job graph needs explicit step and cgroup
     vertices and which production Slurm lifecycle mechanism is justified.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site
