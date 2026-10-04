@@ -86,9 +86,10 @@ Implemented and tested:
   partial directory; and
 - an ordinary-user production command that discovers host and Slurm version, invokes
   fixed Slurm queries without a shell, preserves partial timeout output, and runs the
-  complete raw-to-normalized path for one snapshot. These Slurm layers are locally
-  tested but have not yet been exercised through their new interfaces on White Lion
-  or converted into reconciled graph evidence.
+  complete raw-to-normalized path for one snapshot. White Lion validation normalized
+  live job, live step, immediate final job, and final accounting records and retained
+  an aged-out final-job query as an explicit rejection. These observations have not
+  yet been reconciled or converted into graph evidence.
 
 Not yet implemented as a complete system:
 

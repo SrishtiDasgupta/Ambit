@@ -297,6 +297,35 @@ normalization, prints both final directories and the final disposition, and exit
 nonzero for failed/timed-out collection or rejected normalization. It creates no
 reconciliation or graph claim.
 
+### 7.4 White Lion production-path validation
+
+The production command was validated as ordinary user `user_srishti` from commit
+`41bbd96a49369df839598c23f7efc20988bff8dc`. All 65 focused tests passed unchanged on
+White Lion before collection.
+
+Job `14122` supplied a live job, live explicit step `14122.0`, and final accounting
+record. All three normalized. Accounting contained one job and two steps (`batch` and
+`0`); the live step retained one non-fatal native warning. A delayed final-job query
+ran successfully at the command level but returned zero job records. AMBIT sealed it
+as `succeeded` plus `empty` and sealed normalization as `rejected` with
+`snapshot-not-matched`. Job `14123` was queried immediately after completion and its
+final-job record normalized successfully.
+
+This establishes that the raw collector, version-specific normalizer, successful
+derived lifecycle, and rejected derived lifecycle all work against native Slurm
+25.05.3 output. It also demonstrates that post-completion `scontrol` evidence is
+time-sensitive under White Lion's controller retention, while `sacct` accounting
+remains available. Whether reconciliation treats a missing late final-job snapshot
+as optional or disqualifying remains an explicit next decision; the evidence does not
+permit silently substituting accounting for a missing source.
+
+The source directory is
+`/nfshome/user_srishti/ambit-private-evidence/slurm-capture-validation-2026-10-04`.
+The verified archive is under
+`slurm-capture-validation-preserved-2026-10-04`; its `SHA256SUMS` digest is
+`f443dbec67af22bd793de625fa405bf685ed0fbff2b5f9df366b82165ee81a99`.
+No partial directories remained.
+
 ## 8. Expected graph fragment
 
 The target is evidence support for this fragment, with a step vertex added only if
@@ -387,20 +416,20 @@ this first pilot.
 3. **Completed:** agree on the raw Slurm snapshot contract.
 4. **Completed:** write its schema/storage tests and observe the missing-module red
    checkpoint.
-5. **Completed locally:** implement the smallest read-only collector. Its twelve
-   focused behavior tests and public-interface tests pass. It has not yet collected
-   a real White Lion snapshot through the new interface.
+5. **Completed and White Lion verified:** implement the smallest read-only collector.
+   Its focused behavior and public-interface tests pass, and its production interface
+   collected native White Lion snapshots.
 6. **Completed:** agree on source-specific normalization using captured native
    fixtures, including the job-locator/job-identity distinction.
-7. **Completed locally:** write the normalizer tests first, observe the missing-schema
-   red checkpoint, and implement the pure typed normalizer.
-8. **Completed locally:** persist successful observations and rejected normalization
-   reports through a separately named, immutable partial-to-final lifecycle.
-9. **Completed locally:** implement the ordinary-user, one-snapshot production
+7. **Completed and White Lion verified:** write the normalizer tests first, observe
+   the missing-schema red checkpoint, and implement the pure typed normalizer.
+8. **Completed and White Lion verified:** persist successful observations and rejected
+   normalization reports through a separately named, immutable partial-to-final lifecycle.
+9. **Completed and White Lion verified:** implement the ordinary-user, one-snapshot production
    capture-and-normalize command, including recorded timeout and partial timeout-byte
    preservation.
-10. Validate live job, live step, final job, and final accounting capture through the
-    new interface on White Lion.
+10. **Completed:** validate live job, live step, final job, and final accounting
+    capture through the new interface on White Lion; see Section 7.4.
 11. Build the frozen SIF and deterministic batch/barrier artifacts.
 12. Run one manual administrator-coordinated identity calibration.
 13. Use its evidence to decide whether the job graph needs explicit step and cgroup
