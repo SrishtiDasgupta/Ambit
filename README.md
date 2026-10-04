@@ -75,9 +75,13 @@ Implemented and tested:
   interval for the next pilot; and
 - a raw Slurm snapshot collector for four fixed job, step, and accounting queries.
   It preserves native stdout and stderr bytes, records command execution separately
-  from payload identity matching, and seals a digest-bound provenance sidecar. This
-  raw layer is locally tested but has not yet been exercised through its new
-  interface on White Lion or converted into normalized graph evidence.
+  from payload identity matching, and seals a digest-bound provenance sidecar; and
+- a source-specific Slurm 25.05.3 normalizer that rechecks raw integrity and produces
+  typed job and step observations. It distinguishes a temporary job locator from a
+  submission-time-qualified job identity and treats the live `srun` PID only as a
+  reported locator. The raw collector and normalizer are locally tested but have not
+  yet been exercised through their new interfaces on White Lion or converted into
+  reconciled graph evidence.
 
 Not yet implemented as a complete system:
 

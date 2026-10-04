@@ -231,6 +231,41 @@ The raw layer accepts unknown Slurm JSON fields and preserves them. Version-spec
 interpretation belongs to a later normalizer. Snapshot directories publish
 atomically without overwrite; stderr is retained even on failure.
 
+### 7.2 Frozen first Slurm normalization boundary
+
+The first normalizer is source-specific. It translates the four supported Slurm
+25.05.3 JSON shapes into explicit job and step observations. It does not create a
+job-graph edge, resolve disagreements between snapshots, infer cgroup containment,
+or identify an Apptainer invocation or process.
+
+A **Slurm job locator** is the cluster name plus numeric job ID. It is enough to find
+and compare records during one experiment, but it is not assumed globally durable
+because Slurm job IDs can be reused. A **Slurm job identity** adds the native job
+submission time. Job and accounting records can supply that time; the live-step
+record cannot. Therefore, each step observation retains its parent job locator. A
+later cross-snapshot reconciler may bind that locator to a job identity only after
+the independent records agree.
+
+The normalizer may emit:
+
+- one job observation from a live-job or final-job snapshot;
+- one step observation from a live-step snapshot; or
+- one job and its nested batch/explicit step observations from final accounting.
+
+It retains native state tokens and source-specific optional facts. A live `srun`
+host and PID form only a reported process locator, not a process identity. Live-job
+exit fields and `end_time` are not treated as final outcome facts: White Lion exposed
+exit code zero and an expected end time while the job was still running. Final exit
+facts come from accounting in this version. Empty Slurm `container` fields are not
+interpreted as Apptainer identity.
+
+Normalization requires a raw snapshot whose command succeeded and whose requested
+identity matched exactly once. It rechecks raw size and SHA-256, native identity,
+cluster, Slurm release `25.05.3`, and data-parser `data_parser/v0.0.43`. Unknown raw
+fields remain allowed because the byte-exact source is retained. Missing or malformed
+required fields, unsupported versions, and raw-integrity failure reject
+normalization. Warnings remain source messages rather than automatic rejection.
+
 ## 8. Expected graph fragment
 
 The target is evidence support for this fragment, with a step vertex added only if
@@ -324,8 +359,11 @@ this first pilot.
 5. **Completed locally:** implement the smallest read-only collector. Its twelve
    focused behavior tests and public-interface tests pass. It has not yet collected
    a real White Lion snapshot through the new interface.
-6. Agree on normalization using captured native fixtures.
-7. Write normalizer tests before implementation.
+6. **Completed:** agree on source-specific normalization using captured native
+   fixtures, including the job-locator/job-identity distinction.
+7. **Completed locally:** write the normalizer tests first, observe the missing-schema
+   red checkpoint, and implement the pure typed normalizer. Canonical persistence and
+   cross-snapshot reconciliation remain separate later increments.
 8. Build the frozen SIF and deterministic batch/barrier artifacts.
 9. Run one manual administrator-coordinated identity calibration.
 10. Use its evidence to decide whether the job graph needs explicit step and cgroup

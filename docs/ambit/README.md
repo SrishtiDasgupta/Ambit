@@ -28,7 +28,7 @@ to a stable section without searching through one large file.
 14. [Deterministic Slurm–Apptainer identity pilot](14_slurm_apptainer_identity_pilot.md)
     — frozen topology, barrier protocol, native evidence, identity questions, and
     qualification rules for the first real job-graph run, plus the implemented raw
-    Slurm snapshot boundary.
+    Slurm snapshot boundary and source-specific normalizer.
 
 ## How the documents fit together
 

@@ -154,6 +154,19 @@ from .slurm_snapshot import (
     SlurmSnapshotResult,
     SlurmSnapshotValidationError,
 )
+from .slurm_normalized_snapshot import (
+    SLURM_NORMALIZED_SNAPSHOT_SCHEMA_V01,
+    SlurmExitObservation,
+    SlurmJobIdentity,
+    SlurmJobLocator,
+    SlurmJobObservation,
+    SlurmNormalizedSnapshot,
+    SlurmNormalizedSnapshotValidationError,
+    SlurmReportedProcessLocator,
+    SlurmSourceMessage,
+    SlurmStepKind,
+    SlurmStepObservation,
+)
 
 __all__ = [
     "CanonicalRecordEnvelope",
@@ -252,7 +265,18 @@ __all__ = [
     "SensorHealthStatus",
     "SensorInstanceReference",
     "SensorLossReport",
+    "SLURM_NORMALIZED_SNAPSHOT_SCHEMA_V01",
     "SLURM_SNAPSHOT_SCHEMA_V01",
+    "SlurmExitObservation",
+    "SlurmJobIdentity",
+    "SlurmJobLocator",
+    "SlurmJobObservation",
+    "SlurmNormalizedSnapshot",
+    "SlurmNormalizedSnapshotValidationError",
+    "SlurmReportedProcessLocator",
+    "SlurmSourceMessage",
+    "SlurmStepKind",
+    "SlurmStepObservation",
     "SlurmCommandStatus",
     "SlurmPayloadDisposition",
     "SlurmSnapshotKind",

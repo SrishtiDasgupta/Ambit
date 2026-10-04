@@ -100,6 +100,13 @@ from .slurm_snapshot_collector import (
     SlurmSnapshotCollectorConfiguration,
     collect_slurm_snapshot,
 )
+from .slurm_snapshot_normalizer import (
+    SUPPORTED_DATA_PARSER,
+    SUPPORTED_SLURM_RELEASE,
+    SlurmNormalizationError,
+    SlurmNormalizationFailure,
+    normalize_slurm_snapshot,
+)
 
 from .schemas.run_artifacts import (
     CollectionStatus,
@@ -255,6 +262,19 @@ from .schemas.slurm_snapshot import (
     SlurmSnapshotResult,
     SlurmSnapshotValidationError,
 )
+from .schemas.slurm_normalized_snapshot import (
+    SLURM_NORMALIZED_SNAPSHOT_SCHEMA_V01,
+    SlurmExitObservation,
+    SlurmJobIdentity,
+    SlurmJobLocator,
+    SlurmJobObservation,
+    SlurmNormalizedSnapshot,
+    SlurmNormalizedSnapshotValidationError,
+    SlurmReportedProcessLocator,
+    SlurmSourceMessage,
+    SlurmStepKind,
+    SlurmStepObservation,
+)
 
 __all__ = [
     "CampaignAnalysisError",
@@ -379,15 +399,30 @@ __all__ = [
     "SensorHealthStatus",
     "SensorInstanceReference",
     "SensorLossReport",
+    "SLURM_NORMALIZED_SNAPSHOT_SCHEMA_V01",
     "SLURM_SNAPSHOT_SCHEMA_V01",
+    "SUPPORTED_DATA_PARSER",
+    "SUPPORTED_SLURM_RELEASE",
     "SlurmCommandResult",
     "SlurmCommandStatus",
     "SlurmPayloadDisposition",
+    "SlurmExitObservation",
+    "SlurmJobIdentity",
+    "SlurmJobLocator",
+    "SlurmJobObservation",
+    "SlurmNormalizationError",
+    "SlurmNormalizationFailure",
+    "SlurmNormalizedSnapshot",
+    "SlurmNormalizedSnapshotValidationError",
+    "SlurmReportedProcessLocator",
+    "SlurmSourceMessage",
     "SlurmSnapshotCollectorConfiguration",
     "SlurmSnapshotKind",
     "SlurmSnapshotRequest",
     "SlurmSnapshotResult",
     "SlurmSnapshotValidationError",
+    "SlurmStepKind",
+    "SlurmStepObservation",
     "SlurmJobState",
     "StateChangeRecord",
     "StateChangeRecordValidationError",
@@ -430,6 +465,7 @@ __all__ = [
     "write_process_screening_analysis",
     "write_process_boundary_analysis",
     "collect_slurm_snapshot",
+    "normalize_slurm_snapshot",
     "PROCESS_SENSOR_BOUNDARY_ANALYSIS_SCHEMA_V01",
     "PROCESS_SENSOR_BOUNDARY_OPERATING_POINT_POLICY_V01",
     "ProcessSensorBoundaryAnalysisError",
