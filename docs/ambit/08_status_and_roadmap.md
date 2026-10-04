@@ -53,7 +53,7 @@ other resource dimensions, or agent behavior.
 | Health builder | Yes | Yes | Composed on White Lion | Loss-free real run |
 | Durable stream writer | Yes | Yes | Composed on White Lion | Final artifacts verified |
 | Process collector core | Yes | Yes | Fake and real runtime | Exact and descendants verified |
-| Collector executable | Yes | Yes | Clean and deliberate-loss runs | Ring/drain settings recorded; needs screening and Slurm ownership |
+| Collector executable | Yes | Yes | Functional, loss, Phase A, and Phase B campaigns | Pilot profile is 256 KiB/100 ms; terminal health remains mandatory |
 | Calibration workload generator | Yes | Yes | Real-sensor formulas verified on White Lion | Load sweep not yet implemented |
 | Calibration records and JSON storage | Yes | Local contract tests | Used by sealed White Lion runs | Distinct target/workload cgroup provenance frozen |
 | Portable calibration run assembler | Yes | Fake executor and real Linux executor | Yes | Seals clean and detected-incomplete evidence plus diagnostics |
@@ -65,8 +65,8 @@ other resource dimensions, or agent behavior.
 | Calibration campaign coordinator | Yes | Yes | Portable fake-executor composition | Fail-fast immutable lifecycle |
 | Calibration campaign production run-plan boundary | Yes | Yes | Yes | Typed shared metadata; entry fixes identity, repeat, controller, and cell digest |
 | Complete functional calibration campaign | Yes | Yes | White Lion node 3 | All 36 cells clean; functional validation only |
-| Phase A screening plan and outcome | Yes | Yes | Pending | 54 endpoint runs; detected loss is retained and does not stop execution |
-| Phase A screening coordinator | Yes | Yes | Portable fake-executor composition | Stops on unqualified evidence or infrastructure failure |
+| Phase A screening plan, execution, and analysis | Yes | Yes | Yes | 54 sealed runs; source-bound transition selection |
+| Phase B boundary plan, execution, and analysis | Yes | Yes | Yes | 180 sealed runs; 11/12 settings qualified; 256 KiB/100 ms selected |
 | Slurm integration | Designed at boundary | No | No | Mechanism open |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
@@ -121,6 +121,7 @@ other resource dimensions, or agent behavior.
 | Campaign production run-plan builder | [`process_sensor_calibration_campaign_run_plan.py`](../../src/ambit/process_sensor_calibration_campaign_run_plan.py) | `test_process_sensor_calibration_campaign_run_plan.py` |
 | Complete privileged campaign composition | Existing production calibration components | `test_process_sensor_calibration_campaign_linux_behavior.py` |
 | Screening plan, outcome, and coordinator | [screening design](12_screening_campaigns.md) and corresponding `process_sensor_calibration_*` modules | `test_process_sensor_calibration_screening_*.py` |
+| Boundary design, execution, and qualification | [boundary design](13_boundary_campaigns.md) and corresponding `process_sensor_boundary_*` modules | `test_process_sensor_boundary_*.py` |
 
 ## What the White Lion calibration caught
 
@@ -162,7 +163,7 @@ The core, real Linux/libbpf wiring, foreground executable, signals, durable outp
 scope filtering, and cleanup have passed functional White Lion calibration. See
 [collector lifecycle](06_collector_lifecycle_and_failure.md).
 
-### 2. Stress and loss-calibrate the composed collector
+### 2. Stress and loss-calibrate the composed collector — completed
 
 Before freezing operational parameters, vary event rate, ring capacity, and drain
 interval to determine the supported loss-free envelope. Preserve distributions and
@@ -184,6 +185,13 @@ the pre/post BPF inventories matched, every run cgroup was removed, and no parti
 campaign directory remained. This verifies functional composition; it does not yet
 select an operating point or support a performance claim. The current local suite
 reports 818 passes and 19 expected skips.
+
+Phase A then bracketed the weak-setting transitions, and Phase B executed the frozen
+180-run matrix. Phase B produced 171 clean and nine detected-incomplete traces with
+zero unqualified evidence. Only the 64 KiB/100 ms setting lost events. The
+predeclared qualification rule selected 256 KiB/100 ms. This closes collector
+transport calibration for the current pilot; later loss reopens qualification rather
+than being ignored.
 
 ### 3. Implement Slurm lifecycle ownership
 
@@ -235,8 +243,7 @@ model, controller policy, runtime, and placement.
 - writer-versus-loader startup order under failure;
 - periodic snapshot interval;
 - shutdown and drain timeout;
-- final ring-buffer capacity after load testing;
-- final drain interval after load testing;
+- whether a later workload exceeds the qualified 256 KiB/100 ms pilot envelope;
 - Slurm hook, plugin, or service mechanism;
 - per-node artifact staging and root-squash handling; and
 - behavior for requeue, cancellation, timeout, and node failure.

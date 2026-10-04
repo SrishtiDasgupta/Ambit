@@ -70,7 +70,9 @@ Implemented and tested:
   detected-incomplete, and zero unqualified traces; and
 - a test-first Phase B qualification analyzer that preserves all runs, builds the
   60-cell workload matrix, qualifies each of the 12 settings over 15 runs, and uses
-  a predeclared operating-point rule without averaging away loss.
+  a predeclared operating-point rule without averaging away loss. The source-bound
+  White Lion analysis qualified 11 settings and selected 256 KiB with a 100 ms drain
+  interval for the next pilot.
 
 Not yet implemented as a complete system:
 

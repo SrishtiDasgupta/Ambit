@@ -167,8 +167,21 @@ and outcome SHA-256 values are respectively
 `a6a1f0c485eb2090657b3f08ee88f50f9f365257ccf252afda53791fb45deeeb`, and
 `d68652157be4b8d8bea42916957c72197da31c835c0239d30ce4588caa3dd4b2`.
 The verified archive is preserved on White Lion NFS and the research laptop. The
-qualification analyzer is implemented test-first; the real run-level analysis has
-not yet been generated.
+qualification analyzer was implemented test-first at commit `45a2777` before the
+nine run-level losses were inspected. Its source-bound report retained 180 runs and
+60 workload groups. Eleven of twelve settings qualified. Only 64 KiB with a 100 ms
+drain interval lost events: all three sequential-2048 repetitions, all three
+burst-256 repetitions, and all three exec-heavy-16 repetitions were detected
+incomplete. No ABI rejection or userspace write failure occurred, and every loss
+closed exactly between kernel-observed, submitted, and written counts.
+
+The frozen rule selected 256 KiB with a 100 ms drain interval. This is the operating
+profile for the next deterministic pilot, subject to a clean terminal health record
+on every run. It is qualified only for the tested White Lion envelope and is not a
+universal loss-free guarantee. The canonical analysis SHA-256 is
+`5e92c18be04c3c778f9c56f29d714b9791e97ab2a7e6c09fc4f8f6db238a6c87` and its local
+manifest SHA-256 is
+`3e9c81b23d2c212caca745cae3a7e3aa83b62c9f11e612d26f7336a1262b71f0`.
 
 ## 9. Implementation traceability
 
