@@ -202,8 +202,9 @@ behavior. See [deployment](07_deployment.md).
 ### 4. Run the deterministic Apptainer vertical pilot
 
 The deterministic worker, independent validator, digest-pinned SIF definition, and
-strict Linux worker-preparation script are implemented. The exact SIF has not yet
-been built or qualified on White Lion.
+strict Linux worker-preparation script are implemented. The corrected exact SIF was
+built and functionally qualified on White Lion in Slurm job `14124`; the two-stage
+barrier and concurrent process-sensor capture remain to be implemented.
 
 Produce one real end-to-end run containing:
 

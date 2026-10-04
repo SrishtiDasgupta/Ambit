@@ -107,7 +107,10 @@ Implemented and tested:
   and has stable failure exits. A test-first SIF definition now pins the exact Ubuntu
   22.04 Linux/amd64 manifest, stages the statically linked worker without installing a
   toolchain in the image, and verifies the frozen input and output during image build.
-  The actual SIF and barrier-controlled Slurm execution are not yet built.
+  The corrected SIF was built and qualified on White Lion: its internal test passed,
+  and Slurm job `14124` ran it on `white-lion-node3` with `--cleanenv --containall`,
+  explicit input/output binds, empty stdout/stderr, the exact 118-byte result, and an
+  independent validator pass. Barrier-controlled tracing is not yet implemented.
 
 Not yet implemented as a complete system:
 

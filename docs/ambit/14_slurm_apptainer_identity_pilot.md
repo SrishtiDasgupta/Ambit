@@ -117,9 +117,42 @@ name lookup would require matching glibc shared libraries if called. The worker 
 not use those paths, and its exact task path passed the host probe. Accordingly, the
 artifact is called a **statically linked worker**, not a fully hermetic or
 dependency-free executable. The image build test repeats the exact task and checksum
-checks inside the pinned root filesystem. The built SIF must still be independently
-inspected, hashed, copied to immutable evidence storage, and exercised with
-`--cleanenv --containall` before it qualifies for the identity pilot.
+checks inside the pinned root filesystem.
+
+### 3.3 White Lion image qualification
+
+The first build passed its internal task test but revealed that the initial definition
+attempted to replace Ubuntu's truthful `org.opencontainers.image.version=22.04`
+label. That build is retained only as diagnostic evidence. A test-first correction
+introduced `ambit.image.version=0.1`, preserved the base label, and produced the
+qualified second image from Git commit
+`ab1f5d40c36c18a50d22aec4212327348e9c8254`.
+
+The accepted SIF SHA-256 is
+`fef726ab9aff117730e0e307e16530eb8a12e955cea530807b3a9787ab3b42a4`.
+Its internal build test passed. Slurm job `14124` then executed the image on
+`white-lion-node3` with `--cleanenv --containall`, an explicit read-only input bind,
+and an explicit read-write output-directory bind. The worker produced no stdout or
+stderr and created the exact 118-byte output with SHA-256
+`9f2926a86bcdbde6b2704d75758be510ad30c76e47fc62879507c414c7d2d2fe`.
+The independent Python validator reported `pass` with no failures. Slurm accounting
+records the job as completed.
+
+The qualification directory retains the definition, build logs, inspection JSON,
+embedded definition and test, SIF structure, embedded-file hashes, worker-build
+provenance, Slurm accounting, runtime artifacts, label validation, task validation,
+and qualification provenance. Every entry verifies against `SHA256SUMS`; that
+manifest's SHA-256 is
+`a9bc0180dcade402584d783de790644ad8c4d987eb5fa4b5928714df604ebfe3`.
+The preserved qualification archive and its provenance verify against a separate
+`SHA256SUMS` whose digest is
+`b01a6899abaeb1512fa552151ce2b932441589160db71ae0bbf1d442b57a515d`.
+That archive was verified both on White Lion and after transfer to independent local
+storage.
+
+This is functional image qualification, not the identity result. It did not run the
+two-stage barrier or process collector and therefore does not yet establish the exact
+Slurm-step, Apptainer-launcher, worker, and cgroup relationships.
 
 ## 4. Actors and trust boundaries
 
@@ -544,9 +577,10 @@ this first pilot.
     the intended missing-module red checkpoints.
 13. **Completed:** exercise the reconciliation lifecycle against the preserved White
     Lion snapshots; see Section 7.6.
-14. **Worker, validator, and SIF source contract completed locally; built image and
-    barrier remain:** prepare and build the frozen SIF on White Lion, preserve its
-    provenance, then build the deterministic batch/barrier artifacts. Both task and
+14. **Worker, validator, SIF contract, and exact SIF qualification completed:** the
+    corrected image passed its internal test and a contained compute-node Slurm run,
+    and its complete evidence bundle verifies against a sealed hash manifest.
+    Implement the deterministic batch/barrier artifacts next. Both task and
     SIF-contract tests were written first and produced the intended red checkpoints.
 15. Run one manual administrator-coordinated identity calibration.
 16. Use its evidence to decide whether the job graph needs explicit step and cgroup
