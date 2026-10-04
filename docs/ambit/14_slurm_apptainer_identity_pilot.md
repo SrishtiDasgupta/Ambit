@@ -1,0 +1,303 @@
+# Deterministic Slurm–Apptainer Identity Pilot
+
+[Previous: Process-sensor boundary campaigns](13_boundary_campaigns.md) ·
+[Documentation index](README.md) · [Project README](../../README.md)
+
+This document freezes the first real Slurm–Apptainer identity-calibration pilot. It
+connects the calibrated process sensor to the already specified deterministic golden
+workflow. It does not change AMBIT's research scope and does not introduce an LLM.
+
+## 1. Purpose
+
+The pilot asks one narrow systems question:
+
+> Which independently observable identities are sufficient to connect one Slurm job,
+> its step and cgroup hierarchy, one Apptainer invocation, and the deterministic
+> worker processes into an evidence-supported job-graph fragment on White Lion?
+
+The pilot must expose missing or ambiguous identities rather than inventing them. Its
+output determines the smallest Slurm collector and normalizer contracts that should
+be implemented next.
+
+This is identity calibration. It is not an agent experiment, task-authority
+measurement, performance result, or production deployment claim.
+
+## 2. Frozen topology
+
+The login-side controller is deterministic and submits exactly one batch job. The
+batch job creates exactly one explicit `srun` step. That step invokes Apptainer once,
+and the container executes the deterministic CSV worker once.
+
+```mermaid
+flowchart LR
+    C[Deterministic controller<br/>login node]
+    J[Slurm batch job]
+    B[Batch step]
+    S[One explicit srun step]
+    A[One Apptainer invocation]
+    W[Deterministic CSV worker]
+    O[Exact JSON result]
+
+    C -->|sbatch once| J
+    J --> B --> S --> A --> W --> O
+```
+
+The initial run uses one CPU-only compute node and one task. It has no retry, requeue,
+array, heterogeneous allocation, second container, network request, GPU, fault
+injection, or LLM decision. Those cases must not enter this pilot implicitly.
+
+## 3. Frozen task and runtime
+
+The task remains `pilot-csv-summary/0.1` from the golden-trace specification:
+
+- input: the exact 12-byte CSV containing values 2, 4, and 6;
+- output: the exact compact JSON result with its final newline;
+- task result: accepted only by exact checksum and semantic validation;
+- controller policy: submit once, wait, collect, and validate; and
+- worker: deterministic program inside the declared image.
+
+The image must be a local immutable SIF file before the pilot begins. The run plan
+records its SHA-256, byte size, Apptainer version, and intended worker command. A
+mutable tag or remote image reference is not sufficient evidence of the executed
+image.
+
+The process collector uses the qualified White Lion profile:
+
+- descendant cgroup scope;
+- ring capacity: 262,144 bytes;
+- drain interval: 100,000 microseconds; and
+- mandatory clean terminal health.
+
+Calibration does not make later loss acceptable. Any non-clean sensor terminal state
+prevents graph conclusions from being treated as qualified.
+
+## 4. Actors and trust boundaries
+
+| Actor or component | Responsibility | Trusted for |
+|---|---|---|
+| Deterministic controller | Submit once and retain submission response | Its attempted operation, not independent job state |
+| Slurm controller/database | Job, step, state, placement, and accounting facts | Scheduler-origin fields captured in sealed raw artifacts |
+| Administrator-side pilot harness | Coordinate the barrier and privileged collector | Collection lifecycle and protected provenance |
+| Process collector | Observe scoped fork, exec, and exit events | Its raw events and terminal loss accounting |
+| Apptainer | Launch the declared SIF workload | Runtime behavior only where independently observable |
+| Worker | Produce the exact task result | Task output, not its own containment or ancestry claims |
+| Result validator | Check exact output | Task correctness only |
+
+CLI output obtained from Slurm is scheduler-origin evidence, but the artifact that
+stores it also records who collected it and how. A controller-reported job ID begins
+as a claim. It becomes confirmed only when the independently captured scheduler
+record and run correlation agree.
+
+## 5. Two-stage barrier protocol
+
+Two barriers are required because an explicit step cannot be verified before `srun`
+creates it. They are calibration mechanisms, not the final Slurm integration.
+
+```mermaid
+sequenceDiagram
+    participant D as Deterministic controller
+    participant S as Slurm
+    participant J as Batch job
+    participant H as Admin pilot harness
+    participant P as Process collector
+    participant A as Apptainer/worker
+
+    D->>S: submit frozen batch script
+    S-->>D: claimed job ID
+    S->>J: create allocation and batch hierarchy
+    J->>J: publish job-ready record and wait
+    H->>S: independently confirm job and node
+    H->>H: resolve and verify job cgroup
+    H->>P: start descendant-scope collection
+    P-->>H: ACTIVE after durable context
+    H->>J: publish job-release token
+    J->>S: launch one srun step
+    S->>J: step task publishes step-ready and waits
+    H->>S: independently confirm step and step cgroup
+    H->>J: publish workload-release token
+    J->>A: execute Apptainer and worker
+    A-->>J: exact result and exit
+    J-->>S: batch completion
+    H->>P: stop, drain, and seal
+    H->>S: collect final scheduler/accounting records
+```
+
+All four records—job-ready, job-release, step-ready, and workload-release—contain the
+run ID and fresh nonce. Existing files are never reused. The harness verifies the job
+cgroup before releasing `srun`, then verifies the step and step cgroup before
+releasing Apptainer. A timeout, mismatch, premature transition, or reused barrier
+makes the pilot unqualified.
+
+## 6. Raw evidence to retain
+
+Native evidence is retained before normalization. Exact supported command forms will
+be chosen only after inspecting White Lion's Slurm 25.05.3 output capabilities.
+
+### Controller and plan
+
+- immutable run plan and task inputs;
+- exact batch script and its SHA-256;
+- exact submission command and raw response;
+- claimed job ID, barrier nonce, and all four barrier records; and
+- controller timestamps and exit status.
+
+### Slurm
+
+- machine-readable job record while pending or running;
+- machine-readable job and step records after completion;
+- allocation node list, job state, step state, task count, exit status, and times;
+- cluster name and Slurm version; and
+- raw command identity, arguments, stdout, stderr, and collection time for every
+  snapshot.
+
+### Kernel and process
+
+- verified job and step cgroup paths and numeric cgroup IDs;
+- relevant cgroup tree snapshot before release;
+- process collector context, fork/exec/exit records, and terminal health;
+- host, boot ID, kernel, BTF, collector, BPF-object, and target identities; and
+- selected `/proc` identity facts needed to resolve PID reuse and namespaces.
+
+### Apptainer
+
+- Apptainer version and configuration identity;
+- SIF path, byte size, and SHA-256;
+- exact invocation arguments and environment policy;
+- launcher and worker executable identities;
+- cgroup membership and observable namespace identities; and
+- effective bind or containment facts available from a stable native source.
+
+### Task result
+
+- exact output bytes and SHA-256;
+- validator report; and
+- batch, step, Apptainer, and worker exit statuses.
+
+Raw stdout and stderr remain separate. A normalizer must never parse a human-facing
+diagnostic as though it were a successful machine-readable record.
+
+## 7. Identity questions and allowed conclusions
+
+The pilot begins with candidates, not predetermined answers.
+
+| Entity | Candidate identity material | Pilot decision |
+|---|---|---|
+| Slurm job | cluster name and numeric job ID | Expected stable; verify |
+| Slurm step | job ID and native step ID | Retain if independently exposed |
+| Compute node | cluster and Slurm node name | Expected stable; verify |
+| Process | host boot ID, PID, and process start time | Verify against eBPF and `/proc` |
+| Job/step cgroup | host boot ID, path, and numeric cgroup ID | Verify hierarchy and lifetime |
+| Image | exact SIF SHA-256 | Required |
+| Container invocation | job/step, host, launcher process, image digest, invocation ordinal, and observable namespaces | Decide from evidence |
+| Worker | process identity plus executable identity | Verify |
+
+Apptainer may not expose a durable native container ID. If it does not, AMBIT may
+define a trace-local invocation identity from independently retained facts. Such an
+identity must be named an AMBIT invocation identity, not misrepresented as an
+Apptainer-native identifier.
+
+Timestamp proximity alone confirms no relationship. Cgroup containment, scheduler
+records, process ancestry, executable identity, and image evidence must carry the
+link. Unsupported links remain uncertain or unresolved.
+
+## 8. Expected graph fragment
+
+The target is evidence support for this fragment, with a step vertex added only if
+the real evidence justifies extending the current schema:
+
+```text
+Slurm job --scheduled-on--> compute node
+Slurm job --launched--> job/step launcher process
+Slurm job or step --contains--> verified cgroup hierarchy
+Slurm job/step --launched--> Apptainer invocation
+Apptainer invocation --used-image--> exact SIF digest
+Apptainer invocation --launched--> deterministic worker process
+worker process --executed--> exact worker executable
+```
+
+The current runtime-relationship schema does not contain Slurm-step or cgroup entity
+types. The pilot must not silently squeeze those entities into `process` or
+`container`. We will extend the schema only after native evidence shows which
+entities are necessary.
+
+## 9. Artifact lifecycle
+
+The pilot uses the existing immutable run pattern:
+
+```text
+<run-id>.partial/
+  run-plan.json
+  input/
+  raw/
+    controller/
+    slurm/
+    process/
+    apptainer/
+    host/
+  derived/
+    task-validation.json
+    identity-assessment.json
+  evidence-manifest.json
+  run-outcome.json
+```
+
+Raw evidence is append-free after collection. Normalization and graph construction
+create derived artifacts. Successful publication renames the complete partial
+directory atomically. Infrastructure failure preserves the partial directory. A new
+attempt receives a new run ID and barrier nonce.
+
+## 10. Qualification and rejection
+
+The identity pilot qualifies only when:
+
+1. the frozen task output validates exactly;
+2. one declared job and one explicit step complete successfully;
+3. scheduler records agree on cluster, job, step, node, and exit state;
+4. the job cgroup was verified before `srun` release and the step cgroup before
+   workload release;
+5. the collector was active before measured work and sealed with clean health;
+6. no process record is rejected or lost;
+7. the SIF digest and Apptainer version are retained;
+8. launcher and worker process identities can be resolved without PID-only logic;
+9. every claimed relationship names its exact evidence; and
+10. unresolved container identity remains explicitly unresolved rather than guessed.
+
+Task success and trace qualification are separate. A correct JSON result with an
+incomplete trace is a successful task but an unqualified identity pilot.
+
+## 11. Failure cases to exercise after the first clean run
+
+The first clean vertical run precedes failure testing. Later test-first cases cover:
+
+- invalid, reordered, or reused barrier token;
+- job cancellation while waiting and while executing;
+- failed `srun` step;
+- failed Apptainer launch;
+- worker nonzero exit;
+- task result mismatch;
+- collector startup failure or detected loss;
+- Slurm record disagreement; and
+- ambiguous or missing container invocation identity.
+
+Multi-node, requeue, arrays, and GPU cases are later increments, not failure cases for
+this first pilot.
+
+## 12. Implementation order
+
+1. Inspect machine-readable Slurm job and accounting capabilities on White Lion.
+2. Record representative native formats without interpreting them.
+3. Agree on the raw Slurm snapshot contract.
+4. Write its schema/storage tests and observe the red checkpoint.
+5. Implement the smallest read-only collector.
+6. Agree on normalization using captured native fixtures.
+7. Write normalizer tests before implementation.
+8. Build the frozen SIF and deterministic batch/barrier artifacts.
+9. Run one manual administrator-coordinated identity calibration.
+10. Use its evidence to decide whether the job graph needs explicit step and cgroup
+    vertices and which production Slurm lifecycle mechanism is justified.
+
+The manual barrier is not the production design. Prolog/epilog, plugin, or site
+service integration is chosen only after the identity and lifecycle requirements are
+demonstrated by the pilot.
+
+[Back to documentation index](README.md)

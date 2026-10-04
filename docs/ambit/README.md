@@ -25,6 +25,9 @@ to a stable section without searching through one large file.
     per-run/grouped analysis.
 13. [Process-sensor boundary campaigns](13_boundary_campaigns.md) — source-bound
     Phase B selection, the frozen 180-run matrix, and deterministic order rotation.
+14. [Deterministic Slurm–Apptainer identity pilot](14_slurm_apptainer_identity_pilot.md)
+    — frozen topology, barrier protocol, native evidence, identity questions, and
+    qualification rules for the first real job-graph run.
 
 ## How the documents fit together
 
@@ -43,6 +46,7 @@ flowchart TB
     P[11 Calibration campaign planning]
     L[12 Screening campaigns]
     B[13 Boundary campaigns]
+    I[14 Slurm–Apptainer identity pilot]
 
     O --> T --> A
     A --> E
@@ -53,7 +57,7 @@ flowchart TB
     S --> M
     C --> M
     R --> M
-    M --> U --> P --> L --> B
+    M --> U --> P --> L --> B --> I
 ```
 
 ## Status language

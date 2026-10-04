@@ -132,6 +132,7 @@ Start with the [AMBIT design documentation index](docs/ambit/README.md).
 | [Calibration campaign planning](docs/ambit/11_calibration_campaigns.md) | Predeclared matrix, immutable campaign lifecycle, production run plans, and privileged functional check |
 | [Process-sensor screening campaigns](docs/ambit/12_screening_campaigns.md) | Phase A endpoint loads, loss-as-data outcomes, stopping rules, and planned Phase B selection |
 | [Process-sensor boundary campaigns](docs/ambit/13_boundary_campaigns.md) | Source-bound Phase B selection, 180-run matrix, and frozen order rotation |
+| [Deterministic Slurm–Apptainer identity pilot](docs/ambit/14_slurm_apptainer_identity_pilot.md) | Frozen topology, barrier protocol, raw evidence, identity questions, and qualification rules |
 
 Documents elsewhere under `docs/` describe earlier iterations of the project. Unless
 an active design document explicitly cites them, they are historical and must not be
