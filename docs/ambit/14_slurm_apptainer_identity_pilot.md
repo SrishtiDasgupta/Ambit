@@ -200,6 +200,37 @@ Timestamp proximity alone confirms no relationship. Cgroup containment, schedule
 records, process ancestry, executable identity, and image evidence must carry the
 link. Unsupported links remain uncertain or unresolved.
 
+### 7.1 Frozen raw Slurm snapshot boundary
+
+The first implementation retains four snapshot kinds: live job, live step, final
+job, and final accounting. The collector constructs fixed `scontrol --json` or
+`sacct --json` argument vectors and invokes absolute binaries without a shell.
+Callers cannot inject arbitrary command arguments.
+
+Raw stdout and stderr remain byte-for-byte unchanged. A canonical sidecar binds the
+requested run, cluster, job and optional step identity; exact argument vector;
+collector host; Slurm version; UTC start and finish; command status and exit code;
+raw artifact paths, sizes, and SHA-256 values; record and identity-match counts; and
+source warning/error counts.
+
+Command execution and payload matching are independent:
+
+- command status is `succeeded`, `failed`, or `timed-out`;
+- a successful command payload is `matched`, `empty`, `ambiguous`, `invalid-json`,
+  or `source-error`; and
+- failed or timed-out commands have no payload disposition.
+
+`empty` means zero records match the requested identity. The raw record count
+distinguishes a genuinely empty response from a response containing the wrong
+identity. This is important because White Lion's `scontrol` returned exit code zero
+with `steps=[]` before the step existed. Valid JSON warnings are retained and counted
+but do not automatically invalidate a matching payload. Non-empty source `errors`,
+invalid JSON, zero or multiple matches, and identity mismatch prevent normalization.
+
+The raw layer accepts unknown Slurm JSON fields and preserves them. Version-specific
+interpretation belongs to a later normalizer. Snapshot directories publish
+atomically without overwrite; stderr is retained even on failure.
+
 ## 8. Expected graph fragment
 
 The target is evidence support for this fragment, with a step vertex added only if
@@ -284,11 +315,15 @@ this first pilot.
 
 ## 12. Implementation order
 
-1. Inspect machine-readable Slurm job and accounting capabilities on White Lion.
-2. Record representative native formats without interpreting them.
-3. Agree on the raw Slurm snapshot contract.
-4. Write its schema/storage tests and observe the red checkpoint.
-5. Implement the smallest read-only collector.
+1. **Completed:** inspect machine-readable Slurm job and accounting capabilities on
+   White Lion.
+2. **Completed:** record representative native formats without interpreting them.
+3. **Completed:** agree on the raw Slurm snapshot contract.
+4. **Completed:** write its schema/storage tests and observe the missing-module red
+   checkpoint.
+5. **Completed locally:** implement the smallest read-only collector. Its twelve
+   focused behavior tests and public-interface tests pass. It has not yet collected
+   a real White Lion snapshot through the new interface.
 6. Agree on normalization using captured native fixtures.
 7. Write normalizer tests before implementation.
 8. Build the frozen SIF and deterministic batch/barrier artifacts.

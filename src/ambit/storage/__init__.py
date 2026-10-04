@@ -57,6 +57,11 @@ from .json_process_sensor_calibration import (
     write_calibration_provenance,
     write_calibration_result,
 )
+from .json_slurm_snapshot import (
+    SlurmSnapshotDecodeError,
+    read_slurm_snapshot_result,
+    write_slurm_snapshot_result,
+)
 
 __all__ = [
     "ArtifactAlreadyExistsError",
@@ -73,6 +78,7 @@ __all__ = [
     "ProcessSensorStreamValidationError",
     "ProcessSensorCalibrationAlreadyExistsError",
     "ProcessSensorCalibrationDecodeError",
+    "SlurmSnapshotDecodeError",
     "calibration_cell_sha256",
     "decode_canonical_record_line",
     "decode_process_sensor_record_line",
@@ -89,6 +95,7 @@ __all__ = [
     "read_calibration_cell",
     "read_calibration_provenance",
     "read_calibration_result",
+    "read_slurm_snapshot_result",
     "sha256_file",
     "write_evidence_manifest",
     "write_graph_build_report",
@@ -101,4 +108,5 @@ __all__ = [
     "write_calibration_cell",
     "write_calibration_provenance",
     "write_calibration_result",
+    "write_slurm_snapshot_result",
 ]

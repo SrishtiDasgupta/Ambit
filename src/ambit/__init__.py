@@ -95,6 +95,11 @@ from .process_sensor_boundary_analysis import (
     read_process_boundary_analysis,
     write_process_boundary_analysis,
 )
+from .slurm_snapshot_collector import (
+    SlurmCommandResult,
+    SlurmSnapshotCollectorConfiguration,
+    collect_slurm_snapshot,
+)
 
 from .schemas.run_artifacts import (
     CollectionStatus,
@@ -241,6 +246,15 @@ from .schemas.process_sensor_boundary_outcome import (
     ProcessSensorBoundaryOutcomeValidationError,
     ProcessSensorCalibrationBoundaryOutcome,
 )
+from .schemas.slurm_snapshot import (
+    SLURM_SNAPSHOT_SCHEMA_V01,
+    SlurmCommandStatus,
+    SlurmPayloadDisposition,
+    SlurmSnapshotKind,
+    SlurmSnapshotRequest,
+    SlurmSnapshotResult,
+    SlurmSnapshotValidationError,
+)
 
 __all__ = [
     "CampaignAnalysisError",
@@ -365,6 +379,15 @@ __all__ = [
     "SensorHealthStatus",
     "SensorInstanceReference",
     "SensorLossReport",
+    "SLURM_SNAPSHOT_SCHEMA_V01",
+    "SlurmCommandResult",
+    "SlurmCommandStatus",
+    "SlurmPayloadDisposition",
+    "SlurmSnapshotCollectorConfiguration",
+    "SlurmSnapshotKind",
+    "SlurmSnapshotRequest",
+    "SlurmSnapshotResult",
+    "SlurmSnapshotValidationError",
     "SlurmJobState",
     "StateChangeRecord",
     "StateChangeRecordValidationError",
@@ -406,6 +429,7 @@ __all__ = [
     "validate_calibration_boundary_artifacts",
     "write_process_screening_analysis",
     "write_process_boundary_analysis",
+    "collect_slurm_snapshot",
     "PROCESS_SENSOR_BOUNDARY_ANALYSIS_SCHEMA_V01",
     "PROCESS_SENSOR_BOUNDARY_OPERATING_POINT_POLICY_V01",
     "ProcessSensorBoundaryAnalysisError",

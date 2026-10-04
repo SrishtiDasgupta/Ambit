@@ -145,6 +145,15 @@ from .process_sensor_boundary_outcome import (
     ProcessSensorBoundaryOutcomeValidationError,
     ProcessSensorCalibrationBoundaryOutcome,
 )
+from .slurm_snapshot import (
+    SLURM_SNAPSHOT_SCHEMA_V01,
+    SlurmCommandStatus,
+    SlurmPayloadDisposition,
+    SlurmSnapshotKind,
+    SlurmSnapshotRequest,
+    SlurmSnapshotResult,
+    SlurmSnapshotValidationError,
+)
 
 __all__ = [
     "CanonicalRecordEnvelope",
@@ -243,6 +252,13 @@ __all__ = [
     "SensorHealthStatus",
     "SensorInstanceReference",
     "SensorLossReport",
+    "SLURM_SNAPSHOT_SCHEMA_V01",
+    "SlurmCommandStatus",
+    "SlurmPayloadDisposition",
+    "SlurmSnapshotKind",
+    "SlurmSnapshotRequest",
+    "SlurmSnapshotResult",
+    "SlurmSnapshotValidationError",
     "SlurmJobState",
     "StateChangeRecord",
     "StateChangeRecordValidationError",

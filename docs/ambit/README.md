@@ -27,7 +27,8 @@ to a stable section without searching through one large file.
     Phase B selection, the frozen 180-run matrix, and deterministic order rotation.
 14. [Deterministic Slurm–Apptainer identity pilot](14_slurm_apptainer_identity_pilot.md)
     — frozen topology, barrier protocol, native evidence, identity questions, and
-    qualification rules for the first real job-graph run.
+    qualification rules for the first real job-graph run, plus the implemented raw
+    Slurm snapshot boundary.
 
 ## How the documents fit together
 

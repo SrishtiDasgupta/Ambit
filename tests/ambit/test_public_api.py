@@ -161,6 +161,22 @@ PROCESS_SENSOR_BOUNDARY_SERVICE_EXPORTS = (
     "validate_calibration_boundary_artifacts",
 )
 
+SLURM_SNAPSHOT_EXPORTS = (
+    "SLURM_SNAPSHOT_SCHEMA_V01",
+    "SlurmCommandStatus",
+    "SlurmPayloadDisposition",
+    "SlurmSnapshotKind",
+    "SlurmSnapshotRequest",
+    "SlurmSnapshotResult",
+    "SlurmSnapshotValidationError",
+)
+
+SLURM_SNAPSHOT_SERVICE_EXPORTS = (
+    "SlurmCommandResult",
+    "SlurmSnapshotCollectorConfiguration",
+    "collect_slurm_snapshot",
+)
+
 
 def test_runtime_relationship_types_are_part_of_schema_public_api() -> None:
     for name in RUNTIME_RELATIONSHIP_EXPORTS:
@@ -286,5 +302,19 @@ def test_process_sensor_boundary_types_are_part_of_both_public_apis() -> None:
 
 def test_process_sensor_boundary_services_are_part_of_ambit_public_api() -> None:
     for name in PROCESS_SENSOR_BOUNDARY_SERVICE_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_slurm_snapshot_types_are_part_of_both_public_apis() -> None:
+    for name in SLURM_SNAPSHOT_EXPORTS:
+        assert name in schemas.__all__
+        assert getattr(schemas, name) is not None
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_slurm_snapshot_collector_is_part_of_ambit_public_api() -> None:
+    for name in SLURM_SNAPSHOT_SERVICE_EXPORTS:
         assert name in ambit.__all__
         assert getattr(ambit, name) is not None

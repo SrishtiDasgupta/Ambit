@@ -72,7 +72,12 @@ Implemented and tested:
   60-cell workload matrix, qualifies each of the 12 settings over 15 runs, and uses
   a predeclared operating-point rule without averaging away loss. The source-bound
   White Lion analysis qualified 11 settings and selected 256 KiB with a 100 ms drain
-  interval for the next pilot.
+  interval for the next pilot; and
+- a raw Slurm snapshot collector for four fixed job, step, and accounting queries.
+  It preserves native stdout and stderr bytes, records command execution separately
+  from payload identity matching, and seals a digest-bound provenance sidecar. This
+  raw layer is locally tested but has not yet been exercised through its new
+  interface on White Lion or converted into normalized graph evidence.
 
 Not yet implemented as a complete system:
 
