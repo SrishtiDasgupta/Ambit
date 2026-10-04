@@ -241,8 +241,33 @@ The canonical codec sorts keys, emits compact UTF-8 JSON with exactly one final
 newline, rejects unknown or missing fields, rejects noncanonical timestamps and JSON
 bytes, and does not coerce booleans or floating-point values into integers. This
 prevents two actors from accepting different meanings for the same coordination
-file. Atomic publication, NFS polling, timeout handling, harness journaling, and the
-compiled gate remain later layers; this schema performs no I/O and no Slurm action.
+file. This schema performs no I/O and no Slurm action.
+
+### 5.2 Frozen one-time publication boundary
+
+Each record type maps to one fixed final filename. Publication first creates a unique
+mode-0600 partial file in the real, non-symlink coordination directory, writes the
+complete canonical bytes, flushes them, and calls `fsync`. It then creates the final
+name as a same-directory hard link. Hard-link creation is atomic and fails if the
+final name already exists, so it cannot silently replace earlier evidence. After a
+successful link, the temporary name is removed and the directory is synchronized.
+
+A normal pre-existing final record is rejected before a partial is created. If a
+publication race or storage error occurs after partial creation, the uniquely named
+partial is retained for diagnosis. The adapter never interprets such a partial as a
+valid barrier transition.
+
+Reading uses the fixed filename and requires a regular non-symlink mode-0600 file of
+bounded size. The adapter checks device, inode, and size across opening and reading,
+then performs strict canonical decoding and exact record-type, run-ID, and nonce
+matching. Missing, changed, noncanonical, over-permissive, symlinked, or mismatched
+records fail closed.
+
+Local tests establish these semantics, including injected publication failure and
+unchanged pre-existing evidence. White Lion must still validate hard-link creation,
+file and directory synchronization, permission modes, and visibility through the
+actual shared NFS path before the protocol is used for a pilot. Polling, timeout
+handling, the harness journal, and the compiled gate remain later layers.
 
 ## 6. Raw evidence to retain
 

@@ -115,8 +115,10 @@ Implemented and tested:
   record kinds bind a safe run ID, fresh 256-bit nonce, writer process, target
   job/step process and cgroup, fixed 120-second timeout, active collector evidence,
   or exact SIF command as appropriate. Strict decoding accepts only canonical JSON.
-  Atomic publication, waiting launchers, and barrier-controlled tracing are not yet
-  implemented.
+  The filesystem adapter publishes flushed private records atomically without
+  replacing existing final names, strictly rechecks records when reading, and retains
+  failed partial artifacts. Waiting launchers and barrier-controlled tracing are not
+  yet implemented.
 
 Not yet implemented as a complete system:
 

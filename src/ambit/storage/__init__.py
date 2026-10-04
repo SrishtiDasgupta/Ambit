@@ -81,6 +81,14 @@ from .json_pilot_barrier import (
     decode_pilot_barrier_record,
     encode_pilot_barrier_record,
 )
+from .pilot_barrier_store import (
+    PILOT_BARRIER_FILENAMES_V01,
+    PilotBarrierAlreadyExistsError,
+    PilotBarrierRecordMismatchError,
+    PilotBarrierStoreError,
+    publish_pilot_barrier_record,
+    read_pilot_barrier_record,
+)
 
 __all__ = [
     "ArtifactAlreadyExistsError",
@@ -98,6 +106,10 @@ __all__ = [
     "ProcessSensorCalibrationAlreadyExistsError",
     "ProcessSensorCalibrationDecodeError",
     "PilotBarrierDecodeError",
+    "PilotBarrierAlreadyExistsError",
+    "PilotBarrierRecordMismatchError",
+    "PilotBarrierStoreError",
+    "PILOT_BARRIER_FILENAMES_V01",
     "SlurmSnapshotDecodeError",
     "SlurmNormalizationDecodeError",
     "calibration_cell_sha256",
@@ -115,6 +127,7 @@ __all__ = [
     "read_run_plan",
     "read_canonical_record_stream",
     "read_process_sensor_stream",
+    "read_pilot_barrier_record",
     "read_calibration_cell",
     "read_calibration_provenance",
     "read_calibration_result",
@@ -132,6 +145,7 @@ __all__ = [
     "write_canonical_record_stream",
     "validate_process_sensor_stream",
     "write_process_sensor_stream",
+    "publish_pilot_barrier_record",
     "write_calibration_cell",
     "write_calibration_provenance",
     "write_calibration_result",
