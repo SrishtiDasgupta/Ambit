@@ -99,6 +99,9 @@ The pilot definition pins the Ubuntu 22.04 Linux/amd64 manifest
 The associated multi-architecture index digest
 `sha256:5ec03bb3441e8b0bf3b4f9cd4629a1ae763010dc3035bb8da3ae6cf026486401`
 is retained as provenance but is not the executable base selected by the definition.
+The inherited `org.opencontainers.image.version=22.04` label remains the base-image
+version. AMBIT records its own image-contract version separately as
+`ambit.image.version=0.1`; it does not overwrite base provenance.
 
 The worker is compiled and tested on the Linux build host before `apptainer build`.
 The preparation script verifies the tracked source and input hashes, uses the frozen

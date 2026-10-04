@@ -3,7 +3,7 @@ From: ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d528152
 
 %labels
     org.opencontainers.image.title AMBIT deterministic CSV-summary pilot
-    org.opencontainers.image.version 0.1
+    ambit.image.version 0.1
     ambit.task.id pilot-csv-summary/0.1
     ambit.base.index.digest sha256:5ec03bb3441e8b0bf3b4f9cd4629a1ae763010dc3035bb8da3ae6cf026486401
     ambit.base.manifest.digest sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d5281525fde

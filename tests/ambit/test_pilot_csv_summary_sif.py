@@ -40,6 +40,8 @@ def test_sif_uses_the_exact_linux_amd64_base_manifest() -> None:
     assert f"From: ubuntu@{AMD64_MANIFEST}" in definition
     assert f"ambit.base.index.digest {INDEX_DIGEST}" in definition
     assert f"ambit.base.manifest.digest {AMD64_MANIFEST}" in definition
+    assert "ambit.image.version 0.1" in definition
+    assert "org.opencontainers.image.version 0.1" not in definition
     assert "From: ubuntu:" not in definition
 
 
