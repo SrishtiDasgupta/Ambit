@@ -659,7 +659,20 @@ modes. It archives outside the immutable evidence tree, compares every source fi
 path, size, mode, and SHA-256 before and after archiving, creates no replacement
 output, fetches uniquely named per-node archives and provenance to a previously
 absent private controller directory, and rechecks the fetched archive digest. This
-harvest boundary is implemented locally but must still be exercised on run `002`.
+harvest boundary was then exercised on run `002`.
+
+The harvest subsequently passed on all 17 compute nodes. Independent local
+validation opened every archive, rejected links, checked every archive against its
+node provenance, found 17 distinct node identities, and reproduced the expected
+terminal distribution of one `job-verified` and 16 `not-allocated` records. The
+local aggregate `NODE_SHA256SUMS` digest is
+`cea77ba32731a9b550f9594326566a8237379295074e65cf47fae320d8ae7ffb`.
+
+The shared run directory and final Slurm accounting were separately archived without
+modifying the source run. Source-file hashes before and after archiving were
+identical. The bundle verified on White Lion and after transfer to independent local
+storage; its `SHA256SUMS` digest is
+`3dd142e4b7c8b1e46b5c0a8d5d3aa6097dc786fd3d3287c56b4c0528eed4fa56`.
 
 ## 6. Raw evidence to retain
 
@@ -1038,8 +1051,9 @@ this first pilot.
     distributed job-verification boundary. Run `002` produced one `job-verified` and
     16 `not-allocated` terminal records for Slurm job `14128`; the unreleased job then
     ended with its expected gate timeout.
-16. **Implemented locally; White Lion validation next:** harvest the immutable
-    per-node identity evidence without modifying its source tree.
+16. **Completed and independently preserved:** harvest the immutable per-node
+    identity evidence without modifying its source tree, preserve shared run and
+    Slurm evidence separately, and verify both bundles after local transfer.
 17. Add collector startup behind verified job identity, then publish `job-release`.
 18. Run one complete administrator-coordinated identity calibration.
 19. Use its evidence to decide whether the job graph needs explicit step and cgroup

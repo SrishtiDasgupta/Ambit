@@ -68,7 +68,7 @@ other resource dimensions, or agent behavior.
 | Phase A screening plan, execution, and analysis | Yes | Yes | Yes | 54 sealed runs; source-bound transition selection |
 | Phase B boundary plan, execution, and analysis | Yes | Yes | Yes | 180 sealed runs; 11/12 settings qualified; 256 KiB/100 ms selected |
 | Slurm integration | Pilot boundary | Through verified job identity | One allocated and 16 non-allocated coordinators agreed on job 14128 | Temporary Ansible activation; collector/release lifecycle still open |
-| Pilot evidence harvest | Yes | Test-first Ansible boundary | Validation pending | Per-node no-replace archives; source fingerprints checked before and after |
+| Pilot evidence harvest | Yes | Test-first Ansible boundary | All 17 nodes and local transfer verified | Per-node no-replace archives plus separately preserved shared run and Slurm accounting |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
 | Filesystem sensor | Conceptual only | No | No | Scope must follow pilot need |

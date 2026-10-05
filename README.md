@@ -177,7 +177,12 @@ Implemented and tested:
   and `not-allocated` on all other 16 compute nodes. Its later exit `70:0` is the
   expected unreleased-gate timeout, not a workload result. A test-first harvest
   playbook now verifies and copies the sealed per-node packages without modifying
-  their source trees; White Lion harvest validation is the next checkpoint.
+  their source trees. All 17 packages passed independent local validation; their
+  aggregate manifest digest is
+  `cea77ba32731a9b550f9594326566a8237379295074e65cf47fae320d8ae7ffb`.
+  The separately preserved shared run and Slurm accounting bundle also verified
+  after transfer, with manifest digest
+  `3dd142e4b7c8b1e46b5c0a8d5d3aa6097dc786fd3d3287c56b4c0528eed4fa56`.
 
 Not yet implemented as a complete system:
 
