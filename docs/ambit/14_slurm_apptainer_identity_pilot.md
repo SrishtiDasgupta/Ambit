@@ -176,6 +176,30 @@ record and run correlation agree.
 Two barriers are required because an explicit step cannot be verified before `srun`
 creates it. They are calibration mechanisms, not the final Slurm integration.
 
+For the first single-node pilot, a temporary root harness is started on every eligible
+compute node before the job is submitted. Each instance is bound in advance to the
+exact run ID, nonce, and plan digest. After `job-ready` identifies and Slurm confirms
+the allocated node, only that node's harness activates collection; the other instances
+exit. Every instance also has a fixed timeout and exits after success or failure. This
+removes a manual post-submission startup race without installing a permanent service.
+
+This pre-started harness is a pilot mechanism only. The later repeated experiment
+campaign must replace it with an authenticated persistent node service or a supported
+Slurm lifecycle integration. That production choice remains open until the pilot has
+demonstrated the exact start, stop, requeue, cancellation, and evidence-preservation
+requirements. The temporary harness must not silently become the campaign design.
+
+The ready records are private files owned by the Slurm user. A root-owned mode-0600
+release would be unreadable by the user gate and root-origin writes may also be
+root-squashed on shared NFS. Therefore, after independently verifying the job UID
+through Slurm and `/proc`, the pilot harness temporarily adopts only that user's
+filesystem identity while publishing each release. Collector control and protected
+sensor artifacts remain root-owned. The harness journal records the verified UID and
+the privilege transition. Release-file ownership is not treated as proof that the
+collector was active; that claim comes from the separately protected collector
+context and terminal evidence. The measured container never receives the coordination
+directory.
+
 ```mermaid
 sequenceDiagram
     participant D as Deterministic controller
@@ -185,11 +209,13 @@ sequenceDiagram
     participant P as Process collector
     participant A as Apptainer/worker
 
+    D->>H: pre-start run-bound harnesses on eligible nodes
     D->>S: submit frozen batch script
     S-->>D: claimed job ID
     S->>J: create allocation and batch hierarchy
     J->>J: publish job-ready record and wait
     H->>S: independently confirm job and node
+    H->>H: non-allocated harnesses exit
     H->>H: resolve and verify job cgroup
     H->>P: start descendant-scope collection
     P-->>H: ACTIVE after durable context

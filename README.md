@@ -121,8 +121,14 @@ Implemented and tested:
   canonical records were successfully published and read in both login-to-compute
   and compute-to-login directions. A monotonic bounded waiter now polls only for an
   absent final name, times out after the frozen 120 seconds without creating data,
-  and immediately rejects malformed or mismatched final evidence. Compiled waiting
-  launchers and barrier-controlled tracing are not yet implemented.
+  and immediately rejects malformed or mismatched final evidence. A compiled Linux
+  gate now publishes canonical ready records, checks exact release identity, command,
+  and SIF bindings, and uses shell-free `execve`. Its strict and adversarial behavior
+  tests pass on White Lion. A reproducible build produced a statically linked gate
+  that also ran on a compute node without `json-c` installed there. The first pilot
+  will pre-start temporary run-bound root harnesses on all eligible nodes; the later
+  campaign must replace that mechanism with authenticated persistent or Slurm-integrated
+  lifecycle management. Barrier-controlled tracing is not yet implemented.
 
 Not yet implemented as a complete system:
 

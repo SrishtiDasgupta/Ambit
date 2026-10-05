@@ -131,6 +131,10 @@ from .pilot_barrier_wait import (
     PilotBarrierTimeoutError,
     wait_for_pilot_barrier_record,
 )
+from .pilot_harness_journal import (
+    PilotHarnessJournalError,
+    validate_pilot_harness_journal,
+)
 
 from .schemas.run_artifacts import (
     CollectionStatus,
@@ -331,6 +335,10 @@ from .schemas.pilot_csv_summary import (
     PilotCsvSummaryValidationDisposition,
     PilotCsvSummaryValidationResult,
 )
+from .schemas.pilot_harness import (
+    PilotHarnessPhase,
+    PilotHarnessTransition,
+)
 
 __all__ = [
     "CampaignAnalysisError",
@@ -340,6 +348,9 @@ __all__ = [
     "PILOT_CSV_SUMMARY_INPUT_SHA256",
     "PILOT_BARRIER_POLL_INTERVAL_SECONDS_V01",
     "PilotBarrierTimeoutError",
+    "PilotHarnessJournalError",
+    "PilotHarnessPhase",
+    "PilotHarnessTransition",
     "PilotCsvSummaryValidationDisposition",
     "PilotCsvSummaryValidationResult",
     "CanonicalRecordEnvelope",
@@ -553,6 +564,7 @@ __all__ = [
     "write_process_boundary_analysis",
     "validate_pilot_csv_summary",
     "wait_for_pilot_barrier_record",
+    "validate_pilot_harness_journal",
     "collect_slurm_snapshot",
     "normalize_slurm_snapshot",
     "run_slurm_snapshot_normalization",

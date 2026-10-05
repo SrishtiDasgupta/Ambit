@@ -185,6 +185,27 @@ The exact hook remains an open decision. Candidates may include a site service,
 Slurm prolog/epilog integration, or a supported plugin. Selection must be driven by
 the guarantees above rather than convenience alone.
 
+### First-pilot exception
+
+The first deterministic identity pilot does not select that production hook. Before
+submission, Ansible starts a temporary, run-bound root harness on every eligible
+compute node. Each instance accepts only the predeclared run ID, nonce, and plan
+digest and has a fixed terminal timeout. Once Slurm placement is independently
+confirmed, only the allocated-node instance activates collection; all others exit.
+
+This arrangement prevents a manual post-submission startup delay while avoiding an
+always-running privileged service. It does not provide the final campaign lifecycle.
+Repeated experiments require a separately reviewed authenticated service, Slurm
+prolog/epilog integration, or supported plugin that satisfies the guarantees above.
+
+Because the ordinary-user gate must read the mode-0600 release on shared NFS, the
+pilot root harness first verifies the job UID using independent Slurm and `/proc`
+evidence, then temporarily uses that UID only for the release publication operation.
+It returns to root immediately afterward. Root-owned collector control and protected
+sensor evidence are unchanged. The journal must retain the verified UID and this
+credential transition. This is a pilot filesystem-compatibility mechanism, not an
+authentication design for a future resident service.
+
 ## Multi-node deployment
 
 Kernel events and cgroup hierarchies are host-local. A multi-node job therefore needs

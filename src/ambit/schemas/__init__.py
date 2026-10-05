@@ -211,6 +211,12 @@ from .pilot_barrier import (
     PilotBarrierRecord,
     PilotBarrierValidationError,
 )
+from .pilot_harness import (
+    PILOT_HARNESS_TRANSITION_SCHEMA_V01,
+    PilotHarnessPhase,
+    PilotHarnessTransition,
+    PilotHarnessTransitionValidationError,
+)
 
 __all__ = [
     "CanonicalRecordEnvelope",
@@ -291,6 +297,10 @@ __all__ = [
     "BarrierWriterRole",
     "PilotBarrierRecord",
     "PilotBarrierValidationError",
+    "PILOT_HARNESS_TRANSITION_SCHEMA_V01",
+    "PilotHarnessPhase",
+    "PilotHarnessTransition",
+    "PilotHarnessTransitionValidationError",
     "ProcessEventCounts",
     "ProcessSensorCalibrationCell",
     "ProcessSensorCalibrationResult",
