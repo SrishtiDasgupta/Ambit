@@ -231,7 +231,10 @@ int ambit_gate_ready_json_v01(
         return -1;
     }
     writer = NULL;
-    encoded = json_object_to_json_string_ext(root, JSON_C_TO_STRING_PLAIN);
+    encoded = json_object_to_json_string_ext(
+        root,
+        JSON_C_TO_STRING_PLAIN | JSON_C_TO_STRING_NOSLASHESCAPE
+    );
     if (encoded == NULL) {
         json_object_put(root);
         return -1;
