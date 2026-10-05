@@ -131,6 +131,13 @@ from .pilot_barrier_wait import (
     PilotBarrierTimeoutError,
     wait_for_pilot_barrier_record,
 )
+from .pilot_batch_artifact import (
+    PILOT_BATCH_PLAN_SCHEMA_V01,
+    PilotBatchArtifact,
+    PilotBatchArtifactConfiguration,
+    PilotBatchArtifactError,
+    build_pilot_batch_artifact,
+)
 from .pilot_harness_journal import (
     PilotHarnessJournalError,
     validate_pilot_harness_journal,
@@ -347,7 +354,11 @@ __all__ = [
     "PILOT_CSV_SUMMARY_INPUT",
     "PILOT_CSV_SUMMARY_INPUT_SHA256",
     "PILOT_BARRIER_POLL_INTERVAL_SECONDS_V01",
+    "PILOT_BATCH_PLAN_SCHEMA_V01",
     "PilotBarrierTimeoutError",
+    "PilotBatchArtifact",
+    "PilotBatchArtifactConfiguration",
+    "PilotBatchArtifactError",
     "PilotHarnessJournalError",
     "PilotHarnessPhase",
     "PilotHarnessTransition",
@@ -548,6 +559,7 @@ __all__ = [
     "analyze_process_screening_campaign",
     "analyze_process_boundary_campaign",
     "build_runtime_job_graph",
+    "build_pilot_batch_artifact",
     "build_functional_candidate_campaign",
     "build_screening_sentinel_campaign",
     "build_process_sensor_boundary_campaign",
