@@ -160,8 +160,16 @@ from .pilot_harness_job_verification import (
 from .pilot_harness_job_verification_linux import (
     DefaultPilotHarnessJobLinuxSystem,
     PilotHarnessJobLinuxObservationError,
+    PilotHarnessJobObservationFailureAttempt,
+    PilotHarnessJobObservationFailureCode,
     PilotHarnessLinuxJobVerificationCapture,
     collect_pilot_harness_linux_job_verification,
+)
+from .pilot_harness_job_coordinator import (
+    DefaultPilotHarnessJobCoordinatorOperations,
+    PilotHarnessJobCoordinatorError,
+    PilotHarnessRuntimeIdentity,
+    run_pilot_harness_job_verification,
 )
 from .pilot_harness_deployment_plan import (
     PILOT_HARNESS_DEPLOYMENT_PLAN_SCHEMA_V01,
@@ -424,7 +432,12 @@ __all__ = [
     "PilotHarnessJobVerificationResult",
     "DefaultPilotHarnessJobLinuxSystem",
     "PilotHarnessJobLinuxObservationError",
+    "PilotHarnessJobObservationFailureAttempt",
+    "PilotHarnessJobObservationFailureCode",
     "PilotHarnessLinuxJobVerificationCapture",
+    "DefaultPilotHarnessJobCoordinatorOperations",
+    "PilotHarnessJobCoordinatorError",
+    "PilotHarnessRuntimeIdentity",
     "PILOT_HARNESS_DEPLOYMENT_PLAN_SCHEMA_V01",
     "PilotHarnessArtifactBinding",
     "PilotHarnessArtifactRole",
@@ -664,6 +677,7 @@ __all__ = [
     "validate_pilot_harness_journal",
     "evaluate_pilot_harness_job",
     "collect_pilot_harness_linux_job_verification",
+    "run_pilot_harness_job_verification",
     "pilot_harness_deployment_plan_bytes",
     "pilot_harness_deployment_plan_sha256",
     "evaluate_pilot_harness_preflight",

@@ -1,4 +1,4 @@
-"""Reproducible builder for the narrow pilot preflight executable."""
+"""Reproducible builder for the narrow pilot administrator harness."""
 
 from __future__ import annotations
 
@@ -15,27 +15,54 @@ from pathlib import Path
 _SHEBANG = b"#!/usr/bin/python3.10\n"
 _FIXED_TIME = (1980, 1, 1, 0, 0, 0)
 _SOURCES = (
+    "src/ambit/pilot_barrier_wait.py",
     "src/ambit/pilot_harness_cli.py",
     "src/ambit/pilot_harness_deployment_plan.py",
+    "src/ambit/pilot_harness_job_coordinator.py",
+    "src/ambit/pilot_harness_job_verification.py",
+    "src/ambit/pilot_harness_job_verification_linux.py",
+    "src/ambit/pilot_harness_journal.py",
     "src/ambit/pilot_harness_preflight.py",
     "src/ambit/pilot_harness_preflight_evidence.py",
     "src/ambit/pilot_harness_preflight_linux.py",
+    "src/ambit/schemas/pilot_barrier.py",
+    "src/ambit/schemas/pilot_harness.py",
+    "src/ambit/storage/json_pilot_barrier.py",
     "src/ambit/storage/json_pilot_harness_deployment_plan.py",
+    "src/ambit/storage/json_pilot_harness.py",
     "src/ambit/storage/json_pilot_harness_preflight.py",
+    "src/ambit/storage/pilot_barrier_store.py",
+    "src/ambit/storage/pilot_harness_job_failure_evidence_store.py",
+    "src/ambit/storage/pilot_harness_job_verification_evidence_store.py",
+    "src/ambit/storage/pilot_harness_journal_store.py",
     "src/ambit/storage/pilot_harness_preflight_evidence_store.py",
 )
 PILOT_HARNESS_ZIPAPP_MEMBERS_V01 = (
     "__main__.py",
     "src/__init__.py",
     "src/ambit/__init__.py",
+    "src/ambit/pilot_barrier_wait.py",
     "src/ambit/pilot_harness_cli.py",
     "src/ambit/pilot_harness_deployment_plan.py",
+    "src/ambit/pilot_harness_job_coordinator.py",
+    "src/ambit/pilot_harness_job_verification.py",
+    "src/ambit/pilot_harness_job_verification_linux.py",
+    "src/ambit/pilot_harness_journal.py",
     "src/ambit/pilot_harness_preflight.py",
     "src/ambit/pilot_harness_preflight_evidence.py",
     "src/ambit/pilot_harness_preflight_linux.py",
+    "src/ambit/schemas/__init__.py",
+    "src/ambit/schemas/pilot_barrier.py",
+    "src/ambit/schemas/pilot_harness.py",
     "src/ambit/storage/__init__.py",
+    "src/ambit/storage/json_pilot_barrier.py",
     "src/ambit/storage/json_pilot_harness_deployment_plan.py",
+    "src/ambit/storage/json_pilot_harness.py",
     "src/ambit/storage/json_pilot_harness_preflight.py",
+    "src/ambit/storage/pilot_barrier_store.py",
+    "src/ambit/storage/pilot_harness_job_failure_evidence_store.py",
+    "src/ambit/storage/pilot_harness_job_verification_evidence_store.py",
+    "src/ambit/storage/pilot_harness_journal_store.py",
     "src/ambit/storage/pilot_harness_preflight_evidence_store.py",
 )
 _SYNTHETIC = {
@@ -45,6 +72,7 @@ _SYNTHETIC = {
     ),
     "src/__init__.py": b'"""AMBIT pilot package root."""\n',
     "src/ambit/__init__.py": b'"""Narrow AMBIT pilot harness package."""\n',
+    "src/ambit/schemas/__init__.py": b'"""Narrow AMBIT schema package."""\n',
     "src/ambit/storage/__init__.py": b'"""Narrow AMBIT storage package."""\n',
 }
 

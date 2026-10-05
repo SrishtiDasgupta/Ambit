@@ -288,12 +288,13 @@ def _safe_artifact(
     )
 
 
-def collect_pilot_harness_linux_preflight(
+def _load_trusted_pilot_harness_deployment_plan(
     deployment_plan_path: Path,
     expected_deployment_plan_sha256: str,
     *,
     system: PilotHarnessLinuxPreflightSystem | None = None,
-) -> PilotHarnessLinuxPreflightCapture:
+) -> tuple[PilotHarnessDeploymentPlan, PilotHarnessPathObservation]:
+
     if not isinstance(deployment_plan_path, Path) or not deployment_plan_path.is_absolute():
         raise PilotHarnessLinuxPreflightError(
             "deployment plan path must be absolute"
@@ -321,6 +322,37 @@ def collect_pilot_harness_linux_preflight(
         ) from exc
     if pilot_harness_deployment_plan_sha256(plan) != expected_deployment_plan_sha256:
         raise PilotHarnessLinuxPreflightError("deployment plan digest does not match")
+    return plan, plan_file
+
+
+def load_trusted_pilot_harness_deployment_plan(
+    deployment_plan_path: Path,
+    expected_deployment_plan_sha256: str,
+    *,
+    system: PilotHarnessLinuxPreflightSystem | None = None,
+) -> PilotHarnessDeploymentPlan:
+    """Load one root-owned, private, canonical plan bound to a separate digest."""
+
+    plan, _ = _load_trusted_pilot_harness_deployment_plan(
+        deployment_plan_path,
+        expected_deployment_plan_sha256,
+        system=system,
+    )
+    return plan
+
+
+def collect_pilot_harness_linux_preflight(
+    deployment_plan_path: Path,
+    expected_deployment_plan_sha256: str,
+    *,
+    system: PilotHarnessLinuxPreflightSystem | None = None,
+) -> PilotHarnessLinuxPreflightCapture:
+    source = system or DefaultPilotHarnessLinuxPreflightSystem()
+    plan, plan_file = _load_trusted_pilot_harness_deployment_plan(
+        deployment_plan_path,
+        expected_deployment_plan_sha256,
+        system=source,
+    )
 
     btf = source.inspect_path(Path("/sys/kernel/btf/vmlinux"))
     batch = source.inspect_path(plan.batch_plan_path)

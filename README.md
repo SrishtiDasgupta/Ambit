@@ -139,8 +139,9 @@ Implemented and tested:
   plan, observation, probe metadata, raw stdout/stderr, and independently recomputed
   result. A sealed failed preflight remains valid evidence. The deployment plan now
   also binds the exact harness package and Python interpreter. A reproducible narrow
-  zipapp packages only the preflight command and its direct modules with fixed archive
-  metadata and no-replace output. A pilot-only, inventory-neutral Ansible playbook
+  zipapp packages only the `preflight` and `coordinate-job` commands and their direct
+  modules with fixed archive metadata and no-replace output. A pilot-only,
+  inventory-neutral Ansible preflight playbook
   now stages the five run-specific inputs, verifies their hashes and the exact Python
   bootstrap on every eligible node, and runs preflight synchronously. It performs no
   job submission or workload action. An ordinary-user preparation command now
@@ -160,8 +161,17 @@ Implemented and tested:
   allocated-node `/proc` bytes are retained, and independent reload reconstructs and
   reruns the decision. Harness journal phases from `job-verified` or `not-allocated`
   onward require that manifest's digest and cannot change or drop it. Collector
-  control, release publication, command-failure attempt evidence, and the execution
-  coordinator remain unimplemented.
+  control and release publication remain unimplemented. A fail-closed coordinator
+  library now verifies the sealed preflight, creates the immutable journal, waits for
+  `job-ready`, seals completed verification evidence, and stops at `job-verified`,
+  `not-allocated`, `failed`, or `timed-out`. Failed Slurm and `/proc` observations
+  retain a separate manifest-last raw-attempt package when raw evidence exists, and
+  the terminal journal record binds its manifest digest. A separate activation
+  playbook verifies the existing staged harness, plan, and Python interpreter, starts
+  one temporary coordinator asynchronously on every selected compute node, verifies
+  every node's `started` record, and confirms every process is still waiting before
+  reporting that batch submission may begin. It does not submit the job. Collector
+  control and release publication remain unimplemented.
 
 Not yet implemented as a complete system:
 

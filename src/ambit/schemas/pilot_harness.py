@@ -73,6 +73,7 @@ class PilotHarnessTransition:
     publication_fs_uid: int | None = None
     collector_context_sha256: str | None = None
     job_verification_sha256: str | None = None
+    failure_evidence_sha256: str | None = None
     failure_code: str | None = None
     schema_version: str = PILOT_HARNESS_TRANSITION_SCHEMA_V01
 
@@ -107,6 +108,8 @@ class PilotHarnessTransition:
             _digest(self.collector_context_sha256, "collector_context_sha256")
         if self.job_verification_sha256 is not None:
             _digest(self.job_verification_sha256, "job_verification_sha256")
+        if self.failure_evidence_sha256 is not None:
+            _digest(self.failure_evidence_sha256, "failure_evidence_sha256")
         if self.step_id is not None:
             if (
                 not isinstance(self.step_id, str)
@@ -143,6 +146,10 @@ class PilotHarnessTransition:
         if failing != (self.failure_code is not None):
             raise PilotHarnessTransitionValidationError(
                 "failure_code belongs only to failed or timed-out records"
+            )
+        if not failing and self.failure_evidence_sha256 is not None:
+            raise PilotHarnessTransitionValidationError(
+                "failure_evidence_sha256 belongs only to failed or timed-out records"
             )
         if self.failure_code is not None and (
             not isinstance(self.failure_code, str) or not self.failure_code

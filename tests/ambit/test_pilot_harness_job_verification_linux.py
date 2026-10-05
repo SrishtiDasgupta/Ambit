@@ -9,6 +9,9 @@ import pytest
 
 from src.ambit.pilot_harness_job_verification import PilotHarnessJobDisposition
 from src.ambit.pilot_harness_job_verification_linux import (
+    PilotHarnessCommandResult,
+    PilotHarnessJobObservationFailureAttempt,
+    PilotHarnessJobObservationFailureCode,
     PilotHarnessJobLinuxObservationError,
     collect_pilot_harness_linux_job_verification,
 )
@@ -19,7 +22,6 @@ from src.ambit.schemas.pilot_barrier import (
     BarrierWriterRole,
     PilotBarrierRecord,
 )
-from src.ambit.slurm_snapshot_collector import SlurmCommandResult
 
 
 RUN_ID = "pilot-job-linux-001"
@@ -84,8 +86,8 @@ def payload(**job_changes: object) -> bytes:
 class FakeSystem:
     node_name: str = NODE
     boot_id: str = BOOT
-    command_result: SlurmCommandResult = field(
-        default_factory=lambda: SlurmCommandResult(0, payload(), b"")
+    command_result: PilotHarnessCommandResult = field(
+        default_factory=lambda: PilotHarnessCommandResult(0, payload(), b"")
     )
     uid_line: bytes = f"Uid:\t{UID}\t{UID}\t{UID}\t{UID}\n".encode()
     start_ticks: int = START_TICKS
@@ -100,7 +102,9 @@ class FakeSystem:
     def read_boot_id(self) -> str:
         return self.boot_id
 
-    def run(self, argv: tuple[str, ...], timeout_seconds: int) -> SlurmCommandResult:
+    def run(
+        self, argv: tuple[str, ...], timeout_seconds: int
+    ) -> PilotHarnessCommandResult:
         self.commands.append((argv, timeout_seconds))
         return self.command_result
 
@@ -172,14 +176,14 @@ def test_non_allocated_node_confirms_scheduler_but_never_reads_remote_proc() -> 
 @pytest.mark.parametrize(
     "command_result",
     (
-        SlurmCommandResult(1, b"", b"failed"),
-        SlurmCommandResult(0, b"not-json\n", b""),
-        SlurmCommandResult(
+        PilotHarnessCommandResult(1, b"", b"failed"),
+        PilotHarnessCommandResult(0, b"not-json\n", b""),
+        PilotHarnessCommandResult(
             0,
             json.dumps({"jobs": [], "errors": [], "warnings": []}).encode(),
             b"",
         ),
-        SlurmCommandResult(
+        PilotHarnessCommandResult(
             0,
             json.dumps(
                 {
@@ -193,10 +197,19 @@ def test_non_allocated_node_confirms_scheduler_but_never_reads_remote_proc() -> 
     ),
 )
 def test_slurm_command_or_payload_failure_is_fail_closed(
-    command_result: SlurmCommandResult,
+    command_result: PilotHarnessCommandResult,
 ) -> None:
-    with pytest.raises(PilotHarnessJobLinuxObservationError):
+    with pytest.raises(PilotHarnessJobLinuxObservationError) as raised:
         collect(FakeSystem(command_result=command_result))
+    attempt = raised.value.attempt
+    assert attempt is not None
+    assert attempt.command_stdout == command_result.stdout
+    assert attempt.command_stderr == command_result.stderr
+    assert attempt.process_status is None
+    assert attempt.failure_code in (
+        PilotHarnessJobObservationFailureCode.SCONTROL_EXIT_NONZERO,
+        PilotHarnessJobObservationFailureCode.SCONTROL_PAYLOAD_INVALID,
+    )
 
 
 def test_pid_reuse_between_proc_reads_is_rejected() -> None:
@@ -211,8 +224,15 @@ def test_pid_reuse_between_proc_reads_is_rejected() -> None:
 
     system.read_process_stat = changing_stat  # type: ignore[method-assign]
 
-    with pytest.raises(PilotHarnessJobLinuxObservationError, match="changed"):
+    with pytest.raises(PilotHarnessJobLinuxObservationError, match="changed") as raised:
         collect(system)
+    attempt = raised.value.attempt
+    assert attempt is not None
+    assert attempt.failure_code is PilotHarnessJobObservationFailureCode.PROCESS_CHANGED
+    assert attempt.process_status == system.uid_line
+    assert attempt.process_cgroup == system.cgroup_line
+    assert attempt.process_stat_before is not None
+    assert attempt.process_stat_after is not None
 
 
 def test_malformed_proc_uid_or_cgroup_is_rejected() -> None:
@@ -230,3 +250,11 @@ def test_linux_job_verification_contract_is_public() -> None:
         is collect_pilot_harness_linux_job_verification
     )
     assert "collect_pilot_harness_linux_job_verification" in ambit.__all__
+    assert (
+        ambit.PilotHarnessJobObservationFailureAttempt
+        is PilotHarnessJobObservationFailureAttempt
+    )
+    assert (
+        ambit.PilotHarnessJobObservationFailureCode
+        is PilotHarnessJobObservationFailureCode
+    )

@@ -22,6 +22,7 @@ _FIELDS = {
     "collector_context_sha256",
     "created_at_utc",
     "failure_code",
+    "failure_evidence_sha256",
     "harness_pid",
     "job_id",
     "job_verification_sha256",
@@ -50,6 +51,7 @@ def _data(value: PilotHarnessTransition) -> dict[str, object]:
         "collector_context_sha256": value.collector_context_sha256,
         "created_at_utc": _timestamp(value.created_at_utc),
         "failure_code": value.failure_code,
+        "failure_evidence_sha256": value.failure_evidence_sha256,
         "harness_pid": value.harness_pid,
         "job_id": value.job_id,
         "job_verification_sha256": value.job_verification_sha256,
@@ -124,6 +126,7 @@ def decode_pilot_harness_transition(payload: bytes) -> PilotHarnessTransition:
             publication_fs_uid=item["publication_fs_uid"],
             collector_context_sha256=item["collector_context_sha256"],
             failure_code=item["failure_code"],
+            failure_evidence_sha256=item["failure_evidence_sha256"],
             schema_version=item["schema_version"],
         )
     except (PilotHarnessTransitionValidationError, TypeError, ValueError) as exc:

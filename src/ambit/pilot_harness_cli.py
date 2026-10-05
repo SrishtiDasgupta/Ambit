@@ -11,7 +11,13 @@ from .pilot_harness_preflight import PilotHarnessPreflightDisposition
 from .pilot_harness_preflight_linux import (
     PilotHarnessLinuxPreflightError,
     collect_pilot_harness_linux_preflight,
+    load_trusted_pilot_harness_deployment_plan,
 )
+from .pilot_harness_job_coordinator import (
+    PilotHarnessJobCoordinatorError,
+    run_pilot_harness_job_verification,
+)
+from .schemas.pilot_harness import PilotHarnessPhase
 from .storage.pilot_harness_preflight_evidence_store import (
     PilotHarnessPreflightEvidenceStoreError,
     materialize_pilot_harness_preflight_evidence,
@@ -27,11 +33,36 @@ def _parser() -> argparse.ArgumentParser:
     )
     preflight.add_argument("--deployment-plan", required=True, type=Path)
     preflight.add_argument("--deployment-plan-sha256", required=True)
+    coordinate = commands.add_parser(
+        "coordinate-job",
+        help="wait for and independently verify one already-submitted job",
+    )
+    coordinate.add_argument("--deployment-plan", required=True, type=Path)
+    coordinate.add_argument("--deployment-plan-sha256", required=True)
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = _parser().parse_args(argv)
+    if arguments.command == "coordinate-job":
+        try:
+            plan = load_trusted_pilot_harness_deployment_plan(
+                arguments.deployment_plan,
+                arguments.deployment_plan_sha256,
+            )
+            phase = run_pilot_harness_job_verification(plan)
+        except (PilotHarnessLinuxPreflightError, PilotHarnessJobCoordinatorError) as exc:
+            print(f"ambit-pilot-harness-v01: {exc}", file=sys.stderr)
+            return 2
+        print(f"phase={phase.value}")
+        return (
+            0
+            if phase in (
+                PilotHarnessPhase.JOB_VERIFIED,
+                PilotHarnessPhase.NOT_ALLOCATED,
+            )
+            else 1
+        )
     if arguments.command != "preflight":
         return 2
     try:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import enum
 import os
 import socket
 import stat
@@ -18,11 +19,49 @@ from .pilot_harness_job_verification import (
     evaluate_pilot_harness_job,
 )
 from .schemas.pilot_barrier import PilotBarrierRecord
-from .slurm_snapshot_collector import SlurmCommandResult
+
+
+@dataclass(frozen=True)
+class PilotHarnessCommandResult:
+    returncode: int
+    stdout: bytes
+    stderr: bytes
+
+
+class PilotHarnessJobObservationFailureCode(str, enum.Enum):
+    SCONTROL_EXECUTION_FAILED = "scontrol-execution-failed"
+    SCONTROL_EXIT_NONZERO = "scontrol-exit-nonzero"
+    SCONTROL_PAYLOAD_INVALID = "scontrol-payload-invalid"
+    PROCESS_OBSERVATION_FAILED = "process-observation-failed"
+    PROCESS_CHANGED = "process-changed"
+
+
+@dataclass(frozen=True)
+class PilotHarnessJobObservationFailureAttempt:
+    local_node_name: str
+    local_boot_id: str
+    command_argv: tuple[str, ...]
+    command_exit_code: int | None
+    command_stdout: bytes
+    command_stderr: bytes
+    process_status: bytes | None
+    process_stat_before: bytes | None
+    process_cgroup: bytes | None
+    process_stat_after: bytes | None
+    failure_code: PilotHarnessJobObservationFailureCode
 
 
 class PilotHarnessJobLinuxObservationError(RuntimeError):
     """Raised when trusted job-verification facts cannot be collected safely."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        attempt: PilotHarnessJobObservationFailureAttempt | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.attempt = attempt
 
 
 class PilotHarnessJobLinuxSystem(Protocol):
@@ -32,7 +71,7 @@ class PilotHarnessJobLinuxSystem(Protocol):
 
     def run(
         self, argv: tuple[str, ...], timeout_seconds: int
-    ) -> SlurmCommandResult: ...
+    ) -> PilotHarnessCommandResult: ...
 
     def read_process_uids(self, pid: int) -> bytes: ...
 
@@ -61,7 +100,7 @@ class DefaultPilotHarnessJobLinuxSystem:
 
     def run(
         self, argv: tuple[str, ...], timeout_seconds: int
-    ) -> SlurmCommandResult:
+    ) -> PilotHarnessCommandResult:
         try:
             completed = subprocess.run(
                 argv,
@@ -77,7 +116,7 @@ class DefaultPilotHarnessJobLinuxSystem:
             raise PilotHarnessJobLinuxObservationError(
                 "trusted scontrol command could not complete"
             ) from exc
-        return SlurmCommandResult(
+        return PilotHarnessCommandResult(
             completed.returncode,
             completed.stdout,
             completed.stderr,
@@ -299,12 +338,39 @@ def collect_pilot_harness_linux_job_verification(
         "job",
         str(ready.subject.job_id),
     )
-    command_result = operations.run(argv, command_timeout_seconds)
-    if command_result.returncode != 0:
-        raise PilotHarnessJobLinuxObservationError(
-            "trusted scontrol command failed"
+    try:
+        command_result = operations.run(argv, command_timeout_seconds)
+    except PilotHarnessJobLinuxObservationError as exc:
+        if exc.attempt is not None:
+            raise
+        attempt = PilotHarnessJobObservationFailureAttempt(
+            local_node, local_boot, argv, None, b"", b"",
+            None, None, None, None,
+            PilotHarnessJobObservationFailureCode.SCONTROL_EXECUTION_FAILED,
         )
-    scheduler = _scheduler_observation(command_result.stdout)
+        raise PilotHarnessJobLinuxObservationError(
+            "trusted scontrol command could not complete", attempt=attempt
+        ) from exc
+    if command_result.returncode != 0:
+        attempt = PilotHarnessJobObservationFailureAttempt(
+            local_node, local_boot, argv, command_result.returncode,
+            command_result.stdout, command_result.stderr,
+            None, None, None, None,
+            PilotHarnessJobObservationFailureCode.SCONTROL_EXIT_NONZERO,
+        )
+        raise PilotHarnessJobLinuxObservationError(
+            "trusted scontrol command failed", attempt=attempt
+        )
+    try:
+        scheduler = _scheduler_observation(command_result.stdout)
+    except PilotHarnessJobLinuxObservationError as exc:
+        attempt = PilotHarnessJobObservationFailureAttempt(
+            local_node, local_boot, argv, command_result.returncode,
+            command_result.stdout, command_result.stderr,
+            None, None, None, None,
+            PilotHarnessJobObservationFailureCode.SCONTROL_PAYLOAD_INVALID,
+        )
+        raise PilotHarnessJobLinuxObservationError(str(exc), attempt=attempt) from exc
 
     process = None
     process_status = None
@@ -312,18 +378,37 @@ def collect_pilot_harness_linux_job_verification(
     process_cgroup = None
     process_stat_after = None
     if ready.subject.node_name == local_node:
-        process_stat_before = operations.read_process_stat(ready.subject.pid)
-        first_start = _start_ticks(process_stat_before)
-        process_status = operations.read_process_uids(ready.subject.pid)
-        user_ids = _uids(process_status)
-        process_cgroup = operations.read_process_cgroup(ready.subject.pid)
-        cgroup_path = _cgroup_path(process_cgroup)
-        cgroup_id = operations.read_cgroup_id(cgroup_path)
-        process_stat_after = operations.read_process_stat(ready.subject.pid)
-        second_start = _start_ticks(process_stat_after)
-        if first_start != second_start:
+        try:
+            process_stat_before = operations.read_process_stat(ready.subject.pid)
+            first_start = _start_ticks(process_stat_before)
+            process_status = operations.read_process_uids(ready.subject.pid)
+            user_ids = _uids(process_status)
+            process_cgroup = operations.read_process_cgroup(ready.subject.pid)
+            cgroup_path = _cgroup_path(process_cgroup)
+            cgroup_id = operations.read_cgroup_id(cgroup_path)
+            process_stat_after = operations.read_process_stat(ready.subject.pid)
+            second_start = _start_ticks(process_stat_after)
+        except PilotHarnessJobLinuxObservationError as exc:
+            attempt = PilotHarnessJobObservationFailureAttempt(
+                local_node, local_boot, argv, command_result.returncode,
+                command_result.stdout, command_result.stderr,
+                process_status, process_stat_before, process_cgroup,
+                process_stat_after,
+                PilotHarnessJobObservationFailureCode.PROCESS_OBSERVATION_FAILED,
+            )
             raise PilotHarnessJobLinuxObservationError(
-                "process identity changed during observation"
+                str(exc), attempt=attempt
+            ) from exc
+        if first_start != second_start:
+            attempt = PilotHarnessJobObservationFailureAttempt(
+                local_node, local_boot, argv, command_result.returncode,
+                command_result.stdout, command_result.stderr,
+                process_status, process_stat_before, process_cgroup,
+                process_stat_after,
+                PilotHarnessJobObservationFailureCode.PROCESS_CHANGED,
+            )
+            raise PilotHarnessJobLinuxObservationError(
+                "process identity changed during observation", attempt=attempt
             )
         process = PilotHarnessJobProcessObservation(
             pid=ready.subject.pid,

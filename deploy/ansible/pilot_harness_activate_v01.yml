@@ -1,0 +1,154 @@
+---
+- name: Activate the temporary AMBIT pilot coordinators
+  hosts: "{{ ambit_pilot_target_group | default('ambit_pilot_nodes') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+  any_errors_fatal: true
+
+  vars:
+    ambit_pilot_staging_root: >-
+      /var/lib/ambit/pilot/staging/{{ ambit_pilot_run_id }}
+    ambit_pilot_evidence_root: >-
+      /var/lib/ambit/pilot/evidence/{{ ambit_pilot_run_id }}
+    ambit_pilot_harness_path: >-
+      {{ ambit_pilot_staging_root }}/ambit-pilot-harness-v01.pyz
+    ambit_pilot_deployment_plan_path: >-
+      {{ ambit_pilot_staging_root }}/pilot-harness-deployment-plan.json
+    ambit_pilot_started_path: >-
+      {{ ambit_pilot_evidence_root }}/journal/00000001-started.json
+
+  tasks:
+    - name: Validate the complete activation input boundary
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_pilot_deployment_plan_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pilot_harness_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pilot_python_interpreter_path is match('^/[A-Za-z0-9_./:-]+$')
+          - "'..' not in ambit_pilot_python_interpreter_path.split('/')"
+          - ambit_pilot_python_interpreter_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pilot_activation_async_seconds | int >= 60
+          - ambit_pilot_activation_async_seconds | int <= 86400
+          - ambit_pilot_started_timeout_seconds | int >= 1
+          - ambit_pilot_started_timeout_seconds | int <= 60
+        fail_msg: Refusing an ambiguous or incomplete pilot activation request
+
+    - name: Hash the already-staged harness
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_harness_path }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_pilot_observed_harness
+
+    - name: Hash the already-staged deployment plan
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_deployment_plan_path }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_pilot_observed_deployment_plan
+
+    - name: Hash the exact Python interpreter
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_python_interpreter_path }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_pilot_observed_python
+
+    - name: Refuse changed or unsafe activation inputs
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_observed_harness.stat.isreg
+          - ambit_pilot_observed_harness.stat.pw_name == 'root'
+          - ambit_pilot_observed_harness.stat.gr_name == 'root'
+          - ambit_pilot_observed_harness.stat.mode == '0555'
+          - ambit_pilot_observed_harness.stat.checksum == ambit_pilot_harness_sha256
+          - ambit_pilot_observed_deployment_plan.stat.isreg
+          - ambit_pilot_observed_deployment_plan.stat.pw_name == 'root'
+          - ambit_pilot_observed_deployment_plan.stat.gr_name == 'root'
+          - ambit_pilot_observed_deployment_plan.stat.mode == '0400'
+          - ambit_pilot_observed_deployment_plan.stat.checksum == ambit_pilot_deployment_plan_sha256
+          - ambit_pilot_observed_python.stat.isreg
+          - ambit_pilot_observed_python.stat.pw_name == 'root'
+          - ambit_pilot_observed_python.stat.gr_name == 'root'
+          - ambit_pilot_observed_python.stat.mode == '0755'
+          - ambit_pilot_observed_python.stat.checksum == ambit_pilot_python_interpreter_sha256
+        fail_msg: A staged activation input no longer matches the frozen pilot input
+
+    - name: Confirm this run has no existing journal
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_evidence_root }}/journal"
+        follow: false
+      register: ambit_pilot_existing_journal
+
+    - name: Refuse to reuse an activation journal
+      ansible.builtin.assert:
+        that:
+          - not ambit_pilot_existing_journal.stat.exists
+        fail_msg: This run already has a harness journal and cannot be reactivated
+
+    - name: Start the temporary node coordinator
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_pilot_python_interpreter_path }}"
+          - "{{ ambit_pilot_harness_path }}"
+          - "coordinate-job"
+          - "--deployment-plan"
+          - "{{ ambit_pilot_deployment_plan_path }}"
+          - "--deployment-plan-sha256"
+          - "{{ ambit_pilot_deployment_plan_sha256 }}"
+      async: "{{ ambit_pilot_activation_async_seconds }}"
+      poll: 0
+      register: ambit_pilot_coordinator_launch
+      changed_when: true
+
+    - name: Wait for this node to publish its started transition
+      ansible.builtin.wait_for:
+        path: "{{ ambit_pilot_started_path }}"
+        state: present
+        timeout: "{{ ambit_pilot_started_timeout_seconds }}"
+
+    - name: Read this node's started transition
+      ansible.builtin.slurp:
+        src: "{{ ambit_pilot_started_path }}"
+      register: ambit_pilot_started_capture
+
+    - name: Decode this node's started transition
+      ansible.builtin.set_fact:
+        ambit_pilot_started_record: >-
+          {{ ambit_pilot_started_capture.content | b64decode | from_json }}
+
+    - name: Verify this node's started transition binding
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_started_record.schema_version == 'ambit.pilot-harness-transition/v0.1'
+          - ambit_pilot_started_record.run_id == ambit_pilot_run_id
+          - ambit_pilot_started_record.plan_sha256 == ambit_pilot_deployment_plan_sha256
+          - ambit_pilot_started_record.sequence_number == 1
+          - ambit_pilot_started_record.phase == 'started'
+          - ambit_pilot_started_record.node_name == inventory_hostname
+          - ambit_pilot_started_record.harness_pid | int > 0
+          - ambit_pilot_started_record.process_start_ticks | int > 0
+          - ambit_pilot_started_record.previous_record_sha256 is none
+        fail_msg: The started transition is not bound to this node and frozen run
+
+    - name: Check that this node's coordinator is still waiting
+      ansible.builtin.async_status:
+        jid: "{{ ambit_pilot_coordinator_launch.ansible_job_id }}"
+        mode: status
+      register: ambit_pilot_coordinator_status
+      changed_when: false
+      failed_when: false
+
+    - name: Require the coordinator to remain active before submission
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_coordinator_launch.ansible_job_id is defined
+          - not ambit_pilot_coordinator_status.finished
+        fail_msg: The node coordinator stopped before batch submission was permitted
+
+    - name: Report the cluster-wide activation barrier
+      ansible.builtin.debug:
+        msg: All node coordinators are ready; batch submission may now begin
+      run_once: true

@@ -38,11 +38,13 @@ def test_repeated_builds_have_identical_bytes_and_frozen_members(
         assert all(info.date_time == (1980, 1, 1, 0, 0, 0) for info in archive.infolist())
 
 
-def test_zipapp_exposes_only_the_preflight_command(tmp_path: Path) -> None:
+def test_zipapp_exposes_only_preflight_and_coordinate_job_commands(
+    tmp_path: Path,
+) -> None:
     output = tmp_path / "harness.pyz"
     build_pilot_harness_zipapp_v01(REPOSITORY_ROOT, output)
 
-    completed = subprocess.run(
+    preflight = subprocess.run(
         [sys.executable, str(output), "preflight", "--help"],
         check=False,
         capture_output=True,
@@ -50,10 +52,31 @@ def test_zipapp_exposes_only_the_preflight_command(tmp_path: Path) -> None:
         timeout=10,
     )
 
-    assert completed.returncode == 0
-    assert "preflight" in completed.stdout
-    assert "--deployment-plan" in completed.stdout
-    assert "--deployment-plan-sha256" in completed.stdout
+    coordinate = subprocess.run(
+        [sys.executable, str(output), "coordinate-job", "--help"],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    root = subprocess.run(
+        [sys.executable, str(output), "--help"],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+
+    assert preflight.returncode == 0
+    assert "--deployment-plan" in preflight.stdout
+    assert "--deployment-plan-sha256" in preflight.stdout
+    assert coordinate.returncode == 0
+    assert "--deployment-plan" in coordinate.stdout
+    assert "--deployment-plan-sha256" in coordinate.stdout
+    assert root.returncode == 0
+    assert "{preflight,coordinate-job}" in root.stdout
+    assert "activate" not in root.stdout
+    assert "submit-job" not in root.stdout
 
 
 def test_zipapp_build_never_replaces_an_existing_artifact(tmp_path: Path) -> None:

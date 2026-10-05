@@ -93,6 +93,11 @@ def transition(
             if phase is PilotHarnessPhase.FAILED
             else None
         ),
+        failure_evidence_sha256=(
+            "f" * 64
+            if phase in (PilotHarnessPhase.FAILED, PilotHarnessPhase.TIMED_OUT)
+            else None
+        ),
     )
 
 
@@ -136,6 +141,7 @@ def test_transition_shape_requires_phase_specific_identity_and_evidence() -> Non
         (job_released, {"collector_context_sha256": None}),
         (records[4], {"step_id": None}),
         (records[-1], {"failure_code": "unexpected"}),
+        (records[-1], {"failure_evidence_sha256": "f" * 64}),
     )
     for item, changes in invalid:
         with pytest.raises(PilotHarnessTransitionValidationError):

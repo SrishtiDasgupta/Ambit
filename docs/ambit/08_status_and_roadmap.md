@@ -67,7 +67,7 @@ other resource dimensions, or agent behavior.
 | Complete functional calibration campaign | Yes | Yes | White Lion node 3 | All 36 cells clean; functional validation only |
 | Phase A screening plan, execution, and analysis | Yes | Yes | Yes | 54 sealed runs; source-bound transition selection |
 | Phase B boundary plan, execution, and analysis | Yes | Yes | Yes | 180 sealed runs; 11/12 settings qualified; 256 KiB/100 ms selected |
-| Slurm integration | Designed at boundary | No | No | Mechanism open |
+| Slurm integration | Pilot boundary | Through verified job identity | Native formats and read-only queries | Temporary Ansible activation; collector/release lifecycle still open |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
 | Filesystem sensor | Conceptual only | No | No | Scope must follow pilot need |
@@ -122,6 +122,8 @@ other resource dimensions, or agent behavior.
 | Complete privileged campaign composition | Existing production calibration components | `test_process_sensor_calibration_campaign_linux_behavior.py` |
 | Screening plan, outcome, and coordinator | [screening design](12_screening_campaigns.md) and corresponding `process_sensor_calibration_*` modules | `test_process_sensor_calibration_screening_*.py` |
 | Boundary design, execution, and qualification | [boundary design](13_boundary_campaigns.md) and corresponding `process_sensor_boundary_*` modules | `test_process_sensor_boundary_*.py` |
+| Pilot preflight and activation | [`pilot_harness_preflight_v01.yml`](../../deploy/ansible/pilot_harness_preflight_v01.yml), [`pilot_harness_activate_v01.yml`](../../deploy/ansible/pilot_harness_activate_v01.yml) | `test_pilot_harness_preflight_playbook.py`, `test_pilot_harness_activation_playbook.py` |
+| Pilot job coordination and evidence | `pilot_harness_job_coordinator.py`, `pilot_harness_job_verification_linux.py`, and corresponding storage modules | `test_pilot_harness_job_coordinator.py`, `test_pilot_harness_job_*evidence_store.py`, `test_pilot_harness_cli.py` |
 
 ## What the White Lion calibration caught
 

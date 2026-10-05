@@ -1,0 +1,95 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from src.ambit import pilot_harness_cli
+from src.ambit.pilot_harness_job_coordinator import (
+    PilotHarnessJobCoordinatorError,
+)
+from src.ambit.schemas.pilot_harness import PilotHarnessPhase
+
+
+@pytest.mark.parametrize(
+    ("phase", "expected_status"),
+    (
+        (PilotHarnessPhase.JOB_VERIFIED, 0),
+        (PilotHarnessPhase.NOT_ALLOCATED, 0),
+        (PilotHarnessPhase.FAILED, 1),
+        (PilotHarnessPhase.TIMED_OUT, 1),
+    ),
+)
+def test_coordinate_job_loads_the_bound_plan_and_reports_terminal_phase(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    phase: PilotHarnessPhase,
+    expected_status: int,
+) -> None:
+    plan_path = Path("/var/lib/ambit/run/deployment-plan.json")
+    expected_digest = "a" * 64
+    sentinel = object()
+    loaded: list[tuple[Path, str]] = []
+    coordinated: list[object] = []
+
+    def load(path: Path, digest: str) -> object:
+        loaded.append((path, digest))
+        return sentinel
+
+    def coordinate(plan: object) -> PilotHarnessPhase:
+        coordinated.append(plan)
+        return phase
+
+    monkeypatch.setattr(pilot_harness_cli, "load_trusted_pilot_harness_deployment_plan", load)
+    monkeypatch.setattr(pilot_harness_cli, "run_pilot_harness_job_verification", coordinate)
+
+    status = pilot_harness_cli.main(
+        (
+            "coordinate-job",
+            "--deployment-plan",
+            str(plan_path),
+            "--deployment-plan-sha256",
+            expected_digest,
+        )
+    )
+
+    assert status == expected_status
+    assert loaded == [(plan_path, expected_digest)]
+    assert coordinated == [sentinel]
+    assert capsys.readouterr().out == f"phase={phase.value}\n"
+
+
+def test_coordinate_job_reports_bootstrap_failure_without_running(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    def reject(_path: Path, _digest: str) -> object:
+        raise PilotHarnessJobCoordinatorError("deployment plan is untrusted")
+
+    monkeypatch.setattr(
+        pilot_harness_cli,
+        "load_trusted_pilot_harness_deployment_plan",
+        reject,
+    )
+    monkeypatch.setattr(
+        pilot_harness_cli,
+        "run_pilot_harness_job_verification",
+        lambda _plan: pytest.fail("coordinator must not run"),
+    )
+
+    status = pilot_harness_cli.main(
+        (
+            "coordinate-job",
+            "--deployment-plan",
+            "/var/lib/ambit/run/deployment-plan.json",
+            "--deployment-plan-sha256",
+            "a" * 64,
+        )
+    )
+
+    assert status == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == (
+        "ambit-pilot-harness-v01: deployment plan is untrusted\n"
+    )

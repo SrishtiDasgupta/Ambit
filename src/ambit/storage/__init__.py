@@ -144,6 +144,14 @@ from .pilot_harness_job_verification_evidence_store import (
     materialize_pilot_harness_job_verification_evidence,
     verify_pilot_harness_job_verification_evidence,
 )
+from .pilot_harness_job_failure_evidence_store import (
+    PilotHarnessJobFailureEvidenceAlreadyExistsError,
+    PilotHarnessJobFailureEvidenceFiles,
+    PilotHarnessJobFailureEvidenceStoreError,
+    VerifiedPilotHarnessJobFailureEvidence,
+    materialize_pilot_harness_job_failure_evidence,
+    verify_pilot_harness_job_failure_evidence,
+)
 
 __all__ = [
     "ArtifactAlreadyExistsError",
@@ -219,6 +227,12 @@ __all__ = [
     "VerifiedPilotHarnessJobVerificationEvidence",
     "materialize_pilot_harness_job_verification_evidence",
     "verify_pilot_harness_job_verification_evidence",
+    "PilotHarnessJobFailureEvidenceAlreadyExistsError",
+    "PilotHarnessJobFailureEvidenceFiles",
+    "PilotHarnessJobFailureEvidenceStoreError",
+    "VerifiedPilotHarnessJobFailureEvidence",
+    "materialize_pilot_harness_job_failure_evidence",
+    "verify_pilot_harness_job_failure_evidence",
     "read_calibration_cell",
     "read_calibration_provenance",
     "read_calibration_result",

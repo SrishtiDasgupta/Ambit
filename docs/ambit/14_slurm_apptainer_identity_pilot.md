@@ -459,13 +459,13 @@ If the deployment plan itself is untrusted, the harness cannot safely use its de
 evidence path and stops before package creation. That bootstrap failure remains in
 Ansible's protected execution evidence.
 
-### 5.9 Root-safe preflight package
+### 5.9 Root-safe administrator-harness package
 
 The root process must not import or execute Python from the submitter's Git checkout.
 For the pilot, AMBIT therefore builds one narrow executable zipapp before Ansible
-staging. The archive contains only the preflight command and its direct AMBIT modules;
-it does not contain the agent, task suite, experiment runner, analysis stack, or the
-rest of the repository.
+staging. The archive contains only the `preflight` and `coordinate-job` commands and
+their direct AMBIT modules; it does not contain the agent, task suite, experiment
+runner, analysis stack, general Slurm snapshot stack, or the rest of the repository.
 
 The builder fixes the member order, timestamps, permissions, compression settings,
 synthetic package initializers, and shebang. Two builds from identical source bytes
@@ -559,9 +559,58 @@ ready-record/plan identity. It reparses the scheduler and process raw bytes, det
 changed start ticks, reconstructs the typed observations, and reruns the pure
 decision. The manifest SHA-256 is required by `job-verified` and `not-allocated`
 journal transitions and is carried unchanged through all later phases. Thus a
-transient in-memory result cannot authorize collector startup. Command-execution and
-malformed-source attempts still need a separate sealed failure-attempt form in the
-execution coordinator; such attempts cannot produce either successful transition.
+transient in-memory result cannot authorize collector startup. Command-execution,
+nonzero-command, malformed-source, failed process-observation, and changed-process
+attempts use a separate manifest-last failure package. It retains the exact command
+streams and every safely acquired partial `/proc` byte sequence. Its manifest digest
+is bound into the terminal `failed` journal transition; such attempts cannot produce
+either successful transition.
+
+### 5.12 Job-verification coordinator boundary
+
+The first coordinator slice deliberately ends before collector startup. It first
+independently reloads the sealed preflight and requires a passing result for the exact
+deployment-plan digest. It then creates a fresh private `journal/` directory and
+publishes `started` before waiting for the exact `job-ready` record.
+
+A completed verification capture is sealed and independently reloaded before the
+coordinator appends any result transition. An allocated node may append only
+`job-verified`; another eligible node may append only `not-allocated`; and a semantic
+rejection appends `failed`. Each applicable record binds the verification-manifest
+digest. A ready-record timeout appends `timed-out`. A Slurm or `/proc` observation
+failure first seals and independently reloads its raw attempt when one is available,
+then appends `failed` without claiming that job verification succeeded. Existing
+journals are never resumed or replaced.
+
+The coordinator does not start, signal, or stop the collector; publish a release;
+submit or cancel a Slurm job; or execute the workload. The root-safe zipapp exposes
+exactly `preflight` and `coordinate-job`. It loads the same root-owned mode-0400
+canonical deployment plan and requires the separately supplied digest before invoking
+the coordinator. `job-verified` and `not-allocated` are successful command exits;
+`failed` and `timed-out` are unsuccessful run outcomes; bootstrap errors are distinct.
+
+### 5.13 Cluster-wide temporary activation boundary
+
+Preflight staging and activation remain separate playbooks. Activation does not copy,
+replace, create, or remove staged inputs. On every selected inventory host, it hashes
+and verifies the already-staged harness and deployment plan plus the exact Python
+interpreter. It refuses an existing journal, then starts one `coordinate-job` process
+as root through Ansible's asynchronous command mechanism.
+
+The play uses linear task progression and `any_errors_fatal`. Each host must publish
+its immutable sequence-one `started` record. Ansible reads that record and checks its
+schema, run ID, deployment-plan digest, phase, node name, PID, and process-start ticks.
+It then checks that the asynchronous coordinator is still running, which at this point
+means it is waiting for `job-ready`. Only after the same checks pass on all selected
+hosts does the playbook return the message that the operator may submit the batch job.
+The playbook itself contains no `sbatch`, `srun`, collector, release, workload,
+systemd, or cleanup action.
+
+This is intentionally a pilot mechanism. An activation failure may leave temporary
+coordinators waiting until their declared asynchronous timeout; operational cleanup
+and persistent campaign lifecycle management remain a later design boundary. The
+activation playbook must be syntax-checked and exercised on White Lion before the
+first real pilot.
 
 ## 6. Raw evidence to retain
 
@@ -932,10 +981,14 @@ this first pilot.
 14. **Worker, validator, SIF contract, and exact SIF qualification completed:** the
     corrected image passed its internal test and a contained compute-node Slurm run,
     and its complete evidence bundle verifies against a sealed hash manifest.
-    Implement the deterministic batch/barrier artifacts next. Both task and
-    SIF-contract tests were written first and produced the intended red checkpoints.
-15. Run one manual administrator-coordinated identity calibration.
-16. Use its evidence to decide whether the job graph needs explicit step and cgroup
+    The deterministic batch/barrier artifacts, immutable preparation, preflight,
+    read-only job verification, failure-attempt evidence, coordinator command, and
+    pilot activation playbook are now implemented locally through the `started`
+    barrier. Collector startup and release remain intentionally absent.
+15. **Next:** syntax-check and exercise the activation boundary on White Lion without
+    submitting a job, then add collector startup behind verified job identity.
+16. Run one administrator-coordinated identity calibration.
+17. Use its evidence to decide whether the job graph needs explicit step and cgroup
     vertices and which production Slurm lifecycle mechanism is justified.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site
