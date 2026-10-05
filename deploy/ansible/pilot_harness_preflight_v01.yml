@@ -1,6 +1,6 @@
 ---
 - name: Stage and verify the AMBIT pilot preflight boundary
-  hosts: ambit_pilot_nodes
+  hosts: "{{ ambit_pilot_target_group | default('ambit_pilot_nodes') }}"
   gather_facts: false
   become: true
   become_user: root

@@ -19,7 +19,10 @@ def playbook_text() -> str:
 def test_playbook_is_inventory_neutral_synchronous_and_root_owned() -> None:
     text = playbook_text()
 
-    assert "hosts: ambit_pilot_nodes" in text
+    assert (
+        'hosts: "{{ ambit_pilot_target_group | default('
+        "'ambit_pilot_nodes') }}\""
+    ) in text
     assert "gather_facts: false" in text
     assert "become: true" in text
     assert "become_user: root" in text

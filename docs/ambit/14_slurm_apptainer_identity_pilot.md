@@ -481,8 +481,9 @@ library is part of the node operating-system trusted computing base for this pil
 the design does not pretend that hashing the interpreter alone captures every loaded
 OS file.
 
-The pilot Ansible playbook targets only the inventory group `ambit_pilot_nodes`; it
-contains no cluster hostname or inventory. Before filesystem mutation it validates
+The pilot Ansible playbook targets an explicitly selected inventory group, defaulting
+to `ambit_pilot_nodes`; White Lion selects FlexCluster's `compute` group. It contains
+no cluster hostname or inventory. Before filesystem mutation it validates
 the run ID, absolute controller-source paths, and every supplied SHA-256. It refuses
 an existing run-specific staging directory, creates private root-owned parents, and
 copies the harness, deployment plan, batch plan, collector, and eBPF object without

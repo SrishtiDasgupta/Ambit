@@ -11,9 +11,12 @@ and the operator must not submit the pilot job.
 
 ## Required external variables
 
-Supply these through a private variables file outside the repository:
+Supply these through a private variables file outside the repository. The target
+group is optional and defaults to `ambit_pilot_nodes`; White Lion's FlexCluster
+inventory uses `compute`:
 
 ```yaml
+ambit_pilot_target_group: compute
 ambit_pilot_run_id: ambit-pilot-001
 
 ambit_pilot_source_harness: /absolute/controller/path/ambit-pilot-harness-v01.pyz
