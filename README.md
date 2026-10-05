@@ -171,7 +171,13 @@ Implemented and tested:
   one temporary coordinator asynchronously on every selected compute node, verifies
   every node's `started` record, and confirms every process is still waiting before
   reporting that batch submission may begin. It does not submit the job. Collector
-  control and release publication remain unimplemented.
+  control and release publication remain unimplemented. Corrected White Lion run
+  `ambit-identity-pilot-20261005-002` then exercised the distributed identity slice:
+  job `14128` was independently classified as `job-verified` on its allocated host
+  and `not-allocated` on all other 16 compute nodes. Its later exit `70:0` is the
+  expected unreleased-gate timeout, not a workload result. A test-first harvest
+  playbook now verifies and copies the sealed per-node packages without modifying
+  their source trees; White Lion harvest validation is the next checkpoint.
 
 Not yet implemented as a complete system:
 

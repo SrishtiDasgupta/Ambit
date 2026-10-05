@@ -68,3 +68,27 @@ ansible-playbook \
 Do not rerun with the same run ID. The playbook refuses an existing staging directory,
 and the preflight evidence store refuses an existing evidence root. A retry requires a
 new run ID, nonce, batch plan, deployment plan, and evidence root.
+
+## Post-verification harvest
+
+`pilot_harness_harvest_v01.yml` preserves the node-local evidence only after every
+coordinator has sealed sequence two as either `job-verified` or `not-allocated`. It
+does not start a job, collector, gate, container, or workload. It never writes below
+the source evidence root.
+
+Required variables are:
+
+```yaml
+ambit_pilot_target_group: compute
+ambit_pilot_run_id: ambit-pilot-001
+ambit_pilot_job_id: 12345
+ambit_pilot_deployment_plan_sha256: 64-lowercase-hex
+ambit_pilot_controller_destination: /absolute/previously-absent/private/path
+```
+
+For every node, the playbook verifies the terminal record and its bound verification
+manifest, rejects unsafe source entries, creates a protected archive under `/var/tmp`,
+and confirms that all source paths, sizes, modes, and hashes remain unchanged. It
+fetches the uniquely named archive and provenance record to the controller and checks
+the copied archive digest. Both the node-local harvest directory and controller
+destination must be absent; the playbook never replaces them.

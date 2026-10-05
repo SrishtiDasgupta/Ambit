@@ -633,6 +633,34 @@ deployment plan. Run `001` remains failed calibration evidence and is never reus
 Because these source changes alter the harness zipapp digest, the next attempt must
 rebuild the harness and prepare a fresh run ID.
 
+### 5.15 First distributed job-identity result and harvest boundary
+
+Corrected run `ambit-identity-pilot-20261005-002` passed all-node preflight and
+activation on White Lion. Slurm job `14128` published its canonical `job-ready`
+record after allocation to `white-lion-node-small`. The coordinator on that host
+independently verified the scheduler record, all four process UIDs, process start
+time, boot ID, cgroup path, and cgroup ID, sealed the raw verification package, and
+terminated as `job-verified`. Each of the other 16 eligible compute nodes sealed the
+same scheduler evidence without manufacturing process evidence and terminated as
+`not-allocated`.
+
+The job then exited with status `70:0` after 122 seconds. This is the expected gate
+timeout: this coordinator version intentionally implements neither collector startup
+nor `job-release`. The batch job produced empty stdout and stderr, and neither the
+explicit `srun` step, Apptainer, nor the worker ran. The result therefore validates
+distributed job placement and process/cgroup identity only; it is not an end-to-end
+task or trace result.
+
+A separate pilot harvest playbook is now defined test-first. It requires one exact
+terminal sequence-two record on every selected node, binds that record to the run,
+deployment plan, job, and inventory host, and requires its job-verification manifest
+digest to match. It rejects symlinks, partials, non-root ownership, and unexpected
+modes. It archives outside the immutable evidence tree, compares every source file's
+path, size, mode, and SHA-256 before and after archiving, creates no replacement
+output, fetches uniquely named per-node archives and provenance to a previously
+absent private controller directory, and rechecks the fetched archive digest. This
+harvest boundary is implemented locally but must still be exercised on run `002`.
+
 ## 6. Raw evidence to retain
 
 Native evidence is retained before normalization. Exact supported command forms will
@@ -1006,10 +1034,15 @@ this first pilot.
     read-only job verification, failure-attempt evidence, coordinator command, and
     pilot activation playbook are now implemented locally through the `started`
     barrier. Collector startup and release remain intentionally absent.
-15. **Next:** syntax-check and exercise the activation boundary on White Lion without
-    submitting a job, then add collector startup behind verified job identity.
-16. Run one administrator-coordinated identity calibration.
-17. Use its evidence to decide whether the job graph needs explicit step and cgroup
+15. **Completed and White Lion verified:** exercise the corrected activation and
+    distributed job-verification boundary. Run `002` produced one `job-verified` and
+    16 `not-allocated` terminal records for Slurm job `14128`; the unreleased job then
+    ended with its expected gate timeout.
+16. **Implemented locally; White Lion validation next:** harvest the immutable
+    per-node identity evidence without modifying its source tree.
+17. Add collector startup behind verified job identity, then publish `job-release`.
+18. Run one complete administrator-coordinated identity calibration.
+19. Use its evidence to decide whether the job graph needs explicit step and cgroup
     vertices and which production Slurm lifecycle mechanism is justified.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site

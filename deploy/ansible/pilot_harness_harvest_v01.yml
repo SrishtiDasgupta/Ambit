@@ -1,0 +1,360 @@
+---
+- name: Preserve sealed AMBIT pilot identity evidence
+  hosts: "{{ ambit_pilot_target_group | default('ambit_pilot_nodes') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+  any_errors_fatal: true
+
+  vars:
+    ambit_pilot_evidence_root: >-
+      /var/lib/ambit/pilot/evidence/{{ ambit_pilot_run_id }}
+    ambit_pilot_journal_root: >-
+      {{ ambit_pilot_evidence_root }}/journal
+    ambit_pilot_verification_manifest_path: >-
+      {{ ambit_pilot_evidence_root }}/job-verification/job-verification-manifest.json
+    ambit_pilot_remote_harvest_directory: >-
+      /var/tmp/ambit-pilot-harvest-{{ ambit_pilot_run_id }}
+    ambit_pilot_archive_name: >-
+      {{ ambit_pilot_run_id }}-{{ inventory_hostname }}.tar.gz
+    ambit_pilot_remote_archive_path: >-
+      {{ ambit_pilot_remote_harvest_directory }}/{{ ambit_pilot_archive_name }}
+    ambit_pilot_remote_partial_path: >-
+      {{ ambit_pilot_remote_archive_path }}.partial
+    ambit_pilot_provenance_name: >-
+      {{ ambit_pilot_run_id }}-{{ inventory_hostname }}.harvest.json
+    ambit_pilot_remote_provenance_path: >-
+      {{ ambit_pilot_remote_harvest_directory }}/{{ ambit_pilot_provenance_name }}
+
+  tasks:
+    - name: Validate the complete harvest input boundary
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_pilot_job_id | int > 0
+          - ambit_pilot_job_id | string == ambit_pilot_job_id | int | string
+          - ambit_pilot_deployment_plan_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pilot_controller_destination is match('^/[A-Za-z0-9_./:-]+$')
+          - "'..' not in ambit_pilot_controller_destination.split('/')"
+        fail_msg: Refusing an ambiguous or incomplete pilot harvest request
+
+    - name: Inspect the controller harvest destination
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_controller_destination }}"
+        follow: false
+      register: ambit_pilot_existing_controller_destination
+      delegate_to: localhost
+      become: false
+      run_once: true
+
+    - name: Refuse an existing controller harvest destination
+      ansible.builtin.assert:
+        that:
+          - not ambit_pilot_existing_controller_destination.stat.exists
+        fail_msg: Controller harvest destination already exists
+      delegate_to: localhost
+      become: false
+      run_once: true
+
+    - name: Inspect the sealed node evidence root
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_evidence_root }}"
+        follow: false
+      register: ambit_pilot_observed_evidence_root
+
+    - name: Require a protected root-owned evidence tree
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_observed_evidence_root.stat.isdir
+          - not ambit_pilot_observed_evidence_root.stat.islnk
+          - ambit_pilot_observed_evidence_root.stat.pw_name == 'root'
+          - ambit_pilot_observed_evidence_root.stat.gr_name == 'root'
+          - ambit_pilot_observed_evidence_root.stat.mode == '0700'
+        fail_msg: Node evidence root is missing or unsafe
+
+    - name: Locate the single terminal identity transition
+      ansible.builtin.find:
+        paths: "{{ ambit_pilot_journal_root }}"
+        recurse: false
+        file_type: file
+        patterns: "000002-*.json"
+      register: ambit_pilot_terminal_files
+
+    - name: Require exactly one terminal identity transition
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_terminal_files.matched == 1
+        fail_msg: Node does not contain exactly one terminal identity transition
+
+    - name: Read the terminal identity transition
+      ansible.builtin.slurp:
+        src: "{{ ambit_pilot_terminal_files.files[0].path }}"
+      register: ambit_pilot_terminal_capture
+
+    - name: Decode the terminal identity transition
+      ansible.builtin.set_fact:
+        ambit_pilot_terminal_record: >-
+          {{ ambit_pilot_terminal_capture.content | b64decode | from_json }}
+
+    - name: Verify the terminal transition binding
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_terminal_record.schema_version == 'ambit.pilot-harness-transition/v0.1'
+          - ambit_pilot_terminal_record.run_id == ambit_pilot_run_id
+          - ambit_pilot_terminal_record.plan_sha256 == ambit_pilot_deployment_plan_sha256
+          - ambit_pilot_terminal_record.sequence_number == 2
+          - ambit_pilot_terminal_record.node_name == inventory_hostname
+          - ambit_pilot_terminal_record.job_id | int == ambit_pilot_job_id | int
+          - ambit_pilot_terminal_record.phase in ['job-verified', 'not-allocated']
+          - ambit_pilot_terminal_record.job_verification_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pilot_terminal_record.failure_code is none
+        fail_msg: Terminal identity evidence is incomplete or bound to another run
+
+    - name: Hash the sealed job-verification manifest
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_verification_manifest_path }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_pilot_observed_verification_manifest
+
+    - name: Require the journal to bind the sealed verification package
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_observed_verification_manifest.stat.isreg
+          - not ambit_pilot_observed_verification_manifest.stat.islnk
+          - ambit_pilot_observed_verification_manifest.stat.pw_name == 'root'
+          - ambit_pilot_observed_verification_manifest.stat.gr_name == 'root'
+          - ambit_pilot_observed_verification_manifest.stat.mode == '0400'
+          - ambit_pilot_observed_verification_manifest.stat.checksum == ambit_pilot_terminal_record.job_verification_sha256
+        fail_msg: Sealed verification manifest does not match the terminal journal
+
+    - name: Inspect every node evidence entry
+      ansible.builtin.find:
+        paths: "{{ ambit_pilot_evidence_root }}"
+        recurse: true
+        hidden: true
+        file_type: any
+        get_checksum: false
+      register: ambit_pilot_evidence_entries
+
+    - name: Reject unsafe node evidence entries
+      ansible.builtin.assert:
+        that:
+          - not item.islnk
+          - item.pw_name == 'root'
+          - item.gr_name == 'root'
+          - (item.isdir and item.mode == '0700') or (item.isreg and item.mode in ['0400', '0600'])
+          - not (item.path | basename | regex_search('^\\..*\\.partial$'))
+        fail_msg: "Unsafe evidence entry: {{ item.path }}"
+      loop: "{{ ambit_pilot_evidence_entries.files }}"
+      loop_control:
+        label: "{{ item.path }}"
+
+    - name: Fingerprint all evidence files before archiving
+      ansible.builtin.find:
+        paths: "{{ ambit_pilot_evidence_root }}"
+        recurse: true
+        hidden: true
+        file_type: file
+        get_checksum: true
+        checksum_algorithm: sha256
+      register: ambit_pilot_evidence_files_before
+
+    - name: Initialize the pre-archive evidence fingerprint
+      ansible.builtin.set_fact:
+        ambit_pilot_fingerprint_before: {}
+
+    - name: Build the pre-archive evidence fingerprint
+      ansible.builtin.set_fact:
+        ambit_pilot_fingerprint_before: >-
+          {{ ambit_pilot_fingerprint_before | combine({
+            item.path: {
+              'checksum': item.checksum,
+              'mode': item.mode,
+              'size': item.size
+            }
+          }) }}
+      loop: "{{ ambit_pilot_evidence_files_before.files }}"
+      loop_control:
+        label: "{{ item.path }}"
+
+    - name: Inspect the remote harvest directory
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_remote_harvest_directory }}"
+        follow: false
+      register: ambit_pilot_existing_remote_directory
+
+    - name: Refuse existing remote harvest outputs
+      ansible.builtin.assert:
+        that:
+          - not ambit_pilot_existing_remote_directory.stat.exists
+        fail_msg: Remote harvest output already exists for this run
+
+    - name: Create the protected remote harvest directory
+      ansible.builtin.file:
+        path: "{{ ambit_pilot_remote_harvest_directory }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Create a node-local evidence archive outside the source tree
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/tar
+          - --create
+          - --gzip
+          - --file
+          - "{{ ambit_pilot_remote_partial_path }}"
+          - --directory
+          - /var/lib/ambit/pilot/evidence
+          - "{{ ambit_pilot_run_id }}"
+      changed_when: true
+
+    - name: Protect the completed archive partial
+      ansible.builtin.file:
+        path: "{{ ambit_pilot_remote_partial_path }}"
+        state: file
+        owner: root
+        group: root
+        mode: "0400"
+
+    - name: Publish the node-local archive without replacement
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - --no-clobber
+          - "{{ ambit_pilot_remote_partial_path }}"
+          - "{{ ambit_pilot_remote_archive_path }}"
+      changed_when: true
+
+    - name: Hash the published node-local archive
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_remote_archive_path }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_pilot_remote_archive
+
+    - name: Fingerprint all evidence files after archiving
+      ansible.builtin.find:
+        paths: "{{ ambit_pilot_evidence_root }}"
+        recurse: true
+        hidden: true
+        file_type: file
+        get_checksum: true
+        checksum_algorithm: sha256
+      register: ambit_pilot_evidence_files_after
+
+    - name: Initialize the post-archive evidence fingerprint
+      ansible.builtin.set_fact:
+        ambit_pilot_fingerprint_after: {}
+
+    - name: Build the post-archive evidence fingerprint
+      ansible.builtin.set_fact:
+        ambit_pilot_fingerprint_after: >-
+          {{ ambit_pilot_fingerprint_after | combine({
+            item.path: {
+              'checksum': item.checksum,
+              'mode': item.mode,
+              'size': item.size
+            }
+          }) }}
+      loop: "{{ ambit_pilot_evidence_files_after.files }}"
+      loop_control:
+        label: "{{ item.path }}"
+
+    - name: Require the source evidence to remain byte-identical
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_evidence_files_before.matched == ambit_pilot_evidence_files_after.matched
+          - ambit_pilot_fingerprint_before == ambit_pilot_fingerprint_after
+        fail_msg: Source evidence changed while it was being archived
+
+    - name: Write the immutable node harvest provenance
+      ansible.builtin.copy:
+        dest: "{{ ambit_pilot_remote_provenance_path }}"
+        force: false
+        owner: root
+        group: root
+        mode: "0400"
+        content: >-
+          {{ {
+            'archive_name': ambit_pilot_archive_name,
+            'archive_sha256': ambit_pilot_remote_archive.stat.checksum,
+            'evidence_file_count': ambit_pilot_evidence_files_after.matched,
+            'job_id': ambit_pilot_job_id | int,
+            'node_name': inventory_hostname,
+            'plan_sha256': ambit_pilot_deployment_plan_sha256,
+            'run_id': ambit_pilot_run_id,
+            'schema_version': 'ambit-pilot-harvest/v0.1',
+            'source_evidence_root': ambit_pilot_evidence_root,
+            'terminal_phase': ambit_pilot_terminal_record.phase,
+            'verification_manifest_sha256': ambit_pilot_terminal_record.job_verification_sha256
+          } | to_json }}
+
+    - name: Create the private controller harvest directory
+      ansible.builtin.file:
+        path: "{{ ambit_pilot_controller_destination }}"
+        state: directory
+        mode: "0700"
+      delegate_to: localhost
+      become: false
+      run_once: true
+
+    - name: Refuse an existing controller archive
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_controller_destination }}/{{ ambit_pilot_archive_name }}"
+        follow: false
+      register: ambit_pilot_existing_controller_archive
+      delegate_to: localhost
+      become: false
+
+    - name: Refuse an existing controller provenance record
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_controller_destination }}/{{ ambit_pilot_provenance_name }}"
+        follow: false
+      register: ambit_pilot_existing_controller_provenance
+      delegate_to: localhost
+      become: false
+
+    - name: Require fresh controller output names
+      ansible.builtin.assert:
+        that:
+          - not ambit_pilot_existing_controller_archive.stat.exists
+          - not ambit_pilot_existing_controller_provenance.stat.exists
+        fail_msg: Controller archive or provenance output already exists
+      delegate_to: localhost
+      become: false
+
+    - name: Fetch the node evidence archive
+      ansible.builtin.fetch:
+        src: "{{ ambit_pilot_remote_archive_path }}"
+        dest: "{{ ambit_pilot_controller_destination }}/"
+        flat: true
+        validate_checksum: true
+
+    - name: Fetch the node harvest provenance
+      ansible.builtin.fetch:
+        src: "{{ ambit_pilot_remote_provenance_path }}"
+        dest: "{{ ambit_pilot_controller_destination }}/"
+        flat: true
+        validate_checksum: true
+
+    - name: Hash the fetched controller archive
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_controller_destination }}/{{ ambit_pilot_archive_name }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_pilot_controller_archive
+      delegate_to: localhost
+      become: false
+
+    - name: Require an exact controller-side archive copy
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_controller_archive.stat.isreg
+          - ambit_pilot_controller_archive.stat.checksum == ambit_pilot_remote_archive.stat.checksum
+        fail_msg: Fetched archive does not match its node-local source
+      delegate_to: localhost
+      become: false
