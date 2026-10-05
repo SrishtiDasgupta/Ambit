@@ -1,0 +1,208 @@
+---
+- name: Stage and verify the AMBIT pilot preflight boundary
+  hosts: ambit_pilot_nodes
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+
+  vars:
+    ambit_pilot_staging_parent: /var/lib/ambit/pilot/staging
+    ambit_pilot_evidence_parent: /var/lib/ambit/pilot/evidence
+    ambit_pilot_staging_root: >-
+      {{ ambit_pilot_staging_parent }}/{{ ambit_pilot_run_id }}
+    ambit_pilot_harness_path: >-
+      {{ ambit_pilot_staging_root }}/ambit-pilot-harness-v01.pyz
+    ambit_pilot_deployment_plan_path: >-
+      {{ ambit_pilot_staging_root }}/pilot-harness-deployment-plan.json
+    ambit_pilot_batch_plan_path: >-
+      {{ ambit_pilot_staging_root }}/pilot-batch-plan.json
+    ambit_pilot_collector_path: >-
+      {{ ambit_pilot_staging_root }}/ambit-process-collector-v01
+    ambit_pilot_bpf_object_path: >-
+      {{ ambit_pilot_staging_root }}/process_lifecycle_v01.bpf.o
+
+  tasks:
+    - name: Validate the complete external input boundary
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_pilot_source_harness is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_pilot_source_deployment_plan is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_pilot_source_batch_plan is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_pilot_source_collector is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_pilot_source_bpf_object is match('^/[A-Za-z0-9_./:-]+$')
+          - "'..' not in ambit_pilot_source_harness.split('/')"
+          - "'..' not in ambit_pilot_source_deployment_plan.split('/')"
+          - "'..' not in ambit_pilot_source_batch_plan.split('/')"
+          - "'..' not in ambit_pilot_source_collector.split('/')"
+          - "'..' not in ambit_pilot_source_bpf_object.split('/')"
+          - ambit_pilot_harness_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pilot_deployment_plan_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pilot_batch_plan_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pilot_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pilot_bpf_object_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pilot_python_interpreter_path is match('^/[A-Za-z0-9_./:-]+$')
+          - "'..' not in ambit_pilot_python_interpreter_path.split('/')"
+          - ambit_pilot_python_interpreter_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Refusing an ambiguous or incomplete pilot preflight request
+
+    - name: Inspect the run-specific staging path before mutation
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_staging_root }}"
+        follow: false
+      register: ambit_pilot_initial_staging
+
+    - name: Refuse to reuse a run-specific staging path
+      ansible.builtin.assert:
+        that:
+          - not ambit_pilot_initial_staging.stat.exists
+        fail_msg: The run-specific staging path already exists and will not be reused
+
+    - name: Create protected pilot parent directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+      loop:
+        - /var/lib/ambit
+        - /var/lib/ambit/pilot
+        - "{{ ambit_pilot_staging_parent }}"
+        - "{{ ambit_pilot_evidence_parent }}"
+        - "{{ ambit_pilot_staging_root }}"
+
+    - name: Stage the narrow harness without replacement
+      ansible.builtin.copy:
+        src: "{{ ambit_pilot_source_harness }}"
+        dest: "{{ ambit_pilot_harness_path }}"
+        owner: root
+        group: root
+        mode: "0555"
+        force: false
+
+    - name: Stage the canonical deployment plan without replacement
+      ansible.builtin.copy:
+        src: "{{ ambit_pilot_source_deployment_plan }}"
+        dest: "{{ ambit_pilot_deployment_plan_path }}"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+
+    - name: Stage the canonical batch plan without replacement
+      ansible.builtin.copy:
+        src: "{{ ambit_pilot_source_batch_plan }}"
+        dest: "{{ ambit_pilot_batch_plan_path }}"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+
+    - name: Stage the process collector without replacement
+      ansible.builtin.copy:
+        src: "{{ ambit_pilot_source_collector }}"
+        dest: "{{ ambit_pilot_collector_path }}"
+        owner: root
+        group: root
+        mode: "0555"
+        force: false
+
+    - name: Stage the process sensor object without replacement
+      ansible.builtin.copy:
+        src: "{{ ambit_pilot_source_bpf_object }}"
+        dest: "{{ ambit_pilot_bpf_object_path }}"
+        owner: root
+        group: root
+        mode: "0444"
+        force: false
+
+    - name: Hash the staged harness
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_harness_path }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_pilot_observed_harness
+
+    - name: Hash the staged deployment plan
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_deployment_plan_path }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_pilot_observed_deployment_plan
+
+    - name: Hash the staged batch plan
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_batch_plan_path }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_pilot_observed_batch_plan
+
+    - name: Hash the staged process collector
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_collector_path }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_pilot_observed_collector
+
+    - name: Hash the staged process sensor object
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_bpf_object_path }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_pilot_observed_bpf_object
+
+    - name: Hash the exact Python interpreter before execution
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_python_interpreter_path }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_pilot_observed_python
+
+    - name: Verify every staged file and the Python bootstrap
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_observed_harness.stat.isreg
+          - ambit_pilot_observed_harness.stat.pw_name == 'root'
+          - ambit_pilot_observed_harness.stat.gr_name == 'root'
+          - ambit_pilot_observed_harness.stat.mode == '0555'
+          - ambit_pilot_observed_harness.stat.checksum == ambit_pilot_harness_sha256
+          - ambit_pilot_observed_deployment_plan.stat.isreg
+          - ambit_pilot_observed_deployment_plan.stat.pw_name == 'root'
+          - ambit_pilot_observed_deployment_plan.stat.gr_name == 'root'
+          - ambit_pilot_observed_deployment_plan.stat.mode == '0400'
+          - ambit_pilot_observed_deployment_plan.stat.checksum == ambit_pilot_deployment_plan_sha256
+          - ambit_pilot_observed_batch_plan.stat.isreg
+          - ambit_pilot_observed_batch_plan.stat.pw_name == 'root'
+          - ambit_pilot_observed_batch_plan.stat.gr_name == 'root'
+          - ambit_pilot_observed_batch_plan.stat.mode == '0400'
+          - ambit_pilot_observed_batch_plan.stat.checksum == ambit_pilot_batch_plan_sha256
+          - ambit_pilot_observed_collector.stat.isreg
+          - ambit_pilot_observed_collector.stat.pw_name == 'root'
+          - ambit_pilot_observed_collector.stat.gr_name == 'root'
+          - ambit_pilot_observed_collector.stat.mode == '0555'
+          - ambit_pilot_observed_collector.stat.checksum == ambit_pilot_collector_sha256
+          - ambit_pilot_observed_bpf_object.stat.isreg
+          - ambit_pilot_observed_bpf_object.stat.pw_name == 'root'
+          - ambit_pilot_observed_bpf_object.stat.gr_name == 'root'
+          - ambit_pilot_observed_bpf_object.stat.mode == '0444'
+          - ambit_pilot_observed_bpf_object.stat.checksum == ambit_pilot_bpf_object_sha256
+          - ambit_pilot_observed_python.stat.isreg
+          - ambit_pilot_observed_python.stat.pw_name == 'root'
+          - ambit_pilot_observed_python.stat.gr_name == 'root'
+          - ambit_pilot_observed_python.stat.mode == '0755'
+          - ambit_pilot_observed_python.stat.checksum == ambit_pilot_python_interpreter_sha256
+        fail_msg: A staged artifact or the Python bootstrap does not match the frozen input
+
+    - name: Run and seal the synchronous node preflight
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_pilot_python_interpreter_path }}"
+          - "{{ ambit_pilot_harness_path }}"
+          - "preflight"
+          - "--deployment-plan"
+          - "{{ ambit_pilot_deployment_plan_path }}"
+          - "--deployment-plan-sha256"
+          - "{{ ambit_pilot_deployment_plan_sha256 }}"
+      register: ambit_pilot_preflight_result

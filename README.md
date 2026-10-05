@@ -140,7 +140,10 @@ Implemented and tested:
   result. A sealed failed preflight remains valid evidence. The deployment plan now
   also binds the exact harness package and Python interpreter. A reproducible narrow
   zipapp packages only the preflight command and its direct modules with fixed archive
-  metadata and no-replace output. The active harness state machine is not yet
+  metadata and no-replace output. A pilot-only, inventory-neutral Ansible playbook
+  now stages the five run-specific inputs, verifies their hashes and the exact Python
+  bootstrap on every eligible node, and runs preflight synchronously. It performs no
+  job submission or workload action. The active harness state machine is not yet
   implemented.
 
 Not yet implemented as a complete system:
