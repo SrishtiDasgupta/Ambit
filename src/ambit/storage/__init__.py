@@ -107,6 +107,11 @@ from .pilot_batch_artifact_store import (
     materialize_pilot_batch_artifact,
     verify_materialized_pilot_batch_artifact,
 )
+from .json_pilot_harness_deployment_plan import (
+    PilotHarnessDeploymentPlanDecodeError,
+    decode_pilot_harness_deployment_plan,
+    encode_pilot_harness_deployment_plan,
+)
 
 __all__ = [
     "ArtifactAlreadyExistsError",
@@ -133,6 +138,7 @@ __all__ = [
     "PilotBatchArtifactAlreadyExistsError",
     "PilotBatchArtifactFiles",
     "PilotBatchArtifactStoreError",
+    "PilotHarnessDeploymentPlanDecodeError",
     "PILOT_BARRIER_FILENAMES_V01",
     "SlurmSnapshotDecodeError",
     "SlurmNormalizationDecodeError",
@@ -144,7 +150,9 @@ __all__ = [
     "encode_process_sensor_record",
     "encode_pilot_barrier_record",
     "decode_pilot_harness_transition",
+    "decode_pilot_harness_deployment_plan",
     "encode_pilot_harness_transition",
+    "encode_pilot_harness_deployment_plan",
     "append_pilot_harness_transition",
     "materialize_pilot_batch_artifact",
     "encode_job_graph",

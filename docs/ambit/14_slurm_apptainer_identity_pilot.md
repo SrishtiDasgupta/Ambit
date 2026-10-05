@@ -336,6 +336,38 @@ the system monotonic clock and sleeper by default. This layer performs no Slurm
 operation, cancellation, collector control, journaling, or command execution. The
 compiled gate and administrator harness own those later responsibilities.
 
+### 5.5 Frozen administrator-harness deployment plan
+
+Before any privileged harness starts, one canonical deployment plan fixes its entire
+pilot input boundary. The plan binds the run ID and nonce to the immutable batch-plan
+path and digest, expected cluster, sorted unique eligible-node set, shared coordination
+directory, protected node-local evidence root, polling interval, job-ready timeout,
+and workflow timeout. It also binds exact paths and SHA-256 digests for five required
+artifacts: the process collector, eBPF object, `scontrol`, `sacct`, and `bpftool`.
+
+The plan is common to all temporary node harnesses. The evidence-root path names the
+same host-local location on each eligible node; it is not shared storage. The
+coordination root is the shared user-owned barrier directory. Keeping these roots
+separate prevents user-readable coordination records from being confused with
+root-owned collector evidence.
+
+The canonical schema is `ambit.pilot-harness-deployment-plan/v0.1`. Artifact roles
+must appear exactly once in a fixed order, nodes must be sorted and unique, paths must
+be unambiguous absolute paths, hashes are lowercase SHA-256 values, and time values
+are positive and bounded. Unknown fields, missing fields, noncanonical JSON, unsafe
+paths, duplicate roles, duplicate artifact paths, and noncanonical bytes fail closed.
+
+The `plan_sha256` stored in each harness transition means the SHA-256 of this
+deployment plan. The deployment plan separately contains `batch_plan_sha256`, so the
+protected harness journal binds both its privileged configuration and the exact
+user-side workflow without treating the two plans as the same object.
+
+This layer is pure. It defines and validates the declared deployment boundary but
+does not yet prove that a node is eligible, the process is root, files have safe
+ownership and modes, hashes match, directories are correctly placed, or Slurm names
+the expected cluster. Those host observations belong to the next preflight layer.
+No harness, collector, barrier, Slurm command, or workload is started here.
+
 ## 6. Raw evidence to retain
 
 Native evidence is retained before normalization. Exact supported command forms will

@@ -142,6 +142,15 @@ from .pilot_harness_journal import (
     PilotHarnessJournalError,
     validate_pilot_harness_journal,
 )
+from .pilot_harness_deployment_plan import (
+    PILOT_HARNESS_DEPLOYMENT_PLAN_SCHEMA_V01,
+    PilotHarnessArtifactBinding,
+    PilotHarnessArtifactRole,
+    PilotHarnessDeploymentPlan,
+    PilotHarnessDeploymentPlanValidationError,
+    pilot_harness_deployment_plan_bytes,
+    pilot_harness_deployment_plan_sha256,
+)
 
 from .schemas.run_artifacts import (
     CollectionStatus,
@@ -360,6 +369,11 @@ __all__ = [
     "PilotBatchArtifactConfiguration",
     "PilotBatchArtifactError",
     "PilotHarnessJournalError",
+    "PILOT_HARNESS_DEPLOYMENT_PLAN_SCHEMA_V01",
+    "PilotHarnessArtifactBinding",
+    "PilotHarnessArtifactRole",
+    "PilotHarnessDeploymentPlan",
+    "PilotHarnessDeploymentPlanValidationError",
     "PilotHarnessPhase",
     "PilotHarnessTransition",
     "PilotCsvSummaryValidationDisposition",
@@ -577,6 +591,8 @@ __all__ = [
     "validate_pilot_csv_summary",
     "wait_for_pilot_barrier_record",
     "validate_pilot_harness_journal",
+    "pilot_harness_deployment_plan_bytes",
+    "pilot_harness_deployment_plan_sha256",
     "collect_slurm_snapshot",
     "normalize_slurm_snapshot",
     "run_slurm_snapshot_normalization",
