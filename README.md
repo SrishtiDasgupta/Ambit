@@ -129,6 +129,14 @@ Implemented and tested:
   will pre-start temporary run-bound root harnesses on all eligible nodes; the later
   campaign must replace that mechanism with authenticated persistent or Slurm-integrated
   lifecycle management. Barrier-controlled tracing is not yet implemented.
+  The temporary harness now has a canonical deployment-plan contract, including the
+  expected submitter UID and exact paths, modes, and hashes for its privileged
+  artifacts. A pure preflight evaluator and read-only Linux observer verify root,
+  node, boot, kernel, cgroup, BTF, batch-plan, coordination, evidence-root, and tool
+  facts. The observer completes all passive file checks before it may run the exact
+  bounded `scontrol show config` probe; an unsafe `scontrol` is recorded and never
+  executed. Immutable preflight publication and the active harness state machine are
+  not yet implemented.
 
 Not yet implemented as a complete system:
 

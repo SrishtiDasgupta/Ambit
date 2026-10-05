@@ -381,8 +381,8 @@ explicit rather than coerced into files.
 
 The pure evaluator compares that observation with the deployment plan. A passing
 pilot preflight requires root execution, an eligible node, the expected cluster,
-cgroup v2, safe root-owned kernel BTF, the exact private submitter-owned batch plan,
-the exact private submitter-owned coordination directory, an unused evidence root
+cgroup v2, safe root-owned kernel BTF, the exact private root-owned node-local batch
+plan copy, the exact private submitter-owned coordination directory, an unused evidence root
 below a private root-owned parent, and exact root-owned mode/hash matches for all five
 privileged artifacts. The submitter UID is therefore fixed before the job exists and
 can later be compared with Slurm, `/proc`, and the temporary filesystem UID.
@@ -392,6 +392,38 @@ node, boot ID, kernel release, and BTF digest. It still fails the preflight as a
 when any failure exists. This layer remains pure: it neither claims that the supplied
 observation came from White Lion nor reads files or executes `scontrol`. The Linux
 observer and immutable preflight evidence are separate later boundaries.
+
+### 5.7 Read-only Linux preflight observer
+
+For the pilot, Ansible stages the canonical deployment plan and an exact batch-plan
+copy on every eligible node as root-owned mode-0400 files. The collector and eBPF
+object are likewise staged at their declared root-owned paths and modes. This avoids
+making the privileged harness depend on root access to user-controlled shared-NFS
+files. The shared coordination directory remains owned by the predeclared submitting
+UID because the ordinary-user gates must access it.
+
+The Linux observer first safely opens the deployment plan without following a final
+symlink and verifies stable device, inode, size, owner, mode, canonical bytes, and the
+out-of-band digest supplied at launch. If that trust root fails, observation stops.
+It then performs read-only, no-follow inspection of kernel BTF, the staged batch plan,
+coordination and evidence paths, and all five privileged artifacts. Regular files are
+read with bounded size and stable identity checks before their hashes are accepted.
+
+Only after every passive inspection has completed may the observer consider command
+execution. It executes exactly `ABSOLUTE_SCONTROL show config`, with a ten-second
+timeout and a fixed C locale, only when the observed `scontrol` path, root owner,
+mode, and digest exactly match the deployment plan. Unsafe `scontrol` is never run;
+the cluster probe is recorded as `skipped-unsafe`. Nonzero exit, execution failure,
+timeout, invalid UTF-8, a missing cluster field, duplicate cluster fields, or a
+noncanonical cluster name produces an explicit failed or timed-out probe while
+retaining stdout and stderr bytes.
+
+The observer obtains the boot ID, kernel release, and cgroup-v2 mount fact through
+Linux kernel interfaces rather than auxiliary commands. It then passes the complete
+typed observation to the pure evaluator. It does not create the evidence directory,
+start the collector, write a barrier, change filesystem identity, submit a job, or
+run the workload. Immutable publication of this preflight capture remains a separate
+boundary.
 
 ## 6. Raw evidence to retain
 

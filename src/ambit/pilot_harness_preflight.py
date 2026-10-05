@@ -36,10 +36,18 @@ class PilotHarnessPreflightDisposition(str, enum.Enum):
     FAIL = "fail"
 
 
+class PilotHarnessClusterProbeStatus(str, enum.Enum):
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+    TIMED_OUT = "timed-out"
+    SKIPPED_UNSAFE = "skipped-unsafe"
+
+
 class PilotHarnessPreflightFailureCode(str, enum.Enum):
     PLAN_MISMATCH = "plan-mismatch"
     NOT_ROOT = "not-root"
     NODE_NOT_ELIGIBLE = "node-not-eligible"
+    CLUSTER_PROBE_UNAVAILABLE = "cluster-probe-unavailable"
     CLUSTER_MISMATCH = "cluster-mismatch"
     CGROUP_V2_UNAVAILABLE = "cgroup-v2-unavailable"
     KERNEL_BTF_UNSAFE = "kernel-btf-unsafe"
@@ -116,7 +124,8 @@ class PilotHarnessPreflightObservation:
     effective_uid: int
     node_name: str
     boot_id: str
-    cluster_name: str
+    cluster_probe_status: PilotHarnessClusterProbeStatus
+    cluster_name: str | None
     cgroup_filesystem: str
     kernel_release: str
     kernel_btf: PilotHarnessPathObservation
@@ -134,12 +143,24 @@ class PilotHarnessPreflightObservation:
         _uid(self.effective_uid, "effective_uid")
         for field, value in (
             ("node_name", self.node_name),
-            ("cluster_name", self.cluster_name),
             ("cgroup_filesystem", self.cgroup_filesystem),
             ("kernel_release", self.kernel_release),
         ):
             if not isinstance(value, str) or not value:
                 raise PilotHarnessPreflightValidationError(f"{field} is empty")
+        if not isinstance(self.cluster_probe_status, PilotHarnessClusterProbeStatus):
+            raise PilotHarnessPreflightValidationError(
+                "cluster_probe_status is invalid"
+            )
+        if self.cluster_probe_status is PilotHarnessClusterProbeStatus.SUCCEEDED:
+            if not isinstance(self.cluster_name, str) or not self.cluster_name:
+                raise PilotHarnessPreflightValidationError(
+                    "successful cluster probe requires a cluster name"
+                )
+        elif self.cluster_name is not None:
+            raise PilotHarnessPreflightValidationError(
+                "unsuccessful cluster probe cannot report a cluster name"
+            )
         if not _BOOT_ID_RE.fullmatch(self.boot_id):
             raise PilotHarnessPreflightValidationError("boot_id is invalid")
         paths = (
@@ -194,7 +215,9 @@ def evaluate_pilot_harness_preflight(
         fail(PilotHarnessPreflightFailureCode.NOT_ROOT)
     if observed.node_name not in plan.eligible_nodes:
         fail(PilotHarnessPreflightFailureCode.NODE_NOT_ELIGIBLE)
-    if observed.cluster_name != plan.cluster_name:
+    if observed.cluster_probe_status is not PilotHarnessClusterProbeStatus.SUCCEEDED:
+        fail(PilotHarnessPreflightFailureCode.CLUSTER_PROBE_UNAVAILABLE)
+    elif observed.cluster_name != plan.cluster_name:
         fail(PilotHarnessPreflightFailureCode.CLUSTER_MISMATCH)
     if observed.cgroup_filesystem != "cgroup2fs":
         fail(PilotHarnessPreflightFailureCode.CGROUP_V2_UNAVAILABLE)
@@ -212,7 +235,7 @@ def evaluate_pilot_harness_preflight(
     if not (
         batch.path == plan.batch_plan_path
         and batch.kind is PilotHarnessPathKind.REGULAR
-        and batch.owner_uid == plan.expected_submitter_uid
+        and batch.owner_uid == 0
         and batch.mode == 0o400
     ):
         fail(PilotHarnessPreflightFailureCode.BATCH_PLAN_UNSAFE)

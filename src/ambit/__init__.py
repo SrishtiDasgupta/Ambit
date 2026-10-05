@@ -152,6 +152,7 @@ from .pilot_harness_deployment_plan import (
     pilot_harness_deployment_plan_sha256,
 )
 from .pilot_harness_preflight import (
+    PilotHarnessClusterProbeStatus,
     PilotHarnessPathKind,
     PilotHarnessPathObservation,
     PilotHarnessPreflightDisposition,
@@ -160,6 +161,13 @@ from .pilot_harness_preflight import (
     PilotHarnessPreflightResult,
     PilotHarnessPreflightValidationError,
     evaluate_pilot_harness_preflight,
+)
+from .pilot_harness_preflight_linux import (
+    DefaultPilotHarnessLinuxPreflightSystem,
+    PilotHarnessClusterProbeCapture,
+    PilotHarnessLinuxPreflightCapture,
+    PilotHarnessLinuxPreflightError,
+    collect_pilot_harness_linux_preflight,
 )
 
 from .schemas.run_artifacts import (
@@ -384,6 +392,7 @@ __all__ = [
     "PilotHarnessArtifactRole",
     "PilotHarnessDeploymentPlan",
     "PilotHarnessDeploymentPlanValidationError",
+    "PilotHarnessClusterProbeStatus",
     "PilotHarnessPathKind",
     "PilotHarnessPathObservation",
     "PilotHarnessPreflightDisposition",
@@ -391,6 +400,10 @@ __all__ = [
     "PilotHarnessPreflightObservation",
     "PilotHarnessPreflightResult",
     "PilotHarnessPreflightValidationError",
+    "DefaultPilotHarnessLinuxPreflightSystem",
+    "PilotHarnessClusterProbeCapture",
+    "PilotHarnessLinuxPreflightCapture",
+    "PilotHarnessLinuxPreflightError",
     "PilotHarnessPhase",
     "PilotHarnessTransition",
     "PilotCsvSummaryValidationDisposition",
@@ -611,6 +624,7 @@ __all__ = [
     "pilot_harness_deployment_plan_bytes",
     "pilot_harness_deployment_plan_sha256",
     "evaluate_pilot_harness_preflight",
+    "collect_pilot_harness_linux_preflight",
     "collect_slurm_snapshot",
     "normalize_slurm_snapshot",
     "run_slurm_snapshot_normalization",

@@ -12,6 +12,7 @@ from src.ambit.pilot_harness_deployment_plan import (
     pilot_harness_deployment_plan_sha256,
 )
 from src.ambit.pilot_harness_preflight import (
+    PilotHarnessClusterProbeStatus,
     PilotHarnessPathKind,
     PilotHarnessPathObservation,
     PilotHarnessPreflightDisposition,
@@ -86,6 +87,7 @@ def observation() -> PilotHarnessPreflightObservation:
         effective_uid=0,
         node_name="white-lion-node1",
         boot_id="292742ba-1227-4ef5-972e-12856c2032cd",
+        cluster_probe_status=PilotHarnessClusterProbeStatus.SUCCEEDED,
         cluster_name="white-lion",
         cgroup_filesystem="cgroup2fs",
         kernel_release="5.15.0-194-generic",
@@ -94,7 +96,7 @@ def observation() -> PilotHarnessPreflightObservation:
         ),
         batch_plan=regular(
             plan.batch_plan_path,
-            plan.expected_submitter_uid,
+            0,
             0o400,
             plan.batch_plan_sha256,
         ),
@@ -211,6 +213,28 @@ def test_submitter_ownership_and_batch_digest_are_both_enforced() -> None:
 
     assert PilotHarnessPreflightFailureCode.BATCH_PLAN_UNSAFE in result.failure_codes
     assert PilotHarnessPreflightFailureCode.BATCH_PLAN_MISMATCH in result.failure_codes
+
+
+@pytest.mark.parametrize(
+    "status",
+    (
+        PilotHarnessClusterProbeStatus.FAILED,
+        PilotHarnessClusterProbeStatus.TIMED_OUT,
+        PilotHarnessClusterProbeStatus.SKIPPED_UNSAFE,
+    ),
+)
+def test_unavailable_cluster_probe_is_distinct_from_cluster_mismatch(
+    status: PilotHarnessClusterProbeStatus,
+) -> None:
+    observed = dataclasses.replace(
+        observation(), cluster_probe_status=status, cluster_name=None
+    )
+    result = evaluate_pilot_harness_preflight(deployment_plan(), observed)
+
+    assert PilotHarnessPreflightFailureCode.CLUSTER_PROBE_UNAVAILABLE in (
+        result.failure_codes
+    )
+    assert PilotHarnessPreflightFailureCode.CLUSTER_MISMATCH not in result.failure_codes
 
 
 def test_every_privileged_artifact_requires_exact_path_owner_mode_and_hash() -> None:
