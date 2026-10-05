@@ -3,9 +3,12 @@
 #include "gate_store_v01.h"
 #include "gate_wait_v01.h"
 
+#include <fcntl.h>
+#include <openssl/evp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 extern char **environ;
@@ -69,6 +72,50 @@ static int put_once(const char **destination, const char *value) {
     return 0;
 }
 
+static int file_sha256(const char *path, char digest[65]) {
+    struct stat metadata;
+    EVP_MD_CTX *context = NULL;
+    unsigned char result[EVP_MAX_MD_SIZE];
+    unsigned int result_size = 0U;
+    unsigned char buffer[65536];
+    ssize_t count;
+    int descriptor = -1;
+    size_t index;
+    int status = -1;
+
+    if (path == NULL || lstat(path, &metadata) != 0 || !S_ISREG(metadata.st_mode) ||
+        S_ISLNK(metadata.st_mode)) {
+        return -1;
+    }
+    descriptor = open(path, O_RDONLY | O_NOFOLLOW);
+    context = EVP_MD_CTX_new();
+    if (descriptor < 0 || context == NULL ||
+        EVP_DigestInit_ex(context, EVP_sha256(), NULL) != 1) {
+        goto finished;
+    }
+    while ((count = read(descriptor, buffer, sizeof(buffer))) > 0) {
+        if (EVP_DigestUpdate(context, buffer, (size_t)count) != 1) {
+            goto finished;
+        }
+    }
+    if (count < 0 || EVP_DigestFinal_ex(context, result, &result_size) != 1 ||
+        result_size != 32U) {
+        goto finished;
+    }
+    for (index = 0U; index < result_size; ++index) {
+        (void)snprintf(&digest[index * 2U], 3U, "%02x", result[index]);
+    }
+    digest[64] = '\0';
+    status = 0;
+
+finished:
+    EVP_MD_CTX_free(context);
+    if (descriptor >= 0) {
+        (void)close(descriptor);
+    }
+    return status;
+}
+
 static int parse_options(int argc, char **argv, struct options_v01 *options) {
     int index;
     (void)memset(options, 0, sizeof(*options));
@@ -124,6 +171,7 @@ int main(int argc, char **argv) {
     size_t release_size = 0U;
     const char *ready_name;
     const char *release_name;
+    char observed_sif_sha256[65];
 
     if (argc == 2 && strcmp(argv[1], "--help") == 0) {
         (void)fputs(usage_v01, stdout);
@@ -136,6 +184,11 @@ int main(int argc, char **argv) {
     ready_name = strcmp(options.mode, "job") == 0 ? "job-ready.json" : "step-ready.json";
     release_name = strcmp(options.mode, "job") == 0
         ? "job-release.json" : "workload-release.json";
+    if (strcmp(options.mode, "step") == 0 &&
+        (file_sha256(options.sif_path, observed_sif_sha256) != 0 ||
+         strcmp(observed_sif_sha256, options.sif_sha256) != 0)) {
+        return 70;
+    }
     if (ambit_gate_identity_linux_acquire_v01(options.mode, options.cluster, &identity) != 0 ||
         ambit_gate_ready_json_v01(options.mode, options.run_id, options.nonce, &identity,
                                   &ready, &ready_size) != 0 ||
@@ -143,6 +196,7 @@ int main(int argc, char **argv) {
         ambit_gate_wait_v01(options.root, release_name, &release, &release_size) != 0 ||
         ambit_gate_validate_release_json_v01(release, release_size, options.mode,
                                              options.run_id, options.nonce,
+                                             &identity,
                                              options.sif_sha256, options.command) != 0) {
         free(ready);
         free(release);

@@ -20,6 +20,7 @@ int ambit_gate_validate_release_json_v01(
     const char *mode,
     const char *run_id,
     const char *nonce,
+    const struct ambit_gate_identity_v01 *identity,
     const char *sif_sha256,
     char *const command_argv[]
 );
