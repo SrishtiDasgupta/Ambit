@@ -84,5 +84,13 @@ def validate_pilot_harness_journal(
             raise PilotHarnessJournalError("verified job UID changed within journal")
         if record.step_id is not None and previous.step_id is not None and record.step_id != previous.step_id:
             raise PilotHarnessJournalError("step identity changed within journal")
+        if (
+            previous.job_verification_sha256 is not None
+            and record.job_verification_sha256
+            != previous.job_verification_sha256
+        ):
+            raise PilotHarnessJournalError(
+                "job-verification evidence changed within journal"
+            )
         previous = record
     return records[-1].phase

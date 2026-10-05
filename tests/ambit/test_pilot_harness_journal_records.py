@@ -23,6 +23,7 @@ NONCE = "a" * 64
 PLAN = "b" * 64
 BOOT = "11111111-2222-3333-4444-555555555555"
 CONTEXT = "c" * 64
+JOB_EVIDENCE = "d" * 64
 
 
 def transition(
@@ -77,6 +78,14 @@ def transition(
             PilotHarnessPhase.COMPLETED,
         )
         else None,
+        job_verification_sha256=(
+            previous.job_verification_sha256
+            if phase in (PilotHarnessPhase.FAILED, PilotHarnessPhase.TIMED_OUT)
+            and previous is not None
+            else JOB_EVIDENCE
+            if phase is not PilotHarnessPhase.STARTED
+            else None
+        ),
         failure_code=(
             "pilot-timeout"
             if phase is PilotHarnessPhase.TIMED_OUT
@@ -121,6 +130,7 @@ def test_transition_shape_requires_phase_specific_identity_and_evidence() -> Non
 
     invalid = (
         (records[0], {"previous_record_sha256": "d" * 64}),
+        (records[1], {"job_verification_sha256": None}),
         (job_released, {"publication_fs_uid": None}),
         (job_released, {"publication_fs_uid": 39200066}),
         (job_released, {"collector_context_sha256": None}),
@@ -139,6 +149,7 @@ def test_journal_rejects_skips_reordering_identity_changes_and_broken_hashes() -
         (*records[:3], *records[4:]),
         (*records[:2], replace(records[2], node_name="white-lion-node4"), *records[3:]),
         (*records[:2], replace(records[2], previous_record_sha256="d" * 64), *records[3:]),
+        (*records[:2], replace(records[2], job_verification_sha256="e" * 64), *records[3:]),
         (*records, transition(PilotHarnessPhase.FAILED, 10, records[-1])),
     )
     for journal in invalid:

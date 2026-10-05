@@ -149,7 +149,19 @@ Implemented and tested:
   Ansible source bundle plus a manifest-last completion record. Before reporting
   success, it independently reloads the directory, checks its exact topology,
   revalidates every file and manifest entry, and rebuilds both plans. The active
-  harness state machine is not yet implemented.
+  harness is now being built in fail-closed slices. Its first read-only slice
+  independently compares a canonical `job-ready` record with an exact bounded
+  `scontrol --json show job JOB_ID` query on every eligible node. Only the claimed
+  allocated node reads `/proc`; there it verifies the gate PID, process start time,
+  all four Linux UIDs, unified-cgroup path, cgroup ID, and local boot ID. Other nodes
+  can terminate as `not-allocated` only after Slurm confirms the same placement.
+  Completed verification captures are now sealed below a protected node-local
+  `job-verification/` directory. The manifest is published last, exact scheduler and
+  allocated-node `/proc` bytes are retained, and independent reload reconstructs and
+  reruns the decision. Harness journal phases from `job-verified` or `not-allocated`
+  onward require that manifest's digest and cannot change or drop it. Collector
+  control, release publication, command-failure attempt evidence, and the execution
+  coordinator remain unimplemented.
 
 Not yet implemented as a complete system:
 

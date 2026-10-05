@@ -522,6 +522,47 @@ compares their exact bytes, checks qualified and Ansible-source digests, and rec
 the complete manifest. The operator command prints `verification=pass` only after this
 reload succeeds.
 
+### 5.11 Read-only job verification boundary
+
+The first active-harness slice stops before collector control. After a canonical
+`job-ready` record is visible, every eligible-node harness executes only the exact
+trusted `scontrol --json show job JOB_ID` command with a bounded timeout and no shell.
+It requires one error-free job record and compares the scheduler's cluster, job ID,
+numeric user ID, single-node placement, and running state with the deployment plan
+and ready record.
+
+A harness on a different eligible node may terminate as `not-allocated` only after
+that scheduler comparison succeeds. It does not attempt to inspect the allocated
+node's `/proc` tree. The harness on the claimed node additionally requires the ready
+writer and subject identities to agree, the subject boot ID to equal the local boot
+ID, and the live gate process to match its PID, process-start ticks, all four Linux
+UIDs, unified-cgroup path, and cgroup-directory inode. Process-start ticks are read
+both before and after the remaining process facts so PID reuse or an exit during
+observation fails closed.
+
+The pure evaluator reports every semantic disagreement in fixed order and returns
+only `job-verified`, `not-allocated`, or `rejected`. The Linux adapter preserves the
+exact scheduler stdout and stderr plus the original process status, cgroup, and two
+stat reads in its in-memory capture but writes nothing.
+
+Completed captures are published below the protected node-local evidence root in a
+private `job-verification/` directory. Every final file is read-only. Allocated-node
+packages contain the canonical ready record, exact scheduler streams, four raw
+`/proc` files, and a canonical typed verification record. Non-allocated packages
+retain the same scheduler and decision evidence but contain no invented remote-process
+files. A manifest binds every name, size, and digest and is published last through an
+atomic no-replace operation.
+
+Independent verification checks directory ownership, modes, topology, stable reads,
+canonical records, all hashes, the exact trusted `scontrol` argument vector, and the
+ready-record/plan identity. It reparses the scheduler and process raw bytes, detects
+changed start ticks, reconstructs the typed observations, and reruns the pure
+decision. The manifest SHA-256 is required by `job-verified` and `not-allocated`
+journal transitions and is carried unchanged through all later phases. Thus a
+transient in-memory result cannot authorize collector startup. Command-execution and
+malformed-source attempts still need a separate sealed failure-attempt form in the
+execution coordinator; such attempts cannot produce either successful transition.
+
 ## 6. Raw evidence to retain
 
 Native evidence is retained before normalization. Exact supported command forms will

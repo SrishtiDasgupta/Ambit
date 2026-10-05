@@ -72,6 +72,7 @@ class PilotHarnessTransition:
     verified_job_uid: int | None = None
     publication_fs_uid: int | None = None
     collector_context_sha256: str | None = None
+    job_verification_sha256: str | None = None
     failure_code: str | None = None
     schema_version: str = PILOT_HARNESS_TRANSITION_SCHEMA_V01
 
@@ -104,6 +105,8 @@ class PilotHarnessTransition:
             _digest(self.previous_record_sha256, "previous_record_sha256")
         if self.collector_context_sha256 is not None:
             _digest(self.collector_context_sha256, "collector_context_sha256")
+        if self.job_verification_sha256 is not None:
+            _digest(self.job_verification_sha256, "job_verification_sha256")
         if self.step_id is not None:
             if (
                 not isinstance(self.step_id, str)
@@ -148,6 +151,11 @@ class PilotHarnessTransition:
 
         if self.phase in (PilotHarnessPhase.FAILED, PilotHarnessPhase.TIMED_OUT):
             return
+        requires_job_evidence = self.phase is not PilotHarnessPhase.STARTED
+        if requires_job_evidence != (self.job_verification_sha256 is not None):
+            raise PilotHarnessTransitionValidationError(
+                "phase has invalid job-verification evidence binding"
+            )
         requires_job = self.phase is not PilotHarnessPhase.STARTED
         requires_verified_uid = self.phase not in (
             PilotHarnessPhase.STARTED,

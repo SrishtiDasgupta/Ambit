@@ -23,6 +23,7 @@ from src.ambit.storage.pilot_harness_journal_store import (
 RUN_ID = "pilot-harness-store-001"
 NONCE = "a" * 64
 PLAN = "b" * 64
+JOB_EVIDENCE = "d" * 64
 BOOT = "11111111-2222-3333-4444-555555555555"
 
 
@@ -59,6 +60,7 @@ def job_verified(previous: PilotHarnessTransition) -> PilotHarnessTransition:
         ).hexdigest(),
         job_id=14130,
         verified_job_uid=39200065,
+        job_verification_sha256=JOB_EVIDENCE,
     )
 
 
