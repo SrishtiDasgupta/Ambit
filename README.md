@@ -143,8 +143,11 @@ Implemented and tested:
   metadata and no-replace output. A pilot-only, inventory-neutral Ansible playbook
   now stages the five run-specific inputs, verifies their hashes and the exact Python
   bootstrap on every eligible node, and runs preflight synchronously. It performs no
-  job submission or workload action. The active harness state machine is not yet
-  implemented.
+  job submission or workload action. An ordinary-user preparation command now
+  verifies all source bytes before creating a fresh run, freezes the gate, SIF, and
+  input inside that run, composes both canonical plans, and emits the exact five-file
+  Ansible source bundle plus a manifest-last completion record. The active harness
+  state machine is not yet implemented.
 
 Not yet implemented as a complete system:
 

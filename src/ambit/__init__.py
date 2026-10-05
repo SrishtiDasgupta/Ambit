@@ -138,6 +138,12 @@ from .pilot_batch_artifact import (
     PilotBatchArtifactError,
     build_pilot_batch_artifact,
 )
+from .pilot_preparation import (
+    PilotPreparation,
+    PilotPreparationConfiguration,
+    PilotPreparationError,
+    build_pilot_preparation,
+)
 from .pilot_harness_journal import (
     PilotHarnessJournalError,
     validate_pilot_harness_journal,
@@ -391,6 +397,9 @@ __all__ = [
     "PilotBatchArtifact",
     "PilotBatchArtifactConfiguration",
     "PilotBatchArtifactError",
+    "PilotPreparation",
+    "PilotPreparationConfiguration",
+    "PilotPreparationError",
     "PilotHarnessJournalError",
     "PILOT_HARNESS_DEPLOYMENT_PLAN_SCHEMA_V01",
     "PilotHarnessArtifactBinding",
@@ -611,6 +620,7 @@ __all__ = [
     "analyze_process_boundary_campaign",
     "build_runtime_job_graph",
     "build_pilot_batch_artifact",
+    "build_pilot_preparation",
     "build_functional_candidate_campaign",
     "build_screening_sentinel_campaign",
     "build_process_sensor_boundary_campaign",

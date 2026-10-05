@@ -492,6 +492,28 @@ interpreter, checks owner, group, and mode, and invokes preflight through an arg
 vector rather than a shell. Execution is synchronous. The playbook contains no Slurm
 submission, collector start, gate release, workload action, or cleanup.
 
+### 5.10 Immutable ordinary-user pilot preparation
+
+The operator does not handwrite either security-sensitive plan. One preparation
+command receives the run identity, eligible nodes, expected submitter UID, qualified
+source paths and digests, and the previously verified operating-system tool paths and
+digests. Pure composition first creates the deterministic batch artifact and then
+binds its exact plan digest into the privileged deployment plan.
+
+Before creating the run directory, the preparation store safely opens and stably
+reads the gate, SIF, task input, harness zipapp, collector, and eBPF object and checks
+every expected SHA-256. A mismatch leaves no run directory. A successful preparation
+creates a new private run root and never reuses an existing one. It freezes the gate,
+SIF, and input below `qualified/`; creates the private coordination and workload-output
+directories; materializes the batch script, plan, and manifest; and creates an
+`ansible-source/` directory containing the harness, deployment plan, batch plan,
+collector, and eBPF object with their final intended modes.
+
+`pilot-preparation-manifest.json` is published last. It binds the run ID, batch-plan
+and deployment-plan digests, plus the relative path, mode, size, and SHA-256 of all
+eleven prepared files. A source or publication failure preserves an incomplete run
+for diagnosis, but that run ID is never retried.
+
 ## 6. Raw evidence to retain
 
 Native evidence is retained before normalization. Exact supported command forms will
