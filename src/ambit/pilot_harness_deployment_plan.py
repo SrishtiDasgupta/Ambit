@@ -72,6 +72,7 @@ class PilotHarnessArtifactBinding:
     role: PilotHarnessArtifactRole
     path: Path
     sha256: str
+    mode: int
 
     def __post_init__(self) -> None:
         if not isinstance(self.role, PilotHarnessArtifactRole):
@@ -80,6 +81,22 @@ class PilotHarnessArtifactBinding:
             )
         _path(self.path, "artifact path")
         _digest(self.sha256, "artifact sha256")
+        if (
+            isinstance(self.mode, bool)
+            or not isinstance(self.mode, int)
+            or self.mode < 0
+            or self.mode > 0o777
+            or not self.mode & 0o400
+            or self.mode & 0o022
+        ):
+            raise PilotHarnessDeploymentPlanValidationError(
+                "artifact mode must be owner-readable and not group/world-writable"
+            )
+        executable = self.role is not PilotHarnessArtifactRole.BPF_OBJECT
+        if executable != bool(self.mode & 0o100):
+            raise PilotHarnessDeploymentPlanValidationError(
+                "artifact mode does not match whether its role is executable"
+            )
 
 
 @dataclass(frozen=True)
@@ -87,6 +104,7 @@ class PilotHarnessDeploymentPlan:
     run_id: str
     nonce: str
     cluster_name: str
+    expected_submitter_uid: int
     batch_plan_path: Path
     batch_plan_sha256: str
     coordination_root: Path
@@ -109,6 +127,11 @@ class PilotHarnessDeploymentPlan:
             raise PilotHarnessDeploymentPlanValidationError(
                 "cluster_name is not canonical"
             )
+        _positive_bounded(
+            self.expected_submitter_uid,
+            "expected_submitter_uid",
+            4_294_967_294,
+        )
         _path(self.batch_plan_path, "batch_plan_path")
         if self.batch_plan_path.suffix != ".json":
             raise PilotHarnessDeploymentPlanValidationError(
@@ -178,6 +201,7 @@ def _data(value: PilotHarnessDeploymentPlan) -> dict[str, object]:
     return {
         "artifacts": [
             {
+                "mode": binding.mode,
                 "path": str(binding.path),
                 "role": binding.role.value,
                 "sha256": binding.sha256,
@@ -190,6 +214,7 @@ def _data(value: PilotHarnessDeploymentPlan) -> dict[str, object]:
         "coordination_root": str(value.coordination_root),
         "eligible_nodes": list(value.eligible_nodes),
         "evidence_root": str(value.evidence_root),
+        "expected_submitter_uid": value.expected_submitter_uid,
         "job_ready_timeout_seconds": value.job_ready_timeout_seconds,
         "nonce": value.nonce,
         "poll_interval_milliseconds": value.poll_interval_milliseconds,

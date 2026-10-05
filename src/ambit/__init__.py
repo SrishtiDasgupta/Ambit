@@ -151,6 +151,16 @@ from .pilot_harness_deployment_plan import (
     pilot_harness_deployment_plan_bytes,
     pilot_harness_deployment_plan_sha256,
 )
+from .pilot_harness_preflight import (
+    PilotHarnessPathKind,
+    PilotHarnessPathObservation,
+    PilotHarnessPreflightDisposition,
+    PilotHarnessPreflightFailureCode,
+    PilotHarnessPreflightObservation,
+    PilotHarnessPreflightResult,
+    PilotHarnessPreflightValidationError,
+    evaluate_pilot_harness_preflight,
+)
 
 from .schemas.run_artifacts import (
     CollectionStatus,
@@ -374,6 +384,13 @@ __all__ = [
     "PilotHarnessArtifactRole",
     "PilotHarnessDeploymentPlan",
     "PilotHarnessDeploymentPlanValidationError",
+    "PilotHarnessPathKind",
+    "PilotHarnessPathObservation",
+    "PilotHarnessPreflightDisposition",
+    "PilotHarnessPreflightFailureCode",
+    "PilotHarnessPreflightObservation",
+    "PilotHarnessPreflightResult",
+    "PilotHarnessPreflightValidationError",
     "PilotHarnessPhase",
     "PilotHarnessTransition",
     "PilotCsvSummaryValidationDisposition",
@@ -593,6 +610,7 @@ __all__ = [
     "validate_pilot_harness_journal",
     "pilot_harness_deployment_plan_bytes",
     "pilot_harness_deployment_plan_sha256",
+    "evaluate_pilot_harness_preflight",
     "collect_slurm_snapshot",
     "normalize_slurm_snapshot",
     "run_slurm_snapshot_normalization",

@@ -36,26 +36,31 @@ def bindings() -> tuple[PilotHarnessArtifactBinding, ...]:
             role=PilotHarnessArtifactRole.COLLECTOR,
             path=Path("/opt/ambit/ambit-process-collector-v01"),
             sha256=DIGESTS["collector"],
+            mode=0o555,
         ),
         PilotHarnessArtifactBinding(
             role=PilotHarnessArtifactRole.BPF_OBJECT,
             path=Path("/opt/ambit/process_lifecycle_v01.bpf.o"),
             sha256=DIGESTS["bpf"],
+            mode=0o444,
         ),
         PilotHarnessArtifactBinding(
             role=PilotHarnessArtifactRole.SCONTROL,
             path=Path("/usr/bin/scontrol"),
             sha256=DIGESTS["scontrol"],
+            mode=0o755,
         ),
         PilotHarnessArtifactBinding(
             role=PilotHarnessArtifactRole.SACCT,
             path=Path("/usr/bin/sacct"),
             sha256=DIGESTS["sacct"],
+            mode=0o755,
         ),
         PilotHarnessArtifactBinding(
             role=PilotHarnessArtifactRole.BPFTOOL,
             path=Path("/usr/lib/linux-tools-5.15.0-194/bpftool"),
             sha256=DIGESTS["bpftool"],
+            mode=0o755,
         ),
     )
 
@@ -65,6 +70,7 @@ def plan() -> PilotHarnessDeploymentPlan:
         run_id="ambit-pilot-001",
         nonce="a" * 64,
         cluster_name="white-lion",
+        expected_submitter_uid=39200065,
         batch_plan_path=Path(
             "/nfshome/user_srishti/ambit-private-evidence/pilot-001/"
             "input/pilot-batch-plan.json"
@@ -95,7 +101,7 @@ def test_plan_freezes_complete_privileged_input_boundary() -> None:
     )
     assert value.coordination_root != value.evidence_root
     assert pilot_harness_deployment_plan_sha256(value) == (
-        "093e1397fbc355a556d55e944ecd6d84237ed8544fb58e3fcb9db2cde757920c"
+        "6d629697f9f361b7bfe48eb90ee1fbf7bbb10ac31590fd43609e0983bd913ead"
     )
 
 
@@ -105,6 +111,8 @@ def test_plan_freezes_complete_privileged_input_boundary() -> None:
         ("run_id", "bad run"),
         ("nonce", "A" * 64),
         ("cluster_name", "white lion"),
+        ("expected_submitter_uid", 0),
+        ("expected_submitter_uid", True),
         ("batch_plan_path", Path("relative/plan.json")),
         ("batch_plan_sha256", "0" * 63),
         ("coordination_root", Path("/")),
@@ -143,13 +151,17 @@ def test_artifact_bindings_reject_unsafe_paths_and_invalid_hashes() -> None:
             role=PilotHarnessArtifactRole.COLLECTOR,
             path=Path("/opt/ambit/collector with spaces"),
             sha256=DIGESTS["collector"],
+            mode=0o555,
         )
     with pytest.raises(PilotHarnessDeploymentPlanValidationError):
         PilotHarnessArtifactBinding(
             role=PilotHarnessArtifactRole.COLLECTOR,
             path=Path("/opt/ambit/collector"),
             sha256="not-a-digest",
+            mode=0o555,
         )
+    with pytest.raises(PilotHarnessDeploymentPlanValidationError):
+        dataclasses.replace(bindings()[0], mode=0o777)
 
 
 def test_canonical_codec_round_trips_exact_bytes() -> None:
@@ -160,7 +172,9 @@ def test_canonical_codec_round_trips_exact_bytes() -> None:
     assert decode_pilot_harness_deployment_plan(payload) == expected
     document = json.loads(payload)
     assert document["batch_plan_sha256"] == DIGESTS["batch"]
+    assert document["expected_submitter_uid"] == 39200065
     assert document["artifacts"][0]["role"] == "collector"
+    assert document["artifacts"][0]["mode"] == 0o555
     assert document["schema_version"] == "ambit.pilot-harness-deployment-plan/v0.1"
 
 

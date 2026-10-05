@@ -342,8 +342,9 @@ Before any privileged harness starts, one canonical deployment plan fixes its en
 pilot input boundary. The plan binds the run ID and nonce to the immutable batch-plan
 path and digest, expected cluster, sorted unique eligible-node set, shared coordination
 directory, protected node-local evidence root, polling interval, job-ready timeout,
-and workflow timeout. It also binds exact paths and SHA-256 digests for five required
-artifacts: the process collector, eBPF object, `scontrol`, `sacct`, and `bpftool`.
+workflow timeout, and the expected submitting user's numeric UID. It also binds exact
+paths, Unix modes, and SHA-256 digests for five required artifacts: the process
+collector, eBPF object, `scontrol`, `sacct`, and `bpftool`.
 
 The plan is common to all temporary node harnesses. The evidence-root path names the
 same host-local location on each eligible node; it is not shared storage. The
@@ -367,6 +368,30 @@ does not yet prove that a node is eligible, the process is root, files have safe
 ownership and modes, hashes match, directories are correctly placed, or Slurm names
 the expected cluster. Those host observations belong to the next preflight layer.
 No harness, collector, barrier, Slurm command, or workload is started here.
+
+### 5.6 Pure host-preflight evaluation
+
+The host preflight is split into observation and evaluation. A typed observation
+retains effective UID, node and boot identity, cluster name, cgroup filesystem type,
+kernel release, kernel-BTF evidence, and exact path observations for the batch plan,
+coordination root, unused evidence root, evidence parent, and every privileged
+artifact. Regular-file observations retain owner, mode, and SHA-256; directory
+observations retain owner and mode; missing, symbolic-link, and other path states are
+explicit rather than coerced into files.
+
+The pure evaluator compares that observation with the deployment plan. A passing
+pilot preflight requires root execution, an eligible node, the expected cluster,
+cgroup v2, safe root-owned kernel BTF, the exact private submitter-owned batch plan,
+the exact private submitter-owned coordination directory, an unused evidence root
+below a private root-owned parent, and exact root-owned mode/hash matches for all five
+privileged artifacts. The submitter UID is therefore fixed before the job exists and
+can later be compared with Slurm, `/proc`, and the temporary filesystem UID.
+
+Evaluation reports every detected failure in a stable order and retains the observed
+node, boot ID, kernel release, and BTF digest. It still fails the preflight as a whole
+when any failure exists. This layer remains pure: it neither claims that the supplied
+observation came from White Lion nor reads files or executes `scontrol`. The Linux
+observer and immutable preflight evidence are separate later boundaries.
 
 ## 6. Raw evidence to retain
 

@@ -27,6 +27,7 @@ _FIELDS = {
     "coordination_root",
     "eligible_nodes",
     "evidence_root",
+    "expected_submitter_uid",
     "job_ready_timeout_seconds",
     "nonce",
     "poll_interval_milliseconds",
@@ -34,7 +35,7 @@ _FIELDS = {
     "schema_version",
     "workflow_timeout_seconds",
 }
-_ARTIFACT_FIELDS = {"path", "role", "sha256"}
+_ARTIFACT_FIELDS = {"mode", "path", "role", "sha256"}
 
 
 def encode_pilot_harness_deployment_plan(
@@ -74,6 +75,7 @@ def decode_pilot_harness_deployment_plan(
                 ),
                 path=Path(entry["path"]),
                 sha256=entry["sha256"],
+                mode=entry["mode"],
             )
             for entry in artifact_items
         )
@@ -86,6 +88,7 @@ def decode_pilot_harness_deployment_plan(
             run_id=item["run_id"],
             nonce=item["nonce"],
             cluster_name=item["cluster_name"],
+            expected_submitter_uid=item["expected_submitter_uid"],
             batch_plan_path=Path(item["batch_plan_path"]),
             batch_plan_sha256=item["batch_plan_sha256"],
             coordination_root=Path(item["coordination_root"]),
