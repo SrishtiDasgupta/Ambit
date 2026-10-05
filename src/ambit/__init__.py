@@ -169,6 +169,11 @@ from .pilot_harness_preflight_linux import (
     PilotHarnessLinuxPreflightError,
     collect_pilot_harness_linux_preflight,
 )
+from .pilot_harness_preflight_evidence import (
+    PILOT_HARNESS_CLUSTER_PROBE_SCHEMA_V01,
+    PilotHarnessClusterProbeMetadata,
+    build_pilot_harness_cluster_probe_metadata,
+)
 
 from .schemas.run_artifacts import (
     CollectionStatus,
@@ -404,6 +409,8 @@ __all__ = [
     "PilotHarnessClusterProbeCapture",
     "PilotHarnessLinuxPreflightCapture",
     "PilotHarnessLinuxPreflightError",
+    "PILOT_HARNESS_CLUSTER_PROBE_SCHEMA_V01",
+    "PilotHarnessClusterProbeMetadata",
     "PilotHarnessPhase",
     "PilotHarnessTransition",
     "PilotCsvSummaryValidationDisposition",
@@ -625,6 +632,7 @@ __all__ = [
     "pilot_harness_deployment_plan_sha256",
     "evaluate_pilot_harness_preflight",
     "collect_pilot_harness_linux_preflight",
+    "build_pilot_harness_cluster_probe_metadata",
     "collect_slurm_snapshot",
     "normalize_slurm_snapshot",
     "run_slurm_snapshot_normalization",

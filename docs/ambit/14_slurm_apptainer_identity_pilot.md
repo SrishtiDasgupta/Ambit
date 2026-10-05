@@ -425,6 +425,39 @@ start the collector, write a barrier, change filesystem identity, submit a job, 
 run the workload. Immutable publication of this preflight capture remains a separate
 boundary.
 
+### 5.8 Immutable preflight evidence package
+
+After a trusted deployment plan has been established and the read-only observation
+has completed, the node creates its previously absent protected evidence root and a
+`preflight/` subdirectory. Both directories are private and owned by the harness
+identity. The package contains canonical copies of the deployment plan, typed host
+observation, cluster-probe metadata, and evaluation result, plus the exact raw
+`scontrol` stdout and stderr bytes. Every evidence file is read-only.
+
+The cluster-probe metadata binds the frozen absolute command, ten-second timeout,
+execution status, exit code, and the names, sizes, and SHA-256 values of both raw
+streams. Empty raw streams are valid and remain distinct zero-byte files. Successful,
+failed, timed-out, and skipped-unsafe probes therefore remain independently
+inspectable rather than being reduced to one message.
+
+Files are published through synchronized unique partials and atomic no-replace hard
+links. `preflight-manifest.json` is published last and is the package commit marker.
+Existing evidence roots and final files are never reused or replaced. A failed write
+retains its private partial and no package without the manifest is accepted.
+
+Independent verification safely reloads every file, rejects symlinks, permissive
+modes, ownership changes, unstable reads, missing or unknown entries, and noncanonical
+JSON, and checks all manifest and raw-stream hashes. It then rechecks the deployment
+plan digest, exact `scontrol` command and timeout, probe/observation agreement, and
+cluster output. Finally, it reruns the pure evaluator and requires semantic agreement
+with the recorded result.
+
+A sealed package may contain either a passing or failed preflight. “Sealed” means the
+evidence is complete and internally verified; it does not mean the host qualified.
+If the deployment plan itself is untrusted, the harness cannot safely use its declared
+evidence path and stops before package creation. That bootstrap failure remains in
+Ansible's protected execution evidence.
+
 ## 6. Raw evidence to retain
 
 Native evidence is retained before normalization. Exact supported command forms will

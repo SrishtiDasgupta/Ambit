@@ -193,6 +193,44 @@ class PilotHarnessPreflightResult:
     kernel_release: str
     kernel_btf_sha256: str | None
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.disposition, PilotHarnessPreflightDisposition):
+            raise PilotHarnessPreflightValidationError("disposition is invalid")
+        if not isinstance(self.failure_codes, tuple) or any(
+            not isinstance(code, PilotHarnessPreflightFailureCode)
+            for code in self.failure_codes
+        ):
+            raise PilotHarnessPreflightValidationError("failure_codes are invalid")
+        canonical = tuple(
+            code for code in PilotHarnessPreflightFailureCode if code in self.failure_codes
+        )
+        if canonical != self.failure_codes:
+            raise PilotHarnessPreflightValidationError(
+                "failure_codes must be unique and in canonical order"
+            )
+        if (self.disposition is PilotHarnessPreflightDisposition.PASS) != (
+            not self.failure_codes
+        ):
+            raise PilotHarnessPreflightValidationError(
+                "disposition does not agree with failure_codes"
+            )
+        if not _SHA256_RE.fullmatch(self.deployment_plan_sha256):
+            raise PilotHarnessPreflightValidationError(
+                "deployment_plan_sha256 is invalid"
+            )
+        if not isinstance(self.node_name, str) or not self.node_name:
+            raise PilotHarnessPreflightValidationError("node_name is empty")
+        if not _BOOT_ID_RE.fullmatch(self.boot_id):
+            raise PilotHarnessPreflightValidationError("boot_id is invalid")
+        if not isinstance(self.kernel_release, str) or not self.kernel_release:
+            raise PilotHarnessPreflightValidationError("kernel_release is empty")
+        if self.kernel_btf_sha256 is not None and not _SHA256_RE.fullmatch(
+            self.kernel_btf_sha256
+        ):
+            raise PilotHarnessPreflightValidationError(
+                "kernel_btf_sha256 is invalid"
+            )
+
 
 def evaluate_pilot_harness_preflight(
     plan: PilotHarnessDeploymentPlan,

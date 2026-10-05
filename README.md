@@ -135,8 +135,10 @@ Implemented and tested:
   node, boot, kernel, cgroup, BTF, batch-plan, coordination, evidence-root, and tool
   facts. The observer completes all passive file checks before it may run the exact
   bounded `scontrol show config` probe; an unsafe `scontrol` is recorded and never
-  executed. Immutable preflight publication and the active harness state machine are
-  not yet implemented.
+  executed. A manifest-last immutable preflight package now preserves the canonical
+  plan, observation, probe metadata, raw stdout/stderr, and independently recomputed
+  result. A sealed failed preflight remains valid evidence. The active harness state
+  machine is not yet implemented.
 
 Not yet implemented as a complete system:
 
