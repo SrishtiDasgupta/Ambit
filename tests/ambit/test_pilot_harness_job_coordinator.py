@@ -14,6 +14,7 @@ from src.ambit.pilot_harness_deployment_plan import (
     PilotHarnessDeploymentPlan,
 )
 from src.ambit.pilot_harness_job_coordinator import (
+    DefaultPilotHarnessJobCoordinatorOperations,
     PilotHarnessJobCoordinatorError,
     PilotHarnessRuntimeIdentity,
     run_pilot_harness_job_verification,
@@ -350,6 +351,31 @@ def test_invalid_preflight_is_reported_as_a_coordinator_bootstrap_error(
         )
 
     assert not (deployment.evidence_root / "journal").exists()
+
+
+def test_default_wait_uses_the_deployment_plan_timing(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    deployment = plan(tmp_path)
+    observed: dict[str, object] = {}
+
+    def wait(root: Path, **values: object) -> PilotBarrierRecord:
+        observed["root"] = root
+        observed.update(values)
+        return ready()
+
+    monkeypatch.setattr(
+        "src.ambit.pilot_harness_job_coordinator.wait_for_pilot_barrier_record",
+        wait,
+    )
+
+    record = DefaultPilotHarnessJobCoordinatorOperations().wait_ready(deployment)
+
+    assert record == ready()
+    assert observed["root"] == deployment.coordination_root
+    assert observed["timeout_seconds"] == deployment.job_ready_timeout_seconds
+    assert observed["poll_interval_seconds"] == 0.1
 
 
 def test_job_coordinator_contract_is_public() -> None:

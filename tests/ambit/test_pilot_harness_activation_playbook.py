@@ -64,7 +64,8 @@ def test_activation_starts_one_async_coordinator_and_waits_for_started_record() 
     assert "poll: 0" in text
     assert "register: ambit_pilot_coordinator_launch" in text
     assert "ansible.builtin.wait_for:" in text
-    assert "00000001-started.json" in text
+    assert "journal/000001-started.json" in text
+    assert "00000001-started.json" not in text
     assert "ansible.builtin.slurp:" in text
     assert "ansible.builtin.async_status:" in text
     assert "not ambit_pilot_coordinator_status.finished" in text

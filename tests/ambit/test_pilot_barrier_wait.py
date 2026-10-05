@@ -125,6 +125,29 @@ def test_timeout_uses_monotonic_deadline_and_creates_nothing(
     assert list(root.iterdir()) == []
 
 
+def test_caller_can_bind_timeout_and_poll_interval_to_its_plan(
+    tmp_path: Path,
+) -> None:
+    root = coordination_directory(tmp_path)
+    fake = FakeTime(start=10.0)
+
+    with pytest.raises(PilotBarrierTimeoutError) as raised:
+        wait_for_pilot_barrier_record(
+            root,
+            expected_type=BarrierRecordType.JOB_READY,
+            expected_run_id=RUN_ID,
+            expected_nonce=NONCE,
+            timeout_seconds=3,
+            poll_interval_seconds=0.25,
+            monotonic=fake.monotonic,
+            sleep=fake.sleep,
+        )
+
+    assert raised.value.timeout_seconds == 3
+    assert raised.value.elapsed_seconds == 3.0
+    assert fake.sleeps == [0.25] * 12
+
+
 def test_record_visible_at_the_deadline_is_too_late(tmp_path: Path) -> None:
     root = coordination_directory(tmp_path)
     expected = job_ready()

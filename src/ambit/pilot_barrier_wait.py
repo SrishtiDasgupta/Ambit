@@ -53,6 +53,8 @@ def wait_for_pilot_barrier_record(
     expected_type: BarrierRecordType,
     expected_run_id: str,
     expected_nonce: str,
+    timeout_seconds: int = PILOT_BARRIER_TIMEOUT_SECONDS_V01,
+    poll_interval_seconds: float = PILOT_BARRIER_POLL_INTERVAL_SECONDS_V01,
     monotonic: Callable[[], float] = time.monotonic,
     sleep: Callable[[float], None] = time.sleep,
 ) -> PilotBarrierRecord:
@@ -60,11 +62,26 @@ def wait_for_pilot_barrier_record(
         raise TypeError("expected_type must be a BarrierRecordType")
     if not callable(monotonic) or not callable(sleep):
         raise TypeError("monotonic and sleep must be callable")
+    if (
+        isinstance(timeout_seconds, bool)
+        or not isinstance(timeout_seconds, int)
+        or timeout_seconds <= 0
+    ):
+        raise ValueError("timeout_seconds must be a positive integer")
+    if (
+        isinstance(poll_interval_seconds, bool)
+        or not isinstance(poll_interval_seconds, (int, float))
+        or poll_interval_seconds <= 0
+        or poll_interval_seconds > timeout_seconds
+    ):
+        raise ValueError(
+            "poll_interval_seconds must be positive and no greater than timeout"
+        )
 
     root = Path(coordination_root)
     final = root / PILOT_BARRIER_FILENAMES_V01[expected_type]
     started = monotonic()
-    deadline = started + PILOT_BARRIER_TIMEOUT_SECONDS_V01
+    deadline = started + timeout_seconds
 
     if _visible(final):
         return read_pilot_barrier_record(
@@ -79,7 +96,7 @@ def wait_for_pilot_barrier_record(
         if observed >= deadline:
             raise PilotBarrierTimeoutError(
                 record_type=expected_type,
-                timeout_seconds=PILOT_BARRIER_TIMEOUT_SECONDS_V01,
+                timeout_seconds=timeout_seconds,
                 elapsed_seconds=max(0.0, observed - started),
             )
         if _visible(final):
@@ -91,7 +108,7 @@ def wait_for_pilot_barrier_record(
             )
         sleep(
             min(
-                PILOT_BARRIER_POLL_INTERVAL_SECONDS_V01,
+                poll_interval_seconds,
                 deadline - observed,
             )
         )

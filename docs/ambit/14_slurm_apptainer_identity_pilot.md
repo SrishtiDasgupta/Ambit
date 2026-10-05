@@ -614,6 +614,25 @@ and persistent campaign lifecycle management remain a later design boundary. The
 activation playbook must be syntax-checked and exercised on White Lion before the
 first real pilot.
 
+### 5.14 First White Lion activation calibration
+
+Prepared run `ambit-identity-pilot-20261005-001` passed independent preparation and
+all-node preflight, but the deliberate no-submission activation calibration exposed
+two orchestration defects. The journal store publishes sequence one as
+`000001-started.json`; the playbook waited for an eight-digit filename and therefore
+timed out on every node despite successful coordinator launch. A retained node-3
+Ansible result then showed `phase=timed-out` after about 120 seconds. This revealed
+that the generic barrier waiter still used its historical fixed timeout instead of
+the deployment plan's declared 300-second job-ready timeout.
+
+Both defects were corrected test-first. The activation playbook now watches the exact
+six-digit frozen journal filename. The barrier waiter accepts an explicit bounded
+timeout and poll interval, and the coordinator supplies
+`job_ready_timeout_seconds` and `poll_interval_milliseconds` from the canonical
+deployment plan. Run `001` remains failed calibration evidence and is never reused.
+Because these source changes alter the harness zipapp digest, the next attempt must
+rebuild the harness and prepare a fresh run ID.
+
 ## 6. Raw evidence to retain
 
 Native evidence is retained before normalization. Exact supported command forms will

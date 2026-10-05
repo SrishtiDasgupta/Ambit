@@ -143,6 +143,8 @@ class DefaultPilotHarnessJobCoordinatorOperations:
             expected_type=BarrierRecordType.JOB_READY,
             expected_run_id=plan.run_id,
             expected_nonce=plan.nonce,
+            timeout_seconds=plan.job_ready_timeout_seconds,
+            poll_interval_seconds=plan.poll_interval_milliseconds / 1000.0,
         )
 
     def collect(

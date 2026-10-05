@@ -17,7 +17,7 @@
     ambit_pilot_deployment_plan_path: >-
       {{ ambit_pilot_staging_root }}/pilot-harness-deployment-plan.json
     ambit_pilot_started_path: >-
-      {{ ambit_pilot_evidence_root }}/journal/00000001-started.json
+      {{ ambit_pilot_evidence_root }}/journal/000001-started.json
 
   tasks:
     - name: Validate the complete activation input boundary
