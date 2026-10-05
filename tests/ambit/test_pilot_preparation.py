@@ -124,8 +124,13 @@ def test_preparation_contract_is_public() -> None:
     from src.ambit import storage
     from src.ambit.storage.pilot_preparation_store import (
         materialize_pilot_preparation,
+        verify_materialized_pilot_preparation,
     )
 
     assert ambit.PilotPreparationConfiguration is PilotPreparationConfiguration
     assert ambit.build_pilot_preparation is build_pilot_preparation
     assert storage.materialize_pilot_preparation is materialize_pilot_preparation
+    assert (
+        storage.verify_materialized_pilot_preparation
+        is verify_materialized_pilot_preparation
+    )

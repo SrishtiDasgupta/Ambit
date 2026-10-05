@@ -112,6 +112,7 @@ from .pilot_preparation_store import (
     PilotPreparationSources,
     PilotPreparationStoreError,
     materialize_pilot_preparation,
+    verify_materialized_pilot_preparation,
 )
 from .json_pilot_harness_deployment_plan import (
     PilotHarnessDeploymentPlanDecodeError,
@@ -190,6 +191,7 @@ __all__ = [
     "append_pilot_harness_transition",
     "materialize_pilot_batch_artifact",
     "materialize_pilot_preparation",
+    "verify_materialized_pilot_preparation",
     "materialize_pilot_harness_preflight_evidence",
     "encode_job_graph",
     "read_evidence_manifest",

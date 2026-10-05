@@ -17,6 +17,7 @@ from .storage.pilot_preparation_store import (
     PilotPreparationSources,
     PilotPreparationStoreError,
     materialize_pilot_preparation,
+    verify_materialized_pilot_preparation,
 )
 
 
@@ -93,6 +94,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 bpf_object=arguments.bpf_object_source,
             ),
         )
+        verify_materialized_pilot_preparation(configuration)
     except (PilotPreparationError, PilotPreparationStoreError) as exc:
         print(f"ambit-prepare-identity-pilot-v01: {exc}", file=sys.stderr)
         return 1
@@ -100,6 +102,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"ansible_source={files.ansible_harness.parent}")
     print(f"batch_plan_sha256={prepared.batch.plan_sha256}")
     print(f"deployment_plan_sha256={prepared.deployment_plan_sha256}")
+    print("verification=pass")
     return 0
 
 

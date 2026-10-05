@@ -514,6 +514,14 @@ and deployment-plan digests, plus the relative path, mode, size, and SHA-256 of 
 eleven prepared files. A source or publication failure preserves an incomplete run
 for diagnosis, but that run ID is never retried.
 
+Preparation success is not trusted from the writer. An independent verifier requires
+the exact directory topology, private directory ownership and modes, safe no-follow
+stable reads, the exact eleven files and their modes, canonical batch artifacts, and
+the manifest-last record. It rebuilds both plans from the frozen configuration,
+compares their exact bytes, checks qualified and Ansible-source digests, and recomputes
+the complete manifest. The operator command prints `verification=pass` only after this
+reload succeeds.
+
 ## 6. Raw evidence to retain
 
 Native evidence is retained before normalization. Exact supported command forms will

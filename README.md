@@ -146,8 +146,10 @@ Implemented and tested:
   job submission or workload action. An ordinary-user preparation command now
   verifies all source bytes before creating a fresh run, freezes the gate, SIF, and
   input inside that run, composes both canonical plans, and emits the exact five-file
-  Ansible source bundle plus a manifest-last completion record. The active harness
-  state machine is not yet implemented.
+  Ansible source bundle plus a manifest-last completion record. Before reporting
+  success, it independently reloads the directory, checks its exact topology,
+  revalidates every file and manifest entry, and rebuilds both plans. The active
+  harness state machine is not yet implemented.
 
 Not yet implemented as a complete system:
 

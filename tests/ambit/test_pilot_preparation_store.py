@@ -15,6 +15,7 @@ from src.ambit.storage.pilot_preparation_store import (
     PilotPreparationSources,
     PilotPreparationStoreError,
     materialize_pilot_preparation,
+    verify_materialized_pilot_preparation,
 )
 
 
@@ -163,3 +164,61 @@ def test_operator_command_prepares_the_complete_run(
     output = capsys.readouterr().out
     assert f"run_root={config.batch.run_root}\n" in output
     assert f"ansible_source={config.batch.run_root / 'ansible-source'}\n" in output
+    assert "verification=pass\n" in output
+
+
+def test_independent_verifier_rebuilds_and_accepts_complete_preparation(
+    tmp_path: Path,
+) -> None:
+    config, sources = fixture(tmp_path)
+    expected = materialize_pilot_preparation(config, sources)
+
+    assert verify_materialized_pilot_preparation(config) == expected
+
+
+@pytest.mark.parametrize(
+    "relative_path",
+    (
+        "qualified/input_v01.csv",
+        "ansible-source/pilot-batch-plan.json",
+        "pilot-preparation-manifest.json",
+    ),
+)
+def test_verifier_rejects_changed_modes(
+    tmp_path: Path,
+    relative_path: str,
+) -> None:
+    config, sources = fixture(tmp_path)
+    materialize_pilot_preparation(config, sources)
+    (config.batch.run_root / relative_path).chmod(0o600)
+
+    with pytest.raises(PilotPreparationStoreError, match="unsafe or changed"):
+        verify_materialized_pilot_preparation(config)
+
+
+def test_verifier_rejects_missing_manifest_and_unknown_entries(tmp_path: Path) -> None:
+    config, sources = fixture(tmp_path)
+    files = materialize_pilot_preparation(config, sources)
+    files.manifest.unlink()
+
+    with pytest.raises(PilotPreparationStoreError, match="manifest"):
+        verify_materialized_pilot_preparation(config)
+
+    files.manifest.write_text("not trusted\n", encoding="utf-8")
+    files.manifest.chmod(0o400)
+    unknown = files.ansible_harness.parent / "unknown"
+    unknown.write_bytes(b"unexpected\n")
+    unknown.chmod(0o400)
+    with pytest.raises(PilotPreparationStoreError, match="entries"):
+        verify_materialized_pilot_preparation(config)
+
+
+def test_verifier_rejects_changed_bytes_even_when_mode_is_restored(tmp_path: Path) -> None:
+    config, sources = fixture(tmp_path)
+    files = materialize_pilot_preparation(config, sources)
+    files.ansible_collector.chmod(0o600)
+    files.ansible_collector.write_bytes(b"changed-collector\n")
+    files.ansible_collector.chmod(0o555)
+
+    with pytest.raises(PilotPreparationStoreError, match="unsafe or changed"):
+        verify_materialized_pilot_preparation(config)
