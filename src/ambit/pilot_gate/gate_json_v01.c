@@ -42,7 +42,7 @@ static int nonempty_string(struct json_object *object, const char *key) {
     struct json_object *member = NULL;
     return json_object_object_get_ex(object, key, &member) && member != NULL &&
            json_object_is_type(member, json_type_string) &&
-           json_object_get_string_length(member) > 0;
+           json_object_get_string_len(member) > 0;
 }
 
 static int exact_u64(struct json_object *object, const char *key, uint64_t expected) {
@@ -59,7 +59,7 @@ static int digest_string(struct json_object *object, const char *key) {
 
     if (!json_object_object_get_ex(object, key, &member) || member == NULL ||
         !json_object_is_type(member, json_type_string) ||
-        json_object_get_string_length(member) != 64) {
+        json_object_get_string_len(member) != 64) {
         return 0;
     }
     text = json_object_get_string(member);
@@ -79,7 +79,7 @@ static int canonical_timestamp(struct json_object *object) {
 
     if (!json_object_object_get_ex(object, "created_at_utc", &member) || member == NULL ||
         !json_object_is_type(member, json_type_string) ||
-        json_object_get_string_length(member) != 27) {
+        json_object_get_string_len(member) != 27) {
         return 0;
     }
     text = json_object_get_string(member);
