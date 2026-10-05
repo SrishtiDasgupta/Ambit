@@ -484,10 +484,12 @@ OS file.
 The pilot Ansible playbook targets an explicitly selected inventory group, defaulting
 to `ambit_pilot_nodes`; White Lion selects FlexCluster's `compute` group. It contains
 no cluster hostname or inventory. Before filesystem mutation it validates
-the run ID, absolute controller-source paths, and every supplied SHA-256. It refuses
+the run ID, absolute shared-filesystem source paths, and every supplied SHA-256. The
+five copy operations use Ansible's `remote_src` mode because the external Ansible
+controller cannot read White Lion's `/nfshome`; every compute node can. It refuses
 an existing run-specific staging directory, creates private root-owned parents, and
-copies the harness, deployment plan, batch plan, collector, and eBPF object without
-replacement. It then independently hashes all five staged files and the exact Python
+copies the harness, deployment plan, batch plan, collector, and eBPF object from that
+shared filesystem without replacement. It then independently hashes all five staged files and the exact Python
 interpreter, checks owner, group, and mode, and invokes preflight through an argument
 vector rather than a shell. Execution is synchronous. The playbook contains no Slurm
 submission, collector start, gate release, workload action, or cleanup.

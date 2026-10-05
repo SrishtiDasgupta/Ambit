@@ -43,6 +43,7 @@ def test_playbook_stages_and_hashes_each_run_specific_input() -> None:
     assert "ambit_pilot_python_interpreter_path" in text
     assert "ambit_pilot_python_interpreter_sha256" in text
     assert text.count("ansible.builtin.copy:") == len(roles)
+    assert text.count("remote_src: true") == len(roles)
     assert text.count("checksum_algorithm: sha256") == len(roles) + 1
     assert text.count("owner: root") >= len(roles)
     assert text.count("group: root") >= len(roles)

@@ -77,6 +77,7 @@
       ansible.builtin.copy:
         src: "{{ ambit_pilot_source_harness }}"
         dest: "{{ ambit_pilot_harness_path }}"
+        remote_src: true
         owner: root
         group: root
         mode: "0555"
@@ -86,6 +87,7 @@
       ansible.builtin.copy:
         src: "{{ ambit_pilot_source_deployment_plan }}"
         dest: "{{ ambit_pilot_deployment_plan_path }}"
+        remote_src: true
         owner: root
         group: root
         mode: "0400"
@@ -95,6 +97,7 @@
       ansible.builtin.copy:
         src: "{{ ambit_pilot_source_batch_plan }}"
         dest: "{{ ambit_pilot_batch_plan_path }}"
+        remote_src: true
         owner: root
         group: root
         mode: "0400"
@@ -104,6 +107,7 @@
       ansible.builtin.copy:
         src: "{{ ambit_pilot_source_collector }}"
         dest: "{{ ambit_pilot_collector_path }}"
+        remote_src: true
         owner: root
         group: root
         mode: "0555"
@@ -113,6 +117,7 @@
       ansible.builtin.copy:
         src: "{{ ambit_pilot_source_bpf_object }}"
         dest: "{{ ambit_pilot_bpf_object_path }}"
+        remote_src: true
         owner: root
         group: root
         mode: "0444"
