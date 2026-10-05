@@ -137,8 +137,11 @@ Implemented and tested:
   bounded `scontrol show config` probe; an unsafe `scontrol` is recorded and never
   executed. A manifest-last immutable preflight package now preserves the canonical
   plan, observation, probe metadata, raw stdout/stderr, and independently recomputed
-  result. A sealed failed preflight remains valid evidence. The active harness state
-  machine is not yet implemented.
+  result. A sealed failed preflight remains valid evidence. The deployment plan now
+  also binds the exact harness package and Python interpreter. A reproducible narrow
+  zipapp packages only the preflight command and its direct modules with fixed archive
+  metadata and no-replace output. The active harness state machine is not yet
+  implemented.
 
 Not yet implemented as a complete system:
 

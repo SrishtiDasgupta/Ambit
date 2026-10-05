@@ -53,8 +53,8 @@ def capture(tmp_path: Path, *, effective_uid: int = 0) -> PilotHarnessLinuxPrefl
     evidence_parent = tmp_path / "evidence"
     evidence_parent.mkdir(mode=0o700)
     roles = tuple(PilotHarnessArtifactRole)
-    paths = tuple(Path(f"/opt/ambit/artifact-{index}") for index in range(5))
-    modes = (0o555, 0o444, 0o755, 0o755, 0o755)
+    paths = tuple(Path(f"/opt/ambit/artifact-{index}") for index in range(7))
+    modes = (0o555, 0o755, 0o555, 0o444, 0o755, 0o755, 0o755)
     plan = PilotHarnessDeploymentPlan(
         run_id="ambit-pilot-001",
         nonce="a" * 64,
@@ -81,9 +81,14 @@ def capture(tmp_path: Path, *, effective_uid: int = 0) -> PilotHarnessLinuxPrefl
         workflow_timeout_seconds=900,
     )
     plan_sha256 = pilot_harness_deployment_plan_sha256(plan)
+    scontrol = next(
+        binding
+        for binding in plan.artifacts
+        if binding.role is PilotHarnessArtifactRole.SCONTROL
+    )
     probe = PilotHarnessClusterProbeCapture(
         status=PilotHarnessClusterProbeStatus.SUCCEEDED,
-        argv=(str(plan.artifacts[2].path), "show", "config"),
+        argv=(str(scontrol.path), "show", "config"),
         timeout_seconds=10,
         exit_code=0,
         stdout=b"ClusterName = white-lion\n",

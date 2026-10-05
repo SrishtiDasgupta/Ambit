@@ -22,16 +22,33 @@ from src.ambit.storage.json_pilot_harness_deployment_plan import (
 
 DIGESTS = {
     "batch": "1" * 64,
-    "collector": "2" * 64,
-    "bpf": "3" * 64,
-    "scontrol": "4" * 64,
-    "sacct": "5" * 64,
-    "bpftool": "6" * 64,
+    "harness": "2" * 64,
+    "python": "3" * 64,
+    "collector": "4" * 64,
+    "bpf": "5" * 64,
+    "scontrol": "6" * 64,
+    "sacct": "7" * 64,
+    "bpftool": "8" * 64,
 }
 
 
 def bindings() -> tuple[PilotHarnessArtifactBinding, ...]:
     return (
+        PilotHarnessArtifactBinding(
+            role=PilotHarnessArtifactRole.HARNESS,
+            path=Path(
+                "/var/lib/ambit/pilot/staging/ambit-pilot-001/"
+                "ambit-pilot-harness-v01.pyz"
+            ),
+            sha256=DIGESTS["harness"],
+            mode=0o555,
+        ),
+        PilotHarnessArtifactBinding(
+            role=PilotHarnessArtifactRole.PYTHON_INTERPRETER,
+            path=Path("/usr/bin/python3.10"),
+            sha256=DIGESTS["python"],
+            mode=0o755,
+        ),
         PilotHarnessArtifactBinding(
             role=PilotHarnessArtifactRole.COLLECTOR,
             path=Path("/opt/ambit/ambit-process-collector-v01"),
@@ -91,6 +108,15 @@ def plan() -> PilotHarnessDeploymentPlan:
 def test_plan_freezes_complete_privileged_input_boundary() -> None:
     value = plan()
 
+    assert tuple(role.value for role in PilotHarnessArtifactRole) == (
+        "harness",
+        "python-interpreter",
+        "collector",
+        "bpf-object",
+        "scontrol",
+        "sacct",
+        "bpftool",
+    )
     assert value.eligible_nodes == (
         "white-lion-node1",
         "white-lion-node2",
@@ -101,7 +127,7 @@ def test_plan_freezes_complete_privileged_input_boundary() -> None:
     )
     assert value.coordination_root != value.evidence_root
     assert pilot_harness_deployment_plan_sha256(value) == (
-        "6d629697f9f361b7bfe48eb90ee1fbf7bbb10ac31590fd43609e0983bd913ead"
+        "013da40a62aa0634ea145705d2bb4af22d95a24394815083bda4ebfa9f30cc54"
     )
 
 
@@ -173,7 +199,7 @@ def test_canonical_codec_round_trips_exact_bytes() -> None:
     document = json.loads(payload)
     assert document["batch_plan_sha256"] == DIGESTS["batch"]
     assert document["expected_submitter_uid"] == 39200065
-    assert document["artifacts"][0]["role"] == "collector"
+    assert document["artifacts"][0]["role"] == "harness"
     assert document["artifacts"][0]["mode"] == 0o555
     assert document["schema_version"] == "ambit.pilot-harness-deployment-plan/v0.1"
 

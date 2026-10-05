@@ -343,8 +343,9 @@ pilot input boundary. The plan binds the run ID and nonce to the immutable batch
 path and digest, expected cluster, sorted unique eligible-node set, shared coordination
 directory, protected node-local evidence root, polling interval, job-ready timeout,
 workflow timeout, and the expected submitting user's numeric UID. It also binds exact
-paths, Unix modes, and SHA-256 digests for five required artifacts: the process
-collector, eBPF object, `scontrol`, `sacct`, and `bpftool`.
+paths, Unix modes, and SHA-256 digests for seven required artifacts: the narrow AMBIT
+harness package, its exact Python interpreter, the process collector, eBPF object,
+`scontrol`, `sacct`, and `bpftool`.
 
 The plan is common to all temporary node harnesses. The evidence-root path names the
 same host-local location on each eligible node; it is not shared storage. The
@@ -383,7 +384,7 @@ The pure evaluator compares that observation with the deployment plan. A passing
 pilot preflight requires root execution, an eligible node, the expected cluster,
 cgroup v2, safe root-owned kernel BTF, the exact private root-owned node-local batch
 plan copy, the exact private submitter-owned coordination directory, an unused evidence root
-below a private root-owned parent, and exact root-owned mode/hash matches for all five
+below a private root-owned parent, and exact root-owned mode/hash matches for all seven
 privileged artifacts. The submitter UID is therefore fixed before the job exists and
 can later be compared with Slurm, `/proc`, and the temporary filesystem UID.
 
@@ -406,7 +407,7 @@ The Linux observer first safely opens the deployment plan without following a fi
 symlink and verifies stable device, inode, size, owner, mode, canonical bytes, and the
 out-of-band digest supplied at launch. If that trust root fails, observation stops.
 It then performs read-only, no-follow inspection of kernel BTF, the staged batch plan,
-coordination and evidence paths, and all five privileged artifacts. Regular files are
+coordination and evidence paths, and all seven privileged artifacts. Regular files are
 read with bounded size and stable identity checks before their hashes are accepted.
 
 Only after every passive inspection has completed may the observer consider command
@@ -457,6 +458,28 @@ evidence is complete and internally verified; it does not mean the host qualifie
 If the deployment plan itself is untrusted, the harness cannot safely use its declared
 evidence path and stops before package creation. That bootstrap failure remains in
 Ansible's protected execution evidence.
+
+### 5.9 Root-safe preflight package
+
+The root process must not import or execute Python from the submitter's Git checkout.
+For the pilot, AMBIT therefore builds one narrow executable zipapp before Ansible
+staging. The archive contains only the preflight command and its direct AMBIT modules;
+it does not contain the agent, task suite, experiment runner, analysis stack, or the
+rest of the repository.
+
+The builder fixes the member order, timestamps, permissions, compression settings,
+synthetic package initializers, and shebang. Two builds from identical source bytes
+must therefore produce identical output bytes and SHA-256. Publication uses an
+exclusive create and never replaces an existing output. The shebang names
+`/usr/bin/python3.10` exactly.
+
+The deployment plan binds both the zipapp and `/usr/bin/python3.10` as separate
+root-owned executable artifacts. Ansible is the bootstrap trust boundary: it stages
+the zipapp and other run inputs into the protected run directory, independently
+checks their declared hashes, and only then invokes the zipapp. Python's standard
+library is part of the node operating-system trusted computing base for this pilot;
+the design does not pretend that hashing the interpreter alone captures every loaded
+OS file.
 
 ## 6. Raw evidence to retain
 

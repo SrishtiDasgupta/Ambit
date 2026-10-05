@@ -25,6 +25,8 @@ class PilotHarnessDeploymentPlanValidationError(ValueError):
 
 
 class PilotHarnessArtifactRole(str, enum.Enum):
+    HARNESS = "harness"
+    PYTHON_INTERPRETER = "python-interpreter"
     COLLECTOR = "collector"
     BPF_OBJECT = "bpf-object"
     SCONTROL = "scontrol"

@@ -37,13 +37,15 @@ PLAN_PATH = Path("/var/lib/ambit/pilot/plans/ambit-pilot-001.json")
 def plan() -> PilotHarnessDeploymentPlan:
     roles = tuple(PilotHarnessArtifactRole)
     paths = (
+        "/var/lib/ambit/pilot/staging/ambit-pilot-001/ambit-pilot-harness-v01.pyz",
+        "/usr/bin/python3.10",
         "/opt/ambit/ambit-process-collector-v01",
         "/opt/ambit/process_lifecycle_v01.bpf.o",
         "/usr/bin/scontrol",
         "/usr/bin/sacct",
         "/usr/lib/linux-tools-5.15.0-194/bpftool",
     )
-    modes = (0o555, 0o444, 0o755, 0o755, 0o755)
+    modes = (0o555, 0o755, 0o555, 0o444, 0o755, 0o755, 0o755)
     return PilotHarnessDeploymentPlan(
         run_id="ambit-pilot-001",
         nonce="a" * 64,
@@ -185,7 +187,11 @@ def test_linux_observer_verifies_everything_before_exact_scontrol_execution() ->
 def test_unsafe_scontrol_is_recorded_and_never_executed() -> None:
     expected = plan()
     system = FakeLinuxSystem(expected)
-    scontrol = expected.artifacts[2]
+    scontrol = next(
+        binding
+        for binding in expected.artifacts
+        if binding.role is PilotHarnessArtifactRole.SCONTROL
+    )
     system.paths[scontrol.path] = regular(
         scontrol.path, 1000, 0o755, "f" * 64
     )

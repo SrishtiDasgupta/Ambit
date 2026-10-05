@@ -1,0 +1,57 @@
+"""Command-line boundary for the temporary pilot administrator harness."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+from typing import Sequence
+
+from .pilot_harness_preflight import PilotHarnessPreflightDisposition
+from .pilot_harness_preflight_linux import (
+    PilotHarnessLinuxPreflightError,
+    collect_pilot_harness_linux_preflight,
+)
+from .storage.pilot_harness_preflight_evidence_store import (
+    PilotHarnessPreflightEvidenceStoreError,
+    materialize_pilot_harness_preflight_evidence,
+)
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="ambit-pilot-harness-v01")
+    commands = parser.add_subparsers(dest="command", required=True)
+    preflight = commands.add_parser(
+        "preflight",
+        help="verify one node and seal its immutable preflight evidence",
+    )
+    preflight.add_argument("--deployment-plan", required=True, type=Path)
+    preflight.add_argument("--deployment-plan-sha256", required=True)
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    arguments = _parser().parse_args(argv)
+    if arguments.command != "preflight":
+        return 2
+    try:
+        capture = collect_pilot_harness_linux_preflight(
+            arguments.deployment_plan,
+            arguments.deployment_plan_sha256,
+        )
+        files = materialize_pilot_harness_preflight_evidence(capture)
+    except (PilotHarnessLinuxPreflightError, PilotHarnessPreflightEvidenceStoreError) as exc:
+        print(f"ambit-pilot-harness-v01: {exc}", file=sys.stderr)
+        return 2
+    print(f"node={capture.result.node_name}")
+    print(f"disposition={capture.result.disposition.value}")
+    print(f"evidence={files.preflight}")
+    return (
+        0
+        if capture.result.disposition is PilotHarnessPreflightDisposition.PASS
+        else 1
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
