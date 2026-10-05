@@ -94,6 +94,12 @@ from .json_pilot_harness import (
     decode_pilot_harness_transition,
     encode_pilot_harness_transition,
 )
+from .pilot_harness_journal_store import (
+    PilotHarnessJournalAlreadyExistsError,
+    PilotHarnessJournalStoreError,
+    append_pilot_harness_transition,
+    read_pilot_harness_journal,
+)
 
 __all__ = [
     "ArtifactAlreadyExistsError",
@@ -115,6 +121,8 @@ __all__ = [
     "PilotBarrierRecordMismatchError",
     "PilotBarrierStoreError",
     "PilotHarnessTransitionDecodeError",
+    "PilotHarnessJournalAlreadyExistsError",
+    "PilotHarnessJournalStoreError",
     "PILOT_BARRIER_FILENAMES_V01",
     "SlurmSnapshotDecodeError",
     "SlurmNormalizationDecodeError",
@@ -127,6 +135,7 @@ __all__ = [
     "encode_pilot_barrier_record",
     "decode_pilot_harness_transition",
     "encode_pilot_harness_transition",
+    "append_pilot_harness_transition",
     "encode_job_graph",
     "read_evidence_manifest",
     "read_graph_build_report",
@@ -136,6 +145,7 @@ __all__ = [
     "read_canonical_record_stream",
     "read_process_sensor_stream",
     "read_pilot_barrier_record",
+    "read_pilot_harness_journal",
     "read_calibration_cell",
     "read_calibration_provenance",
     "read_calibration_result",
