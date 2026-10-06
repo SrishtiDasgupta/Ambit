@@ -141,7 +141,12 @@ Implemented and tested:
   exposed a final short-job race: remote observers confirmed the exact placement only
   after Slurm reported `COMPLETED`. Remote placement verification now accepts only
   `RUNNING`, `COMPLETING`, or `COMPLETED`, while the allocated host still requires a
-  live `RUNNING` job and exact `/proc` identity. A fresh distributed run is required.
+  live `RUNNING` job and exact `/proc` identity. Run `007`, Slurm job `14134`, then
+  passed the complete distributed lifecycle: one node completed, 15 reported
+  not-allocated, the exact task output qualified, the collector sealed 14 events with
+  no failures, and all node plus shared evidence was independently preserved. The
+  next milestone is normalization of this real trace into evidence-supported runtime
+  relationships and the first real job graph.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged
   artifacts. A pure preflight evaluator and read-only Linux observer verify root,

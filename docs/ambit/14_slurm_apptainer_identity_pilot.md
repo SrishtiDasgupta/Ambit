@@ -1020,6 +1020,38 @@ accept only `RUNNING`, `COMPLETING`, or `COMPLETED`; pending, failed, cancelled,
 unknown, or identity-conflicting observations remain rejected. A fresh distributed
 run is required before the cluster-wide pilot qualifies.
 
+### 5.28 First successful distributed lifecycle
+
+Run `ambit-identity-pilot-20261006-007`, Slurm job `14134`, passed the complete
+temporary administrator workflow on White Lion. `white-lion-node1` reached sequence
+nine `completed`; the other 15 eligible hosts independently reached sequence two
+`not-allocated`; and the read-only cluster barrier accepted exactly that result.
+`white-lion-node-small` remained excluded by the plan, Ansible limit, and batch
+minimum-CPU constraint.
+
+The allocated-node outcome binds job `14134`, explicit step `14134.0`, and these
+separate evidence packages:
+
+- job verification: `fd734369afbac21b1ecfc79017a917c9f0be064004937198314d5efc7c32af9a`;
+- collector active record: `5e7454128a7d999ad893295f032ac1eaeec7dc3a0bd8a7583ea6254d235ff249`;
+- step verification: `49593f46959397b6c29b548c5220c22fe5c62e5be0074f9d4fb34752d6d010b6`;
+- workload completion: `bcba56a70b6c0fae254c094cec282f3c54c33b25fef75b8ef035733e15d1d0c4`;
+- collector terminal evidence: `12344690ba37570059537897ce1ce00c38de3c05e7d5ae8aa0638102eb066edd`;
+  and
+- final outcome: `d8d64a94694690902dc3973e327bc251a573e50ac64d643b011b32d85cb94712`.
+
+The deterministic task validator passed its schema, values, exact-input, and
+exact-output checks. Accounting verification passed without semantic failures. The
+collector returned zero, sealed 14 process events and 8,554 bytes, and reported no
+terminal qualification failures. The full node evidence was harvested into 16
+individually hashed archives, and the shared run plus final Slurm accounting were
+separately archived, transferred, checksum-verified, and test-read locally.
+
+This closes the distributed collection-lifecycle milestone. It does not yet close the
+scientific identity pilot: the preserved process and platform evidence must now be
+normalized into evidence-supported runtime relationships, unresolved container
+identity must remain explicit, and only then may the job-graph design be revised.
+
 ## 6. Raw evidence to retain
 
 Native evidence is retained before normalization. Exact supported command forms will
@@ -1419,12 +1451,11 @@ this first pilot.
 22. **Completed locally:** compose the full uninterrupted lifecycle command, create
     the write-once final evidence index, append `completed` only after it is durable,
     and expose that path through the administrator harness.
-23. **Allocated-node path completed:** run `006`, job `14133`, reached sequence nine
-    `completed` on `white-lion-node1`. Its cluster barrier exposed the remote-observer
-    race described in Section 5.27: all other nodes confirmed the exact placement only
-    after state became `COMPLETED`. The asymmetric state rule is corrected locally; a
-    fresh run must validate all-node agreement on White Lion.
-24. Use its evidence to decide whether the job graph needs explicit step and cgroup
+23. **Completed and preserved:** run `007`, job `14134`, passed the complete
+    distributed lifecycle with one `completed` and 15 `not-allocated` nodes, clean
+    terminal collection, exact task validation, successful all-node barrier, and
+    verified local archives; see Section 5.28.
+24. **Next:** use its evidence to decide whether the job graph needs explicit step and cgroup
     vertices and which production Slurm lifecycle mechanism is justified.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site

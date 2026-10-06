@@ -67,14 +67,14 @@ other resource dimensions, or agent behavior.
 | Complete functional calibration campaign | Yes | Yes | White Lion node 3 | All 36 cells clean; functional validation only |
 | Phase A screening plan, execution, and analysis | Yes | Yes | Yes | 54 sealed runs; source-bound transition selection |
 | Phase B boundary plan, execution, and analysis | Yes | Yes | Yes | 180 sealed runs; 11/12 settings qualified; 256 KiB/100 ms selected |
-| Slurm integration | Pilot boundary | Full local uninterrupted lifecycle through durable outcome and `completed` | Run 006 reached sequence nine `completed` on its allocated host | Remote completed-state race correction needs a fresh distributed run |
+| Slurm integration | Pilot boundary | Full uninterrupted lifecycle through durable outcome and `completed` | Run 007 passed with one completed and 15 not-allocated nodes | Deterministic distributed lifecycle milestone complete |
 | Pilot collector activation | Yes | Pure coordinator, Linux backend, durable active evidence, UID-scoped release, and strict `/proc`-name to cgroup2-filesystem translation | Run 005 passed activation and job release | Corrected cgroup target verified on White Lion |
 | Pilot explicit-step verification | Yes | Pure evaluator, read-only Linux capture, separate outcome evidence, and continuous release coordinator | Run 005 verified step 14132.0 and released the workload | Release derives from the digest-bound batch plan |
 | Pilot workload completion | Yes | Pure evaluator, bounded immutable `sacct` attempts, native normalization, task validation, manifest-last evidence, and `workload-finished` append | Run 005 completed and validated the deterministic task | Collector remained owned through completion |
 | Pilot collector terminal qualification | Yes | Stable final-stream capture, clean/loss decision, manifest-last success or rejection evidence, and `collector-sealed` append | Run 006 sealed clean terminal evidence | Active-record digest binding verified on White Lion |
 | Pilot lifecycle and final outcome | Yes | One continuous command, exact stage ordering, write-once evidence index, recoverable final append | Run 006 allocated host reached `completed` | `completed` followed durable outcome as designed |
-| Pilot completion barrier | Yes | Read-only all-node Ansible wait and terminal-binding verification | Run 006 correctly refused 15 remote semantic rejections | Remote `COMPLETED` placement race corrected locally; rerun required |
-| Pilot evidence harvest | Yes | Full-state-machine Ansible boundary with outcome and evidence-digest checks | Earlier sequence-two harvest verified on all 17 nodes; completed-run form not yet run | Per-node no-replace archives plus separately preserved shared run and Slurm accounting |
+| Pilot completion barrier | Yes | Read-only all-node Ansible wait and terminal-binding verification | Run 007 passed exactly one completed plus 15 not-allocated nodes | Short-job remote-observer race verified corrected |
+| Pilot evidence harvest | Yes | Full-state-machine Ansible boundary with outcome and evidence-digest checks | Run 007 produced 16 verified local node archives | Shared run and final accounting separately preserved and verified |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
 | Filesystem sensor | Conceptual only | No | No | Scope must follow pilot need |
@@ -268,11 +268,12 @@ attempt, run `003` and job `14130`, exposed a `/proc` cgroup-name versus
 `/sys/fs/cgroup` path defect. Run `005`, job `14132`, validated that correction and
 reached successful task completion plus clean collector shutdown with 14 events. Its
 terminal evaluator then exposed a second fixture-hidden digest defect. Run `006`, job
-`14133`, validated both corrections and reached sequence nine `completed` on its
-allocated node. The distributed barrier then exposed a short-job race: remote nodes
-verified the exact placement only after Slurm state became `COMPLETED`. The verifier
-now distinguishes live-process verification on the allocated host from placement-only
-verification elsewhere. A fresh run ID must validate all-node agreement.
+`14133`, validated both corrections but exposed a short-job race on remote observers.
+Run `007`, job `14134`, then passed the entire distributed lifecycle: node1 completed,
+15 other nodes independently reported not allocated, the deterministic task and
+terminal trace qualified, and every node archive plus shared evidence was preserved.
+The next work is evidence normalization and job-graph construction, not another
+identical lifecycle run.
 
 Produce one real end-to-end run containing:
 
