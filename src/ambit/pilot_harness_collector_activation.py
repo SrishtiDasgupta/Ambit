@@ -40,6 +40,27 @@ class PilotHarnessCollectorActivationError(RuntimeError):
 
 
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+_CGROUP2_FILESYSTEM_ROOT = Path("/sys/fs/cgroup")
+
+
+def pilot_harness_cgroup_filesystem_path(cgroup_name: str) -> str:
+    """Map an absolute unified-cgroup name to its cgroup2 filesystem path."""
+
+    if (
+        not isinstance(cgroup_name, str)
+        or not cgroup_name.startswith("/")
+        or cgroup_name == "/"
+        or "//" in cgroup_name
+    ):
+        raise PilotHarnessCollectorActivationError(
+            "cgroup_name must be a safe absolute unified-cgroup name"
+        )
+    components = cgroup_name.split("/")[1:]
+    if any(component in {"", ".", ".."} for component in components):
+        raise PilotHarnessCollectorActivationError(
+            "cgroup_name must contain only canonical path components"
+        )
+    return str(_CGROUP2_FILESYSTEM_ROOT.joinpath(*components))
 
 
 def _positive(value: object, field: str, maximum: int | None = None) -> None:
@@ -185,7 +206,8 @@ def evaluate_pilot_harness_collector_active(
         == configuration.ring_capacity_bytes
         and context.drain_interval_microseconds
         == configuration.drain_interval_microseconds
-        and context.target_cgroup_path == ready.subject.cgroup_path
+        and context.target_cgroup_path
+        == pilot_harness_cgroup_filesystem_path(ready.subject.cgroup_path)
         and context.target_cgroup_id == ready.subject.cgroup_id
     )
     exact_started = (

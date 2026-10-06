@@ -128,8 +128,11 @@ Implemented and tested:
   that also ran on a compute node without `json-c` installed there. The first pilot
   will pre-start temporary run-bound root harnesses on all eligible nodes; the later
   campaign must replace that mechanism with authenticated persistent or Slurm-integrated
-  lifecycle management. The barrier-controlled pilot lifecycle is now implemented
-  locally and awaits its complete White Lion run.
+  lifecycle management. The first complete-path attempt (`003`, Slurm job `14130`)
+  failed closed after job verification because the coordinator confused the unified
+  cgroup name reported by `/proc` with its path under `/sys/fs/cgroup`. The boundary
+  now converts that value strictly and still verifies the numeric cgroup identity; a
+  fresh White Lion run is required.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged
   artifacts. A pure preflight evaluator and read-only Linux observer verify root,

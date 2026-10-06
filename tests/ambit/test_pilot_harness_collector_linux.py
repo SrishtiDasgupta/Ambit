@@ -10,7 +10,9 @@ from types import SimpleNamespace
 import pytest
 
 from src.ambit.pilot_harness_collector_activation import (
+    PilotHarnessCollectorActivationError,
     PilotHarnessCollectorConfiguration,
+    pilot_harness_cgroup_filesystem_path,
 )
 from src.ambit.pilot_harness_collector_linux import (
     DefaultPilotHarnessCollectorActivationOperations,
@@ -53,6 +55,7 @@ BOOT = "11111111-2222-3333-4444-555555555555"
 JOB_ID = 14132
 UID = 39_200_065
 CGROUP = "/system.slice/slurmstepd.scope/job_14132/step_batch/user/task_0"
+CGROUP_FILESYSTEM = f"/sys/fs/cgroup{CGROUP}"
 CGROUP_ID = 23_001
 COLLECTOR = Path("/opt/ambit/collector")
 BPF = Path("/opt/ambit/process.bpf.o")
@@ -132,7 +135,7 @@ def context() -> ProcessSensorContext:
         262_144,
         100_000,
         CGROUP_ID,
-        CGROUP,
+        CGROUP_FILESYSTEM,
         datetime(2026, 10, 5, 19, tzinfo=timezone.utc),
         100,
     )
@@ -165,7 +168,7 @@ def test_collector_command_is_exact_shell_free_and_targets_verified_job(
         str(COLLECTOR),
         "--bpf-object", str(BPF),
         "--cluster", "white-lion",
-        "--target-cgroup", CGROUP,
+        "--target-cgroup", CGROUP_FILESYSTEM,
         "--scope", "descendants",
         "--ring-capacity-bytes", "262144",
         "--drain-interval-us", "100000",
@@ -175,6 +178,20 @@ def test_collector_command_is_exact_shell_free_and_targets_verified_job(
         "--final-name", "process.jsonl",
     )
     assert all("sh -c" not in value for value in command)
+
+
+def test_proc_cgroup_name_maps_to_the_cgroup2_filesystem_without_ambiguity() -> None:
+    assert pilot_harness_cgroup_filesystem_path(CGROUP) == CGROUP_FILESYSTEM
+    for invalid in (
+        "",
+        "/",
+        "relative/path",
+        "/system.slice/../escape",
+        "/system.slice/./job",
+        "/system.slice/job/",
+    ):
+        with pytest.raises(PilotHarnessCollectorActivationError):
+            pilot_harness_cgroup_filesystem_path(invalid)
 
 
 def test_active_prefix_requires_two_exact_durable_records(tmp_path: Path) -> None:

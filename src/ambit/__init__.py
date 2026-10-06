@@ -178,6 +178,7 @@ from .pilot_harness_collector_activation import (
     PilotHarnessCollectorSession,
     evaluate_pilot_harness_collector_active,
     activate_pilot_harness_collector_and_release_job,
+    pilot_harness_cgroup_filesystem_path,
 )
 from .pilot_harness_collector_linux import (
     DefaultPilotHarnessCollectorActivationOperations,
@@ -564,6 +565,7 @@ __all__ = [
     "PilotHarnessCollectorSession",
     "evaluate_pilot_harness_collector_active",
     "activate_pilot_harness_collector_and_release_job",
+    "pilot_harness_cgroup_filesystem_path",
     "DefaultPilotHarnessCollectorActivationOperations",
     "PilotHarnessCollectorLinuxError",
     "PilotHarnessLinuxCollectorHandle",

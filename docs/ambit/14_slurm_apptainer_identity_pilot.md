@@ -934,6 +934,37 @@ Ansible limit, while the batch script retains `#SBATCH --mincpus=2`. Exact opera
 commands and the no-reuse rule are recorded in
 [`deploy/ansible/README.md`](../../deploy/ansible/README.md).
 
+### 5.24 First uninterrupted-run integration finding
+
+White Lion run `ambit-identity-pilot-20261006-003`, Slurm job `14130`, reached
+`job-verified` on `white-lion-node1` and then failed before job release. The durable
+terminal record reports `collector-activation-or-release-failed`; the retained
+collector diagnostic reports startup status `4`, the collector's metadata failure.
+This is failed integration evidence, not a pilot result, and the run ID must never be
+reused.
+
+The failure exposed a boundary mismatch. Linux reports the unified cgroup *name* in
+`/proc/<pid>/cgroup`, for example:
+
+```text
+/system.slice/slurmstepd.scope/job_14130/step_batch/user/task_0
+```
+
+The collector's metadata and BPF interfaces require the corresponding path in the
+cgroup2 filesystem:
+
+```text
+/sys/fs/cgroup/system.slice/slurmstepd.scope/job_14130/step_batch/user/task_0
+```
+
+The coordinator had passed the first value directly to the collector. The corrected
+boundary keeps the `/proc` value as scheduler/process identity evidence, performs one
+strict canonical conversion for collector input, and then requires the collector's
+numeric cgroup ID to equal the already verified job cgroup ID. Unit tests were changed
+before the implementation and now cover the exact command, active-evidence check,
+durable-store check, public interface, and rejection of ambiguous paths. A new run ID
+is required to validate the correction on White Lion.
+
 ## 6. Raw evidence to retain
 
 Native evidence is retained before normalization. Exact supported command forms will
@@ -1333,10 +1364,10 @@ this first pilot.
 22. **Completed locally:** compose the full uninterrupted lifecycle command, create
     the write-once final evidence index, append `completed` only after it is durable,
     and expose that path through the administrator harness.
-23. **Ready for White Lion execution:** run one complete administrator-coordinated
-    identity calibration on a node with at least two CPUs. The activation lifetime,
-    cluster-wide terminal barrier, completed-outcome verification, and full harvest
-    path are now implemented and syntax-checked.
+23. **First full attempt retained; correction pending rerun:** run `003`, job `14130`,
+    reached verified placement but exposed the cgroup-name/cgroup-filesystem-path
+    mismatch described in Section 5.24. The strict conversion is implemented and
+    locally tested; a fresh run must validate it on White Lion.
 24. Use its evidence to decide whether the job graph needs explicit step and cgroup
     vertices and which production Slurm lifecycle mechanism is justified.
 

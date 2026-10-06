@@ -12,7 +12,10 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .pilot_harness_collector_activation import PilotHarnessCollectorConfiguration
+from .pilot_harness_collector_activation import (
+    PilotHarnessCollectorConfiguration,
+    pilot_harness_cgroup_filesystem_path,
+)
 from .pilot_harness_deployment_plan import (
     PilotHarnessArtifactRole,
     PilotHarnessDeploymentPlan,
@@ -72,7 +75,7 @@ def build_pilot_harness_collector_command(
         "--cluster",
         plan.cluster_name,
         "--target-cgroup",
-        ready.subject.cgroup_path,
+        pilot_harness_cgroup_filesystem_path(ready.subject.cgroup_path),
         "--scope",
         "descendants",
         "--ring-capacity-bytes",

@@ -14,6 +14,7 @@ from typing import Any, Mapping
 
 from ..pilot_harness_collector_activation import (
     PilotHarnessCollectorActiveCapture,
+    pilot_harness_cgroup_filesystem_path,
 )
 from ..pilot_harness_deployment_plan import (
     PilotHarnessArtifactRole,
@@ -159,7 +160,8 @@ def _validate_binding(
         or context.sensor_binary_sha256 != collector_sha256
         or context.scope_type is not ProcessSensorScopeType.CGROUP_V2
         or context.scope_match is not ProcessSensorScopeMatch.TARGET_AND_DESCENDANTS
-        or context.target_cgroup_path != ready.subject.cgroup_path
+        or context.target_cgroup_path
+        != pilot_harness_cgroup_filesystem_path(ready.subject.cgroup_path)
         or context.target_cgroup_id != ready.subject.cgroup_id
         or started.sensor_instance_id != context.sensor_instance_id
         or started.status is not ProcessSensorStatus.STARTED

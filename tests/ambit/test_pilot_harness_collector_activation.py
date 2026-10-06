@@ -17,6 +17,7 @@ from src.ambit.pilot_harness_collector_activation import (
     PilotHarnessCollectorConfiguration,
     activate_pilot_harness_collector_and_release_job,
     evaluate_pilot_harness_collector_active,
+    pilot_harness_cgroup_filesystem_path,
 )
 from src.ambit.pilot_harness_deployment_plan import (
     PilotHarnessArtifactBinding,
@@ -62,6 +63,7 @@ UID = 39_200_065
 JOB_PID = 17_001
 JOB_START = 987_654
 CGROUP = "/system.slice/slurmstepd.scope/job_14131/step_batch/user/task_0"
+CGROUP_FILESYSTEM = f"/sys/fs/cgroup{CGROUP}"
 CGROUP_ID = 20_273
 HARNESS_PID = 9_001
 HARNESS_START = 123_456
@@ -161,7 +163,7 @@ def context() -> ProcessSensorContext:
         ring_buffer_capacity_bytes=262_144,
         drain_interval_microseconds=100_000,
         target_cgroup_id=CGROUP_ID,
-        target_cgroup_path=CGROUP,
+        target_cgroup_path=CGROUP_FILESYSTEM,
         started_at_utc=NOW,
         started_boot_ns=100,
     )
@@ -452,6 +454,7 @@ def test_public_packages_export_the_collector_activation_boundary() -> None:
         "PilotHarnessLinuxCollectorHandle",
         "build_pilot_harness_collector_command",
         "read_pilot_harness_active_prefix",
+        "pilot_harness_cgroup_filesystem_path",
         "PilotHarnessJobReleaseError",
         "build_pilot_harness_job_release",
         "publish_pilot_harness_job_release_as_uid",
