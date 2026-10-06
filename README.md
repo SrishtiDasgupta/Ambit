@@ -136,8 +136,12 @@ Implemented and tested:
   successful task completion and clean collector shutdown with 14 events. Terminal
   qualification then exposed a fixture-hidden digest error: the complete durable
   active-record digest was compared with the raw context-record digest. A shared
-  canonical digest function now fixes that comparison; a fresh White Lion run is
-  required for final sealing and completion.
+  canonical digest function now fixes that comparison. Run `006`, Slurm job `14133`,
+  then reached the final `completed` state on its allocated node. Its all-node barrier
+  exposed a final short-job race: remote observers confirmed the exact placement only
+  after Slurm reported `COMPLETED`. Remote placement verification now accepts only
+  `RUNNING`, `COMPLETING`, or `COMPLETED`, while the allocated host still requires a
+  live `RUNNING` job and exact `/proc` identity. A fresh distributed run is required.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged
   artifacts. A pure preflight evaluator and read-only Linux observer verify root,

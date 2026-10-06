@@ -37,6 +37,9 @@ class PilotHarnessJobVerificationFailure(str, enum.Enum):
     PROCESS_CGROUP_ID_MISMATCH = "process-cgroup-id-mismatch"
 
 
+_REMOTE_PLACEMENT_STATES = frozenset(("RUNNING", "COMPLETING", "COMPLETED"))
+
+
 def _positive(value: object, field: str) -> None:
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
         raise PilotHarnessJobVerificationError(f"{field} must be a positive integer")
@@ -204,7 +207,12 @@ def evaluate_pilot_harness_job(
         failures.append(PilotHarnessJobVerificationFailure.SCHEDULER_UID_MISMATCH)
     if scheduler.node_names != (subject.node_name,):
         failures.append(PilotHarnessJobVerificationFailure.SCHEDULER_NODE_MISMATCH)
-    if "RUNNING" not in scheduler.native_states:
+    scheduler_state_is_usable = (
+        "RUNNING" in scheduler.native_states
+        if allocated_here
+        else bool(_REMOTE_PLACEMENT_STATES.intersection(scheduler.native_states))
+    )
+    if not scheduler_state_is_usable:
         failures.append(
             PilotHarnessJobVerificationFailure.SCHEDULER_JOB_NOT_RUNNING
         )

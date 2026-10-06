@@ -83,7 +83,7 @@ def test_completed_harvest_checks_the_final_outcome_and_every_bound_digest() -> 
     ):
         assert field in text
     for path in (
-        "collector-active/context.jsonl",
+        "collector-active/collector-active.json",
         "step-verification/step-verification-manifest.json",
         "workload-completion/manifest.json",
         "collector-terminal/manifest.json",

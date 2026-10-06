@@ -996,6 +996,30 @@ terminal qualification. The focused and complete local suites pass, but a fresh
 White Lion run is required; run `005` remains rejected evidence and cannot be promoted
 to a clean pilot.
 
+### 5.27 First completed allocated-node lifecycle and remote-observer race
+
+Run `ambit-identity-pilot-20261006-006`, Slurm job `14133`, produced the first full
+allocated-node lifecycle. `white-lion-node1` reached sequence nine `completed` with
+verified job and step identity, successful deterministic workload completion, sealed
+clean collector evidence, and a durable final outcome. This validates the terminal
+active-record digest correction from Section 5.26.
+
+The cluster-wide barrier still rejected the run. All 15 other eligible nodes observed
+the exact cluster, job ID, submitter UID, and allocation to `white-lion-node1`, but
+their `scontrol` queries occurred after the short job had reached `COMPLETED`. The
+job verifier required `RUNNING` on every host, so each remote coordinator recorded
+`job-verification-rejected` with only `scheduler-job-not-running`.
+
+This requirement mixed two different duties. The allocated host must observe
+`RUNNING` because it also verifies the live gate process through `/proc`. A remote
+host only establishes that the exact scheduler record assigns the job elsewhere. Its
+placement conclusion remains valid during the narrow `COMPLETING` and `COMPLETED`
+race states when job, user, cluster, and node identity still agree. Tests now freeze
+that asymmetric rule: the allocated host still requires `RUNNING`; a remote host may
+accept only `RUNNING`, `COMPLETING`, or `COMPLETED`; pending, failed, cancelled,
+unknown, or identity-conflicting observations remain rejected. A fresh distributed
+run is required before the cluster-wide pilot qualifies.
+
 ## 6. Raw evidence to retain
 
 Native evidence is retained before normalization. Exact supported command forms will
@@ -1395,12 +1419,11 @@ this first pilot.
 22. **Completed locally:** compose the full uninterrupted lifecycle command, create
     the write-once final evidence index, append `completed` only after it is durable,
     and expose that path through the administrator harness.
-23. **Full path reached terminal qualification:** run `003` exposed the cgroup-path
-    mismatch; run `004` expired before submission; run `005`, job `14132`, validated
-    that correction and reached clean collector shutdown after successful workload
-    completion. It then exposed the active-record/context-record digest confusion
-    described in Section 5.26. That comparison is corrected locally; a fresh run must
-    validate terminal sealing and finalization on White Lion.
+23. **Allocated-node path completed:** run `006`, job `14133`, reached sequence nine
+    `completed` on `white-lion-node1`. Its cluster barrier exposed the remote-observer
+    race described in Section 5.27: all other nodes confirmed the exact placement only
+    after state became `COMPLETED`. The asymmetric state rule is corrected locally; a
+    fresh run must validate all-node agreement on White Lion.
 24. Use its evidence to decide whether the job graph needs explicit step and cgroup
     vertices and which production Slurm lifecycle mechanism is justified.
 

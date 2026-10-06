@@ -128,6 +128,36 @@ def test_other_eligible_node_exits_only_after_scheduler_confirms_placement() -> 
     assert result.verified_job_uid == SUBMITTER_UID
 
 
+@pytest.mark.parametrize("terminal_state", ("COMPLETING", "COMPLETED"))
+def test_other_node_accepts_verified_placement_after_a_short_job_finishes(
+    terminal_state: str,
+) -> None:
+    result = evaluate(
+        local_node_name=REMOTE_NODE,
+        scheduler_observation=replace(
+            scheduler(), native_states=(terminal_state,)
+        ),
+        process_observation=None,
+    )
+
+    assert result.disposition is PilotHarnessJobDisposition.NOT_ALLOCATED
+    assert result.failures == ()
+    assert result.verified_job_uid == SUBMITTER_UID
+
+
+def test_allocated_node_still_requires_a_running_scheduler_state() -> None:
+    result = evaluate(
+        scheduler_observation=replace(
+            scheduler(), native_states=("COMPLETED",)
+        )
+    )
+
+    assert result.disposition is PilotHarnessJobDisposition.REJECTED
+    assert result.failures == (
+        PilotHarnessJobVerificationFailure.SCHEDULER_JOB_NOT_RUNNING,
+    )
+
+
 @pytest.mark.parametrize(
     ("changed_scheduler", "failure"),
     (

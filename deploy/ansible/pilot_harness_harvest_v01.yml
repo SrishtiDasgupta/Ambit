@@ -14,8 +14,8 @@
       {{ ambit_pilot_evidence_root }}/journal
     ambit_pilot_verification_manifest_path: >-
       {{ ambit_pilot_evidence_root }}/job-verification/job-verification-manifest.json
-    ambit_pilot_collector_context_path: >-
-      {{ ambit_pilot_evidence_root }}/collector-active/context.jsonl
+    ambit_pilot_collector_active_path: >-
+      {{ ambit_pilot_evidence_root }}/collector-active/collector-active.json
     ambit_pilot_step_manifest_path: >-
       {{ ambit_pilot_evidence_root }}/step-verification/step-verification-manifest.json
     ambit_pilot_workload_manifest_path: >-
@@ -151,7 +151,7 @@
         follow: false
         checksum_algorithm: sha256
       loop:
-        - { name: collector_context_sha256, path: "{{ ambit_pilot_collector_context_path }}" }
+        - { name: collector_context_sha256, path: "{{ ambit_pilot_collector_active_path }}" }
         - { name: step_verification_sha256, path: "{{ ambit_pilot_step_manifest_path }}" }
         - { name: workload_completion_sha256, path: "{{ ambit_pilot_workload_manifest_path }}" }
         - { name: collector_terminal_sha256, path: "{{ ambit_pilot_terminal_manifest_path }}" }
