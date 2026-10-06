@@ -141,11 +141,16 @@ Implemented and tested:
   exposed a final short-job race: remote observers confirmed the exact placement only
   after Slurm reported `COMPLETED`. Remote placement verification now accepts only
   `RUNNING`, `COMPLETING`, or `COMPLETED`, while the allocated host still requires a
-  live `RUNNING` job and exact `/proc` identity. Run `007`, Slurm job `14134`, then
-  passed the complete distributed lifecycle: one node completed, 15 reported
-  not-allocated, the exact task output qualified, the collector sealed 14 events with
-  no failures, and all node plus shared evidence was independently preserved. The
-  next milestone is normalization of this real trace into evidence-supported runtime
+  live `RUNNING` job and exact `/proc` identity. Run `007`, Slurm job `14134`, passed
+  the complete distributed lifecycle but exposed a measurement gap: its collector
+  targeted the batch-step cgroup and therefore did not observe the sibling workload
+  step. Corrected run `008`, job `14135`, targeted the common Slurm job cgroup and
+  sealed 126 loss-free events. It directly observed `srun` in the verified batch
+  cgroup and the pilot gate, Apptainer runtime, and worker in the verified explicit
+  step. It also observed Slurm helper activity in two other descendant cgroups, which
+  must be classified as platform or unresolved activity rather than attributed to
+  the workload. All node and shared evidence was independently preserved. The next
+  milestone is normalization of this trace into evidence-supported runtime
   relationships and the first real job graph.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged

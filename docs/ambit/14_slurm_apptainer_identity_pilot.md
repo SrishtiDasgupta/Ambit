@@ -1103,6 +1103,53 @@ must validate the corrected scope on White Lion. Success requires direct process
 events from both cgroup branches, including the Apptainer and worker execution path;
 otherwise the scientific identity pilot remains open.
 
+### 5.30 Corrected workload-scope pilot result
+
+Run `ambit-identity-pilot-20261006-008`, Slurm job `14135`, validated the corrected
+scope on White Lion. All 16 eligible coordinators passed the distributed barrier:
+`white-lion-node1` completed and the other 15 nodes terminated as `not-allocated`.
+The final allocated-node outcome has SHA-256
+`06c8e918517fbce3e6a4e83cc5c3d6f91910d546a84a3a11805a79afdbfc845a`
+and binds explicit step `14135.0`.
+
+The collector targeted the common job cgroup at
+`/sys/fs/cgroup/system.slice/slurmstepd.scope/job_14135`, numeric ID `23321`.
+Independent identity evidence placed the batch gate in cgroup ID `23531` and the
+explicit workload-step gate in cgroup ID `23741`. The terminal stream sealed 126
+events and 64,070 bytes with return code zero, no qualification failures, and stream
+SHA-256 `16c6f2ac37883a132bc0cf33eb54959b8238cd519e6f0ce86ce5b0d73859e5f0`.
+
+The trace now directly contains both required branches. The batch cgroup contributes
+the `/usr/bin/srun` execution. The independently verified explicit-step cgroup
+contributes executions of the pilot gate, `/usr/bin/apptainer`, Apptainer `starter`,
+`squashfuse_ll`, and `/opt/ambit/bin/pilot-csv-summary`. This closes the specific
+run-007 coverage gap: the worker and container runtime are observed by the process
+sensor inside the exact verified workload-step cgroup.
+
+Two additional descendant cgroup IDs, `23447` and `23657`, contain only Slurm helper
+activity (`slurmstepd`, `acctg`, and `acctg_prof`) in this trace. Their inclusion is
+expected when measuring the common job hierarchy, but their meaning must not be
+silently assigned to the agent or task. The normalizer must preserve their observed
+identity, classify them as platform activity only when evidence supports that
+classification, and otherwise leave them unresolved. This is the first concrete
+example of why raw event counts cannot serve directly as authority or overreach
+metrics.
+
+The task validator passed schema, value, exact-input, and exact-output checks. Final
+Slurm accounting verified job `14135` and step `14135.0`. The allocated-node archive
+has SHA-256 `0d28b15b316c80d8ac76c3e76c4b6f6edb8b85a185a2f429ee35c2ed35edce86`.
+The independently preserved shared-run archive has SHA-256
+`9562aa5b0b69b3fb963ddcf07a03eedd019d2e2adb533f8fbdf7fac22753c554`;
+its final-accounting JSON has SHA-256
+`7db1b104f49fa5c92793608c33fed6b02662f57ab3d144271c78b42a840ab8f1`.
+Both node and shared evidence were transferred to local private storage and verified
+for checksum and archive readability. The source commit recorded with the shared
+evidence is `3de33721758e2c3f83a8e7d556db830db0305186`.
+
+The next step is no longer another lifecycle rerun. It is a test-first normalizer for
+this preserved evidence that separates verified workload, scheduler/platform, and
+unresolved process relationships before constructing the first real AMBIT job graph.
+
 ## 6. Raw evidence to retain
 
 Native evidence is retained before normalization. Exact supported command forms will

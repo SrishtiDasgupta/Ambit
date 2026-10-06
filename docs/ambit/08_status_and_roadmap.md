@@ -231,9 +231,13 @@ production CLI now invokes this complete local composition.
 The first complete lifecycle run (`007`, job `14134`) exposed why the common scope is
 necessary: Slurm placed the batch gate under `step_batch/user/task_0` and the
 Apptainer step under the sibling `step_0/user/task_0`. Its 14-event trace therefore
-covers the `srun` launcher branch but not the container worker. The correction is
-implemented and locally tested. The immediate next milestone is one fresh White Lion
-run proving events from both step branches before any real job graph is constructed.
+covers the `srun` launcher branch but not the container worker. Corrected run `008`,
+job `14135`, targets the common job cgroup and seals 126 loss-free events. It directly
+observes `srun` in the verified batch cgroup and the gate, Apptainer runtime, and
+worker executable in the independently verified explicit-step cgroup. It also
+captures Slurm accounting helpers in two other descendant cgroups. The immediate next
+milestone is therefore a test-first normalizer that separates verified workload,
+platform, and unresolved activity before constructing the first real job graph.
 
 The pure explicit-step evaluator, read-only Linux observer, and immutable evidence
 boundary are now implemented. They compare `step-ready` with the exact native step,
