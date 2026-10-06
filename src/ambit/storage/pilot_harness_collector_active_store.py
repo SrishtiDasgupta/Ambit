@@ -124,6 +124,16 @@ def _active_bytes(capture: PilotHarnessCollectorActiveCapture) -> bytes:
     )
 
 
+def pilot_harness_collector_active_sha256(
+    capture: PilotHarnessCollectorActiveCapture,
+) -> str:
+    """Return the digest used to bind the complete durable active record."""
+
+    if not isinstance(capture, PilotHarnessCollectorActiveCapture):
+        raise TypeError("capture must be a PilotHarnessCollectorActiveCapture")
+    return hashlib.sha256(_active_bytes(capture)).hexdigest()
+
+
 def _validate_binding(
     plan: PilotHarnessDeploymentPlan,
     ready: PilotBarrierRecord,
@@ -380,7 +390,7 @@ def verify_pilot_harness_collector_active(
         raise PilotHarnessCollectorActiveStoreError(
             "collector-active evidence is invalid"
         ) from exc
-    durable = hashlib.sha256(payloads[_ACTIVE]).hexdigest()
+    durable = pilot_harness_collector_active_sha256(capture)
     return VerifiedPilotHarnessCollectorActive(
         capture,
         durable,

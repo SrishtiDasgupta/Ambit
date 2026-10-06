@@ -131,8 +131,13 @@ Implemented and tested:
   lifecycle management. The first complete-path attempt (`003`, Slurm job `14130`)
   failed closed after job verification because the coordinator confused the unified
   cgroup name reported by `/proc` with its path under `/sys/fs/cgroup`. The boundary
-  now converts that value strictly and still verifies the numeric cgroup identity; a
-  fresh White Lion run is required.
+  now converts that value strictly and still verifies the numeric cgroup identity.
+  Run `005`, Slurm job `14132`, validated this correction and advanced through
+  successful task completion and clean collector shutdown with 14 events. Terminal
+  qualification then exposed a fixture-hidden digest error: the complete durable
+  active-record digest was compared with the raw context-record digest. A shared
+  canonical digest function now fixes that comparison; a fresh White Lion run is
+  required for final sealing and completion.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged
   artifacts. A pure preflight evaluator and read-only Linux observer verify root,

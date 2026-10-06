@@ -23,6 +23,9 @@ from .storage.jsonl_process_sensor_records import (
     encode_process_sensor_record,
     validate_process_sensor_stream,
 )
+from .storage.pilot_harness_collector_active_store import (
+    pilot_harness_collector_active_sha256,
+)
 
 
 class PilotHarnessCollectorTerminalDisposition(str, enum.Enum):
@@ -93,7 +96,7 @@ def evaluate_pilot_harness_collector_terminal(
         or active.node_name != workload_finished.node_name
         or workload_finished.verified_job_uid != plan.expected_submitter_uid
         or workload_finished.collector_context_sha256
-        != hashlib.sha256(active.context_record_bytes).hexdigest()
+        != pilot_harness_collector_active_sha256(active)
         or workload_finished.workload_completion_sha256 is None
     ):
         failures.append(PilotHarnessCollectorTerminalFailure.IDENTITY_MISMATCH)

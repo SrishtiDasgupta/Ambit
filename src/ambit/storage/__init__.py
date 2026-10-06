@@ -156,6 +156,7 @@ from .pilot_harness_collector_active_store import (
     PilotHarnessCollectorActiveFiles,
     PilotHarnessCollectorActiveStoreError,
     VerifiedPilotHarnessCollectorActive,
+    pilot_harness_collector_active_sha256,
     materialize_pilot_harness_collector_active,
     verify_pilot_harness_collector_active,
 )
@@ -285,6 +286,7 @@ __all__ = [
     "PilotHarnessCollectorActiveFiles",
     "PilotHarnessCollectorActiveStoreError",
     "VerifiedPilotHarnessCollectorActive",
+    "pilot_harness_collector_active_sha256",
     "materialize_pilot_harness_collector_active",
     "verify_pilot_harness_collector_active",
     "PilotHarnessStepVerificationEvidenceAlreadyExistsError",

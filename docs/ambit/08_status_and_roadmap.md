@@ -67,11 +67,11 @@ other resource dimensions, or agent behavior.
 | Complete functional calibration campaign | Yes | Yes | White Lion node 3 | All 36 cells clean; functional validation only |
 | Phase A screening plan, execution, and analysis | Yes | Yes | Yes | 54 sealed runs; source-bound transition selection |
 | Phase B boundary plan, execution, and analysis | Yes | Yes | Yes | 180 sealed runs; 11/12 settings qualified; 256 KiB/100 ms selected |
-| Slurm integration | Pilot boundary | Full local uninterrupted lifecycle through durable outcome and `completed` | Run 003 verified job 14130 placement, then failed explicitly at collector metadata startup | Cgroup path correction needs a fresh White Lion run |
-| Pilot collector activation | Yes | Pure coordinator, Linux backend, durable active evidence, UID-scoped release, and strict `/proc`-name to cgroup2-filesystem translation | Run 003 exposed the path mismatch before release | Corrected locally; live handle is returned and never orphaned |
-| Pilot explicit-step verification | Yes | Pure evaluator, read-only Linux capture, separate outcome evidence, and continuous release coordinator | Not yet run on White Lion | Release is derived from the digest-bound batch plan; the lifecycle retains the collector for completion and sealing |
-| Pilot workload completion | Yes | Pure evaluator, bounded immutable `sacct` attempts, native normalization, task validation, manifest-last evidence, and `workload-finished` append | Not yet run on White Lion | Collector remains owned for terminal qualification |
-| Pilot collector terminal qualification | Yes | Stable final-stream capture, clean/loss decision, manifest-last success or rejection evidence, and `collector-sealed` append | Not yet run on White Lion | Awaiting full-path run |
+| Slurm integration | Pilot boundary | Full local uninterrupted lifecycle through durable outcome and `completed` | Run 005 reached successful workload completion and terminal collector evaluation | Terminal digest correction needs a fresh White Lion run |
+| Pilot collector activation | Yes | Pure coordinator, Linux backend, durable active evidence, UID-scoped release, and strict `/proc`-name to cgroup2-filesystem translation | Run 005 passed activation and job release | Corrected cgroup target verified on White Lion |
+| Pilot explicit-step verification | Yes | Pure evaluator, read-only Linux capture, separate outcome evidence, and continuous release coordinator | Run 005 verified step 14132.0 and released the workload | Release derives from the digest-bound batch plan |
+| Pilot workload completion | Yes | Pure evaluator, bounded immutable `sacct` attempts, native normalization, task validation, manifest-last evidence, and `workload-finished` append | Run 005 completed and validated the deterministic task | Collector remained owned through completion |
+| Pilot collector terminal qualification | Yes | Stable final-stream capture, clean/loss decision, manifest-last success or rejection evidence, and `collector-sealed` append | Run 005 stopped cleanly with 14 events but exposed a digest-comparison defect | Corrected locally; awaiting rerun |
 | Pilot lifecycle and final outcome | Yes | One continuous command, exact stage ordering, write-once evidence index, recoverable final append | Not yet run on White Lion | `completed` follows durable outcome only |
 | Pilot completion barrier | Yes | Read-only all-node Ansible wait and terminal-binding verification | Correctly rejected run 003 because its allocated coordinator failed | Requires one `completed` and every other selected node `not-allocated` |
 | Pilot evidence harvest | Yes | Full-state-machine Ansible boundary with outcome and evidence-digest checks | Earlier sequence-two harvest verified on all 17 nodes; completed-run form not yet run | Per-node no-replace archives plus separately preserved shared run and Slurm accounting |
@@ -264,10 +264,12 @@ The deterministic worker, independent validator, digest-pinned SIF definition, a
 strict Linux worker-preparation script are implemented. The corrected exact SIF was
 built and functionally qualified on White Lion in Slurm job `14124`. The first
 barrier and job identity were verified in job `14128`. The first uninterrupted
-attempt, run `003` and job `14130`, verified placement but failed closed before
-release because the collector received a `/proc` cgroup name instead of its
-`/sys/fs/cgroup` filesystem path. That integration defect is corrected and locally
-tested. A fresh run ID must now exercise the corrected path.
+attempt, run `003` and job `14130`, exposed a `/proc` cgroup-name versus
+`/sys/fs/cgroup` path defect. Run `005`, job `14132`, validated that correction and
+reached successful task completion plus clean collector shutdown with 14 events. Its
+terminal evaluator then exposed a second fixture-hidden defect: it compared the
+durable active-record digest with the raw context-record digest. That comparison is
+corrected locally. A fresh run ID must now validate terminal sealing and finalization.
 
 Produce one real end-to-end run containing:
 

@@ -463,6 +463,7 @@ def test_public_packages_export_the_collector_activation_boundary() -> None:
         "PilotHarnessCollectorActiveFiles",
         "PilotHarnessCollectorActiveStoreError",
         "VerifiedPilotHarnessCollectorActive",
+        "pilot_harness_collector_active_sha256",
         "materialize_pilot_harness_collector_active",
         "verify_pilot_harness_collector_active",
     }

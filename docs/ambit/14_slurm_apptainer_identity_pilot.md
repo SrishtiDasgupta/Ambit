@@ -965,6 +965,37 @@ before the implementation and now cover the exact command, active-evidence check
 durable-store check, public interface, and rejection of ambiguous paths. A new run ID
 is required to validate the correction on White Lion.
 
+### 5.25 Manual readiness-timeout finding
+
+Run `ambit-identity-pilot-20261006-004` did not exercise the corrected collector.
+Its coordinators reached their declared five-minute `job-ready` timeout at 13:11 UTC,
+while Slurm job `14131` did not start until 13:55 UTC. The batch gate therefore timed
+out unreleased with exit `70:0`. This is an operator-coordination timeout, not sensor
+or workload evidence. The run is retained and must not be reused. For the next manual
+pilot only, the readiness window was increased to 1,800 seconds and the Ansible async
+lifetime to 3,600 seconds; neither value changes the measured workload or collector
+profile.
+
+### 5.26 First execution through terminal qualification
+
+Run `ambit-identity-pilot-20261006-005`, Slurm job `14132`, passed the corrected
+collector startup and advanced through verified job identity, collector activation,
+job release, explicit step `14132.0`, workload release, successful task completion,
+and `workload-finished`. The collector stopped with return code zero and retained 14
+events without a transport-failure diagnosis. This validates the cgroup-filesystem
+path correction from Section 5.24.
+
+Terminal qualification nevertheless rejected the trace as `identity-mismatch`. The
+real evidence exposed a second test-fixture defect: `collector_context_sha256` binds
+the complete canonical `collector-active.json` record, but the terminal evaluator
+compared it with the digest of only `context.jsonl`. Synthetic terminal fixtures had
+used that same incorrect shortcut and therefore concealed the disagreement. Tests
+were corrected first to use the actual durable active-record digest. One shared
+digest function now defines that binding for active-evidence verification and
+terminal qualification. The focused and complete local suites pass, but a fresh
+White Lion run is required; run `005` remains rejected evidence and cannot be promoted
+to a clean pilot.
+
 ## 6. Raw evidence to retain
 
 Native evidence is retained before normalization. Exact supported command forms will
@@ -1364,10 +1395,12 @@ this first pilot.
 22. **Completed locally:** compose the full uninterrupted lifecycle command, create
     the write-once final evidence index, append `completed` only after it is durable,
     and expose that path through the administrator harness.
-23. **First full attempt retained; correction pending rerun:** run `003`, job `14130`,
-    reached verified placement but exposed the cgroup-name/cgroup-filesystem-path
-    mismatch described in Section 5.24. The strict conversion is implemented and
-    locally tested; a fresh run must validate it on White Lion.
+23. **Full path reached terminal qualification:** run `003` exposed the cgroup-path
+    mismatch; run `004` expired before submission; run `005`, job `14132`, validated
+    that correction and reached clean collector shutdown after successful workload
+    completion. It then exposed the active-record/context-record digest confusion
+    described in Section 5.26. That comparison is corrected locally; a fresh run must
+    validate terminal sealing and finalization on White Lion.
 24. Use its evidence to decide whether the job graph needs explicit step and cgroup
     vertices and which production Slurm lifecycle mechanism is justified.
 

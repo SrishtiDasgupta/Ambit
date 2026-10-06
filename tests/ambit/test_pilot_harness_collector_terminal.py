@@ -55,6 +55,9 @@ from src.ambit.storage.pilot_harness_collector_terminal_evidence_store import (
     materialize_pilot_harness_collector_terminal_evidence,
     verify_pilot_harness_collector_terminal_evidence,
 )
+from src.ambit.storage.pilot_harness_collector_active_store import (
+    pilot_harness_collector_active_sha256,
+)
 
 
 RUN = "pilot-terminal-001"
@@ -158,6 +161,7 @@ def active(tmp_path: Path, deployment: PilotHarnessDeploymentPlan):
 
 
 def finished(deployment: PilotHarnessDeploymentPlan) -> PilotHarnessTransition:
+    collector_active = active(deployment.evidence_root.parent, deployment)
     return PilotHarnessTransition(
         RUN,
         NONCE,
@@ -173,9 +177,9 @@ def finished(deployment: PilotHarnessDeploymentPlan) -> PilotHarnessTransition:
         job_id=JOB,
         step_id=STEP,
         verified_job_uid=UID,
-        collector_context_sha256=hashlib.sha256(
-            encode_process_sensor_record(context())
-        ).hexdigest(),
+        collector_context_sha256=pilot_harness_collector_active_sha256(
+            collector_active
+        ),
         job_verification_sha256="2" * 64,
         step_verification_sha256="3" * 64,
         workload_completion_sha256="4" * 64,
@@ -504,6 +508,9 @@ def seed_finished_journal(
 ) -> PilotHarnessTransition:
     journal = deployment.evidence_root / "journal"
     journal.mkdir(mode=0o700, parents=True)
+    active_digest = pilot_harness_collector_active_sha256(
+        active(deployment.evidence_root.parent, deployment)
+    )
     records: list[PilotHarnessTransition] = []
     for phase in (
         PilotHarnessPhase.STARTED,
@@ -545,9 +552,7 @@ def seed_finished_journal(
             if phase
             in (PilotHarnessPhase.JOB_RELEASED, PilotHarnessPhase.WORKLOAD_RELEASED)
             else None,
-            collector_context_sha256=hashlib.sha256(
-                encode_process_sensor_record(context())
-            ).hexdigest()
+            collector_context_sha256=active_digest
             if phase
             in (
                 PilotHarnessPhase.COLLECTOR_ACTIVE,
