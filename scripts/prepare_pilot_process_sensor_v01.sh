@@ -83,7 +83,6 @@ clang \
 read -r -a LIBBPF_FLAGS <<<"$(pkg-config --cflags --libs libbpf)"
 cc \
     -std=c11 \
-    -O2 \
     -Wall \
     -Wextra \
     -Werror \

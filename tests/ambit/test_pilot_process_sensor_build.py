@@ -33,6 +33,7 @@ def test_build_compiles_the_exact_sensor_sources_with_strict_flags() -> None:
     assert "-target" in text
     assert "bpf" in text
     assert "-D__TARGET_ARCH_x86" in text
+    assert text.count("    -O2 \\\n") == 1
     assert "-Wall" in text
     assert "-Wextra" in text
     assert "-Werror" in text
