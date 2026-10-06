@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -11,10 +12,22 @@ from src.ambit.pilot_harness_job_coordinator import (
 from src.ambit.schemas.pilot_harness import PilotHarnessPhase
 
 
+def test_coordinate_help_describes_pre_submission_wait_and_full_lifecycle(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit) as stopped:
+        pilot_harness_cli.main(("coordinate-job", "--help"))
+
+    assert stopped.value.code == 0
+    output = capsys.readouterr().out
+    assert "wait for and coordinate one pilot job through durable completion" in output
+    assert "already-submitted" not in output
+
+
 @pytest.mark.parametrize(
     ("phase", "expected_status"),
     (
-        (PilotHarnessPhase.JOB_VERIFIED, 0),
+        (PilotHarnessPhase.COMPLETED, 0),
         (PilotHarnessPhase.NOT_ALLOCATED, 0),
         (PilotHarnessPhase.FAILED, 1),
         (PilotHarnessPhase.TIMED_OUT, 1),
@@ -28,7 +41,7 @@ def test_coordinate_job_loads_the_bound_plan_and_reports_terminal_phase(
 ) -> None:
     plan_path = Path("/var/lib/ambit/run/deployment-plan.json")
     expected_digest = "a" * 64
-    sentinel = object()
+    sentinel = SimpleNamespace(evidence_root=Path("/var/lib/ambit/evidence/run-1"))
     loaded: list[tuple[Path, str]] = []
     coordinated: list[object] = []
 
@@ -36,12 +49,12 @@ def test_coordinate_job_loads_the_bound_plan_and_reports_terminal_phase(
         loaded.append((path, digest))
         return sentinel
 
-    def coordinate(plan: object) -> PilotHarnessPhase:
+    def coordinate(plan: object, configuration: object) -> object:
         coordinated.append(plan)
-        return phase
+        return type("Result", (), {"phase": phase})()
 
     monkeypatch.setattr(pilot_harness_cli, "load_trusted_pilot_harness_deployment_plan", load)
-    monkeypatch.setattr(pilot_harness_cli, "run_pilot_harness_job_verification", coordinate)
+    monkeypatch.setattr(pilot_harness_cli, "run_pilot_harness_lifecycle", coordinate)
 
     status = pilot_harness_cli.main(
         (
@@ -73,8 +86,8 @@ def test_coordinate_job_reports_bootstrap_failure_without_running(
     )
     monkeypatch.setattr(
         pilot_harness_cli,
-        "run_pilot_harness_job_verification",
-        lambda _plan: pytest.fail("coordinator must not run"),
+        "run_pilot_harness_lifecycle",
+        lambda _plan, _configuration: pytest.fail("coordinator must not run"),
     )
 
     status = pilot_harness_cli.main(

@@ -47,22 +47,48 @@ def test_harvest_freezes_the_complete_external_boundary_before_writes() -> None:
         assert binding in text
 
 
-def test_harvest_requires_sealed_terminal_identity_evidence() -> None:
+def test_harvest_selects_the_last_journal_record_and_accepts_only_terminal_states() -> None:
     text = playbook_text()
 
-    assert "000002-*.json" in text
-    assert "ambit_pilot_terminal_files.matched == 1" in text
+    assert 'patterns: "[0-9][0-9][0-9][0-9][0-9][0-9]-*.json"' in text
+    assert "ambit_pilot_journal_files.files | sort(attribute='path') | last" in text
+    assert "ambit_pilot_journal_files.matched >= 2" in text
     for assertion in (
         "ambit_pilot_terminal_record.run_id == ambit_pilot_run_id",
         "ambit_pilot_terminal_record.plan_sha256 == ambit_pilot_deployment_plan_sha256",
         "ambit_pilot_terminal_record.node_name == inventory_hostname",
         "ambit_pilot_terminal_record.job_id | int == ambit_pilot_job_id | int",
-        "ambit_pilot_terminal_record.phase in ['job-verified', 'not-allocated']",
+        "ambit_pilot_terminal_record.phase in ['completed', 'not-allocated', 'failed', 'timed-out']",
         "ambit_pilot_terminal_record.job_verification_sha256 is match('^[0-9a-f]{64}$')",
     ):
         assert assertion in text
     assert "job-verification-manifest.json" in text
     assert "ambit_pilot_observed_verification_manifest.stat.checksum == ambit_pilot_terminal_record.job_verification_sha256" in text
+
+
+def test_completed_harvest_checks_the_final_outcome_and_every_bound_digest() -> None:
+    text = playbook_text()
+
+    assert "ambit_pilot_terminal_record.sequence_number == 9" in text
+    assert "run-outcome.json" in text
+    assert "ambit_pilot_run_outcome.run_id == ambit_pilot_run_id" in text
+    assert "ambit_pilot_run_outcome.job_id | int == ambit_pilot_job_id | int" in text
+    for field in (
+        "job_verification_sha256",
+        "collector_context_sha256",
+        "step_verification_sha256",
+        "workload_completion_sha256",
+        "collector_terminal_sha256",
+        "run_outcome_sha256",
+    ):
+        assert field in text
+    for path in (
+        "collector-active/context.jsonl",
+        "step-verification/step-verification-manifest.json",
+        "workload-completion/manifest.json",
+        "collector-terminal/manifest.json",
+    ):
+        assert path in text
 
 
 def test_harvest_never_mutates_source_and_refuses_archive_reuse() -> None:
@@ -76,7 +102,7 @@ def test_harvest_never_mutates_source_and_refuses_archive_reuse() -> None:
     assert 'mode: "0700"' in text
     assert 'mode: "0400"' in text
     assert "checksum_algorithm: sha256" in text
-    assert "ambit-pilot-harvest/v0.1" in text
+    assert "ambit-pilot-harvest/v0.2" in text
     for forbidden in (
         "ansible.builtin.shell",
         "state: absent",

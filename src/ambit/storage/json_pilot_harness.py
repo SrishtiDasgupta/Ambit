@@ -20,6 +20,7 @@ class PilotHarnessTransitionDecodeError(ValueError):
 _FIELDS = {
     "boot_id",
     "collector_context_sha256",
+    "collector_terminal_sha256",
     "created_at_utc",
     "failure_code",
     "failure_evidence_sha256",
@@ -34,10 +35,13 @@ _FIELDS = {
     "process_start_ticks",
     "publication_fs_uid",
     "run_id",
+    "run_outcome_sha256",
     "schema_version",
     "sequence_number",
     "step_id",
+    "step_verification_sha256",
     "verified_job_uid",
+    "workload_completion_sha256",
 }
 
 
@@ -49,6 +53,7 @@ def _data(value: PilotHarnessTransition) -> dict[str, object]:
     return {
         "boot_id": value.boot_id,
         "collector_context_sha256": value.collector_context_sha256,
+        "collector_terminal_sha256": value.collector_terminal_sha256,
         "created_at_utc": _timestamp(value.created_at_utc),
         "failure_code": value.failure_code,
         "failure_evidence_sha256": value.failure_evidence_sha256,
@@ -63,10 +68,13 @@ def _data(value: PilotHarnessTransition) -> dict[str, object]:
         "process_start_ticks": value.process_start_ticks,
         "publication_fs_uid": value.publication_fs_uid,
         "run_id": value.run_id,
+        "run_outcome_sha256": value.run_outcome_sha256,
         "schema_version": value.schema_version,
         "sequence_number": value.sequence_number,
         "step_id": value.step_id,
+        "step_verification_sha256": value.step_verification_sha256,
         "verified_job_uid": value.verified_job_uid,
+        "workload_completion_sha256": value.workload_completion_sha256,
     }
 
 
@@ -109,6 +117,7 @@ def decode_pilot_harness_transition(payload: bytes) -> PilotHarnessTransition:
     try:
         record = PilotHarnessTransition(
             run_id=item["run_id"],
+            run_outcome_sha256=item["run_outcome_sha256"],
             nonce=item["nonce"],
             plan_sha256=item["plan_sha256"],
             sequence_number=item["sequence_number"],
@@ -122,9 +131,12 @@ def decode_pilot_harness_transition(payload: bytes) -> PilotHarnessTransition:
             job_id=item["job_id"],
             job_verification_sha256=item["job_verification_sha256"],
             step_id=item["step_id"],
+            step_verification_sha256=item["step_verification_sha256"],
+            workload_completion_sha256=item["workload_completion_sha256"],
             verified_job_uid=item["verified_job_uid"],
             publication_fs_uid=item["publication_fs_uid"],
             collector_context_sha256=item["collector_context_sha256"],
+            collector_terminal_sha256=item["collector_terminal_sha256"],
             failure_code=item["failure_code"],
             failure_evidence_sha256=item["failure_evidence_sha256"],
             schema_version=item["schema_version"],

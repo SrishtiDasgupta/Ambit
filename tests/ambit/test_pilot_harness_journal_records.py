@@ -24,6 +24,10 @@ PLAN = "b" * 64
 BOOT = "11111111-2222-3333-4444-555555555555"
 CONTEXT = "c" * 64
 JOB_EVIDENCE = "d" * 64
+STEP_EVIDENCE = "e" * 64
+WORKLOAD_EVIDENCE = "1" * 64
+COLLECTOR_TERMINAL_EVIDENCE = "2" * 64
+RUN_OUTCOME = "3" * 64
 
 
 def transition(
@@ -70,20 +74,67 @@ def transition(
             PilotHarnessPhase.WORKLOAD_RELEASED,
         )
         else None,
-        collector_context_sha256=CONTEXT
-        if phase in (
+        collector_context_sha256=(
+            previous.collector_context_sha256
+            if phase in (PilotHarnessPhase.FAILED, PilotHarnessPhase.TIMED_OUT)
+            and previous is not None
+            else CONTEXT
+            if phase in (
             PilotHarnessPhase.COLLECTOR_ACTIVE,
             PilotHarnessPhase.JOB_RELEASED,
+            PilotHarnessPhase.STEP_VERIFIED,
+            PilotHarnessPhase.WORKLOAD_RELEASED,
+            PilotHarnessPhase.WORKLOAD_FINISHED,
             PilotHarnessPhase.COLLECTOR_SEALED,
             PilotHarnessPhase.COMPLETED,
-        )
-        else None,
+            )
+            else None
+        ),
         job_verification_sha256=(
             previous.job_verification_sha256
             if phase in (PilotHarnessPhase.FAILED, PilotHarnessPhase.TIMED_OUT)
             and previous is not None
             else JOB_EVIDENCE
             if phase is not PilotHarnessPhase.STARTED
+            else None
+        ),
+        step_verification_sha256=(
+            previous.step_verification_sha256
+            if phase in (PilotHarnessPhase.FAILED, PilotHarnessPhase.TIMED_OUT)
+            and previous is not None
+            else STEP_EVIDENCE
+            if step_phase
+            else None
+        ),
+        workload_completion_sha256=(
+            previous.workload_completion_sha256
+            if phase in (PilotHarnessPhase.FAILED, PilotHarnessPhase.TIMED_OUT)
+            and previous is not None
+            else WORKLOAD_EVIDENCE
+            if phase in (
+                PilotHarnessPhase.WORKLOAD_FINISHED,
+                PilotHarnessPhase.COLLECTOR_SEALED,
+                PilotHarnessPhase.COMPLETED,
+            )
+            else None
+        ),
+        collector_terminal_sha256=(
+            previous.collector_terminal_sha256
+            if phase in (PilotHarnessPhase.FAILED, PilotHarnessPhase.TIMED_OUT)
+            and previous is not None
+            else COLLECTOR_TERMINAL_EVIDENCE
+            if phase in (
+                PilotHarnessPhase.COLLECTOR_SEALED,
+                PilotHarnessPhase.COMPLETED,
+            )
+            else None
+        ),
+        run_outcome_sha256=(
+            previous.run_outcome_sha256
+            if phase in (PilotHarnessPhase.FAILED, PilotHarnessPhase.TIMED_OUT)
+            and previous is not None
+            else RUN_OUTCOME
+            if phase is PilotHarnessPhase.COMPLETED
             else None
         ),
         failure_code=(
@@ -140,6 +191,14 @@ def test_transition_shape_requires_phase_specific_identity_and_evidence() -> Non
         (job_released, {"publication_fs_uid": 39200066}),
         (job_released, {"collector_context_sha256": None}),
         (records[4], {"step_id": None}),
+        (records[4], {"step_verification_sha256": None}),
+        (records[4], {"collector_context_sha256": None}),
+        (records[6], {"workload_completion_sha256": None}),
+        (records[5], {"workload_completion_sha256": WORKLOAD_EVIDENCE}),
+        (records[7], {"collector_terminal_sha256": None}),
+        (records[6], {"collector_terminal_sha256": COLLECTOR_TERMINAL_EVIDENCE}),
+        (records[-1], {"run_outcome_sha256": None}),
+        (records[-2], {"run_outcome_sha256": RUN_OUTCOME}),
         (records[-1], {"failure_code": "unexpected"}),
         (records[-1], {"failure_evidence_sha256": "f" * 64}),
     )
@@ -156,6 +215,10 @@ def test_journal_rejects_skips_reordering_identity_changes_and_broken_hashes() -
         (*records[:2], replace(records[2], node_name="white-lion-node4"), *records[3:]),
         (*records[:2], replace(records[2], previous_record_sha256="d" * 64), *records[3:]),
         (*records[:2], replace(records[2], job_verification_sha256="e" * 64), *records[3:]),
+        (*records[:5], replace(records[5], step_verification_sha256="f" * 64), *records[6:]),
+        (*records[:7], replace(records[7], workload_completion_sha256="f" * 64), *records[8:]),
+        (*records[:8], replace(records[8], collector_terminal_sha256="f" * 64)),
+        (*records[:4], replace(records[4], collector_context_sha256="f" * 64), *records[5:]),
         (*records, transition(PilotHarnessPhase.FAILED, 10, records[-1])),
     )
     for journal in invalid:

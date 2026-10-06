@@ -44,6 +44,10 @@ def test_activation_validates_existing_staged_inputs_without_mutating_them() -> 
     assert "ambit_pilot_observed_harness.stat.checksum == ambit_pilot_harness_sha256" in text
     assert "ambit_pilot_observed_deployment_plan.stat.checksum == ambit_pilot_deployment_plan_sha256" in text
     assert "ambit_pilot_observed_python.stat.checksum == ambit_pilot_python_interpreter_sha256" in text
+    assert "Read the frozen deployment plan" in text
+    assert "ambit_pilot_activation_async_seconds | int >=" in text
+    assert "ambit_pilot_deployment_plan.job_ready_timeout_seconds" in text
+    assert "ambit_pilot_deployment_plan.workflow_timeout_seconds" in text
     for forbidden in (
         "ansible.builtin.copy",
         "ansible.builtin.file",

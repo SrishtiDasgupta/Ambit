@@ -47,6 +47,7 @@ def test_batch_script_is_self_contained_and_freezes_pilot_allocation() -> None:
         "#SBATCH --nodes=1",
         "#SBATCH --ntasks=1",
         "#SBATCH --cpus-per-task=1",
+        "#SBATCH --mincpus=2",
         "#SBATCH --exclusive",
         "#SBATCH --time=00:10:00",
         "#SBATCH --no-requeue",
@@ -119,6 +120,9 @@ def test_artifact_hashes_script_and_canonical_plan() -> None:
     assert artifact.gate_sha256 == GATE_SHA
     assert artifact.sif_sha256 == SIF_SHA
     assert artifact.input_sha256 == INPUT_SHA
+    assert __import__("json").loads(artifact.plan_bytes)["allocation"][
+        "minimum_cpus_per_node"
+    ] == 2
     for argv in (
         artifact.sbatch_argv,
         artifact.job_gate_argv,

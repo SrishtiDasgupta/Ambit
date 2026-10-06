@@ -92,5 +92,44 @@ def validate_pilot_harness_journal(
             raise PilotHarnessJournalError(
                 "job-verification evidence changed within journal"
             )
+        if (
+            previous.collector_context_sha256 is not None
+            and record.collector_context_sha256
+            != previous.collector_context_sha256
+        ):
+            raise PilotHarnessJournalError(
+                "collector context changed within journal"
+            )
+        if (
+            previous.step_verification_sha256 is not None
+            and record.step_verification_sha256
+            != previous.step_verification_sha256
+        ):
+            raise PilotHarnessJournalError(
+                "step-verification evidence changed within journal"
+            )
+        if (
+            previous.workload_completion_sha256 is not None
+            and record.workload_completion_sha256
+            != previous.workload_completion_sha256
+        ):
+            raise PilotHarnessJournalError(
+                "workload-completion evidence changed within journal"
+            )
+        if (
+            previous.collector_terminal_sha256 is not None
+            and record.collector_terminal_sha256
+            != previous.collector_terminal_sha256
+        ):
+            raise PilotHarnessJournalError(
+                "collector-terminal evidence changed within journal"
+            )
+        if (
+            previous.run_outcome_sha256 is not None
+            and record.run_outcome_sha256 != previous.run_outcome_sha256
+        ):
+            raise PilotHarnessJournalError(
+                "run-outcome evidence changed within journal"
+            )
         previous = record
     return records[-1].phase

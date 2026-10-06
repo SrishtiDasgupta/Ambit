@@ -67,8 +67,14 @@ other resource dimensions, or agent behavior.
 | Complete functional calibration campaign | Yes | Yes | White Lion node 3 | All 36 cells clean; functional validation only |
 | Phase A screening plan, execution, and analysis | Yes | Yes | Yes | 54 sealed runs; source-bound transition selection |
 | Phase B boundary plan, execution, and analysis | Yes | Yes | Yes | 180 sealed runs; 11/12 settings qualified; 256 KiB/100 ms selected |
-| Slurm integration | Pilot boundary | Through verified job identity | One allocated and 16 non-allocated coordinators agreed on job 14128 | Temporary Ansible activation; collector/release lifecycle still open |
-| Pilot evidence harvest | Yes | Test-first Ansible boundary | All 17 nodes and local transfer verified | Per-node no-replace archives plus separately preserved shared run and Slurm accounting |
+| Slurm integration | Pilot boundary | Full local uninterrupted lifecycle through durable outcome and `completed` | One allocated and 16 non-allocated coordinators agreed on job 14128 | Complete path still needs a new White Lion run |
+| Pilot collector activation | Yes | Pure coordinator, Linux backend, durable active evidence, and UID-scoped release | Not yet run on White Lion | Live handle is returned; current CLI intentionally does not orphan it |
+| Pilot explicit-step verification | Yes | Pure evaluator, read-only Linux capture, separate outcome evidence, and continuous release coordinator | Not yet run on White Lion | Release is derived from the digest-bound batch plan; the lifecycle retains the collector for completion and sealing |
+| Pilot workload completion | Yes | Pure evaluator, bounded immutable `sacct` attempts, native normalization, task validation, manifest-last evidence, and `workload-finished` append | Not yet run on White Lion | Collector remains owned for terminal qualification |
+| Pilot collector terminal qualification | Yes | Stable final-stream capture, clean/loss decision, manifest-last success or rejection evidence, and `collector-sealed` append | Not yet run on White Lion | Awaiting full-path run |
+| Pilot lifecycle and final outcome | Yes | One continuous command, exact stage ordering, write-once evidence index, recoverable final append | Not yet run on White Lion | `completed` follows durable outcome only |
+| Pilot completion barrier | Yes | Read-only all-node Ansible wait and terminal-binding verification | Not yet run on White Lion | Requires one `completed` and every other selected node `not-allocated` |
+| Pilot evidence harvest | Yes | Full-state-machine Ansible boundary with outcome and evidence-digest checks | Earlier sequence-two harvest verified on all 17 nodes; completed-run form not yet run | Per-node no-replace archives plus separately preserved shared run and Slurm accounting |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
 | Filesystem sensor | Conceptual only | No | No | Scope must follow pilot need |
@@ -123,9 +129,16 @@ other resource dimensions, or agent behavior.
 | Complete privileged campaign composition | Existing production calibration components | `test_process_sensor_calibration_campaign_linux_behavior.py` |
 | Screening plan, outcome, and coordinator | [screening design](12_screening_campaigns.md) and corresponding `process_sensor_calibration_*` modules | `test_process_sensor_calibration_screening_*.py` |
 | Boundary design, execution, and qualification | [boundary design](13_boundary_campaigns.md) and corresponding `process_sensor_boundary_*` modules | `test_process_sensor_boundary_*.py` |
-| Pilot preflight and activation | [`pilot_harness_preflight_v01.yml`](../../deploy/ansible/pilot_harness_preflight_v01.yml), [`pilot_harness_activate_v01.yml`](../../deploy/ansible/pilot_harness_activate_v01.yml) | `test_pilot_harness_preflight_playbook.py`, `test_pilot_harness_activation_playbook.py` |
+| Pilot preflight, activation, and completion wait | [`pilot_harness_preflight_v01.yml`](../../deploy/ansible/pilot_harness_preflight_v01.yml), [`pilot_harness_activate_v01.yml`](../../deploy/ansible/pilot_harness_activate_v01.yml), [`pilot_harness_wait_v01.yml`](../../deploy/ansible/pilot_harness_wait_v01.yml) | `test_pilot_harness_preflight_playbook.py`, `test_pilot_harness_activation_playbook.py`, `test_pilot_harness_wait_playbook.py` |
 | Pilot job coordination and evidence | `pilot_harness_job_coordinator.py`, `pilot_harness_job_verification_linux.py`, and corresponding storage modules | `test_pilot_harness_job_coordinator.py`, `test_pilot_harness_job_*evidence_store.py`, `test_pilot_harness_cli.py` |
 | Pilot node-evidence harvest | [`pilot_harness_harvest_v01.yml`](../../deploy/ansible/pilot_harness_harvest_v01.yml) | `test_pilot_harness_harvest_playbook.py` |
+| Pilot collector activation and job release | `pilot_harness_collector_activation.py`, `pilot_harness_collector_linux.py`, `pilot_harness_job_release.py`, and `pilot_harness_collector_active_store.py` | `test_pilot_harness_collector_activation.py`, `test_pilot_harness_collector_linux.py`, `test_pilot_harness_zipapp.py` |
+| Pilot explicit-step verification | `pilot_harness_step_verification.py`, `pilot_harness_step_verification_linux.py`, and the corresponding success/failure evidence stores | `test_pilot_harness_step_verification.py`, `test_pilot_harness_step_verification_linux.py`, `test_pilot_harness_step_*evidence_store.py` |
+| Pilot step coordination and workload release | `pilot_harness_step_coordinator.py`, `pilot_harness_step_coordinator_linux.py`, `pilot_harness_workload_plan.py`, and `pilot_harness_workload_release.py` | `test_pilot_harness_step_coordinator.py`, `test_pilot_harness_step_coordinator_linux.py`, `test_pilot_harness_workload_plan.py`, `test_pilot_harness_workload_release.py` |
+| Pilot workload completion | `pilot_harness_workload_completion.py`, `pilot_harness_workload_completion_linux.py`, `pilot_harness_workload_completion_coordinator.py`, and `pilot_harness_workload_completion_evidence_store.py` | `test_pilot_harness_workload_completion.py`, `test_pilot_harness_workload_completion_linux.py`, `test_pilot_harness_step_coordinator.py` |
+| Pilot collector terminal qualification | `pilot_harness_collector_terminal.py`, `pilot_harness_collector_terminal_linux.py`, `pilot_harness_collector_terminal_coordinator.py`, and `pilot_harness_collector_terminal_evidence_store.py` | `test_pilot_harness_collector_terminal.py`, `test_pilot_harness_journal_records.py` |
+| Pilot lifecycle and final outcome | `pilot_harness_lifecycle.py`, `pilot_harness_finalization.py`, `pilot_harness_outcome.py`, and `pilot_harness_outcome_store.py` | `test_pilot_harness_lifecycle.py`, `test_pilot_harness_finalization.py`, `test_pilot_harness_cli.py`, `test_pilot_harness_zipapp.py` |
+| Reproducible pilot sensor build | [`prepare_pilot_process_sensor_v01.sh`](../../scripts/prepare_pilot_process_sensor_v01.sh) | `test_pilot_process_sensor_build.py` |
 
 ## What the White Lion calibration caught
 
@@ -187,8 +200,8 @@ The complete 36-cell functional campaign passed on White Lion node 3 on 2026-10-
 All 36 runs sealed clean in declared order, all 36 validation reports were retained,
 the pre/post BPF inventories matched, every run cgroup was removed, and no partial
 campaign directory remained. This verifies functional composition; it does not yet
-select an operating point or support a performance claim. The current local suite
-reports 818 passes and 19 expected skips.
+select an operating point or support a performance claim. The current clean-architecture
+suite reports 1,316 passes and 30 expected platform/privilege/tooling skips.
 
 Phase A then bracketed the weak-setting transitions, and Phase B executed the frozen
 180-run matrix. Phase B produced 171 clean and nine detected-incomplete traces with
@@ -197,18 +210,62 @@ predeclared qualification rule selected 256 KiB/100 ms. This closes collector
 transport calibration for the current pilot; later loss reopens qualification rather
 than being ignored.
 
-### 3. Implement Slurm lifecycle ownership
+### 3. Implement Slurm lifecycle ownership — in progress
 
 Select a site-controlled mechanism that targets a verified job hierarchy and starts
 before measured work. Validate batch, nested `srun`, cancellation, and multi-node
 behavior. See [deployment](07_deployment.md).
 
+The first local slice starts the root collector only after immutable
+`job-verified` evidence, checks its exact cgroup scope and calibrated transport
+profile, seals `collector-active`, and only then publishes `job-release` as the
+verified job UID. It returns ownership of the live process instead of detaching it.
+The continuous owner now retains that session through explicit-step verification,
+workload release, bounded final-accounting observation, independent task validation,
+completion evidence sealing, terminal qualification, and finalization. It checks
+collector identity and liveness around completion, stops and seals the exact final
+stream, writes the final evidence index, and appends `completed` only afterward. The
+production CLI now invokes this complete local composition.
+
+The pure explicit-step evaluator, read-only Linux observer, and immutable evidence
+boundary are now implemented. They compare `step-ready` with the exact native step,
+stable `/proc` identity, verified numeric UID, local boot and node, and the common
+Slurm `job_<id>` cgroup root. Successful evidence is independently reloaded and
+reevaluated from its raw bytes. A complete observation that fails identity comparison
+is preserved separately as a semantic rejection. Incomplete observation attempts
+have a third directory and schema. Neither can be mistaken for successful
+verification. The continuous coordinator now retains the live collector, loads the
+only allowed workload from the canonical digest-bound batch plan, appends
+`step-verified` only after successful evidence is durable, and then publishes the
+exact `workload-release` as the verified job UID. Timeout, malformed workload plan,
+semantic rejection, incomplete observation, evidence failure, collector liveness
+failure, or invalid release all fail closed. The completion coordinator accepts only
+that successful released result. It keeps each bounded `sacct` retry as read-only
+evidence, seals only the first verified attempt into the canonical completion
+package, rechecks the collector, and appends `workload-finished` with the package
+digest. The successful result still owns and returns the live collector session. The
+terminal coordinator stops that exact process, requires the final name with no
+remaining partial stream, rereads the exact JSONL and stderr bytes, checks that the
+active prefix did not change, and evaluates terminal status and loss counters. Both
+clean and rejected terminal outcomes are sealed as evidence, but only clean evidence
+can append `collector-sealed`. The production `coordinate-job` command now composes
+all of these stages in order. It seals a canonical final evidence index before
+appending `completed`; an already-sealed identical outcome can be verified and reused
+after a crash between those two operations. Activation now verifies that the Ansible
+async lifetime covers the frozen run timeouts. A separate read-only all-node barrier
+requires one `completed` node and all other selected nodes to be `not-allocated`.
+The full-state harvester verifies every completed-run digest and final outcome before
+copying evidence. The remaining lifecycle work is the complete White Lion execution
+and then the choice of a persistent site mechanism.
+
 ### 4. Run the deterministic Apptainer vertical pilot
 
 The deterministic worker, independent validator, digest-pinned SIF definition, and
 strict Linux worker-preparation script are implemented. The corrected exact SIF was
-built and functionally qualified on White Lion in Slurm job `14124`; the two-stage
-barrier and concurrent process-sensor capture remain to be implemented.
+built and functionally qualified on White Lion in Slurm job `14124`. The first
+barrier and job identity were verified in job `14128`. The uninterrupted
+collector, release, step, workload-completion, terminal-health, and final-outcome
+path is implemented locally and ready to be exercised together on White Lion.
 
 Produce one real end-to-end run containing:
 

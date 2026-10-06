@@ -38,6 +38,49 @@ def test_repeated_builds_have_identical_bytes_and_frozen_members(
         assert all(info.date_time == (1980, 1, 1, 0, 0, 0) for info in archive.infolist())
 
 
+def test_zipapp_contains_the_complete_collector_activation_boundary(
+    tmp_path: Path,
+) -> None:
+    output = tmp_path / "harness.pyz"
+    build_pilot_harness_zipapp_v01(REPOSITORY_ROOT, output)
+
+    required = {
+        "src/ambit/pilot_batch_artifact.py",
+        "src/ambit/pilot_harness_collector_activation.py",
+        "src/ambit/pilot_harness_collector_linux.py",
+        "src/ambit/pilot_harness_collector_terminal.py",
+        "src/ambit/pilot_harness_collector_terminal_linux.py",
+        "src/ambit/pilot_harness_collector_terminal_coordinator.py",
+        "src/ambit/pilot_harness_finalization.py",
+        "src/ambit/pilot_harness_lifecycle.py",
+        "src/ambit/pilot_harness_outcome.py",
+        "src/ambit/pilot_harness_job_release.py",
+        "src/ambit/pilot_harness_step_verification.py",
+        "src/ambit/pilot_harness_step_verification_linux.py",
+        "src/ambit/pilot_harness_step_coordinator.py",
+        "src/ambit/pilot_harness_step_coordinator_linux.py",
+        "src/ambit/pilot_harness_workload_release.py",
+        "src/ambit/pilot_harness_workload_plan.py",
+        "src/ambit/pilot_harness_workload_completion.py",
+        "src/ambit/pilot_harness_workload_completion_linux.py",
+        "src/ambit/pilot_harness_workload_completion_coordinator.py",
+        "src/ambit/schemas/pilot_csv_summary.py",
+        "src/ambit/schemas/slurm_normalized_snapshot.py",
+        "src/ambit/schemas/slurm_snapshot.py",
+        "src/ambit/schemas/process_sensor_records.py",
+        "src/ambit/storage/jsonl_process_sensor_records.py",
+        "src/ambit/storage/pilot_harness_collector_active_store.py",
+        "src/ambit/storage/pilot_harness_collector_terminal_evidence_store.py",
+        "src/ambit/storage/pilot_harness_outcome_store.py",
+        "src/ambit/storage/pilot_harness_step_verification_evidence_store.py",
+        "src/ambit/storage/pilot_harness_step_failure_evidence_store.py",
+        "src/ambit/storage/pilot_harness_step_rejection_evidence_store.py",
+        "src/ambit/storage/pilot_harness_workload_completion_evidence_store.py",
+    }
+    with zipfile.ZipFile(output) as archive:
+        assert required <= set(archive.namelist())
+
+
 def test_zipapp_exposes_only_preflight_and_coordinate_job_commands(
     tmp_path: Path,
 ) -> None:

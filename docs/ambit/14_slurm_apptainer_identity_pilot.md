@@ -584,12 +584,11 @@ failure first seals and independently reloads its raw attempt when one is availa
 then appends `failed` without claiming that job verification succeeded. Existing
 journals are never resumed or replaced.
 
-The coordinator does not start, signal, or stop the collector; publish a release;
-submit or cancel a Slurm job; or execute the workload. The root-safe zipapp exposes
-exactly `preflight` and `coordinate-job`. It loads the same root-owned mode-0400
-canonical deployment plan and requires the separately supplied digest before invoking
-the coordinator. `job-verified` and `not-allocated` are successful command exits;
-`failed` and `timed-out` are unsuccessful run outcomes; bootstrap errors are distinct.
+The job-verification component itself does not start, signal, or stop the collector.
+The root-safe zipapp exposes exactly `preflight` and `coordinate-job`. The latter now
+uses job verification as the first stage of the complete lifecycle described in
+Section 5.22. `completed` and `not-allocated` are successful command exits; `failed`
+and `timed-out` are unsuccessful run outcomes; bootstrap errors are distinct.
 
 ### 5.13 Cluster-wide temporary activation boundary
 
@@ -673,6 +672,267 @@ modifying the source run. Source-file hashes before and after archiving were
 identical. The bundle verified on White Lion and after transfer to independent local
 storage; its `SHA256SUMS` digest is
 `3dd142e4b7c8b1e46b5c0a8d5d3aa6097dc786fd3d3287c56b4c0528eed4fa56`.
+
+### 5.16 Collector-active and job-release implementation boundary
+
+The next slice is implemented locally, test-first, but has not yet been executed on
+White Lion. It begins only from the allocated node's immutable `job-verified`
+transition. A non-allocated coordinator remains terminal and cannot enter this path.
+
+The Linux backend directly starts the pinned collector as a root-owned host process;
+it does not submit another Slurm job. Its shell-free command names the exact collector
+and BPF object from the deployment plan, uses descendant scope, targets the cgroup
+path from the verified `job-ready` subject, and fixes the qualified 262,144-byte ring
+and 100,000-microsecond drain interval. CPU affinity is applied before `exec`, then
+independently checked through the live process. The collector's dedicated readiness
+pipe is accepted only after the collector has synchronized its canonical context and
+`started` records.
+
+After readiness, the harness reads those two root-owned mode-0600 records from the
+partial stream and checks their exact canonical bytes. The context must bind the run,
+node, boot, root collector, collector-binary digest, verified cgroup path and numeric
+identity, descendant scope, and calibrated transport settings. A private
+manifest-last `collector-active/` package preserves the two source records plus the
+collector PID, process-start ticks, singleton affinity, command vector, and capture
+time. Independent reload binds that package again to the deployment plan and verified
+job before its durable context digest enters the journal.
+
+Only after `collector-active` is durable may the harness construct `job-release`.
+The release binds the same job subject, sensor-instance ID, and durable context
+digest. The root harness temporarily changes only its effective filesystem UID to
+the independently verified job UID for atomic mode-0600 publication, restores root
+even on failure, and then verifies the resulting ownership and mode. A successful
+path appends `collector-active` followed by `job-released`; a failed path publishes
+no valid release, stops and reaps any started collector, and attempts a terminal
+failed transition.
+
+The API returns a live collector session rather than detaching the process. The
+continuous `coordinate-job` path now retains that handle through step verification,
+workload release, job completion, collector stop, and terminal-health validation.
+The reproducible zipapp contains every module used by that path.
+
+Measured pilot batch scripts now require at least two logical CPUs per node through
+`#SBATCH --mincpus=2`. This excludes `white-lion-node-small`, where collector and
+workload cannot be separately pinned. The next run's eligible-node list and Ansible
+limit must also omit that node; the scheduler directive and administrator deployment
+set are deliberately checked independently.
+
+### 5.17 Read-only explicit-step verification core
+
+The first part of the next lifecycle slice is implemented locally and test-first.
+After `job-release`, the batch gate creates exactly one explicit `srun` step. The step
+gate publishes `step-ready` before executing Apptainer. The new pure evaluator treats
+that record only as a claim and compares it with an independent native Slurm step
+observation and stable local `/proc` evidence.
+
+The job and explicit step are sibling step cgroups beneath the same Slurm job root;
+the explicit step is not a descendant of the batch gate's `step_batch/user/task_0`
+cgroup. The evaluator therefore finds the exact `job_<job-id>` path component in both
+cgroup paths and requires the roots through that component to be identical. It also
+requires matching run and nonce, job ID, cluster, allocated node, local boot ID,
+writer and subject process identity, verified numeric UID, step PID and start time,
+full cgroup path and numeric cgroup identity, and a running scheduler step.
+
+The Linux observer invokes only
+`scontrol --json show step JOB.STEP` without a shell and requires one error-free step
+record. It reads the gate process start time before and after its UID and unified
+cgroup observations so PID reuse or exit during observation fails closed. Command,
+payload, process-observation, and changed-process failures retain typed in-memory
+attempts with every safely acquired raw byte sequence.
+
+The immutable step-evidence boundary is now also implemented. A successful capture
+is stored in a private, no-replace `step-verification/` package. On reload, AMBIT
+checks the manifest and exact ready records, reparses the raw scheduler and `/proc`
+bytes, reconstructs the typed observations, and reruns the pure evaluator. Only a
+clean `step-verified` result is accepted there. A complete observation that fails
+one or more identity comparisons is preserved as `step-rejection/`, including the
+ordered rejection reasons and all evidence actually observed. A false remote-node
+claim therefore remains a complete semantic rejection without inventing local
+process evidence. Command, payload, or process collection failures instead use the
+distinct `step-observation-failure/` package. These names and schemas cannot be
+confused with successful evidence.
+
+### 5.18 Continuous step coordinator through workload release
+
+The next composition boundary is now implemented locally and test-first. It accepts
+only the live collector session returned by the earlier activation slice and checks
+that its `job-released` transition is still the last immutable journal entry. The
+collector must still have the same PID, process-start time, and CPU affinity before
+the coordinator proceeds.
+
+The coordinator does not accept a workload command from its caller. It reads the
+canonical mode-0400 batch plan named by the deployment plan, verifies the file's
+SHA-256 and exact JSON bytes, and checks that the workload, step-gate command, `srun`
+command, job-gate command, run, nonce, cluster, coordination root, and SIF digest all
+agree. This produces the sole allowed workload binding. An unreadable, changed, or
+inconsistent plan appends `failed`, stops the collector, and never waits for or
+releases a step.
+
+After `step-ready`, the coordinator collects and seals exactly one outcome:
+`step-verification/`, `step-rejection/`, or `step-observation-failure/`. Only the
+first permits `step-verified`. It then rechecks collector liveness, publishes the
+exact workload binding as `workload-release` under the verified job UID, validates
+the resulting record, and appends `workload-released`. Timeout, rejection,
+observation failure, sealing failure, liveness change, or release mismatch stops the
+collector and cannot authorize work.
+
+On success, ownership of the still-running collector is returned to the caller. The
+production CLI remains deliberately unchanged because it cannot safely exit at this
+point. Workload-finish evidence, collector stop and drain, final-stream sealing, and
+terminal-health qualification must be composed next before activation is exposed as
+one production command. All new coordinator, workload-plan, and workload-release
+modules are already part of the reproducible harness zipapp.
+
+### 5.19 Frozen workload-completion decision
+
+The pure workload-completion rule is now implemented before its Linux collection
+path. It does not trust disappearance of the gate process, elapsed time, output bytes
+alone, or a self-reported workload message. A verified completion requires one
+normalized final-accounting observation for the same run, cluster, job, allocated
+node, and exact numeric step released by the harness. Both the Slurm job and that
+step must have the sole native state `COMPLETED` and an explicit successful zero-exit
+observation with no signal.
+
+The same decision also requires the independent CSV-summary validator to pass its
+exact input, exact output, schema, and value checks. Therefore scheduler success
+cannot hide an incorrect task result, and a correct-looking output cannot hide a
+failed or substituted Slurm execution. Wrong runs, jobs, steps, nodes, step kinds,
+states, exits, or task results produce named rejection reasons rather than a partial
+success claim.
+
+The Linux capture and immutable evidence boundary are now implemented around that
+decision. The capture invokes only the deployment-plan-bound absolute `sacct` binary
+with `--json -j JOB_ID`, using the existing byte-exact Slurm collector and
+source-specific normalizer. Raw stdout, stderr, snapshot sidecar, normalized
+observation, and normalization report therefore use the same already-tested formats
+as the standalone Slurm pipeline.
+
+The successful evidence package adds the exact task input and output, canonical task
+validation result, ready and release records, released journal transition, and
+canonical completion result. Its manifest is published last. Verification requires
+the exact directory topology and private modes, checks every file digest, reruns
+normalization from the raw `sacct` bytes, reruns task validation, and reruns the
+completion decision. A changed raw accounting file is detected even when the derived
+observation remains untouched. Rejected accounting remains preserved by the capture
+but cannot be sealed under the verified-completion manifest.
+
+The journal schema has a distinct `workload_completion_sha256`. It is forbidden
+before `workload-finished`, required from `workload-finished` through completion, and
+cannot change later in the hash chain.
+
+### 5.20 Continuous completion coordinator and bounded accounting retry
+
+The completion coordinator is now implemented locally and test-first. It accepts
+only the successful `workload-released` result that still owns the live collector.
+It rereads the journal and requires that `workload-released` is still the last entry;
+the plan, run, nonce, job, step, node, verified UID, collector context, step evidence,
+ready record, and release record must all remain exactly bound.
+
+Slurm accounting may lag briefly after execution, so the Linux path supports a
+fixed maximum number of attempts and a fixed interval supplied by the trusted
+caller. Each attempt has a six-digit name below
+`workload-completion-attempts/`, retains the raw `sacct` bytes and normalized result,
+and becomes read-only before another attempt begins. The first verified attempt is
+selected. If no attempt verifies, the last rejection remains visible and the normal
+state machine does not advance. This is bounded polling, not averaging: every native
+observation is retained separately.
+
+The canonical `workload-completion/` package is rebuilt from the selected immutable
+attempt, then independently renormalized, revalidated, and sealed manifest-last. The
+coordinator checks collector identity and liveness before accounting begins and
+again after the manifest is durable. Only then does it append `workload-finished`
+with the manifest SHA-256. A rejected result, exhausted wait, collection failure,
+invalid digest, sealing failure, or changed collector identity appends a terminal
+failure state, stops the collector, and cannot claim workload completion.
+
+On success, the collector deliberately remains running and owned for the terminal
+slice described next.
+
+### 5.21 Terminal collector qualification and sealing
+
+The terminal collector slice is now implemented locally and test-first. It accepts
+only the exact `workload-finished` result that still owns the original collector
+handle. It rereads the journal and checks the plan, run, nonce, job, node, active
+context digest, and workload-completion digest before stopping anything.
+
+The coordinator first stops and reaps that exact collector. The Linux capture then
+requires a terminal process return code, the same PID/start-time/affinity identity
+recorded at activation, the expected final stream path, no remaining partial stream,
+and stable root-owned mode-0600 stream and stderr files below the protected evidence
+root. It decodes the exact JSONL bytes without changing them.
+
+The pure decision requires the original context and started records to remain the
+exact stream prefix, a structurally valid stream with one final health record, a
+collector return code of zero, terminal status `stopped`, zero ring reservation
+loss, zero ABI rejection, and zero userspace write failure. Existing stream
+validation also checks sensor identity, ordering, monotonic counters, event counts,
+and terminal placement. It does not invent a minimum event count; whether the trace
+supports the later job-graph claims is a separate analysis decision.
+
+Both clean and rejected terminal outcomes are copied into a private
+`collector-terminal/` package containing the exact process stream, stderr,
+`workload-finished` transition, canonical decision, and a manifest published last.
+The verifier checks every digest, decodes the transition and stream again, and reruns
+the pure decision. A clean result appends `collector-sealed` with a new immutable
+`collector_terminal_sha256`. A loss-bearing or failed terminal stream appends
+`failed` with the rejection manifest as failure evidence; it can never masquerade as
+a qualified trace.
+
+### 5.22 Uninterrupted lifecycle and final outcome
+
+The `coordinate-job` command now composes the already-tested stages in one process.
+Non-allocated nodes stop after their sealed placement decision. The allocated node
+alone starts the collector and then executes job release, explicit-step verification,
+workload release, bounded completion observation, terminal collector qualification,
+and finalization in that fixed order. A failed or timed-out stage prevents every
+later stage from running.
+
+After `collector-sealed`, the finalizer creates canonical `run-outcome.json`. This
+write-once record indexes the deployment plan, exact `collector-sealed` transition,
+job, step, node, and the five distinct evidence digests. It is written and
+independently reloaded before the journal may append `completed`; the completed
+transition binds its SHA-256 as `run_outcome_sha256`. If execution stops after the
+outcome becomes durable but before the journal append, retry verifies and reuses the
+exact record rather than replacing it. The complete path is implemented and locally
+tested but has not yet been exercised on White Lion.
+
+### 5.23 White Lion execution and preservation boundary
+
+The temporary administrator workflow is now complete around the uninterrupted
+lifecycle. Preflight, activation, completion waiting, and harvesting are separate
+Ansible playbooks. None submits a Slurm job. The ordinary user submits the frozen
+batch script only after activation has verified that every selected node coordinator
+is waiting.
+
+Activation now decodes the staged deployment plan before starting anything. Besides
+checking the plan and harness digests, it requires the run ID and evidence root to
+match the requested run. Its Ansible asynchronous lifetime must be at least the
+declared job-ready timeout plus workflow timeout plus 120 seconds. This prevents the
+Ansible wrapper from killing an otherwise valid coordinator midway through the
+pilot.
+
+A read-only completion playbook removes the need for an operator to guess when the
+run has ended. On every selected node it waits for exactly one terminal journal
+record, verifies its run, plan, node, and job binding, and then checks the
+cluster-wide result. Success requires exactly one `completed` node and every other
+selected node to be `not-allocated`; `failed`, `timed-out`, two completed nodes, or
+no completed node all fail the barrier without altering evidence.
+
+The harvest boundary now follows the full state machine rather than assuming that
+sequence two is terminal. It selects the highest six-digit journal record. On the
+completed node, it verifies sequence nine and independently hashes the job
+verification manifest, collector context, step verification manifest, workload
+completion manifest, collector terminal manifest, and `run-outcome.json` against
+the journal. It also decodes the final outcome and checks that its run, plan, nonce,
+job, step, node, and five evidence references reproduce the journal bindings. A
+non-allocated node still ends at sequence two. Failed and timed-out trees can be
+archived for diagnosis but cannot pass the successful completion barrier.
+
+The White Lion pilot uses only `white-lion-node1` through `white-lion-node16`.
+`white-lion-node-small` is independently excluded from the deployment plan and the
+Ansible limit, while the batch script retains `#SBATCH --mincpus=2`. Exact operator
+commands and the no-reuse rule are recorded in
+[`deploy/ansible/README.md`](../../deploy/ansible/README.md).
 
 ## 6. Raw evidence to retain
 
@@ -1045,8 +1305,8 @@ this first pilot.
     and its complete evidence bundle verifies against a sealed hash manifest.
     The deterministic batch/barrier artifacts, immutable preparation, preflight,
     read-only job verification, failure-attempt evidence, coordinator command, and
-    pilot activation playbook are now implemented locally through the `started`
-    barrier. Collector startup and release remain intentionally absent.
+    pilot activation playbook are implemented. The later lifecycle increments now
+    connect to this same continuous coordinator as recorded below.
 15. **Completed and White Lion verified:** exercise the corrected activation and
     distributed job-verification boundary. Run `002` produced one `job-verified` and
     16 `not-allocated` terminal records for Slurm job `14128`; the unreleased job then
@@ -1054,9 +1314,30 @@ this first pilot.
 16. **Completed and independently preserved:** harvest the immutable per-node
     identity evidence without modifying its source tree, preserve shared run and
     Slurm evidence separately, and verify both bundles after local transfer.
-17. Add collector startup behind verified job identity, then publish `job-release`.
-18. Run one complete administrator-coordinated identity calibration.
-19. Use its evidence to decide whether the job graph needs explicit step and cgroup
+17. **Core completed locally:** add collector startup behind verified job identity,
+    seal independent `collector-active` evidence, then publish `job-release`. The
+    live handle is retained and the current CLI does not invoke the slice in isolation.
+18. **Read-only core completed locally:** implement the pure explicit-step evaluator
+    and Linux observation boundary using the native step plus stable process and
+    same-job-cgroup-root evidence.
+19. **Completed locally:** seal and independently reload three distinct outcomes:
+    successful step verification, complete semantic rejection, and incomplete
+    observation failure.
+20. **Completed locally through `workload-finished`:** compose step verification,
+    trusted workload release, bounded immutable accounting retries, independent task
+    validation, canonical completion evidence, and the completion journal append
+    while continuously owning the collector.
+21. **Completed locally:** stop and reap the exact collector, capture and verify its
+    unchanged final stream, seal clean or rejected terminal evidence, and append
+    `collector-sealed` only for a loss-free trace.
+22. **Completed locally:** compose the full uninterrupted lifecycle command, create
+    the write-once final evidence index, append `completed` only after it is durable,
+    and expose that path through the administrator harness.
+23. **Ready for White Lion execution:** run one complete administrator-coordinated
+    identity calibration on a node with at least two CPUs. The activation lifetime,
+    cluster-wide terminal barrier, completed-outcome verification, and full harvest
+    path are now implemented and syntax-checked.
+24. Use its evidence to decide whether the job graph needs explicit step and cgroup
     vertices and which production Slurm lifecycle mechanism is justified.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site

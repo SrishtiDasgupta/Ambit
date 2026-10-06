@@ -1,94 +1,170 @@
-# AMBIT pilot preflight deployment
+# AMBIT White Lion pilot orchestration
 
-This directory contains the temporary pilot-only Ansible boundary. It stages one
-root-owned, run-specific preflight package on every host in the inventory group
-`ambit_pilot_nodes`, independently checks the staged SHA-256 values and exact Python
-interpreter, and runs the node preflight synchronously.
+These playbooks form the temporary administrator boundary for one deterministic
+Slurm–Apptainer pilot. They deliberately separate four actions:
 
-It does **not** submit a Slurm job, start a collector, release a gate, run Apptainer,
-or delete staging or evidence. If any node fails, `ansible-playbook` returns failure
-and the operator must not submit the pilot job.
+1. `pilot_harness_preflight_v01.yml` copies and verifies the frozen run inputs, then
+   seals one node preflight on every selected compute node.
+2. `pilot_harness_activate_v01.yml` starts one root coordinator on every selected
+   node and returns only after all coordinators are waiting for the job.
+3. `pilot_harness_wait_v01.yml` waits without writing evidence. It succeeds only
+   when exactly one node reaches `completed` and every other node reaches
+   `not-allocated`.
+4. `pilot_harness_harvest_v01.yml` verifies and copies each immutable node evidence
+   tree to a new private directory on the Ansible controller.
 
-## Required external variables
+No playbook submits the Slurm job. The ordinary user runs the exact frozen `sbatch`
+command after activation succeeds. The root collector is a host process owned by the
+coordinator on the allocated node; it is not a second Slurm job and consumes no
+additional allocation.
 
-Supply these through a private variables file outside the repository. The target
-group is optional and defaults to `ambit_pilot_nodes`; White Lion's FlexCluster
-inventory uses `compute`:
+The complete design and evidence semantics are in
+[`docs/ambit/14_slurm_apptainer_identity_pilot.md`](../../docs/ambit/14_slurm_apptainer_identity_pilot.md).
+
+## White Lion selection rule
+
+White Lion's FlexCluster inventory is:
+
+```text
+/Users/di54nuv/CodeBase/flexcluster/ansible/inventory/inventory.py
+```
+
+The inventory group is `compute`. The pilot requires two logical CPUs so the
+one-CPU host `white-lion-node-small` must be excluded independently in both places:
+
+- omit it from every `--eligible-node` argument used to prepare the run; and
+- add `--limit 'compute:!white-lion-node-small'` to every playbook command.
+
+The batch script also contains `#SBATCH --mincpus=2`. These three independent checks
+must agree. Do not run a playbook over all 17 compute nodes for this pilot.
+
+## Private variable file
+
+Create a private file outside the repository after preparing the run. Its values
+must come from the fresh run and from hashes measured on White Lion; do not copy
+digests from an older run.
 
 ```yaml
 ambit_pilot_target_group: compute
-ambit_pilot_run_id: ambit-pilot-001
+ambit_pilot_run_id: ambit-identity-pilot-YYYYMMDD-001
 
-ambit_pilot_source_harness: /absolute/controller/path/ambit-pilot-harness-v01.pyz
+ambit_pilot_source_harness: /nfshome/user_srishti/ambit-private-evidence/RUN_ID/ansible-source/ambit-pilot-harness-v01.pyz
 ambit_pilot_harness_sha256: 64-lowercase-hex
-
-ambit_pilot_source_deployment_plan: /absolute/controller/path/pilot-harness-deployment-plan.json
+ambit_pilot_source_deployment_plan: /nfshome/user_srishti/ambit-private-evidence/RUN_ID/ansible-source/pilot-harness-deployment-plan.json
 ambit_pilot_deployment_plan_sha256: 64-lowercase-hex
-
-ambit_pilot_source_batch_plan: /absolute/controller/path/pilot-batch-plan.json
+ambit_pilot_source_batch_plan: /nfshome/user_srishti/ambit-private-evidence/RUN_ID/ansible-source/pilot-batch-plan.json
 ambit_pilot_batch_plan_sha256: 64-lowercase-hex
-
-ambit_pilot_source_collector: /absolute/controller/path/ambit-process-collector-v01
+ambit_pilot_source_collector: /nfshome/user_srishti/ambit-private-evidence/RUN_ID/ansible-source/ambit-process-collector-v01
 ambit_pilot_collector_sha256: 64-lowercase-hex
-
-ambit_pilot_source_bpf_object: /absolute/controller/path/process_lifecycle_v01.bpf.o
+ambit_pilot_source_bpf_object: /nfshome/user_srishti/ambit-private-evidence/RUN_ID/ansible-source/process_lifecycle_v01.bpf.o
 ambit_pilot_bpf_object_sha256: 64-lowercase-hex
 
 ambit_pilot_python_interpreter_path: /usr/bin/python3.10
 ambit_pilot_python_interpreter_sha256: 64-lowercase-hex
+
+# Must be at least job_ready_timeout + workflow_timeout + 120.
+# The recommended pilot value is deliberately larger than that lower bound.
+ambit_pilot_activation_async_seconds: 1800
+ambit_pilot_started_timeout_seconds: 60
+
+ambit_pilot_completion_timeout_seconds: 1200
+ambit_pilot_completion_poll_seconds: 5
 ```
 
-The deployment plan must declare the exact target paths used by the playbook:
+The preflight copies from White Lion's shared `/nfshome` using `remote_src`; the Mac
+Ansible controller does not need to read those source files. The staged destination
+on each selected node is fixed at:
 
 ```text
-/var/lib/ambit/pilot/staging/<run-id>/ambit-pilot-harness-v01.pyz
-/var/lib/ambit/pilot/staging/<run-id>/pilot-batch-plan.json
-/var/lib/ambit/pilot/staging/<run-id>/ambit-process-collector-v01
-/var/lib/ambit/pilot/staging/<run-id>/process_lifecycle_v01.bpf.o
+/var/lib/ambit/pilot/staging/<run-id>/
 ```
 
-Its evidence root must be the previously absent node-local path:
+The new node-local evidence root is fixed at:
 
 ```text
-/var/lib/ambit/pilot/evidence/<run-id>
+/var/lib/ambit/pilot/evidence/<run-id>/
 ```
 
-## Invocation
+## Required order
 
-Use a private inventory whose `ambit_pilot_nodes` group contains exactly the eligible
-compute nodes declared by the deployment plan:
+Run Ansible from the FlexCluster environment on the Mac. `INVENTORY`, `VARS`, and
+`PLAYBOOK_ROOT` below are shell variables for readability.
 
 ```bash
-ansible-playbook \
-  -i /absolute/private/path/pilot-inventory.ini \
-  -e @/absolute/private/path/pilot-preflight-vars.yml \
-  deploy/ansible/pilot_harness_preflight_v01.yml
+INVENTORY=/Users/di54nuv/CodeBase/flexcluster/ansible/inventory/inventory.py
+VARS=/absolute/private/path/RUN_ID-ansible-vars.yml
+PLAYBOOK_ROOT=/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible
 ```
 
-Do not rerun with the same run ID. The playbook refuses an existing staging directory,
-and the preflight evidence store refuses an existing evidence root. A retry requires a
-new run ID, nonce, batch plan, deployment plan, and evidence root.
+First syntax-check all four playbooks:
 
-## Post-verification harvest
-
-`pilot_harness_harvest_v01.yml` preserves the node-local evidence only after every
-coordinator has sealed sequence two as either `job-verified` or `not-allocated`. It
-does not start a job, collector, gate, container, or workload. It never writes below
-the source evidence root.
-
-Required variables are:
-
-```yaml
-ambit_pilot_target_group: compute
-ambit_pilot_run_id: ambit-pilot-001
-ambit_pilot_job_id: 12345
-ambit_pilot_deployment_plan_sha256: 64-lowercase-hex
-ambit_pilot_controller_destination: /absolute/previously-absent/private/path
+```bash
+ansible-playbook --syntax-check "$PLAYBOOK_ROOT/pilot_harness_preflight_v01.yml"
+ansible-playbook --syntax-check "$PLAYBOOK_ROOT/pilot_harness_activate_v01.yml"
+ansible-playbook --syntax-check "$PLAYBOOK_ROOT/pilot_harness_wait_v01.yml"
+ansible-playbook --syntax-check "$PLAYBOOK_ROOT/pilot_harness_harvest_v01.yml"
 ```
 
-For every node, the playbook verifies the terminal record and its bound verification
-manifest, rejects unsafe source entries, creates a protected archive under `/var/tmp`,
-and confirms that all source paths, sizes, modes, and hashes remain unchanged. It
-fetches the uniquely named archive and provenance record to the controller and checks
-the copied archive digest. Both the node-local harvest directory and controller
-destination must be absent; the playbook never replaces them.
+Then run preflight and activation over exactly the eligible nodes:
+
+```bash
+ansible-playbook -i "$INVENTORY" -e @"$VARS" \
+  --limit 'compute:!white-lion-node-small' \
+  "$PLAYBOOK_ROOT/pilot_harness_preflight_v01.yml"
+
+ansible-playbook -i "$INVENTORY" -e @"$VARS" \
+  --limit 'compute:!white-lion-node-small' \
+  "$PLAYBOOK_ROOT/pilot_harness_activate_v01.yml"
+```
+
+Activation must finish with the message that all coordinators are ready. Only then,
+on `white-lion-login`, submit the immutable script as the ordinary user:
+
+```bash
+run_root=/nfshome/user_srishti/ambit-private-evidence/RUN_ID
+job_id=$(/usr/bin/sbatch --parsable "$run_root/input/pilot.sbatch")
+printf '%s\n' "$job_id"
+```
+
+Keep that exact numeric job ID. Back on the Mac, wait for the verified cluster-wide
+terminal state:
+
+```bash
+job_id=REPLACE_WITH_THE_NUMERIC_JOB_ID
+
+ansible-playbook -i "$INVENTORY" -e @"$VARS" \
+  -e ambit_pilot_job_id="$job_id" \
+  --limit 'compute:!white-lion-node-small' \
+  "$PLAYBOOK_ROOT/pilot_harness_wait_v01.yml"
+```
+
+If the wait playbook fails, do not treat the run as successful and do not continue
+with normal analysis. The harvester may still be invoked deliberately to preserve
+terminal failure evidence. Never reactivate or overwrite that run ID.
+
+After a successful wait, choose a previously absent private directory on the Mac and
+harvest:
+
+```bash
+controller_destination=/Users/di54nuv/AmbitEvidence/RUN_ID/node-evidence
+
+ansible-playbook -i "$INVENTORY" -e @"$VARS" \
+  -e ambit_pilot_job_id="$job_id" \
+  -e ambit_pilot_controller_destination="$controller_destination" \
+  --limit 'compute:!white-lion-node-small' \
+  "$PLAYBOOK_ROOT/pilot_harness_harvest_v01.yml"
+```
+
+The harvester accepts terminal failures so they can be preserved for diagnosis, but
+the normal pilot procedure reaches it only after the wait playbook has established
+one `completed` node and all remaining nodes as `not-allocated`. On the completed
+node it checks the job verification, collector context, step verification, workload
+completion, collector terminal evidence, and final outcome digests against the last
+journal record before copying anything.
+
+## No-reuse rule
+
+Every attempt needs a new run ID, nonce, run directory, staging directory, evidence
+directory, controller harvest directory, batch plan, and deployment plan. The
+playbooks use no-replace publication and deliberately retain failed or partial
+evidence. Never delete or edit an old attempt merely to make a command pass.

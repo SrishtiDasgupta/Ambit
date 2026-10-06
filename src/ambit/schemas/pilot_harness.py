@@ -73,6 +73,10 @@ class PilotHarnessTransition:
     publication_fs_uid: int | None = None
     collector_context_sha256: str | None = None
     job_verification_sha256: str | None = None
+    step_verification_sha256: str | None = None
+    workload_completion_sha256: str | None = None
+    collector_terminal_sha256: str | None = None
+    run_outcome_sha256: str | None = None
     failure_evidence_sha256: str | None = None
     failure_code: str | None = None
     schema_version: str = PILOT_HARNESS_TRANSITION_SCHEMA_V01
@@ -108,6 +112,20 @@ class PilotHarnessTransition:
             _digest(self.collector_context_sha256, "collector_context_sha256")
         if self.job_verification_sha256 is not None:
             _digest(self.job_verification_sha256, "job_verification_sha256")
+        if self.step_verification_sha256 is not None:
+            _digest(self.step_verification_sha256, "step_verification_sha256")
+        if self.workload_completion_sha256 is not None:
+            _digest(
+                self.workload_completion_sha256,
+                "workload_completion_sha256",
+            )
+        if self.collector_terminal_sha256 is not None:
+            _digest(
+                self.collector_terminal_sha256,
+                "collector_terminal_sha256",
+            )
+        if self.run_outcome_sha256 is not None:
+            _digest(self.run_outcome_sha256, "run_outcome_sha256")
         if self.failure_evidence_sha256 is not None:
             _digest(self.failure_evidence_sha256, "failure_evidence_sha256")
         if self.step_id is not None:
@@ -193,10 +211,51 @@ class PilotHarnessTransition:
         context_phase = self.phase in (
             PilotHarnessPhase.COLLECTOR_ACTIVE,
             PilotHarnessPhase.JOB_RELEASED,
+            PilotHarnessPhase.STEP_VERIFIED,
+            PilotHarnessPhase.WORKLOAD_RELEASED,
+            PilotHarnessPhase.WORKLOAD_FINISHED,
             PilotHarnessPhase.COLLECTOR_SEALED,
             PilotHarnessPhase.COMPLETED,
         )
         if context_phase != (self.collector_context_sha256 is not None):
             raise PilotHarnessTransitionValidationError(
                 "phase has invalid collector context binding"
+            )
+        step_evidence_phase = self.phase in (
+            PilotHarnessPhase.STEP_VERIFIED,
+            PilotHarnessPhase.WORKLOAD_RELEASED,
+            PilotHarnessPhase.WORKLOAD_FINISHED,
+            PilotHarnessPhase.COLLECTOR_SEALED,
+            PilotHarnessPhase.COMPLETED,
+        )
+        if step_evidence_phase != (self.step_verification_sha256 is not None):
+            raise PilotHarnessTransitionValidationError(
+                "phase has invalid step-verification evidence binding"
+            )
+        workload_evidence_phase = self.phase in (
+            PilotHarnessPhase.WORKLOAD_FINISHED,
+            PilotHarnessPhase.COLLECTOR_SEALED,
+            PilotHarnessPhase.COMPLETED,
+        )
+        if workload_evidence_phase != (
+            self.workload_completion_sha256 is not None
+        ):
+            raise PilotHarnessTransitionValidationError(
+                "phase has invalid workload-completion evidence binding"
+            )
+        terminal_evidence_phase = self.phase in (
+            PilotHarnessPhase.COLLECTOR_SEALED,
+            PilotHarnessPhase.COMPLETED,
+        )
+        if terminal_evidence_phase != (
+            self.collector_terminal_sha256 is not None
+        ):
+            raise PilotHarnessTransitionValidationError(
+                "phase has invalid collector-terminal evidence binding"
+            )
+        if (self.phase is PilotHarnessPhase.COMPLETED) != (
+            self.run_outcome_sha256 is not None
+        ):
+            raise PilotHarnessTransitionValidationError(
+                "only completed requires run-outcome evidence"
             )

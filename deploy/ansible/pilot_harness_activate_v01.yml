@@ -56,6 +56,16 @@
         checksum_algorithm: sha256
       register: ambit_pilot_observed_python
 
+    - name: Read the frozen deployment plan
+      ansible.builtin.slurp:
+        src: "{{ ambit_pilot_deployment_plan_path }}"
+      register: ambit_pilot_deployment_plan_capture
+
+    - name: Decode the frozen deployment plan
+      ansible.builtin.set_fact:
+        ambit_pilot_deployment_plan: >-
+          {{ ambit_pilot_deployment_plan_capture.content | b64decode | from_json }}
+
     - name: Refuse changed or unsafe activation inputs
       ansible.builtin.assert:
         that:
@@ -74,6 +84,9 @@
           - ambit_pilot_observed_python.stat.gr_name == 'root'
           - ambit_pilot_observed_python.stat.mode == '0755'
           - ambit_pilot_observed_python.stat.checksum == ambit_pilot_python_interpreter_sha256
+          - ambit_pilot_deployment_plan.run_id == ambit_pilot_run_id
+          - ambit_pilot_deployment_plan.evidence_root == ambit_pilot_evidence_root
+          - ambit_pilot_activation_async_seconds | int >= (ambit_pilot_deployment_plan.job_ready_timeout_seconds | int) + (ambit_pilot_deployment_plan.workflow_timeout_seconds | int) + 120
         fail_msg: A staged activation input no longer matches the frozen pilot input
 
     - name: Confirm this run has no existing journal

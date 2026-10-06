@@ -14,6 +14,16 @@
       {{ ambit_pilot_evidence_root }}/journal
     ambit_pilot_verification_manifest_path: >-
       {{ ambit_pilot_evidence_root }}/job-verification/job-verification-manifest.json
+    ambit_pilot_collector_context_path: >-
+      {{ ambit_pilot_evidence_root }}/collector-active/context.jsonl
+    ambit_pilot_step_manifest_path: >-
+      {{ ambit_pilot_evidence_root }}/step-verification/step-verification-manifest.json
+    ambit_pilot_workload_manifest_path: >-
+      {{ ambit_pilot_evidence_root }}/workload-completion/manifest.json
+    ambit_pilot_terminal_manifest_path: >-
+      {{ ambit_pilot_evidence_root }}/collector-terminal/manifest.json
+    ambit_pilot_run_outcome_path: >-
+      {{ ambit_pilot_evidence_root }}/run-outcome.json
     ambit_pilot_remote_harvest_directory: >-
       /var/tmp/ambit-pilot-harvest-{{ ambit_pilot_run_id }}
     ambit_pilot_archive_name: >-
@@ -73,23 +83,29 @@
           - ambit_pilot_observed_evidence_root.stat.mode == '0700'
         fail_msg: Node evidence root is missing or unsafe
 
-    - name: Locate the single terminal identity transition
+    - name: Locate the immutable journal transitions
       ansible.builtin.find:
         paths: "{{ ambit_pilot_journal_root }}"
         recurse: false
         file_type: file
-        patterns: "000002-*.json"
-      register: ambit_pilot_terminal_files
+        patterns: "[0-9][0-9][0-9][0-9][0-9][0-9]-*.json"
+      register: ambit_pilot_journal_files
 
-    - name: Require exactly one terminal identity transition
+    - name: Require a started record and one later terminal record
       ansible.builtin.assert:
         that:
-          - ambit_pilot_terminal_files.matched == 1
-        fail_msg: Node does not contain exactly one terminal identity transition
+          - ambit_pilot_journal_files.matched >= 2
+          - ambit_pilot_journal_files.matched <= 9
+        fail_msg: Node journal length is outside the pilot state-machine boundary
+
+    - name: Select the highest immutable journal sequence
+      ansible.builtin.set_fact:
+        ambit_pilot_terminal_file: >-
+          {{ ambit_pilot_journal_files.files | sort(attribute='path') | last }}
 
     - name: Read the terminal identity transition
       ansible.builtin.slurp:
-        src: "{{ ambit_pilot_terminal_files.files[0].path }}"
+        src: "{{ ambit_pilot_terminal_file.path }}"
       register: ambit_pilot_terminal_capture
 
     - name: Decode the terminal identity transition
@@ -103,13 +119,13 @@
           - ambit_pilot_terminal_record.schema_version == 'ambit.pilot-harness-transition/v0.1'
           - ambit_pilot_terminal_record.run_id == ambit_pilot_run_id
           - ambit_pilot_terminal_record.plan_sha256 == ambit_pilot_deployment_plan_sha256
-          - ambit_pilot_terminal_record.sequence_number == 2
           - ambit_pilot_terminal_record.node_name == inventory_hostname
-          - ambit_pilot_terminal_record.job_id | int == ambit_pilot_job_id | int
-          - ambit_pilot_terminal_record.phase in ['job-verified', 'not-allocated']
-          - ambit_pilot_terminal_record.job_verification_sha256 is match('^[0-9a-f]{64}$')
-          - ambit_pilot_terminal_record.failure_code is none
-        fail_msg: Terminal identity evidence is incomplete or bound to another run
+          - ambit_pilot_terminal_record.phase in ['completed', 'not-allocated', 'failed', 'timed-out']
+          - (ambit_pilot_terminal_record.job_id is none) or (ambit_pilot_terminal_record.job_id | int == ambit_pilot_job_id | int)
+          - (ambit_pilot_terminal_record.phase == 'completed' and ambit_pilot_terminal_record.sequence_number == 9) or (ambit_pilot_terminal_record.phase == 'not-allocated' and ambit_pilot_terminal_record.sequence_number == 2) or (ambit_pilot_terminal_record.phase in ['failed', 'timed-out'])
+          - (ambit_pilot_terminal_record.phase in ['completed', 'not-allocated'] and ambit_pilot_terminal_record.job_verification_sha256 is match('^[0-9a-f]{64}$')) or (ambit_pilot_terminal_record.phase in ['failed', 'timed-out'])
+          - (ambit_pilot_terminal_record.phase in ['failed', 'timed-out']) == (ambit_pilot_terminal_record.failure_code is not none)
+        fail_msg: Last journal record is incomplete, non-terminal, or bound to another run
 
     - name: Hash the sealed job-verification manifest
       ansible.builtin.stat:
@@ -121,13 +137,72 @@
     - name: Require the journal to bind the sealed verification package
       ansible.builtin.assert:
         that:
-          - ambit_pilot_observed_verification_manifest.stat.isreg
-          - not ambit_pilot_observed_verification_manifest.stat.islnk
-          - ambit_pilot_observed_verification_manifest.stat.pw_name == 'root'
-          - ambit_pilot_observed_verification_manifest.stat.gr_name == 'root'
-          - ambit_pilot_observed_verification_manifest.stat.mode == '0400'
-          - ambit_pilot_observed_verification_manifest.stat.checksum == ambit_pilot_terminal_record.job_verification_sha256
+          - (ambit_pilot_terminal_record.phase not in ['completed', 'not-allocated']) or (ambit_pilot_observed_verification_manifest.stat.isreg | default(false))
+          - (ambit_pilot_terminal_record.phase not in ['completed', 'not-allocated']) or not (ambit_pilot_observed_verification_manifest.stat.islnk | default(true))
+          - (ambit_pilot_terminal_record.phase not in ['completed', 'not-allocated']) or ambit_pilot_observed_verification_manifest.stat.pw_name == 'root'
+          - (ambit_pilot_terminal_record.phase not in ['completed', 'not-allocated']) or ambit_pilot_observed_verification_manifest.stat.gr_name == 'root'
+          - (ambit_pilot_terminal_record.phase not in ['completed', 'not-allocated']) or ambit_pilot_observed_verification_manifest.stat.mode == '0400'
+          - (ambit_pilot_terminal_record.phase not in ['completed', 'not-allocated']) or ambit_pilot_observed_verification_manifest.stat.checksum == ambit_pilot_terminal_record.job_verification_sha256
         fail_msg: Sealed verification manifest does not match the terminal journal
+
+    - name: Hash every completed-run evidence binding
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: collector_context_sha256, path: "{{ ambit_pilot_collector_context_path }}" }
+        - { name: step_verification_sha256, path: "{{ ambit_pilot_step_manifest_path }}" }
+        - { name: workload_completion_sha256, path: "{{ ambit_pilot_workload_manifest_path }}" }
+        - { name: collector_terminal_sha256, path: "{{ ambit_pilot_terminal_manifest_path }}" }
+        - { name: run_outcome_sha256, path: "{{ ambit_pilot_run_outcome_path }}" }
+      register: ambit_pilot_completed_bindings
+      when: ambit_pilot_terminal_record.phase == 'completed'
+
+    - name: Require every completed-run evidence digest to match the journal
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == '0400'
+          - item.stat.checksum == ambit_pilot_terminal_record[item.item.name]
+        fail_msg: "Completed evidence does not match journal field {{ item.item.name }}"
+      loop: "{{ ambit_pilot_completed_bindings.results | default([]) }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      when: ambit_pilot_terminal_record.phase == 'completed'
+
+    - name: Read the completed run outcome
+      ansible.builtin.slurp:
+        src: "{{ ambit_pilot_run_outcome_path }}"
+      register: ambit_pilot_run_outcome_capture
+      when: ambit_pilot_terminal_record.phase == 'completed'
+
+    - name: Decode the completed run outcome
+      ansible.builtin.set_fact:
+        ambit_pilot_run_outcome: >-
+          {{ ambit_pilot_run_outcome_capture.content | b64decode | from_json }}
+      when: ambit_pilot_terminal_record.phase == 'completed'
+
+    - name: Verify the completed outcome index
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_run_outcome.schema_version == 'ambit.pilot-harness-outcome/v0.1'
+          - ambit_pilot_run_outcome.run_id == ambit_pilot_run_id
+          - ambit_pilot_run_outcome.nonce == ambit_pilot_terminal_record.nonce
+          - ambit_pilot_run_outcome.deployment_plan_sha256 == ambit_pilot_deployment_plan_sha256
+          - ambit_pilot_run_outcome.job_id | int == ambit_pilot_job_id | int
+          - ambit_pilot_run_outcome.step_id == ambit_pilot_terminal_record.step_id
+          - ambit_pilot_run_outcome.node_name == inventory_hostname
+          - ambit_pilot_run_outcome.job_verification_sha256 == ambit_pilot_terminal_record.job_verification_sha256
+          - ambit_pilot_run_outcome.collector_context_sha256 == ambit_pilot_terminal_record.collector_context_sha256
+          - ambit_pilot_run_outcome.step_verification_sha256 == ambit_pilot_terminal_record.step_verification_sha256
+          - ambit_pilot_run_outcome.workload_completion_sha256 == ambit_pilot_terminal_record.workload_completion_sha256
+          - ambit_pilot_run_outcome.collector_terminal_sha256 == ambit_pilot_terminal_record.collector_terminal_sha256
+        fail_msg: Final outcome index does not reproduce the completed journal binding
+      when: ambit_pilot_terminal_record.phase == 'completed'
 
     - name: Inspect every node evidence entry
       ansible.builtin.find:
@@ -287,9 +362,11 @@
             'node_name': inventory_hostname,
             'plan_sha256': ambit_pilot_deployment_plan_sha256,
             'run_id': ambit_pilot_run_id,
-            'schema_version': 'ambit-pilot-harvest/v0.1',
+            'schema_version': 'ambit-pilot-harvest/v0.2',
             'source_evidence_root': ambit_pilot_evidence_root,
             'terminal_phase': ambit_pilot_terminal_record.phase,
+            'terminal_sequence_number': ambit_pilot_terminal_record.sequence_number,
+            'run_outcome_sha256': ambit_pilot_terminal_record.run_outcome_sha256,
             'verification_manifest_sha256': ambit_pilot_terminal_record.job_verification_sha256
           } | to_json }}
 

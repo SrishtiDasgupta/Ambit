@@ -128,7 +128,8 @@ Implemented and tested:
   that also ran on a compute node without `json-c` installed there. The first pilot
   will pre-start temporary run-bound root harnesses on all eligible nodes; the later
   campaign must replace that mechanism with authenticated persistent or Slurm-integrated
-  lifecycle management. Barrier-controlled tracing is not yet implemented.
+  lifecycle management. The barrier-controlled pilot lifecycle is now implemented
+  locally and awaits its complete White Lion run.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged
   artifacts. A pure preflight evaluator and read-only Linux observer verify root,
@@ -160,20 +161,17 @@ Implemented and tested:
   `job-verification/` directory. The manifest is published last, exact scheduler and
   allocated-node `/proc` bytes are retained, and independent reload reconstructs and
   reruns the decision. Harness journal phases from `job-verified` or `not-allocated`
-  onward require that manifest's digest and cannot change or drop it. Collector
-  control and release publication remain unimplemented. A fail-closed coordinator
-  library now verifies the sealed preflight, creates the immutable journal, waits for
-  `job-ready`, seals completed verification evidence, and stops at `job-verified`,
-  `not-allocated`, `failed`, or `timed-out`. Failed Slurm and `/proc` observations
+  onward require that manifest's digest and cannot change or drop it. A fail-closed
+  job-verification coordinator verifies the sealed preflight, creates the immutable
+  journal, waits for `job-ready`, and seals completed verification evidence. Failed Slurm and `/proc` observations
   retain a separate manifest-last raw-attempt package when raw evidence exists, and
   the terminal journal record binds its manifest digest. A separate activation
   playbook verifies the existing staged harness, plan, and Python interpreter, starts
   one temporary coordinator asynchronously on every selected compute node, verifies
   every node's `started` record, and confirms every process is still waiting before
-  reporting that batch submission may begin. It does not submit the job. Collector
-  control and release publication remain unimplemented. Corrected White Lion run
-  `ambit-identity-pilot-20261005-002` then exercised the distributed identity slice:
-  job `14128` was independently classified as `job-verified` on its allocated host
+  reporting that batch submission may begin. It does not submit the job. Corrected
+  White Lion run `ambit-identity-pilot-20261005-002` then exercised the distributed
+  identity slice: job `14128` was independently classified as `job-verified` on its allocated host
   and `not-allocated` on all other 16 compute nodes. Its later exit `70:0` is the
   expected unreleased-gate timeout, not a workload result. A test-first harvest
   playbook now verifies and copies the sealed per-node packages without modifying
@@ -183,10 +181,65 @@ Implemented and tested:
   The separately preserved shared run and Slurm accounting bundle also verified
   after transfer, with manifest digest
   `3dd142e4b7c8b1e46b5c0a8d5d3aa6097dc786fd3d3287c56b4c0528eed4fa56`.
+  The collector-activation boundary is now implemented and tested as a composable
+  library. Only the allocated node ending at `job-verified` may start the exact
+  collector against the verified job cgroup. The collector is pinned to its declared
+  CPU, must emit durable canonical context and `started` records, and is independently
+  sealed before a user-owned `job-release` can be published. The returned session
+  retains the live collector handle so the continuous coordinator owns shutdown;
+  failures stop and reap it. The frozen batch
+  artifact now also requires at least two logical CPUs per node, preventing measured
+  runs from landing on the one-CPU White Lion node.
+  Step verification is now implemented as a separate read-only boundary. A pure evaluator
+  requires the canonical `step-ready` claim, native Slurm step identity, stable local
+  process identity, numeric job UID, and the same `job_<id>` cgroup root as the
+  previously verified batch gate. Its Linux adapter runs only the fixed
+  `scontrol --json show step JOB.STEP` query and performs before/after process-start
+  checks around UID and cgroup observation. Successful observations are sealed in a
+  private, no-replace evidence package and independently rebuilt and reevaluated from
+  raw evidence. A complete observation that fails an identity check is preserved as
+  `step-rejection/`, while incomplete collection uses
+  `step-observation-failure/`. Neither can masquerade as `step-verified`. A continuous
+  coordinator now retains the same live collector across this decision, derives the
+  only allowed workload from the canonical digest-bound batch plan, appends
+  `step-verified` only after durable successful evidence, and only then publishes
+  `workload-release` as the verified job UID. Every failure path stops the collector;
+  success returns the still-owned live session for terminal qualification. The
+  workload-completion boundary is also implemented: it requires successful final
+  Slurm accounting for the exact released job and numeric step together with a
+  passing independent task validator. The Linux path preserves byte-exact `sacct`
+  evidence and native normalization, while a manifest-last package retains task
+  bytes and independently reproduces both normalization and the final decision. The
+  journal schema binds a distinct completion-evidence digest. A bounded Linux retry
+  path preserves every `sacct` attempt in a separate read-only directory, selects
+  only the first verified result, and rebuilds the canonical package from that exact
+  attempt. The continuous coordinator checks the collector before collection and
+  again after evidence sealing, then appends `workload-finished` with the manifest
+  digest. Rejection, timeout, malformed evidence, or changed collector identity stops
+  the collector and cannot advance the successful state machine. The terminal
+  collector slice is also implemented locally: it stops the still-owned process,
+  captures the exact final JSONL stream and stderr, independently checks the active
+  prefix and all loss counters, seals clean or rejected evidence manifest-last, and
+  appends `collector-sealed` only for a clean trace. The `coordinate-job` command now
+  composes every allocated-node stage without surrendering the collector. It writes a
+  canonical, write-once `run-outcome.json` that indexes every evidence digest and the
+  exact `collector-sealed` transition, independently reloads it, and only then appends
+  `completed` with the outcome digest. A crash between those last two writes is
+  recoverable by verifying and reusing the exact existing outcome. White Lion
+  execution of this complete path remains next. The temporary administrator
+  workflow is also ready: activation checks that its asynchronous lifetime covers
+  the frozen timeouts, a read-only all-node barrier requires exactly one completed
+  coordinator and all others not allocated, and the revised harvester verifies all
+  five evidence bindings plus `run-outcome.json` before copying the immutable trees.
+  A dedicated strict Linux build script now creates the exact collector/BPF pair and
+  its provenance. The complete White Lion command order is documented under
+  `deploy/ansible/README.md`.
 
 Not yet implemented as a complete system:
 
 - production Slurm reconciliation composition and lifecycle integration;
+- production-grade persistent or Slurm-integrated lifecycle management beyond the
+  temporary Ansible pilot harness;
 - a real Apptainer evidence normalizer;
 - filesystem, network/service, credential, and device/GPU sensors;
 - workflow-state reconstruction;

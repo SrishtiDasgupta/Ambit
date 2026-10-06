@@ -1,0 +1,92 @@
+---
+- name: Wait for the AMBIT pilot lifecycle to finish on every selected node
+  hosts: "{{ ambit_pilot_target_group | default('ambit_pilot_nodes') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+  any_errors_fatal: true
+
+  vars:
+    ambit_pilot_evidence_root: >-
+      /var/lib/ambit/pilot/evidence/{{ ambit_pilot_run_id }}
+    ambit_pilot_journal_root: >-
+      {{ ambit_pilot_evidence_root }}/journal
+
+  tasks:
+    - name: Validate the complete wait input boundary
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_pilot_job_id | int > 0
+          - ambit_pilot_job_id | string == ambit_pilot_job_id | int | string
+          - ambit_pilot_deployment_plan_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pilot_completion_timeout_seconds | int >= 1
+          - ambit_pilot_completion_timeout_seconds | int <= 86400
+          - ambit_pilot_completion_poll_seconds | int >= 1
+          - ambit_pilot_completion_poll_seconds | int <= 60
+          - ambit_pilot_completion_timeout_seconds | int >= ambit_pilot_completion_poll_seconds | int
+        fail_msg: Refusing an ambiguous or incomplete pilot completion-wait request
+
+    - name: Wait for one terminal journal transition
+      ansible.builtin.find:
+        paths: "{{ ambit_pilot_journal_root }}"
+        recurse: false
+        file_type: file
+        patterns:
+          - "*-completed.json"
+          - "*-not-allocated.json"
+          - "*-failed.json"
+          - "*-timed-out.json"
+      register: ambit_pilot_terminal_search
+      until: ambit_pilot_terminal_search.matched == 1
+      retries: >-
+        {{ (ambit_pilot_completion_timeout_seconds | int) //
+           (ambit_pilot_completion_poll_seconds | int) }}
+      delay: "{{ ambit_pilot_completion_poll_seconds }}"
+      changed_when: false
+
+    - name: Read this node's terminal journal transition
+      ansible.builtin.slurp:
+        src: "{{ ambit_pilot_terminal_search.files[0].path }}"
+      register: ambit_pilot_terminal_capture
+
+    - name: Decode this node's terminal journal transition
+      ansible.builtin.set_fact:
+        ambit_pilot_terminal_record: >-
+          {{ ambit_pilot_terminal_capture.content | b64decode | from_json }}
+
+    - name: Verify this node's terminal transition binding
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_terminal_record.schema_version == 'ambit.pilot-harness-transition/v0.1'
+          - ambit_pilot_terminal_record.run_id == ambit_pilot_run_id
+          - ambit_pilot_terminal_record.plan_sha256 == ambit_pilot_deployment_plan_sha256
+          - ambit_pilot_terminal_record.node_name == inventory_hostname
+          - ambit_pilot_terminal_record.phase in ['completed', 'not-allocated', 'failed', 'timed-out']
+          - (ambit_pilot_terminal_record.job_id is none) or (ambit_pilot_terminal_record.job_id | int == ambit_pilot_job_id | int)
+          - (ambit_pilot_terminal_record.phase == 'completed' and ambit_pilot_terminal_record.sequence_number == 9) or (ambit_pilot_terminal_record.phase == 'not-allocated' and ambit_pilot_terminal_record.sequence_number == 2) or (ambit_pilot_terminal_record.phase in ['failed', 'timed-out'])
+          - (ambit_pilot_terminal_record.phase != 'completed') or (ambit_pilot_terminal_record.run_outcome_sha256 is match('^[0-9a-f]{64}$'))
+          - (ambit_pilot_terminal_record.phase in ['failed', 'timed-out']) == (ambit_pilot_terminal_record.failure_code is not none)
+        fail_msg: The terminal transition is malformed or belongs to another run
+
+    - name: Record this node's terminal phase for cluster qualification
+      ansible.builtin.set_fact:
+        ambit_pilot_terminal_phase: "{{ ambit_pilot_terminal_record.phase }}"
+
+    - name: Assemble the cluster terminal-phase vector
+      ansible.builtin.set_fact:
+        ambit_pilot_cluster_terminal_phases: >-
+          {{ ansible_play_hosts_all |
+             map('extract', hostvars, 'ambit_pilot_terminal_phase') | list }}
+      run_once: true
+
+    - name: Require exactly one completed node and all others not allocated
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_cluster_terminal_phases | select('equalto', 'completed') | list | length == 1
+          - ambit_pilot_cluster_terminal_phases | select('equalto', 'not-allocated') | list | length == (ansible_play_hosts_all | length) - 1
+          - ambit_pilot_cluster_terminal_phases | length == ansible_play_hosts_all | length
+        fail_msg: At least one coordinator failed, timed out, or produced an impossible allocation result
+        success_msg: Every selected coordinator reached the expected successful terminal state
+      run_once: true

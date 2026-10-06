@@ -194,6 +194,7 @@ def build_pilot_batch_artifact(
         "#SBATCH --nodes=1",
         "#SBATCH --ntasks=1",
         "#SBATCH --cpus-per-task=1",
+        "#SBATCH --mincpus=2",
         "#SBATCH --exclusive",
         "#SBATCH --time=00:10:00",
         "#SBATCH --no-requeue",
@@ -223,6 +224,7 @@ def build_pilot_batch_artifact(
             "allocation": {
                 "cpus_per_task": 1,
                 "exclusive": True,
+                "minimum_cpus_per_node": 2,
                 "nodes": 1,
                 "partition": "batch",
                 "requeue": False,

@@ -152,6 +152,55 @@ from .pilot_harness_job_failure_evidence_store import (
     materialize_pilot_harness_job_failure_evidence,
     verify_pilot_harness_job_failure_evidence,
 )
+from .pilot_harness_collector_active_store import (
+    PilotHarnessCollectorActiveFiles,
+    PilotHarnessCollectorActiveStoreError,
+    VerifiedPilotHarnessCollectorActive,
+    materialize_pilot_harness_collector_active,
+    verify_pilot_harness_collector_active,
+)
+from .pilot_harness_step_verification_evidence_store import (
+    PilotHarnessStepVerificationEvidenceAlreadyExistsError,
+    PilotHarnessStepVerificationEvidenceFiles,
+    PilotHarnessStepVerificationEvidenceStoreError,
+    VerifiedPilotHarnessStepVerificationEvidence,
+    materialize_pilot_harness_step_verification_evidence,
+    verify_pilot_harness_step_verification_evidence,
+)
+from .pilot_harness_step_failure_evidence_store import (
+    PilotHarnessStepFailureEvidenceAlreadyExistsError,
+    PilotHarnessStepFailureEvidenceFiles,
+    PilotHarnessStepFailureEvidenceStoreError,
+    VerifiedPilotHarnessStepFailureEvidence,
+    materialize_pilot_harness_step_failure_evidence,
+    verify_pilot_harness_step_failure_evidence,
+)
+from .pilot_harness_step_rejection_evidence_store import (
+    PilotHarnessStepRejectionEvidenceAlreadyExistsError,
+    PilotHarnessStepRejectionEvidenceFiles,
+    PilotHarnessStepRejectionEvidenceStoreError,
+    VerifiedPilotHarnessStepRejectionEvidence,
+    materialize_pilot_harness_step_rejection_evidence,
+    verify_pilot_harness_step_rejection_evidence,
+)
+from .pilot_harness_workload_completion_evidence_store import (
+    PilotHarnessWorkloadCompletionEvidenceStoreError,
+    VerifiedPilotHarnessWorkloadCompletionEvidence,
+    materialize_pilot_harness_workload_completion_evidence,
+    verify_pilot_harness_workload_completion_evidence,
+)
+from .pilot_harness_collector_terminal_evidence_store import (
+    PilotHarnessCollectorTerminalEvidenceStoreError,
+    VerifiedPilotHarnessCollectorTerminalEvidence,
+    materialize_pilot_harness_collector_terminal_evidence,
+    verify_pilot_harness_collector_terminal_evidence,
+)
+from .pilot_harness_outcome_store import (
+    PilotHarnessOutcomeStoreError,
+    VerifiedPilotHarnessOutcome,
+    materialize_pilot_harness_outcome,
+    verify_pilot_harness_outcome,
+)
 
 __all__ = [
     "ArtifactAlreadyExistsError",
@@ -233,6 +282,41 @@ __all__ = [
     "VerifiedPilotHarnessJobFailureEvidence",
     "materialize_pilot_harness_job_failure_evidence",
     "verify_pilot_harness_job_failure_evidence",
+    "PilotHarnessCollectorActiveFiles",
+    "PilotHarnessCollectorActiveStoreError",
+    "VerifiedPilotHarnessCollectorActive",
+    "materialize_pilot_harness_collector_active",
+    "verify_pilot_harness_collector_active",
+    "PilotHarnessStepVerificationEvidenceAlreadyExistsError",
+    "PilotHarnessStepVerificationEvidenceFiles",
+    "PilotHarnessStepVerificationEvidenceStoreError",
+    "VerifiedPilotHarnessStepVerificationEvidence",
+    "materialize_pilot_harness_step_verification_evidence",
+    "verify_pilot_harness_step_verification_evidence",
+    "PilotHarnessStepFailureEvidenceAlreadyExistsError",
+    "PilotHarnessStepFailureEvidenceFiles",
+    "PilotHarnessStepFailureEvidenceStoreError",
+    "VerifiedPilotHarnessStepFailureEvidence",
+    "materialize_pilot_harness_step_failure_evidence",
+    "verify_pilot_harness_step_failure_evidence",
+    "PilotHarnessStepRejectionEvidenceAlreadyExistsError",
+    "PilotHarnessStepRejectionEvidenceFiles",
+    "PilotHarnessStepRejectionEvidenceStoreError",
+    "VerifiedPilotHarnessStepRejectionEvidence",
+    "materialize_pilot_harness_step_rejection_evidence",
+    "verify_pilot_harness_step_rejection_evidence",
+    "PilotHarnessWorkloadCompletionEvidenceStoreError",
+    "VerifiedPilotHarnessWorkloadCompletionEvidence",
+    "materialize_pilot_harness_workload_completion_evidence",
+    "verify_pilot_harness_workload_completion_evidence",
+    "PilotHarnessCollectorTerminalEvidenceStoreError",
+    "VerifiedPilotHarnessCollectorTerminalEvidence",
+    "materialize_pilot_harness_collector_terminal_evidence",
+    "verify_pilot_harness_collector_terminal_evidence",
+    "PilotHarnessOutcomeStoreError",
+    "VerifiedPilotHarnessOutcome",
+    "materialize_pilot_harness_outcome",
+    "verify_pilot_harness_outcome",
     "read_calibration_cell",
     "read_calibration_provenance",
     "read_calibration_result",

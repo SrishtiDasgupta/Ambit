@@ -13,10 +13,9 @@ from .pilot_harness_preflight_linux import (
     collect_pilot_harness_linux_preflight,
     load_trusted_pilot_harness_deployment_plan,
 )
-from .pilot_harness_job_coordinator import (
-    PilotHarnessJobCoordinatorError,
-    run_pilot_harness_job_verification,
-)
+from .pilot_harness_job_coordinator import PilotHarnessJobCoordinatorError
+from .pilot_harness_collector_activation import PilotHarnessCollectorConfiguration
+from .pilot_harness_lifecycle import run_pilot_harness_lifecycle
 from .schemas.pilot_harness import PilotHarnessPhase
 from .storage.pilot_harness_preflight_evidence_store import (
     PilotHarnessPreflightEvidenceStoreError,
@@ -33,9 +32,13 @@ def _parser() -> argparse.ArgumentParser:
     )
     preflight.add_argument("--deployment-plan", required=True, type=Path)
     preflight.add_argument("--deployment-plan-sha256", required=True)
+    coordinate_description = (
+        "wait for and coordinate one pilot job through durable completion"
+    )
     coordinate = commands.add_parser(
         "coordinate-job",
-        help="wait for and independently verify one already-submitted job",
+        help=coordinate_description,
+        description=coordinate_description,
     )
     coordinate.add_argument("--deployment-plan", required=True, type=Path)
     coordinate.add_argument("--deployment-plan-sha256", required=True)
@@ -50,15 +53,29 @@ def main(argv: Sequence[str] | None = None) -> int:
                 arguments.deployment_plan,
                 arguments.deployment_plan_sha256,
             )
-            phase = run_pilot_harness_job_verification(plan)
-        except (PilotHarnessLinuxPreflightError, PilotHarnessJobCoordinatorError) as exc:
+            configuration = PilotHarnessCollectorConfiguration(
+                collector_cpu=1,
+                ring_capacity_bytes=262_144,
+                drain_interval_microseconds=100_000,
+                readiness_timeout_seconds=30,
+                stop_timeout_seconds=30,
+                process_stream_path=(
+                    plan.evidence_root / "collector-runtime" / "process.jsonl"
+                ),
+                collector_stderr_path=(
+                    plan.evidence_root / "collector-runtime" / "collector.stderr"
+                ),
+            )
+            result = run_pilot_harness_lifecycle(plan, configuration)
+            phase = result.phase
+        except (PilotHarnessLinuxPreflightError, PilotHarnessJobCoordinatorError, RuntimeError) as exc:
             print(f"ambit-pilot-harness-v01: {exc}", file=sys.stderr)
             return 2
         print(f"phase={phase.value}")
         return (
             0
             if phase in (
-                PilotHarnessPhase.JOB_VERIFIED,
+                PilotHarnessPhase.COMPLETED,
                 PilotHarnessPhase.NOT_ALLOCATED,
             )
             else 1
