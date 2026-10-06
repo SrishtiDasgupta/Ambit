@@ -65,6 +65,9 @@ JOB_START = 987_654
 CGROUP = "/system.slice/slurmstepd.scope/job_14131/step_batch/user/task_0"
 CGROUP_FILESYSTEM = f"/sys/fs/cgroup{CGROUP}"
 CGROUP_ID = 20_273
+JOB_CGROUP = "/system.slice/slurmstepd.scope/job_14131"
+JOB_CGROUP_FILESYSTEM = f"/sys/fs/cgroup{JOB_CGROUP}"
+JOB_CGROUP_ID = 20_200
 HARNESS_PID = 9_001
 HARNESS_START = 123_456
 COLLECTOR_PID = 17_101
@@ -162,8 +165,8 @@ def context() -> ProcessSensorContext:
         scope_match=ProcessSensorScopeMatch.TARGET_AND_DESCENDANTS,
         ring_buffer_capacity_bytes=262_144,
         drain_interval_microseconds=100_000,
-        target_cgroup_id=CGROUP_ID,
-        target_cgroup_path=CGROUP_FILESYSTEM,
+        target_cgroup_id=JOB_CGROUP_ID,
+        target_cgroup_path=JOB_CGROUP_FILESYSTEM,
         started_at_utc=NOW,
         started_boot_ns=100,
     )
@@ -272,7 +275,8 @@ def test_active_capture_requires_exact_job_scope_profile_and_affinity(
         replace(active, started_record=object()),
         replace(active, actual_affinity=(0, 1)),
         replace(active, collector_pid=COLLECTOR_PID + 1),
-        replace(active, context_record=replace(context(), target_cgroup_id=99)),
+        replace(active, context_record=replace(context(), target_cgroup_id=CGROUP_ID)),
+        replace(active, context_record=replace(context(), target_cgroup_path=CGROUP_FILESYSTEM)),
         replace(active, context_record=replace(context(), scope_match=ProcessSensorScopeMatch.EXACT)),
         replace(active, context_record=replace(context(), ring_buffer_capacity_bytes=65_536)),
         replace(active, started_record=replace(started(), status=ProcessSensorStatus.FAILED, error_code="failed")),
@@ -280,6 +284,32 @@ def test_active_capture_requires_exact_job_scope_profile_and_affinity(
         with pytest.raises(PilotHarnessCollectorActivationError):
             evaluate_pilot_harness_collector_active(
                 deployment, ready(), configuration(tmp_path), changed
+            )
+
+
+def test_active_capture_rejects_the_previous_batch_task_scope_even_when_canonical(
+    tmp_path: Path,
+) -> None:
+    deployment = plan(tmp_path)
+    for wrong_context in (
+        replace(
+            context(),
+            target_cgroup_path=CGROUP_FILESYSTEM,
+            target_cgroup_id=CGROUP_ID,
+        ),
+        replace(context(), target_cgroup_id=CGROUP_ID),
+    ):
+        changed = replace(
+            capture(tmp_path, deployment),
+            context_record=wrong_context,
+            context_record_bytes=encode_process_sensor_record(wrong_context),
+        )
+        with pytest.raises(PilotHarnessCollectorActivationError):
+            evaluate_pilot_harness_collector_active(
+                deployment,
+                ready(),
+                configuration(tmp_path),
+                changed,
             )
 
 
@@ -307,20 +337,25 @@ def test_active_store_independently_rejects_wrong_job_scope(
 ) -> None:
     deployment = plan(tmp_path)
     active = capture(tmp_path, deployment)
-    mismatched = replace(
-        active,
-        context_record=replace(context(), target_cgroup_id=CGROUP_ID + 1),
-        context_record_bytes=encode_process_sensor_record(
-            replace(context(), target_cgroup_id=CGROUP_ID + 1)
+    for wrong_context in (
+        replace(
+            context(),
+            target_cgroup_path=CGROUP_FILESYSTEM,
+            target_cgroup_id=CGROUP_ID,
         ),
-    )
-
-    with pytest.raises(PilotHarnessCollectorActiveStoreError):
-        materialize_pilot_harness_collector_active(
-            deployment,
-            ready(),
-            mismatched,
+        replace(context(), target_cgroup_id=CGROUP_ID),
+    ):
+        mismatched = replace(
+            active,
+            context_record=wrong_context,
+            context_record_bytes=encode_process_sensor_record(wrong_context),
         )
+        with pytest.raises(PilotHarnessCollectorActiveStoreError):
+            materialize_pilot_harness_collector_active(
+                deployment,
+                ready(),
+                mismatched,
+            )
 
 
 @dataclass

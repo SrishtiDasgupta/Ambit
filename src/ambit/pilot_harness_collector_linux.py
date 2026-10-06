@@ -15,6 +15,7 @@ from pathlib import Path
 from .pilot_harness_collector_activation import (
     PilotHarnessCollectorConfiguration,
     pilot_harness_cgroup_filesystem_path,
+    pilot_harness_job_cgroup_name,
 )
 from .pilot_harness_deployment_plan import (
     PilotHarnessArtifactRole,
@@ -75,7 +76,12 @@ def build_pilot_harness_collector_command(
         "--cluster",
         plan.cluster_name,
         "--target-cgroup",
-        pilot_harness_cgroup_filesystem_path(ready.subject.cgroup_path),
+        pilot_harness_cgroup_filesystem_path(
+            pilot_harness_job_cgroup_name(
+                ready.subject.cgroup_path,
+                ready.subject.job_id,
+            )
+        ),
         "--scope",
         "descendants",
         "--ring-capacity-bytes",
@@ -178,6 +184,26 @@ def _process_start_ticks(pid: int) -> int:
             "collector process start time is invalid"
         )
     return value
+
+
+def _read_cgroup_directory_id(path: str) -> int:
+    """Independently resolve the live cgroup-v2 directory identity."""
+
+    try:
+        metadata = os.stat(path, follow_symlinks=False)
+    except OSError as exc:
+        raise PilotHarnessCollectorLinuxError(
+            "cannot independently inspect collector target cgroup"
+        ) from exc
+    if (
+        not stat.S_ISDIR(metadata.st_mode)
+        or metadata.st_uid != 0
+        or metadata.st_ino <= 0
+    ):
+        raise PilotHarnessCollectorLinuxError(
+            "collector target cgroup is not a root-owned directory"
+        )
+    return metadata.st_ino
 
 
 def _read_ready(descriptor: int, timeout_seconds: int) -> bytes:
@@ -339,6 +365,20 @@ class DefaultPilotHarnessCollectorActivationOperations:
         context, started, context_bytes, started_bytes = (
             read_pilot_harness_active_prefix(partial, expected_owner_uid=0)
         )
+        expected_target_path = pilot_harness_cgroup_filesystem_path(
+            pilot_harness_job_cgroup_name(
+                ready.subject.cgroup_path,
+                ready.subject.job_id,
+            )
+        )
+        if (
+            context.target_cgroup_path != expected_target_path
+            or context.target_cgroup_id
+            != _read_cgroup_directory_id(expected_target_path)
+        ):
+            raise PilotHarnessCollectorLinuxError(
+                "collector context does not match independent cgroup identity"
+            )
         return PilotHarnessCollectorActiveCapture(
             run_id=plan.run_id,
             nonce=plan.nonce,

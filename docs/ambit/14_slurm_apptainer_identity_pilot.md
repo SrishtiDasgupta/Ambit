@@ -679,14 +679,16 @@ The next slice is implemented locally, test-first, but has not yet been executed
 White Lion. It begins only from the allocated node's immutable `job-verified`
 transition. A non-allocated coordinator remains terminal and cannot enter this path.
 
-The Linux backend directly starts the pinned collector as a root-owned host process;
-it does not submit another Slurm job. Its shell-free command names the exact collector
-and BPF object from the deployment plan, uses descendant scope, targets the cgroup
-path from the verified `job-ready` subject, and fixes the qualified 262,144-byte ring
-and 100,000-microsecond drain interval. CPU affinity is applied before `exec`, then
-independently checked through the live process. The collector's dedicated readiness
-pipe is accepted only after the collector has synchronized its canonical context and
-`started` records.
+The original Linux backend directly started the pinned collector as a root-owned host
+process; it did not submit another Slurm job. Its shell-free command named the exact
+collector and BPF object from the deployment plan, used descendant scope, and targeted
+the cgroup path from the verified `job-ready` subject. Section 5.29 records why that
+last choice covered only the batch step and how the corrected boundary derives the
+common Slurm job cgroup instead. The calibrated 262,144-byte ring and
+100,000-microsecond drain interval remain unchanged. CPU affinity is applied before
+`exec`, then independently checked through the live process. The collector's dedicated
+readiness pipe is accepted only after the collector has synchronized its canonical
+context and `started` records.
 
 After readiness, the harness reads those two root-owned mode-0600 records from the
 partial stream and checks their exact canonical bytes. The context must bind the run,
@@ -1051,6 +1053,55 @@ This closes the distributed collection-lifecycle milestone. It does not yet clos
 scientific identity pilot: the preserved process and platform evidence must now be
 normalized into evidence-supported runtime relationships, unresolved container
 identity must remain explicit, and only then may the job-graph design be revised.
+
+### 5.29 Run 007 scope audit and immediate correction
+
+The post-run audit found that run `007` completed the collection lifecycle but did
+not trace the complete workload process hierarchy. The verified batch gate was in:
+
+```text
+/system.slice/slurmstepd.scope/job_14134/step_batch/user/task_0
+```
+
+The verified explicit step gate was in:
+
+```text
+/system.slice/slurmstepd.scope/job_14134/step_0/user/task_0
+```
+
+These are sibling cgroups beneath the common Slurm job cgroup. Descendant matching
+from `step_batch/user/task_0` cannot include `step_0/user/task_0`. The 14 retained
+events consequently describe the `srun` launcher tree in cgroup ID `22492`; they do
+not directly observe Apptainer or the container worker in step cgroup ID `22702`.
+Run `007` remains valid evidence for the distributed lifecycle, scheduler placement,
+job and step identity, exact workload release, completion, output validation, and
+loss-free collection within its declared scope. It must not be presented as a
+complete workload process trace.
+
+The corrected collector boundary derives exactly this target from the verified batch
+gate and numeric job ID:
+
+```text
+/sys/fs/cgroup/system.slice/slurmstepd.scope/job_14134
+```
+
+It continues to use kernel cgroup descendant matching, so both `step_batch` and
+`step_0` fall within the measured hierarchy. Derivation accepts only the canonical
+White Lion layout
+`/system.slice/slurmstepd.scope/job_<id>/step_batch/user/task_0`, with exactly the
+verified job ID and no additional components. A mismatched job ID, an explicit-step
+path, a different task, an ambiguous repeated job component, or any noncanonical path
+fails before collector launch. Active-evidence evaluation and independent durable
+reload both require the common job-cgroup filesystem path and reject reuse of the
+batch task's numeric cgroup ID. Before sealing, the Linux adapter also resolves the
+live root-owned job-cgroup directory independently and requires its inode-based
+cgroup identity to equal the collector's kernel-derived target identity.
+
+This correction was specified in tests before implementation. The complete local
+suite reports 1,323 passes and 30 expected platform-dependent skips. A fresh run ID
+must validate the corrected scope on White Lion. Success requires direct process
+events from both cgroup branches, including the Apptainer and worker execution path;
+otherwise the scientific identity pilot remains open.
 
 ## 6. Raw evidence to retain
 

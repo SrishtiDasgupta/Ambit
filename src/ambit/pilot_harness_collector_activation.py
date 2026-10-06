@@ -6,7 +6,7 @@ import hashlib
 import re
 from dataclasses import dataclass
 from datetime import datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Generic, Protocol, TypeVar
 
 from .pilot_harness_deployment_plan import (
@@ -61,6 +61,30 @@ def pilot_harness_cgroup_filesystem_path(cgroup_name: str) -> str:
             "cgroup_name must contain only canonical path components"
         )
     return str(_CGROUP2_FILESYSTEM_ROOT.joinpath(*components))
+
+
+def pilot_harness_job_cgroup_name(batch_cgroup_name: str, job_id: int) -> str:
+    """Derive the complete White Lion Slurm job scope from its batch gate."""
+
+    pilot_harness_cgroup_filesystem_path(batch_cgroup_name)
+    if isinstance(job_id, bool) or not isinstance(job_id, int) or job_id < 1:
+        raise PilotHarnessCollectorActivationError(
+            "job_id must be a positive integer"
+        )
+    parts = PurePosixPath(batch_cgroup_name).parts
+    marker = f"job_{job_id}"
+    indices = [index for index, component in enumerate(parts) if component == marker]
+    expected_prefix = ("/", "system.slice", "slurmstepd.scope")
+    expected_suffix = ("step_batch", "user", "task_0")
+    if (
+        len(indices) != 1
+        or parts[: indices[0]] != expected_prefix
+        or parts[indices[0] + 1 :] != expected_suffix
+    ):
+        raise PilotHarnessCollectorActivationError(
+            "batch cgroup does not match the verified White Lion Slurm job layout"
+        )
+    return str(PurePosixPath(*parts[: indices[0] + 1]))
 
 
 def _positive(value: object, field: str, maximum: int | None = None) -> None:
@@ -207,8 +231,14 @@ def evaluate_pilot_harness_collector_active(
         and context.drain_interval_microseconds
         == configuration.drain_interval_microseconds
         and context.target_cgroup_path
-        == pilot_harness_cgroup_filesystem_path(ready.subject.cgroup_path)
-        and context.target_cgroup_id == ready.subject.cgroup_id
+        == pilot_harness_cgroup_filesystem_path(
+            pilot_harness_job_cgroup_name(
+                ready.subject.cgroup_path,
+                ready.subject.job_id,
+            )
+        )
+        and context.target_cgroup_id > 0
+        and context.target_cgroup_id != ready.subject.cgroup_id
     )
     exact_started = (
         started.sensor_instance_id == context.sensor_instance_id

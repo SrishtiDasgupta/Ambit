@@ -217,8 +217,9 @@ before measured work. Validate batch, nested `srun`, cancellation, and multi-nod
 behavior. See [deployment](07_deployment.md).
 
 The first local slice starts the root collector only after immutable
-`job-verified` evidence, checks its exact cgroup scope and calibrated transport
-profile, seals `collector-active`, and only then publishes `job-release` as the
+`job-verified` evidence, derives and checks the common Slurm `job_<id>` cgroup scope
+from the verified batch gate, checks its calibrated transport profile, seals
+`collector-active`, and only then publishes `job-release` as the
 verified job UID. It returns ownership of the live process instead of detaching it.
 The continuous owner now retains that session through explicit-step verification,
 workload release, bounded final-accounting observation, independent task validation,
@@ -226,6 +227,13 @@ completion evidence sealing, terminal qualification, and finalization. It checks
 collector identity and liveness around completion, stops and seals the exact final
 stream, writes the final evidence index, and appends `completed` only afterward. The
 production CLI now invokes this complete local composition.
+
+The first complete lifecycle run (`007`, job `14134`) exposed why the common scope is
+necessary: Slurm placed the batch gate under `step_batch/user/task_0` and the
+Apptainer step under the sibling `step_0/user/task_0`. Its 14-event trace therefore
+covers the `srun` launcher branch but not the container worker. The correction is
+implemented and locally tested. The immediate next milestone is one fresh White Lion
+run proving events from both step branches before any real job graph is constructed.
 
 The pure explicit-step evaluator, read-only Linux observer, and immutable evidence
 boundary are now implemented. They compare `step-ready` with the exact native step,

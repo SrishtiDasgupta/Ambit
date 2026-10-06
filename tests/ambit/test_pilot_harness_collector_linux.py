@@ -13,6 +13,7 @@ from src.ambit.pilot_harness_collector_activation import (
     PilotHarnessCollectorActivationError,
     PilotHarnessCollectorConfiguration,
     pilot_harness_cgroup_filesystem_path,
+    pilot_harness_job_cgroup_name,
 )
 from src.ambit.pilot_harness_collector_linux import (
     DefaultPilotHarnessCollectorActivationOperations,
@@ -57,6 +58,9 @@ UID = 39_200_065
 CGROUP = "/system.slice/slurmstepd.scope/job_14132/step_batch/user/task_0"
 CGROUP_FILESYSTEM = f"/sys/fs/cgroup{CGROUP}"
 CGROUP_ID = 23_001
+JOB_CGROUP = "/system.slice/slurmstepd.scope/job_14132"
+JOB_CGROUP_FILESYSTEM = f"/sys/fs/cgroup{JOB_CGROUP}"
+JOB_CGROUP_ID = 22_900
 COLLECTOR = Path("/opt/ambit/collector")
 BPF = Path("/opt/ambit/process.bpf.o")
 
@@ -134,8 +138,8 @@ def context() -> ProcessSensorContext:
         ProcessSensorScopeMatch.TARGET_AND_DESCENDANTS,
         262_144,
         100_000,
-        CGROUP_ID,
-        CGROUP_FILESYSTEM,
+        JOB_CGROUP_ID,
+        JOB_CGROUP_FILESYSTEM,
         datetime(2026, 10, 5, 19, tzinfo=timezone.utc),
         100,
     )
@@ -157,7 +161,7 @@ def started() -> ProcessSensorHealth:
     )
 
 
-def test_collector_command_is_exact_shell_free_and_targets_verified_job(
+def test_collector_command_is_exact_shell_free_and_targets_complete_job_scope(
     tmp_path: Path,
 ) -> None:
     command = build_pilot_harness_collector_command(
@@ -168,7 +172,7 @@ def test_collector_command_is_exact_shell_free_and_targets_verified_job(
         str(COLLECTOR),
         "--bpf-object", str(BPF),
         "--cluster", "white-lion",
-        "--target-cgroup", CGROUP_FILESYSTEM,
+        "--target-cgroup", JOB_CGROUP_FILESYSTEM,
         "--scope", "descendants",
         "--ring-capacity-bytes", "262144",
         "--drain-interval-us", "100000",
@@ -192,6 +196,21 @@ def test_proc_cgroup_name_maps_to_the_cgroup2_filesystem_without_ambiguity() -> 
     ):
         with pytest.raises(PilotHarnessCollectorActivationError):
             pilot_harness_cgroup_filesystem_path(invalid)
+
+
+def test_batch_gate_cgroup_derives_only_the_verified_slurm_job_scope() -> None:
+    assert pilot_harness_job_cgroup_name(CGROUP, JOB_ID) == JOB_CGROUP
+
+    for invalid, job_id in (
+        (CGROUP, JOB_ID + 1),
+        (JOB_CGROUP, JOB_ID),
+        (f"{JOB_CGROUP}/step_0/user/task_0", JOB_ID),
+        (f"{JOB_CGROUP}/step_batch/user/task_1", JOB_ID),
+        (f"{JOB_CGROUP}/step_batch/user/task_0/child", JOB_ID),
+        (f"/job_{JOB_ID}{CGROUP}", JOB_ID),
+    ):
+        with pytest.raises(PilotHarnessCollectorActivationError):
+            pilot_harness_job_cgroup_name(invalid, job_id)
 
 
 def test_active_prefix_requires_two_exact_durable_records(tmp_path: Path) -> None:
@@ -382,6 +401,10 @@ def test_default_operations_own_ready_affinity_capture_and_stop(
             encode_process_sensor_record(started()),
         ),
     )
+    monkeypatch.setattr(
+        "src.ambit.pilot_harness_collector_linux._read_cgroup_directory_id",
+        lambda path: JOB_CGROUP_ID,
+    )
     operations = DefaultPilotHarnessCollectorActivationOperations()
 
     handle = operations.start(deployment, ready(), config)
@@ -401,3 +424,44 @@ def test_default_operations_own_ready_affinity_capture_and_stop(
     assert active.context_record == context()
     assert active.started_record == started()
     assert process.returncode == 0
+
+
+def test_capture_independently_rejects_a_false_collector_cgroup_identity(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    observed_paths: list[str] = []
+    monkeypatch.setattr(
+        "src.ambit.pilot_harness_collector_linux.read_pilot_harness_active_prefix",
+        lambda path, expected_owner_uid: (
+            context(),
+            started(),
+            encode_process_sensor_record(context()),
+            encode_process_sensor_record(started()),
+        ),
+    )
+
+    def wrong_id(path: str) -> int:
+        observed_paths.append(path)
+        return JOB_CGROUP_ID + 1
+
+    monkeypatch.setattr(
+        "src.ambit.pilot_harness_collector_linux._read_cgroup_directory_id",
+        wrong_id,
+    )
+    handle = SimpleNamespace(
+        pid=9001,
+        process_start_ticks=9_999,
+        actual_affinity=(1,),
+        command_argv=("/opt/ambit/collector",),
+    )
+
+    with pytest.raises(PilotHarnessCollectorLinuxError, match="cgroup identity"):
+        DefaultPilotHarnessCollectorActivationOperations().capture(
+            plan(tmp_path),
+            ready(),
+            configuration(tmp_path),
+            handle,
+        )
+
+    assert observed_paths == [JOB_CGROUP_FILESYSTEM]

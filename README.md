@@ -200,7 +200,8 @@ Implemented and tested:
   `3dd142e4b7c8b1e46b5c0a8d5d3aa6097dc786fd3d3287c56b4c0528eed4fa56`.
   The collector-activation boundary is now implemented and tested as a composable
   library. Only the allocated node ending at `job-verified` may start the exact
-  collector against the verified job cgroup. The collector is pinned to its declared
+  collector against the verified common Slurm `job_<id>` cgroup, not merely the
+  batch gate's sibling step cgroup. The collector is pinned to its declared
   CPU, must emit durable canonical context and `started` records, and is independently
   sealed before a user-owned `job-release` can be published. The returned session
   retains the live collector handle so the continuous coordinator owns shutdown;
