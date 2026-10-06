@@ -51,6 +51,7 @@ static int context_record(void)
 {
     char output[4096];
     size_t length = 0U;
+    enum ambit_process_control_jsonl_status_v01 status;
     const struct ambit_process_context_jsonl_v01 context = {
         .sensor_instance_id = "process-sensor:test",
         .cluster_name = "white-\"lion\\\n雪",
@@ -75,13 +76,10 @@ static int context_record(void)
         .started_at_utc = "2026-10-02T10:00:00Z",
         .started_boot_ns = 18446744073709551610ULL
     };
-    return write_result(
-        ambit_process_context_jsonl_v01(
-            &context, output, sizeof(output), &length
-        ),
-        output,
-        length
+    status = ambit_process_context_jsonl_v01(
+        &context, output, sizeof(output), &length
     );
+    return write_result(status, output, length);
 }
 
 static struct ambit_process_health_jsonl_v01 base_health(void)
@@ -106,6 +104,7 @@ static int health_record(const char *kind)
 {
     char output[4096];
     size_t length = 0U;
+    enum ambit_process_control_jsonl_status_v01 status;
     struct ambit_process_health_jsonl_v01 health = base_health();
 
     if (strcmp(kind, "started") == 0) {
@@ -129,13 +128,10 @@ static int health_record(const char *kind)
     } else if (strcmp(kind, "snapshot") != 0) {
         return 2;
     }
-    return write_result(
-        ambit_process_health_jsonl_v01(
-            &health, output, sizeof(output), &length
-        ),
-        output,
-        length
+    status = ambit_process_health_jsonl_v01(
+        &health, output, sizeof(output), &length
     );
+    return write_result(status, output, length);
 }
 
 static int invalid_records(void)
