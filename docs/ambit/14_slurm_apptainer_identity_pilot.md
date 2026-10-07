@@ -1569,6 +1569,13 @@ this first pilot.
     derives all scope identities without manual overrides, rechecks the terminal
     stream, and reproduces the 126-event attribution. Next, normalize process
     ancestry and executions.
+28. **Completed locally, test first:** normalize Linux tasks before processes. Run
+    `008` contains 64 observed tasks: 17 leaders and 47 threads. The normalizer
+    preserves nine execs, including the non-leader exec transition from old PID
+    `53988` to leader PID `53981`; it does not mistake the earlier leader exit for
+    process termination. Two verified anchors and 13 fork-born identities are graph
+    candidates, while two unresolved roots are retained but excluded. Canonical
+    write-once JSON persistence is implemented.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site
 service integration is chosen only after the identity and lifecycle requirements are

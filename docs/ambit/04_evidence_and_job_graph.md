@@ -196,6 +196,15 @@ The process-scope normalizer is implemented in
 [`pilot_process_scope_normalizer.py`](../../src/ambit/pilot_process_scope_normalizer.py).
 Its output is identity attribution, not task-authority classification.
 
+Process ancestry is reconstructed through Linux task and thread-group identity before
+graph projection. Tracepoint `fork` and `exit` records include threads, so a fork is
+not automatically a new process and an exit is not automatically process termination.
+Only `PID == TGID` observations establish process leaders. Non-leaders remain threads;
+children without a later TGID observation remain unresolved. Exec normalization keeps
+both `old_pid` and the resulting PID because a non-leader may exec and assume the
+thread-group leader PID. Only independently anchored or fork-born process identities
+are candidates for graph projection.
+
 ```mermaid
 flowchart TB
     REC[Canonical runtime relationship]

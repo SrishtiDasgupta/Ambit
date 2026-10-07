@@ -50,6 +50,18 @@ from .pilot_process_scope_loader import (
     PilotProcessScopeLoaderError,
     load_and_normalize_pilot_process_scope,
 )
+from .pilot_task_ancestry_normalizer import (
+    PILOT_TASK_ANCESTRY_SCHEMA_V01,
+    ExecutableObservation,
+    LinuxProcessObservation,
+    LinuxTaskObservation,
+    PilotTaskAncestryNormalization,
+    PilotTaskAncestryNormalizationError,
+    ProcessIdentityKind,
+    TaskClassification,
+    VerifiedProcessAnchor,
+    normalize_pilot_task_ancestry,
+)
 from .process_sensor_calibration_campaign import (
     build_functional_candidate_campaign,
     build_screening_sentinel_campaign,
@@ -928,4 +940,14 @@ __all__ = [
     "normalize_pilot_process_scope",
     "PilotProcessScopeLoaderError",
     "load_and_normalize_pilot_process_scope",
+    "PILOT_TASK_ANCESTRY_SCHEMA_V01",
+    "ExecutableObservation",
+    "LinuxProcessObservation",
+    "LinuxTaskObservation",
+    "PilotTaskAncestryNormalization",
+    "PilotTaskAncestryNormalizationError",
+    "ProcessIdentityKind",
+    "TaskClassification",
+    "VerifiedProcessAnchor",
+    "normalize_pilot_task_ancestry",
 ]

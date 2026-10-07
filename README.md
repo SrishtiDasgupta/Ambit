@@ -154,8 +154,11 @@ Implemented and tested:
   write-once JSON output. It deliberately does not infer platform ownership,
   container identity, or authority from names, UIDs, or executable paths. The next
   A strict sealed-evidence loader now verifies the complete digest chain and
-  reproduces those counts directly from the preserved run. The next milestone is
-  ancestry and executable normalization.
+  reproduces those counts directly from the preserved run. Task-first ancestry
+  normalization now separates 17 process leaders from 47 threads, preserves two
+  unresolved roots and the non-leader exec PID transition, and records nine exact
+  executable observations without inventing container identity. The next milestone
+  is conservative projection of these identities into the real job graph.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged
   artifacts. A pure preflight evaluator and read-only Linux observer verify root,

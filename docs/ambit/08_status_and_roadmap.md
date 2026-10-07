@@ -18,9 +18,14 @@ A strict loader for the sealed pilot evidence directory is now implemented and h
 reproduced the run-008 counts from the preserved evidence. It verifies the final
 outcome, three bound manifests, every listed member digest and size, canonical job
 and step identities, terminal seal, and clean process stream before publishing.
-The next increment is process ancestry and executable normalization. Graph-schema
-expansion remains deferred until normalized identities demonstrate that another
-vertex is necessary.
+Pure task ancestry and executable normalization is now implemented and canonical
+write-once JSON is available. Applied to run `008`, it retains 64 Linux tasks as 17
+process leaders and 47 threads, with two independently verified anchors, 13 fork-born
+process identities, two unresolved roots, and nine exec observations. The non-leader
+exec transition from old PID `53988` to leader PID `53981` is preserved. Fifteen
+process identities are eligible for later graph consideration; unresolved roots are
+not. The next increment composes sealed-evidence loading with this ancestry artifact
+and defines conservative graph projection rules.
 
 ## Verified checkpoint
 

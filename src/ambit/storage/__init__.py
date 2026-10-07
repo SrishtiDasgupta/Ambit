@@ -53,6 +53,13 @@ from .json_pilot_process_scope_normalization import (
     read_pilot_process_scope_normalization,
     write_pilot_process_scope_normalization,
 )
+from .json_pilot_task_ancestry import (
+    PilotTaskAncestryDecodeError,
+    decode_pilot_task_ancestry,
+    encode_pilot_task_ancestry,
+    read_pilot_task_ancestry,
+    write_pilot_task_ancestry,
+)
 from .json_process_sensor_calibration import (
     ProcessSensorCalibrationAlreadyExistsError,
     ProcessSensorCalibrationDecodeError,
@@ -358,4 +365,9 @@ __all__ = [
     "encode_pilot_process_scope_normalization",
     "read_pilot_process_scope_normalization",
     "write_pilot_process_scope_normalization",
+    "PilotTaskAncestryDecodeError",
+    "decode_pilot_task_ancestry",
+    "encode_pilot_task_ancestry",
+    "read_pilot_task_ancestry",
+    "write_pilot_task_ancestry",
 ]
