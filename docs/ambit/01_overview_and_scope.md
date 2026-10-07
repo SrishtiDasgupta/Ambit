@@ -146,20 +146,41 @@ not frozen. Their current status is tracked in the
 
 ## Current vertical slice
 
-The first verified vertical slice is deliberately narrow:
+AMBIT now has a complete deterministic v0.1 White Lion vertical slice and a locally
+complete v0.2 extension. The extension adds qualification of one exact Apptainer
+invocation before allowing the worker to run:
 
 ```text
-real Linux fork/exec/exit tracepoints
-    -> cgroup scope filtering
-    -> BPF ring buffer
-    -> privileged userspace runtime
-    -> strict ABI decoding
+frozen task, input, SIF, and command
+                 |
+                 v
+Slurm batch gate -> verified job allocation -> root collector on job cgroup
+                 |
+                 v
+explicit srun gate -> verified step -> Apptainer + in-image witness
+                 |                         |
+                 |                         v
+                 |              stable root-side observation
+                 |                         |
+                 v                         v
+        invocation-qualified release -> deterministic worker
+                 |
+                 v
+task validation + Slurm accounting + clean terminal trace
+                 |
+                 v
+sealed evidence -> normalized identities -> job graph
 ```
 
-White Lion has verified exact-target filtering, target-and-descendant filtering, an
-outside-scope negative control, expected identities, clean counter equality, and
-cleanup. Durable stream composition, Slurm job targeting, Apptainer evidence, and
-agent experiments remain later steps.
+White Lion has verified the process sensor, loss detection, the selected transport
+configuration, durable collection, Slurm job-root targeting, explicit-step identity,
+the deterministic Apptainer task, and v0.1 end-to-end evidence preservation. The
+static witness and its contained rendezvous have also run successfully on White Lion.
+The v0.2 preparation, lifecycle, outcome, and Ansible checks are implemented and
+locally tested; the first complete v0.2 White Lion lifecycle is the next acceptance
+checkpoint. Agent treatments and authority-contract evaluation remain later work.
 
 Read [the process sensor design](05_process_lifecycle_sensor.md) for the verified
-details and [status and roadmap](08_status_and_roadmap.md) for what comes next.
+details, [the witness-qualified lifecycle](15_witness_qualified_apptainer_lifecycle.md)
+for the current end-to-end boundary, and
+[status and roadmap](08_status_and_roadmap.md) for what comes next.

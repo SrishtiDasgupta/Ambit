@@ -30,6 +30,15 @@ to a stable section without searching through one large file.
     qualification rules for the first real job-graph run, plus the implemented raw
     Slurm snapshot boundary and source-specific normalizer. The exact White Lion
     operator order is in the [Ansible runbook](../../deploy/ansible/README.md).
+15. [Witness-qualified Apptainer lifecycle](15_witness_qualified_apptainer_lifecycle.md)
+    — the normative v0.2 design: witness rendezvous, root-side qualification,
+    versioned lifecycle, immutable evidence, failure rules, and the next White Lion
+    acceptance checkpoint.
+
+Document 14 is the chronological record of the identity pilot, including historical
+runs and defects. Document 15 is the concise normative reference for the current
+v0.2 lifecycle. When the two discuss different points in time, preserve the history
+in document 14 and use document 15 for new implementation and deployment work.
 
 ## How the documents fit together
 
@@ -49,6 +58,7 @@ flowchart TB
     L[12 Screening campaigns]
     B[13 Boundary campaigns]
     I[14 Slurm–Apptainer identity pilot]
+    V[15 Witness-qualified Apptainer lifecycle]
 
     O --> T --> A
     A --> E
@@ -59,7 +69,7 @@ flowchart TB
     S --> M
     C --> M
     R --> M
-    M --> U --> P --> L --> B --> I
+    M --> U --> P --> L --> B --> I --> V
 ```
 
 ## Status language
@@ -77,8 +87,10 @@ it. A calibrated sensor does not prove the complete experiment.
 
 ## Version and maintenance
 
-The documentation describes the design at and after commit `2a4a9b3`, the first
-passing White Lion process-sensor behavioral checkpoint.
+The documentation begins at commit `2a4a9b3`, the first passing White Lion
+process-sensor behavioral checkpoint, and is maintained through the current v0.2
+witness-qualified lifecycle. Historical run sections retain the implementation and
+claims that were true at the time of each run.
 
 When implementation changes:
 

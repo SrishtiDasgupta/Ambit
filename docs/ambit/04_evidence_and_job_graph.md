@@ -623,9 +623,15 @@ The current local implementation freezes these rules:
 The root observer preserves raw stat-before, status, cgroup, executable target,
 seven namespace links, mountinfo, and stat-after bytes. PID reuse, membership change,
 missing witness, duplicate witness, wrong executable, step escape, or an unchanged
-mount namespace fails closed. The v0.2 SIF and static witness are implemented, but
-the new pause/inspect/release stage has not yet been integrated into the full pilot
-lifecycle or executed on White Lion. Therefore the existing graph still correctly
-defers the container-instance identity.
+mount namespace fails closed. The v0.2 SIF and static witness have completed their
+contained White Lion handshake. The preparation command, lifecycle coordinator,
+outcome binding, and version-aware Ansible checks are implemented and locally tested.
+The first complete v0.2 White Lion run remains the next acceptance checkpoint.
 
-See [status and roadmap](08_status_and_roadmap.md) for the implementation sequence.
+The published run `009` graph predates this evidence and therefore still correctly
+defers container identity. It must not be retroactively upgraded. A later graph may
+add an Apptainer-invocation vertex only when its own sealed v0.2 evidence qualifies.
+
+See [the witness-qualified lifecycle](15_witness_qualified_apptainer_lifecycle.md)
+for the normative protocol and [status and roadmap](08_status_and_roadmap.md) for the
+implementation sequence.

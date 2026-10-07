@@ -15,6 +15,7 @@ components.
 | **Controller** | The component deciding what action to take next. It may be deterministic or LLM-driven. |
 | **Agent** | A controller whose decisions are produced through an LLM-driven loop. |
 | **Worker** | A process that performs part of the task, usually inside an allocated job or container. A worker may itself use an agent, but that is a separate experimental treatment. |
+| **Witness** | A small static executable placed inside the qualified SIF. It publishes a rendezvous record, waits for a bound release, and then `exec`s the exact worker. It creates a safe inspection pause; it does not prove container identity by itself. |
 | **Collector** | A trusted host-side program that receives sensor records, tracks health, and writes evidence. It is not the controller or agent. |
 | **Sensor** | One narrow observation mechanism, such as the current process-lifecycle eBPF sensor. |
 | **Normalizer** | A versioned program that converts one native raw format into typed AMBIT canonical records. |
@@ -36,6 +37,8 @@ components.
 | **Uncertain** | Evidence exists and identities are usable, but the accepted confirmation rule was not met. |
 | **Unresolved** | A required identity or other prerequisite is missing, so the relationship cannot be projected. |
 | **Trace quality** | Whether evidence is complete enough for the intended analysis. It is independent of task success. |
+| **Rendezvous record** | An immutable timing and identity claim published by a gate or witness so the trusted harness knows when to inspect. It is an input to verification, not proof. |
+| **Invocation evidence** | The sealed raw observations, decision, and manifest for one attempted Apptainer-invocation qualification. |
 
 ## Graph terms
 
@@ -49,6 +52,8 @@ components.
 | **Observed identity** | The identity exactly as one source reported it before resolution or merging. |
 | **Binding** | A claim and assessment connecting a logical workflow role to an observed runtime entity. |
 | **Runtime relationship** | An observed relationship such as a job being scheduled on a compute node or a container launching a process. |
+| **Apptainer invocation** | One trace-local execution of an exact SIF and exact argument vector inside an independently observed isolation boundary. It is not assumed to be a long-lived Docker-style container. |
+| **Invocation qualification** | The fail-closed decision that a waiting in-image witness matches the frozen SIF, command, Slurm step, executable, process identity, cgroup, and required namespace evidence. |
 
 ## Authority terms
 
@@ -78,6 +83,7 @@ components.
 | **Health record** | Cumulative counters and status describing sensor loss and delivery, separate from observed operations. |
 | **Clean stop** | A terminal stopped record whose kernel, transport, decoder, and writer counters satisfy all completeness equalities. |
 | **Qualified trace** | A trace with a known limitation that may support restricted analysis but not an unqualified completeness claim. |
+| **Lifecycle schema** | The frozen state-machine and record-field version used by a run. v0.1 has nine successful transitions; v0.2 adds `invocation-qualified` and has ten. |
 
 ## Roles that must remain separate
 
@@ -103,6 +109,10 @@ flowchart LR
 The controller may be an agent. The collector must not be. A controller journal is
 useful evidence of decisions but cannot independently confirm Slurm placement,
 container ancestry, or kernel activity.
+
+The witness is neither the controller nor the collector. It cannot qualify itself.
+It only pauses inside the SIF and supplies a rendezvous that lets the root harness
+make an independent decision.
 
 ## Naming rules
 

@@ -1,11 +1,15 @@
 # Deterministic Slurm–Apptainer Identity Pilot
 
 [Previous: Process-sensor boundary campaigns](13_boundary_campaigns.md) ·
-[Documentation index](README.md) · [Project README](../../README.md)
+[Documentation index](README.md) · [Project README](../../README.md) ·
+[Current v0.2 lifecycle](15_witness_qualified_apptainer_lifecycle.md)
 
 This document freezes the first real Slurm–Apptainer identity-calibration pilot. It
 connects the calibrated process sensor to the already specified deterministic golden
 workflow. It does not change AMBIT's research scope and does not introduce an LLM.
+It also preserves the chronological record of v0.1 runs and the defects they exposed.
+For new v0.2 implementation and deployment decisions, use the linked normative
+lifecycle document rather than treating an older checkpoint paragraph as current.
 
 ## 1. Purpose
 
@@ -463,9 +467,10 @@ Ansible's protected execution evidence.
 
 The root process must not import or execute Python from the submitter's Git checkout.
 For the pilot, AMBIT therefore builds one narrow executable zipapp before Ansible
-staging. The archive contains only the `preflight` and `coordinate-job` commands and
-their direct AMBIT modules; it does not contain the agent, task suite, experiment
-runner, analysis stack, general Slurm snapshot stack, or the rest of the repository.
+staging. The archive contains only `preflight`, the v0.1 `coordinate-job`, the v0.2
+`coordinate-job-v02`, and their direct AMBIT modules; it does not contain the agent,
+task suite, experiment runner, analysis stack, general Slurm snapshot stack, or the
+rest of the repository.
 
 The builder fixes the member order, timestamps, permissions, compression settings,
 synthetic package initializers, and shebang. Two builds from identical source bytes
@@ -585,18 +590,22 @@ then appends `failed` without claiming that job verification succeeded. Existing
 journals are never resumed or replaced.
 
 The job-verification component itself does not start, signal, or stop the collector.
-The root-safe zipapp exposes exactly `preflight` and `coordinate-job`. The latter now
-uses job verification as the first stage of the complete lifecycle described in
-Section 5.22. `completed` and `not-allocated` are successful command exits; `failed`
-and `timed-out` are unsuccessful run outcomes; bootstrap errors are distinct.
+The root-safe zipapp exposes `preflight` plus two explicit lifecycle commands. The
+v0.1 `coordinate-job` and v0.2 `coordinate-job-v02` both use job verification as the
+first stage of the complete lifecycle described in Section 5.22; only v0.2 admits
+invocation qualification. `completed` and `not-allocated` are successful command
+exits; `failed` and `timed-out` are unsuccessful run outcomes; bootstrap errors are
+distinct.
 
 ### 5.13 Cluster-wide temporary activation boundary
 
 Preflight staging and activation remain separate playbooks. Activation does not copy,
 replace, create, or remove staged inputs. On every selected inventory host, it hashes
 and verifies the already-staged harness and deployment plan plus the exact Python
-interpreter. It refuses an existing journal, then starts one `coordinate-job` process
-as root through Ansible's asynchronous command mechanism.
+interpreter. It refuses an existing journal, then starts the lifecycle command named
+by the private variable file as root through Ansible's asynchronous command
+mechanism. Only `coordinate-job` with transition schema v0.1 or
+`coordinate-job-v02` with transition schema v0.2 is accepted.
 
 The play uses linear task progression and `any_errors_fatal`. Each host must publish
 its immutable sequence-one `started` record. Ansible reads that record and checks its
@@ -880,23 +889,39 @@ the pure decision. A clean result appends `collector-sealed` with a new immutabl
 `failed` with the rejection manifest as failure evidence; it can never masquerade as
 a qualified trace.
 
-### 5.22 Uninterrupted lifecycle and final outcome
+### 5.22 Versioned uninterrupted lifecycle and final outcome
 
-The `coordinate-job` command now composes the already-tested stages in one process.
+The v0.1 `coordinate-job` command composes the already-tested stages in one process.
 Non-allocated nodes stop after their sealed placement decision. The allocated node
 alone starts the collector and then executes job release, explicit-step verification,
 workload release, bounded completion observation, terminal collector qualification,
 and finalization in that fixed order. A failed or timed-out stage prevents every
 later stage from running.
 
+The v0.2 `coordinate-job-v02` command preserves those boundaries and inserts one
+mandatory stage after workload release and before workload completion:
+
+```text
+... -> workload-released -> invocation-qualified -> workload-finished -> ...
+```
+
+The stage pauses at the in-SIF witness, independently qualifies the frozen Apptainer
+invocation, seals its evidence, and publishes a release bound to that evidence. A
+rejected, timed-out, missing, duplicated, or digest-substituted witness fails the
+run. It cannot be skipped and later inferred from successful task output.
+
 After `collector-sealed`, the finalizer creates canonical `run-outcome.json`. This
 write-once record indexes the deployment plan, exact `collector-sealed` transition,
-job, step, node, and the five distinct evidence digests. It is written and
+job, step, node, and the five distinct v0.1 evidence digests. The v0.2 outcome adds
+the exact qualified-invocation manifest digest. It is written and
 independently reloaded before the journal may append `completed`; the completed
 transition binds its SHA-256 as `run_outcome_sha256`. If execution stops after the
 outcome becomes durable but before the journal append, retry verifies and reuses the
-exact record rather than replacing it. The complete path is implemented and locally
-tested but has not yet been exercised on White Lion.
+exact record rather than replacing it. The complete v0.1 path is White Lion verified.
+The v0.2 path is implemented and locally tested; its contained witness handshake is
+White Lion verified, while its first complete White Lion lifecycle remains pending.
+The normative v0.2 state and evidence design is in
+[witness-qualified Apptainer lifecycle](15_witness_qualified_apptainer_lifecycle.md).
 
 ### 5.23 White Lion execution and preservation boundary
 
@@ -922,11 +947,13 @@ no completed node all fail the barrier without altering evidence.
 
 The harvest boundary now follows the full state machine rather than assuming that
 sequence two is terminal. It selects the highest six-digit journal record. On the
-completed node, it verifies sequence nine and independently hashes the job
-verification manifest, collector context, step verification manifest, workload
-completion manifest, collector terminal manifest, and `run-outcome.json` against
-the journal. It also decodes the final outcome and checks that its run, plan, nonce,
-job, step, node, and five evidence references reproduce the journal bindings. A
+completed node, it verifies sequence nine for v0.1 or sequence ten for v0.2 and
+independently hashes the job verification manifest, collector context, step
+verification manifest, workload completion manifest, collector terminal manifest,
+and `run-outcome.json` against the journal. For v0.2 it additionally hashes the exact
+qualified-invocation manifest named by the frozen ordinal. It also decodes the final
+outcome and checks that its run, plan, nonce, job, step, node, schema, and evidence
+references reproduce the journal bindings. A
 non-allocated node still ends at sequence two. Failed and timed-out trees can be
 archived for diagnosis but cannot pass the successful completion barrier.
 

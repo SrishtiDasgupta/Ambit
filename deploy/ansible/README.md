@@ -20,6 +20,31 @@ additional allocation.
 
 The complete design and evidence semantics are in
 [`docs/ambit/14_slurm_apptainer_identity_pilot.md`](../../docs/ambit/14_slurm_apptainer_identity_pilot.md).
+The normative v0.2 protocol is in
+[`docs/ambit/15_witness_qualified_apptainer_lifecycle.md`](../../docs/ambit/15_witness_qualified_apptainer_lifecycle.md).
+
+The playbook filenames retain `v01` because the administrator deployment protocol
+is still the temporary first-pilot protocol. Their validated variables select one
+of two incompatible workload lifecycles:
+
+```text
+                    preflight on every eligible compute node
+                                      |
+                                      v
+                         activate root coordinators
+                                      |
+                     user submits one frozen sbatch
+                                      |
+                 +--------------------+--------------------+
+                 |                                         |
+       v0.1 coordinate-job                      v0.2 coordinate-job-v02
+       9 successful transitions                 10 successful transitions
+       no invocation evidence                   witness qualification required
+                 |                                         |
+                 +--------------------+--------------------+
+                                      |
+                        wait, verify, and harvest
+```
 
 ## White Lion selection rule
 
@@ -132,6 +157,18 @@ Do not mix individual values from the two versions. Activation rejects a command
 transition-schema mismatch. Waiting rejects the wrong terminal sequence. Harvesting
 also checks the outcome schema and hashes the exact
 `apptainer-invocation-000001/manifest.json` named by the invocation ordinal.
+
+For a v0.2 success, all of the following must hold:
+
+- exactly one coordinator reaches sequence 10 `completed`;
+- every other eligible node reaches `not-allocated`;
+- the allocated-node journal contains `invocation-qualified` between
+  `workload-released` and `workload-finished`;
+- the invocation manifest is present, immutable, and matches the digest carried by
+  the later transitions and final outcome;
+- task validation and final Slurm accounting pass;
+- terminal process evidence is clean and loss-free; and
+- harvest independently rechecks every bound digest before copying evidence.
 
 The preflight copies from White Lion's shared `/nfshome` using `remote_src`; the Mac
 Ansible controller does not need to read those source files. The staged destination

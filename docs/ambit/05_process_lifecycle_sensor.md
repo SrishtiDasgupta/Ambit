@@ -54,13 +54,11 @@ flowchart LR
     DEC --> WR
     HB --> WR --> RAW
 
-    classDef notComposed stroke-dasharray: 5 5;
-    class HB,WR,RAW notComposed;
 ```
 
-All shown components exist. The dashed components are not yet composed with the BPF
-runtime into one production collector executable. The current White Lion behavioral
-harness supplies the callback and decoder.
+All shown components exist and are composed into the production process-collector
+executable. White Lion has exercised the complete path from tracepoints through the
+sealed JSONL stream under both calibration and real Slurm-job workloads.
 
 ## Kernel maps
 
@@ -328,10 +326,14 @@ remains visible in calibration logs and must not be hidden.
 - Command names are short diagnostic labels, not executable identities.
 - Exec filenames can be truncated and are not automatically canonical paths.
 - Exit status is unavailable from the selected tracepoint.
-- Current behavior is calibrated on one representative White Lion compute node.
-- Sustained-load loss behavior and final ring capacity are uncalibrated.
-- Real Slurm-job and Apptainer ancestry have not yet been validated.
-- The runtime is not yet composed with durable stream writing.
+- Transport behavior and the selected pilot operating point were calibrated on one
+  representative White Lion compute node; that is not a multi-site performance claim.
+- Real Slurm job-root and explicit-step ancestry are White Lion verified.
+- eBPF process events alone do not prove an Apptainer invocation. v0.2 combines them
+  with a paused in-image witness and independent host observations.
+- New kernels, event loads, collector settings, or sensor changes reopen calibration.
 
 Implementation files and next steps are listed in
-[status and roadmap](08_status_and_roadmap.md).
+[status and roadmap](08_status_and_roadmap.md). The way this sensor participates in
+the current pilot is specified in
+[the witness-qualified lifecycle](15_witness_qualified_apptainer_lifecycle.md).

@@ -380,11 +380,15 @@ D062 proceeds test-first in narrow checkpoints:
    and implemented the pure semantic validator and privileged Linux executor;
 4. **D062d — White Lion verified:** validate loss detection using an intentionally
    inadequate setting;
-5. **D062e — in progress:** D062e1 completed the 36-run functional campaign;
-   D062e2 implements Phase A screening locally, with privileged White Lion execution
-   pending; boundary confirmation follows only after Phase A and Phase B analysis;
-6. **D062f:** execute selected-configuration and paired-overhead runs; and
-7. **D062g:** freeze the pilot setting and publish the derived calibration report.
+5. **D062e — implemented and White Lion verified:** D062e1 completed the 36-run
+   functional campaign; Phase A completed 54 screening runs; Phase B completed its
+   frozen 180-run boundary matrix with 171 clean and nine detected-incomplete traces;
+6. **D062f — pending:** execute a separately designed paired-overhead study only if
+   the paper needs an observer-cost claim; CPU time and peak memory are not authority
+   measurements; and
+7. **D062g — pilot setting frozen:** the source-bound rule selected 256 KiB with a
+   100 ms drain interval. Preserve the derived report and reopen qualification if a
+   later workload or platform loses evidence.
 
 Each checkpoint follows the repository rule: agree, write tests or semantic fixtures,
 observe the intended red failure, implement the smallest cohesive change, run focused

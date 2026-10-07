@@ -11,7 +11,7 @@ calibration.
 
 ## Collector responsibility
 
-The production collector will join five existing boundaries:
+The production collector joins five boundaries:
 
 ```mermaid
 flowchart LR
@@ -300,9 +300,9 @@ userspace_write_failures = 0
 The terminal record must also match the sensor instance, occur no earlier than sensor
 start, and preserve monotonic counters.
 
-## Planned collector tests
+## Implemented collector verification
 
-Before the production collector is implemented, tests should define:
+The collector tests and White Lion calibrations cover:
 
 1. successful start, event delivery, stop, and atomic publication;
 2. exact JSONL order and cross-language byte parity;
@@ -316,5 +316,13 @@ Before the production collector is implemented, tests should define:
 10. state misuse and null-input rejection; and
 11. cleanup after every injected runtime failure.
 
+The v0.1 White Lion identity pilot also verified that the collector can remain owned
+by one root coordinator across job release, explicit-step verification, task
+completion, terminal draining, and evidence sealing. In v0.2 it remains active while
+the Apptainer witness is inspected and released; the collector is not a separate
+Slurm job and consumes no additional allocation.
+
 Deployment-specific start and stop ownership is covered in
-[the deployment document](07_deployment.md).
+[the deployment document](07_deployment.md). The v0.2 ordering and failure rules are
+specified in
+[the witness-qualified lifecycle](15_witness_qualified_apptainer_lifecycle.md).

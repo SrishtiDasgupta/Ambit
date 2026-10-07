@@ -87,7 +87,7 @@ v0.2 schemas explicitly, expect ten successful transitions, and verify the seale
 invocation-manifest digest during harvest. The first complete White Lion v0.2 run is
 the remaining runnable boundary.
 
-## Verified checkpoint
+## Foundational sensor checkpoint
 
 The current checkpoint begins at commit `2a4a9b3`, the first passing real-kernel
 process-sensor behavioral calibration.
@@ -106,7 +106,7 @@ White Lion has verified that:
 10. stop detaches and unloads maps and programs; and
 11. the post-run audit finds no calibration cgroup, AMBIT program, or AMBIT map.
 
-This proves one narrow vertical slice:
+At that historical checkpoint, this proved one narrow vertical slice:
 
 ```text
 kernel tracepoint
@@ -116,8 +116,12 @@ kernel tracepoint
     -> strict decoder
 ```
 
-It does not prove durable stream composition, Slurm job targeting, Apptainer ancestry,
-other resource dimensions, or agent behavior.
+It did not by itself prove durable stream composition, Slurm job targeting,
+Apptainer ancestry, other resource dimensions, or agent behavior. Later White Lion
+checkpoints have since verified durable composition, the selected transport setting,
+job-root targeting, explicit-step identity, and the v0.1 deterministic lifecycle.
+The remaining current boundary is full v0.2 invocation qualification and its derived
+container-aware graph evidence.
 
 ## Implementation status by subsystem
 
@@ -125,7 +129,7 @@ other resource dimensions, or agent behavior.
 |---|---:|---:|---:|---|
 | Run plan, manifest, outcome | Yes | Yes | Core models platform-independent | Immutable run artifacts |
 | Canonical record envelope | Yes | Yes | Not platform-dependent | Five record families |
-| Runtime job graph | Yes | Yes | Synthetic golden inputs | Real normalizers absent |
+| Runtime job graph | Yes | Yes | Synthetic golden inputs plus run-009 structural graph | Authority and qualified invocation vertices remain downstream |
 | Process raw semantic schema | Yes | Yes | Cross-language pieces exercised | Portable JSONL model |
 | Process eBPF producer | Yes | Yes | Yes | Fork, exec, exit only |
 | BPF load/runtime boundary | Yes | Yes | Yes | Root, cgroup scoped, unpinned |
@@ -135,7 +139,7 @@ other resource dimensions, or agent behavior.
 | Durable stream writer | Yes | Yes | Composed on White Lion | Final artifacts verified |
 | Process collector core | Yes | Yes | Fake and real runtime | Exact and descendants verified |
 | Collector executable | Yes | Yes | Functional, loss, Phase A, and Phase B campaigns | Pilot profile is 256 KiB/100 ms; terminal health remains mandatory |
-| Calibration workload generator | Yes | Yes | Real-sensor formulas verified on White Lion | Load sweep not yet implemented |
+| Calibration workload generator | Yes | Yes | Formula, Phase A, and Phase B campaigns verified on White Lion | Bounded pilot envelope selected; not a general performance claim |
 | Calibration records and JSON storage | Yes | Local contract tests | Used by sealed White Lion runs | Distinct target/workload cgroup provenance frozen |
 | Portable calibration run assembler | Yes | Fake executor and real Linux executor | Yes | Seals clean and detected-incomplete evidence plus diagnostics |
 | Calibration semantic validator | Yes | Synthetic and real immutable evidence | Yes | Strict decoding, completeness checks, and metrics |
@@ -162,7 +166,7 @@ other resource dimensions, or agent behavior.
 | Pilot graph-input contract | Yes | Slurm job/step/node plus strong process vertices; exact artifact-digest and JSON-pointer support; complete scope and parent accounting; explicit deferred identities | Run 009: 20 vertices and 34 relationships | Verified structural input; authority graph and container identity remain downstream |
 | Pilot structural graph and build report | Yes | Identity-preserving build, complete included/deferred accounting, graph/report digest binding, atomic manifest-last publication | Run 009: 54 included assertions and three deferred identities | Structural graph only; no authority or container-instance claim |
 | Apptainer invocation qualification | Yes | Stable process/cgroup discovery, pre-release gate capture, immutable invocation plan, v0.2 batch artifact/loader, pure qualification, strict barrier/store, manifest-last complete evidence, v0.2 journal/outcome binding, static witness, v0.2 SIF, v0.2 preparation and version-aware playbooks | Contained witness handshake passed; complete v0.2 runnable path locally tested | First full White Lion v0.2 run remains; ready marker is not proof |
-| Slurm normalizer | Partial semantics | No | No | Needs native source decision |
+| Slurm normalizer and reconciliation | Yes for pilot sources | Yes | Jobs 14122 and later pilot evidence | Slurm 25.05.3 source-specific; arrays, heterogeneous jobs, and generalization remain |
 | Filesystem sensor | Conceptual only | No | No | Scope must follow pilot need |
 | Network/service sensor | Conceptual only | No | No | Not next by default |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
@@ -192,7 +196,7 @@ other resource dimensions, or agent behavior.
 | Pilot process-parent reconciliation | [`pilot_process_parent_reconciliation.py`](../../src/ambit/pilot_process_parent_reconciliation.py) | `test_pilot_process_parent_reconciliation.py`, `test_json_pilot_process_parent_reconciliation.py` |
 | Pilot graph-input contract | [`pilot_job_graph_input.py`](../../src/ambit/pilot_job_graph_input.py), [`pilot_job_graph_input_run.py`](../../src/ambit/pilot_job_graph_input_run.py) | `test_pilot_job_graph_input.py`, `test_pilot_job_graph_input_run.py` |
 | Pilot structural graph build | [`pilot_job_graph_build.py`](../../src/ambit/pilot_job_graph_build.py), [`pilot_job_graph_run.py`](../../src/ambit/pilot_job_graph_run.py) | `test_pilot_job_graph_build.py`, `test_pilot_job_graph_run.py` |
-| Apptainer invocation qualification | [`pilot_apptainer_invocation.py`](../../src/ambit/pilot_apptainer_invocation.py), [`pilot_apptainer_invocation_linux.py`](../../src/ambit/pilot_apptainer_invocation_linux.py), [`pilot_apptainer_invocation_plan.py`](../../src/ambit/pilot_apptainer_invocation_plan.py), [`pilot_batch_artifact_v02.py`](../../src/ambit/pilot_batch_artifact_v02.py), [`pilot_harness_invocation_coordinator.py`](../../src/ambit/pilot_harness_invocation_coordinator.py), `schemas/pilot_apptainer_invocation_barrier.py`, `storage/pilot_harness_invocation_evidence_store.py`, and `pilot_apptainer_witness/` | `test_pilot_apptainer_invocation.py`, `test_pilot_apptainer_invocation_linux.py`, `test_pilot_apptainer_invocation_plan.py`, `test_pilot_batch_artifact_v02.py`, `test_pilot_harness_invocation_coordinator.py`, `test_pilot_harness_invocation_coordinator_linux.py`, `test_pilot_apptainer_invocation_barrier.py`, `test_pilot_apptainer_witness_executable.py`, `test_pilot_apptainer_witness_static_build.py`, `test_pilot_csv_summary_witness_sif.py` |
+| Apptainer invocation qualification | [`pilot_apptainer_invocation.py`](../../src/ambit/pilot_apptainer_invocation.py), [`pilot_apptainer_invocation_linux.py`](../../src/ambit/pilot_apptainer_invocation_linux.py), [`pilot_apptainer_invocation_plan.py`](../../src/ambit/pilot_apptainer_invocation_plan.py), [`pilot_batch_artifact_v02.py`](../../src/ambit/pilot_batch_artifact_v02.py), [`pilot_harness_invocation_coordinator.py`](../../src/ambit/pilot_harness_invocation_coordinator.py), [`pilot_harness_invocation_transition.py`](../../src/ambit/pilot_harness_invocation_transition.py), [`pilot_preparation_v02_cli.py`](../../src/ambit/pilot_preparation_v02_cli.py), `schemas/pilot_apptainer_invocation_barrier.py`, `storage/pilot_harness_invocation_evidence_store.py`, and `pilot_apptainer_witness/` | `test_pilot_apptainer_invocation.py`, `test_pilot_apptainer_invocation_linux.py`, `test_pilot_apptainer_invocation_plan.py`, `test_pilot_batch_artifact_v02.py`, `test_pilot_harness_invocation_coordinator.py`, `test_pilot_harness_invocation_coordinator_linux.py`, `test_pilot_harness_invocation_transition.py`, `test_pilot_harness_lifecycle_v02_contract.py`, `test_pilot_apptainer_invocation_barrier.py`, `test_pilot_apptainer_witness_executable.py`, `test_pilot_apptainer_witness_static_build.py`, `test_pilot_csv_summary_witness_sif.py` |
 | Graph coordinator | [`runtime_graph_build.py`](../../src/ambit/runtime_graph_build.py) | `test_runtime_graph_build.py` |
 | Process raw schema | [`process_sensor_records.py`](../../src/ambit/schemas/process_sensor_records.py) | `test_process_sensor_records.py`, `test_jsonl_process_sensor_records.py` |
 | Process binary ABI | [`abi_v01.h`](../../src/ambit/sensors/process_lifecycle/abi_v01.h) | `test_process_sensor_abi_header.py`, `test_process_sensor_abi_decoder.py` |
@@ -253,11 +257,11 @@ synthetic unit records.
 
 ```mermaid
 flowchart TB
-    C[1. Compose production process collector]
-    V[2. Calibrate sealed JSONL vertical slice]
-    S[3. Add trusted Slurm lifecycle integration]
-    P[4. Run deterministic Apptainer pilot]
-    N[5. Build only evidence adapters/sensors<br/>required by that pilot]
+    C[1. Production process collector<br/>completed]
+    V[2. Transport calibration<br/>completed]
+    S[3. Temporary Slurm lifecycle<br/>v0.1 White Lion verified]
+    P[4. Witness-qualified Apptainer lifecycle<br/>v0.2 White Lion run next]
+    N[5. Add only evidence required<br/>by the qualified pilot]
     T[6. Implement state and task contract]
     A[7. Add deterministic and agent treatments]
     E[8. Run repeated experiments]
@@ -302,11 +306,13 @@ predeclared qualification rule selected 256 KiB/100 ms. This closes collector
 transport calibration for the current pilot; later loss reopens qualification rather
 than being ignored.
 
-### 3. Implement Slurm lifecycle ownership — in progress
+### 3. Implement Slurm lifecycle ownership — pilot milestone complete
 
-Select a site-controlled mechanism that targets a verified job hierarchy and starts
-before measured work. Validate batch, nested `srun`, cancellation, and multi-node
-behavior. See [deployment](07_deployment.md).
+The temporary Ansible mechanism targets a verified job hierarchy and starts before
+measured work. Batch, nested `srun`, clean completion, multi-node non-allocation, and
+failure preservation are verified. Cancellation, requeue, node failure, and the
+persistent site mechanism remain later deployment work. See
+[deployment](07_deployment.md).
 
 The first local slice starts the root collector only after immutable
 `job-verified` evidence, derives and checks the common Slurm `job_<id>` cgroup scope
@@ -363,7 +369,7 @@ copying evidence. Runs `008` and `009` completed the required White Lion executi
 The remaining lifecycle work is the later choice of a persistent site mechanism;
 it does not block deterministic graph construction.
 
-### 4. Run the deterministic Apptainer vertical pilot
+### 4. Run the witness-qualified deterministic Apptainer pilot — next checkpoint
 
 The deterministic worker, independent validator, digest-pinned SIF definition, and
 strict Linux worker-preparation script are implemented. The corrected exact SIF was
@@ -392,7 +398,7 @@ retrofit those meanings into the v0.1 plan or journal, infer a container from th
 SIF, command, process names, or paths, or run another trial before the new plan is
 digest-bound end to end.
 
-Produce one real end-to-end run containing:
+Produce one real v0.2 end-to-end run containing:
 
 - frozen run plan;
 - deterministic controller;
@@ -401,7 +407,9 @@ Produce one real end-to-end run containing:
 - process raw stream;
 - sealed manifest;
 - normalized runtime relationships; and
-- resulting runtime job graph and build report.
+- qualified invocation evidence; and
+- a resulting runtime job graph and build report that adds only the identities the
+  new evidence actually supports.
 
 Do this before reintroducing an LLM controller.
 
@@ -442,7 +450,8 @@ model, controller policy, runtime, and placement.
 ### Identity and evidence
 
 - canonical process identity across PID reuse and namespaces;
-- Apptainer-native evidence sufficient to confirm container and worker ancestry;
+- whether the current witness-qualified invocation evidence is sufficient for the
+  exact container and worker graph claims needed by the pilot;
 - exact Slurm native source for job/step placement and state;
 - treatment of arrays, heterogeneous jobs, and nested steps;
 - cross-host causal relationships beyond synchronized clocks; and

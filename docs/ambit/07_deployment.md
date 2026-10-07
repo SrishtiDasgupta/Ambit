@@ -3,9 +3,9 @@
 [Previous: Collector lifecycle](06_collector_lifecycle_and_failure.md) ·
 [Documentation index](README.md) · [Next: Status and roadmap](08_status_and_roadmap.md)
 
-This document separates the current White Lion calibration arrangement from the
-planned Slurm-integrated deployment and from weaker userspace-only profiles on
-restricted production clusters.
+This document separates the White Lion calibration arrangement, the implemented
+temporary Slurm-integrated pilot, the still-planned persistent campaign mechanism,
+and weaker userspace-only profiles on restricted production clusters.
 
 ## Platform terminology
 
@@ -112,8 +112,10 @@ Exit meanings are stable:
 | 4 | Trustworthy terminal `failed` artifact |
 | 5 | Incomplete or aborted trace |
 
-This executable is a calibration and deployment building block. It is not yet the
-site-controlled Slurm lifecycle integration described below.
+This executable is the calibrated collection building block used by the temporary
+pilot harness. The current Ansible-based lifecycle integration is implemented and
+White Lion v0.1 verified. A persistent site mechanism for production campaigns is a
+separate later decision.
 
 ### Privileged composed calibration
 
@@ -152,7 +154,7 @@ and BPF objects were cleaned up. This establishes formula/tracepoint agreement f
 the three small cases. It is not evidence of the sensor's maximum sustainable load
 and does not select the final ring capacity or drain interval.
 
-## Planned Slurm-integrated arrangement
+## Slurm-integrated arrangement
 
 ```mermaid
 sequenceDiagram
@@ -223,6 +225,19 @@ sensor evidence are unchanged. The journal must retain the verified UID and this
 credential transition. This is a pilot filesystem-compatibility mechanism, not an
 authentication design for a future resident service.
 
+The temporary harness is lifecycle-version aware:
+
+```text
+v0.1: coordinate-job     -> 9 successful journal transitions
+v0.2: coordinate-job-v02 -> 10 successful journal transitions
+                              (adds invocation-qualified)
+```
+
+Activation accepts only a valid command/schema pair. Waiting and harvesting derive
+the expected terminal sequence from that pair. For v0.2, harvesting also verifies
+the qualified-invocation manifest digest against both the journal and final outcome.
+The playbooks never infer a version from whichever files happen to exist.
+
 ## Multi-node deployment
 
 Kernel events and cgroup hierarchies are host-local. A multi-node job therefore needs
@@ -259,19 +274,26 @@ White Lion's production-informed Apptainer profile now avoids broad custom binds
 Slurm binaries, Slurm libraries, Munge, SSSD, and identity files. Current retained
 site binds are narrow and documented.
 
-The deterministic Apptainer pilot must still verify:
+The deterministic pilot has verified Slurm job-root and explicit-step placement,
+the exact SIF task, and a contained witness rendezvous. v0.2 now verifies one exact
+invocation using:
 
-- which Slurm cgroup contains the Apptainer launcher and payload;
-- whether nested processes remain descendants of the selected target;
-- how container and worker identity can be confirmed from runtime evidence;
-- effective bind mounts and environment;
-- image digest and runtime version; and
-- whether the chosen profile preserves task utility without silently broadening
-  evidence scope.
+- the frozen SIF digest, witness digest, and canonical worker argument vector;
+- stable witness PID/start-time and executable bytes;
+- exact verified Slurm-step cgroup membership;
+- independent mount-namespace change relative to the pre-Apptainer gate;
+- raw namespace, mountinfo, status, cgroup, and executable observations; and
+- a release bound to the resulting immutable qualification evidence.
+
+Effective binds and environment remain separate evidence needs. They are not inferred
+from the witness result. The first complete v0.2 White Lion lifecycle is still
+pending, so the current v0.1 job graph retains its deferred container identity.
 
 The process sensor alone cannot confirm container identity. That requires Apptainer or
 other runtime evidence and a versioned normalizer, as described in
-[evidence and job graph](04_evidence_and_job_graph.md).
+[evidence and job graph](04_evidence_and_job_graph.md). The exact current protocol is
+in [the witness-qualified lifecycle](15_witness_qualified_apptainer_lifecycle.md), and
+operator commands are in the [Ansible runbook](../../deploy/ansible/README.md).
 
 ## GPU deployment
 

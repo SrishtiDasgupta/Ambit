@@ -232,8 +232,9 @@ Implemented and tested:
   plan, observation, probe metadata, raw stdout/stderr, and independently recomputed
   result. A sealed failed preflight remains valid evidence. The deployment plan now
   also binds the exact harness package and Python interpreter. A reproducible narrow
-  zipapp packages only the `preflight` and `coordinate-job` commands and their direct
-  modules with fixed archive metadata and no-replace output. A pilot-only,
+  zipapp packages only `preflight`, the v0.1 `coordinate-job`, and the v0.2
+  `coordinate-job-v02` command with their direct modules, fixed archive metadata,
+  and no-replace output. A pilot-only,
   inventory-neutral Ansible preflight playbook
   now stages the five run-specific inputs, verifies their hashes and the exact Python
   bootstrap on every eligible node, and runs preflight synchronously. It performs no
@@ -313,24 +314,27 @@ Implemented and tested:
   collector slice is also implemented locally: it stops the still-owned process,
   captures the exact final JSONL stream and stderr, independently checks the active
   prefix and all loss counters, seals clean or rejected evidence manifest-last, and
-  appends `collector-sealed` only for a clean trace. The `coordinate-job` command now
-  composes every allocated-node stage without surrendering the collector. It writes a
+  appends `collector-sealed` only for a clean trace. The v0.1 `coordinate-job` and
+  v0.2 `coordinate-job-v02` commands compose their allocated-node stages without
+  surrendering the collector. v0.2 additionally requires sealed invocation
+  qualification after workload release and before completion. Each writes a
   canonical, write-once `run-outcome.json` that indexes every evidence digest and the
   exact `collector-sealed` transition, independently reloads it, and only then appends
   `completed` with the outcome digest. A crash between those last two writes is
   recoverable by verifying and reusing the exact existing outcome. White Lion
-  execution of this complete path remains next. The temporary administrator
+  execution of the complete v0.2 path remains next. The temporary administrator
   workflow is also ready: activation checks that its asynchronous lifetime covers
   the frozen timeouts, a read-only all-node barrier requires exactly one completed
-  coordinator and all others not allocated, and the revised harvester verifies all
-  five evidence bindings plus `run-outcome.json` before copying the immutable trees.
+  coordinator and all others not allocated. The revised harvester verifies the five
+  v0.1 evidence bindings, the additional v0.2 invocation binding when selected, and
+  `run-outcome.json` before copying the immutable trees.
   A dedicated strict Linux build script now creates the exact collector/BPF pair and
   its provenance. The complete White Lion command order is documented under
   `deploy/ansible/README.md`.
 
 Not yet implemented as a complete system:
 
-- production Slurm reconciliation composition and lifecycle integration;
+- general Slurm reconciliation beyond the fixed pilot source set;
 - production-grade persistent or Slurm-integrated lifecycle management beyond the
   temporary Ansible pilot harness;
 - a real Apptainer evidence normalizer;
@@ -381,14 +385,15 @@ Start with the [AMBIT design documentation index](docs/ambit/README.md).
 | [Evidence and job graph](docs/ambit/04_evidence_and_job_graph.md) | Run artifacts, provenance, canonical records, evidence policy, and graph construction |
 | [Process-lifecycle sensor](docs/ambit/05_process_lifecycle_sensor.md) | eBPF scope, ABI, maps, counters, calibration, and limitations |
 | [Collector lifecycle and failure handling](docs/ambit/06_collector_lifecycle_and_failure.md) | Startup/shutdown, state machines, durable storage, and trace qualification |
-| [Deployment](docs/ambit/07_deployment.md) | White Lion, planned Slurm integration, multi-node operation, and restricted clusters |
+| [Deployment](docs/ambit/07_deployment.md) | White Lion, temporary Slurm integration, multi-node operation, and restricted clusters |
 | [Status and roadmap](docs/ambit/08_status_and_roadmap.md) | Traceability, verified checkpoint, next increments, open decisions, and invariants |
 | [Sensor calibration methodology](docs/ambit/09_sensor_calibration_methodology.md) | Stress design, loss boundary, overhead measurement, and operational-parameter selection |
 | [Calibration runner and artifacts](docs/ambit/10_calibration_runner_and_artifacts.md) | Calibration schemas, immutable directory lifecycle, evidence roles, and executor boundary |
 | [Calibration campaign planning](docs/ambit/11_calibration_campaigns.md) | Predeclared matrix, immutable campaign lifecycle, production run plans, and privileged functional check |
-| [Process-sensor screening campaigns](docs/ambit/12_screening_campaigns.md) | Phase A endpoint loads, loss-as-data outcomes, stopping rules, and planned Phase B selection |
+| [Process-sensor screening campaigns](docs/ambit/12_screening_campaigns.md) | Phase A endpoint loads, loss-as-data outcomes, stopping rules, and the implemented Phase B handoff |
 | [Process-sensor boundary campaigns](docs/ambit/13_boundary_campaigns.md) | Source-bound Phase B selection, 180-run matrix, and frozen order rotation |
 | [Deterministic Slurm–Apptainer identity pilot](docs/ambit/14_slurm_apptainer_identity_pilot.md) | Frozen topology, barrier protocol, raw evidence, identity questions, and qualification rules |
+| [Witness-qualified Apptainer lifecycle](docs/ambit/15_witness_qualified_apptainer_lifecycle.md) | Normative v0.2 witness, qualification, lifecycle, evidence, and failure semantics |
 
 Documents elsewhere under `docs/` describe earlier iterations of the project. Unless
 an active design document explicitly cites them, they are historical and must not be

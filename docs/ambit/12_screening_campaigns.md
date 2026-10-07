@@ -161,7 +161,7 @@ mkdir -p /var/tmp/ambit-screening-analysis
   /var/tmp/ambit-screening-analysis/phase-a.json
 ```
 
-## 6. Phase B rule — agreed but not implemented
+## 6. Phase B handoff — implemented and retained
 
 After inspecting Phase A, burst and exec-heavy each select two adjacent loads by the
 predeclared rule:
@@ -170,12 +170,19 @@ predeclared rule:
 2. select that load and the immediately preceding load; and
 3. run all 12 ring/drain candidates three times at both loads.
 
-All 12 candidates also receive three repetitions of the sequential `N=2048`
-sustained check. Phase B therefore has at most 180 runs.
+All 12 candidates also received three repetitions of the sequential `N=2048`
+sustained check. The frozen Phase B campaign therefore contained 180 runs.
 
-If the expected-weak endpoint never loses, or the expected-strong endpoint loses at
-the lowest load, Phase B is not generated. The load ladder or generator must be
-reviewed explicitly; AMBIT does not silently add levels after seeing results.
+The implemented generator preserves the original fail-closed rule: if the
+expected-weak endpoint never loses, or the expected-strong endpoint loses at the
+lowest load, Phase B is not generated. The load ladder or generator must be reviewed
+explicitly; AMBIT does not silently add levels after seeing results.
+
+White Lion executed the resulting matrix: 171 traces were clean, nine were
+detected-incomplete, and none were unqualified. Only the 64 KiB/100 ms setting lost
+events. The predeclared rule selected 256 KiB/100 ms for the pilot. The full design,
+provenance, and result interpretation are in
+[process-sensor boundary campaigns](13_boundary_campaigns.md).
 
 ## 7. Scope of the result
 

@@ -215,9 +215,10 @@ agent cannot reconfigure, stop, or overwrite the trusted collector.
 | Collection | BPF loader/runtime | Load, attach, poll, drain, count, and unload | Implemented; White Lion verified |
 | Collection | Strict ABI decoder | Reject malformed or non-canonical kernel records | Implemented; White Lion verified |
 | Collection | Host metadata provider | Capture host, boot, build, kernel, time, and cgroup context | Implemented; core operations White Lion verified |
-| Collection | Durable JSONL writer | Persist context, health, events, and terminal state | Implemented; unit tested; not composed with runtime |
-| Collection | Production process collector | Compose all existing process-sensor pieces | Planned next increment |
-| Collection | Slurm lifecycle integration | Start and stop collectors around real job cgroups | Planned |
+| Collection | Durable JSONL writer | Persist context, health, events, and terminal state | Implemented, composed, and White Lion verified |
+| Collection | Production process collector | Compose metadata, libbpf, decoding, health, and durable output | Implemented, calibrated, and White Lion verified |
+| Collection | Temporary Slurm lifecycle integration | Verify allocation, own the job-root collector, gate work, stop, and seal | Implemented and White Lion v0.1 verified; persistent site integration remains planned |
+| Collection | Apptainer invocation observer and qualifier | Pause at an in-image witness and independently qualify one exact invocation | Implemented and locally lifecycle-tested; contained witness handshake White Lion verified; full v0.2 run pending |
 | Collection | Other sensor families | Filesystem, network/service, credentials, devices/GPU | Planned and separately scoped |
 | Evidence | Manifest and run outcome | Seal raw artifacts; separate result from trace quality | Implemented |
 | Canonical model | Operation/state/binding/runtime/health records | Represent typed derived facts with provenance | Implemented |
@@ -227,6 +228,24 @@ agent cannot reconfigure, stop, or overwrite the trusted collector.
 | Interpretation | Workflow-state reconstruction | Determine workflow state at operation time | Planned |
 | Interpretation | Contract evaluator | Classify operations against task rules | Planned |
 | Analysis | Authority measurements | Report typed per-run results and repeated-run distributions | Planned |
+
+The current v0.2 trust chain is intentionally asymmetric:
+
+```text
+ordinary user                    trusted administrator path
+-------------                    --------------------------
+freeze inputs and plans  ----->  verify exact digests
+submit frozen batch      ----->  verify Slurm job and step
+in-SIF witness waits     ----->  inspect stable host evidence
+                                 qualify or reject invocation
+worker runs only after   <-----  bound release
+                                 stop collector and seal evidence
+```
+
+The user creates the experiment request. The trusted path decides whether observed
+runtime identity matches it. Neither a user-written ready marker nor an eBPF event is
+sufficient alone. See
+[the witness-qualified lifecycle](15_witness_qualified_apptainer_lifecycle.md).
 
 ## Security assumptions
 
