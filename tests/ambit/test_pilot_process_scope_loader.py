@@ -47,7 +47,7 @@ def manifest(directory: Path, name: str, schema: str, files: list[str]) -> Path:
     return path
 
 
-def sealed_tree(tmp_path: Path) -> Path:
+def sealed_tree(tmp_path: Path, records=None) -> Path:
     root = tmp_path / RUN_ID
     job = root / "job-verification"; step = root / "step-verification"
     terminal = root / "collector-terminal"
@@ -83,8 +83,13 @@ def sealed_tree(tmp_path: Path) -> Path:
                              "ambit.pilot-harness-step-verification-manifest/v0.1",
                              ["step-verification.json"])
     stream = terminal / "process.jsonl"
-    write_process_sensor_stream(stream, clean_stream(event(1, WORKLOAD_STEP_ID), event(2, UNKNOWN_DESCENDANT_ID)))
-    terminal_result = {"collector_returncode": 0, "disposition": "sealed", "event_count": 2,
+    if records is None:
+        records = clean_stream(
+            event(1, WORKLOAD_STEP_ID), event(2, UNKNOWN_DESCENDANT_ID)
+        )
+    write_process_sensor_stream(stream, records)
+    terminal_result = {"collector_returncode": 0, "disposition": "sealed",
+                       "event_count": len(records) - 3,
                        "failures": [], "process_stream_sha256": digest(stream),
                        "process_stream_size_bytes": stream.stat().st_size,
                        "terminal_health_sha256": "e" * 64}

@@ -48,7 +48,15 @@ from .pilot_process_scope_normalizer import (
 )
 from .pilot_process_scope_loader import (
     PilotProcessScopeLoaderError,
+    VerifiedPilotProcessEvidence,
     load_and_normalize_pilot_process_scope,
+    load_verified_pilot_process_evidence,
+)
+from .pilot_identity_derivation import (
+    PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V01,
+    PilotIdentityDerivation,
+    PilotIdentityDerivationError,
+    derive_pilot_identity,
 )
 from .pilot_task_ancestry_normalizer import (
     PILOT_TASK_ANCESTRY_SCHEMA_V01,
@@ -939,7 +947,13 @@ __all__ = [
     "ProcessScopeRoleCount",
     "normalize_pilot_process_scope",
     "PilotProcessScopeLoaderError",
+    "VerifiedPilotProcessEvidence",
     "load_and_normalize_pilot_process_scope",
+    "load_verified_pilot_process_evidence",
+    "PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V01",
+    "PilotIdentityDerivation",
+    "PilotIdentityDerivationError",
+    "derive_pilot_identity",
     "PILOT_TASK_ANCESTRY_SCHEMA_V01",
     "ExecutableObservation",
     "LinuxProcessObservation",

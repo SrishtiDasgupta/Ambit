@@ -24,8 +24,10 @@ process leaders and 47 threads, with two independently verified anchors, 13 fork
 process identities, two unresolved roots, and nine exec observations. The non-leader
 exec transition from old PID `53988` to leader PID `53981` is preserved. Fifteen
 process identities are eligible for later graph consideration; unresolved roots are
-not. The next increment composes sealed-evidence loading with this ancestry artifact
-and defines conservative graph projection rules.
+not. A composed derivation command now verifies the sealed evidence once, derives
+both artifacts from the same in-memory stream, derives its two anchors only from the
+verified batch and step records, and atomically publishes a final digest-binding
+manifest. The next increment defines conservative graph projection rules.
 
 ## Verified checkpoint
 
@@ -96,6 +98,7 @@ other resource dimensions, or agent behavior.
 | Pilot lifecycle and final outcome | Yes | One continuous command, exact stage ordering, write-once evidence index, recoverable final append | Run 006 allocated host reached `completed` | `completed` followed durable outcome as designed |
 | Pilot completion barrier | Yes | Read-only all-node Ansible wait and terminal-binding verification | Run 007 passed exactly one completed plus 15 not-allocated nodes | Short-job remote-observer race verified corrected |
 | Pilot evidence harvest | Yes | Full-state-machine Ansible boundary with outcome and evidence-digest checks | Run 007 produced 16 verified local node archives | Shared run and final accounting separately preserved and verified |
+| Pilot process identity derivation | Yes | One-time sealed loader, scope attribution, task-first ancestry, automatic verified anchors, and atomic manifest-last publication | Scope and ancestry individually reproduced from preserved run 008; composed command ready for replay | Produces identity evidence, not graph or authority claims |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
 | Filesystem sensor | Conceptual only | No | No | Scope must follow pilot need |

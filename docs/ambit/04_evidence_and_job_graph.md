@@ -205,6 +205,15 @@ both `old_pid` and the resulting PID because a non-leader may exec and assume th
 thread-group leader PID. Only independently anchored or fork-born process identities
 are candidates for graph projection.
 
+The production derivation boundary verifies the sealed pilot evidence once and then
+feeds the same in-memory stream to scope and ancestry normalization. It derives the
+two verified process anchors from the sealed batch-process and workload-step records;
+callers cannot supply PIDs, cgroup IDs, start times, or digests. It publishes
+`process-scope-normalization.json` and `task-ancestry.json` together with a final
+digest-binding `identity-derivation-manifest.json` in one fresh directory. This
+composition is still identity reconstruction. It does not create vertices, edges,
+container identity, or authority claims.
+
 ```mermaid
 flowchart TB
     REC[Canonical runtime relationship]

@@ -1576,6 +1576,14 @@ this first pilot.
     process termination. Two verified anchors and 13 fork-born identities are graph
     candidates, while two unresolved roots are retained but excluded. Canonical
     write-once JSON persistence is implemented.
+29. **Completed locally, test first:** compose sealed loading, scope attribution, and
+    task ancestry into one command. The evidence tree is verified only once; both
+    derivations use the same in-memory stream. The batch and workload anchors come
+    only from the verified records, never caller-provided identity values. A fresh
+    private output directory atomically publishes both canonical artifacts and a
+    final manifest that binds their hashes to the source run outcome and process
+    stream. This stage still makes no graph, container, platform-ownership, or
+    authority claim.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site
 service integration is chosen only after the identity and lifecycle requirements are

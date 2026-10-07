@@ -152,13 +152,16 @@ Implemented and tested:
   accounts for all 126 events as zero job-root, 14 verified-batch, 91
   verified-workload-step, and 21 unresolved-descendant events, with canonical
   write-once JSON output. It deliberately does not infer platform ownership,
-  container identity, or authority from names, UIDs, or executable paths. The next
-  A strict sealed-evidence loader now verifies the complete digest chain and
+  container identity, or authority from names, UIDs, or executable paths. A strict
+  sealed-evidence loader now verifies the complete digest chain and
   reproduces those counts directly from the preserved run. Task-first ancestry
   normalization now separates 17 process leaders from 47 threads, preserves two
   unresolved roots and the non-leader exec PID transition, and records nine exact
-  executable observations without inventing container identity. The next milestone
-  is conservative projection of these identities into the real job graph.
+  executable observations without inventing container identity. One composed
+  command now verifies the sealed evidence once, derives both views from the same
+  in-memory stream, obtains the batch and workload anchors from the verified records,
+  and atomically publishes both artifacts with a digest-binding manifest. The next
+  milestone is conservative projection of these identities into the real job graph.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged
   artifacts. A pure preflight evaluator and read-only Linux observer verify root,
