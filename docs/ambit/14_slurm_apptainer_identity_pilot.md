@@ -1625,6 +1625,16 @@ this first pilot.
     file has SHA-256 `3c70217390695f590b4b522967ef1da5f0a14fcd6b7440cc6e4ab2fc722ad941`.
     The local suite reports 1,388 passes and
     30 expected platform-dependent skips.
+34. **Completed and replayed on run `009`:** add canonical process-parent
+    reconciliation downstream of projection. Stable process vertex IDs, not PIDs
+    alone, define logical endpoint equality. The 14 eBPF-derived process spawns and
+    two verified snapshot-parent links reconcile into 15 unique relationships:
+    13 eBPF-only, one snapshot-only, and one corroborated by both sources. Duplicate
+    source records, endpoint/TGID disagreement, binding disagreement, and incomplete
+    source accounting fail closed. Older run `008` derivations remain unchanged.
+    The reconciled derivation is bound by `DERIVED_SHA256SUMS` digest
+    `12310153a990085c2f793ae9755efbf0bf221aef65eaba02ace2d16b112da0f6`.
+    The local suite reports 1,393 passes and 30 expected platform-dependent skips.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site
 service integration is chosen only after the identity and lifecycle requirements are

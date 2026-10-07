@@ -55,7 +55,12 @@ spawns, and two separately recorded confirmed parent links. Matching fork and
 snapshot evidence corroborates one relationship; disagreement fails closed.
 The local derived-artifact checksum file is itself SHA-256
 `3c70217390695f590b4b522967ef1da5f0a14fcd6b7440cc6e4ab2fc722ad941`.
-The local AMBIT suite at this checkpoint reports 1,388 passes and 30 expected
+The next reconciliation stage is now implemented and replayed on the same evidence.
+It accounts for all 14 process-spawn records and both verified-parent records as 15
+unique logical relationships: 13 eBPF-only, one snapshot-only, and one corroborated.
+The final reconciled derivation's `DERIVED_SHA256SUMS` digest is
+`12310153a990085c2f793ae9755efbf0bf221aef65eaba02ace2d16b112da0f6`.
+The local AMBIT suite at this checkpoint reports 1,393 passes and 30 expected
 platform-dependent skips.
 
 ## Verified checkpoint
@@ -128,7 +133,8 @@ other resource dimensions, or agent behavior.
 | Pilot completion barrier | Yes | Read-only all-node Ansible wait and terminal-binding verification | Run 007 passed exactly one completed plus 15 not-allocated nodes | Short-job remote-observer race verified corrected |
 | Pilot evidence harvest | Yes | Full-state-machine Ansible boundary with outcome and evidence-digest checks | Run 007 produced 16 verified local node archives | Shared run and final accounting separately preserved and verified |
 | Pilot process identity derivation | Yes | One-time sealed loader, scope attribution, task-first ancestry, automatic gate and bounded parent anchors, atomic manifest-last publication | Run 009: 130 events, 66 tasks, 17 processes, four verified anchors, all 17 graph candidates | Names, paths, and UIDs still make no actor or authority claim |
-| Pilot task/process projection | Yes | Separate task and thread-group vertices; separate eBPF spawn and verified snapshot-parent evidence; independent identity, observation, endpoint-binding, and scope-classification status; canonical JSON v0.3 | Run 009: 17 processes, 14 derived process spawns, two confirmed parent links, nine directly observed execs | Inspection artifact; logical-edge reconciliation precedes final job graph |
+| Pilot task/process projection | Yes | Separate task and thread-group vertices; separate eBPF spawn and verified snapshot-parent evidence; independent identity, observation, endpoint-binding, and scope-classification status; canonical JSON v0.3 | Run 009: 17 processes, 14 derived process spawns, two confirmed parent links, nine directly observed execs | Inspection artifact; not yet the final job graph |
+| Pilot process-parent reconciliation | Yes | Stable endpoint identity, complete source accounting, explicit eBPF-only/snapshot-only/corroborated support, canonical write-once JSON | Run 009: 16 source records become 15 logical relationships (13/1/1) | Ready as process-edge input to job-graph construction |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
 | Filesystem sensor | Conceptual only | No | No | Scope must follow pilot need |
@@ -157,6 +163,7 @@ other resource dimensions, or agent behavior.
 | Evidence resolution | [`evidence_resolution.py`](../../src/ambit/evidence_resolution.py) | `test_evidence_resolution.py` |
 | Evidence policy | [`graph_evidence_policy.py`](../../src/ambit/graph_evidence_policy.py) | `test_graph_evidence_policy.py` |
 | Runtime projection | [`runtime_relationship_projection.py`](../../src/ambit/runtime_relationship_projection.py) | `test_runtime_relationship_projection.py` |
+| Pilot process-parent reconciliation | [`pilot_process_parent_reconciliation.py`](../../src/ambit/pilot_process_parent_reconciliation.py) | `test_pilot_process_parent_reconciliation.py`, `test_json_pilot_process_parent_reconciliation.py` |
 | Graph coordinator | [`runtime_graph_build.py`](../../src/ambit/runtime_graph_build.py) | `test_runtime_graph_build.py` |
 | Process raw schema | [`process_sensor_records.py`](../../src/ambit/schemas/process_sensor_records.py) | `test_process_sensor_records.py`, `test_jsonl_process_sensor_records.py` |
 | Process binary ABI | [`abi_v01.h`](../../src/ambit/sensors/process_lifecycle/abi_v01.h) | `test_process_sensor_abi_header.py`, `test_process_sensor_abi_decoder.py` |
@@ -323,8 +330,9 @@ after a crash between those two operations. Activation now verifies that the Ans
 async lifetime covers the frozen run timeouts. A separate read-only all-node barrier
 requires one `completed` node and all other selected nodes to be `not-allocated`.
 The full-state harvester verifies every completed-run digest and final outcome before
-copying evidence. The remaining lifecycle work is the complete White Lion execution
-and then the choice of a persistent site mechanism.
+copying evidence. Runs `008` and `009` completed the required White Lion execution.
+The remaining lifecycle work is the later choice of a persistent site mechanism;
+it does not block deterministic graph construction.
 
 ### 4. Run the deterministic Apptainer vertical pilot
 
@@ -340,8 +348,10 @@ terminal evaluator then exposed a second fixture-hidden digest defect. Run `006`
 Run `007`, job `14134`, then passed the entire distributed lifecycle: node1 completed,
 15 other nodes independently reported not allocated, the deterministic task and
 terminal trace qualified, and every node archive plus shared evidence was preserved.
-The next work is evidence normalization and job-graph construction, not another
-identical lifecycle run.
+Process evidence normalization and parent reconciliation are complete. The next work
+is to combine these logical process relationships with the already-normalized Slurm
+job/step identities and the verified Apptainer workload boundary into the first
+deterministic job graph, not to run another identical lifecycle trial.
 
 Produce one real end-to-end run containing:
 

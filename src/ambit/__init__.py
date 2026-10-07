@@ -55,9 +55,19 @@ from .pilot_process_scope_loader import (
 from .pilot_identity_derivation import (
     PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V01,
     PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V02,
+    PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V03,
     PilotIdentityDerivation,
     PilotIdentityDerivationError,
     derive_pilot_identity,
+)
+from .pilot_process_parent_reconciliation import (
+    PILOT_PROCESS_PARENT_RECONCILIATION_SCHEMA_V01,
+    PilotProcessParentReconciliation,
+    PilotProcessParentReconciliationError,
+    ProcessParentSupportStatus,
+    ReconciledProcessParentRelationship,
+    UnresolvedProcessSpawnSource,
+    reconcile_pilot_process_parents,
 )
 from .pilot_task_ancestry_normalizer import (
     PILOT_TASK_ANCESTRY_SCHEMA_V01,
@@ -993,9 +1003,17 @@ __all__ = [
     "load_verified_pilot_process_evidence",
     "PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V01",
     "PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V02",
+    "PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V03",
     "PilotIdentityDerivation",
     "PilotIdentityDerivationError",
     "derive_pilot_identity",
+    "PILOT_PROCESS_PARENT_RECONCILIATION_SCHEMA_V01",
+    "PilotProcessParentReconciliation",
+    "PilotProcessParentReconciliationError",
+    "ProcessParentSupportStatus",
+    "ReconciledProcessParentRelationship",
+    "UnresolvedProcessSpawnSource",
+    "reconcile_pilot_process_parents",
     "PILOT_TASK_ANCESTRY_SCHEMA_V01",
     "PILOT_TASK_ANCESTRY_SCHEMA_V02",
     "ExecutableObservation",

@@ -21,6 +21,12 @@ from src.ambit.storage.json_pilot_task_ancestry import read_pilot_task_ancestry
 from src.ambit.storage.json_pilot_task_process_projection import (
     read_pilot_task_process_projection,
 )
+from src.ambit.storage.json_pilot_process_parent_reconciliation import (
+    read_pilot_process_parent_reconciliation,
+)
+from src.ambit.pilot_process_parent_reconciliation import (
+    ProcessParentSupportStatus,
+)
 from tests.ambit.test_pilot_process_scope_loader import sealed_tree
 from tests.ambit.test_pilot_process_scope_normalizer import (
     JOB_BATCH_ID,
@@ -195,10 +201,24 @@ def test_v02_parent_evidence_strengthens_existing_roots_without_duplicates(
         (destination / "identity-derivation-manifest.json").read_bytes()
     )
     assert manifest["schema_version"] == (
-        "ambit.pilot-identity-derivation-manifest/v0.2"
+        "ambit.pilot-identity-derivation-manifest/v0.3"
     )
     assert manifest["verified_anchor_count"] == 4
     assert manifest["verified_parent_link_count"] == 2
+    assert result.parent_reconciliation is not None
+    reconciliation = read_pilot_process_parent_reconciliation(
+        destination / "process-parent-reconciliation.json"
+    )
+    assert reconciliation == result.parent_reconciliation
+    assert len(reconciliation.relationships) == 2
+    assert {
+        item.support_status for item in reconciliation.relationships
+    } == {
+        ProcessParentSupportStatus.SNAPSHOT_ONLY,
+    }
+    assert manifest["artifacts"][-1]["name"] == (
+        "process-parent-reconciliation.json"
+    )
 
 
 def test_changed_sealed_evidence_produces_no_final_or_partial_output(

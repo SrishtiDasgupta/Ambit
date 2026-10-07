@@ -30,6 +30,11 @@ from .pilot_task_process_projection import (
     PilotTaskProcessProjectionError,
     project_pilot_tasks_and_processes,
 )
+from .pilot_process_parent_reconciliation import (
+    PilotProcessParentReconciliation,
+    PilotProcessParentReconciliationError,
+    reconcile_pilot_process_parents,
+)
 from .storage.json_pilot_process_scope_normalization import (
     write_pilot_process_scope_normalization,
 )
@@ -38,7 +43,11 @@ from .storage.json_pilot_task_ancestry import (
     write_pilot_task_ancestry,
 )
 from .storage.json_pilot_task_process_projection import (
+    encode_pilot_task_process_projection,
     write_pilot_task_process_projection,
+)
+from .storage.json_pilot_process_parent_reconciliation import (
+    write_pilot_process_parent_reconciliation,
 )
 
 
@@ -48,10 +57,14 @@ PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V01 = (
 PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V02 = (
     "ambit.pilot-identity-derivation-manifest/v0.2"
 )
+PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V03 = (
+    "ambit.pilot-identity-derivation-manifest/v0.3"
+)
 SCOPE_FILENAME = "process-scope-normalization.json"
 ANCESTRY_FILENAME = "task-ancestry.json"
 MANIFEST_FILENAME = "identity-derivation-manifest.json"
 PROJECTION_FILENAME = "task-process-projection.json"
+PARENT_RECONCILIATION_FILENAME = "process-parent-reconciliation.json"
 
 
 class PilotIdentityDerivationError(RuntimeError):
@@ -64,6 +77,7 @@ class PilotIdentityDerivation:
     scope: PilotProcessScopeNormalization
     ancestry: PilotTaskAncestryNormalization
     projection: PilotTaskProcessProjection
+    parent_reconciliation: PilotProcessParentReconciliation | None = None
 
 
 def _file_reference(path: Path) -> dict[str, object]:
@@ -123,11 +137,21 @@ def derive_pilot_identity(
             ancestry=ancestry,
             source_task_ancestry_sha256=ancestry_sha256,
         )
+        parent_reconciliation = None
+        if projection.verified_parent_links:
+            projection_sha256 = hashlib.sha256(
+                encode_pilot_task_process_projection(projection)
+            ).hexdigest()
+            parent_reconciliation = reconcile_pilot_process_parents(
+                projection=projection,
+                source_projection_sha256=projection_sha256,
+            )
     except (
         PilotProcessScopeLoaderError,
         PilotProcessScopeNormalizationError,
         PilotTaskAncestryNormalizationError,
         PilotTaskProcessProjectionError,
+        PilotProcessParentReconciliationError,
         OSError,
         ValueError,
     ) as exc:
@@ -150,10 +174,21 @@ def derive_pilot_identity(
         write_pilot_process_scope_normalization(scope_path, scope)
         write_pilot_task_ancestry(ancestry_path, ancestry)
         write_pilot_task_process_projection(projection_path, projection)
+        artifacts = [
+            _file_reference(scope_path),
+            _file_reference(ancestry_path),
+            _file_reference(projection_path),
+        ]
+        if parent_reconciliation is not None:
+            parent_reconciliation_path = temporary / PARENT_RECONCILIATION_FILENAME
+            write_pilot_process_parent_reconciliation(
+                parent_reconciliation_path, parent_reconciliation
+            )
+            artifacts.append(_file_reference(parent_reconciliation_path))
         manifest = {
                 "schema_version": (
-                    PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V02
-                    if ancestry.verified_parent_links
+                    PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V03
+                    if parent_reconciliation is not None
                     else PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V01
                 ),
                 "run_id": verified.outcome.run_id,
@@ -168,11 +203,7 @@ def derive_pilot_identity(
                     item.identity_kind is ProcessIdentityKind.VERIFIED_ANCHOR
                     for item in ancestry.processes
                 ),
-                "artifacts": [
-                    _file_reference(scope_path),
-                    _file_reference(ancestry_path),
-                    _file_reference(projection_path),
-                ],
+                "artifacts": artifacts,
             }
         if ancestry.verified_parent_links:
             manifest["verified_parent_link_count"] = len(
@@ -185,4 +216,6 @@ def derive_pilot_identity(
     except BaseException:
         shutil.rmtree(temporary, ignore_errors=True)
         raise
-    return PilotIdentityDerivation(destination, scope, ancestry, projection)
+    return PilotIdentityDerivation(
+        destination, scope, ancestry, projection, parent_reconciliation
+    )

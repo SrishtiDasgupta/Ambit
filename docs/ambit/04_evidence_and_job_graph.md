@@ -319,6 +319,26 @@ Both parent executables were captured as `/usr/sbin/slurmstepd`, but that path a
 their root UIDs are preserved observations, not the basis of identity matching or
 actor classification.
 
+### Process-parent reconciliation
+
+The projection deliberately retains source-specific relationships. A subsequent
+reconciliation stage groups them by the stable parent and child process vertex IDs,
+never by PID alone. Each logical relationship records one of three support states:
+
+- `ebpf-only`: a process spawn derived from an observed task fork and leader;
+- `snapshot-only`: a stable immediate-parent relationship captured outside eBPF; or
+- `corroborated`: both sources independently name the same strong endpoints.
+
+Unresolved process-spawn sources remain explicitly accounted for and cannot become
+logical edges. Duplicate records from one source fail closed. A mismatch in endpoint
+identity, TGID, or binding status also fails closed. Reconciliation changes neither
+entity identity nor actor classification.
+
+For run `009`, the 14 eBPF process spawns and two verified parent links reconcile to
+15 unique logical relationships: 13 eBPF-only, one snapshot-only batch-gate parent,
+and one corroborated workload-step parent. Thus all 16 source records are retained
+without producing 16 graph edges.
+
 ```mermaid
 flowchart TB
     REC[Canonical runtime relationship]

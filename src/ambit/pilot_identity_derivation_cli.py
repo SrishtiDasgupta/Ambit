@@ -44,6 +44,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(
         f"verified-parent-links={len(result.projection.verified_parent_links)}"
     )
+    if result.parent_reconciliation is not None:
+        print(
+            "logical-parent-relationships="
+            f"{len(result.parent_reconciliation.relationships)}"
+        )
+        for status in ("ebpf-only", "snapshot-only", "corroborated"):
+            count = sum(
+                item.support_status.value == status
+                for item in result.parent_reconciliation.relationships
+            )
+            print(f"logical-parent-{status}={count}")
     print(f"exec-observations={len(result.projection.exec_observations)}")
     return 0
 

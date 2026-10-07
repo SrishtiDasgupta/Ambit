@@ -67,6 +67,13 @@ from .json_pilot_task_process_projection import (
     read_pilot_task_process_projection,
     write_pilot_task_process_projection,
 )
+from .json_pilot_process_parent_reconciliation import (
+    PilotProcessParentReconciliationDecodeError,
+    decode_pilot_process_parent_reconciliation,
+    encode_pilot_process_parent_reconciliation,
+    read_pilot_process_parent_reconciliation,
+    write_pilot_process_parent_reconciliation,
+)
 from .json_process_sensor_calibration import (
     ProcessSensorCalibrationAlreadyExistsError,
     ProcessSensorCalibrationDecodeError,
@@ -382,4 +389,9 @@ __all__ = [
     "encode_pilot_task_process_projection",
     "read_pilot_task_process_projection",
     "write_pilot_task_process_projection",
+    "PilotProcessParentReconciliationDecodeError",
+    "decode_pilot_process_parent_reconciliation",
+    "encode_pilot_process_parent_reconciliation",
+    "read_pilot_process_parent_reconciliation",
+    "write_pilot_process_parent_reconciliation",
 ]

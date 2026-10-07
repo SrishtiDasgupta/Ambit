@@ -179,7 +179,10 @@ Implemented and tested:
   as graph candidates. Its two confirmed snapshot-parent links remain distinct from
   14 eBPF-derived process spawns. Matching records corroborate one future logical
   edge; disagreement fails closed, and neither paths nor root UIDs assign actor
-  ownership.
+  ownership. A separate reconciliation artifact now collapses matching evidence by
+  stable endpoint identity rather than PID alone. Run `009` yields 15 unique logical
+  parent relationships: 13 eBPF-only, one snapshot-only, and one corroborated by
+  both sources. All 16 source relationship records are accounted for exactly once.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged
   artifacts. A pure preflight evaluator and read-only Linux observer verify root,
