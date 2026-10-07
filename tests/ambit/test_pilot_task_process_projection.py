@@ -11,14 +11,26 @@ from src.ambit.pilot_task_process_projection import (
     ProjectionEndpointBindingStatus,
     ProjectionIdentityStatus,
     ProjectionObservationStatus,
+    ProjectedVerifiedProcessParentLink,
     project_pilot_tasks_and_processes,
 )
 from src.ambit.schemas.process_sensor_records import ProcessEventKind
+from src.ambit.pilot_process_scope_normalizer import normalize_pilot_process_scope
+from src.ambit.pilot_task_ancestry_normalizer import (
+    VerifiedProcessAnchor,
+    VerifiedProcessParentLink,
+    normalize_pilot_task_ancestry,
+)
 from tests.ambit.test_pilot_task_ancestry_normalizer import (
     execute,
     fork,
     normalize,
     observed,
+)
+from tests.ambit.test_pilot_process_scope_normalizer import (
+    JOB_BATCH_ID,
+    clean_stream,
+    evidence,
 )
 
 
@@ -249,3 +261,39 @@ def test_projection_values_reject_invalid_identity_and_evidence_combinations() -
     )
     with pytest.raises(PilotTaskProcessProjectionError):
         replace(result, memberships=changed_memberships)
+
+
+def test_verified_snapshot_parent_link_is_not_mislabeled_as_process_spawn() -> None:
+    records = clean_stream(observed(1, 90, 90), observed(2, 100, 100))
+    scope = normalize_pilot_process_scope(evidence(), records)
+    ancestry = normalize_pilot_task_ancestry(
+        boot_id=evidence().boot_id,
+        records=records,
+        scope_normalization=scope,
+        verified_anchors=(
+            VerifiedProcessAnchor(90, 9_000, JOB_BATCH_ID, "verified-batch-parent"),
+            VerifiedProcessAnchor(100, 10_000, JOB_BATCH_ID, "verified-batch"),
+        ),
+        verified_parent_links=(
+            VerifiedProcessParentLink(100, 90, "verified-batch-parent"),
+        ),
+    )
+
+    result = project_pilot_tasks_and_processes(
+        ancestry=ancestry,
+        source_task_ancestry_sha256=SOURCE_SHA256,
+    )
+
+    assert result.process_spawns == ()
+    assert len(result.verified_parent_links) == 1
+    relationship = result.verified_parent_links[0]
+    assert isinstance(relationship, ProjectedVerifiedProcessParentLink)
+    assert relationship.parent_tgid == 90
+    assert relationship.child_tgid == 100
+    assert relationship.observation_status is ProjectionObservationStatus.DIRECTLY_OBSERVED
+    assert relationship.endpoint_binding_status is ProjectionEndpointBindingStatus.CONFIRMED
+    with pytest.raises(PilotTaskProcessProjectionError, match="TGID"):
+        replace(
+            result,
+            verified_parent_links=(replace(relationship, parent_tgid=999),),
+        )

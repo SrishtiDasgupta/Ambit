@@ -154,6 +154,53 @@ def test_existing_destination_is_never_replaced(tmp_path: Path) -> None:
     assert marker.read_text() == "unchanged"
 
 
+def test_v02_parent_evidence_strengthens_existing_roots_without_duplicates(
+    tmp_path: Path,
+) -> None:
+    root = sealed_tree(
+        tmp_path,
+        clean_stream(
+            _observed(1, 90, 90_090),
+            _observed(2, 10, JOB_BATCH_ID),
+            _observed(3, 91, 91_091),
+            _observed(4, 11, WORKLOAD_STEP_ID),
+        ),
+        with_parents=True,
+    )
+    destination = tmp_path / "identity-parent-aware"
+
+    result = derive_pilot_identity(root, destination)
+
+    assert len(result.ancestry.processes) == 4
+    assert {item.tgid for item in result.ancestry.processes} == {10, 11, 90, 91}
+    assert all(
+        item.identity_kind is ProcessIdentityKind.VERIFIED_ANCHOR
+        for item in result.ancestry.processes
+    )
+    assert len(result.ancestry.verified_parent_links) == 2
+    assert len(result.projection.process_vertices) == 4
+    assert result.projection.process_spawns == ()
+    assert len(result.projection.verified_parent_links) == 2
+    assert all(
+        item.endpoint_binding_status.value == "confirmed"
+        for item in result.projection.verified_parent_links
+    )
+    assert read_pilot_task_ancestry(
+        destination / "task-ancestry.json"
+    ) == result.ancestry
+    assert read_pilot_task_process_projection(
+        destination / "task-process-projection.json"
+    ) == result.projection
+    manifest = json.loads(
+        (destination / "identity-derivation-manifest.json").read_bytes()
+    )
+    assert manifest["schema_version"] == (
+        "ambit.pilot-identity-derivation-manifest/v0.2"
+    )
+    assert manifest["verified_anchor_count"] == 4
+    assert manifest["verified_parent_link_count"] == 2
+
+
 def test_changed_sealed_evidence_produces_no_final_or_partial_output(
     tmp_path: Path,
 ) -> None:
@@ -186,5 +233,6 @@ def test_cli_uses_the_composed_path_and_prints_a_short_summary(
         "graph-process-candidates=3",
         "task-forks=1",
         "process-spawns=1",
+        "verified-parent-links=0",
         "exec-observations=2",
     ]

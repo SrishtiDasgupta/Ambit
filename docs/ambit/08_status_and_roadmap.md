@@ -39,16 +39,23 @@ direct observations. No executable, container, or Slurm-owned actor vertex is
 inferred. This report remains a versioned inspection point before general job-graph
 integration.
 
-The first bounded pre-existing-process evidence increment is now implemented locally,
-test first. For each successfully verified gate, the Linux observer captures exactly
+The bounded pre-existing-process evidence increment is now implemented and verified
+on White Lion run `009`, Slurm job `14136`. For each successfully verified gate, the Linux observer captures exactly
 one stable immediate parent within the same verified Slurm job root. New v0.2 job
 and step verification packages bind the parent's raw status, stat-before, cgroup,
 executable-link target, and stat-after evidence and independently rebuild the typed
 identity during reload. The observer neither walks into host ancestry nor classifies
 the parent from its name, UID, or executable path. Run `008` remains v0.1 evidence;
-therefore its projection is unchanged. A fresh White Lion run and parent-aware
-normalization/projection are the next steps.
-The local AMBIT suite at this checkpoint reports 1,378 passes and 30 expected
+therefore its projection is unchanged. Run `009` produced 130 clean lifecycle
+events, 66 task vertices, and 17 process vertices. Parent-aware normalization binds
+four verified-start identities—the two gates and their two immediate parents—while
+leaving the process count unchanged. Projection v0.3 contains 13 observed-birth and
+four verified-start processes, all 17 as graph candidates, 14 eBPF-derived process
+spawns, and two separately recorded confirmed parent links. Matching fork and
+snapshot evidence corroborates one relationship; disagreement fails closed.
+The local derived-artifact checksum file is itself SHA-256
+`3c70217390695f590b4b522967ef1da5f0a14fcd6b7440cc6e4ab2fc722ad941`.
+The local AMBIT suite at this checkpoint reports 1,388 passes and 30 expected
 platform-dependent skips.
 
 ## Verified checkpoint
@@ -120,8 +127,8 @@ other resource dimensions, or agent behavior.
 | Pilot lifecycle and final outcome | Yes | One continuous command, exact stage ordering, write-once evidence index, recoverable final append | Run 006 allocated host reached `completed` | `completed` followed durable outcome as designed |
 | Pilot completion barrier | Yes | Read-only all-node Ansible wait and terminal-binding verification | Run 007 passed exactly one completed plus 15 not-allocated nodes | Short-job remote-observer race verified corrected |
 | Pilot evidence harvest | Yes | Full-state-machine Ansible boundary with outcome and evidence-digest checks | Run 007 produced 16 verified local node archives | Shared run and final accounting separately preserved and verified |
-| Pilot process identity derivation | Yes | One-time sealed loader, scope attribution, task-first ancestry, automatic gate anchors, atomic manifest-last publication, and bounded immediate-parent capture in verification v0.2 | Scope and ancestry reproduced from preserved run 008; parent capture is locally tested but requires a fresh pilot | Parent evidence is not yet projected and makes no actor or authority claim |
-| Pilot task/process projection | Yes | Separate task and thread-group vertices; independent identity, observation, endpoint-binding, and scope-classification status; canonical write-once JSON v0.2 | Run 008: 64 tasks, 17 processes, 55 directly observed task forks, 14 derived process spawns, nine directly observed execs | Inspection artifact; not yet the final job graph |
+| Pilot process identity derivation | Yes | One-time sealed loader, scope attribution, task-first ancestry, automatic gate and bounded parent anchors, atomic manifest-last publication | Run 009: 130 events, 66 tasks, 17 processes, four verified anchors, all 17 graph candidates | Names, paths, and UIDs still make no actor or authority claim |
+| Pilot task/process projection | Yes | Separate task and thread-group vertices; separate eBPF spawn and verified snapshot-parent evidence; independent identity, observation, endpoint-binding, and scope-classification status; canonical JSON v0.3 | Run 009: 17 processes, 14 derived process spawns, two confirmed parent links, nine directly observed execs | Inspection artifact; logical-edge reconciliation precedes final job graph |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
 | Filesystem sensor | Conceptual only | No | No | Scope must follow pilot need |
@@ -177,6 +184,7 @@ other resource dimensions, or agent behavior.
 | Screening plan, outcome, and coordinator | [screening design](12_screening_campaigns.md) and corresponding `process_sensor_calibration_*` modules | `test_process_sensor_calibration_screening_*.py` |
 | Boundary design, execution, and qualification | [boundary design](13_boundary_campaigns.md) and corresponding `process_sensor_boundary_*` modules | `test_process_sensor_boundary_*.py` |
 | Pilot preflight, activation, and completion wait | [`pilot_harness_preflight_v01.yml`](../../deploy/ansible/pilot_harness_preflight_v01.yml), [`pilot_harness_activate_v01.yml`](../../deploy/ansible/pilot_harness_activate_v01.yml), [`pilot_harness_wait_v01.yml`](../../deploy/ansible/pilot_harness_wait_v01.yml) | `test_pilot_harness_preflight_playbook.py`, `test_pilot_harness_activation_playbook.py`, `test_pilot_harness_wait_playbook.py` |
+| White Lion Ansible environment wrapper | [`run_white_lion_ansible.sh`](../../deploy/ansible/run_white_lion_ansible.sh) | `test_white_lion_ansible_wrapper.py` |
 | Pilot job coordination and evidence | `pilot_harness_job_coordinator.py`, `pilot_harness_job_verification_linux.py`, and corresponding storage modules | `test_pilot_harness_job_coordinator.py`, `test_pilot_harness_job_*evidence_store.py`, `test_pilot_harness_cli.py` |
 | Pilot node-evidence harvest | [`pilot_harness_harvest_v01.yml`](../../deploy/ansible/pilot_harness_harvest_v01.yml) | `test_pilot_harness_harvest_playbook.py` |
 | Pilot collector activation and job release | `pilot_harness_collector_activation.py`, `pilot_harness_collector_linux.py`, `pilot_harness_job_release.py`, and `pilot_harness_collector_active_store.py` | `test_pilot_harness_collector_activation.py`, `test_pilot_harness_collector_linux.py`, `test_pilot_harness_zipapp.py` |

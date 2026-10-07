@@ -11,9 +11,11 @@ from pathlib import Path
 from ..pilot_process_scope_normalizer import ProcessScopeRole
 from ..pilot_task_ancestry_normalizer import (
     PILOT_TASK_ANCESTRY_SCHEMA_V01,
+    PILOT_TASK_ANCESTRY_SCHEMA_V02,
     ExecutableObservation,
     LinuxProcessObservation,
     LinuxTaskObservation,
+    NormalizedVerifiedProcessParentLink,
     PilotTaskAncestryNormalization,
     ProcessIdentityKind,
     TaskClassification,
@@ -25,7 +27,7 @@ class PilotTaskAncestryDecodeError(ValueError):
 
 
 def _data(value: PilotTaskAncestryNormalization) -> dict[str, object]:
-    return {
+    result: dict[str, object] = {
         "schema_version": value.schema_version, "run_id": value.run_id,
         "boot_id": value.boot_id, "sensor_instance_id": value.sensor_instance_id,
         "process_stream_sha256": value.process_stream_sha256,
@@ -55,6 +57,15 @@ def _data(value: PilotTaskAncestryNormalization) -> dict[str, object]:
             } for e in x.executions],
         } for x in value.processes],
     }
+    if value.schema_version == PILOT_TASK_ANCESTRY_SCHEMA_V02:
+        result["verified_parent_links"] = [{
+            "child_process_id": x.child_process_id,
+            "parent_process_id": x.parent_process_id,
+            "child_tgid": x.child_tgid,
+            "parent_tgid": x.parent_tgid,
+            "relation_role": x.relation_role,
+        } for x in value.verified_parent_links]
+    return result
 
 
 def encode_pilot_task_ancestry(value: PilotTaskAncestryNormalization) -> bytes:
@@ -69,10 +80,18 @@ def decode_pilot_task_ancestry(payload: bytes) -> PilotTaskAncestryNormalization
         raise TypeError("payload must be bytes")
     try:
         d = json.loads(payload)
-        if not isinstance(d, dict) or set(d) != {
+        if not isinstance(d, dict) or d.get("schema_version") not in (
+            PILOT_TASK_ANCESTRY_SCHEMA_V01,
+            PILOT_TASK_ANCESTRY_SCHEMA_V02,
+        ):
+            raise ValueError("schema")
+        expected = {
             "schema_version", "run_id", "boot_id", "sensor_instance_id",
             "process_stream_sha256", "tasks", "processes", "graph_process_candidates",
-        } or d["schema_version"] != PILOT_TASK_ANCESTRY_SCHEMA_V01:
+        }
+        if d["schema_version"] == PILOT_TASK_ANCESTRY_SCHEMA_V02:
+            expected.add("verified_parent_links")
+        if set(d) != expected:
             raise ValueError("fields")
         tasks = tuple(LinuxTaskObservation(
             x["task_id"], x["pid"], x["tgid"], TaskClassification(x["classification"]),
@@ -108,10 +127,21 @@ def decode_pilot_task_ancestry(payload: bytes) -> PilotTaskAncestryNormalization
                 tuple(x["member_task_ids"]), tuple(executions),
                 tuple(ProcessScopeRole(r) for r in x["scope_roles"]),
             ))
+        links = tuple(
+            NormalizedVerifiedProcessParentLink(
+                x["child_process_id"], x["parent_process_id"],
+                x["child_tgid"], x["parent_tgid"], x["relation_role"],
+            )
+            for raw in d.get("verified_parent_links", [])
+            for x in [raw if isinstance(raw, dict) and set(raw) == {
+                "child_process_id", "parent_process_id", "child_tgid",
+                "parent_tgid", "relation_role",
+            } else (_ for _ in ()).throw(ValueError("parent link fields"))]
+        )
         value = PilotTaskAncestryNormalization(
             d["run_id"], d["boot_id"], d["sensor_instance_id"],
             d["process_stream_sha256"], tasks, tuple(processes),
-            tuple(d["graph_process_candidates"]), d["schema_version"],
+            tuple(d["graph_process_candidates"]), links, d["schema_version"],
         )
     except Exception as exc:
         if isinstance(exc, TypeError): raise

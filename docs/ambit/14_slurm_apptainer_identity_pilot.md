@@ -1612,9 +1612,19 @@ this first pilot.
     evidence. No path, UID, or process name is interpreted as a Slurm actor label.
     Rejected verification attempts do not become graph identity evidence. The
     existing run `008` remains valid v0.1 evidence and is not retroactively upgraded.
-    Next, run a fresh White Lion pilot and extend ancestry/projection so a captured
-    parent becomes a vertex only when the new evidence verifies cleanly. The local
-    AMBIT suite at this checkpoint reports 1,378 passes and 30 expected skips.
+33. **Completed and replayed on White Lion run `009`, job `14136`:** extend the
+    sealed loader, ancestry normalizer, and projection with verified parent anchors
+    and a distinct verified-parent relationship. The run contains 130 lifecycle
+    events, 66 tasks, and 17 processes. The process count remains unchanged while
+    verified-start identities increase from two gates to four identities including
+    their two immediate `slurmstepd` parents. All 17 processes are now graph
+    candidates. Projection v0.3 records 14 eBPF-derived process spawns and two
+    separately confirmed snapshot-parent links. When eBPF and snapshot evidence
+    name the same endpoints they corroborate one future logical edge; when they
+    disagree, normalization fails closed. The sealed local derived-artifact checksum
+    file has SHA-256 `3c70217390695f590b4b522967ef1da5f0a14fcd6b7440cc6e4ab2fc722ad941`.
+    The local suite reports 1,388 passes and
+    30 expected platform-dependent skips.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site
 service integration is chosen only after the identity and lifecycle requirements are

@@ -29,6 +29,7 @@ class PilotTaskAncestryNormalizationError(ValueError):
 
 
 PILOT_TASK_ANCESTRY_SCHEMA_V01 = "ambit.pilot-task-ancestry/v0.1"
+PILOT_TASK_ANCESTRY_SCHEMA_V02 = "ambit.pilot-task-ancestry/v0.2"
 
 
 class TaskClassification(str, enum.Enum):
@@ -57,6 +58,44 @@ class VerifiedProcessAnchor:
                 raise PilotTaskAncestryNormalizationError(f"{field} must be positive")
         if not isinstance(self.anchor_role, str) or not self.anchor_role.strip():
             raise PilotTaskAncestryNormalizationError("anchor_role must be non-empty")
+
+
+@dataclass(frozen=True)
+class VerifiedProcessParentLink:
+    child_pid: int
+    parent_pid: int
+    relation_role: str
+
+    def __post_init__(self) -> None:
+        for field in ("child_pid", "parent_pid"):
+            value = getattr(self, field)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise PilotTaskAncestryNormalizationError(f"{field} must be positive")
+        if self.child_pid == self.parent_pid:
+            raise PilotTaskAncestryNormalizationError("parent link cannot be self-referential")
+        if not isinstance(self.relation_role, str) or not self.relation_role.strip():
+            raise PilotTaskAncestryNormalizationError("relation_role must be non-empty")
+
+
+@dataclass(frozen=True)
+class NormalizedVerifiedProcessParentLink:
+    child_process_id: str
+    parent_process_id: str
+    child_tgid: int
+    parent_tgid: int
+    relation_role: str
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.child_process_id, str)
+            or not self.child_process_id
+            or not isinstance(self.parent_process_id, str)
+            or not self.parent_process_id
+        ):
+            raise PilotTaskAncestryNormalizationError("parent link identities are invalid")
+        VerifiedProcessParentLink(
+            self.child_tgid, self.parent_tgid, self.relation_role
+        )
 
 
 @dataclass(frozen=True)
@@ -105,11 +144,48 @@ class PilotTaskAncestryNormalization:
     tasks: tuple[LinuxTaskObservation, ...]
     processes: tuple[LinuxProcessObservation, ...]
     graph_process_candidates: tuple[str, ...]
+    verified_parent_links: tuple[NormalizedVerifiedProcessParentLink, ...] = ()
     schema_version: str = PILOT_TASK_ANCESTRY_SCHEMA_V01
 
     def __post_init__(self) -> None:
-        if self.schema_version != PILOT_TASK_ANCESTRY_SCHEMA_V01:
+        if self.schema_version not in (
+            PILOT_TASK_ANCESTRY_SCHEMA_V01,
+            PILOT_TASK_ANCESTRY_SCHEMA_V02,
+        ):
             raise PilotTaskAncestryNormalizationError("unsupported ancestry schema")
+        if self.schema_version == PILOT_TASK_ANCESTRY_SCHEMA_V01 and self.verified_parent_links:
+            raise PilotTaskAncestryNormalizationError(
+                "v0.1 ancestry cannot contain verified parent links"
+            )
+        if not isinstance(self.verified_parent_links, tuple) or not all(
+            isinstance(item, NormalizedVerifiedProcessParentLink)
+            for item in self.verified_parent_links
+        ):
+            raise PilotTaskAncestryNormalizationError("verified parent links are invalid")
+        processes = {item.process_id: item for item in self.processes}
+        seen_links: set[tuple[str, str, str]] = set()
+        for link in self.verified_parent_links:
+            parent = processes.get(link.parent_process_id)
+            child = processes.get(link.child_process_id)
+            if (
+                parent is None
+                or child is None
+                or parent.tgid != link.parent_tgid
+                or child.tgid != link.child_tgid
+            ):
+                raise PilotTaskAncestryNormalizationError(
+                    "verified parent link disagrees with process identities"
+                )
+            key = (
+                link.parent_process_id,
+                link.child_process_id,
+                link.relation_role,
+            )
+            if key in seen_links:
+                raise PilotTaskAncestryNormalizationError(
+                    "duplicate normalized verified parent link"
+                )
+            seen_links.add(key)
 
 
 def _task_id(boot_id: str, pid: int, tgid: int | None) -> str:
@@ -135,6 +211,7 @@ def normalize_pilot_task_ancestry(
     records: Iterable[ProcessSensorRecord],
     scope_normalization: PilotProcessScopeNormalization,
     verified_anchors: tuple[VerifiedProcessAnchor, ...],
+    verified_parent_links: tuple[VerifiedProcessParentLink, ...] = (),
 ) -> PilotTaskAncestryNormalization:
     """Reconstruct only task/group facts supported by one complete clean stream."""
 
@@ -199,9 +276,18 @@ def normalize_pilot_task_ancestry(
         sequences_by_pid.setdefault(child, []).append(sequence)
         roles_by_pid.setdefault(child, set()).add(role)
 
-    anchors = {item.pid: item for item in verified_anchors}
-    if len(anchors) != len(verified_anchors):
-        raise PilotTaskAncestryNormalizationError("duplicate verified anchor")
+    anchors: dict[int, VerifiedProcessAnchor] = {}
+    for anchor in verified_anchors:
+        existing = anchors.get(anchor.pid)
+        if existing is None:
+            anchors[anchor.pid] = anchor
+        elif (
+            existing.process_start_ticks != anchor.process_start_ticks
+            or existing.cgroup_id != anchor.cgroup_id
+        ):
+            raise PilotTaskAncestryNormalizationError(
+                "duplicate verified anchor identities disagree"
+            )
     for pid, anchor in anchors.items():
         if tgid_by_pid.get(pid) != pid:
             raise PilotTaskAncestryNormalizationError("verified anchor is not an observed process leader")
@@ -210,6 +296,33 @@ def normalize_pilot_task_ancestry(
         }
         if anchor.cgroup_id not in observed_cgroups:
             raise PilotTaskAncestryNormalizationError("verified anchor cgroup is not observed")
+
+    parent_by_child: dict[int, VerifiedProcessParentLink] = {}
+    for link in verified_parent_links:
+        if not isinstance(link, VerifiedProcessParentLink):
+            raise PilotTaskAncestryNormalizationError("verified parent link is invalid")
+        if link.child_pid in parent_by_child:
+            raise PilotTaskAncestryNormalizationError("duplicate verified parent link")
+        if link.child_pid not in anchors or link.parent_pid not in anchors:
+            raise PilotTaskAncestryNormalizationError(
+                "verified parent link must name observed verified anchors"
+            )
+        birth = births.get(link.child_pid)
+        if birth is not None and birth[1] != link.parent_pid:
+            raise PilotTaskAncestryNormalizationError(
+                "verified parent link disagrees with the observed fork parent"
+            )
+        parent_by_child[link.child_pid] = link
+    for child in parent_by_child:
+        seen: set[int] = set()
+        cursor = child
+        while cursor in parent_by_child:
+            if cursor in seen:
+                raise PilotTaskAncestryNormalizationError(
+                    "verified parent links contain a cycle"
+                )
+            seen.add(cursor)
+            cursor = parent_by_child[cursor].parent_pid
 
     process_ids: dict[int, str] = {}
     identity_kinds: dict[int, ProcessIdentityKind] = {}
@@ -269,8 +382,24 @@ def normalize_pilot_task_ancestry(
         item.process_id for item in processes
         if item.identity_kind is not ProcessIdentityKind.UNRESOLVED_ROOT
     )
+    normalized_parent_links = tuple(
+        NormalizedVerifiedProcessParentLink(
+            process_ids[link.child_pid],
+            process_ids[link.parent_pid],
+            link.child_pid,
+            link.parent_pid,
+            link.relation_role,
+        )
+        for link in sorted(
+            verified_parent_links,
+            key=lambda item: (item.child_pid, item.parent_pid, item.relation_role),
+        )
+    )
     context = materialized[0]
     return PilotTaskAncestryNormalization(
         scope_normalization.run_id, boot_id, context.sensor_instance_id,
         scope_normalization.process_stream_sha256, tuple(tasks), tuple(processes), candidates,
+        normalized_parent_links,
+        PILOT_TASK_ANCESTRY_SCHEMA_V02 if normalized_parent_links
+        else PILOT_TASK_ANCESTRY_SCHEMA_V01,
     )

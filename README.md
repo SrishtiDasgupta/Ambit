@@ -168,13 +168,18 @@ Implemented and tested:
   its endpoints: entity birth status, event observation status, endpoint binding,
   and scope classification are recorded separately. It still creates no executable
   or container vertex from a path. The next evidence increment is now implemented
-  locally: for each successfully verified batch or step gate, the harness captures
+  and validated by White Lion run `009`, job `14136`: for each successfully verified batch or step gate, the harness captures
   exactly one stable immediate parent process inside the same verified Slurm job
   cgroup. Parent status, stat-before, cgroup, executable-link target, and stat-after
   are separate immutable files bound by v0.2 verification manifests. This closes
   the collection gap for processes that were already alive when eBPF attachment
-  began without guessing from `slurmstepd` names. The parent records are not yet
-  projected as vertices; that is the next test-first normalization increment.
+  began without guessing from `slurmstepd` names. Parent-aware normalization retains
+  17 process vertices while strengthening the two pre-existing roots: projection
+  v0.3 reports 13 observed-birth and four verified-start process identities, all 17
+  as graph candidates. Its two confirmed snapshot-parent links remain distinct from
+  14 eBPF-derived process spawns. Matching records corroborate one future logical
+  edge; disagreement fails closed, and neither paths nor root UIDs assign actor
+  ownership.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged
   artifacts. A pure preflight evaluator and read-only Linux observer verify root,

@@ -45,6 +45,9 @@ from .storage.json_pilot_task_process_projection import (
 PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V01 = (
     "ambit.pilot-identity-derivation-manifest/v0.1"
 )
+PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V02 = (
+    "ambit.pilot-identity-derivation-manifest/v0.2"
+)
 SCOPE_FILENAME = "process-scope-normalization.json"
 ANCESTRY_FILENAME = "task-ancestry.json"
 MANIFEST_FILENAME = "identity-derivation-manifest.json"
@@ -111,6 +114,7 @@ def derive_pilot_identity(
             records=verified.records,
             scope_normalization=scope,
             verified_anchors=verified.verified_anchors,
+            verified_parent_links=verified.verified_parent_links,
         )
         ancestry_sha256 = hashlib.sha256(
             encode_pilot_task_ancestry(ancestry)
@@ -146,10 +150,12 @@ def derive_pilot_identity(
         write_pilot_process_scope_normalization(scope_path, scope)
         write_pilot_task_ancestry(ancestry_path, ancestry)
         write_pilot_task_process_projection(projection_path, projection)
-        _write_manifest(
-            temporary / MANIFEST_FILENAME,
-            {
-                "schema_version": PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V01,
+        manifest = {
+                "schema_version": (
+                    PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V02
+                    if ancestry.verified_parent_links
+                    else PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V01
+                ),
                 "run_id": verified.outcome.run_id,
                 "cluster_name": verified.scope_evidence.cluster_name,
                 "node_name": verified.scope_evidence.node_name,
@@ -167,8 +173,12 @@ def derive_pilot_identity(
                     _file_reference(ancestry_path),
                     _file_reference(projection_path),
                 ],
-            },
-        )
+            }
+        if ancestry.verified_parent_links:
+            manifest["verified_parent_link_count"] = len(
+                ancestry.verified_parent_links
+            )
+        _write_manifest(temporary / MANIFEST_FILENAME, manifest)
         if destination.exists():
             raise FileExistsError(destination)
         os.rename(temporary, destination)

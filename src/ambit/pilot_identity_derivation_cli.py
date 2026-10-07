@@ -41,6 +41,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     print(f"task-forks={len(result.projection.task_forks)}")
     print(f"process-spawns={len(result.projection.process_spawns)}")
+    print(
+        f"verified-parent-links={len(result.projection.verified_parent_links)}"
+    )
     print(f"exec-observations={len(result.projection.exec_observations)}")
     return 0
 

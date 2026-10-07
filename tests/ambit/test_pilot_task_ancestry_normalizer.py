@@ -9,6 +9,7 @@ from src.ambit.pilot_task_ancestry_normalizer import (
     ProcessIdentityKind,
     TaskClassification,
     VerifiedProcessAnchor,
+    VerifiedProcessParentLink,
     normalize_pilot_task_ancestry,
 )
 from src.ambit.schemas.process_sensor_records import (
@@ -141,4 +142,146 @@ def test_scope_normalization_must_account_for_the_same_event_stream() -> None:
             records=records,
             scope_normalization=changed,
             verified_anchors=(),
+        )
+
+
+def test_verified_preexisting_parent_strengthens_root_without_inventing_fork() -> None:
+    records = clean_stream(
+        observed(1, 90, 90),
+        observed(2, 100, 100),
+    )
+    scope = normalize_pilot_process_scope(evidence(), records)
+
+    result = normalize_pilot_task_ancestry(
+        boot_id=evidence().boot_id,
+        records=records,
+        scope_normalization=scope,
+        verified_anchors=(
+            VerifiedProcessAnchor(90, 9_000, JOB_BATCH_ID, "verified-batch-parent"),
+            VerifiedProcessAnchor(100, 10_000, JOB_BATCH_ID, "verified-batch"),
+        ),
+        verified_parent_links=(
+            VerifiedProcessParentLink(100, 90, "verified-batch-parent"),
+        ),
+    )
+
+    processes = {item.tgid: item for item in result.processes}
+    assert processes[90].identity_kind is ProcessIdentityKind.VERIFIED_ANCHOR
+    assert processes[90].canonical_identity.endswith(":90:start:9000")
+    assert processes[100].identity_kind is ProcessIdentityKind.VERIFIED_ANCHOR
+    assert processes[100].parent_process_id is None
+    assert len(result.verified_parent_links) == 1
+    link = result.verified_parent_links[0]
+    assert link.parent_process_id == processes[90].process_id
+    assert link.child_process_id == processes[100].process_id
+    assert link.parent_tgid == 90
+    assert link.child_tgid == 100
+
+
+def test_verified_parent_link_must_name_distinct_observed_anchors() -> None:
+    records = clean_stream(observed(1, 100, 100))
+    scope = normalize_pilot_process_scope(evidence(), records)
+
+    with pytest.raises(PilotTaskAncestryNormalizationError, match="parent link"):
+        normalize_pilot_task_ancestry(
+            boot_id=evidence().boot_id,
+            records=records,
+            scope_normalization=scope,
+            verified_anchors=(
+                VerifiedProcessAnchor(100, 10_000, JOB_BATCH_ID, "verified-batch"),
+            ),
+            verified_parent_links=(
+                VerifiedProcessParentLink(100, 90, "verified-batch-parent"),
+            ),
+        )
+
+
+def test_verified_parent_link_may_corroborate_the_same_observed_fork() -> None:
+    records = clean_stream(
+        fork(1, 90, 100, 90),
+        observed(2, 100, 100),
+    )
+    scope = normalize_pilot_process_scope(evidence(), records)
+
+    result = normalize_pilot_task_ancestry(
+        boot_id=evidence().boot_id,
+        records=records,
+        scope_normalization=scope,
+        verified_anchors=(
+            VerifiedProcessAnchor(90, 9_000, JOB_BATCH_ID, "verified-batch-parent"),
+            VerifiedProcessAnchor(100, 10_000, JOB_BATCH_ID, "verified-batch"),
+        ),
+        verified_parent_links=(
+            VerifiedProcessParentLink(100, 90, "verified-batch-parent"),
+        ),
+    )
+
+    processes = {item.tgid: item for item in result.processes}
+    assert processes[100].parent_process_id == processes[90].process_id
+    assert len(result.verified_parent_links) == 1
+
+
+def test_verified_parent_link_rejects_a_different_observed_fork_parent() -> None:
+    records = clean_stream(
+        observed(1, 80, 80),
+        fork(2, 80, 100, 80),
+        observed(3, 90, 90),
+        observed(4, 100, 100),
+    )
+    scope = normalize_pilot_process_scope(evidence(), records)
+
+    with pytest.raises(PilotTaskAncestryNormalizationError, match="disagrees"):
+        normalize_pilot_task_ancestry(
+            boot_id=evidence().boot_id,
+            records=records,
+            scope_normalization=scope,
+            verified_anchors=(
+                VerifiedProcessAnchor(80, 8_000, JOB_BATCH_ID, "verified-other"),
+                VerifiedProcessAnchor(90, 9_000, JOB_BATCH_ID, "verified-batch-parent"),
+                VerifiedProcessAnchor(100, 10_000, JOB_BATCH_ID, "verified-batch"),
+            ),
+            verified_parent_links=(
+                VerifiedProcessParentLink(100, 90, "verified-batch-parent"),
+            ),
+        )
+
+
+def test_same_verified_process_may_support_more_than_one_boundary_role() -> None:
+    records = clean_stream(observed(1, 90, 90))
+    scope = normalize_pilot_process_scope(evidence(), records)
+
+    result = normalize_pilot_task_ancestry(
+        boot_id=evidence().boot_id,
+        records=records,
+        scope_normalization=scope,
+        verified_anchors=(
+            VerifiedProcessAnchor(90, 9_000, JOB_BATCH_ID, "first-role"),
+            VerifiedProcessAnchor(90, 9_000, JOB_BATCH_ID, "second-role"),
+        ),
+    )
+
+    assert len(result.processes) == 1
+    assert result.processes[0].identity_kind is ProcessIdentityKind.VERIFIED_ANCHOR
+
+
+def test_normalized_parent_link_tgid_must_match_its_process_identity() -> None:
+    records = clean_stream(observed(1, 90, 90), observed(2, 100, 100))
+    scope = normalize_pilot_process_scope(evidence(), records)
+    result = normalize_pilot_task_ancestry(
+        boot_id=evidence().boot_id,
+        records=records,
+        scope_normalization=scope,
+        verified_anchors=(
+            VerifiedProcessAnchor(90, 9_000, JOB_BATCH_ID, "parent"),
+            VerifiedProcessAnchor(100, 10_000, JOB_BATCH_ID, "child"),
+        ),
+        verified_parent_links=(VerifiedProcessParentLink(100, 90, "parent"),),
+    )
+
+    with pytest.raises(PilotTaskAncestryNormalizationError, match="identities"):
+        replace(
+            result,
+            verified_parent_links=(
+                replace(result.verified_parent_links[0], parent_tgid=999),
+            ),
         )

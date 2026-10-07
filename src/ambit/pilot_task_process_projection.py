@@ -17,6 +17,9 @@ from .pilot_task_ancestry_normalizer import (
 PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02 = (
     "ambit.pilot-task-process-projection/v0.2"
 )
+PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V03 = (
+    "ambit.pilot-task-process-projection/v0.3"
+)
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -283,6 +286,36 @@ class ProjectedProcessSpawn:
 
 
 @dataclass(frozen=True)
+class ProjectedVerifiedProcessParentLink:
+    parent_tgid: int
+    child_tgid: int
+    parent_process_vertex_id: str
+    child_process_vertex_id: str
+    relation_role: str
+    observation_status: ProjectionObservationStatus
+    endpoint_binding_status: ProjectionEndpointBindingStatus
+    reason: str
+
+    def __post_init__(self) -> None:
+        _positive(self.parent_tgid, "parent_tgid")
+        _positive(self.child_tgid, "child_tgid")
+        if self.parent_tgid == self.child_tgid:
+            raise PilotTaskProcessProjectionError("verified parent link cannot be self-referential")
+        _text(self.parent_process_vertex_id, "parent_process_vertex_id")
+        _text(self.child_process_vertex_id, "child_process_vertex_id")
+        _text(self.relation_role, "relation_role")
+        if self.observation_status is not ProjectionObservationStatus.DIRECTLY_OBSERVED:
+            raise PilotTaskProcessProjectionError(
+                "verified parent link must be directly observed"
+            )
+        if self.endpoint_binding_status is ProjectionEndpointBindingStatus.UNRESOLVED:
+            raise PilotTaskProcessProjectionError(
+                "verified parent link must have resolved endpoints"
+            )
+        _text(self.reason, "reason")
+
+
+@dataclass(frozen=True)
 class ProjectedTaskExecObservation:
     source_sequence: int
     calling_task_pid: int
@@ -342,13 +375,24 @@ class PilotTaskProcessProjection:
     memberships: tuple[ProjectedTaskProcessMembership, ...]
     task_forks: tuple[ProjectedTaskFork, ...]
     process_spawns: tuple[ProjectedProcessSpawn, ...]
+    verified_parent_links: tuple[ProjectedVerifiedProcessParentLink, ...]
     exec_observations: tuple[ProjectedTaskExecObservation, ...]
     strong_process_candidates: tuple[str, ...]
     schema_version: str = PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02
 
     def __post_init__(self) -> None:
-        if self.schema_version != PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02:
+        if self.schema_version not in (
+            PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02,
+            PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V03,
+        ):
             raise PilotTaskProcessProjectionError("unsupported projection schema")
+        if (
+            self.schema_version == PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02
+            and self.verified_parent_links
+        ):
+            raise PilotTaskProcessProjectionError(
+                "v0.2 projection cannot contain verified parent links"
+            )
         if not isinstance(self.run_id, str) or not self.run_id:
             raise PilotTaskProcessProjectionError("run_id must be non-empty")
         if not _SHA256.fullmatch(self.source_task_ancestry_sha256):
@@ -359,6 +403,11 @@ class PilotTaskProcessProjection:
             (self.memberships, ProjectedTaskProcessMembership, "memberships"),
             (self.task_forks, ProjectedTaskFork, "task forks"),
             (self.process_spawns, ProjectedProcessSpawn, "process spawns"),
+            (
+                self.verified_parent_links,
+                ProjectedVerifiedProcessParentLink,
+                "verified parent links",
+            ),
             (self.exec_observations, ProjectedTaskExecObservation, "exec observations"),
         )
         for values, expected, name in groups:
@@ -439,6 +488,31 @@ class PilotTaskProcessProjection:
             if item.endpoint_binding_status is not expected:
                 raise PilotTaskProcessProjectionError(
                     "process spawn binding disagrees with endpoint identities"
+                )
+        for item in self.verified_parent_links:
+            if (
+                item.parent_process_vertex_id not in process_set
+                or item.child_process_vertex_id not in process_set
+            ):
+                raise PilotTaskProcessProjectionError(
+                    "verified parent link has unknown endpoint"
+                )
+            if (
+                processes_by_id[item.parent_process_vertex_id].tgid
+                != item.parent_tgid
+                or processes_by_id[item.child_process_vertex_id].tgid
+                != item.child_tgid
+            ):
+                raise PilotTaskProcessProjectionError(
+                    "verified parent link TGID disagrees with endpoint"
+                )
+            expected = _binding_status(
+                processes_by_id[item.parent_process_vertex_id].identity_status,
+                processes_by_id[item.child_process_vertex_id].identity_status,
+            )
+            if item.endpoint_binding_status is not expected:
+                raise PilotTaskProcessProjectionError(
+                    "verified parent link binding disagrees with endpoint identities"
                 )
         if any(
             item.task_vertex_id not in task_set or item.process_vertex_id not in process_set
@@ -667,6 +741,28 @@ def project_pilot_tasks_and_processes(
             binding, reason,
         ))
 
+    verified_parent_links = []
+    for link in ancestry.verified_parent_links:
+        parent_vertex = process_vertex_by_source.get(link.parent_process_id)
+        child_vertex = process_vertex_by_source.get(link.child_process_id)
+        if parent_vertex is None or child_vertex is None:
+            raise PilotTaskProcessProjectionError(
+                "verified parent link names an unknown process"
+            )
+        binding = _binding_status(
+            parent_vertex.identity_status, child_vertex.identity_status
+        )
+        verified_parent_links.append(ProjectedVerifiedProcessParentLink(
+            link.parent_tgid,
+            link.child_tgid,
+            parent_vertex.process_vertex_id,
+            child_vertex.process_vertex_id,
+            link.relation_role,
+            ProjectionObservationStatus.DIRECTLY_OBSERVED,
+            binding,
+            "immediate parent relationship is bound by stable pre-trace process evidence",
+        ))
+
     execs = []
     task_vertex_by_pid = {
         item.pid: item for item in task_vertices
@@ -698,5 +794,8 @@ def project_pilot_tasks_and_processes(
     return PilotTaskProcessProjection(
         ancestry.run_id, ancestry.boot_id, source_task_ancestry_sha256,
         tuple(task_vertices), tuple(process_vertices), tuple(memberships),
-        tuple(task_forks), tuple(process_spawns), tuple(execs), candidates,
+        tuple(task_forks), tuple(process_spawns), tuple(verified_parent_links),
+        tuple(execs), candidates,
+        PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V03 if verified_parent_links
+        else PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02,
     )

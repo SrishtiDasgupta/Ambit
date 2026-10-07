@@ -24,6 +24,13 @@ from .storage.json_pilot_process_scope_normalization import (
     write_pilot_process_scope_normalization,
 )
 from .pilot_task_ancestry_normalizer import VerifiedProcessAnchor
+from .pilot_task_ancestry_normalizer import VerifiedProcessParentLink
+from .pilot_parent_identity_linux import (
+    PilotParentIdentityCapture,
+    PilotParentIdentityLinuxError,
+    PilotParentProcessObservation,
+    validate_parent_identity_capture,
+)
 from .storage.jsonl_process_sensor_records import (
     ProcessSensorRecord,
     decode_process_sensor_record_line,
@@ -45,6 +52,7 @@ class VerifiedPilotProcessEvidence:
     records: tuple[ProcessSensorRecord, ...]
     scope_evidence: PilotProcessScopeEvidence
     verified_anchors: tuple[VerifiedProcessAnchor, ...]
+    verified_parent_links: tuple[VerifiedProcessParentLink, ...]
 
 
 def _canonical(value: object) -> bytes:
@@ -124,6 +132,85 @@ def _require_mapping(value: object, name: str) -> Mapping[str, Any]:
     return value
 
 
+_PARENT_FILES = (
+    "parent-status.txt",
+    "parent-stat-before.txt",
+    "parent-cgroup.txt",
+    "parent-executable-target.bin",
+    "parent-stat-after.txt",
+)
+
+
+def _verified_parent(
+    *,
+    record: Mapping[str, Any],
+    process: Mapping[str, Any],
+    members: Mapping[str, bytes],
+    job_id: int,
+    role: str,
+) -> tuple[VerifiedProcessAnchor, VerifiedProcessParentLink]:
+    try:
+        parent = _require_mapping(record.get("parent_process"), "parent process")
+        if set(parent) != {
+            "child_pid", "child_start_ticks", "parent_cgroup_id",
+            "parent_cgroup_path", "parent_executable_target_hex",
+            "parent_parent_pid", "parent_pid", "parent_start_ticks",
+            "parent_user_ids",
+        }:
+            raise ValueError("parent fields")
+        required = (*_PARENT_FILES, "process-stat-before.txt")
+        if not set(required).issubset(members):
+            raise ValueError("parent raw evidence")
+        observation = PilotParentProcessObservation(
+            parent["child_pid"], parent["child_start_ticks"],
+            parent["parent_pid"], parent["parent_parent_pid"],
+            parent["parent_start_ticks"], tuple(parent["parent_user_ids"]),
+            parent["parent_cgroup_path"], parent["parent_cgroup_id"],
+            bytes.fromhex(parent["parent_executable_target_hex"]),
+        )
+        capture = PilotParentIdentityCapture(
+            observation,
+            members["parent-status.txt"],
+            members["parent-stat-before.txt"],
+            members["parent-cgroup.txt"],
+            members["parent-executable-target.bin"],
+            members["parent-stat-after.txt"],
+        )
+        validate_parent_identity_capture(
+            capture,
+            child_pid=process["pid"],
+            child_stat=members["process-stat-before.txt"],
+            child_cgroup_path=process["cgroup_path"],
+            job_id=job_id,
+        )
+        if (
+            observation.child_pid != process["pid"]
+            or observation.child_start_ticks != process["process_start_ticks"]
+        ):
+            raise ValueError("parent child identity")
+    except (
+        KeyError,
+        TypeError,
+        ValueError,
+        PilotParentIdentityLinuxError,
+        PilotProcessScopeLoaderError,
+    ) as exc:
+        raise PilotProcessScopeLoaderError(
+            f"{role} parent evidence is invalid"
+        ) from exc
+    return (
+        VerifiedProcessAnchor(
+            observation.parent_pid,
+            observation.parent_start_ticks,
+            observation.parent_cgroup_id,
+            role,
+        ),
+        VerifiedProcessParentLink(
+            observation.child_pid, observation.parent_pid, role
+        ),
+    )
+
+
 def load_verified_pilot_process_evidence(
     evidence_root: Path,
 ) -> VerifiedPilotProcessEvidence:
@@ -146,14 +233,14 @@ def load_verified_pilot_process_evidence(
     job_dir = root / "job-verification"
     step_dir = root / "step-verification"
     terminal_dir = root / "collector-terminal"
-    _, job_members = _verify_manifest(job_dir, "job-verification-manifest.json",
+    job_manifest, job_members = _verify_manifest(job_dir, "job-verification-manifest.json",
         outcome.job_verification_sha256,
         expected_schema=(
             "ambit.pilot-harness-job-verification-manifest/v0.1",
             "ambit.pilot-harness-job-verification-manifest/v0.2",
         ),
         required=("job-verification.json",), run_id=outcome.run_id)
-    _, step_members = _verify_manifest(step_dir, "step-verification-manifest.json",
+    step_manifest, step_members = _verify_manifest(step_dir, "step-verification-manifest.json",
         outcome.step_verification_sha256,
         expected_schema=(
             "ambit.pilot-harness-step-verification-manifest/v0.1",
@@ -237,26 +324,50 @@ def load_verified_pilot_process_evidence(
         job_verification_sha256=outcome.job_verification_sha256,
         step_verification_sha256=outcome.step_verification_sha256,
     )
+    anchors = [
+        VerifiedProcessAnchor(
+            job_process["pid"], job_process["process_start_ticks"],
+            job_process["cgroup_id"], "verified-batch",
+        ),
+        VerifiedProcessAnchor(
+            step_process["pid"], step_process["process_start_ticks"],
+            step_process["cgroup_id"], "verified-workload-step",
+        ),
+    ]
+    parent_links: list[VerifiedProcessParentLink] = []
+    version_pairs = (
+        (job, job_manifest, job_members, job_process, "verified-batch-parent"),
+        (step, step_manifest, step_members, step_process, "verified-workload-step-parent"),
+    )
+    for record, manifest_value, members, process, role in version_pairs:
+        record_v02 = str(record.get("schema_version", "")).endswith("/v0.2")
+        manifest_v02 = str(manifest_value.get("schema_version", "")).endswith("/v0.2")
+        if record_v02 != manifest_v02:
+            raise PilotProcessScopeLoaderError(
+                "verification record and manifest versions disagree"
+            )
+        if record_v02:
+            parent_anchor, parent_link = _verified_parent(
+                record=record,
+                process=process,
+                members=members,
+                job_id=outcome.job_id,
+                role=role,
+            )
+            anchors.append(parent_anchor)
+            parent_links.append(parent_link)
+        elif record.get("parent_process") is not None:
+            raise PilotProcessScopeLoaderError(
+                "legacy verification record contains parent evidence"
+            )
     return VerifiedPilotProcessEvidence(
         outcome=outcome,
         run_outcome_sha256=hashlib.sha256(outcome_payload).hexdigest(),
         boot_id=job["local_boot_id"],
         records=records,
         scope_evidence=scope_evidence,
-        verified_anchors=(
-            VerifiedProcessAnchor(
-                pid=job_process["pid"],
-                process_start_ticks=job_process["process_start_ticks"],
-                cgroup_id=job_process["cgroup_id"],
-                anchor_role="verified-batch",
-            ),
-            VerifiedProcessAnchor(
-                pid=step_process["pid"],
-                process_start_ticks=step_process["process_start_ticks"],
-                cgroup_id=step_process["cgroup_id"],
-                anchor_role="verified-workload-step",
-            ),
-        ),
+        verified_anchors=tuple(anchors),
+        verified_parent_links=tuple(parent_links),
     )
 
 

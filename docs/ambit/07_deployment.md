@@ -51,6 +51,23 @@ The current calibration process is:
 7. stop and unload; and
 8. confirm no calibration cgroup, map, or program remains.
 
+### Reproducible local FlexCluster invocation
+
+White Lion administration uses FlexCluster's dynamic inventory from the local Mac.
+Calling an absolute `ansible-playbook` executable is insufficient because the
+inventory's `/usr/bin/env python3` may still select macOS's system Python and miss
+FlexCluster dependencies. The repository wrapper
+[`run_white_lion_ansible.sh`](../../deploy/ansible/run_white_lion_ansible.sh)
+establishes the complete environment on every invocation: the FlexCluster virtual
+environment is first on `PATH`, `FLEXCLUSTER_CONFIG` and `ANSIBLE_CONFIG` name the
+fixed White Lion files, host-key behavior is explicit, and the inventory is
+validated before Ansible runs. It can therefore be invoked from any working
+directory and does not depend on state left in a terminal tab. Its current pilot
+limit is `compute:!white-lion-node-small`, matching the immutable 16-node eligible
+set; `white-lion-node-small` has only one CPU and cannot satisfy the pilot's separate
+collector/workload CPU boundary. An explicit `AMBIT_ANSIBLE_LIMIT` may override this
+only for a separately designed run whose frozen eligible-node list matches it.
+
 This arrangement is appropriate for development and calibration. It is not the final
 experiment deployment.
 

@@ -273,12 +273,20 @@ observed in both is `mixed`. Names, UIDs, and command paths do not upgrade that
 classification.
 
 The report accounts for every task, process, membership, task fork, derived process
-spawn, and exec observation. A fork creates a task relationship first; a separate
+spawn, verified pre-trace parent link, and exec observation. A fork creates a task relationship first; a separate
 process-spawn relationship is derived only after the child is observed as a process
 leader. Exec remains an observation of the calling task and does not create a new
 process. An executable pathname remains bytes plus an optional canonical absolute
 path; without file identity or content evidence, it does not create an executable
 vertex.
+
+Projection v0.3 adds `verified_parent_links` without changing the meaning of
+`process_spawns`. A verified parent link comes from stable, hash-bound `/proc`
+evidence around one gate. A process spawn still comes only from an eBPF fork plus a
+later process-leader observation. If both sources describe the same endpoints, both
+records are retained as corroborating evidence; they do not create a second process
+vertex and must later collapse to one logical graph relationship. If their parent
+PIDs disagree, derivation fails closed.
 
 Applied to run `008`, projection v0.2 reports:
 
@@ -302,9 +310,14 @@ process/job resource authority by set union, preventing shared resources from be
 counted once per thread.
 
 Run `008` predates parent capture, so its two birth-not-observed process roots remain
-correctly unresolved. A fresh pilot is required before the new parent evidence can
-upgrade or add graph identities. The projection must not synthesize those vertices
-merely because the capture code now exists.
+correctly unresolved. Run `009`, job `14136`, supplies v0.2 verification evidence
+for the immediate parents of both gates. Parent-aware projection v0.3 retains 17
+process vertices, upgrades the two previously unbound root identities so that all
+17 processes are graph candidates, and records two confirmed verified-parent links:
+`70485 -> 70494` for the batch gate and `70505 -> 70519` for the workload-step gate.
+Both parent executables were captured as `/usr/sbin/slurmstepd`, but that path and
+their root UIDs are preserved observations, not the basis of identity matching or
+actor classification.
 
 ```mermaid
 flowchart TB

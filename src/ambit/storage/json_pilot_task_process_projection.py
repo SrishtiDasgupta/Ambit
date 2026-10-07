@@ -12,9 +12,11 @@ from ..pilot_process_scope_normalizer import ProcessScopeRole
 from ..pilot_task_ancestry_normalizer import TaskClassification
 from ..pilot_task_process_projection import (
     PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02,
+    PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V03,
     ExecutableVertexDisposition,
     PilotTaskProcessProjection,
     ProjectedProcessSpawn,
+    ProjectedVerifiedProcessParentLink,
     ProjectedProcessVertex,
     ProjectedTaskExecObservation,
     ProjectedTaskFork,
@@ -32,7 +34,7 @@ class PilotTaskProcessProjectionDecodeError(ValueError):
 
 
 def _data(value: PilotTaskProcessProjection) -> dict[str, object]:
-    return {
+    result: dict[str, object] = {
         "schema_version": value.schema_version,
         "run_id": value.run_id,
         "boot_id": value.boot_id,
@@ -96,6 +98,18 @@ def _data(value: PilotTaskProcessProjection) -> dict[str, object]:
             "reason": x.reason, "scope_role": x.scope_role.value,
         } for x in value.exec_observations],
     }
+    if value.schema_version == PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V03:
+        result["verified_parent_links"] = [{
+            "parent_tgid": x.parent_tgid,
+            "child_tgid": x.child_tgid,
+            "parent_process_vertex_id": x.parent_process_vertex_id,
+            "child_process_vertex_id": x.child_process_vertex_id,
+            "relation_role": x.relation_role,
+            "observation_status": x.observation_status.value,
+            "endpoint_binding_status": x.endpoint_binding_status.value,
+            "reason": x.reason,
+        } for x in value.verified_parent_links]
+    return result
 
 
 def encode_pilot_task_process_projection(value: PilotTaskProcessProjection) -> bytes:
@@ -115,13 +129,20 @@ def decode_pilot_task_process_projection(payload: bytes) -> PilotTaskProcessProj
     if not isinstance(payload, bytes):
         raise TypeError("payload must be bytes")
     try:
-        d = _exact(json.loads(payload), {
+        d = json.loads(payload)
+        if not isinstance(d, dict) or d.get("schema_version") not in (
+            PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02,
+            PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V03,
+        ):
+            raise ValueError("schema")
+        expected = {
             "schema_version", "run_id", "boot_id", "source_task_ancestry_sha256",
             "task_vertices", "process_vertices", "memberships", "task_forks",
             "process_spawns", "exec_observations", "strong_process_candidates",
-        })
-        if d["schema_version"] != PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02:
-            raise ValueError("schema")
+        }
+        if d["schema_version"] == PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V03:
+            expected.add("verified_parent_links")
+        d = _exact(d, expected)
         tasks = tuple(ProjectedTaskVertex(
             x["task_vertex_id"], x["source_task_id"], x["pid"], x["tgid"],
             TaskClassification(x["classification"]),
@@ -176,6 +197,18 @@ def decode_pilot_task_process_projection(payload: bytes) -> PilotTaskProcessProj
             "parent_process_vertex_id", "child_process_vertex_id",
             "observation_status", "endpoint_binding_status", "reason",
         })])
+        parent_links = tuple(ProjectedVerifiedProcessParentLink(
+            x["parent_tgid"], x["child_tgid"],
+            x["parent_process_vertex_id"], x["child_process_vertex_id"],
+            x["relation_role"],
+            ProjectionObservationStatus(x["observation_status"]),
+            ProjectionEndpointBindingStatus(x["endpoint_binding_status"]),
+            x["reason"],
+        ) for raw in d.get("verified_parent_links", []) for x in [_exact(raw, {
+            "parent_tgid", "child_tgid", "parent_process_vertex_id",
+            "child_process_vertex_id", "relation_role", "observation_status",
+            "endpoint_binding_status", "reason",
+        })])
         execs = tuple(ProjectedTaskExecObservation(
             x["source_sequence"], x["calling_task_pid"], x["resulting_pid"],
             x["task_vertex_id"], x["process_vertex_id"],
@@ -195,7 +228,7 @@ def decode_pilot_task_process_projection(payload: bytes) -> PilotTaskProcessProj
         })])
         value = PilotTaskProcessProjection(
             d["run_id"], d["boot_id"], d["source_task_ancestry_sha256"],
-            tasks, processes, memberships, forks, spawns, execs,
+            tasks, processes, memberships, forks, spawns, parent_links, execs,
             tuple(d["strong_process_candidates"]), d["schema_version"],
         )
     except Exception as exc:
