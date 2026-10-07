@@ -150,6 +150,12 @@ Runtime relationships currently cover:
 - a Slurm job scheduled on a compute node; and
 - supported launch relationships among jobs, containers, and processes.
 
+Process-sensor normalization first attributes every event to an independently
+verified cgroup boundary. Cgroups are identity evidence, not automatically graph
+vertices or exercised authority. The first roles are verified job root, verified
+batch scope, verified workload step, and unresolved job descendant. A name, UID, or
+executable path cannot by itself relabel an unresolved descendant as platform work.
+
 ### Sensor-health records
 
 Canonical sensor-health records carry sensor instance identity and loss-reporting
@@ -185,6 +191,10 @@ The first pilot policy:
 
 The current policy is intentionally narrow. It is implemented in
 [`graph_evidence_policy.py`](../../src/ambit/graph_evidence_policy.py).
+
+The process-scope normalizer is implemented in
+[`pilot_process_scope_normalizer.py`](../../src/ambit/pilot_process_scope_normalizer.py).
+Its output is identity attribution, not task-authority classification.
 
 ```mermaid
 flowchart TB
@@ -345,4 +355,3 @@ The contract, reconstructed state, and classifications are deliberately downstre
 raw evidence and graph identity. They must not be embedded into a sensor.
 
 See [status and roadmap](08_status_and_roadmap.md) for the implementation sequence.
-

@@ -147,11 +147,14 @@ Implemented and tested:
   step. Corrected run `008`, job `14135`, targeted the common Slurm job cgroup and
   sealed 126 loss-free events. It directly observed `srun` in the verified batch
   cgroup and the pilot gate, Apptainer runtime, and worker in the verified explicit
-  step. It also observed Slurm helper activity in two other descendant cgroups, which
-  must be classified as platform or unresolved activity rather than attributed to
-  the workload. All node and shared evidence was independently preserved. The next
-  milestone is normalization of this trace into evidence-supported runtime
-  relationships and the first real job graph.
+  step. It also observed 21 events in two other descendant cgroups. All node and
+  shared evidence was independently preserved. A test-first scope normalizer now
+  accounts for all 126 events as zero job-root, 14 verified-batch, 91
+  verified-workload-step, and 21 unresolved-descendant events, with canonical
+  write-once JSON output. It deliberately does not infer platform ownership,
+  container identity, or authority from names, UIDs, or executable paths. The next
+  milestone is strict sealed-evidence loading followed by ancestry and executable
+  normalization.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged
   artifacts. A pure preflight evaluator and read-only Linux observer verify root,

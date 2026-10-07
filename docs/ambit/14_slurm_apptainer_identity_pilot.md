@@ -1553,8 +1553,18 @@ this first pilot.
     distributed lifecycle with one `completed` and 15 `not-allocated` nodes, clean
     terminal collection, exact task validation, successful all-node barrier, and
     verified local archives; see Section 5.28.
-24. **Next:** use its evidence to decide whether the job graph needs explicit step and cgroup
-    vertices and which production Slurm lifecycle mechanism is justified.
+24. **Completed:** run `008`, job `14135`, corrected collection to the common
+    Slurm job cgroup and captured 126 clean events. Exact attribution placed 14 in
+    the verified batch scope, 91 in the verified workload step, none directly in
+    the job root, and 21 in unresolved descendant cgroups.
+25. **Completed locally, test first:** implement pure process-scope normalization
+    and canonical write-once JSON. Every event receives exactly one disposition;
+    names, UIDs, and executable paths cannot turn unresolved evidence into platform
+    or workload evidence.
+26. **Decision:** do not add Slurm-step or cgroup vertices yet. A cgroup is an
+    identity and collection boundary, not exercised authority. Do not infer a
+    container vertex merely because `/usr/bin/apptainer` executed. Next, add the
+    strict sealed-evidence loader, then normalize process ancestry and executions.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site
 service integration is chosen only after the identity and lifecycle requirements are

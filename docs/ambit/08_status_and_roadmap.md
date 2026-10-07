@@ -6,6 +6,18 @@
 This document is the status authority for the current implementation. Detailed design
 belongs in the focused documents linked throughout this page.
 
+## Latest identity-pilot checkpoint
+
+Corrected White Lion run `008`, Slurm job `14135`, produced one clean job-wide
+process trace. The test-driven process-scope normalizer accounts for all 126 events:
+14 verified-batch, 91 verified-workload-step, 21 unresolved-descendant, and zero
+job-root events. Canonical write-once JSON persistence is implemented. No event is
+attributed to an agent, platform component, or container from its name alone.
+
+The next increment is a strict loader for the sealed pilot evidence directory,
+followed by process ancestry and executable normalization. Graph-schema expansion is
+deferred until normalized identities demonstrate that another vertex is necessary.
+
 ## Verified checkpoint
 
 The current checkpoint begins at commit `2a4a9b3`, the first passing real-kernel

@@ -46,6 +46,13 @@ from .jsonl_process_sensor_records import (
     validate_process_sensor_stream,
     write_process_sensor_stream,
 )
+from .json_pilot_process_scope_normalization import (
+    PilotProcessScopeNormalizationDecodeError,
+    decode_pilot_process_scope_normalization,
+    encode_pilot_process_scope_normalization,
+    read_pilot_process_scope_normalization,
+    write_pilot_process_scope_normalization,
+)
 from .json_process_sensor_calibration import (
     ProcessSensorCalibrationAlreadyExistsError,
     ProcessSensorCalibrationDecodeError,
@@ -346,4 +353,9 @@ __all__ = [
     "write_slurm_reconciliation_run_report",
     "SlurmReconciliationDecodeError",
     "write_slurm_normalized_snapshot",
+    "PilotProcessScopeNormalizationDecodeError",
+    "decode_pilot_process_scope_normalization",
+    "encode_pilot_process_scope_normalization",
+    "read_pilot_process_scope_normalization",
+    "write_pilot_process_scope_normalization",
 ]

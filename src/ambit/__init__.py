@@ -36,6 +36,16 @@ from .runtime_graph_build import (
 from .process_sensor_calibration_validator import (
     validate_process_sensor_calibration,
 )
+from .pilot_process_scope_normalizer import (
+    PILOT_PROCESS_SCOPE_NORMALIZATION_SCHEMA_V01,
+    PilotProcessScopeEvidence,
+    PilotProcessScopeNormalization,
+    PilotProcessScopeNormalizationError,
+    ProcessScopeEventAttribution,
+    ProcessScopeRole,
+    ProcessScopeRoleCount,
+    normalize_pilot_process_scope,
+)
 from .process_sensor_calibration_campaign import (
     build_functional_candidate_campaign,
     build_screening_sentinel_campaign,
@@ -904,4 +914,12 @@ __all__ = [
     "ProcessSensorBoundarySetting",
     "ProcessSensorBoundarySettingQualification",
     "ProcessSensorBoundaryWorkloadGroup",
+    "PILOT_PROCESS_SCOPE_NORMALIZATION_SCHEMA_V01",
+    "PilotProcessScopeEvidence",
+    "PilotProcessScopeNormalization",
+    "PilotProcessScopeNormalizationError",
+    "ProcessScopeEventAttribution",
+    "ProcessScopeRole",
+    "ProcessScopeRoleCount",
+    "normalize_pilot_process_scope",
 ]
