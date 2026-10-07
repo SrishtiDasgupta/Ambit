@@ -46,6 +46,10 @@ from .pilot_process_scope_normalizer import (
     ProcessScopeRoleCount,
     normalize_pilot_process_scope,
 )
+from .pilot_process_scope_loader import (
+    PilotProcessScopeLoaderError,
+    load_and_normalize_pilot_process_scope,
+)
 from .process_sensor_calibration_campaign import (
     build_functional_candidate_campaign,
     build_screening_sentinel_campaign,
@@ -922,4 +926,6 @@ __all__ = [
     "ProcessScopeRole",
     "ProcessScopeRoleCount",
     "normalize_pilot_process_scope",
+    "PilotProcessScopeLoaderError",
+    "load_and_normalize_pilot_process_scope",
 ]

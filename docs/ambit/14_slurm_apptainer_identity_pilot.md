@@ -1563,8 +1563,12 @@ this first pilot.
     or workload evidence.
 26. **Decision:** do not add Slurm-step or cgroup vertices yet. A cgroup is an
     identity and collection boundary, not exercised authority. Do not infer a
-    container vertex merely because `/usr/bin/apptainer` executed. Next, add the
-    strict sealed-evidence loader, then normalize process ancestry and executions.
+    container vertex merely because `/usr/bin/apptainer` executed.
+27. **Completed locally against preserved run `008`:** add a strict sealed-evidence
+    loader and command. It verifies the outcome-to-manifest-to-member digest chain,
+    derives all scope identities without manual overrides, rechecks the terminal
+    stream, and reproduces the 126-event attribution. Next, normalize process
+    ancestry and executions.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site
 service integration is chosen only after the identity and lifecycle requirements are

@@ -14,9 +14,13 @@ process trace. The test-driven process-scope normalizer accounts for all 126 eve
 job-root events. Canonical write-once JSON persistence is implemented. No event is
 attributed to an agent, platform component, or container from its name alone.
 
-The next increment is a strict loader for the sealed pilot evidence directory,
-followed by process ancestry and executable normalization. Graph-schema expansion is
-deferred until normalized identities demonstrate that another vertex is necessary.
+A strict loader for the sealed pilot evidence directory is now implemented and has
+reproduced the run-008 counts from the preserved evidence. It verifies the final
+outcome, three bound manifests, every listed member digest and size, canonical job
+and step identities, terminal seal, and clean process stream before publishing.
+The next increment is process ancestry and executable normalization. Graph-schema
+expansion remains deferred until normalized identities demonstrate that another
+vertex is necessary.
 
 ## Verified checkpoint
 

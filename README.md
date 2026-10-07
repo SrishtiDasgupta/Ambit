@@ -153,8 +153,9 @@ Implemented and tested:
   verified-workload-step, and 21 unresolved-descendant events, with canonical
   write-once JSON output. It deliberately does not infer platform ownership,
   container identity, or authority from names, UIDs, or executable paths. The next
-  milestone is strict sealed-evidence loading followed by ancestry and executable
-  normalization.
+  A strict sealed-evidence loader now verifies the complete digest chain and
+  reproduces those counts directly from the preserved run. The next milestone is
+  ancestry and executable normalization.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged
   artifacts. A pure preflight evaluator and read-only Linux observer verify root,
