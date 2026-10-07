@@ -183,6 +183,30 @@ Implemented and tested:
   stable endpoint identity rather than PID alone. Run `009` yields 15 unique logical
   parent relationships: 13 eBPF-only, one snapshot-only, and one corroborated by
   both sources. All 16 source relationship records are accounted for exactly once.
+  A separate pilot graph-input contract now maps only these proved identities into
+  graph assertions. Replaying preserved run `009` produces 20 vertices—one Slurm
+  job, one Slurm step, one compute node, and 17 processes—and 34 relationships:
+  one placement, one step-to-job membership, 17 process-scope observations, and 15
+  process-parent links. Every assertion cites an exact artifact digest and JSON
+  pointer. Container instances, executable identities, and agent/controller
+  identities remain explicitly deferred. This is the verified input to the first
+  job graph, not yet an authority or overreach result. The first structural graph
+  builder now copies those assertions without semantic strengthening and publishes
+  the graph, a complete build report, and a digest-binding manifest atomically.
+  Run `009` accounts for all 54 included assertions and all three deferred
+  identities; none can silently disappear between graph input and graph output.
+  The first test-first increment for resolving the deferred runtime-container
+  identity is now implemented locally. It defines an *Apptainer invocation* as one
+  trace-local execution of an exact SIF and worker argument vector, not as a
+  Docker-like persistent container. A root-side Linux observer takes stable
+  `/proc` snapshots, enumerates the exact Slurm-step cgroup twice, and accepts only
+  one exact witness executable while membership remains unchanged. A new static
+  witness pauses inside a new v0.2 SIF, publishes only a rendezvous marker, waits
+  for root-side qualification, and then `exec`s the worker so its process identity
+  is preserved. The marker is explicitly not identity proof. The witness build and
+  v0.2 SIF are ready for White Lion compilation and qualification; harness lifecycle
+  integration is still pending. The local suite reports 1,432 passes and 34 expected
+  platform-dependent skips.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged
   artifacts. A pure preflight evaluator and read-only Linux observer verify root,

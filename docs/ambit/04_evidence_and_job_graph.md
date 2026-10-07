@@ -497,4 +497,135 @@ flowchart LR
 The contract, reconstructed state, and classifications are deliberately downstream of
 raw evidence and graph identity. They must not be embedded into a sensor.
 
+## Deterministic-pilot graph input
+
+The first real pilot does not force its evidence into the older generic graph v0.1
+schema. That schema has no Slurm-step vertex, no process-parent relationship, and no
+support reference for a derived artifact. Instead,
+[`pilot_job_graph_input.py`](../../src/ambit/pilot_job_graph_input.py) defines a
+narrow evidence-to-graph contract.
+
+```mermaid
+flowchart LR
+    M[Identity derivation manifest]
+    P[Task/process projection]
+    R[Process-parent reconciliation]
+    I[Pilot graph input]
+
+    M -->|job, step, node| I
+    P -->|processes and scope| I
+    R -->|logical parents| I
+```
+
+It currently permits only four vertex types:
+
+- Slurm job;
+- Slurm step;
+- compute node; and
+- process.
+
+It permits only `scheduled-on`, `part-of`, `observed-within`, and `parent-of`
+relationships. Every vertex and relationship cites the exact supporting artifact
+digest and JSON pointer. The builder fails closed if a projected process is not a
+strong candidate, a parent source remains unresolved, an endpoint is missing, or an
+artifact digest disagrees with the derivation manifest.
+
+Preserved run `009` yields 20 vertices and 34 relationships: one job, one step, one
+compute node, 17 processes, one placement relationship, one step-to-job relationship,
+17 process-scope relationships, and 15 logical parent relationships. Thirteen
+processes are observed in the verified workload step. Four are supported only at the
+wider job scope.
+
+The contract explicitly defers three tempting but unsupported identities:
+
+- a runtime container instance;
+- immutable executable identities; and
+- an agent or workflow controller.
+
+The exact SIF and command are verified elsewhere, but that does not establish a
+unique runtime container instance or prove that every observed process belongs to
+such an instance. Likewise, a pathname is not an immutable executable identity. The
+deterministic pilot contains no agent. These omissions prevent a visually convenient
+graph from becoming a stronger claim than the evidence supports.
+
+## First structural graph and build report
+
+[`pilot_job_graph_build.py`](../../src/ambit/pilot_job_graph_build.py) turns the
+verified graph input into a structural graph without adding, merging, or upgrading
+any assertion. This deliberately conservative operation has its own versioned
+builder identity.
+
+The build report gives every input item exactly one disposition:
+
+- every supported vertex assertion is `included` with the same vertex identity;
+- every supported relationship assertion is `included` with the same relationship
+  identity; and
+- every unsupported identity declaration is `deferred` with no graph identity.
+
+Validation compares the complete expected and observed accounting sets. Missing,
+duplicate, substituted, or falsely included entries fail closed. It also verifies
+the source graph-input digest, builder identity, graph digest, complete vertex set,
+and complete relationship set.
+
+Publication creates a private directory containing:
+
+- `pilot-job-graph.json`;
+- `pilot-job-graph-build-report.json`; and
+- `pilot-job-graph-build-manifest.json`.
+
+The graph and report are written first. The manifest is written last and binds both
+files by exact size and SHA-256 digest. The completed directory is then atomically
+renamed into place.
+
+For run `009`, the report accounts for 57 inputs: 20 vertices and 34 relationships
+are included, while three unsupported identity classes remain deferred. The graph
+still contains no container, executable, agent, controller, or authority claim.
+
+## Qualifying one Apptainer invocation
+
+The next evidence increment addresses only the deferred runtime-container identity.
+The intended vertex is an **Apptainer invocation**: one trace-local execution of an
+exact SIF and exact worker argument vector inside an independently observed isolation
+boundary. It is not assumed to be a persistent Docker-style container.
+
+```mermaid
+sequenceDiagram
+    participant G as Verified step gate
+    participant A as Apptainer
+    participant W as Static witness in SIF
+    participant H as Root harness
+    participant K as eBPF process sensor
+    participant T as Deterministic worker
+
+    G->>A: exec exact SIF and witness command
+    A->>W: enter isolation boundary
+    W->>H: publish invocation-ready rendezvous
+    Note over H: Ready record is timing only, not identity proof
+    H->>H: scan exact step cgroup twice
+    H->>H: capture stable /proc, namespace, mount, cgroup, executable evidence
+    H->>W: publish qualified invocation release
+    W->>T: exec exact worker argv with same PID
+    K-->>H: observe witness-to-worker exec
+```
+
+The current local implementation freezes these rules:
+
+- the step-gate and witness are captured using PID plus process start time;
+- the witness must remain inside the exact verified Slurm-step cgroup;
+- its executable bytes must match the expected witness SHA-256;
+- exactly one matching witness may exist in a stable full cgroup-membership scan;
+- the witness mount namespace must differ from the pre-Apptainer step gate;
+- the SIF digest and a canonical argument-vector digest are part of invocation
+  identity; and
+- the witness becomes the worker with `exec`, allowing later eBPF evidence to bind
+  the worker without inventing a new process relationship.
+
+The root observer preserves raw stat-before, status, cgroup, executable target,
+seven namespace links, mountinfo, and stat-after bytes. PID reuse, membership change,
+missing witness, duplicate witness, wrong executable, step escape, or an unchanged
+mount namespace fails closed. The v0.2 SIF and static witness are implemented, but
+the new pause/inspect/release stage has not yet been integrated into the full pilot
+lifecycle or executed on White Lion. Therefore the existing graph still correctly
+defers the container-instance identity.
+
 See [status and roadmap](08_status_and_roadmap.md) for the implementation sequence.

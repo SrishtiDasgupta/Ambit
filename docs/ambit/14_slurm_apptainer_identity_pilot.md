@@ -1635,6 +1635,45 @@ this first pilot.
     The reconciled derivation is bound by `DERIVED_SHA256SUMS` digest
     `12310153a990085c2f793ae9755efbf0bf221aef65eaba02ace2d16b112da0f6`.
     The local suite reports 1,393 passes and 30 expected platform-dependent skips.
+35. **Completed locally and replayed on preserved run `009`, tests first:** add a
+    narrow evidence-to-graph input contract without changing the older generic graph
+    v0.1 schema. Only Slurm-job, Slurm-step, compute-node, and strong process
+    identities are allowed. Only `scheduled-on`, `part-of`, `observed-within`, and
+    `parent-of` relationships are allowed. Every assertion cites an exact derived
+    artifact digest and JSON pointer. Run `009` produces 20 vertices and 34
+    relationships: one job, one step, one compute node, 17 processes, one placement,
+    one step-to-job membership, 17 process-scope observations, and 15 logical parent
+    links. Thirteen processes bind to the verified workload step; four bind only to
+    the wider job scope. Container-instance, executable, and agent/controller
+    identities are explicitly deferred. Weak process candidates, unresolved parent
+    sources, missing endpoints, source-digest disagreement, and noncanonical input
+    fail closed. The local AMBIT suite reports 1,404 passes and 30 expected
+    platform-dependent skips.
+36. **Completed locally and replayed on preserved run `009`, tests first:** build
+    the first structural pilot graph and a complete build report from the frozen
+    graph input. The builder copies all 20 vertices and 34 relationships without
+    semantic strengthening. The report assigns one exact disposition to every
+    input: 54 assertions are included under unchanged identities and three
+    unsupported identity classes are deferred without graph identities. Missing,
+    duplicate, substituted, or falsely included accounting fails closed. Graph,
+    report, and a manifest-last digest binding are published in one atomic private
+    directory. The graph contains no container instance, executable identity,
+    agent/controller, authority, or overreach claim. The local AMBIT suite reports
+    1,411 passes and 30 expected platform-dependent skips.
+37. **First Apptainer-invocation qualification increment completed locally, tests
+    first:** define a trace-local Apptainer invocation rather than assuming a
+    Docker-like container instance. The root-side observer captures stable process,
+    exact step-cgroup, executable, seven namespace, and mountinfo evidence and scans
+    the complete step cgroup twice. It accepts exactly one expected witness only when
+    membership is unchanged. A new static witness publishes an untrusted rendezvous
+    marker, waits for a root-issued invocation release, and then `exec`s the exact
+    worker so its PID is retained. Canonical worker-argv hashing prevents argument
+    boundary collapse. A strict static build script and separate v0.2 SIF definition
+    preserve the qualified v0.1 image unchanged. Missing, duplicate, unstable,
+    escaped, wrong-executable, or same-mount-namespace candidates fail closed. Full
+    lifecycle integration and White Lion execution remain next, so the run-009 graph
+    continues to defer the container identity. The local suite reports 1,432 passes
+    and 34 expected platform-dependent skips.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site
 service integration is chosen only after the identity and lifecycle requirements are

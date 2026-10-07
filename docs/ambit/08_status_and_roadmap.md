@@ -60,8 +60,16 @@ It accounts for all 14 process-spawn records and both verified-parent records as
 unique logical relationships: 13 eBPF-only, one snapshot-only, and one corroborated.
 The final reconciled derivation's `DERIVED_SHA256SUMS` digest is
 `12310153a990085c2f793ae9755efbf0bf221aef65eaba02ace2d16b112da0f6`.
-The local AMBIT suite at this checkpoint reports 1,393 passes and 30 expected
-platform-dependent skips.
+The structural graph still defers a runtime container identity. The first narrow
+qualification increment is now implemented locally: stable root-side Linux process
+capture, exact Slurm-step cgroup membership discovery, a typed Apptainer-invocation
+qualification model, canonical worker-argument hashing, a static in-SIF witness, a
+strict reproducible witness build, and a new v0.2 SIF definition. The witness marker
+is rendezvous only; root-observed process, namespace, mount, cgroup, SIF, and command
+evidence establish the candidate identity. Its ready/release barrier also has a
+strict shared Python codec and atomic write-once store. Full lifecycle integration
+and White Lion execution remain next. The local AMBIT suite at this checkpoint reports 1,432 passes
+and 34 expected platform-dependent skips.
 
 ## Verified checkpoint
 
@@ -135,7 +143,9 @@ other resource dimensions, or agent behavior.
 | Pilot process identity derivation | Yes | One-time sealed loader, scope attribution, task-first ancestry, automatic gate and bounded parent anchors, atomic manifest-last publication | Run 009: 130 events, 66 tasks, 17 processes, four verified anchors, all 17 graph candidates | Names, paths, and UIDs still make no actor or authority claim |
 | Pilot task/process projection | Yes | Separate task and thread-group vertices; separate eBPF spawn and verified snapshot-parent evidence; independent identity, observation, endpoint-binding, and scope-classification status; canonical JSON v0.3 | Run 009: 17 processes, 14 derived process spawns, two confirmed parent links, nine directly observed execs | Inspection artifact; not yet the final job graph |
 | Pilot process-parent reconciliation | Yes | Stable endpoint identity, complete source accounting, explicit eBPF-only/snapshot-only/corroborated support, canonical write-once JSON | Run 009: 16 source records become 15 logical relationships (13/1/1) | Ready as process-edge input to job-graph construction |
-| Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
+| Pilot graph-input contract | Yes | Slurm job/step/node plus strong process vertices; exact artifact-digest and JSON-pointer support; complete scope and parent accounting; explicit deferred identities | Run 009: 20 vertices and 34 relationships | Verified structural input; authority graph and container identity remain downstream |
+| Pilot structural graph and build report | Yes | Identity-preserving build, complete included/deferred accounting, graph/report digest binding, atomic manifest-last publication | Run 009: 54 included assertions and three deferred identities | Structural graph only; no authority or container-instance claim |
+| Apptainer invocation qualification | Yes | Stable process/cgroup discovery, namespace and mount capture, pure qualification, strict barrier/store, static witness, v0.2 SIF | Not yet | Harness integration and real witness run are next; ready marker is not proof |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
 | Filesystem sensor | Conceptual only | No | No | Scope must follow pilot need |
 | Network/service sensor | Conceptual only | No | No | Not next by default |
@@ -164,6 +174,9 @@ other resource dimensions, or agent behavior.
 | Evidence policy | [`graph_evidence_policy.py`](../../src/ambit/graph_evidence_policy.py) | `test_graph_evidence_policy.py` |
 | Runtime projection | [`runtime_relationship_projection.py`](../../src/ambit/runtime_relationship_projection.py) | `test_runtime_relationship_projection.py` |
 | Pilot process-parent reconciliation | [`pilot_process_parent_reconciliation.py`](../../src/ambit/pilot_process_parent_reconciliation.py) | `test_pilot_process_parent_reconciliation.py`, `test_json_pilot_process_parent_reconciliation.py` |
+| Pilot graph-input contract | [`pilot_job_graph_input.py`](../../src/ambit/pilot_job_graph_input.py), [`pilot_job_graph_input_run.py`](../../src/ambit/pilot_job_graph_input_run.py) | `test_pilot_job_graph_input.py`, `test_pilot_job_graph_input_run.py` |
+| Pilot structural graph build | [`pilot_job_graph_build.py`](../../src/ambit/pilot_job_graph_build.py), [`pilot_job_graph_run.py`](../../src/ambit/pilot_job_graph_run.py) | `test_pilot_job_graph_build.py`, `test_pilot_job_graph_run.py` |
+| Apptainer invocation qualification | [`pilot_apptainer_invocation.py`](../../src/ambit/pilot_apptainer_invocation.py), [`pilot_apptainer_invocation_linux.py`](../../src/ambit/pilot_apptainer_invocation_linux.py), `schemas/pilot_apptainer_invocation_barrier.py`, and `pilot_apptainer_witness/` | `test_pilot_apptainer_invocation.py`, `test_pilot_apptainer_invocation_linux.py`, `test_pilot_apptainer_invocation_barrier.py`, `test_pilot_apptainer_witness_executable.py`, `test_pilot_apptainer_witness_static_build.py`, `test_pilot_csv_summary_witness_sif.py` |
 | Graph coordinator | [`runtime_graph_build.py`](../../src/ambit/runtime_graph_build.py) | `test_runtime_graph_build.py` |
 | Process raw schema | [`process_sensor_records.py`](../../src/ambit/schemas/process_sensor_records.py) | `test_process_sensor_records.py`, `test_jsonl_process_sensor_records.py` |
 | Process binary ABI | [`abi_v01.h`](../../src/ambit/sensors/process_lifecycle/abi_v01.h) | `test_process_sensor_abi_header.py`, `test_process_sensor_abi_decoder.py` |
@@ -348,10 +361,14 @@ terminal evaluator then exposed a second fixture-hidden digest defect. Run `006`
 Run `007`, job `14134`, then passed the entire distributed lifecycle: node1 completed,
 15 other nodes independently reported not allocated, the deterministic task and
 terminal trace qualified, and every node archive plus shared evidence was preserved.
-Process evidence normalization and parent reconciliation are complete. The next work
-is to combine these logical process relationships with the already-normalized Slurm
-job/step identities and the verified Apptainer workload boundary into the first
-deterministic job graph, not to run another identical lifecycle trial.
+Process evidence normalization, parent reconciliation, the first narrow graph input,
+and its identity-preserving structural graph build are complete. Run `009` yields one
+job, one explicit step, one compute node, 17 process vertices, 34
+evidence-supported relationships, and a report accounting for all 57 included or
+deferred inputs. The next work is to decide and collect only the evidence needed to
+establish a runtime container boundary. Do not infer a container from the verified
+SIF, command, process names, or paths, and do not run another identical lifecycle
+trial merely to reproduce the same evidence.
 
 Produce one real end-to-end run containing:
 
