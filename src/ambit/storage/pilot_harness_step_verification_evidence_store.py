@@ -34,6 +34,12 @@ from ..pilot_harness_step_verification_linux import (
     PilotHarnessStepLinuxObservationError,
     _scheduler_observation,
 )
+from ..pilot_parent_identity_linux import (
+    PilotParentIdentityCapture,
+    PilotParentIdentityLinuxError,
+    PilotParentProcessObservation,
+    validate_parent_identity_capture,
+)
 from ..schemas.pilot_barrier import PilotBarrierRecord
 from .json_pilot_barrier import (
     PilotBarrierDecodeError,
@@ -44,6 +50,8 @@ from .json_pilot_barrier import (
 
 SCHEMA_V01 = "ambit.pilot-harness-step-verification/v0.1"
 MANIFEST_SCHEMA_V01 = "ambit.pilot-harness-step-verification-manifest/v0.1"
+SCHEMA_V02 = "ambit.pilot-harness-step-verification/v0.2"
+MANIFEST_SCHEMA_V02 = "ambit.pilot-harness-step-verification-manifest/v0.2"
 _DIRECTORY = "step-verification"
 _JOB_READY = "job-ready.json"
 _STEP_READY = "step-ready.json"
@@ -53,6 +61,11 @@ _STATUS = "process-status.txt"
 _STAT_BEFORE = "process-stat-before.txt"
 _CGROUP = "process-cgroup.txt"
 _STAT_AFTER = "process-stat-after.txt"
+_PARENT_STATUS = "parent-status.txt"
+_PARENT_STAT_BEFORE = "parent-stat-before.txt"
+_PARENT_CGROUP = "parent-cgroup.txt"
+_PARENT_EXECUTABLE = "parent-executable-target.bin"
+_PARENT_STAT_AFTER = "parent-stat-after.txt"
 _VERIFICATION = "step-verification.json"
 _MANIFEST = "step-verification-manifest.json"
 _SOURCE_NAMES = (
@@ -64,6 +77,11 @@ _SOURCE_NAMES = (
     _STAT_BEFORE,
     _CGROUP,
     _STAT_AFTER,
+    _PARENT_STATUS,
+    _PARENT_STAT_BEFORE,
+    _PARENT_CGROUP,
+    _PARENT_EXECUTABLE,
+    _PARENT_STAT_AFTER,
     _VERIFICATION,
 )
 _ALL_NAMES = (*_SOURCE_NAMES, _MANIFEST)
@@ -91,6 +109,11 @@ class PilotHarnessStepVerificationEvidenceFiles:
     process_stat_before: Path
     process_cgroup: Path
     process_stat_after: Path
+    parent_status: Path
+    parent_stat_before: Path
+    parent_cgroup: Path
+    parent_executable_target: Path
+    parent_stat_after: Path
     verification: Path
     manifest: Path
 
@@ -117,6 +140,11 @@ def _files(root: Path) -> PilotHarnessStepVerificationEvidenceFiles:
         directory / _STAT_BEFORE,
         directory / _CGROUP,
         directory / _STAT_AFTER,
+        directory / _PARENT_STATUS,
+        directory / _PARENT_STAT_BEFORE,
+        directory / _PARENT_CGROUP,
+        directory / _PARENT_EXECUTABLE,
+        directory / _PARENT_STAT_AFTER,
         directory / _VERIFICATION,
         directory / _MANIFEST,
     )
@@ -246,7 +274,10 @@ def _verification_bytes(
     capture: PilotHarnessLinuxStepVerificationCapture,
 ) -> bytes:
     process = capture.process
+    parent_capture = capture.parent_identity
     assert process is not None
+    assert parent_capture is not None
+    parent = parent_capture.observation
     return _canonical(
         {
             "command_argv": list(capture.command_argv),
@@ -259,6 +290,17 @@ def _verification_bytes(
                 "pid": process.pid,
                 "process_start_ticks": process.process_start_ticks,
                 "user_ids": list(process.user_ids),
+            },
+            "parent_process": {
+                "child_pid": parent.child_pid,
+                "child_start_ticks": parent.child_start_ticks,
+                "parent_cgroup_id": parent.parent_cgroup_id,
+                "parent_cgroup_path": parent.parent_cgroup_path,
+                "parent_executable_target_hex": parent.parent_executable_target.hex(),
+                "parent_parent_pid": parent.parent_parent_pid,
+                "parent_pid": parent.parent_pid,
+                "parent_start_ticks": parent.parent_start_ticks,
+                "parent_user_ids": list(parent.parent_user_ids),
             },
             "result": {
                 "disposition": capture.result.disposition.value,
@@ -275,7 +317,7 @@ def _verification_bytes(
                 "node_names": list(capture.scheduler.node_names),
                 "step_id": capture.scheduler.step_id,
             },
-            "schema_version": SCHEMA_V01,
+            "schema_version": SCHEMA_V02,
         }
     )
 
@@ -304,6 +346,7 @@ def _validate_capture(
         step_id is None
         or capture.command_argv != expected_argv
         or capture.process is None
+        or capture.parent_identity is None
         or any(value is None for value in process_raw)
     ):
         raise PilotHarnessStepVerificationEvidenceStoreError(
@@ -319,9 +362,17 @@ def _validate_capture(
             cgroup_id=capture.process.cgroup_id,
         )
         final_start = _start_ticks(capture.process_stat_after)  # type: ignore[arg-type]
+        validate_parent_identity_capture(
+            capture.parent_identity,
+            child_pid=step_ready.subject.pid,
+            child_stat=capture.process_stat_before,  # type: ignore[arg-type]
+            child_cgroup_path=process.cgroup_path,
+            job_id=step_ready.subject.job_id,
+        )
     except (
         PilotHarnessStepLinuxObservationError,
         PilotHarnessJobLinuxObservationError,
+        PilotParentIdentityLinuxError,
         ValueError,
     ) as exc:
         raise PilotHarnessStepVerificationEvidenceStoreError(
@@ -359,6 +410,7 @@ def _payloads(
     assert capture.process_stat_before is not None
     assert capture.process_cgroup is not None
     assert capture.process_stat_after is not None
+    assert capture.parent_identity is not None
     return {
         _JOB_READY: encode_pilot_barrier_record(job_ready),
         _STEP_READY: encode_pilot_barrier_record(step_ready),
@@ -368,6 +420,11 @@ def _payloads(
         _STAT_BEFORE: capture.process_stat_before,
         _CGROUP: capture.process_cgroup,
         _STAT_AFTER: capture.process_stat_after,
+        _PARENT_STATUS: capture.parent_identity.parent_status,
+        _PARENT_STAT_BEFORE: capture.parent_identity.parent_stat_before,
+        _PARENT_CGROUP: capture.parent_identity.parent_cgroup,
+        _PARENT_EXECUTABLE: capture.parent_identity.parent_executable_target,
+        _PARENT_STAT_AFTER: capture.parent_identity.parent_stat_after,
         _VERIFICATION: _verification_bytes(plan, capture),
     }
 
@@ -392,7 +449,7 @@ def _manifest(
             "local_node_name": capture.local_node_name,
             "nonce": plan.nonce,
             "run_id": plan.run_id,
-            "schema_version": MANIFEST_SCHEMA_V01,
+            "schema_version": MANIFEST_SCHEMA_V02,
         }
     )
 
@@ -448,6 +505,7 @@ def _decode_verification(payload: bytes) -> Mapping[str, Any]:
             "local_node_name",
             "nonce",
             "process",
+            "parent_process",
             "result",
             "run_id",
             "scheduler",
@@ -455,7 +513,7 @@ def _decode_verification(payload: bytes) -> Mapping[str, Any]:
         },
         "step-verification record",
     )
-    if _canonical(value) != payload or record["schema_version"] != SCHEMA_V01:
+    if _canonical(value) != payload or record["schema_version"] != SCHEMA_V02:
         raise PilotHarnessStepVerificationEvidenceStoreError(
             "step-verification record is not canonical or supported"
         )
@@ -500,7 +558,7 @@ def verify_pilot_harness_step_verification_evidence(
     )
     if (
         _canonical(manifest_value) != payloads[_MANIFEST]
-        or manifest["schema_version"] != MANIFEST_SCHEMA_V01
+        or manifest["schema_version"] != MANIFEST_SCHEMA_V02
         or manifest["deployment_plan_sha256"]
         != pilot_harness_deployment_plan_sha256(plan)
         or manifest["run_id"] != plan.run_id
@@ -554,6 +612,35 @@ def verify_pilot_harness_step_verification_evidence(
             process_data["cgroup_path"],
             process_data["cgroup_id"],
         )
+        parent_data = _exact(
+            record["parent_process"],
+            {
+                "child_pid", "child_start_ticks", "parent_cgroup_id",
+                "parent_cgroup_path", "parent_executable_target_hex",
+                "parent_parent_pid", "parent_pid", "parent_start_ticks",
+                "parent_user_ids",
+            },
+            "parent process",
+        )
+        parent = PilotParentProcessObservation(
+            parent_data["child_pid"],
+            parent_data["child_start_ticks"],
+            parent_data["parent_pid"],
+            parent_data["parent_parent_pid"],
+            parent_data["parent_start_ticks"],
+            tuple(parent_data["parent_user_ids"]),
+            parent_data["parent_cgroup_path"],
+            parent_data["parent_cgroup_id"],
+            bytes.fromhex(parent_data["parent_executable_target_hex"]),
+        )
+        parent_capture = PilotParentIdentityCapture(
+            parent,
+            payloads[_PARENT_STATUS],
+            payloads[_PARENT_STAT_BEFORE],
+            payloads[_PARENT_CGROUP],
+            payloads[_PARENT_EXECUTABLE],
+            payloads[_PARENT_STAT_AFTER],
+        )
         scheduler = PilotHarnessStepSchedulerObservation(
             scheduler_data["cluster_name"],
             scheduler_data["job_id"],
@@ -586,6 +673,7 @@ def verify_pilot_harness_step_verification_evidence(
             payloads[_CGROUP],
             payloads[_STAT_AFTER],
             result,
+            parent_capture,
         )
     except (TypeError, ValueError) as exc:
         raise PilotHarnessStepVerificationEvidenceStoreError(

@@ -55,6 +55,7 @@ def test_zipapp_contains_the_complete_collector_activation_boundary(
         "src/ambit/pilot_harness_lifecycle.py",
         "src/ambit/pilot_harness_outcome.py",
         "src/ambit/pilot_harness_job_release.py",
+        "src/ambit/pilot_parent_identity_linux.py",
         "src/ambit/pilot_harness_step_verification.py",
         "src/ambit/pilot_harness_step_verification_linux.py",
         "src/ambit/pilot_harness_step_coordinator.py",

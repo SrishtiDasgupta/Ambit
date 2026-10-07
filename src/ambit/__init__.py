@@ -71,7 +71,7 @@ from .pilot_task_ancestry_normalizer import (
     normalize_pilot_task_ancestry,
 )
 from .pilot_task_process_projection import (
-    PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V01,
+    PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02,
     ExecutableVertexDisposition,
     PilotTaskProcessProjection,
     PilotTaskProcessProjectionError,
@@ -81,8 +81,10 @@ from .pilot_task_process_projection import (
     ProjectedTaskFork,
     ProjectedTaskProcessMembership,
     ProjectedTaskVertex,
-    ProjectionDisposition,
-    ProjectionIdentityBasis,
+    ProjectionScopeClassificationStatus,
+    ProjectionEndpointBindingStatus,
+    ProjectionIdentityStatus,
+    ProjectionObservationStatus,
     project_pilot_tasks_and_processes,
 )
 from .process_sensor_calibration_campaign import (
@@ -213,6 +215,16 @@ from .pilot_harness_job_verification_linux import (
     PilotHarnessJobObservationFailureCode,
     PilotHarnessLinuxJobVerificationCapture,
     collect_pilot_harness_linux_job_verification,
+)
+from .pilot_parent_identity_linux import (
+    PilotParentIdentityCapture,
+    PilotParentIdentityLinuxError,
+    PilotParentProcessObservation,
+    ProcessStatIdentity,
+    collect_stable_parent_identity,
+    parse_process_stat_identity,
+    validate_parent_identity_capture,
+    verified_job_root_cgroup_path,
 )
 from .pilot_harness_job_coordinator import (
     DefaultPilotHarnessJobCoordinatorOperations,
@@ -605,6 +617,10 @@ __all__ = [
     "PilotHarnessJobObservationFailureAttempt",
     "PilotHarnessJobObservationFailureCode",
     "PilotHarnessLinuxJobVerificationCapture",
+    "PilotParentIdentityCapture",
+    "PilotParentIdentityLinuxError",
+    "PilotParentProcessObservation",
+    "ProcessStatIdentity",
     "DefaultPilotHarnessJobCoordinatorOperations",
     "PilotHarnessJobCoordinatorError",
     "PilotHarnessRuntimeIdentity",
@@ -932,6 +948,10 @@ __all__ = [
     "validate_pilot_harness_journal",
     "evaluate_pilot_harness_job",
     "collect_pilot_harness_linux_job_verification",
+    "collect_stable_parent_identity",
+    "parse_process_stat_identity",
+    "validate_parent_identity_capture",
+    "verified_job_root_cgroup_path",
     "run_pilot_harness_job_verification",
     "pilot_harness_deployment_plan_bytes",
     "pilot_harness_deployment_plan_sha256",
@@ -979,7 +999,7 @@ __all__ = [
     "TaskClassification",
     "VerifiedProcessAnchor",
     "normalize_pilot_task_ancestry",
-    "PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V01",
+    "PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02",
     "ExecutableVertexDisposition",
     "PilotTaskProcessProjection",
     "PilotTaskProcessProjectionError",
@@ -989,7 +1009,9 @@ __all__ = [
     "ProjectedTaskFork",
     "ProjectedTaskProcessMembership",
     "ProjectedTaskVertex",
-    "ProjectionDisposition",
-    "ProjectionIdentityBasis",
+    "ProjectionScopeClassificationStatus",
+    "ProjectionEndpointBindingStatus",
+    "ProjectionIdentityStatus",
+    "ProjectionObservationStatus",
     "project_pilot_tasks_and_processes",
 ]

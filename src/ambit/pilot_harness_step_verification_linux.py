@@ -17,10 +17,18 @@ from .pilot_harness_job_verification_linux import (
     _uids,
 )
 from .pilot_harness_step_verification import (
+    PilotHarnessStepDisposition,
     PilotHarnessStepProcessObservation,
     PilotHarnessStepSchedulerObservation,
     PilotHarnessStepVerificationResult,
     evaluate_pilot_harness_step,
+)
+from .pilot_parent_identity_linux import (
+    PilotParentIdentityCapture,
+    PilotParentIdentityLinuxError,
+    collect_stable_parent_identity,
+    parse_process_stat_identity,
+    verified_job_root_cgroup_path,
 )
 from .schemas.pilot_barrier import PilotBarrierRecord
 
@@ -69,6 +77,7 @@ class PilotHarnessStepLinuxSystem(Protocol):
     def read_process_stat(self, pid: int) -> bytes: ...
     def read_process_cgroup(self, pid: int) -> bytes: ...
     def read_cgroup_id(self, cgroup_path: str) -> int: ...
+    def read_process_executable(self, pid: int) -> bytes: ...
 
 
 class DefaultPilotHarnessStepLinuxSystem:
@@ -106,6 +115,9 @@ class DefaultPilotHarnessStepLinuxSystem:
     def read_cgroup_id(self, cgroup_path: str) -> int:
         return self._call("read_cgroup_id", cgroup_path)
 
+    def read_process_executable(self, pid: int) -> bytes:
+        return self._call("read_process_executable", pid)
+
 
 @dataclass(frozen=True)
 class PilotHarnessLinuxStepVerificationCapture:
@@ -121,6 +133,7 @@ class PilotHarnessLinuxStepVerificationCapture:
     process_cgroup: bytes | None
     process_stat_after: bytes | None
     result: PilotHarnessStepVerificationResult
+    parent_identity: PilotParentIdentityCapture | None = None
 
 
 def _mapping(value: object, field: str) -> Mapping[str, object]:
@@ -274,18 +287,34 @@ def collect_pilot_harness_linux_step_verification(
     process_stat_before = None
     process_cgroup = None
     process_stat_after = None
+    parent_identity = None
     if step_ready.subject.node_name == local_node:
         try:
             process_stat_before = operations.read_process_stat(step_ready.subject.pid)
-            first_start = _start_ticks(process_stat_before)
+            first_identity = parse_process_stat_identity(process_stat_before)
+            first_start = first_identity.start_ticks
             process_status = operations.read_process_uids(step_ready.subject.pid)
             user_ids = _uids(process_status)
             process_cgroup = operations.read_process_cgroup(step_ready.subject.pid)
             cgroup_path = _cgroup_path(process_cgroup)
             cgroup_id = operations.read_cgroup_id(cgroup_path)
+            job_root = verified_job_root_cgroup_path(
+                cgroup_path, step_ready.subject.job_id
+            )
+            parent_identity = collect_stable_parent_identity(
+                child_pid=step_ready.subject.pid,
+                child_stat=process_stat_before,
+                job_root_cgroup_path=job_root,
+                system=operations,
+            )
             process_stat_after = operations.read_process_stat(step_ready.subject.pid)
-            second_start = _start_ticks(process_stat_after)
-        except (PilotHarnessStepLinuxObservationError, PilotHarnessJobLinuxObservationError) as exc:
+            second_identity = parse_process_stat_identity(process_stat_after)
+            second_start = second_identity.start_ticks
+        except (
+            PilotHarnessStepLinuxObservationError,
+            PilotHarnessJobLinuxObservationError,
+            PilotParentIdentityLinuxError,
+        ) as exc:
             attempt = PilotHarnessStepObservationFailureAttempt(
                 local_node,
                 local_boot,
@@ -300,7 +329,7 @@ def collect_pilot_harness_linux_step_verification(
                 PilotHarnessStepObservationFailureCode.PROCESS_OBSERVATION_FAILED,
             )
             raise PilotHarnessStepLinuxObservationError(str(exc), attempt=attempt) from exc
-        if first_start != second_start:
+        if first_identity != second_identity:
             attempt = PilotHarnessStepObservationFailureAttempt(
                 local_node,
                 local_boot,
@@ -349,4 +378,9 @@ def collect_pilot_harness_linux_step_verification(
         process_cgroup,
         process_stat_after,
         result,
+        (
+            parent_identity
+            if result.disposition is PilotHarnessStepDisposition.STEP_VERIFIED
+            else None
+        ),
     )

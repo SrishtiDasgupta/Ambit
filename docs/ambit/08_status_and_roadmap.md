@@ -30,13 +30,26 @@ verified batch and step records, and atomically publishes a final digest-binding
 manifest.
 
 The first projection report is now implemented and replayed on run `008`. It retains
-all 64 tasks and all 17 processes: task vertices are 56 confirmed and eight
-provisional; process vertices are 15 confirmed and two provisional. It separately
-accounts for 64 task/process memberships, 55 task forks, 14 process spawns, and nine
-exec observations. No executable or container vertex is inferred. This report is a
-versioned inspection point and will be iterated before general job-graph integration.
-The next increment audits its identity and relationship semantics against the real
-trace before any general graph-schema change.
+all 64 tasks and all 17 processes. Projection v0.2 separates entity birth status,
+direct versus derived observation, endpoint-binding strength, and scope
+classification. Thus all 64 memberships and all 55 task forks remain directly
+observed even though 15 memberships and eight forks touch an endpoint whose birth
+was not observed. The 14 process spawns remain derived, and the nine execs remain
+direct observations. No executable, container, or Slurm-owned actor vertex is
+inferred. This report remains a versioned inspection point before general job-graph
+integration.
+
+The first bounded pre-existing-process evidence increment is now implemented locally,
+test first. For each successfully verified gate, the Linux observer captures exactly
+one stable immediate parent within the same verified Slurm job root. New v0.2 job
+and step verification packages bind the parent's raw status, stat-before, cgroup,
+executable-link target, and stat-after evidence and independently rebuild the typed
+identity during reload. The observer neither walks into host ancestry nor classifies
+the parent from its name, UID, or executable path. Run `008` remains v0.1 evidence;
+therefore its projection is unchanged. A fresh White Lion run and parent-aware
+normalization/projection are the next steps.
+The local AMBIT suite at this checkpoint reports 1,378 passes and 30 expected
+platform-dependent skips.
 
 ## Verified checkpoint
 
@@ -107,8 +120,8 @@ other resource dimensions, or agent behavior.
 | Pilot lifecycle and final outcome | Yes | One continuous command, exact stage ordering, write-once evidence index, recoverable final append | Run 006 allocated host reached `completed` | `completed` followed durable outcome as designed |
 | Pilot completion barrier | Yes | Read-only all-node Ansible wait and terminal-binding verification | Run 007 passed exactly one completed plus 15 not-allocated nodes | Short-job remote-observer race verified corrected |
 | Pilot evidence harvest | Yes | Full-state-machine Ansible boundary with outcome and evidence-digest checks | Run 007 produced 16 verified local node archives | Shared run and final accounting separately preserved and verified |
-| Pilot process identity derivation | Yes | One-time sealed loader, scope attribution, task-first ancestry, automatic verified anchors, and atomic manifest-last publication | Scope and ancestry individually reproduced from preserved run 008; composed command ready for replay | Produces identity evidence, not graph or authority claims |
-| Pilot task/process projection | Yes | Separate task and thread-group vertices, identity-strength labels, complete relationship accounting, and canonical write-once JSON | Run 008: 64 tasks, 17 processes, 55 task forks, 14 process spawns, nine exec observations | Inspection artifact; not yet the final job graph |
+| Pilot process identity derivation | Yes | One-time sealed loader, scope attribution, task-first ancestry, automatic gate anchors, atomic manifest-last publication, and bounded immediate-parent capture in verification v0.2 | Scope and ancestry reproduced from preserved run 008; parent capture is locally tested but requires a fresh pilot | Parent evidence is not yet projected and makes no actor or authority claim |
+| Pilot task/process projection | Yes | Separate task and thread-group vertices; independent identity, observation, endpoint-binding, and scope-classification status; canonical write-once JSON v0.2 | Run 008: 64 tasks, 17 processes, 55 directly observed task forks, 14 derived process spawns, nine directly observed execs | Inspection artifact; not yet the final job graph |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
 | Filesystem sensor | Conceptual only | No | No | Scope must follow pilot need |
@@ -235,7 +248,8 @@ All 36 runs sealed clean in declared order, all 36 validation reports were retai
 the pre/post BPF inventories matched, every run cgroup was removed, and no partial
 campaign directory remained. This verifies functional composition; it does not yet
 select an operating point or support a performance claim. The current clean-architecture
-suite reports 1,320 passes and 30 expected platform/privilege/tooling skips.
+suite at that checkpoint reported 1,320 passes and 30 expected
+platform/privilege/tooling skips.
 
 Phase A then bracketed the weak-setting transitions, and Phase B executed the frozen
 180-run matrix. Phase B produced 171 clean and nine detected-incomplete traces with

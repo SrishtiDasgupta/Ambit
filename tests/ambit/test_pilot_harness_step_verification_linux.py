@@ -32,12 +32,16 @@ STEP_ID = f"{JOB_ID}.0"
 UID = 39_200_065
 JOB_PID = 18_001
 STEP_PID = 18_101
+PARENT_PID = 18_067
 JOB_START = 1_000_001
 STEP_START = 1_000_101
+PARENT_START = 1_000_067
 JOB_CGROUP = f"/system.slice/slurmstepd.scope/job_{JOB_ID}/step_batch/user/task_0"
 STEP_CGROUP = f"/system.slice/slurmstepd.scope/job_{JOB_ID}/step_0/user/task_0"
 JOB_CGROUP_ID = 30_001
 STEP_CGROUP_ID = 30_101
+PARENT_CGROUP = f"/system.slice/slurmstepd.scope/job_{JOB_ID}/step_0"
+PARENT_CGROUP_ID = 30_067
 SCONTROL = Path("/usr/bin/scontrol")
 
 
@@ -107,22 +111,35 @@ class FakeSystem:
 
     def read_process_uids(self, pid: int) -> bytes:
         self.process_reads.append(pid)
-        return self.uid_line
+        return self.uid_line if pid == STEP_PID else b"Uid:\t0\t0\t0\t0\n"
 
     def read_process_stat(self, pid: int) -> bytes:
         self.process_reads.append(pid)
+        parent = PARENT_PID if pid == STEP_PID else 777
+        start = self.start_ticks if pid == STEP_PID else PARENT_START
         return (
-            f"{pid} (ambit-pilot-gate) S" + " 0" * 18
-            + f" {self.start_ticks} 0\n"
+            f"{pid} (ambit-pilot-gate) S {parent}" + " 0" * 17
+            + f" {start} 0\n"
         ).encode()
 
     def read_process_cgroup(self, pid: int) -> bytes:
         self.process_reads.append(pid)
-        return self.cgroup_line
+        return (
+            self.cgroup_line
+            if pid == STEP_PID
+            else f"0::{PARENT_CGROUP}\n".encode()
+        )
 
     def read_cgroup_id(self, cgroup_path: str) -> int:
-        assert cgroup_path == STEP_CGROUP
-        return self.cgroup_id
+        if cgroup_path == STEP_CGROUP:
+            return self.cgroup_id
+        assert cgroup_path == PARENT_CGROUP
+        return PARENT_CGROUP_ID
+
+    def read_process_executable(self, pid: int) -> bytes:
+        self.process_reads.append(pid)
+        assert pid == PARENT_PID
+        return b"/usr/sbin/slurmstepd"
 
 
 def collect(system: FakeSystem):
@@ -144,13 +161,18 @@ def test_step_uses_fixed_slurm_command_and_stable_proc_identity() -> None:
     assert system.commands == [
         (("/usr/bin/scontrol", "--json", "show", "step", STEP_ID), 10)
     ]
-    assert len(system.process_reads) == 4
+    assert len(system.process_reads) == 9
     assert capture.command_stdout == payload()
     assert capture.process_status == system.uid_line
     assert capture.process_cgroup == system.cgroup_line
     assert capture.result.disposition is PilotHarnessStepDisposition.STEP_VERIFIED
     assert capture.process is not None
     assert capture.process.user_ids == (UID,) * 4
+    assert capture.parent_identity is not None
+    assert capture.parent_identity.observation.parent_pid == PARENT_PID
+    assert capture.parent_identity.observation.parent_start_ticks == PARENT_START
+    assert capture.parent_identity.observation.parent_user_ids == (0, 0, 0, 0)
+    assert capture.parent_identity.observation.parent_cgroup_path == PARENT_CGROUP
 
 
 @pytest.mark.parametrize(
@@ -183,8 +205,9 @@ def test_step_pid_change_is_rejected_with_raw_proc_evidence() -> None:
 
     def changing_stat(pid: int) -> bytes:
         nonlocal calls
-        calls += 1
-        system.start_ticks = STEP_START if calls == 1 else STEP_START + 1
+        if pid == STEP_PID:
+            calls += 1
+            system.start_ticks = STEP_START if calls == 1 else STEP_START + 1
         return FakeSystem.read_process_stat(system, pid)
 
     system.read_process_stat = changing_stat  # type: ignore[method-assign]

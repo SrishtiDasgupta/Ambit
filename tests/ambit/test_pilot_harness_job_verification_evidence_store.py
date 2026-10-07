@@ -22,6 +22,10 @@ from src.ambit.pilot_harness_job_verification import (
 from src.ambit.pilot_harness_job_verification_linux import (
     PilotHarnessLinuxJobVerificationCapture,
 )
+from src.ambit.pilot_parent_identity_linux import (
+    PilotParentIdentityCapture,
+    PilotParentProcessObservation,
+)
 from src.ambit.schemas.pilot_barrier import (
     BarrierRecordType,
     BarrierSubjectIdentity,
@@ -45,6 +49,8 @@ UID = 39_200_065
 NODE = "white-lion-node3"
 OTHER_NODE = "white-lion-node4"
 PID = 17_001
+PARENT_PID = 16_947
+PARENT_START_TICKS = 987_600
 START_TICKS = 987_654
 CGROUP_PATH = "/system.slice/slurmstepd.scope/job_14130/step_batch/user/task_0"
 CGROUP_ID = 20_273
@@ -121,8 +127,30 @@ def scheduler_stdout() -> bytes:
 
 def stat_bytes(start_ticks: int = START_TICKS) -> bytes:
     return (
-        f"{PID} (ambit-pilot-gate) S" + " 0" * 18 + f" {start_ticks} 0\n"
+        f"{PID} (ambit-pilot-gate) S {PARENT_PID}"
+        + " 0" * 17
+        + f" {start_ticks} 0\n"
     ).encode()
+
+
+def parent_capture() -> PilotParentIdentityCapture:
+    parent_stat = (
+        f"{PARENT_PID} (slurmstepd) S 777"
+        + " 0" * 17
+        + f" {PARENT_START_TICKS} 0\n"
+    ).encode()
+    parent_status = b"Name:\tslurmstepd\nUid:\t0\t0\t0\t0\n"
+    parent_cgroup = b"0::/system.slice/slurmstepd.scope/job_14130/step_batch\n"
+    executable = b"/usr/sbin/slurmstepd"
+    observation = PilotParentProcessObservation(
+        PID, START_TICKS, PARENT_PID, 777, PARENT_START_TICKS, (0, 0, 0, 0),
+        "/system.slice/slurmstepd.scope/job_14130/step_batch", 20_247,
+        executable,
+    )
+    return PilotParentIdentityCapture(
+        observation, parent_status, parent_stat, parent_cgroup, executable,
+        parent_stat,
+    )
 
 
 def capture(*, local_node: str = NODE) -> PilotHarnessLinuxJobVerificationCapture:
@@ -162,6 +190,7 @@ def capture(*, local_node: str = NODE) -> PilotHarnessLinuxJobVerificationCaptur
         process_cgroup=cgroup,
         process_stat_after=after,
         result=result,
+        parent_identity=parent_capture() if process is not None else None,
     )
 
 
@@ -182,6 +211,11 @@ def test_allocated_evidence_is_private_manifest_last_and_independently_verified(
         "process-stat-before.txt",
         "process-cgroup.txt",
         "process-stat-after.txt",
+        "parent-status.txt",
+        "parent-stat-before.txt",
+        "parent-cgroup.txt",
+        "parent-executable-target.bin",
+        "parent-stat-after.txt",
         "job-verification.json",
         "job-verification-manifest.json",
     ]
@@ -260,6 +294,26 @@ def test_inconsistent_typed_or_raw_capture_fails_before_publication(
             deployment, ready(), inconsistent
         )
     assert not (deployment.evidence_root / "job-verification").exists()
+
+
+def test_parent_identity_is_mandatory_and_manifest_bound(tmp_path: Path) -> None:
+    deployment = plan(tmp_path)
+    without_parent = replace(capture(), parent_identity=None)
+    with pytest.raises(PilotHarnessJobVerificationEvidenceStoreError):
+        materialize_pilot_harness_job_verification_evidence(
+            deployment, ready(), without_parent
+        )
+    assert not (deployment.evidence_root / "job-verification").exists()
+
+    files = materialize_pilot_harness_job_verification_evidence(
+        deployment, ready(), capture()
+    )
+    assert files.parent_stat_before is not None
+    files.parent_stat_before.chmod(0o600)
+    files.parent_stat_before.write_bytes(b"changed\n")
+    files.parent_stat_before.chmod(0o400)
+    with pytest.raises(PilotHarnessJobVerificationEvidenceStoreError):
+        verify_pilot_harness_job_verification_evidence(deployment, ready())
 
 
 def test_job_verification_evidence_store_is_public() -> None:

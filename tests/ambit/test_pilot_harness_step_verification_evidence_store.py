@@ -41,12 +41,16 @@ STEP_ID = f"{JOB_ID}.0"
 UID = 39_200_065
 JOB_PID = 19_001
 STEP_PID = 19_101
+PARENT_PID = 19_067
 JOB_START = 2_000_001
 STEP_START = 2_000_101
+PARENT_START = 2_000_067
 JOB_CGROUP = f"/system.slice/slurmstepd.scope/job_{JOB_ID}/step_batch/user/task_0"
 STEP_CGROUP = f"/system.slice/slurmstepd.scope/job_{JOB_ID}/step_0/user/task_0"
 JOB_CGROUP_ID = 40_001
 STEP_CGROUP_ID = 40_101
+PARENT_CGROUP = f"/system.slice/slurmstepd.scope/job_{JOB_ID}/step_0"
+PARENT_CGROUP_ID = 40_067
 
 
 def plan(tmp_path: Path) -> PilotHarnessDeploymentPlan:
@@ -141,16 +145,27 @@ class FakeSystem:
         return PilotHarnessCommandResult(0, payload(), b"")
 
     def read_process_uids(self, pid):
-        return f"Uid:\t{UID}\t{UID}\t{UID}\t{UID}\n".encode()
+        if pid == STEP_PID:
+            return f"Uid:\t{UID}\t{UID}\t{UID}\t{UID}\n".encode()
+        return b"Uid:\t0\t0\t0\t0\n"
 
     def read_process_stat(self, pid):
-        return (f"{pid} (gate) S" + " 0" * 18 + f" {STEP_START} 0\n").encode()
+        parent = PARENT_PID if pid == STEP_PID else 777
+        start = STEP_START if pid == STEP_PID else PARENT_START
+        return (
+            f"{pid} (gate) S {parent}" + " 0" * 17 + f" {start} 0\n"
+        ).encode()
 
     def read_process_cgroup(self, pid):
-        return f"0::{STEP_CGROUP}\n".encode()
+        path = STEP_CGROUP if pid == STEP_PID else PARENT_CGROUP
+        return f"0::{path}\n".encode()
 
     def read_cgroup_id(self, path):
-        return STEP_CGROUP_ID
+        return STEP_CGROUP_ID if path == STEP_CGROUP else PARENT_CGROUP_ID
+
+    def read_process_executable(self, pid):
+        assert pid == PARENT_PID
+        return b"/usr/sbin/slurmstepd"
 
 
 def capture():
@@ -206,6 +221,7 @@ def test_step_store_rejects_unbound_or_internally_inconsistent_capture(
     for changed in (
         replace(observed, command_argv=("/usr/bin/false",)),
         replace(observed, command_stdout=b"{}\n"),
+        replace(observed, parent_identity=None),
         replace(
             observed,
             process=replace(observed.process, cgroup_id=STEP_CGROUP_ID + 1),
@@ -219,6 +235,25 @@ def test_step_store_rejects_unbound_or_internally_inconsistent_capture(
                 changed,
             )
         assert not (deployment.evidence_root / "step-verification").exists()
+
+
+def test_step_parent_raw_evidence_is_manifest_bound(tmp_path: Path) -> None:
+    deployment = plan(tmp_path)
+    files = materialize_pilot_harness_step_verification_evidence(
+        deployment,
+        record(BarrierRecordType.JOB_READY),
+        record(BarrierRecordType.STEP_READY),
+        capture(),
+    )
+    files.parent_executable_target.chmod(0o600)
+    files.parent_executable_target.write_bytes(b"/changed")
+    files.parent_executable_target.chmod(0o400)
+    with pytest.raises(PilotHarnessStepVerificationEvidenceStoreError):
+        verify_pilot_harness_step_verification_evidence(
+            deployment,
+            record(BarrierRecordType.JOB_READY),
+            record(BarrierRecordType.STEP_READY),
+        )
 
 
 def test_step_storage_contract_is_public() -> None:

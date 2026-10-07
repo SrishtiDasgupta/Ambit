@@ -13,10 +13,18 @@ from pathlib import Path
 from typing import Mapping, Protocol
 
 from .pilot_harness_job_verification import (
+    PilotHarnessJobDisposition,
     PilotHarnessJobProcessObservation,
     PilotHarnessJobSchedulerObservation,
     PilotHarnessJobVerificationResult,
     evaluate_pilot_harness_job,
+)
+from .pilot_parent_identity_linux import (
+    PilotParentIdentityCapture,
+    PilotParentIdentityLinuxError,
+    collect_stable_parent_identity,
+    parse_process_stat_identity,
+    verified_job_root_cgroup_path,
 )
 from .schemas.pilot_barrier import PilotBarrierRecord
 
@@ -81,6 +89,8 @@ class PilotHarnessJobLinuxSystem(Protocol):
 
     def read_cgroup_id(self, cgroup_path: str) -> int: ...
 
+    def read_process_executable(self, pid: int) -> bytes: ...
+
 
 class DefaultPilotHarnessJobLinuxSystem:
     """Narrow production adapter; it performs no write or state-changing action."""
@@ -131,6 +141,20 @@ class DefaultPilotHarnessJobLinuxSystem:
     def read_process_cgroup(self, pid: int) -> bytes:
         return self._read_proc(pid, "cgroup", 1_048_576)
 
+    def read_process_executable(self, pid: int) -> bytes:
+        path = os.fsencode(f"/proc/{pid}/exe")
+        try:
+            target = os.readlink(path)
+        except OSError as exc:
+            raise PilotHarnessJobLinuxObservationError(
+                "cannot read process executable target"
+            ) from exc
+        if not target or len(target) > 1_048_576:
+            raise PilotHarnessJobLinuxObservationError(
+                "process executable target has invalid size"
+            )
+        return target
+
     def read_cgroup_id(self, cgroup_path: str) -> int:
         target = Path("/sys/fs/cgroup") / cgroup_path.removeprefix("/")
         try:
@@ -178,6 +202,7 @@ class PilotHarnessLinuxJobVerificationCapture:
     process_cgroup: bytes | None
     process_stat_after: bytes | None
     result: PilotHarnessJobVerificationResult
+    parent_identity: PilotParentIdentityCapture | None = None
 
 
 def _mapping(value: object, field: str) -> Mapping[str, object]:
@@ -377,18 +402,30 @@ def collect_pilot_harness_linux_job_verification(
     process_stat_before = None
     process_cgroup = None
     process_stat_after = None
+    parent_identity = None
     if ready.subject.node_name == local_node:
         try:
             process_stat_before = operations.read_process_stat(ready.subject.pid)
-            first_start = _start_ticks(process_stat_before)
+            first_identity = parse_process_stat_identity(process_stat_before)
+            first_start = first_identity.start_ticks
             process_status = operations.read_process_uids(ready.subject.pid)
             user_ids = _uids(process_status)
             process_cgroup = operations.read_process_cgroup(ready.subject.pid)
             cgroup_path = _cgroup_path(process_cgroup)
             cgroup_id = operations.read_cgroup_id(cgroup_path)
+            job_root = verified_job_root_cgroup_path(
+                cgroup_path, ready.subject.job_id
+            )
+            parent_identity = collect_stable_parent_identity(
+                child_pid=ready.subject.pid,
+                child_stat=process_stat_before,
+                job_root_cgroup_path=job_root,
+                system=operations,
+            )
             process_stat_after = operations.read_process_stat(ready.subject.pid)
-            second_start = _start_ticks(process_stat_after)
-        except PilotHarnessJobLinuxObservationError as exc:
+            second_identity = parse_process_stat_identity(process_stat_after)
+            second_start = second_identity.start_ticks
+        except (PilotHarnessJobLinuxObservationError, PilotParentIdentityLinuxError) as exc:
             attempt = PilotHarnessJobObservationFailureAttempt(
                 local_node, local_boot, argv, command_result.returncode,
                 command_result.stdout, command_result.stderr,
@@ -399,7 +436,7 @@ def collect_pilot_harness_linux_job_verification(
             raise PilotHarnessJobLinuxObservationError(
                 str(exc), attempt=attempt
             ) from exc
-        if first_start != second_start:
+        if first_identity != second_identity:
             attempt = PilotHarnessJobObservationFailureAttempt(
                 local_node, local_boot, argv, command_result.returncode,
                 command_result.stdout, command_result.stderr,
@@ -441,4 +478,9 @@ def collect_pilot_harness_linux_job_verification(
         process_cgroup=process_cgroup,
         process_stat_after=process_stat_after,
         result=result,
+        parent_identity=(
+            parent_identity
+            if result.disposition is PilotHarnessJobDisposition.JOB_VERIFIED
+            else None
+        ),
     )

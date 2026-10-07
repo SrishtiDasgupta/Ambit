@@ -14,8 +14,8 @@ from .pilot_task_ancestry_normalizer import (
 )
 
 
-PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V01 = (
-    "ambit.pilot-task-process-projection/v0.1"
+PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02 = (
+    "ambit.pilot-task-process-projection/v0.2"
 )
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
@@ -24,16 +24,28 @@ class PilotTaskProcessProjectionError(ValueError):
     """Raised when task/process evidence cannot be projected without guessing."""
 
 
-class ProjectionIdentityBasis(str, enum.Enum):
+class ProjectionIdentityStatus(str, enum.Enum):
     VERIFIED_START = "verified-start"
-    FORK_BIRTH = "fork-birth"
-    OBSERVED_SPAN = "observed-span"
+    OBSERVED_BIRTH = "observed-birth"
+    BIRTH_NOT_OBSERVED = "birth-not-observed"
 
 
-class ProjectionDisposition(str, enum.Enum):
+class ProjectionObservationStatus(str, enum.Enum):
+    DIRECTLY_OBSERVED = "directly-observed"
+    DERIVED = "derived"
+    NOT_OBSERVED = "not-observed"
+
+
+class ProjectionEndpointBindingStatus(str, enum.Enum):
     CONFIRMED = "confirmed"
     PROVISIONAL = "provisional"
     UNRESOLVED = "unresolved"
+
+
+class ProjectionScopeClassificationStatus(str, enum.Enum):
+    VERIFIED = "verified"
+    MIXED = "mixed"
+    UNCLASSIFIED = "unclassified"
 
 
 class ExecutableVertexDisposition(str, enum.Enum):
@@ -50,20 +62,9 @@ def _positive(value: object, field: str) -> None:
         raise PilotTaskProcessProjectionError(f"{field} must be positive")
 
 
-def _basis_and_disposition(
-    basis: ProjectionIdentityBasis, disposition: ProjectionDisposition
-) -> None:
-    if not isinstance(basis, ProjectionIdentityBasis):
-        raise PilotTaskProcessProjectionError("identity basis is invalid")
-    expected = (
-        ProjectionDisposition.PROVISIONAL
-        if basis is ProjectionIdentityBasis.OBSERVED_SPAN
-        else ProjectionDisposition.CONFIRMED
-    )
-    if disposition is not expected:
-        raise PilotTaskProcessProjectionError(
-            "identity basis and disposition disagree"
-        )
+def _identity_status(value: ProjectionIdentityStatus) -> None:
+    if not isinstance(value, ProjectionIdentityStatus):
+        raise PilotTaskProcessProjectionError("identity status is invalid")
 
 
 def _scope_roles(value: tuple[ProcessScopeRole, ...]) -> None:
@@ -76,6 +77,28 @@ def _scope_roles(value: tuple[ProcessScopeRole, ...]) -> None:
         raise PilotTaskProcessProjectionError("scope roles are invalid")
 
 
+def _classification_status(
+    roles: tuple[ProcessScopeRole, ...], status: ProjectionScopeClassificationStatus
+) -> None:
+    if not isinstance(status, ProjectionScopeClassificationStatus):
+        raise PilotTaskProcessProjectionError("classification status is invalid")
+    has_unclassified = ProcessScopeRole.UNRESOLVED_JOB_DESCENDANT in roles
+    has_verified = any(
+        role is not ProcessScopeRole.UNRESOLVED_JOB_DESCENDANT for role in roles
+    )
+    expected = (
+        ProjectionScopeClassificationStatus.MIXED
+        if has_unclassified and has_verified
+        else ProjectionScopeClassificationStatus.UNCLASSIFIED
+        if has_unclassified
+        else ProjectionScopeClassificationStatus.VERIFIED
+    )
+    if status is not expected:
+        raise PilotTaskProcessProjectionError(
+            "scope roles and classification status disagree"
+        )
+
+
 @dataclass(frozen=True)
 class ProjectedTaskVertex:
     task_vertex_id: str
@@ -83,8 +106,8 @@ class ProjectedTaskVertex:
     pid: int
     tgid: int | None
     classification: TaskClassification
-    identity_basis: ProjectionIdentityBasis
-    disposition: ProjectionDisposition
+    identity_status: ProjectionIdentityStatus
+    scope_classification_status: ProjectionScopeClassificationStatus
     reason: str
     first_sequence: int
     last_sequence: int
@@ -106,13 +129,14 @@ class ProjectedTaskVertex:
             raise PilotTaskProcessProjectionError("thread must have distinct PID and TGID")
         if self.classification is TaskClassification.UNRESOLVED and self.tgid is not None:
             raise PilotTaskProcessProjectionError("unresolved task cannot have TGID")
-        _basis_and_disposition(self.identity_basis, self.disposition)
+        _identity_status(self.identity_status)
         _text(self.reason, "reason")
         _positive(self.first_sequence, "first_sequence")
         _positive(self.last_sequence, "last_sequence")
         if self.last_sequence < self.first_sequence:
             raise PilotTaskProcessProjectionError("task sequence span is reversed")
         _scope_roles(self.scope_roles)
+        _classification_status(self.scope_roles, self.scope_classification_status)
 
 
 @dataclass(frozen=True)
@@ -120,8 +144,8 @@ class ProjectedProcessVertex:
     process_vertex_id: str
     source_process_id: str
     tgid: int
-    identity_basis: ProjectionIdentityBasis
-    disposition: ProjectionDisposition
+    identity_status: ProjectionIdentityStatus
+    scope_classification_status: ProjectionScopeClassificationStatus
     reason: str
     scope_roles: tuple[ProcessScopeRole, ...]
 
@@ -129,30 +153,47 @@ class ProjectedProcessVertex:
         _text(self.process_vertex_id, "process_vertex_id")
         _text(self.source_process_id, "source_process_id")
         _positive(self.tgid, "tgid")
-        _basis_and_disposition(self.identity_basis, self.disposition)
+        _identity_status(self.identity_status)
         _text(self.reason, "reason")
         _scope_roles(self.scope_roles)
+        _classification_status(self.scope_roles, self.scope_classification_status)
 
 
 @dataclass(frozen=True)
 class ProjectedTaskProcessMembership:
     task_vertex_id: str
     process_vertex_id: str | None
-    disposition: ProjectionDisposition
+    observation_status: ProjectionObservationStatus
+    endpoint_binding_status: ProjectionEndpointBindingStatus
     reason: str
 
     def __post_init__(self) -> None:
         _text(self.task_vertex_id, "task_vertex_id")
+        if not isinstance(self.observation_status, ProjectionObservationStatus):
+            raise PilotTaskProcessProjectionError("membership observation is invalid")
+        if not isinstance(
+            self.endpoint_binding_status, ProjectionEndpointBindingStatus
+        ):
+            raise PilotTaskProcessProjectionError("membership binding is invalid")
         if self.process_vertex_id is None:
-            if self.disposition is not ProjectionDisposition.UNRESOLVED:
+            if (
+                self.observation_status is not ProjectionObservationStatus.NOT_OBSERVED
+                or self.endpoint_binding_status
+                is not ProjectionEndpointBindingStatus.UNRESOLVED
+            ):
                 raise PilotTaskProcessProjectionError(
                     "missing process requires unresolved membership"
                 )
         else:
             _text(self.process_vertex_id, "process_vertex_id")
-            if self.disposition is ProjectionDisposition.UNRESOLVED:
+            if (
+                self.observation_status
+                is not ProjectionObservationStatus.DIRECTLY_OBSERVED
+                or self.endpoint_binding_status
+                is ProjectionEndpointBindingStatus.UNRESOLVED
+            ):
                 raise PilotTaskProcessProjectionError(
-                    "resolved membership cannot be unresolved"
+                    "resolved membership must be directly observed"
                 )
         _text(self.reason, "reason")
 
@@ -164,7 +205,8 @@ class ProjectedTaskFork:
     child_pid: int
     parent_task_vertex_id: str | None
     child_task_vertex_id: str
-    disposition: ProjectionDisposition
+    observation_status: ProjectionObservationStatus
+    endpoint_binding_status: ProjectionEndpointBindingStatus
     reason: str
 
     def __post_init__(self) -> None:
@@ -172,14 +214,26 @@ class ProjectedTaskFork:
         _positive(self.parent_pid, "parent_pid")
         _positive(self.child_pid, "child_pid")
         _text(self.child_task_vertex_id, "child_task_vertex_id")
+        if self.observation_status is not ProjectionObservationStatus.DIRECTLY_OBSERVED:
+            raise PilotTaskProcessProjectionError("task fork must be directly observed")
+        if not isinstance(
+            self.endpoint_binding_status, ProjectionEndpointBindingStatus
+        ):
+            raise PilotTaskProcessProjectionError("task fork binding is invalid")
         if self.parent_task_vertex_id is None:
-            if self.disposition is not ProjectionDisposition.UNRESOLVED:
+            if (
+                self.endpoint_binding_status
+                is not ProjectionEndpointBindingStatus.UNRESOLVED
+            ):
                 raise PilotTaskProcessProjectionError(
                     "missing fork parent requires unresolved disposition"
                 )
         else:
             _text(self.parent_task_vertex_id, "parent_task_vertex_id")
-            if self.disposition is ProjectionDisposition.UNRESOLVED:
+            if (
+                self.endpoint_binding_status
+                is ProjectionEndpointBindingStatus.UNRESOLVED
+            ):
                 raise PilotTaskProcessProjectionError(
                     "resolved fork cannot be unresolved"
                 )
@@ -193,7 +247,8 @@ class ProjectedProcessSpawn:
     child_tgid: int
     parent_process_vertex_id: str | None
     child_process_vertex_id: str
-    disposition: ProjectionDisposition
+    observation_status: ProjectionObservationStatus
+    endpoint_binding_status: ProjectionEndpointBindingStatus
     reason: str
 
     def __post_init__(self) -> None:
@@ -202,14 +257,27 @@ class ProjectedProcessSpawn:
             _positive(self.parent_tgid, "parent_tgid")
         _positive(self.child_tgid, "child_tgid")
         _text(self.child_process_vertex_id, "child_process_vertex_id")
+        if self.observation_status is not ProjectionObservationStatus.DERIVED:
+            raise PilotTaskProcessProjectionError("process spawn must be derived")
+        if not isinstance(
+            self.endpoint_binding_status, ProjectionEndpointBindingStatus
+        ):
+            raise PilotTaskProcessProjectionError("process spawn binding is invalid")
         if self.parent_process_vertex_id is None:
-            if self.disposition is not ProjectionDisposition.UNRESOLVED:
+            if (
+                self.endpoint_binding_status
+                is not ProjectionEndpointBindingStatus.UNRESOLVED
+            ):
                 raise PilotTaskProcessProjectionError(
                     "missing process parent requires unresolved disposition"
                 )
         else:
             _text(self.parent_process_vertex_id, "parent_process_vertex_id")
-            if self.parent_tgid is None or self.disposition is ProjectionDisposition.UNRESOLVED:
+            if (
+                self.parent_tgid is None
+                or self.endpoint_binding_status
+                is ProjectionEndpointBindingStatus.UNRESOLVED
+            ):
                 raise PilotTaskProcessProjectionError("resolved spawn is inconsistent")
         _text(self.reason, "reason")
 
@@ -224,7 +292,8 @@ class ProjectedTaskExecObservation:
     observed_filename: bytes
     filename_truncated: bool
     executable_path: str | None
-    disposition: ProjectionDisposition
+    observation_status: ProjectionObservationStatus
+    endpoint_binding_status: ProjectionEndpointBindingStatus
     executable_vertex_id: None
     executable_vertex_disposition: ExecutableVertexDisposition
     reason: str
@@ -242,10 +311,13 @@ class ProjectedTaskExecObservation:
             raise PilotTaskProcessProjectionError("filename_truncated must be bool")
         if self.executable_path is not None:
             _text(self.executable_path, "executable_path")
-        if self.disposition not in (
-            ProjectionDisposition.CONFIRMED, ProjectionDisposition.PROVISIONAL
+        if self.observation_status is not ProjectionObservationStatus.DIRECTLY_OBSERVED:
+            raise PilotTaskProcessProjectionError("exec must be directly observed")
+        if self.endpoint_binding_status not in (
+            ProjectionEndpointBindingStatus.CONFIRMED,
+            ProjectionEndpointBindingStatus.PROVISIONAL,
         ):
-            raise PilotTaskProcessProjectionError("exec disposition is invalid")
+            raise PilotTaskProcessProjectionError("exec binding is invalid")
         if self.executable_vertex_id is not None:
             raise PilotTaskProcessProjectionError("executable vertex is unsupported")
         if (
@@ -272,10 +344,10 @@ class PilotTaskProcessProjection:
     process_spawns: tuple[ProjectedProcessSpawn, ...]
     exec_observations: tuple[ProjectedTaskExecObservation, ...]
     strong_process_candidates: tuple[str, ...]
-    schema_version: str = PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V01
+    schema_version: str = PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02
 
     def __post_init__(self) -> None:
-        if self.schema_version != PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V01:
+        if self.schema_version != PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02:
             raise PilotTaskProcessProjectionError("unsupported projection schema")
         if not isinstance(self.run_id, str) or not self.run_id:
             raise PilotTaskProcessProjectionError("run_id must be non-empty")
@@ -305,6 +377,10 @@ class PilotTaskProcessProjection:
             if len(values) != len(set(values)):
                 raise PilotTaskProcessProjectionError(f"duplicate {name}")
         task_set, process_set = set(task_ids), set(process_ids)
+        tasks_by_id = {item.task_vertex_id: item for item in self.task_vertices}
+        processes_by_id = {
+            item.process_vertex_id: item for item in self.process_vertices
+        }
         if len(self.memberships) != len(task_ids):
             raise PilotTaskProcessProjectionError("every task requires one membership")
         if {item.task_vertex_id for item in self.memberships} != task_set:
@@ -315,6 +391,17 @@ class PilotTaskProcessProjection:
             for item in self.memberships
         ):
             raise PilotTaskProcessProjectionError("membership has unknown process")
+        for item in self.memberships:
+            if item.process_vertex_id is None:
+                continue
+            expected = _binding_status(
+                tasks_by_id[item.task_vertex_id].identity_status,
+                processes_by_id[item.process_vertex_id].identity_status,
+            )
+            if item.endpoint_binding_status is not expected:
+                raise PilotTaskProcessProjectionError(
+                    "membership binding disagrees with endpoint identities"
+                )
         if any(item.child_task_vertex_id not in task_set for item in self.task_forks):
             raise PilotTaskProcessProjectionError("task fork has unknown child")
         if any(
@@ -323,6 +410,17 @@ class PilotTaskProcessProjection:
             for item in self.task_forks
         ):
             raise PilotTaskProcessProjectionError("task fork has unknown parent")
+        for item in self.task_forks:
+            if item.parent_task_vertex_id is None:
+                continue
+            expected = _binding_status(
+                tasks_by_id[item.parent_task_vertex_id].identity_status,
+                tasks_by_id[item.child_task_vertex_id].identity_status,
+            )
+            if item.endpoint_binding_status is not expected:
+                raise PilotTaskProcessProjectionError(
+                    "task fork binding disagrees with endpoint identities"
+                )
         if any(item.child_process_vertex_id not in process_set for item in self.process_spawns):
             raise PilotTaskProcessProjectionError("process spawn has unknown child")
         if any(
@@ -331,11 +429,31 @@ class PilotTaskProcessProjection:
             for item in self.process_spawns
         ):
             raise PilotTaskProcessProjectionError("process spawn has unknown parent")
+        for item in self.process_spawns:
+            if item.parent_process_vertex_id is None:
+                continue
+            expected = _binding_status(
+                processes_by_id[item.parent_process_vertex_id].identity_status,
+                processes_by_id[item.child_process_vertex_id].identity_status,
+            )
+            if item.endpoint_binding_status is not expected:
+                raise PilotTaskProcessProjectionError(
+                    "process spawn binding disagrees with endpoint identities"
+                )
         if any(
             item.task_vertex_id not in task_set or item.process_vertex_id not in process_set
             for item in self.exec_observations
         ):
             raise PilotTaskProcessProjectionError("exec has unknown endpoint")
+        for item in self.exec_observations:
+            expected = _binding_status(
+                tasks_by_id[item.task_vertex_id].identity_status,
+                processes_by_id[item.process_vertex_id].identity_status,
+            )
+            if item.endpoint_binding_status is not expected:
+                raise PilotTaskProcessProjectionError(
+                    "exec binding disagrees with endpoint identities"
+                )
         if (
             not isinstance(self.strong_process_candidates, tuple)
             or len(self.strong_process_candidates)
@@ -343,40 +461,56 @@ class PilotTaskProcessProjection:
             or not set(self.strong_process_candidates).issubset(process_set)
         ):
             raise PilotTaskProcessProjectionError("candidate process is unknown")
-        confirmed_processes = {
+        strong_processes = {
             item.process_vertex_id for item in self.process_vertices
-            if item.disposition is ProjectionDisposition.CONFIRMED
+            if item.identity_status is not ProjectionIdentityStatus.BIRTH_NOT_OBSERVED
         }
-        if not set(self.strong_process_candidates).issubset(confirmed_processes):
+        if not set(self.strong_process_candidates).issubset(strong_processes):
             raise PilotTaskProcessProjectionError("candidate process is provisional")
 
 
-def _task_basis(task, process) -> ProjectionIdentityBasis:
+def _task_identity_status(task, process) -> ProjectionIdentityStatus:
     if (
         process is not None
         and task.classification is TaskClassification.PROCESS_LEADER
         and process.identity_kind is ProcessIdentityKind.VERIFIED_ANCHOR
     ):
-        return ProjectionIdentityBasis.VERIFIED_START
+        return ProjectionIdentityStatus.VERIFIED_START
     if task.birth_sequence is not None:
-        return ProjectionIdentityBasis.FORK_BIRTH
-    return ProjectionIdentityBasis.OBSERVED_SPAN
+        return ProjectionIdentityStatus.OBSERVED_BIRTH
+    return ProjectionIdentityStatus.BIRTH_NOT_OBSERVED
 
 
-def _basis_disposition(basis: ProjectionIdentityBasis) -> ProjectionDisposition:
+def _binding_status(*statuses: ProjectionIdentityStatus) -> ProjectionEndpointBindingStatus:
     return (
-        ProjectionDisposition.PROVISIONAL
-        if basis is ProjectionIdentityBasis.OBSERVED_SPAN
-        else ProjectionDisposition.CONFIRMED
+        ProjectionEndpointBindingStatus.PROVISIONAL
+        if ProjectionIdentityStatus.BIRTH_NOT_OBSERVED in statuses
+        else ProjectionEndpointBindingStatus.CONFIRMED
     )
 
 
-def _task_vertex_id(task, basis: ProjectionIdentityBasis, process, boot_id: str) -> str:
-    if basis is ProjectionIdentityBasis.VERIFIED_START:
+def _classification_for_roles(
+    roles: tuple[ProcessScopeRole, ...],
+) -> ProjectionScopeClassificationStatus:
+    has_unclassified = ProcessScopeRole.UNRESOLVED_JOB_DESCENDANT in roles
+    has_verified = any(
+        role is not ProcessScopeRole.UNRESOLVED_JOB_DESCENDANT for role in roles
+    )
+    if has_unclassified and has_verified:
+        return ProjectionScopeClassificationStatus.MIXED
+    if has_unclassified:
+        return ProjectionScopeClassificationStatus.UNCLASSIFIED
+    return ProjectionScopeClassificationStatus.VERIFIED
+
+
+def _task_vertex_id(
+    task, identity_status: ProjectionIdentityStatus, process, boot_id: str
+) -> str:
+    if identity_status is ProjectionIdentityStatus.VERIFIED_START:
         assert process is not None and process.canonical_identity is not None
         start = process.canonical_identity.rsplit(":start:", 1)[1]
         return f"linux-task:{boot_id}:{task.pid}:start:{start}"
-    if basis is ProjectionIdentityBasis.FORK_BIRTH:
+    if identity_status is ProjectionIdentityStatus.OBSERVED_BIRTH:
         return f"linux-task:{boot_id}:{task.pid}:fork:{task.birth_sequence}"
     return (
         f"observed-linux-task:{boot_id}:{task.pid}:"
@@ -409,19 +543,19 @@ def project_pilot_tasks_and_processes(
         )
         if task.process_id is not None and process is None:
             raise PilotTaskProcessProjectionError("task names an unknown thread group")
-        basis = _task_basis(task, process)
-        disposition = _basis_disposition(basis)
+        identity_status = _task_identity_status(task, process)
         reason = (
             "identity is bound to verified process start time"
-            if basis is ProjectionIdentityBasis.VERIFIED_START
+            if identity_status is ProjectionIdentityStatus.VERIFIED_START
             else "identity is bound to the observed fork birth sequence"
-            if basis is ProjectionIdentityBasis.FORK_BIRTH
-            else "identity is an observed PID/TGID span; PID reuse cannot be excluded"
+            if identity_status is ProjectionIdentityStatus.OBSERVED_BIRTH
+            else "birth was not observed; identity is limited to an observed PID/TGID span"
         )
         vertex = ProjectedTaskVertex(
-            _task_vertex_id(task, basis, process, ancestry.boot_id),
+            _task_vertex_id(task, identity_status, process, ancestry.boot_id),
             task.task_id, task.pid, task.tgid,
-            task.classification, basis, disposition, reason, task.first_sequence,
+            task.classification, identity_status,
+            _classification_for_roles(task.scope_roles), reason, task.first_sequence,
             task.last_sequence, task.scope_roles,
         )
         task_vertices.append(vertex)
@@ -431,17 +565,18 @@ def project_pilot_tasks_and_processes(
     process_vertex_by_source = {}
     for process in ancestry.processes:
         if process.identity_kind is ProcessIdentityKind.VERIFIED_ANCHOR:
-            basis = ProjectionIdentityBasis.VERIFIED_START
+            identity_status = ProjectionIdentityStatus.VERIFIED_START
             reason = "process identity is bound to independently verified start time"
         elif process.identity_kind is ProcessIdentityKind.FORK_BORN:
-            basis = ProjectionIdentityBasis.FORK_BIRTH
+            identity_status = ProjectionIdentityStatus.OBSERVED_BIRTH
             reason = "process identity is bound to fork birth and later leader observation"
         else:
-            basis = ProjectionIdentityBasis.OBSERVED_SPAN
-            reason = "process root was observed without a reuse-safe birth anchor"
+            identity_status = ProjectionIdentityStatus.BIRTH_NOT_OBSERVED
+            reason = "process root was observed but its birth was not observed"
         vertex = ProjectedProcessVertex(
-            process.process_id, process.process_id, process.tgid, basis,
-            _basis_disposition(basis), reason, process.scope_roles,
+            process.process_id, process.process_id, process.tgid, identity_status,
+            _classification_for_roles(process.scope_roles), reason,
+            process.scope_roles,
         )
         process_vertices.append(vertex)
         process_vertex_by_source[process.process_id] = vertex
@@ -455,24 +590,23 @@ def project_pilot_tasks_and_processes(
         )
         if process_vertex is None:
             memberships.append(ProjectedTaskProcessMembership(
-                task_vertex.task_vertex_id, None, ProjectionDisposition.UNRESOLVED,
+                task_vertex.task_vertex_id, None,
+                ProjectionObservationStatus.NOT_OBSERVED,
+                ProjectionEndpointBindingStatus.UNRESOLVED,
                 "task thread-group membership is not observed",
             ))
             continue
-        disposition = (
-            ProjectionDisposition.CONFIRMED
-            if task_vertex.disposition is ProjectionDisposition.CONFIRMED
-            and process_vertex.disposition is ProjectionDisposition.CONFIRMED
-            else ProjectionDisposition.PROVISIONAL
+        binding = _binding_status(
+            task_vertex.identity_status, process_vertex.identity_status
         )
         reason = (
-            "PID/TGID observation binds task to thread group"
-            if disposition is ProjectionDisposition.CONFIRMED
-            else "PID/TGID membership is observed but PID reuse cannot be excluded"
+            "PID/TGID membership is directly observed with strong endpoint identities"
+            if binding is ProjectionEndpointBindingStatus.CONFIRMED
+            else "PID/TGID membership is directly observed but an endpoint identity lacks a birth anchor"
         )
         memberships.append(ProjectedTaskProcessMembership(
             task_vertex.task_vertex_id, process_vertex.process_vertex_id,
-            disposition, reason,
+            ProjectionObservationStatus.DIRECTLY_OBSERVED, binding, reason,
         ))
 
     task_forks = []
@@ -485,18 +619,22 @@ def project_pilot_tasks_and_processes(
             task_vertex_by_source[parent.task_id] if parent is not None else None
         )
         if parent_vertex is None:
-            disposition = ProjectionDisposition.UNRESOLVED
-            reason = "fork parent task was not observed"
-        elif parent_vertex.disposition is ProjectionDisposition.PROVISIONAL:
-            disposition = ProjectionDisposition.PROVISIONAL
-            reason = "fork is observed but parent task identity is provisional"
+            binding = ProjectionEndpointBindingStatus.UNRESOLVED
+            reason = "fork event is directly observed but its parent endpoint is absent"
         else:
-            disposition = ProjectionDisposition.CONFIRMED
-            reason = "fork event binds the observed parent and child tasks"
+            binding = _binding_status(
+                parent_vertex.identity_status, child_vertex.identity_status
+            )
+            reason = (
+                "fork event is directly observed with strong endpoint identities"
+                if binding is ProjectionEndpointBindingStatus.CONFIRMED
+                else "fork event is directly observed but an endpoint identity lacks a birth anchor"
+            )
         task_forks.append(ProjectedTaskFork(
             child.birth_sequence, child.parent_pid, child.pid,
             parent_vertex.task_vertex_id if parent_vertex else None,
-            child_vertex.task_vertex_id, disposition, reason,
+            child_vertex.task_vertex_id,
+            ProjectionObservationStatus.DIRECTLY_OBSERVED, binding, reason,
         ))
 
     process_spawns = []
@@ -509,26 +647,24 @@ def project_pilot_tasks_and_processes(
         if leader.birth_sequence is None:
             raise PilotTaskProcessProjectionError("process parent lacks fork sequence")
         if parent_vertex is None:
-            disposition = ProjectionDisposition.UNRESOLVED
+            binding = ProjectionEndpointBindingStatus.UNRESOLVED
             reason = "parent process identity is absent"
             parent_tgid = None
         else:
             parent_tgid = parent_vertex.tgid
-            disposition = (
-                ProjectionDisposition.CONFIRMED
-                if parent_vertex.disposition is ProjectionDisposition.CONFIRMED
-                and child_vertex.disposition is ProjectionDisposition.CONFIRMED
-                else ProjectionDisposition.PROVISIONAL
+            binding = _binding_status(
+                parent_vertex.identity_status, child_vertex.identity_status
             )
             reason = (
-                "fork plus leader observation establishes process spawn"
-                if disposition is ProjectionDisposition.CONFIRMED
-                else "process spawn is observed but one endpoint identity is provisional"
+                "process spawn is derived from fork plus leader observation with strong endpoints"
+                if binding is ProjectionEndpointBindingStatus.CONFIRMED
+                else "process spawn is derived but an endpoint identity lacks a birth anchor"
             )
         process_spawns.append(ProjectedProcessSpawn(
             leader.birth_sequence, parent_tgid, process.tgid,
             parent_vertex.process_vertex_id if parent_vertex else None,
-            child_vertex.process_vertex_id, disposition, reason,
+            child_vertex.process_vertex_id, ProjectionObservationStatus.DERIVED,
+            binding, reason,
         ))
 
     execs = []
@@ -541,17 +677,15 @@ def project_pilot_tasks_and_processes(
             task_vertex = task_vertex_by_pid.get(execution.calling_task_pid)
             if task_vertex is None:
                 raise PilotTaskProcessProjectionError("exec calling task is absent")
-            disposition = (
-                ProjectionDisposition.CONFIRMED
-                if task_vertex.disposition is ProjectionDisposition.CONFIRMED
-                else ProjectionDisposition.PROVISIONAL
+            binding = _binding_status(
+                task_vertex.identity_status, process_vertex.identity_status
             )
             execs.append(ProjectedTaskExecObservation(
                 execution.source_sequence, execution.calling_task_pid,
                 execution.resulting_pid, task_vertex.task_vertex_id,
                 process_vertex.process_vertex_id, execution.observed_filename,
                 execution.filename_truncated, execution.executable_path,
-                disposition, None,
+                ProjectionObservationStatus.DIRECTLY_OBSERVED, binding, None,
                 ExecutableVertexDisposition.NOT_PROJECTED_INSUFFICIENT_IDENTITY,
                 "an observed path is not stable executable content identity",
                 execution.scope_role,

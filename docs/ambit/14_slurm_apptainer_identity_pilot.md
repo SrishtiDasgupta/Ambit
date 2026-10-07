@@ -1098,7 +1098,7 @@ live root-owned job-cgroup directory independently and requires its inode-based
 cgroup identity to equal the collector's kernel-derived target identity.
 
 This correction was specified in tests before implementation. The complete local
-suite reports 1,323 passes and 30 expected platform-dependent skips. A fresh run ID
+suite at that checkpoint reported 1,323 passes and 30 expected platform-dependent skips. A fresh run ID
 must validate the corrected scope on White Lion. Success requires direct process
 events from both cgroup branches, including the Apptainer and worker execution path;
 otherwise the scientific identity pilot remains open.
@@ -1589,9 +1589,32 @@ this first pilot.
     64 Linux tasks become task vertices, including 47 non-leader threads; all 17
     thread groups become process vertices. Identity strength remains explicit. The
     report accounts for 64 memberships, 55 task forks, 14 process spawns, and nine
-    exec observations. It marks eight task and two process identities provisional,
-    and does not infer executable or container vertices from command paths. This is
-    the first iteration, not a frozen final graph model.
+    exec observations. It records eight task and two process identities whose births
+    were not observed, and does not infer executable or container vertices from
+    command paths. This is the first iteration, not a frozen final graph model.
+31. **Completed locally, tests first:** correct the projection's overloaded certainty
+    label. Projection v0.2 records entity birth status, observation status,
+    endpoint-binding status, and scope-classification status independently. A fork or
+    membership remains directly observed when an endpoint lacks a birth anchor;
+    process spawn remains explicitly derived. The two root-owned `slurmstepd` thread
+    groups in run `008` remain unclassified because names and UIDs do not prove actor
+    ownership. A later pilot must snapshot the verified gates' parent chains to bind
+    those pre-existing identities using start time, cgroup, status, and executable
+    evidence.
+32. **Completed locally, tests first:** add bounded pre-existing parent identity
+    capture to the batch-gate and step-gate verification paths. The observer takes
+    exactly one immediate parent hop, requires that parent to stay inside the exact
+    verified Slurm job root, and detects PID reuse by comparing complete parsed
+    PID/PPID/start-time identities before and after the observation. It preserves
+    raw status, stat-before, cgroup, executable-link target, and stat-after files.
+    Successful job and step verification records and manifests are now v0.2 and bind
+    all five parent files. Reload reconstructs the typed parent identity from the raw
+    evidence. No path, UID, or process name is interpreted as a Slurm actor label.
+    Rejected verification attempts do not become graph identity evidence. The
+    existing run `008` remains valid v0.1 evidence and is not retroactively upgraded.
+    Next, run a fresh White Lion pilot and extend ancestry/projection so a captured
+    parent becomes a vertex only when the new evidence verifies cleanly. The local
+    AMBIT suite at this checkpoint reports 1,378 passes and 30 expected skips.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site
 service integration is chosen only after the identity and lifecycle requirements are

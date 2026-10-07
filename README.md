@@ -163,10 +163,18 @@ Implemented and tested:
   and atomically publishes both artifacts with a digest-binding manifest. A first
   auditable task/process projection now retains all 64 Linux tasks and all 17 thread
   groups rather than discarding the 47 non-leader threads. It keeps task forks,
-  process spawns, membership, and exec observations separate, labels weak observed
-  spans provisional, and still creates no executable or container vertex from a path.
-  The next milestone is review and iteration of this projection before it enters the
-  general job graph.
+  process spawns, membership, and exec observations separate. Projection v0.2 no
+  longer conflates a directly observed relationship with the identity strength of
+  its endpoints: entity birth status, event observation status, endpoint binding,
+  and scope classification are recorded separately. It still creates no executable
+  or container vertex from a path. The next evidence increment is now implemented
+  locally: for each successfully verified batch or step gate, the harness captures
+  exactly one stable immediate parent process inside the same verified Slurm job
+  cgroup. Parent status, stat-before, cgroup, executable-link target, and stat-after
+  are separate immutable files bound by v0.2 verification manifests. This closes
+  the collection gap for processes that were already alive when eBPF attachment
+  began without guessing from `slurmstepd` names. The parent records are not yet
+  projected as vertices; that is the next test-first normalization increment.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged
   artifacts. A pure preflight evaluator and read-only Linux observer verify root,

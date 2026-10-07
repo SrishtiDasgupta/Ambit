@@ -143,16 +143,24 @@ class FakeSystem:
         return PilotHarnessCommandResult(0, payload, b"")
 
     def read_process_uids(self, pid):
-        return f"Uid:\t{UID}\t{UID}\t{UID}\t{UID}\n".encode()
+        if pid == STEP_PID:
+            return f"Uid:\t{UID}\t{UID}\t{UID}\t{UID}\n".encode()
+        return b"Uid:\t0\t0\t0\t0\n"
 
     def read_process_stat(self, pid):
-        return (f"{pid} (gate) S" + " 0" * 18 + f" {STEP_START} 0\n").encode()
+        parent = STEP_PID - 34 if pid == STEP_PID else 777
+        start = STEP_START if pid == STEP_PID else STEP_START - 34
+        return (f"{pid} (gate) S {parent}" + " 0" * 17 + f" {start} 0\n").encode()
 
     def read_process_cgroup(self, pid):
-        return f"0::{STEP_CGROUP}\n".encode()
+        path = STEP_CGROUP if pid == STEP_PID else f"/system.slice/slurmstepd.scope/job_{JOB}/step_0"
+        return f"0::{path}\n".encode()
 
     def read_cgroup_id(self, path):
-        return 40_101
+        return 40_101 if path == STEP_CGROUP else 40_067
+
+    def read_process_executable(self, pid):
+        return b"/usr/sbin/slurmstepd"
 
 
 def capture(

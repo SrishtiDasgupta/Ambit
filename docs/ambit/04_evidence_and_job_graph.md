@@ -215,6 +215,22 @@ callers cannot supply PIDs, cgroup IDs, start times, or digests. It publishes
 still identity reconstruction and inspection. It does not yet change the general
 job graph or create container or authority claims.
 
+New verification evidence also captures one immediate parent of each successfully
+verified batch and step gate. This is a bounded identity observation, not a general
+host-process crawl. The harness requires the parent to remain stable across two
+`/proc/<pid>/stat` reads and to remain inside the exact verified
+`job_<job-id>` cgroup root. It preserves the parent's four UID values, unified cgroup
+path and inode identity, and raw `/proc/<pid>/exe` link target. The executable target
+is evidence, not an actor label: a path ending in `slurmstepd` does not by itself
+prove scheduler ownership.
+
+The v0.2 job and step verification manifests bind five new raw files:
+`parent-status.txt`, `parent-stat-before.txt`, `parent-cgroup.txt`,
+`parent-executable-target.bin`, and `parent-stat-after.txt`. The corresponding typed
+parent record is rebuilt from those files when verification evidence is reloaded.
+No second parent hop is taken, so the evidence boundary cannot drift into host-wide
+`slurmd`, systemd, or unrelated ancestry.
+
 ### Task/process projection report
 
 The first projection stage is deliberately separate from the final job graph. It
@@ -239,14 +255,24 @@ double counting: the task is one kernel execution context, while the process ver
 is the thread group. Non-leader threads remain task vertices and are never promoted
 to processes, actors, agents, or independent authority principals.
 
-Identity evidence has three explicit strengths:
+Entity identity has three explicit statuses:
 
 - `verified-start`: independently verified PID and process-start time;
-- `fork-birth`: observed fork sequence followed by sufficient task/group evidence;
-- `observed-span`: PID/TGID seen during an event span without a reuse-safe birth.
+- `observed-birth`: observed fork sequence followed by sufficient task/group evidence;
+- `birth-not-observed`: PID/TGID seen during an event span, but its birth was not
+  observed.
 
-The first two are confirmed within the trace. An observed span is provisional. The
-report accounts for every task, process, membership, task fork, derived process
+Relationship evidence is deliberately separate. `observation_status` says whether a
+relationship was directly observed, derived, or not observed.
+`endpoint_binding_status` says whether the identities at its ends are confirmed,
+provisional, or unresolved. Consequently, a fork can be directly observed even when
+its already-running parent lacks a birth anchor. Scope classification is separate
+again: an entity seen only in verified batch or workload cgroups is `verified`, an
+entity seen only in another job descendant remains `unclassified`, and an entity
+observed in both is `mixed`. Names, UIDs, and command paths do not upgrade that
+classification.
+
+The report accounts for every task, process, membership, task fork, derived process
 spawn, and exec observation. A fork creates a task relationship first; a separate
 process-spawn relationship is derived only after the child is observed as a process
 leader. Exec remains an observation of the calling task and does not create a new
@@ -254,19 +280,31 @@ process. An executable pathname remains bytes plus an optional canonical absolut
 path; without file identity or content evidence, it does not create an executable
 vertex.
 
-Applied to run `008`, projection v0.1 reports:
+Applied to run `008`, projection v0.2 reports:
 
-- 64 task vertices: 56 confirmed and eight provisional;
-- 17 process vertices: 15 confirmed and two provisional;
-- 64 memberships: 49 confirmed and 15 provisional;
-- 55 task-fork relationships: 47 confirmed and eight provisional;
-- 14 process-spawn relationships: 13 confirmed and one provisional; and
-- nine retained exec observations, with zero executable vertices inferred from path.
+- 64 task vertices: 56 with verified or observed births and eight whose births were
+  not observed;
+- 17 process vertices: 15 with verified or observed births and two whose births were
+  not observed;
+- scope classification independent of identity: 48 verified, 15 unclassified, and
+  one mixed task vertex; 14 verified, two unclassified, and one mixed process vertex;
+- 64 directly observed memberships: 49 with confirmed endpoint bindings and 15 with
+  provisional endpoint bindings;
+- 55 directly observed task forks: 47 with confirmed endpoint bindings and eight
+  with provisional endpoint bindings;
+- 14 derived process-spawn relationships: 13 with confirmed endpoint bindings and
+  one with a provisional endpoint binding; and
+- nine directly observed execs, with zero executable vertices inferred from path.
 
 These counts are different views of the same evidence and must never be added into a
 single scalar. Later authority aggregation will retain task attribution and compute
 process/job resource authority by set union, preventing shared resources from being
 counted once per thread.
+
+Run `008` predates parent capture, so its two birth-not-observed process roots remain
+correctly unresolved. A fresh pilot is required before the new parent evidence can
+upgrade or add graph identities. The projection must not synthesize those vertices
+merely because the capture code now exists.
 
 ```mermaid
 flowchart TB

@@ -32,9 +32,13 @@ UID = 39_200_065
 NODE = "white-lion-node3"
 OTHER_NODE = "white-lion-node4"
 PID = 17_001
+PARENT_PID = 16_947
+PARENT_START_TICKS = 987_600
 START_TICKS = 987_654
 CGROUP_PATH = "/system.slice/slurmstepd.scope/job_14130/step_batch/user/task_0"
 CGROUP_ID = 20_273
+PARENT_CGROUP_PATH = "/system.slice/slurmstepd.scope/job_14130/step_batch"
+PARENT_CGROUP_ID = 20_247
 SCONTROL = Path("/usr/bin/scontrol")
 
 
@@ -110,21 +114,34 @@ class FakeSystem:
 
     def read_process_uids(self, pid: int) -> bytes:
         self.process_reads.append(pid)
-        return self.uid_line
+        return self.uid_line if pid == PID else b"Uid:\t0\t0\t0\t0\n"
 
     def read_process_stat(self, pid: int) -> bytes:
         self.process_reads.append(pid)
-        prefix = f"{pid} (ambit-pilot-gate) S"
-        fields_4_through_21 = " 0" * 18
-        return f"{prefix}{fields_4_through_21} {self.start_ticks} 0\n".encode()
+        parent = PARENT_PID if pid == PID else 777
+        start = self.start_ticks if pid == PID else PARENT_START_TICKS
+        prefix = f"{pid} (ambit-pilot-gate) S {parent}"
+        fields_5_through_21 = " 0" * 17
+        return f"{prefix}{fields_5_through_21} {start} 0\n".encode()
 
     def read_process_cgroup(self, pid: int) -> bytes:
         self.process_reads.append(pid)
-        return self.cgroup_line
+        return (
+            self.cgroup_line
+            if pid == PID
+            else f"0::{PARENT_CGROUP_PATH}\n".encode()
+        )
 
     def read_cgroup_id(self, cgroup_path: str) -> int:
-        assert cgroup_path == CGROUP_PATH
-        return self.cgroup_id
+        if cgroup_path == CGROUP_PATH:
+            return self.cgroup_id
+        assert cgroup_path == PARENT_CGROUP_PATH
+        return PARENT_CGROUP_ID
+
+    def read_process_executable(self, pid: int) -> bytes:
+        self.process_reads.append(pid)
+        assert pid == PARENT_PID
+        return b"/usr/sbin/slurmstepd"
 
 
 def collect(system: FakeSystem):
@@ -146,7 +163,7 @@ def test_allocated_node_uses_fixed_slurm_command_and_proc_identity() -> None:
     assert system.commands == [
         (("/usr/bin/scontrol", "--json", "show", "job", str(JOB_ID)), 10)
     ]
-    assert len(system.process_reads) == 4
+    assert len(system.process_reads) == 9
     assert capture.command_argv == system.commands[0][0]
     assert capture.command_stdout == payload()
     assert capture.command_stderr == b""
@@ -157,6 +174,12 @@ def test_allocated_node_uses_fixed_slurm_command_and_proc_identity() -> None:
     assert capture.result.disposition is PilotHarnessJobDisposition.JOB_VERIFIED
     assert capture.process is not None
     assert capture.process.user_ids == (UID, UID, UID, UID)
+    assert capture.parent_identity is not None
+    assert capture.parent_identity.observation.parent_pid == PARENT_PID
+    assert capture.parent_identity.observation.parent_start_ticks == PARENT_START_TICKS
+    assert capture.parent_identity.observation.parent_user_ids == (0, 0, 0, 0)
+    assert capture.parent_identity.observation.parent_cgroup_path == PARENT_CGROUP_PATH
+    assert capture.parent_identity.observation.parent_executable_target == b"/usr/sbin/slurmstepd"
 
 
 def test_non_allocated_node_confirms_scheduler_but_never_reads_remote_proc() -> None:
@@ -170,6 +193,7 @@ def test_non_allocated_node_confirms_scheduler_but_never_reads_remote_proc() -> 
     assert capture.process_stat_before is None
     assert capture.process_cgroup is None
     assert capture.process_stat_after is None
+    assert capture.parent_identity is None
     assert capture.result.disposition is PilotHarnessJobDisposition.NOT_ALLOCATED
 
 
@@ -218,8 +242,9 @@ def test_pid_reuse_between_proc_reads_is_rejected() -> None:
 
     def changing_stat(pid: int) -> bytes:
         nonlocal calls
-        calls += 1
-        system.start_ticks = START_TICKS if calls == 1 else START_TICKS + 1
+        if pid == PID:
+            calls += 1
+            system.start_ticks = START_TICKS if calls == 1 else START_TICKS + 1
         return FakeSystem.read_process_stat(system, pid)
 
     system.read_process_stat = changing_stat  # type: ignore[method-assign]

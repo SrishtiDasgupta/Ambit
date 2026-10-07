@@ -83,14 +83,17 @@ def _json_payload(payload: bytes, path: Path) -> Mapping[str, Any]:
 
 def _verify_manifest(
     directory: Path, manifest_name: str, expected_digest: str,
-    *, expected_schema: str, required: tuple[str, ...], run_id: str,
+    *, expected_schema: str | tuple[str, ...], required: tuple[str, ...], run_id: str,
 ) -> tuple[Mapping[str, Any], Mapping[str, bytes]]:
     path = directory / manifest_name
     manifest_payload = _read(path)
     if hashlib.sha256(manifest_payload).hexdigest() != expected_digest:
         raise PilotProcessScopeLoaderError(f"manifest digest mismatch: {path}")
     value = _json_payload(manifest_payload, path)
-    if value.get("schema_version") != expected_schema or value.get("run_id") != run_id:
+    accepted_schemas = (
+        (expected_schema,) if isinstance(expected_schema, str) else expected_schema
+    )
+    if value.get("schema_version") not in accepted_schemas or value.get("run_id") != run_id:
         raise PilotProcessScopeLoaderError(f"manifest identity mismatch: {path}")
     files = value.get("files")
     if not isinstance(files, list):
@@ -145,11 +148,17 @@ def load_verified_pilot_process_evidence(
     terminal_dir = root / "collector-terminal"
     _, job_members = _verify_manifest(job_dir, "job-verification-manifest.json",
         outcome.job_verification_sha256,
-        expected_schema="ambit.pilot-harness-job-verification-manifest/v0.1",
+        expected_schema=(
+            "ambit.pilot-harness-job-verification-manifest/v0.1",
+            "ambit.pilot-harness-job-verification-manifest/v0.2",
+        ),
         required=("job-verification.json",), run_id=outcome.run_id)
     _, step_members = _verify_manifest(step_dir, "step-verification-manifest.json",
         outcome.step_verification_sha256,
-        expected_schema="ambit.pilot-harness-step-verification-manifest/v0.1",
+        expected_schema=(
+            "ambit.pilot-harness-step-verification-manifest/v0.1",
+            "ambit.pilot-harness-step-verification-manifest/v0.2",
+        ),
         required=("step-verification.json",), run_id=outcome.run_id)
     _, terminal_members = _verify_manifest(
         terminal_dir, "manifest.json", outcome.collector_terminal_sha256,

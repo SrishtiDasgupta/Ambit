@@ -11,7 +11,7 @@ from pathlib import Path
 from ..pilot_process_scope_normalizer import ProcessScopeRole
 from ..pilot_task_ancestry_normalizer import TaskClassification
 from ..pilot_task_process_projection import (
-    PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V01,
+    PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02,
     ExecutableVertexDisposition,
     PilotTaskProcessProjection,
     ProjectedProcessSpawn,
@@ -20,8 +20,10 @@ from ..pilot_task_process_projection import (
     ProjectedTaskFork,
     ProjectedTaskProcessMembership,
     ProjectedTaskVertex,
-    ProjectionDisposition,
-    ProjectionIdentityBasis,
+    ProjectionScopeClassificationStatus,
+    ProjectionEndpointBindingStatus,
+    ProjectionIdentityStatus,
+    ProjectionObservationStatus,
 )
 
 
@@ -39,36 +41,44 @@ def _data(value: PilotTaskProcessProjection) -> dict[str, object]:
         "task_vertices": [{
             "task_vertex_id": x.task_vertex_id, "source_task_id": x.source_task_id,
             "pid": x.pid, "tgid": x.tgid, "classification": x.classification.value,
-            "identity_basis": x.identity_basis.value,
-            "disposition": x.disposition.value, "reason": x.reason,
+            "identity_status": x.identity_status.value,
+            "scope_classification_status": x.scope_classification_status.value,
+            "reason": x.reason,
             "first_sequence": x.first_sequence, "last_sequence": x.last_sequence,
             "scope_roles": [r.value for r in x.scope_roles],
         } for x in value.task_vertices],
         "process_vertices": [{
             "process_vertex_id": x.process_vertex_id,
             "source_process_id": x.source_process_id, "tgid": x.tgid,
-            "identity_basis": x.identity_basis.value,
-            "disposition": x.disposition.value, "reason": x.reason,
+            "identity_status": x.identity_status.value,
+            "scope_classification_status": x.scope_classification_status.value,
+            "reason": x.reason,
             "scope_roles": [r.value for r in x.scope_roles],
         } for x in value.process_vertices],
         "memberships": [{
             "task_vertex_id": x.task_vertex_id,
             "process_vertex_id": x.process_vertex_id,
-            "disposition": x.disposition.value, "reason": x.reason,
+            "observation_status": x.observation_status.value,
+            "endpoint_binding_status": x.endpoint_binding_status.value,
+            "reason": x.reason,
         } for x in value.memberships],
         "task_forks": [{
             "source_sequence": x.source_sequence, "parent_pid": x.parent_pid,
             "child_pid": x.child_pid,
             "parent_task_vertex_id": x.parent_task_vertex_id,
             "child_task_vertex_id": x.child_task_vertex_id,
-            "disposition": x.disposition.value, "reason": x.reason,
+            "observation_status": x.observation_status.value,
+            "endpoint_binding_status": x.endpoint_binding_status.value,
+            "reason": x.reason,
         } for x in value.task_forks],
         "process_spawns": [{
             "source_sequence": x.source_sequence, "parent_tgid": x.parent_tgid,
             "child_tgid": x.child_tgid,
             "parent_process_vertex_id": x.parent_process_vertex_id,
             "child_process_vertex_id": x.child_process_vertex_id,
-            "disposition": x.disposition.value, "reason": x.reason,
+            "observation_status": x.observation_status.value,
+            "endpoint_binding_status": x.endpoint_binding_status.value,
+            "reason": x.reason,
         } for x in value.process_spawns],
         "exec_observations": [{
             "source_sequence": x.source_sequence,
@@ -79,7 +89,8 @@ def _data(value: PilotTaskProcessProjection) -> dict[str, object]:
             "observed_filename_base64": base64.b64encode(x.observed_filename).decode("ascii"),
             "filename_truncated": x.filename_truncated,
             "executable_path": x.executable_path,
-            "disposition": x.disposition.value,
+            "observation_status": x.observation_status.value,
+            "endpoint_binding_status": x.endpoint_binding_status.value,
             "executable_vertex_id": x.executable_vertex_id,
             "executable_vertex_disposition": x.executable_vertex_disposition.value,
             "reason": x.reason, "scope_role": x.scope_role.value,
@@ -109,64 +120,77 @@ def decode_pilot_task_process_projection(payload: bytes) -> PilotTaskProcessProj
             "task_vertices", "process_vertices", "memberships", "task_forks",
             "process_spawns", "exec_observations", "strong_process_candidates",
         })
-        if d["schema_version"] != PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V01:
+        if d["schema_version"] != PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02:
             raise ValueError("schema")
         tasks = tuple(ProjectedTaskVertex(
             x["task_vertex_id"], x["source_task_id"], x["pid"], x["tgid"],
             TaskClassification(x["classification"]),
-            ProjectionIdentityBasis(x["identity_basis"]),
-            ProjectionDisposition(x["disposition"]), x["reason"],
+            ProjectionIdentityStatus(x["identity_status"]),
+            ProjectionScopeClassificationStatus(x["scope_classification_status"]),
+            x["reason"],
             x["first_sequence"], x["last_sequence"],
             tuple(ProcessScopeRole(r) for r in x["scope_roles"]),
         ) for raw in d["task_vertices"] for x in [_exact(raw, {
             "task_vertex_id", "source_task_id", "pid", "tgid", "classification",
-            "identity_basis", "disposition", "reason", "first_sequence",
+            "identity_status", "scope_classification_status", "reason", "first_sequence",
             "last_sequence", "scope_roles",
         })])
         processes = tuple(ProjectedProcessVertex(
             x["process_vertex_id"], x["source_process_id"], x["tgid"],
-            ProjectionIdentityBasis(x["identity_basis"]),
-            ProjectionDisposition(x["disposition"]), x["reason"],
+            ProjectionIdentityStatus(x["identity_status"]),
+            ProjectionScopeClassificationStatus(x["scope_classification_status"]),
+            x["reason"],
             tuple(ProcessScopeRole(r) for r in x["scope_roles"]),
         ) for raw in d["process_vertices"] for x in [_exact(raw, {
-            "process_vertex_id", "source_process_id", "tgid", "identity_basis",
-            "disposition", "reason", "scope_roles",
+            "process_vertex_id", "source_process_id", "tgid", "identity_status",
+            "scope_classification_status", "reason", "scope_roles",
         })])
         memberships = tuple(ProjectedTaskProcessMembership(
             x["task_vertex_id"], x["process_vertex_id"],
-            ProjectionDisposition(x["disposition"]), x["reason"],
+            ProjectionObservationStatus(x["observation_status"]),
+            ProjectionEndpointBindingStatus(x["endpoint_binding_status"]),
+            x["reason"],
         ) for raw in d["memberships"] for x in [_exact(raw, {
-            "task_vertex_id", "process_vertex_id", "disposition", "reason",
+            "task_vertex_id", "process_vertex_id", "observation_status",
+            "endpoint_binding_status", "reason",
         })])
         forks = tuple(ProjectedTaskFork(
             x["source_sequence"], x["parent_pid"], x["child_pid"],
             x["parent_task_vertex_id"], x["child_task_vertex_id"],
-            ProjectionDisposition(x["disposition"]), x["reason"],
+            ProjectionObservationStatus(x["observation_status"]),
+            ProjectionEndpointBindingStatus(x["endpoint_binding_status"]),
+            x["reason"],
         ) for raw in d["task_forks"] for x in [_exact(raw, {
             "source_sequence", "parent_pid", "child_pid", "parent_task_vertex_id",
-            "child_task_vertex_id", "disposition", "reason",
+            "child_task_vertex_id", "observation_status",
+            "endpoint_binding_status", "reason",
         })])
         spawns = tuple(ProjectedProcessSpawn(
             x["source_sequence"], x["parent_tgid"], x["child_tgid"],
             x["parent_process_vertex_id"], x["child_process_vertex_id"],
-            ProjectionDisposition(x["disposition"]), x["reason"],
+            ProjectionObservationStatus(x["observation_status"]),
+            ProjectionEndpointBindingStatus(x["endpoint_binding_status"]),
+            x["reason"],
         ) for raw in d["process_spawns"] for x in [_exact(raw, {
             "source_sequence", "parent_tgid", "child_tgid",
             "parent_process_vertex_id", "child_process_vertex_id",
-            "disposition", "reason",
+            "observation_status", "endpoint_binding_status", "reason",
         })])
         execs = tuple(ProjectedTaskExecObservation(
             x["source_sequence"], x["calling_task_pid"], x["resulting_pid"],
             x["task_vertex_id"], x["process_vertex_id"],
             base64.b64decode(x["observed_filename_base64"], validate=True),
             x["filename_truncated"], x["executable_path"],
-            ProjectionDisposition(x["disposition"]), x["executable_vertex_id"],
+            ProjectionObservationStatus(x["observation_status"]),
+            ProjectionEndpointBindingStatus(x["endpoint_binding_status"]),
+            x["executable_vertex_id"],
             ExecutableVertexDisposition(x["executable_vertex_disposition"]),
             x["reason"], ProcessScopeRole(x["scope_role"]),
         ) for raw in d["exec_observations"] for x in [_exact(raw, {
             "source_sequence", "calling_task_pid", "resulting_pid", "task_vertex_id",
             "process_vertex_id", "observed_filename_base64", "filename_truncated",
-            "executable_path", "disposition", "executable_vertex_id",
+            "executable_path", "observation_status", "endpoint_binding_status",
+            "executable_vertex_id",
             "executable_vertex_disposition", "reason", "scope_role",
         })])
         value = PilotTaskProcessProjection(

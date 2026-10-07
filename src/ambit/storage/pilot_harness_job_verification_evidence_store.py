@@ -32,6 +32,12 @@ from ..pilot_harness_job_verification_linux import (
     _start_ticks,
     _uids,
 )
+from ..pilot_parent_identity_linux import (
+    PilotParentIdentityCapture,
+    PilotParentIdentityLinuxError,
+    PilotParentProcessObservation,
+    validate_parent_identity_capture,
+)
 from ..schemas.pilot_barrier import PilotBarrierRecord
 from .json_pilot_barrier import (
     PilotBarrierDecodeError,
@@ -46,6 +52,12 @@ PILOT_HARNESS_JOB_VERIFICATION_SCHEMA_V01 = (
 PILOT_HARNESS_JOB_VERIFICATION_MANIFEST_SCHEMA_V01 = (
     "ambit.pilot-harness-job-verification-manifest/v0.1"
 )
+PILOT_HARNESS_JOB_VERIFICATION_SCHEMA_V02 = (
+    "ambit.pilot-harness-job-verification/v0.2"
+)
+PILOT_HARNESS_JOB_VERIFICATION_MANIFEST_SCHEMA_V02 = (
+    "ambit.pilot-harness-job-verification-manifest/v0.2"
+)
 _DIRECTORY = "job-verification"
 _READY = "job-ready.json"
 _STDOUT = "scontrol.stdout.json"
@@ -54,10 +66,22 @@ _STATUS = "process-status.txt"
 _STAT_BEFORE = "process-stat-before.txt"
 _CGROUP = "process-cgroup.txt"
 _STAT_AFTER = "process-stat-after.txt"
+_PARENT_STATUS = "parent-status.txt"
+_PARENT_STAT_BEFORE = "parent-stat-before.txt"
+_PARENT_CGROUP = "parent-cgroup.txt"
+_PARENT_EXECUTABLE = "parent-executable-target.bin"
+_PARENT_STAT_AFTER = "parent-stat-after.txt"
 _VERIFICATION = "job-verification.json"
 _MANIFEST = "job-verification-manifest.json"
 _COMMON = (_READY, _STDOUT, _STDERR)
 _PROCESS = (_STATUS, _STAT_BEFORE, _CGROUP, _STAT_AFTER)
+_PARENT = (
+    _PARENT_STATUS,
+    _PARENT_STAT_BEFORE,
+    _PARENT_CGROUP,
+    _PARENT_EXECUTABLE,
+    _PARENT_STAT_AFTER,
+)
 _MAX_JSON = 1_048_576
 _MAX_RAW = 16_777_216
 
@@ -83,6 +107,11 @@ class PilotHarnessJobVerificationEvidenceFiles:
     process_stat_before: Path | None
     process_cgroup: Path | None
     process_stat_after: Path | None
+    parent_status: Path | None
+    parent_stat_before: Path | None
+    parent_cgroup: Path | None
+    parent_executable_target: Path | None
+    parent_stat_after: Path | None
     verification: Path
     manifest: Path
 
@@ -95,6 +124,11 @@ class PilotHarnessJobVerificationEvidenceFiles:
                 self.process_stat_before,
                 self.process_cgroup,
                 self.process_stat_after,
+                self.parent_status,
+                self.parent_stat_before,
+                self.parent_cgroup,
+                self.parent_executable_target,
+                self.parent_stat_after,
             )
             if path is not None
         )
@@ -126,6 +160,11 @@ def _files(root: Path, *, process: bool) -> PilotHarnessJobVerificationEvidenceF
         process_stat_before=directory / _STAT_BEFORE if process else None,
         process_cgroup=directory / _CGROUP if process else None,
         process_stat_after=directory / _STAT_AFTER if process else None,
+        parent_status=directory / _PARENT_STATUS if process else None,
+        parent_stat_before=directory / _PARENT_STAT_BEFORE if process else None,
+        parent_cgroup=directory / _PARENT_CGROUP if process else None,
+        parent_executable_target=directory / _PARENT_EXECUTABLE if process else None,
+        parent_stat_after=directory / _PARENT_STAT_AFTER if process else None,
         verification=directory / _VERIFICATION,
         manifest=directory / _MANIFEST,
     )
@@ -176,6 +215,30 @@ def _result_data(value: PilotHarnessJobVerificationResult) -> dict[str, object]:
     }
 
 
+def _parent_observation_data(
+    parent: PilotParentProcessObservation | None,
+) -> object:
+    if parent is None:
+        return None
+    return {
+        "child_pid": parent.child_pid,
+        "child_start_ticks": parent.child_start_ticks,
+        "parent_cgroup_id": parent.parent_cgroup_id,
+        "parent_cgroup_path": parent.parent_cgroup_path,
+        "parent_executable_target_hex": parent.parent_executable_target.hex(),
+        "parent_parent_pid": parent.parent_parent_pid,
+        "parent_pid": parent.parent_pid,
+        "parent_start_ticks": parent.parent_start_ticks,
+        "parent_user_ids": list(parent.parent_user_ids),
+    }
+
+
+def _parent_data(value: PilotParentIdentityCapture | None) -> object:
+    return _parent_observation_data(
+        value.observation if value is not None else None
+    )
+
+
 def _verification_bytes(
     ready: PilotBarrierRecord,
     capture: PilotHarnessLinuxJobVerificationCapture,
@@ -187,10 +250,11 @@ def _verification_bytes(
             "local_node_name": capture.local_node_name,
             "nonce": ready.nonce,
             "process": _process_data(capture.process),
+            "parent_process": _parent_data(capture.parent_identity),
             "result": _result_data(capture.result),
             "run_id": ready.run_id,
             "scheduler": _scheduler_data(capture.scheduler),
-            "schema_version": PILOT_HARNESS_JOB_VERIFICATION_SCHEMA_V01,
+            "schema_version": PILOT_HARNESS_JOB_VERIFICATION_SCHEMA_V02,
         }
     )
 
@@ -211,6 +275,7 @@ def _verification(payload: bytes) -> tuple[
     tuple[str, ...],
     PilotHarnessJobSchedulerObservation,
     PilotHarnessJobProcessObservation | None,
+    PilotParentProcessObservation | None,
     PilotHarnessJobVerificationResult,
 ]:
     try:
@@ -223,6 +288,7 @@ def _verification(payload: bytes) -> tuple[
                 "local_node_name",
                 "nonce",
                 "process",
+                "parent_process",
                 "result",
                 "run_id",
                 "scheduler",
@@ -230,7 +296,7 @@ def _verification(payload: bytes) -> tuple[
             },
             "job verification",
         )
-        if item["schema_version"] != PILOT_HARNESS_JOB_VERIFICATION_SCHEMA_V01:
+        if item["schema_version"] != PILOT_HARNESS_JOB_VERIFICATION_SCHEMA_V02:
             raise ValueError("schema")
         argv = item["command_argv"]
         if not isinstance(argv, list):
@@ -262,6 +328,30 @@ def _verification(payload: bytes) -> tuple[
                 cgroup_path=process_value["cgroup_path"],
                 cgroup_id=process_value["cgroup_id"],
             )
+        parent_item = item["parent_process"]
+        parent = None
+        if parent_item is not None:
+            parent_value = _exact(
+                parent_item,
+                {
+                    "child_pid", "child_start_ticks", "parent_cgroup_id",
+                    "parent_cgroup_path", "parent_executable_target_hex",
+                    "parent_parent_pid", "parent_pid", "parent_start_ticks",
+                    "parent_user_ids",
+                },
+                "parent process",
+            )
+            parent = PilotParentProcessObservation(
+                parent_value["child_pid"],
+                parent_value["child_start_ticks"],
+                parent_value["parent_pid"],
+                parent_value["parent_parent_pid"],
+                parent_value["parent_start_ticks"],
+                tuple(parent_value["parent_user_ids"]),
+                parent_value["parent_cgroup_path"],
+                parent_value["parent_cgroup_id"],
+                bytes.fromhex(parent_value["parent_executable_target_hex"]),
+            )
         result_item = _exact(
             item["result"],
             {"allocated_node", "disposition", "failures", "job_id", "verified_job_uid"},
@@ -285,6 +375,7 @@ def _verification(payload: bytes) -> tuple[
             tuple(argv),
             scheduler,
             process,
+            parent,
             result,
         )
     except (KeyError, TypeError, ValueError) as exc:
@@ -306,6 +397,7 @@ def _verification_bytes_from_values(
     argv: tuple[str, ...],
     scheduler: PilotHarnessJobSchedulerObservation,
     process: PilotHarnessJobProcessObservation | None,
+    parent: PilotParentProcessObservation | None,
     result: PilotHarnessJobVerificationResult,
 ) -> bytes:
     return _canonical(
@@ -315,10 +407,11 @@ def _verification_bytes_from_values(
             "local_node_name": local_node,
             "nonce": nonce,
             "process": _process_data(process),
+            "parent_process": _parent_observation_data(parent),
             "result": _result_data(result),
             "run_id": run_id,
             "scheduler": _scheduler_data(scheduler),
-            "schema_version": PILOT_HARNESS_JOB_VERIFICATION_SCHEMA_V01,
+            "schema_version": PILOT_HARNESS_JOB_VERIFICATION_SCHEMA_V02,
         }
     )
 
@@ -460,14 +553,14 @@ def _validate_capture(
         capture.process_stat_after,
     )
     if capture.process is None:
-        if any(value is not None for value in raw_process):
+        if any(value is not None for value in raw_process) or capture.parent_identity is not None:
             raise PilotHarnessJobVerificationEvidenceStoreError(
                 "non-allocated capture contains process evidence"
             )
     else:
-        if any(value is None for value in raw_process):
+        if any(value is None for value in raw_process) or capture.parent_identity is None:
             raise PilotHarnessJobVerificationEvidenceStoreError(
-                "allocated capture lacks process evidence"
+                "allocated capture lacks process or parent evidence"
             )
         assert all(value is not None for value in raw_process)
         try:
@@ -487,6 +580,18 @@ def _validate_capture(
             raise PilotHarnessJobVerificationEvidenceStoreError(
                 "typed process observation disagrees with raw evidence"
             )
+        try:
+            validate_parent_identity_capture(
+                capture.parent_identity,
+                child_pid=ready.subject.pid,
+                child_stat=capture.process_stat_before,  # type: ignore[arg-type]
+                child_cgroup_path=rebuilt.cgroup_path,
+                job_id=ready.subject.job_id,
+            )
+        except PilotParentIdentityLinuxError as exc:
+            raise PilotHarnessJobVerificationEvidenceStoreError(
+                "raw parent evidence is invalid"
+            ) from exc
     reevaluated = evaluate_pilot_harness_job(
         ready=ready,
         scheduler=capture.scheduler,
@@ -518,12 +623,18 @@ def _payloads(
         assert capture.process_stat_before is not None
         assert capture.process_cgroup is not None
         assert capture.process_stat_after is not None
+        assert capture.parent_identity is not None
         payloads.update(
             {
                 _STATUS: capture.process_status,
                 _STAT_BEFORE: capture.process_stat_before,
                 _CGROUP: capture.process_cgroup,
                 _STAT_AFTER: capture.process_stat_after,
+                _PARENT_STATUS: capture.parent_identity.parent_status,
+                _PARENT_STAT_BEFORE: capture.parent_identity.parent_stat_before,
+                _PARENT_CGROUP: capture.parent_identity.parent_cgroup,
+                _PARENT_EXECUTABLE: capture.parent_identity.parent_executable_target,
+                _PARENT_STAT_AFTER: capture.parent_identity.parent_stat_after,
             }
         )
     return payloads
@@ -534,7 +645,12 @@ def _manifest(
     capture: PilotHarnessLinuxJobVerificationCapture,
     payloads: dict[str, bytes],
 ) -> bytes:
-    names = (*_COMMON, *(_PROCESS if capture.process is not None else ()), _VERIFICATION)
+    names = (
+        *_COMMON,
+        *(_PROCESS if capture.process is not None else ()),
+        *(_PARENT if capture.process is not None else ()),
+        _VERIFICATION,
+    )
     return _canonical(
         {
             "deployment_plan_sha256": pilot_harness_deployment_plan_sha256(plan),
@@ -550,7 +666,7 @@ def _manifest(
             "local_node_name": capture.local_node_name,
             "nonce": plan.nonce,
             "run_id": plan.run_id,
-            "schema_version": PILOT_HARNESS_JOB_VERIFICATION_MANIFEST_SCHEMA_V01,
+            "schema_version": PILOT_HARNESS_JOB_VERIFICATION_MANIFEST_SCHEMA_V02,
         }
     )
 
@@ -588,7 +704,12 @@ def materialize_pilot_harness_job_verification_evidence(
         ) from exc
     files = _files(root, process=capture.process is not None)
     payloads = _payloads(ready, capture)
-    names = (*_COMMON, *(_PROCESS if capture.process is not None else ()), _VERIFICATION)
+    names = (
+        *_COMMON,
+        *(_PROCESS if capture.process is not None else ()),
+        *(_PARENT if capture.process is not None else ()),
+        _VERIFICATION,
+    )
     for name in names:
         _publish(directory / name, payloads[name])
     _publish(files.manifest, _manifest(plan, capture, payloads))
@@ -620,7 +741,7 @@ def verify_pilot_harness_job_verification_evidence(
             "job-verification manifest is not canonical"
         )
     if (
-        manifest["schema_version"] != PILOT_HARNESS_JOB_VERIFICATION_MANIFEST_SCHEMA_V01
+        manifest["schema_version"] != PILOT_HARNESS_JOB_VERIFICATION_MANIFEST_SCHEMA_V02
         or manifest["deployment_plan_sha256"] != pilot_harness_deployment_plan_sha256(plan)
         or manifest["run_id"] != plan.run_id
         or manifest["nonce"] != plan.nonce
@@ -632,8 +753,13 @@ def verify_pilot_harness_job_verification_evidence(
     if not isinstance(entries, list):
         raise PilotHarnessJobVerificationEvidenceStoreError("manifest files are invalid")
     names = [entry.get("name") if isinstance(entry, Mapping) else None for entry in entries]
-    process_present = names == [*_COMMON, *_PROCESS, _VERIFICATION]
-    expected_names = [*_COMMON, *(_PROCESS if process_present else ()), _VERIFICATION]
+    process_present = names == [*_COMMON, *_PROCESS, *_PARENT, _VERIFICATION]
+    expected_names = [
+        *_COMMON,
+        *(_PROCESS if process_present else ()),
+        *(_PARENT if process_present else ()),
+        _VERIFICATION,
+    ]
     if names != expected_names:
         raise PilotHarnessJobVerificationEvidenceStoreError("manifest filenames are invalid")
     allowed_entries = set(expected_names) | {_MANIFEST}
@@ -681,11 +807,22 @@ def verify_pilot_harness_job_verification_evidence(
         argv,
         scheduler,
         process,
+        parent,
         result,
     ) = _verification(payloads[_VERIFICATION])
     if run_id != plan.run_id or nonce != plan.nonce:
         raise PilotHarnessJobVerificationEvidenceStoreError(
             "verification record does not match deployment plan"
+        )
+    parent_capture = None
+    if parent is not None:
+        parent_capture = PilotParentIdentityCapture(
+            parent,
+            payloads[_PARENT_STATUS],
+            payloads[_PARENT_STAT_BEFORE],
+            payloads[_PARENT_CGROUP],
+            payloads[_PARENT_EXECUTABLE],
+            payloads[_PARENT_STAT_AFTER],
         )
     capture = PilotHarnessLinuxJobVerificationCapture(
         local_node_name=local_node,
@@ -700,6 +837,7 @@ def verify_pilot_harness_job_verification_evidence(
         process_cgroup=payloads.get(_CGROUP),
         process_stat_after=payloads.get(_STAT_AFTER),
         result=result,
+        parent_identity=parent_capture,
     )
     _validate_capture(plan, expected_ready, capture)
     if manifest["disposition"] != result.disposition.value or manifest["local_node_name"] != local_node:
