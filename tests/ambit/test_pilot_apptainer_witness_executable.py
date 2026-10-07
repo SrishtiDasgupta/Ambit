@@ -167,11 +167,13 @@ def test_witness_publishes_only_rendezvous_then_executes_after_bound_release(
             "sif_sha256": SIF_SHA,
         }
         assert not marker.exists()
-        (root / "invocation-release.json").write_bytes(
+        release = root / "invocation-release.json"
+        release.write_bytes(
             release_payload(
                 invocation_identity="apptainer-invocation-sha256:" + "d" * 64
             )
         )
+        release.chmod(0o600)
         stdout, stderr = process.communicate(timeout=5)
     finally:
         if process.poll() is None:
@@ -202,10 +204,12 @@ def test_witness_rejects_release_for_another_invocation(
             invocation_identity="apptainer-invocation-sha256:" + "d" * 64
         ))
         payload["sif_sha256"] = "e" * 64
-        (root / "invocation-release.json").write_bytes(
+        release = root / "invocation-release.json"
+        release.write_bytes(
             json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
             + b"\n"
         )
+        release.chmod(0o600)
         _stdout, _stderr = process.communicate(timeout=5)
     finally:
         if process.poll() is None:
