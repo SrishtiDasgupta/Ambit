@@ -67,9 +67,19 @@ qualification model, canonical worker-argument hashing, a static in-SIF witness,
 strict reproducible witness build, and a new v0.2 SIF definition. The witness marker
 is rendezvous only; root-observed process, namespace, mount, cgroup, SIF, and command
 evidence establish the candidate identity. Its ready/release barrier also has a
-strict shared Python codec and atomic write-once store. Full lifecycle integration
-and White Lion execution remain next. The local AMBIT suite at this checkpoint reports 1,432 passes
-and 34 expected platform-dependent skips.
+strict shared Python codec and atomic write-once store. White Lion has built and
+tested the witness-bearing SIF and completed its contained handshake. The root
+harness now captures the verified gate while it is still paused, before workload
+release. A separate invocation coordinator freezes the exact SIF, witness, ordinal,
+and worker argument vector; verifies the ready record; scans the exact step cgroup;
+seals gate, witness, all peer processes, candidate, and qualification evidence; and
+publishes release only after a qualified package is durable. It deliberately does
+not alter the v0.1 lifecycle journal. A separate v0.2 batch artifact and strict
+loader now launch the witness-bearing SIF and recover the same immutable invocation
+contract while regression-testing unchanged v0.1 bytes. Production composition now
+awaits a v0.2 preparation path and an explicit lifecycle/outcome binding for the
+invocation-evidence digest. The local AMBIT suite at this checkpoint reports 1,454
+passes and 34 expected platform-dependent skips.
 
 ## Verified checkpoint
 
@@ -145,7 +155,7 @@ other resource dimensions, or agent behavior.
 | Pilot process-parent reconciliation | Yes | Stable endpoint identity, complete source accounting, explicit eBPF-only/snapshot-only/corroborated support, canonical write-once JSON | Run 009: 16 source records become 15 logical relationships (13/1/1) | Ready as process-edge input to job-graph construction |
 | Pilot graph-input contract | Yes | Slurm job/step/node plus strong process vertices; exact artifact-digest and JSON-pointer support; complete scope and parent accounting; explicit deferred identities | Run 009: 20 vertices and 34 relationships | Verified structural input; authority graph and container identity remain downstream |
 | Pilot structural graph and build report | Yes | Identity-preserving build, complete included/deferred accounting, graph/report digest binding, atomic manifest-last publication | Run 009: 54 included assertions and three deferred identities | Structural graph only; no authority or container-instance claim |
-| Apptainer invocation qualification | Yes | Stable process/cgroup discovery, namespace and mount capture, pure qualification, strict barrier/store, static witness, v0.2 SIF | Not yet | Harness integration and real witness run are next; ready marker is not proof |
+| Apptainer invocation qualification | Yes | Stable process/cgroup discovery, pre-release gate capture, immutable invocation plan, v0.2 batch artifact/loader, pure qualification, strict barrier/store, manifest-last complete evidence, static witness, v0.2 SIF | Contained witness handshake passed; root coordinator locally tested | Production lifecycle needs v0.2 preparation and outcome binding; ready marker is not proof |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
 | Filesystem sensor | Conceptual only | No | No | Scope must follow pilot need |
 | Network/service sensor | Conceptual only | No | No | Not next by default |
@@ -176,7 +186,7 @@ other resource dimensions, or agent behavior.
 | Pilot process-parent reconciliation | [`pilot_process_parent_reconciliation.py`](../../src/ambit/pilot_process_parent_reconciliation.py) | `test_pilot_process_parent_reconciliation.py`, `test_json_pilot_process_parent_reconciliation.py` |
 | Pilot graph-input contract | [`pilot_job_graph_input.py`](../../src/ambit/pilot_job_graph_input.py), [`pilot_job_graph_input_run.py`](../../src/ambit/pilot_job_graph_input_run.py) | `test_pilot_job_graph_input.py`, `test_pilot_job_graph_input_run.py` |
 | Pilot structural graph build | [`pilot_job_graph_build.py`](../../src/ambit/pilot_job_graph_build.py), [`pilot_job_graph_run.py`](../../src/ambit/pilot_job_graph_run.py) | `test_pilot_job_graph_build.py`, `test_pilot_job_graph_run.py` |
-| Apptainer invocation qualification | [`pilot_apptainer_invocation.py`](../../src/ambit/pilot_apptainer_invocation.py), [`pilot_apptainer_invocation_linux.py`](../../src/ambit/pilot_apptainer_invocation_linux.py), `schemas/pilot_apptainer_invocation_barrier.py`, and `pilot_apptainer_witness/` | `test_pilot_apptainer_invocation.py`, `test_pilot_apptainer_invocation_linux.py`, `test_pilot_apptainer_invocation_barrier.py`, `test_pilot_apptainer_witness_executable.py`, `test_pilot_apptainer_witness_static_build.py`, `test_pilot_csv_summary_witness_sif.py` |
+| Apptainer invocation qualification | [`pilot_apptainer_invocation.py`](../../src/ambit/pilot_apptainer_invocation.py), [`pilot_apptainer_invocation_linux.py`](../../src/ambit/pilot_apptainer_invocation_linux.py), [`pilot_apptainer_invocation_plan.py`](../../src/ambit/pilot_apptainer_invocation_plan.py), [`pilot_batch_artifact_v02.py`](../../src/ambit/pilot_batch_artifact_v02.py), [`pilot_harness_invocation_coordinator.py`](../../src/ambit/pilot_harness_invocation_coordinator.py), `schemas/pilot_apptainer_invocation_barrier.py`, `storage/pilot_harness_invocation_evidence_store.py`, and `pilot_apptainer_witness/` | `test_pilot_apptainer_invocation.py`, `test_pilot_apptainer_invocation_linux.py`, `test_pilot_apptainer_invocation_plan.py`, `test_pilot_batch_artifact_v02.py`, `test_pilot_harness_invocation_coordinator.py`, `test_pilot_harness_invocation_coordinator_linux.py`, `test_pilot_apptainer_invocation_barrier.py`, `test_pilot_apptainer_witness_executable.py`, `test_pilot_apptainer_witness_static_build.py`, `test_pilot_csv_summary_witness_sif.py` |
 | Graph coordinator | [`runtime_graph_build.py`](../../src/ambit/runtime_graph_build.py) | `test_runtime_graph_build.py` |
 | Process raw schema | [`process_sensor_records.py`](../../src/ambit/schemas/process_sensor_records.py) | `test_process_sensor_records.py`, `test_jsonl_process_sensor_records.py` |
 | Process binary ABI | [`abi_v01.h`](../../src/ambit/sensors/process_lifecycle/abi_v01.h) | `test_process_sensor_abi_header.py`, `test_process_sensor_abi_decoder.py` |
@@ -365,10 +375,15 @@ Process evidence normalization, parent reconciliation, the first narrow graph in
 and its identity-preserving structural graph build are complete. Run `009` yields one
 job, one explicit step, one compute node, 17 process vertices, 34
 evidence-supported relationships, and a report accounting for all 57 included or
-deferred inputs. The next work is to decide and collect only the evidence needed to
-establish a runtime container boundary. Do not infer a container from the verified
-SIF, command, process names, or paths, and do not run another identical lifecycle
-trial merely to reproduce the same evidence.
+deferred inputs. The container-boundary evidence and release coordinator are now
+implemented locally. The separate v0.2 batch plan now launches the witness-bearing
+SIF and supplies the frozen invocation plan to the root coordinator. The next work
+is to add its ordinary-user preparation path and decide the explicit v0.2
+lifecycle/outcome field that binds the sealed invocation-evidence digest before
+composing the coordinator between workload release and workload completion. Do not
+retrofit those meanings into the v0.1 plan or journal, infer a container from the
+SIF, command, process names, or paths, or run another trial before the new plan is
+digest-bound end to end.
 
 Produce one real end-to-end run containing:
 

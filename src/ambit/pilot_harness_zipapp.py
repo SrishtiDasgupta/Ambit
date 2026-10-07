@@ -15,8 +15,12 @@ from pathlib import Path
 _SHEBANG = b"#!/usr/bin/python3.10\n"
 _FIXED_TIME = (1980, 1, 1, 0, 0, 0)
 _SOURCES = (
+    "src/ambit/pilot_apptainer_invocation.py",
+    "src/ambit/pilot_apptainer_invocation_linux.py",
+    "src/ambit/pilot_apptainer_invocation_plan.py",
     "src/ambit/pilot_barrier_wait.py",
     "src/ambit/pilot_batch_artifact.py",
+    "src/ambit/pilot_batch_artifact_v02.py",
     "src/ambit/pilot_harness_collector_activation.py",
     "src/ambit/pilot_harness_collector_linux.py",
     "src/ambit/pilot_harness_collector_terminal.py",
@@ -82,8 +86,12 @@ PILOT_HARNESS_ZIPAPP_MEMBERS_V01 = (
     "__main__.py",
     "src/__init__.py",
     "src/ambit/__init__.py",
+    "src/ambit/pilot_apptainer_invocation.py",
+    "src/ambit/pilot_apptainer_invocation_linux.py",
+    "src/ambit/pilot_apptainer_invocation_plan.py",
     "src/ambit/pilot_barrier_wait.py",
     "src/ambit/pilot_batch_artifact.py",
+    "src/ambit/pilot_batch_artifact_v02.py",
     "src/ambit/pilot_harness_collector_activation.py",
     "src/ambit/pilot_harness_collector_linux.py",
     "src/ambit/pilot_harness_collector_terminal.py",

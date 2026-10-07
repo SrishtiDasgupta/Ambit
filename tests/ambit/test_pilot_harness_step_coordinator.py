@@ -8,6 +8,15 @@ from pathlib import Path
 import pytest
 
 from src.ambit.pilot_barrier_wait import PilotBarrierTimeoutError
+from src.ambit.pilot_apptainer_invocation import (
+    LinuxNamespaceIdentity,
+    LinuxNamespaceKind,
+    StableLinuxProcessSnapshot,
+)
+from src.ambit.pilot_apptainer_invocation_linux import (
+    RawLinuxNamespaceLink,
+    StableLinuxProcessCapture,
+)
 from src.ambit.pilot_harness_collector_activation import PilotHarnessCollectorSession
 from src.ambit.pilot_harness_deployment_plan import (
     PilotHarnessArtifactBinding,
@@ -78,6 +87,39 @@ COLLECTOR_EVIDENCE = "e" * 64
 STEP_EVIDENCE = "f" * 64
 NOW = datetime(2026, 10, 6, 18, tzinfo=timezone.utc)
 WORKLOAD = BarrierWorkloadBinding("1" * 64, ("/usr/bin/apptainer", "exec", "pilot.sif"))
+
+
+def gate_process_capture() -> StableLinuxProcessCapture:
+    namespaces = tuple(
+        LinuxNamespaceIdentity(kind, 10_000 + index)
+        for index, kind in enumerate(LinuxNamespaceKind)
+    )
+    raw_namespaces = tuple(
+        RawLinuxNamespaceLink(kind, f"{kind.value}:[{10_000 + index}]".encode())
+        for index, kind in enumerate(LinuxNamespaceKind)
+    )
+    snapshot = StableLinuxProcessSnapshot(
+        BOOT,
+        STEP_PID,
+        STEP_START,
+        (UID,) * 4,
+        STEP_CGROUP,
+        40_101,
+        "8" * 64,
+        namespaces,
+        "9" * 64,
+    )
+    stat_line = (f"{STEP_PID} (gate) S" + " 0" * 18 + f" {STEP_START} 0\n").encode()
+    return StableLinuxProcessCapture(
+        snapshot,
+        stat_line,
+        f"Uid:\t{UID}\t{UID}\t{UID}\t{UID}\n".encode(),
+        f"0::{STEP_CGROUP}\n".encode(),
+        b"/opt/ambit/ambit-pilot-gate-v01",
+        raw_namespaces,
+        b"24 1 0:22 / / rw - ext4 /dev/vda1 rw\n",
+        stat_line,
+    )
 
 
 def plan(tmp_path: Path) -> PilotHarnessDeploymentPlan:
@@ -276,6 +318,7 @@ class Operations:
     timeout: bool = False
     invalid_release: bool = False
     workload_error: bool = False
+    gate_capture_error: bool = False
     events: list[str] = field(default_factory=list)
 
     def ensure_collector_alive(self, handle):
@@ -307,6 +350,12 @@ class Operations:
     def seal_verified(self, deployment, job_ready, step_ready, observed):
         self.events.append("seal-verified")
         return STEP_EVIDENCE
+
+    def capture_invocation_gate(self, deployment, step_ready):
+        self.events.append("capture-invocation-gate")
+        if self.gate_capture_error:
+            raise RuntimeError("pre-Apptainer gate changed")
+        return gate_process_capture()
 
     def seal_rejection(self, deployment, job_ready, step_ready, observed):
         self.events.append("seal-rejection")
@@ -369,6 +418,7 @@ def test_verified_step_is_sealed_before_release_and_keeps_collector_owned(
     assert result.phase is PilotHarnessPhase.WORKLOAD_RELEASED
     assert result.collector_session is session
     assert result.workload_release.workload_binding == WORKLOAD
+    assert result.gate_process_capture == gate_process_capture()
     assert not session.handle.stopped
     assert operations.events == [
         "collector-alive",
@@ -376,6 +426,7 @@ def test_verified_step_is_sealed_before_release_and_keeps_collector_owned(
         "wait-step",
         "collect",
         "seal-verified",
+        "capture-invocation-gate",
         "collector-alive",
         "publish-workload-release",
     ]
@@ -401,6 +452,26 @@ def test_semantic_rejection_is_sealed_stops_collector_and_never_releases(
     assert result.collector_session is None
     assert session.handle.stopped
     assert operations.events[-2:] == ["seal-rejection", "stop-collector"]
+    assert "publish-workload-release" not in operations.events
+    assert not (deployment.coordination_root / "workload-release.json").exists()
+
+
+def test_unstable_pre_apptainer_gate_stops_before_workload_release(
+    tmp_path: Path,
+) -> None:
+    deployment = plan(tmp_path)
+    session = seeded_session(deployment)
+    operations = Operations(
+        observed=capture(running=True), gate_capture_error=True
+    )
+
+    result = coordinate_pilot_harness_step_and_release_workload(
+        deployment, ready(step=False), session, operations=operations
+    )
+
+    assert result.phase is PilotHarnessPhase.FAILED
+    assert session.handle.stopped
+    assert "capture-invocation-gate" in operations.events
     assert "publish-workload-release" not in operations.events
     assert not (deployment.coordination_root / "workload-release.json").exists()
 

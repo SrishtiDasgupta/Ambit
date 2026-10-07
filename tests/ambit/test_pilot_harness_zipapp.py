@@ -45,7 +45,11 @@ def test_zipapp_contains_the_complete_collector_activation_boundary(
     build_pilot_harness_zipapp_v01(REPOSITORY_ROOT, output)
 
     required = {
+        "src/ambit/pilot_apptainer_invocation.py",
+        "src/ambit/pilot_apptainer_invocation_linux.py",
+        "src/ambit/pilot_apptainer_invocation_plan.py",
         "src/ambit/pilot_batch_artifact.py",
+        "src/ambit/pilot_batch_artifact_v02.py",
         "src/ambit/pilot_harness_collector_activation.py",
         "src/ambit/pilot_harness_collector_linux.py",
         "src/ambit/pilot_harness_collector_terminal.py",

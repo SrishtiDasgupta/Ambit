@@ -1674,6 +1674,25 @@ this first pilot.
     lifecycle integration and White Lion execution remain next, so the run-009 graph
     continues to defer the container identity. The local suite reports 1,432 passes
     and 34 expected platform-dependent skips.
+38. **Contained witness and root coordination increment completed, tests first:**
+    White Lion built the static witness, embedded it in the separate v0.2 SIF, and
+    completed a contained ready/release handshake on node 3. The witness retained
+    its PID across `exec`, produced the exact expected result digest
+    `9f2926a86bcdbde6b2704d75758be510ad30c76e47fc62879507c414c7d2d2fe`,
+    and emitted no stdout or stderr. On the root side, explicit-step coordination now
+    captures the verified gate's stable `/proc`, cgroup, namespace, executable, and
+    mount evidence before workload release. A separate typed coordinator freezes the
+    SIF, witness, ordinal, and exact worker argument vector; refuses a mismatched
+    ready record; rescans the complete step cgroup; qualifies one exact witness; and
+    seals the gate, witness, every observed peer, candidate, decision, and manifest
+    before publishing release as the verified job UID. Rejected evidence is sealed
+    but never released. This stage intentionally remains outside the v0.1 lifecycle
+    journal. A separate v0.2 batch artifact now binds the coordination mount, exact
+    witness arguments, SIF digest, witness digest, invocation ordinal, and canonical
+    worker vector; its loader rejects internal substitution, and v0.1 bytes remain
+    unchanged. The remaining boundary is the v0.2 preparation path and an explicit
+    lifecycle/outcome binding for the invocation-evidence digest. The local suite
+    reports 1,454 passes and 34 expected platform-dependent skips.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site
 service integration is chosen only after the identity and lifecycle requirements are

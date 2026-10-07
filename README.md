@@ -203,9 +203,18 @@ Implemented and tested:
   one exact witness executable while membership remains unchanged. A new static
   witness pauses inside a new v0.2 SIF, publishes only a rendezvous marker, waits
   for root-side qualification, and then `exec`s the worker so its process identity
-  is preserved. The marker is explicitly not identity proof. The witness build and
-  v0.2 SIF are ready for White Lion compilation and qualification; harness lifecycle
-  integration is still pending. The local suite reports 1,432 passes and 34 expected
+  is preserved. The marker is explicitly not identity proof. White Lion has now
+  built the static witness and v0.2 SIF and completed the contained ready/release
+  handshake with the exact expected task result and empty stdout/stderr. The root
+  harness now captures the paused step gate before workload release. A separate
+  invocation coordinator checks the exact ready binding, discovers one stable
+  witness across the complete step cgroup, qualifies namespaces, seals the gate,
+  witness, every peer, and the decision, and only then permits a release. This new
+  coordinator is not yet called by the production lifecycle. A separate v0.2 batch
+  artifact and strict loader now launch the witness-bearing SIF and recover this
+  exact contract without changing v0.1 bytes. The remaining integration needs a
+  v0.2 preparation path and an explicit lifecycle/outcome field that binds the
+  invocation-evidence digest. The local suite reports 1,454 passes and 34 expected
   platform-dependent skips.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged

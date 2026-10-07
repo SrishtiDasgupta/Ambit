@@ -10,7 +10,12 @@ from pathlib import Path
 from dataclasses import dataclass
 from typing import Mapping
 
+from .pilot_apptainer_invocation_plan import (
+    PilotApptainerInvocationPlan,
+    PilotApptainerInvocationPlanError,
+)
 from .pilot_batch_artifact import PILOT_BATCH_PLAN_SCHEMA_V01
+from .pilot_batch_artifact_v02 import PILOT_BATCH_PLAN_SCHEMA_V02
 from .pilot_harness_deployment_plan import PilotHarnessDeploymentPlan
 from .schemas.pilot_barrier import BarrierWorkloadBinding, PilotBarrierValidationError
 
@@ -35,6 +40,7 @@ _FIELDS = {
     "step_gate_argv",
     "workload_argv",
 }
+_FIELDS_V02 = _FIELDS | {"invocation"}
 _MAX_BYTES = 1_048_576
 
 
@@ -107,11 +113,7 @@ def _after_separator(argv: tuple[str, ...], field: str) -> tuple[str, ...]:
     return argv[indices[0] + 1 :]
 
 
-def read_pilot_harness_workload_binding(
-    plan: PilotHarnessDeploymentPlan,
-) -> BarrierWorkloadBinding:
-    if not isinstance(plan, PilotHarnessDeploymentPlan):
-        raise TypeError("plan must be a PilotHarnessDeploymentPlan")
+def _load_plan_value(plan: PilotHarnessDeploymentPlan) -> Mapping[str, object]:
     payload = _read(plan.batch_plan_path)
     if hashlib.sha256(payload).hexdigest() != plan.batch_plan_sha256:
         raise PilotHarnessWorkloadPlanError(
@@ -121,15 +123,21 @@ def read_pilot_harness_workload_binding(
         value = json.loads(payload)
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise PilotHarnessWorkloadPlanError("batch plan is not valid JSON") from exc
-    if not isinstance(value, Mapping) or set(value) != _FIELDS:
+    if not isinstance(value, Mapping):
+        raise PilotHarnessWorkloadPlanError("batch plan is not an object")
+    schema = value.get("schema_version")
+    expected_fields = {
+        PILOT_BATCH_PLAN_SCHEMA_V01: _FIELDS,
+        PILOT_BATCH_PLAN_SCHEMA_V02: _FIELDS_V02,
+    }.get(schema)
+    if expected_fields is None or set(value) != expected_fields:
         raise PilotHarnessWorkloadPlanError(
             "batch plan contains missing or unknown fields"
         )
     if _canonical(value) != payload:
         raise PilotHarnessWorkloadPlanError("batch plan is not canonical")
     if (
-        value["schema_version"] != PILOT_BATCH_PLAN_SCHEMA_V01
-        or value["run_id"] != plan.run_id
+        value["run_id"] != plan.run_id
         or value["nonce"] != plan.nonce
         or value["cluster_name"] != plan.cluster_name
         or value["coordination_root"] != str(plan.coordination_root)
@@ -137,6 +145,15 @@ def read_pilot_harness_workload_binding(
         raise PilotHarnessWorkloadPlanError(
             "batch plan identity differs from the deployment plan"
         )
+    return value
+
+
+def read_pilot_harness_workload_binding(
+    plan: PilotHarnessDeploymentPlan,
+) -> BarrierWorkloadBinding:
+    if not isinstance(plan, PilotHarnessDeploymentPlan):
+        raise TypeError("plan must be a PilotHarnessDeploymentPlan")
+    value = _load_plan_value(plan)
     workload = _argv(value["workload_argv"], "workload_argv")
     step_gate = _argv(value["step_gate_argv"], "step_gate_argv")
     srun = _argv(value["srun_argv"], "srun_argv")
@@ -168,6 +185,79 @@ def read_pilot_harness_workload_binding(
         raise PilotHarnessWorkloadPlanError(
             "batch plan workload binding is invalid"
         ) from exc
+
+
+def read_pilot_harness_apptainer_invocation_plan(
+    plan: PilotHarnessDeploymentPlan,
+) -> PilotApptainerInvocationPlan:
+    """Load the exact witness contract only from a canonical v0.2 batch plan."""
+
+    if not isinstance(plan, PilotHarnessDeploymentPlan):
+        raise TypeError("plan must be a PilotHarnessDeploymentPlan")
+    value = _load_plan_value(plan)
+    if value["schema_version"] != PILOT_BATCH_PLAN_SCHEMA_V02:
+        raise PilotHarnessWorkloadPlanError(
+            "batch plan does not declare an Apptainer invocation"
+        )
+    invocation = value["invocation"]
+    if not isinstance(invocation, Mapping) or set(invocation) != {
+        "command_argv_sha256",
+        "container_coordination_root",
+        "invocation_ordinal",
+        "witness_sha256",
+        "worker_argv",
+    }:
+        raise PilotHarnessWorkloadPlanError("invocation declaration is invalid")
+    worker_argv = _argv(invocation["worker_argv"], "invocation.worker_argv")
+    try:
+        declared = PilotApptainerInvocationPlan(
+            plan.run_id,
+            plan.nonce,
+            invocation["invocation_ordinal"],
+            value["sif_sha256"],
+            invocation["witness_sha256"],
+            worker_argv,
+        )
+    except (PilotApptainerInvocationPlanError, TypeError) as exc:
+        raise PilotHarnessWorkloadPlanError(
+            "invocation declaration is invalid"
+        ) from exc
+    if (
+        invocation["command_argv_sha256"] != declared.command_argv_sha256
+        or invocation["container_coordination_root"] != "/ambit/coordination"
+    ):
+        raise PilotHarnessWorkloadPlanError(
+            "invocation declaration is internally inconsistent"
+        )
+    workload = _argv(value["workload_argv"], "workload_argv")
+    expected_tail = (
+        "/opt/ambit/bin/ambit-container-witness-v01",
+        "--coordination-root",
+        "/ambit/coordination",
+        "--run-id",
+        declared.run_id,
+        "--nonce",
+        declared.nonce,
+        "--invocation-ordinal",
+        str(declared.invocation_ordinal),
+        "--sif-sha256",
+        declared.sif_sha256,
+        "--command-argv-sha256",
+        declared.command_argv_sha256,
+        "--",
+        *declared.worker_argv,
+    )
+    coordination_bind = (
+        f"{plan.coordination_root}:/ambit/coordination:rw"
+    )
+    if (
+        workload[-len(expected_tail) :] != expected_tail
+        or workload.count(coordination_bind) != 1
+    ):
+        raise PilotHarnessWorkloadPlanError(
+            "workload does not execute the declared invocation witness"
+        )
+    return declared
 
 
 def read_pilot_harness_workload_files(

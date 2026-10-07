@@ -9,6 +9,7 @@ from datetime import datetime
 from typing import Generic, Protocol, TypeVar
 
 from .pilot_barrier_wait import PilotBarrierTimeoutError
+from .pilot_apptainer_invocation_linux import StableLinuxProcessCapture
 from .pilot_harness_collector_activation import (
     PilotHarnessCollectorHandle,
     PilotHarnessCollectorSession,
@@ -82,6 +83,12 @@ class PilotHarnessStepCoordinatorOperations(Protocol[Handle]):
         capture: PilotHarnessLinuxStepVerificationCapture,
     ) -> str: ...
 
+    def capture_invocation_gate(
+        self,
+        plan: PilotHarnessDeploymentPlan,
+        step_ready: PilotBarrierRecord,
+    ) -> StableLinuxProcessCapture: ...
+
     def seal_observation_failure(
         self,
         plan: PilotHarnessDeploymentPlan,
@@ -110,6 +117,7 @@ class PilotHarnessStepCoordinationResult(Generic[Handle]):
     step_ready: PilotBarrierRecord | None
     workload_release: PilotBarrierRecord | None
     evidence_sha256: str | None
+    gate_process_capture: StableLinuxProcessCapture | None = None
 
 
 def _digest(value: object, field: str) -> str:
@@ -373,6 +381,11 @@ def coordinate_pilot_harness_step_and_release_workload(
         )
         _append(plan, verified)
         current = verified
+        gate_capture = operations.capture_invocation_gate(plan, step_ready)
+        if not isinstance(gate_capture, StableLinuxProcessCapture):
+            raise PilotHarnessStepCoordinatorError(
+                "invocation gate capture is invalid"
+            )
         operations.ensure_collector_alive(session.handle)
         release = operations.publish_workload_release(
             plan,
@@ -406,7 +419,7 @@ def coordinate_pilot_harness_step_and_release_workload(
         )
         _append(plan, released)
         return PilotHarnessStepCoordinationResult(
-            released.phase, session, step_ready, release, step_digest
+            released.phase, session, step_ready, release, step_digest, gate_capture
         )
     except Exception:
         return _terminal(
