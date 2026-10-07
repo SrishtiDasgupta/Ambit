@@ -160,8 +160,13 @@ Implemented and tested:
   executable observations without inventing container identity. One composed
   command now verifies the sealed evidence once, derives both views from the same
   in-memory stream, obtains the batch and workload anchors from the verified records,
-  and atomically publishes both artifacts with a digest-binding manifest. The next
-  milestone is conservative projection of these identities into the real job graph.
+  and atomically publishes both artifacts with a digest-binding manifest. A first
+  auditable task/process projection now retains all 64 Linux tasks and all 17 thread
+  groups rather than discarding the 47 non-leader threads. It keeps task forks,
+  process spawns, membership, and exec observations separate, labels weak observed
+  spans provisional, and still creates no executable or container vertex from a path.
+  The next milestone is review and iteration of this projection before it enters the
+  general job graph.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged
   artifacts. A pure preflight evaluator and read-only Linux observer verify root,

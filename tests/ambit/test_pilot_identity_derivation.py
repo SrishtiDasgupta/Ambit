@@ -18,6 +18,9 @@ from src.ambit.storage.json_pilot_process_scope_normalization import (
     read_pilot_process_scope_normalization,
 )
 from src.ambit.storage.json_pilot_task_ancestry import read_pilot_task_ancestry
+from src.ambit.storage.json_pilot_task_process_projection import (
+    read_pilot_task_process_projection,
+)
 from tests.ambit.test_pilot_process_scope_loader import sealed_tree
 from tests.ambit.test_pilot_process_scope_normalizer import (
     JOB_BATCH_ID,
@@ -81,6 +84,9 @@ def test_one_verified_read_publishes_both_bound_derivations_and_manifest(
         destination / "process-scope-normalization.json"
     )
     ancestry = read_pilot_task_ancestry(destination / "task-ancestry.json")
+    projection = read_pilot_task_process_projection(
+        destination / "task-process-projection.json"
+    )
     assert scope.event_count == 4
     assert ancestry.process_stream_sha256 == scope.process_stream_sha256
     assert {item.tgid for item in ancestry.processes} == {10, 11, 12}
@@ -92,6 +98,15 @@ def test_one_verified_read_publishes_both_bound_derivations_and_manifest(
     assert set(anchors) == {10, 11}
     assert anchors[10].canonical_identity.endswith(":10:start:20")
     assert anchors[11].canonical_identity.endswith(":11:start:21")
+    assert len(projection.task_vertices) == 3
+    assert len(projection.process_vertices) == 3
+    assert len(projection.memberships) == 3
+    assert len(projection.task_forks) == 1
+    assert len(projection.process_spawns) == 1
+    assert len(projection.exec_observations) == 2
+    assert projection.source_task_ancestry_sha256 == hashlib.sha256(
+        (destination / "task-ancestry.json").read_bytes()
+    ).hexdigest()
 
     manifest_path = destination / "identity-derivation-manifest.json"
     manifest = json.loads(manifest_path.read_bytes())
@@ -101,6 +116,11 @@ def test_one_verified_read_publishes_both_bound_derivations_and_manifest(
         (root / "run-outcome.json").read_bytes()
     ).hexdigest()
     assert manifest["source_process_stream_sha256"] == scope.process_stream_sha256
+    assert manifest["cluster_name"] == "white-lion"
+    assert manifest["node_name"] == "white-lion-node1"
+    assert manifest["job_id"] == 14135
+    assert manifest["step_id"] == "14135.0"
+    assert manifest["boot_id"] == "22222222-2222-4222-8222-222222222222"
     assert manifest["verified_anchor_count"] == 2
     assert manifest["artifacts"] == [
         {
@@ -108,7 +128,11 @@ def test_one_verified_read_publishes_both_bound_derivations_and_manifest(
             "sha256": hashlib.sha256((destination / name).read_bytes()).hexdigest(),
             "size_bytes": (destination / name).stat().st_size,
         }
-        for name in ("process-scope-normalization.json", "task-ancestry.json")
+        for name in (
+            "process-scope-normalization.json",
+            "task-ancestry.json",
+            "task-process-projection.json",
+        )
     ]
     assert (destination.stat().st_mode & 0o777) == 0o700
     assert all(
@@ -160,4 +184,7 @@ def test_cli_uses_the_composed_path_and_prints_a_short_summary(
         "processes=3",
         "verified-anchors=2",
         "graph-process-candidates=3",
+        "task-forks=1",
+        "process-spawns=1",
+        "exec-observations=2",
     ]

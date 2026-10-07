@@ -25,10 +25,21 @@ from .pilot_task_ancestry_normalizer import (
     ProcessIdentityKind,
     normalize_pilot_task_ancestry,
 )
+from .pilot_task_process_projection import (
+    PilotTaskProcessProjection,
+    PilotTaskProcessProjectionError,
+    project_pilot_tasks_and_processes,
+)
 from .storage.json_pilot_process_scope_normalization import (
     write_pilot_process_scope_normalization,
 )
-from .storage.json_pilot_task_ancestry import write_pilot_task_ancestry
+from .storage.json_pilot_task_ancestry import (
+    encode_pilot_task_ancestry,
+    write_pilot_task_ancestry,
+)
+from .storage.json_pilot_task_process_projection import (
+    write_pilot_task_process_projection,
+)
 
 
 PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V01 = (
@@ -37,6 +48,7 @@ PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V01 = (
 SCOPE_FILENAME = "process-scope-normalization.json"
 ANCESTRY_FILENAME = "task-ancestry.json"
 MANIFEST_FILENAME = "identity-derivation-manifest.json"
+PROJECTION_FILENAME = "task-process-projection.json"
 
 
 class PilotIdentityDerivationError(RuntimeError):
@@ -48,6 +60,7 @@ class PilotIdentityDerivation:
     output_directory: Path
     scope: PilotProcessScopeNormalization
     ancestry: PilotTaskAncestryNormalization
+    projection: PilotTaskProcessProjection
 
 
 def _file_reference(path: Path) -> dict[str, object]:
@@ -99,10 +112,18 @@ def derive_pilot_identity(
             scope_normalization=scope,
             verified_anchors=verified.verified_anchors,
         )
+        ancestry_sha256 = hashlib.sha256(
+            encode_pilot_task_ancestry(ancestry)
+        ).hexdigest()
+        projection = project_pilot_tasks_and_processes(
+            ancestry=ancestry,
+            source_task_ancestry_sha256=ancestry_sha256,
+        )
     except (
         PilotProcessScopeLoaderError,
         PilotProcessScopeNormalizationError,
         PilotTaskAncestryNormalizationError,
+        PilotTaskProcessProjectionError,
         OSError,
         ValueError,
     ) as exc:
@@ -121,13 +142,20 @@ def derive_pilot_identity(
         os.chmod(temporary, 0o700)
         scope_path = temporary / SCOPE_FILENAME
         ancestry_path = temporary / ANCESTRY_FILENAME
+        projection_path = temporary / PROJECTION_FILENAME
         write_pilot_process_scope_normalization(scope_path, scope)
         write_pilot_task_ancestry(ancestry_path, ancestry)
+        write_pilot_task_process_projection(projection_path, projection)
         _write_manifest(
             temporary / MANIFEST_FILENAME,
             {
                 "schema_version": PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V01,
                 "run_id": verified.outcome.run_id,
+                "cluster_name": verified.scope_evidence.cluster_name,
+                "node_name": verified.scope_evidence.node_name,
+                "job_id": verified.outcome.job_id,
+                "step_id": verified.outcome.step_id,
+                "boot_id": verified.boot_id,
                 "source_run_outcome_sha256": verified.run_outcome_sha256,
                 "source_process_stream_sha256": scope.process_stream_sha256,
                 "verified_anchor_count": sum(
@@ -137,6 +165,7 @@ def derive_pilot_identity(
                 "artifacts": [
                     _file_reference(scope_path),
                     _file_reference(ancestry_path),
+                    _file_reference(projection_path),
                 ],
             },
         )
@@ -146,4 +175,4 @@ def derive_pilot_identity(
     except BaseException:
         shutil.rmtree(temporary, ignore_errors=True)
         raise
-    return PilotIdentityDerivation(destination, scope, ancestry)
+    return PilotIdentityDerivation(destination, scope, ancestry, projection)

@@ -27,7 +27,16 @@ process identities are eligible for later graph consideration; unresolved roots 
 not. A composed derivation command now verifies the sealed evidence once, derives
 both artifacts from the same in-memory stream, derives its two anchors only from the
 verified batch and step records, and atomically publishes a final digest-binding
-manifest. The next increment defines conservative graph projection rules.
+manifest.
+
+The first projection report is now implemented and replayed on run `008`. It retains
+all 64 tasks and all 17 processes: task vertices are 56 confirmed and eight
+provisional; process vertices are 15 confirmed and two provisional. It separately
+accounts for 64 task/process memberships, 55 task forks, 14 process spawns, and nine
+exec observations. No executable or container vertex is inferred. This report is a
+versioned inspection point and will be iterated before general job-graph integration.
+The next increment audits its identity and relationship semantics against the real
+trace before any general graph-schema change.
 
 ## Verified checkpoint
 
@@ -99,6 +108,7 @@ other resource dimensions, or agent behavior.
 | Pilot completion barrier | Yes | Read-only all-node Ansible wait and terminal-binding verification | Run 007 passed exactly one completed plus 15 not-allocated nodes | Short-job remote-observer race verified corrected |
 | Pilot evidence harvest | Yes | Full-state-machine Ansible boundary with outcome and evidence-digest checks | Run 007 produced 16 verified local node archives | Shared run and final accounting separately preserved and verified |
 | Pilot process identity derivation | Yes | One-time sealed loader, scope attribution, task-first ancestry, automatic verified anchors, and atomic manifest-last publication | Scope and ancestry individually reproduced from preserved run 008; composed command ready for replay | Produces identity evidence, not graph or authority claims |
+| Pilot task/process projection | Yes | Separate task and thread-group vertices, identity-strength labels, complete relationship accounting, and canonical write-once JSON | Run 008: 64 tasks, 17 processes, 55 task forks, 14 process spawns, nine exec observations | Inspection artifact; not yet the final job graph |
 | Apptainer normalizer | Partial semantics | No | No | Needs real runtime evidence |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
 | Filesystem sensor | Conceptual only | No | No | Scope must follow pilot need |

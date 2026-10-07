@@ -209,10 +209,64 @@ The production derivation boundary verifies the sealed pilot evidence once and t
 feeds the same in-memory stream to scope and ancestry normalization. It derives the
 two verified process anchors from the sealed batch-process and workload-step records;
 callers cannot supply PIDs, cgroup IDs, start times, or digests. It publishes
-`process-scope-normalization.json` and `task-ancestry.json` together with a final
-digest-binding `identity-derivation-manifest.json` in one fresh directory. This
-composition is still identity reconstruction. It does not create vertices, edges,
-container identity, or authority claims.
+`process-scope-normalization.json`, `task-ancestry.json`, and the initial
+`task-process-projection.json` together with a final digest-binding
+`identity-derivation-manifest.json` in one fresh directory. This composition is
+still identity reconstruction and inspection. It does not yet change the general
+job graph or create container or authority claims.
+
+### Task/process projection report
+
+The first projection stage is deliberately separate from the final job graph. It
+retains both Linux execution units:
+
+```mermaid
+flowchart LR
+    F[Observed fork]
+    T[Linux task vertex<br/>PID or TID]
+    P[Process vertex<br/>thread group / TGID]
+    X[Exec observation]
+    E[Executable vertex deferred]
+
+    F -->|task-fork evidence| T
+    T -->|member-of-process| P
+    T -->|calling task| X
+    X -. path is not content identity .-> E
+```
+
+A process leader therefore has both a task vertex and a process vertex. This is not
+double counting: the task is one kernel execution context, while the process vertex
+is the thread group. Non-leader threads remain task vertices and are never promoted
+to processes, actors, agents, or independent authority principals.
+
+Identity evidence has three explicit strengths:
+
+- `verified-start`: independently verified PID and process-start time;
+- `fork-birth`: observed fork sequence followed by sufficient task/group evidence;
+- `observed-span`: PID/TGID seen during an event span without a reuse-safe birth.
+
+The first two are confirmed within the trace. An observed span is provisional. The
+report accounts for every task, process, membership, task fork, derived process
+spawn, and exec observation. A fork creates a task relationship first; a separate
+process-spawn relationship is derived only after the child is observed as a process
+leader. Exec remains an observation of the calling task and does not create a new
+process. An executable pathname remains bytes plus an optional canonical absolute
+path; without file identity or content evidence, it does not create an executable
+vertex.
+
+Applied to run `008`, projection v0.1 reports:
+
+- 64 task vertices: 56 confirmed and eight provisional;
+- 17 process vertices: 15 confirmed and two provisional;
+- 64 memberships: 49 confirmed and 15 provisional;
+- 55 task-fork relationships: 47 confirmed and eight provisional;
+- 14 process-spawn relationships: 13 confirmed and one provisional; and
+- nine retained exec observations, with zero executable vertices inferred from path.
+
+These counts are different views of the same evidence and must never be added into a
+single scalar. Later authority aggregation will retain task attribution and compute
+process/job resource authority by set union, preventing shared resources from being
+counted once per thread.
 
 ```mermaid
 flowchart TB

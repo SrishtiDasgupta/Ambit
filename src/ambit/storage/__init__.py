@@ -60,6 +60,13 @@ from .json_pilot_task_ancestry import (
     read_pilot_task_ancestry,
     write_pilot_task_ancestry,
 )
+from .json_pilot_task_process_projection import (
+    PilotTaskProcessProjectionDecodeError,
+    decode_pilot_task_process_projection,
+    encode_pilot_task_process_projection,
+    read_pilot_task_process_projection,
+    write_pilot_task_process_projection,
+)
 from .json_process_sensor_calibration import (
     ProcessSensorCalibrationAlreadyExistsError,
     ProcessSensorCalibrationDecodeError,
@@ -370,4 +377,9 @@ __all__ = [
     "encode_pilot_task_ancestry",
     "read_pilot_task_ancestry",
     "write_pilot_task_ancestry",
+    "PilotTaskProcessProjectionDecodeError",
+    "decode_pilot_task_process_projection",
+    "encode_pilot_task_process_projection",
+    "read_pilot_task_process_projection",
+    "write_pilot_task_process_projection",
 ]

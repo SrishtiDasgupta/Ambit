@@ -1584,6 +1584,14 @@ this first pilot.
     final manifest that binds their hashes to the source run outcome and process
     stream. This stage still makes no graph, container, platform-ownership, or
     authority claim.
+30. **Completed locally and replayed on preserved run `008`:** add the first
+    task/process projection report without forcing it into the old graph schema. All
+    64 Linux tasks become task vertices, including 47 non-leader threads; all 17
+    thread groups become process vertices. Identity strength remains explicit. The
+    report accounts for 64 memberships, 55 task forks, 14 process spawns, and nine
+    exec observations. It marks eight task and two process identities provisional,
+    and does not infer executable or container vertices from command paths. This is
+    the first iteration, not a frozen final graph model.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site
 service integration is chosen only after the identity and lifecycle requirements are
