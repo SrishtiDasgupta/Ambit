@@ -154,3 +154,20 @@ def test_v02_loader_rejects_a_plan_whose_witness_tail_was_substituted(
 def test_v02_rejects_incomplete_or_unsafe_invocation_contracts(changed) -> None:
     with pytest.raises(PilotBatchArtifactV02Error):
         build_pilot_batch_artifact_v02(replace(configuration(), **changed))
+
+
+def test_v02_batch_contract_is_public_without_replacing_v01() -> None:
+    import src.ambit as ambit
+
+    for name in (
+        "PILOT_BATCH_PLAN_SCHEMA_V01",
+        "PILOT_BATCH_PLAN_SCHEMA_V02",
+        "PilotBatchArtifact",
+        "PilotBatchArtifactV02",
+        "PilotBatchArtifactConfiguration",
+        "PilotBatchArtifactV02Configuration",
+        "build_pilot_batch_artifact",
+        "build_pilot_batch_artifact_v02",
+    ):
+        assert hasattr(ambit, name)
+        assert name in ambit.__all__

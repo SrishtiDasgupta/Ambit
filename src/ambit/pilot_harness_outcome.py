@@ -13,13 +13,19 @@ from .pilot_harness_deployment_plan import (
     PilotHarnessDeploymentPlan,
     pilot_harness_deployment_plan_sha256,
 )
-from .schemas.pilot_harness import PilotHarnessPhase, PilotHarnessTransition
+from .schemas.pilot_harness import (
+    PILOT_HARNESS_TRANSITION_SCHEMA_V01,
+    PILOT_HARNESS_TRANSITION_SCHEMA_V02,
+    PilotHarnessPhase,
+    PilotHarnessTransition,
+)
 from .storage.json_pilot_harness import encode_pilot_harness_transition
 
 
 PILOT_HARNESS_OUTCOME_SCHEMA_V01 = "ambit.pilot-harness-outcome/v0.1"
+PILOT_HARNESS_OUTCOME_SCHEMA_V02 = "ambit.pilot-harness-outcome/v0.2"
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
-_FIELDS = {
+_FIELDS_V01 = {
     "collector_context_sha256",
     "collector_sealed_transition_sha256",
     "collector_terminal_sha256",
@@ -35,6 +41,7 @@ _FIELDS = {
     "step_verification_sha256",
     "workload_completion_sha256",
 }
+_FIELDS_V02 = _FIELDS_V01 | {"invocation_evidence_sha256"}
 
 
 class PilotHarnessOutcomeError(ValueError):
@@ -61,6 +68,7 @@ class PilotHarnessOutcome:
     workload_completion_sha256: str
     collector_terminal_sha256: str
     completed_at_utc: datetime
+    invocation_evidence_sha256: str | None = None
     schema_version: str = PILOT_HARNESS_OUTCOME_SCHEMA_V01
 
     def __post_init__(self) -> None:
@@ -89,8 +97,21 @@ class PilotHarnessOutcome:
             or self.completed_at_utc.utcoffset() != timezone.utc.utcoffset(None)
         ):
             raise PilotHarnessOutcomeError("completed_at_utc must be UTC")
-        if self.schema_version != PILOT_HARNESS_OUTCOME_SCHEMA_V01:
+        if self.schema_version not in (
+            PILOT_HARNESS_OUTCOME_SCHEMA_V01,
+            PILOT_HARNESS_OUTCOME_SCHEMA_V02,
+        ):
             raise PilotHarnessOutcomeError("schema_version is invalid")
+        if self.schema_version == PILOT_HARNESS_OUTCOME_SCHEMA_V01:
+            if self.invocation_evidence_sha256 is not None:
+                raise PilotHarnessOutcomeError(
+                    "v0.1 cannot claim invocation qualification"
+                )
+        else:
+            _digest(
+                self.invocation_evidence_sha256,
+                "invocation_evidence_sha256",
+            )
 
 
 def _timestamp(value: datetime) -> str:
@@ -98,7 +119,7 @@ def _timestamp(value: datetime) -> str:
 
 
 def _data(value: PilotHarnessOutcome) -> dict[str, object]:
-    return {
+    data = {
         "collector_context_sha256": value.collector_context_sha256,
         "collector_sealed_transition_sha256": value.collector_sealed_transition_sha256,
         "collector_terminal_sha256": value.collector_terminal_sha256,
@@ -114,6 +135,9 @@ def _data(value: PilotHarnessOutcome) -> dict[str, object]:
         "step_verification_sha256": value.step_verification_sha256,
         "workload_completion_sha256": value.workload_completion_sha256,
     }
+    if value.schema_version == PILOT_HARNESS_OUTCOME_SCHEMA_V02:
+        data["invocation_evidence_sha256"] = value.invocation_evidence_sha256
+    return data
 
 
 def encode_pilot_harness_outcome(value: PilotHarnessOutcome) -> bytes:
@@ -128,7 +152,17 @@ def decode_pilot_harness_outcome(payload: bytes) -> PilotHarnessOutcome:
         raise TypeError("payload must be bytes")
     try:
         data: Any = json.loads(payload)
-        if not isinstance(data, Mapping) or set(data) != _FIELDS:
+        if not isinstance(data, Mapping):
+            raise PilotHarnessOutcomeError("outcome fields are not exact")
+        schema_version = data.get("schema_version")
+        expected_fields = (
+            _FIELDS_V01
+            if schema_version == PILOT_HARNESS_OUTCOME_SCHEMA_V01
+            else _FIELDS_V02
+            if schema_version == PILOT_HARNESS_OUTCOME_SCHEMA_V02
+            else None
+        )
+        if expected_fields is None or set(data) != expected_fields:
             raise PilotHarnessOutcomeError("outcome fields are not exact")
         timestamp = data["completed_at_utc"]
         if not isinstance(timestamp, str) or not timestamp.endswith("Z"):
@@ -144,6 +178,7 @@ def decode_pilot_harness_outcome(payload: bytes) -> PilotHarnessOutcome:
             workload_completion_sha256=data["workload_completion_sha256"],
             collector_terminal_sha256=data["collector_terminal_sha256"],
             completed_at_utc=datetime.fromisoformat(timestamp[:-1] + "+00:00"),
+            invocation_evidence_sha256=data.get("invocation_evidence_sha256"),
             schema_version=data["schema_version"],
         )
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
@@ -189,4 +224,10 @@ def build_pilot_harness_outcome(
         workload_completion_sha256=sealed.workload_completion_sha256,
         collector_terminal_sha256=sealed.collector_terminal_sha256,
         completed_at_utc=completed_at_utc,
+        invocation_evidence_sha256=sealed.invocation_evidence_sha256,
+        schema_version=(
+            PILOT_HARNESS_OUTCOME_SCHEMA_V02
+            if sealed.schema_version == PILOT_HARNESS_TRANSITION_SCHEMA_V02
+            else PILOT_HARNESS_OUTCOME_SCHEMA_V01
+        ),
     )

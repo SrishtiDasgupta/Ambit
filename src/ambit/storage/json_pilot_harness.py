@@ -7,6 +7,8 @@ from datetime import datetime
 from typing import Any, Mapping
 
 from ..schemas.pilot_harness import (
+    PILOT_HARNESS_TRANSITION_SCHEMA_V01,
+    PILOT_HARNESS_TRANSITION_SCHEMA_V02,
     PilotHarnessPhase,
     PilotHarnessTransition,
     PilotHarnessTransitionValidationError,
@@ -17,7 +19,7 @@ class PilotHarnessTransitionDecodeError(ValueError):
     """Raised when bytes are not one canonical harness transition."""
 
 
-_FIELDS = {
+_FIELDS_V01 = {
     "boot_id",
     "collector_context_sha256",
     "collector_terminal_sha256",
@@ -43,6 +45,7 @@ _FIELDS = {
     "verified_job_uid",
     "workload_completion_sha256",
 }
+_FIELDS_V02 = _FIELDS_V01 | {"invocation_evidence_sha256"}
 
 
 def _timestamp(value: datetime) -> str:
@@ -50,7 +53,7 @@ def _timestamp(value: datetime) -> str:
 
 
 def _data(value: PilotHarnessTransition) -> dict[str, object]:
-    return {
+    data = {
         "boot_id": value.boot_id,
         "collector_context_sha256": value.collector_context_sha256,
         "collector_terminal_sha256": value.collector_terminal_sha256,
@@ -76,6 +79,9 @@ def _data(value: PilotHarnessTransition) -> dict[str, object]:
         "verified_job_uid": value.verified_job_uid,
         "workload_completion_sha256": value.workload_completion_sha256,
     }
+    if value.schema_version == PILOT_HARNESS_TRANSITION_SCHEMA_V02:
+        data["invocation_evidence_sha256"] = value.invocation_evidence_sha256
+    return data
 
 
 def encode_pilot_harness_transition(value: PilotHarnessTransition) -> bytes:
@@ -112,7 +118,17 @@ def decode_pilot_harness_transition(payload: bytes) -> PilotHarnessTransition:
         item: Any = json.loads(payload.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise PilotHarnessTransitionDecodeError("transition JSON is invalid") from exc
-    if not isinstance(item, Mapping) or set(item) != _FIELDS:
+    if not isinstance(item, Mapping):
+        raise PilotHarnessTransitionDecodeError("transition fields are not exact")
+    schema_version = item.get("schema_version")
+    expected_fields = (
+        _FIELDS_V01
+        if schema_version == PILOT_HARNESS_TRANSITION_SCHEMA_V01
+        else _FIELDS_V02
+        if schema_version == PILOT_HARNESS_TRANSITION_SCHEMA_V02
+        else None
+    )
+    if expected_fields is None or set(item) != expected_fields:
         raise PilotHarnessTransitionDecodeError("transition fields are not exact")
     try:
         record = PilotHarnessTransition(
@@ -132,6 +148,7 @@ def decode_pilot_harness_transition(payload: bytes) -> PilotHarnessTransition:
             job_verification_sha256=item["job_verification_sha256"],
             step_id=item["step_id"],
             step_verification_sha256=item["step_verification_sha256"],
+            invocation_evidence_sha256=item.get("invocation_evidence_sha256"),
             workload_completion_sha256=item["workload_completion_sha256"],
             verified_job_uid=item["verified_job_uid"],
             publication_fs_uid=item["publication_fs_uid"],

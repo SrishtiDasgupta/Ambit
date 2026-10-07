@@ -28,6 +28,9 @@ _SOURCES = (
     "src/ambit/pilot_harness_collector_terminal_coordinator.py",
     "src/ambit/pilot_harness_finalization.py",
     "src/ambit/pilot_harness_lifecycle.py",
+    "src/ambit/pilot_harness_invocation_coordinator.py",
+    "src/ambit/pilot_harness_invocation_coordinator_linux.py",
+    "src/ambit/pilot_harness_invocation_transition.py",
     "src/ambit/pilot_harness_outcome.py",
     "src/ambit/pilot_harness_cli.py",
     "src/ambit/pilot_harness_deployment_plan.py",
@@ -56,6 +59,7 @@ _SOURCES = (
     "src/ambit/schemas/pilot_barrier.py",
     "src/ambit/schemas/pilot_csv_summary.py",
     "src/ambit/schemas/pilot_harness.py",
+    "src/ambit/schemas/pilot_apptainer_invocation_barrier.py",
     "src/ambit/schemas/process_sensor_records.py",
     "src/ambit/schemas/run_artifacts.py",
     "src/ambit/schemas/slurm_normalization_report.py",
@@ -81,6 +85,8 @@ _SOURCES = (
     "src/ambit/storage/pilot_harness_step_rejection_evidence_store.py",
     "src/ambit/storage/pilot_harness_workload_completion_evidence_store.py",
     "src/ambit/storage/pilot_harness_preflight_evidence_store.py",
+    "src/ambit/storage/pilot_apptainer_invocation_barrier_store.py",
+    "src/ambit/storage/pilot_harness_invocation_evidence_store.py",
 )
 PILOT_HARNESS_ZIPAPP_MEMBERS_V01 = (
     "__main__.py",
@@ -99,6 +105,9 @@ PILOT_HARNESS_ZIPAPP_MEMBERS_V01 = (
     "src/ambit/pilot_harness_collector_terminal_coordinator.py",
     "src/ambit/pilot_harness_finalization.py",
     "src/ambit/pilot_harness_lifecycle.py",
+    "src/ambit/pilot_harness_invocation_coordinator.py",
+    "src/ambit/pilot_harness_invocation_coordinator_linux.py",
+    "src/ambit/pilot_harness_invocation_transition.py",
     "src/ambit/pilot_harness_outcome.py",
     "src/ambit/pilot_harness_cli.py",
     "src/ambit/pilot_harness_deployment_plan.py",
@@ -128,6 +137,7 @@ PILOT_HARNESS_ZIPAPP_MEMBERS_V01 = (
     "src/ambit/schemas/pilot_barrier.py",
     "src/ambit/schemas/pilot_csv_summary.py",
     "src/ambit/schemas/pilot_harness.py",
+    "src/ambit/schemas/pilot_apptainer_invocation_barrier.py",
     "src/ambit/schemas/process_sensor_records.py",
     "src/ambit/schemas/run_artifacts.py",
     "src/ambit/schemas/slurm_normalization_report.py",
@@ -154,6 +164,8 @@ PILOT_HARNESS_ZIPAPP_MEMBERS_V01 = (
     "src/ambit/storage/pilot_harness_step_rejection_evidence_store.py",
     "src/ambit/storage/pilot_harness_workload_completion_evidence_store.py",
     "src/ambit/storage/pilot_harness_preflight_evidence_store.py",
+    "src/ambit/storage/pilot_apptainer_invocation_barrier_store.py",
+    "src/ambit/storage/pilot_harness_invocation_evidence_store.py",
 )
 _SYNTHETIC = {
     "__main__.py": (

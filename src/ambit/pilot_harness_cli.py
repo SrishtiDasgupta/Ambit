@@ -15,7 +15,13 @@ from .pilot_harness_preflight_linux import (
 )
 from .pilot_harness_job_coordinator import PilotHarnessJobCoordinatorError
 from .pilot_harness_collector_activation import PilotHarnessCollectorConfiguration
-from .pilot_harness_lifecycle import run_pilot_harness_lifecycle
+from .pilot_harness_lifecycle import (
+    run_pilot_harness_lifecycle,
+    run_pilot_harness_lifecycle_v02,
+)
+from .pilot_harness_workload_plan import (
+    read_pilot_harness_apptainer_invocation_plan,
+)
 from .schemas.pilot_harness import PilotHarnessPhase
 from .storage.pilot_harness_preflight_evidence_store import (
     PilotHarnessPreflightEvidenceStoreError,
@@ -42,12 +48,22 @@ def _parser() -> argparse.ArgumentParser:
     )
     coordinate.add_argument("--deployment-plan", required=True, type=Path)
     coordinate.add_argument("--deployment-plan-sha256", required=True)
+    coordinate_v02 = commands.add_parser(
+        "coordinate-job-v02",
+        help="coordinate one witness-qualified v0.2 pilot job",
+        description=(
+            "wait for and coordinate one witness-qualified v0.2 pilot job "
+            "through durable completion"
+        ),
+    )
+    coordinate_v02.add_argument("--deployment-plan", required=True, type=Path)
+    coordinate_v02.add_argument("--deployment-plan-sha256", required=True)
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = _parser().parse_args(argv)
-    if arguments.command == "coordinate-job":
+    if arguments.command in ("coordinate-job", "coordinate-job-v02"):
         try:
             plan = load_trusted_pilot_harness_deployment_plan(
                 arguments.deployment_plan,
@@ -66,7 +82,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                     plan.evidence_root / "collector-runtime" / "collector.stderr"
                 ),
             )
-            result = run_pilot_harness_lifecycle(plan, configuration)
+            if arguments.command == "coordinate-job-v02":
+                invocation = read_pilot_harness_apptainer_invocation_plan(plan)
+                result = run_pilot_harness_lifecycle_v02(
+                    plan, configuration, invocation
+                )
+            else:
+                result = run_pilot_harness_lifecycle(plan, configuration)
             phase = result.phase
         except (PilotHarnessLinuxPreflightError, PilotHarnessJobCoordinatorError, RuntimeError) as exc:
             print(f"ambit-pilot-harness-v01: {exc}", file=sys.stderr)

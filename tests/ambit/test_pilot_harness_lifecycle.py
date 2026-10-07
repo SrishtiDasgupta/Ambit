@@ -12,8 +12,18 @@ from src.ambit.pilot_harness_deployment_plan import (
     PilotHarnessArtifactRole,
     PilotHarnessDeploymentPlan,
 )
-from src.ambit.pilot_harness_lifecycle import run_pilot_harness_lifecycle
-from src.ambit.schemas.pilot_harness import PilotHarnessPhase
+from src.ambit.pilot_apptainer_invocation_plan import PilotApptainerInvocationPlan
+from src.ambit.pilot_harness_invocation_coordinator import (
+    PilotHarnessInvocationCoordinationDisposition,
+)
+from src.ambit.pilot_harness_lifecycle import (
+    run_pilot_harness_lifecycle,
+    run_pilot_harness_lifecycle_v02,
+)
+from src.ambit.schemas.pilot_harness import (
+    PILOT_HARNESS_TRANSITION_SCHEMA_V02,
+    PilotHarnessPhase,
+)
 
 
 def configuration() -> PilotHarnessCollectorConfiguration:
@@ -46,6 +56,17 @@ def plan() -> PilotHarnessDeploymentPlan:
         ),
         poll_interval_milliseconds=100, job_ready_timeout_seconds=120,
         workflow_timeout_seconds=600,
+    )
+
+
+def invocation() -> PilotApptainerInvocationPlan:
+    return PilotApptainerInvocationPlan(
+        "pilot-lifecycle-001",
+        "a" * 64,
+        1,
+        "d" * 64,
+        "e" * 64,
+        ("/opt/ambit/bin/worker", "/input", "/output"),
     )
 
 
@@ -140,3 +161,76 @@ def test_terminal_stage_result_short_circuits_later_stages(method, phase, expect
 
     assert result.phase is phase
     assert operations.calls == expected
+
+
+class V02Operations(Operations):
+    def coordinate_invocation(self, plan, invocation, step):
+        self.calls.append("invocation")
+        return SimpleNamespace(
+            disposition=PilotHarnessInvocationCoordinationDisposition.RELEASED
+        )
+
+    def record_qualified_invocation(self, plan, step, observed):
+        self.calls.append("qualified")
+        return SimpleNamespace(
+            phase=PilotHarnessPhase.INVOCATION_QUALIFIED,
+            invocation_evidence_sha256="f" * 64,
+        )
+
+    def record_invocation_failure(self, plan, step, observed):
+        self.calls.append("invocation-failed")
+        return SimpleNamespace(phase=PilotHarnessPhase.FAILED)
+
+    def finalize(self, plan, terminal):
+        self.calls.append("finalize")
+        return SimpleNamespace(
+            phase=self.terminal_phase,
+            transition=SimpleNamespace(
+                schema_version=PILOT_HARNESS_TRANSITION_SCHEMA_V02,
+                invocation_evidence_sha256="f" * 64,
+            ),
+        )
+
+
+def test_v02_qualifies_invocation_before_workload_completion() -> None:
+    operations = V02Operations()
+
+    result = run_pilot_harness_lifecycle_v02(
+        plan(), configuration(), invocation(), operations=operations
+    )
+
+    assert result.phase is PilotHarnessPhase.COMPLETED
+    assert operations.calls == [
+        "job",
+        "activate",
+        "step",
+        "invocation",
+        "qualified",
+        "workload",
+        "terminal",
+        "finalize",
+    ]
+
+
+def test_v02_rejected_invocation_never_reaches_workload_completion() -> None:
+    operations = V02Operations()
+
+    def reject(plan, invocation, step):
+        operations.calls.append("invocation")
+        return SimpleNamespace(
+            disposition=PilotHarnessInvocationCoordinationDisposition.REJECTED
+        )
+
+    operations.coordinate_invocation = reject
+    result = run_pilot_harness_lifecycle_v02(
+        plan(), configuration(), invocation(), operations=operations
+    )
+
+    assert result.phase is PilotHarnessPhase.FAILED
+    assert operations.calls == [
+        "job",
+        "activate",
+        "step",
+        "invocation",
+        "invocation-failed",
+    ]

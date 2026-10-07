@@ -197,6 +197,8 @@ def _transition(
         step_verification_sha256=step_verification_sha256,
         failure_code=failure_code,
         failure_evidence_sha256=failure_evidence_sha256,
+        schema_version=previous.schema_version,
+        invocation_evidence_sha256=previous.invocation_evidence_sha256,
     )
 
 

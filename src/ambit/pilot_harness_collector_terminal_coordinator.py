@@ -140,8 +140,10 @@ def _transition(
         step_verification_sha256=previous.step_verification_sha256,
         workload_completion_sha256=previous.workload_completion_sha256,
         collector_terminal_sha256=collector_terminal_sha256,
+        invocation_evidence_sha256=previous.invocation_evidence_sha256,
         failure_code=failure_code,
         failure_evidence_sha256=failure_evidence_sha256,
+        schema_version=previous.schema_version,
     )
 
 

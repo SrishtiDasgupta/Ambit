@@ -8,6 +8,8 @@
   any_errors_fatal: true
 
   vars:
+    ambit_pilot_transition_schema: 'ambit.pilot-harness-transition/v0.1'
+    ambit_pilot_completed_sequence_number: 9
     ambit_pilot_evidence_root: >-
       /var/lib/ambit/pilot/evidence/{{ ambit_pilot_run_id }}
     ambit_pilot_journal_root: >-
@@ -26,6 +28,9 @@
           - ambit_pilot_completion_poll_seconds | int >= 1
           - ambit_pilot_completion_poll_seconds | int <= 60
           - ambit_pilot_completion_timeout_seconds | int >= ambit_pilot_completion_poll_seconds | int
+          - ambit_pilot_transition_schema in ['ambit.pilot-harness-transition/v0.1', 'ambit.pilot-harness-transition/v0.2']
+          - ambit_pilot_completed_sequence_number | int in [9, 10]
+          - (ambit_pilot_transition_schema == 'ambit.pilot-harness-transition/v0.1' and ambit_pilot_completed_sequence_number | int == 9) or (ambit_pilot_transition_schema == 'ambit.pilot-harness-transition/v0.2' and ambit_pilot_completed_sequence_number | int == 10)
         fail_msg: Refusing an ambiguous or incomplete pilot completion-wait request
 
     - name: Wait for one terminal journal transition
@@ -59,13 +64,13 @@
     - name: Verify this node's terminal transition binding
       ansible.builtin.assert:
         that:
-          - ambit_pilot_terminal_record.schema_version == 'ambit.pilot-harness-transition/v0.1'
+          - ambit_pilot_terminal_record.schema_version == ambit_pilot_transition_schema
           - ambit_pilot_terminal_record.run_id == ambit_pilot_run_id
           - ambit_pilot_terminal_record.plan_sha256 == ambit_pilot_deployment_plan_sha256
           - ambit_pilot_terminal_record.node_name == inventory_hostname
           - ambit_pilot_terminal_record.phase in ['completed', 'not-allocated', 'failed', 'timed-out']
           - (ambit_pilot_terminal_record.job_id is none) or (ambit_pilot_terminal_record.job_id | int == ambit_pilot_job_id | int)
-          - (ambit_pilot_terminal_record.phase == 'completed' and ambit_pilot_terminal_record.sequence_number == 9) or (ambit_pilot_terminal_record.phase == 'not-allocated' and ambit_pilot_terminal_record.sequence_number == 2) or (ambit_pilot_terminal_record.phase in ['failed', 'timed-out'])
+          - (ambit_pilot_terminal_record.phase == 'completed' and ambit_pilot_terminal_record.sequence_number == ambit_pilot_completed_sequence_number | int) or (ambit_pilot_terminal_record.phase == 'not-allocated' and ambit_pilot_terminal_record.sequence_number == 2) or (ambit_pilot_terminal_record.phase in ['failed', 'timed-out'])
           - (ambit_pilot_terminal_record.phase != 'completed') or (ambit_pilot_terminal_record.run_outcome_sha256 is match('^[0-9a-f]{64}$'))
           - (ambit_pilot_terminal_record.phase in ['failed', 'timed-out']) == (ambit_pilot_terminal_record.failure_code is not none)
         fail_msg: The terminal transition is malformed or belongs to another run

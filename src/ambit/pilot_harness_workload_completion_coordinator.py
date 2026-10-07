@@ -18,6 +18,7 @@ from .pilot_harness_deployment_plan import (
     pilot_harness_deployment_plan_sha256,
 )
 from .pilot_harness_step_coordinator import PilotHarnessStepCoordinationResult
+from .pilot_harness_invocation_transition import PilotHarnessQualifiedInvocationResult
 from .pilot_harness_workload_completion import (
     PilotHarnessWorkloadCompletionDisposition,
     PilotHarnessWorkloadCompletionResult,
@@ -92,18 +93,24 @@ def _digest(value: object, field: str) -> str:
 
 def _require_released_chain(
     plan: PilotHarnessDeploymentPlan,
-    coordinated: PilotHarnessStepCoordinationResult[Handle],
+    coordinated: PilotHarnessStepCoordinationResult[Handle] | PilotHarnessQualifiedInvocationResult[Handle],
 ) -> tuple[
     PilotHarnessCollectorSession[Handle],
     PilotBarrierRecord,
     PilotBarrierRecord,
     PilotHarnessTransition,
+    PilotHarnessTransition,
 ]:
     session = coordinated.collector_session
     step_ready = coordinated.step_ready
     workload_release = coordinated.workload_release
+    expected_phase = (
+        PilotHarnessPhase.INVOCATION_QUALIFIED
+        if isinstance(coordinated, PilotHarnessQualifiedInvocationResult)
+        else PilotHarnessPhase.WORKLOAD_RELEASED
+    )
     if (
-        coordinated.phase is not PilotHarnessPhase.WORKLOAD_RELEASED
+        coordinated.phase is not expected_phase
         or session is None
         or step_ready is None
         or workload_release is None
@@ -121,7 +128,12 @@ def _require_released_chain(
         raise PilotHarnessWorkloadCompletionCoordinatorError(
             "released workload journal is empty"
         )
-    released = journal[-1]
+    current = journal[-1]
+    released = (
+        coordinated.workload_released_transition
+        if isinstance(coordinated, PilotHarnessQualifiedInvocationResult)
+        else current
+    )
     if (
         released.phase is not PilotHarnessPhase.WORKLOAD_RELEASED
         or released.plan_sha256 != pilot_harness_deployment_plan_sha256(plan)
@@ -132,7 +144,12 @@ def _require_released_chain(
         or released.node_name != step_ready.subject.node_name
         or released.verified_job_uid != plan.expected_submitter_uid
         or released.collector_context_sha256 != session.durable_context_sha256
-        or released.step_verification_sha256 != coordinated.evidence_sha256
+        or released.step_verification_sha256
+        != (
+            coordinated.step_evidence_sha256
+            if isinstance(coordinated, PilotHarnessQualifiedInvocationResult)
+            else coordinated.evidence_sha256
+        )
         or workload_release.record_type is not BarrierRecordType.WORKLOAD_RELEASE
         or workload_release.subject != step_ready.subject
         or workload_release.workload_binding is None
@@ -141,7 +158,16 @@ def _require_released_chain(
         raise PilotHarnessWorkloadCompletionCoordinatorError(
             "completion does not follow the exact released workload"
         )
-    return session, step_ready, workload_release, released
+    if isinstance(coordinated, PilotHarnessQualifiedInvocationResult) and (
+        current != coordinated.transition
+        or current.phase is not PilotHarnessPhase.INVOCATION_QUALIFIED
+        or current.invocation_evidence_sha256
+        != coordinated.invocation_evidence_sha256
+    ):
+        raise PilotHarnessWorkloadCompletionCoordinatorError(
+            "completion does not follow exact invocation qualification"
+        )
+    return session, step_ready, workload_release, released, current
 
 
 def _transition(
@@ -173,7 +199,9 @@ def _transition(
         job_verification_sha256=previous.job_verification_sha256,
         step_verification_sha256=previous.step_verification_sha256,
         workload_completion_sha256=workload_completion_sha256,
+        invocation_evidence_sha256=previous.invocation_evidence_sha256,
         failure_code=failure_code,
+        schema_version=previous.schema_version,
     )
 
 
@@ -230,7 +258,7 @@ def _terminal(
 
 def coordinate_pilot_harness_workload_completion(
     plan: PilotHarnessDeploymentPlan,
-    coordinated: PilotHarnessStepCoordinationResult[Handle],
+    coordinated: PilotHarnessStepCoordinationResult[Handle] | PilotHarnessQualifiedInvocationResult[Handle],
     *,
     operations: PilotHarnessWorkloadCompletionCoordinatorOperations[Handle, Capture],
 ) -> PilotHarnessWorkloadCompletionCoordinationResult[Handle]:
@@ -238,9 +266,12 @@ def coordinate_pilot_harness_workload_completion(
 
     if not isinstance(plan, PilotHarnessDeploymentPlan):
         raise TypeError("plan must be a PilotHarnessDeploymentPlan")
-    if not isinstance(coordinated, PilotHarnessStepCoordinationResult):
-        raise TypeError("coordinated must be a PilotHarnessStepCoordinationResult")
-    session, step_ready, workload_release, released = _require_released_chain(
+    if not isinstance(
+        coordinated,
+        (PilotHarnessStepCoordinationResult, PilotHarnessQualifiedInvocationResult),
+    ):
+        raise TypeError("coordinated must be released or invocation-qualified")
+    session, step_ready, workload_release, released, current = _require_released_chain(
         plan, coordinated
     )
     try:
@@ -250,7 +281,7 @@ def coordinate_pilot_harness_workload_completion(
             plan,
             session,
             operations,
-            released,
+            current,
             PilotHarnessPhase.FAILED,
             "workload-completion-collector-not-live",
         )
@@ -266,7 +297,7 @@ def coordinate_pilot_harness_workload_completion(
             plan,
             session,
             operations,
-            released,
+            current,
             PilotHarnessPhase.TIMED_OUT,
             "workload-completion-timeout",
         )
@@ -275,7 +306,7 @@ def coordinate_pilot_harness_workload_completion(
             plan,
             session,
             operations,
-            released,
+            current,
             PilotHarnessPhase.FAILED,
             "workload-completion-observation-failed",
         )
@@ -289,7 +320,7 @@ def coordinate_pilot_harness_workload_completion(
             plan,
             session,
             operations,
-            released,
+            current,
             PilotHarnessPhase.FAILED,
             "workload-completion-rejected",
         )
@@ -306,7 +337,7 @@ def coordinate_pilot_harness_workload_completion(
         )
         operations.ensure_collector_alive(session.handle)
         finished = _transition(
-            released,
+            current,
             PilotHarnessPhase.WORKLOAD_FINISHED,
             operations.clock(),
             workload_completion_sha256=evidence_sha256,
@@ -317,7 +348,7 @@ def coordinate_pilot_harness_workload_completion(
             plan,
             session,
             operations,
-            released,
+            current,
             PilotHarnessPhase.FAILED,
             "workload-completion-evidence-failed",
         )

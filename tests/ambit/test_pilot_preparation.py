@@ -6,6 +6,10 @@ from pathlib import Path
 import pytest
 
 from src.ambit.pilot_batch_artifact import PilotBatchArtifactConfiguration
+from src.ambit.pilot_batch_artifact_v02 import (
+    PILOT_BATCH_PLAN_SCHEMA_V02,
+    PilotBatchArtifactV02Configuration,
+)
 from src.ambit.pilot_harness_deployment_plan import PilotHarnessArtifactRole
 from src.ambit.pilot_preparation import (
     PilotPreparationConfiguration,
@@ -56,6 +60,32 @@ def configuration() -> PilotPreparationConfiguration:
     )
 
 
+def configuration_v02() -> PilotPreparationConfiguration:
+    original = configuration()
+    batch = original.batch
+    return replace(
+        original,
+        batch=PilotBatchArtifactV02Configuration(
+            run_id=batch.run_id,
+            nonce=batch.nonce,
+            cluster_name=batch.cluster_name,
+            coordination_root=batch.coordination_root,
+            run_root=batch.run_root,
+            batch_script_path=batch.batch_script_path,
+            gate_executable=batch.gate_executable,
+            gate_sha256=batch.gate_sha256,
+            sif_path=batch.run_root
+            / "qualified/pilot-csv-summary-witness-v02.sif",
+            sif_sha256=batch.sif_sha256,
+            witness_sha256="b" * 64,
+            invocation_ordinal=1,
+            input_path=batch.input_path,
+            input_sha256=batch.input_sha256,
+            output_directory=batch.output_directory,
+        ),
+    )
+
+
 def test_preparation_composes_batch_and_deployment_plans_without_io() -> None:
     prepared = build_pilot_preparation(configuration())
     config = configuration()
@@ -91,6 +121,16 @@ def test_preparation_is_deterministic_and_retains_independent_hashes() -> None:
     assert first.deployment.artifacts[0].sha256 == "4" * 64
     assert first.deployment.artifacts[1].sha256 == "5" * 64
     assert first.deployment.artifacts[-1].sha256 == "a" * 64
+
+
+def test_v02_preparation_binds_witness_batch_without_changing_deployment_contract() -> None:
+    prepared = build_pilot_preparation(configuration_v02())
+    plan = __import__("json").loads(prepared.batch.plan_bytes)
+
+    assert plan["schema_version"] == PILOT_BATCH_PLAN_SCHEMA_V02
+    assert prepared.batch.invocation.witness_sha256 == "b" * 64
+    assert prepared.batch.plan_sha256 == prepared.deployment.batch_plan_sha256
+    assert prepared.deployment.batch_plan_path.name == "pilot-batch-plan.json"
 
 
 @pytest.mark.parametrize(

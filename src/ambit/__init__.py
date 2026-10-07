@@ -205,6 +205,13 @@ from .pilot_batch_artifact import (
     PilotBatchArtifactError,
     build_pilot_batch_artifact,
 )
+from .pilot_batch_artifact_v02 import (
+    PILOT_BATCH_PLAN_SCHEMA_V02,
+    PilotBatchArtifactV02,
+    PilotBatchArtifactV02Configuration,
+    PilotBatchArtifactV02Error,
+    build_pilot_batch_artifact_v02,
+)
 from .pilot_preparation import (
     PilotPreparation,
     PilotPreparationConfiguration,
@@ -285,6 +292,7 @@ from .pilot_harness_collector_terminal_coordinator import (
 )
 from .pilot_harness_outcome import (
     PILOT_HARNESS_OUTCOME_SCHEMA_V01,
+    PILOT_HARNESS_OUTCOME_SCHEMA_V02,
     PilotHarnessOutcome,
     PilotHarnessOutcomeError,
     build_pilot_harness_outcome,
@@ -300,10 +308,20 @@ from .pilot_harness_finalization import (
 )
 from .pilot_harness_lifecycle import (
     DefaultPilotHarnessLifecycleOperations,
+    DefaultPilotHarnessLifecycleV02Operations,
     PilotHarnessLifecycleError,
     PilotHarnessLifecycleOperations,
     PilotHarnessLifecycleResult,
     run_pilot_harness_lifecycle,
+    run_pilot_harness_lifecycle_v02,
+)
+from .pilot_harness_invocation_transition import (
+    DefaultPilotHarnessInvocationTransitionOperations,
+    PilotHarnessInvocationTransitionError,
+    PilotHarnessInvocationTransitionOperations,
+    PilotHarnessQualifiedInvocationResult,
+    record_pilot_harness_invocation_failure,
+    record_pilot_harness_qualified_invocation,
 )
 from .pilot_harness_job_release import (
     PilotHarnessJobReleaseError,
@@ -602,6 +620,8 @@ from .schemas.pilot_csv_summary import (
     PilotCsvSummaryValidationResult,
 )
 from .schemas.pilot_harness import (
+    PILOT_HARNESS_TRANSITION_SCHEMA_V01,
+    PILOT_HARNESS_TRANSITION_SCHEMA_V02,
     PilotHarnessPhase,
     PilotHarnessTransition,
 )
@@ -614,13 +634,18 @@ __all__ = [
     "PILOT_CSV_SUMMARY_INPUT_SHA256",
     "PILOT_BARRIER_POLL_INTERVAL_SECONDS_V01",
     "PILOT_BATCH_PLAN_SCHEMA_V01",
+    "PILOT_BATCH_PLAN_SCHEMA_V02",
     "PilotBarrierTimeoutError",
     "PilotBatchArtifact",
+    "PilotBatchArtifactV02",
     "PilotBatchArtifactConfiguration",
+    "PilotBatchArtifactV02Configuration",
     "PilotBatchArtifactError",
+    "PilotBatchArtifactV02Error",
     "PilotPreparation",
     "PilotPreparationConfiguration",
     "PilotPreparationError",
+    "build_pilot_batch_artifact_v02",
     "PilotHarnessJournalError",
     "PilotHarnessJobDisposition",
     "PilotHarnessJobProcessObservation",
@@ -666,6 +691,7 @@ __all__ = [
     "PilotHarnessCollectorTerminalCoordinatorOperations",
     "coordinate_pilot_harness_collector_terminal",
     "PILOT_HARNESS_OUTCOME_SCHEMA_V01",
+    "PILOT_HARNESS_OUTCOME_SCHEMA_V02",
     "PilotHarnessOutcome",
     "PilotHarnessOutcomeError",
     "build_pilot_harness_outcome",
@@ -677,10 +703,18 @@ __all__ = [
     "PilotHarnessFinalizationResult",
     "complete_pilot_harness_run",
     "DefaultPilotHarnessLifecycleOperations",
+    "DefaultPilotHarnessLifecycleV02Operations",
     "PilotHarnessLifecycleError",
     "PilotHarnessLifecycleOperations",
     "PilotHarnessLifecycleResult",
     "run_pilot_harness_lifecycle",
+    "run_pilot_harness_lifecycle_v02",
+    "DefaultPilotHarnessInvocationTransitionOperations",
+    "PilotHarnessInvocationTransitionError",
+    "PilotHarnessInvocationTransitionOperations",
+    "PilotHarnessQualifiedInvocationResult",
+    "record_pilot_harness_invocation_failure",
+    "record_pilot_harness_qualified_invocation",
     "PilotHarnessJobReleaseError",
     "build_pilot_harness_job_release",
     "publish_pilot_harness_job_release_as_uid",
@@ -746,6 +780,8 @@ __all__ = [
     "PilotHarnessClusterProbeMetadata",
     "PilotHarnessPhase",
     "PilotHarnessTransition",
+    "PILOT_HARNESS_TRANSITION_SCHEMA_V01",
+    "PILOT_HARNESS_TRANSITION_SCHEMA_V02",
     "PilotCsvSummaryValidationDisposition",
     "PilotCsvSummaryValidationResult",
     "CanonicalRecordEnvelope",

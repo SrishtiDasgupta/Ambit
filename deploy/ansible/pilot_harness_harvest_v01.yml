@@ -8,6 +8,10 @@
   any_errors_fatal: true
 
   vars:
+    ambit_pilot_transition_schema: 'ambit.pilot-harness-transition/v0.1'
+    ambit_pilot_outcome_schema: 'ambit.pilot-harness-outcome/v0.1'
+    ambit_pilot_completed_sequence_number: 9
+    ambit_pilot_invocation_ordinal: 1
     ambit_pilot_evidence_root: >-
       /var/lib/ambit/pilot/evidence/{{ ambit_pilot_run_id }}
     ambit_pilot_journal_root: >-
@@ -24,6 +28,8 @@
       {{ ambit_pilot_evidence_root }}/collector-terminal/manifest.json
     ambit_pilot_run_outcome_path: >-
       {{ ambit_pilot_evidence_root }}/run-outcome.json
+    ambit_pilot_invocation_manifest_path: >-
+      {{ ambit_pilot_evidence_root }}/apptainer-invocation-{{ '%06d' | format(ambit_pilot_invocation_ordinal | int) }}/manifest.json
     ambit_pilot_remote_harvest_directory: >-
       /var/tmp/ambit-pilot-harvest-{{ ambit_pilot_run_id }}
     ambit_pilot_archive_name: >-
@@ -47,6 +53,11 @@
           - ambit_pilot_deployment_plan_sha256 is match('^[0-9a-f]{64}$')
           - ambit_pilot_controller_destination is match('^/[A-Za-z0-9_./:-]+$')
           - "'..' not in ambit_pilot_controller_destination.split('/')"
+          - ambit_pilot_transition_schema in ['ambit.pilot-harness-transition/v0.1', 'ambit.pilot-harness-transition/v0.2']
+          - ambit_pilot_outcome_schema in ['ambit.pilot-harness-outcome/v0.1', 'ambit.pilot-harness-outcome/v0.2']
+          - ambit_pilot_completed_sequence_number | int in [9, 10]
+          - ambit_pilot_invocation_ordinal | int >= 1
+          - (ambit_pilot_transition_schema == 'ambit.pilot-harness-transition/v0.1' and ambit_pilot_outcome_schema == 'ambit.pilot-harness-outcome/v0.1' and ambit_pilot_completed_sequence_number | int == 9) or (ambit_pilot_transition_schema == 'ambit.pilot-harness-transition/v0.2' and ambit_pilot_outcome_schema == 'ambit.pilot-harness-outcome/v0.2' and ambit_pilot_completed_sequence_number | int == 10)
         fail_msg: Refusing an ambiguous or incomplete pilot harvest request
 
     - name: Inspect the controller harvest destination
@@ -95,7 +106,7 @@
       ansible.builtin.assert:
         that:
           - ambit_pilot_journal_files.matched >= 2
-          - ambit_pilot_journal_files.matched <= 9
+          - ambit_pilot_journal_files.matched <= ambit_pilot_completed_sequence_number | int
         fail_msg: Node journal length is outside the pilot state-machine boundary
 
     - name: Select the highest immutable journal sequence
@@ -116,13 +127,13 @@
     - name: Verify the terminal transition binding
       ansible.builtin.assert:
         that:
-          - ambit_pilot_terminal_record.schema_version == 'ambit.pilot-harness-transition/v0.1'
+          - ambit_pilot_terminal_record.schema_version == ambit_pilot_transition_schema
           - ambit_pilot_terminal_record.run_id == ambit_pilot_run_id
           - ambit_pilot_terminal_record.plan_sha256 == ambit_pilot_deployment_plan_sha256
           - ambit_pilot_terminal_record.node_name == inventory_hostname
           - ambit_pilot_terminal_record.phase in ['completed', 'not-allocated', 'failed', 'timed-out']
           - (ambit_pilot_terminal_record.job_id is none) or (ambit_pilot_terminal_record.job_id | int == ambit_pilot_job_id | int)
-          - (ambit_pilot_terminal_record.phase == 'completed' and ambit_pilot_terminal_record.sequence_number == 9) or (ambit_pilot_terminal_record.phase == 'not-allocated' and ambit_pilot_terminal_record.sequence_number == 2) or (ambit_pilot_terminal_record.phase in ['failed', 'timed-out'])
+          - (ambit_pilot_terminal_record.phase == 'completed' and ambit_pilot_terminal_record.sequence_number == ambit_pilot_completed_sequence_number | int) or (ambit_pilot_terminal_record.phase == 'not-allocated' and ambit_pilot_terminal_record.sequence_number == 2) or (ambit_pilot_terminal_record.phase in ['failed', 'timed-out'])
           - (ambit_pilot_terminal_record.phase in ['completed', 'not-allocated'] and ambit_pilot_terminal_record.job_verification_sha256 is match('^[0-9a-f]{64}$')) or (ambit_pilot_terminal_record.phase in ['failed', 'timed-out'])
           - (ambit_pilot_terminal_record.phase in ['failed', 'timed-out']) == (ambit_pilot_terminal_record.failure_code is not none)
         fail_msg: Last journal record is incomplete, non-terminal, or bound to another run
@@ -174,6 +185,30 @@
         label: "{{ item.item.name }}"
       when: ambit_pilot_terminal_record.phase == 'completed'
 
+    - name: Hash the qualified invocation manifest for v0.2
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_invocation_manifest_path }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_pilot_observed_invocation_manifest
+      when:
+        - ambit_pilot_terminal_record.phase == 'completed'
+        - ambit_pilot_transition_schema == 'ambit.pilot-harness-transition/v0.2'
+
+    - name: Require the v0.2 journal to bind the qualified invocation manifest
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_observed_invocation_manifest.stat.isreg
+          - not ambit_pilot_observed_invocation_manifest.stat.islnk
+          - ambit_pilot_observed_invocation_manifest.stat.pw_name == 'root'
+          - ambit_pilot_observed_invocation_manifest.stat.gr_name == 'root'
+          - ambit_pilot_observed_invocation_manifest.stat.mode == '0400'
+          - ambit_pilot_observed_invocation_manifest.stat.checksum == ambit_pilot_terminal_record.invocation_evidence_sha256
+        fail_msg: Qualified invocation evidence does not match the completed journal
+      when:
+        - ambit_pilot_terminal_record.phase == 'completed'
+        - ambit_pilot_transition_schema == 'ambit.pilot-harness-transition/v0.2'
+
     - name: Read the completed run outcome
       ansible.builtin.slurp:
         src: "{{ ambit_pilot_run_outcome_path }}"
@@ -189,7 +224,7 @@
     - name: Verify the completed outcome index
       ansible.builtin.assert:
         that:
-          - ambit_pilot_run_outcome.schema_version == 'ambit.pilot-harness-outcome/v0.1'
+          - ambit_pilot_run_outcome.schema_version == ambit_pilot_outcome_schema
           - ambit_pilot_run_outcome.run_id == ambit_pilot_run_id
           - ambit_pilot_run_outcome.nonce == ambit_pilot_terminal_record.nonce
           - ambit_pilot_run_outcome.deployment_plan_sha256 == ambit_pilot_deployment_plan_sha256
@@ -201,6 +236,7 @@
           - ambit_pilot_run_outcome.step_verification_sha256 == ambit_pilot_terminal_record.step_verification_sha256
           - ambit_pilot_run_outcome.workload_completion_sha256 == ambit_pilot_terminal_record.workload_completion_sha256
           - ambit_pilot_run_outcome.collector_terminal_sha256 == ambit_pilot_terminal_record.collector_terminal_sha256
+          - (ambit_pilot_transition_schema == 'ambit.pilot-harness-transition/v0.1' and ambit_pilot_run_outcome.invocation_evidence_sha256 | default(none) is none and ambit_pilot_terminal_record.invocation_evidence_sha256 | default(none) is none) or (ambit_pilot_transition_schema == 'ambit.pilot-harness-transition/v0.2' and ambit_pilot_run_outcome.invocation_evidence_sha256 == ambit_pilot_terminal_record.invocation_evidence_sha256)
         fail_msg: Final outcome index does not reproduce the completed journal binding
       when: ambit_pilot_terminal_record.phase == 'completed'
 

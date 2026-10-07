@@ -40,6 +40,51 @@ must agree. Do not run a playbook over all 17 compute nodes for this pilot.
 
 ## Private variable file
 
+For v0.2, prepare the immutable run on `white-lion-login` as the ordinary user. All
+paths must be absolute, the run parent must already be private (`0700`), and the run
+ID must not already exist. Repeat `--eligible-node` once for each selected two-CPU
+compute node; do not include `white-lion-node-small`.
+
+```bash
+cd /nfshome/user_srishti/Ambit/Ambit
+
+/nfshome/user_srishti/Ambit/.venv/bin/python \
+  -m src.ambit.pilot_preparation_v02_cli \
+  --run-parent /nfshome/user_srishti/ambit-private-evidence \
+  --run-id RUN_ID \
+  --nonce 64_LOWERCASE_HEX \
+  --cluster-name white-lion \
+  --submitter-uid 39200065 \
+  --eligible-node white-lion-node1 \
+  --eligible-node white-lion-node2 \
+  --gate-source /ABSOLUTE/PATH/ambit-pilot-gate-v01 \
+  --gate-sha256 GATE_SHA256 \
+  --sif-source /ABSOLUTE/PATH/pilot-csv-summary-witness-v02.sif \
+  --sif-sha256 SIF_SHA256 \
+  --witness-sha256 WITNESS_SHA256 \
+  --invocation-ordinal 1 \
+  --input-source /ABSOLUTE/PATH/input_v01.csv \
+  --input-sha256 INPUT_SHA256 \
+  --harness-source /ABSOLUTE/PATH/ambit-pilot-harness-v01.pyz \
+  --harness-sha256 HARNESS_SHA256 \
+  --collector-source /ABSOLUTE/PATH/ambit-process-collector-v01 \
+  --collector-sha256 COLLECTOR_SHA256 \
+  --bpf-object-source /ABSOLUTE/PATH/process_lifecycle_stress_formula_v01.bpf.o \
+  --bpf-object-sha256 BPF_OBJECT_SHA256 \
+  --python-interpreter-path /usr/bin/python3.10 \
+  --python-interpreter-sha256 PYTHON_SHA256 \
+  --scontrol-path /usr/bin/scontrol \
+  --scontrol-sha256 SCONTROL_SHA256 \
+  --sacct-path /usr/bin/sacct \
+  --sacct-sha256 SACCT_SHA256 \
+  --bpftool-path /usr/lib/linux-tools-5.15.0-194/bpftool \
+  --bpftool-sha256 BPFTOOL_SHA256
+```
+
+The shortened two-node list above only illustrates the repeated option; the real
+run must list every node selected by the Ansible limit. Continue only when the final
+two lines are `lifecycle=v0.2` and `verification=pass`.
+
 Create a private file outside the repository after preparing the run. Its values
 must come from the fresh run and from hashes measured on White Lion; do not copy
 digests from an older run.
@@ -70,6 +115,23 @@ ambit_pilot_started_timeout_seconds: 60
 ambit_pilot_completion_timeout_seconds: 1200
 ambit_pilot_completion_poll_seconds: 5
 ```
+
+Those defaults select the historical v0.1 lifecycle. For a witness-qualified v0.2
+run, the same private file must additionally contain this exact, internally
+consistent set:
+
+```yaml
+ambit_pilot_coordinate_command: coordinate-job-v02
+ambit_pilot_transition_schema: ambit.pilot-harness-transition/v0.2
+ambit_pilot_outcome_schema: ambit.pilot-harness-outcome/v0.2
+ambit_pilot_completed_sequence_number: 10
+ambit_pilot_invocation_ordinal: 1
+```
+
+Do not mix individual values from the two versions. Activation rejects a command and
+transition-schema mismatch. Waiting rejects the wrong terminal sequence. Harvesting
+also checks the outcome schema and hashes the exact
+`apptainer-invocation-000001/manifest.json` named by the invocation ordinal.
 
 The preflight copies from White Lion's shared `/nfshome` using `remote_src`; the Mac
 Ansible controller does not need to read those source files. The staged destination
@@ -160,7 +222,9 @@ the normal pilot procedure reaches it only after the wait playbook has establish
 one `completed` node and all remaining nodes as `not-allocated`. On the completed
 node it checks the job verification, collector context, step verification, workload
 completion, collector terminal evidence, and final outcome digests against the last
-journal record before copying anything.
+journal record before copying anything. For v0.2 it additionally checks that the
+qualified invocation manifest hash is carried unchanged by the terminal journal and
+the final outcome.
 
 ## No-reuse rule
 

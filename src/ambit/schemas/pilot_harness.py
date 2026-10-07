@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 
 
 PILOT_HARNESS_TRANSITION_SCHEMA_V01 = "ambit.pilot-harness-transition/v0.1"
+PILOT_HARNESS_TRANSITION_SCHEMA_V02 = "ambit.pilot-harness-transition/v0.2"
 _RUN_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _BOOT_ID_RE = re.compile(
@@ -28,6 +29,7 @@ class PilotHarnessPhase(str, enum.Enum):
     JOB_RELEASED = "job-released"
     STEP_VERIFIED = "step-verified"
     WORKLOAD_RELEASED = "workload-released"
+    INVOCATION_QUALIFIED = "invocation-qualified"
     WORKLOAD_FINISHED = "workload-finished"
     COLLECTOR_SEALED = "collector-sealed"
     COMPLETED = "completed"
@@ -74,6 +76,7 @@ class PilotHarnessTransition:
     collector_context_sha256: str | None = None
     job_verification_sha256: str | None = None
     step_verification_sha256: str | None = None
+    invocation_evidence_sha256: str | None = None
     workload_completion_sha256: str | None = None
     collector_terminal_sha256: str | None = None
     run_outcome_sha256: str | None = None
@@ -89,8 +92,21 @@ class PilotHarnessTransition:
         _positive(self.sequence_number, "sequence_number")
         if not isinstance(self.phase, PilotHarnessPhase):
             raise PilotHarnessTransitionValidationError("phase is invalid")
-        if self.schema_version != PILOT_HARNESS_TRANSITION_SCHEMA_V01:
+        if self.schema_version not in (
+            PILOT_HARNESS_TRANSITION_SCHEMA_V01,
+            PILOT_HARNESS_TRANSITION_SCHEMA_V02,
+        ):
             raise PilotHarnessTransitionValidationError("schema_version is invalid")
+        if (
+            self.schema_version == PILOT_HARNESS_TRANSITION_SCHEMA_V01
+            and (
+                self.phase is PilotHarnessPhase.INVOCATION_QUALIFIED
+                or self.invocation_evidence_sha256 is not None
+            )
+        ):
+            raise PilotHarnessTransitionValidationError(
+                "v0.1 cannot claim invocation qualification"
+            )
         if (
             not isinstance(self.created_at_utc, datetime)
             or self.created_at_utc.tzinfo is None
@@ -114,6 +130,8 @@ class PilotHarnessTransition:
             _digest(self.job_verification_sha256, "job_verification_sha256")
         if self.step_verification_sha256 is not None:
             _digest(self.step_verification_sha256, "step_verification_sha256")
+        if self.invocation_evidence_sha256 is not None:
+            _digest(self.invocation_evidence_sha256, "invocation_evidence_sha256")
         if self.workload_completion_sha256 is not None:
             _digest(
                 self.workload_completion_sha256,
@@ -189,6 +207,7 @@ class PilotHarnessTransition:
         requires_step = self.phase in (
             PilotHarnessPhase.STEP_VERIFIED,
             PilotHarnessPhase.WORKLOAD_RELEASED,
+            PilotHarnessPhase.INVOCATION_QUALIFIED,
             PilotHarnessPhase.WORKLOAD_FINISHED,
             PilotHarnessPhase.COLLECTOR_SEALED,
             PilotHarnessPhase.COMPLETED,
@@ -213,6 +232,7 @@ class PilotHarnessTransition:
             PilotHarnessPhase.JOB_RELEASED,
             PilotHarnessPhase.STEP_VERIFIED,
             PilotHarnessPhase.WORKLOAD_RELEASED,
+            PilotHarnessPhase.INVOCATION_QUALIFIED,
             PilotHarnessPhase.WORKLOAD_FINISHED,
             PilotHarnessPhase.COLLECTOR_SEALED,
             PilotHarnessPhase.COMPLETED,
@@ -224,6 +244,7 @@ class PilotHarnessTransition:
         step_evidence_phase = self.phase in (
             PilotHarnessPhase.STEP_VERIFIED,
             PilotHarnessPhase.WORKLOAD_RELEASED,
+            PilotHarnessPhase.INVOCATION_QUALIFIED,
             PilotHarnessPhase.WORKLOAD_FINISHED,
             PilotHarnessPhase.COLLECTOR_SEALED,
             PilotHarnessPhase.COMPLETED,
@@ -231,6 +252,22 @@ class PilotHarnessTransition:
         if step_evidence_phase != (self.step_verification_sha256 is not None):
             raise PilotHarnessTransitionValidationError(
                 "phase has invalid step-verification evidence binding"
+            )
+        invocation_evidence_phase = (
+            self.schema_version == PILOT_HARNESS_TRANSITION_SCHEMA_V02
+            and self.phase
+            in (
+                PilotHarnessPhase.INVOCATION_QUALIFIED,
+                PilotHarnessPhase.WORKLOAD_FINISHED,
+                PilotHarnessPhase.COLLECTOR_SEALED,
+                PilotHarnessPhase.COMPLETED,
+            )
+        )
+        if invocation_evidence_phase != (
+            self.invocation_evidence_sha256 is not None
+        ):
+            raise PilotHarnessTransitionValidationError(
+                "phase has invalid invocation evidence binding"
             )
         workload_evidence_phase = self.phase in (
             PilotHarnessPhase.WORKLOAD_FINISHED,

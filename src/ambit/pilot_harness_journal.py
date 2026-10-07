@@ -5,7 +5,12 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Sequence
 
-from .schemas.pilot_harness import PilotHarnessPhase, PilotHarnessTransition
+from .schemas.pilot_harness import (
+    PILOT_HARNESS_TRANSITION_SCHEMA_V01,
+    PILOT_HARNESS_TRANSITION_SCHEMA_V02,
+    PilotHarnessPhase,
+    PilotHarnessTransition,
+)
 from .storage.json_pilot_harness import encode_pilot_harness_transition
 
 
@@ -13,15 +18,29 @@ class PilotHarnessJournalError(ValueError):
     """Raised when a harness journal is incomplete or internally inconsistent."""
 
 
-_NORMAL_NEXT = {
+_COMMON_NEXT = {
     PilotHarnessPhase.STARTED: {PilotHarnessPhase.NOT_ALLOCATED, PilotHarnessPhase.JOB_VERIFIED},
     PilotHarnessPhase.JOB_VERIFIED: {PilotHarnessPhase.COLLECTOR_ACTIVE},
     PilotHarnessPhase.COLLECTOR_ACTIVE: {PilotHarnessPhase.JOB_RELEASED},
     PilotHarnessPhase.JOB_RELEASED: {PilotHarnessPhase.STEP_VERIFIED},
     PilotHarnessPhase.STEP_VERIFIED: {PilotHarnessPhase.WORKLOAD_RELEASED},
-    PilotHarnessPhase.WORKLOAD_RELEASED: {PilotHarnessPhase.WORKLOAD_FINISHED},
     PilotHarnessPhase.WORKLOAD_FINISHED: {PilotHarnessPhase.COLLECTOR_SEALED},
     PilotHarnessPhase.COLLECTOR_SEALED: {PilotHarnessPhase.COMPLETED},
+}
+_NORMAL_NEXT = {
+    PILOT_HARNESS_TRANSITION_SCHEMA_V01: {
+        **_COMMON_NEXT,
+        PilotHarnessPhase.WORKLOAD_RELEASED: {PilotHarnessPhase.WORKLOAD_FINISHED},
+    },
+    PILOT_HARNESS_TRANSITION_SCHEMA_V02: {
+        **_COMMON_NEXT,
+        PilotHarnessPhase.WORKLOAD_RELEASED: {
+            PilotHarnessPhase.INVOCATION_QUALIFIED
+        },
+        PilotHarnessPhase.INVOCATION_QUALIFIED: {
+            PilotHarnessPhase.WORKLOAD_FINISHED
+        },
+    },
 }
 _TERMINAL = {
     PilotHarnessPhase.NOT_ALLOCATED,
@@ -64,6 +83,8 @@ def validate_pilot_harness_journal(
             record.process_start_ticks,
         ) != identity:
             raise PilotHarnessJournalError("harness identity changed within journal")
+        if record.schema_version != first.schema_version:
+            raise PilotHarnessJournalError("schema changed within journal")
         if index == 1:
             continue
         expected_hash = hashlib.sha256(
@@ -71,7 +92,9 @@ def validate_pilot_harness_journal(
         ).hexdigest()
         if record.previous_record_sha256 != expected_hash:
             raise PilotHarnessJournalError("previous-record digest does not match")
-        allowed = set(_NORMAL_NEXT.get(previous.phase, set()))
+        allowed = set(
+            _NORMAL_NEXT.get(first.schema_version, {}).get(previous.phase, set())
+        )
         if previous.phase not in _TERMINAL:
             allowed.update((PilotHarnessPhase.FAILED, PilotHarnessPhase.TIMED_OUT))
         if record.phase not in allowed:
@@ -107,6 +130,14 @@ def validate_pilot_harness_journal(
         ):
             raise PilotHarnessJournalError(
                 "step-verification evidence changed within journal"
+            )
+        if (
+            previous.invocation_evidence_sha256 is not None
+            and record.invocation_evidence_sha256
+            != previous.invocation_evidence_sha256
+        ):
+            raise PilotHarnessJournalError(
+                "invocation evidence changed within journal"
             )
         if (
             previous.workload_completion_sha256 is not None

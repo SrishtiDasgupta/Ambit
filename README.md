@@ -210,12 +210,18 @@ Implemented and tested:
   invocation coordinator checks the exact ready binding, discovers one stable
   witness across the complete step cgroup, qualifies namespaces, seals the gate,
   witness, every peer, and the decision, and only then permits a release. This new
-  coordinator is not yet called by the production lifecycle. A separate v0.2 batch
-  artifact and strict loader now launch the witness-bearing SIF and recover this
-  exact contract without changing v0.1 bytes. The remaining integration needs a
-  v0.2 preparation path and an explicit lifecycle/outcome field that binds the
-  invocation-evidence digest. The local suite reports 1,454 passes and 34 expected
-  platform-dependent skips.
+  coordinator is now composed by a separate v0.2 lifecycle without changing the
+  historical v0.1 path. The v0.2 journal inserts `invocation-qualified` between
+  workload release and workload completion, and the sealed final outcome repeats
+  the same invocation-evidence digest. Rejected, timed-out, unsealed, skipped, or
+  digest-substituted invocations cannot reach `completed`. A separate v0.2 batch
+  artifact and strict loader launch the witness-bearing SIF and recover this exact
+  contract without changing v0.1 bytes. The ordinary-user v0.2 preparation command
+  now freezes and independently verifies that batch contract, qualified SIF, input,
+  harness, collector, and BPF object. The administrator CLI and playbooks select the
+  v0.2 lifecycle explicitly, expect its ten-record journal, and verify the invocation
+  evidence again during harvest. The first complete White Lion v0.2 run remains the
+  next checkpoint.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged
   artifacts. A pure preflight evaluator and read-only Linux observer verify root,

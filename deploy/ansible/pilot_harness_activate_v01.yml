@@ -8,6 +8,8 @@
   any_errors_fatal: true
 
   vars:
+    ambit_pilot_coordinate_command: "coordinate-job"
+    ambit_pilot_transition_schema: 'ambit.pilot-harness-transition/v0.1'
     ambit_pilot_staging_root: >-
       /var/lib/ambit/pilot/staging/{{ ambit_pilot_run_id }}
     ambit_pilot_evidence_root: >-
@@ -33,6 +35,8 @@
           - ambit_pilot_activation_async_seconds | int <= 86400
           - ambit_pilot_started_timeout_seconds | int >= 1
           - ambit_pilot_started_timeout_seconds | int <= 60
+          - ambit_pilot_coordinate_command in ['coordinate-job', 'coordinate-job-v02']
+          - (ambit_pilot_coordinate_command == 'coordinate-job' and ambit_pilot_transition_schema == 'ambit.pilot-harness-transition/v0.1') or (ambit_pilot_coordinate_command == 'coordinate-job-v02' and ambit_pilot_transition_schema == 'ambit.pilot-harness-transition/v0.2')
         fail_msg: Refusing an ambiguous or incomplete pilot activation request
 
     - name: Hash the already-staged harness
@@ -106,7 +110,7 @@
         argv:
           - "{{ ambit_pilot_python_interpreter_path }}"
           - "{{ ambit_pilot_harness_path }}"
-          - "coordinate-job"
+          - "{{ ambit_pilot_coordinate_command }}"
           - "--deployment-plan"
           - "{{ ambit_pilot_deployment_plan_path }}"
           - "--deployment-plan-sha256"
@@ -135,7 +139,7 @@
     - name: Verify this node's started transition binding
       ansible.builtin.assert:
         that:
-          - ambit_pilot_started_record.schema_version == 'ambit.pilot-harness-transition/v0.1'
+          - ambit_pilot_started_record.schema_version == ambit_pilot_transition_schema
           - ambit_pilot_started_record.run_id == ambit_pilot_run_id
           - ambit_pilot_started_record.plan_sha256 == ambit_pilot_deployment_plan_sha256
           - ambit_pilot_started_record.sequence_number == 1

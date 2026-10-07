@@ -29,7 +29,11 @@ from .pilot_harness_job_verification_linux import (
     collect_pilot_harness_linux_job_verification,
 )
 from .schemas.pilot_barrier import BarrierRecordType, PilotBarrierRecord
-from .schemas.pilot_harness import PilotHarnessPhase, PilotHarnessTransition
+from .schemas.pilot_harness import (
+    PILOT_HARNESS_TRANSITION_SCHEMA_V01,
+    PilotHarnessPhase,
+    PilotHarnessTransition,
+)
 from .storage.json_pilot_harness import encode_pilot_harness_transition
 from .storage.pilot_harness_job_verification_evidence_store import (
     PilotHarnessJobVerificationEvidenceStoreError,
@@ -249,6 +253,7 @@ def _next_transition(
     job_verification_sha256: str | None = None,
     failure_code: str | None = None,
     failure_evidence_sha256: str | None = None,
+    schema_version: str = PILOT_HARNESS_TRANSITION_SCHEMA_V01,
 ) -> PilotHarnessTransition:
     return PilotHarnessTransition(
         run_id=plan.run_id,
@@ -273,6 +278,9 @@ def _next_transition(
         job_verification_sha256=job_verification_sha256,
         failure_code=failure_code,
         failure_evidence_sha256=failure_evidence_sha256,
+        schema_version=(
+            previous.schema_version if previous is not None else schema_version
+        ),
     )
 
 
@@ -280,6 +288,7 @@ def run_pilot_harness_job_verification(
     plan: PilotHarnessDeploymentPlan,
     *,
     operations: PilotHarnessJobCoordinatorOperations | None = None,
+    transition_schema_version: str = PILOT_HARNESS_TRANSITION_SCHEMA_V01,
 ) -> PilotHarnessPhase:
     """Run only through sealed job verification; never start the collector."""
 
@@ -304,6 +313,7 @@ def run_pilot_harness_job_verification(
         previous=None,
         phase=PilotHarnessPhase.STARTED,
         created_at=system.clock(),
+        schema_version=transition_schema_version,
     )
     try:
         append_pilot_harness_transition(journal, started)

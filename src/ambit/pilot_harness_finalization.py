@@ -97,7 +97,9 @@ def complete_pilot_harness_run(plan, coordinated, *, operations=None):
         step_verification_sha256=sealed.step_verification_sha256,
         workload_completion_sha256=sealed.workload_completion_sha256,
         collector_terminal_sha256=sealed.collector_terminal_sha256,
+        invocation_evidence_sha256=sealed.invocation_evidence_sha256,
         run_outcome_sha256=digest,
+        schema_version=sealed.schema_version,
     )
     try:
         append_pilot_harness_transition(plan.evidence_root / "journal", completed)

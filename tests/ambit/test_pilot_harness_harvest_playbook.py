@@ -53,7 +53,9 @@ def test_harvest_selects_the_last_journal_record_and_accepts_only_terminal_state
     assert 'patterns: "[0-9][0-9][0-9][0-9][0-9][0-9]-*.json"' in text
     assert "ambit_pilot_journal_files.files | sort(attribute='path') | last" in text
     assert "ambit_pilot_journal_files.matched >= 2" in text
+    assert "ambit_pilot_journal_files.matched <= ambit_pilot_completed_sequence_number | int" in text
     for assertion in (
+        "ambit_pilot_terminal_record.schema_version == ambit_pilot_transition_schema",
         "ambit_pilot_terminal_record.run_id == ambit_pilot_run_id",
         "ambit_pilot_terminal_record.plan_sha256 == ambit_pilot_deployment_plan_sha256",
         "ambit_pilot_terminal_record.node_name == inventory_hostname",
@@ -69,7 +71,9 @@ def test_harvest_selects_the_last_journal_record_and_accepts_only_terminal_state
 def test_completed_harvest_checks_the_final_outcome_and_every_bound_digest() -> None:
     text = playbook_text()
 
-    assert "ambit_pilot_terminal_record.sequence_number == 9" in text
+    assert "ambit_pilot_completed_sequence_number: 9" in text
+    assert "ambit_pilot_completed_sequence_number | int in [9, 10]" in text
+    assert "ambit_pilot_terminal_record.sequence_number == ambit_pilot_completed_sequence_number | int" in text
     assert "run-outcome.json" in text
     assert "ambit_pilot_run_outcome.run_id == ambit_pilot_run_id" in text
     assert "ambit_pilot_run_outcome.job_id | int == ambit_pilot_job_id | int" in text
@@ -80,6 +84,7 @@ def test_completed_harvest_checks_the_final_outcome_and_every_bound_digest() -> 
         "workload_completion_sha256",
         "collector_terminal_sha256",
         "run_outcome_sha256",
+        "invocation_evidence_sha256",
     ):
         assert field in text
     for path in (
@@ -89,6 +94,10 @@ def test_completed_harvest_checks_the_final_outcome_and_every_bound_digest() -> 
         "collector-terminal/manifest.json",
     ):
         assert path in text
+
+    assert "ambit_pilot_outcome_schema" in text
+    assert "ambit_pilot_run_outcome.schema_version == ambit_pilot_outcome_schema" in text
+    assert "ambit_pilot_run_outcome.invocation_evidence_sha256 == ambit_pilot_terminal_record.invocation_evidence_sha256" in text
 
 
 def test_harvest_never_mutates_source_and_refuses_archive_reuse() -> None:

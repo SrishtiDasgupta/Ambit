@@ -129,6 +129,8 @@ from .pilot_harness_journal_store import (
     read_pilot_harness_journal,
 )
 from .pilot_batch_artifact_store import (
+    PILOT_BATCH_MANIFEST_SCHEMA_V01,
+    PILOT_BATCH_MANIFEST_SCHEMA_V02,
     PilotBatchArtifactAlreadyExistsError,
     PilotBatchArtifactFiles,
     PilotBatchArtifactStoreError,
@@ -254,6 +256,8 @@ __all__ = [
     "PilotHarnessJournalAlreadyExistsError",
     "PilotHarnessJournalStoreError",
     "PilotBatchArtifactAlreadyExistsError",
+    "PILOT_BATCH_MANIFEST_SCHEMA_V01",
+    "PILOT_BATCH_MANIFEST_SCHEMA_V02",
     "PilotBatchArtifactFiles",
     "PilotBatchArtifactStoreError",
     "PilotHarnessDeploymentPlanDecodeError",

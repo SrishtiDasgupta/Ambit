@@ -57,6 +57,9 @@ def test_zipapp_contains_the_complete_collector_activation_boundary(
         "src/ambit/pilot_harness_collector_terminal_coordinator.py",
         "src/ambit/pilot_harness_finalization.py",
         "src/ambit/pilot_harness_lifecycle.py",
+        "src/ambit/pilot_harness_invocation_coordinator.py",
+        "src/ambit/pilot_harness_invocation_coordinator_linux.py",
+        "src/ambit/pilot_harness_invocation_transition.py",
         "src/ambit/pilot_harness_outcome.py",
         "src/ambit/pilot_harness_job_release.py",
         "src/ambit/pilot_parent_identity_linux.py",
@@ -122,7 +125,7 @@ def test_zipapp_exposes_only_preflight_and_coordinate_job_commands(
     assert "--deployment-plan" in coordinate.stdout
     assert "--deployment-plan-sha256" in coordinate.stdout
     assert root.returncode == 0
-    assert "{preflight,coordinate-job}" in root.stdout
+    assert "{preflight,coordinate-job,coordinate-job-v02}" in root.stdout
     assert "activate" not in root.stdout
     assert "submit-job" not in root.stdout
 

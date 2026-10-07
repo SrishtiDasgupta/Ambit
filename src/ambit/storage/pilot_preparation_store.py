@@ -15,6 +15,7 @@ from ..pilot_preparation import (
     PilotPreparationError,
     build_pilot_preparation,
 )
+from ..pilot_batch_artifact_v02 import PilotBatchArtifactV02Configuration
 from .pilot_batch_artifact_store import (
     PilotBatchArtifactStoreError,
     materialize_pilot_batch_artifact,
@@ -23,6 +24,7 @@ from .pilot_batch_artifact_store import (
 
 
 PILOT_PREPARATION_MANIFEST_SCHEMA_V01 = "ambit.pilot-preparation-manifest/v0.1"
+PILOT_PREPARATION_MANIFEST_SCHEMA_V02 = "ambit.pilot-preparation-manifest/v0.2"
 _MAX_SOURCE_BYTES = 1_073_741_824
 
 
@@ -264,7 +266,13 @@ def _manifest_bytes(
                 for path, mode in _file_spec(files)
             ],
             "run_id": configuration.batch.run_id,
-            "schema_version": PILOT_PREPARATION_MANIFEST_SCHEMA_V01,
+            "schema_version": (
+                PILOT_PREPARATION_MANIFEST_SCHEMA_V02
+                if isinstance(
+                    configuration.batch, PilotBatchArtifactV02Configuration
+                )
+                else PILOT_PREPARATION_MANIFEST_SCHEMA_V01
+            ),
             "status": "complete",
         }
     )
@@ -360,7 +368,7 @@ def verify_materialized_pilot_preparation(
         files.workload_output: set(),
         files.run_root / "qualified": {
             "ambit-pilot-gate-v01",
-            "pilot-csv-summary-v01.sif",
+            files.qualified_sif.name,
             "input_v01.csv",
         },
         files.run_root / "ansible-source": {

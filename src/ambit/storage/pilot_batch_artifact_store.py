@@ -9,11 +9,14 @@ import stat
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Union
 
 from ..pilot_batch_artifact import PilotBatchArtifact
+from ..pilot_batch_artifact_v02 import PilotBatchArtifactV02
 
 
 PILOT_BATCH_MANIFEST_SCHEMA_V01 = "ambit.pilot-batch-manifest/v0.1"
+PILOT_BATCH_MANIFEST_SCHEMA_V02 = "ambit.pilot-batch-manifest/v0.2"
 _SCRIPT_NAME = "pilot.sbatch"
 _PLAN_NAME = "pilot-batch-plan.json"
 _MANIFEST_NAME = "pilot-batch-manifest.json"
@@ -48,9 +51,12 @@ def _canonical(value: object) -> bytes:
     ).encode("utf-8")
 
 
-def _paths(artifact: PilotBatchArtifact) -> PilotBatchArtifactFiles:
-    if not isinstance(artifact, PilotBatchArtifact):
-        raise TypeError("artifact must be a PilotBatchArtifact")
+PilotBatchArtifactValue = Union[PilotBatchArtifact, PilotBatchArtifactV02]
+
+
+def _paths(artifact: PilotBatchArtifactValue) -> PilotBatchArtifactFiles:
+    if not isinstance(artifact, (PilotBatchArtifact, PilotBatchArtifactV02)):
+        raise TypeError("artifact must be a versioned pilot batch artifact")
     if len(artifact.sbatch_argv) != 3:
         raise PilotBatchArtifactStoreError("artifact has an invalid sbatch command")
     script = Path(artifact.sbatch_argv[-1])
@@ -177,7 +183,7 @@ def _read(path: Path) -> bytes:
     return payload
 
 
-def _manifest(artifact: PilotBatchArtifact) -> bytes:
+def _manifest(artifact: PilotBatchArtifactValue) -> bytes:
     return _canonical(
         {
             "files": [
@@ -193,14 +199,18 @@ def _manifest(artifact: PilotBatchArtifact) -> bytes:
                 },
             ],
             "plan_sha256": artifact.plan_sha256,
-            "schema_version": PILOT_BATCH_MANIFEST_SCHEMA_V01,
+            "schema_version": (
+                PILOT_BATCH_MANIFEST_SCHEMA_V02
+                if isinstance(artifact, PilotBatchArtifactV02)
+                else PILOT_BATCH_MANIFEST_SCHEMA_V01
+            ),
             "script_sha256": artifact.script_sha256,
         }
     )
 
 
 def materialize_pilot_batch_artifact(
-    artifact: PilotBatchArtifact,
+    artifact: PilotBatchArtifactValue,
 ) -> PilotBatchArtifactFiles:
     files = _paths(artifact)
     _directory(files.script.parent)
@@ -216,7 +226,7 @@ def materialize_pilot_batch_artifact(
 
 
 def verify_materialized_pilot_batch_artifact(
-    artifact: PilotBatchArtifact,
+    artifact: PilotBatchArtifactValue,
 ) -> PilotBatchArtifactFiles:
     files = _paths(artifact)
     _directory(files.script.parent)

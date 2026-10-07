@@ -67,6 +67,7 @@ def test_wait_accepts_only_a_bound_terminal_record_per_node() -> None:
         assert pattern in text
     assert "until: ambit_pilot_terminal_search.matched == 1" in text
     for assertion in (
+        "ambit_pilot_terminal_record.schema_version == ambit_pilot_transition_schema",
         "ambit_pilot_terminal_record.run_id == ambit_pilot_run_id",
         "ambit_pilot_terminal_record.plan_sha256 == ambit_pilot_deployment_plan_sha256",
         "ambit_pilot_terminal_record.node_name == inventory_hostname",
@@ -74,6 +75,15 @@ def test_wait_accepts_only_a_bound_terminal_record_per_node() -> None:
         "ambit_pilot_terminal_record.phase in ['completed', 'not-allocated', 'failed', 'timed-out']",
     ):
         assert assertion in text
+
+
+def test_wait_uses_the_selected_lifecycle_terminal_sequence() -> None:
+    text = playbook_text()
+
+    assert "ambit_pilot_transition_schema: 'ambit.pilot-harness-transition/v0.1'" in text
+    assert "ambit_pilot_completed_sequence_number: 9" in text
+    assert "ambit_pilot_completed_sequence_number | int in [9, 10]" in text
+    assert "ambit_pilot_terminal_record.sequence_number == ambit_pilot_completed_sequence_number | int" in text
 
 
 def test_wait_requires_one_completed_node_and_all_others_not_allocated() -> None:

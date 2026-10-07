@@ -61,7 +61,8 @@ def test_activation_starts_one_async_coordinator_and_waits_for_started_record() 
     text = playbook_text()
 
     assert "ansible.builtin.command:" in text
-    assert '"coordinate-job"' in text
+    assert 'ambit_pilot_coordinate_command: "coordinate-job"' in text
+    assert '"{{ ambit_pilot_coordinate_command }}"' in text
     assert '"--deployment-plan"' in text
     assert '"--deployment-plan-sha256"' in text
     assert "async: \"{{ ambit_pilot_activation_async_seconds }}\"" in text
@@ -89,7 +90,7 @@ def test_started_record_is_bound_to_this_run_plan_and_node() -> None:
     text = playbook_text()
 
     for assertion in (
-        "ambit_pilot_started_record.schema_version == 'ambit.pilot-harness-transition/v0.1'",
+        "ambit_pilot_started_record.schema_version == ambit_pilot_transition_schema",
         "ambit_pilot_started_record.run_id == ambit_pilot_run_id",
         "ambit_pilot_started_record.plan_sha256 == ambit_pilot_deployment_plan_sha256",
         "ambit_pilot_started_record.sequence_number == 1",
@@ -97,6 +98,15 @@ def test_started_record_is_bound_to_this_run_plan_and_node() -> None:
         "ambit_pilot_started_record.node_name == inventory_hostname",
     ):
         assert assertion in text
+
+
+def test_activation_accepts_only_the_two_frozen_command_schema_pairs() -> None:
+    text = playbook_text()
+
+    assert "ambit_pilot_transition_schema: 'ambit.pilot-harness-transition/v0.1'" in text
+    assert "ambit_pilot_coordinate_command in ['coordinate-job', 'coordinate-job-v02']" in text
+    assert "ambit_pilot_coordinate_command == 'coordinate-job' and ambit_pilot_transition_schema == 'ambit.pilot-harness-transition/v0.1'" in text
+    assert "ambit_pilot_coordinate_command == 'coordinate-job-v02' and ambit_pilot_transition_schema == 'ambit.pilot-harness-transition/v0.2'" in text
 
 
 def test_ansible_accepts_activation_playbook_syntax_when_available() -> None:

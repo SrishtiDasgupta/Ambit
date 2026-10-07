@@ -10,6 +10,7 @@ from src.ambit.pilot_harness_job_coordinator import (
     PilotHarnessJobCoordinatorError,
 )
 from src.ambit.schemas.pilot_harness import PilotHarnessPhase
+from src.ambit.pilot_apptainer_invocation_plan import PilotApptainerInvocationPlan
 
 
 def test_coordinate_help_describes_pre_submission_wait_and_full_lifecycle(
@@ -22,6 +23,49 @@ def test_coordinate_help_describes_pre_submission_wait_and_full_lifecycle(
     output = capsys.readouterr().out
     assert "wait for and coordinate one pilot job through durable completion" in output
     assert "already-submitted" not in output
+
+
+def test_v02_coordinate_command_loads_invocation_contract_before_lifecycle(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    sentinel = SimpleNamespace(evidence_root=Path("/var/lib/ambit/evidence/run-2"))
+    invocation = PilotApptainerInvocationPlan(
+        "run-2", "a" * 64, 1, "b" * 64, "c" * 64, ("/worker",)
+    )
+    calls: list[tuple[object, ...]] = []
+    monkeypatch.setattr(
+        pilot_harness_cli,
+        "load_trusted_pilot_harness_deployment_plan",
+        lambda path, digest: sentinel,
+    )
+    monkeypatch.setattr(
+        pilot_harness_cli,
+        "read_pilot_harness_apptainer_invocation_plan",
+        lambda plan: invocation,
+    )
+    monkeypatch.setattr(
+        pilot_harness_cli,
+        "run_pilot_harness_lifecycle_v02",
+        lambda plan, configuration, declared: (
+            calls.append((plan, declared))
+            or SimpleNamespace(phase=PilotHarnessPhase.COMPLETED)
+        ),
+    )
+
+    status = pilot_harness_cli.main(
+        (
+            "coordinate-job-v02",
+            "--deployment-plan",
+            "/var/lib/ambit/run/deployment-plan.json",
+            "--deployment-plan-sha256",
+            "d" * 64,
+        )
+    )
+
+    assert status == 0
+    assert calls == [(sentinel, invocation)]
+    assert capsys.readouterr().out == "phase=completed\n"
 
 
 @pytest.mark.parametrize(

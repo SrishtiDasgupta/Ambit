@@ -75,11 +75,17 @@ and worker argument vector; verifies the ready record; scans the exact step cgro
 seals gate, witness, all peer processes, candidate, and qualification evidence; and
 publishes release only after a qualified package is durable. It deliberately does
 not alter the v0.1 lifecycle journal. A separate v0.2 batch artifact and strict
-loader now launch the witness-bearing SIF and recover the same immutable invocation
-contract while regression-testing unchanged v0.1 bytes. Production composition now
-awaits a v0.2 preparation path and an explicit lifecycle/outcome binding for the
-invocation-evidence digest. The local AMBIT suite at this checkpoint reports 1,454
-passes and 34 expected platform-dependent skips.
+loader launch the witness-bearing SIF and recover the same immutable invocation
+contract while regression-testing unchanged v0.1 bytes. A separate v0.2 lifecycle
+is now composed: `invocation-qualified` must follow `workload-released`, its sealed
+invocation-evidence digest is immutable through completion, and the v0.2 final
+outcome repeats that digest. Failure paths do not release the worker and cannot
+reach `completed`. The v0.2 ordinary-user preparation/CLI path is now implemented:
+it freezes the witness SIF and invocation-aware batch plan without changing v0.1.
+The administrator CLI and activation, wait, and harvest playbooks select the matching
+v0.2 schemas explicitly, expect ten successful transitions, and verify the sealed
+invocation-manifest digest during harvest. The first complete White Lion v0.2 run is
+the remaining runnable boundary.
 
 ## Verified checkpoint
 
@@ -155,7 +161,7 @@ other resource dimensions, or agent behavior.
 | Pilot process-parent reconciliation | Yes | Stable endpoint identity, complete source accounting, explicit eBPF-only/snapshot-only/corroborated support, canonical write-once JSON | Run 009: 16 source records become 15 logical relationships (13/1/1) | Ready as process-edge input to job-graph construction |
 | Pilot graph-input contract | Yes | Slurm job/step/node plus strong process vertices; exact artifact-digest and JSON-pointer support; complete scope and parent accounting; explicit deferred identities | Run 009: 20 vertices and 34 relationships | Verified structural input; authority graph and container identity remain downstream |
 | Pilot structural graph and build report | Yes | Identity-preserving build, complete included/deferred accounting, graph/report digest binding, atomic manifest-last publication | Run 009: 54 included assertions and three deferred identities | Structural graph only; no authority or container-instance claim |
-| Apptainer invocation qualification | Yes | Stable process/cgroup discovery, pre-release gate capture, immutable invocation plan, v0.2 batch artifact/loader, pure qualification, strict barrier/store, manifest-last complete evidence, static witness, v0.2 SIF | Contained witness handshake passed; root coordinator locally tested | Production lifecycle needs v0.2 preparation and outcome binding; ready marker is not proof |
+| Apptainer invocation qualification | Yes | Stable process/cgroup discovery, pre-release gate capture, immutable invocation plan, v0.2 batch artifact/loader, pure qualification, strict barrier/store, manifest-last complete evidence, v0.2 journal/outcome binding, static witness, v0.2 SIF, v0.2 preparation and version-aware playbooks | Contained witness handshake passed; complete v0.2 runnable path locally tested | First full White Lion v0.2 run remains; ready marker is not proof |
 | Slurm normalizer | Partial semantics | No | No | Needs native source decision |
 | Filesystem sensor | Conceptual only | No | No | Scope must follow pilot need |
 | Network/service sensor | Conceptual only | No | No | Not next by default |
@@ -377,10 +383,11 @@ job, one explicit step, one compute node, 17 process vertices, 34
 evidence-supported relationships, and a report accounting for all 57 included or
 deferred inputs. The container-boundary evidence and release coordinator are now
 implemented locally. The separate v0.2 batch plan now launches the witness-bearing
-SIF and supplies the frozen invocation plan to the root coordinator. The next work
-is to add its ordinary-user preparation path and decide the explicit v0.2
-lifecycle/outcome field that binds the sealed invocation-evidence digest before
-composing the coordinator between workload release and workload completion. Do not
+SIF and supplies the frozen invocation plan to the root coordinator. The v0.2
+lifecycle and outcome now bind the sealed invocation-evidence digest through the
+new `invocation-qualified` transition. The ordinary-user v0.2 preparation command
+and matching version-aware playbook checks are also implemented. The next work is to
+run that exact composition on White Lion. Do not
 retrofit those meanings into the v0.1 plan or journal, infer a container from the
 SIF, command, process names, or paths, or run another trial before the new plan is
 digest-bound end to end.

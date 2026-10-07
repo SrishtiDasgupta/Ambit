@@ -322,6 +322,8 @@ def _transition(
         collector_context_sha256=collector_context_sha256,
         job_verification_sha256=previous.job_verification_sha256,
         failure_code=failure_code,
+        schema_version=previous.schema_version,
+        invocation_evidence_sha256=previous.invocation_evidence_sha256,
     )
 
 

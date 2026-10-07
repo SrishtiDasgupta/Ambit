@@ -140,3 +140,7 @@ def test_storage_contract_is_public() -> None:
     )
     assert "materialize_pilot_batch_artifact" in storage.__all__
     assert "verify_materialized_pilot_batch_artifact" in storage.__all__
+    assert storage.PILOT_BATCH_MANIFEST_SCHEMA_V01.endswith("/v0.1")
+    assert storage.PILOT_BATCH_MANIFEST_SCHEMA_V02.endswith("/v0.2")
+    assert "PILOT_BATCH_MANIFEST_SCHEMA_V01" in storage.__all__
+    assert "PILOT_BATCH_MANIFEST_SCHEMA_V02" in storage.__all__

@@ -11,6 +11,12 @@ from .pilot_batch_artifact import (
     PilotBatchArtifactError,
     build_pilot_batch_artifact,
 )
+from .pilot_batch_artifact_v02 import (
+    PilotBatchArtifactV02,
+    PilotBatchArtifactV02Configuration,
+    PilotBatchArtifactV02Error,
+    build_pilot_batch_artifact_v02,
+)
 from .pilot_harness_deployment_plan import (
     PilotHarnessArtifactBinding,
     PilotHarnessArtifactRole,
@@ -27,7 +33,7 @@ class PilotPreparationError(ValueError):
 
 @dataclass(frozen=True)
 class PilotPreparationConfiguration:
-    batch: PilotBatchArtifactConfiguration
+    batch: PilotBatchArtifactConfiguration | PilotBatchArtifactV02Configuration
     expected_submitter_uid: int
     eligible_nodes: tuple[str, ...]
     staging_root: Path
@@ -50,7 +56,7 @@ class PilotPreparationConfiguration:
 
 @dataclass(frozen=True)
 class PilotPreparation:
-    batch: PilotBatchArtifact
+    batch: PilotBatchArtifact | PilotBatchArtifactV02
     deployment: PilotHarnessDeploymentPlan
     deployment_plan_bytes: bytes
     deployment_plan_sha256: str
@@ -70,7 +76,10 @@ def build_pilot_preparation(
     if not isinstance(configuration, PilotPreparationConfiguration):
         raise TypeError("configuration must be a PilotPreparationConfiguration")
     config = configuration
-    if not isinstance(config.batch, PilotBatchArtifactConfiguration):
+    if not isinstance(
+        config.batch,
+        (PilotBatchArtifactConfiguration, PilotBatchArtifactV02Configuration),
+    ):
         raise PilotPreparationError("batch configuration is invalid")
     run_id = config.batch.run_id
     qualified_root = config.batch.run_root / "qualified"
@@ -82,7 +91,12 @@ def build_pilot_preparation(
         ),
         (
             config.batch.sif_path,
-            qualified_root / "pilot-csv-summary-v01.sif",
+            qualified_root
+            / (
+                "pilot-csv-summary-witness-v02.sif"
+                if isinstance(config.batch, PilotBatchArtifactV02Configuration)
+                else "pilot-csv-summary-v01.sif"
+            ),
             "sif_path",
         ),
         (
@@ -109,7 +123,11 @@ def build_pilot_preparation(
         "evidence_root",
     )
     try:
-        batch = build_pilot_batch_artifact(config.batch)
+        batch = (
+            build_pilot_batch_artifact_v02(config.batch)
+            if isinstance(config.batch, PilotBatchArtifactV02Configuration)
+            else build_pilot_batch_artifact(config.batch)
+        )
         artifacts = (
             PilotHarnessArtifactBinding(
                 role=PilotHarnessArtifactRole.HARNESS,
@@ -169,7 +187,11 @@ def build_pilot_preparation(
             job_ready_timeout_seconds=config.job_ready_timeout_seconds,
             workflow_timeout_seconds=config.workflow_timeout_seconds,
         )
-    except (PilotBatchArtifactError, PilotHarnessDeploymentPlanValidationError) as exc:
+    except (
+        PilotBatchArtifactError,
+        PilotBatchArtifactV02Error,
+        PilotHarnessDeploymentPlanValidationError,
+    ) as exc:
         raise PilotPreparationError("pilot preparation configuration is invalid") from exc
     return PilotPreparation(
         batch=batch,

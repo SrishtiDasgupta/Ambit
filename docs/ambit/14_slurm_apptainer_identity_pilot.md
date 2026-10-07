@@ -1690,9 +1690,32 @@ this first pilot.
     journal. A separate v0.2 batch artifact now binds the coordination mount, exact
     witness arguments, SIF digest, witness digest, invocation ordinal, and canonical
     worker vector; its loader rejects internal substitution, and v0.1 bytes remain
-    unchanged. The remaining boundary is the v0.2 preparation path and an explicit
-    lifecycle/outcome binding for the invocation-evidence digest. The local suite
-    reports 1,454 passes and 34 expected platform-dependent skips.
+    unchanged. The remaining boundary at that checkpoint was the v0.2 preparation
+    path and lifecycle/outcome binding for the invocation-evidence digest. The local
+    suite reported 1,454 passes and 34 expected platform-dependent skips.
+39. **v0.2 lifecycle and outcome binding completed locally, tests first:** preserve
+    the complete v0.1 transition and outcome field sets byte-for-byte, while adding
+    a distinct v0.2 schema. Only v0.2 admits `invocation-qualified`, which must occur
+    after `workload-released` and before `workload-finished`. The transition binds
+    the sealed invocation-evidence SHA-256, every later transition must retain that
+    exact digest, and the v0.2 final outcome repeats it. The journal rejects a
+    skipped qualification, schema change, or digest substitution. The composed
+    v0.2 lifecycle records terminal failure for rejected or timed-out invocation
+    coordination and never advances those paths to workload completion. The
+    administrator zipapp now contains the new coordinator dependencies. The
+    ordinary-user v0.2 preparation/CLI path and the first full White Lion v0.2 run
+    remained next at that checkpoint. The local AMBIT suite reported 1,465 passes
+    and 34 expected platform-dependent skips.
+40. **v0.2 preparation and administrator integration completed locally, tests
+    first:** the ordinary-user v0.2 command now freezes the witness-bearing SIF,
+    invocation plan, batch artifact, harness, collector, BPF object, and their exact
+    digests without changing v0.1 output. The administrator CLI exposes a distinct
+    `coordinate-job-v02` command. Activation accepts only the two valid
+    command/schema pairs; waiting expects sequence 9 for v0.1 or 10 for v0.2; and
+    harvesting also binds the v0.2 outcome schema and exact qualified-invocation
+    manifest digest. v0.1 remains the default. The first full White Lion v0.2 run is
+    now the next checkpoint. The local AMBIT suite reports 1,472 passes and 34
+    expected platform-dependent skips.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site
 service integration is chosen only after the identity and lifecycle requirements are

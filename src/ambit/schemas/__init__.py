@@ -213,6 +213,7 @@ from .pilot_barrier import (
 )
 from .pilot_harness import (
     PILOT_HARNESS_TRANSITION_SCHEMA_V01,
+    PILOT_HARNESS_TRANSITION_SCHEMA_V02,
     PilotHarnessPhase,
     PilotHarnessTransition,
     PilotHarnessTransitionValidationError,
@@ -298,6 +299,7 @@ __all__ = [
     "PilotBarrierRecord",
     "PilotBarrierValidationError",
     "PILOT_HARNESS_TRANSITION_SCHEMA_V01",
+    "PILOT_HARNESS_TRANSITION_SCHEMA_V02",
     "PilotHarnessPhase",
     "PilotHarnessTransition",
     "PilotHarnessTransitionValidationError",

@@ -9,8 +9,10 @@ from pathlib import Path
 import pytest
 
 from src.ambit.pilot_batch_artifact import PilotBatchArtifactConfiguration
+from src.ambit.pilot_batch_artifact_v02 import PilotBatchArtifactV02Configuration
 from src.ambit.pilot_preparation import PilotPreparationConfiguration
 from src.ambit.pilot_preparation_cli import main as preparation_main
+from src.ambit.pilot_preparation_v02_cli import main as preparation_v02_main
 from src.ambit.storage.pilot_preparation_store import (
     PilotPreparationSources,
     PilotPreparationStoreError,
@@ -89,6 +91,35 @@ def fixture(tmp_path: Path) -> tuple[PilotPreparationConfiguration, PilotPrepara
     )
 
 
+def fixture_v02(tmp_path: Path):
+    config, sources = fixture(tmp_path)
+    batch = config.batch
+    return (
+        replace(
+            config,
+            batch=PilotBatchArtifactV02Configuration(
+                run_id=batch.run_id,
+                nonce=batch.nonce,
+                cluster_name=batch.cluster_name,
+                coordination_root=batch.coordination_root,
+                run_root=batch.run_root,
+                batch_script_path=batch.batch_script_path,
+                gate_executable=batch.gate_executable,
+                gate_sha256=batch.gate_sha256,
+                sif_path=batch.run_root
+                / "qualified/pilot-csv-summary-witness-v02.sif",
+                sif_sha256=batch.sif_sha256,
+                witness_sha256="b" * 64,
+                invocation_ordinal=1,
+                input_path=batch.input_path,
+                input_sha256=batch.input_sha256,
+                output_directory=batch.output_directory,
+            ),
+        ),
+        sources,
+    )
+
+
 def test_materialization_freezes_runtime_and_ansible_source_files(tmp_path: Path) -> None:
     config, sources = fixture(tmp_path)
     files = materialize_pilot_preparation(config, sources)
@@ -107,6 +138,61 @@ def test_materialization_freezes_runtime_and_ansible_source_files(tmp_path: Path
     assert manifest["run_id"] == config.batch.run_id
     assert manifest["status"] == "complete"
     assert len(manifest["files"]) == 11
+
+
+def test_v02_materialization_freezes_witness_sif_and_versioned_manifest(
+    tmp_path: Path,
+) -> None:
+    config, sources = fixture_v02(tmp_path)
+    files = materialize_pilot_preparation(config, sources)
+
+    assert files.qualified_sif.name == "pilot-csv-summary-witness-v02.sif"
+    assert json.loads(files.batch_plan.read_bytes())["schema_version"].endswith(
+        "/v0.2"
+    )
+    assert json.loads(files.manifest.read_bytes())["schema_version"].endswith(
+        "/v0.2"
+    )
+    assert verify_materialized_pilot_preparation(config) == files
+
+
+def test_v02_operator_command_prepares_complete_witness_run(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    config, sources = fixture_v02(tmp_path)
+    args = [
+        "--run-parent", str(config.batch.run_root.parent),
+        "--run-id", config.batch.run_id,
+        "--nonce", config.batch.nonce,
+        "--cluster-name", config.batch.cluster_name,
+        "--submitter-uid", str(config.expected_submitter_uid),
+        "--witness-sha256", config.batch.witness_sha256,
+        "--invocation-ordinal", str(config.batch.invocation_ordinal),
+    ]
+    for node in reversed(config.eligible_nodes):
+        args.extend(("--eligible-node", node))
+    for name, path, sha256 in (
+        ("gate", sources.gate, config.batch.gate_sha256),
+        ("sif", sources.sif, config.batch.sif_sha256),
+        ("input", sources.input_file, config.batch.input_sha256),
+        ("harness", sources.harness, config.harness_sha256),
+        ("collector", sources.collector, config.collector_sha256),
+        ("bpf-object", sources.bpf_object, config.bpf_object_sha256),
+    ):
+        args.extend((f"--{name}-source", str(path), f"--{name}-sha256", sha256))
+    for name, path, sha256 in (
+        ("python-interpreter", config.python_interpreter_path, config.python_interpreter_sha256),
+        ("scontrol", config.scontrol_path, config.scontrol_sha256),
+        ("sacct", config.sacct_path, config.sacct_sha256),
+        ("bpftool", config.bpftool_path, config.bpftool_sha256),
+    ):
+        args.extend((f"--{name}-path", str(path), f"--{name}-sha256", sha256))
+
+    assert preparation_v02_main(args) == 0
+    output = capsys.readouterr().out
+    assert "lifecycle=v0.2\n" in output
+    assert "verification=pass\n" in output
 
 
 def test_source_digest_failure_occurs_before_run_creation(tmp_path: Path) -> None:
