@@ -300,7 +300,7 @@ Implemented:
 - strict canonical JSONL encoding and decoding;
 - stream-wide sequence, identity, scope, counter, terminal, and empty-stream rules;
 - private write-once stream storage; and
-- 39 focused tests, with the full local AMBIT suite passing 1,546 tests and 35
+- 40 focused tests, with the full local AMBIT suite passing 1,547 tests and 35
   expected platform-dependent skips.
 
 Main implementation:
@@ -346,7 +346,11 @@ unattempted later stages are explicit.
 The result schema freezes all seven candidates in order and rejects omitted,
 duplicated, reordered, unknown, noncanonical, or internally contradictory results.
 The build is separate from execution and records source, generated object, executable,
-kernel-BTF-header, compiler, and libbpf provenance.
+kernel-BTF-header, compiler, and libbpf provenance. A single-node Ansible playbook
+verifies the frozen input digests, refuses existing final or partial evidence paths,
+runs the privileged probe, invokes the independent validator, preserves verifier
+stderr and node/kernel provenance, creates and checks a checksum manifest, and only
+then atomically publishes the evidence directory to the researcher.
 
 Implemented probe components:
 
@@ -355,6 +359,7 @@ Implemented probe components:
 - [`filesystem_capability_probe.py`](../../src/ambit/filesystem_capability_probe.py)
 - [`filesystem_capability_probe_cli.py`](../../src/ambit/filesystem_capability_probe_cli.py)
 - [`prepare_filesystem_capability_probe_v01.sh`](../../scripts/prepare_filesystem_capability_probe_v01.sh)
+- [`filesystem_capability_probe_v01.yml`](../../deploy/ansible/filesystem_capability_probe_v01.yml)
 
 The broader mechanism decision still compares three families:
 

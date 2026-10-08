@@ -130,8 +130,10 @@ and exact cgroup scope. This is not yet a Linux collector: the hook mechanism,
 binary ABI, loader, executable, and White Lion calibration remain next. A separate
 read-only capability probe is implemented for seven exact syscall, fentry, kprobe,
 LSM, and `bpf_d_path` combinations. Its strict result contract rejects missing,
-reordered, noncanonical, or contradictory candidate results. It has not yet been
-run on White Lion, so no production hook choice has been frozen.
+reordered, noncanonical, or contradictory candidate results. Its one-node execution
+playbook freezes source digests, preserves raw output and verifier stderr, validates
+independently, checks a manifest, and publishes without replacement. It has not yet
+been run on White Lion, so no production hook choice has been frozen.
 
 ## Foundational sensor checkpoint
 
