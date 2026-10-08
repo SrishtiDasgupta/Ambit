@@ -28,6 +28,18 @@ Implemented and tested:
 - provenance-carrying canonical records;
 - an evidence-supported runtime job graph and build report;
 - a process-lifecycle eBPF producer for fork, exec, and exit;
+- a strict common sensor-bundle v0.1 contract that requires the same seven
+  observation channels for agent, deterministic, and baseline runs, distinguishes
+  healthy empty evidence from missing or failed collection, binds each channel's
+  producer, configuration, scope, and expected artifacts before execution, and
+  permits evidence-backed `not-applicable` only for the accelerator channel; the
+  contract and canonical write-once records are implemented, while four concrete
+  sensors remain planned;
+- a filesystem-sensor v0.1 semantic boundary with byte-safe paths, explicit path
+  resolution, namespace-scoped kernel object identity, 14 operation kinds, exact
+  multi-object roles, attempt outcomes, content-transfer counts, complete loss
+  accounting, strict canonical JSONL, and private write-once streams; the Linux
+  producer and White Lion calibration remain to be built;
 - a privileged libbpf loader and cgroup-scoped runtime;
 - strict binary decoding, metadata acquisition, health accounting, deterministic
   JSONL encoding, and durable stream-writing components;
@@ -414,6 +426,8 @@ Start with the [AMBIT design documentation index](docs/ambit/README.md).
 | [Process-sensor boundary campaigns](docs/ambit/13_boundary_campaigns.md) | Source-bound Phase B selection, 180-run matrix, and frozen order rotation |
 | [Deterministic Slurm–Apptainer identity pilot](docs/ambit/14_slurm_apptainer_identity_pilot.md) | Frozen topology, barrier protocol, raw evidence, identity questions, and qualification rules |
 | [Witness-qualified Apptainer lifecycle](docs/ambit/15_witness_qualified_apptainer_lifecycle.md) | Normative v0.2 witness, qualification, lifecycle, evidence, and failure semantics |
+| [Common sensor bundle](docs/ambit/16_common_sensor_bundle.md) | Fixed seven-channel collection contract, terminal states, epochs, overlap rules, and implementation status |
+| [Filesystem sensor semantics](docs/ambit/17_filesystem_sensor_semantics.md) | Filesystem event, path/object identity, outcome, health, loss, canonical stream, and Linux capability-probe contract |
 
 Documents elsewhere under `docs/` describe earlier iterations of the project. Unless
 an active design document explicitly cites them, they are historical and must not be

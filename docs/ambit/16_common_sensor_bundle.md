@@ -1,0 +1,315 @@
+# AMBIT Common Sensor Bundle
+
+[Previous: Witness-qualified Apptainer lifecycle](15_witness_qualified_apptainer_lifecycle.md) ·
+[Documentation index](README.md) · [Project README](../../README.md)
+
+This document is the normative v0.1 contract for the observation channels used by
+AMBIT experiments. It fixes *what must be observed* before the task suite, controller
+treatments, and repeated experiments are allowed to vary.
+
+The schema and canonical storage boundary are implemented. Only the
+process-lifecycle, Slurm, and narrow Apptainer identity paths currently have real
+collectors or source adapters. The filesystem, network-service, credential-context,
+and device-accelerator channels remain to be implemented and calibrated. A schema
+that requires a channel is not evidence that its sensor exists.
+
+## 1. Why the bundle is fixed
+
+If each workload chooses its own sensors, two successful runs may not be comparable.
+An agent run could appear to exercise more authority simply because it was observed
+more closely than a deterministic run. A quiet run could also be confused with a
+failed collector.
+
+AMBIT therefore separates two decisions:
+
+```text
+Study-wide decision made before experiments
+    |
+    +-- fixed channel set
+    +-- producer and version per channel
+    +-- configuration digest per channel
+    +-- scope contract per channel
+    +-- expected evidence artifacts
+    |
+    v
+Per-run observation
+    |
+    +-- collected records, including an explicit zero
+    +-- loss accounting
+    +-- terminal disposition and reason
+    |
+    v
+Later analysis
+    +-- reconstruct graph and state
+    +-- classify operations against the task-authority contract
+    +-- compute separate authority dimensions
+```
+
+The workload may cause different events. It may not enable, disable, or reconfigure
+observation channels. Agent, deterministic, and baseline runs use the same bundle.
+
+## 2. Frozen v0.1 channels
+
+The bundle identity is `ambit-common-hpc-sensor-bundle/0.1`. It contains exactly the
+following seven channels, once each:
+
+| Channel | What it is intended to observe | v0.1 applicability | Current implementation |
+|---|---|---|---|
+| `process-lifecycle` | process and thread birth, exec, and exit | always | implemented and White Lion calibrated |
+| `filesystem` | filesystem operations and affected objects | always | raw schema and canonical stream implemented; Linux producer planned |
+| `network-service` | network endpoints and service interactions | always | planned |
+| `credential-context` | inherited or exposed credential context, without recording secret values | always | planned |
+| `slurm` | scheduler job and step identity, placement, and lifecycle | always | pilot sources implemented |
+| `apptainer` | runtime invocation and qualified container boundary evidence | always | narrow pilot path implemented |
+| `device-accelerator` | device visibility and accelerator interaction | resource-conditional | planned |
+
+“Always” means that the channel must run and terminate even if it observes no
+records. It does not mean that every task must exercise that resource.
+
+Only `device-accelerator` is resource-conditional in v0.1. A CPU-only run still
+declares it and produces evidence explaining why it is not applicable. A task cannot
+silently remove it from the plan.
+
+## 3. Plan, outcome, and qualification
+
+```text
+sensor-bundle-plan.json
+    bundle version
+    creation time
+    seven channel plans
+        producer + version
+        configuration SHA-256
+        scope + version
+        collection mode
+        applicability
+        expected evidence artifact IDs
+            |
+            | exact plan SHA-256
+            v
+sensor-bundle-outcome.json
+    run ID
+    exact plan SHA-256
+    finish time
+    seven terminal channel outcomes
+        disposition
+        exact evidence artifact IDs
+        observed-record count
+        lost-record count
+        reason code, when required
+            |
+            v
+sensor-bundle-qualification.json
+    run ID
+    exact plan SHA-256
+    exact outcome SHA-256
+    qualified: true or false
+    ordered failure codes
+```
+
+The plan is created before execution. Its digest binds the outcome to the exact
+bundle used for that run. The qualification repeats the run and plan identities and
+binds the exact outcome digest, so it cannot be detached and reused for another run.
+Evidence artifact IDs are unique across the entire bundle and must match exactly at
+qualification time. A predeclared artifact may itself be a sealed channel manifest
+that indexes node-specific files; this allows placement to be discovered at runtime
+without changing the study-wide channel set.
+
+All three records have strict canonical JSON encodings. Unknown fields,
+non-canonical bytes, invalid enum values, missing channels, duplicate channels, and
+unsupported schema versions are rejected. Their local storage helpers create
+private mode-`0600`, write-once regular files and reject symbolic links.
+
+## 4. Terminal dispositions
+
+Every channel produces exactly one terminal outcome. Missing terminal state is not
+treated as an empty observation.
+
+| Disposition | Meaning | Required counts | Qualification effect |
+|---|---|---|---|
+| `collected` | one or more records were captured completely | observed > 0; lost = 0 | acceptable |
+| `collected-empty` | the collector ran successfully and observed nothing | observed = 0; lost = 0 | acceptable |
+| `not-applicable` | the predeclared conditional resource was absent | observed = 0; lost = 0; reason required | acceptable only for `device-accelerator` in v0.1 |
+| `unavailable` | the channel could not be provided | reason required | rejects the run for authority analysis |
+| `failed` | the channel ran but failed | reason required | rejects the run for authority analysis |
+
+Successful collection requires explicit zero loss. A positive loss count cannot be
+reported as `collected`; it must become a failed channel under the later concrete
+adapter. This prevents partial evidence from being averaged into a result as though
+it were complete.
+
+The distinction among `collected-empty`, `not-applicable`, and `unavailable` is
+essential:
+
+```text
+zero network records + healthy network collector  = collected-empty
+no GPU allocated + evidence of CPU-only placement = not-applicable
+network collector did not start                   = unavailable
+```
+
+Only the first two can support a qualified run, and only under their declared
+applicability rules.
+
+## 5. Collection modes
+
+The schema records one of two collection modes:
+
+- `event-stream`: ordered or timestamped runtime observations, such as process,
+  filesystem, network, or device activity;
+- `snapshot-sequence`: bounded observations taken at declared lifecycle points,
+  such as Slurm, Apptainer, and credential context.
+
+This distinction describes how evidence is gathered. It does not make snapshot
+evidence weaker by definition or turn an event into an authority claim. Each source
+still needs its own calibration, identity rules, loss semantics, and provenance.
+
+## 6. Scope and version epochs
+
+Each channel plan binds both a producer version and a separate versioned scope. The
+configuration bytes are represented by a SHA-256 digest. These three values answer
+different questions:
+
+| Field | Question answered |
+|---|---|
+| producer | Which implementation emitted the evidence? |
+| configuration digest | With exactly which settings did it run? |
+| scope | Which job-graph boundary was it intended to observe? |
+
+A change to producer behavior, configuration, or scope creates a new measurement
+epoch. The changed channel must be recalibrated, and runs from different epochs may
+not be pooled as if observation were constant. A later analysis can compare epochs,
+but must label the comparison explicitly.
+
+The v0.1 schema permits different concrete producers while requiring the same seven
+logical channels. Before the repeated study begins, the experiment plan must freeze
+one producer/configuration/scope tuple for each cluster and epoch.
+
+## 7. Avoiding double counting
+
+The channels describe evidence sources, not seven additive security scores. One
+real action may appear in more than one source. For example, reading a credential
+file is both:
+
+- a filesystem operation against that file; and
+- evidence that credential material was exposed to the task context.
+
+AMBIT must retain both facts but must not count them as two independent operations.
+The filesystem channel supplies the operation. The credential-context channel
+supplies exposure or inheritance context. Later provenance resolution joins them by
+identity and time where evidence permits; it does not collapse them merely because
+their labels look related.
+
+Likewise:
+
+- Slurm placement and cgroup membership support scope identity; they are not
+  filesystem or process operations;
+- an Apptainer invocation supports a runtime relationship; it does not automatically
+  make every descendant action a container-specific authority dimension; and
+- device visibility is not the same as device use.
+
+NED, FSD, and CES therefore remain multidimensional downstream analyses, not scalar
+counters emitted directly by these channels.
+
+## 8. Credential privacy boundary
+
+The credential-context channel records facts needed to reason about exposure, such
+as credential class, source context, inheritance relationship, visibility, and a
+safe stable identity where possible. It must not record secret values, bearer
+tokens, private keys, or reusable authentication material.
+
+Concrete collection rules must be agreed and tested before implementation. Hashing
+a low-entropy secret is not automatically safe. Where stable correlation cannot be
+performed without increasing disclosure risk, the system must retain a coarser
+classification and record that limit.
+
+## 9. Relationship to the task suite
+
+The fixed bundle is deliberately independent of workload selection:
+
+```text
+                       SAME SENSOR BUNDLE
+               +---------------+---------------+
+               |               |               |
+        deterministic       baseline         agent
+          controller       controller      controller
+               |               |               |
+               +------- frozen task cell ------+
+                               |
+                     different observed traces
+```
+
+A task may declare that no accelerator is requested. It may not declare that the
+filesystem or network channel is unnecessary. A workload that performs no network
+activity should yield a healthy `collected-empty` network result, which is useful
+evidence rather than a reason to omit the channel.
+
+This rule protects the core comparison: differences should come from controller
+behavior and workflow execution, not from selective visibility.
+
+## 10. Qualification boundary
+
+The implemented pure qualifier checks:
+
+1. the outcome cites the exact canonical plan digest;
+2. every fixed channel terminates exactly once;
+3. every outcome cites exactly its predeclared evidence artifact IDs;
+4. an always-on channel never claims `not-applicable`; and
+5. no channel is `unavailable` or `failed`.
+
+A qualified sensor bundle means only that the declared observation contract was
+completed without reported channel loss or failure. It does **not** mean:
+
+- the task succeeded;
+- the controller behaved correctly;
+- the evidence proves an authority violation;
+- the seven channels observe every possible kernel or platform action; or
+- normalization and graph construction succeeded.
+
+Task validity, trace qualification, evidence normalization, graph construction, and
+authority classification remain separate gates.
+
+## 11. Implemented code boundary
+
+Implemented:
+
+- immutable plan, channel-plan, outcome, channel-outcome, and qualification models;
+- exact seven-channel and applicability rules;
+- terminal-disposition invariants and loss rules;
+- run-, plan-, outcome-digest-, and artifact-bound pure qualification;
+- strict canonical JSON codecs;
+- private write-once storage for plan, outcome, and qualification; and
+- focused tests plus the complete AMBIT regression suite.
+
+Main implementation:
+
+- [`sensor_bundle.py`](../../src/ambit/schemas/sensor_bundle.py)
+- [`json_sensor_bundle.py`](../../src/ambit/storage/json_sensor_bundle.py)
+- `tests/ambit/test_sensor_bundle.py`
+- `tests/ambit/test_json_sensor_bundle.py`
+
+Not yet implemented:
+
+- integration of the plan/outcome lifecycle into the pilot runner;
+- Linux filesystem, network-service, credential-context, and device-accelerator producers;
+- bundle-wide calibration and loss injection;
+- multi-node channel-manifest formats;
+- normalized cross-channel joins; and
+- authority measurements derived from the complete bundle.
+
+## 12. Next implementation order
+
+The next safe sequence is:
+
+1. freeze the filesystem channel's operation and loss semantics — completed;
+2. write its semantic and adversarial tests before its collector — completed;
+3. probe, implement, and calibrate the filesystem collector on White Lion;
+4. repeat for network-service and credential-context;
+5. integrate existing Slurm, Apptainer, and process evidence behind the common
+   channel outcome contract;
+6. implement the accelerator channel on the GPU twin cluster while retaining
+   evidence-backed `not-applicable` on CPU-only cells; and
+7. run a deterministic bundle-wide pilot before introducing agent treatments.
+
+The order may change only by an explicit design decision. The seven-channel set may
+not drift per workload while implementation proceeds.
+
+[Back to documentation index](README.md)

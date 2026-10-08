@@ -9,6 +9,13 @@ agent experiments. It is a measurement-validity study for one sensor on one
 calibrated platform. It is not an agent benchmark, a task-suite result, or a claim
 about every eBPF collector.
 
+The process-lifecycle study is the first channel-specific calibration, not the
+complete observation contract. The [common sensor bundle](16_common_sensor_bundle.md)
+now fixes seven channels for every comparable run. Each concrete channel requires
+its own correctness and loss calibration, followed by one composed bundle-wide
+pilot. Workloads may change the events produced; they may not choose which channels
+run.
+
 ## 1. Why this calibration is required
 
 The process sensor transfers kernel events through a finite ring buffer. The trusted
@@ -54,6 +61,23 @@ these broader statements:
 
 If the kernel, sensor ABI, collector, node type, or relevant operating parameters
 change, the applicable calibration must be rerun or explicitly qualified.
+
+### 2.1 Calibration epochs for the common bundle
+
+Every channel plan freezes its producer version, configuration digest, and versioned
+scope. Changing any of these creates a new measurement epoch for that channel. The
+changed channel must be recalibrated before its runs can be pooled with an experiment.
+
+The bundle-wide acceptance pilot must verify all seven terminal outcomes and must
+distinguish:
+
+- `collected` from `collected-empty`;
+- evidence-backed accelerator `not-applicable` from collector `unavailable`; and
+- complete zero-loss evidence from `failed` collection.
+
+An unavailable or failed channel invalidates the run for authority analysis. A
+healthy empty channel does not. CPU-only runs may qualify with an evidence-backed
+`device-accelerator: not-applicable`; no always-on channel may use that disposition.
 
 ## 3. Experimental boundary
 

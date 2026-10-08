@@ -1,0 +1,374 @@
+# AMBIT Filesystem Sensor Semantics
+
+[Previous: Common sensor bundle](16_common_sensor_bundle.md) ·
+[Documentation index](README.md) · [Project README](../../README.md)
+
+This document freezes the raw semantic and storage boundary for the AMBIT
+filesystem channel. The records and strict JSONL implementation are complete and
+locally tested. A read-only Linux capability probe is also implemented, but it has
+not yet been run on White Lion. The production Linux/eBPF producer, binary ABI,
+loader, collector executable, and White Lion calibration are not yet implemented.
+
+## 1. Purpose and claim boundary
+
+The filesystem channel records filesystem operation attempts by processes in a
+predeclared Slurm cgroup scope. It must support later reasoning about exercised
+filesystem authority without treating a path string as a stable file identity.
+
+It does not directly compute FSD, classify an operation as required or excess, infer
+credential exposure, or assign an operation to an agent. Those steps require process
+identity, the runtime job graph, task contract, and other evidence channels.
+
+```text
+kernel observation
+       |
+       v
+raw filesystem event
+  process + cgroup
+  operation + outcome
+  path observation
+  optional kernel object identity
+       |
+       v
+source-specific validation and normalization
+       |
+       v
+join with process/job/container identity
+       |
+       v
+classify against task-authority contract
+       |
+       v
+multidimensional filesystem analysis
+```
+
+## 2. Why the legacy interceptor is not the new sensor
+
+The repository contains an older `LD_PRELOAD` filesystem interceptor. It helped the
+earlier study, but it is not suitable as the common filesystem channel because it
+can miss:
+
+- statically linked programs;
+- direct system calls;
+- programs that clear or replace `LD_PRELOAD`;
+- runtime and helper processes outside the preloaded environment;
+- descriptor-only operations that do not carry a pathname; and
+- kernel activity hidden behind library behavior.
+
+It also records lexical path strings without a stable kernel object identity. The
+new semantic contract is therefore independent of that interceptor. Old TSV files
+remain historical evidence and are not accepted as v0.1 filesystem-sensor streams.
+
+## 3. Record types
+
+A valid stream has three record families:
+
+```text
+1. context
+2. started health
+3. zero or more operation events and counter snapshots
+4. exactly one terminal stopped or failed health record
+```
+
+### Context
+
+The context freezes:
+
+- sensor instance, name, version, binary digest, and capture-contract version;
+- cluster, node, kernel, BTF, boot ID, collector PID, and collector EUID;
+- exact or target-and-descendants cgroup-v2 scope;
+- target cgroup path and numeric identity;
+- ring capacity and drain interval;
+- maximum captured path bytes; and
+- UTC and monotonic-boot start times.
+
+The capture contract is `ambit.filesystem-capture/v0.1`. Changing its meaning,
+producer, scope, or transport settings creates a new calibration epoch.
+
+### Operation event
+
+Each operation records:
+
+- a durable sequence number assigned in output order;
+- monotonic boot timestamp and CPU;
+- cgroup, PID, TGID, UID, GID, and command bytes;
+- one operation kind;
+- succeeded, denied, or failed outcome plus numeric errno;
+- exact reference roles and their path/object evidence;
+- open access modes where applicable;
+- transferred byte count for successful content reads or writes; and
+- the exact kernel observation source label.
+
+The source label says where the observation came from. It is not a file identity and
+does not by itself make the observation complete.
+
+### Health
+
+Health records preserve cumulative counts at every transport boundary:
+
+```text
+kernel operations observed
+      = ring events submitted + ring reservation failures
+
+ring events submitted
+      >= userspace events received
+
+userspace events received
+      >= events written + ABI records rejected
+```
+
+A clean terminal record requires zero reservation loss, zero ABI rejection, zero
+write failure, and equality through the complete path. Detected loss produces a
+valid `failed` stream with an error code; it never becomes clean evidence.
+
+## 4. Operation vocabulary
+
+The v0.1 raw vocabulary is:
+
+| Operation | Meaning at the raw boundary |
+|---|---|
+| `open` | obtain or attempt to obtain a file description with explicit access modes |
+| `read-content` | transfer or attempt to transfer content from an opened object |
+| `write-content` | transfer or attempt to transfer content to an opened object |
+| `query-metadata` | inspect object metadata or existence |
+| `enumerate-directory` | request directory entries |
+| `create` | create a filesystem object |
+| `remove` | remove a directory entry or object name |
+| `rename` | move or replace a name from source to destination |
+| `create-hard-link` | create a new hard link to an existing object |
+| `create-symbolic-link` | create a symbolic link with a lexical link target |
+| `truncate` | change content length without representing it as byte transfer |
+| `change-mode` | change permission mode |
+| `change-owner` | change owner or group |
+| `change-xattr` | set, replace, or remove an extended attribute |
+
+The vocabulary separates raw facts that later analyses may combine. For example, a
+successful create-and-open path can yield both an actual create observation and an
+open observation. These are not automatically two distinct authority grants, nor
+may one be discarded merely because the timestamps are close. Correlation is a
+later, versioned step.
+
+## 5. Reference roles
+
+Single-object operations require exactly one `target`. Multi-object operations have
+fixed roles:
+
+```text
+rename:               source       -> destination
+create-hard-link:     existing     -> new-link
+create-symbolic-link: link-target  -> new-link
+```
+
+Duplicate, missing, extra, or substituted roles are rejected. Symbolic-link targets
+remain lexical path observations because the target may not exist and may be
+relative to the link's eventual location.
+
+## 6. Path evidence is not object identity
+
+Each reference contains a path observation and may contain a kernel object identity.
+They answer different questions.
+
+### Path observation
+
+Paths are bytes, not Unicode strings. Linux filenames need not be valid UTF-8. JSON
+therefore stores them as canonical base64.
+
+The resolution status is explicit:
+
+| Resolution | Meaning |
+|---|---|
+| `kernel-absolute` | kernel-derived absolute path within the observed process view |
+| `user-absolute` | absolute bytes supplied by userspace, not independently resolved |
+| `user-relative` | relative userspace bytes plus the exact `dirfd` or `AT_FDCWD` value |
+| `descriptor-only` | operation identified only by a non-negative file descriptor |
+| `unavailable` | no path evidence was captured; an object identity is then mandatory |
+
+Every path records whether its byte buffer was truncated. Relative paths are never
+silently converted to absolute paths. Descriptor-only observations do not invent a
+`/proc/<pid>/fd` path.
+
+### Kernel object identity
+
+When available, v0.1 binds:
+
+- mount-namespace inode;
+- mount ID within that namespace;
+- device major and minor numbers; and
+- inode number.
+
+This is an observation-time identity, not an eternal filename. Inodes and mount IDs
+can be reused. Boot time, process view, and event provenance remain necessary. A
+path-only reference is allowed but has weaker identity; a reference with neither
+path nor object identity is rejected.
+
+## 7. Open access modes
+
+Only `open` carries access modes. It requires at least one base mode:
+
+- read;
+- write;
+- execute; or
+- path-reference.
+
+Modifiers are append, truncate, directory, create, exclusive, and nofollow.
+Impossible claims are rejected: path-reference cannot claim content access, append
+or truncate requires write, and exclusive requires create. Access modes describe
+the open attempt; they do not prove that a later read or write occurred.
+
+## 8. Outcomes and transferred bytes
+
+Outcome and errno must agree:
+
+- `succeeded` requires errno zero;
+- `denied` requires `EPERM` or `EACCES`; and
+- other nonzero errors use `failed`.
+
+A successful content read or write records an exact non-negative transferred-byte
+count, including zero. Failed and denied operations cannot claim transferred bytes.
+Other operation kinds do not carry that field.
+
+The model deliberately retains failed attempts. An agent probing an inaccessible
+path exercised different behavior from an agent that never attempted the access,
+even though no content was returned.
+
+## 9. Stream-wide invariants
+
+The strict JSONL validator requires:
+
+1. context first and one zero-counter `started` health record second;
+2. one sensor instance throughout;
+3. event sequence contiguous from one;
+4. no record predating sensor start;
+5. exact-scope events matching the declared target cgroup;
+6. every path fitting the context's declared capture capacity;
+7. monotonic health counters;
+8. at most one terminal health record, always last; and
+9. terminal `events_written` equal to the number of durable event lines.
+
+Kernel timestamps from different CPUs are allowed to arrive slightly out of order.
+The validator preserves them and relies on the separate durable sequence for stream
+order. Requiring timestamp monotonicity would falsely reject legitimate concurrent
+events.
+
+A context, started record, and clean zero-counter stop is a valid explicit empty
+stream. It can support the common bundle's `collected-empty` disposition. A missing
+file or missing terminal record cannot.
+
+## 10. Canonical and immutable storage
+
+The JSONL codec:
+
+- rejects unknown or missing fields;
+- rejects invalid enum values and inconsistent combinations;
+- requires canonical sorted compact JSON with one trailing newline;
+- encodes all raw byte fields as canonical base64;
+- creates private mode-`0600` files;
+- publishes without replacing an existing final path; and
+- rejects symbolic links when reading.
+
+Raw streams remain immutable. Normalization, correlation, and FSD computation must
+create derived artifacts.
+
+## 11. Relationship to other channels
+
+The filesystem channel owns filesystem operation evidence. Other channels may add
+context without duplicating the operation:
+
+```text
+filesystem read of token file
+        |
+        +-- filesystem channel: one read operation and its outcome
+        |
+        +-- credential channel: credential material was exposed or inherited
+```
+
+Similarly, process evidence supplies initiator identity, Slurm supplies job/step
+scope, and Apptainer supplies qualified runtime relationships. Joining those facts
+does not create additional filesystem operations.
+
+## 12. Implemented boundary
+
+Implemented:
+
+- immutable context, event-common, path, object-identity, object-reference,
+  operation-event, and health models;
+- 14 operation kinds, exact reference-role rules, open-mode rules, outcome/errno
+  consistency, and successful content-transfer counts;
+- path bytes, explicit resolution strength, truncation, descriptor-only evidence,
+  and namespace-scoped kernel object identity;
+- complete transport-health and detected-loss semantics;
+- strict canonical JSONL encoding and decoding;
+- stream-wide sequence, identity, scope, counter, terminal, and empty-stream rules;
+- private write-once stream storage; and
+- 39 focused tests, with the full local AMBIT suite passing 1,546 tests and 35
+  expected platform-dependent skips.
+
+Main implementation:
+
+- [`filesystem_sensor_records.py`](../../src/ambit/schemas/filesystem_sensor_records.py)
+- [`jsonl_filesystem_sensor_records.py`](../../src/ambit/storage/jsonl_filesystem_sensor_records.py)
+- `tests/ambit/test_filesystem_sensor_records.py`
+- `tests/ambit/test_jsonl_filesystem_sensor_records.py`
+
+Not yet implemented:
+
+- the production Linux kernel hooks and a binary event ABI;
+- syscall-entry/exit or kernel-hook correlation;
+- cgroup filtering in the producer;
+- libbpf loader and collector executable;
+- resolved-path and object-identity acquisition on White Lion;
+- deterministic calibration workloads and independent event formulas;
+- loss-boundary, scope, and overhead calibration; and
+- normalization into canonical operation records.
+
+## 13. Linux observation capability probe
+
+The semantic contract intentionally does not choose a kernel hook. A read-only probe
+now compares the exact eBPF building blocks needed by the likely design on the real
+White Lion kernel:
+
+| Candidate | Question answered |
+|---|---|
+| `trace-enter-openat` | can a stable syscall-entry tracepoint load and attach? |
+| `trace-exit-openat` | can a stable syscall-exit tracepoint load and attach? |
+| `fentry-file-open-dpath` | can an fentry security hook resolve an opened file with `bpf_d_path`? |
+| `kprobe-file-open-dpath` | can the kprobe fallback resolve that same file? |
+| `lsm-file-open-dpath` | is the BPF LSM path available and allowed to use `bpf_d_path`? |
+| `fentry-vfs-read-dpath` | can a VFS read hook resolve its file argument? |
+| `fentry-vfs-write-dpath` | can a VFS write hook resolve its file argument? |
+
+Each candidate is opened, loaded, attached, detached, and closed in isolation. The
+probe creates no BPF maps, pins nothing, and performs no filesystem mutation. It is
+root-only because loading and attaching these programs is privileged. A failed
+candidate is a valid result, not a failed campaign: its first failing stage and all
+unattempted later stages are explicit.
+
+The result schema freezes all seven candidates in order and rejects omitted,
+duplicated, reordered, unknown, noncanonical, or internally contradictory results.
+The build is separate from execution and records source, generated object, executable,
+kernel-BTF-header, compiler, and libbpf provenance.
+
+Implemented probe components:
+
+- [`filesystem_capability_probe_v01.bpf.c`](../../src/ambit/sensors/filesystem/filesystem_capability_probe_v01.bpf.c)
+- [`filesystem_capability_probe_v01.c`](../../src/ambit/sensors/filesystem/filesystem_capability_probe_v01.c)
+- [`filesystem_capability_probe.py`](../../src/ambit/filesystem_capability_probe.py)
+- [`filesystem_capability_probe_cli.py`](../../src/ambit/filesystem_capability_probe_cli.py)
+- [`prepare_filesystem_capability_probe_v01.sh`](../../scripts/prepare_filesystem_capability_probe_v01.sh)
+
+The broader mechanism decision still compares three families:
+
+| Option | Strength | Main risk |
+|---|---|---|
+| syscall tracepoints | stable and complete attempt/outcome pairing | paths may be relative; descriptor and resolved-object identity are difficult |
+| eBPF tracing at VFS/security hooks | resolved kernel objects and stronger identity | hook availability and `bpf_d_path` support must be proven on Linux 5.15 |
+| fanotify | kernel-mediated filesystem notification | incomplete operation vocabulary and weaker process/cgroup attribution |
+
+The likely design is a bounded eBPF combination: stable syscall completion for exact
+outcomes plus a kernel object hook for resolved identity, joined by explicit
+correlation rather than PID alone. That design remains provisional until the probe
+is run as root on one White Lion compute node, its canonical result and verifier
+stderr are preserved, and the result is independently decoded. Only then will the
+binary ABI and production collector be frozen.
+
+[Back to documentation index](README.md)

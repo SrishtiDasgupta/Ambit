@@ -30,6 +30,36 @@ flowchart LR
 
 Each transition creates a new artifact. Later stages never rewrite earlier evidence.
 
+## Fixed collection is separate from interpretation
+
+Every comparable experimental run must first satisfy the
+[common sensor-bundle contract](16_common_sensor_bundle.md). The fixed bundle says
+which observation channels ran, with which producer, configuration, scope, expected
+artifacts, terminal disposition, and loss count. It does not say what an operation
+means.
+
+```text
+fixed observation contract
+        |
+        v
+raw evidence from seven channels
+        |
+        v
+source-specific normalization and identity resolution
+        |
+        v
+job graph and reconstructed state
+        |
+        v
+task-authority classification and measurements
+```
+
+This ordering prevents two errors. First, a zero-event channel is not confused with
+a collector that never ran. Second, evidence from overlapping channels is not added
+as though each source represented an independent operation. For example, a
+credential-file read remains one filesystem operation plus credential-exposure
+context, not two operations.
+
 ## Run artifacts
 
 ### Run plan

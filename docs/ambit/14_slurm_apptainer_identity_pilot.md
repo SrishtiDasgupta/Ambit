@@ -1779,6 +1779,21 @@ this first pilot.
     `snapshot-to-fork-worker-exec-corroborated`. The full AMBIT suite reports 1,486
     passes and 34 expected platform-dependent skips. Graph-input v0.1 remains
     unchanged until a committed-code reproduction is preserved.
+43. **Run-010 committed-code reproduction and common observation contract
+    completed:** the invocation projection was reproduced byte-for-byte under commit
+    `f187e49fc34a57b4539d74fdee9d8f9574996760`. Both projection files have SHA-256
+    `94b3e54a4b750a606f9632b57f96f82703950229026ac7c88fa6a0f823f2a704`,
+    and the final `DERIVED_SHA256SUMS` file has SHA-256
+    `87be5ee643d79b0855011ff52a309d171cdb6586e4383191a4eb28a423c95953`.
+    The next design increment then froze the common sensor-bundle v0.1 contract:
+    process-lifecycle, filesystem, network-service, credential-context, Slurm,
+    Apptainer, and device-accelerator must be declared for every comparable run.
+    Exactly one terminal outcome is required per channel; zero-event collection is
+    distinct from missing collection; only the accelerator channel may be
+    evidence-backed not-applicable. The models, pure qualification, strict canonical
+    JSON, and private write-once plan/outcome/qualification storage are implemented.
+    This is a collection contract, not a claim that the four missing concrete
+    sensors have been built.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site
 service integration is chosen only after the identity and lifecycle requirements are

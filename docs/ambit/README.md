@@ -34,6 +34,12 @@ to a stable section without searching through one large file.
     — the normative v0.2 design: witness rendezvous, root-side qualification,
     versioned lifecycle, immutable evidence, failure rules, and the next White Lion
     acceptance checkpoint.
+16. [Common sensor bundle](16_common_sensor_bundle.md) — the fixed seven-channel
+    observation contract, terminal dispositions, configuration epochs, overlap
+    rules, qualification boundary, and implementation order for missing sensors.
+17. [Filesystem sensor semantics](17_filesystem_sensor_semantics.md) — raw operation,
+    path/object identity, health, immutable storage, and the read-only Linux
+    capability-probe boundary.
 
 Document 14 is the chronological record of the identity pilot, including historical
 runs and defects. Document 15 is the concise normative reference for the current
@@ -59,6 +65,8 @@ flowchart TB
     B[13 Boundary campaigns]
     I[14 Slurm–Apptainer identity pilot]
     V[15 Witness-qualified Apptainer lifecycle]
+    F[16 Common sensor bundle]
+    X[17 Filesystem sensor semantics]
 
     O --> T --> A
     A --> E
@@ -69,7 +77,7 @@ flowchart TB
     S --> M
     C --> M
     R --> M
-    M --> U --> P --> L --> B --> I --> V
+    M --> U --> P --> L --> B --> I --> V --> F --> X
 ```
 
 ## Status language

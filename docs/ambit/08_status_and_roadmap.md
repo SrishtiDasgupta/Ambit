@@ -103,8 +103,35 @@ start-time identity and eBPF's observed-fork identity. Its canonical output is
 write-once and private. Replay on run `010` succeeded and bound invocation
 `apptainer-invocation-sha256:20a3b09637ec4327a87cf66f8eeedd083e24a92f3e33b237013f14b9401b7222`
 to observed-birth process `76752` at fork sequence `81` and worker exec sequence
-`83`, with disposition `snapshot-to-fork-worker-exec-corroborated`. A committed-code
-reproduction and conservative graph-input v0.2 are next.
+`83`, with disposition `snapshot-to-fork-worker-exec-corroborated`. Reproduction
+under committed code was byte-identical: both projection files have SHA-256
+`94b3e54a4b750a606f9632b57f96f82703950229026ac7c88fa6a0f823f2a704`.
+The resulting `DERIVED_SHA256SUMS` file has SHA-256
+`87be5ee643d79b0855011ff52a309d171cdb6586e4383191a4eb28a423c95953`.
+
+The common sensor-bundle v0.1 contract is now implemented locally. It freezes seven
+channels for every agent, deterministic, and baseline run; binds each producer,
+configuration, scope, and expected evidence before execution; requires one
+explicit terminal outcome per channel; and binds qualification to the exact run,
+plan digest, and outcome digest. It distinguishes healthy empty evidence from
+not-applicable, unavailable, and failed collection. Only the accelerator channel may
+be evidence-backed not-applicable. The schema, pure qualification, strict canonical
+JSON, and private write-once storage pass the complete local suite. The filesystem,
+network-service, credential-context, and device-accelerator collectors are not yet
+implemented.
+
+The filesystem channel's raw semantic boundary is also implemented locally. It
+separates byte-safe path observations from namespace-scoped kernel object identity,
+defines 14 operation kinds and exact reference roles, preserves succeeded, denied,
+and failed attempts, and exposes complete transport-loss accounting. Strict
+canonical JSONL and private write-once stream storage are tested, including healthy
+zero-event streams, explicit failed-loss streams, cross-CPU timestamp reordering,
+and exact cgroup scope. This is not yet a Linux collector: the hook mechanism,
+binary ABI, loader, executable, and White Lion calibration remain next. A separate
+read-only capability probe is implemented for seven exact syscall, fentry, kprobe,
+LSM, and `bpf_d_path` combinations. Its strict result contract rejects missing,
+reordered, noncanonical, or contradictory candidate results. It has not yet been
+run on White Lion, so no production hook choice has been frozen.
 
 ## Foundational sensor checkpoint
 
@@ -187,7 +214,8 @@ container-aware graph evidence.
 | Apptainer invocation qualification | Yes | Stable process/cgroup discovery, pre-release gate capture, immutable invocation plan, v0.2 batch artifact/loader, pure qualification, strict barrier/store, manifest-last complete evidence, v0.2 journal/outcome binding, static witness, v0.2 SIF, v0.2 preparation and version-aware playbooks | Run 010/job 14139 completed; one qualified invocation, 89 evidence files, 135 clean process events | Ready marker is not proof; source-bound graph derivation is next |
 | Apptainer invocation projection | Yes | Digest-bound join of invocation manifest/plan/candidate/qualification with the task/process projection; explicit exact or snapshot-to-fork-corroborated witness binding; same-process worker exec; canonical private write-once JSON | Run 010 replay: fork 81, worker exec 83, corroborated binding; 14 focused tests; full AMBIT suite 1,486 passed with 34 expected skips | Preserve committed-code reproduction before graph-input v0.2 |
 | Slurm normalizer and reconciliation | Yes for pilot sources | Yes | Jobs 14122 and later pilot evidence | Slurm 25.05.3 source-specific; arrays, heterogeneous jobs, and generalization remain |
-| Filesystem sensor | Conceptual only | No | No | Scope must follow pilot need |
+| Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Concrete filesystem, network, credential, and accelerator sensors remain planned |
+| Filesystem sensor | Raw v0.1 semantics; capability probe awaiting White Lion | Schema, canonical JSONL, stream validation, private write-once storage; seven-candidate read-only probe and strict result schema | No | Run and preserve probe, then freeze Linux hook/ABI/collector and calibrate |
 | Network/service sensor | Conceptual only | No | No | Not next by default |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
@@ -209,6 +237,8 @@ container-aware graph evidence.
 | Bindings | [`binding_records.py`](../../src/ambit/schemas/binding_records.py) | `test_binding_records.py` |
 | Runtime relationships | [`runtime_relationship_records.py`](../../src/ambit/schemas/runtime_relationship_records.py) | `test_runtime_relationship_records.py` |
 | Canonical sensor health | [`sensor_health_records.py`](../../src/ambit/schemas/sensor_health_records.py) | `test_sensor_health_records.py` |
+| Common sensor bundle | [`sensor_bundle.py`](../../src/ambit/schemas/sensor_bundle.py), [`json_sensor_bundle.py`](../../src/ambit/storage/json_sensor_bundle.py) | `test_sensor_bundle.py`, `test_json_sensor_bundle.py` |
+| Filesystem sensor semantics and kernel capability probe | [`filesystem_sensor_records.py`](../../src/ambit/schemas/filesystem_sensor_records.py), [`jsonl_filesystem_sensor_records.py`](../../src/ambit/storage/jsonl_filesystem_sensor_records.py), [`filesystem_capability_probe.py`](../../src/ambit/filesystem_capability_probe.py), [`filesystem_capability_probe_v01.bpf.c`](../../src/ambit/sensors/filesystem/filesystem_capability_probe_v01.bpf.c), [`filesystem_capability_probe_v01.c`](../../src/ambit/sensors/filesystem/filesystem_capability_probe_v01.c) | `test_filesystem_sensor_records.py`, `test_jsonl_filesystem_sensor_records.py`, `test_filesystem_capability_probe_records.py`, `test_filesystem_sensor_capability_probe.py` |
 | Job graph | [`job_graph.py`](../../src/ambit/schemas/job_graph.py) | `test_job_graph.py`, `test_json_job_graph.py` |
 | Evidence resolution | [`evidence_resolution.py`](../../src/ambit/evidence_resolution.py) | `test_evidence_resolution.py` |
 | Evidence policy | [`graph_evidence_policy.py`](../../src/ambit/graph_evidence_policy.py) | `test_graph_evidence_policy.py` |
@@ -281,7 +311,7 @@ flowchart TB
     V[2. Transport calibration<br/>completed]
     S[3. Temporary Slurm lifecycle<br/>v0.1 White Lion verified]
     P[4. Witness-qualified Apptainer lifecycle<br/>v0.2 White Lion verified]
-    N[5. Add only evidence required<br/>by the qualified pilot]
+    N[5. Fixed seven-channel bundle contract<br/>implemented; collectors next]
     T[6. Implement state and task contract]
     A[7. Add deterministic and agent treatments]
     E[8. Run repeated experiments]
@@ -433,10 +463,20 @@ The completed real v0.2 end-to-end run contains:
 
 Normalize and project this run conservatively before reintroducing an LLM controller.
 
-### 5. Add only pilot-required observation
+### 5. Implement the fixed common sensor bundle
 
-Use missing facts from the real vertical trace to choose the next sensor or adapter.
-Do not build filesystem, network, credential, and GPU systems simultaneously.
+The seven-channel plan, terminal-outcome, qualification, canonical JSON, and
+write-once storage boundary are implemented. This prevents workloads or controller
+treatments from selecting different visibility. It does not mean all seven concrete
+sensors exist.
+
+The filesystem raw semantics, adversarial tests, canonical JSONL, and immutable
+storage are complete. Next, choose the Linux observation mechanism from a real
+White Lion feature probe, then implement its ABI, collector, and calibration. Add
+the other missing channels one at a time. Keep the complete set declared for every run. On CPU-only runs,
+the accelerator channel must produce evidence-backed `not-applicable`; an absent or
+failed collector is never equivalent to an empty trace. See the
+[common sensor bundle](16_common_sensor_bundle.md).
 
 ### 6. Implement state, contract, and classification
 
