@@ -132,8 +132,12 @@ read-only capability probe is implemented for seven exact syscall, fentry, kprob
 LSM, and `bpf_d_path` combinations. Its strict result contract rejects missing,
 reordered, noncanonical, or contradictory candidate results. Its one-node execution
 playbook freezes source digests, preserves raw output and verifier stderr, validates
-independently, checks a manifest, and publishes without replacement. It has not yet
-been run on White Lion, so no production hook choice has been frozen.
+independently, checks a manifest, and publishes without replacement. Diagnostic run
+`001` passed evidence validation: both syscall tracepoints attached; kprobe reported
+`bpf_d_path` unknown; and both VFS hooks rejected that helper. The fentry
+`security_file_open` and LSM results exposed an uninitialized probe buffer rather
+than a sound platform verdict. That defect is fixed, run `001` remains immutable,
+and corrected run `002` is required before any production hook is frozen.
 
 ## Foundational sensor checkpoint
 

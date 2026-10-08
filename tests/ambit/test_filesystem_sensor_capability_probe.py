@@ -41,6 +41,7 @@ def test_probe_sources_freeze_the_exact_read_only_candidate_set() -> None:
     assert 'SEC("fentry/vfs_read")' in bpf
     assert 'SEC("fentry/vfs_write")' in bpf
     assert bpf.count("bpf_d_path(") == 5
+    assert bpf.count("char path[128] = {};") == 5
     assert "BPF_MAP_TYPE" not in bpf
     assert "bpf_map" not in bpf
 
@@ -66,6 +67,9 @@ def test_prepare_script_is_strict_and_does_not_run_the_privileged_probe() -> Non
     source = SCRIPT.read_text()
     assert source.startswith("#!/bin/sh\nset -eu\n")
     assert '"${AMBIT_VMLINUX_H:?AMBIT_VMLINUX_H must name vmlinux.h}"' in source
+    assert 'build_label="${1:-v01}"' in source
+    assert "filesystem-capability-probe-$build_label" in source
+    assert "build_label=$build_label" in source
     assert "clang" in source
     assert "-target bpf" in source
     assert "pkg-config --cflags --libs libbpf" in source

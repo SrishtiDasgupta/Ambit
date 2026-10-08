@@ -369,11 +369,41 @@ The broader mechanism decision still compares three families:
 | eBPF tracing at VFS/security hooks | resolved kernel objects and stronger identity | hook availability and `bpf_d_path` support must be proven on Linux 5.15 |
 | fanotify | kernel-mediated filesystem notification | incomplete operation vocabulary and weaker process/cgroup attribution |
 
+### First White Lion probe: preserved diagnostic run
+
+Run `filesystem-capability-probe-20261008-001` was executed on
+`white-lion-node3`. Its checksum manifest and independent decoder both passed.
+The two syscall tracepoints loaded and attached. All five `bpf_d_path` candidates
+were rejected at load with libbpf status `-4007`, which denotes kernel-verifier
+rejection.
+
+The preserved verifier stderr separates three causes:
+
+```text
+security_file_open fentry: invalid indirect read from stack buffer
+security_file_open LSM:    invalid indirect read from stack buffer
+security_file_open kprobe: unknown func bpf_d_path#147
+vfs_read fentry:           helper call is not allowed in probe
+vfs_write fentry:          helper call is not allowed in probe
+```
+
+The first two entries are not yet platform conclusions. The Linux 5.15 helper
+contract treats the path destination as readable memory during verification, so the
+probe must initialize its stack buffer before passing it to `bpf_d_path`. That
+producer defect is fixed without changing the candidate set or accepting the old
+result as success. The build script now accepts a safe build label, allowing the
+corrected artifacts to be produced under `filesystem-capability-probe-v02` while
+the original build and run remain untouched.
+
+The kprobe and VFS failures are already direct negative capability observations for
+these exact candidate programs. A second preserved run is still required because
+the corrected object may establish `security_file_open` fentry and/or LSM support.
+
 The likely design is a bounded eBPF combination: stable syscall completion for exact
 outcomes plus a kernel object hook for resolved identity, joined by explicit
 correlation rather than PID alone. That design remains provisional until the probe
-is run as root on one White Lion compute node, its canonical result and verifier
-stderr are preserved, and the result is independently decoded. Only then will the
-binary ABI and production collector be frozen.
+is rerun with the corrected object, its canonical result and verifier stderr are
+preserved, and the result is independently decoded. Only then will the binary ABI
+and production collector be frozen.
 
 [Back to documentation index](README.md)

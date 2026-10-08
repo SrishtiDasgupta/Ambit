@@ -6,7 +6,18 @@ umask 077
 script_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 project_root=$(dirname -- "$script_directory")
 source_directory="$project_root/src/ambit/sensors/filesystem"
-staging_directory="$project_root/build/filesystem-capability-probe-v01"
+if [ "$#" -gt 1 ]; then
+    echo "usage: prepare_filesystem_capability_probe_v01.sh [BUILD_LABEL]" >&2
+    exit 2
+fi
+build_label="${1:-v01}"
+case "$build_label" in
+    ""|*[!A-Za-z0-9._-]*)
+        echo "BUILD_LABEL must contain only letters, digits, dot, underscore, or hyphen" >&2
+        exit 2
+        ;;
+esac
+staging_directory="$project_root/build/filesystem-capability-probe-$build_label"
 vmlinux_header="${AMBIT_VMLINUX_H:?AMBIT_VMLINUX_H must name vmlinux.h}"
 
 if [ "$(uname -s)" != "Linux" ]; then
@@ -55,6 +66,7 @@ file "$probe" | grep -F "ELF 64-bit" >/dev/null
 
 {
     echo "schema=ambit.filesystem-capability-probe-build/v0.1"
+    echo "build_label=$build_label"
     echo "vmlinux_header_sha256=$(sha256sum "$vmlinux_header" | cut -d ' ' -f 1)"
     echo "bpf_source_sha256=$(sha256sum "$source_directory/filesystem_capability_probe_v01.bpf.c" | cut -d ' ' -f 1)"
     echo "probe_source_sha256=$(sha256sum "$source_directory/filesystem_capability_probe_v01.c" | cut -d ' ' -f 1)"
