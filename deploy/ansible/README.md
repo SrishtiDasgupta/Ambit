@@ -263,6 +263,27 @@ journal record before copying anything. For v0.2 it additionally checks that the
 qualified invocation manifest hash is carried unchanged by the terminal journal and
 the final outcome.
 
+## Verified v0.2 execution
+
+The first full v0.2 execution completed on White Lion on 2026-10-08:
+
+```text
+run_id:                 ambit-identity-pilot-20261008-010
+Slurm job:              14139
+completed node:         white-lion-node1
+completed sequence:     10
+other eligible nodes:   15 not-allocated
+invocation disposition: qualified
+invocation files:       89
+process events:         135, terminally sealed
+invocation evidence:    29660f87eed3796b97bd3679800f8beb58e3f93001715ff6601195eaa4c7f3a7
+shared bundle manifest: 9e16ab2032dc4b97276dce0699bbc599da8818de5970bd2e6221480944e5981e
+```
+
+This is an acceptance record, not a reusable run template. Every later execution
+still requires a fresh run ID, nonce, plans, private variable file, evidence roots,
+and harvest destination.
+
 ## No-reuse rule
 
 Every attempt needs a new run ID, nonce, run directory, staging directory, evidence

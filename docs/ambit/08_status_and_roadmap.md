@@ -84,8 +84,22 @@ reach `completed`. The v0.2 ordinary-user preparation/CLI path is now implemente
 it freezes the witness SIF and invocation-aware batch plan without changing v0.1.
 The administrator CLI and activation, wait, and harvest playbooks select the matching
 v0.2 schemas explicitly, expect ten successful transitions, and verify the sealed
-invocation-manifest digest during harvest. The first complete White Lion v0.2 run is
-the remaining runnable boundary.
+invocation-manifest digest during harvest. White Lion run `010`, Slurm job `14139`,
+then completed the full v0.2 lifecycle on `white-lion-node1`. Exactly one node reached
+sequence-10 `completed`; the other 15 eligible nodes were `not-allocated`. The
+invocation qualified with no failures, an immutable identity
+`apptainer-invocation-sha256:20a3b09637ec4327a87cf66f8eeedd083e24a92f3e33b237013f14b9401b7222`,
+and 89 sealed evidence files. The collector sealed 135 events with return code zero.
+The invocation manifest, journal, and final outcome agree on SHA-256
+`29660f87eed3796b97bd3679800f8beb58e3f93001715ff6601195eaa4c7f3a7`.
+All 16 node archives were readable, and the preserved shared-run bundle has
+`SHA256SUMS` digest
+`9e16ab2032dc4b97276dce0699bbc599da8818de5970bd2e6221480944e5981e`.
+The test-first, source-bound invocation normalizer is now implemented locally. It
+requires digest-bound invocation sources, one verified-start witness process, and
+exactly one confirmed, untruncated eBPF exec of the predeclared worker path in that
+same process identity. Its canonical output is write-once and private. The remaining
+boundary is replay on run `010`, followed by a conservative graph-input v0.2.
 
 ## Foundational sensor checkpoint
 
@@ -165,7 +179,8 @@ container-aware graph evidence.
 | Pilot process-parent reconciliation | Yes | Stable endpoint identity, complete source accounting, explicit eBPF-only/snapshot-only/corroborated support, canonical write-once JSON | Run 009: 16 source records become 15 logical relationships (13/1/1) | Ready as process-edge input to job-graph construction |
 | Pilot graph-input contract | Yes | Slurm job/step/node plus strong process vertices; exact artifact-digest and JSON-pointer support; complete scope and parent accounting; explicit deferred identities | Run 009: 20 vertices and 34 relationships | Verified structural input; authority graph and container identity remain downstream |
 | Pilot structural graph and build report | Yes | Identity-preserving build, complete included/deferred accounting, graph/report digest binding, atomic manifest-last publication | Run 009: 54 included assertions and three deferred identities | Structural graph only; no authority or container-instance claim |
-| Apptainer invocation qualification | Yes | Stable process/cgroup discovery, pre-release gate capture, immutable invocation plan, v0.2 batch artifact/loader, pure qualification, strict barrier/store, manifest-last complete evidence, v0.2 journal/outcome binding, static witness, v0.2 SIF, v0.2 preparation and version-aware playbooks | Contained witness handshake passed; complete v0.2 runnable path locally tested | First full White Lion v0.2 run remains; ready marker is not proof |
+| Apptainer invocation qualification | Yes | Stable process/cgroup discovery, pre-release gate capture, immutable invocation plan, v0.2 batch artifact/loader, pure qualification, strict barrier/store, manifest-last complete evidence, v0.2 journal/outcome binding, static witness, v0.2 SIF, v0.2 preparation and version-aware playbooks | Run 010/job 14139 completed; one qualified invocation, 89 evidence files, 135 clean process events | Ready marker is not proof; source-bound graph derivation is next |
+| Apptainer invocation projection | Yes locally | Digest-bound join of invocation manifest/plan/candidate/qualification with the task/process projection; same-process witness-to-worker exec; canonical private write-once JSON | 13 focused tests; full AMBIT suite 1,485 passed with 34 expected skips | Replay on run 010 is next; graph schema remains unchanged until replay succeeds |
 | Slurm normalizer and reconciliation | Yes for pilot sources | Yes | Jobs 14122 and later pilot evidence | Slurm 25.05.3 source-specific; arrays, heterogeneous jobs, and generalization remain |
 | Filesystem sensor | Conceptual only | No | No | Scope must follow pilot need |
 | Network/service sensor | Conceptual only | No | No | Not next by default |
@@ -260,7 +275,7 @@ flowchart TB
     C[1. Production process collector<br/>completed]
     V[2. Transport calibration<br/>completed]
     S[3. Temporary Slurm lifecycle<br/>v0.1 White Lion verified]
-    P[4. Witness-qualified Apptainer lifecycle<br/>v0.2 White Lion run next]
+    P[4. Witness-qualified Apptainer lifecycle<br/>v0.2 White Lion verified]
     N[5. Add only evidence required<br/>by the qualified pilot]
     T[6. Implement state and task contract]
     A[7. Add deterministic and agent treatments]
@@ -369,7 +384,7 @@ copying evidence. Runs `008` and `009` completed the required White Lion executi
 The remaining lifecycle work is the later choice of a persistent site mechanism;
 it does not block deterministic graph construction.
 
-### 4. Run the witness-qualified deterministic Apptainer pilot — next checkpoint
+### 4. Run the witness-qualified deterministic Apptainer pilot — completed
 
 The deterministic worker, independent validator, digest-pinned SIF definition, and
 strict Linux worker-preparation script are implemented. The corrected exact SIF was
@@ -392,13 +407,13 @@ implemented locally. The separate v0.2 batch plan now launches the witness-beari
 SIF and supplies the frozen invocation plan to the root coordinator. The v0.2
 lifecycle and outcome now bind the sealed invocation-evidence digest through the
 new `invocation-qualified` transition. The ordinary-user v0.2 preparation command
-and matching version-aware playbook checks are also implemented. The next work is to
-run that exact composition on White Lion. Do not
+and matching version-aware playbook checks are also implemented. Run `010`, job
+`14139`, executed that exact composition successfully on White Lion. Do not
 retrofit those meanings into the v0.1 plan or journal, infer a container from the
 SIF, command, process names, or paths, or run another trial before the new plan is
 digest-bound end to end.
 
-Produce one real v0.2 end-to-end run containing:
+The completed real v0.2 end-to-end run contains:
 
 - frozen run plan;
 - deterministic controller;
@@ -411,7 +426,7 @@ Produce one real v0.2 end-to-end run containing:
 - a resulting runtime job graph and build report that adds only the identities the
   new evidence actually supports.
 
-Do this before reintroducing an LLM controller.
+Normalize and project this run conservatively before reintroducing an LLM controller.
 
 ### 5. Add only pilot-required observation
 

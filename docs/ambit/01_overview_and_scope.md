@@ -176,9 +176,11 @@ White Lion has verified the process sensor, loss detection, the selected transpo
 configuration, durable collection, Slurm job-root targeting, explicit-step identity,
 the deterministic Apptainer task, and v0.1 end-to-end evidence preservation. The
 static witness and its contained rendezvous have also run successfully on White Lion.
-The v0.2 preparation, lifecycle, outcome, and Ansible checks are implemented and
-locally tested; the first complete v0.2 White Lion lifecycle is the next acceptance
-checkpoint. Agent treatments and authority-contract evaluation remain later work.
+The v0.2 preparation, lifecycle, outcome, and Ansible checks are implemented and the
+first complete White Lion v0.2 lifecycle passed in run `010`, job `14139`. The next
+boundary is deriving the narrow invocation and worker graph relationships supported
+by that evidence. Agent treatments and authority-contract evaluation remain later
+work.
 
 Read [the process sensor design](05_process_lifecycle_sensor.md) for the verified
 details, [the witness-qualified lifecycle](15_witness_qualified_apptainer_lifecycle.md)

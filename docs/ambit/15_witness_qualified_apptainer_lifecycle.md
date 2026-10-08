@@ -10,9 +10,10 @@ This document is the normative design for AMBIT's v0.2 deterministic
 Slurm–Apptainer pilot. It explains how AMBIT identifies one particular Apptainer
 invocation before allowing the in-container worker to run.
 
-The code path is **implemented and locally verified**. Its first complete White Lion
-execution has not yet been performed. The earlier v0.1 distributed pilot remains
-valid historical evidence and is not reinterpreted as v0.2 evidence.
+The code path is **implemented and White Lion verified**. Run `010`, Slurm job
+`14139`, completed the first full v0.2 execution on 2026-10-08. The earlier v0.1
+distributed pilot remains valid historical evidence and is not reinterpreted as
+v0.2 evidence.
 
 v0.2 answers one narrow identity question:
 
@@ -394,25 +395,67 @@ incomplete trace, and a clean trace cannot turn a failed task into a successful 
 | Journal binding | `pilot_harness_invocation_transition.py` | `test_pilot_harness_invocation_transition.py` |
 | v0.2 lifecycle | `pilot_harness_lifecycle.py` | `test_pilot_harness_lifecycle.py`, `test_pilot_harness_lifecycle_v02_contract.py` |
 | Administrator boundary | `deploy/ansible/pilot_harness_*_v01.yml` | activation, wait, and harvest playbook tests |
+| Source-bound invocation projection | `pilot_apptainer_invocation_projection.py`, `pilot_apptainer_invocation_projection_run.py`, `storage/json_pilot_apptainer_invocation_projection.py` | `test_pilot_apptainer_invocation_projection.py`, `test_pilot_apptainer_invocation_projection_run.py` |
 
-The complete local AMBIT suite at this checkpoint is 1,472 passing tests with 34
-expected platform-dependent skips. This is local implementation evidence, not a
-substitute for the first full White Lion v0.2 run.
+The complete local AMBIT suite before execution was 1,472 passing tests with 34
+expected platform-dependent skips. The White Lion suite initially reported 1,488
+passes, 17 expected platform-dependent skips, and one checkout-mode failure because
+the Ansible wrapper was group-writable (`0775`). After restoring its required
+`0755` mode, the focused wrapper test passed. This was a filesystem-mode correction,
+not a source-code change.
 
-## 14. Next checkpoint
+## 14. First White Lion v0.2 result
 
-The next action is one fresh White Lion run using a new run ID and nonce. Acceptance
-requires:
+Run `ambit-identity-pilot-20261008-010`, job `14139`, satisfied the predeclared
+acceptance conditions:
 
-- preparation reports `lifecycle=v0.2` and `verification=pass`;
-- all 16 eligible two-CPU nodes pass preflight and activation;
-- exactly one node reaches sequence-10 `completed`;
-- the other 15 nodes reach sequence-2 `not-allocated`;
-- the invocation manifest digest agrees with the journal and outcome;
-- task validation and terminal sensor health pass; and
-- all node evidence, shared run artifacts, Slurm accounting, and local transfer
-  checksums are preserved without mutation.
+- preparation reported `lifecycle=v0.2` and `verification=pass`;
+- all 16 eligible two-CPU nodes passed preflight and activation;
+- `white-lion-node1` alone reached sequence-10 `completed`;
+- the other 15 nodes reached sequence-2 `not-allocated`;
+- the invocation qualified with no failures and sealed 89 evidence files;
+- its identity is
+  `apptainer-invocation-sha256:20a3b09637ec4327a87cf66f8eeedd083e24a92f3e33b237013f14b9401b7222`;
+- the process trace sealed 135 events with collector return code zero;
+- the invocation manifest, journal, and outcome agree on digest
+  `29660f87eed3796b97bd3679800f8beb58e3f93001715ff6601195eaa4c7f3a7`;
+- all 16 local node archives are readable; and
+- the transferred shared-run preservation bundle verifies with `SHA256SUMS` digest
+  `9e16ab2032dc4b97276dce0699bbc599da8818de5970bd2e6221480944e5981e`.
 
-Only after this checkpoint may the invocation evidence be normalized into a
-container-related graph identity. That later derivation must still distinguish a
-trace-local Apptainer invocation from a general persistent container instance.
+## 15. Source-bound normalization contract
+
+The local normalizer now binds the qualified invocation to the worker transition
+without inventing a general persistent container:
+
+```text
+qualified invocation identity
+          |
+          v
+verified witness process ---- same PID + same start time ----+
+          |                                                |
+          +-- one confirmed eBPF exec of declared worker --+
+                                                           |
+                                                           v
+                                      trace-local invocation projection
+```
+
+It fails closed when a manifest-bound digest or size disagrees, the qualification is
+not clean, the witness is not a verified-start process, the worker exec is absent or
+ambiguous, its filename is truncated, or only another process executed the same path.
+The output is canonical, private (`0600`), and write-once. It preserves the invocation
+manifest and task/process projection digests so every later graph assertion can cite
+both source families.
+
+The complete local AMBIT suite after this increment is 1,485 passing tests with 34
+expected platform-dependent skips. An unrestricted repository-wide test invocation
+also reaches two legacy test modules that require the optional `openai` package; that
+package is absent in the current local environment, so the authoritative AMBIT suite
+is `pytest -q tests/ambit`.
+
+## 16. Next checkpoint
+
+Replay the normalizer on preserved run `010` evidence and preserve its output. Only
+after that succeeds, add graph-input schema v0.2 with one `apptainer-invocation`
+vertex and evidence-backed step/process relationships. Executable identity and
+agent/controller identity remain deferred.

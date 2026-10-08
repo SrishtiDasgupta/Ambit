@@ -1743,6 +1743,25 @@ this first pilot.
     manifest digest. v0.1 remains the default. The first full White Lion v0.2 run is
     now the next checkpoint. The local AMBIT suite reports 1,472 passes and 34
     expected platform-dependent skips.
+41. **First full v0.2 White Lion lifecycle completed:** run
+    `ambit-identity-pilot-20261008-010`, Slurm job `14139`, completed on
+    `white-lion-node1`. The other 15 eligible nodes were independently classified
+    `not-allocated`. The allocated node reached sequence 10 under transition schema
+    `ambit.pilot-harness-transition/v0.2`. One invocation qualified with no failures,
+    identity
+    `apptainer-invocation-sha256:20a3b09637ec4327a87cf66f8eeedd083e24a92f3e33b237013f14b9401b7222`,
+    worker binding `witness-awaiting-worker-exec`, and 89 sealed evidence files. The
+    process collector sealed 135 events with return code zero and no terminal
+    failures. The invocation manifest, terminal journal, and v0.2 final outcome all
+    bind SHA-256
+    `29660f87eed3796b97bd3679800f8beb58e3f93001715ff6601195eaa4c7f3a7`.
+    All 16 node archives were readable after harvest. The shared run and Slurm
+    accounting preservation bundle verified after local transfer with `SHA256SUMS`
+    digest
+    `9e16ab2032dc4b97276dce0699bbc599da8818de5970bd2e6221480944e5981e`.
+    This closes lifecycle qualification, not graph derivation or authority
+    measurement. The next increment is a test-first source-bound invocation
+    normalizer and conservative graph projection.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site
 service integration is chosen only after the identity and lifecycle requirements are

@@ -220,8 +220,22 @@ Implemented and tested:
   now freezes and independently verifies that batch contract, qualified SIF, input,
   harness, collector, and BPF object. The administrator CLI and playbooks select the
   v0.2 lifecycle explicitly, expect its ten-record journal, and verify the invocation
-  evidence again during harvest. The first complete White Lion v0.2 run remains the
-  next checkpoint.
+  evidence again during harvest. White Lion run `010`, Slurm job `14139`, completed
+  that full v0.2 lifecycle on `white-lion-node1`: sequence 10 was `completed`, the
+  other 15 eligible nodes were `not-allocated`, one invocation qualified with 89
+  sealed evidence files and no failures, the 135-event process trace sealed cleanly,
+  and the invocation manifest, journal, and outcome all carried digest
+  `29660f87eed3796b97bd3679800f8beb58e3f93001715ff6601195eaa4c7f3a7`.
+  A source-bound invocation normalizer is now implemented locally. It joins the
+  sealed invocation manifest, plan, candidate, and qualification to the independently
+  derived task/process projection. It accepts only one verified-start witness process
+  with exactly one confirmed, untruncated eBPF `exec` of the predeclared worker path.
+  The witness and worker retain one Linux process identity because `exec` does not
+  create a process. A path match in another process, an ambiguous exec, a weak process
+  identity, a substituted digest, or a symlinked source fails closed. The next step is
+  to replay this normalizer on run `010`, preserve its canonical output, and then add
+  only the supported `apptainer-invocation` vertex and relationships to graph-input
+  schema v0.2.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged
   artifacts. A pure preflight evaluator and read-only Linux observer verify root,
@@ -321,8 +335,9 @@ Implemented and tested:
   canonical, write-once `run-outcome.json` that indexes every evidence digest and the
   exact `collector-sealed` transition, independently reloads it, and only then appends
   `completed` with the outcome digest. A crash between those last two writes is
-  recoverable by verifying and reusing the exact existing outcome. White Lion
-  execution of the complete v0.2 path remains next. The temporary administrator
+  recoverable by verifying and reusing the exact existing outcome. White Lion run
+  `010`, job `14139`, executed this complete v0.2 path successfully. The temporary
+  administrator
   workflow is also ready: activation checks that its asynchronous lifetime covers
   the frozen timeouts, a read-only all-node barrier requires exactly one completed
   coordinator and all others not allocated. The revised harvester verifies the five

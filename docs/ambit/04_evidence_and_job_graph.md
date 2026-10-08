@@ -626,11 +626,36 @@ missing witness, duplicate witness, wrong executable, step escape, or an unchang
 mount namespace fails closed. The v0.2 SIF and static witness have completed their
 contained White Lion handshake. The preparation command, lifecycle coordinator,
 outcome binding, and version-aware Ansible checks are implemented and locally tested.
-The first complete v0.2 White Lion run remains the next acceptance checkpoint.
+White Lion run `010`, job `14139`, completed the full v0.2 lifecycle with a qualified
+invocation, clean terminal trace, and matching invocation-evidence digests in the
+manifest, journal, and outcome.
+
+The source-bound normalizer is implemented in
+[`pilot_apptainer_invocation_projection.py`](../../src/ambit/pilot_apptainer_invocation_projection.py).
+It performs a strict join rather than recognizing a container from a name or path:
+
+```text
+sealed invocation evidence
+  + exact predeclared worker argv
+  + verified-start witness process
+  + one confirmed, untruncated eBPF worker exec
+  ------------------------------------------------
+  = one trace-local Apptainer invocation projection
+```
+
+The witness and worker must have the same strong Linux process identity because the
+witness replaces itself with the worker using `exec`. The projection records the
+invocation identity, witness/worker process vertex, calling task vertex, exec sequence,
+SIF digest, command-vector digest, and both source-artifact digests. It deliberately
+does not create an executable identity: the eBPF filename is supporting execution
+evidence, not a cryptographic executable identity.
 
 The published run `009` graph predates this evidence and therefore still correctly
-defers container identity. It must not be retroactively upgraded. A later graph may
-add an Apptainer-invocation vertex only when its own sealed v0.2 evidence qualifies.
+defers container identity. It must not be retroactively upgraded. Run `010` may add
+an `apptainer-invocation` vertex only after the new normalizer has been replayed on
+its preserved evidence and graph-input v0.2 has accounted for every included and
+deferred claim. The term `container` remains intentionally avoided because the
+evidence proves one invocation, not a general persistent-container identity.
 
 See [the witness-qualified lifecycle](15_witness_qualified_apptainer_lifecycle.md)
 for the normative protocol and [status and roadmap](08_status_and_roadmap.md) for the

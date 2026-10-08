@@ -286,8 +286,9 @@ invocation using:
 - a release bound to the resulting immutable qualification evidence.
 
 Effective binds and environment remain separate evidence needs. They are not inferred
-from the witness result. The first complete v0.2 White Lion lifecycle is still
-pending, so the current v0.1 job graph retains its deferred container identity.
+from the witness result. White Lion run `010`, job `14139`, completed the v0.2
+lifecycle and qualified one invocation. The earlier v0.1 job graph still retains its
+deferred container identity; run `010` requires a new, source-bound derivation.
 
 The process sensor alone cannot confirm container identity. That requires Apptainer or
 other runtime evidence and a versioned normalizer, as described in
