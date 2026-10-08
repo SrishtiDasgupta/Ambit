@@ -33,6 +33,10 @@ _PROCESS_ID = re.compile(
     r"^linux-process:(?P<boot>[^:]+):(?P<pid>[1-9][0-9]*):start:"
     r"(?P<start>[1-9][0-9]*)$"
 )
+_FORK_PROCESS_ID = re.compile(
+    r"^linux-process:(?P<boot>[^:]+):(?P<pid>[1-9][0-9]*):fork:"
+    r"(?P<sequence>[1-9][0-9]*)$"
+)
 
 
 class PilotApptainerInvocationProjectionError(ValueError):
@@ -133,13 +137,34 @@ class PilotApptainerInvocationProjection:
             "source_process_projection_sha256",
         ):
             _digest(getattr(self, field), field)
-        if self.witness_process_identity != self.worker_process_vertex_id:
+        witness = _PROCESS_ID.fullmatch(self.witness_process_identity)
+        if witness is None:
             raise PilotApptainerInvocationProjectionError(
-                "worker must retain the verified witness process identity"
+                "witness process identity must be start-time bound"
             )
-        if self.process_identity_status is not ProjectionIdentityStatus.VERIFIED_START:
+        if self.process_identity_status is ProjectionIdentityStatus.VERIFIED_START:
+            if (
+                self.witness_process_identity != self.worker_process_vertex_id
+                or self.binding_status != "witness-worker-exec-confirmed"
+            ):
+                raise PilotApptainerInvocationProjectionError(
+                    "verified witness/worker binding is inconsistent"
+                )
+        elif self.process_identity_status is ProjectionIdentityStatus.OBSERVED_BIRTH:
+            worker = _FORK_PROCESS_ID.fullmatch(self.worker_process_vertex_id)
+            if (
+                worker is None
+                or worker.group("boot") != witness.group("boot")
+                or worker.group("pid") != witness.group("pid")
+                or self.binding_status
+                != "snapshot-to-fork-worker-exec-corroborated"
+            ):
+                raise PilotApptainerInvocationProjectionError(
+                    "snapshot-to-fork witness/worker binding is inconsistent"
+                )
+        else:
             raise PilotApptainerInvocationProjectionError(
-                "worker process identity must be verified-start"
+                "worker process identity is not strong"
             )
         if (
             self.endpoint_binding_status
@@ -148,8 +173,6 @@ class PilotApptainerInvocationProjection:
             raise PilotApptainerInvocationProjectionError(
                 "worker exec endpoint must be confirmed"
             )
-        if self.binding_status != "witness-worker-exec-confirmed":
-            raise PilotApptainerInvocationProjectionError("binding status is invalid")
 
 
 def _manifest_file(
@@ -360,11 +383,11 @@ def project_pilot_apptainer_invocation(
         raise PilotApptainerInvocationProjectionError(
             "witness process identity is invalid or from another boot"
         )
+    witness_pid = int(match.group("pid"))
     witness_processes = [
         item
         for item in process_projection.process_vertices
-        if item.process_vertex_id == witness_identity
-        and item.source_process_id == witness_identity
+        if item.tgid == witness_pid
     ]
     if len(witness_processes) != 1:
         raise PilotApptainerInvocationProjectionError(
@@ -372,13 +395,36 @@ def project_pilot_apptainer_invocation(
         )
     witness_process = witness_processes[0]
     if (
-        witness_process.identity_status is not ProjectionIdentityStatus.VERIFIED_START
+        witness_process.identity_status
+        not in (
+            ProjectionIdentityStatus.VERIFIED_START,
+            ProjectionIdentityStatus.OBSERVED_BIRTH,
+        )
         or witness_process.process_vertex_id
         not in process_projection.strong_process_candidates
     ):
         raise PilotApptainerInvocationProjectionError(
-            "witness process lacks verified-start identity"
+            "witness process lacks verified-start or observed-birth identity"
         )
+    if witness_process.identity_status is ProjectionIdentityStatus.VERIFIED_START:
+        if witness_process.process_vertex_id != witness_identity:
+            raise PilotApptainerInvocationProjectionError(
+                "verified-start witness identity disagrees with the snapshot"
+            )
+        binding_status = "witness-worker-exec-confirmed"
+    else:
+        fork_identity = _FORK_PROCESS_ID.fullmatch(
+            witness_process.process_vertex_id
+        )
+        if (
+            fork_identity is None
+            or fork_identity.group("boot") != match.group("boot")
+            or int(fork_identity.group("pid")) != witness_pid
+        ):
+            raise PilotApptainerInvocationProjectionError(
+                "observed-birth witness identity disagrees with the snapshot"
+            )
+        binding_status = "snapshot-to-fork-worker-exec-corroborated"
     worker_path = worker_argv[0]
     executions = [
         item
@@ -391,6 +437,10 @@ def project_pilot_apptainer_invocation(
             "exactly one witness-to-worker exec is required"
         )
     execution = executions[0]
+    if execution.resulting_pid != witness_pid:
+        raise PilotApptainerInvocationProjectionError(
+            "worker exec PID disagrees with the witness snapshot"
+        )
     if execution.filename_truncated:
         raise PilotApptainerInvocationProjectionError(
             "worker executable path was truncated"
@@ -426,7 +476,7 @@ def project_pilot_apptainer_invocation(
         worker_executable_path=worker_path,
         process_identity_status=witness_process.identity_status,
         endpoint_binding_status=execution.endpoint_binding_status,
-        binding_status="witness-worker-exec-confirmed",
+        binding_status=binding_status,
         source_invocation_manifest_sha256=manifest_sha256,
         source_process_projection_sha256=process_projection_sha256,
     )

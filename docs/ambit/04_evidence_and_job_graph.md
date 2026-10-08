@@ -637,18 +637,22 @@ It performs a strict join rather than recognizing a container from a name or pat
 ```text
 sealed invocation evidence
   + exact predeclared worker argv
-  + verified-start witness process
+  + strong witness process (verified start or observed birth)
   + one confirmed, untruncated eBPF worker exec
   ------------------------------------------------
   = one trace-local Apptainer invocation projection
 ```
 
-The witness and worker must have the same strong Linux process identity because the
-witness replaces itself with the worker using `exec`. The projection records the
-invocation identity, witness/worker process vertex, calling task vertex, exec sequence,
-SIF digest, command-vector digest, and both source-artifact digests. It deliberately
-does not create an executable identity: the eBPF filename is supporting execution
-evidence, not a cryptographic executable identity.
+The witness replaces itself with the worker using `exec`, so the normalizer must bind
+both observations to one process without hiding source differences. An exact
+start-time identity is `confirmed`. If the root snapshot identifies the witness by
+PID plus start time while eBPF identifies it by the same boot/PID plus an observed
+fork sequence, both identities remain visible and the join is `corroborated`. The
+projection records the invocation identity, snapshot identity, process vertex,
+calling task vertex, exec sequence, SIF digest, command-vector digest, binding status,
+and both source-artifact digests. It deliberately does not create an executable
+identity: the eBPF filename is supporting execution evidence, not a cryptographic
+executable identity.
 
 The published run `009` graph predates this evidence and therefore still correctly
 defers container identity. It must not be retroactively upgraded. Run `010` may add

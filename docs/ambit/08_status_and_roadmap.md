@@ -96,10 +96,15 @@ All 16 node archives were readable, and the preserved shared-run bundle has
 `SHA256SUMS` digest
 `9e16ab2032dc4b97276dce0699bbc599da8818de5970bd2e6221480944e5981e`.
 The test-first, source-bound invocation normalizer is now implemented locally. It
-requires digest-bound invocation sources, one verified-start witness process, and
-exactly one confirmed, untruncated eBPF exec of the predeclared worker path in that
-same process identity. Its canonical output is write-once and private. The remaining
-boundary is replay on run `010`, followed by a conservative graph-input v0.2.
+requires digest-bound invocation sources, one strong witness process, and exactly one
+confirmed, untruncated eBPF exec of the predeclared worker path. Exact start-time
+identity is distinguished from a corroborated bridge between the root snapshot's
+start-time identity and eBPF's observed-fork identity. Its canonical output is
+write-once and private. Replay on run `010` succeeded and bound invocation
+`apptainer-invocation-sha256:20a3b09637ec4327a87cf66f8eeedd083e24a92f3e33b237013f14b9401b7222`
+to observed-birth process `76752` at fork sequence `81` and worker exec sequence
+`83`, with disposition `snapshot-to-fork-worker-exec-corroborated`. A committed-code
+reproduction and conservative graph-input v0.2 are next.
 
 ## Foundational sensor checkpoint
 
@@ -180,7 +185,7 @@ container-aware graph evidence.
 | Pilot graph-input contract | Yes | Slurm job/step/node plus strong process vertices; exact artifact-digest and JSON-pointer support; complete scope and parent accounting; explicit deferred identities | Run 009: 20 vertices and 34 relationships | Verified structural input; authority graph and container identity remain downstream |
 | Pilot structural graph and build report | Yes | Identity-preserving build, complete included/deferred accounting, graph/report digest binding, atomic manifest-last publication | Run 009: 54 included assertions and three deferred identities | Structural graph only; no authority or container-instance claim |
 | Apptainer invocation qualification | Yes | Stable process/cgroup discovery, pre-release gate capture, immutable invocation plan, v0.2 batch artifact/loader, pure qualification, strict barrier/store, manifest-last complete evidence, v0.2 journal/outcome binding, static witness, v0.2 SIF, v0.2 preparation and version-aware playbooks | Run 010/job 14139 completed; one qualified invocation, 89 evidence files, 135 clean process events | Ready marker is not proof; source-bound graph derivation is next |
-| Apptainer invocation projection | Yes locally | Digest-bound join of invocation manifest/plan/candidate/qualification with the task/process projection; same-process witness-to-worker exec; canonical private write-once JSON | 13 focused tests; full AMBIT suite 1,485 passed with 34 expected skips | Replay on run 010 is next; graph schema remains unchanged until replay succeeds |
+| Apptainer invocation projection | Yes | Digest-bound join of invocation manifest/plan/candidate/qualification with the task/process projection; explicit exact or snapshot-to-fork-corroborated witness binding; same-process worker exec; canonical private write-once JSON | Run 010 replay: fork 81, worker exec 83, corroborated binding; 14 focused tests; full AMBIT suite 1,486 passed with 34 expected skips | Preserve committed-code reproduction before graph-input v0.2 |
 | Slurm normalizer and reconciliation | Yes for pilot sources | Yes | Jobs 14122 and later pilot evidence | Slurm 25.05.3 source-specific; arrays, heterogeneous jobs, and generalization remain |
 | Filesystem sensor | Conceptual only | No | No | Scope must follow pilot need |
 | Network/service sensor | Conceptual only | No | No | Not next by default |

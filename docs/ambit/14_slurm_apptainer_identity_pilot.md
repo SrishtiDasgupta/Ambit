@@ -1762,6 +1762,23 @@ this first pilot.
     This closes lifecycle qualification, not graph derivation or authority
     measurement. The next increment is a test-first source-bound invocation
     normalizer and conservative graph projection.
+42. **Run-010 source-bound invocation replay completed:** the first strict replay
+    initially rejected the evidence because the root snapshot represented the
+    witness as PID plus process start time while eBPF represented the same strong
+    process as PID plus observed fork sequence. Treating those different strings as
+    different processes would undercount; equating them from PID alone would risk
+    overcounting. The revised, test-first contract retains both source identities and
+    permits only an explicit corroborated bridge when boot and PID agree, the eBPF
+    process has an observed birth and remains a strong graph candidate, and exactly
+    one confirmed, untruncated exec matches the predeclared worker. The corrected
+    replay bound invocation
+    `apptainer-invocation-sha256:20a3b09637ec4327a87cf66f8eeedd083e24a92f3e33b237013f14b9401b7222`
+    to process
+    `linux-process:40a16cbe-0803-4d0f-ae2b-b21eb259787a:76752:fork:81` and worker
+    exec sequence `83`, with binding
+    `snapshot-to-fork-worker-exec-corroborated`. The full AMBIT suite reports 1,486
+    passes and 34 expected platform-dependent skips. Graph-input v0.1 remains
+    unchanged until a committed-code reproduction is preserved.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site
 service integration is chosen only after the identity and lifecycle requirements are

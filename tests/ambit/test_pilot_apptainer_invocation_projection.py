@@ -36,13 +36,14 @@ from src.ambit.storage.json_pilot_task_process_projection import (
 )
 from tests.ambit.test_pilot_process_scope_normalizer import (
     BOOT_ID,
+    JOB_BATCH_ID,
     JOB_ID,
     RUN_ID,
     WORKLOAD_STEP_ID,
     clean_stream,
     evidence,
 )
-from tests.ambit.test_pilot_task_ancestry_normalizer import execute, observed
+from tests.ambit.test_pilot_task_ancestry_normalizer import execute, fork, observed
 
 
 WORKER = "/opt/ambit/bin/pilot-csv-summary"
@@ -57,12 +58,21 @@ def canonical(value: object) -> bytes:
     ).encode()
 
 
-def inputs():
-    records = clean_stream(
-        observed(1, WITNESS_PID, WITNESS_PID),
-        execute(2, WITNESS_PID, WITNESS_PID, WITNESS_PID, WORKER.encode()),
-        observed(3, WITNESS_PID, WITNESS_PID),
-    )
+def inputs(*, observed_birth: bool = False):
+    records = clean_stream(*(
+        (
+            observed(1, 110, 110),
+            fork(2, 110, WITNESS_PID, 110),
+            execute(3, WITNESS_PID, WITNESS_PID, WITNESS_PID, WORKER.encode()),
+            observed(4, WITNESS_PID, WITNESS_PID),
+        )
+        if observed_birth
+        else (
+            observed(1, WITNESS_PID, WITNESS_PID),
+            execute(2, WITNESS_PID, WITNESS_PID, WITNESS_PID, WORKER.encode()),
+            observed(3, WITNESS_PID, WITNESS_PID),
+        )
+    ))
     scope = normalize_pilot_process_scope(evidence(), records)
     ancestry = normalize_pilot_task_ancestry(
         boot_id=BOOT_ID,
@@ -70,10 +80,10 @@ def inputs():
         scope_normalization=scope,
         verified_anchors=(
             VerifiedProcessAnchor(
-                WITNESS_PID,
-                WITNESS_START,
-                WORKLOAD_STEP_ID,
-                "verified-in-container-witness",
+                110 if observed_birth else WITNESS_PID,
+                11_000 if observed_birth else WITNESS_START,
+                JOB_BATCH_ID if observed_birth else WORKLOAD_STEP_ID,
+                "verified-parent" if observed_birth else "verified-in-container-witness",
             ),
         ),
     )
@@ -212,6 +222,21 @@ def test_qualified_witness_exec_projects_one_source_bound_invocation() -> None:
         is ProjectionEndpointBindingStatus.CONFIRMED
     )
     assert result.binding_status == "witness-worker-exec-confirmed"
+
+
+def test_snapshot_witness_and_observed_birth_are_explicitly_corroborated() -> None:
+    values = inputs(observed_birth=True)
+
+    result = project_pilot_apptainer_invocation(**values)
+
+    assert result.witness_process_identity.endswith(
+        f":{WITNESS_PID}:start:{WITNESS_START}"
+    )
+    assert result.worker_process_vertex_id.endswith(f":{WITNESS_PID}:fork:2")
+    assert result.witness_process_identity != result.worker_process_vertex_id
+    assert result.worker_exec_sequence == 3
+    assert result.process_identity_status is ProjectionIdentityStatus.OBSERVED_BIRTH
+    assert result.binding_status == "snapshot-to-fork-worker-exec-corroborated"
 
 
 def test_projection_round_trips_as_canonical_json() -> None:

@@ -228,14 +228,19 @@ Implemented and tested:
   `29660f87eed3796b97bd3679800f8beb58e3f93001715ff6601195eaa4c7f3a7`.
   A source-bound invocation normalizer is now implemented locally. It joins the
   sealed invocation manifest, plan, candidate, and qualification to the independently
-  derived task/process projection. It accepts only one verified-start witness process
-  with exactly one confirmed, untruncated eBPF `exec` of the predeclared worker path.
-  The witness and worker retain one Linux process identity because `exec` does not
-  create a process. A path match in another process, an ambiguous exec, a weak process
-  identity, a substituted digest, or a symlinked source fails closed. The next step is
-  to replay this normalizer on run `010`, preserve its canonical output, and then add
-  only the supported `apptainer-invocation` vertex and relationships to graph-input
-  schema v0.2.
+  derived task/process projection. It accepts only one strong witness process with
+  exactly one confirmed, untruncated eBPF `exec` of the predeclared worker path.
+  An exact start-time identity is marked `confirmed`. When the root snapshot uses
+  start time but eBPF independently observed the same PID's birth, the two distinct
+  identity forms are retained and marked `corroborated`; they are not silently
+  collapsed. A path match in another process, an ambiguous exec, a weak process
+  identity, a substituted digest, or a symlinked source fails closed. Replay on run
+  `010` succeeded: the qualified invocation is bound to process
+  `linux-process:40a16cbe-0803-4d0f-ae2b-b21eb259787a:76752:fork:81`, whose worker
+  exec is event sequence `83`; the binding is explicitly
+  `snapshot-to-fork-worker-exec-corroborated`. The next step is to preserve a
+  committed-code reproduction and then add only the supported
+  `apptainer-invocation` vertex and relationships to graph-input schema v0.2.
   The temporary harness now has a canonical deployment-plan contract, including the
   expected submitter UID and exact paths, modes, and hashes for its privileged
   artifacts. A pure preflight evaluator and read-only Linux observer verify root,

@@ -432,22 +432,27 @@ without inventing a general persistent container:
 qualified invocation identity
           |
           v
-verified witness process ---- same PID + same start time ----+
-          |                                                |
-          +-- one confirmed eBPF exec of declared worker --+
-                                                           |
-                                                           v
-                                      trace-local invocation projection
+root snapshot: PID + start time ----------------------------+
+                                                            |
+eBPF process: exact start identity OR observed fork identity+
+          |                                                 |
+          +-- one confirmed exec of declared worker --------+
+                                                            |
+                                                            v
+                                       trace-local invocation projection
 ```
 
 It fails closed when a manifest-bound digest or size disagrees, the qualification is
-not clean, the witness is not a verified-start process, the worker exec is absent or
-ambiguous, its filename is truncated, or only another process executed the same path.
-The output is canonical, private (`0600`), and write-once. It preserves the invocation
-manifest and task/process projection digests so every later graph assertion can cite
-both source families.
+not clean, the witness lacks a strong verified-start or observed-birth process, the
+worker exec is absent or ambiguous, its filename is truncated, or only another
+process executed the same path. Exact agreement on the start-time identity is marked
+`confirmed`. A root snapshot using PID/start time joined to an eBPF-observed birth of
+the same boot/PID is marked `snapshot-to-fork-worker-exec-corroborated`; neither
+identity is discarded. The output is canonical, private (`0600`), and write-once. It
+preserves the invocation manifest and task/process projection digests so every later
+graph assertion can cite both source families.
 
-The complete local AMBIT suite after this increment is 1,485 passing tests with 34
+The complete local AMBIT suite after this increment is 1,486 passing tests with 34
 expected platform-dependent skips. An unrestricted repository-wide test invocation
 also reaches two legacy test modules that require the optional `openai` package; that
 package is absent in the current local environment, so the authoritative AMBIT suite
@@ -455,7 +460,10 @@ is `pytest -q tests/ambit`.
 
 ## 16. Next checkpoint
 
-Replay the normalizer on preserved run `010` evidence and preserve its output. Only
-after that succeeds, add graph-input schema v0.2 with one `apptainer-invocation`
-vertex and evidence-backed step/process relationships. Executable identity and
-agent/controller identity remain deferred.
+Replay on preserved run `010` succeeded. The normalizer bound the qualified
+invocation to eBPF process identity
+`linux-process:40a16cbe-0803-4d0f-ae2b-b21eb259787a:76752:fork:81` and worker exec
+sequence `83`, with binding `snapshot-to-fork-worker-exec-corroborated`. Preserve a
+byte-identical reproduction under the committed correction, then add graph-input
+schema v0.2 with one `apptainer-invocation` vertex and evidence-backed step/process
+relationships. Executable identity and agent/controller identity remain deferred.
