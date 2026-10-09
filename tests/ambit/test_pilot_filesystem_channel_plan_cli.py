@@ -1,11 +1,16 @@
 from __future__ import annotations
 
 from pathlib import Path
+import hashlib
 
 import pytest
 
 from src.ambit import pilot_filesystem_channel_plan_cli
 from src.ambit.pilot_filesystem_channel_plan import PilotFilesystemChannelPlanError
+from src.ambit.storage.json_pilot_harness_deployment_plan import (
+    encode_pilot_harness_deployment_plan,
+)
+from tests.ambit.test_pilot_harness_deployment_plan import plan as deployment_plan
 
 
 def test_cli_loads_builds_and_writes_one_source_bound_plan(
@@ -17,7 +22,7 @@ def test_cli_loads_builds_and_writes_one_source_bound_plan(
     calls: list[tuple[object, ...]] = []
     monkeypatch.setattr(
         pilot_filesystem_channel_plan_cli,
-        "load_trusted_pilot_harness_deployment_plan",
+        "_load_prepared_deployment_plan",
         lambda path, digest: calls.append(("load", path, digest)) or deployment,
     )
     monkeypatch.setattr(
@@ -74,7 +79,7 @@ def test_cli_reports_plan_rejection_without_traceback(
 ) -> None:
     monkeypatch.setattr(
         pilot_filesystem_channel_plan_cli,
-        "load_trusted_pilot_harness_deployment_plan",
+        "_load_prepared_deployment_plan",
         lambda path, digest: (_ for _ in ()).throw(
             PilotFilesystemChannelPlanError("wrong run")
         ),
@@ -93,3 +98,30 @@ def test_cli_reports_plan_rejection_without_traceback(
 
     assert status == 1
     assert capsys.readouterr().err == "ambit-plan-pilot-filesystem-v01: wrong run\n"
+
+
+def test_prepared_plan_loader_accepts_current_user_sealed_file(tmp_path: Path) -> None:
+    expected = deployment_plan()
+    payload = encode_pilot_harness_deployment_plan(expected)
+    source = tmp_path / "pilot-harness-deployment-plan.json"
+    source.write_bytes(payload)
+    source.chmod(0o400)
+
+    assert pilot_filesystem_channel_plan_cli._load_prepared_deployment_plan(
+        source,
+        hashlib.sha256(payload).hexdigest(),
+    ) == expected
+
+
+def test_prepared_plan_loader_rejects_unsealed_file(tmp_path: Path) -> None:
+    expected = deployment_plan()
+    payload = encode_pilot_harness_deployment_plan(expected)
+    source = tmp_path / "pilot-harness-deployment-plan.json"
+    source.write_bytes(payload)
+    source.chmod(0o600)
+
+    with pytest.raises(PilotFilesystemChannelPlanError, match="file is unsafe"):
+        pilot_filesystem_channel_plan_cli._load_prepared_deployment_plan(
+            source,
+            hashlib.sha256(payload).hexdigest(),
+        )
