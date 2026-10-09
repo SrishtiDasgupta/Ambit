@@ -59,12 +59,43 @@ from .jsonl_canonical_records import (
     read_canonical_record_stream,
     write_canonical_record_stream,
 )
+from .jsonl_filesystem_operations import (
+    FilesystemOperationDecodeError,
+    FilesystemOperationStreamError,
+    decode_filesystem_operation_stream,
+    decode_filesystem_operation_record,
+    encode_filesystem_operation_record,
+    read_filesystem_operation_stream,
+    validate_filesystem_operation_stream,
+    write_filesystem_operation_stream,
+)
+from .json_filesystem_process_bindings import (
+    FilesystemProcessBindingDecodeError,
+    decode_filesystem_process_binding_set,
+    encode_filesystem_process_binding_set,
+    read_filesystem_process_binding_set,
+    write_filesystem_process_binding_set,
+)
+from .json_filesystem_operation_graph import (
+    FilesystemOperationGraphDecodeError,
+    decode_filesystem_operation_graph_projection,
+    encode_filesystem_operation_graph_projection,
+    read_filesystem_operation_graph_projection,
+    write_filesystem_operation_graph_projection,
+)
 from .json_job_graph import (
     JobGraphAlreadyExistsError,
     JobGraphDecodeError,
     encode_job_graph,
     read_job_graph,
     write_job_graph,
+)
+from .json_pilot_job_graph_v02 import (
+    PilotJobGraphV02DecodeError,
+    decode_pilot_job_graph_v02,
+    encode_pilot_job_graph_v02,
+    read_pilot_job_graph_v02,
+    write_pilot_job_graph_v02,
 )
 from .json_graph_build_report import (
     GraphBuildReportAlreadyExistsError,
@@ -77,6 +108,7 @@ from .jsonl_process_sensor_records import (
     ProcessSensorStreamAlreadyExistsError,
     ProcessSensorStreamValidationError,
     decode_process_sensor_record_line,
+    decode_process_sensor_stream,
     encode_process_sensor_record,
     read_process_sensor_stream,
     validate_process_sensor_stream,
@@ -271,6 +303,24 @@ from .pilot_harness_outcome_store import (
 )
 
 __all__ = [
+    "FilesystemProcessBindingDecodeError",
+    "decode_filesystem_process_binding_set",
+    "encode_filesystem_process_binding_set",
+    "read_filesystem_process_binding_set",
+    "write_filesystem_process_binding_set",
+    "FilesystemOperationGraphDecodeError",
+    "decode_filesystem_operation_graph_projection",
+    "encode_filesystem_operation_graph_projection",
+    "read_filesystem_operation_graph_projection",
+    "write_filesystem_operation_graph_projection",
+    "FilesystemOperationDecodeError",
+    "FilesystemOperationStreamError",
+    "decode_filesystem_operation_record",
+    "decode_filesystem_operation_stream",
+    "encode_filesystem_operation_record",
+    "read_filesystem_operation_stream",
+    "validate_filesystem_operation_stream",
+    "write_filesystem_operation_stream",
     "FilesystemQualificationDecodeError",
     "decode_filesystem_qualification_campaign_outcome",
     "decode_filesystem_qualification_cell",
@@ -295,6 +345,11 @@ __all__ = [
     "CanonicalRecordStreamValidationError",
     "JobGraphAlreadyExistsError",
     "JobGraphDecodeError",
+    "PilotJobGraphV02DecodeError",
+    "decode_pilot_job_graph_v02",
+    "encode_pilot_job_graph_v02",
+    "read_pilot_job_graph_v02",
+    "write_pilot_job_graph_v02",
     "GraphBuildReportAlreadyExistsError",
     "GraphBuildReportDecodeError",
     "ProcessSensorRecordDecodeError",
@@ -326,6 +381,7 @@ __all__ = [
     "calibration_cell_sha256",
     "decode_canonical_record_line",
     "decode_process_sensor_record_line",
+    "decode_process_sensor_stream",
     "decode_pilot_barrier_record",
     "encode_canonical_record",
     "encode_process_sensor_record",

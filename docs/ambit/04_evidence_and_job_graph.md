@@ -369,6 +369,137 @@ For run `009`, the 14 eBPF process spawns and two verified parent links reconcil
 and one corroborated workload-step parent. Thus all 16 source records are retained
 without producing 16 graph edges.
 
+### Filesystem initiator binding
+
+Canonical filesystem operations and the task/process projection are joined in a
+separate, immutable artifact before graph construction. This keeps the evidence
+strength visible and prevents a TGID match from being presented as proof of an exact
+thread.
+
+```text
+filesystem-operations.jsonl                 task-process-projection.json
+            |                                            |
+            |                               clean process.jsonl
+            |                                            |
+            +-------------------+------------------------+
+                                v
+                   filesystem/process binder
+                                |
+               +----------------+----------------+
+               |                                 |
+               v                                 v
+      confirmed task + process          confirmed process only
+      boot + TGID + TID + time          boot + TGID + time
+      + membership agree                exact thread not proven
+               |                                 |
+               +----------------+----------------+
+                                v
+              filesystem-process-bindings.json
+```
+
+The binder first requires a clean, stopped, lossless process stream. It then joins
+each operation by boot identity, TGID, strong process projection, and temporal birth
+evidence. An exact task endpoint additionally requires matching TID, confirmed
+task-to-process membership, and a task lifetime containing the operation. Multiple
+or absent process candidates remain explicit `ambiguous-process` or
+`unresolved-process` records; operations are never discarded.
+
+A thread exit is not treated as the death of its thread group. This matters when a
+nonleader thread calls `exec`: Linux can retire the old leader task while the process
+continues under the same TGID. Treating that task exit as process termination would
+silently undercount later operations.
+
+Replay of White Lion run `014` accounted for all 1,313 canonical open operations:
+1,292 are `confirmed-task-and-process`, and 21 are deliberately
+`confirmed-process-only`. Twenty of the weaker joins follow a multithreaded-exec
+leader replacement; one belongs to a thread not independently observed by the
+process sensor. There are zero unresolved or ambiguous process joins. This artifact
+is the initiator input to graph v0.2; it is not itself the final graph.
+
+The next pure projection preserves that accounting while materializing resource
+vertices and operation assertions. Object-backed observations deduplicate by their
+boot- and mount-namespace-scoped kernel identity. Path-only observations deduplicate
+only by their trace-scoped path observation identity and remain explicitly weaker.
+Every assertion keeps the original operation record ID, time, outcome, errno, access
+modes, initiator binding status, selected endpoints, resource endpoint, and process
+sequence support.
+
+On run `014`, the projection contains 1,313 assertions and 647 resource vertices:
+441 `kernel-object` vertices and 206 `path-observation` vertices. The canonical
+projection SHA-256 is
+`557b3d0608c1bf5bf4717f3cbe1bd949ba548e9ec4c2dc9cf0ba951045a343be`.
+The source-bound run adapter verifies the operation and binding manifests, their
+common run/outcome identity, every bound input file, the exact operation-stream
+digest named by the binding set, and all canonical decoders before publication. It
+writes the projection and report first and the binding manifest last. Two independent
+run-014 packages were byte-identical:
+
+- projection SHA-256:
+  `557b3d0608c1bf5bf4717f3cbe1bd949ba548e9ec4c2dc9cf0ba951045a343be`;
+- report SHA-256:
+  `10f13b0ea7b2c5f1c466383428e59e500a76506954c846ae2b969a7d6df0da32`;
+- manifest SHA-256:
+  `bd593a333d0b6318b388618160a6ac8fe57e3506d845edfe6f0ce17a6c827b65`.
+
+This is a graph-v0.2 input package, not yet the composed job graph. Composition with
+the existing structural job graph is implemented by the v0.2 composer. It embeds the
+unchanged structural v0.1 graph and unchanged filesystem projection, then adds an
+explicit one-to-one map from every filesystem process endpoint to the corresponding
+structural process vertex. Exact task evidence remains on the operation assertion;
+it is not promoted into a structural task vertex that the v0.1 graph never claimed.
+
+```text
+structural graph v0.1                 filesystem graph-input package
+20 vertices / 34 relationships       647 resources / 1,313 assertions
+             |                                      |
+             +------------------+-------------------+
+                                v
+                    process identity agreement
+                    12 used process endpoints
+                                |
+                                v
+                    pilot job graph v0.2
+```
+
+The run-014 composed graph SHA-256 is
+`48eb75b40378592b5364f66f14defcff8b17ff3cb335652164b170d3e2819e19`.
+Its source-bound run adapter is now implemented. It independently verifies the
+structural graph manifest, graph, and build report; the filesystem projection
+manifest, projection, and report; all file sizes and SHA-256 bindings; all common run
+identities; and every cross-layer source digest and count. It then writes the composed
+graph and complete accounting report before publishing the read-only manifest.
+
+```text
+verified structural package        verified filesystem package
+ graph + report + manifest          projection + report + manifest
+             |                                  |
+             +--------- cross-check ------------+
+                            |
+                            v
+                  compose unchanged inputs
+                            |
+                            v
+          graph v0.2 + 2,026-entry build report
+                            |
+                            v
+                 final read-only manifest
+```
+
+For run `014`, two independent packages were byte-identical. Their digests are:
+
+- composed graph:
+  `48eb75b40378592b5364f66f14defcff8b17ff3cb335652164b170d3e2819e19`;
+- complete build report:
+  `1693ca2db2e10feee2299618b6c3d8fa9e1ae952e7bf6adffcbd3cc84aacc62f`;
+- final build manifest:
+  `fa110a0e5d9f1e9a752a45719d98ef2f0ccf130283ce5d278ea452273d3fd291`.
+
+The 2,026 accounting entries comprise 20 structural vertices, 34 structural
+relationships, 647 filesystem resources, 1,313 filesystem operation assertions,
+and 12 process-endpoint bindings. This seals the narrow run-014 graph derivation; it
+does not complete recovery acceptance, repeat qualification, the remaining sensor
+families, workflow-state reconstruction, or authority classification.
+
 ```mermaid
 flowchart TB
     REC[Canonical runtime relationship]

@@ -596,8 +596,20 @@ def read_process_sensor_stream(
 ) -> tuple[ProcessSensorRecord, ...]:
     """Read and validate a raw process-lifecycle sensor stream."""
 
+    return decode_process_sensor_stream(
+        Path(path).read_bytes(), require_terminal=require_terminal
+    )
+
+
+def decode_process_sensor_stream(
+    payload: bytes, *, require_terminal: bool = True
+) -> tuple[ProcessSensorRecord, ...]:
+    """Decode and validate an already-read process-lifecycle stream."""
+
+    if not isinstance(payload, bytes):
+        raise TypeError("payload must be bytes")
     records: list[ProcessSensorRecord] = []
-    for line_number, raw_line in enumerate(Path(path).read_bytes().splitlines(), 1):
+    for line_number, raw_line in enumerate(payload.splitlines(), 1):
         if not raw_line.strip():
             raise ProcessSensorRecordDecodeError(
                 f"blank JSONL record at line {line_number}"

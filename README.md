@@ -29,10 +29,18 @@ harness are platform-qualified for the current single-node White Lion topology. 
 filesystem `openat` collector is also platform-qualified for its frozen White Lion
 scope after the complete 29-cell campaign and has completed one clean, harvested
 dual-sensor pilot run beside the process collector. It does not cover filesystem
-operations other than `openat`, and its observations are not yet projected into the
-production graph. The other sensor families,
-state reconstruction, task contracts, authority classification, and scientific
-workloads remain incomplete.
+operations other than `openat`. Its source-bound `ambit.operation/v0.2` normalizer
+has been replayed byte-identically over that 1,313-event run, but the resulting
+operations are conservatively joined to process evidence: all 1,313 have a unique
+process endpoint, while 21 deliberately remain process-only because exact thread
+identity is not proven. A pure graph-input stage preserves all 1,313 assertions over
+647 resource vertices. Its source-bound manifest-last package reproduces
+byte-identically, and the pure v0.2 composer resolves every used process endpoint
+into the structural graph. The composed graph is now also published through a
+source-bound, manifest-last adapter with complete build accounting: run `014`
+accounts for all 2,026 structural, resource, operation, and endpoint-mapping items.
+The other sensor families, state reconstruction, task contracts, authority
+classification, and scientific workloads remain incomplete.
 
 Use [production readiness](docs/ambit/18_production_readiness.md) as the authoritative
 component ledger, [schema compatibility](docs/ambit/19_schema_compatibility_and_normalization.md)
@@ -81,6 +89,22 @@ Implemented and tested:
   codec, and qualification validator manifests, and yields the exact common-bundle
   plan entry plus compatibility-materialization source without weakening the
   seven-channel requirement;
+- a conservative filesystem-open normalizer that verifies the complete dual-sensor
+  completion chain, decodes only the already-hashed canonical stream, emits exactly
+  `filesystem.open` records with trace-local initiator and object-or-path resource
+  identity, and publishes a deterministic manifest-last derived package; replay of
+  run `014` produced 1,313 byte-identical operations without inferring content reads
+  or writes;
+- a source-bound filesystem/process join that accounts for every canonical operation,
+  distinguishes exact-task from process-only support, and reproduces byte-identically
+  over the real White Lion run without treating a thread exit as process death;
+- a canonical filesystem graph-input projection that emits one assertion per
+  operation, deduplicates only evidence-equivalent resources, and retains exact-task,
+  process-only, unresolved, and ambiguous initiator strength without promotion;
+- a pilot job-graph v0.2 composer that preserves the complete structural v0.1 graph
+  and filesystem projection and binds used process identities one-to-one without
+  inventing task vertices, plus a manifest-last run adapter that verifies both input
+  packages and accounts for every included graph element;
 - a privileged libbpf loader and cgroup-scoped runtime;
 - strict binary decoding, metadata acquisition, health accounting, deterministic
   JSONL encoding, and durable stream-writing components;

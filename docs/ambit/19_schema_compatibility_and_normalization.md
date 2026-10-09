@@ -155,7 +155,7 @@ Rules:
 
 ## 6. Canonical operation v0.2 requirements
 
-The future `ambit.operation/v0.2` must contain, at minimum:
+The implemented filesystem-open subset of `ambit.operation/v0.2` contains:
 
 - immutable envelope and raw evidence references;
 - initiator identity and identity strength;
@@ -183,10 +183,31 @@ device / accelerator-allocation
 The operation schema records observed facts. `allowed`, `excess`, and workflow state
 belong to a later contract-evaluation artifact, not to normalization.
 
+The current implementation is intentionally not a generic fourteen-operation
+normalizer. It accepts only sealed filesystem `open` observations and emits exactly
+`filesystem.open`. Access flags are preserved but never converted into
+`filesystem.read-content` or `filesystem.write-content`. Its source-bound run adapter
+requires agreement across the completed journal, final outcome, dual-sensor terminal
+set, filesystem terminal manifest, terminal result, and every manifest member before
+publishing a manifest-last derived package.
+
+```mermaid
+flowchart LR
+    Raw[Sealed filesystem stream] --> Check[Completion-chain and digest validation]
+    Check --> Open[filesystem.open records]
+    Open --> Init[Trace-local task identity]
+    Open --> Resource[Object-backed or path-only resource identity]
+    Open --> Result[Outcome + errno + access modes]
+    Open -. no inference .-> NoRead[No read-content claim]
+    Open -. no inference .-> NoWrite[No write-content claim]
+```
+
 ## 7. Job graph v0.2 decision
 
-Graph v0.1 is retained for the deterministic structural pilot. Graph v0.2 will add
-resource and operation support without rewriting v0.1 evidence.
+Graph v0.1 is retained for the deterministic structural pilot. The first graph v0.2
+composition adds resource and operation support without rewriting v0.1 evidence: it
+embeds the validated structural graph and filesystem projection and records explicit
+process-endpoint mappings between them.
 
 ```mermaid
 classDiagram
@@ -223,8 +244,29 @@ An operation assertion is separate from the resource vertex. This permits multip
 attempts, different outcomes, and state-dependent classification without duplicating
 resource identity.
 
+The implemented publication boundary preserves that composition literally. It does
+not flatten filesystem assertions into structural relationships, infer task vertices,
+or strengthen path observations into kernel objects. Its build report accounts
+separately for structural vertices and relationships, resource vertices, operation
+assertions, and process-endpoint mappings. Run `014` contains 2,026 such entries and
+publishes the composed graph, report, and final manifest with SHA-256 values
+`48eb75b4…`, `1693ca2d…`, and `fa110a0e…`, respectively.
+
 Every graph assertion requires immutable support references. Confirmed and uncertain
 assertions remain distinct. Absence of support never becomes a negative fact.
+
+The filesystem/process join freezes that distinction before graph construction:
+
+| Binding status | What is proven | Allowed graph initiator |
+|---|---|---|
+| `confirmed-task-and-process` | Boot, TGID, TID, temporal lifetime, and projection membership agree | Task vertex and its process vertex |
+| `confirmed-process-only` | One strong process lifetime matches, but exact thread identity is not independently supported | Process vertex only |
+| `unresolved-process` | No strong process lifetime matches | No initiator edge; retain the operation as unresolved |
+| `ambiguous-process` | More than one strong process lifetime matches | No selected initiator edge; retain all candidates |
+
+All statuses preserve one binding record per operation. A graph builder may not
+upgrade the latter three classes, and may not omit an operation merely because its
+initiator is weak.
 
 ## 8. Bundle-channel compatibility
 

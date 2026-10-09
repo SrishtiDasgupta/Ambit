@@ -8,7 +8,9 @@ filesystem channel. The records and strict JSONL implementation are complete and
 locally tested. The production Linux/eBPF `openat` producer, binary ABI,
 loader/runtime, and continuous collector passed the frozen 29-cell campaign on
 White Lion and are **platform-qualified for that recorded scope**. Bundle integration,
-normalization, and coverage of filesystem operations other than `openat` remain open.
+and coverage of filesystem operations other than `openat` remain open. The narrow
+`filesystem.open` canonical normalizer is implemented and has been replayed
+deterministically over the first clean dual-sensor run; graph projection remains open.
 
 ## 1. Purpose and claim boundary
 
@@ -993,5 +995,126 @@ This proves one clean deterministic integration run for the recorded compatibili
 epoch. It does not yet prove the three-repeat RC1 gate, rejected/interrupted recovery,
 filesystem-to-process identity projection, graph inclusion, non-`openat` operation
 coverage, or any of the remaining sensor channels.
+
+## 20. Source-bound canonical open normalization
+
+The first production interpretation step is implemented as a deliberately narrow
+normalizer. It accepts only a completed v0.2 pilot whose journal, run outcome,
+dual-collector terminal set, filesystem terminal manifest, terminal result, and all
+eight manifest members agree by digest and identity. It decodes the securely read
+and hashed stream bytes directly; it does not reopen a pathname after verification.
+
+```text
+sequence-10 completed transition
+             |
+             +-- SHA-256 --> run-outcome.json
+             |
+             `-- SHA-256 --> collector-terminal-set.json
+                                      |
+                                      `-- SHA-256 --> filesystem terminal manifest
+                                                               |
+                                                               +-- eight source files
+                                                               `-- sealed stream digest
+                                                                        |
+                                                                        v
+                                                         filesystem.open normalizer
+                                                                        |
+                                      +---------------------------------+----------------+
+                                      |                                                  |
+                                      v                                                  v
+                         filesystem-operations.jsonl                         normalization-report.json
+                                      |                                                  |
+                                      +---------------- manifest.json ------------------+
+```
+
+Each output operation retains the exact raw evidence locator, monotonic boot time,
+source host and sequence, TGID/TID/cgroup/UID/GID/command bytes, access flags,
+outcome and errno, byte-safe path evidence, path resolution and truncation, and any
+kernel object identity. Initiators receive a trace-local identity plus a weak
+`linux-process-join` key. Object-backed resources receive a boot- and
+mount-namespace-scoped identity; path-only resources remain explicitly weaker.
+
+The normalizer makes three important non-claims:
+
+1. an open with read or write flags is not evidence of content transfer;
+2. a trace-local task identity is not yet a globally joined process vertex; and
+3. a path-only reference is not promoted to kernel object identity.
+
+The reproducible command is:
+
+```bash
+python -m src.ambit.filesystem_operation_normalization_cli \
+  ABSOLUTE_COMPLETED_NODE_EVIDENCE_DIRECTORY \
+  ABSOLUTE_NEW_DERIVED_OUTPUT_DIRECTORY
+```
+
+The destination must not already exist. A successful package contains only the
+canonical operation stream, normalization report, and final manifest; source
+evidence remains unchanged.
+
+Replay of run `ambit-identity-pilot-20261009-014` produced 1,313 canonical
+`filesystem.open` records: 846 object-backed and 467 path-only, with 1,025 succeeded
+and 288 failed attempts. Resolution counts were 844 `kernel-absolute`, 291
+`user-absolute`, and 178 `user-relative`. Two independent materializations were
+byte-identical:
+
+- operation stream SHA-256:
+  `e48b68952637eb8dae5816e4d068e9668702e7358530a869aaf1c182a46d0d12`;
+- report SHA-256:
+  `27ad056f1ff6b6d8a5d3d4e916150f9cf220df909241c5d7b9eb854642b6fb76`;
+- manifest SHA-256:
+  `34bb13066ef1342bd0395d3d4e498a326c409c7b11cb1bd476e56b7dfe0a8c47`.
+
+This completes the narrow raw-to-canonical operation step for `openat`. The next
+boundary joins these initiators to the independently derived process projection
+without changing operation counts or strengthening uncertain identity.
+
+## 21. Filesystem-to-process binding
+
+That conservative join is now implemented. It verifies the normalization manifest,
+the process-derivation manifest, their common source outcome, the actual completed
+transition/outcome/terminal-set files, the process projection, and the original
+clean process stream before publishing a write-once binding package.
+
+Run `014` retained all 1,313 operations. Of these, 1,292 have both exact task and
+process endpoints; 21 have a unique process endpoint but no defensible exact task
+endpoint. No operation was unresolved, ambiguous, dropped, or duplicated. Two
+independent materializations were byte-identical:
+
+- binding-set SHA-256:
+  `f37d56742ed869cf23069660a45a34637d45db2c4aaf1cc6ab4682e79aae4b8f`;
+- report SHA-256:
+  `66060a342786748926bcaddbf4f97a806c39f14a815f25fa9f67d70ca30943bb`;
+- manifest SHA-256:
+  `2721866639b1b253ce063f9990d6754cd4aea0165c9fb917ff830d50ae883da2`.
+
+The pure graph-input projection now materializes 647 deduplicated resource vertices
+and exactly 1,313 operation assertions while preserving the two initiator evidence
+strengths above. Of the resources, 441 are kernel-object identities and 206 are
+path-observation identities. Its canonical replay SHA-256 is
+`557b3d0608c1bf5bf4717f3cbe1bd949ba548e9ec4c2dc9cf0ba951045a343be`.
+The source-bound manifest-last adapter is now implemented and replayed twice with
+byte-identical output. Its report SHA-256 is
+`10f13b0ea7b2c5f1c466383428e59e500a76506954c846ae2b969a7d6df0da32`, and its
+manifest SHA-256 is
+`bd593a333d0b6318b388618160a6ac8fe57e3506d845edfe6f0ce17a6c827b65`.
+Composition with the existing structural graph is now implemented. On run `014`, 12
+filesystem process identities are used by operations and all 12 resolve one-to-one to
+structural process vertices. The composed graph retains 20 structural vertices, 34
+structural relationships, 647 resources, and all 1,313 operation assertions. It does
+not manufacture task vertices.
+
+The source-bound manifest-last composed-graph adapter is now implemented and replayed
+twice over run `014`. It verifies both complete input packages and their cross-layer
+run, digest, builder, count, and source bindings before publication. Its complete
+2,026-entry accounting covers 20 structural vertices, 34 structural relationships,
+647 resources, 1,313 operation assertions, and 12 endpoint mappings. The composed
+graph SHA-256 is
+`48eb75b40378592b5364f66f14defcff8b17ff3cb335652164b170d3e2819e19`, the build
+report SHA-256 is
+`1693ca2db2e10feee2299618b6c3d8fa9e1ae952e7bf6adffcbd3cc84aacc62f`, and the
+final manifest SHA-256 is
+`fa110a0e5d9f1e9a752a45719d98ef2f0ccf130283ce5d278ea452273d3fd291`.
+Recovery-path acceptance and the three-repeat RC1 gate remain open.
 
 [Back to documentation index](README.md)

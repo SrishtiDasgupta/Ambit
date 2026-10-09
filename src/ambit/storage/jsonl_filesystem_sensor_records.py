@@ -563,12 +563,26 @@ def read_filesystem_sensor_stream(
     source = Path(path)
     if source.is_symlink() or not source.is_file():
         raise FilesystemSensorRecordDecodeError("stream must be a regular file")
-    records: list[FilesystemSensorRecord] = []
     try:
-        lines = source.read_bytes().splitlines(keepends=True)
+        payload = source.read_bytes()
     except OSError as exc:
         raise FilesystemSensorRecordDecodeError("cannot read stream") from exc
-    for number, line in enumerate(lines, 1):
+    return decode_filesystem_sensor_stream(
+        payload, require_terminal=require_terminal
+    )
+
+
+def decode_filesystem_sensor_stream(
+    payload: bytes,
+    *,
+    require_terminal: bool = True,
+) -> tuple[FilesystemSensorRecord, ...]:
+    """Decode and validate an already-read canonical filesystem stream."""
+
+    if not isinstance(payload, bytes):
+        raise TypeError("payload must be bytes")
+    records: list[FilesystemSensorRecord] = []
+    for number, line in enumerate(payload.splitlines(keepends=True), 1):
         if not line.strip():
             raise FilesystemSensorRecordDecodeError(f"blank line at {number}")
         try:

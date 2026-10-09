@@ -39,8 +39,9 @@ to a stable section without searching through one large file.
     rules, qualification boundary, and implementation order for missing sensors.
 17. [Filesystem sensor semantics](17_filesystem_sensor_semantics.md) — raw operation,
     path/object identity, health, immutable storage, capability probing, successful
-    `openat` calibration, the frozen 29-cell campaign, and its platform-qualified
-    White Lion collector.
+    `openat` calibration, the frozen 29-cell campaign, its platform-qualified White
+    Lion collector, the source-bound canonical open normalizer, and its conservative
+    filesystem-to-process binding.
 18. [Production readiness and release gates](18_production_readiness.md) — the
     authoritative component ledger, definition of production-ready, RC1 scope, and
     acceptance gates.

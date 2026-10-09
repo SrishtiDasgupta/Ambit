@@ -92,6 +92,56 @@ from .filesystem_sensor_qualification_campaign import (
     FilesystemQualificationCampaignError,
     materialize_filesystem_qualification_campaign_outcome,
 )
+from .filesystem_operation_normalizer import (
+    FILESYSTEM_OPEN_NORMALIZER_ID,
+    FILESYSTEM_OPEN_NORMALIZER_VERSION,
+    FilesystemOperationNormalizationError,
+    normalize_filesystem_open_operations,
+)
+from .filesystem_operation_normalization_run import (
+    FILESYSTEM_NORMALIZATION_MANIFEST_SCHEMA_V01,
+    FILESYSTEM_NORMALIZATION_REPORT_SCHEMA_V01,
+    FilesystemOperationNormalizationRun,
+    FilesystemOperationNormalizationRunError,
+    materialize_filesystem_operation_normalization,
+)
+from .filesystem_process_binding import (
+    FilesystemProcessBindingError,
+    bind_filesystem_operations_to_processes,
+)
+from .filesystem_process_binding_run import (
+    FILESYSTEM_PROCESS_BINDING_MANIFEST_SCHEMA_V01,
+    FILESYSTEM_PROCESS_BINDING_REPORT_SCHEMA_V01,
+    FilesystemProcessBindingRun,
+    FilesystemProcessBindingRunError,
+    materialize_filesystem_process_bindings,
+)
+from .filesystem_operation_graph import (
+    FilesystemOperationGraphProjectionError,
+    project_filesystem_operation_graph,
+)
+from .filesystem_operation_graph_run import (
+    FILESYSTEM_OPERATION_GRAPH_MANIFEST_SCHEMA_V01,
+    FILESYSTEM_OPERATION_GRAPH_REPORT_SCHEMA_V01,
+    FilesystemOperationGraphRun,
+    FilesystemOperationGraphRunError,
+    materialize_filesystem_operation_graph,
+)
+from .pilot_job_graph_v02 import (
+    PILOT_JOB_GRAPH_COMPOSER_V02,
+    PILOT_JOB_GRAPH_SCHEMA_V02,
+    PilotJobGraphV02,
+    PilotJobGraphV02Error,
+    PilotProcessGraphEndpointBinding,
+    compose_pilot_job_graph_v02,
+)
+from .pilot_job_graph_v02_run import (
+    PILOT_JOB_GRAPH_V02_BUILD_MANIFEST_SCHEMA,
+    PILOT_JOB_GRAPH_V02_BUILD_REPORT_SCHEMA,
+    PilotJobGraphV02Run,
+    PilotJobGraphV02RunError,
+    materialize_pilot_job_graph_v02,
+)
 from .pilot_identity_derivation import (
     PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V01,
     PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V02,
@@ -587,6 +637,30 @@ from .schemas.operation_records import (
     ResourceReference,
     ResourceType,
 )
+from .schemas.filesystem_operation_records import (
+    FILESYSTEM_OPERATION_SCHEMA_V02,
+    CanonicalFilesystemOperation,
+    FilesystemInitiatorStrength,
+    FilesystemOpenOperationRecord,
+    FilesystemOperationInitiator,
+    FilesystemOperationRecordValidationError,
+    FilesystemOperationResource,
+)
+from .schemas.filesystem_process_bindings import (
+    FILESYSTEM_PROCESS_BINDING_SCHEMA_V01,
+    FilesystemProcessBinding,
+    FilesystemProcessBindingSet,
+    FilesystemProcessBindingStatus,
+    FilesystemProcessBindingValidationError,
+)
+from .schemas.filesystem_operation_graph import (
+    FILESYSTEM_OPERATION_GRAPH_SCHEMA_V01,
+    FilesystemOperationAssertion,
+    FilesystemOperationGraphProjection,
+    FilesystemOperationGraphValidationError,
+    FilesystemResourceIdentityStrength,
+    FilesystemResourceVertex,
+)
 from .schemas.process_sensor_records import (
     PROCESS_SENSOR_SCHEMA_V01,
     ExecEvent,
@@ -708,6 +782,53 @@ from .schemas.pilot_harness import (
 )
 
 __all__ = [
+    "FILESYSTEM_PROCESS_BINDING_MANIFEST_SCHEMA_V01",
+    "FILESYSTEM_PROCESS_BINDING_REPORT_SCHEMA_V01",
+    "FILESYSTEM_PROCESS_BINDING_SCHEMA_V01",
+    "FilesystemProcessBinding",
+    "FilesystemProcessBindingError",
+    "FilesystemProcessBindingRun",
+    "FilesystemProcessBindingRunError",
+    "FilesystemProcessBindingSet",
+    "FilesystemProcessBindingStatus",
+    "FilesystemProcessBindingValidationError",
+    "bind_filesystem_operations_to_processes",
+    "materialize_filesystem_process_bindings",
+    "FILESYSTEM_OPERATION_GRAPH_SCHEMA_V01",
+    "FilesystemOperationAssertion",
+    "FilesystemOperationGraphProjection",
+    "FilesystemOperationGraphProjectionError",
+    "FilesystemOperationGraphValidationError",
+    "FilesystemResourceIdentityStrength",
+    "FilesystemResourceVertex",
+    "project_filesystem_operation_graph",
+    "FILESYSTEM_OPERATION_GRAPH_MANIFEST_SCHEMA_V01",
+    "FILESYSTEM_OPERATION_GRAPH_REPORT_SCHEMA_V01",
+    "FilesystemOperationGraphRun",
+    "FilesystemOperationGraphRunError",
+    "materialize_filesystem_operation_graph",
+    "PILOT_JOB_GRAPH_COMPOSER_V02",
+    "PILOT_JOB_GRAPH_SCHEMA_V02",
+    "PilotJobGraphV02",
+    "PilotJobGraphV02Error",
+    "PilotProcessGraphEndpointBinding",
+    "compose_pilot_job_graph_v02",
+    "FILESYSTEM_OPEN_NORMALIZER_ID",
+    "FILESYSTEM_OPEN_NORMALIZER_VERSION",
+    "FILESYSTEM_NORMALIZATION_MANIFEST_SCHEMA_V01",
+    "FILESYSTEM_NORMALIZATION_REPORT_SCHEMA_V01",
+    "FILESYSTEM_OPERATION_SCHEMA_V02",
+    "CanonicalFilesystemOperation",
+    "FilesystemInitiatorStrength",
+    "FilesystemOpenOperationRecord",
+    "FilesystemOperationInitiator",
+    "FilesystemOperationNormalizationError",
+    "FilesystemOperationNormalizationRun",
+    "FilesystemOperationNormalizationRunError",
+    "FilesystemOperationRecordValidationError",
+    "FilesystemOperationResource",
+    "materialize_filesystem_operation_normalization",
+    "normalize_filesystem_open_operations",
     "CampaignAnalysisError",
     "PILOT_CSV_SUMMARY_EXPECTED_OUTPUT",
     "PILOT_CSV_SUMMARY_EXPECTED_OUTPUT_SHA256",

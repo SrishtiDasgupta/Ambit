@@ -85,7 +85,7 @@ Status as of 2026-10-09, after the Phase 3 filesystem qualification campaign:
 | Process/task ancestry projection | Implemented and evidence-replayed | G1–G3, G9 for its narrow source set | Run 009/010 sealed process evidence | Compose with qualified invocation and resource operations in one graph version |
 | Common sensor bundle v0.1 | Implemented contract | G1–G3 | Seven fixed channels and terminal outcome semantics | Concrete channel adapters and end-to-end lifecycle |
 | Filesystem raw schema and storage | Implemented | G1–G3 | Fourteen representable operation kinds | Do not confuse representability with observed coverage |
-| Filesystem `openat` collector | Platform-qualified; bundle admission and pilot wiring implemented | G1–G7, admission boundary, and portable dual-lifecycle integration | White Lion `white-lion-node3`, frozen production build, 29-cell matrix, source-bound six-file channel package, and mandatory v0.2 activation path; successful, failed, truncated, repeated, concurrent, thread-churn, exact/descendant/outside-scope, deliberate-loss, and interrupted `openat` behavior | White Lion dual-lifecycle acceptance, canonical operation normalizer, graph projection, overhead characterization where claimed, and RC1 repeats |
+| Filesystem `openat` collector and graph chain | Platform-qualified collector; integrated lifecycle; canonical normalizer, conservative process join, source-bound resource/assertion projection, and sealed structural composition implemented | G1–G8 and narrow G9 normalization/join/projection/composition | White Lion frozen build and 29-cell matrix; run 014 retained 1,313 operations, 647 resources, both initiator strengths, 12/12 used process endpoints resolved, and all 2,026 composed elements accounted | Recovery acceptance, overhead characterization where claimed, and RC1 repeats |
 | Network/service sensor | Planned | None | None | Semantics, capability probe, implementation, calibration |
 | Credential-context channel | Represented | G1 at bundle level | Context and exposure labels only; never a duplicate operation source | Privacy model, snapshot producer, calibration, carrier join |
 | Device/accelerator sensor | Planned | None | None | White Lion 2/GPU capability probe and implementation |
@@ -266,8 +266,16 @@ events. The deterministic task, invocation qualification, final Slurm accounting
 all 16 node archives, and the separately transferred shared-run archive passed.
 
 This advances the filesystem channel through the first successful G8 lifecycle
-composition for its recorded White Lion epoch. It does not advance it through G9 or
-G10: raw-to-canonical operation normalization, process/resource graph projection,
-recovery-path acceptance, and three fresh structurally equivalent RC1 repetitions
-remain required.
+composition for its recorded White Lion epoch. The subsequent source-bound replay
+implements the narrow G9 `filesystem.open` normalization step and reproduces 1,313
+records byte-identically. The following conservative join binds every operation to a
+unique process, with exact task identity for 1,292 and explicit process-only identity
+for 21. The pure graph-input stage then emits 1,313 assertions over 647 resources.
+The source-bound manifest-last graph-input package also reproduces byte-identically.
+Pure G9 composition with the structural graph is implemented and replayed. Sealed
+composition/build accounting is also complete: two independent manifest-last
+packages were byte-identical and account for all 2,026 included elements. The graph,
+report, and manifest SHA-256 values are `48eb75b4…`, `1693ca2d…`, and `fa110a0e…`.
+G10 remains open: recovery-path acceptance and three fresh structurally equivalent
+RC1 repetitions are still required.
 
