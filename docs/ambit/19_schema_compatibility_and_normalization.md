@@ -280,6 +280,15 @@ run ID, capture time, node names, and boot IDs as per-run provenance. See
 [production foundation and recovery](21_production_foundation_and_recovery.md) for
 the precise inclusion boundary, independent verifier, and recovery lifecycle.
 
+Manifest materialization is also implemented, but a production manifest has not
+yet been issued. The materializer accepts every channel exactly once, computes the
+implementation digest from a real regular file, and requires a canonical
+`ambit.channel-qualification-binding/v0.1` record plus its retained source-evidence
+file. The binding must match the exact producer, configuration, and scope in the
+canonical bundle plan. Missing and unqualified channels fail closed. Consequently,
+the present planned network and credential channels cannot be disguised with dummy
+digests to make RC1 appear complete.
+
 ## 10. Normalization sequence
 
 ```mermaid

@@ -11,6 +11,25 @@ from .json_compatibility_manifest import (
     read_compatibility_manifest,
     write_compatibility_manifest,
 )
+from .json_filesystem_sensor_qualification import (
+    FilesystemQualificationDecodeError,
+    decode_filesystem_qualification_campaign_outcome,
+    decode_filesystem_qualification_cell,
+    decode_filesystem_qualification_result,
+    decode_filesystem_qualification_workload,
+    encode_filesystem_qualification_cell,
+    encode_filesystem_qualification_campaign_outcome,
+    encode_filesystem_qualification_result,
+    encode_filesystem_qualification_workload,
+    filesystem_qualification_cell_sha256,
+    read_filesystem_qualification_cell,
+    read_filesystem_qualification_campaign_outcome,
+    read_filesystem_qualification_result,
+    read_filesystem_qualification_workload,
+    write_filesystem_qualification_cell,
+    write_filesystem_qualification_campaign_outcome,
+    write_filesystem_qualification_result,
+)
 from .json_evidence_verification import (
     EvidenceVerificationAlreadyExistsError,
     EvidenceVerificationDecodeError,
@@ -236,6 +255,7 @@ from .pilot_harness_workload_completion_evidence_store import (
     VerifiedPilotHarnessWorkloadCompletionEvidence,
     materialize_pilot_harness_workload_completion_evidence,
     verify_pilot_harness_workload_completion_evidence,
+    verify_pilot_harness_workload_completion_evidence_at,
 )
 from .pilot_harness_collector_terminal_evidence_store import (
     PilotHarnessCollectorTerminalEvidenceStoreError,
@@ -251,6 +271,23 @@ from .pilot_harness_outcome_store import (
 )
 
 __all__ = [
+    "FilesystemQualificationDecodeError",
+    "decode_filesystem_qualification_campaign_outcome",
+    "decode_filesystem_qualification_cell",
+    "decode_filesystem_qualification_result",
+    "decode_filesystem_qualification_workload",
+    "encode_filesystem_qualification_campaign_outcome",
+    "encode_filesystem_qualification_cell",
+    "encode_filesystem_qualification_result",
+    "encode_filesystem_qualification_workload",
+    "filesystem_qualification_cell_sha256",
+    "read_filesystem_qualification_campaign_outcome",
+    "read_filesystem_qualification_cell",
+    "read_filesystem_qualification_result",
+    "read_filesystem_qualification_workload",
+    "write_filesystem_qualification_campaign_outcome",
+    "write_filesystem_qualification_cell",
+    "write_filesystem_qualification_result",
     "ArtifactAlreadyExistsError",
     "ArtifactDecodeError",
     "CanonicalRecordDecodeError",
@@ -360,6 +397,7 @@ __all__ = [
     "VerifiedPilotHarnessWorkloadCompletionEvidence",
     "materialize_pilot_harness_workload_completion_evidence",
     "verify_pilot_harness_workload_completion_evidence",
+    "verify_pilot_harness_workload_completion_evidence_at",
     "PilotHarnessCollectorTerminalEvidenceStoreError",
     "VerifiedPilotHarnessCollectorTerminalEvidence",
     "materialize_pilot_harness_collector_terminal_evidence",

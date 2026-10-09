@@ -414,7 +414,27 @@ def _manifest_data(payload: bytes) -> Mapping[str, Any]:
 def verify_pilot_harness_workload_completion_evidence(
     plan: PilotHarnessDeploymentPlan,
 ) -> VerifiedPilotHarnessWorkloadCompletionEvidence:
-    directory = plan.evidence_root / _DIRECTORY
+    return verify_pilot_harness_workload_completion_evidence_at(
+        plan,
+        plan.evidence_root / _DIRECTORY,
+        expected_deployment_plan_sha256=pilot_harness_deployment_plan_sha256(plan),
+    )
+
+
+def verify_pilot_harness_workload_completion_evidence_at(
+    plan: PilotHarnessDeploymentPlan,
+    directory: Path,
+    *,
+    expected_deployment_plan_sha256: str,
+) -> VerifiedPilotHarnessWorkloadCompletionEvidence:
+    """Verify one private canonical completion directory at an explicit path.
+
+    The explicit path supports verification of a private transported snapshot while
+    retaining the digest of the original deployment plan. The ordinary live-store
+    verifier delegates here with the plan's runtime evidence directory.
+    """
+
+    directory = Path(directory)
     for path in (
         directory,
         directory / "raw",
@@ -430,7 +450,7 @@ def verify_pilot_harness_workload_completion_evidence(
         or manifest["run_id"] != plan.run_id
         or manifest["nonce"] != plan.nonce
         or manifest["deployment_plan_sha256"]
-        != pilot_harness_deployment_plan_sha256(plan)
+        != expected_deployment_plan_sha256
     ):
         raise PilotHarnessWorkloadCompletionEvidenceStoreError(
             "completion manifest is not bound to the deployment plan"

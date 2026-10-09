@@ -1,0 +1,224 @@
+---
+- name: Qualify the AMBIT filesystem sensor on one White Lion compute node
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+
+  vars:
+    ambit_fs_qualification_partial_root: >-
+      {{ ambit_fs_qualification_output_root }}.partial
+
+  tasks:
+    - name: Validate the complete qualification input boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_fs_qualification_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_fs_qualification_repository_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_fs_qualification_matrix_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_fs_qualification_output_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_fs_qualification_collector is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_fs_qualification_bpf_object is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_fs_qualification_workload is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_fs_qualification_cgroup_probe is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_fs_qualification_bpftool is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_fs_qualification_python is match('^/[A-Za-z0-9_./:-]+$')
+          - "'..' not in ambit_fs_qualification_repository_root.split('/')"
+          - "'..' not in ambit_fs_qualification_matrix_root.split('/')"
+          - "'..' not in ambit_fs_qualification_output_root.split('/')"
+          - "'..' not in ambit_fs_qualification_collector.split('/')"
+          - "'..' not in ambit_fs_qualification_bpf_object.split('/')"
+          - "'..' not in ambit_fs_qualification_workload.split('/')"
+          - "'..' not in ambit_fs_qualification_cgroup_probe.split('/')"
+          - "'..' not in ambit_fs_qualification_bpftool.split('/')"
+          - "'..' not in ambit_fs_qualification_python.split('/')"
+          - ambit_fs_qualification_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_fs_qualification_bpf_object_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_fs_qualification_workload_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_fs_qualification_cgroup_probe_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_fs_qualification_bpftool_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_fs_qualification_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_fs_qualification_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_fs_qualification_uid | int > 0
+          - ambit_fs_qualification_gid | int > 0
+        fail_msg: Refusing an ambiguous filesystem qualification request
+
+    - name: Refuse to replace final or partial campaign evidence
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_fs_qualification_output_root }}"
+        - "{{ ambit_fs_qualification_partial_root }}"
+      register: ambit_fs_qualification_existing
+
+    - name: Require unused final and partial campaign paths
+      ansible.builtin.assert:
+        that:
+          - not item.stat.exists
+        fail_msg: A filesystem qualification campaign path already exists
+      loop: "{{ ambit_fs_qualification_existing.results }}"
+
+    - name: Verify every trusted executable input
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { path: "{{ ambit_fs_qualification_collector }}", digest: "{{ ambit_fs_qualification_collector_sha256 }}" }
+        - { path: "{{ ambit_fs_qualification_bpf_object }}", digest: "{{ ambit_fs_qualification_bpf_object_sha256 }}" }
+        - { path: "{{ ambit_fs_qualification_workload }}", digest: "{{ ambit_fs_qualification_workload_sha256 }}" }
+        - { path: "{{ ambit_fs_qualification_cgroup_probe }}", digest: "{{ ambit_fs_qualification_cgroup_probe_sha256 }}" }
+        - { path: "{{ ambit_fs_qualification_bpftool }}", digest: "{{ ambit_fs_qualification_bpftool_sha256 }}" }
+        - { path: "{{ ambit_fs_qualification_python }}", digest: "{{ ambit_fs_qualification_python_sha256 }}" }
+      register: ambit_fs_qualification_inputs
+
+    - name: Require exact regular trusted inputs
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.digest
+        fail_msg: A filesystem qualification input digest does not match
+      loop: "{{ ambit_fs_qualification_inputs.results }}"
+
+    - name: Enumerate the frozen qualification matrix
+      ansible.builtin.find:
+        paths: "{{ ambit_fs_qualification_matrix_root }}"
+        patterns: "*.json"
+        file_type: file
+        recurse: false
+        follow: false
+      register: ambit_fs_qualification_cells
+
+    - name: Require the exact 29-cell v0.1 matrix file count
+      ansible.builtin.assert:
+        that:
+          - ambit_fs_qualification_cells.matched == 29
+        fail_msg: The filesystem qualification matrix is incomplete or unsafe
+
+    - name: Inspect every qualification matrix entry without following links
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+      loop: "{{ ambit_fs_qualification_cells.files }}"
+      register: ambit_fs_qualification_cell_stats
+
+    - name: Require every matrix entry to be a regular non-symlink file
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+        fail_msg: A filesystem qualification matrix entry is unsafe
+      loop: "{{ ambit_fs_qualification_cell_stats.results }}"
+
+    - name: Create protected partial campaign evidence
+      ansible.builtin.file:
+        path: "{{ ambit_fs_qualification_partial_root }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Execute and independently validate every frozen matrix cell
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_fs_qualification_python }}"
+          - -m
+          - src.ambit.filesystem_sensor_qualification_linux_cli
+          - "{{ item }}"
+          - "{{ ambit_fs_qualification_partial_root }}"
+          - --collector
+          - "{{ ambit_fs_qualification_collector }}"
+          - --bpf-object
+          - "{{ ambit_fs_qualification_bpf_object }}"
+          - --workload
+          - "{{ ambit_fs_qualification_workload }}"
+          - --cgroup-probe
+          - "{{ ambit_fs_qualification_cgroup_probe }}"
+          - --bpftool
+          - "{{ ambit_fs_qualification_bpftool }}"
+          - --cgroup-parent
+          - /sys/fs/cgroup
+          - --workspace-parent
+          - /var/tmp
+          - --cluster-name
+          - white-lion
+          - --workload-uid
+          - "{{ ambit_fs_qualification_uid | string }}"
+          - --workload-gid
+          - "{{ ambit_fs_qualification_gid | string }}"
+        chdir: "{{ ambit_fs_qualification_repository_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      loop: "{{ ambit_fs_qualification_cells.files | map(attribute='path') | sort }}"
+      changed_when: true
+
+    - name: Independently aggregate the complete campaign outcome
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_fs_qualification_python }}"
+          - -m
+          - src.ambit.filesystem_sensor_qualification_campaign_cli
+          - "{{ ambit_fs_qualification_partial_root }}"
+          - --campaign-id
+          - "{{ ambit_fs_qualification_run_id }}"
+          - --node-name
+          - "{{ inventory_hostname }}"
+        chdir: "{{ ambit_fs_qualification_repository_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      changed_when: true
+
+    - name: Preserve campaign provenance
+      ansible.builtin.copy:
+        content: |
+          schema=ambit.filesystem-qualification-campaign-provenance/v0.1
+          run_id={{ ambit_fs_qualification_run_id }}
+          node={{ inventory_hostname }}
+          cells=29
+          collector_sha256={{ ambit_fs_qualification_collector_sha256 }}
+          bpf_object_sha256={{ ambit_fs_qualification_bpf_object_sha256 }}
+          workload_sha256={{ ambit_fs_qualification_workload_sha256 }}
+          cgroup_probe_sha256={{ ambit_fs_qualification_cgroup_probe_sha256 }}
+          bpftool_sha256={{ ambit_fs_qualification_bpftool_sha256 }}
+          python_sha256={{ ambit_fs_qualification_python_sha256 }}
+        dest: "{{ ambit_fs_qualification_partial_root }}/campaign-provenance.txt"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+
+    - name: Hash every sealed campaign file
+      ansible.builtin.shell:
+        cmd: |
+          set -eu
+          cd {{ ambit_fs_qualification_partial_root | quote }}
+          find . -type f ! -name SHA256SUMS -print0 \
+            | sort -z \
+            | xargs -0 sha256sum > SHA256SUMS.partial
+          chmod 0400 SHA256SUMS.partial
+          mv SHA256SUMS.partial SHA256SUMS
+          sha256sum -c SHA256SUMS
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Transfer complete sealed evidence to the researcher
+      ansible.builtin.file:
+        path: "{{ ambit_fs_qualification_partial_root }}"
+        state: directory
+        owner: "{{ ambit_fs_qualification_owner }}"
+        group: "{{ ambit_fs_qualification_gid }}"
+        recurse: true
+
+    - name: Atomically publish the complete campaign
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_fs_qualification_partial_root }}"
+          - "{{ ambit_fs_qualification_output_root }}"
+      changed_when: true

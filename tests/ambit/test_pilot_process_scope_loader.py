@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -170,7 +171,176 @@ def sealed_tree(tmp_path: Path, records=None, *, with_parents: bool = False) -> 
                "collector_terminal_sha256": digest(terminal_manifest),
                "completed_at_utc": "2026-10-06T19:43:39.649097Z"}
     (root / "run-outcome.json").write_bytes(canonical(outcome))
+    write_bound_journal(root)
     return root
+
+
+def write_bound_journal(root: Path) -> None:
+    """Create the complete journal that binds the synthetic sealed-tree outcome."""
+
+    from datetime import datetime, timezone
+
+    from src.ambit.schemas.pilot_harness import (
+        PILOT_HARNESS_TRANSITION_SCHEMA_V01,
+        PILOT_HARNESS_TRANSITION_SCHEMA_V02,
+        PilotHarnessPhase,
+        PilotHarnessTransition,
+    )
+    from src.ambit.storage.json_pilot_harness import (
+        decode_pilot_harness_transition,
+        encode_pilot_harness_transition,
+    )
+
+    outcome_path = root / "run-outcome.json"
+    outcome = json.loads(outcome_path.read_bytes())
+    transition_schema = (
+        PILOT_HARNESS_TRANSITION_SCHEMA_V02
+        if outcome["schema_version"].endswith("/v0.2")
+        else PILOT_HARNESS_TRANSITION_SCHEMA_V01
+    )
+    phases = [
+        PilotHarnessPhase.STARTED,
+        PilotHarnessPhase.JOB_VERIFIED,
+        PilotHarnessPhase.COLLECTOR_ACTIVE,
+        PilotHarnessPhase.JOB_RELEASED,
+        PilotHarnessPhase.STEP_VERIFIED,
+        PilotHarnessPhase.WORKLOAD_RELEASED,
+    ]
+    if transition_schema == PILOT_HARNESS_TRANSITION_SCHEMA_V02:
+        phases.append(PilotHarnessPhase.INVOCATION_QUALIFIED)
+    phases.extend(
+        (
+            PilotHarnessPhase.WORKLOAD_FINISHED,
+            PilotHarnessPhase.COLLECTOR_SEALED,
+            PilotHarnessPhase.COMPLETED,
+        )
+    )
+    journal = root / "journal"
+    journal.mkdir(exist_ok=True)
+    for old in journal.iterdir():
+        old.unlink()
+    previous = None
+    for sequence, phase in enumerate(phases, start=1):
+        job_bound = phase is not PilotHarnessPhase.STARTED
+        context_bound = phase in {
+            PilotHarnessPhase.COLLECTOR_ACTIVE,
+            PilotHarnessPhase.JOB_RELEASED,
+            PilotHarnessPhase.STEP_VERIFIED,
+            PilotHarnessPhase.WORKLOAD_RELEASED,
+            PilotHarnessPhase.INVOCATION_QUALIFIED,
+            PilotHarnessPhase.WORKLOAD_FINISHED,
+            PilotHarnessPhase.COLLECTOR_SEALED,
+            PilotHarnessPhase.COMPLETED,
+        }
+        step_bound = phase in {
+            PilotHarnessPhase.STEP_VERIFIED,
+            PilotHarnessPhase.WORKLOAD_RELEASED,
+            PilotHarnessPhase.INVOCATION_QUALIFIED,
+            PilotHarnessPhase.WORKLOAD_FINISHED,
+            PilotHarnessPhase.COLLECTOR_SEALED,
+            PilotHarnessPhase.COMPLETED,
+        }
+        invocation_bound = (
+            transition_schema == PILOT_HARNESS_TRANSITION_SCHEMA_V02
+            and phase
+            in {
+                PilotHarnessPhase.INVOCATION_QUALIFIED,
+                PilotHarnessPhase.WORKLOAD_FINISHED,
+                PilotHarnessPhase.COLLECTOR_SEALED,
+                PilotHarnessPhase.COMPLETED,
+            }
+        )
+        workload_bound = phase in {
+            PilotHarnessPhase.WORKLOAD_FINISHED,
+            PilotHarnessPhase.COLLECTOR_SEALED,
+            PilotHarnessPhase.COMPLETED,
+        }
+        terminal_bound = phase in {
+            PilotHarnessPhase.COLLECTOR_SEALED,
+            PilotHarnessPhase.COMPLETED,
+        }
+        record = PilotHarnessTransition(
+            run_id=outcome["run_id"],
+            nonce=outcome["nonce"],
+            plan_sha256=outcome["deployment_plan_sha256"],
+            sequence_number=sequence,
+            phase=phase,
+            created_at_utc=datetime(2026, 10, 6, 19, sequence, tzinfo=timezone.utc),
+            node_name=outcome["node_name"],
+            boot_id="22222222-2222-4222-8222-222222222222",
+            harness_pid=9001,
+            process_start_ticks=123456,
+            previous_record_sha256=(
+                None
+                if previous is None
+                else hashlib.sha256(
+                    encode_pilot_harness_transition(previous)
+                ).hexdigest()
+            ),
+            job_id=outcome["job_id"] if job_bound else None,
+            step_id=outcome["step_id"] if step_bound else None,
+            verified_job_uid=39200065 if job_bound else None,
+            publication_fs_uid=(
+                39200065
+                if phase
+                in {
+                    PilotHarnessPhase.JOB_RELEASED,
+                    PilotHarnessPhase.WORKLOAD_RELEASED,
+                }
+                else None
+            ),
+            collector_context_sha256=(
+                outcome["collector_context_sha256"] if context_bound else None
+            ),
+            job_verification_sha256=(
+                outcome["job_verification_sha256"] if job_bound else None
+            ),
+            step_verification_sha256=(
+                outcome["step_verification_sha256"] if step_bound else None
+            ),
+            invocation_evidence_sha256=(
+                outcome.get("invocation_evidence_sha256")
+                if invocation_bound
+                else None
+            ),
+            workload_completion_sha256=(
+                outcome["workload_completion_sha256"] if workload_bound else None
+            ),
+            collector_terminal_sha256=(
+                outcome["collector_terminal_sha256"] if terminal_bound else None
+            ),
+            run_outcome_sha256=(
+                hashlib.sha256(outcome_path.read_bytes()).hexdigest()
+                if phase is PilotHarnessPhase.COMPLETED
+                else None
+            ),
+            schema_version=transition_schema,
+        )
+        (journal / f"{sequence:06d}-{phase.value}.json").write_bytes(
+            encode_pilot_harness_transition(record)
+        )
+        previous = record
+
+    outcome["collector_sealed_transition_sha256"] = hashlib.sha256(
+        encode_pilot_harness_transition(
+            # The completed record is last; its predecessor is collector-sealed.
+            decode_pilot_harness_transition(
+                (journal / f"{len(phases) - 1:06d}-collector-sealed.json").read_bytes()
+            )
+        )
+    ).hexdigest()
+    outcome_path.write_bytes(canonical(outcome))
+    # Updating the outcome changes the digest claimed by the completed record.
+    completed_path = journal / f"{len(phases):06d}-completed.json"
+    completed = decode_pilot_harness_transition(completed_path.read_bytes())
+    completed_path.write_bytes(
+        encode_pilot_harness_transition(
+            replace(
+                completed,
+                run_outcome_sha256=hashlib.sha256(outcome_path.read_bytes()).hexdigest(),
+            )
+        )
+    )
 
 
 def test_loader_verifies_sealed_chain_derives_identity_and_writes_result(tmp_path) -> None:

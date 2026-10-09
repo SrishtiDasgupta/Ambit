@@ -54,9 +54,43 @@ from .pilot_process_scope_loader import (
 )
 from .pilot_generic_package import (
     PILOT_SOURCE_VALIDATION_SCHEMA_V01,
+    PILOT_SOURCE_VALIDATION_SCHEMA_V02,
     PilotGenericPackageError,
     PilotGenericPackageResult,
     assemble_pilot_generic_package,
+)
+from .pilot_portable_journal import (
+    PilotPortableJournalError,
+    VerifiedPilotPortableJournal,
+    verify_pilot_portable_journal,
+)
+from .pilot_portable_workload_completion import (
+    PilotPortableWorkloadCompletionError,
+    VerifiedPilotPortableWorkloadCompletion,
+    verify_pilot_portable_workload_completion,
+)
+from .compatibility_manifest_materializer import (
+    CHANNEL_QUALIFICATION_BINDING_SCHEMA_V01,
+    ChannelMaterializationSource,
+    ChannelQualificationBinding,
+    CompatibilityManifestMaterializationError,
+    NormalizerMaterializationSource,
+    decode_channel_qualification_binding,
+    encode_channel_qualification_binding,
+    materialize_compatibility_manifest,
+    write_channel_qualification_binding,
+)
+from .filesystem_sensor_qualification_validator import (
+    validate_filesystem_qualification_cell,
+)
+from .filesystem_sensor_qualification_linux import (
+    FilesystemLinuxQualificationConfiguration,
+    FilesystemLinuxQualificationError,
+    execute_filesystem_qualification_cell,
+)
+from .filesystem_sensor_qualification_campaign import (
+    FilesystemQualificationCampaignError,
+    materialize_filesystem_qualification_campaign_outcome,
 )
 from .pilot_identity_derivation import (
     PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V01,
@@ -1044,9 +1078,16 @@ __all__ = [
     "load_and_normalize_pilot_process_scope",
     "load_verified_pilot_process_evidence",
     "PILOT_SOURCE_VALIDATION_SCHEMA_V01",
+    "PILOT_SOURCE_VALIDATION_SCHEMA_V02",
     "PilotGenericPackageError",
     "PilotGenericPackageResult",
     "assemble_pilot_generic_package",
+    "PilotPortableJournalError",
+    "VerifiedPilotPortableJournal",
+    "verify_pilot_portable_journal",
+    "PilotPortableWorkloadCompletionError",
+    "VerifiedPilotPortableWorkloadCompletion",
+    "verify_pilot_portable_workload_completion",
     "PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V01",
     "PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V02",
     "PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V03",

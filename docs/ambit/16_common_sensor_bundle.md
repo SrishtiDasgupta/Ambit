@@ -121,6 +121,15 @@ non-canonical bytes, invalid enum values, missing channels, duplicate channels, 
 unsupported schema versions are rejected. Their local storage helpers create
 private mode-`0600`, write-once regular files and reject symbolic links.
 
+Qualification of the whole bundle and compatibility identity are related but not
+interchangeable. A bundle qualification says that the seven run channels ended in
+allowed states. A channel qualification binding proves that one exact producer
+implementation was qualified using retained evidence, identifies the exact
+validator implementation, and matches the producer, configuration, and scope
+declared in the plan. The compatibility materializer
+requires both the real implementation file and that bound evidence for every
+channel. It cannot turn a planned or unavailable channel into a production identity.
+
 ## 4. Terminal dispositions
 
 Every channel produces exactly one terminal outcome. Missing terminal state is not

@@ -20,6 +20,14 @@ from typing import Any, Mapping
 
 from .evidence_package_verifier import verify_evidence_package
 from .pilot_harness_outcome import PILOT_HARNESS_OUTCOME_SCHEMA_V02
+from .pilot_portable_journal import (
+    PilotPortableJournalError,
+    verify_pilot_portable_journal,
+)
+from .pilot_portable_workload_completion import (
+    PilotPortableWorkloadCompletionError,
+    verify_pilot_portable_workload_completion,
+)
 from .pilot_process_scope_loader import (
     PilotProcessScopeLoaderError,
     VerifiedPilotProcessEvidence,
@@ -55,6 +63,7 @@ from .storage.json_run_artifacts import (
 
 
 PILOT_SOURCE_VALIDATION_SCHEMA_V01 = "ambit.pilot-source-validation/v0.1"
+PILOT_SOURCE_VALIDATION_SCHEMA_V02 = "ambit.pilot-source-validation/v0.2"
 PILOT_GENERIC_PACKAGE_ASSEMBLER = VersionedReference(
     "ambit-pilot-generic-package-assembler", "0.1"
 )
@@ -390,14 +399,16 @@ def _validation_payload(
             "assembled_at_utc": _timestamp(assembled_at_utc),
             "disposition": "validated",
             "invocation_validation": invocation_validation,
+            "journal_validation": "verified-complete-outcome-bound",
             "process_event_count": event_count,
             "run_id": verified.outcome.run_id,
-            "schema_version": PILOT_SOURCE_VALIDATION_SCHEMA_V01,
+            "schema_version": PILOT_SOURCE_VALIDATION_SCHEMA_V02,
             "source_file_count": len(source_files),
             "source_outcome_schema": verified.outcome.schema_version,
             "source_outcome_sha256": verified.run_outcome_sha256,
             "verified_anchor_count": len(verified.verified_anchors),
             "verified_parent_link_count": len(verified.verified_parent_links),
+            "workload_completion_validation": "verified-reproduced-outcome-bound",
         }
     )
 
@@ -434,6 +445,20 @@ def assemble_pilot_generic_package(
         verified = load_verified_pilot_process_evidence(source)
     except PilotProcessScopeLoaderError as exc:
         raise PilotGenericPackageError("pilot evidence validation failed") from exc
+    try:
+        verify_pilot_portable_journal(
+            source,
+            verified.outcome,
+            run_outcome_sha256=verified.run_outcome_sha256,
+        )
+    except PilotPortableJournalError as exc:
+        raise PilotGenericPackageError("pilot journal validation failed") from exc
+    try:
+        verify_pilot_portable_workload_completion(source, verified.outcome)
+    except PilotPortableWorkloadCompletionError as exc:
+        raise PilotGenericPackageError(
+            "pilot workload-completion validation failed"
+        ) from exc
     try:
         compatibility = read_compatibility_manifest(compatibility_path)
     except CompatibilityManifestDecodeError as exc:

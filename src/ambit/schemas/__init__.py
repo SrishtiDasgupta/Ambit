@@ -9,6 +9,22 @@ from .compatibility_manifest import (
     NodePlatformIdentity,
     NormalizerCompatibility,
 )
+from .filesystem_sensor_qualification import (
+    FILESYSTEM_QUALIFICATION_CAMPAIGN_OUTCOME_SCHEMA_V01,
+    FILESYSTEM_QUALIFICATION_CELL_SCHEMA_V01,
+    FILESYSTEM_QUALIFICATION_RESULT_SCHEMA_V01,
+    FILESYSTEM_QUALIFICATION_WORKLOAD_SCHEMA_V01,
+    FilesystemQualificationCampaignOutcome,
+    FilesystemQualificationCell,
+    FilesystemQualificationDisposition,
+    FilesystemQualificationProfile,
+    FilesystemQualificationResult,
+    FilesystemQualificationResultBinding,
+    FilesystemQualificationWorkloadResult,
+    FilesystemQualificationValidationError,
+    build_filesystem_qualification_matrix,
+    qualify_filesystem_matrix,
+)
 from .evidence_verification import (
     EVIDENCE_VERIFICATION_REPORT_SCHEMA_V01,
     EvidenceVerificationReport,
@@ -244,6 +260,20 @@ from .pilot_harness import (
 )
 
 __all__ = [
+    "FILESYSTEM_QUALIFICATION_CAMPAIGN_OUTCOME_SCHEMA_V01",
+    "FILESYSTEM_QUALIFICATION_CELL_SCHEMA_V01",
+    "FILESYSTEM_QUALIFICATION_RESULT_SCHEMA_V01",
+    "FILESYSTEM_QUALIFICATION_WORKLOAD_SCHEMA_V01",
+    "FilesystemQualificationCampaignOutcome",
+    "FilesystemQualificationCell",
+    "FilesystemQualificationDisposition",
+    "FilesystemQualificationProfile",
+    "FilesystemQualificationResult",
+    "FilesystemQualificationResultBinding",
+    "FilesystemQualificationValidationError",
+    "FilesystemQualificationWorkloadResult",
+    "build_filesystem_qualification_matrix",
+    "qualify_filesystem_matrix",
     "CanonicalRecordEnvelope",
     "CanonicalRecordValidationError",
     "BindingRecord",

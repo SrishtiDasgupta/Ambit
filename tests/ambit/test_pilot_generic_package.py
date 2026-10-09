@@ -25,7 +25,12 @@ from src.ambit.storage.json_run_artifacts import (
     read_run_plan,
 )
 from tests.ambit.test_compatibility_manifest import manifest as compatibility
-from tests.ambit.test_pilot_process_scope_loader import RUN_ID, canonical, sealed_tree
+from tests.ambit.test_pilot_process_scope_loader import (
+    RUN_ID,
+    canonical,
+    write_bound_journal,
+)
+from tests.ambit.pilot_complete_source_fixture import complete_sealed_tree
 
 
 NOW = datetime(2026, 10, 9, 14, 0, tzinfo=timezone.utc)
@@ -50,7 +55,7 @@ def _destination(tmp_path: Path) -> Path:
 def test_assembly_preserves_pilot_bytes_and_builds_verifiable_generic_package(
     tmp_path: Path,
 ) -> None:
-    source = sealed_tree(tmp_path / "source", with_parents=True)
+    source = complete_sealed_tree(tmp_path / "source", with_parents=True)
     source_outcome = (source / "run-outcome.json").read_bytes()
     destination = _destination(tmp_path)
 
@@ -74,6 +79,14 @@ def test_assembly_preserves_pilot_bytes_and_builds_verifiable_generic_package(
     assert outcome.result_validation_report is not None
     assert outcome.result_validation_report.relative_path == (
         "derived/pilot-source-validation.json"
+    )
+    validation = json.loads(
+        (destination / "derived/pilot-source-validation.json").read_bytes()
+    )
+    assert validation["schema_version"] == "ambit.pilot-source-validation/v0.2"
+    assert validation["journal_validation"] == "verified-complete-outcome-bound"
+    assert validation["workload_completion_validation"] == (
+        "verified-reproduced-outcome-bound"
     )
     assert any(
         item.relative_path == "source/pilot/run-outcome.json"
@@ -104,7 +117,7 @@ def test_assembly_preserves_pilot_bytes_and_builds_verifiable_generic_package(
 
 
 def test_assembly_rejects_changed_source_without_publishing(tmp_path: Path) -> None:
-    source = sealed_tree(tmp_path / "source")
+    source = complete_sealed_tree(tmp_path / "source")
     member = source / "collector-terminal/process.jsonl"
     member.write_bytes(member.read_bytes() + b"changed\n")
     destination = _destination(tmp_path)
@@ -120,11 +133,56 @@ def test_assembly_rejects_changed_source_without_publishing(tmp_path: Path) -> N
     assert not destination.exists()
 
 
+@pytest.mark.parametrize("mutation", ("missing", "changed"))
+def test_assembly_requires_a_complete_outcome_bound_journal(
+    tmp_path: Path, mutation: str
+) -> None:
+    source = complete_sealed_tree(tmp_path / "source")
+    journal = source / "journal"
+    if mutation == "missing":
+        for path in journal.iterdir():
+            path.unlink()
+        journal.rmdir()
+    else:
+        completed = next(journal.glob("*-completed.json"))
+        completed.write_bytes(completed.read_bytes() + b" ")
+
+    with pytest.raises(PilotGenericPackageError, match="journal"):
+        assemble_pilot_generic_package(
+            source,
+            _compatibility(tmp_path),
+            _destination(tmp_path),
+            assembled_at_utc=NOW,
+        )
+
+
+@pytest.mark.parametrize("mutation", ("member", "plan"))
+def test_assembly_requires_reproducible_outcome_bound_workload_completion(
+    tmp_path: Path, mutation: str
+) -> None:
+    source = complete_sealed_tree(tmp_path / "source")
+    if mutation == "member":
+        member = source / "workload-completion/task-output.json"
+        member.chmod(0o600)
+        member.write_bytes(member.read_bytes() + b" ")
+    else:
+        plan_path = source / "preflight/deployment-plan.json"
+        plan_path.write_bytes(plan_path.read_bytes() + b" ")
+
+    with pytest.raises(PilotGenericPackageError, match="workload-completion"):
+        assemble_pilot_generic_package(
+            source,
+            _compatibility(tmp_path),
+            _destination(tmp_path),
+            assembled_at_utc=NOW,
+        )
+
+
 @pytest.mark.parametrize("unsafe_kind", ["symlink", "partial"])
 def test_assembly_rejects_unaccounted_unsafe_source_entries(
     tmp_path: Path, unsafe_kind: str
 ) -> None:
-    source = sealed_tree(tmp_path / "source")
+    source = complete_sealed_tree(tmp_path / "source")
     if unsafe_kind == "symlink":
         (source / "unexpected-link").symlink_to(source / "run-outcome.json")
     else:
@@ -143,7 +201,7 @@ def test_assembly_rejects_unaccounted_unsafe_source_entries(
 
 
 def test_assembly_rejects_compatibility_for_another_run(tmp_path: Path) -> None:
-    source = sealed_tree(tmp_path / "source")
+    source = complete_sealed_tree(tmp_path / "source")
     destination = _destination(tmp_path)
 
     with pytest.raises(PilotGenericPackageError, match="run_id"):
@@ -158,7 +216,7 @@ def test_assembly_rejects_compatibility_for_another_run(tmp_path: Path) -> None:
 
 
 def test_assembly_is_write_once(tmp_path: Path) -> None:
-    source = sealed_tree(tmp_path / "source")
+    source = complete_sealed_tree(tmp_path / "source")
     destination = _destination(tmp_path)
     compatibility_path = _compatibility(tmp_path)
     assemble_pilot_generic_package(
@@ -174,7 +232,7 @@ def test_assembly_is_write_once(tmp_path: Path) -> None:
 def test_v02_source_requires_and_verifies_bound_invocation_manifest(
     tmp_path: Path,
 ) -> None:
-    source = sealed_tree(tmp_path / "source")
+    source = complete_sealed_tree(tmp_path / "source")
     invocation = source / "apptainer-invocation-000001"
     invocation.mkdir()
     member = invocation / "qualification.json"
@@ -204,6 +262,7 @@ def test_v02_source_requires_and_verifies_bound_invocation_manifest(
     outcome["schema_version"] = "ambit.pilot-harness-outcome/v0.2"
     outcome["invocation_evidence_sha256"] = _sha(manifest_path.read_bytes())
     outcome_path.write_bytes(canonical(outcome))
+    write_bound_journal(source)
 
     destination = _destination(tmp_path)
     result = assemble_pilot_generic_package(
@@ -222,12 +281,13 @@ def test_v02_source_requires_and_verifies_bound_invocation_manifest(
 
 
 def test_v02_source_rejects_changed_invocation_member(tmp_path: Path) -> None:
-    source = sealed_tree(tmp_path / "source")
+    source = complete_sealed_tree(tmp_path / "source")
     outcome_path = source / "run-outcome.json"
     outcome = json.loads(outcome_path.read_bytes())
     outcome["schema_version"] = "ambit.pilot-harness-outcome/v0.2"
     outcome["invocation_evidence_sha256"] = "a" * 64
     outcome_path.write_bytes(canonical(outcome))
+    write_bound_journal(source)
 
     with pytest.raises(PilotGenericPackageError, match="invocation"):
         assemble_pilot_generic_package(

@@ -326,14 +326,21 @@ Implemented as a production candidate but not yet White Lion qualified:
 - durable raw output, readiness descriptor, transport counters, and terminal
   disposition;
 - Python finalization into the canonical filesystem JSONL stream; and
-- a strict reproducible build script.
+- a strict reproducible build script;
+- a deterministic Linux qualification workload;
+- a frozen 29-cell qualification matrix and independent semantic validator;
+- a root-only one-cell Linux executor with readiness, bounded termination,
+  pre/post BPF inventory, proven cgroup cleanup, private per-cell checksums, and
+  atomic publication; and
+- a one-node Ansible campaign that seals a canonical aggregate outcome only after
+  every cell passes.
 
 Still required before platform qualification:
 
-- compile and run the production pair on White Lion;
-- missing-file, denied-open, truncation, concurrency, repeated-open, TID reuse,
-  outside-scope, descendant-scope, loss, interrupted-collector, and in-flight-stop
-  cells;
+- strictly compile the complete production bundle on White Lion;
+- run and preserve the frozen 29-cell campaign on one compute node;
+- independently verify its aggregate outcome, checksum manifest, zero residual
+  cgroups, and unchanged BPF inventory;
 - context and terminal evidence integration with the pilot lifecycle;
 - bundle plan/outcome and immutable manifest integration;
 - transport boundary and overhead characterization where claimed; and
@@ -558,5 +565,81 @@ The current portable tests verify contracts and source-level invariants, not a r
 Linux compilation or privileged run of this new pair. Therefore this section does
 not supersede the qualification matrix above. The readiness ledger in
 [production readiness](18_production_readiness.md) is authoritative.
+
+## 16. Frozen production-qualification campaign
+
+The production candidate now has one fixed qualification contract. It is not a
+collection of manually selected smoke tests. The v0.1 matrix contains 29 cells:
+
+| Cell family | Attempts | Repeats | Required observation |
+|---|---:|---:|---|
+| existing success | 1 | 3 | success, resolved object identity |
+| missing failure | 1 | 3 | `ENOENT`, no invented object identity |
+| permission denied | 1 | 3 | denied outcome after dropping privileges |
+| long path | 1 | 3 | explicit path truncation, never silent shortening |
+| repeated open | 64 | 3 | exactly 64 completed events |
+| concurrent open | 64 | 3 | exactly 64 events from multiple Linux TIDs |
+| rapid thread churn | 128 | 3 | exactly 128 events across transient TIDs |
+| descendant scope | 1 | 3 | child-cgroup event included by descendant scope |
+| outside scope | 1 | 3 | healthy explicit zero-event trace |
+| loss sentinel | 16,384 | 1 | deliberately constrained ring reports detected loss |
+| interrupted in-flight | 1 | 1 | entry without exit becomes explicit incomplete health |
+
+The matrix is code-owned and immutable for this epoch. The executor rejects a cell
+that is individually well-formed but differs from its fixed matrix entry. Thus an
+operator cannot quietly enlarge a ring, reduce load, or alter a scope to obtain a
+passing result under the same campaign version.
+
+```text
+ordinary-user plan creation
+          |
+          v
+29 canonical cell declarations
+          |
+          | copied to one compute node; digests checked
+          v
+root one-cell executor (strictly sequential)
+  +-- snapshot BPF program/map inventory
+  +-- create unique target/child/outside cgroups
+  +-- start collector and require READY
+  +-- start deterministic workload and require READY
+  +-- stop or deliberately interrupt according to the cell
+  +-- finalize raw ABI into strict JSONL
+  +-- independently validate event formula and health
+  +-- remove every created cgroup (failure blocks publication)
+  +-- require unchanged BPF inventory
+  +-- hash every retained cell artifact
+  +-- atomically publish the cell directory
+          |
+          v
+campaign aggregator
+  +-- re-read the frozen matrix
+  +-- verify every per-cell checksum manifest
+  +-- decode every cell and result canonically
+  +-- require all 29 identities and PASS results
+  +-- bind every result digest
+  +-- write campaign-outcome.json once
+          |
+          v
+campaign-wide SHA256SUMS + atomic publication
+```
+
+Failure is evidence, not cleanup input. A failing cell retains the campaign's
+`.partial` directory. It cannot create a final campaign outcome or replace an older
+campaign. The operator must choose a new run identity after inspecting the retained
+failure.
+
+Implementation:
+
+- [`filesystem_sensor_qualification.py`](../../src/ambit/schemas/filesystem_sensor_qualification.py)
+- [`filesystem_sensor_qualification_validator.py`](../../src/ambit/filesystem_sensor_qualification_validator.py)
+- [`filesystem_sensor_qualification_linux.py`](../../src/ambit/filesystem_sensor_qualification_linux.py)
+- [`filesystem_sensor_qualification_campaign.py`](../../src/ambit/filesystem_sensor_qualification_campaign.py)
+- [`filesystem_qualification_workload_v01.c`](../../src/ambit/sensors/filesystem/filesystem_qualification_workload_v01.c)
+- [`filesystem_sensor_qualification_v01.yml`](../../deploy/ansible/filesystem_sensor_qualification_v01.yml)
+
+This is currently an **implemented production qualification path**, not a passed
+platform qualification. G4–G7 remain open until the real White Lion campaign is
+built, executed, preserved, and independently checked.
 
 [Back to documentation index](README.md)

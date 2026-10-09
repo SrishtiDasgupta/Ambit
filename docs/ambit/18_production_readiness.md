@@ -85,7 +85,7 @@ Status as of 2026-10-09, after the first Phase 2 package-adapter increment:
 | Process/task ancestry projection | Implemented and evidence-replayed | G1–G3, G9 for its narrow source set | Run 009/010 sealed process evidence | Compose with qualified invocation and resource operations in one graph version |
 | Common sensor bundle v0.1 | Implemented contract | G1–G3 | Seven fixed channels and terminal outcome semantics | Concrete channel adapters and end-to-end lifecycle |
 | Filesystem raw schema and storage | Implemented | G1–G3 | Fourteen representable operation kinds | Do not confuse representability with observed coverage |
-| Filesystem `openat` collector | Production candidate | G1–G3; partial G4–G7 | Intended for White Lion successful/failed `openat` attempts in a job cgroup | Strict White Lion build; failed, denied, truncation, concurrency, scope, loss and lifecycle cells; bundle and graph adapters |
+| Filesystem `openat` collector | Production candidate with implemented qualification campaign | G1–G3; partial G4–G7 | Intended for White Lion successful/failed `openat` attempts in an exact or descendant job cgroup; fixed 29-cell campaign | Strict White Lion build and complete campaign; preserve aggregate result; then bundle and graph adapters |
 | Network/service sensor | Planned | None | None | Semantics, capability probe, implementation, calibration |
 | Credential-context channel | Represented | G1 at bundle level | Context and exposure labels only; never a duplicate operation source | Privacy model, snapshot producer, calibration, carrier join |
 | Device/accelerator sensor | Planned | None | None | White Lion 2/GPU capability probe and implementation |
@@ -214,4 +214,35 @@ The implemented Phase 2 source-preserving assembly boundary is specified in
 [pilot-to-generic package adapter](22_pilot_generic_package_adapter.md).
 Portable implementation does not satisfy G10 until the production lifecycle uses
 that boundary and its clean, rejected, and interrupted paths pass on White Lion.
+
+## 9. Filesystem qualification gate now awaiting White Lion
+
+The filesystem production candidate may move from G3 to G7 only through the frozen
+29-cell campaign defined in
+[filesystem sensor semantics](17_filesystem_sensor_semantics.md#16-frozen-production-qualification-campaign).
+The campaign is deliberately one-node and sequential so that qualification tests
+the sensor rather than campaign concurrency. Each cell proves cleanup before it can
+be published; the aggregate outcome binds all 29 canonical result digests.
+
+```text
+local portable suite PASS
+          |
+          v
+White Lion strict Linux build
+          |
+          v
+29 real privileged cells on one compute node
+          |
+          +-- any cell fails --> retained .partial, component stays candidate
+          |
+          v
+aggregate PASS + verified campaign checksums
+          |
+          v
+G4-G7 platform qualification for the recorded compatibility epoch
+```
+
+Passing this gate does not yet make the channel experiment-ready. Pilot lifecycle
+integration, common-bundle qualification, normalization, graph projection, and the
+three clean RC1 repeats remain G8–G10 work.
 

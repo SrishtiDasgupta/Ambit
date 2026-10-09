@@ -73,14 +73,37 @@ report, evidence manifest, and outcome, and runs the independent verifier before
 atomic final publication. The pilot outcome remains an unchanged source artifact;
 the generic outcome describes only the adapter operation.
 
-The adapter does not synthesize the seven-channel compatibility manifest, and it
-does not yet claim portable semantic re-verification of journal and workload-
-completion packages. Those are the next integration increment, followed by clean,
-tampered, interrupted, and repeat acceptance runs on White Lion. The normative
+The adapter now performs portable semantic re-verification of both the complete
+journal chain and workload-completion package before publication. A separate
+fail-closed materializer can create the seven-channel compatibility manifest only
+from the canonical bundle plan, real implementation files, and qualification
+bindings backed by retained evidence. It cannot yet issue a production manifest:
+network-service and credential-context are unimplemented and filesystem has not
+completed its production matrix. The next integration increments are those channel
+qualifications, followed by clean, tampered, interrupted, and repeat acceptance
+runs on White Lion. The normative
 layout, trust boundary, state machine, and operator command are in
 [pilot-to-generic package adapter](22_pilot_generic_package_adapter.md).
-The complete active portable suite now passes with 1,627 tests and 36 expected
-platform-dependent skips.
+Portable suite totals are recorded by CI rather than frozen in this document.
+
+## Phase 3 filesystem-qualification implementation checkpoint
+
+The filesystem production candidate now has a complete local qualification path.
+Its contract freezes 29 cells covering successful, missing, denied, truncated,
+repeated, concurrent, thread-churn, descendant-scope, outside-scope, deliberate-loss,
+and interrupted-in-flight behavior. A deterministic static workload, root-only Linux
+executor, independent validator, canonical result storage, per-cell checksum seal,
+aggregate campaign outcome, and one-node Ansible campaign are implemented.
+
+The executor refuses mutated matrix cells, publishes no cell until every temporary
+cgroup is removed and the BPF inventory returns to its pre-run value, and retains
+partial evidence on failure. The campaign aggregator independently re-hashes and
+decodes every cell and binds all 29 result digests before producing a campaign PASS.
+
+This checkpoint is not a White Lion qualification claim. The immediate external
+checkpoint is one strict Linux build followed by one fresh privileged campaign on a
+single compute node. Only after that evidence passes may the filesystem collector be
+called platform-qualified or integrated into the pilot bundle.
 
 ## Latest identity-pilot checkpoint
 

@@ -11,7 +11,7 @@ the new artifacts or that RC1 has passed.
 
 ## 1. Implemented scope
 
-Phase 1 currently provides four platform-independent foundations:
+Phase 1 currently provides five platform-independent foundations:
 
 1. `ambit.compatibility-manifest/v0.1`, an immutable description of the exact
    measurement implementation and target platform;
@@ -19,15 +19,17 @@ Phase 1 currently provides four platform-independent foundations:
    that re-hashes the sealed package rather than trusting collector claims;
 3. `ambit.run-recovery-inspection/v0.1`, a read-only state classifier that identifies
    the only safe next operator action; and
-4. portable CI for Python 3.10–3.12 plus a distribution-boundary check.
+4. portable CI for Python 3.10–3.12 plus a distribution-boundary check; and
+5. a fail-closed compatibility-manifest materializer that derives digests from
+   real files and requires every channel qualification to bind the exact bundle
+   plan, implementation, and retained qualification evidence.
 
 Phase 1 ends at a platform-independent, resumable verification boundary. Phase 2
 has now implemented the explicit, byte-preserving pilot-to-generic adapter described
 in [document 22](22_pilot_generic_package_adapter.md). Remaining integration must:
 
-- materialize a real compatibility manifest from the frozen bundle plan;
-- semantically verify the journal and workload-completion packages in the portable
-  harvested-evidence path;
+- produce real qualification bindings for every fixed channel and use the
+  materializer on the frozen bundle plan;
 - invoke the verifier after harvest and preserve its report;
 - use recovery inspection in the operator wrapper before any mutating action; and
 - exercise interruption/restart paths on White Lion.
@@ -95,7 +97,52 @@ Each manifest binds:
 The JSON codec accepts exact fields and canonical bytes only. Publication is private
 mode `0600`, atomic, and write-once. Readers reject symlinks.
 
-### 3.2 Measurement epoch
+### 3.2 Fail-closed materialization
+
+`src/ambit/compatibility_manifest_materializer.py` is the sole implemented path
+from a bundle plan and qualification artifacts to a compatibility manifest. It does
+not accept caller-supplied implementation or qualification digests as truth. It
+opens real regular files without following final symlinks, checks that they remain
+stable while read, and computes their SHA-256 values itself.
+
+```text
+ canonical seven-channel bundle plan
+                 |
+                 v
+     +---------------------------+
+     | for every fixed channel   |
+     |                           |
+     | real implementation file |----> computed implementation SHA-256
+     | canonical qualification  |----> exact plan/producer/config/scope match
+     | validator implementation |----> computed validator SHA-256 match
+     | retained source evidence |----> computed evidence SHA-256 match
+     +---------------------------+
+                 |
+                 | all seven present and qualified
+                 v
+ normalizer files + graph builder + optional evaluator
+                 |
+                 v
+       compatibility-manifest.json
+        (atomic, private, write-once)
+```
+
+Each `ambit.channel-qualification-binding/v0.1` record binds one channel name,
+producer, implementation digest, raw schema, configuration digest, scope,
+qualification run, validator identity and implementation digest, and retained
+source-evidence digest. A failed qualification has
+ordered failure codes and cannot be used to materialize a manifest. A missing file,
+empty file, changed digest, noncanonical record, plan substitution, duplicate or
+missing channel, or symbolic link stops publication.
+
+This boundary is intentionally stricter than the bundle schema alone. The schema
+can describe planned producers; the materializer proves that the exact producers
+were built and qualified. As of 2026-10-09, White Lion cannot pass this gate because
+the always-on `network-service` and `credential-context` producers do not yet exist,
+and the filesystem producer has not completed its production qualification matrix.
+The correct result is therefore a readiness failure, not a placeholder manifest.
+
+### 3.3 Measurement epoch
 
 The manifest derives a stable `compatibility-sha256:<digest>` identity. The epoch
 includes anything that can change observation or interpretation:

@@ -102,6 +102,60 @@ fatal. The audit covers files that the process-specific loader does not interpre
 those bytes are preserved and indexed, but their domain semantics are not claimed to
 have been independently re-evaluated by this adapter version.
 
+The portable journal verifier is now implemented as a separate trust-boundary
+component. It deliberately does not require the root ownership and modes enforced by
+the live journal store, because those properties do not survive an ordinary archive
+transfer. It instead requires the properties that must survive transport:
+
+```text
+harvested journal directory
+          |
+          +-- exact NNNNNN-phase.json topology
+          +-- regular, non-symlink records
+          +-- canonical transition bytes
+          +-- contiguous sequence and legal state machine
+          +-- complete previous-record SHA-256 chain
+          +-- terminal collector-sealed -> completed pair
+          `-- exact identity/evidence binding to pilot outcome
+```
+
+The adapter calls this verifier before it reads the supplied compatibility manifest
+or creates an assembly partial. A missing, incomplete, changed, noncanonical, or
+outcome-inconsistent journal is therefore a package-acceptance failure, not merely a
+diagnostic finding.
+
+Portable workload-completion verification is also implemented as a separate
+component. It decodes the canonical deployment plan retained by preflight evidence,
+checks its digest/run/nonce binding to the pilot outcome, and copies the exact
+completion topology into a new private temporary directory. It then uses the same
+semantic verifier as the live store:
+
+```text
+harvested workload-completion/ + preflight/deployment-plan.json
+                              |
+                    exact topology + stable copy
+                              |
+                              v
+                    private 0700/0400 snapshot
+                              |
+          +-------------------+--------------------+
+          | verify manifest and every member       |
+          | reproduce normalized Slurm accounting  |
+          | rerun deterministic task validation    |
+          | reevaluate workload completion          |
+          +-------------------+--------------------+
+                              |
+                              v
+                compare manifest digest to outcome
+```
+
+The source topology and every source digest are checked again after copying, so a
+mutable transport tree cannot silently change while the private snapshot is made.
+The adapter invokes this verifier unconditionally after journal validation and before
+reading the supplied compatibility manifest. Missing plan/completion evidence,
+nonreproducible accounting or task results, and outcome-binding failures therefore
+prevent package construction.
+
 ## 4. Published layout
 
 ```text
@@ -124,9 +178,10 @@ GENERIC_RUN_ROOT/
 
 The generic run plan describes the deterministic post-harvest adaptation operation.
 Its frozen input is the copied pilot outcome. The evidence manifest indexes every
-copied source file. The validation report records the source outcome schema/digest,
-source file count, process event count, verified anchors and parent links, and
-invocation-validation status.
+copied source file. The v0.2 validation report records the source outcome
+schema/digest, source file count, process event count, verified anchors and parent
+links, invocation-validation status, complete outcome-bound journal validation, and
+reproduced outcome-bound workload-completion validation.
 
 The generic outcome has `task_result=pass` because the **adapter validation task**
 completed, not because AMBIT has reclassified the scientific workload. Its
@@ -223,20 +278,30 @@ Implemented now:
 - adversarial portable tests for tampering, symlinks, retained partials, mismatched
   compatibility identity, duplicate publication, and invocation inconsistency.
 
-The adapter has 11 focused passing tests. The complete active portable suite passes
-with 1,627 tests and 36 expected platform-dependent skips.
+The adapter has 15 focused passing tests. The portable journal verifier adds seven
+focused tests covering valid transport, gaps, unknown files, symlinks, changed
+records, and outcome-digest substitution. The portable workload-completion verifier
+adds six cases covering complete semantic reproduction, transported modes, changed
+members, symlinks, unindexed files, and plan/outcome substitution. Full-suite counts
+are recorded by CI and must not be inferred from these focused runs.
 
 Still required before this closes the production integration gate:
 
-1. materialize a real seven-channel compatibility manifest from a frozen bundle
-   plan without placeholder qualifications;
-2. add portable semantic verification of journal and workload-completion packages,
-   not only complete-byte preservation;
-3. run clean, tampered, interrupted, and repeated adapter cases on White Lion;
-4. invoke the durable independent verifier after harvest; and
-5. connect recovery inspection to the operator wrapper before mutation.
+1. complete and retain real qualification evidence for all fixed channels, then run
+   the implemented fail-closed compatibility materializer against the frozen plan;
+2. run clean, tampered, interrupted, and repeated adapter cases on White Lion;
+3. invoke the durable independent verifier after harvest; and
+4. connect recovery inspection to the operator wrapper before mutation.
 
 The implementation is in `src/ambit/pilot_generic_package.py`, the command is in
 `src/ambit/pilot_generic_package_cli.py`, and focused tests are in
 `tests/ambit/test_pilot_generic_package.py` and
-`tests/ambit/test_pilot_generic_package_cli.py`.
+`tests/ambit/test_pilot_generic_package_cli.py`. Portable journal verification is in
+`src/ambit/pilot_portable_journal.py`, with focused tests in
+`tests/ambit/test_pilot_portable_journal.py`. Portable workload-completion
+verification is in `src/ambit/pilot_portable_workload_completion.py`, with focused
+tests in `tests/ambit/test_pilot_portable_workload_completion.py`.
+Compatibility materialization is in
+`src/ambit/compatibility_manifest_materializer.py`; its tests prove that missing,
+changed, unqualified, plan-mismatched, and symlinked channel inputs cannot publish a
+manifest.

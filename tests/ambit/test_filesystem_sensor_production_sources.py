@@ -54,11 +54,31 @@ def test_build_script_publishes_fresh_provenanced_production_pair() -> None:
     assert "filesystem_collector_v01.c" in source
     assert "filesystem_runtime_v01.c" in source
     assert "filesystem_bpf_load_v01.c" in source
+    assert "filesystem_qualification_workload_v01.c" in source
+    assert "filesystem-qualification-workload-v01" in source
+    assert "calibration_cgroup_id_v01.c" in source
+    assert "ambit-filesystem-cgroup-id-v01" in source
     assert "-target bpf" in source
     assert "-Wall -Wextra -Werror -pedantic" in source
     assert "pkg-config --cflags --libs libbpf" in source
     assert "refusing to replace existing staging directory" in source
     assert "collector_sha256=" in source
+    assert "qualification_workload_sha256=" in source
+    assert "cgroup_probe_sha256=" in source
     assert "bpf_object_sha256=" in source
     assert "sudo" not in source
     assert os.access(SCRIPT, os.X_OK)
+
+
+def test_qualification_workload_uses_raw_openat_and_deterministic_profiles() -> None:
+    source = (SOURCE / "filesystem_qualification_workload_v01.c").read_text()
+
+    assert "syscall(SYS_openat" in source
+    assert "pthread_create" in source and "pthread_join" in source
+    assert "setresgid" in source and "setresuid" in source
+    assert "O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW" in source
+    assert '"concurrent-open"' in source
+    assert '"rapid-thread-churn"' in source
+    assert '"loss-sentinel"' in source
+    assert '"interrupted-inflight"' in source
+    assert "ambit.filesystem-qualification-workload/v0.1" in source

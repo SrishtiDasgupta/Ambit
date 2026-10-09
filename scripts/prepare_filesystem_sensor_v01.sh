@@ -6,6 +6,7 @@ umask 077
 script_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 project_root=$(dirname -- "$script_directory")
 source_directory="$project_root/src/ambit/sensors/filesystem"
+process_source_directory="$project_root/src/ambit/sensors/process_lifecycle"
 if [ "$#" -gt 1 ]; then
     echo "usage: prepare_filesystem_sensor_v01.sh [BUILD_LABEL]" >&2
     exit 2
@@ -47,6 +48,8 @@ trap 'rm -rf -- "$temporary_directory"' EXIT HUP INT TERM
 ln -s "$vmlinux_header" "$temporary_directory/vmlinux.h"
 bpf_object="$temporary_directory/filesystem_open_v01.bpf.o"
 collector="$temporary_directory/ambit-filesystem-collector-v01"
+qualification_workload="$temporary_directory/filesystem-qualification-workload-v01"
+cgroup_probe="$temporary_directory/ambit-filesystem-cgroup-id-v01"
 provenance="$temporary_directory/build-provenance.txt"
 
 clang -g -O2 -target bpf -D__TARGET_ARCH_x86 -Wall -Werror \
@@ -63,8 +66,18 @@ cc -std=c11 -Wall -Wextra -Werror -pedantic -I "$source_directory" \
     "$source_directory/filesystem_bpf_load_v01.c" \
     -o "$collector" $libbpf_flags
 
+cc -std=c11 -Wall -Wextra -Werror -pedantic -pthread \
+    "$source_directory/filesystem_qualification_workload_v01.c" \
+    -o "$qualification_workload"
+
+cc -std=c11 -Wall -Wextra -Werror -pedantic \
+    "$process_source_directory/calibration_cgroup_id_v01.c" \
+    -o "$cgroup_probe"
+
 file "$bpf_object" | grep -F "eBPF" >/dev/null
 file "$collector" | grep -F "ELF 64-bit" >/dev/null
+file "$qualification_workload" | grep -F "ELF 64-bit" >/dev/null
+file "$cgroup_probe" | grep -F "ELF 64-bit" >/dev/null
 
 {
     echo "schema=ambit.filesystem-sensor-build/v0.1"
@@ -81,15 +94,19 @@ file "$collector" | grep -F "ELF 64-bit" >/dev/null
     do
         echo "$source_name.sha256=$(sha256sum "$source_directory/$source_name" | cut -d ' ' -f 1)"
     done
+    echo "filesystem_qualification_workload_v01.c.sha256=$(sha256sum "$source_directory/filesystem_qualification_workload_v01.c" | cut -d ' ' -f 1)"
+    echo "calibration_cgroup_id_v01.c.sha256=$(sha256sum "$process_source_directory/calibration_cgroup_id_v01.c" | cut -d ' ' -f 1)"
     echo "bpf_object_sha256=$(sha256sum "$bpf_object" | cut -d ' ' -f 1)"
     echo "collector_sha256=$(sha256sum "$collector" | cut -d ' ' -f 1)"
+    echo "qualification_workload_sha256=$(sha256sum "$qualification_workload" | cut -d ' ' -f 1)"
+    echo "cgroup_probe_sha256=$(sha256sum "$cgroup_probe" | cut -d ' ' -f 1)"
     echo "libbpf_version=$(pkg-config --modversion libbpf)"
     echo "clang_version=$(clang --version | head -n 1)"
     echo "cc_version=$(cc --version | head -n 1)"
 } >"$provenance"
 
 rm "$temporary_directory/vmlinux.h"
-chmod 0555 "$collector"
+chmod 0555 "$collector" "$qualification_workload" "$cgroup_probe"
 chmod 0444 "$bpf_object" "$provenance"
 mv "$temporary_directory" "$staging_directory"
 trap - EXIT HUP INT TERM
