@@ -40,6 +40,12 @@ def test_abi_and_bpf_freeze_one_thread_scoped_three_stage_join() -> None:
     assert "bpf_d_path" in bpf
     assert "bpf_ringbuf_reserve" in bpf
     assert "bpf_map_delete_elem" in bpf
+    exit_handler = bpf.split(
+        'SEC("tracepoint/syscalls/sys_exit_openat")', 1
+    )[1]
+    assert exit_handler.index("matched_cgroup(cgroup_id)") < exit_handler.index(
+        "pending_misses++"
+    )
     assert "filename_filter" not in bpf
     assert "target_path" not in bpf
 

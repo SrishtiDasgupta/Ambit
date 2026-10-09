@@ -224,9 +224,12 @@ int on_sys_exit_openat(struct trace_event_raw_sys_exit *context)
     struct pending_entry_v01 *entry;
     struct pending_object_v01 *object;
     struct ambit_filesystem_open_calibration_record_v01 *output;
+    const ambit_fs_u64 cgroup_id = bpf_get_current_cgroup_id();
     const ambit_fs_u32 tid = (ambit_fs_u32)bpf_get_current_pid_tgid();
     const ambit_fs_i64 result = (ambit_fs_i64)context->ret;
 
+    if (!matched_cgroup(cgroup_id))
+        return 0;
     count = counters();
     if (count == 0)
         return 0;
