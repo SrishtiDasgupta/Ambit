@@ -8,6 +8,8 @@ import os
 import re
 import stat
 import tempfile
+import zipfile
+from io import BytesIO
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -22,6 +24,11 @@ PILOT_FILESYSTEM_CHANNEL_PLAN_SCHEMA_V01 = (
     "ambit.pilot-filesystem-channel-plan/v0.1"
 )
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_HARNESS_COMPONENTS = {
+    "abi-decoder": "src/ambit/filesystem_sensor_abi.py",
+    "capture-finalizer": "src/ambit/filesystem_sensor_capture.py",
+    "jsonl-codec": "src/ambit/storage/jsonl_filesystem_sensor_records.py",
+}
 
 
 class PilotFilesystemChannelPlanError(ValueError):
@@ -220,6 +227,7 @@ def build_pilot_filesystem_channel_plan(
     deployment: PilotHarnessDeploymentPlan,
     *,
     binding_root: Path,
+    harness_source: Path,
     collector_source: Path,
     bpf_object_source: Path,
 ) -> PilotFilesystemChannelPlan:
@@ -237,6 +245,32 @@ def build_pilot_filesystem_channel_plan(
         )
     )
     components = {item["role"]: item["sha256"] for item in implementation["components"]}
+    harness = next(
+        item for item in deployment.artifacts
+        if item.role is PilotHarnessArtifactRole.HARNESS
+    )
+    harness_payload = _stable_file(harness_source, "harness_source")
+    if hashlib.sha256(harness_payload).hexdigest() != harness.sha256:
+        raise PilotFilesystemChannelPlanError(
+            "harness source disagrees with the deployment plan"
+        )
+    try:
+        with zipfile.ZipFile(BytesIO(harness_payload)) as archive:
+            names = archive.namelist()
+            if len(names) != len(set(names)):
+                raise PilotFilesystemChannelPlanError(
+                    "harness contains duplicate archive members"
+                )
+            for role, member in _HARNESS_COMPONENTS.items():
+                payload = archive.read(member)
+                if hashlib.sha256(payload).hexdigest() != components.get(role):
+                    raise PilotFilesystemChannelPlanError(
+                        f"harness {role} disagrees with admitted implementation"
+                    )
+    except (KeyError, zipfile.BadZipFile) as exc:
+        raise PilotFilesystemChannelPlanError(
+            "harness lacks the admitted filesystem runtime"
+        ) from exc
     collector_sha256 = _sha256(collector_source, "collector_source")
     bpf_sha256 = _sha256(bpf_object_source, "bpf_object_source")
     if components.get("collector") != collector_sha256:
@@ -247,10 +281,6 @@ def build_pilot_filesystem_channel_plan(
         raise PilotFilesystemChannelPlanError(
             "BPF source disagrees with admitted implementation"
         )
-    harness = next(
-        item for item in deployment.artifacts
-        if item.role is PilotHarnessArtifactRole.HARNESS
-    )
     staging = harness.path.parent
     evidence = deployment.evidence_root / "filesystem-collector"
     return PilotFilesystemChannelPlan(

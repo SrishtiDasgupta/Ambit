@@ -46,6 +46,7 @@ def test_cli_loads_builds_and_writes_one_source_bound_plan(
             "--deployment-plan", "/run/deployment.json",
             "--deployment-plan-sha256", "a" * 64,
             "--qualification-binding", "/qualified/filesystem",
+            "--harness-source", "/build/harness.pyz",
             "--collector-source", "/build/collector",
             "--bpf-object-source", "/build/filesystem.bpf.o",
             "--output", "/run/filesystem-plan.json",
@@ -60,6 +61,7 @@ def test_cli_loads_builds_and_writes_one_source_bound_plan(
             deployment,
             {
                 "binding_root": Path("/qualified/filesystem"),
+                "harness_source": Path("/build/harness.pyz"),
                 "collector_source": Path("/build/collector"),
                 "bpf_object_source": Path("/build/filesystem.bpf.o"),
             },
@@ -90,6 +92,7 @@ def test_cli_reports_plan_rejection_without_traceback(
             "--deployment-plan", "/run/deployment.json",
             "--deployment-plan-sha256", "a" * 64,
             "--qualification-binding", "/qualified/filesystem",
+            "--harness-source", "/build/harness.pyz",
             "--collector-source", "/build/collector",
             "--bpf-object-source", "/build/filesystem.bpf.o",
             "--output", "/run/filesystem-plan.json",

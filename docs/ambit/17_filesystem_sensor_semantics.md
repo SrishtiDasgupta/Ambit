@@ -195,6 +195,14 @@ Every path records whether its byte buffer was truncated. Relative paths are nev
 silently converted to absolute paths. Descriptor-only observations do not invent a
 `/proc/<pid>/fd` path.
 
+`bpf_d_path()` can also return kernel renderings for pseudo objects, such as Linux
+namespace handles `mnt:[4026532316]` and `user:[4026532313]`. These strings do not
+begin with `/` and are not filesystem-relative names. The raw ABI retains them as
+kernel evidence, while the semantic operation uses the exact userspace input path
+and its honest `user-absolute` or `user-relative` classification. It never labels a
+non-absolute kernel rendering as `kernel-absolute`. Run `012` supplied the two
+regression cases above during a real Apptainer startup.
+
 ### Kernel object identity
 
 When available, v0.1 binds:
@@ -785,6 +793,7 @@ existing pilot deployment plan SHA-256
 qualified six-file filesystem package
                  |
 actual collector + BPF bytes
+prepared harness zipapp and its filesystem runtime members
                  |
                  v
 pilot-filesystem-channel-plan.json
@@ -797,6 +806,10 @@ pilot-filesystem-channel-plan.json
 ```
 
 This plan is canonical, private, atomic, write-once, and digest-addressable.
+Plan construction also opens the exact harness named by the deployment plan and
+requires its bundled ABI decoder, capture finalizer, and JSONL codec bytes to match
+the corresponding admitted implementation components. This prevents a qualified
+collector/BPF pair from being combined with an unqualified userspace projector.
 
 The release protocol now has an explicit dual-sensor form,
 `ambit.pilot-barrier/v0.2`. It is deliberately defined only for `job-release`;

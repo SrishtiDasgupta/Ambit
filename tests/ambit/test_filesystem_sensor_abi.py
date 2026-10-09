@@ -118,3 +118,48 @@ def test_long_input_retains_object_identity_when_resolved_path_is_unavailable() 
     assert event.references[0].path.truncated is True
     assert event.references[0].object_identity is not None
 
+
+@pytest.mark.parametrize(
+    ("input_path", "resolved_path", "expected_resolution", "expected_path"),
+    (
+        (
+            b"ns/mnt",
+            b"mnt:[4026532316]",
+            FilesystemPathResolution.USER_RELATIVE,
+            b"ns/mnt",
+        ),
+        (
+            b"/proc/self/ns/user",
+            b"user:[4026532313]",
+            FilesystemPathResolution.USER_ABSOLUTE,
+            b"/proc/self/ns/user",
+        ),
+    ),
+)
+def test_nonabsolute_kernel_rendering_falls_back_to_exact_userspace_path(
+    input_path: bytes,
+    resolved_path: bytes,
+    expected_resolution: FilesystemPathResolution,
+    expected_path: bytes,
+) -> None:
+    value = raw_record()
+    value = value.__class__(
+        **{
+            **value.__dict__,
+            "input_path": input_path,
+            "input_path_status": len(input_path) + 1,
+            "resolved_path": resolved_path,
+            "dpath_status": len(resolved_path) + 1,
+        }
+    )
+
+    event = project_filesystem_open_event(
+        decode_filesystem_open_record(encode_filesystem_open_record(value)),
+        "filesystem:test",
+        5,
+    )
+
+    assert event.references[0].path.resolution is expected_resolution
+    assert event.references[0].path.path == expected_path
+    assert event.references[0].object_identity is not None
+

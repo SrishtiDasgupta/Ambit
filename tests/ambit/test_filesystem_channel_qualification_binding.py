@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import zipfile
 from dataclasses import replace
 from pathlib import Path
 
@@ -38,6 +39,7 @@ from src.ambit.pilot_filesystem_channel_plan import (
     pilot_filesystem_channel_plan_sha256,
     write_pilot_filesystem_channel_plan,
 )
+from src.ambit.pilot_harness_deployment_plan import PilotHarnessArtifactRole
 from src.ambit.schemas.filesystem_sensor_qualification import (
     FilesystemQualificationDisposition,
     FilesystemQualificationResult,
@@ -53,6 +55,26 @@ from tests.ambit.test_pilot_harness_deployment_plan import plan as pilot_plan
 
 def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _deployment_with_harness(tmp_path: Path, implementation):
+    harness = tmp_path / "harness.pyz"
+    members = {
+        "src/ambit/filesystem_sensor_abi.py": implementation.abi_decoder.read_bytes(),
+        "src/ambit/filesystem_sensor_capture.py": implementation.capture_finalizer.read_bytes(),
+        "src/ambit/storage/jsonl_filesystem_sensor_records.py": implementation.jsonl_codec.read_bytes(),
+    }
+    with zipfile.ZipFile(harness, "w") as archive:
+        for name, payload in members.items():
+            archive.writestr(name, payload)
+    deployment = pilot_plan()
+    artifacts = tuple(
+        replace(item, sha256=_digest(harness))
+        if item.role is PilotHarnessArtifactRole.HARNESS
+        else item
+        for item in deployment.artifacts
+    )
+    return replace(deployment, artifacts=artifacts), harness
 
 
 def _components(root: Path):
@@ -469,10 +491,12 @@ def test_admitted_channel_builds_one_source_bound_pilot_filesystem_plan(
         validator=validator,
         destination=binding,
     )
+    deployment, harness = _deployment_with_harness(tmp_path, implementation)
 
     value = build_pilot_filesystem_channel_plan(
-        pilot_plan(),
+        deployment,
         binding_root=binding,
+        harness_source=harness,
         collector_source=implementation.collector,
         bpf_object_source=implementation.bpf_object,
     )
@@ -509,6 +533,7 @@ def test_pilot_filesystem_plan_rejects_runtime_bytes_not_used_in_qualification(
         validator=validator,
         destination=binding,
     )
+    deployment, harness = _deployment_with_harness(tmp_path, implementation)
     replacement = tmp_path / "replacement-collector"
     replacement.write_bytes(b"different collector\n")
 
@@ -517,8 +542,9 @@ def test_pilot_filesystem_plan_rejects_runtime_bytes_not_used_in_qualification(
         match="collector source disagrees",
     ):
         build_pilot_filesystem_channel_plan(
-            pilot_plan(),
+            deployment,
             binding_root=binding,
+            harness_source=harness,
             collector_source=replacement,
             bpf_object_source=implementation.bpf_object,
         )
@@ -535,10 +561,11 @@ def test_trusted_pilot_filesystem_plan_is_exactly_bound_to_deployment(
         validator=validator,
         destination=binding,
     )
-    deployment = pilot_plan()
+    deployment, harness = _deployment_with_harness(tmp_path, implementation)
     value = build_pilot_filesystem_channel_plan(
         deployment,
         binding_root=binding,
+        harness_source=harness,
         collector_source=implementation.collector,
         bpf_object_source=implementation.bpf_object,
     )
@@ -569,4 +596,51 @@ def test_trusted_pilot_filesystem_plan_rejects_unsafe_mode(tmp_path: Path) -> No
             source,
             _digest(source),
             pilot_plan(),
+        )
+
+
+def test_pilot_filesystem_plan_rejects_harness_runtime_not_used_in_qualification(
+    tmp_path: Path,
+) -> None:
+    campaign, implementation, validator = _qualified_inputs(tmp_path)
+    binding = tmp_path / "binding"
+    materialize_filesystem_channel_qualification_binding(
+        campaign_root=campaign,
+        implementation=implementation,
+        validator=validator,
+        destination=binding,
+    )
+    deployment, _ = _deployment_with_harness(tmp_path, implementation)
+    harness = tmp_path / "substituted-harness.pyz"
+    with zipfile.ZipFile(harness, "w") as archive:
+        archive.writestr(
+            "src/ambit/filesystem_sensor_abi.py",
+            b"substituted\n",
+        )
+        archive.writestr(
+            "src/ambit/filesystem_sensor_capture.py",
+            implementation.capture_finalizer.read_bytes(),
+        )
+        archive.writestr(
+            "src/ambit/storage/jsonl_filesystem_sensor_records.py",
+            implementation.jsonl_codec.read_bytes(),
+        )
+    artifacts = tuple(
+        replace(item, sha256=_digest(harness))
+        if item.role is PilotHarnessArtifactRole.HARNESS
+        else item
+        for item in deployment.artifacts
+    )
+    deployment = replace(deployment, artifacts=artifacts)
+
+    with pytest.raises(
+        PilotFilesystemChannelPlanError,
+        match="harness abi-decoder disagrees",
+    ):
+        build_pilot_filesystem_channel_plan(
+            deployment,
+            binding_root=binding,
+            harness_source=harness,
+            collector_source=implementation.collector,
+            bpf_object_source=implementation.bpf_object,
         )

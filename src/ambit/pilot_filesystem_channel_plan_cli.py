@@ -32,6 +32,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--deployment-plan", required=True, type=Path)
     parser.add_argument("--deployment-plan-sha256", required=True)
     parser.add_argument("--qualification-binding", required=True, type=Path)
+    parser.add_argument("--harness-source", required=True, type=Path)
     parser.add_argument("--collector-source", required=True, type=Path)
     parser.add_argument("--bpf-object-source", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
@@ -119,6 +120,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         plan = build_pilot_filesystem_channel_plan(
             deployment,
             binding_root=arguments.qualification_binding,
+            harness_source=arguments.harness_source,
             collector_source=arguments.collector_source,
             bpf_object_source=arguments.bpf_object_source,
         )

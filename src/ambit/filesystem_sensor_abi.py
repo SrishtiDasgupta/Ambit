@@ -253,7 +253,7 @@ def project_filesystem_open_event(
     sensor_instance_id: str,
     sequence: int,
 ) -> FilesystemOperationEvent:
-    if value.resolved_path:
+    if value.resolved_path.startswith(b"/"):
         path = FilesystemPathObservation(
             FilesystemPathResolution.KERNEL_ABSOLUTE,
             value.resolved_path,
@@ -261,6 +261,10 @@ def project_filesystem_open_event(
             value.resolved_path_truncated,
         )
     elif value.input_path:
+        # bpf_d_path() may render namespace handles and other pseudo objects as
+        # e.g. ``mnt:[4026532316]``.  Those bytes are kernel evidence retained
+        # in the raw record, but they are not an absolute filesystem pathname
+        # and must not be relabelled as one in the semantic projection.
         absolute = value.input_path.startswith(b"/")
         path = FilesystemPathObservation(
             FilesystemPathResolution.USER_ABSOLUTE if absolute

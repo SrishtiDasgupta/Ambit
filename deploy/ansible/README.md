@@ -193,6 +193,7 @@ PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3.10 \
   --deployment-plan "$deployment" \
   --deployment-plan-sha256 "$deployment_sha256" \
   --qualification-binding "$binding" \
+  --harness-source "$run_root/ansible-source/ambit-pilot-harness-v01.pyz" \
   --collector-source "$filesystem_build/ambit-filesystem-collector-v01" \
   --bpf-object-source "$filesystem_build/filesystem_open_v01.bpf.o" \
   --output "$filesystem_root/pilot-filesystem-channel-plan.json"
