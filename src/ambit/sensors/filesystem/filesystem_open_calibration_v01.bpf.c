@@ -85,7 +85,10 @@ counters(void)
 }
 
 
-static __always_inline int matched_cgroup(ambit_fs_u64 cgroup_id)
+static __always_inline int matched_target(
+    ambit_fs_u64 cgroup_id,
+    ambit_fs_u32 tgid
+)
 {
     const ambit_fs_u32 key = 0U;
     const struct ambit_filesystem_open_calibration_config_v01 *config =
@@ -95,7 +98,9 @@ static __always_inline int matched_cgroup(ambit_fs_u64 cgroup_id)
         && config->abi_version == AMBIT_FILESYSTEM_OPEN_CALIBRATION_ABI_V01
         && config->reserved == 0U
         && config->target_cgroup_id != 0U
-        && config->target_cgroup_id == cgroup_id;
+        && config->target_tgid != 0U
+        && config->target_cgroup_id == cgroup_id
+        && config->target_tgid == tgid;
 }
 
 
@@ -122,7 +127,7 @@ int on_sys_enter_openat(struct trace_event_raw_sys_enter *context)
     const ambit_fs_u32 tid = (ambit_fs_u32)pid_tgid;
     long path_status;
 
-    if (!matched_cgroup(cgroup_id))
+    if (!matched_target(cgroup_id, (ambit_fs_u32)(pid_tgid >> 32U)))
         return 0;
     count = counters();
     if (count == 0)
@@ -225,10 +230,11 @@ int on_sys_exit_openat(struct trace_event_raw_sys_exit *context)
     struct pending_object_v01 *object;
     struct ambit_filesystem_open_calibration_record_v01 *output;
     const ambit_fs_u64 cgroup_id = bpf_get_current_cgroup_id();
-    const ambit_fs_u32 tid = (ambit_fs_u32)bpf_get_current_pid_tgid();
+    const ambit_fs_u64 pid_tgid = bpf_get_current_pid_tgid();
+    const ambit_fs_u32 tid = (ambit_fs_u32)pid_tgid;
     const ambit_fs_i64 result = (ambit_fs_i64)context->ret;
 
-    if (!matched_cgroup(cgroup_id))
+    if (!matched_target(cgroup_id, (ambit_fs_u32)(pid_tgid >> 32U)))
         return 0;
     count = counters();
     if (count == 0)

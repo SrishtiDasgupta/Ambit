@@ -37,13 +37,14 @@ def test_abi_and_bpf_freeze_one_thread_scoped_three_stage_join() -> None:
     )
     assert "bpf_get_current_cgroup_id" in bpf
     assert "target_cgroup_id" in bpf
+    assert "target_tgid" in bpf
     assert "bpf_d_path" in bpf
     assert "bpf_ringbuf_reserve" in bpf
     assert "bpf_map_delete_elem" in bpf
     exit_handler = bpf.split(
         'SEC("tracepoint/syscalls/sys_exit_openat")', 1
     )[1]
-    assert exit_handler.index("matched_cgroup(cgroup_id)") < exit_handler.index(
+    assert exit_handler.index("matched_target(cgroup_id") < exit_handler.index(
         "pending_misses++"
     )
     assert "filename_filter" not in bpf
@@ -72,6 +73,11 @@ def test_runner_attaches_entry_last_and_requires_exactly_one_record() -> None:
     )
     assert source.index("entry_link = attach_tracepoint") < source.index(
         "config.target_cgroup_id = target_cgroup_id"
+    )
+    assert "pipe2(workload_gate, O_CLOEXEC)" in source
+    assert "config.target_tgid = (ambit_fs_u32)workload_pid" in source
+    assert source.index("config.target_tgid =") < source.index(
+        "write(workload_gate[1]"
     )
     assert "formula_failure" in source
     assert r'\"entries_observed\"' in source

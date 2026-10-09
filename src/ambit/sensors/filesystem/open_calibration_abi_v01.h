@@ -15,6 +15,7 @@ typedef signed long long ambit_fs_i64;
 
 struct ambit_filesystem_open_calibration_config_v01 {
     ambit_fs_u64 target_cgroup_id;
+    ambit_fs_u32 target_tgid;
     ambit_fs_u32 abi_version;
     ambit_fs_u32 reserved;
 };

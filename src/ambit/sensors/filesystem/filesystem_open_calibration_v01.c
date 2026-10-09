@@ -277,6 +277,7 @@ int main(int argc, char **argv)
     int status = 1;
     int poll_count;
     int consumed;
+    int workload_gate[2] = {-1, -1};
     pid_t child = -1;
     pid_t workload_pid = -1;
     ambit_fs_u64 target_cgroup_id = 0U;
@@ -354,9 +355,8 @@ int main(int argc, char **argv)
         fputs("cannot attach syscall-entry hook\n", stderr);
         goto cleanup;
     }
-    config.target_cgroup_id = target_cgroup_id;
-    if (bpf_map_update_elem(config_fd, &zero, &config, BPF_ANY) != 0) {
-        fputs("cannot arm filesystem-open capture\n", stderr);
+    if (pipe2(workload_gate, O_CLOEXEC) != 0) {
+        fputs("cannot create calibration workload gate\n", stderr);
         goto cleanup;
     }
     child = fork();
@@ -365,6 +365,16 @@ int main(int argc, char **argv)
         goto cleanup;
     }
     if (child == 0) {
+        char release_byte;
+        ssize_t release_status;
+
+        close(workload_gate[1]);
+        do {
+            release_status = read(workload_gate[0], &release_byte, 1U);
+        } while (release_status < 0 && errno == EINTR);
+        close(workload_gate[0]);
+        if (release_status != 1)
+            _exit(126);
         workload_argv[0] = argv[2];
         workload_argv[1] = argv[3];
         workload_argv[2] = NULL;
@@ -372,6 +382,20 @@ int main(int argc, char **argv)
         _exit(127);
     }
     workload_pid = child;
+    close(workload_gate[0]);
+    workload_gate[0] = -1;
+    config.target_tgid = (ambit_fs_u32)workload_pid;
+    config.target_cgroup_id = target_cgroup_id;
+    if (bpf_map_update_elem(config_fd, &zero, &config, BPF_ANY) != 0) {
+        fputs("cannot arm filesystem-open capture\n", stderr);
+        goto cleanup;
+    }
+    if (write(workload_gate[1], "R", 1U) != 1) {
+        fputs("cannot release calibration workload\n", stderr);
+        goto cleanup;
+    }
+    close(workload_gate[1]);
+    workload_gate[1] = -1;
     if (waitpid(child, &child_status, 0) != child) {
         fputs("cannot wait for calibration workload\n", stderr);
         goto cleanup;
@@ -431,6 +455,10 @@ int main(int argc, char **argv)
     status = 0;
 
 cleanup:
+    if (workload_gate[0] >= 0)
+        close(workload_gate[0]);
+    if (workload_gate[1] >= 0)
+        close(workload_gate[1]);
     if (child > 0) {
         kill(child, SIGKILL);
         waitpid(child, NULL, 0);
