@@ -757,8 +757,15 @@ Implementation:
 - [`filesystem_channel_bundle_adapter.py`](../../src/ambit/filesystem_channel_bundle_adapter.py)
 - [`filesystem_channel_qualification_binding_v01.yml`](../../deploy/ansible/filesystem_channel_qualification_binding_v01.yml)
 
-This adapter is portably verified but has not yet been replayed on White Lion. It is
-the admission boundary for the already platform-qualified channel, not evidence that
-the full seven-channel bundle or pilot integration has passed.
+The adapter was replayed on `white-lion-node3` as
+`filesystem-channel-binding-20261009-003`. It admitted qualification run
+`filesystem-sensor-qualification-20261009-004`, emitted source-evidence digest
+`ce54ca33ad2970717590b50afa2534b4ad8b62695de1dc1761688acda021a580`,
+and sealed the six-file package under `SHA256SUMS` digest
+`ccd7dd404cefc824f1113dc8ad5760d656507b50b8dacb443f2c3fe0a291e4eb`.
+All five package members independently verified and the package was copied and
+reverified locally. This proves the admission boundary for the platform-qualified
+channel; it does not claim that the full seven-channel bundle or pilot lifecycle has
+passed.
 
 [Back to documentation index](README.md)

@@ -158,10 +158,17 @@ binds the outer campaign seal, canonical outcome, and all 29 per-cell seals. The
 adapter produces one `filesystem` `SensorChannelPlan` and one
 `ChannelMaterializationSource` for the existing compatibility materializer. This
 does not claim a complete bundle: the seven-channel materializer still fails closed
-until network-service and credential-context implementations exist. The next
-external checkpoint is to replay this binding against preserved run `004` and the
-qualified build on White Lion, then integrate the resulting channel plan and runtime
-lifecycle into the pilot.
+until network-service and credential-context implementations exist.
+
+White Lion binding run `filesystem-channel-binding-20261009-003` completed this
+admission checkpoint against preserved campaign `004` and the exact qualified
+build. Its source-evidence descriptor digest is
+`ce54ca33ad2970717590b50afa2534b4ad8b62695de1dc1761688acda021a580`;
+the six-file package manifest digest is
+`ccd7dd404cefc824f1113dc8ad5760d656507b50b8dacb443f2c3fe0a291e4eb`.
+The package verified on White Lion and after local preservation. The next distinct
+gate is pilot lifecycle integration: stage the exact admitted artifacts, start both
+required event streams before release, and seal both terminal outcomes.
 
 ## Latest identity-pilot checkpoint
 
