@@ -60,6 +60,7 @@ CLAUDE.md
 # ---------------------------------------------------------------------------
 *.md
 !README.md
+!AGENTS.md
 !agentic_hpc_security_plan.md
 !docs/**/*.md
 !notes/**/*.md

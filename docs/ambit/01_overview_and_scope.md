@@ -6,10 +6,10 @@
 
 AMBIT is a measurement system for answering a narrow question:
 
-> What authority does an adaptive controller actually exercise while carrying out an
-> HPC task, across the scheduler-created job graph, and how does that exercised
-> authority compare with the task's declared requirements and suitable non-agent
-> baselines?
+> How does the authority exercised by an agent-controlled HPC workflow differ from
+> that exercised by deterministic controllers under the same state-aware task
+> contract, and can production runtime profiles bound any excess across the complete
+> job graph without reducing workflow utility?
 
 The system connects observations across controllers, Slurm jobs, compute nodes,
 containers, processes, and resources. It preserves the evidence supporting each
@@ -146,9 +146,10 @@ not frozen. Their current status is tracked in the
 
 ## Current vertical slice
 
-AMBIT now has a complete deterministic v0.1 White Lion vertical slice and a locally
-complete v0.2 extension. The extension adds qualification of one exact Apptainer
-invocation before allowing the worker to run:
+AMBIT has a platform-qualified deterministic White Lion pilot spine for a deliberately
+narrow topology. It is not yet a complete experiment-ready sensor bundle. The v0.2
+pilot adds qualification of one exact Apptainer invocation before allowing the
+worker to run:
 
 ```text
 frozen task, input, SIF, and command
@@ -177,12 +178,14 @@ configuration, durable collection, Slurm job-root targeting, explicit-step ident
 the deterministic Apptainer task, and v0.1 end-to-end evidence preservation. The
 static witness and its contained rendezvous have also run successfully on White Lion.
 The v0.2 preparation, lifecycle, outcome, and Ansible checks are implemented and the
-first complete White Lion v0.2 lifecycle passed in run `010`, job `14139`. The next
-boundary is deriving the narrow invocation and worker graph relationships supported
-by that evidence. Agent treatments and authority-contract evaluation remain later
-work.
+first complete White Lion v0.2 lifecycle passed in run `010`, job `14139`. Its narrow
+invocation-to-worker projection was reproduced byte-identically from sealed evidence.
+The next boundary is integrating process, Slurm, Apptainer, and filesystem evidence
+through one bundle and a versioned resource/operation graph. Agent treatments and
+authority-contract evaluation remain later work.
 
 Read [the process sensor design](05_process_lifecycle_sensor.md) for the verified
 details, [the witness-qualified lifecycle](15_witness_qualified_apptainer_lifecycle.md)
 for the current end-to-end boundary, and
-[status and roadmap](08_status_and_roadmap.md) for what comes next.
+[production readiness](18_production_readiness.md) for what must pass before new
+sensor or experiment work begins.

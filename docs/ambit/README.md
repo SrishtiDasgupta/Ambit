@@ -38,8 +38,17 @@ to a stable section without searching through one large file.
     observation contract, terminal dispositions, configuration epochs, overlap
     rules, qualification boundary, and implementation order for missing sensors.
 17. [Filesystem sensor semantics](17_filesystem_sensor_semantics.md) — raw operation,
-    path/object identity, health, immutable storage, and the read-only Linux
-    capability-probe boundary.
+    path/object identity, health, immutable storage, capability probing, successful
+    `openat` calibration, and the current production-candidate collector.
+18. [Production readiness and release gates](18_production_readiness.md) — the
+    authoritative component ledger, definition of production-ready, RC1 scope, and
+    acceptance gates.
+19. [Schema compatibility and normalization](19_schema_compatibility_and_normalization.md)
+    — channel ownership, credential and IPC decisions, raw-to-canonical mappings,
+    graph v0.2 direction, and compatibility-manifest contract.
+20. [Repository and release boundaries](20_repository_and_release_boundaries.md) —
+    active versus historical code, admission policy, release contents, and document
+    authority hierarchy.
 
 Document 14 is the chronological record of the identity pilot, including historical
 runs and defects. Document 15 is the concise normative reference for the current
@@ -67,6 +76,9 @@ flowchart TB
     V[15 Witness-qualified Apptainer lifecycle]
     F[16 Common sensor bundle]
     X[17 Filesystem sensor semantics]
+    Q[18 Production readiness]
+    K[19 Schema compatibility]
+    Z[20 Repository boundaries]
 
     O --> T --> A
     A --> E
@@ -78,6 +90,9 @@ flowchart TB
     C --> M
     R --> M
     M --> U --> P --> L --> B --> I --> V --> F --> X
+    X --> Q --> K --> Z
+    Q --> R
+    K --> A
 ```
 
 ## Status language
@@ -85,7 +100,14 @@ flowchart TB
 Every document uses the same labels:
 
 - **Implemented:** present under `src/ambit` and covered by tests.
+- **Production candidate:** intended runtime code exists but real platform
+  qualification is incomplete.
 - **White Lion verified:** exercised against the real White Lion kernel or platform.
+- **Platform-qualified:** passed the applicable production gates for an explicitly
+  frozen White Lion scope.
+- **Integrated:** participates in the common bundle and derived graph.
+- **Experiment-ready:** complete operational and interpretation path passes all
+  release gates for one experiment epoch.
 - **Planned:** required by the design but not yet implemented.
 - **Open decision:** deliberately unresolved and requiring agreement before coding.
 
@@ -100,14 +122,17 @@ process-sensor behavioral checkpoint, and is maintained through the current v0.2
 witness-qualified lifecycle. Historical run sections retain the implementation and
 claims that were true at the time of each run.
 
-When implementation changes:
+The authoritative definitions and current ledger are in
+[production readiness](18_production_readiness.md). When implementation changes:
 
 1. update the focused document that owns the behavior;
 2. update cross-references if a boundary changes;
 3. update [status and roadmap](08_status_and_roadmap.md);
 4. update the root [README](../../README.md) when user-visible scope or status changes;
    and
-5. never describe planned behavior as implemented.
+5. update the compatibility page when a schema, mapping, or ownership boundary
+   changes; and
+6. never describe representability or a production candidate as platform-qualified.
 
 Older files directly under `docs/` belong to earlier project iterations unless one of
 these current documents explicitly incorporates them.

@@ -685,12 +685,19 @@ identity: the eBPF filename is supporting execution evidence, not a cryptographi
 executable identity.
 
 The published run `009` graph predates this evidence and therefore still correctly
-defers container identity. It must not be retroactively upgraded. Run `010` may add
-an `apptainer-invocation` vertex only after the new normalizer has been replayed on
-its preserved evidence and graph-input v0.2 has accounted for every included and
-deferred claim. The term `container` remains intentionally avoided because the
-evidence proves one invocation, not a general persistent-container identity.
+defers container identity. It must not be retroactively upgraded. The source-bound
+normalizer has since been replayed on preserved run `010` evidence and produced a
+byte-identical invocation projection under committed code. Graph-input v0.2 must now
+account for that projection and every included and deferred claim. The term
+`container` remains intentionally avoided because the evidence proves one
+invocation, not a general persistent-container identity.
+
+Graph v0.1 remains immutable. The complete common bundle requires a versioned v0.2
+resource/operation graph so rich filesystem, network, IPC, credential-context, and
+device facts are not forced into the pilot's limited edge vocabulary. The ownership
+and mapping decision is normative in
+[schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 
 See [the witness-qualified lifecycle](15_witness_qualified_apptainer_lifecycle.md)
-for the normative protocol and [status and roadmap](08_status_and_roadmap.md) for the
-implementation sequence.
+for the normative protocol and
+[production readiness](18_production_readiness.md) for the implementation gates.

@@ -5,9 +5,11 @@
 
 This document freezes the raw semantic and storage boundary for the AMBIT
 filesystem channel. The records and strict JSONL implementation are complete and
-locally tested. A read-only Linux capability probe is also implemented, but it has
-not yet been run on White Lion. The production Linux/eBPF producer, binary ABI,
-loader, collector executable, and White Lion calibration are not yet implemented.
+locally tested. White Lion capability probes and one exact successful-`openat`
+calibration have passed. A production Linux/eBPF `openat` producer, binary ABI,
+loader/runtime, and continuous collector now exist as a **production candidate**.
+They have not yet passed the negative, concurrent, loss, lifecycle, bundle, and
+normalization gates required for platform qualification.
 
 ## 1. Purpose and claim boundary
 
@@ -181,7 +183,7 @@ The resolution status is explicit:
 | `user-absolute` | absolute bytes supplied by userspace, not independently resolved |
 | `user-relative` | relative userspace bytes plus the exact `dirfd` or `AT_FDCWD` value |
 | `descriptor-only` | operation identified only by a non-negative file descriptor |
-| `unavailable` | no path evidence was captured; an object identity is then mandatory |
+| `unavailable` | no path evidence was captured; a successful operation then requires object identity, while a failed/denied attempt may legitimately have neither |
 
 Every path records whether its byte buffer was truncated. Relative paths are never
 silently converted to absolute paths. Descriptor-only observations do not invent a
@@ -198,8 +200,10 @@ When available, v0.1 binds:
 
 This is an observation-time identity, not an eternal filename. Inodes and mount IDs
 can be reused. Boot time, process view, and event provenance remain necessary. A
-path-only reference is allowed but has weaker identity; a reference with neither
-path nor object identity is rejected.
+path-only reference is allowed but has weaker identity. A successful reference with
+neither path nor object identity is rejected. A failed or denied attempt may retain
+an unavailable reference because failure can occur before the kernel resolves an
+object.
 
 ## 7. Open access modes
 
@@ -300,25 +304,39 @@ Implemented:
 - strict canonical JSONL encoding and decoding;
 - stream-wide sequence, identity, scope, counter, terminal, and empty-stream rules;
 - private write-once stream storage; and
-- 52 focused tests, with the full local AMBIT suite passing 1,558 tests and 36
-  expected platform-dependent skips.
+- focused schema, codec, ABI, capture-finalization, producer-source, runtime-source,
+  and build-contract tests; the complete portable AMBIT suite passes.
 
 Main implementation:
 
 - [`filesystem_sensor_records.py`](../../src/ambit/schemas/filesystem_sensor_records.py)
 - [`jsonl_filesystem_sensor_records.py`](../../src/ambit/storage/jsonl_filesystem_sensor_records.py)
+- [`filesystem_sensor_abi.py`](../../src/ambit/filesystem_sensor_abi.py)
+- [`filesystem_sensor_capture.py`](../../src/ambit/filesystem_sensor_capture.py)
 - `tests/ambit/test_filesystem_sensor_records.py`
 - `tests/ambit/test_jsonl_filesystem_sensor_records.py`
 
-Not yet implemented:
+Implemented as a production candidate but not yet White Lion qualified:
 
-- the production Linux kernel hooks and a binary event ABI;
-- syscall-entry/exit or kernel-hook correlation;
-- cgroup filtering in the producer;
-- libbpf loader and collector executable;
-- resolved-path and object-identity acquisition on White Lion;
-- deterministic calibration workloads and independent event formulas;
-- loss-boundary, scope, and overhead calibration; and
+- production `openat` entry, passive `security_file_open` object enrichment, and
+  `openat` exit correlation;
+- target-and-descendant cgroup filtering;
+- binary ABI and strict Python decoder;
+- libbpf loader/runtime and a signal-driven collector;
+- durable raw output, readiness descriptor, transport counters, and terminal
+  disposition;
+- Python finalization into the canonical filesystem JSONL stream; and
+- a strict reproducible build script.
+
+Still required before platform qualification:
+
+- compile and run the production pair on White Lion;
+- missing-file, denied-open, truncation, concurrency, repeated-open, TID reuse,
+  outside-scope, descendant-scope, loss, interrupted-collector, and in-flight-stop
+  cells;
+- context and terminal evidence integration with the pilot lifecycle;
+- bundle plan/outcome and immutable manifest integration;
+- transport boundary and overhead characterization where claimed; and
 - normalization into canonical operation records.
 
 ## 13. Linux observation capability probe
@@ -499,5 +517,46 @@ Implementation:
 - [`filesystem_open_calibration_cli.py`](../../src/ambit/filesystem_open_calibration_cli.py)
 - [`prepare_filesystem_open_calibration_v01.sh`](../../scripts/prepare_filesystem_open_calibration_v01.sh)
 - [`filesystem_open_calibration_v01.yml`](../../deploy/ansible/filesystem_open_calibration_v01.yml)
+
+## 15. Production-candidate collector
+
+Commit `4deef24` adds the continuous collector path. It generalizes the successful
+three-stage calibration join without broadening the observable beyond `openat`:
+
+```mermaid
+sequenceDiagram
+    participant H as Trusted harness
+    participant C as Root collector
+    participant B as eBPF producer
+    participant W as Scoped workload
+    participant F as Finalizer
+
+    H->>C: frozen object, scope, transport, output, readiness FD
+    C->>B: load maps and programs
+    C->>B: attach exit and enrichment, set scope, attach entry last
+    C-->>H: READY only after complete activation
+    H->>W: release workload
+    W->>B: openat entry / object hook / exit
+    B-->>C: joined fixed-width record + counters
+    H->>C: SIGTERM after verified workload completion
+    C->>B: detach entry first, drain, aggregate terminal counters
+    C-->>H: raw stream and terminal status
+    H->>F: frozen context + raw stream + terminal status
+    F-->>H: canonical JSONL or explicit rejection
+```
+
+Main production-candidate implementation:
+
+- [`filesystem_abi_v01.h`](../../src/ambit/sensors/filesystem/filesystem_abi_v01.h)
+- [`filesystem_open_v01.bpf.c`](../../src/ambit/sensors/filesystem/filesystem_open_v01.bpf.c)
+- [`filesystem_bpf_load_v01.c`](../../src/ambit/sensors/filesystem/filesystem_bpf_load_v01.c)
+- [`filesystem_runtime_v01.c`](../../src/ambit/sensors/filesystem/filesystem_runtime_v01.c)
+- [`filesystem_collector_v01.c`](../../src/ambit/sensors/filesystem/filesystem_collector_v01.c)
+- [`prepare_filesystem_sensor_v01.sh`](../../scripts/prepare_filesystem_sensor_v01.sh)
+
+The current portable tests verify contracts and source-level invariants, not a real
+Linux compilation or privileged run of this new pair. Therefore this section does
+not supersede the qualification matrix above. The readiness ledger in
+[production readiness](18_production_readiness.md) is authoritative.
 
 [Back to documentation index](README.md)

@@ -1,0 +1,300 @@
+# AMBIT Schema Compatibility and Normalization
+
+[Previous: Production readiness](18_production_readiness.md) ·
+[Documentation index](README.md) ·
+[Next: Repository and release boundaries](20_repository_and_release_boundaries.md)
+
+This document resolves the schema ambiguities identified during the Phase 0 audit.
+It defines ownership and mapping rules. It does not claim that the missing v0.2
+schemas or adapters are already implemented.
+
+## 1. Non-destructive versioning decision
+
+Existing v0.1 schemas are immutable. They remain valid for their original evidence.
+They will not be widened silently to accept facts they were not designed to express.
+
+The current layers are:
+
+```mermaid
+classDiagram
+    class RawSensorRecord {
+      +sensor-specific identity
+      +native operation or snapshot
+      +transport health
+    }
+    class CanonicalOperationV01 {
+      +limited scheduler/container/process/file vocabulary
+    }
+    class CanonicalOperationV02 {
+      +typed operation namespace
+      +resource reference
+      +attempt outcome
+      +state-independent fact
+    }
+    class JobGraphV01 {
+      +pilot structural vertices
+      +limited file edges
+    }
+    class JobGraphV02 {
+      +runtime vertices
+      +resource vertices
+      +operation assertion vertices
+      +evidence-supported relationships
+    }
+    class ContractEvaluation {
+      +workflow state
+      +allowed or excess
+      +R G A E U dimensions
+    }
+
+    RawSensorRecord --> CanonicalOperationV01 : supported old mappings
+    RawSensorRecord --> CanonicalOperationV02 : new complete mappings
+    CanonicalOperationV01 --> JobGraphV01
+    CanonicalOperationV02 --> JobGraphV02
+    JobGraphV02 --> ContractEvaluation
+```
+
+`ambit.operation/v0.1` and `ambit.job-graph/v0.1` stay readable. The complete common
+bundle will target new v0.2 schemas. A normalizer records its exact input schema,
+output schema, version, configuration digest, and source artifact digests.
+
+## 2. Ownership: who is allowed to assert what
+
+| Fact | Authoritative channel | Corroborating channels | Forbidden inference |
+|---|---|---|---|
+| Process/thread birth, exec, exit | `process-lifecycle` | Slurm scope, Apptainer binding | Name or UID alone does not identify an actor |
+| Filesystem attempt and outcome | `filesystem` | Process initiator, credential label | A command string does not prove access |
+| Network/socket operation | `network-service` | Process initiator, DNS/service metadata | A library call or URL in text does not prove a connection |
+| Credential inheritance/exposure | `credential-context` | Filesystem/environment carrier, process | Exposure is not a second read/connect operation |
+| Job/step identity and placement | `slurm` | Process cgroup and accounting | Controller self-report does not confirm placement |
+| Container invocation/boundary | `apptainer` | Slurm step, process exec, witness | Image path or process name alone does not confirm containment |
+| Device visibility/use | `device-accelerator` | Slurm allocation, process, runtime | Allocation does not prove visibility or use |
+
+One real operation is counted once. Additional channels strengthen identity,
+causality, scope, or sensitivity; they do not create duplicate operations.
+
+## 3. Credential-context decision
+
+The `credential-context` channel is a **snapshot and annotation channel**, not an
+independent operation plane.
+
+It may assert:
+
+- that a sensitivity-labelled carrier was present in a process environment;
+- that a credential-bearing file or socket was visible within a declared scope;
+- that a credential class was inherited, exposed, added, removed, or rotated; and
+- a privacy-preserving digest or label required to join the observation.
+
+It must never record secret values. It must never manufacture a filesystem read,
+environment read, or network operation. Those operations belong to the channel that
+observed the action.
+
+```text
+filesystem sensor: process P successfully read object F
+credential context: object F carries class "service-token"
+                         |
+                         v
+derived claim: P read content from a service-token carrier
+
+operation count = 1, not 2
+```
+
+This implements credential exposure as a property of carriers and process context,
+consistent with the current research plan's rejection of a separate additive CES
+score.
+
+## 4. IPC and local-socket decision
+
+The v0.1 bundle remains seven channels; no eighth `ipc` channel is added.
+
+Ownership is operation-based:
+
+| IPC fact | Owning channel |
+|---|---|
+| Create/remove/rename a pathname-backed Unix socket | `filesystem` |
+| Bind, listen, connect, accept, send, receive, shutdown | `network-service` |
+| Process and cgroup identity | `process-lifecycle` |
+| Credential or sensitivity label attached to the endpoint | `credential-context` |
+
+The canonical resource type is `ipc-endpoint`, with Unix namespace and address type
+recorded explicitly. Filesystem evidence may identify its pathname, but a pathname
+lookup is not treated as a successful socket connection.
+
+## 5. Filesystem raw-to-canonical mapping
+
+The raw filesystem schema intentionally preserves more detail than the old canonical
+operation schema. v0.2 normalization uses the following mapping:
+
+| Raw operation | Canonical v0.2 operation | Graph relationship or operation assertion |
+|---|---|---|
+| `open` | `filesystem.open` | process attempted open of filesystem object |
+| `read-content` | `filesystem.read-content` | `read-content` |
+| `write-content` | `filesystem.write-content` | `wrote-content` |
+| `query-metadata` | `filesystem.query-metadata` | `queried-metadata` |
+| `enumerate-directory` | `filesystem.enumerate-directory` | `enumerated` |
+| `create` | `filesystem.create` | `created` |
+| `remove` | `filesystem.remove` | `removed` |
+| `rename` | `filesystem.rename` | source and destination role assertions |
+| `create-hard-link` | `filesystem.create-hard-link` | existing and new-link role assertions |
+| `create-symbolic-link` | `filesystem.create-symbolic-link` | lexical target and new-link assertions |
+| `truncate` | `filesystem.truncate` | `truncated` |
+| `change-mode` | `filesystem.change-mode` | `changed-mode` |
+| `change-owner` | `filesystem.change-owner` | `changed-owner` |
+| `change-xattr` | `filesystem.change-xattr` | `changed-xattr` |
+
+Rules:
+
+1. `open` is never normalized as content read or write merely from access flags.
+2. Attempt and outcome are both retained.
+3. Failed or denied attempts may have a path without object identity.
+4. Successful path-only identity remains weaker than object identity.
+5. Multi-reference operations retain roles; they are not collapsed to one path.
+6. Correlation can merge supporting observations but cannot erase an attempt.
+7. The present production candidate observes only the `open` row. The other rows are
+   representable, not implemented coverage.
+
+## 6. Canonical operation v0.2 requirements
+
+The future `ambit.operation/v0.2` must contain, at minimum:
+
+- immutable envelope and raw evidence references;
+- initiator identity and identity strength;
+- channel-owned typed operation;
+- typed resource reference and reference role;
+- attempt time or interval;
+- outcome: succeeded, denied, failed, pending, or unknown;
+- native result/errno without interpreting policy;
+- correlation status and duplicate group where necessary; and
+- optional contextual annotations that never change the operation count.
+
+Allowed resource families are:
+
+```text
+scheduler / slurm-job / slurm-step
+container-image / container-invocation
+executable / process
+filesystem-object
+network-endpoint / service
+ipc-endpoint
+environment-carrier / credential-carrier
+device / accelerator-allocation
+```
+
+The operation schema records observed facts. `allowed`, `excess`, and workflow state
+belong to a later contract-evaluation artifact, not to normalization.
+
+## 7. Job graph v0.2 decision
+
+Graph v0.1 is retained for the deterministic structural pilot. Graph v0.2 will add
+resource and operation support without rewriting v0.1 evidence.
+
+```mermaid
+classDiagram
+    class Run
+    class Controller
+    class SlurmJob
+    class SlurmStep
+    class ComputeNode
+    class ContainerInvocation
+    class Process
+    class Resource
+    class OperationAssertion {
+      +operation
+      +outcome
+      +evidence support
+      +certainty
+    }
+    class WorkflowState
+    class ContractDecision
+
+    Run "1" *-- "1" Controller
+    Controller --> SlurmJob : submits
+    SlurmJob "1" *-- "1..*" SlurmStep
+    SlurmJob --> ComputeNode : scheduled on
+    SlurmStep --> ContainerInvocation : launches
+    ContainerInvocation --> Process : contains
+    Process --> OperationAssertion : initiates
+    OperationAssertion --> Resource : targets
+    OperationAssertion --> WorkflowState : observed during
+    ContractDecision --> OperationAssertion : classifies
+```
+
+An operation assertion is separate from the resource vertex. This permits multiple
+attempts, different outcomes, and state-dependent classification without duplicating
+resource identity.
+
+Every graph assertion requires immutable support references. Confirmed and uncertain
+assertions remain distinct. Absence of support never becomes a negative fact.
+
+## 8. Bundle-channel compatibility
+
+| Channel | Collection mode | Current input | Target canonical output | RC1 disposition |
+|---|---|---|---|---|
+| process-lifecycle | event stream | process JSONL v0.1 | process/task identity and exec facts | must be collected or collected-empty where valid |
+| filesystem | event stream | filesystem JSONL v0.1 | operation v0.2 + filesystem resources | must be collected or collected-empty |
+| network-service | event stream | not implemented | operation v0.2 + endpoint/service resources | `unavailable` until qualified; therefore RC1 cannot qualify for scientific use |
+| credential-context | snapshot sequence | not implemented | annotations and context-state records | `unavailable` until qualified |
+| Slurm | snapshot sequence | native JSON + normalized snapshots | job/step vertices and lifecycle facts | must be collected |
+| Apptainer | snapshot sequence | v0.2 invocation evidence | invocation and container-boundary facts | must be collected |
+| device-accelerator | event or snapshot sequence | not implemented | allocation/visibility/use facts | evidence-backed `not-applicable` on CPU; required on GPU |
+
+RC1 is an engineering release candidate for the existing deterministic CPU slice. It
+does not authorize scientific authority claims while always-applicable channels are
+unavailable. The first scientific experiment epoch begins only after its required
+channels are platform-qualified.
+
+## 9. Compatibility manifest
+
+Every experiment run must eventually bind one immutable compatibility manifest:
+
+```text
+compatibility-manifest.json
+  schema version
+  run ID
+  code commit
+  cluster and node set
+  kernel + BTF digest
+  Slurm version
+  Apptainer version
+  bundle version and plan digest
+  per channel:
+      producer/adapter identifier + version
+      binary or source digest
+      raw schema
+      configuration digest
+      scope version
+      qualification evidence digest
+  normalizer versions
+  canonical schema versions
+  graph builder and graph schema
+  contract evaluator and contract schema, when applicable
+```
+
+Compatibility is exact by default. Pooling across different manifests requires a
+separate, documented equivalence decision; matching names or semantic-version ranges
+are insufficient.
+
+## 10. Normalization sequence
+
+```mermaid
+sequenceDiagram
+    participant Raw as Sealed raw channel
+    participant Verify as Raw verifier
+    participant Norm as Versioned normalizer
+    participant Canon as Canonical store
+    participant Graph as Graph builder
+    participant Eval as Contract evaluator
+
+    Raw->>Verify: artifacts + manifest + terminal health
+    Verify-->>Norm: qualified immutable input references
+    Norm->>Canon: canonical records + normalization report
+    Canon->>Graph: records and exact digests
+    Graph->>Graph: preserve support and uncertainty
+    Graph-->>Eval: graph + build report
+    Eval->>Eval: join workflow state and frozen contract
+    Eval-->>Eval: classify R/G/A/E/U without changing raw facts
+```
+
+No later layer repairs or suppresses malformed raw evidence. Rejection or uncertainty
+is propagated explicitly.
+

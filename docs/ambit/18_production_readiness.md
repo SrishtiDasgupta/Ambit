@@ -1,0 +1,206 @@
+# AMBIT Production Readiness and Release Gates
+
+[Previous: Filesystem sensor semantics](17_filesystem_sensor_semantics.md) ·
+[Documentation index](README.md) ·
+[Next: Schema compatibility and normalization](19_schema_compatibility_and_normalization.md)
+
+This document is the single readiness authority for the active AMBIT implementation.
+It distinguishes code existence, platform qualification, integration, and experimental
+readiness. Detailed historical evidence remains in the sensor and pilot documents;
+this page records the current conclusion.
+
+## 1. Meaning of production-ready
+
+In this project, *production-ready* means ready to collect defensible research data
+within an explicitly frozen platform and topology. It does not mean a general-purpose
+site service or support for every Linux, Slurm, or container configuration.
+
+A component is production-ready for a declared scope only after all ten gates pass:
+
+| Gate | Required evidence |
+|---|---|
+| G1 Semantics | Versioned observable, non-observables, identity rules, and failure meanings |
+| G2 Implementation | Complete producer/adapter, strict decoder, storage, and terminal result |
+| G3 Portable verification | Unit, adversarial, canonicalization, and malformed-input tests |
+| G4 Linux build | Reproducible strict compilation on the target Linux toolchain |
+| G5 Platform qualification | Positive, negative, scope, concurrency, and loss cells on the real platform |
+| G6 Lifecycle | Readiness, bounded stop, drain, cancellation, timeout, crash, and partial-evidence handling |
+| G7 Evidence | Private immutable artifacts, hashes, manifests, provenance, and explicit zero/failure outcomes |
+| G8 Bundle integration | Frozen channel plan, terminal channel outcome, and bundle qualification |
+| G9 Interpretation | Versioned normalization into canonical operations and supported graph assertions |
+| G10 Operations | Reproducible runbook, compatibility manifest, cleanup, and recovery procedure |
+
+Passing G1–G3 means **implemented**, not production-ready. Passing G1–G7 means
+**platform-qualified**. A component becomes **experiment-ready** only after G8–G10.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Represented
+    Represented --> Implemented: G1-G3 pass
+    Implemented --> PlatformQualified: G4-G7 pass
+    PlatformQualified --> Integrated: G8-G9 pass
+    Integrated --> ExperimentReady: G10 passes
+    Represented --> Rejected: semantics conflict
+    Implemented --> Rejected: build or calibration failure
+    PlatformQualified --> Quarantined: loss or lifecycle failure
+    Integrated --> Quarantined: incompatible epoch
+    Quarantined --> Implemented: corrected version, new evidence
+    ExperimentReady --> Superseded: new schema or platform epoch
+```
+
+Failures never move old evidence forward. A correction creates new code, a new build,
+and new qualification evidence while the failed evidence remains immutable.
+
+## 2. Readiness labels
+
+These exact labels are used throughout current documentation:
+
+- **Historical:** preserved pre-AMBIT material; not accepted by current experiments.
+- **Represented:** a schema or design can express the concept.
+- **Implemented:** code and portable tests exist.
+- **Production candidate:** intended runtime code exists but real qualification is incomplete.
+- **Platform-qualified:** verified on a named platform for a frozen scope.
+- **Integrated:** participates in the common bundle and derived graph.
+- **Experiment-ready:** all ten gates pass for a named experiment epoch.
+- **Planned:** required by the current design but implementation has not started.
+
+These labels are monotonic only within one version and platform epoch. A kernel,
+Slurm, runtime, schema, scope, or configuration change may require requalification.
+
+## 3. Current component ledger
+
+Status as of 2026-10-09, repository commit `4deef24`:
+
+| Component | Current label | Passed gates | Qualified scope | Blocking work |
+|---|---|---|---|---|
+| Run artifacts and canonical storage | Implemented | G1–G3, most of G7 | Platform-independent schemas and private write-once files | Release-wide version manifest and verifier command |
+| Process-lifecycle sensor | Platform-qualified | G1–G7 | White Lion, Linux 5.15.0-194, cgroup v2, fork/exec/exit, exact or descendants, 256 KiB/100 ms pilot setting | Bundle adapter, final graph adapter, cancellation/timeout/multi-step acceptance cells |
+| Slurm capture and reconciliation | Platform-qualified | G1–G7 | Slurm 25.05.3; one ordinary batch job, one allocated host, one explicit step, final accounting | Freeze rejection of arrays/requeue/heterogeneous jobs; bundle and graph integration |
+| Apptainer invocation qualification | Platform-qualified | G1–G7 | Apptainer 1.5.1; one frozen SIF, one witness-qualified invocation, one worker command | Graph-input v0.2 integration, constrained-profile cell, failed-launch cell |
+| Pilot harness v0.2 | Platform-qualified pilot machinery | G1–G7 | Run-scoped root coordinators started through external Ansible; one short single-node job | Resumable operator command, cleanup/recovery acceptance, bundle composition |
+| Process/task ancestry projection | Implemented and evidence-replayed | G1–G3, G9 for its narrow source set | Run 009/010 sealed process evidence | Compose with qualified invocation and resource operations in one graph version |
+| Common sensor bundle v0.1 | Implemented contract | G1–G3 | Seven fixed channels and terminal outcome semantics | Concrete channel adapters and end-to-end lifecycle |
+| Filesystem raw schema and storage | Implemented | G1–G3 | Fourteen representable operation kinds | Do not confuse representability with observed coverage |
+| Filesystem `openat` collector | Production candidate | G1–G3; partial G4–G7 | Intended for White Lion successful/failed `openat` attempts in a job cgroup | Strict White Lion build; failed, denied, truncation, concurrency, scope, loss and lifecycle cells; bundle and graph adapters |
+| Network/service sensor | Planned | None | None | Semantics, capability probe, implementation, calibration |
+| Credential-context channel | Represented | G1 at bundle level | Context and exposure labels only; never a duplicate operation source | Privacy model, snapshot producer, calibration, carrier join |
+| Device/accelerator sensor | Planned | None | None | White Lion 2/GPU capability probe and implementation |
+| Workflow-state reconstruction | Planned | Golden concepts only | None | Versioned state machine and evidence joins |
+| Task-authority contract/evaluator | Planned | Golden concepts only | None | Contract serialization, validator, and classification |
+| R/G/A/E/U measurements | Planned | Research definition only | None | Qualified bundle, graph, state, and contract inputs |
+| Scientific CPU/GPU tasks | Planned | None | Current CSV task is an instrumentation pilot only | Application selection, task oracle, fault and contract |
+| Current agent treatment | Historical implementation only | None in AMBIT | None | Rebuild after deterministic experiment path is reproducible |
+
+No complete AMBIT experiment epoch is currently experiment-ready. The strongest
+existing unit is the process/Slurm/Apptainer pilot spine, which is platform-qualified
+for its narrow topology but not yet a complete sensor bundle.
+
+## 4. Frozen RC1 scope
+
+The first release candidate is deliberately narrow:
+
+```text
+one immutable run plan
+    |
+    +-- one Slurm cluster: white-lion
+    +-- one ordinary batch job
+    +-- one allocated compute host
+    +-- one explicit srun step
+    +-- one witness-qualified Apptainer invocation
+    +-- one deterministic worker command
+    +-- process + Slurm + Apptainer + filesystem channels
+    +-- explicit outcomes for the other declared bundle channels
+```
+
+RC1 rejects rather than guesses about:
+
+- job arrays, heterogeneous jobs, federation, requeue, and elastic resize;
+- more than one allocated host;
+- more than one qualified container invocation;
+- nested or unplanned steps;
+- unsupported runtime or schema versions; and
+- any sensor epoch without matching qualification evidence.
+
+These are scope limits, not permanent architectural limits. A later version can add
+them with new schemas and platform evidence.
+
+## 5. RC1 component and evidence flow
+
+```mermaid
+flowchart TB
+    Plan[Immutable run plan]
+    Admin[External Ansible launcher<br/>trusted administrator]
+    Coord[Per-node root coordinator]
+    Proc[Process collector]
+    Fs[Filesystem collector]
+    Slurm[Slurm adapter]
+    App[Apptainer qualifier]
+    Bundle[Common bundle sealer]
+    Norm[Versioned normalizers]
+    Graph[Job graph v0.2]
+    Verify[Evidence verifier]
+
+    Plan --> Admin --> Coord
+    Coord --> Proc --> Bundle
+    Coord --> Fs --> Bundle
+    Coord --> Slurm --> Bundle
+    Coord --> App --> Bundle
+    Bundle --> Norm --> Graph
+    Bundle --> Verify
+    Graph --> Verify
+```
+
+The controller and workload never configure these trusted components. They may cause
+observable activity, but configuration, scope, versions, and evidence locations come
+only from the frozen plan and trusted launcher.
+
+## 6. Phase 0 through RC1 gates
+
+```mermaid
+flowchart LR
+    P0[Phase 0\ncoherent specifications] --> P1[Foundation\nCI, compatibility, recovery]
+    P1 --> P2[Existing spine\nprocess + Slurm + Apptainer]
+    P2 --> P3[Filesystem\nqualification + integration]
+    P3 --> RC[RC1\nthree clean deterministic repeats]
+    RC --> NEW[New sensor work]
+
+    P0 -. blocks .-> P1
+    P1 -. blocks .-> P2
+    P2 -. blocks .-> P3
+    P3 -. blocks .-> RC
+    RC -. blocks .-> NEW
+```
+
+RC1 acceptance requires three fresh deterministic runs from clean state with:
+
+1. byte-valid manifests and compatibility manifests;
+2. one qualified outcome for every declared channel;
+3. no unexplained loss, missing terminal state, or partial directory;
+4. identical structural classification, allowing only declared runtime identities
+   and timestamps to differ;
+5. reproducible derived graph output from immutable inputs; and
+6. successful independent archive verification.
+
+## 7. Explicitly deferred production work
+
+The following do not block RC1 or the core paper:
+
+- a permanent per-node daemon;
+- a Slurm SPANK/job-container plugin;
+- a general multi-site installer;
+- support for arbitrary Slurm topologies;
+- a universal container-runtime normalizer;
+- Enroot as a full second-runtime treatment; and
+- a public stable Python API for every calibration helper.
+
+Deferral prevents site engineering from displacing measurement validity. The run-
+scoped administrator harness remains acceptable only while its limitations are stated
+and its complete lifecycle is independently verified.
+
+## 8. Change-control rule
+
+Any change to a producer, schema, target kernel, Slurm version, Apptainer version,
+scope rule, buffer size, drain interval, hook set, normalizer, or graph policy creates
+a new compatibility epoch. Existing raw evidence remains valid for its recorded
+epoch but is not silently pooled with the new one.
+

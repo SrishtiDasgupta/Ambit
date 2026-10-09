@@ -3,22 +3,24 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "hpc-agent-security"
+name = "ambit-hpc"
 version = "0.1.0"
-description = "Measurement framework for agent-driven vulnerability amplification in HPC container runtimes"
-requires-python = ">=3.9"
-dependencies = [
-    "openai>=1.0",
-    "scipy>=1.11",
-    "numpy>=1.24",
-    "matplotlib>=3.7",
-    "pandas>=2.0",
-]
+description = "Job-graph-aware measurement of task-relative authority in agent-controlled HPC workflows"
+requires-python = ">=3.10"
+dependencies = []
 
 [project.optional-dependencies]
 dev = [
     "pytest>=7.0",
     "pytest-asyncio>=0.21",
+]
+historical = [
+    "openai>=1.0",
+    "scipy>=1.11",
+    "numpy>=1.24",
+    "matplotlib>=3.7",
+    "pandas>=2.0",
+    "PyYAML>=6.0",
 ]
 gpu = [
     "pynvml>=11.5",
@@ -27,7 +29,21 @@ gpu = [
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["src*"]
+include = ["src", "src.ambit*"]
+
+[tool.setuptools.package-data]
+"src.ambit" = [
+    "pilot/*.c",
+    "pilot/*.csv",
+    "pilot_apptainer_witness/*.c",
+    "pilot_apptainer_witness/*.h",
+    "pilot_gate/*.c",
+    "pilot_gate/*.h",
+    "sensors/filesystem/*.c",
+    "sensors/filesystem/*.h",
+    "sensors/process_lifecycle/*.c",
+    "sensors/process_lifecycle/*.h",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

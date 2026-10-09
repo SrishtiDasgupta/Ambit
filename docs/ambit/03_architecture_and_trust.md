@@ -30,7 +30,7 @@ flowchart TB
 
     subgraph Collection[Trusted collection plane - host controlled]
         PS[Process lifecycle sensor]
-        FS[Filesystem sensor<br/>planned]
+        FS[Filesystem open sensor<br/>production candidate]
         NS[Network/service sensor<br/>planned]
         CS[Credential/environment sensor<br/>planned]
         DS[Device/GPU sensor<br/>planned]
@@ -70,7 +70,7 @@ flowchart TB
     RV --> RAW
 
     classDef planned stroke-dasharray: 5 5;
-    class TC,FS,NS,CS,DS,STATE,CLASS,METRIC planned;
+    class TC,NS,CS,DS,STATE,CLASS,METRIC planned;
 ```
 
 ## Layer responsibilities
@@ -109,8 +109,12 @@ This plane observes the measured execution without taking part in its decisions.
 Collectors are host-controlled and use narrow sensors. Each sensor has its own scope,
 schema, health counters, loss model, and calibration.
 
-The current White Lion-verified sensor observes only process fork, exec, and exit. It
-must not be described as filesystem, network, credential, or device coverage.
+The current White Lion-qualified process sensor observes only process fork, exec,
+and exit. A separate filesystem `openat` producer/collector is now a production
+candidate after capability probing and one successful real-event calibration. It is
+not yet platform-qualified, bundle-integrated, or evidence for filesystem operations
+other than `openat`. Neither component may be described as network, credential, or
+device coverage.
 
 ### Evidence and interpretation plane
 
@@ -218,8 +222,9 @@ agent cannot reconfigure, stop, or overwrite the trusted collector.
 | Collection | Durable JSONL writer | Persist context, health, events, and terminal state | Implemented, composed, and White Lion verified |
 | Collection | Production process collector | Compose metadata, libbpf, decoding, health, and durable output | Implemented, calibrated, and White Lion verified |
 | Collection | Temporary Slurm lifecycle integration | Verify allocation, own the job-root collector, gate work, stop, and seal | Implemented and White Lion v0.1 verified; persistent site integration remains planned |
-| Collection | Apptainer invocation observer and qualifier | Pause at an in-image witness and independently qualify one exact invocation | Implemented and locally lifecycle-tested; contained witness handshake White Lion verified; full v0.2 run pending |
-| Collection | Other sensor families | Filesystem, network/service, credentials, devices/GPU | Planned and separately scoped |
+| Collection | Apptainer invocation observer and qualifier | Pause at an in-image witness and independently qualify one exact invocation | Platform-qualified for the run-010 single-invocation topology |
+| Collection | Filesystem `openat` sensor | Join syscall entry, passive kernel-object enrichment, and syscall outcome under cgroup scope | Production candidate; one successful White Lion calibration passed; negative/concurrent/loss/lifecycle qualification pending |
+| Collection | Other sensor families | Network/service, credential context, devices/GPU | Planned and separately scoped |
 | Evidence | Manifest and run outcome | Seal raw artifacts; separate result from trace quality | Implemented |
 | Canonical model | Operation/state/binding/runtime/health records | Represent typed derived facts with provenance | Implemented |
 | Provenance | Evidence resolver | Join canonical references to collected artifacts | Implemented |
@@ -229,7 +234,7 @@ agent cannot reconfigure, stop, or overwrite the trusted collector.
 | Interpretation | Contract evaluator | Classify operations against task rules | Planned |
 | Analysis | Authority measurements | Report typed per-run results and repeated-run distributions | Planned |
 
-The current v0.2 trust chain is intentionally asymmetric:
+The current v0.2 pilot trust chain is intentionally asymmetric:
 
 ```text
 ordinary user                    trusted administrator path
@@ -278,3 +283,7 @@ meaning. Each new sensor needs its own:
 8. evidence-policy rule describing what it can confirm.
 
 See [status and roadmap](08_status_and_roadmap.md) before adding another component.
+The release gate for every component is defined in
+[production readiness](18_production_readiness.md), and channel ownership and schema
+mapping are fixed in
+[schema compatibility and normalization](19_schema_compatibility_and_normalization.md).

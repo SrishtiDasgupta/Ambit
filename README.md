@@ -10,9 +10,10 @@ loss.
 
 The central research question is:
 
-> When an adaptive controller manages an HPC workflow, how does its exercised
-> authority differ from the task's declared requirements and from suitable
-> non-agent baselines across repeated executions?
+> How does the authority exercised by an agent-controlled HPC workflow differ from
+> that exercised by deterministic controllers under the same state-aware task
+> contract, and can production runtime profiles bound any excess across the complete
+> job graph without reducing workflow utility?
 
 AMBIT is a measurement system, not a workflow engine, sandbox, enforcement layer, or
 vulnerability scanner.
@@ -21,6 +22,21 @@ vulnerability scanner.
 
 The project is being rebuilt for an ISC main-track submission. The current branch is
 `isc27-ambit-jobgraph`.
+
+There is not yet a complete experiment-ready AMBIT release. The process sensor,
+narrow Slurm path, witness-qualified Apptainer invocation, and run-scoped pilot
+harness are platform-qualified for the current single-node White Lion topology. The
+filesystem `openat` collector is a production candidate awaiting its real-platform
+negative, concurrency, scope, loss, and lifecycle matrix. The other sensor families,
+state reconstruction, task contracts, authority classification, and scientific
+workloads remain incomplete.
+
+Use [production readiness](docs/ambit/18_production_readiness.md) as the authoritative
+component ledger, [schema compatibility](docs/ambit/19_schema_compatibility_and_normalization.md)
+for channel ownership and mapping decisions, and
+[repository boundaries](docs/ambit/20_repository_and_release_boundaries.md) for the
+active-versus-historical code boundary. The detailed list below is an implementation
+history, not a claim that the complete system is ready.
 
 Implemented and tested:
 
@@ -33,14 +49,16 @@ Implemented and tested:
   healthy empty evidence from missing or failed collection, binds each channel's
   producer, configuration, scope, and expected artifacts before execution, and
   permits evidence-backed `not-applicable` only for the accelerator channel; the
-  contract and canonical write-once records are implemented, while four concrete
-  sensors remain planned;
+  contract and canonical write-once records are implemented; the filesystem channel
+  has a production candidate, while network, credential-context, and accelerator
+  producers remain planned;
 - a filesystem-sensor v0.1 semantic boundary with byte-safe paths, explicit path
   resolution, namespace-scoped kernel object identity, 14 operation kinds, exact
   multi-object roles, attempt outcomes, content-transfer counts, complete loss
   accounting, strict canonical JSONL, and private write-once streams; the first
-  passive-fentry `openat` join is verified on White Lion, while negative and
-  concurrent cells remain before freezing the production Linux collector;
+  passive-fentry `openat` join is verified on White Lion; a continuous production-
+  candidate producer/ABI/loader/runtime/collector/finalizer now exists, while its
+  negative, concurrent, scope, loss, and lifecycle cells remain;
 - a privileged libbpf loader and cgroup-scoped runtime;
 - strict binary decoding, metadata acquisition, health accounting, deterministic
   JSONL encoding, and durable stream-writing components;
@@ -370,8 +388,10 @@ Not yet implemented as a complete system:
 - general Slurm reconciliation beyond the fixed pilot source set;
 - production-grade persistent or Slurm-integrated lifecycle management beyond the
   temporary Ansible pilot harness;
-- a real Apptainer evidence normalizer;
-- filesystem, network/service, credential, and device/GPU sensors;
+- a general Apptainer normalizer and bundle adapter beyond the exact qualified
+  invocation projection;
+- platform qualification and integration of the filesystem sensor, plus
+  network/service, credential-context, and device/GPU sensors;
 - workflow-state reconstruction;
 - the task-authority contract and evaluator;
 - final per-run measurements and repeated-run analysis; and
@@ -429,6 +449,9 @@ Start with the [AMBIT design documentation index](docs/ambit/README.md).
 | [Witness-qualified Apptainer lifecycle](docs/ambit/15_witness_qualified_apptainer_lifecycle.md) | Normative v0.2 witness, qualification, lifecycle, evidence, and failure semantics |
 | [Common sensor bundle](docs/ambit/16_common_sensor_bundle.md) | Fixed seven-channel collection contract, terminal states, epochs, overlap rules, and implementation status |
 | [Filesystem sensor semantics](docs/ambit/17_filesystem_sensor_semantics.md) | Filesystem event, path/object identity, outcome, health, loss, canonical stream, and Linux capability-probe contract |
+| [Production readiness](docs/ambit/18_production_readiness.md) | Authoritative readiness labels, component ledger, RC1 scope, and release gates |
+| [Schema compatibility](docs/ambit/19_schema_compatibility_and_normalization.md) | Channel ownership, raw-to-canonical mappings, IPC and credential decisions, graph v0.2 direction, and compatibility manifest |
+| [Repository and release boundaries](docs/ambit/20_repository_and_release_boundaries.md) | Active versus historical code, admission rules, release contents, and documentation authority |
 
 Documents elsewhere under `docs/` describe earlier iterations of the project. Unless
 an active design document explicitly cites them, they are historical and must not be
@@ -441,6 +464,7 @@ src/ambit/
 ├── schemas/                         # Immutable semantic and evidence models
 ├── storage/                         # Deterministic JSON/JSONL persistence
 ├── sensors/process_lifecycle/       # eBPF producer and trusted C collection pieces
+├── sensors/filesystem/              # Filesystem probes, calibration, and production candidate
 ├── evidence_resolution.py           # Resolve provenance against sealed artifacts
 ├── graph_evidence_policy.py         # Versioned relationship-evidence policy
 ├── process_sensor_calibration_validator.py
@@ -470,9 +494,10 @@ docs/ambit/                           # Current cohesive design documentation
 notes/phase3/                         # Local research memory; intentionally not pushed
 ```
 
-The repository also contains pre-redesign code and artifacts. They are not part of the
-current architecture unless deliberately migrated into `src/ambit` with new tests and
-an explicit design decision.
+The repository also contains pre-redesign code and artifacts. They are historical,
+are excluded from the AMBIT Python distribution, and are not part of the current
+architecture unless deliberately admitted into `src/ambit` with a current design,
+schemas, tests, and production gates.
 
 ## Development rules
 

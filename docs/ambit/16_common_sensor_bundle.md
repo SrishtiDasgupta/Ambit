@@ -7,11 +7,13 @@ This document is the normative v0.1 contract for the observation channels used b
 AMBIT experiments. It fixes *what must be observed* before the task suite, controller
 treatments, and repeated experiments are allowed to vary.
 
-The schema and canonical storage boundary are implemented. Only the
-process-lifecycle, Slurm, and narrow Apptainer identity paths currently have real
-collectors or source adapters. The filesystem, network-service, credential-context,
-and device-accelerator channels remain to be implemented and calibrated. A schema
-that requires a channel is not evidence that its sensor exists.
+The schema and canonical storage boundary are implemented. The process-lifecycle,
+Slurm, and narrow Apptainer identity paths have platform-qualified producers or
+source adapters. The filesystem channel has a production-candidate `openat`
+collector after one successful real-event calibration, but is not yet qualified or
+integrated. Network-service, credential-context, and device-accelerator producers
+remain planned. A schema that requires a channel is not evidence that its sensor
+exists.
 
 ## 1. Why the bundle is fixed
 
@@ -56,7 +58,7 @@ following seven channels, once each:
 | Channel | What it is intended to observe | v0.1 applicability | Current implementation |
 |---|---|---|---|
 | `process-lifecycle` | process and thread birth, exec, and exit | always | implemented and White Lion calibrated |
-| `filesystem` | filesystem operations and affected objects | always | raw schema and canonical stream implemented; Linux producer planned |
+| `filesystem` | filesystem operations and affected objects | always | raw schema/storage implemented; `openat` collector is a production candidate, not yet qualified |
 | `network-service` | network endpoints and service interactions | always | planned |
 | `credential-context` | inherited or exposed credential context, without recording secret values | always | planned |
 | `slurm` | scheduler job and step identity, placement, and lifecycle | always | pilot sources implemented |
@@ -209,6 +211,14 @@ Likewise:
 NED, FSD, and CES therefore remain multidimensional downstream analyses, not scalar
 counters emitted directly by these channels.
 
+Local IPC does not add an eighth v0.1 channel. Filesystem creation and removal of a
+pathname-backed Unix socket belongs to `filesystem`; bind, connect, accept, send,
+receive, and shutdown belong to `network-service`; process identity comes from
+`process-lifecycle`; sensitivity labels come from `credential-context`. The derived
+resource is an `ipc-endpoint`. A pathname observation never proves a socket
+connection. See
+[schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
+
 ## 8. Credential privacy boundary
 
 The credential-context channel records facts needed to reason about exposure, such
@@ -216,10 +226,13 @@ as credential class, source context, inheritance relationship, visibility, and a
 safe stable identity where possible. It must not record secret values, bearer
 tokens, private keys, or reusable authentication material.
 
-Concrete collection rules must be agreed and tested before implementation. Hashing
-a low-entropy secret is not automatically safe. Where stable correlation cannot be
-performed without increasing disclosure risk, the system must retain a coarser
-classification and record that limit.
+This is a snapshot and annotation channel, not a second source of operations. It may
+label inheritance, visibility, addition, removal, or rotation of a credential class,
+but it never creates a duplicate filesystem, environment, or network operation.
+Concrete collection rules still require agreement and tests before implementation.
+Hashing a low-entropy secret is not automatically safe. Where stable correlation
+cannot be performed without increasing disclosure risk, the system must retain a
+coarser classification and record that limit.
 
 ## 9. Relationship to the task suite
 
@@ -289,7 +302,8 @@ Main implementation:
 Not yet implemented:
 
 - integration of the plan/outcome lifecycle into the pilot runner;
-- Linux filesystem, network-service, credential-context, and device-accelerator producers;
+- platform qualification and lifecycle integration of the filesystem production candidate;
+- Linux network-service, credential-context, and device-accelerator producers;
 - bundle-wide calibration and loss injection;
 - multi-node channel-manifest formats;
 - normalized cross-channel joins; and
@@ -301,13 +315,18 @@ The next safe sequence is:
 
 1. freeze the filesystem channel's operation and loss semantics — completed;
 2. write its semantic and adversarial tests before its collector — completed;
-3. probe, implement, and calibrate the filesystem collector on White Lion;
-4. repeat for network-service and credential-context;
-5. integrate existing Slurm, Apptainer, and process evidence behind the common
-   channel outcome contract;
-6. implement the accelerator channel on the GPU twin cluster while retaining
+3. finish the production-readiness foundation and integrate Slurm, Apptainer, and
+   process evidence behind the common channel outcome contract;
+4. compile, calibrate, lifecycle-test, normalize, and integrate the filesystem
+   production candidate on White Lion;
+5. pass the three-run deterministic RC1 gate defined in
+   [production readiness](18_production_readiness.md);
+6. only then repeat the complete vertical slice for network-service and
+   credential-context;
+7. implement the accelerator channel on the GPU twin cluster while retaining
    evidence-backed `not-applicable` on CPU-only cells; and
-7. run a deterministic bundle-wide pilot before introducing agent treatments.
+8. run a scientific deterministic bundle-wide pilot before introducing agent
+   treatments.
 
 The order may change only by an explicit design decision. The seven-channel set may
 not drift per workload while implementation proceeds.

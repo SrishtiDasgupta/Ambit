@@ -3,8 +3,35 @@
 [Previous: Deployment](07_deployment.md) · [Documentation index](README.md) ·
 [Project README](../../README.md)
 
-This document is the status authority for the current implementation. Detailed design
-belongs in the focused documents linked throughout this page.
+This document is the chronological checkpoint and roadmap record. The authoritative
+current component labels and release gates are in
+[production readiness](18_production_readiness.md); schema ownership and version
+decisions are in
+[schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
+Detailed design belongs in the focused documents linked throughout this page.
+
+## Phase 0 coherence checkpoint
+
+The 2026-10-09 audit found strong individual components but no complete
+experiment-ready system. The active release boundary is now `src/ambit`,
+`tests/ambit`, `docs/ambit`, the referenced deployment playbooks, and current build
+scripts. Earlier agents, tools, tasks, instrumentation, sweeps, and results remain
+historical and cannot enter AMBIT experiments without explicit readmission.
+
+Current conclusions:
+
+- the process sensor, narrow Slurm source set, run-scoped harness, and one exact
+  Apptainer invocation are platform-qualified for the single-node pilot topology;
+- the common bundle is an implemented contract, not an integrated runtime;
+- the filesystem `openat` collector is a production candidate after capability
+  probing and one successful calibration, but has not passed its production matrix;
+- network, credential-context, and device/accelerator producers remain planned;
+- state reconstruction, task contracts, authority classification, and scientific
+  workloads remain planned; and
+- no new sensor family begins until the existing deterministic RC1 passes.
+
+The complete portable suite at this checkpoint is 1,570 passed with 36 expected
+platform-dependent skips. This is portable verification, not platform qualification.
 
 ## Latest identity-pilot checkpoint
 
@@ -116,9 +143,9 @@ explicit terminal outcome per channel; and binds qualification to the exact run,
 plan digest, and outcome digest. It distinguishes healthy empty evidence from
 not-applicable, unavailable, and failed collection. Only the accelerator channel may
 be evidence-backed not-applicable. The schema, pure qualification, strict canonical
-JSON, and private write-once storage pass the complete local suite. The filesystem,
-network-service, credential-context, and device-accelerator collectors are not yet
-implemented.
+JSON, and private write-once storage pass the complete local suite. The filesystem
+channel now has a production-candidate `openat` collector; network-service,
+credential-context, and device-accelerator collectors are not implemented.
 
 The filesystem channel's raw semantic boundary is also implemented locally. It
 separates byte-safe path observations from namespace-scoped kernel object identity,
@@ -126,9 +153,12 @@ defines 14 operation kinds and exact reference roles, preserves succeeded, denie
 and failed attempts, and exposes complete transport-loss accounting. Strict
 canonical JSONL and private write-once stream storage are tested, including healthy
 zero-event streams, explicit failed-loss streams, cross-CPU timestamp reordering,
-and exact cgroup scope. This is not yet a production Linux collector. A separate
-read-only capability probe is implemented for seven exact syscall, fentry, kprobe,
-LSM, and `bpf_d_path` combinations. Its strict result contract rejects missing,
+and exact cgroup scope. A later production-candidate increment adds the continuous
+Linux/eBPF `openat` producer, ABI, libbpf loader/runtime, signal-driven collector,
+strict raw decoder, and Python finalizer. It remains unqualified until it compiles
+and passes the frozen negative, concurrent, scope, loss, and lifecycle matrix on
+White Lion. A separate read-only capability probe covers seven exact syscall,
+fentry, kprobe, LSM, and `bpf_d_path` combinations. Its strict result contract rejects missing,
 reordered, noncanonical, or contradictory candidate results. Its one-node execution
 playbook freezes source digests, preserves raw output and verifier stderr, validates
 independently, checks a manifest, and publishes without replacement. Diagnostic run
@@ -143,8 +173,8 @@ TID-scoped entry/object maps, deterministic one-open workload, exact cgroup-plus
 start barrier, strict event formula, independent object/path validation, canonical
 `bpf_d_path()` tail handling, and immutable evidence. Run
 `filesystem-open-calibration-20261009-007` produced one validated record with zero
-reported loss. Failed-open and concurrency cells remain before the production
-filesystem collector can be frozen.
+reported loss. Failed-open, denied-open, truncation, concurrency, scope, loss, and
+lifecycle cells remain before the production candidate can be platform-qualified.
 
 ## Foundational sensor checkpoint
 
@@ -179,8 +209,9 @@ It did not by itself prove durable stream composition, Slurm job targeting,
 Apptainer ancestry, other resource dimensions, or agent behavior. Later White Lion
 checkpoints have since verified durable composition, the selected transport setting,
 job-root targeting, explicit-step identity, and the v0.1 deterministic lifecycle.
-The remaining current boundary is full v0.2 invocation qualification and its derived
-container-aware graph evidence.
+That historical boundary has since been crossed by run `010`. The current boundary
+is integration of the qualified invocation projection with the common bundle and
+the versioned resource/operation graph described by the Phase 0 compatibility plan.
 
 ## Implementation status by subsystem
 
@@ -227,8 +258,8 @@ container-aware graph evidence.
 | Apptainer invocation qualification | Yes | Stable process/cgroup discovery, pre-release gate capture, immutable invocation plan, v0.2 batch artifact/loader, pure qualification, strict barrier/store, manifest-last complete evidence, v0.2 journal/outcome binding, static witness, v0.2 SIF, v0.2 preparation and version-aware playbooks | Run 010/job 14139 completed; one qualified invocation, 89 evidence files, 135 clean process events | Ready marker is not proof; source-bound graph derivation is next |
 | Apptainer invocation projection | Yes | Digest-bound join of invocation manifest/plan/candidate/qualification with the task/process projection; explicit exact or snapshot-to-fork-corroborated witness binding; same-process worker exec; canonical private write-once JSON | Run 010 replay: fork 81, worker exec 83, corroborated binding; 14 focused tests; full AMBIT suite 1,486 passed with 34 expected skips | Preserve committed-code reproduction before graph-input v0.2 |
 | Slurm normalizer and reconciliation | Yes for pilot sources | Yes | Jobs 14122 and later pilot evidence | Slurm 25.05.3 source-specific; arrays, heterogeneous jobs, and generalization remain |
-| Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Concrete filesystem, network, credential, and accelerator sensors remain planned |
-| Filesystem sensor | Raw v0.1 semantics, capability probe, and successful-open join verified | Schema, canonical JSONL, stream validation, private write-once storage; seven-candidate probe; White Lion run 007 passed exact three-stage `openat` join with zero loss | `filesystem-open-calibration-20261009-007` | Add failed-open and concurrency cells before freezing the production collector |
+| Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Runtime channel adapters and complete lifecycle remain |
+| Filesystem sensor | Raw v0.1 semantics, capability probe, successful-open join, and production-candidate collector | Schema, JSONL, ABI, producer, loader/runtime, collector, finalizer, and build contract | Calibration run 007 only; continuous collector not yet White Lion qualified | Compile and run negative/concurrent/scope/loss/lifecycle matrix, then integrate bundle and graph adapters |
 | Network/service sensor | Conceptual only | No | No | Not next by default |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
@@ -251,7 +282,7 @@ container-aware graph evidence.
 | Runtime relationships | [`runtime_relationship_records.py`](../../src/ambit/schemas/runtime_relationship_records.py) | `test_runtime_relationship_records.py` |
 | Canonical sensor health | [`sensor_health_records.py`](../../src/ambit/schemas/sensor_health_records.py) | `test_sensor_health_records.py` |
 | Common sensor bundle | [`sensor_bundle.py`](../../src/ambit/schemas/sensor_bundle.py), [`json_sensor_bundle.py`](../../src/ambit/storage/json_sensor_bundle.py) | `test_sensor_bundle.py`, `test_json_sensor_bundle.py` |
-| Filesystem sensor semantics and kernel capability probe | [`filesystem_sensor_records.py`](../../src/ambit/schemas/filesystem_sensor_records.py), [`jsonl_filesystem_sensor_records.py`](../../src/ambit/storage/jsonl_filesystem_sensor_records.py), [`filesystem_capability_probe.py`](../../src/ambit/filesystem_capability_probe.py), [`filesystem_capability_probe_v01.bpf.c`](../../src/ambit/sensors/filesystem/filesystem_capability_probe_v01.bpf.c), [`filesystem_capability_probe_v01.c`](../../src/ambit/sensors/filesystem/filesystem_capability_probe_v01.c) | `test_filesystem_sensor_records.py`, `test_jsonl_filesystem_sensor_records.py`, `test_filesystem_capability_probe_records.py`, `test_filesystem_sensor_capability_probe.py` |
+| Filesystem sensor semantics, capability probe, and production candidate | [`filesystem_sensor_records.py`](../../src/ambit/schemas/filesystem_sensor_records.py), [`jsonl_filesystem_sensor_records.py`](../../src/ambit/storage/jsonl_filesystem_sensor_records.py), [`filesystem_sensor_abi.py`](../../src/ambit/filesystem_sensor_abi.py), [`filesystem_sensor_capture.py`](../../src/ambit/filesystem_sensor_capture.py), [`filesystem_open_v01.bpf.c`](../../src/ambit/sensors/filesystem/filesystem_open_v01.bpf.c), [`filesystem_runtime_v01.c`](../../src/ambit/sensors/filesystem/filesystem_runtime_v01.c), [`filesystem_collector_v01.c`](../../src/ambit/sensors/filesystem/filesystem_collector_v01.c) | `test_filesystem_sensor_records.py`, `test_jsonl_filesystem_sensor_records.py`, `test_filesystem_sensor_abi.py`, `test_filesystem_sensor_capture.py`, `test_filesystem_sensor_bpf_source.py`, `test_filesystem_sensor_production_sources.py`, capability-probe tests |
 | Job graph | [`job_graph.py`](../../src/ambit/schemas/job_graph.py) | `test_job_graph.py`, `test_json_job_graph.py` |
 | Evidence resolution | [`evidence_resolution.py`](../../src/ambit/evidence_resolution.py) | `test_evidence_resolution.py` |
 | Evidence policy | [`graph_evidence_policy.py`](../../src/ambit/graph_evidence_policy.py) | `test_graph_evidence_policy.py` |

@@ -54,6 +54,7 @@ components.
 | **Runtime relationship** | An observed relationship such as a job being scheduled on a compute node or a container launching a process. |
 | **Apptainer invocation** | One trace-local execution of an exact SIF and exact argument vector inside an independently observed isolation boundary. It is not assumed to be a long-lived Docker-style container. |
 | **Invocation qualification** | The fail-closed decision that a waiting in-image witness matches the frozen SIF, command, Slurm step, executable, process identity, cgroup, and required namespace evidence. |
+| **Operation assertion** | A graph assertion that one initiator attempted one typed operation against one resource with one observed outcome. It is distinct from the resource vertex and from later contract classification. |
 
 ## Authority terms
 
@@ -84,6 +85,21 @@ components.
 | **Clean stop** | A terminal stopped record whose kernel, transport, decoder, and writer counters satisfy all completeness equalities. |
 | **Qualified trace** | A trace with a known limitation that may support restricted analysis but not an unqualified completeness claim. |
 | **Lifecycle schema** | The frozen state-machine and record-field version used by a run. v0.1 has nine successful transitions; v0.2 adds `invocation-qualified` and has ten. |
+| **Compatibility epoch** | One exact combination of platform, producer, configuration, scope, schemas, normalizers, and policies. Runs from different epochs are not pooled without an explicit equivalence decision. |
+
+## Readiness terms
+
+| Term | Meaning |
+|---|---|
+| **Represented** | A schema or design can express the concept; this does not imply a producer exists. |
+| **Implemented** | Code and portable verification exist; this does not imply real-platform behavior. |
+| **Production candidate** | Intended runtime code exists, but platform qualification or integration is incomplete. |
+| **Platform-qualified** | The component passed the applicable build, calibration, lifecycle, and evidence gates for an explicitly named platform scope. |
+| **Integrated** | The component participates in the common sensor bundle and versioned derived graph. |
+| **Experiment-ready** | All production gates pass for a named experiment epoch, including operations and reproducibility. |
+| **Historical** | Preserved earlier material that is not accepted by current AMBIT experiments without explicit readmission. |
+
+See [production readiness](18_production_readiness.md) for the normative gates.
 
 ## Roles that must remain separate
 
