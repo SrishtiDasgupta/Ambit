@@ -436,14 +436,22 @@ sys_exit_openat
 The two pending structures are separate bounded hash-map values. The complete
 656-byte record is never placed on the 512-byte eBPF stack. Entry is attached last,
 so loader activity cannot create incomplete operations; it is detached first before
-the ring is drained. The producer filters only on the exact current cgroup and never
-on the controlled filename.
+the ring is drained. A start barrier lets the parent arm the calibration for the
+exact workload TGID and cgroup before releasing the child. The producer never
+filters on the controlled filename.
 
 The deterministic workload is statically linked and performs one explicit
 `openat(AT_FDCWD, path, O_RDONLY | O_CLOEXEC)` followed by `close`. A transient
 systemd scope gives the runner and workload a unique cgroup. The declared successful
 formula is exactly one entry, one object enrichment, one exit, one submitted record,
 zero reservation loss, zero pending misses, and zero map-update failures.
+
+`bpf_d_path()` guarantees its returned NUL-terminated string, but not a zero-filled
+unused buffer tail. White Lion retained a second internal scratch copy later in the
+buffer even though the valid resolved path began at byte zero. Before publishing a
+fixed-width record, the eBPF program therefore clears every byte after the returned
+path. This canonicalization prevents helper scratch state from becoming evidence
+and preserves byte-exact decoding without weakening the ABI.
 
 The independent Python validator then requires:
 

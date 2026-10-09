@@ -116,6 +116,22 @@ static __always_inline ambit_fs_u32 device_minor(ambit_fs_u32 device)
 }
 
 
+static __always_inline void canonicalize_resolved_path_tail(
+    struct pending_object_v01 *object
+)
+{
+    int index;
+
+#pragma unroll
+    for (index = 0;
+         index < AMBIT_FILESYSTEM_OPEN_CALIBRATION_PATH_CAPACITY_V01;
+         ++index) {
+        if ((ambit_fs_u16)index >= object->resolved_path_length)
+            object->resolved_path[index] = 0U;
+    }
+}
+
+
 SEC("tracepoint/syscalls/sys_enter_openat")
 int on_sys_enter_openat(struct trace_event_raw_sys_enter *context)
 {
@@ -193,6 +209,7 @@ int BPF_PROG(on_security_file_open, struct file *file)
         object.resolved_path_length = (ambit_fs_u16)(path_status - 1);
         object.resolved_path_truncated =
             path_status == (long)sizeof(object.resolved_path);
+        canonicalize_resolved_path_tail(&object);
         inode = BPF_CORE_READ(file, f_inode);
         superblock = BPF_CORE_READ(inode, i_sb);
         device = (ambit_fs_u32)BPF_CORE_READ(superblock, s_dev);

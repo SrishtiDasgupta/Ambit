@@ -39,6 +39,8 @@ def test_abi_and_bpf_freeze_one_thread_scoped_three_stage_join() -> None:
     assert "target_cgroup_id" in bpf
     assert "target_tgid" in bpf
     assert "bpf_d_path" in bpf
+    assert "canonicalize_resolved_path_tail" in bpf
+    assert "object->resolved_path[index] = 0U" in bpf
     assert "bpf_ringbuf_reserve" in bpf
     assert "bpf_map_delete_elem" in bpf
     exit_handler = bpf.split(
