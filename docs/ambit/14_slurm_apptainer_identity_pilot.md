@@ -1794,6 +1794,21 @@ this first pilot.
     JSON, and private write-once plan/outcome/qualification storage are implemented.
     This is a collection contract, not a claim that the four missing concrete
     sensors have been built.
+44. **First clean filesystem-plus-process lifecycle completed and preserved:** run
+    `ambit-identity-pilot-20261009-014`, Slurm job `14143`, completed on
+    `white-lion-node1`; 15 other eligible nodes sealed `not-allocated`. The process
+    collector sealed 133 events. The filesystem collector sealed 1,313 `openat`
+    events with zero loss, pending misses, ABI rejection, or userspace write failure.
+    Its 846 enriched operations and exact path-resolution classifications survived
+    terminal replay, including conservative fallback for two kernel namespace-handle
+    renderings. The immutable terminal-set digest
+    `210e029c981d9a76dc953e72a8fc83c4957c48da68efb1e4ed509dc6e6b1cb91`
+    binds both channel manifests. All 16 node archives were readable, final Slurm
+    accounting passed, and the local shared-run preservation verifies under
+    `SHA256SUMS` digest
+    `b78726acae13202df873f6e74d983245040cb7e308a228a9c14550ac693d9bac`.
+    This proves one clean deterministic dual-sensor run, not graph projection,
+    recovery qualification, or the three-repeat RC1 gate.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site
 service integration is chosen only after the identity and lifecycle requirements are

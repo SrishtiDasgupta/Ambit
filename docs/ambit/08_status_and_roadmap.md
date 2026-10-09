@@ -644,17 +644,21 @@ The completed real v0.2 end-to-end run contains:
 
 Normalize and project this run conservatively before reintroducing an LLM controller.
 
-### 5. Implement the fixed common sensor bundle
+### 5. Implement the fixed common sensor bundle — in progress
 
 The seven-channel plan, terminal-outcome, qualification, canonical JSON, and
 write-once storage boundary are implemented. This prevents workloads or controller
 treatments from selecting different visibility. It does not mean all seven concrete
 sensors exist.
 
-The filesystem raw semantics, adversarial tests, canonical JSONL, and immutable
-storage are complete. Next, choose the Linux observation mechanism from a real
-White Lion feature probe, then implement its ABI, collector, and calibration. Add
-the other missing channels one at a time. Keep the complete set declared for every run. On CPU-only runs,
+The filesystem raw semantics, adversarial tests, canonical JSONL, immutable storage,
+White Lion feature selection, ABI, collector, calibration, frozen 29-cell
+qualification, source-bound admission, and first clean dual-sensor pilot lifecycle
+are complete. Run `ambit-identity-pilot-20261009-014`, job `14143`, sealed 1,313
+loss-free filesystem events beside 133 loss-free process events and was independently
+harvested and preserved. Next, normalize and project those filesystem observations,
+qualify recovery behavior, and complete the three-repeat RC1 gate. Add the other
+missing channels one at a time. Keep the complete set declared for every run. On CPU-only runs,
 the accelerator channel must produce evidence-backed `not-applicable`; an absent or
 failed collector is never equivalent to an empty trace. See the
 [common sensor bundle](16_common_sensor_bundle.md).

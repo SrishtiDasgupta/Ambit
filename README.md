@@ -27,8 +27,10 @@ There is not yet a complete experiment-ready AMBIT release. The process sensor,
 narrow Slurm path, witness-qualified Apptainer invocation, and run-scoped pilot
 harness are platform-qualified for the current single-node White Lion topology. The
 filesystem `openat` collector is also platform-qualified for its frozen White Lion
-scope after the complete 29-cell campaign; it is not yet bundle-integrated and does
-not cover filesystem operations other than `openat`. The other sensor families,
+scope after the complete 29-cell campaign and has completed one clean, harvested
+dual-sensor pilot run beside the process collector. It does not cover filesystem
+operations other than `openat`, and its observations are not yet projected into the
+production graph. The other sensor families,
 state reconstruction, task contracts, authority classification, and scientific
 workloads remain incomplete.
 
@@ -64,8 +66,9 @@ Implemented and tested:
   producer, configuration, scope, and expected artifacts before execution, and
   permits evidence-backed `not-applicable` only for the accelerator channel; the
   contract and canonical write-once records are implemented; the filesystem
-  `openat` producer is platform-qualified but not yet integrated, while network,
-  credential-context, and accelerator producers remain planned;
+  `openat` producer is platform-qualified and integrated into the v0.2 pilot
+  lifecycle, while network, credential-context, and accelerator producers remain
+  planned;
 - a filesystem-sensor v0.1 semantic boundary with byte-safe paths, explicit path
   resolution, namespace-scoped kernel object identity, 14 operation kinds, exact
   multi-object roles, attempt outcomes, content-transfer counts, complete loss

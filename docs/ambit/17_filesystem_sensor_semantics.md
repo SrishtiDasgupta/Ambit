@@ -918,9 +918,80 @@ coordinate-job-v02
 
 The Ansible preflight and activation boundaries stage and re-hash the filesystem
 plan, collector, and BPF object only for v0.2. Historical v0.1 remains process-only
-and byte-compatible. The filesystem integration is complete in portable code, but
-is not yet an end-to-end platform claim: clean, rejected, interrupted, and recovery
-dual-channel runs must pass on White Lion, followed by harvest and generic-bundle
-composition.
+and byte-compatible.
+
+## 19. First clean dual-sensor White Lion run
+
+Run `ambit-identity-pilot-20261009-014`, Slurm job `14143`, is the first complete
+White Lion execution of the filesystem and process-lifecycle collectors under one
+verified job-cgroup scope. It used repository commit
+`aa43219f5d2ee52cb553fbb0bb673d6466a78b37`, harness SHA-256
+`ed84a8cd585b03f6180100eba224bf5b0d7bc9667eb7bd0497bfbc73253dacdb`,
+and filesystem-plan SHA-256
+`93e0894d4df277579363d02cd8a1041154af3bf38cac4be06113ff28498a8c22`.
+The plan was built from corrected source-bound admission package
+`filesystem-channel-binding-20261009-004`, whose outer `SHA256SUMS` digest is
+`9090658c46032df8017d96f6f4322d42c2aafd9ee1c411ac9d83a3b28ff91d02`.
+
+```text
+verified Slurm job 14143 on white-lion-node1
+                    |
+          common job cgroup scope
+                    |
+          +---------+----------+
+          |                    |
+          v                    v
+ process-lifecycle eBPF   filesystem-open eBPF
+      133 events             1,313 events
+      zero failures          zero failures
+          |                    |
+          v                    v
+ process terminal manifest  filesystem terminal manifest
+          |                    |
+          +---------+----------+
+                    |
+                    v
+        collector-terminal-set.json
+                    |
+                    v
+      sequence-10 completed journal
+```
+
+The process stream sealed 133 events and 67,615 bytes. The filesystem stream sealed
+1,313 events and 1,045,872 bytes. Filesystem counters agree at every owned boundary:
+1,313 syscall entries, exits, kernel operations, ring submissions, userspace
+receipts, and durable writes; there were zero ring losses, pending misses, ABI
+rejections, and userspace write failures. Of those operations, 846 acquired kernel
+object identity. The semantic stream contains 844 `kernel-absolute`, 291
+`user-absolute`, and 178 `user-relative` references, with 1,025 successful and 288
+failed attempts.
+
+This run also exercises the corrected handling of kernel pseudo-path renderings.
+The raw ABI retained `mnt:[4026532316]` and `user:[4026532313]`. Because neither is
+an absolute filesystem pathname, normalization did not falsely label it
+`kernel-absolute`; the corresponding semantic references retained the exact user
+inputs `ns/mnt` as `user-relative` and `/proc/self/ns/user` as `user-absolute`.
+No event was discarded and no new semantic path kind was invented.
+
+The terminal-set file has SHA-256
+`210e029c981d9a76dc953e72a8fc83c4957c48da68efb1e4ed509dc6e6b1cb91`
+and binds process-terminal manifest SHA-256
+`9b88feb8e2b5e3e66e17e636c440a335026182ed088c7abef0917d436c6e74f5`
+and filesystem-terminal manifest SHA-256
+`f0a89c3716e3f2bc3ae7055560b71fcd2e5365ea411f4f6674cf421e575d7fde`.
+The task validator passed exact input and output checks, the qualified invocation has
+identity
+`apptainer-invocation-sha256:6bb0ff557b36a4b4ab58077b161cd1250558743a86ce535332bd45a748a10627`,
+and final Slurm accounting reports job and step success.
+
+All 16 node archives were harvested and independently read on the controller: one
+node completed and 15 were `not-allocated`. The shared run and final accounting were
+copied to separate local storage and verify under `SHA256SUMS` digest
+`b78726acae13202df873f6e74d983245040cb7e308a228a9c14550ac693d9bac`.
+
+This proves one clean deterministic integration run for the recorded compatibility
+epoch. It does not yet prove the three-repeat RC1 gate, rejected/interrupted recovery,
+filesystem-to-process identity projection, graph inclusion, non-`openat` operation
+coverage, or any of the remaining sensor channels.
 
 [Back to documentation index](README.md)

@@ -254,3 +254,20 @@ digest is `3c0cf6faa4850b8b06659569166677581d80f4b19bdcebd817e9b9bb0863cbf3`.
 The independent preservation package is readable and sealed by `SHA256SUMS` digest
 `6df5d3f916a48020417d9ccb87a7d0f37814dffbc272f0dadb546d9128cd5f1d`.
 
+## 10. Filesystem lifecycle integration checkpoint
+
+The first clean dual-sensor lifecycle checkpoint is complete. Run
+`ambit-identity-pilot-20261009-014`, job `14143`, started the qualified filesystem
+and process collectors before releasing the batch gate, kept both alive through the
+witness-qualified Apptainer invocation, stopped and evaluated both, and sealed their
+manifest digests into one terminal-set record. The filesystem channel recorded 1,313
+loss-free `openat` events; the process channel recorded 133 loss-free lifecycle
+events. The deterministic task, invocation qualification, final Slurm accounting,
+all 16 node archives, and the separately transferred shared-run archive passed.
+
+This advances the filesystem channel through the first successful G8 lifecycle
+composition for its recorded White Lion epoch. It does not advance it through G9 or
+G10: raw-to-canonical operation normalization, process/resource graph projection,
+recovery-path acceptance, and three fresh structurally equivalent RC1 repetitions
+remain required.
+

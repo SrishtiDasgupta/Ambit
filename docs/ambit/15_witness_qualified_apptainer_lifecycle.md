@@ -467,3 +467,24 @@ sequence `83`, with binding `snapshot-to-fork-worker-exec-corroborated`. Preserv
 byte-identical reproduction under the committed correction, then add graph-input
 schema v0.2 with one `apptainer-invocation` vertex and evidence-backed step/process
 relationships. Executable identity and agent/controller identity remain deferred.
+
+## 17. Dual-sensor lifecycle result
+
+Run `ambit-identity-pilot-20261009-014`, job `14143`, extended the same
+witness-qualified lifecycle with the source-bound filesystem channel. All 16
+eligible nodes passed preflight and activation. `white-lion-node1` alone reached the
+sequence-10 `completed` transition; the other 15 nodes sealed `not-allocated`.
+
+The invocation qualified without failures as
+`apptainer-invocation-sha256:6bb0ff557b36a4b4ab58077b161cd1250558743a86ce535332bd45a748a10627`.
+The deterministic input and output were exact, the process channel sealed 133
+events, and the filesystem channel sealed 1,313 events. Both terminal evaluators
+returned zero failures. Their two immutable manifests are joined by the
+`ambit.pilot-harness-dual-collector-terminal/v0.1` terminal-set record rather than by
+an inferred timestamp relationship.
+
+The run was harvested into 16 readable node archives. Its independently transferred
+shared-run and Slurm-accounting package verifies under `SHA256SUMS` digest
+`b78726acae13202df873f6e74d983245040cb7e308a228a9c14550ac693d9bac`.
+This closes the first clean dual-sensor lifecycle checkpoint. Source-bound
+filesystem normalization and graph projection remain separate downstream work.
