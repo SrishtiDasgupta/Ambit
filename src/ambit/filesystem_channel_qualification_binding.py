@@ -45,6 +45,9 @@ FILESYSTEM_CHANNEL_IMPLEMENTATION_SCHEMA_V01 = (
     "ambit.filesystem-channel-implementation/v0.1"
 )
 FILESYSTEM_CHANNEL_VALIDATOR_SCHEMA_V01 = "ambit.filesystem-channel-validator/v0.1"
+FILESYSTEM_CHANNEL_QUALIFICATION_SOURCE_SCHEMA_V01 = (
+    "ambit.filesystem-channel-qualification-source/v0.1"
+)
 FILESYSTEM_CHANNEL_PRODUCER_V01 = VersionedReference(
     "ambit-filesystem-open-collector", "0.1"
 )
@@ -240,7 +243,7 @@ def _manifest_entries(root: Path) -> dict[str, str]:
             raise FilesystemChannelQualificationBindingError(
                 "campaign contains a symbolic link"
             )
-        if path == manifest_path:
+        if path.name == "SHA256SUMS":
             continue
         if path.is_file():
             observed[path.relative_to(root).as_posix()] = path
@@ -258,6 +261,40 @@ def _manifest_entries(root: Path) -> dict[str, str]:
                 f"campaign artifact digest disagrees: {name}"
             )
     return declared
+
+
+def _qualification_source(
+    root: Path,
+    *,
+    campaign_id: str,
+    node_name: str,
+    matrix_sha256: str,
+    cell_ids: tuple[str, ...],
+) -> bytes:
+    return _canonical(
+        {
+            "schema_version": FILESYSTEM_CHANNEL_QUALIFICATION_SOURCE_SCHEMA_V01,
+            "campaign_id": campaign_id,
+            "node_name": node_name,
+            "matrix_sha256": matrix_sha256,
+            "campaign_manifest_sha256": _sha256(
+                root / "SHA256SUMS", "campaign SHA256SUMS"
+            ),
+            "campaign_outcome_sha256": _sha256(
+                root / "campaign-outcome.json", "campaign outcome"
+            ),
+            "cell_manifests": [
+                {
+                    "cell_id": cell_id,
+                    "sha256": _sha256(
+                        root / cell_id / "SHA256SUMS",
+                        f"{cell_id} SHA256SUMS",
+                    ),
+                }
+                for cell_id in cell_ids
+            ],
+        }
+    )
 
 
 def _provenance(root: Path) -> dict[str, str]:
@@ -428,6 +465,13 @@ def materialize_filesystem_channel_qualification_binding(
         identity=FILESYSTEM_CHANNEL_VALIDATOR_V01,
         components=validator_components,
     )
+    qualification_source_payload = _qualification_source(
+        root,
+        campaign_id=campaign_id,
+        node_name=node_name,
+        matrix_sha256=observed_outcome.matrix_sha256,
+        cell_ids=tuple(item.cell_id for item in observed_outcome.result_bindings),
+    )
     binding = ChannelQualificationBinding(
         channel=SensorChannel.FILESYSTEM,
         producer=FILESYSTEM_CHANNEL_PRODUCER_V01,
@@ -440,9 +484,9 @@ def materialize_filesystem_channel_qualification_binding(
         validator_implementation_sha256=hashlib.sha256(
             validator_payload
         ).hexdigest(),
-        source_evidence_sha256=_sha256(
-            root / "SHA256SUMS", "campaign SHA256SUMS"
-        ),
+        source_evidence_sha256=hashlib.sha256(
+            qualification_source_payload
+        ).hexdigest(),
         qualified=True,
         failure_codes=(),
     )
@@ -457,6 +501,7 @@ def materialize_filesystem_channel_qualification_binding(
     artifact_names = (
         "filesystem-channel-configuration.json",
         "filesystem-channel-implementation.json",
+        "filesystem-channel-qualification-source.json",
         "filesystem-channel-validator.json",
         "filesystem-channel-qualification.json",
     )
@@ -464,8 +509,9 @@ def materialize_filesystem_channel_qualification_binding(
     try:
         _write_once(staging / artifact_names[0], configuration_payload)
         _write_once(staging / artifact_names[1], implementation_payload)
-        _write_once(staging / artifact_names[2], validator_payload)
-        write_channel_qualification_binding(staging / artifact_names[3], binding)
+        _write_once(staging / artifact_names[2], qualification_source_payload)
+        _write_once(staging / artifact_names[3], validator_payload)
+        write_channel_qualification_binding(staging / artifact_names[4], binding)
         package_manifest = "".join(
             f"{_sha256(staging / name, name)}  {name}\n"
             for name in sorted(artifact_names)
@@ -482,14 +528,15 @@ def materialize_filesystem_channel_qualification_binding(
         raise
     configuration_path = output / artifact_names[0]
     implementation_path = output / artifact_names[1]
-    validator_path = output / artifact_names[2]
-    qualification_path = output / artifact_names[3]
+    source_evidence_path = output / artifact_names[2]
+    validator_path = output / artifact_names[3]
+    qualification_path = output / artifact_names[4]
     return FilesystemChannelBindingResult(
         configuration_path=configuration_path,
         implementation_path=implementation_path,
         validator_path=validator_path,
         qualification_binding_path=qualification_path,
         package_manifest_path=output / "SHA256SUMS",
-        source_evidence_path=root / "SHA256SUMS",
+        source_evidence_path=source_evidence_path,
         binding=binding,
     )

@@ -146,9 +146,10 @@ readiness failure, not a placeholder manifest.
 The filesystem channel now has a concrete admission adapter for this boundary. It
 supplies the exact `ChannelMaterializationSource` only after re-verifying the sealed
 29-cell campaign, multi-component implementation manifest, validator manifest,
-frozen configuration, and original source-evidence digest. This closes the earlier
-single-binary ambiguity but deliberately does not relax the requirement that all
-seven channel sources exist before compatibility-manifest publication.
+frozen configuration, and canonical source descriptor. That descriptor binds the
+outer campaign seal, aggregate outcome, and all 29 per-cell seals. This closes the
+earlier single-binary ambiguity but deliberately does not relax the requirement that
+all seven channel sources exist before compatibility-manifest publication.
 
 ### 3.3 Measurement epoch
 

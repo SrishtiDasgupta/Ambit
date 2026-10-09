@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from src.ambit.compatibility_manifest_materializer import (
     decode_channel_qualification_binding,
+    encode_channel_qualification_binding,
 )
 from src.ambit.filesystem_channel_qualification_binding import (
     FILESYSTEM_CHANNEL_DRAIN_INTERVAL_MICROSECONDS_V01,
@@ -84,6 +86,16 @@ def _seal_cell(directory: Path) -> None:
     )
 
 
+def _seal_binding_package(directory: Path) -> None:
+    files = sorted(
+        path for path in directory.iterdir() if path.name != "SHA256SUMS"
+    )
+    (directory / "SHA256SUMS").write_text(
+        "".join(f"{_digest(path)}  {path.name}\n" for path in files),
+        encoding="ascii",
+    )
+
+
 def _campaign(
     root: Path,
     *,
@@ -135,7 +147,11 @@ def _campaign(
         + "\n",
         encoding="ascii",
     )
-    files = sorted(path for path in root.rglob("*") if path.is_file())
+    files = sorted(
+        path
+        for path in root.rglob("*")
+        if path.is_file() and path.name != "SHA256SUMS"
+    )
     (root / "SHA256SUMS").write_text(
         "".join(
             f"{_digest(path)}  ./{path.relative_to(root).as_posix()}\n"
@@ -175,6 +191,7 @@ def test_materializes_complete_source_bound_filesystem_channel_package(
         "SHA256SUMS",
         "filesystem-channel-configuration.json",
         "filesystem-channel-implementation.json",
+        "filesystem-channel-qualification-source.json",
         "filesystem-channel-qualification.json",
         "filesystem-channel-validator.json",
     ]
@@ -185,7 +202,19 @@ def test_materializes_complete_source_bound_filesystem_channel_package(
     assert result.package_manifest_path == destination / "SHA256SUMS"
     assert binding.channel is SensorChannel.FILESYSTEM
     assert binding.qualification_run_id.endswith("20261009-004")
-    assert binding.source_evidence_sha256 == _digest(campaign / "SHA256SUMS")
+    assert binding.source_evidence_sha256 == _digest(result.source_evidence_path)
+    source = json.loads(result.source_evidence_path.read_bytes())
+    assert source["campaign_manifest_sha256"] == _digest(campaign / "SHA256SUMS")
+    assert source["campaign_outcome_sha256"] == _digest(
+        campaign / "campaign-outcome.json"
+    )
+    assert [item["cell_id"] for item in source["cell_manifests"]] == [
+        item.cell_id for item in build_filesystem_qualification_matrix()
+    ]
+    assert all(
+        item["sha256"] == _digest(campaign / item["cell_id"] / "SHA256SUMS")
+        for item in source["cell_manifests"]
+    )
     assert binding.qualified
     assert not binding.failure_codes
     implementation_value = json.loads(result.implementation_path.read_bytes())
@@ -223,6 +252,28 @@ def test_refuses_campaign_bytes_changed_after_outer_seal(tmp_path: Path) -> None
             destination=tmp_path / "binding",
         )
     assert not (tmp_path / "binding").exists()
+
+
+def test_refuses_a_changed_per_cell_seal_even_though_outer_seal_excludes_it(
+    tmp_path: Path,
+) -> None:
+    campaign, implementation, validator = _qualified_inputs(tmp_path)
+    manifest = campaign / "existing-success-r1" / "SHA256SUMS"
+    manifest.write_text(
+        manifest.read_text(encoding="ascii").replace("0", "1", 1),
+        encoding="ascii",
+    )
+
+    with pytest.raises(
+        FilesystemChannelQualificationBindingError,
+        match="semantic verification failed",
+    ):
+        materialize_filesystem_channel_qualification_binding(
+            campaign_root=campaign,
+            implementation=implementation,
+            validator=validator,
+            destination=tmp_path / "binding",
+        )
 
 
 def test_refuses_native_component_not_used_by_campaign(tmp_path: Path) -> None:
@@ -323,10 +374,7 @@ def test_qualified_package_adapts_to_one_fixed_bundle_channel(tmp_path: Path) ->
         destination=destination,
     )
 
-    adapted = load_qualified_filesystem_channel(
-        binding_root=destination,
-        qualification_source_path=campaign / "SHA256SUMS",
-    )
+    adapted = load_qualified_filesystem_channel(binding_root=destination)
 
     assert adapted.plan.channel is SensorChannel.FILESYSTEM
     assert adapted.plan.evidence_artifact_ids == (
@@ -355,17 +403,45 @@ def test_bundle_adapter_rejects_tampered_or_incomplete_package(tmp_path: Path) -
         FilesystemChannelBundleAdapterError,
         match="package manifest disagrees",
     ):
-        load_qualified_filesystem_channel(
-            binding_root=destination,
-            qualification_source_path=campaign / "SHA256SUMS",
-        )
+        load_qualified_filesystem_channel(binding_root=destination)
 
     configuration.unlink()
     with pytest.raises(
         FilesystemChannelBundleAdapterError,
         match="incomplete or unsafe",
     ):
-        load_qualified_filesystem_channel(
-            binding_root=destination,
-            qualification_source_path=campaign / "SHA256SUMS",
-        )
+        load_qualified_filesystem_channel(binding_root=destination)
+
+
+def test_bundle_adapter_rejects_a_resealed_source_with_changed_cell_identity(
+    tmp_path: Path,
+) -> None:
+    campaign, implementation, validator = _qualified_inputs(tmp_path)
+    destination = tmp_path / "binding"
+    result = materialize_filesystem_channel_qualification_binding(
+        campaign_root=campaign,
+        implementation=implementation,
+        validator=validator,
+        destination=destination,
+    )
+    source_path = destination / "filesystem-channel-qualification-source.json"
+    source = json.loads(source_path.read_bytes())
+    source["cell_manifests"][0]["cell_id"] = "substituted-cell"
+    source_path.write_text(
+        json.dumps(source, sort_keys=True, separators=(",", ":")) + "\n",
+        encoding="utf-8",
+    )
+    changed_binding = replace(
+        result.binding,
+        source_evidence_sha256=_digest(source_path),
+    )
+    (destination / "filesystem-channel-qualification.json").write_bytes(
+        encode_channel_qualification_binding(changed_binding)
+    )
+    _seal_binding_package(destination)
+
+    with pytest.raises(
+        FilesystemChannelBundleAdapterError,
+        match="qualification source is invalid",
+    ):
+        load_qualified_filesystem_channel(binding_root=destination)

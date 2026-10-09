@@ -152,8 +152,10 @@ components, freezes the job-wide descendant-scope production configuration, emit
 generic channel-qualification binding, and seals the package before atomic
 publication.
 
-A separate adapter accepts only that exact five-file package and the original
-campaign manifest. It produces one `filesystem` `SensorChannelPlan` and one
+A separate adapter accepts only the exact six-file package: five canonical JSON
+artifacts plus its root `SHA256SUMS`. The embedded qualification-source descriptor
+binds the outer campaign seal, canonical outcome, and all 29 per-cell seals. The
+adapter produces one `filesystem` `SensorChannelPlan` and one
 `ChannelMaterializationSource` for the existing compatibility materializer. This
 does not claim a complete bundle: the seven-channel materializer still fails closed
 until network-service and credential-context implementations exist. The next

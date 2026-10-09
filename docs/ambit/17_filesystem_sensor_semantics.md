@@ -706,7 +706,8 @@ one frozen configuration before creating the generic channel qualification bindi
 
 ```text
 sealed run-004 campaign
-  +-- campaign-wide SHA256SUMS (all retained bytes)
+  +-- campaign-wide SHA256SUMS (all non-manifest evidence bytes)
+  +-- 29 per-cell SHA256SUMS files (each cell's retained bytes)
   +-- canonical PASS outcome (29 result bindings)
   +-- campaign provenance (collector + BPF digests)
                  |
@@ -730,10 +731,13 @@ filesystem channel qualification binding
   +-- producer, raw schema, configuration, scope
   +-- implementation-manifest digest
   +-- validator-manifest digest
-  +-- original campaign-manifest digest
+  +-- qualification-source descriptor digest
+          +-- outer campaign-manifest digest
+          +-- canonical outcome digest
+          `-- all 29 per-cell manifest digests
                  |
                  v
-sealed five-file admission package
+sealed six-file admission package
                  |
                  +--> filesystem SensorChannelPlan
                  `--> ChannelMaterializationSource
@@ -742,9 +746,9 @@ sealed five-file admission package
 The frozen production configuration admits only `openat`, a 256 KiB ring, a 1 ms
 drain interval, and target-and-descendants cgroup scope. Its evidence artifact IDs
 are fixed as raw ABI, canonical JSONL, collector stderr, and terminal result. Any
-changed campaign byte, substituted collector or BPF object, symlink, missing package
-member, noncanonical component manifest, changed qualification source, or existing
-destination fails before publication.
+changed campaign byte, per-cell seal, substituted collector or BPF object, symlink,
+missing package member, noncanonical component manifest, changed qualification
+source, or existing destination fails before publication.
 
 Implementation:
 
