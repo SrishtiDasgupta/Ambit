@@ -69,7 +69,7 @@ Slurm, runtime, schema, scope, or configuration change may require requalificati
 
 ## 3. Current component ledger
 
-Status as of 2026-10-09, after the first Phase 2 package-adapter increment:
+Status as of 2026-10-09, after the Phase 3 filesystem qualification campaign:
 
 | Component | Current label | Passed gates | Qualified scope | Blocking work |
 |---|---|---|---|---|
@@ -85,7 +85,7 @@ Status as of 2026-10-09, after the first Phase 2 package-adapter increment:
 | Process/task ancestry projection | Implemented and evidence-replayed | G1–G3, G9 for its narrow source set | Run 009/010 sealed process evidence | Compose with qualified invocation and resource operations in one graph version |
 | Common sensor bundle v0.1 | Implemented contract | G1–G3 | Seven fixed channels and terminal outcome semantics | Concrete channel adapters and end-to-end lifecycle |
 | Filesystem raw schema and storage | Implemented | G1–G3 | Fourteen representable operation kinds | Do not confuse representability with observed coverage |
-| Filesystem `openat` collector | Production candidate with implemented qualification campaign | G1–G3; partial G4–G7 | Intended for White Lion successful/failed `openat` attempts in an exact or descendant job cgroup; fixed 29-cell campaign | Strict White Lion build and complete campaign; preserve aggregate result; then bundle and graph adapters |
+| Filesystem `openat` collector | Platform-qualified | G1–G7 | White Lion `white-lion-node3`, frozen production build and 29-cell matrix; successful, failed, truncated, repeated, concurrent, thread-churn, exact/descendant/outside-scope, deliberate-loss, and interrupted `openat` behavior | Pilot/bundle adapter, canonical operation normalizer, graph projection, overhead characterization where claimed, and RC1 repeats |
 | Network/service sensor | Planned | None | None | Semantics, capability probe, implementation, calibration |
 | Credential-context channel | Represented | G1 at bundle level | Context and exposure labels only; never a duplicate operation source | Privacy model, snapshot producer, calibration, carrier join |
 | Device/accelerator sensor | Planned | None | None | White Lion 2/GPU capability probe and implementation |
@@ -215,9 +215,9 @@ The implemented Phase 2 source-preserving assembly boundary is specified in
 Portable implementation does not satisfy G10 until the production lifecycle uses
 that boundary and its clean, rejected, and interrupted paths pass on White Lion.
 
-## 9. Filesystem qualification gate now awaiting White Lion
+## 9. Filesystem qualification gate passed on White Lion
 
-The filesystem production candidate may move from G3 to G7 only through the frozen
+The filesystem production candidate could move from G3 to G7 only through the frozen
 29-cell campaign defined in
 [filesystem sensor semantics](17_filesystem_sensor_semantics.md#16-frozen-production-qualification-campaign).
 The campaign is deliberately one-node and sequential so that qualification tests
@@ -245,4 +245,12 @@ G4-G7 platform qualification for the recorded compatibility epoch
 Passing this gate does not yet make the channel experiment-ready. Pilot lifecycle
 integration, common-bundle qualification, normalization, graph projection, and the
 three clean RC1 repeats remain G8–G10 work.
+
+Run `filesystem-sensor-qualification-20261009-004` passed this gate on
+`white-lion-node3`. It sealed 29/29 passing cells, 29 result bindings, zero failures,
+zero partial directories, and 263 verified campaign files. Its matrix digest is
+`eab2e7c3d6c4ef72f5333b535e043855c1c17b2b51cc835a204cf246b52b9da0`; its outcome
+digest is `3c0cf6faa4850b8b06659569166677581d80f4b19bdcebd817e9b9bb0863cbf3`.
+The independent preservation package is readable and sealed by `SHA256SUMS` digest
+`6df5d3f916a48020417d9ccb87a7d0f37814dffbc272f0dadb546d9128cd5f1d`.
 

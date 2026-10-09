@@ -18,7 +18,8 @@ experiment-ready system. The active release boundary is now `src/ambit`,
 scripts. Earlier agents, tools, tasks, instrumentation, sweeps, and results remain
 historical and cannot enter AMBIT experiments without explicit readmission.
 
-Current conclusions:
+Conclusions at that Phase 0 checkpoint (superseded where later checkpoints below
+record new evidence):
 
 - the process sensor, narrow Slurm source set, run-scoped harness, and one exact
   Apptainer invocation are platform-qualified for the single-node pilot topology;
@@ -77,11 +78,11 @@ The adapter now performs portable semantic re-verification of both the complete
 journal chain and workload-completion package before publication. A separate
 fail-closed materializer can create the seven-channel compatibility manifest only
 from the canonical bundle plan, real implementation files, and qualification
-bindings backed by retained evidence. It cannot yet issue a production manifest:
-network-service and credential-context are unimplemented and filesystem has not
-completed its production matrix. The next integration increments are those channel
-qualifications, followed by clean, tampered, interrupted, and repeat acceptance
-runs on White Lion. The normative
+  bindings backed by retained evidence. It cannot yet issue a production manifest:
+network-service and credential-context are unimplemented. The filesystem matrix has
+since passed in Phase 3, so its next increment is bundle integration rather than
+qualification. Clean, tampered, interrupted, and repeat acceptance runs on White
+Lion then remain. The normative
 layout, trust boundary, state machine, and operator command are in
 [pilot-to-generic package adapter](22_pilot_generic_package_adapter.md).
 Portable suite totals are recorded by CI rather than frozen in this document.
@@ -125,8 +126,19 @@ Run `003` subsequently passed all 29 sensor cells and the independent aggregate
 qualification. Its final outer seal failed because the checksum command included
 its own temporary manifest before renaming it. The sealer now excludes that unique
 temporary file and validates the manifest before atomic publication. The complete
-but unpublished `003` campaign is retained, while a fresh `004` campaign will test
-the corrected packaging path with the same qualified build artifacts.
+but unpublished `003` campaign is retained.
+
+Fresh run `filesystem-sensor-qualification-20261009-004` completed the corrected
+path on `white-lion-node3`. Its aggregate disposition is `pass`: all 29 cells pass,
+all 29 result bindings are present, no campaign failure or partial directory remains,
+and all 263 campaign-manifest entries independently verify. The frozen matrix digest
+is `eab2e7c3d6c4ef72f5333b535e043855c1c17b2b51cc835a204cf246b52b9da0` and the
+canonical campaign-outcome digest is
+`3c0cf6faa4850b8b06659569166677581d80f4b19bdcebd817e9b9bb0863cbf3`. A separate
+readable preservation archive and its provenance verify under the preservation
+`SHA256SUMS` digest `6df5d3f916a48020417d9ccb87a7d0f37814dffbc272f0dadb546d9128cd5f1d`.
+The `openat` collector therefore passes G4–G7 for this recorded White Lion platform
+scope. Bundle integration, normalization, graph projection, and RC1 repeats remain.
 
 ## Latest identity-pilot checkpoint
 

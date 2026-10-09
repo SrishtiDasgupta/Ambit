@@ -26,8 +26,9 @@ The project is being rebuilt for an ISC main-track submission. The current branc
 There is not yet a complete experiment-ready AMBIT release. The process sensor,
 narrow Slurm path, witness-qualified Apptainer invocation, and run-scoped pilot
 harness are platform-qualified for the current single-node White Lion topology. The
-filesystem `openat` collector is a production candidate awaiting its real-platform
-negative, concurrency, scope, loss, and lifecycle matrix. The other sensor families,
+filesystem `openat` collector is also platform-qualified for its frozen White Lion
+scope after the complete 29-cell campaign; it is not yet bundle-integrated and does
+not cover filesystem operations other than `openat`. The other sensor families,
 state reconstruction, task contracts, authority classification, and scientific
 workloads remain incomplete.
 
@@ -62,16 +63,16 @@ Implemented and tested:
   healthy empty evidence from missing or failed collection, binds each channel's
   producer, configuration, scope, and expected artifacts before execution, and
   permits evidence-backed `not-applicable` only for the accelerator channel; the
-  contract and canonical write-once records are implemented; the filesystem channel
-  has a production candidate, while network, credential-context, and accelerator
-  producers remain planned;
+  contract and canonical write-once records are implemented; the filesystem
+  `openat` producer is platform-qualified but not yet integrated, while network,
+  credential-context, and accelerator producers remain planned;
 - a filesystem-sensor v0.1 semantic boundary with byte-safe paths, explicit path
   resolution, namespace-scoped kernel object identity, 14 operation kinds, exact
   multi-object roles, attempt outcomes, content-transfer counts, complete loss
   accounting, strict canonical JSONL, and private write-once streams; the first
-  passive-fentry `openat` join is verified on White Lion; a continuous production-
-  candidate producer/ABI/loader/runtime/collector/finalizer now exists, while its
-  negative, concurrent, scope, loss, and lifecycle cells remain;
+  passive-fentry `openat` join is verified on White Lion; the continuous producer,
+  ABI, loader/runtime, collector, and finalizer passed the frozen 29-cell White Lion
+  campaign covering negative, concurrent, scope, loss, and lifecycle behavior;
 - a privileged libbpf loader and cgroup-scoped runtime;
 - strict binary decoding, metadata acquisition, health accounting, deterministic
   JSONL encoding, and durable stream-writing components;
@@ -479,7 +480,7 @@ src/ambit/
 ├── schemas/                         # Immutable semantic and evidence models
 ├── storage/                         # Deterministic JSON/JSONL persistence
 ├── sensors/process_lifecycle/       # eBPF producer and trusted C collection pieces
-├── sensors/filesystem/              # Filesystem probes, calibration, and production candidate
+├── sensors/filesystem/              # Platform-qualified openat producer plus probes/calibration
 ├── evidence_resolution.py           # Resolve provenance against sealed artifacts
 ├── graph_evidence_policy.py         # Versioned relationship-evidence policy
 ├── process_sensor_calibration_validator.py

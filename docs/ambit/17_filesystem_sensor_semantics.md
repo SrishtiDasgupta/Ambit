@@ -5,11 +5,10 @@
 
 This document freezes the raw semantic and storage boundary for the AMBIT
 filesystem channel. The records and strict JSONL implementation are complete and
-locally tested. White Lion capability probes and one exact successful-`openat`
-calibration have passed. A production Linux/eBPF `openat` producer, binary ABI,
-loader/runtime, and continuous collector now exist as a **production candidate**.
-They have not yet passed the negative, concurrent, loss, lifecycle, bundle, and
-normalization gates required for platform qualification.
+locally tested. The production Linux/eBPF `openat` producer, binary ABI,
+loader/runtime, and continuous collector passed the frozen 29-cell campaign on
+White Lion and are **platform-qualified for that recorded scope**. Bundle integration,
+normalization, and coverage of filesystem operations other than `openat` remain open.
 
 ## 1. Purpose and claim boundary
 
@@ -323,7 +322,7 @@ Main implementation:
 - `tests/ambit/test_filesystem_sensor_records.py`
 - `tests/ambit/test_jsonl_filesystem_sensor_records.py`
 
-Implemented as a production candidate but not yet White Lion qualified:
+Implemented and White Lion platform-qualified for `openat`:
 
 - production `openat` entry, passive `security_file_open` object enrichment, and
   `openat` exit correlation;
@@ -342,12 +341,15 @@ Implemented as a production candidate but not yet White Lion qualified:
 - a one-node Ansible campaign that seals a canonical aggregate outcome only after
   every cell passes.
 
-Still required before platform qualification:
+Completed qualification evidence:
 
-- strictly compile the complete production bundle on White Lion;
-- run and preserve the frozen 29-cell campaign on one compute node;
-- independently verify its aggregate outcome, checksum manifest, zero residual
-  cgroups, and unchanged BPF inventory;
+- strict production-bundle compilation on White Lion;
+- one preserved frozen 29-cell campaign on `white-lion-node3`;
+- independently verified aggregate PASS, 263 campaign checksums, zero partial
+  directories, per-cell cgroup cleanup, and unchanged BPF inventory.
+
+Still required after platform qualification:
+
 - context and terminal evidence integration with the pilot lifecycle;
 - bundle plan/outcome and immutable manifest integration;
 - transport boundary and overhead characterization where claimed; and
@@ -559,7 +561,7 @@ sequenceDiagram
     F-->>H: canonical JSONL or explicit rejection
 ```
 
-Main production-candidate implementation:
+Main platform-qualified `openat` implementation:
 
 - [`filesystem_abi_v01.h`](../../src/ambit/sensors/filesystem/filesystem_abi_v01.h)
 - [`filesystem_open_v01.bpf.c`](../../src/ambit/sensors/filesystem/filesystem_open_v01.bpf.c)
@@ -568,14 +570,14 @@ Main production-candidate implementation:
 - [`filesystem_collector_v01.c`](../../src/ambit/sensors/filesystem/filesystem_collector_v01.c)
 - [`prepare_filesystem_sensor_v01.sh`](../../scripts/prepare_filesystem_sensor_v01.sh)
 
-The current portable tests verify contracts and source-level invariants, not a real
-Linux compilation or privileged run of this new pair. Therefore this section does
-not supersede the qualification matrix above. The readiness ledger in
-[production readiness](18_production_readiness.md) is authoritative.
+Portable tests verify contracts and source-level invariants. The separate frozen
+campaign below supplies the real Linux build and privileged White Lion evidence;
+neither evidence class substitutes for the other. The readiness ledger in
+[production readiness](18_production_readiness.md) remains authoritative.
 
 ## 16. Frozen production-qualification campaign
 
-The production candidate now has one fixed qualification contract. It is not a
+The qualified producer has one fixed qualification contract. It is not a
 collection of manually selected smoke tests. The v0.1 matrix contains 29 cells:
 
 | Cell family | Attempts | Repeats | Required observation |
@@ -645,9 +647,9 @@ Implementation:
 - [`filesystem_qualification_workload_v01.c`](../../src/ambit/sensors/filesystem/filesystem_qualification_workload_v01.c)
 - [`filesystem_sensor_qualification_v01.yml`](../../deploy/ansible/filesystem_sensor_qualification_v01.yml)
 
-This is currently an **implemented production qualification path**, not a passed
-platform qualification. G4–G7 remain open until the real White Lion campaign is
-built, executed, preserved, and independently checked.
+This path has now passed **platform qualification** for the exact build, kernel,
+configuration, and `openat` scope recorded by run `004`. That claim does not extend
+to other filesystem operations, kernels, runtime configurations, or bundle epochs.
 
 The first production campaign attempt, run `filesystem-sensor-qualification-
 20261009-001`, retained a useful failure. All three long-path repeats observed one
@@ -673,5 +675,25 @@ that file before verification. This was a campaign-packaging defect, not a senso
 failure. The corrected sealer excludes its unique temporary manifest, verifies it
 before an atomic rename, and requires a fresh campaign identity; the complete
 unpublished `003` directory remains retained.
+
+Fresh run `filesystem-sensor-qualification-20261009-004` passed and atomically
+published the complete campaign on `white-lion-node3`. Independent post-publication
+verification established:
+
+- campaign disposition `pass`, with zero campaign failures;
+- 29 sealed cells, 29 passing cells, and 29 bound result digests;
+- zero failing cells and zero partial directories;
+- 263 verified entries in the campaign-wide `SHA256SUMS`;
+- matrix digest
+  `eab2e7c3d6c4ef72f5333b535e043855c1c17b2b51cc835a204cf246b52b9da0`;
+- campaign-outcome digest
+  `3c0cf6faa4850b8b06659569166677581d80f4b19bdcebd817e9b9bb0863cbf3`;
+  and
+- a separately readable preservation archive whose `SHA256SUMS` digest is
+  `6df5d3f916a48020417d9ccb87a7d0f37814dffbc272f0dadb546d9128cd5f1d`.
+
+This closes G4–G7 for the frozen White Lion `openat` scope. It does not close bundle
+integration, canonical operation normalization, graph projection, or experiment
+operations gates G8–G10.
 
 [Back to documentation index](README.md)

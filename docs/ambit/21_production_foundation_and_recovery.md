@@ -137,10 +137,11 @@ missing channel, or symbolic link stops publication.
 
 This boundary is intentionally stricter than the bundle schema alone. The schema
 can describe planned producers; the materializer proves that the exact producers
-were built and qualified. As of 2026-10-09, White Lion cannot pass this gate because
-the always-on `network-service` and `credential-context` producers do not yet exist,
-and the filesystem producer has not completed its production qualification matrix.
-The correct result is therefore a readiness failure, not a placeholder manifest.
+were built and qualified. As of 2026-10-09, the filesystem `openat` producer has
+completed its production qualification matrix, but White Lion still cannot pass
+this seven-channel gate because the always-on `network-service` and
+`credential-context` producers do not yet exist. The correct result is therefore a
+readiness failure, not a placeholder manifest.
 
 ### 3.3 Measurement epoch
 

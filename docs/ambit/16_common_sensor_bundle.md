@@ -58,7 +58,7 @@ following seven channels, once each:
 | Channel | What it is intended to observe | v0.1 applicability | Current implementation |
 |---|---|---|---|
 | `process-lifecycle` | process and thread birth, exec, and exit | always | implemented and White Lion calibrated |
-| `filesystem` | filesystem operations and affected objects | always | raw schema/storage implemented; `openat` collector is a production candidate, not yet qualified |
+| `filesystem` | filesystem operations and affected objects | always | `openat` collector platform-qualified on White Lion; bundle adapter not yet integrated |
 | `network-service` | network endpoints and service interactions | always | planned |
 | `credential-context` | inherited or exposed credential context, without recording secret values | always | planned |
 | `slurm` | scheduler job and step identity, placement, and lifecycle | always | pilot sources implemented |
@@ -311,7 +311,7 @@ Main implementation:
 Not yet implemented:
 
 - integration of the plan/outcome lifecycle into the pilot runner;
-- platform qualification and lifecycle integration of the filesystem production candidate;
+- lifecycle integration of the platform-qualified filesystem `openat` collector;
 - Linux network-service, credential-context, and device-accelerator producers;
 - bundle-wide calibration and loss injection;
 - multi-node channel-manifest formats;
@@ -326,8 +326,8 @@ The next safe sequence is:
 2. write its semantic and adversarial tests before its collector — completed;
 3. finish the production-readiness foundation and integrate Slurm, Apptainer, and
    process evidence behind the common channel outcome contract;
-4. compile, calibrate, lifecycle-test, normalize, and integrate the filesystem
-   production candidate on White Lion;
+4. compile, calibrate, and lifecycle-test the filesystem producer on White Lion —
+   completed for the frozen `openat` scope; normalize and integrate it next;
 5. pass the three-run deterministic RC1 gate defined in
    [production readiness](18_production_readiness.md);
 6. only then repeat the complete vertical slice for network-service and
