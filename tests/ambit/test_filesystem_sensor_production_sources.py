@@ -33,6 +33,10 @@ def test_runtime_arms_only_after_all_three_hooks_and_scope_are_ready() -> None:
     ):
         assert counter in source
     assert "input_boundary != 0U" in producer
+    path_status = producer.index("object.dpath_status")
+    path_tail = producer.index("canonicalize_resolved_path_tail(&object)", path_status)
+    inode = producer.index("object.inode", path_status)
+    assert path_status < path_tail < inode
     assert producer.index("object.dpath_status") < producer.index("object.inode")
     assert producer.index("object.inode") < producer.index("object.enriched = 1U")
 

@@ -234,8 +234,8 @@ int BPF_PROG(on_security_file_open, struct file *file)
     object.dpath_status = (ambit_fs_i32)path_status;
     if (path_status > 0) {
         object.resolved_path_length = (ambit_fs_u16)(path_status - 1);
-        canonicalize_resolved_path_tail(&object);
     }
+    canonicalize_resolved_path_tail(&object);
     inode = BPF_CORE_READ(file, f_inode);
     superblock = BPF_CORE_READ(inode, i_sb);
     device = (ambit_fs_u32)BPF_CORE_READ(superblock, s_dev);

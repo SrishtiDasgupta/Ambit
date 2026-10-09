@@ -114,6 +114,13 @@ retains object identity when the resolved path is unavailable and projects the
 separately captured, explicitly truncated userspace path. A fresh build and campaign
 identity are required; run `001` is not resumed or overwritten.
 
+Run `002` confirmed that correction by increasing object enrichment from zero to
+one in every long-path repeat. Its records still failed canonical decoding because
+`bpf_d_path()` left scratch bytes in the unavailable resolved-path buffer on
+`ENAMETOOLONG`. The producer now zeroes that complete unused buffer for both helper
+success and failure. This is a producer canonicalization fix, not a relaxed decoder;
+run `002` also remains immutable failed evidence.
+
 ## Latest identity-pilot checkpoint
 
 Corrected White Lion run `008`, Slurm job `14135`, produced one clean job-wide

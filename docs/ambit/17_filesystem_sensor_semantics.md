@@ -659,4 +659,11 @@ those facts and keeps the truncated userspace path plus kernel object identity. 
 terminal-health rule was not weakened, and the failed partial campaign remains
 evidence rather than being reused.
 
+Fresh run `002` proved the corrected separation: all three long-path cells now
+reported one object enrichment. They still failed closed because an unsuccessful
+`bpf_d_path()` call may leave helper scratch bytes in its destination even though no
+resolved pathname is valid. The ABI correctly rejected that noncanonical tail. The
+producer now clears the complete unused destination on both helper success and
+failure; run `002` remains retained failure evidence and is not resumed.
+
 [Back to documentation index](README.md)
