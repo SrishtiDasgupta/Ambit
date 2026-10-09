@@ -20,6 +20,10 @@ from .pilot_harness_collector_activation import (
     PilotHarnessCollectorHandle,
     PilotHarnessCollectorSession,
 )
+from .pilot_harness_dual_collector_activation import (
+    ensure_pilot_harness_all_collectors_alive,
+    stop_pilot_harness_all_collectors,
+)
 from .pilot_harness_deployment_plan import PilotHarnessDeploymentPlan
 from .pilot_harness_step_coordinator import PilotHarnessStepCoordinationResult
 from .schemas.pilot_apptainer_invocation_barrier import (
@@ -120,7 +124,7 @@ def _stop(
     session: PilotHarnessCollectorSession[Handle],
 ) -> None:
     try:
-        operations.stop_collector(session.handle)
+        stop_pilot_harness_all_collectors(session, operations.stop_collector)
     except Exception as exc:
         raise PilotHarnessInvocationCoordinatorError(
             "failed to stop collector after invocation coordination"
@@ -185,7 +189,9 @@ def coordinate_pilot_harness_apptainer_invocation(
         step_ready.subject.step_id,
     )
     try:
-        operations.ensure_collector_alive(session.handle)
+        ensure_pilot_harness_all_collectors_alive(
+            session, operations.ensure_collector_alive
+        )
         ready = operations.wait_ready(deployment, invocation)
     except TimeoutError:
         return _failed(
@@ -270,7 +276,9 @@ def coordinate_pilot_harness_apptainer_invocation(
             evidence_sha256=evidence_sha256,
         )
     try:
-        operations.ensure_collector_alive(session.handle)
+        ensure_pilot_harness_all_collectors_alive(
+            session, operations.ensure_collector_alive
+        )
         release = operations.publish_release(
             deployment,
             invocation,

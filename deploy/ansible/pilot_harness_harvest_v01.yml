@@ -26,6 +26,8 @@
       {{ ambit_pilot_evidence_root }}/workload-completion/manifest.json
     ambit_pilot_terminal_manifest_path: >-
       {{ ambit_pilot_evidence_root }}/collector-terminal/manifest.json
+    ambit_pilot_terminal_set_path: >-
+      {{ ambit_pilot_evidence_root }}/collector-terminal-set.json
     ambit_pilot_run_outcome_path: >-
       {{ ambit_pilot_evidence_root }}/run-outcome.json
     ambit_pilot_invocation_manifest_path: >-
@@ -156,6 +158,21 @@
           - (ambit_pilot_terminal_record.phase not in ['completed', 'not-allocated']) or ambit_pilot_observed_verification_manifest.stat.checksum == ambit_pilot_terminal_record.job_verification_sha256
         fail_msg: Sealed verification manifest does not match the terminal journal
 
+    - name: Inspect the optional dual-collector terminal binding
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_terminal_set_path }}"
+        follow: false
+      register: ambit_pilot_observed_terminal_set
+      when: ambit_pilot_terminal_record.phase == 'completed'
+
+    - name: Select the journal-bound terminal evidence
+      ansible.builtin.set_fact:
+        ambit_pilot_bound_terminal_path: >-
+          {{ ambit_pilot_terminal_set_path
+             if (ambit_pilot_observed_terminal_set.stat.isreg | default(false))
+             else ambit_pilot_terminal_manifest_path }}
+      when: ambit_pilot_terminal_record.phase == 'completed'
+
     - name: Hash every completed-run evidence binding
       ansible.builtin.stat:
         path: "{{ item.path }}"
@@ -165,7 +182,7 @@
         - { name: collector_context_sha256, path: "{{ ambit_pilot_collector_active_path }}" }
         - { name: step_verification_sha256, path: "{{ ambit_pilot_step_manifest_path }}" }
         - { name: workload_completion_sha256, path: "{{ ambit_pilot_workload_manifest_path }}" }
-        - { name: collector_terminal_sha256, path: "{{ ambit_pilot_terminal_manifest_path }}" }
+        - { name: collector_terminal_sha256, path: "{{ ambit_pilot_bound_terminal_path }}" }
         - { name: run_outcome_sha256, path: "{{ ambit_pilot_run_outcome_path }}" }
       register: ambit_pilot_completed_bindings
       when: ambit_pilot_terminal_record.phase == 'completed'

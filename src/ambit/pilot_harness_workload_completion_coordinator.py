@@ -13,6 +13,10 @@ from .pilot_harness_collector_activation import (
     PilotHarnessCollectorHandle,
     PilotHarnessCollectorSession,
 )
+from .pilot_harness_dual_collector_activation import (
+    ensure_pilot_harness_all_collectors_alive,
+    stop_pilot_harness_all_collectors,
+)
 from .pilot_harness_deployment_plan import (
     PilotHarnessDeploymentPlan,
     pilot_harness_deployment_plan_sha256,
@@ -219,7 +223,7 @@ def _stop(
     session: PilotHarnessCollectorSession[Handle],
 ) -> None:
     try:
-        operations.stop_collector(session.handle)
+        stop_pilot_harness_all_collectors(session, operations.stop_collector)
     except Exception as exc:
         raise PilotHarnessWorkloadCompletionCoordinatorError(
             "failed to stop collector after workload completion ended"
@@ -275,7 +279,9 @@ def coordinate_pilot_harness_workload_completion(
         plan, coordinated
     )
     try:
-        operations.ensure_collector_alive(session.handle)
+        ensure_pilot_harness_all_collectors_alive(
+            session, operations.ensure_collector_alive
+        )
     except Exception:
         return _terminal(
             plan,
@@ -335,7 +341,9 @@ def coordinate_pilot_harness_workload_completion(
             ),
             "workload completion evidence digest",
         )
-        operations.ensure_collector_alive(session.handle)
+        ensure_pilot_harness_all_collectors_alive(
+            session, operations.ensure_collector_alive
+        )
         finished = _transition(
             current,
             PilotHarnessPhase.WORKLOAD_FINISHED,

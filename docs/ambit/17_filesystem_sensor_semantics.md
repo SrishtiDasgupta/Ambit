@@ -846,8 +846,40 @@ v0.2 release as the verified job user, and returns a session that owns both hand
 Any start, readiness, sealing, liveness, or publication failure stops every collector
 that was started and journals a terminal failure without releasing the job.
 
-This still is not an end-to-end production claim. The remaining lifecycle wiring
-must carry the dual session through step and invocation coordination, check both
-collectors throughout workload execution, and terminally seal both streams.
+Step verification, invocation qualification, and workload-completion coordination
+now recognize the dual session. Every former process-only liveness checkpoint checks
+both handles, and every failure/terminal stop attempts both collectors even when one
+stop fails.
+
+Terminal finalization also recognizes the dual session. After both owned processes
+stop, the filesystem side rereads stable raw, terminal, stderr, and active-context
+bytes; reconstructs canonical JSONL; requires its context and started-health prefix
+to equal the pre-release bytes; and requires a clean terminal-health record. It then
+publishes `terminal-manifest.json` last. A separate immutable terminal-set record
+binds the process-terminal manifest digest and filesystem-terminal manifest digest;
+that terminal-set digest, rather than either channel alone, enters the journal and
+run outcome.
+
+```text
+workload finished
+      |
+      +-- stop process collector ----> process terminal manifest ----+
+      |                                                            |
+      `-- stop filesystem collector                                 |
+              +-- stable raw + counters                             |
+              +-- reconstruct canonical JSONL                       |
+              +-- match pre-release context                         |
+              `-- filesystem terminal manifest ---------------------+
+                                                                   |
+                                                                   v
+                                                collector-terminal-set.json
+                                                                   |
+                                                                   v
+                                                    collector-sealed journal
+```
+
+This still is not an end-to-end production claim: the default v0.2 CLI must load
+the filesystem plan and select dual activation, after which clean, rejected, and
+interrupted dual-channel runs must pass on White Lion.
 
 [Back to documentation index](README.md)

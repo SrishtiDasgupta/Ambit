@@ -318,10 +318,27 @@ from .pilot_harness_filesystem_collector_linux import (
     PilotHarnessFilesystemCollectorError,
     build_pilot_filesystem_collector_command,
 )
+from .pilot_harness_filesystem_collector_terminal import (
+    PilotFilesystemCollectorTerminalCapture,
+    PilotFilesystemCollectorTerminalError,
+    VerifiedPilotFilesystemCollectorTerminalEvidence,
+    collect_pilot_harness_filesystem_collector_terminal,
+    materialize_pilot_harness_filesystem_collector_terminal,
+    verify_pilot_harness_filesystem_collector_terminal,
+)
 from .pilot_harness_dual_collector_activation import (
     PilotHarnessDualCollectorActivationError,
     PilotHarnessDualCollectorSession,
     activate_pilot_harness_dual_collectors_and_release_job,
+    ensure_pilot_harness_all_collectors_alive,
+    ensure_pilot_harness_filesystem_collector_alive,
+    stop_pilot_harness_all_collectors,
+)
+from .pilot_harness_dual_collector_terminal import (
+    PilotHarnessDualCollectorTerminalBinding,
+    PilotHarnessDualCollectorTerminalError,
+    materialize_pilot_harness_dual_collector_terminal,
+    verify_pilot_harness_dual_collector_terminal,
 )
 from .pilot_harness_collector_terminal import (
     PilotHarnessCollectorTerminalDisposition,
@@ -735,9 +752,22 @@ __all__ = [
     "PilotFilesystemCollectorHandle",
     "PilotHarnessFilesystemCollectorError",
     "build_pilot_filesystem_collector_command",
+    "PilotFilesystemCollectorTerminalCapture",
+    "PilotFilesystemCollectorTerminalError",
+    "VerifiedPilotFilesystemCollectorTerminalEvidence",
+    "collect_pilot_harness_filesystem_collector_terminal",
+    "materialize_pilot_harness_filesystem_collector_terminal",
+    "verify_pilot_harness_filesystem_collector_terminal",
     "PilotHarnessDualCollectorActivationError",
     "PilotHarnessDualCollectorSession",
     "activate_pilot_harness_dual_collectors_and_release_job",
+    "ensure_pilot_harness_all_collectors_alive",
+    "ensure_pilot_harness_filesystem_collector_alive",
+    "stop_pilot_harness_all_collectors",
+    "PilotHarnessDualCollectorTerminalBinding",
+    "PilotHarnessDualCollectorTerminalError",
+    "materialize_pilot_harness_dual_collector_terminal",
+    "verify_pilot_harness_dual_collector_terminal",
     "PilotHarnessCollectorTerminalDisposition",
     "PilotHarnessCollectorTerminalFailure",
     "PilotHarnessCollectorTerminalResult",

@@ -5,9 +5,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Protocol
+from typing import TYPE_CHECKING, Callable, Protocol
 
-from .pilot_filesystem_channel_plan import PilotFilesystemChannelPlan
 from .pilot_harness_collector_activation import (
     Handle,
     PilotHarnessCollectorActivationError,
@@ -26,6 +25,9 @@ from .pilot_harness_job_release import (
 from .schemas.pilot_barrier import BarrierRecordType, PilotBarrierRecord
 from .schemas.pilot_harness import PilotHarnessPhase, PilotHarnessTransition
 from .storage.pilot_harness_journal_store import append_pilot_harness_transition
+
+if TYPE_CHECKING:
+    from .pilot_filesystem_channel_plan import PilotFilesystemChannelPlan
 
 
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -49,6 +51,12 @@ class PilotFilesystemActivationOperations(Protocol):
     def seal(self, deployment, channel, ready, capture) -> str: ...
     def ensure_alive(self, handle) -> None: ...
     def stop(self, handle) -> None: ...
+    def capture_terminal(
+        self, deployment, channel, active, workload_finished, handle
+    ): ...
+    def seal_terminal(
+        self, deployment, channel, active, workload_finished, capture
+    ) -> str: ...
 
 
 @dataclass(frozen=True)
@@ -56,6 +64,68 @@ class PilotHarnessDualCollectorSession(PilotHarnessCollectorSession[Handle]):
     filesystem_handle: object
     filesystem_active_capture: object
     filesystem_context_sha256: str
+    filesystem_plan: PilotFilesystemChannelPlan
+    filesystem_operations: PilotFilesystemActivationOperations
+
+
+def ensure_pilot_harness_filesystem_collector_alive(
+    session: PilotHarnessCollectorSession,
+) -> None:
+    """Extend a process-collector liveness checkpoint to a dual session."""
+
+    if isinstance(session, PilotHarnessDualCollectorSession):
+        session.filesystem_operations.ensure_alive(session.filesystem_handle)
+
+
+def ensure_pilot_harness_all_collectors_alive(
+    session: PilotHarnessCollectorSession,
+    check_process: Callable[[object], None],
+) -> None:
+    """Check both collectors and report failure after attempting both checks."""
+
+    failures: list[BaseException] = []
+    try:
+        check_process(session.handle)
+    except BaseException as exc:
+        failures.append(exc)
+    try:
+        ensure_pilot_harness_filesystem_collector_alive(session)
+    except BaseException as exc:
+        failures.append(exc)
+    if failures:
+        raise PilotHarnessDualCollectorActivationError(
+            "one or more collectors are not alive"
+        ) from failures[0]
+
+
+def stop_pilot_harness_filesystem_collector(
+    session: PilotHarnessCollectorSession,
+) -> None:
+    """Stop the companion filesystem collector for a dual session."""
+
+    if isinstance(session, PilotHarnessDualCollectorSession):
+        session.filesystem_operations.stop(session.filesystem_handle)
+
+
+def stop_pilot_harness_all_collectors(
+    session: PilotHarnessCollectorSession,
+    stop_process: Callable[[object], None],
+) -> None:
+    """Attempt both stops even when one collector reports a failure."""
+
+    failures: list[BaseException] = []
+    try:
+        stop_process(session.handle)
+    except BaseException as exc:
+        failures.append(exc)
+    try:
+        stop_pilot_harness_filesystem_collector(session)
+    except BaseException as exc:
+        failures.append(exc)
+    if failures:
+        raise PilotHarnessDualCollectorActivationError(
+            "one or more collectors failed to stop"
+        ) from failures[0]
 
 
 def _stop_quietly(operations: object, handle: object | None) -> None:
@@ -186,6 +256,8 @@ def activate_pilot_harness_dual_collectors_and_release_job(
             filesystem_handle,
             filesystem_capture,
             filesystem_digest,
+            filesystem_plan,
+            filesystem_operations,
         )
     except Exception as exc:
         _stop_quietly(filesystem_operations, filesystem_handle)

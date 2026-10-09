@@ -542,3 +542,47 @@ class DefaultPilotFilesystemCollectorOperations:
             raise PilotHarnessFilesystemCollectorError(
                 "filesystem collector did not produce a terminal result"
             )
+
+    def capture_terminal(
+        self,
+        deployment: PilotHarnessDeploymentPlan,
+        channel: PilotFilesystemChannelPlan,
+        active: PilotFilesystemCollectorActiveCapture,
+        workload_finished,
+        handle: PilotFilesystemCollectorHandle,
+    ):
+        """Reconstruct the final canonical stream after the owned stop."""
+
+        from .pilot_harness_filesystem_collector_terminal import (
+            collect_pilot_harness_filesystem_collector_terminal,
+        )
+
+        return collect_pilot_harness_filesystem_collector_terminal(
+            deployment,
+            channel,
+            active,
+            workload_finished,
+            handle,
+        )
+
+    def seal_terminal(
+        self,
+        deployment: PilotHarnessDeploymentPlan,
+        channel: PilotFilesystemChannelPlan,
+        active: PilotFilesystemCollectorActiveCapture,
+        workload_finished,
+        capture,
+    ) -> str:
+        """Seal and independently reload the filesystem terminal package."""
+
+        from .pilot_harness_filesystem_collector_terminal import (
+            materialize_pilot_harness_filesystem_collector_terminal,
+        )
+
+        return materialize_pilot_harness_filesystem_collector_terminal(
+            deployment,
+            channel,
+            active,
+            workload_finished,
+            capture,
+        )

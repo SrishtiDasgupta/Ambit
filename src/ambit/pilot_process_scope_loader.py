@@ -233,6 +233,43 @@ def load_verified_pilot_process_evidence(
     job_dir = root / "job-verification"
     step_dir = root / "step-verification"
     terminal_dir = root / "collector-terminal"
+    terminal_digest = outcome.collector_terminal_sha256
+    terminal_set_path = root / "collector-terminal-set.json"
+    if terminal_set_path.exists() or terminal_set_path.is_symlink():
+        terminal_set_payload = _read(terminal_set_path)
+        if hashlib.sha256(terminal_set_payload).hexdigest() != terminal_digest:
+            raise PilotProcessScopeLoaderError(
+                "dual collector terminal digest mismatch"
+            )
+        terminal_set = _json_payload(terminal_set_payload, terminal_set_path)
+        if (
+            set(terminal_set) != {
+                "deployment_plan_sha256",
+                "filesystem_terminal_sha256",
+                "process_terminal_sha256",
+                "run_id",
+                "schema_version",
+            }
+            or terminal_set.get("schema_version")
+            != "ambit.pilot-harness-dual-collector-terminal/v0.1"
+            or terminal_set.get("run_id") != outcome.run_id
+            or terminal_set.get("deployment_plan_sha256")
+            != outcome.deployment_plan_sha256
+        ):
+            raise PilotProcessScopeLoaderError(
+                "dual collector terminal identity mismatch"
+            )
+        terminal_digest = terminal_set["process_terminal_sha256"]
+        _verify_manifest(
+            root / "filesystem-collector",
+            "terminal-manifest.json",
+            terminal_set["filesystem_terminal_sha256"],
+            expected_schema=(
+                "ambit.pilot-filesystem-collector-terminal-manifest/v0.1"
+            ),
+            required=("filesystem.jsonl", "terminal-result.json"),
+            run_id=outcome.run_id,
+        )
     job_manifest, job_members = _verify_manifest(job_dir, "job-verification-manifest.json",
         outcome.job_verification_sha256,
         expected_schema=(
@@ -248,7 +285,7 @@ def load_verified_pilot_process_evidence(
         ),
         required=("step-verification.json",), run_id=outcome.run_id)
     _, terminal_members = _verify_manifest(
-        terminal_dir, "manifest.json", outcome.collector_terminal_sha256,
+        terminal_dir, "manifest.json", terminal_digest,
         expected_schema="ambit.pilot-harness-collector-terminal-manifest/v0.1",
         required=("process.jsonl", "terminal-result.json"), run_id=outcome.run_id)
 

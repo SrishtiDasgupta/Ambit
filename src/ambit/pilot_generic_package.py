@@ -308,7 +308,12 @@ def _validate_invocation(
 
 def _source_role(relative_path: str) -> EvidenceSourceRole:
     first = PurePosixPath(relative_path).parts[0]
-    if first in {"collector-active", "collector-terminal"}:
+    if first in {
+        "collector-active",
+        "collector-terminal",
+        "collector-terminal-set.json",
+        "filesystem-collector",
+    }:
         return EvidenceSourceRole.ACTIVE_SENSOR
     if first.startswith("apptainer-invocation-"):
         return EvidenceSourceRole.CONTAINER_RUNTIME

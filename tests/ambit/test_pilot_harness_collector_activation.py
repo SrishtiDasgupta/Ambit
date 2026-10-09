@@ -24,6 +24,8 @@ from src.ambit.pilot_filesystem_channel_plan import PilotFilesystemChannelPlan
 from src.ambit.pilot_harness_dual_collector_activation import (
     PilotHarnessDualCollectorActivationError,
     activate_pilot_harness_dual_collectors_and_release_job,
+    ensure_pilot_harness_all_collectors_alive,
+    stop_pilot_harness_all_collectors,
 )
 from src.ambit.pilot_harness_deployment_plan import (
     PilotHarnessArtifactBinding,
@@ -628,6 +630,49 @@ def test_dual_activation_failure_stops_every_started_collector(
     assert not (deployment.coordination_root / "job-release.json").exists()
 
 
+def test_dual_runtime_checks_and_stops_attempt_both_collectors(
+    tmp_path: Path,
+) -> None:
+    deployment = plan(tmp_path)
+    process = FakeOperations(capture(tmp_path, deployment))
+    filesystem = FakeFilesystemOperations()
+    session = activate_pilot_harness_dual_collectors_and_release_job(
+        deployment,
+        ready(),
+        seed_journal(deployment),
+        configuration(tmp_path),
+        filesystem_plan(tmp_path, deployment),
+        process_operations=process,
+        filesystem_operations=filesystem,
+        release_publisher=lambda root, record, uid: publish_pilot_barrier_record(
+            root, record
+        ),
+    )
+    filesystem.events.clear()
+    process_checks: list[str] = []
+
+    def failed_process_check(handle):
+        process_checks.append("checked")
+        raise RuntimeError("process dead")
+
+    with pytest.raises(PilotHarnessDualCollectorActivationError, match="not alive"):
+        ensure_pilot_harness_all_collectors_alive(session, failed_process_check)
+    assert process_checks == ["checked"]
+    assert filesystem.events == ["alive"]
+
+    filesystem.events.clear()
+    process_stops: list[str] = []
+
+    def failed_process_stop(handle):
+        process_stops.append("stopped")
+        raise RuntimeError("process stop failed")
+
+    with pytest.raises(PilotHarnessDualCollectorActivationError, match="failed to stop"):
+        stop_pilot_harness_all_collectors(session, failed_process_stop)
+    assert process_stops == ["stopped"]
+    assert filesystem.events == ["stop"]
+
+
 def test_public_packages_export_the_collector_activation_boundary() -> None:
     ambit_names = {
         "PilotHarnessCollectorActivationError",
@@ -649,6 +694,9 @@ def test_public_packages_export_the_collector_activation_boundary() -> None:
         "PilotHarnessDualCollectorActivationError",
         "PilotHarnessDualCollectorSession",
         "activate_pilot_harness_dual_collectors_and_release_job",
+        "ensure_pilot_harness_all_collectors_alive",
+        "ensure_pilot_harness_filesystem_collector_alive",
+        "stop_pilot_harness_all_collectors",
         "pilot_harness_cgroup_filesystem_path",
         "PilotHarnessJobReleaseError",
         "build_pilot_harness_job_release",

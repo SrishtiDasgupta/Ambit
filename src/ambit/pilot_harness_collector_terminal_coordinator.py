@@ -9,6 +9,10 @@ from datetime import datetime
 from typing import Protocol, TypeVar
 
 from .pilot_harness_collector_activation import PilotHarnessCollectorHandle
+from .pilot_harness_dual_collector_activation import (
+    PilotHarnessDualCollectorSession,
+    stop_pilot_harness_all_collectors,
+)
 from .pilot_harness_collector_terminal import (
     PilotHarnessCollectorTerminalDisposition,
     PilotHarnessCollectorTerminalResult,
@@ -106,6 +110,15 @@ def _require_finished(
         raise PilotHarnessCollectorTerminalCoordinatorError(
             "collector terminal coordination does not follow exact completion"
         )
+    if isinstance(session, PilotHarnessDualCollectorSession) and (
+        session.filesystem_active_capture.run_id != plan.run_id
+        or session.filesystem_active_capture.nonce != plan.nonce
+        or session.filesystem_active_capture.job_id != finished.job_id
+        or session.filesystem_active_capture.node_name != finished.node_name
+    ):
+        raise PilotHarnessCollectorTerminalCoordinatorError(
+            "filesystem terminal coordination does not follow exact completion"
+        )
     return session, finished
 
 
@@ -192,7 +205,7 @@ def coordinate_pilot_harness_collector_terminal(
         )
     session, finished = _require_finished(plan, coordinated)
     try:
-        operations.stop_collector(session.handle)
+        stop_pilot_harness_all_collectors(session, operations.stop_collector)
     except Exception:
         return _failed(plan, operations, finished, "collector-stop-failed")
     try:
@@ -209,6 +222,23 @@ def coordinate_pilot_harness_collector_terminal(
             finished,
             "collector-terminal-observation-failed",
         )
+    filesystem_capture = None
+    if isinstance(session, PilotHarnessDualCollectorSession):
+        try:
+            filesystem_capture = session.filesystem_operations.capture_terminal(
+                plan,
+                session.filesystem_plan,
+                session.filesystem_active_capture,
+                finished,
+                session.filesystem_handle,
+            )
+        except Exception:
+            return _failed(
+                plan,
+                operations,
+                finished,
+                "filesystem-terminal-observation-failed",
+            )
     result = getattr(capture, "result", None)
     if not isinstance(result, PilotHarnessCollectorTerminalResult):
         return _failed(
@@ -218,13 +248,8 @@ def coordinate_pilot_harness_collector_terminal(
             "collector-terminal-observation-invalid",
         )
     try:
-        evidence = _digest(
-            operations.seal(
-                plan,
-                session.active_capture,
-                finished,
-                capture,
-            )
+        process_evidence = _digest(
+            operations.seal(plan, session.active_capture, finished, capture)
         )
     except Exception:
         return _failed(
@@ -239,8 +264,39 @@ def coordinate_pilot_harness_collector_terminal(
             operations,
             finished,
             "collector-terminal-rejected",
-            evidence,
+            process_evidence,
         )
+    evidence = process_evidence
+    if isinstance(session, PilotHarnessDualCollectorSession):
+        try:
+            filesystem_evidence = _digest(
+                session.filesystem_operations.seal_terminal(
+                    plan,
+                    session.filesystem_plan,
+                    session.filesystem_active_capture,
+                    finished,
+                    filesystem_capture,
+                )
+            )
+            from .pilot_harness_dual_collector_terminal import (
+                materialize_pilot_harness_dual_collector_terminal,
+            )
+
+            evidence = _digest(
+                materialize_pilot_harness_dual_collector_terminal(
+                    plan,
+                    process_evidence,
+                    filesystem_evidence,
+                )
+            )
+        except Exception:
+            return _failed(
+                plan,
+                operations,
+                finished,
+                "filesystem-terminal-evidence-failed",
+                process_evidence,
+            )
     sealed = _transition(
         finished,
         PilotHarnessPhase.COLLECTOR_SEALED,

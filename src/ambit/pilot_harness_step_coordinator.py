@@ -14,6 +14,10 @@ from .pilot_harness_collector_activation import (
     PilotHarnessCollectorHandle,
     PilotHarnessCollectorSession,
 )
+from .pilot_harness_dual_collector_activation import (
+    ensure_pilot_harness_all_collectors_alive,
+    stop_pilot_harness_all_collectors,
+)
 from .pilot_harness_deployment_plan import (
     PilotHarnessDeploymentPlan,
     pilot_harness_deployment_plan_sha256,
@@ -216,7 +220,7 @@ def _stop(
     session: PilotHarnessCollectorSession[Handle],
 ) -> None:
     try:
-        operations.stop_collector(session.handle)
+        stop_pilot_harness_all_collectors(session, operations.stop_collector)
     except Exception as exc:
         raise PilotHarnessStepCoordinatorError(
             "failed to stop collector after step coordination ended"
@@ -274,7 +278,9 @@ def coordinate_pilot_harness_step_and_release_workload(
         raise TypeError("session must be a PilotHarnessCollectorSession")
     _require_session(plan, job_ready, session)
     current = session.transition
-    operations.ensure_collector_alive(session.handle)
+    ensure_pilot_harness_all_collectors_alive(
+        session, operations.ensure_collector_alive
+    )
     try:
         workload = operations.load_workload(plan)
         if not isinstance(workload, BarrierWorkloadBinding):
@@ -388,7 +394,9 @@ def coordinate_pilot_harness_step_and_release_workload(
             raise PilotHarnessStepCoordinatorError(
                 "invocation gate capture is invalid"
             )
-        operations.ensure_collector_alive(session.handle)
+        ensure_pilot_harness_all_collectors_alive(
+            session, operations.ensure_collector_alive
+        )
         release = operations.publish_workload_release(
             plan,
             step_ready,

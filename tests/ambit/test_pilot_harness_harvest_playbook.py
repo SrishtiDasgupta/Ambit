@@ -92,6 +92,7 @@ def test_completed_harvest_checks_the_final_outcome_and_every_bound_digest() -> 
         "step-verification/step-verification-manifest.json",
         "workload-completion/manifest.json",
         "collector-terminal/manifest.json",
+        "collector-terminal-set.json",
     ):
         assert path in text
 

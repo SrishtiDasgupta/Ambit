@@ -4,6 +4,7 @@ import hashlib
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 from src.ambit.pilot_harness_collector_activation import (
     PilotHarnessCollectorActiveCapture,
@@ -24,6 +25,12 @@ from src.ambit.pilot_harness_collector_terminal_linux import (
 )
 from src.ambit.pilot_harness_collector_terminal_coordinator import (
     coordinate_pilot_harness_collector_terminal,
+)
+from src.ambit.pilot_harness_dual_collector_activation import (
+    PilotHarnessDualCollectorSession,
+)
+from src.ambit.pilot_harness_dual_collector_terminal import (
+    verify_pilot_harness_dual_collector_terminal,
 )
 from src.ambit.pilot_harness_deployment_plan import (
     PilotHarnessArtifactBinding,
@@ -604,6 +611,22 @@ class TerminalOperations:
         return NOW
 
 
+@dataclass
+class FilesystemTerminalOperations:
+    events: list[str] = field(default_factory=list)
+
+    def stop(self, handle):
+        self.events.append("stop-filesystem")
+
+    def capture_terminal(self, deployment, channel, active, completed, handle):
+        self.events.append("capture-filesystem-terminal")
+        return object()
+
+    def seal_terminal(self, deployment, channel, active, completed, capture):
+        self.events.append("seal-filesystem-terminal")
+        return "8" * 64
+
+
 def completion_coordination(
     tmp_path: Path,
     deployment: PilotHarnessDeploymentPlan,
@@ -697,6 +720,66 @@ def test_terminal_rejection_is_preserved_but_cannot_advance(
     final = read_pilot_harness_journal(deployment.evidence_root / "journal")[-1]
     assert final.failure_code == "collector-terminal-rejected"
     assert final.failure_evidence_sha256 == "7" * 64
+
+
+def test_dual_terminal_coordinator_binds_both_terminal_packages(
+    tmp_path: Path,
+) -> None:
+    deployment = plan(tmp_path)
+    coordinated = completion_coordination(tmp_path, deployment)
+    base = coordinated.collector_session
+    assert base is not None
+    filesystem_operations = FilesystemTerminalOperations()
+    dual = PilotHarnessDualCollectorSession(
+        base.handle,
+        base.active_capture,
+        base.release,
+        base.durable_context_sha256,
+        base.transition,
+        object(),
+        SimpleNamespace(
+            run_id=RUN,
+            nonce=NONCE,
+            job_id=JOB,
+            node_name=NODE,
+        ),
+        "6" * 64,
+        object(),
+        filesystem_operations,
+    )
+    coordinated = replace(coordinated, collector_session=dual)
+    records = (
+        context(),
+        health(ProcessSensorStatus.STARTED),
+        health(ProcessSensorStatus.STOPPED),
+    )
+    process_result = evaluate_pilot_harness_collector_terminal(
+        deployment,
+        dual.active_capture,
+        coordinated.transition,
+        records,
+        stream(*records),
+        collector_returncode=0,
+    )
+    operations = TerminalOperations(process_result)
+
+    result = coordinate_pilot_harness_collector_terminal(
+        deployment,
+        coordinated,
+        operations=operations,
+    )
+    binding = verify_pilot_harness_dual_collector_terminal(
+        deployment, result.evidence_sha256
+    )
+
+    assert result.phase is PilotHarnessPhase.COLLECTOR_SEALED
+    assert binding.process_terminal_sha256 == "7" * 64
+    assert binding.filesystem_terminal_sha256 == "8" * 64
+    assert filesystem_operations.events == [
+        "stop-filesystem",
+        "capture-filesystem-terminal",
+        "seal-filesystem-terminal",
+    ]
 
 
 def test_default_terminal_operations_compose_stop_capture_and_verified_storage(
