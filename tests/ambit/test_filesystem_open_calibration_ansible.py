@@ -15,7 +15,7 @@ def test_playbook_runs_one_formula_in_a_unique_transient_cgroup() -> None:
     assert "--scope" in source
     assert "--wait" in source
     assert "--collect" in source
-    assert "--pipe" in source
+    assert "--pipe" not in source
     assert "filesystem_open_calibration_cli" in source
     assert "open-record.bin" in source
     assert "controlled-input.txt" in source
