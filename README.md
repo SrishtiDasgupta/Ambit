@@ -38,8 +38,9 @@ Implemented and tested:
 - a filesystem-sensor v0.1 semantic boundary with byte-safe paths, explicit path
   resolution, namespace-scoped kernel object identity, 14 operation kinds, exact
   multi-object roles, attempt outcomes, content-transfer counts, complete loss
-  accounting, strict canonical JSONL, and private write-once streams; the Linux
-  producer and White Lion calibration remain to be built;
+  accounting, strict canonical JSONL, and private write-once streams; the first
+  passive-fentry `openat` join is verified on White Lion, while negative and
+  concurrent cells remain before freezing the production Linux collector;
 - a privileged libbpf loader and cgroup-scoped runtime;
 - strict binary decoding, metadata acquisition, health accounting, deterministic
   JSONL encoding, and durable stream-writing components;

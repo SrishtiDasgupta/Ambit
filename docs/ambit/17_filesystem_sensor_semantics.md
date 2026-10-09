@@ -466,8 +466,26 @@ The build and execution boundaries preserve source and binary digests, raw verif
 stderr, runner summary, controlled input, binary record, independent validation,
 node/kernel provenance, and a verified checksum manifest without replacement.
 
-This slice is implemented locally but not yet built or run on White Lion. Passing it
-will validate only one successful `openat` join. Missing-file, denied-open,
+White Lion run `filesystem-open-calibration-20261009-007` passed on
+`white-lion-node3`, kernel `5.15.0-194-generic`. It produced exactly one entry, one
+object enrichment, one exit, and one 656-byte record with zero reported loss. The
+independent validator matched the raw and resolved paths, inode, device, mount,
+mount namespace, cgroup, TGID, flags, and successful returned descriptor. The
+record SHA-256 is
+`f0729ed2716b6a668c2b13b44e828eeb2c4e8f176a0745fcaa83a6f859dfd548`.
+The preserved local archive manifest has SHA-256
+`31000883e95ecfcc9b67a482fdfa3f67109e8f7e83c56c342d607cba84de0423`.
+
+The failed development runs remain informative rather than being discarded. Runs
+`001` and `002` exposed invalid `systemd-run --scope` option combinations. Run `003`
+reached the sensor but lacked counter diagnostics. Run `004` proved the three-stage
+join while exposing machine-wide miss accounting. Run `005` showed that a transient
+scope also contains launcher activity, motivating the exact TGID start barrier. Run
+`006` passed the event formula and exposed the nonzero `bpf_d_path()` scratch tail.
+The fixes tightened the producer and launcher; neither the binary decoder nor the
+acceptance formula was weakened.
+
+This result validates only one successful `openat` join. Missing-file, denied-open,
 concurrency, PID/TID reuse, truncation, transport loss, and all other operation kinds
 remain separate tests before the production filesystem collector can be frozen.
 
