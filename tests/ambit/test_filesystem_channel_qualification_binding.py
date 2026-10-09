@@ -33,6 +33,7 @@ from src.ambit.pilot_filesystem_channel_plan import (
     PilotFilesystemChannelPlanError,
     build_pilot_filesystem_channel_plan,
     decode_pilot_filesystem_channel_plan,
+    load_trusted_pilot_filesystem_channel_plan,
     pilot_filesystem_channel_plan_bytes,
     pilot_filesystem_channel_plan_sha256,
     write_pilot_filesystem_channel_plan,
@@ -520,4 +521,52 @@ def test_pilot_filesystem_plan_rejects_runtime_bytes_not_used_in_qualification(
             binding_root=binding,
             collector_source=replacement,
             bpf_object_source=implementation.bpf_object,
+        )
+
+
+def test_trusted_pilot_filesystem_plan_is_exactly_bound_to_deployment(
+    tmp_path: Path,
+) -> None:
+    campaign, implementation, validator = _qualified_inputs(tmp_path)
+    binding = tmp_path / "binding"
+    materialize_filesystem_channel_qualification_binding(
+        campaign_root=campaign,
+        implementation=implementation,
+        validator=validator,
+        destination=binding,
+    )
+    deployment = pilot_plan()
+    value = build_pilot_filesystem_channel_plan(
+        deployment,
+        binding_root=binding,
+        collector_source=implementation.collector,
+        bpf_object_source=implementation.bpf_object,
+    )
+    source = tmp_path / "pilot-filesystem-channel-plan.json"
+    write_pilot_filesystem_channel_plan(source, value)
+    source.chmod(0o400)
+
+    assert load_trusted_pilot_filesystem_channel_plan(
+        source,
+        _digest(source),
+        deployment,
+    ) == value
+
+    with pytest.raises(
+        PilotFilesystemChannelPlanError,
+        match="wrong digest",
+    ):
+        load_trusted_pilot_filesystem_channel_plan(source, "0" * 64, deployment)
+
+
+def test_trusted_pilot_filesystem_plan_rejects_unsafe_mode(tmp_path: Path) -> None:
+    source = tmp_path / "pilot-filesystem-channel-plan.json"
+    source.write_bytes(b"{}\n")
+    source.chmod(0o600)
+
+    with pytest.raises(PilotFilesystemChannelPlanError, match="file is unsafe"):
+        load_trusted_pilot_filesystem_channel_plan(
+            source,
+            _digest(source),
+            pilot_plan(),
         )

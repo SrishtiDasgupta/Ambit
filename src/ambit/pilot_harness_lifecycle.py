@@ -10,6 +10,13 @@ from .pilot_harness_collector_activation import (
     activate_pilot_harness_collector_and_release_job,
 )
 from .pilot_harness_collector_linux import DefaultPilotHarnessCollectorActivationOperations
+from .pilot_filesystem_channel_plan import PilotFilesystemChannelPlan
+from .pilot_harness_dual_collector_activation import (
+    activate_pilot_harness_dual_collectors_and_release_job,
+)
+from .pilot_harness_filesystem_collector_linux import (
+    DefaultPilotFilesystemCollectorOperations,
+)
 from .pilot_harness_collector_terminal_coordinator import coordinate_pilot_harness_collector_terminal
 from .pilot_harness_collector_terminal_linux import DefaultPilotHarnessCollectorTerminalOperations
 from .pilot_harness_deployment_plan import PilotHarnessDeploymentPlan
@@ -121,10 +128,29 @@ class DefaultPilotHarnessLifecycleV02Operations(
 ):
     """Default lifecycle operations with pre-execution invocation qualification."""
 
-    def __init__(self, configuration: PilotHarnessCollectorConfiguration) -> None:
+    def __init__(
+        self,
+        configuration: PilotHarnessCollectorConfiguration,
+        filesystem_plan: PilotFilesystemChannelPlan,
+    ) -> None:
         super().__init__(configuration)
+        if not isinstance(filesystem_plan, PilotFilesystemChannelPlan):
+            raise TypeError("filesystem_plan must be a PilotFilesystemChannelPlan")
+        self._filesystem_plan = filesystem_plan
+        self._filesystem = DefaultPilotFilesystemCollectorOperations()
         self._invocation = DefaultPilotHarnessInvocationCoordinatorOperations(
             collector_operations=self._collector
+        )
+
+    def activate_collector(self, plan, ready, transition, configuration):
+        return activate_pilot_harness_dual_collectors_and_release_job(
+            plan,
+            ready,
+            transition,
+            configuration,
+            self._filesystem_plan,
+            process_operations=self._collector,
+            filesystem_operations=self._filesystem,
         )
 
     def coordinate_job(self, plan):
@@ -192,6 +218,7 @@ def run_pilot_harness_lifecycle_v02(
     plan,
     configuration,
     invocation,
+    filesystem_plan,
     *,
     operations=None,
 ):
@@ -203,7 +230,12 @@ def run_pilot_harness_lifecycle_v02(
         raise TypeError("configuration must be a PilotHarnessCollectorConfiguration")
     if not isinstance(invocation, PilotApptainerInvocationPlan):
         raise TypeError("invocation must be a PilotApptainerInvocationPlan")
-    system = operations or DefaultPilotHarnessLifecycleV02Operations(configuration)
+    if not isinstance(filesystem_plan, PilotFilesystemChannelPlan):
+        raise TypeError("filesystem_plan must be a PilotFilesystemChannelPlan")
+    system = operations or DefaultPilotHarnessLifecycleV02Operations(
+        configuration,
+        filesystem_plan,
+    )
     job = system.coordinate_job(plan)
     if job.phase is not PilotHarnessPhase.JOB_VERIFIED:
         return PilotHarnessLifecycleResult(job.phase, job)

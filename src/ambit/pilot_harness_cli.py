@@ -15,6 +15,10 @@ from .pilot_harness_preflight_linux import (
 )
 from .pilot_harness_job_coordinator import PilotHarnessJobCoordinatorError
 from .pilot_harness_collector_activation import PilotHarnessCollectorConfiguration
+from .pilot_filesystem_channel_plan import (
+    PilotFilesystemChannelPlanError,
+    load_trusted_pilot_filesystem_channel_plan,
+)
 from .pilot_harness_lifecycle import (
     run_pilot_harness_lifecycle,
     run_pilot_harness_lifecycle_v02,
@@ -58,6 +62,12 @@ def _parser() -> argparse.ArgumentParser:
     )
     coordinate_v02.add_argument("--deployment-plan", required=True, type=Path)
     coordinate_v02.add_argument("--deployment-plan-sha256", required=True)
+    coordinate_v02.add_argument(
+        "--filesystem-channel-plan", required=True, type=Path
+    )
+    coordinate_v02.add_argument(
+        "--filesystem-channel-plan-sha256", required=True
+    )
     return parser
 
 
@@ -84,13 +94,23 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             if arguments.command == "coordinate-job-v02":
                 invocation = read_pilot_harness_apptainer_invocation_plan(plan)
+                filesystem = load_trusted_pilot_filesystem_channel_plan(
+                    arguments.filesystem_channel_plan,
+                    arguments.filesystem_channel_plan_sha256,
+                    plan,
+                )
                 result = run_pilot_harness_lifecycle_v02(
-                    plan, configuration, invocation
+                    plan, configuration, invocation, filesystem
                 )
             else:
                 result = run_pilot_harness_lifecycle(plan, configuration)
             phase = result.phase
-        except (PilotHarnessLinuxPreflightError, PilotHarnessJobCoordinatorError, RuntimeError) as exc:
+        except (
+            PilotFilesystemChannelPlanError,
+            PilotHarnessLinuxPreflightError,
+            PilotHarnessJobCoordinatorError,
+            RuntimeError,
+        ) as exc:
             print(f"ambit-pilot-harness-v01: {exc}", file=sys.stderr)
             return 2
         print(f"phase={phase.value}")

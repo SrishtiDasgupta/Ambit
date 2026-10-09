@@ -50,8 +50,13 @@ def test_zipapp_contains_the_complete_collector_activation_boundary(
         "src/ambit/pilot_apptainer_invocation_plan.py",
         "src/ambit/pilot_batch_artifact.py",
         "src/ambit/pilot_batch_artifact_v02.py",
+        "src/ambit/pilot_filesystem_channel_plan.py",
         "src/ambit/pilot_harness_collector_activation.py",
         "src/ambit/pilot_harness_collector_linux.py",
+        "src/ambit/pilot_harness_dual_collector_activation.py",
+        "src/ambit/pilot_harness_dual_collector_terminal.py",
+        "src/ambit/pilot_harness_filesystem_collector_linux.py",
+        "src/ambit/pilot_harness_filesystem_collector_terminal.py",
         "src/ambit/pilot_harness_collector_terminal.py",
         "src/ambit/pilot_harness_collector_terminal_linux.py",
         "src/ambit/pilot_harness_collector_terminal_coordinator.py",
@@ -73,10 +78,12 @@ def test_zipapp_contains_the_complete_collector_activation_boundary(
         "src/ambit/pilot_harness_workload_completion_linux.py",
         "src/ambit/pilot_harness_workload_completion_coordinator.py",
         "src/ambit/schemas/pilot_csv_summary.py",
+        "src/ambit/schemas/filesystem_sensor_records.py",
         "src/ambit/schemas/slurm_normalized_snapshot.py",
         "src/ambit/schemas/slurm_snapshot.py",
         "src/ambit/schemas/process_sensor_records.py",
         "src/ambit/storage/jsonl_process_sensor_records.py",
+        "src/ambit/storage/jsonl_filesystem_sensor_records.py",
         "src/ambit/storage/pilot_harness_collector_active_store.py",
         "src/ambit/storage/pilot_harness_collector_terminal_evidence_store.py",
         "src/ambit/storage/pilot_harness_outcome_store.py",
@@ -110,6 +117,13 @@ def test_zipapp_exposes_only_preflight_and_coordinate_job_commands(
         text=True,
         timeout=10,
     )
+    coordinate_v02 = subprocess.run(
+        [sys.executable, str(output), "coordinate-job-v02", "--help"],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
     root = subprocess.run(
         [sys.executable, str(output), "--help"],
         check=False,
@@ -124,6 +138,9 @@ def test_zipapp_exposes_only_preflight_and_coordinate_job_commands(
     assert coordinate.returncode == 0
     assert "--deployment-plan" in coordinate.stdout
     assert "--deployment-plan-sha256" in coordinate.stdout
+    assert coordinate_v02.returncode == 0
+    assert "--filesystem-channel-plan" in coordinate_v02.stdout
+    assert "--filesystem-channel-plan-sha256" in coordinate_v02.stdout
     assert root.returncode == 0
     assert "{preflight,coordinate-job,coordinate-job-v02}" in root.stdout
     assert "activate" not in root.stdout

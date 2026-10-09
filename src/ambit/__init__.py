@@ -311,6 +311,17 @@ from .pilot_harness_collector_linux import (
     build_pilot_harness_collector_command,
     read_pilot_harness_active_prefix,
 )
+from .pilot_filesystem_channel_plan import (
+    PILOT_FILESYSTEM_CHANNEL_PLAN_SCHEMA_V01,
+    PilotFilesystemChannelPlan,
+    PilotFilesystemChannelPlanError,
+    build_pilot_filesystem_channel_plan,
+    decode_pilot_filesystem_channel_plan,
+    load_trusted_pilot_filesystem_channel_plan,
+    pilot_filesystem_channel_plan_bytes,
+    pilot_filesystem_channel_plan_sha256,
+    write_pilot_filesystem_channel_plan,
+)
 from .pilot_harness_filesystem_collector_linux import (
     DefaultPilotFilesystemCollectorOperations,
     PilotFilesystemCollectorActiveCapture,
@@ -747,6 +758,15 @@ __all__ = [
     "PilotHarnessLinuxCollectorHandle",
     "build_pilot_harness_collector_command",
     "read_pilot_harness_active_prefix",
+    "PILOT_FILESYSTEM_CHANNEL_PLAN_SCHEMA_V01",
+    "PilotFilesystemChannelPlan",
+    "PilotFilesystemChannelPlanError",
+    "build_pilot_filesystem_channel_plan",
+    "decode_pilot_filesystem_channel_plan",
+    "load_trusted_pilot_filesystem_channel_plan",
+    "pilot_filesystem_channel_plan_bytes",
+    "pilot_filesystem_channel_plan_sha256",
+    "write_pilot_filesystem_channel_plan",
     "DefaultPilotFilesystemCollectorOperations",
     "PilotFilesystemCollectorActiveCapture",
     "PilotFilesystemCollectorHandle",

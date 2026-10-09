@@ -38,6 +38,7 @@ of two incompatible workload lifecycles:
                  +--------------------+--------------------+
                  |                                         |
        v0.1 coordinate-job                      v0.2 coordinate-job-v02
+       process collector only                   process + filesystem collectors
        9 successful transitions                 10 successful transitions
        no invocation evidence                   witness qualification required
                  |                                         |
@@ -151,12 +152,62 @@ ambit_pilot_transition_schema: ambit.pilot-harness-transition/v0.2
 ambit_pilot_outcome_schema: ambit.pilot-harness-outcome/v0.2
 ambit_pilot_completed_sequence_number: 10
 ambit_pilot_invocation_ordinal: 1
+
+# Exact filesystem bytes admitted by the qualified channel package.
+ambit_pilot_source_filesystem_plan: /nfshome/user_srishti/ambit-private-evidence/RUN_ID/filesystem-channel/pilot-filesystem-channel-plan.json
+ambit_pilot_filesystem_plan_sha256: 64-lowercase-hex
+ambit_pilot_source_filesystem_collector: /nfshome/user_srishti/Ambit/Ambit/build/filesystem-sensor-wl-20261009-003/ambit-filesystem-collector-v01
+ambit_pilot_filesystem_collector_sha256: 64-lowercase-hex
+ambit_pilot_source_filesystem_bpf_object: /nfshome/user_srishti/Ambit/Ambit/build/filesystem-sensor-wl-20261009-003/filesystem_open_v01.bpf.o
+ambit_pilot_filesystem_bpf_object_sha256: 64-lowercase-hex
 ```
 
 Do not mix individual values from the two versions. Activation rejects a command and
 transition-schema mismatch. Waiting rejects the wrong terminal sequence. Harvesting
 also checks the outcome schema and hashes the exact
 `apptainer-invocation-000001/manifest.json` named by the invocation ordinal.
+
+Create the filesystem plan on `white-lion-login` after the base v0.2 preparation
+has completed. The command creates a separately hashed companion plan; it does not
+alter the sealed base deployment plan.
+
+```bash
+cd /nfshome/user_srishti/Ambit/Ambit
+
+run_id=RUN_ID
+run_root=/nfshome/user_srishti/ambit-private-evidence/$run_id
+filesystem_root=$run_root/filesystem-channel
+binding=/nfshome/user_srishti/ambit-private-evidence/filesystem-channel-binding-20261009-003
+filesystem_build=/nfshome/user_srishti/Ambit/Ambit/build/filesystem-sensor-wl-20261009-003
+deployment=$run_root/ansible-source/pilot-harness-deployment-plan.json
+deployment_sha256=$(sha256sum "$deployment" | awk '{print $1}')
+
+test ! -e "$filesystem_root" || {
+  echo "STOP: $filesystem_root already exists"
+  exit 1
+}
+mkdir -m 0700 "$filesystem_root"
+
+PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3.10 \
+  -m src.ambit.pilot_filesystem_channel_plan_cli \
+  --deployment-plan "$deployment" \
+  --deployment-plan-sha256 "$deployment_sha256" \
+  --qualification-binding "$binding" \
+  --collector-source "$filesystem_build/ambit-filesystem-collector-v01" \
+  --bpf-object-source "$filesystem_build/filesystem_open_v01.bpf.o" \
+  --output "$filesystem_root/pilot-filesystem-channel-plan.json"
+
+sha256sum \
+  "$filesystem_root/pilot-filesystem-channel-plan.json" \
+  "$filesystem_build/ambit-filesystem-collector-v01" \
+  "$filesystem_build/filesystem_open_v01.bpf.o"
+```
+
+Put those three digests into the v0.2 variable file. Preflight copies the files
+without replacement to fixed root-owned paths and re-hashes them. Activation
+re-hashes them again. Finally, `coordinate-job-v02` opens the plan without following
+symlinks and requires its run ID, nonce, deployment digest, paths, and qualified
+settings to match the trusted deployment before either collector can start.
 
 For a v0.2 success, all of the following must hold:
 
@@ -167,7 +218,9 @@ For a v0.2 success, all of the following must hold:
 - the invocation manifest is present, immutable, and matches the digest carried by
   the later transitions and final outcome;
 - task validation and final Slurm accounting pass;
-- terminal process evidence is clean and loss-free; and
+- terminal process evidence is clean and loss-free;
+- terminal filesystem evidence is clean and loss-free;
+- one immutable terminal-set record binds both terminal manifests; and
 - harvest independently rechecks every bound digest before copying evidence.
 
 The preflight copies from White Lion's shared `/nfshome` using `remote_src`; the Mac

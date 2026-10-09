@@ -33,6 +33,7 @@ def test_v02_coordinate_command_loads_invocation_contract_before_lifecycle(
     invocation = PilotApptainerInvocationPlan(
         "run-2", "a" * 64, 1, "b" * 64, "c" * 64, ("/worker",)
     )
+    filesystem = object()
     calls: list[tuple[object, ...]] = []
     monkeypatch.setattr(
         pilot_harness_cli,
@@ -46,9 +47,14 @@ def test_v02_coordinate_command_loads_invocation_contract_before_lifecycle(
     )
     monkeypatch.setattr(
         pilot_harness_cli,
+        "load_trusted_pilot_filesystem_channel_plan",
+        lambda path, digest, plan: filesystem,
+    )
+    monkeypatch.setattr(
+        pilot_harness_cli,
         "run_pilot_harness_lifecycle_v02",
-        lambda plan, configuration, declared: (
-            calls.append((plan, declared))
+        lambda plan, configuration, declared, filesystem_plan: (
+            calls.append((plan, declared, filesystem_plan))
             or SimpleNamespace(phase=PilotHarnessPhase.COMPLETED)
         ),
     )
@@ -60,11 +66,15 @@ def test_v02_coordinate_command_loads_invocation_contract_before_lifecycle(
             "/var/lib/ambit/run/deployment-plan.json",
             "--deployment-plan-sha256",
             "d" * 64,
+            "--filesystem-channel-plan",
+            "/var/lib/ambit/run/filesystem-plan.json",
+            "--filesystem-channel-plan-sha256",
+            "e" * 64,
         )
     )
 
     assert status == 0
-    assert calls == [(sentinel, invocation)]
+    assert calls == [(sentinel, invocation, filesystem)]
     assert capsys.readouterr().out == "phase=completed\n"
 
 

@@ -42,14 +42,20 @@ def test_playbook_stages_and_hashes_each_run_specific_input() -> None:
         assert f"ambit_pilot_{role}_sha256" in text
     assert "ambit_pilot_python_interpreter_path" in text
     assert "ambit_pilot_python_interpreter_sha256" in text
-    assert text.count("ansible.builtin.copy:") == len(roles)
-    assert text.count("remote_src: true") == len(roles)
-    assert text.count("checksum_algorithm: sha256") == len(roles) + 1
+    filesystem_roles = ("filesystem_plan", "filesystem_collector", "filesystem_bpf_object")
+    for role in filesystem_roles:
+        assert f"ambit_pilot_source_{role}" in text
+        assert f"ambit_pilot_{role}_sha256" in text
+    assert text.count("ansible.builtin.copy:") == len(roles) + len(filesystem_roles)
+    assert text.count("remote_src: true") == len(roles) + len(filesystem_roles)
+    assert text.count("checksum_algorithm: sha256") == len(roles) + 2
     assert text.count("owner: root") >= len(roles)
     assert text.count("group: root") >= len(roles)
     assert 'mode: "0400"' in text
     assert 'mode: "0444"' in text
     assert 'mode: "0555"' in text
+    assert "Verify every staged filesystem channel input" in text
+    assert text.count("when: ambit_pilot_coordinate_command == 'coordinate-job-v02'") >= 5
 
 
 def test_playbook_runs_only_the_preflight_command_and_retains_evidence() -> None:

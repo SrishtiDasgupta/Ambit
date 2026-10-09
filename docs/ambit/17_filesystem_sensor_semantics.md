@@ -755,7 +755,11 @@ Implementation:
 - [`filesystem_channel_qualification_binding.py`](../../src/ambit/filesystem_channel_qualification_binding.py)
 - [`filesystem_channel_qualification_binding_cli.py`](../../src/ambit/filesystem_channel_qualification_binding_cli.py)
 - [`filesystem_channel_bundle_adapter.py`](../../src/ambit/filesystem_channel_bundle_adapter.py)
+- [`pilot_filesystem_channel_plan.py`](../../src/ambit/pilot_filesystem_channel_plan.py)
+- [`pilot_filesystem_channel_plan_cli.py`](../../src/ambit/pilot_filesystem_channel_plan_cli.py)
 - [`filesystem_channel_qualification_binding_v01.yml`](../../deploy/ansible/filesystem_channel_qualification_binding_v01.yml)
+- [`pilot_harness_preflight_v01.yml`](../../deploy/ansible/pilot_harness_preflight_v01.yml)
+- [`pilot_harness_activate_v01.yml`](../../deploy/ansible/pilot_harness_activate_v01.yml)
 
 The adapter was replayed on `white-lion-node3` as
 `filesystem-channel-binding-20261009-003`. It admitted qualification run
@@ -878,8 +882,32 @@ workload finished
                                                     collector-sealed journal
 ```
 
-This still is not an end-to-end production claim: the default v0.2 CLI must load
-the filesystem plan and select dual activation, after which clean, rejected, and
-interrupted dual-channel runs must pass on White Lion.
+The production v0.2 command now closes the remaining portable wiring gap. Its CLI
+requires the filesystem-plan path and expected SHA-256. The trusted loader opens a
+root-owned `0400` regular file without following symlinks, checks stable canonical
+bytes, then requires the plan's run, nonce, deployment digest, staged binary paths,
+evidence paths, and frozen sensor settings to agree with the trusted deployment.
+The default v0.2 lifecycle constructs both Linux collector operation sets and calls
+dual activation; callers cannot silently fall back to the process-only path.
+
+```text
+coordinate-job-v02
+      |
+      +-- trusted base deployment plan
+      |
+      `-- trusted filesystem plan + expected digest
+                    |
+                    +-- exact run/nonce/deployment binding
+                    +-- exact staged collector/BPF paths
+                    +-- exact evidence paths and qualified settings
+                    `-- mandatory dual collector activation
+```
+
+The Ansible preflight and activation boundaries stage and re-hash the filesystem
+plan, collector, and BPF object only for v0.2. Historical v0.1 remains process-only
+and byte-compatible. The filesystem integration is complete in portable code, but
+is not yet an end-to-end platform claim: clean, rejected, interrupted, and recovery
+dual-channel runs must pass on White Lion, followed by harvest and generic-bundle
+composition.
 
 [Back to documentation index](README.md)

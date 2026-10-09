@@ -11,7 +11,6 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from .filesystem_channel_bundle_adapter import load_qualified_filesystem_channel
 from .pilot_harness_deployment_plan import (
     PilotHarnessArtifactRole,
     PilotHarnessDeploymentPlan,
@@ -226,6 +225,8 @@ def build_pilot_filesystem_channel_plan(
 ) -> PilotFilesystemChannelPlan:
     """Bind admitted channel bytes to fixed staging and evidence paths."""
 
+    from .filesystem_channel_bundle_adapter import load_qualified_filesystem_channel
+
     if not isinstance(deployment, PilotHarnessDeploymentPlan):
         raise TypeError("deployment must be PilotHarnessDeploymentPlan")
     admitted = load_qualified_filesystem_channel(binding_root=binding_root)
@@ -272,6 +273,92 @@ def build_pilot_filesystem_channel_plan(
         jsonl_path=evidence / "filesystem.jsonl",
         stderr_path=evidence / "collector.stderr",
     )
+
+
+def load_trusted_pilot_filesystem_channel_plan(
+    source: Path,
+    expected_sha256: str,
+    deployment: PilotHarnessDeploymentPlan,
+) -> PilotFilesystemChannelPlan:
+    """Load one stable root-owned plan bound to the exact deployment."""
+
+    if not isinstance(deployment, PilotHarnessDeploymentPlan):
+        raise TypeError("deployment must be PilotHarnessDeploymentPlan")
+    if not isinstance(source, Path) or not source.is_absolute():
+        raise PilotFilesystemChannelPlanError(
+            "filesystem channel plan path must be absolute"
+        )
+    _digest(expected_sha256, "expected_sha256")
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+    descriptor = -1
+    try:
+        descriptor = os.open(source, flags)
+        before = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or stat.S_IMODE(before.st_mode) != 0o400
+            or before.st_uid != os.geteuid()
+            or before.st_size <= 0
+            or before.st_size > 1_048_576
+        ):
+            raise PilotFilesystemChannelPlanError(
+                "filesystem channel plan file is unsafe"
+            )
+        payload = b"".join(iter(lambda: os.read(descriptor, 65_536), b""))
+        after = os.fstat(descriptor)
+    except PilotFilesystemChannelPlanError:
+        raise
+    except OSError as exc:
+        raise PilotFilesystemChannelPlanError(
+            "filesystem channel plan cannot be read"
+        ) from exc
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
+    if (
+        (
+            before.st_dev,
+            before.st_ino,
+            before.st_size,
+            before.st_mtime_ns,
+            before.st_ctime_ns,
+        )
+        != (
+            after.st_dev,
+            after.st_ino,
+            after.st_size,
+            after.st_mtime_ns,
+            after.st_ctime_ns,
+        )
+        or len(payload) != before.st_size
+        or hashlib.sha256(payload).hexdigest() != expected_sha256
+    ):
+        raise PilotFilesystemChannelPlanError(
+            "filesystem channel plan changed or has the wrong digest"
+        )
+    value = decode_pilot_filesystem_channel_plan(payload)
+    staging = next(
+        item.path.parent
+        for item in deployment.artifacts
+        if item.role is PilotHarnessArtifactRole.HARNESS
+    )
+    evidence = deployment.evidence_root / "filesystem-collector"
+    if (
+        value.run_id != deployment.run_id
+        or value.nonce != deployment.nonce
+        or value.deployment_plan_sha256
+        != pilot_harness_deployment_plan_sha256(deployment)
+        or value.collector_path != staging / "ambit-filesystem-collector-v01"
+        or value.bpf_object_path != staging / "filesystem_open_v01.bpf.o"
+        or value.raw_path != evidence / "filesystem.raw"
+        or value.terminal_path != evidence / "collector-terminal.json"
+        or value.jsonl_path != evidence / "filesystem.jsonl"
+        or value.stderr_path != evidence / "collector.stderr"
+    ):
+        raise PilotFilesystemChannelPlanError(
+            "filesystem channel plan is not bound to this deployment"
+        )
+    return value
 
 
 def write_pilot_filesystem_channel_plan(

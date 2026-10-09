@@ -7,6 +7,7 @@
   strategy: linear
 
   vars:
+    ambit_pilot_coordinate_command: "coordinate-job"
     ambit_pilot_staging_parent: /var/lib/ambit/pilot/staging
     ambit_pilot_evidence_parent: /var/lib/ambit/pilot/evidence
     ambit_pilot_staging_root: >-
@@ -21,6 +22,12 @@
       {{ ambit_pilot_staging_root }}/ambit-process-collector-v01
     ambit_pilot_bpf_object_path: >-
       {{ ambit_pilot_staging_root }}/process_lifecycle_v01.bpf.o
+    ambit_pilot_filesystem_plan_path: >-
+      {{ ambit_pilot_staging_root }}/pilot-filesystem-channel-plan.json
+    ambit_pilot_filesystem_collector_path: >-
+      {{ ambit_pilot_staging_root }}/ambit-filesystem-collector-v01
+    ambit_pilot_filesystem_bpf_object_path: >-
+      {{ ambit_pilot_staging_root }}/filesystem_open_v01.bpf.o
 
   tasks:
     - name: Validate the complete external input boundary
@@ -42,6 +49,16 @@
           - ambit_pilot_batch_plan_sha256 is match('^[0-9a-f]{64}$')
           - ambit_pilot_collector_sha256 is match('^[0-9a-f]{64}$')
           - ambit_pilot_bpf_object_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pilot_coordinate_command in ['coordinate-job', 'coordinate-job-v02']
+          - ambit_pilot_coordinate_command != 'coordinate-job-v02' or (ambit_pilot_source_filesystem_plan | default('')) is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_pilot_coordinate_command != 'coordinate-job-v02' or (ambit_pilot_source_filesystem_collector | default('')) is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_pilot_coordinate_command != 'coordinate-job-v02' or (ambit_pilot_source_filesystem_bpf_object | default('')) is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_pilot_coordinate_command != 'coordinate-job-v02' or '..' not in (ambit_pilot_source_filesystem_plan | default('')).split('/')
+          - ambit_pilot_coordinate_command != 'coordinate-job-v02' or '..' not in (ambit_pilot_source_filesystem_collector | default('')).split('/')
+          - ambit_pilot_coordinate_command != 'coordinate-job-v02' or '..' not in (ambit_pilot_source_filesystem_bpf_object | default('')).split('/')
+          - ambit_pilot_coordinate_command != 'coordinate-job-v02' or (ambit_pilot_filesystem_plan_sha256 | default('')) is match('^[0-9a-f]{64}$')
+          - ambit_pilot_coordinate_command != 'coordinate-job-v02' or (ambit_pilot_filesystem_collector_sha256 | default('')) is match('^[0-9a-f]{64}$')
+          - ambit_pilot_coordinate_command != 'coordinate-job-v02' or (ambit_pilot_filesystem_bpf_object_sha256 | default('')) is match('^[0-9a-f]{64}$')
           - ambit_pilot_python_interpreter_path is match('^/[A-Za-z0-9_./:-]+$')
           - "'..' not in ambit_pilot_python_interpreter_path.split('/')"
           - ambit_pilot_python_interpreter_sha256 is match('^[0-9a-f]{64}$')
@@ -123,6 +140,39 @@
         mode: "0444"
         force: false
 
+    - name: Stage the filesystem channel plan without replacement
+      ansible.builtin.copy:
+        src: "{{ ambit_pilot_source_filesystem_plan | default('') }}"
+        dest: "{{ ambit_pilot_filesystem_plan_path }}"
+        remote_src: true
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+      when: ambit_pilot_coordinate_command == 'coordinate-job-v02'
+
+    - name: Stage the filesystem collector without replacement
+      ansible.builtin.copy:
+        src: "{{ ambit_pilot_source_filesystem_collector | default('') }}"
+        dest: "{{ ambit_pilot_filesystem_collector_path }}"
+        remote_src: true
+        owner: root
+        group: root
+        mode: "0555"
+        force: false
+      when: ambit_pilot_coordinate_command == 'coordinate-job-v02'
+
+    - name: Stage the filesystem sensor object without replacement
+      ansible.builtin.copy:
+        src: "{{ ambit_pilot_source_filesystem_bpf_object | default('') }}"
+        dest: "{{ ambit_pilot_filesystem_bpf_object_path }}"
+        remote_src: true
+        owner: root
+        group: root
+        mode: "0444"
+        force: false
+      when: ambit_pilot_coordinate_command == 'coordinate-job-v02'
+
     - name: Hash the staged harness
       ansible.builtin.stat:
         path: "{{ ambit_pilot_harness_path }}"
@@ -165,6 +215,18 @@
         checksum_algorithm: sha256
       register: ambit_pilot_observed_python
 
+    - name: Hash the staged filesystem channel inputs
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: plan, path: "{{ ambit_pilot_filesystem_plan_path }}", mode: "0400", digest: "{{ ambit_pilot_filesystem_plan_sha256 | default('') }}" }
+        - { name: collector, path: "{{ ambit_pilot_filesystem_collector_path }}", mode: "0555", digest: "{{ ambit_pilot_filesystem_collector_sha256 | default('') }}" }
+        - { name: bpf_object, path: "{{ ambit_pilot_filesystem_bpf_object_path }}", mode: "0444", digest: "{{ ambit_pilot_filesystem_bpf_object_sha256 | default('') }}" }
+      register: ambit_pilot_observed_filesystem_inputs
+      when: ambit_pilot_coordinate_command == 'coordinate-job-v02'
+
     - name: Verify every staged file and the Python bootstrap
       ansible.builtin.assert:
         that:
@@ -199,6 +261,21 @@
           - ambit_pilot_observed_python.stat.mode == '0755'
           - ambit_pilot_observed_python.stat.checksum == ambit_pilot_python_interpreter_sha256
         fail_msg: A staged artifact or the Python bootstrap does not match the frozen input
+
+    - name: Verify every staged filesystem channel input
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "A staged filesystem input is unsafe: {{ item.item.name }}"
+      loop: "{{ ambit_pilot_observed_filesystem_inputs.results | default([]) }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      when: ambit_pilot_coordinate_command == 'coordinate-job-v02'
 
     - name: Run and seal the synchronous node preflight
       ansible.builtin.command:

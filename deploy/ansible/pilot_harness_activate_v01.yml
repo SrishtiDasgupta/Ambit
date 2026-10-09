@@ -18,6 +18,12 @@
       {{ ambit_pilot_staging_root }}/ambit-pilot-harness-v01.pyz
     ambit_pilot_deployment_plan_path: >-
       {{ ambit_pilot_staging_root }}/pilot-harness-deployment-plan.json
+    ambit_pilot_filesystem_plan_path: >-
+      {{ ambit_pilot_staging_root }}/pilot-filesystem-channel-plan.json
+    ambit_pilot_filesystem_collector_path: >-
+      {{ ambit_pilot_staging_root }}/ambit-filesystem-collector-v01
+    ambit_pilot_filesystem_bpf_object_path: >-
+      {{ ambit_pilot_staging_root }}/filesystem_open_v01.bpf.o
     ambit_pilot_started_path: >-
       {{ ambit_pilot_evidence_root }}/journal/000001-started.json
 
@@ -37,6 +43,9 @@
           - ambit_pilot_started_timeout_seconds | int <= 60
           - ambit_pilot_coordinate_command in ['coordinate-job', 'coordinate-job-v02']
           - (ambit_pilot_coordinate_command == 'coordinate-job' and ambit_pilot_transition_schema == 'ambit.pilot-harness-transition/v0.1') or (ambit_pilot_coordinate_command == 'coordinate-job-v02' and ambit_pilot_transition_schema == 'ambit.pilot-harness-transition/v0.2')
+          - ambit_pilot_coordinate_command != 'coordinate-job-v02' or (ambit_pilot_filesystem_plan_sha256 | default('')) is match('^[0-9a-f]{64}$')
+          - ambit_pilot_coordinate_command != 'coordinate-job-v02' or (ambit_pilot_filesystem_collector_sha256 | default('')) is match('^[0-9a-f]{64}$')
+          - ambit_pilot_coordinate_command != 'coordinate-job-v02' or (ambit_pilot_filesystem_bpf_object_sha256 | default('')) is match('^[0-9a-f]{64}$')
         fail_msg: Refusing an ambiguous or incomplete pilot activation request
 
     - name: Hash the already-staged harness
@@ -59,6 +68,18 @@
         follow: false
         checksum_algorithm: sha256
       register: ambit_pilot_observed_python
+
+    - name: Hash the staged filesystem activation inputs
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: plan, path: "{{ ambit_pilot_filesystem_plan_path }}", mode: "0400", digest: "{{ ambit_pilot_filesystem_plan_sha256 | default('') }}" }
+        - { name: collector, path: "{{ ambit_pilot_filesystem_collector_path }}", mode: "0555", digest: "{{ ambit_pilot_filesystem_collector_sha256 | default('') }}" }
+        - { name: bpf_object, path: "{{ ambit_pilot_filesystem_bpf_object_path }}", mode: "0444", digest: "{{ ambit_pilot_filesystem_bpf_object_sha256 | default('') }}" }
+      register: ambit_pilot_observed_filesystem_activation_inputs
+      when: ambit_pilot_coordinate_command == 'coordinate-job-v02'
 
     - name: Read the frozen deployment plan
       ansible.builtin.slurp:
@@ -93,6 +114,21 @@
           - ambit_pilot_activation_async_seconds | int >= (ambit_pilot_deployment_plan.job_ready_timeout_seconds | int) + (ambit_pilot_deployment_plan.workflow_timeout_seconds | int) + 120
         fail_msg: A staged activation input no longer matches the frozen pilot input
 
+    - name: Refuse changed filesystem activation inputs
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "A staged filesystem activation input changed: {{ item.item.name }}"
+      loop: "{{ ambit_pilot_observed_filesystem_activation_inputs.results | default([]) }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      when: ambit_pilot_coordinate_command == 'coordinate-job-v02'
+
     - name: Confirm this run has no existing journal
       ansible.builtin.stat:
         path: "{{ ambit_pilot_evidence_root }}/journal"
@@ -107,14 +143,29 @@
 
     - name: Start the temporary node coordinator
       ansible.builtin.command:
-        argv:
-          - "{{ ambit_pilot_python_interpreter_path }}"
-          - "{{ ambit_pilot_harness_path }}"
-          - "{{ ambit_pilot_coordinate_command }}"
-          - "--deployment-plan"
-          - "{{ ambit_pilot_deployment_plan_path }}"
-          - "--deployment-plan-sha256"
-          - "{{ ambit_pilot_deployment_plan_sha256 }}"
+        argv: >-
+          {{
+            [
+              ambit_pilot_python_interpreter_path,
+              ambit_pilot_harness_path,
+              ambit_pilot_coordinate_command,
+              '--deployment-plan',
+              ambit_pilot_deployment_plan_path,
+              '--deployment-plan-sha256',
+              ambit_pilot_deployment_plan_sha256
+            ]
+            +
+            (
+              [
+                '--filesystem-channel-plan',
+                ambit_pilot_filesystem_plan_path,
+                '--filesystem-channel-plan-sha256',
+                ambit_pilot_filesystem_plan_sha256
+              ]
+              if ambit_pilot_coordinate_command == 'coordinate-job-v02'
+              else []
+            )
+          }}
       async: "{{ ambit_pilot_activation_async_seconds }}"
       poll: 0
       register: ambit_pilot_coordinator_launch

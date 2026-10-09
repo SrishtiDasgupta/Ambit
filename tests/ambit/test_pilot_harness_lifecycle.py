@@ -7,10 +7,12 @@ from types import SimpleNamespace
 import pytest
 
 from src.ambit.pilot_harness_collector_activation import PilotHarnessCollectorConfiguration
+from src.ambit.pilot_filesystem_channel_plan import PilotFilesystemChannelPlan
 from src.ambit.pilot_harness_deployment_plan import (
     PilotHarnessArtifactBinding,
     PilotHarnessArtifactRole,
     PilotHarnessDeploymentPlan,
+    pilot_harness_deployment_plan_sha256,
 )
 from src.ambit.pilot_apptainer_invocation_plan import PilotApptainerInvocationPlan
 from src.ambit.pilot_harness_invocation_coordinator import (
@@ -67,6 +69,28 @@ def invocation() -> PilotApptainerInvocationPlan:
         "d" * 64,
         "e" * 64,
         ("/opt/ambit/bin/worker", "/input", "/output"),
+    )
+
+
+def filesystem_plan() -> PilotFilesystemChannelPlan:
+    root = Path("/var/lib/ambit/evidence/filesystem-collector")
+    return PilotFilesystemChannelPlan(
+        "pilot-lifecycle-001",
+        "a" * 64,
+        pilot_harness_deployment_plan_sha256(plan()),
+        "filesystem-qualification-001",
+        "d" * 64,
+        Path("/var/lib/ambit/pilot/staging/pilot-lifecycle-001/ambit-filesystem-collector-v01"),
+        "e" * 64,
+        Path("/var/lib/ambit/pilot/staging/pilot-lifecycle-001/filesystem_open_v01.bpf.o"),
+        "f" * 64,
+        262_144,
+        1_000,
+        "target-and-descendants",
+        root / "filesystem.raw",
+        root / "collector-terminal.json",
+        root / "filesystem.jsonl",
+        root / "collector.stderr",
     )
 
 
@@ -196,7 +220,7 @@ def test_v02_qualifies_invocation_before_workload_completion() -> None:
     operations = V02Operations()
 
     result = run_pilot_harness_lifecycle_v02(
-        plan(), configuration(), invocation(), operations=operations
+        plan(), configuration(), invocation(), filesystem_plan(), operations=operations
     )
 
     assert result.phase is PilotHarnessPhase.COMPLETED
@@ -223,7 +247,7 @@ def test_v02_rejected_invocation_never_reaches_workload_completion() -> None:
 
     operations.coordinate_invocation = reject
     result = run_pilot_harness_lifecycle_v02(
-        plan(), configuration(), invocation(), operations=operations
+        plan(), configuration(), invocation(), filesystem_plan(), operations=operations
     )
 
     assert result.phase is PilotHarnessPhase.FAILED

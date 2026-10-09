@@ -40,10 +40,14 @@ def test_activation_validates_existing_staged_inputs_without_mutating_them() -> 
     assert "ambit_pilot_deployment_plan_sha256 is match" in text
     assert "ambit_pilot_harness_sha256 is match" in text
     assert "ambit_pilot_python_interpreter_sha256 is match" in text
-    assert text.count("checksum_algorithm: sha256") == 3
+    assert text.count("checksum_algorithm: sha256") == 4
     assert "ambit_pilot_observed_harness.stat.checksum == ambit_pilot_harness_sha256" in text
     assert "ambit_pilot_observed_deployment_plan.stat.checksum == ambit_pilot_deployment_plan_sha256" in text
     assert "ambit_pilot_observed_python.stat.checksum == ambit_pilot_python_interpreter_sha256" in text
+    assert "ambit_pilot_filesystem_plan_sha256" in text
+    assert "ambit_pilot_filesystem_collector_sha256" in text
+    assert "ambit_pilot_filesystem_bpf_object_sha256" in text
+    assert "Refuse changed filesystem activation inputs" in text
     assert "Read the frozen deployment plan" in text
     assert "ambit_pilot_activation_async_seconds | int >=" in text
     assert "ambit_pilot_deployment_plan.job_ready_timeout_seconds" in text
@@ -62,9 +66,11 @@ def test_activation_starts_one_async_coordinator_and_waits_for_started_record() 
 
     assert "ansible.builtin.command:" in text
     assert 'ambit_pilot_coordinate_command: "coordinate-job"' in text
-    assert '"{{ ambit_pilot_coordinate_command }}"' in text
-    assert '"--deployment-plan"' in text
-    assert '"--deployment-plan-sha256"' in text
+    assert "ambit_pilot_coordinate_command," in text
+    assert "'--deployment-plan'" in text
+    assert "'--deployment-plan-sha256'" in text
+    assert "'--filesystem-channel-plan'" in text
+    assert "'--filesystem-channel-plan-sha256'" in text
     assert "async: \"{{ ambit_pilot_activation_async_seconds }}\"" in text
     assert "poll: 0" in text
     assert "register: ambit_pilot_coordinator_launch" in text
