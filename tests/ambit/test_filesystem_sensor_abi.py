@@ -97,3 +97,24 @@ def test_noncanonical_binary_tail_is_rejected() -> None:
     with pytest.raises(FilesystemSensorAbiError, match="path tail"):
         decode_filesystem_open_record(bytes(encoded))
 
+
+def test_long_input_retains_object_identity_when_resolved_path_is_unavailable() -> None:
+    value = raw_record()
+    value = value.__class__(
+        **{
+            **value.__dict__,
+            "dpath_status": -errno.ENAMETOOLONG,
+            "input_path": b"/" + b"x" * 254,
+            "input_path_status": 256,
+            "input_path_truncated": True,
+            "resolved_path": b"",
+        }
+    )
+
+    decoded = decode_filesystem_open_record(encode_filesystem_open_record(value))
+    event = project_filesystem_open_event(decoded, "filesystem:test", 4)
+
+    assert event.references[0].path.resolution is FilesystemPathResolution.USER_ABSOLUTE
+    assert event.references[0].path.truncated is True
+    assert event.references[0].object_identity is not None
+

@@ -105,6 +105,7 @@ static int valid_record(
     int input_consistent;
     int result_consistent;
     int object_consistent;
+    int resolved_path_consistent;
 
     input_consistent = record->input_path_status > 0
         ? record->input_path_status
@@ -115,12 +116,20 @@ static int valid_record(
     result_consistent = record->result >= 0
         ? record->result_errno == 0
         : record->result >= -4095 && record->result_errno == -record->result;
+    resolved_path_consistent = record->dpath_status > 0
+        ? record->resolved_path_length > 0U
+            && record->dpath_status
+                == (ambit_fs_i32)record->resolved_path_length + 1
+            && record->resolved_path_truncated == 0U
+        : record->dpath_status >= -4095
+            && record->resolved_path_length == 0U
+            && record->resolved_path_truncated == 0U;
     object_consistent = record->object_enriched
         ? record->object_boot_ns >= record->entry_boot_ns
             && record->object_boot_ns <= record->exit_boot_ns
             && record->mount_namespace_inode != 0U && record->inode != 0U
-            && record->mount_id != 0U && record->resolved_path_length > 0U
-            && record->dpath_status == (ambit_fs_i32)record->resolved_path_length + 1
+            && record->mount_id != 0U && record->dpath_status != 0
+            && resolved_path_consistent
         : record->object_boot_ns == 0U && record->mount_namespace_inode == 0U
             && record->inode == 0U && record->object_cpu == 0U
             && record->mount_id == 0U && record->device_major == 0U

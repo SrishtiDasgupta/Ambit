@@ -155,6 +155,7 @@ int on_sys_enter_openat(struct trace_event_raw_sys_enter *context)
     const ambit_fs_u64 pid_tgid = bpf_get_current_pid_tgid();
     const ambit_fs_u64 uid_gid = bpf_get_current_uid_gid();
     const ambit_fs_u32 tid = (ambit_fs_u32)pid_tgid;
+    ambit_fs_u8 input_boundary = 0U;
     long path_status;
 
     if (!matched_scope(cgroup_id))
@@ -183,8 +184,16 @@ int on_sys_enter_openat(struct trace_event_raw_sys_enter *context)
     pending.input_path_status = (ambit_fs_i32)path_status;
     if (path_status > 0) {
         pending.input_path_length = (ambit_fs_u16)(path_status - 1);
-        pending.input_path_truncated =
-            path_status == (long)sizeof(pending.input_path);
+        if (
+            path_status == (long)sizeof(pending.input_path)
+            && bpf_probe_read_user(
+                &input_boundary,
+                sizeof(input_boundary),
+                (const char *)context->args[1]
+                    + AMBIT_FILESYSTEM_PATH_CAPACITY_V01 - 1U
+            ) == 0
+        )
+            pending.input_path_truncated = input_boundary != 0U;
     }
     if (bpf_map_update_elem(&ambit_pending_entry, &tid, &pending, BPF_ANY) != 0)
         count->pending_update_failures++;
@@ -225,25 +234,23 @@ int BPF_PROG(on_security_file_open, struct file *file)
     object.dpath_status = (ambit_fs_i32)path_status;
     if (path_status > 0) {
         object.resolved_path_length = (ambit_fs_u16)(path_status - 1);
-        object.resolved_path_truncated =
-            path_status == (long)sizeof(object.resolved_path);
         canonicalize_resolved_path_tail(&object);
-        inode = BPF_CORE_READ(file, f_inode);
-        superblock = BPF_CORE_READ(inode, i_sb);
-        device = (ambit_fs_u32)BPF_CORE_READ(superblock, s_dev);
-        object.inode = (ambit_fs_u64)BPF_CORE_READ(inode, i_ino);
-        object.device_major = device_major(device);
-        object.device_minor = device_minor(device);
-        vfsmount = BPF_CORE_READ(file, f_path.mnt);
-        mount = (struct mount *)((char *)vfsmount - __builtin_offsetof(struct mount, mnt));
-        object.mount_id = (ambit_fs_u32)BPF_CORE_READ(mount, mnt_id);
-        task = (struct task_struct *)bpf_get_current_task();
-        object.mount_namespace_inode =
-            (ambit_fs_u64)BPF_CORE_READ(task, nsproxy, mnt_ns, ns.inum);
-        object.object_boot_ns = bpf_ktime_get_boot_ns();
-        object.object_cpu = bpf_get_smp_processor_id();
-        object.enriched = 1U;
     }
+    inode = BPF_CORE_READ(file, f_inode);
+    superblock = BPF_CORE_READ(inode, i_sb);
+    device = (ambit_fs_u32)BPF_CORE_READ(superblock, s_dev);
+    object.inode = (ambit_fs_u64)BPF_CORE_READ(inode, i_ino);
+    object.device_major = device_major(device);
+    object.device_minor = device_minor(device);
+    vfsmount = BPF_CORE_READ(file, f_path.mnt);
+    mount = (struct mount *)((char *)vfsmount - __builtin_offsetof(struct mount, mnt));
+    object.mount_id = (ambit_fs_u32)BPF_CORE_READ(mount, mnt_id);
+    task = (struct task_struct *)bpf_get_current_task();
+    object.mount_namespace_inode =
+        (ambit_fs_u64)BPF_CORE_READ(task, nsproxy, mnt_ns, ns.inum);
+    object.object_boot_ns = bpf_ktime_get_boot_ns();
+    object.object_cpu = bpf_get_smp_processor_id();
+    object.enriched = 1U;
     if (bpf_map_update_elem(&ambit_pending_object, &tid, &object, BPF_ANY) != 0)
         count->pending_update_failures++;
     else if (object.enriched && !previously_enriched)

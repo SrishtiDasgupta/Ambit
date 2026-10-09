@@ -11,6 +11,7 @@ SCRIPT = ROOT / "scripts/prepare_filesystem_sensor_v01.sh"
 
 def test_runtime_arms_only_after_all_three_hooks_and_scope_are_ready() -> None:
     source = (SOURCE / "filesystem_runtime_v01.c").read_text()
+    producer = (SOURCE / "filesystem_open_v01.bpf.c").read_text()
 
     assert '"on_sys_enter_openat"' in source
     assert '"on_security_file_open"' in source
@@ -31,6 +32,9 @@ def test_runtime_arms_only_after_all_three_hooks_and_scope_are_ready() -> None:
         "pending_update_failures",
     ):
         assert counter in source
+    assert "input_boundary != 0U" in producer
+    assert producer.index("object.dpath_status") < producer.index("object.inode")
+    assert producer.index("object.inode") < producer.index("object.enriched = 1U")
 
 
 def test_collector_is_continuous_signal_driven_and_fail_closed() -> None:

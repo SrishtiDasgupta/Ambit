@@ -105,6 +105,15 @@ checkpoint is one strict Linux build followed by one fresh privileged campaign o
 single compute node. Only after that evidence passes may the filesystem collector be
 called platform-qualified or integrated into the pilot bundle.
 
+The first campaign attempt reached the real collector and passed the ordinary cell
+families, but all three long-path cells failed closed with one ABI rejection each.
+The retained counters proved that the kernel operation and ring delivery completed
+without loss. The defect was a conflation of successful kernel object enrichment
+with successful fixed-buffer `bpf_d_path()` resolution. The corrected candidate
+retains object identity when the resolved path is unavailable and projects the
+separately captured, explicitly truncated userspace path. A fresh build and campaign
+identity are required; run `001` is not resumed or overwritten.
+
 ## Latest identity-pilot checkpoint
 
 Corrected White Lion run `008`, Slurm job `14135`, produced one clean job-wide

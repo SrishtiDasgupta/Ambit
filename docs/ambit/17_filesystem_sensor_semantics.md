@@ -170,6 +170,13 @@ relative to the link's eventual location.
 Each reference contains a path observation and may contain a kernel object identity.
 They answer different questions.
 
+The two are deliberately independent. A successful kernel object hook may retain
+mount/inode identity even when `bpf_d_path()` cannot fit the resolved pathname in
+the fixed buffer. In that case the record keeps the explicit path-resolution
+failure, uses the separately captured userspace path with its truncation flag, and
+still retains the kernel object identity. It must never relabel the userspace bytes
+as a kernel-resolved path.
+
 ### Path observation
 
 Paths are bytes, not Unicode strings. Linux filenames need not be valid UTF-8. JSON
@@ -641,5 +648,15 @@ Implementation:
 This is currently an **implemented production qualification path**, not a passed
 platform qualification. G4–G7 remain open until the real White Lion campaign is
 built, executed, preserved, and independently checked.
+
+The first production campaign attempt, run `filesystem-sensor-qualification-
+20261009-001`, retained a useful failure. All three long-path repeats observed one
+kernel operation with zero ring loss, but userspace rejected the ABI record. The
+kernel object hook had obtained inode/mount identity while `bpf_d_path()` returned
+`ENAMETOOLONG`; the original producer incorrectly treated path-resolution success
+and object-identity enrichment as one inseparable state. The correction separates
+those facts and keeps the truncated userspace path plus kernel object identity. The
+terminal-health rule was not weakened, and the failed partial campaign remains
+evidence rather than being reused.
 
 [Back to documentation index](README.md)

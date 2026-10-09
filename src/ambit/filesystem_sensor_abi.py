@@ -110,7 +110,7 @@ class FilesystemOpenRawRecord:
             self.resolved_path,
             "resolved_path",
             FILESYSTEM_SENSOR_PATH_CAPACITY_V01 - 1,
-            empty=not self.object_enriched,
+            empty=self.dpath_status <= 0,
         )
         for field in ("input_path_truncated", "resolved_path_truncated", "object_enriched"):
             if not isinstance(getattr(self, field), bool):
@@ -137,10 +137,26 @@ class FilesystemOpenRawRecord:
             if (
                 not self.entry_boot_ns <= self.object_boot_ns <= self.exit_boot_ns
                 or self.mount_namespace_inode == 0 or self.inode == 0 or self.mount_id == 0
-                or self.dpath_status != len(self.resolved_path) + 1
-                or not self.resolved_path
             ):
                 raise FilesystemSensorAbiError("object enrichment is inconsistent")
+            if self.dpath_status > 0:
+                if (
+                    not self.resolved_path
+                    or self.dpath_status != len(self.resolved_path) + 1
+                    or self.resolved_path_truncated
+                ):
+                    raise FilesystemSensorAbiError(
+                        "resolved object path is inconsistent"
+                    )
+            elif (
+                self.dpath_status < -4095
+                or self.dpath_status == 0
+                or self.resolved_path
+                or self.resolved_path_truncated
+            ):
+                raise FilesystemSensorAbiError(
+                    "unavailable resolved object path is inconsistent"
+                )
         elif any(object_values) or self.resolved_path_truncated:
             raise FilesystemSensorAbiError("absent object enrichment contains data")
 
@@ -237,16 +253,12 @@ def project_filesystem_open_event(
     sensor_instance_id: str,
     sequence: int,
 ) -> FilesystemOperationEvent:
-    if value.object_enriched:
+    if value.resolved_path:
         path = FilesystemPathObservation(
             FilesystemPathResolution.KERNEL_ABSOLUTE,
             value.resolved_path,
             None,
             value.resolved_path_truncated,
-        )
-        identity = FilesystemObjectIdentity(
-            value.mount_namespace_inode, value.mount_id,
-            value.device_major, value.device_minor, value.inode,
         )
     elif value.input_path:
         absolute = value.input_path.startswith(b"/")
@@ -257,7 +269,6 @@ def project_filesystem_open_event(
             None if absolute else value.dirfd,
             value.input_path_truncated,
         )
-        identity = None
     else:
         path = FilesystemPathObservation(
             FilesystemPathResolution.UNAVAILABLE,
@@ -265,6 +276,12 @@ def project_filesystem_open_event(
             None,
             False,
         )
+    if value.object_enriched:
+        identity = FilesystemObjectIdentity(
+            value.mount_namespace_inode, value.mount_id,
+            value.device_major, value.device_minor, value.inode,
+        )
+    else:
         identity = None
     if value.result >= 0:
         outcome = FilesystemOperationOutcome.SUCCEEDED
