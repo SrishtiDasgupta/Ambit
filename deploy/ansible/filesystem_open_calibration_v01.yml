@@ -1,0 +1,235 @@
+---
+- name: Run and preserve one AMBIT filesystem-open join calibration
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+
+  vars:
+    ambit_fs_open_partial_root: "{{ ambit_fs_open_evidence_root }}.partial"
+    ambit_fs_open_target: >-
+      {{ ambit_fs_open_partial_root }}/controlled-input.txt
+    ambit_fs_open_binary: >-
+      {{ ambit_fs_open_partial_root }}/open-record.bin
+
+  tasks:
+    - name: Validate the complete calibration input boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_fs_open_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_fs_open_repository_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_fs_open_runner is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_fs_open_bpf_object is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_fs_open_workload is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_fs_open_build_provenance is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_fs_open_evidence_root is match('^/[A-Za-z0-9_./:-]+$')
+          - "'..' not in ambit_fs_open_repository_root.split('/')"
+          - "'..' not in ambit_fs_open_runner.split('/')"
+          - "'..' not in ambit_fs_open_bpf_object.split('/')"
+          - "'..' not in ambit_fs_open_workload.split('/')"
+          - "'..' not in ambit_fs_open_build_provenance.split('/')"
+          - "'..' not in ambit_fs_open_evidence_root.split('/')"
+          - ambit_fs_open_runner_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_fs_open_bpf_object_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_fs_open_workload_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_fs_open_build_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_fs_open_evidence_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+        fail_msg: Refusing an ambiguous filesystem-open calibration request
+
+    - name: Inspect final and partial evidence paths
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_fs_open_evidence_root }}"
+        - "{{ ambit_fs_open_partial_root }}"
+      register: ambit_fs_open_existing
+
+    - name: Refuse to replace existing evidence
+      ansible.builtin.assert:
+        that:
+          - not item.stat.exists
+        fail_msg: A final or partial calibration path already exists
+      loop: "{{ ambit_fs_open_existing.results }}"
+
+    - name: Verify every frozen executable input
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_fs_open_runner }}"
+          digest: "{{ ambit_fs_open_runner_sha256 }}"
+        - path: "{{ ambit_fs_open_bpf_object }}"
+          digest: "{{ ambit_fs_open_bpf_object_sha256 }}"
+        - path: "{{ ambit_fs_open_workload }}"
+          digest: "{{ ambit_fs_open_workload_sha256 }}"
+        - path: "{{ ambit_fs_open_build_provenance }}"
+          digest: "{{ ambit_fs_open_build_provenance_sha256 }}"
+      register: ambit_fs_open_inputs
+
+    - name: Require exact regular input artifacts
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.digest
+        fail_msg: A filesystem-open calibration input digest does not match
+      loop: "{{ ambit_fs_open_inputs.results }}"
+
+    - name: Create protected partial evidence
+      ansible.builtin.file:
+        path: "{{ ambit_fs_open_partial_root }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Create the controlled existing input before attachment
+      ansible.builtin.copy:
+        content: "ambit-filesystem-open-calibration-v0.1\n"
+        dest: "{{ ambit_fs_open_target }}"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+
+    - name: Run the exact formula inside a unique transient cgroup
+      ansible.builtin.shell:
+        cmd: >-
+          set -eu;
+          umask 077;
+          /usr/bin/systemd-run --quiet --scope --wait --collect --pipe
+          --unit={{ ('ambit-' + ambit_fs_open_run_id) | quote }}
+          {{ ambit_fs_open_runner | quote }}
+          {{ ambit_fs_open_bpf_object | quote }}
+          {{ ambit_fs_open_workload | quote }}
+          {{ ambit_fs_open_target | quote }}
+          {{ (ambit_fs_open_binary + '.partial') | quote }}
+          > {{ (ambit_fs_open_partial_root + '/runner.stdout.partial') | quote }}
+          2> {{ (ambit_fs_open_partial_root + '/runner.stderr.partial') | quote }};
+          mv {{ (ambit_fs_open_binary + '.partial') | quote }}
+          {{ ambit_fs_open_binary | quote }};
+          mv {{ (ambit_fs_open_partial_root + '/runner.stdout.partial') | quote }}
+          {{ (ambit_fs_open_partial_root + '/runner.stdout') | quote }};
+          mv {{ (ambit_fs_open_partial_root + '/runner.stderr.partial') | quote }}
+          {{ (ambit_fs_open_partial_root + '/runner.stderr') | quote }}
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Independently validate the joined binary record
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -m
+          - src.ambit.filesystem_open_calibration_cli
+          - "{{ ambit_fs_open_binary }}"
+          - "{{ ambit_fs_open_target }}"
+        chdir: "{{ ambit_fs_open_repository_root }}"
+        strip_empty_ends: false
+      register: ambit_fs_open_validation
+      changed_when: false
+
+    - name: Preserve independent validation
+      ansible.builtin.copy:
+        content: "{{ ambit_fs_open_validation.stdout }}"
+        dest: "{{ ambit_fs_open_partial_root }}/validation.json"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+
+    - name: Preserve exact build provenance
+      ansible.builtin.copy:
+        src: "{{ ambit_fs_open_build_provenance }}"
+        dest: "{{ ambit_fs_open_partial_root }}/build-provenance.txt"
+        remote_src: true
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+
+    - name: Read kernel release
+      ansible.builtin.command:
+        argv: [/usr/bin/uname, -r]
+      register: ambit_fs_open_kernel
+      changed_when: false
+
+    - name: Read boot identifier
+      ansible.builtin.command:
+        argv: [/usr/bin/cat, /proc/sys/kernel/random/boot_id]
+      register: ambit_fs_open_boot
+      changed_when: false
+
+    - name: Preserve run provenance
+      ansible.builtin.copy:
+        content: |
+          schema=ambit.filesystem-open-calibration-run/v0.1
+          run_id={{ ambit_fs_open_run_id }}
+          node={{ inventory_hostname }}
+          kernel_release={{ ambit_fs_open_kernel.stdout }}
+          boot_id={{ ambit_fs_open_boot.stdout }}
+          cgroup_mechanism=systemd-transient-scope
+          expected_completed_open_records=1
+          runner_sha256={{ ambit_fs_open_runner_sha256 }}
+          bpf_object_sha256={{ ambit_fs_open_bpf_object_sha256 }}
+          workload_sha256={{ ambit_fs_open_workload_sha256 }}
+          build_provenance_sha256={{ ambit_fs_open_build_provenance_sha256 }}
+        dest: "{{ ambit_fs_open_partial_root }}/run-provenance.txt"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+
+    - name: Freeze raw evidence modes
+      ansible.builtin.file:
+        path: "{{ item }}"
+        owner: root
+        group: root
+        mode: "0400"
+      loop:
+        - "{{ ambit_fs_open_target }}"
+        - "{{ ambit_fs_open_binary }}"
+        - "{{ ambit_fs_open_partial_root }}/runner.stdout"
+        - "{{ ambit_fs_open_partial_root }}/runner.stderr"
+
+    - name: Create and verify evidence checksum manifest
+      ansible.builtin.shell:
+        cmd: |
+          set -eu
+          cd {{ ambit_fs_open_partial_root | quote }}
+          sha256sum \
+            build-provenance.txt \
+            controlled-input.txt \
+            open-record.bin \
+            run-provenance.txt \
+            runner.stderr \
+            runner.stdout \
+            validation.json > SHA256SUMS.partial
+          chmod 0400 SHA256SUMS.partial
+          mv SHA256SUMS.partial SHA256SUMS
+          sha256sum -c SHA256SUMS
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Transfer sealed evidence ownership to the researcher
+      ansible.builtin.file:
+        path: "{{ ambit_fs_open_partial_root }}"
+        state: directory
+        owner: "{{ ambit_fs_open_evidence_owner }}"
+        recurse: true
+
+    - name: Atomically publish completed evidence
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_fs_open_partial_root }}"
+          - "{{ ambit_fs_open_evidence_root }}"
+      changed_when: true
+
+    - name: Report validated joined record
+      ansible.builtin.debug:
+        msg: "{{ ambit_fs_open_validation.stdout }}"

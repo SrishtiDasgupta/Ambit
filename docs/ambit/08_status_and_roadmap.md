@@ -137,7 +137,13 @@ independently, checks a manifest, and publishes without replacement. Diagnostic 
 `bpf_d_path` unknown; and both VFS hooks rejected that helper. The fentry
 `security_file_open` and LSM results exposed an uninitialized probe buffer rather
 than a sound platform verdict. That defect is fixed, run `001` remains immutable,
-and corrected run `002` is required before any production hook is frozen.
+and corrected run `002` validates four exact capabilities: syscall entry/exit,
+`security_file_open` fentry path resolution, and BPF LSM path resolution. The first
+passive-fentry real-event calibration is implemented locally with a 656-byte ABI,
+TID-scoped entry/object maps, deterministic one-open workload, strict event formula,
+independent object/path validation, unique transient cgroup, and immutable playbook.
+It must pass White Lion before failed-open and concurrency cells are added; it is not
+yet a production filesystem collector.
 
 ## Foundational sensor checkpoint
 
@@ -221,7 +227,7 @@ container-aware graph evidence.
 | Apptainer invocation projection | Yes | Digest-bound join of invocation manifest/plan/candidate/qualification with the task/process projection; explicit exact or snapshot-to-fork-corroborated witness binding; same-process worker exec; canonical private write-once JSON | Run 010 replay: fork 81, worker exec 83, corroborated binding; 14 focused tests; full AMBIT suite 1,486 passed with 34 expected skips | Preserve committed-code reproduction before graph-input v0.2 |
 | Slurm normalizer and reconciliation | Yes for pilot sources | Yes | Jobs 14122 and later pilot evidence | Slurm 25.05.3 source-specific; arrays, heterogeneous jobs, and generalization remain |
 | Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Concrete filesystem, network, credential, and accelerator sensors remain planned |
-| Filesystem sensor | Raw v0.1 semantics; capability probe awaiting White Lion | Schema, canonical JSONL, stream validation, private write-once storage; seven-candidate read-only probe and strict result schema | No | Run and preserve probe, then freeze Linux hook/ABI/collector and calibrate |
+| Filesystem sensor | Raw v0.1 semantics; capability probe verified; successful-open calibration awaiting White Lion | Schema, canonical JSONL, stream validation, private write-once storage; seven-candidate probe; three-stage open-join calibration | No | Run successful-open calibration, then add negative/concurrent cells before freezing collector |
 | Network/service sensor | Conceptual only | No | No | Not next by default |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |

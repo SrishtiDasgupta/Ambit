@@ -300,7 +300,7 @@ Implemented:
 - strict canonical JSONL encoding and decoding;
 - stream-wide sequence, identity, scope, counter, terminal, and empty-stream rules;
 - private write-once stream storage; and
-- 40 focused tests, with the full local AMBIT suite passing 1,547 tests and 35
+- 52 focused tests, with the full local AMBIT suite passing 1,558 tests and 36
   expected platform-dependent skips.
 
 Main implementation:
@@ -399,11 +399,79 @@ The kprobe and VFS failures are already direct negative capability observations 
 these exact candidate programs. A second preserved run is still required because
 the corrected object may establish `security_file_open` fentry and/or LSM support.
 
-The likely design is a bounded eBPF combination: stable syscall completion for exact
-outcomes plus a kernel object hook for resolved identity, joined by explicit
-correlation rather than PID alone. That design remains provisional until the probe
-is rerun with the corrected object, its canonical result and verifier stderr are
-preserved, and the result is independently decoded. Only then will the binary ABI
-and production collector be frozen.
+The selected calibration design is a bounded eBPF combination: stable syscall
+completion for exact outcomes plus a passive kernel object hook for resolved
+identity, joined by explicit correlation rather than PID alone. Corrected probe run
+`002` supports that narrow choice. The production collector remains unfrozen until
+the real-event and negative/concurrent calibration cells pass.
+
+## 14. First real-event vertical slice
+
+Corrected White Lion run `filesystem-capability-probe-20261009-002` passed its
+checksum manifest and independent decoder. Four of seven exact candidates loaded
+and attached: both `openat` syscall tracepoints, `security_file_open` fentry with
+`bpf_d_path`, and the equivalent BPF LSM hook. The kprobe cannot call `bpf_d_path`,
+and that helper is not allowed at the probed `vfs_read` or `vfs_write` fentry hooks.
+
+The first real-event calibration is therefore implemented around the passive fentry
+path rather than the LSM enforcement path:
+
+```text
+sys_enter_openat
+  key = Linux TID
+  preserve user path + dirfd + flags + process/cgroup identity
+          |
+          v
+fentry/security_file_open
+  same TID must already have an active openat
+  preserve resolved path + inode + device + mount + mount namespace
+          |
+          v
+sys_exit_openat
+  same TID completes the operation
+  preserve returned fd or errno
+  assemble one 656-byte record directly in ring-buffer memory
+```
+
+The two pending structures are separate bounded hash-map values. The complete
+656-byte record is never placed on the 512-byte eBPF stack. Entry is attached last,
+so loader activity cannot create incomplete operations; it is detached first before
+the ring is drained. The producer filters only on the exact current cgroup and never
+on the controlled filename.
+
+The deterministic workload is statically linked and performs one explicit
+`openat(AT_FDCWD, path, O_RDONLY | O_CLOEXEC)` followed by `close`. A transient
+systemd scope gives the runner and workload a unique cgroup. The declared successful
+formula is exactly one entry, one object enrichment, one exit, one submitted record,
+zero reservation loss, zero pending misses, and zero map-update failures.
+
+The independent Python validator then requires:
+
+- an exact canonical 656-byte ABI record;
+- entry, object, and exit timestamps in order;
+- the exact raw input and resolved path bytes;
+- inode and device identity matching a fresh `stat` of the controlled file;
+- exact `dirfd`, flags, mode, returned descriptor, and zero errno; and
+- nonzero mount ID, mount-namespace inode, process identity, and cgroup identity.
+
+The build and execution boundaries preserve source and binary digests, raw verifier
+stderr, runner summary, controlled input, binary record, independent validation,
+node/kernel provenance, and a verified checksum manifest without replacement.
+
+This slice is implemented locally but not yet built or run on White Lion. Passing it
+will validate only one successful `openat` join. Missing-file, denied-open,
+concurrency, PID/TID reuse, truncation, transport loss, and all other operation kinds
+remain separate tests before the production filesystem collector can be frozen.
+
+Implementation:
+
+- [`open_calibration_abi_v01.h`](../../src/ambit/sensors/filesystem/open_calibration_abi_v01.h)
+- [`filesystem_open_calibration_v01.bpf.c`](../../src/ambit/sensors/filesystem/filesystem_open_calibration_v01.bpf.c)
+- [`filesystem_open_calibration_v01.c`](../../src/ambit/sensors/filesystem/filesystem_open_calibration_v01.c)
+- [`filesystem_open_workload_v01.c`](../../src/ambit/sensors/filesystem/filesystem_open_workload_v01.c)
+- [`filesystem_open_calibration.py`](../../src/ambit/filesystem_open_calibration.py)
+- [`filesystem_open_calibration_cli.py`](../../src/ambit/filesystem_open_calibration_cli.py)
+- [`prepare_filesystem_open_calibration_v01.sh`](../../scripts/prepare_filesystem_open_calibration_v01.sh)
+- [`filesystem_open_calibration_v01.yml`](../../deploy/ansible/filesystem_open_calibration_v01.yml)
 
 [Back to documentation index](README.md)
