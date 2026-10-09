@@ -29,6 +29,7 @@ from src.ambit.pilot_harness_deployment_plan import (
 from src.ambit.pilot_harness_job_release import (
     PilotHarnessJobReleaseError,
     build_pilot_harness_job_release,
+    build_pilot_harness_dual_sensor_job_release,
     publish_pilot_harness_job_release_as_uid,
 )
 from src.ambit.schemas.pilot_barrier import (
@@ -270,6 +271,31 @@ def test_release_record_binds_harness_job_sensor_and_context(tmp_path: Path) -> 
     assert record.subject == ready().subject
     assert record.collector_binding.sensor_instance_id == context().sensor_instance_id
     assert record.collector_binding.durable_context_sha256 == "9" * 64
+
+
+def test_v02_release_binds_process_and_filesystem_before_job_release(
+    tmp_path: Path,
+) -> None:
+    record = build_pilot_harness_dual_sensor_job_release(
+        plan(tmp_path),
+        ready(),
+        active_transition(),
+        process_sensor_instance_id=context().sensor_instance_id,
+        process_context_sha256="9" * 64,
+        filesystem_sensor_instance_id=(
+            "filesystem-sensor:11111111-2222-3333-4444-555555555555"
+        ),
+        filesystem_context_sha256="a" * 64,
+        created_at_utc=datetime(2026, 10, 5, 19, tzinfo=timezone.utc),
+    )
+
+    assert record.schema_version == "ambit.pilot-barrier/v0.2"
+    assert tuple(item.channel for item in record.sensor_bindings) == (
+        "filesystem",
+        "process-lifecycle",
+    )
+    assert record.sensor_bindings[1].durable_context_sha256 == "9" * 64
+    assert record.sensor_bindings[0].durable_context_sha256 == "a" * 64
 
 
 @dataclass

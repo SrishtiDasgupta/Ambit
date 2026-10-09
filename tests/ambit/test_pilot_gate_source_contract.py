@@ -51,6 +51,10 @@ def test_gate_freezes_protocol_timing_and_json_c_dependency() -> None:
     wait_source = (GATE / "gate_wait_v01.c").read_text(encoding="utf-8")
 
     assert "ambit.pilot-barrier/v0.1" in json_source
+    assert "ambit.pilot-barrier/v0.2" in json_source
+    assert "sensor_bindings_valid" in json_source
+    assert '"filesystem"' in json_source
+    assert '"process-lifecycle"' in json_source
     assert "json_object_from_file" not in json_source
     assert "json_tokener_parse_ex" in json_source
     assert "AMBIT_GATE_TIMEOUT_SECONDS_V01 120" in wait_source

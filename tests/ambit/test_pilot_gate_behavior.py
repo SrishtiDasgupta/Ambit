@@ -14,8 +14,10 @@ from typing import Iterator
 import pytest
 
 from src.ambit.schemas.pilot_barrier import (
+    PILOT_BARRIER_SCHEMA_V02,
     BarrierCollectorBinding,
     BarrierRecordType,
+    BarrierSensorBinding,
     BarrierWorkloadBinding,
     BarrierWriterIdentity,
     BarrierWriterRole,
@@ -152,7 +154,16 @@ def base_arguments(mode: str, root: Path) -> list[str]:
     ]
 
 
-def publish_job_release(root: Path, ready: PilotBarrierRecord) -> None:
+def publish_job_release(
+    root: Path,
+    ready: PilotBarrierRecord,
+    *,
+    dual_sensor: bool = False,
+) -> None:
+    process = BarrierCollectorBinding(
+        sensor_instance_id="process-sensor:behavior-test",
+        durable_context_sha256="b" * 64,
+    )
     publish_pilot_barrier_record(
         root,
         PilotBarrierRecord(
@@ -162,9 +173,25 @@ def publish_job_release(root: Path, ready: PilotBarrierRecord) -> None:
             created_at_utc=datetime.now(timezone.utc),
             writer=admin_writer(),
             subject=ready.subject,
-            collector_binding=BarrierCollectorBinding(
-                sensor_instance_id="process-sensor:behavior-test",
-                durable_context_sha256="b" * 64,
+            collector_binding=process,
+            schema_version=(
+                PILOT_BARRIER_SCHEMA_V02 if dual_sensor else ready.schema_version
+            ),
+            sensor_bindings=(
+                (
+                    BarrierSensorBinding(
+                        channel="filesystem",
+                        sensor_instance_id="filesystem-sensor:behavior-test",
+                        durable_context_sha256="c" * 64,
+                    ),
+                    BarrierSensorBinding(
+                        channel="process-lifecycle",
+                        sensor_instance_id=process.sensor_instance_id,
+                        durable_context_sha256=process.durable_context_sha256,
+                    ),
+                )
+                if dual_sensor
+                else ()
             ),
         ),
     )
@@ -212,6 +239,24 @@ def test_job_gate_publishes_canonical_identity_and_accepts_bound_release(
         assert ready.subject.boot_id == ready.writer.boot_id
         assert ready.subject.process_start_ticks == ready.writer.process_start_ticks
         publish_job_release(root, ready)
+        stdout, stderr = gate.communicate(timeout=5)
+
+    assert gate.returncode == 0, stderr
+    assert stdout == ""
+    assert stderr == ""
+
+
+def test_job_gate_accepts_only_a_complete_dual_sensor_v02_release(
+    gate_executable: Path,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "dual-sensor-job-coordination"
+    root.mkdir(mode=0o700)
+    arguments = [*base_arguments("job", root), "--", "/usr/bin/true"]
+
+    with started_gate(gate_executable, arguments, job_id=4246, step_id=None) as gate:
+        ready = await_ready(root, BarrierRecordType.JOB_READY)
+        publish_job_release(root, ready, dual_sensor=True)
         stdout, stderr = gate.communicate(timeout=5)
 
     assert gate.returncode == 0, stderr

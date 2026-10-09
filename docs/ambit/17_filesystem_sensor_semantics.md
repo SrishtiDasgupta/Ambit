@@ -792,8 +792,29 @@ pilot-filesystem-channel-plan.json
   `-- raw, terminal, JSONL, and stderr evidence paths
 ```
 
-This plan is canonical, private, atomic, write-once, and digest-addressable. It is
-the input to the next slice: start both process and filesystem collectors, prove
-both ready against the same verified job cgroup, and only then publish job release.
+This plan is canonical, private, atomic, write-once, and digest-addressable.
+
+The release protocol now has an explicit dual-sensor form,
+`ambit.pilot-barrier/v0.2`. It is deliberately defined only for `job-release`;
+ready records and workload release retain v0.1. A v0.2 job release contains exactly
+two ordered durable-context bindings and retains the v0.1 `collector_binding` as a
+compatibility copy of the process-lifecycle entry:
+
+```text
+verified Slurm job cgroup
+          |
+          +--> filesystem collector ready --> durable filesystem context --+
+          |                                                               |
+          +--> process collector ready ----> durable process context -------+--> v0.2 job-release
+                                                                          |
+batch gate executes only after <filesystem, process-lifecycle> -----------+
+```
+
+The Python schema/codec, release builder, and compiled C gate enforce the exact
+order `filesystem`, `process-lifecycle`; reject missing, extra, or unknown entries;
+and require the process entry to agree with the legacy process binding. The v0.1
+wire bytes remain unchanged. This is a protocol boundary, not yet an end-to-end
+production claim: the next slice must start the filesystem collector, durably seal
+its context, and call the v0.2 release builder from the live coordinator.
 
 [Back to documentation index](README.md)

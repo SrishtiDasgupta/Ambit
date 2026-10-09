@@ -8,8 +8,10 @@ from typing import Any, Mapping
 
 from ..schemas.pilot_barrier import (
     PILOT_BARRIER_SCHEMA_V01,
+    PILOT_BARRIER_SCHEMA_V02,
     BarrierCollectorBinding,
     BarrierRecordType,
+    BarrierSensorBinding,
     BarrierSubjectIdentity,
     BarrierWorkloadBinding,
     BarrierWriterIdentity,
@@ -36,7 +38,7 @@ def _timestamp(value: datetime) -> str:
 def _record_data(value: PilotBarrierRecord) -> dict[str, object]:
     collector = value.collector_binding
     workload = value.workload_binding
-    return {
+    result = {
         "barrier_timeout_seconds": value.barrier_timeout_seconds,
         "collector_binding": None
         if collector is None
@@ -74,6 +76,16 @@ def _record_data(value: PilotBarrierRecord) -> dict[str, object]:
             "role": value.writer.role.value,
         },
     }
+    if value.schema_version == PILOT_BARRIER_SCHEMA_V02:
+        result["sensor_bindings"] = [
+            {
+                "channel": item.channel,
+                "durable_context_sha256": item.durable_context_sha256,
+                "sensor_instance_id": item.sensor_instance_id,
+            }
+            for item in value.sensor_bindings
+        ]
+    return result
 
 
 def encode_pilot_barrier_record(value: PilotBarrierRecord) -> bytes:
@@ -104,20 +116,19 @@ def _timestamp_value(value: object) -> datetime:
 
 
 def _decode(value: object) -> PilotBarrierRecord:
+    if not isinstance(value, Mapping):
+        raise PilotBarrierDecodeError("barrier record is invalid")
+    schema_version = value.get("schema_version")
+    fields = {
+        "barrier_timeout_seconds", "collector_binding", "created_at_utc", "nonce",
+        "record_type", "run_id", "schema_version", "subject", "workload_binding",
+        "writer",
+    }
+    if schema_version == PILOT_BARRIER_SCHEMA_V02:
+        fields.add("sensor_bindings")
     item = _exact(
         value,
-        {
-            "barrier_timeout_seconds",
-            "collector_binding",
-            "created_at_utc",
-            "nonce",
-            "record_type",
-            "run_id",
-            "schema_version",
-            "subject",
-            "workload_binding",
-            "writer",
-        },
+        fields,
         "barrier record",
     )
     writer = _exact(
@@ -170,6 +181,28 @@ def _decode(value: object) -> PilotBarrierRecord:
             command_argv=tuple(argv),
         )
 
+    sensor_bindings = ()
+    if schema_version == PILOT_BARRIER_SCHEMA_V02:
+        raw_bindings = item["sensor_bindings"]
+        if not isinstance(raw_bindings, list):
+            raise PilotBarrierDecodeError("sensor_bindings must be an array")
+        decoded_bindings = tuple(
+            _exact(
+                raw_binding,
+                {"channel", "durable_context_sha256", "sensor_instance_id"},
+                "sensor binding",
+            )
+            for raw_binding in raw_bindings
+        )
+        sensor_bindings = tuple(
+            BarrierSensorBinding(
+                channel=binding["channel"],
+                sensor_instance_id=binding["sensor_instance_id"],
+                durable_context_sha256=binding["durable_context_sha256"],
+            )
+            for binding in decoded_bindings
+        )
+
     try:
         return PilotBarrierRecord(
             run_id=item["run_id"],
@@ -196,6 +229,7 @@ def _decode(value: object) -> PilotBarrierRecord:
             ),
             collector_binding=collector,
             workload_binding=workload,
+            sensor_bindings=sensor_bindings,
             barrier_timeout_seconds=item["barrier_timeout_seconds"],
             schema_version=item["schema_version"],
         )

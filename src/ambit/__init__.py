@@ -365,6 +365,7 @@ from .pilot_harness_invocation_transition import (
 )
 from .pilot_harness_job_release import (
     PilotHarnessJobReleaseError,
+    build_pilot_harness_dual_sensor_job_release,
     build_pilot_harness_job_release,
     publish_pilot_harness_job_release_as_uid,
 )
@@ -756,6 +757,7 @@ __all__ = [
     "record_pilot_harness_invocation_failure",
     "record_pilot_harness_qualified_invocation",
     "PilotHarnessJobReleaseError",
+    "build_pilot_harness_dual_sensor_job_release",
     "build_pilot_harness_job_release",
     "publish_pilot_harness_job_release_as_uid",
     "PilotHarnessStepDisposition",

@@ -7,9 +7,11 @@ import pytest
 
 from src.ambit.schemas.pilot_barrier import (
     PILOT_BARRIER_SCHEMA_V01,
+    PILOT_BARRIER_SCHEMA_V02,
     PILOT_BARRIER_TIMEOUT_SECONDS_V01,
     BarrierCollectorBinding,
     BarrierRecordType,
+    BarrierSensorBinding,
     BarrierSubjectIdentity,
     BarrierWorkloadBinding,
     BarrierWriterIdentity,
@@ -147,6 +149,50 @@ def test_ready_and_release_roles_and_payloads_are_not_interchangeable() -> None:
     for original, changes in invalid_changes:
         with pytest.raises(PilotBarrierValidationError):
             PilotBarrierRecord(**{**original.__dict__, **changes})
+
+
+def test_v02_job_release_binds_both_required_event_streams() -> None:
+    process = BarrierSensorBinding(
+        "process-lifecycle", "process-sensor:pilot-001", CONTEXT_SHA256
+    )
+    filesystem = BarrierSensorBinding(
+        "filesystem", "filesystem-sensor:pilot-001", "d" * 64
+    )
+    value = replace(
+        record(BarrierRecordType.JOB_RELEASE),
+        schema_version=PILOT_BARRIER_SCHEMA_V02,
+        sensor_bindings=(filesystem, process),
+    )
+
+    payload = encode_pilot_barrier_record(value)
+
+    assert decode_pilot_barrier_record(payload) == value
+    assert b'"sensor_bindings"' in payload
+    with pytest.raises(PilotBarrierValidationError, match="exact RC1"):
+        replace(value, sensor_bindings=(process, filesystem))
+    with pytest.raises(PilotBarrierValidationError, match="exact RC1"):
+        replace(value, sensor_bindings=(process,))
+    with pytest.raises(PilotBarrierValidationError, match="disagrees"):
+        replace(
+            value,
+            sensor_bindings=(filesystem, replace(process, durable_context_sha256="e" * 64)),
+        )
+
+
+def test_v01_bytes_remain_free_of_v02_sensor_bindings() -> None:
+    payload = encode_pilot_barrier_record(record(BarrierRecordType.JOB_RELEASE))
+
+    assert b'"sensor_bindings"' not in payload
+
+
+def test_v02_is_not_a_blanket_upgrade_for_other_barrier_records() -> None:
+    for record_type in (
+        BarrierRecordType.JOB_READY,
+        BarrierRecordType.STEP_READY,
+        BarrierRecordType.WORKLOAD_RELEASE,
+    ):
+        with pytest.raises(PilotBarrierValidationError, match="only"):
+            replace(record(record_type), schema_version=PILOT_BARRIER_SCHEMA_V02)
 
 
 @pytest.mark.parametrize(

@@ -10,6 +10,7 @@ from pathlib import PurePosixPath
 
 
 PILOT_BARRIER_SCHEMA_V01 = "ambit.pilot-barrier/v0.1"
+PILOT_BARRIER_SCHEMA_V02 = "ambit.pilot-barrier/v0.2"
 PILOT_BARRIER_TIMEOUT_SECONDS_V01 = 120
 
 _BOOT_ID_RE = re.compile(
@@ -133,6 +134,19 @@ class BarrierCollectorBinding:
 
 
 @dataclass(frozen=True)
+class BarrierSensorBinding:
+    channel: str
+    sensor_instance_id: str
+    durable_context_sha256: str
+
+    def __post_init__(self) -> None:
+        if self.channel not in {"filesystem", "process-lifecycle"}:
+            raise PilotBarrierValidationError("sensor channel is invalid for pilot v0.2")
+        _text(self.sensor_instance_id, "sensor.sensor_instance_id")
+        _digest(self.durable_context_sha256, "sensor.durable_context_sha256")
+
+
+@dataclass(frozen=True)
 class BarrierWorkloadBinding:
     sif_sha256: str
     command_argv: tuple[str, ...]
@@ -159,6 +173,7 @@ class PilotBarrierRecord:
     subject: BarrierSubjectIdentity
     collector_binding: BarrierCollectorBinding | None = None
     workload_binding: BarrierWorkloadBinding | None = None
+    sensor_bindings: tuple[BarrierSensorBinding, ...] = ()
     barrier_timeout_seconds: int = PILOT_BARRIER_TIMEOUT_SECONDS_V01
     schema_version: str = PILOT_BARRIER_SCHEMA_V01
 
@@ -171,7 +186,10 @@ class PilotBarrierRecord:
             )
         if not isinstance(self.record_type, BarrierRecordType):
             raise PilotBarrierValidationError("invalid record_type")
-        if self.schema_version != PILOT_BARRIER_SCHEMA_V01:
+        if self.schema_version not in {
+            PILOT_BARRIER_SCHEMA_V01,
+            PILOT_BARRIER_SCHEMA_V02,
+        }:
             raise PilotBarrierValidationError("unsupported schema_version")
         if (
             type(self.barrier_timeout_seconds) is not int
@@ -200,6 +218,11 @@ class PilotBarrierRecord:
             self.workload_binding, BarrierWorkloadBinding
         ):
             raise PilotBarrierValidationError("invalid workload_binding")
+        if (
+            not isinstance(self.sensor_bindings, tuple)
+            or any(not isinstance(item, BarrierSensorBinding) for item in self.sensor_bindings)
+        ):
+            raise PilotBarrierValidationError("invalid sensor_bindings")
         self._validate_record_shape()
 
     def _validate_record_shape(self) -> None:
@@ -234,4 +257,29 @@ class PilotBarrierRecord:
         if requires_workload != (self.workload_binding is not None):
             raise PilotBarrierValidationError(
                 "only workload-release requires a workload binding"
+            )
+        if self.schema_version == PILOT_BARRIER_SCHEMA_V01:
+            if self.sensor_bindings:
+                raise PilotBarrierValidationError("v0.1 forbids sensor_bindings")
+            return
+        if self.record_type is not BarrierRecordType.JOB_RELEASE:
+            raise PilotBarrierValidationError(
+                "v0.2 is defined only for dual-sensor job-release"
+            )
+        expected_channels = ("filesystem", "process-lifecycle")
+        channels = tuple(item.channel for item in self.sensor_bindings)
+        if channels != expected_channels:
+            raise PilotBarrierValidationError(
+                "v0.2 job-release requires the exact RC1 sensor bindings"
+            )
+        process = self.sensor_bindings[1]
+        if (
+            self.collector_binding is None
+            or process.sensor_instance_id
+            != self.collector_binding.sensor_instance_id
+            or process.durable_context_sha256
+            != self.collector_binding.durable_context_sha256
+        ):
+            raise PilotBarrierValidationError(
+                "v0.2 process sensor binding disagrees with collector_binding"
             )

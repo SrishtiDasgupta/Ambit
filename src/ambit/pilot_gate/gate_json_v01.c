@@ -8,6 +8,7 @@
 #include <time.h>
 
 static const char schema_version_v01[] = "ambit.pilot-barrier/v0.1";
+static const char schema_version_v02[] = "ambit.pilot-barrier/v0.2";
 
 static int add_string(struct json_object *object, const char *key, const char *value) {
     struct json_object *member = json_object_new_string(value);
@@ -70,6 +71,57 @@ static int digest_string(struct json_object *object, const char *key) {
         }
     }
     return 1;
+}
+
+static int string_members_equal(
+    struct json_object *left,
+    const char *left_key,
+    struct json_object *right,
+    const char *right_key
+) {
+    struct json_object *left_member = NULL;
+    struct json_object *right_member = NULL;
+
+    return json_object_object_get_ex(left, left_key, &left_member) &&
+           left_member != NULL && json_object_is_type(left_member, json_type_string) &&
+           json_object_object_get_ex(right, right_key, &right_member) &&
+           right_member != NULL && json_object_is_type(right_member, json_type_string) &&
+           strcmp(json_object_get_string(left_member),
+                  json_object_get_string(right_member)) == 0;
+}
+
+static int sensor_bindings_valid(
+    struct json_object *bindings,
+    struct json_object *collector
+) {
+    struct json_object *filesystem;
+    struct json_object *process;
+
+    if (bindings == NULL || !json_object_is_type(bindings, json_type_array) ||
+        json_object_array_length(bindings) != 2U) {
+        return 0;
+    }
+    filesystem = json_object_array_get_idx(bindings, 0U);
+    process = json_object_array_get_idx(bindings, 1U);
+    return filesystem != NULL && json_object_is_type(filesystem, json_type_object) &&
+           json_object_object_length(filesystem) == 3 &&
+           exact_string(filesystem, "channel", "filesystem") &&
+           nonempty_string(filesystem, "sensor_instance_id") &&
+           digest_string(filesystem, "durable_context_sha256") &&
+           process != NULL && json_object_is_type(process, json_type_object) &&
+           json_object_object_length(process) == 3 &&
+           exact_string(process, "channel", "process-lifecycle") &&
+           nonempty_string(process, "sensor_instance_id") &&
+           digest_string(process, "durable_context_sha256") &&
+           string_members_equal(
+               process, "sensor_instance_id", collector, "sensor_instance_id"
+           ) &&
+           string_members_equal(
+               process,
+               "durable_context_sha256",
+               collector,
+               "durable_context_sha256"
+           );
 }
 
 static int canonical_timestamp(struct json_object *object) {
@@ -267,10 +319,14 @@ int ambit_gate_validate_release_json_v01(
     struct json_object *subject = NULL;
     struct json_object *collector = NULL;
     struct json_object *workload = NULL;
+    struct json_object *sensor_bindings = NULL;
     struct json_object *command = NULL;
     enum json_tokener_error error;
     const char *expected_type = strcmp(mode, "job") == 0
         ? "job-release" : "workload-release";
+    int is_job = strcmp(mode, "job") == 0;
+    int is_v01;
+    int is_v02;
     int valid;
 
     if (payload == NULL || payload_size == 0U || payload_size > 65536U ||
@@ -285,11 +341,17 @@ int ambit_gate_validate_release_json_v01(
     error = json_tokener_get_error(tokener);
     json_tokener_free(tokener);
     if (error != json_tokener_success || root == NULL ||
-        !json_object_is_type(root, json_type_object) ||
-        json_object_object_length(root) != 10 ||
+        !json_object_is_type(root, json_type_object)) {
+        json_object_put(root);
+        return -1;
+    }
+    is_v01 = exact_string(root, "schema_version", schema_version_v01);
+    is_v02 = is_job && exact_string(root, "schema_version", schema_version_v02);
+    if ((!is_v01 && !is_v02) ||
+        (is_v01 && json_object_object_length(root) != 10) ||
+        (is_v02 && json_object_object_length(root) != 11) ||
         !exact_u64(root, "barrier_timeout_seconds", 120U) ||
         !canonical_timestamp(root) ||
-        !exact_string(root, "schema_version", schema_version_v01) ||
         !exact_string(root, "run_id", run_id) ||
         !exact_string(root, "nonce", nonce) ||
         !exact_string(root, "record_type", expected_type) ||
@@ -297,15 +359,18 @@ int ambit_gate_validate_release_json_v01(
         !json_object_object_get_ex(root, "subject", &subject) ||
         !identity_matches(subject, mode, identity) ||
         !json_object_object_get_ex(root, "collector_binding", &collector) ||
-        !json_object_object_get_ex(root, "workload_binding", &workload)) {
+        !json_object_object_get_ex(root, "workload_binding", &workload) ||
+        (is_v02 &&
+         !json_object_object_get_ex(root, "sensor_bindings", &sensor_bindings))) {
         json_object_put(root);
         return -1;
     }
-    if (strcmp(mode, "job") == 0) {
+    if (is_job) {
         valid = collector != NULL && json_object_is_type(collector, json_type_object) &&
                 json_object_object_length(collector) == 2 &&
                 digest_string(collector, "durable_context_sha256") &&
-                nonempty_string(collector, "sensor_instance_id") && workload == NULL;
+                nonempty_string(collector, "sensor_instance_id") && workload == NULL &&
+                (is_v01 || sensor_bindings_valid(sensor_bindings, collector));
     } else {
         valid = collector == NULL && workload != NULL &&
                 json_object_is_type(workload, json_type_object) &&

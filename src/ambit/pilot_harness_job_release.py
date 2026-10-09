@@ -5,14 +5,17 @@ from __future__ import annotations
 import os
 import re
 import stat
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from typing import Callable, Protocol
 
 from .pilot_harness_deployment_plan import PilotHarnessDeploymentPlan
 from .schemas.pilot_barrier import (
+    PILOT_BARRIER_SCHEMA_V02,
     BarrierCollectorBinding,
     BarrierRecordType,
+    BarrierSensorBinding,
     BarrierWriterIdentity,
     BarrierWriterRole,
     PilotBarrierRecord,
@@ -83,6 +86,44 @@ def build_pilot_harness_job_release(
             sensor_instance_id=sensor_instance_id,
             durable_context_sha256=durable_context_sha256,
         ),
+    )
+
+
+def build_pilot_harness_dual_sensor_job_release(
+    plan: PilotHarnessDeploymentPlan,
+    ready: PilotBarrierRecord,
+    active: PilotHarnessTransition,
+    *,
+    process_sensor_instance_id: str,
+    process_context_sha256: str,
+    filesystem_sensor_instance_id: str,
+    filesystem_context_sha256: str,
+    created_at_utc: datetime,
+) -> PilotBarrierRecord:
+    """Build the v0.2 release only after both required contexts are durable."""
+
+    process_release = build_pilot_harness_job_release(
+        plan,
+        ready,
+        active,
+        sensor_instance_id=process_sensor_instance_id,
+        durable_context_sha256=process_context_sha256,
+        created_at_utc=created_at_utc,
+    )
+    filesystem = BarrierSensorBinding(
+        channel="filesystem",
+        sensor_instance_id=filesystem_sensor_instance_id,
+        durable_context_sha256=filesystem_context_sha256,
+    )
+    process = BarrierSensorBinding(
+        channel="process-lifecycle",
+        sensor_instance_id=process_sensor_instance_id,
+        durable_context_sha256=process_context_sha256,
+    )
+    return replace(
+        process_release,
+        schema_version=PILOT_BARRIER_SCHEMA_V02,
+        sensor_bindings=(filesystem, process),
     )
 
 

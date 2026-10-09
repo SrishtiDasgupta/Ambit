@@ -241,9 +241,11 @@ from .pilot_csv_summary import (
 )
 from .pilot_barrier import (
     PILOT_BARRIER_SCHEMA_V01,
+    PILOT_BARRIER_SCHEMA_V02,
     PILOT_BARRIER_TIMEOUT_SECONDS_V01,
     BarrierCollectorBinding,
     BarrierRecordType,
+    BarrierSensorBinding,
     BarrierSubjectIdentity,
     BarrierWorkloadBinding,
     BarrierWriterIdentity,
@@ -337,6 +339,7 @@ __all__ = [
     "ProcessSensorStatus",
     "PeakEventCounts",
     "PILOT_BARRIER_SCHEMA_V01",
+    "PILOT_BARRIER_SCHEMA_V02",
     "PILOT_BARRIER_TIMEOUT_SECONDS_V01",
     "PILOT_CSV_SUMMARY_EXPECTED_OUTPUT",
     "PILOT_CSV_SUMMARY_EXPECTED_OUTPUT_SHA256",
@@ -346,6 +349,7 @@ __all__ = [
     "PilotCsvSummaryValidationResult",
     "BarrierCollectorBinding",
     "BarrierRecordType",
+    "BarrierSensorBinding",
     "BarrierSubjectIdentity",
     "BarrierWorkloadBinding",
     "BarrierWriterIdentity",
