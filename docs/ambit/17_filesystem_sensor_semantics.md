@@ -813,8 +813,36 @@ batch gate executes only after <filesystem, process-lifecycle> -----------+
 The Python schema/codec, release builder, and compiled C gate enforce the exact
 order `filesystem`, `process-lifecycle`; reject missing, extra, or unknown entries;
 and require the process entry to agree with the legacy process binding. The v0.1
-wire bytes remain unchanged. This is a protocol boundary, not yet an end-to-end
-production claim: the next slice must start the filesystem collector, durably seal
-its context, and call the v0.2 release builder from the live coordinator.
+wire bytes remain unchanged.
+
+The Linux filesystem activation boundary is also implemented. Before direct exec it
+re-hashes the admitted collector and BPF object, derives the complete job cgroup
+from the independently verified batch identity, resolves the cgroup directory
+inode, and creates new private evidence paths. Readiness is accepted only while the
+collector is alive and after its one-byte native readiness token. The harness then
+seals canonical filesystem context and started-health records plus a manifest whose
+context digest is suitable for the v0.2 release.
+
+```text
+qualified channel plan
+        |
+        +-- re-hash collector + BPF
+        +-- derive /sys/fs/cgroup/.../job_<id>
+        +-- stat cgroup inode
+        `-- direct exec, inherited readiness fd
+                         |
+                         v
+             active-context.jsonl (0600)
+               +-- context
+               `-- started health
+                         |
+                         v
+             active-context-manifest.json (0600)
+```
+
+This still is not an end-to-end production claim. The remaining composition step
+must own both live handles together, publish the v0.2 release using both sealed
+context digests, check both collectors throughout workload execution, and terminally
+seal both streams.
 
 [Back to documentation index](README.md)
