@@ -198,12 +198,18 @@
         cmd: |
           set -eu
           cd {{ ambit_fs_qualification_partial_root | quote }}
-          find . -type f ! -name SHA256SUMS -print0 \
+          manifest=$(mktemp ./.SHA256SUMS.XXXXXX.partial)
+          trap 'rm -f -- "$manifest"' EXIT HUP INT TERM
+          find . -type f \
+            ! -name SHA256SUMS \
+            ! -name '.SHA256SUMS.*.partial' \
+            -print0 \
             | sort -z \
-            | xargs -0 sha256sum > SHA256SUMS.partial
-          chmod 0400 SHA256SUMS.partial
-          mv SHA256SUMS.partial SHA256SUMS
-          sha256sum -c SHA256SUMS
+            | xargs -0 sha256sum > "$manifest"
+          sha256sum -c "$manifest"
+          chmod 0400 "$manifest"
+          mv "$manifest" SHA256SUMS
+          trap - EXIT HUP INT TERM
         executable: /bin/bash
       changed_when: true
 

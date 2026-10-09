@@ -35,6 +35,10 @@ def test_playbook_preserves_failures_and_publishes_only_after_all_cells_pass() -
     publish = source.index("Atomically publish the complete campaign")
     assert execute < aggregate < hash_evidence < publish
     assert "force: false" in source
-    assert "sha256sum -c SHA256SUMS" in source
+    assert "! -name '.SHA256SUMS.*.partial'" in source
+    assert 'sha256sum -c "$manifest"' in source
+    assert source.index('sha256sum -c "$manifest"') < source.index(
+        'mv "$manifest" SHA256SUMS'
+    )
     assert ".partial" in source
     assert "state: absent" not in source

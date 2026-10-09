@@ -666,4 +666,12 @@ resolved pathname is valid. The ABI correctly rejected that noncanonical tail. T
 producer now clears the complete unused destination on both helper success and
 failure; run `002` remains retained failure evidence and is not resumed.
 
+Run `003` then passed all 29 semantic cells and produced a canonical aggregate
+campaign outcome. Final campaign publication correctly stopped because the outer
+checksum script accidentally included its own temporary manifest and then renamed
+that file before verification. This was a campaign-packaging defect, not a sensor
+failure. The corrected sealer excludes its unique temporary manifest, verifies it
+before an atomic rename, and requires a fresh campaign identity; the complete
+unpublished `003` directory remains retained.
+
 [Back to documentation index](README.md)

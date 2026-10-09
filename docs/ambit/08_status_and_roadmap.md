@@ -121,6 +121,13 @@ one in every long-path repeat. Its records still failed canonical decoding becau
 success and failure. This is a producer canonicalization fix, not a relaxed decoder;
 run `002` also remains immutable failed evidence.
 
+Run `003` subsequently passed all 29 sensor cells and the independent aggregate
+qualification. Its final outer seal failed because the checksum command included
+its own temporary manifest before renaming it. The sealer now excludes that unique
+temporary file and validates the manifest before atomic publication. The complete
+but unpublished `003` campaign is retained, while a fresh `004` campaign will test
+the corrected packaging path with the same qualified build artifacts.
+
 ## Latest identity-pilot checkpoint
 
 Corrected White Lion run `008`, Slurm job `14135`, produced one clean job-wide
