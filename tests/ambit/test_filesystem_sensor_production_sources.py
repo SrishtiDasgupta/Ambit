@@ -36,6 +36,8 @@ def test_runtime_arms_only_after_all_three_hooks_and_scope_are_ready() -> None:
 def test_collector_is_continuous_signal_driven_and_fail_closed() -> None:
     source = (SOURCE / "filesystem_collector_v01.c").read_text()
 
+    assert "#include <limits.h>" in source
+    assert "value > INT_MAX" in source
     assert "SIGTERM" in source and "SIGINT" in source
     assert "while (runtime_status == AMBIT_FILESYSTEM_RUNTIME_OK && !stopping)" in source
     assert "O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW" in source
