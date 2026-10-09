@@ -217,9 +217,9 @@ static int write_all(
 
 int main(int argc, char **argv)
 {
-    struct ambit_filesystem_open_calibration_config_v01 config = {};
+    struct ambit_filesystem_open_calibration_config_v01 config = {0};
     struct ambit_filesystem_open_calibration_counters_v01 counts;
-    struct captured_record captured = {};
+    struct captured_record captured = {0};
     struct bpf_object *object = NULL;
     struct bpf_link *object_link = NULL;
     struct bpf_link *exit_link = NULL;

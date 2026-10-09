@@ -57,6 +57,7 @@ def test_static_workload_performs_one_explicit_openat_without_path_filtering() -
 def test_runner_attaches_entry_last_and_requires_exactly_one_record() -> None:
     source = RUNNER.read_text()
 
+    assert "= {}" not in source
     assert source.index('"on_security_file_open"') < source.index(
         '"on_sys_enter_openat"'
     )
