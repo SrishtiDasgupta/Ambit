@@ -122,6 +122,7 @@ def _campaign(
                 failures=(),
             ),
         )
+        (directory / "workload.stderr").write_bytes(b"")
         _seal_cell(directory)
     materialize_filesystem_qualification_campaign_outcome(
         campaign_root=root,

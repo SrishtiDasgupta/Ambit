@@ -133,7 +133,7 @@ def _canonical(value: object) -> bytes:
     ).encode("utf-8")
 
 
-def _stable_file(path: Path, field: str) -> bytes:
+def _stable_file(path: Path, field: str, *, allow_empty: bool = False) -> bytes:
     source = Path(path)
     if not source.is_absolute():
         raise FilesystemChannelQualificationBindingError(
@@ -172,13 +172,15 @@ def _stable_file(path: Path, field: str) -> bytes:
         raise FilesystemChannelQualificationBindingError(
             f"{field} changed while it was read"
         )
-    if not payload:
+    if not payload and not allow_empty:
         raise FilesystemChannelQualificationBindingError(f"{field} must not be empty")
     return payload
 
 
-def _sha256(path: Path, field: str) -> str:
-    return hashlib.sha256(_stable_file(path, field)).hexdigest()
+def _sha256(path: Path, field: str, *, allow_empty: bool = False) -> str:
+    return hashlib.sha256(
+        _stable_file(path, field, allow_empty=allow_empty)
+    ).hexdigest()
 
 
 def _write_once(path: Path, payload: bytes) -> None:
@@ -256,7 +258,10 @@ def _manifest_entries(root: Path) -> dict[str, str]:
             "campaign SHA256SUMS does not cover the complete campaign"
         )
     for name, path in observed.items():
-        if _sha256(path, f"campaign artifact {name}") != declared[name]:
+        if (
+            _sha256(path, f"campaign artifact {name}", allow_empty=True)
+            != declared[name]
+        ):
             raise FilesystemChannelQualificationBindingError(
                 f"campaign artifact digest disagrees: {name}"
             )
