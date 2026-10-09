@@ -120,6 +120,9 @@ def health(
         sensor_instance_id=context().sensor_instance_id,
         status=status,
         boot_ns=100 if status is FilesystemSensorStatus.STARTED else 200,
+        syscall_entries_observed=count,
+        objects_enriched=count,
+        syscall_exits_observed=count,
         kernel_operations_observed=count,
         ring_events_submitted=count,
         ring_reservation_failures=0,
@@ -127,6 +130,8 @@ def health(
         abi_records_rejected=0,
         events_written=count,
         userspace_write_failures=0,
+        pending_misses=0,
+        pending_update_failures=0,
         error_code=None,
     )
 
@@ -139,6 +144,13 @@ def test_context_freezes_scope_transport_and_path_capacity() -> None:
         replace(value, ring_buffer_capacity_bytes=100_000)
     with pytest.raises(FilesystemSensorRecordValidationError, match="canonical"):
         replace(value, target_cgroup_path="/job/../outside")
+
+
+def test_clean_terminal_health_requires_complete_kernel_joins() -> None:
+    with pytest.raises(FilesystemSensorRecordValidationError, match="join its exit"):
+        replace(health(), syscall_exits_observed=0)
+    with pytest.raises(FilesystemSensorRecordValidationError, match="pending-map"):
+        replace(health(), pending_misses=1)
 
 
 def test_paths_are_bytes_and_resolution_is_explicit() -> None:
@@ -184,8 +196,16 @@ def test_path_is_not_the_same_as_kernel_object_identity() -> None:
         None,
         False,
     )
-    with pytest.raises(FilesystemSensorRecordValidationError, match="observable"):
-        replace(reference, path=unavailable, object_identity=None)
+    unavailable_reference = replace(reference, path=unavailable, object_identity=None)
+    with pytest.raises(FilesystemSensorRecordValidationError, match="successful"):
+        replace(open_event(), references=(unavailable_reference,))
+    failed_attempt = replace(
+        open_event(),
+        outcome=FilesystemOperationOutcome.FAILED,
+        errno=14,
+        references=(unavailable_reference,),
+    )
+    assert failed_attempt.references[0].path.resolution is FilesystemPathResolution.UNAVAILABLE
 
 
 def test_open_requires_one_target_and_explicit_access() -> None:

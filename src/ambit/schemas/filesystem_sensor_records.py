@@ -361,13 +361,6 @@ class FilesystemObjectReference:
             self.object_identity, FilesystemObjectIdentity
         ):
             raise FilesystemSensorRecordValidationError("object identity is invalid")
-        if (
-            self.path.resolution is FilesystemPathResolution.UNAVAILABLE
-            and self.object_identity is None
-        ):
-            raise FilesystemSensorRecordValidationError(
-                "filesystem reference requires an observable path or object identity"
-            )
 
 
 _TARGET_OPERATIONS = frozenset(
@@ -435,6 +428,14 @@ class FilesystemOperationEvent:
         if len(roles) != len(set(roles)) or set(roles) != _ROLES[self.operation]:
             raise FilesystemSensorRecordValidationError(
                 f"reference roles do not match {self.operation.value}"
+            )
+        if self.outcome is FilesystemOperationOutcome.SUCCEEDED and any(
+            item.path.resolution is FilesystemPathResolution.UNAVAILABLE
+            and item.object_identity is None
+            for item in self.references
+        ):
+            raise FilesystemSensorRecordValidationError(
+                "successful operation requires an observable path or object identity"
             )
         if not isinstance(self.access_modes, tuple) or not all(
             isinstance(item, FilesystemAccessMode) for item in self.access_modes
@@ -528,6 +529,9 @@ class FilesystemSensorHealth:
     sensor_instance_id: str
     status: FilesystemSensorStatus
     boot_ns: int
+    syscall_entries_observed: int
+    objects_enriched: int
+    syscall_exits_observed: int
     kernel_operations_observed: int
     ring_events_submitted: int
     ring_reservation_failures: int
@@ -535,6 +539,8 @@ class FilesystemSensorHealth:
     abi_records_rejected: int
     events_written: int
     userspace_write_failures: int
+    pending_misses: int
+    pending_update_failures: int
     error_code: str | None
 
     def __post_init__(self) -> None:
@@ -543,6 +549,9 @@ class FilesystemSensorHealth:
             raise FilesystemSensorRecordValidationError("status is invalid")
         _integer(self.boot_ns, "boot_ns", 0, _MAX_U64)
         counters = (
+            "syscall_entries_observed",
+            "objects_enriched",
+            "syscall_exits_observed",
             "kernel_operations_observed",
             "ring_events_submitted",
             "ring_reservation_failures",
@@ -550,6 +559,8 @@ class FilesystemSensorHealth:
             "abi_records_rejected",
             "events_written",
             "userspace_write_failures",
+            "pending_misses",
+            "pending_update_failures",
         )
         for field in counters:
             _integer(getattr(self, field), field, 0, _MAX_U64)
@@ -573,6 +584,10 @@ class FilesystemSensorHealth:
             raise FilesystemSensorRecordValidationError(
                 "written plus rejected events cannot exceed received events"
             )
+        if self.objects_enriched > self.syscall_entries_observed:
+            raise FilesystemSensorRecordValidationError(
+                "enriched objects cannot exceed syscall entries"
+            )
         terminal = self.status in (
             FilesystemSensorStatus.STOPPED,
             FilesystemSensorStatus.FAILED,
@@ -584,6 +599,18 @@ class FilesystemSensorHealth:
                 "terminal kernel count must equal submitted plus reservation loss"
             )
         if self.status is FilesystemSensorStatus.STOPPED:
+            if not (
+                self.syscall_entries_observed
+                == self.syscall_exits_observed
+                == self.kernel_operations_observed
+            ):
+                raise FilesystemSensorRecordValidationError(
+                    "clean stopped health requires every syscall entry to join its exit"
+                )
+            if self.pending_misses or self.pending_update_failures:
+                raise FilesystemSensorRecordValidationError(
+                    "clean stopped health forbids pending-map failures"
+                )
             if self.ring_reservation_failures:
                 raise FilesystemSensorRecordValidationError(
                     "clean stopped health forbids ring reservation loss"

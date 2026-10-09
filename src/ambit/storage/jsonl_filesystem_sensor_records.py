@@ -323,15 +323,19 @@ def _parse_event(value: object) -> FilesystemOperationEvent:
 
 
 _HEALTH_FIELDS = {
-    "sensor_instance_id", "status", "boot_ns", "kernel_operations_observed",
+    "sensor_instance_id", "status", "boot_ns", "syscall_entries_observed",
+    "objects_enriched", "syscall_exits_observed", "kernel_operations_observed",
     "ring_events_submitted", "ring_reservation_failures",
     "userspace_events_received", "abi_records_rejected", "events_written",
-    "userspace_write_failures", "error_code",
+    "userspace_write_failures", "pending_misses", "pending_update_failures",
+    "error_code",
 }
 _COUNTERS = (
+    "syscall_entries_observed", "objects_enriched", "syscall_exits_observed",
     "kernel_operations_observed", "ring_events_submitted",
     "ring_reservation_failures", "userspace_events_received",
     "abi_records_rejected", "events_written", "userspace_write_failures",
+    "pending_misses", "pending_update_failures",
 )
 
 
@@ -351,6 +355,9 @@ def _parse_health(value: object) -> FilesystemSensorHealth:
         sensor_instance_id=data["sensor_instance_id"],
         status=_enum(FilesystemSensorStatus, data["status"], "status"),
         boot_ns=data["boot_ns"],
+        syscall_entries_observed=data["syscall_entries_observed"],
+        objects_enriched=data["objects_enriched"],
+        syscall_exits_observed=data["syscall_exits_observed"],
         kernel_operations_observed=data["kernel_operations_observed"],
         ring_events_submitted=data["ring_events_submitted"],
         ring_reservation_failures=data["ring_reservation_failures"],
@@ -358,6 +365,8 @@ def _parse_health(value: object) -> FilesystemSensorHealth:
         abi_records_rejected=data["abi_records_rejected"],
         events_written=data["events_written"],
         userspace_write_failures=data["userspace_write_failures"],
+        pending_misses=data["pending_misses"],
+        pending_update_failures=data["pending_update_failures"],
         error_code=data["error_code"],
     )
 

@@ -1,0 +1,99 @@
+from __future__ import annotations
+
+import errno
+import os
+
+import pytest
+
+from src.ambit.filesystem_sensor_abi import (
+    FilesystemOpenRawRecord,
+    FilesystemSensorAbiError,
+    decode_filesystem_open_record,
+    encode_filesystem_open_record,
+    project_filesystem_open_event,
+)
+from src.ambit.schemas.filesystem_sensor_records import (
+    FilesystemAccessMode,
+    FilesystemOperationOutcome,
+    FilesystemPathResolution,
+)
+
+
+def raw_record(*, result: int = 3, enriched: bool = True) -> FilesystemOpenRawRecord:
+    path = b"/tmp/ambit-production-input"
+    return FilesystemOpenRawRecord(
+        entry_boot_ns=10,
+        object_boot_ns=11 if enriched else 0,
+        exit_boot_ns=12,
+        cgroup_id=99,
+        result=result,
+        mount_namespace_inode=4026531841 if enriched else 0,
+        inode=123 if enriched else 0,
+        entry_cpu=0,
+        object_cpu=1 if enriched else 0,
+        exit_cpu=1,
+        pid=44,
+        tgid=44,
+        uid=1000,
+        gid=1000,
+        flags=os.O_RDONLY | os.O_CLOEXEC,
+        mode=0,
+        mount_id=7 if enriched else 0,
+        device_major=0,
+        device_minor=49 if enriched else 0,
+        dirfd=-100,
+        result_errno=0 if result >= 0 else -result,
+        dpath_status=len(path) + 1 if enriched else 0,
+        input_path_status=len(path) + 1,
+        comm=b"worker",
+        input_path=path,
+        input_path_truncated=False,
+        resolved_path=path if enriched else b"",
+        resolved_path_truncated=False,
+        object_enriched=enriched,
+    )
+
+
+def test_successful_open_round_trips_and_projects_to_semantic_event() -> None:
+    raw = raw_record()
+    encoded = encode_filesystem_open_record(raw)
+
+    assert len(encoded) == 672
+    assert decode_filesystem_open_record(encoded) == raw
+    event = project_filesystem_open_event(raw, "filesystem:test", 1)
+    assert event.outcome is FilesystemOperationOutcome.SUCCEEDED
+    assert event.references[0].path.resolution is FilesystemPathResolution.KERNEL_ABSOLUTE
+    assert event.references[0].object_identity is not None
+    assert event.access_modes == (FilesystemAccessMode.READ,)
+
+
+def test_missing_open_is_preserved_as_failed_attempt_without_object_identity() -> None:
+    raw = raw_record(result=-errno.ENOENT, enriched=False)
+    event = project_filesystem_open_event(raw, "filesystem:test", 2)
+
+    assert event.outcome is FilesystemOperationOutcome.FAILED
+    assert event.errno == errno.ENOENT
+    assert event.references[0].object_identity is None
+    assert event.references[0].path.resolution is FilesystemPathResolution.USER_ABSOLUTE
+
+
+def test_unreadable_path_is_preserved_as_failed_attempt_with_unavailable_path() -> None:
+    value = raw_record(result=-errno.EFAULT, enriched=False)
+    value = value.__class__(
+        **{**value.__dict__, "input_path": b"", "input_path_status": -errno.EFAULT}
+    )
+
+    decoded = decode_filesystem_open_record(encode_filesystem_open_record(value))
+    event = project_filesystem_open_event(decoded, "filesystem:test", 3)
+
+    assert event.outcome is FilesystemOperationOutcome.FAILED
+    assert event.references[0].path.resolution is FilesystemPathResolution.UNAVAILABLE
+    assert event.references[0].path.path is None
+
+
+def test_noncanonical_binary_tail_is_rejected() -> None:
+    encoded = bytearray(encode_filesystem_open_record(raw_record()))
+    encoded[152 + len(raw_record().input_path) + 1] = 1
+    with pytest.raises(FilesystemSensorAbiError, match="path tail"):
+        decode_filesystem_open_record(bytes(encoded))
+

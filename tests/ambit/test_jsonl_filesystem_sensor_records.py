@@ -44,6 +44,9 @@ def records():
         second,
         replace(
             health(),
+            syscall_entries_observed=2,
+            objects_enriched=2,
+            syscall_exits_observed=2,
             kernel_operations_observed=2,
             ring_events_submitted=2,
             userspace_events_received=2,
@@ -122,6 +125,9 @@ def test_stream_rejects_cross_instance_and_counter_disagreement() -> None:
                 *value[:-1],
                 replace(
                     value[-1],
+                    syscall_entries_observed=1,
+                    objects_enriched=1,
+                    syscall_exits_observed=1,
                     kernel_operations_observed=1,
                     ring_events_submitted=1,
                     userspace_events_received=1,
@@ -149,6 +155,9 @@ def test_nonterminal_health_snapshots_are_monotonic() -> None:
                 *stream[:-1],
                 replace(
                     stream[-1],
+                    syscall_entries_observed=0,
+                    objects_enriched=0,
+                    syscall_exits_observed=0,
                     kernel_operations_observed=0,
                     ring_events_submitted=0,
                     userspace_events_received=0,
@@ -173,6 +182,9 @@ def test_cross_cpu_event_timestamps_may_reorder_but_durable_sequence_may_not() -
 def test_healthy_zero_event_stream_is_explicit_and_valid() -> None:
     stopped = replace(
         health(),
+        syscall_entries_observed=0,
+        objects_enriched=0,
+        syscall_exits_observed=0,
         kernel_operations_observed=0,
         ring_events_submitted=0,
         userspace_events_received=0,

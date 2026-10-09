@@ -1,0 +1,64 @@
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / "src/ambit/sensors/filesystem"
+SCRIPT = ROOT / "scripts/prepare_filesystem_sensor_v01.sh"
+
+
+def test_runtime_arms_only_after_all_three_hooks_and_scope_are_ready() -> None:
+    source = (SOURCE / "filesystem_runtime_v01.c").read_text()
+
+    assert '"on_sys_enter_openat"' in source
+    assert '"on_security_file_open"' in source
+    assert '"on_sys_exit_openat"' in source
+    assert source.index('state->links[2] = attach_tracepoint') < source.index(
+        "kernel_config.target_cgroup_id"
+    )
+    assert 'map_fd(object, "ambit_scope")' in source
+    assert "opened_id != config->target_cgroup_id" in source
+    assert "aggregate_counters" in source
+    for counter in (
+        "syscall_entries_observed",
+        "objects_enriched",
+        "syscall_exits_observed",
+        "kernel_operations_observed",
+        "ring_reservation_failures",
+        "pending_misses",
+        "pending_update_failures",
+    ):
+        assert counter in source
+
+
+def test_collector_is_continuous_signal_driven_and_fail_closed() -> None:
+    source = (SOURCE / "filesystem_collector_v01.c").read_text()
+
+    assert "SIGTERM" in source and "SIGINT" in source
+    assert "while (runtime_status == AMBIT_FILESYSTEM_RUNTIME_OK && !stopping)" in source
+    assert "O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW" in source
+    assert "fsync(output.descriptor)" in source
+    assert "detected-incomplete" in source
+    assert "syscall_entries_observed == kernel->syscall_exits_observed" in source
+    assert "pending_update_failures == 0U" in source
+    assert "READY_FD" in source
+
+
+def test_build_script_publishes_fresh_provenanced_production_pair() -> None:
+    source = SCRIPT.read_text()
+
+    assert source.startswith("#!/bin/sh\nset -eu\n")
+    assert "filesystem_open_v01.bpf.c" in source
+    assert "filesystem_collector_v01.c" in source
+    assert "filesystem_runtime_v01.c" in source
+    assert "filesystem_bpf_load_v01.c" in source
+    assert "-target bpf" in source
+    assert "-Wall -Wextra -Werror -pedantic" in source
+    assert "pkg-config --cflags --libs libbpf" in source
+    assert "refusing to replace existing staging directory" in source
+    assert "collector_sha256=" in source
+    assert "bpf_object_sha256=" in source
+    assert "sudo" not in source
+    assert os.access(SCRIPT, os.X_OK)

@@ -1,0 +1,346 @@
+#define _POSIX_C_SOURCE 200809L
+
+#include "filesystem_runtime_v01.h"
+
+#include <errno.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+struct output_state {
+    int descriptor;
+    ambit_fs_u64 records_written;
+    ambit_fs_u64 abi_records_rejected;
+    ambit_fs_u64 write_failures;
+};
+
+static volatile sig_atomic_t stopping = 0;
+
+static void request_stop(int signal_number)
+{
+    (void)signal_number;
+    stopping = 1;
+}
+
+static int canonical_absolute_path(const char *value)
+{
+    const char *component;
+    const char *cursor;
+
+    if (value == NULL || value[0] != '/' || value[1] == '\0')
+        return 0;
+    component = value + 1;
+    for (cursor = component; ; ++cursor) {
+        if (*cursor != '/' && *cursor != '\0')
+            continue;
+        if (
+            cursor == component
+            || (cursor - component == 1 && component[0] == '.')
+            || (cursor - component == 2 && component[0] == '.' && component[1] == '.')
+        )
+            return 0;
+        if (*cursor == '\0')
+            return 1;
+        component = cursor + 1;
+    }
+}
+
+static int parse_u64(const char *text, ambit_fs_u64 *result)
+{
+    char *end = NULL;
+    unsigned long long value;
+
+    if (text == NULL || text[0] == '\0' || text[0] == '-')
+        return -1;
+    errno = 0;
+    value = strtoull(text, &end, 10);
+    if (errno != 0 || end == text || *end != '\0' || value == 0U)
+        return -1;
+    *result = (ambit_fs_u64)value;
+    return 0;
+}
+
+static int parse_u32(const char *text, ambit_fs_u32 *result)
+{
+    ambit_fs_u64 value;
+
+    if (parse_u64(text, &value) != 0 || value > UINT32_MAX)
+        return -1;
+    *result = (ambit_fs_u32)value;
+    return 0;
+}
+
+static int parse_fd(const char *text, int *result)
+{
+    ambit_fs_u64 value;
+
+    if (parse_u64(text, &value) != 0 || value > INT_MAX)
+        return -1;
+    *result = (int)value;
+    return 0;
+}
+
+static int zero_tail(const ambit_fs_u8 *value, size_t length, size_t capacity)
+{
+    size_t index;
+
+    for (index = length; index < capacity; ++index) {
+        if (value[index] != 0U)
+            return 0;
+    }
+    return 1;
+}
+
+static int valid_record(
+    const struct ambit_filesystem_open_record_v01 *record,
+    size_t size
+)
+{
+    int input_consistent;
+    int result_consistent;
+    int object_consistent;
+
+    input_consistent = record->input_path_status > 0
+        ? record->input_path_status
+            == (record->input_path_truncated
+                ? (ambit_fs_i32)AMBIT_FILESYSTEM_PATH_CAPACITY_V01
+                : (ambit_fs_i32)record->input_path_length + 1)
+        : record->input_path_length == 0U && record->input_path_truncated == 0U;
+    result_consistent = record->result >= 0
+        ? record->result_errno == 0
+        : record->result >= -4095 && record->result_errno == -record->result;
+    object_consistent = record->object_enriched
+        ? record->object_boot_ns >= record->entry_boot_ns
+            && record->object_boot_ns <= record->exit_boot_ns
+            && record->mount_namespace_inode != 0U && record->inode != 0U
+            && record->mount_id != 0U && record->resolved_path_length > 0U
+            && record->dpath_status == (ambit_fs_i32)record->resolved_path_length + 1
+        : record->object_boot_ns == 0U && record->mount_namespace_inode == 0U
+            && record->inode == 0U && record->object_cpu == 0U
+            && record->mount_id == 0U && record->device_major == 0U
+            && record->device_minor == 0U && record->dpath_status == 0
+            && record->resolved_path_length == 0U
+            && record->resolved_path_truncated == 0U;
+    return size == sizeof(*record)
+        && record->abi_version == AMBIT_FILESYSTEM_ABI_VERSION_V01
+        && record->record_type == AMBIT_FILESYSTEM_RECORD_OPEN_V01
+        && record->record_size == sizeof(*record)
+        && record->pid != 0U && record->tgid != 0U
+        && record->entry_boot_ns <= record->exit_boot_ns
+        && record->comm_length > 0U
+        && record->comm_length <= AMBIT_FILESYSTEM_COMM_CAPACITY_V01
+        && record->input_path_length < AMBIT_FILESYSTEM_PATH_CAPACITY_V01
+        && record->resolved_path_length < AMBIT_FILESYSTEM_PATH_CAPACITY_V01
+        && record->input_path_truncated <= 1U
+        && record->resolved_path_truncated <= 1U
+        && record->object_enriched <= 1U
+        && input_consistent && result_consistent && object_consistent
+        && record->reserved_tail[0] == 0U && record->reserved_tail[1] == 0U
+        && zero_tail(record->comm, record->comm_length,
+            AMBIT_FILESYSTEM_COMM_CAPACITY_V01)
+        && zero_tail(record->input_path, record->input_path_length,
+            AMBIT_FILESYSTEM_PATH_CAPACITY_V01)
+        && zero_tail(record->resolved_path, record->resolved_path_length,
+            AMBIT_FILESYSTEM_PATH_CAPACITY_V01);
+}
+
+static int write_all(int descriptor, const void *data, size_t size)
+{
+    const unsigned char *cursor = data;
+    size_t remaining = size;
+
+    while (remaining > 0U) {
+        ssize_t written = write(descriptor, cursor, remaining);
+        if (written < 0 && errno == EINTR)
+            continue;
+        if (written <= 0)
+            return -1;
+        cursor += (size_t)written;
+        remaining -= (size_t)written;
+    }
+    return 0;
+}
+
+static int receive_record(void *opaque, const void *data, size_t size)
+{
+    struct output_state *output = opaque;
+    const struct ambit_filesystem_open_record_v01 *record = data;
+
+    if (!valid_record(record, size)) {
+        output->abi_records_rejected++;
+        return -1;
+    }
+    if (write_all(output->descriptor, record, size) != 0) {
+        output->write_failures++;
+        return -1;
+    }
+    output->records_written++;
+    return 0;
+}
+
+static int install_signals(void)
+{
+    struct sigaction action;
+
+    memset(&action, 0, sizeof(action));
+    action.sa_handler = request_stop;
+    sigemptyset(&action.sa_mask);
+    return sigaction(SIGTERM, &action, NULL) == 0
+        && sigaction(SIGINT, &action, NULL) == 0 ? 0 : -1;
+}
+
+static int clean_result(
+    enum ambit_filesystem_runtime_status_v01 runtime_status,
+    const struct ambit_filesystem_runtime_result_v01 *runtime,
+    const struct output_state *output
+)
+{
+    const struct ambit_filesystem_kernel_counters_v01 *kernel = &runtime->kernel;
+
+    return runtime_status == AMBIT_FILESYSTEM_RUNTIME_OK
+        && kernel->syscall_entries_observed == kernel->syscall_exits_observed
+        && kernel->syscall_exits_observed == kernel->kernel_operations_observed
+        && kernel->ring_events_submitted == kernel->kernel_operations_observed
+        && kernel->ring_reservation_failures == 0U
+        && kernel->pending_misses == 0U
+        && kernel->pending_update_failures == 0U
+        && runtime->userspace_events_received == kernel->ring_events_submitted
+        && output->records_written == runtime->userspace_events_received
+        && output->abi_records_rejected == 0U
+        && output->write_failures == 0U;
+}
+
+static int write_terminal(
+    const char *path,
+    enum ambit_filesystem_runtime_status_v01 runtime_status,
+    const struct ambit_filesystem_runtime_result_v01 *runtime,
+    const struct output_state *output,
+    int clean
+)
+{
+    const struct ambit_filesystem_kernel_counters_v01 *kernel = &runtime->kernel;
+    int descriptor = open(
+        path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600
+    );
+    int status;
+
+    if (descriptor < 0)
+        return -1;
+    status = dprintf(descriptor,
+        "{\"abi_records_rejected\":%llu,\"disposition\":\"%s\","
+        "\"events_written\":%llu,\"kernel_operations_observed\":%llu,"
+        "\"objects_enriched\":%llu,\"pending_misses\":%llu,"
+        "\"pending_update_failures\":%llu,\"ring_events_submitted\":%llu,"
+        "\"ring_reservation_failures\":%llu,\"runtime_status\":%u,"
+        "\"schema_version\":\"ambit.filesystem-collector-terminal/v0.1\","
+        "\"syscall_entries_observed\":%llu,\"syscall_exits_observed\":%llu,"
+        "\"userspace_events_received\":%llu,\"userspace_write_failures\":%llu}\n",
+        (unsigned long long)output->abi_records_rejected,
+        clean ? "clean" : "detected-incomplete",
+        (unsigned long long)output->records_written,
+        (unsigned long long)kernel->kernel_operations_observed,
+        (unsigned long long)kernel->objects_enriched,
+        (unsigned long long)kernel->pending_misses,
+        (unsigned long long)kernel->pending_update_failures,
+        (unsigned long long)kernel->ring_events_submitted,
+        (unsigned long long)kernel->ring_reservation_failures,
+        (unsigned int)runtime_status,
+        (unsigned long long)kernel->syscall_entries_observed,
+        (unsigned long long)kernel->syscall_exits_observed,
+        (unsigned long long)runtime->userspace_events_received,
+        (unsigned long long)output->write_failures
+    );
+    if (status < 0 || fsync(descriptor) != 0 || close(descriptor) != 0)
+        return -1;
+    return 0;
+}
+
+static void usage(FILE *stream)
+{
+    fprintf(stream,
+        "usage: ambit-filesystem-collector-v01 BPF_OBJECT TARGET_CGROUP_PATH "
+        "TARGET_CGROUP_ID exact|target-and-descendants RING_BYTES DRAIN_US "
+        "RAW_OUTPUT TERMINAL_OUTPUT READY_FD\n"
+    );
+}
+
+int main(int argc, char **argv)
+{
+    struct ambit_filesystem_runtime_config_v01 config;
+    struct ambit_filesystem_runtime_v01 runtime;
+    struct ambit_filesystem_runtime_result_v01 result;
+    struct output_state output;
+    ambit_fs_u64 target_id;
+    ambit_fs_u32 ring_bytes;
+    ambit_fs_u32 drain_us;
+    int ready_fd;
+    int poll_ms;
+    int clean;
+    enum ambit_filesystem_runtime_status_v01 runtime_status;
+
+    if (argc == 2 && strcmp(argv[1], "--help") == 0) {
+        usage(stdout);
+        return 0;
+    }
+    if (
+        argc != 10 || !canonical_absolute_path(argv[1])
+        || !canonical_absolute_path(argv[2])
+        || parse_u64(argv[3], &target_id) != 0
+        || parse_u32(argv[5], &ring_bytes) != 0
+        || parse_u32(argv[6], &drain_us) != 0
+        || !canonical_absolute_path(argv[7])
+        || !canonical_absolute_path(argv[8])
+        || parse_fd(argv[9], &ready_fd) != 0 || ready_fd <= STDERR_FILENO
+        || drain_us > 1000000U || strcmp(argv[7], argv[8]) == 0
+        || (strcmp(argv[4], "exact") != 0
+            && strcmp(argv[4], "target-and-descendants") != 0)
+    ) {
+        usage(stderr);
+        return 64;
+    }
+    memset(&output, 0, sizeof(output));
+    output.descriptor = open(
+        argv[7], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600
+    );
+    if (output.descriptor < 0 || install_signals() != 0)
+        return 74;
+    memset(&config, 0, sizeof(config));
+    config.object_path = argv[1];
+    config.target_cgroup_path = argv[2];
+    config.target_cgroup_id = target_id;
+    config.scope_match = strcmp(argv[4], "exact") == 0
+        ? AMBIT_FILESYSTEM_SCOPE_EXACT_V01
+        : AMBIT_FILESYSTEM_SCOPE_TARGET_AND_DESCENDANTS_V01;
+    config.ring_buffer_capacity_bytes = ring_bytes;
+    config.record = receive_record;
+    config.record_context = &output;
+    runtime_status = ambit_filesystem_runtime_start_v01(&config, &runtime);
+    if (runtime_status == AMBIT_FILESYSTEM_RUNTIME_OK) {
+        if (write_all(ready_fd, "1", 1U) != 0)
+            runtime_status = AMBIT_FILESYSTEM_RUNTIME_CALLBACK;
+        close(ready_fd);
+    } else {
+        close(ready_fd);
+    }
+    poll_ms = (int)((drain_us + 999U) / 1000U);
+    while (runtime_status == AMBIT_FILESYSTEM_RUNTIME_OK && !stopping)
+        runtime_status = ambit_filesystem_runtime_poll_v01(&runtime, poll_ms);
+    memset(&result, 0, sizeof(result));
+    if (runtime.active) {
+        enum ambit_filesystem_runtime_status_v01 stop_status =
+            ambit_filesystem_runtime_stop_v01(&runtime, &result);
+        if (runtime_status == AMBIT_FILESYSTEM_RUNTIME_OK)
+            runtime_status = stop_status;
+    }
+    if (fsync(output.descriptor) != 0 || close(output.descriptor) != 0)
+        output.write_failures++;
+    clean = clean_result(runtime_status, &result, &output);
+    if (write_terminal(argv[8], runtime_status, &result, &output, clean) != 0)
+        return 74;
+    return clean ? 0 : 1;
+}
