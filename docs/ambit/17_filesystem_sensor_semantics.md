@@ -768,4 +768,32 @@ reverified locally. This proves the admission boundary for the platform-qualifie
 channel; it does not claim that the full seven-channel bundle or pilot lifecycle has
 passed.
 
+The first pilot-lifecycle integration boundary is now implemented as a companion
+`ambit.pilot-filesystem-channel-plan/v0.1` rather than an incompatible mutation of
+the frozen process-harness deployment plan. It accepts the admitted package, hashes
+the actual collector and BPF sources, requires those hashes to equal the qualified
+implementation manifest, and derives fixed staging and evidence paths below the
+same pilot run.
+
+```text
+existing pilot deployment plan SHA-256
+                 |
+qualified six-file filesystem package
+                 |
+actual collector + BPF bytes
+                 |
+                 v
+pilot-filesystem-channel-plan.json
+  +-- exact run and nonce
+  +-- base deployment-plan digest
+  +-- qualification run and package digest
+  +-- staged collector and BPF paths + digests
+  +-- 256 KiB ring, 1 ms drain, descendants scope
+  `-- raw, terminal, JSONL, and stderr evidence paths
+```
+
+This plan is canonical, private, atomic, write-once, and digest-addressable. It is
+the input to the next slice: start both process and filesystem collectors, prove
+both ready against the same verified job cgroup, and only then publish job release.
+
 [Back to documentation index](README.md)

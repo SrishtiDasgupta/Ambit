@@ -29,6 +29,14 @@ from src.ambit.filesystem_channel_bundle_adapter import (
 from src.ambit.filesystem_sensor_qualification_campaign import (
     materialize_filesystem_qualification_campaign_outcome,
 )
+from src.ambit.pilot_filesystem_channel_plan import (
+    PilotFilesystemChannelPlanError,
+    build_pilot_filesystem_channel_plan,
+    decode_pilot_filesystem_channel_plan,
+    pilot_filesystem_channel_plan_bytes,
+    pilot_filesystem_channel_plan_sha256,
+    write_pilot_filesystem_channel_plan,
+)
 from src.ambit.schemas.filesystem_sensor_qualification import (
     FilesystemQualificationDisposition,
     FilesystemQualificationResult,
@@ -39,6 +47,7 @@ from src.ambit.storage.json_filesystem_sensor_qualification import (
     write_filesystem_qualification_cell,
     write_filesystem_qualification_result,
 )
+from tests.ambit.test_pilot_harness_deployment_plan import plan as pilot_plan
 
 
 def _digest(path: Path) -> str:
@@ -446,3 +455,69 @@ def test_bundle_adapter_rejects_a_resealed_source_with_changed_cell_identity(
         match="qualification source is invalid",
     ):
         load_qualified_filesystem_channel(binding_root=destination)
+
+
+def test_admitted_channel_builds_one_source_bound_pilot_filesystem_plan(
+    tmp_path: Path,
+) -> None:
+    campaign, implementation, validator = _qualified_inputs(tmp_path)
+    binding = tmp_path / "binding"
+    materialize_filesystem_channel_qualification_binding(
+        campaign_root=campaign,
+        implementation=implementation,
+        validator=validator,
+        destination=binding,
+    )
+
+    value = build_pilot_filesystem_channel_plan(
+        pilot_plan(),
+        binding_root=binding,
+        collector_source=implementation.collector,
+        bpf_object_source=implementation.bpf_object,
+    )
+
+    assert value.qualification_run_id.endswith("20261009-004")
+    assert value.collector_sha256 == _digest(implementation.collector)
+    assert value.bpf_object_sha256 == _digest(implementation.bpf_object)
+    assert value.collector_path == Path(
+        "/var/lib/ambit/pilot/staging/ambit-pilot-001/"
+        "ambit-filesystem-collector-v01"
+    )
+    assert value.raw_path == Path(
+        "/var/lib/ambit/pilot/ambit-pilot-001/"
+        "filesystem-collector/filesystem.raw"
+    )
+    assert value.ring_capacity_bytes == 262_144
+    assert value.drain_interval_microseconds == 1_000
+    assert value.scope_match == "target-and-descendants"
+    destination = tmp_path / "pilot-filesystem-channel-plan.json"
+    write_pilot_filesystem_channel_plan(destination, value)
+    assert destination.read_bytes() == pilot_filesystem_channel_plan_bytes(value)
+    assert decode_pilot_filesystem_channel_plan(destination.read_bytes()) == value
+    assert pilot_filesystem_channel_plan_sha256(value) == _digest(destination)
+
+
+def test_pilot_filesystem_plan_rejects_runtime_bytes_not_used_in_qualification(
+    tmp_path: Path,
+) -> None:
+    campaign, implementation, validator = _qualified_inputs(tmp_path)
+    binding = tmp_path / "binding"
+    materialize_filesystem_channel_qualification_binding(
+        campaign_root=campaign,
+        implementation=implementation,
+        validator=validator,
+        destination=binding,
+    )
+    replacement = tmp_path / "replacement-collector"
+    replacement.write_bytes(b"different collector\n")
+
+    with pytest.raises(
+        PilotFilesystemChannelPlanError,
+        match="collector source disagrees",
+    ):
+        build_pilot_filesystem_channel_plan(
+            pilot_plan(),
+            binding_root=binding,
+            collector_source=replacement,
+            bpf_object_source=implementation.bpf_object,
+        )
