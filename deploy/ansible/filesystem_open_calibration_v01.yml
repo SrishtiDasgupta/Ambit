@@ -102,7 +102,7 @@
         cmd: >-
           set -eu;
           umask 077;
-          /usr/bin/systemd-run --quiet --scope --wait --collect
+          /usr/bin/systemd-run --quiet --scope --collect
           --unit={{ ('ambit-' + ambit_fs_open_run_id) | quote }}
           {{ ambit_fs_open_runner | quote }}
           {{ ambit_fs_open_bpf_object | quote }}

@@ -13,8 +13,8 @@ def test_playbook_runs_one_formula_in_a_unique_transient_cgroup() -> None:
     assert "become: true" in source
     assert "/usr/bin/systemd-run" in source
     assert "--scope" in source
-    assert "--wait" in source
     assert "--collect" in source
+    assert "--wait" not in source
     assert "--pipe" not in source
     assert "filesystem_open_calibration_cli" in source
     assert "open-record.bin" in source
