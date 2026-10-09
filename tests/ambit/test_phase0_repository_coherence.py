@@ -36,6 +36,7 @@ def test_documentation_index_contains_phase_zero_authorities() -> None:
         "18_production_readiness.md",
         "19_schema_compatibility_and_normalization.md",
         "20_repository_and_release_boundaries.md",
+        "21_production_foundation_and_recovery.md",
     ):
         assert name in index
 
@@ -44,12 +45,14 @@ def test_phase_zero_decisions_are_explicit() -> None:
     readiness = (DOCS / "18_production_readiness.md").read_text()
     compatibility = (DOCS / "19_schema_compatibility_and_normalization.md").read_text()
     boundary = (DOCS / "20_repository_and_release_boundaries.md").read_text()
+    foundation = (DOCS / "21_production_foundation_and_recovery.md").read_text()
 
     assert "No complete AMBIT experiment epoch is currently experiment-ready" in readiness
     assert "no eighth `ipc` channel" in compatibility
     assert "snapshot and annotation channel" in compatibility
     assert "Existing v0.1 schemas are immutable" in compatibility
     assert "The Python distribution includes only `src.ambit` packages" in boundary
+    assert "Recovery is observation before mutation" in foundation
 
 
 def test_active_ambit_markdown_links_resolve() -> None:

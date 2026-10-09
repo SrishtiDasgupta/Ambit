@@ -30,8 +30,37 @@ Current conclusions:
   workloads remain planned; and
 - no new sensor family begins until the existing deterministic RC1 passes.
 
-The complete portable suite at this checkpoint is 1,570 passed with 36 expected
+The complete portable suite at this checkpoint is 1,575 passed with 36 expected
 platform-dependent skips. This is portable verification, not platform qualification.
+
+## Phase 1 foundation checkpoint
+
+The first post-audit foundation slice is implemented locally. A strict immutable
+compatibility manifest now binds the exact Git revision, platform class, seven
+channel implementations/configurations/scopes, qualification evidence, normalizers,
+graph builder, and optional contract evaluator. It derives a stable measurement
+epoch that does not change merely because a repeat has a different run ID, timestamp,
+node name, or boot ID.
+
+A separate evidence verifier now decodes the four fixed control artifacts, validates
+their shared run identity and chronology, re-hashes the evidence manifest, every
+frozen input, every collected artifact, and the result-validation report, and rejects
+symlinked evidence. It emits an immutable canonical verification report and has a
+dedicated CLI. A read-only recovery classifier maps durable milestones to the only
+safe next action and exposes retained partial files rather than deleting them. The
+portable GitHub Actions workflow covers Python 3.10–3.12 and independently checks
+that historical top-level packages do not enter the distribution.
+
+These components are implemented, not yet integrated or White Lion verified. The
+verification command is resumable: it creates one report from `outcome-sealed`,
+revalidates and returns an existing terminal report unchanged, rejects a different
+verification identity, and refuses to skip earlier or inconsistent milestones. The
+next existing-spine integration phase must explicitly adapt the qualified pilot
+outcome rather than reinterpret it, materialize the generic compatibility/package
+milestones, call the verifier after harvest, consult recovery state before mutation,
+and preserve clean, rejected, and interrupted White Lion acceptance evidence. The
+normative boundary is
+[production foundation and recovery](21_production_foundation_and_recovery.md).
 
 ## Latest identity-pilot checkpoint
 

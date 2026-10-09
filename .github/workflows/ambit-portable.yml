@@ -1,0 +1,62 @@
+name: AMBIT portable verification
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install active AMBIT package and test dependencies
+        run: python -m pip install --disable-pip-version-check -e '.[dev]'
+      - name: Compile active package
+        env:
+          PYTHONPYCACHEPREFIX: ${{ github.workspace }}/.pytest_cache/pycache
+        run: python -m compileall -q src/ambit
+      - name: Run portable AMBIT suite
+        run: python -m pytest -q tests/ambit
+
+  package:
+    name: Distribution boundary
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Build wheel and source distribution
+        run: |
+          python -m pip install --disable-pip-version-check build
+          python -m build
+      - name: Reject historical top-level packages from the wheel
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          wheel = next(Path("dist").glob("*.whl"))
+          with ZipFile(wheel) as archive:
+              names = archive.namelist()
+          forbidden = ("src/agent/", "src/tools/", "src/tasks/", "src/runner/")
+          found = sorted(name for name in names if name.startswith(forbidden))
+          if found:
+              raise SystemExit("historical packages entered wheel: " + ", ".join(found))
+          if not any(name.startswith("src/ambit/") for name in names):
+              raise SystemExit("active src/ambit package is absent from wheel")
+          PY

@@ -49,6 +49,9 @@ to a stable section without searching through one large file.
 20. [Repository and release boundaries](20_repository_and_release_boundaries.md) —
     active versus historical code, admission policy, release contents, and document
     authority hierarchy.
+21. [Production foundation and recovery](21_production_foundation_and_recovery.md) —
+    compatibility epochs, independent package verification, read-only recovery
+    states, CI tiers, and the remaining production-integration boundary.
 
 Document 14 is the chronological record of the identity pilot, including historical
 runs and defects. Document 15 is the concise normative reference for the current
@@ -79,6 +82,7 @@ flowchart TB
     Q[18 Production readiness]
     K[19 Schema compatibility]
     Z[20 Repository boundaries]
+    Y[21 Foundation and recovery]
 
     O --> T --> A
     A --> E
@@ -90,7 +94,7 @@ flowchart TB
     C --> M
     R --> M
     M --> U --> P --> L --> B --> I --> V --> F --> X
-    X --> Q --> K --> Z
+    X --> Q --> K --> Z --> Y
     Q --> R
     K --> A
 ```
@@ -131,8 +135,10 @@ The authoritative definitions and current ledger are in
 4. update the root [README](../../README.md) when user-visible scope or status changes;
    and
 5. update the compatibility page when a schema, mapping, or ownership boundary
-   changes; and
-6. never describe representability or a production candidate as platform-qualified.
+   changes;
+6. update the production foundation page when verification, recovery, or CI changes;
+   and
+7. never describe representability or a production candidate as platform-qualified.
 
 Older files directly under `docs/` belong to earlier project iterations unless one of
 these current documents explicitly incorporates them.

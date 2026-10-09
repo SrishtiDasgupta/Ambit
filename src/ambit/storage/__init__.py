@@ -3,6 +3,23 @@
 Storage modules depend on domain schemas. Domain schemas never depend on storage.
 """
 
+from .json_compatibility_manifest import (
+    CompatibilityManifestAlreadyExistsError,
+    CompatibilityManifestDecodeError,
+    decode_compatibility_manifest,
+    encode_compatibility_manifest,
+    read_compatibility_manifest,
+    write_compatibility_manifest,
+)
+from .json_evidence_verification import (
+    EvidenceVerificationAlreadyExistsError,
+    EvidenceVerificationDecodeError,
+    decode_evidence_verification_report,
+    encode_evidence_verification_report,
+    read_evidence_verification_report,
+    write_evidence_verification_report,
+)
+
 from .json_run_artifacts import (
     ArtifactAlreadyExistsError,
     ArtifactDecodeError,

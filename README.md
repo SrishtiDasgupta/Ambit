@@ -35,12 +35,19 @@ Use [production readiness](docs/ambit/18_production_readiness.md) as the authori
 component ledger, [schema compatibility](docs/ambit/19_schema_compatibility_and_normalization.md)
 for channel ownership and mapping decisions, and
 [repository boundaries](docs/ambit/20_repository_and_release_boundaries.md) for the
-active-versus-historical code boundary. The detailed list below is an implementation
-history, not a claim that the complete system is ready.
+active-versus-historical code boundary, and
+[production foundation and recovery](docs/ambit/21_production_foundation_and_recovery.md)
+for compatibility epochs, independent package verification, CI tiers, and safe
+restart states. The detailed list below is an implementation history, not a claim
+that the complete system is ready.
 
 Implemented and tested:
 
 - immutable run-plan, evidence-manifest, and run-outcome models;
+- an immutable compatibility-manifest v0.1 with exact seven-channel, platform,
+  normalizer, graph, and optional contract identities plus a stable measurement
+  epoch; an independent fail-closed evidence verifier and canonical terminal report;
+  and a read-only recovery classifier that never hides retained partial evidence;
 - provenance-carrying canonical records;
 - an evidence-supported runtime job graph and build report;
 - a process-lifecycle eBPF producer for fork, exec, and exit;
@@ -452,6 +459,7 @@ Start with the [AMBIT design documentation index](docs/ambit/README.md).
 | [Production readiness](docs/ambit/18_production_readiness.md) | Authoritative readiness labels, component ledger, RC1 scope, and release gates |
 | [Schema compatibility](docs/ambit/19_schema_compatibility_and_normalization.md) | Channel ownership, raw-to-canonical mappings, IPC and credential decisions, graph v0.2 direction, and compatibility manifest |
 | [Repository and release boundaries](docs/ambit/20_repository_and_release_boundaries.md) | Active versus historical code, admission rules, release contents, and documentation authority |
+| [Production foundation and recovery](docs/ambit/21_production_foundation_and_recovery.md) | Compatibility epochs, independent evidence verification, portable CI, and safe recovery states |
 
 Documents elsewhere under `docs/` describe earlier iterations of the project. Unless
 an active design document explicitly cites them, they are historical and must not be

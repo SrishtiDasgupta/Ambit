@@ -9,6 +9,10 @@ description = "Job-graph-aware measurement of task-relative authority in agent-c
 requires-python = ">=3.10"
 dependencies = []
 
+[project.scripts]
+ambit-inspect-run-v01 = "src.ambit.run_recovery_cli:main"
+ambit-verify-evidence-v01 = "src.ambit.evidence_package_verifier_cli:main"
+
 [project.optional-dependencies]
 dev = [
     "pytest>=7.0",

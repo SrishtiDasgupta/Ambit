@@ -274,6 +274,12 @@ Compatibility is exact by default. Pooling across different manifests requires a
 separate, documented equivalence decision; matching names or semantic-version ranges
 are insufficient.
 
+The v0.1 schema and canonical write-once codec are now implemented. They derive a
+stable `compatibility-sha256:` epoch from measurement-relevant fields while retaining
+run ID, capture time, node names, and boot IDs as per-run provenance. See
+[production foundation and recovery](21_production_foundation_and_recovery.md) for
+the precise inclusion boundary, independent verifier, and recovery lifecycle.
+
 ## 10. Normalization sequence
 
 ```mermaid

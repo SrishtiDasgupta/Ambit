@@ -1,5 +1,29 @@
 """Versioned, infrastructure-independent AMBIT domain schemas."""
 
+from .compatibility_manifest import (
+    COMPATIBILITY_EPOCH_PREFIX,
+    COMPATIBILITY_MANIFEST_SCHEMA_V01,
+    ChannelCompatibility,
+    CompatibilityManifest,
+    CompatibilityManifestValidationError,
+    NodePlatformIdentity,
+    NormalizerCompatibility,
+)
+from .evidence_verification import (
+    EVIDENCE_VERIFICATION_REPORT_SCHEMA_V01,
+    EvidenceVerificationReport,
+    EvidenceVerificationValidationError,
+    VerificationDisposition,
+    VerifiedFile,
+)
+from .run_recovery import (
+    RUN_RECOVERY_INSPECTION_SCHEMA_V01,
+    RecoveryAction,
+    RecoveryPhase,
+    RunRecoveryInspection,
+    RunRecoveryValidationError,
+)
+
 from .canonical_records import (
     CanonicalRecordEnvelope,
     CanonicalRecordValidationError,
