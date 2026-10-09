@@ -696,4 +696,65 @@ This closes G4–G7 for the frozen White Lion `openat` scope. It does not close 
 integration, canonical operation normalization, graph projection, or experiment
 operations gates G8–G10.
 
+## 17. Source-bound common-bundle admission
+
+Platform qualification must bind the whole observable, not merely the native
+collector executable. The filesystem runtime also depends on its BPF object, strict
+ABI decoder, capture finalizer, JSONL codec, and qualification interpretation. The
+bundle-admission path therefore materializes two canonical component manifests and
+one frozen configuration before creating the generic channel qualification binding.
+
+```text
+sealed run-004 campaign
+  +-- campaign-wide SHA256SUMS (all retained bytes)
+  +-- canonical PASS outcome (29 result bindings)
+  +-- campaign provenance (collector + BPF digests)
+                 |
+                 | read-only semantic and byte verification
+                 v
+runtime implementation manifest
+  +-- BPF object
+  +-- native collector
+  +-- ABI decoder
+  +-- capture finalizer
+  +-- JSONL codec
+
+validator implementation manifest
+  +-- campaign verifier
+  +-- cell validator
+  +-- qualification schema
+  +-- qualification codec
+                 |
+                 v
+filesystem channel qualification binding
+  +-- producer, raw schema, configuration, scope
+  +-- implementation-manifest digest
+  +-- validator-manifest digest
+  +-- original campaign-manifest digest
+                 |
+                 v
+sealed five-file admission package
+                 |
+                 +--> filesystem SensorChannelPlan
+                 `--> ChannelMaterializationSource
+```
+
+The frozen production configuration admits only `openat`, a 256 KiB ring, a 1 ms
+drain interval, and target-and-descendants cgroup scope. Its evidence artifact IDs
+are fixed as raw ABI, canonical JSONL, collector stderr, and terminal result. Any
+changed campaign byte, substituted collector or BPF object, symlink, missing package
+member, noncanonical component manifest, changed qualification source, or existing
+destination fails before publication.
+
+Implementation:
+
+- [`filesystem_channel_qualification_binding.py`](../../src/ambit/filesystem_channel_qualification_binding.py)
+- [`filesystem_channel_qualification_binding_cli.py`](../../src/ambit/filesystem_channel_qualification_binding_cli.py)
+- [`filesystem_channel_bundle_adapter.py`](../../src/ambit/filesystem_channel_bundle_adapter.py)
+- [`filesystem_channel_qualification_binding_v01.yml`](../../deploy/ansible/filesystem_channel_qualification_binding_v01.yml)
+
+This adapter is portably verified but has not yet been replayed on White Lion. It is
+the admission boundary for the already platform-qualified channel, not evidence that
+the full seven-channel bundle or pilot integration has passed.
+
 [Back to documentation index](README.md)

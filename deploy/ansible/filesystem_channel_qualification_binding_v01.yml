@@ -1,0 +1,122 @@
+---
+- name: Bind one qualified filesystem build into the common sensor bundle
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+
+  tasks:
+    - name: Validate the complete binding input boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_fs_binding_repository_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_fs_binding_campaign_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_fs_binding_destination is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_fs_binding_collector is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_fs_binding_bpf_object is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_fs_binding_python is match('^/[A-Za-z0-9_./:-]+$')
+          - "'..' not in ambit_fs_binding_repository_root.split('/')"
+          - "'..' not in ambit_fs_binding_campaign_root.split('/')"
+          - "'..' not in ambit_fs_binding_destination.split('/')"
+          - "'..' not in ambit_fs_binding_collector.split('/')"
+          - "'..' not in ambit_fs_binding_bpf_object.split('/')"
+          - "'..' not in ambit_fs_binding_python.split('/')"
+          - ambit_fs_binding_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_fs_binding_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_fs_binding_gid | int > 0
+        fail_msg: Refusing an ambiguous filesystem channel binding request
+
+    - name: Refuse to replace a binding package
+      ansible.builtin.stat:
+        path: "{{ ambit_fs_binding_destination }}"
+        follow: false
+      register: ambit_fs_binding_existing
+
+    - name: Require an unused final destination
+      ansible.builtin.assert:
+        that:
+          - not ambit_fs_binding_existing.stat.exists
+        fail_msg: Filesystem channel binding destination already exists
+
+    - name: Verify the frozen Python interpreter
+      ansible.builtin.stat:
+        path: "{{ ambit_fs_binding_python }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_fs_binding_python_stat
+
+    - name: Require the exact regular Python interpreter
+      ansible.builtin.assert:
+        that:
+          - ambit_fs_binding_python_stat.stat.exists
+          - ambit_fs_binding_python_stat.stat.isreg
+          - not ambit_fs_binding_python_stat.stat.islnk
+          - ambit_fs_binding_python_stat.stat.checksum == ambit_fs_binding_python_sha256
+        fail_msg: Filesystem channel binding Python identity disagrees
+
+    - name: Materialize the source-bound filesystem channel package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_fs_binding_python }}"
+          - -m
+          - src.ambit.filesystem_channel_qualification_binding_cli
+          - "{{ ambit_fs_binding_campaign_root }}"
+          - "{{ ambit_fs_binding_destination }}"
+          - --collector
+          - "{{ ambit_fs_binding_collector }}"
+          - --bpf-object
+          - "{{ ambit_fs_binding_bpf_object }}"
+          - --abi-decoder
+          - "{{ ambit_fs_binding_repository_root }}/src/ambit/filesystem_sensor_abi.py"
+          - --capture-finalizer
+          - "{{ ambit_fs_binding_repository_root }}/src/ambit/filesystem_sensor_capture.py"
+          - --jsonl-codec
+          - "{{ ambit_fs_binding_repository_root }}/src/ambit/storage/jsonl_filesystem_sensor_records.py"
+          - --campaign-verifier
+          - "{{ ambit_fs_binding_repository_root }}/src/ambit/filesystem_sensor_qualification_campaign.py"
+          - --cell-validator
+          - "{{ ambit_fs_binding_repository_root }}/src/ambit/filesystem_sensor_qualification_validator.py"
+          - --qualification-schema
+          - "{{ ambit_fs_binding_repository_root }}/src/ambit/schemas/filesystem_sensor_qualification.py"
+          - --qualification-codec
+          - "{{ ambit_fs_binding_repository_root }}/src/ambit/storage/json_filesystem_sensor_qualification.py"
+        chdir: "{{ ambit_fs_binding_repository_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_fs_binding_materialization
+      changed_when: true
+
+    - name: Transfer sealed package ownership to the researcher
+      ansible.builtin.file:
+        path: "{{ ambit_fs_binding_destination }}"
+        state: directory
+        owner: "{{ ambit_fs_binding_owner }}"
+        group: "{{ ambit_fs_binding_gid }}"
+        recurse: true
+
+    - name: Keep the package directory private
+      ansible.builtin.file:
+        path: "{{ ambit_fs_binding_destination }}"
+        state: directory
+        owner: "{{ ambit_fs_binding_owner }}"
+        group: "{{ ambit_fs_binding_gid }}"
+        mode: "0700"
+
+    - name: Reverify the published package manifest
+      ansible.builtin.shell:
+        executable: /bin/bash
+        cmd: |
+          set -euo pipefail
+          cd {{ ambit_fs_binding_destination | quote }}
+          sha256sum -c SHA256SUMS
+          sha256sum SHA256SUMS
+      register: ambit_fs_binding_verification
+      changed_when: false
+
+    - name: Print bounded binding result
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_fs_binding_materialization.stdout }}"
+          - "{{ ambit_fs_binding_verification.stdout_lines }}"

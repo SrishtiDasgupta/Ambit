@@ -140,6 +140,27 @@ readable preservation archive and its provenance verify under the preservation
 The `openat` collector therefore passes G4–G7 for this recorded White Lion platform
 scope. Bundle integration, normalization, graph projection, and RC1 repeats remain.
 
+## Phase 4 filesystem bundle-admission checkpoint
+
+The first post-qualification integration slice is implemented locally. A read-only
+campaign verifier now shares the exact semantic checks used by outcome publication.
+The filesystem channel binding materializer independently checks the campaign-wide
+seal, canonical aggregate outcome, every per-cell seal, and the native collector and
+BPF digests recorded by campaign provenance. It then creates canonical manifests for
+all five runtime implementation components and four qualification-validator
+components, freezes the job-wide descendant-scope production configuration, emits a
+generic channel-qualification binding, and seals the package before atomic
+publication.
+
+A separate adapter accepts only that exact five-file package and the original
+campaign manifest. It produces one `filesystem` `SensorChannelPlan` and one
+`ChannelMaterializationSource` for the existing compatibility materializer. This
+does not claim a complete bundle: the seven-channel materializer still fails closed
+until network-service and credential-context implementations exist. The next
+external checkpoint is to replay this binding against preserved run `004` and the
+qualified build on White Lion, then integrate the resulting channel plan and runtime
+lifecycle into the pilot.
+
 ## Latest identity-pilot checkpoint
 
 Corrected White Lion run `008`, Slurm job `14135`, produced one clean job-wide

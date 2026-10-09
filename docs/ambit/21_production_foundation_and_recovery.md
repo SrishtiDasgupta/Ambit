@@ -143,6 +143,13 @@ this seven-channel gate because the always-on `network-service` and
 `credential-context` producers do not yet exist. The correct result is therefore a
 readiness failure, not a placeholder manifest.
 
+The filesystem channel now has a concrete admission adapter for this boundary. It
+supplies the exact `ChannelMaterializationSource` only after re-verifying the sealed
+29-cell campaign, multi-component implementation manifest, validator manifest,
+frozen configuration, and original source-evidence digest. This closes the earlier
+single-binary ambiguity but deliberately does not relax the requirement that all
+seven channel sources exist before compatibility-manifest publication.
+
 ### 3.3 Measurement epoch
 
 The manifest derives a stable `compatibility-sha256:<digest>` identity. The epoch

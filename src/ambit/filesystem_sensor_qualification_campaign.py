@@ -88,13 +88,30 @@ def materialize_filesystem_qualification_campaign_outcome(
 ) -> FilesystemQualificationCampaignOutcome:
     """Verify every sealed cell and write one canonical campaign outcome."""
 
-    if campaign_root.is_symlink() or not campaign_root.is_dir():
-        raise FilesystemQualificationCampaignError(
-            "campaign_root must be a real directory"
-        )
     if destination.parent != campaign_root or destination.name != "campaign-outcome.json":
         raise FilesystemQualificationCampaignError(
             "campaign outcome must use the fixed name inside campaign_root"
+        )
+    outcome = verify_filesystem_qualification_campaign(
+        campaign_root=campaign_root,
+        campaign_id=campaign_id,
+        node_name=node_name,
+    )
+    write_filesystem_qualification_campaign_outcome(destination, outcome)
+    return outcome
+
+
+def verify_filesystem_qualification_campaign(
+    *,
+    campaign_root: Path,
+    campaign_id: str,
+    node_name: str,
+) -> FilesystemQualificationCampaignOutcome:
+    """Read and verify every sealed cell without publishing or changing evidence."""
+
+    if campaign_root.is_symlink() or not campaign_root.is_dir():
+        raise FilesystemQualificationCampaignError(
+            "campaign_root must be a real directory"
         )
     matrix = build_filesystem_qualification_matrix()
     results = []
@@ -132,7 +149,7 @@ def materialize_filesystem_qualification_campaign_outcome(
     matrix_sha256 = hashlib.sha256(
         b"".join(encode_filesystem_qualification_cell(item) for item in matrix)
     ).hexdigest()
-    outcome = FilesystemQualificationCampaignOutcome(
+    return FilesystemQualificationCampaignOutcome(
         campaign_id=campaign_id,
         node_name=node_name,
         matrix_sha256=matrix_sha256,
@@ -144,5 +161,3 @@ def materialize_filesystem_qualification_campaign_outcome(
         ),
         failures=failures,
     )
-    write_filesystem_qualification_campaign_outcome(destination, outcome)
-    return outcome

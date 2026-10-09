@@ -8,6 +8,7 @@ import pytest
 from src.ambit.filesystem_sensor_qualification_campaign import (
     FilesystemQualificationCampaignError,
     materialize_filesystem_qualification_campaign_outcome,
+    verify_filesystem_qualification_campaign,
 )
 from src.ambit.schemas.filesystem_sensor_qualification import (
     FilesystemQualificationDisposition,
@@ -70,6 +71,12 @@ def test_complete_checksum_bound_campaign_materializes_one_canonical_outcome(
     assert len(outcome.result_bindings) == 29
     assert read_filesystem_qualification_campaign_outcome(
         root / "campaign-outcome.json"
+    ) == outcome
+
+    assert verify_filesystem_qualification_campaign(
+        campaign_root=root,
+        campaign_id="filesystem-qualification-001",
+        node_name="white-lion-node3",
     ) == outcome
 
 

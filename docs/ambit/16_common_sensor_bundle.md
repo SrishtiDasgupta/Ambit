@@ -308,10 +308,17 @@ Main implementation:
 - `tests/ambit/test_sensor_bundle.py`
 - `tests/ambit/test_json_sensor_bundle.py`
 
+The platform-qualified filesystem channel now also has a source-bound admission
+adapter. It converts the sealed run-`004` campaign and exact multi-file producer into
+one channel plan plus the materialization source required by the generic
+compatibility-manifest boundary. It does not fabricate the other six channels and
+therefore cannot make an incomplete bundle qualify.
+
 Not yet implemented:
 
 - integration of the plan/outcome lifecycle into the pilot runner;
-- lifecycle integration of the platform-qualified filesystem `openat` collector;
+- White Lion replay and lifecycle integration of the platform-qualified filesystem
+  `openat` admission package;
 - Linux network-service, credential-context, and device-accelerator producers;
 - bundle-wide calibration and loss injection;
 - multi-node channel-manifest formats;

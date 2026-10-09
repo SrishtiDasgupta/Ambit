@@ -73,6 +73,11 @@ Implemented and tested:
   passive-fentry `openat` join is verified on White Lion; the continuous producer,
   ABI, loader/runtime, collector, and finalizer passed the frozen 29-cell White Lion
   campaign covering negative, concurrent, scope, loss, and lifecycle behavior;
+- a source-bound filesystem channel admission package that re-verifies the sealed
+  campaign, binds the BPF object, native collector, ABI decoder, finalizer, JSONL
+  codec, and qualification validator manifests, and yields the exact common-bundle
+  plan entry plus compatibility-materialization source without weakening the
+  seven-channel requirement;
 - a privileged libbpf loader and cgroup-scoped runtime;
 - strict binary decoding, metadata acquisition, health accounting, deterministic
   JSONL encoding, and durable stream-writing components;
