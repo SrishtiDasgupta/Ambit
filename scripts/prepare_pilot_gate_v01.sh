@@ -6,7 +6,16 @@ umask 077
 SCRIPT_DIRECTORY="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIRECTORY")"
 SOURCE_DIRECTORY="$PROJECT_ROOT/src/ambit/pilot_gate"
-STAGING_DIRECTORY="$PROJECT_ROOT/build/pilot-gate-v01"
+if [[ "$#" -gt 1 ]]; then
+    echo "usage: prepare_pilot_gate_v01.sh [BUILD_LABEL]" >&2
+    exit 2
+fi
+BUILD_LABEL="${1:-v01}"
+if [[ -z "$BUILD_LABEL" || "$BUILD_LABEL" =~ [^A-Za-z0-9._-] ]]; then
+    echo "BUILD_LABEL must contain only letters, digits, dot, underscore, or hyphen" >&2
+    exit 2
+fi
+STAGING_DIRECTORY="$PROJECT_ROOT/build/pilot-gate-$BUILD_LABEL"
 
 SOURCES=(
     "$SOURCE_DIRECTORY/gate_main_v01.c"
@@ -79,6 +88,7 @@ rm -f "$HELP_OUTPUT"
 
 {
     echo "schema=ambit.pilot-gate-build-provenance/v0.1"
+    echo "build_label=$BUILD_LABEL"
     echo "build_command=cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic -D_POSIX_C_SOURCE=200809L -static SOURCES -o GATE $(pkg-config --libs --static json-c openssl)"
     echo "gate_sha256=$(sha256sum "$GATE_EXECUTABLE" | cut -d ' ' -f 1)"
     echo "gate_file=$(file -b "$GATE_EXECUTABLE")"

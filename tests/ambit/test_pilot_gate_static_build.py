@@ -26,7 +26,9 @@ def test_static_gate_preparation_is_explicit_and_fail_closed() -> None:
 
     assert "set -euo pipefail" in text
     assert "umask 077" in text
-    assert 'STAGING_DIRECTORY="$PROJECT_ROOT/build/pilot-gate-v01"' in text
+    assert 'BUILD_LABEL="${1:-v01}"' in text
+    assert 'STAGING_DIRECTORY="$PROJECT_ROOT/build/pilot-gate-$BUILD_LABEL"' in text
+    assert "BUILD_LABEL must contain only" in text
     assert "refusing to replace existing staging directory" in text
     assert "mktemp -d" in text
     assert "trap 'rm -rf --" in text
