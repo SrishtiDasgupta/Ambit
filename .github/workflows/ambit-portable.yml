@@ -23,6 +23,17 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
+      - name: Install native contract-test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            build-essential \
+            libbpf-dev \
+            libelf-dev \
+            libjson-c-dev \
+            libssl-dev \
+            pkg-config \
+            zlib1g-dev
       - name: Install active AMBIT package and test dependencies
         run: python -m pip install --disable-pip-version-check -e '.[dev]'
       - name: Compile active package

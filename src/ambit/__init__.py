@@ -52,6 +52,12 @@ from .pilot_process_scope_loader import (
     load_and_normalize_pilot_process_scope,
     load_verified_pilot_process_evidence,
 )
+from .pilot_generic_package import (
+    PILOT_SOURCE_VALIDATION_SCHEMA_V01,
+    PilotGenericPackageError,
+    PilotGenericPackageResult,
+    assemble_pilot_generic_package,
+)
 from .pilot_identity_derivation import (
     PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V01,
     PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V02,
@@ -1037,6 +1043,10 @@ __all__ = [
     "VerifiedPilotProcessEvidence",
     "load_and_normalize_pilot_process_scope",
     "load_verified_pilot_process_evidence",
+    "PILOT_SOURCE_VALIDATION_SCHEMA_V01",
+    "PilotGenericPackageError",
+    "PilotGenericPackageResult",
+    "assemble_pilot_generic_package",
     "PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V01",
     "PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V02",
     "PILOT_IDENTITY_DERIVATION_MANIFEST_SCHEMA_V03",

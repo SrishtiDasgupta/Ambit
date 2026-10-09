@@ -52,6 +52,9 @@ to a stable section without searching through one large file.
 21. [Production foundation and recovery](21_production_foundation_and_recovery.md) —
     compatibility epochs, independent package verification, read-only recovery
     states, CI tiers, and the remaining production-integration boundary.
+22. [Pilot-to-generic package adapter](22_pilot_generic_package_adapter.md) — strict
+    source validation, byte-preserving outcome separation, atomic generic-package
+    assembly, failure semantics, and the White Lion acceptance boundary.
 
 Document 14 is the chronological record of the identity pilot, including historical
 runs and defects. Document 15 is the concise normative reference for the current
@@ -83,6 +86,7 @@ flowchart TB
     K[19 Schema compatibility]
     Z[20 Repository boundaries]
     Y[21 Foundation and recovery]
+    W[22 Pilot package adapter]
 
     O --> T --> A
     A --> E
@@ -94,7 +98,7 @@ flowchart TB
     C --> M
     R --> M
     M --> U --> P --> L --> B --> I --> V --> F --> X
-    X --> Q --> K --> Z --> Y
+    X --> Q --> K --> Z --> Y --> W
     Q --> R
     K --> A
 ```
@@ -137,8 +141,9 @@ The authoritative definitions and current ledger are in
 5. update the compatibility page when a schema, mapping, or ownership boundary
    changes;
 6. update the production foundation page when verification, recovery, or CI changes;
+7. update the adapter page when package composition or source validation changes;
    and
-7. never describe representability or a production candidate as platform-qualified.
+8. never describe representability or a production candidate as platform-qualified.
 
 Older files directly under `docs/` belong to earlier project iterations unless one of
 these current documents explicitly incorporates them.

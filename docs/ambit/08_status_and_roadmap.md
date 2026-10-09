@@ -62,6 +62,26 @@ and preserve clean, rejected, and interrupted White Lion acceptance evidence. Th
 normative boundary is
 [production foundation and recovery](21_production_foundation_and_recovery.md).
 
+## Phase 2 package-adapter checkpoint
+
+The first existing-spine integration increment is implemented. A new write-once
+adapter validates the sealed pilot process chain and, for v0.2 outcomes, the exact
+qualified Apptainer invocation manifest. It audits the complete source tree, rejects
+symlinks and retained partials, copies every pilot artifact byte-for-byte into a
+separate `source/pilot/` namespace, creates the generic run plan, source-validation
+report, evidence manifest, and outcome, and runs the independent verifier before an
+atomic final publication. The pilot outcome remains an unchanged source artifact;
+the generic outcome describes only the adapter operation.
+
+The adapter does not synthesize the seven-channel compatibility manifest, and it
+does not yet claim portable semantic re-verification of journal and workload-
+completion packages. Those are the next integration increment, followed by clean,
+tampered, interrupted, and repeat acceptance runs on White Lion. The normative
+layout, trust boundary, state machine, and operator command are in
+[pilot-to-generic package adapter](22_pilot_generic_package_adapter.md).
+The complete active portable suite now passes with 1,627 tests and 36 expected
+platform-dependent skips.
+
 ## Latest identity-pilot checkpoint
 
 Corrected White Lion run `008`, Slurm job `14135`, produced one clean job-wide

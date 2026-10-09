@@ -69,13 +69,14 @@ Slurm, runtime, schema, scope, or configuration change may require requalificati
 
 ## 3. Current component ledger
 
-Status as of 2026-10-09, after the Phase 0 coherence checkpoint:
+Status as of 2026-10-09, after the first Phase 2 package-adapter increment:
 
 | Component | Current label | Passed gates | Qualified scope | Blocking work |
 |---|---|---|---|---|
-| Run artifacts and canonical storage | Implemented | G1–G3, most of G7 | Platform-independent schemas and private write-once files | Compose every production path with the generic package layout |
+| Run artifacts and canonical storage | Implemented | G1–G3, most of G7 | Platform-independent schemas and private write-once files; completed pilot source can be preserved in a separate generic package | Compose the remaining production paths and qualify assembly on White Lion |
 | Compatibility manifest | Implemented | G1–G3 | Exact seven-channel, platform, normalizer, graph, and optional contract identity; stable measurement epoch | Materialize from frozen pilot plan and verify on White Lion |
-| Independent evidence verifier | Implemented | G1–G3 | Re-hashes generic run controls, frozen inputs, collected evidence, and validation report; rejects symlinks | Integrate after production harvest; White Lion clean/tamper/interruption acceptance |
+| Pilot-to-generic package adapter | Implemented | G1–G3, partial G7 | Strict pilot process chain, v0.2 invocation manifest, complete byte-preserving source copy, generic controls, atomic publication, and pre-publication self-check | Add portable journal/workload semantic checks, real compatibility materialization, and White Lion acceptance |
+| Independent evidence verifier | Implemented | G1–G3 | Re-hashes generic run controls, frozen inputs, collected evidence, and validation report; rejects symlinks; adapter self-check uses it before publication | Integrate durable report after production harvest; White Lion clean/tamper/interruption acceptance |
 | Recovery classifier and portable CI | Implemented foundation | G1–G3 | Read-only durable-milestone inspection; Python 3.10–3.12 and package-boundary workflow | Wire classifier into operator wrapper; validate recovery paths on White Lion |
 | Process-lifecycle sensor | Platform-qualified | G1–G7 | White Lion, Linux 5.15.0-194, cgroup v2, fork/exec/exit, exact or descendants, 256 KiB/100 ms pilot setting | Bundle adapter, final graph adapter, cancellation/timeout/multi-step acceptance cells |
 | Slurm capture and reconciliation | Platform-qualified | G1–G7 | Slurm 25.05.3; one ordinary batch job, one allocated host, one explicit step, final accounting | Freeze rejection of arrays/requeue/heterogeneous jobs; bundle and graph integration |
@@ -208,8 +209,9 @@ a new compatibility epoch. Existing raw evidence remains valid for its recorded
 epoch but is not silently pooled with the new one.
 
 The implemented Phase 1 compatibility, resumable verification, recovery, and CI boundary is
-specified in
-[production foundation and recovery](21_production_foundation_and_recovery.md).
+specified in [production foundation and recovery](21_production_foundation_and_recovery.md).
+The implemented Phase 2 source-preserving assembly boundary is specified in
+[pilot-to-generic package adapter](22_pilot_generic_package_adapter.md).
 Portable implementation does not satisfy G10 until the production lifecycle uses
 that boundary and its clean, rejected, and interrupted paths pass on White Lion.
 

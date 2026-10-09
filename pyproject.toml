@@ -11,6 +11,7 @@ dependencies = []
 
 [project.scripts]
 ambit-inspect-run-v01 = "src.ambit.run_recovery_cli:main"
+ambit-assemble-pilot-package-v01 = "src.ambit.pilot_generic_package_cli:main"
 ambit-verify-evidence-v01 = "src.ambit.evidence_package_verifier_cli:main"
 
 [project.optional-dependencies]

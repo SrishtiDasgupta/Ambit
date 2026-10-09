@@ -1,7 +1,8 @@
 # AMBIT Production Foundation, Verification, and Recovery
 
 [Previous: Repository boundaries](20_repository_and_release_boundaries.md) ·
-[Documentation index](README.md) · [Readiness authority](18_production_readiness.md)
+[Documentation index](README.md) · [Readiness authority](18_production_readiness.md) ·
+[Next: Pilot package adapter](22_pilot_generic_package_adapter.md)
 
 This document owns the Phase 1 foundation added after the Phase 0 coherence audit.
 It specifies compatibility identity, independent evidence verification, CI tiers,
@@ -20,12 +21,13 @@ Phase 1 currently provides four platform-independent foundations:
    the only safe next operator action; and
 4. portable CI for Python 3.10–3.12 plus a distribution-boundary check.
 
-Phase 1 ends at a platform-independent, resumable verification boundary. The next
-integration phase must:
+Phase 1 ends at a platform-independent, resumable verification boundary. Phase 2
+has now implemented the explicit, byte-preserving pilot-to-generic adapter described
+in [document 22](22_pilot_generic_package_adapter.md). Remaining integration must:
 
-- materialize the compatibility manifest from the frozen pilot/bundle plan;
-- make the production coordinator publish the generic run plan, evidence manifest,
-  and outcome at their fixed milestones;
+- materialize a real compatibility manifest from the frozen bundle plan;
+- semantically verify the journal and workload-completion packages in the portable
+  harvested-evidence path;
 - invoke the verifier after harvest and preserve its report;
 - use recovery inspection in the operator wrapper before any mutating action; and
 - exercise interruption/restart paths on White Lion.
@@ -217,7 +219,7 @@ CI does not replace target-platform qualification.
 
 | Tier | Automation | Claim |
 |---|---|---|
-| Portable Python | GitHub Actions on Python 3.10, 3.11, 3.12 | Schemas, codecs, pure coordination, adversarial tests |
+| Portable Python | GitHub Actions on Python 3.10, 3.11, 3.12, with explicit Ubuntu C-contract dependencies | Schemas, codecs, pure coordination, adversarial tests, and unprivileged C boundary builds |
 | Distribution boundary | GitHub Actions wheel/sdist build | Active `src.ambit` included; historical packages excluded |
 | Strict Linux build | White Lion build commands | C/eBPF compiles against the frozen toolchain and BTF |
 | Platform behavior | White Lion calibration playbooks | Hook, scope, concurrency, loss, lifecycle behavior |
@@ -257,9 +259,11 @@ or controlled-runner gates.
 | Verifier CLI | `src/ambit/evidence_package_verifier_cli.py` | `test_evidence_package_verifier_cli.py` |
 | Recovery classifier | `src/ambit/run_recovery.py` | `test_run_recovery.py` |
 | Recovery CLI | `src/ambit/run_recovery_cli.py` | `test_run_recovery_cli.py` |
-| Portable CI | `.github/workflows/ambit-portable.yml` | CI execution |
+| Pilot-to-generic adapter | `src/ambit/pilot_generic_package.py`, `pilot_generic_package_cli.py` | `test_pilot_generic_package.py`, `test_pilot_generic_package_cli.py` |
+| Portable CI | `.github/workflows/ambit-portable.yml` | CI execution, `test_portable_ci_workflow.py` |
 
-These Phase 1 foundations are **implemented** and portable-testable. They become
-**integrated** in the next phase, when an explicit adapter makes the production pilot
-lifecycle emit and consume them, and **White Lion verified** only after interruption,
-rejection, and clean acceptance runs are preserved on that platform.
+These Phase 1 foundations are **implemented** and portable-testable. The explicit
+adapter is also implemented, but the complete path is not yet **integrated** because
+real bundle-derived compatibility materialization and post-harvest operator wiring
+remain. It becomes **White Lion verified** only after interrupted, rejected, clean,
+and repeated acceptance runs are preserved on that platform.
