@@ -840,9 +840,14 @@ qualified channel plan
              active-context-manifest.json (0600)
 ```
 
-This still is not an end-to-end production claim. The remaining composition step
-must own both live handles together, publish the v0.2 release using both sealed
-context digests, check both collectors throughout workload execution, and terminally
-seal both streams.
+The dual-activation coordinator now starts both collectors before accepting either
+as sufficient, seals both active contexts, rechecks both for liveness, publishes the
+v0.2 release as the verified job user, and returns a session that owns both handles.
+Any start, readiness, sealing, liveness, or publication failure stops every collector
+that was started and journals a terminal failure without releasing the job.
+
+This still is not an end-to-end production claim. The remaining lifecycle wiring
+must carry the dual session through step and invocation coordination, check both
+collectors throughout workload execution, and terminally seal both streams.
 
 [Back to documentation index](README.md)

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import stat
+from types import SimpleNamespace
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,6 +19,11 @@ from src.ambit.pilot_harness_collector_activation import (
     activate_pilot_harness_collector_and_release_job,
     evaluate_pilot_harness_collector_active,
     pilot_harness_cgroup_filesystem_path,
+)
+from src.ambit.pilot_filesystem_channel_plan import PilotFilesystemChannelPlan
+from src.ambit.pilot_harness_dual_collector_activation import (
+    PilotHarnessDualCollectorActivationError,
+    activate_pilot_harness_dual_collectors_and_release_job,
 )
 from src.ambit.pilot_harness_deployment_plan import (
     PilotHarnessArtifactBinding,
@@ -52,6 +58,7 @@ from src.ambit.storage.pilot_harness_journal_store import (
     append_pilot_harness_transition,
     read_pilot_harness_journal,
 )
+from src.ambit.storage.pilot_barrier_store import publish_pilot_barrier_record
 
 
 RUN_ID = "pilot-collector-001"
@@ -391,6 +398,11 @@ class FakeOperations:
         self.events.append("seal")
         return "9" * 64
 
+    def ensure_alive(self, handle):
+        self.events.append("alive")
+        if self.fail_at == "alive":
+            raise RuntimeError("alive")
+
     def publish_release(self, deployment, record, active, digest, identity, uid):
         self.events.append("release")
         if self.fail_at == "release":
@@ -419,6 +431,65 @@ class FakeOperations:
 
     def clock(self):
         return NOW
+
+
+@dataclass
+class FakeFilesystemOperations:
+    events: list[str] = field(default_factory=list)
+    handle: object = field(default_factory=object)
+    fail_at: str | None = None
+
+    def start(self, deployment, channel, record, **timeouts):
+        self.events.append("start")
+        if self.fail_at == "start":
+            raise RuntimeError("filesystem start")
+        return self.handle
+
+    def capture(self, deployment, channel, record, handle):
+        self.events.append("capture")
+        return SimpleNamespace(
+            context_record=SimpleNamespace(
+                sensor_instance_id="filesystem-sensor:test"
+            )
+        )
+
+    def seal(self, deployment, channel, record, capture):
+        self.events.append("seal")
+        if self.fail_at == "seal":
+            raise RuntimeError("filesystem seal")
+        return "8" * 64
+
+    def ensure_alive(self, handle):
+        self.events.append("alive")
+        if self.fail_at == "alive":
+            raise RuntimeError("filesystem alive")
+
+    def stop(self, handle):
+        self.events.append("stop")
+
+
+def filesystem_plan(
+    tmp_path: Path, deployment: PilotHarnessDeploymentPlan
+) -> PilotFilesystemChannelPlan:
+    root = deployment.evidence_root / "filesystem-collector"
+    return PilotFilesystemChannelPlan(
+        run_id=RUN_ID,
+        nonce=NONCE,
+        deployment_plan_sha256=pilot_harness_deployment_plan_sha256(deployment),
+        qualification_run_id="filesystem-sensor-qualification-20261009-004",
+        qualification_package_sha256="7" * 64,
+        collector_path=tmp_path / "ambit-filesystem-collector-v01",
+        collector_sha256="6" * 64,
+        bpf_object_path=tmp_path / "filesystem_open_v01.bpf.o",
+        bpf_object_sha256="5" * 64,
+        ring_capacity_bytes=262_144,
+        drain_interval_microseconds=1_000,
+        scope_match="target-and-descendants",
+        raw_path=root / "filesystem.raw",
+        terminal_path=root / "collector-terminal.json",
+        jsonl_path=root / "filesystem.jsonl",
+        stderr_path=root / "collector.stderr",
+    )
 
 
 def test_activation_seals_before_release_and_returns_owned_live_session(
@@ -476,6 +547,87 @@ def test_activation_failure_never_returns_or_leaks_a_started_collector(
     assert not (deployment.coordination_root / "job-release.json").exists()
 
 
+def test_dual_activation_seals_both_collectors_before_v02_release(
+    tmp_path: Path,
+) -> None:
+    deployment = plan(tmp_path)
+    previous = seed_journal(deployment)
+    process = FakeOperations(capture(tmp_path, deployment))
+    filesystem = FakeFilesystemOperations()
+
+    def publish(root, record, uid):
+        assert uid == UID
+        return publish_pilot_barrier_record(root, record)
+
+    session = activate_pilot_harness_dual_collectors_and_release_job(
+        deployment,
+        ready(),
+        previous,
+        configuration(tmp_path),
+        filesystem_plan(tmp_path, deployment),
+        process_operations=process,
+        filesystem_operations=filesystem,
+        release_publisher=publish,
+    )
+
+    assert process.events == ["start", "ready", "capture", "seal", "alive"]
+    assert filesystem.events == ["start", "capture", "seal", "alive"]
+    assert session.filesystem_handle is filesystem.handle
+    assert session.filesystem_context_sha256 == "8" * 64
+    assert session.durable_context_sha256 == "9" * 64
+    assert session.release.schema_version == "ambit.pilot-barrier/v0.2"
+    assert tuple(item.channel for item in session.release.sensor_bindings) == (
+        "filesystem",
+        "process-lifecycle",
+    )
+    assert [item.phase for item in read_pilot_harness_journal(
+        deployment.evidence_root / "journal"
+    )] == [
+        PilotHarnessPhase.STARTED,
+        PilotHarnessPhase.JOB_VERIFIED,
+        PilotHarnessPhase.COLLECTOR_ACTIVE,
+        PilotHarnessPhase.JOB_RELEASED,
+    ]
+
+
+@pytest.mark.parametrize(
+    ("process_failure", "filesystem_failure"),
+    (("ready", None), (None, "start"), (None, "seal"), (None, "alive")),
+)
+def test_dual_activation_failure_stops_every_started_collector(
+    tmp_path: Path,
+    process_failure: str | None,
+    filesystem_failure: str | None,
+) -> None:
+    deployment = plan(tmp_path)
+    previous = seed_journal(deployment)
+    process = FakeOperations(
+        capture(tmp_path, deployment), fail_at=process_failure
+    )
+    filesystem = FakeFilesystemOperations(fail_at=filesystem_failure)
+
+    with pytest.raises(PilotHarnessDualCollectorActivationError):
+        activate_pilot_harness_dual_collectors_and_release_job(
+            deployment,
+            ready(),
+            previous,
+            configuration(tmp_path),
+            filesystem_plan(tmp_path, deployment),
+            process_operations=process,
+            filesystem_operations=filesystem,
+            release_publisher=lambda root, record, uid: publish_pilot_barrier_record(
+                root, record
+            ),
+        )
+
+    assert process.events[-1] == "stop"
+    if filesystem_failure == "start":
+        assert "stop" not in filesystem.events
+    else:
+        assert filesystem.events[-1] == "stop"
+    assert not (deployment.coordination_root / "job-release.json").exists()
+
+
 def test_public_packages_export_the_collector_activation_boundary() -> None:
     ambit_names = {
         "PilotHarnessCollectorActivationError",
@@ -489,6 +641,14 @@ def test_public_packages_export_the_collector_activation_boundary() -> None:
         "PilotHarnessLinuxCollectorHandle",
         "build_pilot_harness_collector_command",
         "read_pilot_harness_active_prefix",
+        "DefaultPilotFilesystemCollectorOperations",
+        "PilotFilesystemCollectorActiveCapture",
+        "PilotFilesystemCollectorHandle",
+        "PilotHarnessFilesystemCollectorError",
+        "build_pilot_filesystem_collector_command",
+        "PilotHarnessDualCollectorActivationError",
+        "PilotHarnessDualCollectorSession",
+        "activate_pilot_harness_dual_collectors_and_release_job",
         "pilot_harness_cgroup_filesystem_path",
         "PilotHarnessJobReleaseError",
         "build_pilot_harness_job_release",

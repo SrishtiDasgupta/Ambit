@@ -311,6 +311,18 @@ from .pilot_harness_collector_linux import (
     build_pilot_harness_collector_command,
     read_pilot_harness_active_prefix,
 )
+from .pilot_harness_filesystem_collector_linux import (
+    DefaultPilotFilesystemCollectorOperations,
+    PilotFilesystemCollectorActiveCapture,
+    PilotFilesystemCollectorHandle,
+    PilotHarnessFilesystemCollectorError,
+    build_pilot_filesystem_collector_command,
+)
+from .pilot_harness_dual_collector_activation import (
+    PilotHarnessDualCollectorActivationError,
+    PilotHarnessDualCollectorSession,
+    activate_pilot_harness_dual_collectors_and_release_job,
+)
 from .pilot_harness_collector_terminal import (
     PilotHarnessCollectorTerminalDisposition,
     PilotHarnessCollectorTerminalFailure,
@@ -718,6 +730,14 @@ __all__ = [
     "PilotHarnessLinuxCollectorHandle",
     "build_pilot_harness_collector_command",
     "read_pilot_harness_active_prefix",
+    "DefaultPilotFilesystemCollectorOperations",
+    "PilotFilesystemCollectorActiveCapture",
+    "PilotFilesystemCollectorHandle",
+    "PilotHarnessFilesystemCollectorError",
+    "build_pilot_filesystem_collector_command",
+    "PilotHarnessDualCollectorActivationError",
+    "PilotHarnessDualCollectorSession",
+    "activate_pilot_harness_dual_collectors_and_release_job",
     "PilotHarnessCollectorTerminalDisposition",
     "PilotHarnessCollectorTerminalFailure",
     "PilotHarnessCollectorTerminalResult",

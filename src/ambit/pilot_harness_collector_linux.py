@@ -430,6 +430,18 @@ class DefaultPilotHarnessCollectorActivationOperations:
         )
         return record
 
+    def ensure_alive(self, handle: PilotHarnessLinuxCollectorHandle) -> None:
+        if (
+            handle.process.poll() is not None
+            or handle.process.pid != handle.pid
+            or _process_start_ticks(handle.pid) != handle.process_start_ticks
+            or tuple(sorted(os.sched_getaffinity(handle.pid)))
+            != handle.actual_affinity
+        ):
+            raise PilotHarnessCollectorLinuxError(
+                "process collector identity or liveness changed"
+            )
+
     def stop(self, handle: PilotHarnessLinuxCollectorHandle) -> None:
         if handle.ready_read_fd >= 0:
             os.close(handle.ready_read_fd)
