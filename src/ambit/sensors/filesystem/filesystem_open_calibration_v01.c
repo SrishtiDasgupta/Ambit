@@ -215,6 +215,47 @@ static int write_all(
 }
 
 
+static void formula_failure(
+    const struct ambit_filesystem_open_calibration_counters_v01 *counts,
+    const struct captured_record *captured,
+    ambit_fs_u64 target_cgroup_id,
+    pid_t workload_pid,
+    int child_status
+)
+{
+    fprintf(
+        stderr,
+        "calibration event formula or joined record failed: "
+        "{\"child_exited\":%d,\"child_status\":%d,"
+        "\"invalid_size\":%d,\"record_count\":%zu,"
+        "\"entries_observed\":%llu,\"objects_enriched\":%llu,"
+        "\"exits_observed\":%llu,\"ring_events_submitted\":%llu,"
+        "\"ring_reservation_failures\":%llu,\"pending_misses\":%llu,"
+        "\"pending_update_failures\":%llu,"
+        "\"target_cgroup_id\":%llu,\"record_cgroup_id\":%llu,"
+        "\"expected_tgid\":%lu,\"record_tgid\":%u,"
+        "\"result\":%lld,\"object_enriched\":%u}\n",
+        WIFEXITED(child_status) ? 1 : 0,
+        WIFEXITED(child_status) ? WEXITSTATUS(child_status) : -1,
+        captured->invalid_size,
+        captured->record_count,
+        (unsigned long long)counts->entries_observed,
+        (unsigned long long)counts->objects_enriched,
+        (unsigned long long)counts->exits_observed,
+        (unsigned long long)counts->ring_events_submitted,
+        (unsigned long long)counts->ring_reservation_failures,
+        (unsigned long long)counts->pending_misses,
+        (unsigned long long)counts->pending_update_failures,
+        (unsigned long long)target_cgroup_id,
+        (unsigned long long)captured->value.cgroup_id,
+        (unsigned long)workload_pid,
+        captured->value.tgid,
+        (long long)captured->value.result,
+        (unsigned int)captured->value.object_enriched
+    );
+}
+
+
 int main(int argc, char **argv)
 {
     struct ambit_filesystem_open_calibration_config_v01 config = {0};
@@ -238,6 +279,7 @@ int main(int argc, char **argv)
     int consumed;
     pid_t child = -1;
     pid_t workload_pid = -1;
+    ambit_fs_u64 target_cgroup_id = 0U;
 
     if (argc != 5 || !absolute_nonroot(argv[1])
         || !absolute_nonroot(argv[2]) || !absolute_nonroot(argv[3])
@@ -254,7 +296,7 @@ int main(int argc, char **argv)
         return 77;
     }
     if (current_cgroup_path(cgroup_path, sizeof(cgroup_path)) != 0
-        || cgroup_id_from_path(cgroup_path, &config.target_cgroup_id) != 0) {
+        || cgroup_id_from_path(cgroup_path, &target_cgroup_id) != 0) {
         fputs("cannot establish current cgroup-v2 identity\n", stderr);
         return 70;
     }
@@ -312,6 +354,11 @@ int main(int argc, char **argv)
         fputs("cannot attach syscall-entry hook\n", stderr);
         goto cleanup;
     }
+    config.target_cgroup_id = target_cgroup_id;
+    if (bpf_map_update_elem(config_fd, &zero, &config, BPF_ANY) != 0) {
+        fputs("cannot arm filesystem-open capture\n", stderr);
+        goto cleanup;
+    }
     child = fork();
     if (child < 0) {
         fputs("cannot fork calibration workload\n", stderr);
@@ -358,10 +405,12 @@ int main(int argc, char **argv)
         || counts.exits_observed != 1U || counts.ring_events_submitted != 1U
         || counts.ring_reservation_failures != 0U
         || counts.pending_misses != 0U || counts.pending_update_failures != 0U
-        || captured.value.cgroup_id != config.target_cgroup_id
+        || captured.value.cgroup_id != target_cgroup_id
         || captured.value.tgid != (ambit_fs_u32)workload_pid
         || captured.value.result < 0 || captured.value.object_enriched != 1U) {
-        fputs("calibration event formula or joined record failed\n", stderr);
+        formula_failure(
+            &counts, &captured, target_cgroup_id, workload_pid, child_status
+        );
         goto cleanup;
     }
     if (write_all(output_fd, &captured.value, sizeof(captured.value)) != 0
@@ -373,7 +422,7 @@ int main(int argc, char **argv)
         "{\"cgroup_id\":%llu,\"entries\":%llu,\"enriched\":%llu,"
         "\"exits\":%llu,\"record_count\":%zu,"
         "\"schema_version\":\"filesystem-open-calibration/v0.1\"}\n",
-        (unsigned long long)config.target_cgroup_id,
+        (unsigned long long)target_cgroup_id,
         (unsigned long long)counts.entries_observed,
         (unsigned long long)counts.objects_enriched,
         (unsigned long long)counts.exits_observed,

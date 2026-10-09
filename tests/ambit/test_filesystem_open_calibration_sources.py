@@ -64,6 +64,12 @@ def test_runner_attaches_entry_last_and_requires_exactly_one_record() -> None:
     assert source.index('"on_sys_exit_openat"') < source.index(
         '"on_sys_enter_openat"'
     )
+    assert source.index("entry_link = attach_tracepoint") < source.index(
+        "config.target_cgroup_id = target_cgroup_id"
+    )
+    assert "formula_failure" in source
+    assert r'\"entries_observed\"' in source
+    assert r'\"pending_misses\"' in source
     assert "record_count != 1U" in source
     assert "ring_reservation_failures" in source
     assert "pending_misses" in source
