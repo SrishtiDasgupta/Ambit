@@ -180,7 +180,7 @@ int BPF_PROG(on_security_file_open, struct file *file)
         return 0;
     path_status = bpf_d_path(
         &file->f_path,
-        object.resolved_path,
+        (char *)object.resolved_path,
         sizeof(object.resolved_path)
     );
     object.dpath_status = (ambit_fs_i32)path_status;
