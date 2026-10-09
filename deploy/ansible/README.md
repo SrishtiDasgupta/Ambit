@@ -1,7 +1,7 @@
 # AMBIT White Lion pilot orchestration
 
 These playbooks form the temporary administrator boundary for one deterministic
-Slurm–Apptainer pilot. They deliberately separate four actions:
+Slurm–Apptainer pilot. They deliberately separate five actions:
 
 1. `pilot_harness_preflight_v01.yml` copies and verifies the frozen run inputs, then
    seals one node preflight on every selected compute node.
@@ -10,7 +10,12 @@ Slurm–Apptainer pilot. They deliberately separate four actions:
 3. `pilot_harness_wait_v01.yml` waits without writing evidence. It succeeds only
    when exactly one node reaches `completed` and every other node reaches
    `not-allocated`.
-4. `pilot_harness_harvest_v01.yml` verifies and copies each immutable node evidence
+4. `pilot_harness_recovery_wait_v01.yml` is the separate read-only acceptance
+   boundary for the frozen witness-digest rejection cell. It requires one allocated
+   node to reject at sequence 6, every other node to be `not-allocated`, both sensor
+   processes and the harness to be gone, partial evidence to remain private, and no
+   success-only outcome or terminal-set file to exist.
+5. `pilot_harness_harvest_v01.yml` verifies and copies each immutable node evidence
    tree to a new private directory on the Ansible controller.
 
 No playbook submits the Slurm job. The ordinary user runs the exact frozen `sbatch`
@@ -249,12 +254,13 @@ VARS=/absolute/private/path/RUN_ID-ansible-vars.yml
 PLAYBOOK_ROOT=/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible
 ```
 
-First syntax-check all four playbooks:
+First syntax-check all five playbooks:
 
 ```bash
 ansible-playbook --syntax-check "$PLAYBOOK_ROOT/pilot_harness_preflight_v01.yml"
 ansible-playbook --syntax-check "$PLAYBOOK_ROOT/pilot_harness_activate_v01.yml"
 ansible-playbook --syntax-check "$PLAYBOOK_ROOT/pilot_harness_wait_v01.yml"
+ansible-playbook --syntax-check "$PLAYBOOK_ROOT/pilot_harness_recovery_wait_v01.yml"
 ansible-playbook --syntax-check "$PLAYBOOK_ROOT/pilot_harness_harvest_v01.yml"
 ```
 
@@ -316,6 +322,64 @@ completion, collector terminal evidence, and final outcome digests against the l
 journal record before copying anything. For v0.2 it additionally checks that the
 qualified invocation manifest hash is carried unchanged by the terminal journal and
 the final outcome.
+
+## Dual-sensor witness-rejection recovery cell
+
+This is a deliberate negative test, not a normal pilot run. Prepare a fresh v0.2 run
+with the normal qualified gate, SIF, worker input, harness, process collector, and
+filesystem channel. Change only the declared `--witness-sha256` to a valid 64-digit
+lowercase digest that is known not to equal the qualified witness digest. Do not
+modify the SIF or any staged file.
+
+```text
+normal job gate
+      |
+      v
+both collectors active --> step verified --> real witness observed
+                                               |
+                          declared digest -----+---- mismatch
+                                               |
+                                               v
+                                      invocation-rejected
+                                               |
+                    +--------------------------+--------------------+
+                    v                                               v
+          process collector stopped                    filesystem collector stopped
+                    |                                               |
+                    +--------------- retained partial evidence -----+
+                                               |
+                              no terminal-set / no run-outcome
+```
+
+This reaches the rejection only after the job and step identities are verified and
+both collectors have become active. The in-container worker is never released. The
+failure therefore tests cleanup and truthful partial-evidence handling without
+running an arbitrary failing workload or changing production coordinator code.
+
+Use fresh run and controller destinations. Run normal preflight and activation,
+submit the immutable batch script, and then use the recovery wait instead of the
+success wait:
+
+```bash
+job_id=REPLACE_WITH_THE_NUMERIC_JOB_ID
+
+ansible-playbook -i "$INVENTORY" -e @"$VARS" \
+  -e ambit_pilot_job_id="$job_id" \
+  --limit 'compute:!white-lion-node-small' \
+  "$PLAYBOOK_ROOT/pilot_harness_recovery_wait_v01.yml"
+```
+
+The recovery wait succeeds only if exactly one node records `invocation-rejected`
+at v0.2 sequence 6 and all others record `not-allocated`. On the rejected node it
+rechecks the process and filesystem collector identities, waits for their exact PIDs
+and the harness PID to disappear, requires all stopped-collector evidence files to
+remain root-owned mode `0600`, and rejects any false `collector-terminal-set.json`
+or `run-outcome.json`.
+
+After that check passes, invoke the ordinary harvest playbook deliberately. Its
+failure-capable path preserves every node archive for later independent analysis.
+Never reactivate this run ID, never convert its partial streams into clean evidence,
+and never include it among clean RC1 repetitions.
 
 ## Verified v0.2 execution
 

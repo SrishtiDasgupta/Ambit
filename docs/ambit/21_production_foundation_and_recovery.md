@@ -34,6 +34,15 @@ in [document 22](22_pilot_generic_package_adapter.md). Remaining integration mus
 - use recovery inspection in the operator wrapper before any mutating action; and
 - exercise interruption/restart paths on White Lion.
 
+The first pilot-specific recovery acceptance boundary is now implemented but not yet
+executed on White Lion. `pilot_harness_recovery_wait_v01.yml` verifies a deliberately
+mismatched witness-digest cell after both production collectors have started. It is
+read-only: it checks the immutable journal, exact expected failure, cluster-wide
+allocation vector, disappearance of the harness and both collector PIDs, retention
+and privacy of partial evidence, and absence of success-only artifacts. This does
+not replace the generic recovery classifier; it supplies the real pilot failure
+evidence that the later adapter and classifier must preserve.
+
 The current pilot uses `ambit.pilot-harness-outcome/v0.2`, while the independent
 verifier consumes `ambit.run-outcome/v0.1`. Those schemas have different meanings.
 Integration must add an explicit adapter/package assembly step; it must not rename,
@@ -268,6 +277,29 @@ ambit-inspect-run-v01 /absolute/path/to/run
 
 The command emits one canonical JSON object. It returns `2` for interrupted,
 inconsistent, or rejected states, and `64` for an unsafe invocation root.
+
+### 5.1 Pilot dual-sensor rejection acceptance
+
+The first real recovery cell uses the qualified v0.2 pilot with one intentionally
+incorrect declared witness SHA-256. All executable bytes remain unchanged. The
+expected state sequence on the allocated node is:
+
+```text
+started
+  -> job-verified
+  -> job-released                 both collectors active
+  -> step-verified
+  -> workload-released            witness may rendezvous; worker still blocked
+  -> failed(invocation-rejected)  both collectors stopped first
+```
+
+The final failed record is sequence 6 and carries the sealed invocation-failure
+evidence digest. The process stream remains explicitly partial; filesystem raw and
+terminal bytes remain retained; neither the dual terminal-set nor a successful run
+outcome may exist. All non-allocated nodes must stop at sequence 2. The dedicated
+recovery wait proves those facts before the existing harvester copies the failure
+evidence. White Lion execution is still required before this cell can be called
+platform-qualified.
 
 ## 6. CI and qualification tiers
 

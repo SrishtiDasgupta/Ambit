@@ -1,0 +1,208 @@
+---
+- name: Verify the AMBIT dual-sensor witness-rejection recovery cell
+  hosts: "{{ ambit_pilot_target_group | default('ambit_pilot_nodes') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+  any_errors_fatal: true
+
+  vars:
+    ambit_pilot_transition_schema: 'ambit.pilot-harness-transition/v0.2'
+    ambit_pilot_expected_failure_code: 'invocation-rejected'
+    ambit_pilot_evidence_root: >-
+      /var/lib/ambit/pilot/evidence/{{ ambit_pilot_run_id }}
+    ambit_pilot_journal_root: >-
+      {{ ambit_pilot_evidence_root }}/journal
+    ambit_pilot_process_active_path: >-
+      {{ ambit_pilot_evidence_root }}/collector-active/collector-active.json
+    ambit_pilot_filesystem_active_path: >-
+      {{ ambit_pilot_evidence_root }}/filesystem-collector/active-context.jsonl
+
+  tasks:
+    - name: Validate the complete recovery-cell input boundary
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_pilot_job_id | int > 0
+          - ambit_pilot_job_id | string == ambit_pilot_job_id | int | string
+          - ambit_pilot_deployment_plan_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pilot_completion_timeout_seconds | int >= 1
+          - ambit_pilot_completion_timeout_seconds | int <= 3600
+          - ambit_pilot_completion_poll_seconds | int >= 1
+          - ambit_pilot_completion_poll_seconds | int <= 30
+          - ambit_pilot_completion_timeout_seconds | int >= ambit_pilot_completion_poll_seconds | int
+          - ambit_pilot_transition_schema == 'ambit.pilot-harness-transition/v0.2'
+          - ambit_pilot_expected_failure_code == 'invocation-rejected'
+        fail_msg: Refusing an ambiguous or unsupported recovery acceptance request
+
+    - name: Wait for one immutable terminal journal transition
+      ansible.builtin.find:
+        paths: "{{ ambit_pilot_journal_root }}"
+        recurse: false
+        file_type: file
+        patterns:
+          - "*-not-allocated.json"
+          - "*-failed.json"
+      register: ambit_pilot_recovery_terminal_search
+      until: ambit_pilot_recovery_terminal_search.matched == 1
+      retries: >-
+        {{ (ambit_pilot_completion_timeout_seconds | int) //
+           (ambit_pilot_completion_poll_seconds | int) }}
+      delay: "{{ ambit_pilot_completion_poll_seconds }}"
+      changed_when: false
+
+    - name: Read this node's recovery terminal transition
+      ansible.builtin.slurp:
+        src: "{{ ambit_pilot_recovery_terminal_search.files[0].path }}"
+      register: ambit_pilot_recovery_terminal_capture
+
+    - name: Decode this node's recovery terminal transition
+      ansible.builtin.set_fact:
+        ambit_pilot_recovery_terminal_record: >-
+          {{ ambit_pilot_recovery_terminal_capture.content | b64decode | from_json }}
+
+    - name: Verify the recovery terminal transition binding
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_recovery_terminal_record.schema_version == ambit_pilot_transition_schema
+          - ambit_pilot_recovery_terminal_record.run_id == ambit_pilot_run_id
+          - ambit_pilot_recovery_terminal_record.plan_sha256 == ambit_pilot_deployment_plan_sha256
+          - ambit_pilot_recovery_terminal_record.node_name == inventory_hostname
+          - ambit_pilot_recovery_terminal_record.phase in ['failed', 'not-allocated']
+          - ambit_pilot_recovery_terminal_record.job_id | int == ambit_pilot_job_id | int
+          - (ambit_pilot_recovery_terminal_record.phase == 'failed' and ambit_pilot_recovery_terminal_record.sequence_number == 6) or (ambit_pilot_recovery_terminal_record.phase == 'not-allocated' and ambit_pilot_recovery_terminal_record.sequence_number == 2)
+          - (ambit_pilot_recovery_terminal_record.phase == 'failed') == (ambit_pilot_recovery_terminal_record.failure_code == ambit_pilot_expected_failure_code)
+          - (ambit_pilot_recovery_terminal_record.phase == 'failed') == ((ambit_pilot_recovery_terminal_record.failure_evidence_sha256 | default('', true)) is match('^[0-9a-f]{64}$'))
+          - (ambit_pilot_recovery_terminal_record.phase == 'failed') == ((ambit_pilot_recovery_terminal_record.step_id | default('', true)) is match('^[1-9][0-9]*\\.[0-9]+$'))
+        fail_msg: Recovery terminal evidence is malformed or names the wrong scenario
+
+    - name: Record this node's recovery phase and failure code
+      ansible.builtin.set_fact:
+        ambit_pilot_recovery_phase: "{{ ambit_pilot_recovery_terminal_record.phase }}"
+        ambit_pilot_recovery_failure: >-
+          {{ ambit_pilot_recovery_terminal_record.failure_code | default('none', true) }}
+
+    - name: Assemble the cluster recovery vectors
+      ansible.builtin.set_fact:
+        ambit_pilot_cluster_recovery_phases: >-
+          {{ ansible_play_hosts_all |
+             map('extract', hostvars, 'ambit_pilot_recovery_phase') | list }}
+        ambit_pilot_cluster_recovery_failures: >-
+          {{ ansible_play_hosts_all |
+             map('extract', hostvars, 'ambit_pilot_recovery_failure') | list }}
+      run_once: true
+
+    - name: Require one expected rejection and every other node not allocated
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_cluster_recovery_phases | select('equalto', 'failed') | list | length == 1
+          - ambit_pilot_cluster_recovery_phases | select('equalto', 'not-allocated') | list | length == (ansible_play_hosts_all | length) - 1
+          - ambit_pilot_cluster_recovery_failures | select('equalto', ambit_pilot_expected_failure_code) | list | length == 1
+          - ambit_pilot_cluster_recovery_phases | length == ansible_play_hosts_all | length
+        fail_msg: Recovery cell did not produce exactly one expected allocated-node rejection
+        success_msg: Recovery cell produced one bound rejection and no false allocations
+      run_once: true
+
+    - name: Read the allocated node's process collector identity
+      ansible.builtin.slurp:
+        src: "{{ ambit_pilot_process_active_path }}"
+      register: ambit_pilot_recovery_process_active_capture
+      when: ambit_pilot_recovery_phase == 'failed'
+
+    - name: Read the allocated node's filesystem collector identity
+      ansible.builtin.slurp:
+        src: "{{ ambit_pilot_filesystem_active_path }}"
+      register: ambit_pilot_recovery_filesystem_active_capture
+      when: ambit_pilot_recovery_phase == 'failed'
+
+    - name: Decode both allocated-node collector identities
+      ansible.builtin.set_fact:
+        ambit_pilot_recovery_process_active: >-
+          {{ ambit_pilot_recovery_process_active_capture.content | b64decode | from_json }}
+        ambit_pilot_recovery_filesystem_context: >-
+          {{ (ambit_pilot_recovery_filesystem_active_capture.content |
+              b64decode).splitlines()[0] | from_json }}
+      when: ambit_pilot_recovery_phase == 'failed'
+
+    - name: Verify both collectors belonged to this rejected job
+      ansible.builtin.assert:
+        that:
+          - ambit_pilot_recovery_process_active.run_id == ambit_pilot_run_id
+          - ambit_pilot_recovery_process_active.job_id | int == ambit_pilot_job_id | int
+          - ambit_pilot_recovery_process_active.node_name == inventory_hostname
+          - ambit_pilot_recovery_process_active.collector_pid | int > 1
+          - ambit_pilot_recovery_filesystem_context.record_kind == 'context'
+          - ambit_pilot_recovery_filesystem_context.payload.node_name == inventory_hostname
+          - ambit_pilot_recovery_filesystem_context.payload.collector_pid | int > 1
+          - ambit_pilot_recovery_filesystem_context.payload.target_cgroup_path is search('/job_' ~ (ambit_pilot_job_id | string) ~ '$')
+        fail_msg: Rejected run does not retain both exact collector identities
+      when: ambit_pilot_recovery_phase == 'failed'
+
+    - name: Wait for the allocated-node harness process to be absent
+      ansible.builtin.wait_for:
+        path: "/proc/{{ ambit_pilot_recovery_terminal_record.harness_pid }}"
+        state: absent
+        timeout: 30
+      when: ambit_pilot_recovery_phase == 'failed'
+
+    - name: Wait for the process collector to be absent
+      ansible.builtin.wait_for:
+        path: "/proc/{{ ambit_pilot_recovery_process_active.collector_pid }}"
+        state: absent
+        timeout: 30
+      when: ambit_pilot_recovery_phase == 'failed'
+
+    - name: Wait for the filesystem collector to be absent
+      ansible.builtin.wait_for:
+        path: "/proc/{{ ambit_pilot_recovery_filesystem_context.payload.collector_pid }}"
+        state: absent
+        timeout: 30
+      when: ambit_pilot_recovery_phase == 'failed'
+
+    - name: Inspect retained stopped-collector evidence
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_pilot_evidence_root }}/collector-runtime/process.jsonl.partial"
+        - "{{ ambit_pilot_evidence_root }}/collector-runtime/collector.stderr"
+        - "{{ ambit_pilot_evidence_root }}/filesystem-collector/filesystem.raw"
+        - "{{ ambit_pilot_evidence_root }}/filesystem-collector/collector-terminal.json"
+        - "{{ ambit_pilot_evidence_root }}/filesystem-collector/collector.stderr"
+      register: ambit_pilot_recovery_retained_evidence
+      when: ambit_pilot_recovery_phase == 'failed'
+
+    - name: Require retained private evidence without a false clean seal
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == '0600'
+        fail_msg: Recovery cell lost or exposed stopped-collector evidence
+      loop: "{{ ambit_pilot_recovery_retained_evidence.results | default([]) }}"
+      loop_control:
+        label: "{{ item.item }}"
+      when: ambit_pilot_recovery_phase == 'failed'
+
+    - name: Inspect forbidden success evidence on the rejected node
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_pilot_evidence_root }}/collector-terminal-set.json"
+        - "{{ ambit_pilot_evidence_root }}/run-outcome.json"
+      register: ambit_pilot_recovery_forbidden_success
+      when: ambit_pilot_recovery_phase == 'failed'
+
+    - name: Require rejection never to masquerade as successful completion
+      ansible.builtin.assert:
+        that:
+          - not item.stat.exists
+        fail_msg: Rejected recovery cell published success-only evidence
+      loop: "{{ ambit_pilot_recovery_forbidden_success.results | default([]) }}"
+      loop_control:
+        label: "{{ item.item }}"
+      when: ambit_pilot_recovery_phase == 'failed'
