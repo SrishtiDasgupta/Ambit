@@ -1807,8 +1807,9 @@ this first pilot.
     accounting passed, and the local shared-run preservation verifies under
     `SHA256SUMS` digest
     `b78726acae13202df873f6e74d983245040cb7e308a228a9c14550ac693d9bac`.
-    This proves one clean deterministic dual-sensor run, not graph projection,
-    recovery qualification, or the three-repeat RC1 gate.
+    This proved one clean deterministic dual-sensor run at that checkpoint, not
+    graph projection, recovery qualification, or the three-repeat RC1 gate. Those
+    narrow pilot-spine gates subsequently passed; see document 23.
 
 The manual barrier is not the production design. Prolog/epilog, plugin, or site
 service integration is chosen only after the identity and lifecycle requirements are

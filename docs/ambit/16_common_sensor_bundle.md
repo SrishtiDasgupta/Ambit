@@ -335,8 +335,8 @@ The next safe sequence is:
    process evidence behind the common channel outcome contract;
 4. compile, calibrate, and lifecycle-test the filesystem producer on White Lion —
    completed for the frozen `openat` scope; normalize and integrate it next;
-5. pass the three-run deterministic RC1 gate defined in
-   [production readiness](18_production_readiness.md);
+5. pass the three-run deterministic pilot-spine RC1 gate defined in
+   [production readiness](18_production_readiness.md) — completed on 2026-10-12;
 6. only then repeat the complete vertical slice for network-service and
    credential-context;
 7. implement the accelerator channel on the GPU twin cluster while retaining
@@ -346,5 +346,9 @@ The next safe sequence is:
 
 The order may change only by an explicit design decision. The seven-channel set may
 not drift per workload while implementation proceeds.
+
+Passing step 5 authorizes steps 6 and 7 only. It does not imply that the common
+bundle is complete, that a seven-channel compatibility manifest exists, or that an
+experiment epoch may begin.
 
 [Back to documentation index](README.md)

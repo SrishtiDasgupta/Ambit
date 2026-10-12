@@ -991,10 +991,11 @@ node completed and 15 were `not-allocated`. The shared run and final accounting 
 copied to separate local storage and verify under `SHA256SUMS` digest
 `b78726acae13202df873f6e74d983245040cb7e308a228a9c14550ac693d9bac`.
 
-This proves one clean deterministic integration run for the recorded compatibility
-epoch. It does not yet prove the three-repeat RC1 gate, rejected/interrupted recovery,
-filesystem-to-process identity projection, graph inclusion, non-`openat` operation
-coverage, or any of the remaining sensor channels.
+At that checkpoint this proved one clean deterministic integration run for the
+recorded compatibility epoch. The three-repeat pilot-spine RC1 gate,
+wrong-witness-digest recovery, filesystem-to-process identity projection, and graph
+inclusion subsequently passed. Non-`openat` coverage, the remaining recovery cells,
+and the other sensor channels remain open.
 
 ## 20. Source-bound canonical open normalization
 
@@ -1115,6 +1116,8 @@ report SHA-256 is
 `1693ca2db2e10feee2299618b6c3d8fa9e1ae952e7bf6adffcbd3cc84aacc62f`, and the
 final manifest SHA-256 is
 `fa110a0e5d9f1e9a752a45719d98ef2f0ccf130283ce5d278ea452273d3fd291`.
-Recovery-path acceptance and the three-repeat RC1 gate remain open.
+Wrong-witness-digest recovery and the three-repeat pilot-spine RC1 gate subsequently
+passed. Cancellation, timeout, restart, generic-package recovery, and the missing
+sensor channels remain open.
 
 [Back to documentation index](README.md)

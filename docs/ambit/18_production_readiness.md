@@ -69,7 +69,7 @@ Slurm, runtime, schema, scope, or configuration change may require requalificati
 
 ## 3. Current component ledger
 
-Status as of 2026-10-12, after the qualified dual-sensor recovery cell:
+Status as of 2026-10-12, after the qualified three-repeat pilot-spine RC1 gate:
 
 | Component | Current label | Passed gates | Qualified scope | Blocking work |
 |---|---|---|---|---|
@@ -81,11 +81,11 @@ Status as of 2026-10-12, after the qualified dual-sensor recovery cell:
 | Process-lifecycle sensor | Platform-qualified | G1–G7 | White Lion, Linux 5.15.0-194, cgroup v2, fork/exec/exit, exact or descendants, 256 KiB/100 ms pilot setting | Bundle adapter, final graph adapter, cancellation/timeout/multi-step acceptance cells |
 | Slurm capture and reconciliation | Platform-qualified | G1–G7 | Slurm 25.05.3; one ordinary batch job, one allocated host, one explicit step, final accounting | Freeze rejection of arrays/requeue/heterogeneous jobs; bundle and graph integration |
 | Apptainer invocation qualification | Clean and wrong-digest paths platform-qualified | G1–G7 plus narrow G10 recovery acceptance | Apptainer 1.5.1; frozen SIF; qualified clean invocation; explicit manifest-bound `witness-executable-mismatch` rejection after independent hashing | Graph-input v0.2 integration and additional missing/duplicate/changed-membership launch cells |
-| Pilot harness v0.2 | Platform-qualified clean and witness-rejection paths | G1–G7 plus source-bound dual-sensor lifecycle and narrow G10 recovery acceptance | `coordinate-job-v02` requires the source-bound filesystem plan; run 014 proves clean terminal composition; recovery run 002 proves both collectors stop and retain private evidence without a terminal set or outcome | Compose the generic bundle; add cancellation, timeout, restart, and three-repeat RC1 acceptance |
+| Pilot harness v0.2 | RC1-qualified for the frozen pilot spine | G1–G9 plus three-repeat deterministic acceptance and narrow G10 witness-rejection recovery | Runs `rc1-001`/jobs `14146`, `rc1-002`/`14147`, and `rc1-003`/`14148` passed independent preservation, replay, and structural-equivalence checks | Compose the generic package; add cancellation, timeout, restart, and remaining sensor families before an experiment epoch |
 | Process/task ancestry projection | Implemented and evidence-replayed | G1–G3, G9 for its narrow source set | Run 009/010 sealed process evidence | Compose with qualified invocation and resource operations in one graph version |
 | Common sensor bundle v0.1 | Implemented contract | G1–G3 | Seven fixed channels and terminal outcome semantics | Concrete channel adapters and end-to-end lifecycle |
 | Filesystem raw schema and storage | Implemented | G1–G3 | Fourteen representable operation kinds | Do not confuse representability with observed coverage |
-| Filesystem `openat` collector and graph chain | Platform-qualified collector; integrated lifecycle; canonical normalizer, conservative process join, source-bound resource/assertion projection, and sealed structural composition implemented | G1–G8 and narrow G9 normalization/join/projection/composition | White Lion frozen build and 29-cell matrix; run 014 retained 1,313 operations, 647 resources, both initiator strengths, 12/12 used process endpoints resolved, and all 2,026 composed elements accounted | Recovery acceptance, overhead characterization where claimed, and RC1 repeats |
+| Filesystem `openat` collector and graph chain | Platform-qualified and RC1-integrated | G1–G9 plus three-repeat pilot-spine acceptance | White Lion frozen build and 29-cell matrix; the three RC1 runs sealed 1,315, 1,328, and 1,321 loss-free events with an unchanged structural classification | Remaining recovery cells, generic-package integration, and overhead characterization where claimed |
 | Network/service sensor | Planned | None | None | Semantics, capability probe, implementation, calibration |
 | Credential-context channel | Represented | G1 at bundle level | Context and exposure labels only; never a duplicate operation source | Privacy model, snapshot producer, calibration, carrier join |
 | Device/accelerator sensor | Planned | None | None | White Lion 2/GPU capability probe and implementation |
@@ -96,8 +96,8 @@ Status as of 2026-10-12, after the qualified dual-sensor recovery cell:
 | Current agent treatment | Historical implementation only | None in AMBIT | None | Rebuild after deterministic experiment path is reproducible |
 
 No complete AMBIT experiment epoch is currently experiment-ready. The strongest
-existing unit is the process/Slurm/Apptainer pilot spine, which is platform-qualified
-for its narrow topology but not yet a complete sensor bundle.
+existing unit is the process/filesystem/Slurm/Apptainer pilot spine, which has passed
+its narrow three-repeat RC1 gate but is not yet a complete sensor bundle.
 
 ## 4. Frozen RC1 scope
 
@@ -112,9 +112,14 @@ one immutable run plan
     +-- one explicit srun step
     +-- one witness-qualified Apptainer invocation
     +-- one deterministic worker command
-    +-- process + Slurm + Apptainer + filesystem channels
-    +-- explicit outcomes for the other declared bundle channels
+    +-- process + Slurm + Apptainer + filesystem evidence
+    +-- independent preservation and deterministic replay
 ```
+
+This is the **pilot-spine compatibility scope**, not the full seven-channel
+experiment scope. Network-service, credential-context, and device-accelerator
+producers remain outside RC1 and must be implemented and qualified before an
+experiment epoch. They are not represented by invented empty outcomes.
 
 RC1 rejects rather than guesses about:
 
@@ -165,8 +170,9 @@ flowchart LR
     P0[Phase 0\ncoherent specifications] --> P1[Foundation\nCI, compatibility, recovery]
     P1 --> P2[Existing spine\nprocess + Slurm + Apptainer]
     P2 --> P3[Filesystem\nqualification + integration]
-    P3 --> RC[RC1\nthree clean deterministic repeats]
-    RC --> NEW[New sensor work]
+    P3 --> RC[RC1 pilot spine\nthree clean deterministic repeats]
+    RC --> NEW[Missing sensor implementation]
+    NEW --> EXP[Experiment epoch\nseven channels + contracts]
 
     P0 -. blocks .-> P1
     P1 -. blocks .-> P2
@@ -175,15 +181,26 @@ flowchart LR
     RC -. blocks .-> NEW
 ```
 
-RC1 acceptance requires three fresh deterministic runs from clean state with:
+Pilot-spine RC1 acceptance requires three fresh deterministic runs from clean state
+with:
 
-1. byte-valid manifests and compatibility manifests;
-2. one qualified outcome for every declared channel;
-3. no unexplained loss, missing terminal state, or partial directory;
-4. identical structural classification, allowing only declared runtime identities
-   and timestamps to differ;
-5. reproducible derived graph output from immutable inputs; and
-6. successful independent archive verification.
+1. unchanged source-bound artifact, task-input, and task-output bindings;
+2. qualified Slurm, Apptainer, process, and filesystem outcomes for the frozen slice;
+3. no unexplained loss, missing terminal state, unreadable archive, or partial
+   directory;
+4. identical structural classification, allowing only declared runtime identities,
+   timestamps, and loss-free event-count variation to differ;
+5. two byte-identical derivation replays from each immutable completed-node archive;
+   and
+6. successful independent verification of all node and shared-run preservation
+   packages.
+
+The gate passed on 2026-10-12. The canonical decision is
+`ambit.pilot-rc1-repeat-acceptance/v0.1`, has disposition `qualified`, records
+`compatibility_scope=pilot-spine` and `experiment_epoch_eligible=false`, and has
+SHA-256 `a4dfe29c2d752727a8ce5afc613d1bbb369da2a71ce4e7abca392284d782e827`.
+The exact inputs and replay rules are specified in
+[pilot RC1 repeat acceptance](23_pilot_rc1_repeat_acceptance.md).
 
 ## 7. Explicitly deferred production work
 
@@ -242,9 +259,10 @@ aggregate PASS + verified campaign checksums
 G4-G7 platform qualification for the recorded compatibility epoch
 ```
 
-Passing this gate does not yet make the channel experiment-ready. Pilot lifecycle
-integration, common-bundle qualification, normalization, graph projection, and the
-three clean RC1 repeats remain G8–G10 work.
+Passing this gate did not by itself make the channel experiment-ready. Pilot
+lifecycle integration, normalization, graph projection, and the three clean RC1
+repeats subsequently passed for the pilot-spine scope. The complete seven-channel
+bundle and remaining G10 work are still open.
 
 Run `filesystem-sensor-qualification-20261009-004` passed this gate on
 `white-lion-node3`. It sealed 29/29 passing cells, 29 result bindings, zero failures,
@@ -276,8 +294,28 @@ Pure G9 composition with the structural graph is implemented and replayed. Seale
 composition/build accounting is also complete: two independent manifest-last
 packages were byte-identical and account for all 2,026 included elements. The graph,
 report, and manifest SHA-256 values are `48eb75b4…`, `1693ca2d…`, and `fa110a0e…`.
-The narrow wrong-witness-digest recovery gate is closed by recovery run 002. G10 as
-a whole remains open: cancellation, timeout, restart, generic recovery-package
-integration, and three fresh structurally equivalent RC1 repetitions are still
-required.
+The narrow wrong-witness-digest recovery gate is closed by recovery run 002. The
+three-repeat pilot-spine RC1 gate is also closed by jobs `14146`–`14148`. G10 as a
+whole remains open: cancellation, timeout, restart, generic recovery-package
+integration, the missing fixed sensor channels, and the full experiment compatibility
+manifest are still required.
+
+## 11. Three-repeat pilot-spine acceptance checkpoint
+
+The three accepted runs used distinct run IDs, job IDs, nonces, preservation
+packages, and runtime process identities while retaining identical frozen artifact
+bindings and structural classifications.
+
+| Run | Job | Process events | Filesystem events | Enriched filesystem objects | Shared preservation SHA-256 |
+|---|---:|---:|---:|---:|---|
+| `ambit-identity-pilot-20261012-rc1-001` | 14146 | 133 | 1,315 | 848 | `fc89363c…` |
+| `ambit-identity-pilot-20261012-rc1-002` | 14147 | 133 | 1,328 | 861 | `b9cfd730…` |
+| `ambit-identity-pilot-20261012-rc1-003` | 14148 | 133 | 1,321 | 854 | `646e16c3…` |
+
+Each run produced one completed node and 15 `not-allocated` nodes, 16 readable node
+archives, successful Slurm accounting, a qualified invocation, sealed loss-free
+process and filesystem evidence, and two identical local derivation replays. The
+event-count differences are expected workload/runtime observations; acceptance is
+based on loss accounting and the invariant structural signature, not on forcing raw
+event counts to match.
 

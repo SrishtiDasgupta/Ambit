@@ -126,8 +126,8 @@ stateDiagram-v2
     [*] --> Development
     Development --> Candidate: portable suite passes
     Candidate --> PlatformQualified: target build and calibration pass
-    PlatformQualified --> RC1: integrated deterministic acceptance passes 3 times
-    RC1 --> ExperimentEpoch: required scientific channels and contracts qualify
+    PlatformQualified --> RC1: pilot spine passes 3 verified repeats
+    RC1 --> ExperimentEpoch: all 7 channels, manifest, task, state, and contract qualify
     ExperimentEpoch --> Frozen: data collection begins
     Frozen --> Superseded: planned new epoch
     Candidate --> Rejected: validation failure
@@ -138,6 +138,13 @@ stateDiagram-v2
 
 Once an experiment epoch is frozen, code or configuration changes create a new epoch.
 They never mutate the definition of runs already collected.
+
+Here `RC1` means the narrow `pilot-spine` compatibility scope. It proves the existing
+process/filesystem/Slurm/Apptainer vertical slice is reproducible and therefore
+unlocks the remaining sensor work. It is not an abbreviation for the full
+seven-channel compatibility manifest and does not authorize experimental data
+collection. The exact gate is recorded in
+[pilot RC1 repeat acceptance](23_pilot_rc1_repeat_acceptance.md).
 
 ## 5. Release naming and compatibility
 

@@ -660,6 +660,32 @@ mechanism first seen in one run is exploratory until reproduced in a targeted st
 
 The pilot must pass all four gates before the full sweep.
 
+### 11.0 Engineering RC1 versus an experiment epoch
+
+The engineering release sequence is intentionally staged. **Pilot-spine RC1** is
+the reproducibility gate for the already implemented deterministic vertical slice:
+Slurm job and step identity, the witness-qualified Apptainer invocation, the process
+lifecycle channel, and the filesystem channel. It requires three fresh clean runs
+from independently preserved evidence, unchanged artifact bindings, loss-free
+terminal channel results, successful accounting, two byte-identical derivation
+replays per run, and identical structural classification after excluding declared
+runtime identities and timestamps.
+
+Pilot-spine RC1 does not require placeholder implementations for the future
+network-service, credential-context, or device-accelerator channels. Requiring the
+complete seven-channel compatibility manifest at this point would be circular: the
+plan deliberately defers those sensor families until the existing spine is proven
+reproducible. The RC1 decision therefore records
+`compatibility_scope=pilot-spine` and `experiment_epoch_eligible=false`.
+
+Passing pilot-spine RC1 authorizes implementation and qualification of the remaining
+fixed sensor channels. It does **not** authorize agent treatments, scientific data
+collection, or authority claims. An experiment epoch still requires the complete
+seven-channel bundle, its immutable compatibility manifest, the scientific task and
+oracle, workflow-state reconstruction, the task-authority contract, and all
+applicable recovery and operational gates. Only then do the four scientific pilot
+gates below decide whether a full sweep may begin.
+
 ### Gate 1 — Measurement validity
 
 - Job-graph correlation works across controller and Slurm workers.

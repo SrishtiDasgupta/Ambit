@@ -6,8 +6,8 @@
 
 This document owns the Phase 1 foundation added after the Phase 0 coherence audit.
 It specifies compatibility identity, independent evidence verification, CI tiers,
-and recovery classification. It does not claim that the pilot harness already emits
-the new artifacts or that RC1 has passed.
+and recovery classification. The pilot-spine RC1 repeat gate has since passed; the
+complete seven-channel compatibility-manifest gate has not.
 
 ## 1. Implemented scope
 
@@ -384,3 +384,23 @@ adapter is also implemented, but the complete path is not yet **integrated** bec
 real bundle-derived compatibility materialization and post-harvest operator wiring
 remain. It becomes **White Lion verified** only after interrupted, rejected, clean,
 and repeated acceptance runs are preserved on that platform.
+
+## 9. Relationship to the qualified pilot-spine RC1
+
+The three deterministic runs accepted on 2026-10-12 close the repeatability gate for
+the process/filesystem/Slurm/Apptainer spine. They do not remove the materializer's
+seven-channel requirement.
+
+```text
+pilot repeat report                    compatibility manifest
+-------------------                    ----------------------
+existing spine only                    all seven fixed channels
+three-run reproducibility              complete measurement epoch
+qualified                              blocked by missing producers
+experiment_epoch_eligible=false        required before ExperimentEpoch
+```
+
+The distinction is fail-closed. The accepted repeat report allows implementation of
+the previously deferred sensor families to begin. It cannot be passed to the generic
+package verifier in place of `compatibility-manifest.json`, and no placeholder
+channel digests may be added to bridge that gap.

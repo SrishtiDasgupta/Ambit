@@ -54,6 +54,14 @@ restart states, and the
 for the byte-preserving Phase 2 integration boundary. The detailed list below is an
 implementation history, not a claim that the complete system is ready.
 
+The deterministic process/filesystem/Slurm/Apptainer pilot spine passed three fresh
+White Lion repeats on 2026-10-12. Its independently generated acceptance report is
+qualified with `compatibility_scope=pilot-spine` and
+`experiment_epoch_eligible=false`. This unlocks implementation of the missing
+network-service, credential-context, and accelerator channels; it does not authorize
+agent experiments or replace the required seven-channel compatibility manifest. See
+[pilot-spine RC1 repeat acceptance](docs/ambit/23_pilot_rc1_repeat_acceptance.md).
+
 Implemented and tested:
 
 - immutable run-plan, evidence-manifest, and run-outcome models;
@@ -500,6 +508,7 @@ Start with the [AMBIT design documentation index](docs/ambit/README.md).
 | [Repository and release boundaries](docs/ambit/20_repository_and_release_boundaries.md) | Active versus historical code, admission rules, release contents, and documentation authority |
 | [Production foundation and recovery](docs/ambit/21_production_foundation_and_recovery.md) | Compatibility epochs, independent evidence verification, portable CI, and safe recovery states |
 | [Pilot-to-generic package adapter](docs/ambit/22_pilot_generic_package_adapter.md) | Strict pilot validation, byte-preserving generic assembly, publication state machine, and remaining White Lion gates |
+| [Pilot-spine RC1 repeat acceptance](docs/ambit/23_pilot_rc1_repeat_acceptance.md) | Three-run preservation verification, deterministic replay, structural equivalence, and experiment-epoch boundary |
 
 Documents elsewhere under `docs/` describe earlier iterations of the project. Unless
 an active design document explicitly cites them, they are historical and must not be

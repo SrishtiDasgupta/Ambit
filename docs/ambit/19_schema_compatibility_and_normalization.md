@@ -295,10 +295,18 @@ initiator is weak.
 | Apptainer | snapshot sequence | v0.2 invocation evidence | invocation and container-boundary facts | must be collected |
 | device-accelerator | event or snapshot sequence | not implemented | allocation/visibility/use facts | evidence-backed `not-applicable` on CPU; required on GPU |
 
-RC1 is an engineering release candidate for the existing deterministic CPU slice. It
-does not authorize scientific authority claims while always-applicable channels are
-unavailable. The first scientific experiment epoch begins only after its required
-channels are platform-qualified.
+Pilot-spine RC1 is an engineering release candidate for the existing deterministic
+CPU slice. It does not authorize scientific authority claims while always-applicable
+channels are unavailable. The first scientific experiment epoch begins only after
+its required channels are platform-qualified.
+
+The three-repeat gate is represented by
+`ambit.pilot-rc1-repeat-acceptance/v0.1`. Its `compatibility_scope` is fixed to
+`pilot-spine`, and `experiment_epoch_eligible` is fixed to `false`. It records the
+three run/job identities, preservation and completed-archive digests, frozen artifact
+bindings, task input/output digests, channel counts, graph-input digests, invariant
+structural signature, and deferred identities. It proves reproducibility only for
+the frozen process/filesystem/Slurm/Apptainer slice.
 
 ## 9. Compatibility manifest
 
@@ -345,6 +353,15 @@ file. The binding must match the exact producer, configuration, and scope in the
 canonical bundle plan. Missing and unqualified channels fail closed. Consequently,
 the present planned network and credential channels cannot be disguised with dummy
 digests to make RC1 appear complete.
+
+The pilot RC1 repeat report and compatibility manifest are deliberately distinct:
+
+| Artifact | Question answered | May authorize experiment epoch? |
+|---|---|---|
+| `ambit.pilot-rc1-repeat-acceptance/v0.1` | Did the implemented pilot spine reproduce across three fresh runs? | No; field is permanently `false` |
+| `ambit.compatibility-manifest/v0.1` | What exact complete seven-channel measurement and interpretation epoch produced this run? | Necessary but not sufficient |
+
+Neither artifact may be renamed, substituted, or inferred from the other.
 
 ## 10. Normalization sequence
 

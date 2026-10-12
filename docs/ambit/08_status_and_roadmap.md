@@ -29,7 +29,8 @@ record new evidence):
 - network, credential-context, and device/accelerator producers remain planned;
 - state reconstruction, task contracts, authority classification, and scientific
   workloads remain planned; and
-- no new sensor family begins until the existing deterministic RC1 passes.
+- no new sensor family begins until the existing deterministic RC1 passes. That
+  pilot-spine gate subsequently passed on 2026-10-12, as recorded below.
 
 The complete portable suite at this checkpoint is 1,575 passed with 36 expected
 platform-dependent skips. This is portable verification, not platform qualification.
@@ -137,8 +138,9 @@ canonical campaign-outcome digest is
 `3c0cf6faa4850b8b06659569166677581d80f4b19bdcebd817e9b9bb0863cbf3`. A separate
 readable preservation archive and its provenance verify under the preservation
 `SHA256SUMS` digest `6df5d3f916a48020417d9ccb87a7d0f37814dffbc272f0dadb546d9128cd5f1d`.
-The `openat` collector therefore passes G4–G7 for this recorded White Lion platform
-scope. Bundle integration, normalization, graph projection, and RC1 repeats remain.
+The `openat` collector therefore passed G4–G7 for this recorded White Lion platform
+scope. At that checkpoint bundle integration, normalization, graph projection, and
+RC1 repeats remained; all four subsequently passed for the pilot-spine scope.
 
 ## Phase 4 filesystem bundle-admission checkpoint
 
@@ -350,6 +352,38 @@ That historical boundary has since been crossed by run `010`. The current bounda
 is integration of the qualified invocation projection with the common bundle and
 the versioned resource/operation graph described by the Phase 0 compatibility plan.
 
+## Pilot-spine RC1 checkpoint
+
+The deterministic process/filesystem/Slurm/Apptainer spine passed its three-repeat
+RC1 gate on 2026-10-12. Runs `ambit-identity-pilot-20261012-rc1-001`, `-002`, and
+`-003` completed as jobs `14146`, `14147`, and `14148`. Every run produced exactly
+one completed node, 15 not-allocated nodes, 16 readable node archives, successful
+Slurm accounting, a qualified invocation, and sealed loss-free process and
+filesystem evidence.
+
+An independent local verifier checked exact preservation coverage, archive safety,
+journal and outcome digest chains, frozen artifact bindings, task input/output,
+channel terminal results, and accounting. It replayed identity and graph-input
+derivation twice for each completed-node archive and required byte-identical
+within-run results. Cross-run structural classification was identical: 133 process
+events, 67 tasks, 17 processes, four verified anchors, 58 task forks, 14 process
+spawns, two verified parent links, 15 logical parents, ten exec observations, 20
+graph vertices, 34 relationships, and three deferred identities.
+
+Filesystem observations remained honest rather than artificially equal: the repeats
+recorded 1,315/1,328/1,321 events and 848/861/854 enriched objects. All three were
+loss-free and produced the same accepted structure. The canonical qualified report
+has SHA-256
+`a4dfe29c2d752727a8ce5afc613d1bbb369da2a71ce4e7abca392284d782e827`.
+It explicitly records `compatibility_scope=pilot-spine` and
+`experiment_epoch_eligible=false`.
+
+This closes the gate that blocked new sensor-family implementation. It does not
+authorize agent experiments. Network-service, credential-context, and accelerator
+channels, the full compatibility manifest, scientific task, state model, contract,
+and remaining recovery cells still precede `ExperimentEpoch`. See
+[pilot RC1 repeat acceptance](23_pilot_rc1_repeat_acceptance.md).
+
 ## Implementation status by subsystem
 
 | Subsystem | Represented | Implemented | White Lion verified | Notes |
@@ -384,7 +418,7 @@ the versioned resource/operation graph described by the Phase 0 compatibility pl
 | Pilot explicit-step verification | Yes | Pure evaluator, read-only Linux capture, separate outcome evidence, and continuous release coordinator | Run 005 verified step 14132.0 and released the workload | Release derives from the digest-bound batch plan |
 | Pilot workload completion | Yes | Pure evaluator, bounded immutable `sacct` attempts, native normalization, task validation, manifest-last evidence, and `workload-finished` append | Run 005 completed and validated the deterministic task | Collector remained owned through completion |
 | Pilot collector terminal qualification | Yes | Stable final-stream capture, clean/loss decision, manifest-last success or rejection evidence, and `collector-sealed` append | Run 006 sealed clean terminal evidence | Active-record digest binding verified on White Lion |
-| Pilot lifecycle and final outcome | Yes | One continuous command, exact stage ordering, write-once evidence index, recoverable final append | Run 006 allocated host reached `completed` | `completed` followed durable outcome as designed |
+| Pilot lifecycle and final outcome | RC1-qualified for the pilot spine | One continuous command, exact stage ordering, write-once evidence index, recoverable final append, and three independently replayed repeats | Jobs 14146–14148 each completed with one allocated and 15 not-allocated nodes | `completed` followed durable outcome in every accepted repeat |
 | Pilot completion barrier | Yes | Read-only all-node Ansible wait and terminal-binding verification | Run 007 passed exactly one completed plus 15 not-allocated nodes | Short-job remote-observer race verified corrected |
 | Pilot dual-sensor recovery acceptance | White Lion qualified for the wrong-witness-digest cell | Separate read-only witness-rejection wait; exact v0.2 sequence/failure binding; one failed allocation plus all other nodes not allocated; exact harness and collector PID disappearance; retained private failure-path evidence; forbidden success-artifact checks | Run 002/job 14145: one sequence-7 `invocation-rejected`, 15 sequence-2 `not-allocated`, sealed mismatch evidence, 16 readable archives, preserved accounting | Add cancellation, timeout, restart, and generic-package recovery cells |
 | Pilot evidence harvest | Yes | Full-state-machine Ansible boundary with outcome and evidence-digest checks | Run 007 produced 16 verified local node archives | Shared run and final accounting separately preserved and verified |
@@ -397,7 +431,8 @@ the versioned resource/operation graph described by the Phase 0 compatibility pl
 | Apptainer invocation projection | Yes | Digest-bound join of invocation manifest/plan/candidate/qualification with the task/process projection; explicit exact or snapshot-to-fork-corroborated witness binding; same-process worker exec; canonical private write-once JSON | Run 010 replay: fork 81, worker exec 83, corroborated binding; 14 focused tests; full AMBIT suite 1,486 passed with 34 expected skips | Preserve committed-code reproduction before graph-input v0.2 |
 | Slurm normalizer and reconciliation | Yes for pilot sources | Yes | Jobs 14122 and later pilot evidence | Slurm 25.05.3 source-specific; arrays, heterogeneous jobs, and generalization remain |
 | Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Runtime channel adapters and complete lifecycle remain |
-| Filesystem sensor and graph-v0.2 chain | Raw v0.1 semantics plus canonical `filesystem.open` v0.2 subset | Collector/lifecycle, deterministic normalizer, conservative task/process binding, source-bound resource/assertion projection, structural composition, and manifest-last complete accounting | Run 014: 1,313 assertions, 647 resources, 1,292 exact-task and 21 process-only initiators; 12/12 used processes resolved; all 2,026 composed elements accounted | Test recovery and complete RC1 repeats |
+| Filesystem sensor and graph-v0.2 chain | RC1-integrated for the pilot spine | Collector/lifecycle, deterministic normalizer, conservative task/process binding, source-bound resource/assertion projection, structural composition, and repeat replay | Three RC1 runs: 1,315/1,328/1,321 loss-free events; identical structural classification | Complete remaining recovery and generic-package gates before experiments |
+| Pilot-spine RC1 repeat acceptance | Qualified | Exact preservation coverage, safe archive verification, digest-chain checks, frozen bindings, two replays per run, and invariant structural signature | Runs `rc1-001`–`003`, jobs 14146–14148; report SHA-256 `a4dfe29c…` | Scope is explicitly not experiment-eligible; build missing channels next |
 | Network/service sensor | Conceptual only | No | No | Not next by default |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
@@ -432,6 +467,7 @@ the versioned resource/operation graph described by the Phase 0 compatibility pl
 | Pilot process-parent reconciliation | [`pilot_process_parent_reconciliation.py`](../../src/ambit/pilot_process_parent_reconciliation.py) | `test_pilot_process_parent_reconciliation.py`, `test_json_pilot_process_parent_reconciliation.py` |
 | Pilot graph-input contract | [`pilot_job_graph_input.py`](../../src/ambit/pilot_job_graph_input.py), [`pilot_job_graph_input_run.py`](../../src/ambit/pilot_job_graph_input_run.py) | `test_pilot_job_graph_input.py`, `test_pilot_job_graph_input_run.py` |
 | Pilot structural graph build | [`pilot_job_graph_build.py`](../../src/ambit/pilot_job_graph_build.py), [`pilot_job_graph_run.py`](../../src/ambit/pilot_job_graph_run.py) | `test_pilot_job_graph_build.py`, `test_pilot_job_graph_run.py` |
+| Pilot-spine RC1 repeat acceptance | [`pilot_rc1_repeat_acceptance.py`](../../src/ambit/pilot_rc1_repeat_acceptance.py), [`pilot_rc1_repeat_acceptance_run.py`](../../src/ambit/pilot_rc1_repeat_acceptance_run.py), [`pilot_rc1_repeat_acceptance_cli.py`](../../src/ambit/pilot_rc1_repeat_acceptance_cli.py) | `test_pilot_rc1_repeat_acceptance.py`, `test_pilot_rc1_repeat_acceptance_run.py`, `test_pilot_rc1_repeat_acceptance_cli.py` |
 | Apptainer invocation qualification | [`pilot_apptainer_invocation.py`](../../src/ambit/pilot_apptainer_invocation.py), [`pilot_apptainer_invocation_linux.py`](../../src/ambit/pilot_apptainer_invocation_linux.py), [`pilot_apptainer_invocation_plan.py`](../../src/ambit/pilot_apptainer_invocation_plan.py), [`pilot_batch_artifact_v02.py`](../../src/ambit/pilot_batch_artifact_v02.py), [`pilot_harness_invocation_coordinator.py`](../../src/ambit/pilot_harness_invocation_coordinator.py), [`pilot_harness_invocation_transition.py`](../../src/ambit/pilot_harness_invocation_transition.py), [`pilot_preparation_v02_cli.py`](../../src/ambit/pilot_preparation_v02_cli.py), `schemas/pilot_apptainer_invocation_barrier.py`, `storage/pilot_harness_invocation_evidence_store.py`, and `pilot_apptainer_witness/` | `test_pilot_apptainer_invocation.py`, `test_pilot_apptainer_invocation_linux.py`, `test_pilot_apptainer_invocation_plan.py`, `test_pilot_batch_artifact_v02.py`, `test_pilot_harness_invocation_coordinator.py`, `test_pilot_harness_invocation_coordinator_linux.py`, `test_pilot_harness_invocation_transition.py`, `test_pilot_harness_lifecycle_v02_contract.py`, `test_pilot_apptainer_invocation_barrier.py`, `test_pilot_apptainer_witness_executable.py`, `test_pilot_apptainer_witness_static_build.py`, `test_pilot_csv_summary_witness_sif.py` |
 | Graph coordinator | [`runtime_graph_build.py`](../../src/ambit/runtime_graph_build.py) | `test_runtime_graph_build.py` |
 | Process raw schema | [`process_sensor_records.py`](../../src/ambit/schemas/process_sensor_records.py) | `test_process_sensor_records.py`, `test_jsonl_process_sensor_records.py` |
@@ -691,9 +727,10 @@ are complete. Run `ambit-identity-pilot-20261009-014`, job `14143`, sealed 1,313
 loss-free filesystem events beside 133 loss-free process events and was independently
 harvested and preserved. Its filesystem observations are now normalized, joined to
 process evidence, projected, and composed with the structural graph in a reproducible
-manifest-last package. The package accounts for all 2,026 included elements. Next,
-complete the three-repeat RC1 gate and the remaining recovery cells. Add the other
-missing channels one at a time. Keep the complete set declared for every run. On CPU-only runs,
+manifest-last package. The package accounts for all 2,026 included elements. The
+three-repeat pilot-spine RC1 gate is now complete. Next, add the other missing
+channels one at a time and complete the remaining recovery cells. Keep the complete
+set declared for every run. On CPU-only runs,
 the accelerator channel must produce evidence-backed `not-applicable`; an absent or
 failed collector is never equivalent to an empty trace. See the
 [common sensor bundle](16_common_sensor_bundle.md).

@@ -57,6 +57,9 @@ to a stable section without searching through one large file.
 22. [Pilot-to-generic package adapter](22_pilot_generic_package_adapter.md) — strict
     source validation, byte-preserving outcome separation, atomic generic-package
     assembly, failure semantics, and the White Lion acceptance boundary.
+23. [Pilot-spine RC1 repeat acceptance](23_pilot_rc1_repeat_acceptance.md) —
+    three-run preservation verification, independent replay, structural-equivalence
+    policy, accepted evidence, and the boundary before an experiment epoch.
 
 Document 14 is the chronological record of the identity pilot, including historical
 runs and defects. Document 15 is the concise normative reference for the current
@@ -89,6 +92,7 @@ flowchart TB
     Z[20 Repository boundaries]
     Y[21 Foundation and recovery]
     W[22 Pilot package adapter]
+    J[23 Pilot RC1 repeat acceptance]
 
     O --> T --> A
     A --> E
@@ -100,7 +104,7 @@ flowchart TB
     C --> M
     R --> M
     M --> U --> P --> L --> B --> I --> V --> F --> X
-    X --> Q --> K --> Z --> Y --> W
+    X --> Q --> K --> Z --> Y --> W --> J
     Q --> R
     K --> A
 ```
