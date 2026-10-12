@@ -11,7 +11,12 @@ from src.ambit.network_connect_qualification import (
 from src.ambit.network_connect_qualification_capture import (
     NetworkConnectQualificationCaptureError,
     build_network_connect_qualification_stream,
+    build_network_connect_qualification_v02_stream,
 )
+from src.ambit.network_connect_qualification_v02 import (
+    encode_network_connect_qualification_record_v02,
+)
+from tests.ambit.test_network_connect_qualification_v02_records import record as v02_record
 from src.ambit.schemas.network_sensor_records import NetworkSensorStatus
 from tests.ambit.test_network_connect_qualification_records import record
 from tests.ambit.test_network_sensor_records import context
@@ -65,6 +70,18 @@ def test_finalizer_represents_a_complete_but_lossy_observation_as_failed() -> No
 
     assert stream[-1].status is NetworkSensorStatus.FAILED
     assert stream[-1].error_code == "collector-terminal-incomplete"
+
+
+def test_v02_finalizer_preserves_a_refused_connect_as_a_failed_event() -> None:
+    stream = build_network_connect_qualification_v02_stream(
+        replace(context(), target_cgroup_id=30, started_boot_ns=1),
+        encode_network_connect_qualification_record_v02(v02_record(result_errno=111)),
+        terminal(),
+    )
+
+    assert stream[2].outcome.value == "failed"
+    assert stream[2].errno == 111
+    assert stream[-1].status is NetworkSensorStatus.STOPPED
 
 
 @pytest.mark.parametrize(

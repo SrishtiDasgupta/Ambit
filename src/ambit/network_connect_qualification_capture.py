@@ -10,6 +10,11 @@ from .network_connect_qualification import (
     NetworkConnectQualificationValidationError,
     decode_network_connect_qualification_record,
 )
+from .network_connect_qualification_v02 import (
+    NETWORK_CONNECT_QUALIFICATION_RECORD_BYTES_V02,
+    NetworkConnectQualificationV02ValidationError,
+    decode_network_connect_qualification_record_v02,
+)
 from .schemas.network_sensor_records import (
     NetworkSensorContext,
     NetworkSensorHealth,
@@ -75,10 +80,13 @@ def _terminal(payload: bytes) -> dict[str, object]:
     return value
 
 
-def build_network_connect_qualification_stream(
+def _build_network_connect_qualification_stream(
     context: NetworkSensorContext,
     raw_payload: bytes,
     terminal_payload: bytes,
+    *,
+    record_bytes: int,
+    decoder: object,
 ) -> tuple[NetworkSensorRecord, ...]:
     """Convert immutable raw records plus terminal accounting into canonical JSONL records."""
 
@@ -86,15 +94,15 @@ def build_network_connect_qualification_stream(
         raise TypeError("context must be a NetworkSensorContext")
     if not isinstance(raw_payload, bytes) or not isinstance(terminal_payload, bytes):
         raise TypeError("collector artifacts must be bytes")
-    if len(raw_payload) % NETWORK_CONNECT_QUALIFICATION_RECORD_BYTES_V01:
+    if len(raw_payload) % record_bytes:
         raise NetworkConnectQualificationCaptureError("raw payload has a partial record")
     terminal = _terminal(terminal_payload)
     try:
         decoded = tuple(
-            decode_network_connect_qualification_record(
-                raw_payload[offset : offset + NETWORK_CONNECT_QUALIFICATION_RECORD_BYTES_V01]
+            decoder(  # type: ignore[operator]
+                raw_payload[offset : offset + record_bytes]
             )
-            for offset in range(0, len(raw_payload), NETWORK_CONNECT_QUALIFICATION_RECORD_BYTES_V01)
+            for offset in range(0, len(raw_payload), record_bytes)
         )
         events = tuple(
             record.to_network_socket_event(
@@ -103,7 +111,7 @@ def build_network_connect_qualification_stream(
             )
             for index, record in enumerate(decoded, 1)
         )
-    except NetworkConnectQualificationValidationError as exc:
+    except (NetworkConnectQualificationValidationError, NetworkConnectQualificationV02ValidationError) as exc:
         raise NetworkConnectQualificationCaptureError("raw ABI record is invalid") from exc
     entries = _integer(terminal["syscall_entries_observed"], "syscall_entries_observed")
     exits = _integer(terminal["syscall_exits_observed"], "syscall_exits_observed")
@@ -172,6 +180,34 @@ def build_network_connect_qualification_stream(
         raise NetworkConnectQualificationCaptureError(
             "terminal accounting cannot form a canonical stream"
         ) from exc
+
+
+def build_network_connect_qualification_stream(
+    context: NetworkSensorContext,
+    raw_payload: bytes,
+    terminal_payload: bytes,
+) -> tuple[NetworkSensorRecord, ...]:
+    """Finalize the immutable v0.1 successful-IPv4/TCP raw stream."""
+
+    return _build_network_connect_qualification_stream(
+        context, raw_payload, terminal_payload,
+        record_bytes=NETWORK_CONNECT_QUALIFICATION_RECORD_BYTES_V01,
+        decoder=decode_network_connect_qualification_record,
+    )
+
+
+def build_network_connect_qualification_v02_stream(
+    context: NetworkSensorContext,
+    raw_payload: bytes,
+    terminal_payload: bytes,
+) -> tuple[NetworkSensorRecord, ...]:
+    """Finalize the versioned general-connect raw stream without changing v0.1."""
+
+    return _build_network_connect_qualification_stream(
+        context, raw_payload, terminal_payload,
+        record_bytes=NETWORK_CONNECT_QUALIFICATION_RECORD_BYTES_V02,
+        decoder=decode_network_connect_qualification_record_v02,
+    )
 
 
 def build_network_connect_qualification_stream_from_files(
