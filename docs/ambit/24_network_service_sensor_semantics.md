@@ -219,24 +219,39 @@ If DNS cannot be observed reliably from the trusted host boundary, the channel m
 report that limitation and narrow its claims. Command strings, library presence, or
 packet timing may not be used as substitute proof.
 
-## 9. Qualification outline
+## 9. Frozen minimum qualification matrix
 
-The future frozen matrix must include positive, negative, scope, concurrency, loss,
-and lifecycle cells:
+The v0.1 qualification-plan schema now materializes 92 canonical private write-once
+cell files. Thirty regular profiles run three times each; loss and interruption are
+single explicit sentinels. This freezes minimum coverage before the general producer
+and executor exist, preventing a later implementation from selecting only its easy
+cases.
 
 ```text
-IPv4 TCP/UDP + IPv6 TCP/UDP
-pathname/abstract/unnamed Unix sockets
-successful + refused + unreachable + denied operations
-DNS success + no-answer + failure
-exact + descendant + outside cgroup
-thread/process concurrency + rapid close/reuse
-collector stop + workload interruption + deliberate ring pressure
+92 cells
+|
++-- 3 repeats x 30 regular profiles
+|   +-- IPv4/IPv6/Unix connect, bind, listen/accept, transfer, shutdown
+|   +-- success, refused, unreachable, and permission-denied outcomes
+|   +-- pathname, abstract, unnamed, and truncation behavior
+|   +-- exact, descendant, and outside-cgroup scope
+|   +-- concurrency, rapid churn, and descriptor reuse
+|   +-- isolated Apptainer network namespace
+|   `-- DNS success, no-answer, and failure from trusted DNS evidence
++-- 1 deliberate ring-loss sentinel
+`-- 1 interrupted-inflight sentinel
 ```
 
 Port reuse, file-descriptor reuse, PID reuse, and address repetition must not merge
 distinct operations. The exact tuple used for connection correlation will be frozen
 only after capability evidence shows which kernel identities are stable.
+
+Each cell fixes its evidence source, cgroup matching rule, namespace boundary,
+attempt count, ring capacity, and drain interval. DNS cells require `trusted-dns`;
+all socket cells require `kernel-socket`. Kernel socket activity is never promoted to
+a DNS observation. The matrix is an obligation list, not qualification evidence:
+result and campaign schemas, the executor, and independent semantic validator remain
+to be implemented.
 
 ## 10. Current implementation and next gate
 
@@ -250,12 +265,15 @@ Implemented in this increment:
 - a focused IPv4/TCP connect entry/exit join calibration with a frozen 120-byte ABI,
   static truth-producing workload, root runner, independent validator, reproducible
   build, and immutable one-node playbook;
+- a frozen 92-cell minimum behavioral qualification plan with canonical private
+  write-once serialization and fail-closed generation;
 - public schema exports; and
 - semantic, canonical-stream, probe-contract, source, and playbook tests.
 
 Not yet implemented:
 
-- a complete multi-operation eBPF or other trusted producer;
+- a complete multi-operation eBPF or other trusted producer and matrix executor;
+- per-cell result validation and campaign qualification;
 - collector lifecycle and immutable capture finalization;
 - platform qualification;
 - normalization, process binding, graph projection, or bundle admission.
@@ -272,9 +290,8 @@ The preservation manifest digest
 verified on White Lion and after local transfer.
 
 This result qualifies only the narrow successful IPv4/TCP connect formula. It does
-not qualify a production collector. The immediate next gate is a frozen behavioral
-matrix covering the remaining operations, address families, failed and denied
-outcomes, exact/descendant/outside scope, concurrency, pressure and loss,
-namespaces, and explicit DNS handling.
+not qualify a production collector. The matrix coverage boundary is now frozen; the
+immediate next gate is to implement its general workload/producer execution and
+independent per-cell validation without weakening or skipping any cell.
 
 [Back to documentation index](README.md)

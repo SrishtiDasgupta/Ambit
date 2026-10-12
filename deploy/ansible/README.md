@@ -479,6 +479,17 @@ The preservation manifest SHA-256
 `43a15299a9414ac501cad9836928bbe6f270e630ebc706e395a29a5f65682785`
 verified on White Lion and after local transfer.
 
+The next qualification input is generated from code rather than handwritten YAML:
+
+```bash
+python3 -m src.ambit.network_sensor_qualification_plan_cli \
+  /absolute/new/network-qualification-matrix
+```
+
+It creates 92 private, canonical, write-once cell files. This is the minimum frozen
+coverage boundary, not a passing campaign: no cell is qualified until a future
+executor and independent validator produce sealed results for it.
+
 ## No-reuse rule
 
 Every attempt needs a new run ID, nonce, run directory, staging directory, evidence
