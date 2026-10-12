@@ -263,8 +263,8 @@ attempt count, ring capacity, and drain interval. DNS cells require `trusted-dns
 all socket cells require `kernel-socket`. Kernel socket activity is never promoted to
 a DNS observation. The matrix is an obligation list, not qualification evidence:
 the executor and campaign seal remain to be implemented. The workload-truth and
-per-cell result schemas now exist, but their validator deliberately implements only
-the first bounded semantic subset described below.
+per-cell result schemas now exist, and every profile has a data-expressible semantic
+rule. Topology claims still require executor evidence as described below.
 
 ## 10. Current implementation and next gate
 
@@ -282,9 +282,10 @@ Implemented in this increment:
   write-once serialization and fail-closed generation;
 - canonical workload-truth and per-cell result records with private write-once
   result storage;
-- exact independent validation for the calibrated successful IPv4/TCP connect path,
-  all three DNS outcome profiles, outside-scope, deliberate loss, and
-  interrupted-inflight behavior;
+- exact independent sensor-to-truth comparison plus explicit profile validation for
+  operation sets, endpoint protocols/address types, outcomes, cgroup identity,
+  descriptor/socket-cookie behavior, transfer counts, truncation, DNS answer shape,
+  deliberate loss, and interrupted-inflight behavior;
 - a v0.2 raw identity/accounting correction adding network namespace, descriptor,
   socket cookie, and entry/exit/pending counters before general producer evidence;
 - public schema exports; and
@@ -293,7 +294,7 @@ Implemented in this increment:
 Not yet implemented:
 
 - a complete multi-operation eBPF or other trusted producer and matrix executor;
-- semantic mappings for every remaining per-cell profile and campaign qualification;
+- the matrix executor, topology evidence, and campaign qualification;
 - collector lifecycle and immutable capture finalization;
 - platform qualification;
 - normalization, process binding, graph projection, or bundle admission.
@@ -312,7 +313,7 @@ verified on White Lion and after local transfer.
 This result qualifies only the narrow successful IPv4/TCP connect formula. It does
 not qualify a production collector. The matrix coverage boundary is now frozen; the
 immediate next gate is to implement its general workload/producer execution and
-the remaining per-cell mappings without weakening or skipping any cell.
+topology evidence without weakening or skipping any cell.
 
 The current evidence flow is intentionally two-sided:
 
@@ -334,10 +335,22 @@ canonical workload truth              canonical raw stream
                          (including unmapped profile)
 ```
 
-The validator does not treat a clean terminal health record as sufficient. For the
-implemented socket and DNS paths, the independent truth and sensor observations must
-agree exactly on their semantic identity fields. Profiles not yet mapped return
-`profile-semantics-unimplemented`; they are not silently accepted by the generic
-tuple comparison.
+The validator does not treat a clean terminal health record as sufficient. The
+independent truth and sensor observations must agree exactly on their semantic
+identity fields, and the truth must independently satisfy the selected profile. For
+example, the descriptor-reuse profile requires distinct socket cookies sharing at
+least one descriptor, while the no-answer DNS profile requires successful resolver
+outcomes with empty answer sets.
+
+Two claims require more than the event/truth tuples alone:
+
+- `descendant-scope` needs sealed evidence that the non-target cgroup is actually a
+  descendant of the configured target; and
+- `apptainer-network-namespace` needs sealed host and contained namespace identities
+  proving separation.
+
+The local validator checks the identities it can see, but the future executor must
+provide and bind those topology facts. Until then these profiles are implemented
+contracts, not qualified behaviors.
 
 [Back to documentation index](README.md)

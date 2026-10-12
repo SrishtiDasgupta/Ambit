@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+import errno
 
 from .schemas.network_sensor_qualification import (
     NetworkQualificationCell,
@@ -14,12 +15,17 @@ from .schemas.network_sensor_qualification import (
     NetworkQualificationWorkloadResult,
 )
 from .schemas.network_sensor_records import (
+    NetworkAddressFamily,
+    NetworkOperation,
+    NetworkOperationOutcome,
     NetworkSensorContext,
     NetworkSensorHealth,
     NetworkNameResolutionEvent,
     NetworkSensorRecord,
     NetworkSensorStatus,
     NetworkSocketEvent,
+    NetworkTransport,
+    NetworkUnixAddressType,
 )
 from .storage.jsonl_network_sensor_records import (
     NetworkSensorStreamValidationError,
@@ -91,6 +97,316 @@ def _dns_event_key(value: NetworkNameResolutionEvent) -> tuple[object, ...]:
     )
 
 
+_CONNECT_PROFILES = {
+    NetworkQualificationProfile.CONNECT_IPV4_TCP_SUCCESS,
+    NetworkQualificationProfile.CONNECT_IPV4_TCP_REFUSED,
+    NetworkQualificationProfile.CONNECT_IPV4_TCP_UNREACHABLE,
+    NetworkQualificationProfile.CONNECT_IPV6_TCP_SUCCESS,
+    NetworkQualificationProfile.CONNECT_IPV6_TCP_REFUSED,
+    NetworkQualificationProfile.CONNECT_UNIX_PATHNAME_STREAM_SUCCESS,
+    NetworkQualificationProfile.CONNECT_UNIX_ABSTRACT_STREAM_SUCCESS,
+    NetworkQualificationProfile.DESCENDANT_SCOPE,
+    NetworkQualificationProfile.OUTSIDE_SCOPE,
+    NetworkQualificationProfile.CONCURRENT_SOCKETS,
+    NetworkQualificationProfile.RAPID_SOCKET_CHURN,
+    NetworkQualificationProfile.FD_REUSE,
+    NetworkQualificationProfile.APPTAINER_NETWORK_NAMESPACE,
+    NetworkQualificationProfile.LOSS_SENTINEL,
+}
+
+_BIND_PROFILES = {
+    NetworkQualificationProfile.BIND_IPV4_TCP_SUCCESS,
+    NetworkQualificationProfile.BIND_IPV6_TCP_SUCCESS,
+    NetworkQualificationProfile.BIND_UNIX_PATHNAME_SUCCESS,
+}
+
+_LISTEN_ACCEPT_PROFILES = {
+    NetworkQualificationProfile.LISTEN_ACCEPT_IPV4_TCP_SUCCESS,
+    NetworkQualificationProfile.LISTEN_ACCEPT_IPV6_TCP_SUCCESS,
+    NetworkQualificationProfile.LISTEN_ACCEPT_UNIX_PATHNAME_SUCCESS,
+}
+
+_TRANSFER_PROFILES = {
+    NetworkQualificationProfile.TRANSFER_IPV4_UDP,
+    NetworkQualificationProfile.TRANSFER_IPV6_UDP,
+    NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_PATHNAME,
+    NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_ABSTRACT,
+    NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_UNNAMED,
+}
+
+_DNS_PROFILES = {
+    NetworkQualificationProfile.DNS_SUCCESS,
+    NetworkQualificationProfile.DNS_NO_ANSWER,
+    NetworkQualificationProfile.DNS_FAILURE,
+}
+
+_SOCKET_PROFILES = (
+    _CONNECT_PROFILES
+    | _BIND_PROFILES
+    | _LISTEN_ACCEPT_PROFILES
+    | _TRANSFER_PROFILES
+    | {
+        NetworkQualificationProfile.SHUTDOWN_IPV4_TCP,
+        NetworkQualificationProfile.PERMISSION_DENIED,
+        NetworkQualificationProfile.UNIX_ADDRESS_TRUNCATION,
+    }
+)
+
+
+def _expected_protocol(
+    profile: NetworkQualificationProfile,
+) -> tuple[
+    NetworkAddressFamily,
+    NetworkTransport,
+    NetworkUnixAddressType | None,
+] | None:
+    if profile in {
+        NetworkQualificationProfile.CONNECT_IPV6_TCP_SUCCESS,
+        NetworkQualificationProfile.CONNECT_IPV6_TCP_REFUSED,
+        NetworkQualificationProfile.BIND_IPV6_TCP_SUCCESS,
+        NetworkQualificationProfile.LISTEN_ACCEPT_IPV6_TCP_SUCCESS,
+    }:
+        return NetworkAddressFamily.IPV6, NetworkTransport.TCP, None
+    if profile is NetworkQualificationProfile.TRANSFER_IPV6_UDP:
+        return NetworkAddressFamily.IPV6, NetworkTransport.UDP, None
+    unix_stream = {
+        NetworkQualificationProfile.CONNECT_UNIX_PATHNAME_STREAM_SUCCESS:
+            NetworkUnixAddressType.PATHNAME,
+        NetworkQualificationProfile.CONNECT_UNIX_ABSTRACT_STREAM_SUCCESS:
+            NetworkUnixAddressType.ABSTRACT,
+        NetworkQualificationProfile.BIND_UNIX_PATHNAME_SUCCESS:
+            NetworkUnixAddressType.PATHNAME,
+        NetworkQualificationProfile.LISTEN_ACCEPT_UNIX_PATHNAME_SUCCESS:
+            NetworkUnixAddressType.PATHNAME,
+        NetworkQualificationProfile.UNIX_ADDRESS_TRUNCATION:
+            NetworkUnixAddressType.PATHNAME,
+    }
+    if profile in unix_stream:
+        return (
+            NetworkAddressFamily.UNIX,
+            NetworkTransport.UNIX_STREAM,
+            unix_stream[profile],
+        )
+    unix_datagram = {
+        NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_PATHNAME:
+            NetworkUnixAddressType.PATHNAME,
+        NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_ABSTRACT:
+            NetworkUnixAddressType.ABSTRACT,
+        NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_UNNAMED:
+            NetworkUnixAddressType.UNNAMED,
+    }
+    if profile in unix_datagram:
+        return (
+            NetworkAddressFamily.UNIX,
+            NetworkTransport.UNIX_DATAGRAM,
+            unix_datagram[profile],
+        )
+    if profile in _TRANSFER_PROFILES:
+        return NetworkAddressFamily.IPV4, NetworkTransport.UDP, None
+    if profile in _CONNECT_PROFILES | _BIND_PROFILES | _LISTEN_ACCEPT_PROFILES | {
+        NetworkQualificationProfile.SHUTDOWN_IPV4_TCP,
+        NetworkQualificationProfile.PERMISSION_DENIED,
+    }:
+        return NetworkAddressFamily.IPV4, NetworkTransport.TCP, None
+    return None
+
+
+def _profile_operations(
+    cell: NetworkQualificationCell,
+    truth: tuple[NetworkQualificationSocketTruth, ...],
+    failures: set[str],
+) -> None:
+    counts = Counter(item.operation for item in truth)
+    if cell.profile in _CONNECT_PROFILES | {
+        NetworkQualificationProfile.PERMISSION_DENIED,
+        NetworkQualificationProfile.UNIX_ADDRESS_TRUNCATION,
+    }:
+        expected = Counter({NetworkOperation.CONNECT: cell.expected_attempts})
+    elif cell.profile in _BIND_PROFILES:
+        expected = Counter({NetworkOperation.BIND: cell.expected_attempts})
+    elif cell.profile in _LISTEN_ACCEPT_PROFILES:
+        expected = Counter(
+            {
+                NetworkOperation.BIND: 1,
+                NetworkOperation.LISTEN: 1,
+                NetworkOperation.ACCEPT: 1,
+            }
+        )
+    elif cell.profile in _TRANSFER_PROFILES:
+        expected = Counter(
+            {
+                NetworkOperation.BIND: 1,
+                NetworkOperation.SEND: 1,
+                NetworkOperation.RECEIVE: 1,
+            }
+        )
+    elif cell.profile is NetworkQualificationProfile.SHUTDOWN_IPV4_TCP:
+        expected = Counter(
+            {NetworkOperation.CONNECT: 1, NetworkOperation.SHUTDOWN: 1}
+        )
+    else:
+        return
+    if counts != expected:
+        failures.add("profile-operation-mismatch")
+
+
+def _profile_endpoints(
+    profile: NetworkQualificationProfile,
+    truth: tuple[NetworkQualificationSocketTruth, ...],
+    failures: set[str],
+) -> None:
+    expected = _expected_protocol(profile)
+    if expected is None:
+        return
+    family, transport, unix_type = expected
+    endpoints = tuple(
+        endpoint
+        for item in truth
+        for endpoint in (item.local_endpoint, item.remote_endpoint)
+        if endpoint is not None
+    )
+    if not endpoints or any(
+        endpoint.family is not family or endpoint.transport is not transport
+        for endpoint in endpoints
+    ):
+        failures.add("profile-endpoint-mismatch")
+        return
+    if unix_type is not None:
+        allowed_types = {unix_type, NetworkUnixAddressType.UNNAMED}
+        if not any(endpoint.unix_address_type is unix_type for endpoint in endpoints) or any(
+            endpoint.unix_address_type not in allowed_types for endpoint in endpoints
+        ):
+            failures.add("profile-endpoint-mismatch")
+
+
+def _profile_outcomes(
+    profile: NetworkQualificationProfile,
+    truth: tuple[NetworkQualificationSocketTruth, ...],
+    failures: set[str],
+) -> None:
+    if profile is NetworkQualificationProfile.PERMISSION_DENIED:
+        if any(
+            item.outcome is not NetworkOperationOutcome.DENIED
+            or item.result_code not in {errno.EPERM, errno.EACCES}
+            for item in truth
+        ):
+            failures.add("profile-outcome-mismatch")
+        return
+    if profile in {
+        NetworkQualificationProfile.CONNECT_IPV4_TCP_REFUSED,
+        NetworkQualificationProfile.CONNECT_IPV6_TCP_REFUSED,
+    }:
+        if any(
+            item.outcome is not NetworkOperationOutcome.FAILED
+            or item.result_code != errno.ECONNREFUSED
+            for item in truth
+        ):
+            failures.add("profile-outcome-mismatch")
+        return
+    if profile is NetworkQualificationProfile.CONNECT_IPV4_TCP_UNREACHABLE:
+        if any(
+            item.outcome is not NetworkOperationOutcome.FAILED
+            or item.result_code not in {errno.ENETUNREACH, errno.EHOSTUNREACH}
+            for item in truth
+        ):
+            failures.add("profile-outcome-mismatch")
+        return
+    if any(item.outcome is not NetworkOperationOutcome.SUCCEEDED for item in truth):
+        failures.add("profile-outcome-mismatch")
+
+
+def _profile_identity_and_scope(
+    cell: NetworkQualificationCell,
+    context: NetworkSensorContext,
+    truth: tuple[NetworkQualificationSocketTruth, ...],
+    failures: set[str],
+) -> None:
+    cgroups = {item.cgroup_id for item in truth}
+    if cell.profile in {
+        NetworkQualificationProfile.DESCENDANT_SCOPE,
+        NetworkQualificationProfile.OUTSIDE_SCOPE,
+    }:
+        if context.target_cgroup_id in cgroups:
+            failures.add("profile-scope-mismatch")
+    elif cgroups != {context.target_cgroup_id}:
+        failures.add("profile-scope-mismatch")
+
+    cookies = [item.socket_cookie for item in truth]
+    descriptors = [item.socket_fd for item in truth]
+    if cell.profile in {
+        NetworkQualificationProfile.CONCURRENT_SOCKETS,
+        NetworkQualificationProfile.RAPID_SOCKET_CHURN,
+        NetworkQualificationProfile.FD_REUSE,
+    } and len(set(cookies)) != cell.expected_attempts:
+        failures.add("profile-socket-identity-mismatch")
+    if cell.profile is NetworkQualificationProfile.CONCURRENT_SOCKETS and len(
+        set(descriptors)
+    ) != cell.expected_attempts:
+        failures.add("profile-socket-identity-mismatch")
+    if cell.profile is NetworkQualificationProfile.FD_REUSE and len(
+        set(descriptors)
+    ) >= len(descriptors):
+        failures.add("profile-socket-identity-mismatch")
+    if len({item.network_namespace_inode for item in truth}) != 1:
+        failures.add("profile-network-namespace-mismatch")
+
+
+def _validate_socket_profile(
+    cell: NetworkQualificationCell,
+    context: NetworkSensorContext,
+    workload: NetworkQualificationWorkloadResult,
+) -> set[str]:
+    failures: set[str] = set()
+    if cell.profile not in _SOCKET_PROFILES:
+        failures.add("profile-semantics-unimplemented")
+        return failures
+    truth = workload.socket_truth
+    _profile_operations(cell, truth, failures)
+    _profile_endpoints(cell.profile, truth, failures)
+    _profile_outcomes(cell.profile, truth, failures)
+    _profile_identity_and_scope(cell, context, truth, failures)
+    if cell.profile in _TRANSFER_PROFILES and any(
+        item.operation in {NetworkOperation.SEND, NetworkOperation.RECEIVE}
+        and (item.bytes_transferred is None or item.bytes_transferred < 1)
+        for item in truth
+    ):
+        failures.add("profile-transfer-mismatch")
+    if cell.profile is NetworkQualificationProfile.UNIX_ADDRESS_TRUNCATION:
+        if not any(
+            endpoint is not None and endpoint.truncated
+            for item in truth
+            for endpoint in (item.local_endpoint, item.remote_endpoint)
+        ):
+            failures.add("profile-truncation-mismatch")
+    return failures
+
+
+def _validate_dns_profile(
+    cell: NetworkQualificationCell,
+    context: NetworkSensorContext,
+    workload: NetworkQualificationWorkloadResult,
+) -> set[str]:
+    failures: set[str] = set()
+    truth = workload.dns_truth
+    if {item.cgroup_id for item in truth} != {context.target_cgroup_id}:
+        failures.add("profile-scope-mismatch")
+    if len({item.network_namespace_inode for item in truth}) != 1:
+        failures.add("profile-network-namespace-mismatch")
+    if cell.profile is NetworkQualificationProfile.DNS_FAILURE:
+        if any(
+            item.outcome is not NetworkOperationOutcome.FAILED or item.answers
+            for item in truth
+        ):
+            failures.add("profile-dns-outcome-mismatch")
+    else:
+        if any(item.outcome is not NetworkOperationOutcome.SUCCEEDED for item in truth):
+            failures.add("profile-dns-outcome-mismatch")
+        answers_expected = cell.profile is NetworkQualificationProfile.DNS_SUCCESS
+        if any(bool(item.answers) is not answers_expected for item in truth):
+            failures.add("profile-dns-answer-mismatch")
+    return failures
+
+
 def validate_network_qualification_cell(
     cell: NetworkQualificationCell,
     records: tuple[NetworkSensorRecord, ...],
@@ -133,7 +449,10 @@ def validate_network_qualification_cell(
     if cell.profile is NetworkQualificationProfile.INTERRUPTED_INFLIGHT:
         if workload is not None:
             failures.add("interrupted-workload-unexpectedly-completed")
-        if terminal.status is not NetworkSensorStatus.FAILED or terminal.pending_socket_operations < 1:
+        if (
+            terminal.status is not NetworkSensorStatus.FAILED
+            or terminal.pending_socket_operations < 1
+        ):
             failures.add("inflight-interruption-not-observed")
     elif workload is None:
         failures.add("workload-result-missing")
@@ -144,6 +463,10 @@ def validate_network_qualification_cell(
             failures.add("workload-attempt-count-mismatch")
         if workload.completed != workload.attempts or workload.mismatched:
             failures.add("workload-incomplete")
+        if cell.profile in _DNS_PROFILES:
+            failures.update(_validate_dns_profile(cell, context, workload))
+        else:
+            failures.update(_validate_socket_profile(cell, context, workload))
 
         if cell.profile is NetworkQualificationProfile.LOSS_SENTINEL:
             if terminal.status is not NetworkSensorStatus.FAILED:
@@ -157,11 +480,7 @@ def validate_network_qualification_cell(
                 failures.add("terminal-health-not-clean")
             if sensor_events:
                 failures.add("outside-scope-event-observed")
-        elif cell.profile in {
-            NetworkQualificationProfile.DNS_SUCCESS,
-            NetworkQualificationProfile.DNS_NO_ANSWER,
-            NetworkQualificationProfile.DNS_FAILURE,
-        }:
+        elif cell.profile in _DNS_PROFILES:
             if terminal.status is not NetworkSensorStatus.STOPPED:
                 failures.add("terminal-health-not-clean")
             if socket_events:
@@ -173,10 +492,6 @@ def validate_network_qualification_cell(
         else:
             if terminal.status is not NetworkSensorStatus.STOPPED:
                 failures.add("terminal-health-not-clean")
-            if cell.profile not in {
-                NetworkQualificationProfile.CONNECT_IPV4_TCP_SUCCESS,
-            }:
-                failures.add("profile-semantics-unimplemented")
             if dns_events:
                 failures.add("unexpected-record-type")
             if Counter(map(_event_key, socket_events)) != Counter(

@@ -93,10 +93,11 @@ Implemented and tested:
   behavioral matrix now freezes the remaining operation, family, failure, scope,
   concurrency, namespace, DNS, loss, and interruption obligations; canonical
   workload-truth and result records plus an independent fail-closed validator now
-  cover the calibrated IPv4/TCP connect path, DNS truth matching, outside-scope,
-  deliberate loss, and interrupted-inflight semantics; all other profile mappings
-  remain explicitly unimplemented, so this does not yet qualify a complete
-  production network producer or any unexecuted cell;
+  enforce the operation set, protocol/address family, outcome, scope, socket identity,
+  transfer, truncation, DNS, deliberate-loss, and interrupted-inflight semantics of
+  every profile; the executor must still produce topology evidence for descendant and
+  isolated-namespace claims, so this does not yet qualify a complete production
+  network producer or any unexecuted cell;
 - a filesystem-sensor v0.1 semantic boundary with byte-safe paths, explicit path
   resolution, namespace-scoped kernel object identity, 14 operation kinds, exact
   multi-object roles, attempt outcomes, content-transfer counts, complete loss
