@@ -185,11 +185,21 @@ stage not attempted.
 
 The reproducible Linux build and one-node trusted-launcher playbook seal the raw
 result, stderr, independent validation, build provenance, run provenance, and a
-checksum manifest without replacing prior evidence. The complete portable suite
-passes with 1,804 tests and 39 expected platform skips. This checkpoint is not a
-White Lion or producer qualification claim. The immediate gate is one fresh probe
-run on a named compute node. Its supported candidates then feed a separate
-behavioral endpoint/correlation calibration. DNS remains explicitly
+checksum manifest without replacing prior evidence. Run
+`network-capability-probe-20261012-001` then passed on `white-lion-node3`: all 28
+candidates loaded and attached, and preservation archive manifest
+`6d55424dc4f4316950214c1bf5b4a131aff3d38c3cc6623b9134ef3b8282ffcc`
+verified both remotely and locally.
+
+The first behavioral increment is now implemented locally. It joins
+`sys_enter_connect` to `sys_exit_connect` for exactly one cgroup and TGID, preserves
+the user sockaddr and syscall outcome in a frozen 120-byte binary record, and checks
+it against a separate static workload's canonical PID/address/port result. Its root
+runner enforces exactly one loss-free record; an independent Python validator,
+strict Linux build, transient-cgroup playbook, immutable evidence publication, and
+adversarial tests are included. The complete portable suite passes with 1,814 tests
+and 40 expected platform skips. The next gate is the White Lion build and one-node
+execution of this narrow successful IPv4/TCP formula. DNS remains explicitly
 `not-tested-by-kernel-hook-probe` and cannot be inferred from socket events.
 
 ## Latest identity-pilot checkpoint
@@ -453,7 +463,7 @@ and remaining recovery cells still precede `ExperimentEpoch`. See
 | Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Runtime channel adapters and complete lifecycle remain |
 | Filesystem sensor and graph-v0.2 chain | RC1-integrated for the pilot spine | Collector/lifecycle, deterministic normalizer, conservative task/process binding, source-bound resource/assertion projection, structural composition, and repeat replay | Three RC1 runs: 1,315/1,328/1,321 loss-free events; identical structural classification | Complete remaining recovery and generic-package gates before experiments |
 | Pilot-spine RC1 repeat acceptance | Qualified | Exact preservation coverage, safe archive verification, digest-chain checks, frozen bindings, two replays per run, and invariant structural signature | Runs `rc1-001`–`003`, jobs 14146–14148; report SHA-256 `a4dfe29c…` | Scope is explicitly not experiment-eligible; build missing channels next |
-| Network/service sensor | Raw v0.1 semantics, JSONL, and capability-probe implementation | Schema, strict codec, stream lifecycle, adversarial tests, isolated 28-candidate Linux/eBPF probe, reproducible build, and one-node evidence playbook | No | Execute probe on White Lion, then calibrate endpoint/correlation behavior; no producer or coverage claim yet |
+| Network/service sensor | Production-candidate foundation | Raw semantics/JSONL; 28/28 White Lion capability candidates; focused connect-calibration implementation and tests | Hook/helper availability only | Build and run the IPv4/TCP connect formula, then expand the full behavioral matrix; no complete producer or coverage claim yet |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
 | Workflow-state reconstruction | Golden semantics only | No | No | After real vertical trace |
@@ -476,6 +486,7 @@ and remaining recovery cells still precede `ExperimentEpoch`. See
 | Canonical sensor health | [`sensor_health_records.py`](../../src/ambit/schemas/sensor_health_records.py) | `test_sensor_health_records.py` |
 | Common sensor bundle | [`sensor_bundle.py`](../../src/ambit/schemas/sensor_bundle.py), [`json_sensor_bundle.py`](../../src/ambit/storage/json_sensor_bundle.py) | `test_sensor_bundle.py`, `test_json_sensor_bundle.py` |
 | Network-service raw semantics, storage, and capability probe | [`network_sensor_records.py`](../../src/ambit/schemas/network_sensor_records.py), [`jsonl_network_sensor_records.py`](../../src/ambit/storage/jsonl_network_sensor_records.py), [`network_capability_probe.py`](../../src/ambit/network_capability_probe.py), [`network_capability_probe_v01.bpf.c`](../../src/ambit/sensors/network/network_capability_probe_v01.bpf.c), [`network_capability_probe_v01.c`](../../src/ambit/sensors/network/network_capability_probe_v01.c) | `test_network_sensor_records.py`, `test_jsonl_network_sensor_records.py`, `test_network_capability_probe_records.py`, `test_network_capability_probe_cli.py`, `test_network_sensor_capability_probe.py`, `test_network_capability_probe_ansible.py` |
+| Network successful IPv4/TCP connect calibration | [`network_connect_calibration.py`](../../src/ambit/network_connect_calibration.py), [`network_connect_calibration_v01.bpf.c`](../../src/ambit/sensors/network/network_connect_calibration_v01.bpf.c), [`network_connect_calibration_v01.c`](../../src/ambit/sensors/network/network_connect_calibration_v01.c), [`network_connect_workload_v01.c`](../../src/ambit/sensors/network/network_connect_workload_v01.c) | `test_network_connect_calibration_records.py`, `test_network_connect_calibration_cli.py`, `test_network_connect_calibration_sources.py`, `test_network_connect_calibration_ansible.py` |
 | Filesystem sensor semantics, capability probe, and production candidate | [`filesystem_sensor_records.py`](../../src/ambit/schemas/filesystem_sensor_records.py), [`jsonl_filesystem_sensor_records.py`](../../src/ambit/storage/jsonl_filesystem_sensor_records.py), [`filesystem_sensor_abi.py`](../../src/ambit/filesystem_sensor_abi.py), [`filesystem_sensor_capture.py`](../../src/ambit/filesystem_sensor_capture.py), [`filesystem_open_v01.bpf.c`](../../src/ambit/sensors/filesystem/filesystem_open_v01.bpf.c), [`filesystem_runtime_v01.c`](../../src/ambit/sensors/filesystem/filesystem_runtime_v01.c), [`filesystem_collector_v01.c`](../../src/ambit/sensors/filesystem/filesystem_collector_v01.c) | `test_filesystem_sensor_records.py`, `test_jsonl_filesystem_sensor_records.py`, `test_filesystem_sensor_abi.py`, `test_filesystem_sensor_capture.py`, `test_filesystem_sensor_bpf_source.py`, `test_filesystem_sensor_production_sources.py`, capability-probe tests |
 | Filesystem canonical open normalization | [`filesystem_operation_records.py`](../../src/ambit/schemas/filesystem_operation_records.py), [`filesystem_operation_normalizer.py`](../../src/ambit/filesystem_operation_normalizer.py), [`jsonl_filesystem_operations.py`](../../src/ambit/storage/jsonl_filesystem_operations.py), [`filesystem_operation_normalization_run.py`](../../src/ambit/filesystem_operation_normalization_run.py) | `test_filesystem_operation_normalizer.py`, `test_filesystem_operation_normalization_run.py` |
 | Filesystem/process binding | [`filesystem_process_bindings.py`](../../src/ambit/schemas/filesystem_process_bindings.py), [`filesystem_process_binding.py`](../../src/ambit/filesystem_process_binding.py), [`json_filesystem_process_bindings.py`](../../src/ambit/storage/json_filesystem_process_bindings.py), [`filesystem_process_binding_run.py`](../../src/ambit/filesystem_process_binding_run.py) | `test_filesystem_process_binding.py`, `test_filesystem_process_binding_run.py` |

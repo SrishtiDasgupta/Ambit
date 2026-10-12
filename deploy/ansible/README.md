@@ -438,6 +438,36 @@ The output is capability evidence only. `supported` means the exact candidate lo
 and attached (with the frozen minimal sockaddr read where applicable); it does not
 qualify endpoint values, syscall correlation, loss behavior, namespaces, or DNS.
 
+## Network successful-connect calibration
+
+`network_connect_calibration_v01.yml` is the first behavioral network cell. It runs
+one static IPv4/TCP client against a private loopback server inside one transient
+cgroup. The eBPF formula joins connect entry and exit for exactly that TGID. An
+independent validator compares the binary observation with the workload-published
+PID, address, and ephemeral port.
+
+Required extra variables are:
+
+```yaml
+ambit_net_connect_run_id: network-connect-calibration-YYYYMMDD-NNN
+ambit_net_connect_repository_root: /absolute/path/to/Ambit
+ambit_net_connect_runner: /absolute/path/to/network-connect-calibration-v01
+ambit_net_connect_runner_sha256: 64_lowercase_hex
+ambit_net_connect_bpf_object: /absolute/path/to/network_connect_calibration_v01.bpf.o
+ambit_net_connect_bpf_object_sha256: 64_lowercase_hex
+ambit_net_connect_workload: /absolute/path/to/network-connect-workload-v01
+ambit_net_connect_workload_sha256: 64_lowercase_hex
+ambit_net_connect_build_provenance: /absolute/path/to/build-provenance.txt
+ambit_net_connect_build_provenance_sha256: 64_lowercase_hex
+ambit_net_connect_evidence_root: /absolute/new/private/evidence/directory
+ambit_net_connect_evidence_owner: user_srishti
+```
+
+Run it on one named node through the validated wrapper. A pass establishes only the
+successful IPv4/TCP connect entry/exit formula. It does not qualify other operations,
+IPv6, Unix sockets, failure outcomes, descendant scope, concurrency, pressure,
+Apptainer namespaces, or DNS.
+
 ## No-reuse rule
 
 Every attempt needs a new run ID, nonce, run directory, staging directory, evidence

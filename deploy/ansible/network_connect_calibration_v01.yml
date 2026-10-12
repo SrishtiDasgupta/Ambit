@@ -1,0 +1,230 @@
+---
+- name: Run and preserve one AMBIT IPv4 TCP connect calibration
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+
+  vars:
+    ambit_net_connect_partial_root: "{{ ambit_net_connect_evidence_root }}.partial"
+    ambit_net_connect_binary: "{{ ambit_net_connect_partial_root }}/connect-record.bin"
+    ambit_net_connect_workload_result: >-
+      {{ ambit_net_connect_partial_root }}/workload-result.json
+
+  tasks:
+    - name: Validate the complete calibration input boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_net_connect_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_net_connect_repository_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_net_connect_runner is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_net_connect_bpf_object is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_net_connect_workload is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_net_connect_build_provenance is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_net_connect_evidence_root is match('^/[A-Za-z0-9_./:-]+$')
+          - "'..' not in ambit_net_connect_repository_root.split('/')"
+          - "'..' not in ambit_net_connect_runner.split('/')"
+          - "'..' not in ambit_net_connect_bpf_object.split('/')"
+          - "'..' not in ambit_net_connect_workload.split('/')"
+          - "'..' not in ambit_net_connect_build_provenance.split('/')"
+          - "'..' not in ambit_net_connect_evidence_root.split('/')"
+          - ambit_net_connect_runner_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_net_connect_bpf_object_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_net_connect_workload_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_net_connect_build_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_net_connect_evidence_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+        fail_msg: Refusing an ambiguous network-connect calibration request
+
+    - name: Inspect final and partial evidence paths
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_net_connect_evidence_root }}"
+        - "{{ ambit_net_connect_partial_root }}"
+      register: ambit_net_connect_existing
+
+    - name: Refuse to replace existing evidence
+      ansible.builtin.assert:
+        that:
+          - not item.stat.exists
+        fail_msg: A final or partial calibration path already exists
+      loop: "{{ ambit_net_connect_existing.results }}"
+
+    - name: Verify every frozen executable input
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_net_connect_runner }}"
+          digest: "{{ ambit_net_connect_runner_sha256 }}"
+        - path: "{{ ambit_net_connect_bpf_object }}"
+          digest: "{{ ambit_net_connect_bpf_object_sha256 }}"
+        - path: "{{ ambit_net_connect_workload }}"
+          digest: "{{ ambit_net_connect_workload_sha256 }}"
+        - path: "{{ ambit_net_connect_build_provenance }}"
+          digest: "{{ ambit_net_connect_build_provenance_sha256 }}"
+      register: ambit_net_connect_inputs
+
+    - name: Require exact regular input artifacts
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.digest
+        fail_msg: A network-connect calibration input digest does not match
+      loop: "{{ ambit_net_connect_inputs.results }}"
+
+    - name: Create protected partial evidence
+      ansible.builtin.file:
+        path: "{{ ambit_net_connect_partial_root }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Run the exact formula inside a unique transient cgroup
+      ansible.builtin.shell:
+        cmd: >-
+          set -eu;
+          umask 077;
+          /usr/bin/systemd-run --quiet --scope --collect
+          --unit={{ ('ambit-' + ambit_net_connect_run_id) | quote }}
+          {{ ambit_net_connect_runner | quote }}
+          {{ ambit_net_connect_bpf_object | quote }}
+          {{ ambit_net_connect_workload | quote }}
+          {{ (ambit_net_connect_workload_result + '.partial') | quote }}
+          {{ (ambit_net_connect_binary + '.partial') | quote }}
+          > {{ (ambit_net_connect_partial_root + '/runner.stdout.partial') | quote }}
+          2> {{ (ambit_net_connect_partial_root + '/runner.stderr.partial') | quote }};
+          mv {{ (ambit_net_connect_workload_result + '.partial') | quote }}
+          {{ ambit_net_connect_workload_result | quote }};
+          mv {{ (ambit_net_connect_binary + '.partial') | quote }}
+          {{ ambit_net_connect_binary | quote }};
+          mv {{ (ambit_net_connect_partial_root + '/runner.stdout.partial') | quote }}
+          {{ (ambit_net_connect_partial_root + '/runner.stdout') | quote }};
+          mv {{ (ambit_net_connect_partial_root + '/runner.stderr.partial') | quote }}
+          {{ (ambit_net_connect_partial_root + '/runner.stderr') | quote }}
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Independently validate the joined binary record
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -m
+          - src.ambit.network_connect_calibration_cli
+          - "{{ ambit_net_connect_binary }}"
+          - "{{ ambit_net_connect_workload_result }}"
+        chdir: "{{ ambit_net_connect_repository_root }}"
+        strip_empty_ends: false
+      register: ambit_net_connect_validation
+      changed_when: false
+
+    - name: Preserve independent validation
+      ansible.builtin.copy:
+        content: "{{ ambit_net_connect_validation.stdout }}"
+        dest: "{{ ambit_net_connect_partial_root }}/validation.json"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+
+    - name: Preserve exact build provenance
+      ansible.builtin.copy:
+        src: "{{ ambit_net_connect_build_provenance }}"
+        dest: "{{ ambit_net_connect_partial_root }}/build-provenance.txt"
+        remote_src: true
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+
+    - name: Read kernel release
+      ansible.builtin.command:
+        argv: [/usr/bin/uname, -r]
+      register: ambit_net_connect_kernel
+      changed_when: false
+
+    - name: Read boot identifier
+      ansible.builtin.command:
+        argv: [/usr/bin/cat, /proc/sys/kernel/random/boot_id]
+      register: ambit_net_connect_boot
+      changed_when: false
+
+    - name: Preserve run provenance
+      ansible.builtin.copy:
+        content: |
+          schema=ambit.network-connect-calibration-run/v0.1
+          run_id={{ ambit_net_connect_run_id }}
+          node={{ inventory_hostname }}
+          kernel_release={{ ambit_net_connect_kernel.stdout }}
+          boot_id={{ ambit_net_connect_boot.stdout }}
+          cgroup_mechanism=systemd-transient-scope
+          formula=trace-enter-connect-plus-trace-exit-connect
+          family=ipv4
+          transport=tcp
+          expected_completed_connect_records=1
+          runner_sha256={{ ambit_net_connect_runner_sha256 }}
+          bpf_object_sha256={{ ambit_net_connect_bpf_object_sha256 }}
+          workload_sha256={{ ambit_net_connect_workload_sha256 }}
+          build_provenance_sha256={{ ambit_net_connect_build_provenance_sha256 }}
+        dest: "{{ ambit_net_connect_partial_root }}/run-provenance.txt"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+
+    - name: Freeze raw evidence modes
+      ansible.builtin.file:
+        path: "{{ item }}"
+        owner: root
+        group: root
+        mode: "0400"
+      loop:
+        - "{{ ambit_net_connect_binary }}"
+        - "{{ ambit_net_connect_workload_result }}"
+        - "{{ ambit_net_connect_partial_root }}/runner.stdout"
+        - "{{ ambit_net_connect_partial_root }}/runner.stderr"
+
+    - name: Create and verify evidence checksum manifest
+      ansible.builtin.shell:
+        cmd: |
+          set -eu
+          cd {{ ambit_net_connect_partial_root | quote }}
+          sha256sum \
+            build-provenance.txt \
+            connect-record.bin \
+            run-provenance.txt \
+            runner.stderr \
+            runner.stdout \
+            validation.json \
+            workload-result.json > SHA256SUMS.partial
+          chmod 0400 SHA256SUMS.partial
+          mv SHA256SUMS.partial SHA256SUMS
+          sha256sum -c SHA256SUMS
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Transfer sealed evidence ownership to the researcher
+      ansible.builtin.file:
+        path: "{{ ambit_net_connect_partial_root }}"
+        state: directory
+        owner: "{{ ambit_net_connect_evidence_owner }}"
+        recurse: true
+
+    - name: Atomically publish completed evidence
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_net_connect_partial_root }}"
+          - "{{ ambit_net_connect_evidence_root }}"
+      changed_when: true
+
+    - name: Report validated connect record
+      ansible.builtin.debug:
+        msg: "{{ ambit_net_connect_validation.stdout }}"

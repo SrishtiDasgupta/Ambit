@@ -296,7 +296,7 @@ initiator is weak.
 |---|---|---|---|---|
 | process-lifecycle | event stream | process JSONL v0.1 | process/task identity and exec facts | must be collected or collected-empty where valid |
 | filesystem | event stream | filesystem JSONL v0.1 | operation v0.2 + filesystem resources | must be collected or collected-empty |
-| network-service | event stream | raw semantic v0.1 and capability probe implemented; producer not implemented | operation v0.2 + endpoint/service resources | `unavailable` until White Lion probe evidence, behavioral calibration, producer, and platform qualification pass; DNS is explicitly not tested by the kernel-hook probe |
+| network-service | event stream | raw semantic v0.1 implemented; 28/28 White Lion hook candidates supported; focused connect calibration implemented but not yet run | operation v0.2 + endpoint/service resources | `unavailable` until the behavioral matrix, producer, and platform qualification pass; DNS is explicitly not tested by the kernel-hook probe |
 | credential-context | snapshot sequence | not implemented | annotations and context-state records | `unavailable` until qualified |
 | Slurm | snapshot sequence | native JSON + normalized snapshots | job/step vertices and lifecycle facts | must be collected |
 | Apptainer | snapshot sequence | v0.2 invocation evidence | invocation and container-boundary facts | must be collected |

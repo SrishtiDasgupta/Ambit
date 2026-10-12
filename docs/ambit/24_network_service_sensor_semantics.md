@@ -9,8 +9,9 @@ This document freezes the first raw semantic boundary for the AMBIT
 capability probe selects Linux hooks. The current checkpoint is a portable semantic
 model and adversarial tests, not a qualified collector.
 
-The complete 1,804-test portable AMBIT suite passed after the capability-probe
-increment on 2026-10-12; 39 platform-gated tests remained expected skips.
+The complete 1,814-test portable AMBIT suite passed after the first behavioral
+calibration increment on 2026-10-12; 40 platform-gated tests remained expected
+skips.
 
 ## 1. Observable boundary
 
@@ -158,11 +159,12 @@ trace.
 
 ## 8. Capability probe boundary
 
-The read-only v0.1 capability probe is now implemented, but has not yet been run on
-White Lion. It tests each candidate independently: open the BPF object, disable every
-other program, load the selected program, and attach it. Connect, bind, and send-to
-entry candidates also contain a minimal sockaddr-family read so verifier/helper
-compatibility is tested rather than inferred from attachment alone.
+The read-only v0.1 capability probe is implemented and was executed on
+`white-lion-node3` on 2026-10-12. It tests each candidate independently: open the BPF
+object, disable every other program, load the selected program, and attach it.
+Connect, bind, and send-to entry candidates also contain a minimal sockaddr-family
+read so verifier/helper compatibility is tested rather than inferred from attachment
+alone.
 
 ```text
 one candidate
@@ -186,6 +188,19 @@ not prove that emitted endpoints, return values, byte counts, cgroup scope, or
 namespace behavior are correct. It also freezes
 `dns_semantic_source=not-tested-by-kernel-hook-probe`: DNS is not silently inferred
 from socket activity.
+
+All 28 frozen candidates loaded and attached successfully on Linux
+5.15.0-194. The exact build digests are:
+
+```text
+probe:       7a928b3d3a745fa440d823adf1d5b2c78ec4bf7f8c33b096f9bafabb3eb99384
+BPF object:  f4777ddd1051e8a4795b3193c56beb7481dbbd4755514a6150464c379f843d70
+provenance:  baaa36f879395ed02282d1f628567321d9538e4f6bd783db1e6806f7f120315e
+archive:     6d55424dc4f4316950214c1bf5b4a131aff3d38c3cc6623b9134ef3b8282ffcc
+```
+
+The sealed source run is `network-capability-probe-20261012-001`. The preservation
+archive verified both on White Lion and after local transfer.
 
 After White Lion selects viable hooks, behavioral calibration must separately test:
 
@@ -232,19 +247,25 @@ Implemented in this increment:
 - `src/ambit/network_capability_probe.py` and its independent CLI;
 - the isolated Linux/eBPF capability-probe producer and reproducible build script;
 - a one-node, immutable-evidence White Lion Ansible playbook;
+- a focused IPv4/TCP connect entry/exit join calibration with a frozen 120-byte ABI,
+  static truth-producing workload, root runner, independent validator, reproducible
+  build, and immutable one-node playbook;
 - public schema exports; and
 - semantic, canonical-stream, probe-contract, source, and playbook tests.
 
 Not yet implemented:
 
-- eBPF or other trusted producer;
+- a complete multi-operation eBPF or other trusted producer;
 - collector lifecycle and immutable capture finalization;
 - platform qualification;
 - normalization, process binding, graph projection, or bundle admission.
 
-The next gate is to build and execute the capability probe on exactly one White Lion
-compute node and preserve its immutable result. That result will select candidates
-for a behavioral endpoint/correlation calibration. A production collector must not
-be selected from load/attach evidence alone.
+The immediate gate is to build and execute the focused connect calibration on one
+White Lion compute node. It must prove that one workload-declared PID, loopback IPv4
+address, ephemeral server port, successful return, and exact cgroup identity match
+one loss-free eBPF entry/exit record. Passing that formula still qualifies only
+successful IPv4/TCP connect; the remaining operations, families, failures, scope,
+concurrency, loss, namespaces, and DNS require separate matrix cells before a
+production collector is selected.
 
 [Back to documentation index](README.md)

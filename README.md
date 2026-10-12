@@ -85,10 +85,10 @@ Implemented and tested:
   `openat` producer is platform-qualified and integrated into the v0.2 pilot
   lifecycle, while network, credential-context, and accelerator producers remain
   planned;
-- a network-service v0.1 semantic/storage boundary and an isolated 28-candidate
-  Linux/eBPF capability probe with reproducible build and immutable one-node
-  evidence playbook; this is awaiting White Lion execution and does not yet select
-  or qualify a production network producer;
+- a network-service v0.1 semantic/storage boundary; all 28 isolated Linux/eBPF hook
+  candidates passed the White Lion capability gate, and a focused successful
+  IPv4/TCP connect entry/exit calibration is implemented for the next platform
+  run; this does not yet qualify a complete production network producer;
 - a filesystem-sensor v0.1 semantic boundary with byte-safe paths, explicit path
   resolution, namespace-scoped kernel object identity, 14 operation kinds, exact
   multi-object roles, attempt outcomes, content-transfer counts, complete loss
