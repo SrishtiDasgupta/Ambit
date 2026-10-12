@@ -26,7 +26,9 @@ record new evidence):
 - the common bundle is an implemented contract, not an integrated runtime;
 - the filesystem `openat` collector is a production candidate after capability
   probing and one successful calibration, but has not passed its production matrix;
-- network, credential-context, and device/accelerator producers remain planned;
+- the network-service channel has one implemented and platform-exercised IPv4/TCP
+  connect slice, while its remaining producer coverage, credential-context, and
+  device/accelerator producers remain incomplete;
 - state reconstruction, task contracts, authority classification, and scientific
   workloads remain planned; and
 - no new sensor family begins until the existing deterministic RC1 passes. That
@@ -266,8 +268,15 @@ producer, executor, or executed campaign is claimed by it.
 The first general-producer ABI is frozen for the successful IPv4/TCP connect slice.
 It is a 128-byte record that projects exactly to one canonical network event and
 fails closed on a bad header, protocol, address padding, command padding, or reserved
-field. This is an implementation boundary, not an additional platform result: the
-corresponding eBPF collector and one-cell executor remain required.
+field. Its eBPF collector, narrow privileged collector, release-gated one-cell
+executor, canonical finalizer, and trusted-launcher wrapper are implemented. Run
+`network-connect-qualification-20261012-004` on `white-lion-node3` exercised that
+complete narrow chain: its terminal reports one kernel operation and one written and
+userspace-received record, with zero rejected records and all loss
+counters zero. The root manifest verified `network.raw`, `network.jsonl`,
+`workload.json`, and `collector-terminal.json`; the canonical stream has context,
+initial health, one socket event, and terminal health. This is a real-platform
+positive cell, not a network-channel or matrix qualification.
 
 ## Latest identity-pilot checkpoint
 
@@ -530,7 +539,7 @@ and remaining recovery cells still precede `ExperimentEpoch`. See
 | Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Runtime channel adapters and complete lifecycle remain |
 | Filesystem sensor and graph-v0.2 chain | RC1-integrated for the pilot spine | Collector/lifecycle, deterministic normalizer, conservative task/process binding, source-bound resource/assertion projection, structural composition, and repeat replay | Three RC1 runs: 1,315/1,328/1,321 loss-free events; identical structural classification | Complete remaining recovery and generic-package gates before experiments |
 | Pilot-spine RC1 repeat acceptance | Qualified | Exact preservation coverage, safe archive verification, digest-chain checks, frozen bindings, two replays per run, and invariant structural signature | Runs `rc1-001`–`003`, jobs 14146–14148; report SHA-256 `a4dfe29c…` | Scope is explicitly not experiment-eligible; build missing channels next |
-| Network/service sensor | Production-candidate foundation | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; preserved successful IPv4/TCP connect calibration; canonical 92-cell minimum plan; workload-truth/result/topology codecs and complete fail-closed profile validation; source-level narrow successful-connect collector | Hook/helper availability plus one narrow loss-free behavior cell; remaining cells are obligations only | Build and exercise the narrow collector, then build the matrix executor and producer lifecycle; no complete producer or coverage claim yet |
+| Network/service sensor | Production-candidate foundation | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; preserved successful IPv4/TCP connect calibration; canonical 92-cell minimum plan; workload-truth/result/topology codecs and complete fail-closed profile validation; one executed general-collector successful-connect cell with clean terminal accounting and verified manifest | Hook/helper availability plus two narrow loss-free connect results; remaining cells are obligations only | Build the matrix executor and remaining producer lifecycle; no complete producer or coverage claim yet |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
 | Workflow-state reconstruction | Golden semantics only | No | No | After real vertical trace |

@@ -318,12 +318,12 @@ Implemented in this increment:
 
 Not yet implemented:
 
-- the general trusted producer, including every operation family beyond the initial
-  IPv4/TCP connect workload slice, and the matrix executor;
-- the matrix executor and execution of a complete campaign;
-- collector lifecycle and immutable capture finalization;
-- platform qualification;
-- normalization, process binding, graph projection, or bundle admission.
+- producer support for every operation family beyond the initial IPv4/TCP connect
+  workload slice, and the matrix executor;
+- execution of the complete frozen campaign, including negative, scope, concurrency,
+  loss, interruption, namespace, and DNS cells;
+- normalization, process binding, graph projection, and bundle admission; and
+- channel-level platform qualification.
 
 The focused calibration passed on `white-lion-node3` as sealed run
 `network-connect-calibration-20261012-001`. One workload-declared PID/TGID `225950`,
@@ -340,6 +340,17 @@ This result qualifies only the narrow successful IPv4/TCP connect formula. It do
 not qualify a production collector. The matrix coverage boundary is now frozen; the
 immediate next gate is to implement its general workload/producer execution without
 weakening or skipping any cell.
+
+The general collector's first controlled platform execution then passed as
+`network-connect-qualification-20261012-004` on `white-lion-node3`. The executor
+placed the release-gated workload in its exact transient cgroup before the only
+connect, the collector terminal recorded one kernel operation and one written and
+userspace-received record, and every rejected-record and loss counter was zero.
+The canonical `network.jsonl` has exactly four records: context, initial health, one
+socket event, and terminal health. The sealed `network.raw`, `network.jsonl`,
+`workload.json`, and `collector-terminal.json` all passed the root `SHA256SUMS`
+verification. This adds platform evidence for that single producer slice only; it
+does not advance the 92-cell matrix, DNS coverage, or channel readiness.
 
 The current evidence flow is intentionally two-sided:
 
