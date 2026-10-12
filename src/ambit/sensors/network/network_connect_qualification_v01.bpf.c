@@ -142,7 +142,7 @@ int on_security_socket_connect(
         return 0;
     }
     detail.socket_cookie = bpf_get_socket_cookie(socket->sk);
-    detail.network_namespace_inode = socket->sk->sk_net.net->ns.inum;
+    detail.network_namespace_inode = socket->sk->__sk_common.skc_net.net->ns.inum;
     detail.remote_port = bpf_ntohs(endpoint.port);
     __builtin_memcpy(
         detail.remote_address,

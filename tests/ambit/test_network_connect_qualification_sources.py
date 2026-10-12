@@ -30,6 +30,7 @@ def test_bpf_program_requires_both_syscall_and_socket_authority() -> None:
     assert 'SEC("fentry/security_socket_connect")' in source
     assert 'SEC("tracepoint/syscalls/sys_exit_connect")' in source
     assert "bpf_get_socket_cookie" in source
+    assert "__sk_common.skc_net.net->ns.inum" in source
     assert "network_namespace_inode" in source
     assert "target_cgroup_id" in source
     assert "bpf_ringbuf_reserve" in source
