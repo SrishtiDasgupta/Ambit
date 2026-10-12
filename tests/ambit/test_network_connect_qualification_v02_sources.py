@@ -14,6 +14,8 @@ def test_v02_bpf_preserves_connect_results_and_all_required_endpoint_forms() -> 
     assert 'SEC("fentry/security_socket_connect")' in source
     assert 'SEC("tracepoint/syscalls/sys_exit_connect")' in source
     assert "bpf_probe_read_user(raw, address_length, address)" in source
+    assert "bpf_probe_read_user_str(pending->remote_address" in source
+    assert "index < AMBIT_NETWORK_CONNECT_QUALIFICATION_ADDRESS_BYTES_V02" not in source
     assert "AMBIT_AF_INET6" in source
     assert "AMBIT_AF_UNIX" in source
     assert "AMBIT_ENDPOINT_ABSTRACT" in source

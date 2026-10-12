@@ -97,7 +97,7 @@ static __always_inline int capture_endpoint(
 {
     ambit_netq2_u8 raw[110] = {};
     ambit_netq2_u16 family;
-    int index;
+    long pathname_size;
 
     if (address == 0 || address_length < 2U || address_length > sizeof(raw)
         || bpf_probe_read_user(raw, address_length, address) != 0)
@@ -129,18 +129,18 @@ static __always_inline int capture_endpoint(
     pending->transport_protocol = AMBIT_UNIX_STREAM;
     pending->endpoint_kind = raw[2] == 0U
         ? AMBIT_ENDPOINT_ABSTRACT : AMBIT_ENDPOINT_PATHNAME;
-    pending->remote_address_length = address_length - 2U;
-    if (pending->remote_address_length > sizeof(pending->remote_address))
-        pending->remote_address_length = sizeof(pending->remote_address);
-#pragma unroll
-    for (index = 0; index < AMBIT_NETWORK_CONNECT_QUALIFICATION_ADDRESS_BYTES_V02; index++) {
-        if (index >= pending->remote_address_length)
-            break;
-        pending->remote_address[index] = raw[index + 2];
-        if (pending->endpoint_kind == AMBIT_ENDPOINT_PATHNAME && raw[index + 2] == 0U) {
-            pending->remote_address_length = index;
-            break;
-        }
+    if (pending->endpoint_kind == AMBIT_ENDPOINT_ABSTRACT) {
+        pending->remote_address_length = address_length - 2U;
+        if (pending->remote_address_length > sizeof(pending->remote_address))
+            pending->remote_address_length = sizeof(pending->remote_address);
+        __builtin_memcpy(pending->remote_address, raw + 2,
+            sizeof(pending->remote_address));
+    } else {
+        pathname_size = bpf_probe_read_user_str(pending->remote_address,
+            sizeof(pending->remote_address), (const char *)address + 2);
+        if (pathname_size <= 1)
+            return -1;
+        pending->remote_address_length = (ambit_netq2_u16)pathname_size - 1U;
     }
     return pending->remote_address_length == 0U ? -1 : 0;
 }
