@@ -24,6 +24,9 @@ NETWORK_QUALIFICATION_RESULT_SCHEMA_V01 = (
 NETWORK_QUALIFICATION_TOPOLOGY_SCHEMA_V01 = (
     "ambit.network-sensor-qualification-topology/v0.1"
 )
+NETWORK_QUALIFICATION_CAMPAIGN_OUTCOME_SCHEMA_V01 = (
+    "ambit.network-sensor-qualification-campaign-outcome/v0.1"
+)
 
 
 class NetworkQualificationValidationError(ValueError):
@@ -520,6 +523,85 @@ class NetworkQualificationTopologyEvidence:
             raise NetworkQualificationValidationError("unsupported topology schema")
 
 
+@dataclass(frozen=True)
+class NetworkQualificationResultBinding:
+    """One immutable result file bound into a complete qualification campaign."""
+
+    cell_id: str
+    result_sha256: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.cell_id, str) or not self.cell_id:
+            raise NetworkQualificationValidationError("result binding cell_id is invalid")
+        if (
+            not isinstance(self.result_sha256, str)
+            or len(self.result_sha256) != 64
+            or any(character not in "0123456789abcdef" for character in self.result_sha256)
+        ):
+            raise NetworkQualificationValidationError(
+                "result_sha256 must be lowercase SHA-256"
+            )
+
+
+@dataclass(frozen=True)
+class NetworkQualificationCampaignOutcome:
+    """The independently recomputed outcome for one complete matrix campaign."""
+
+    campaign_id: str
+    node_name: str
+    matrix_sha256: str
+    result_bindings: tuple[NetworkQualificationResultBinding, ...]
+    disposition: NetworkQualificationDisposition
+    failures: tuple[str, ...]
+    schema_version: str = NETWORK_QUALIFICATION_CAMPAIGN_OUTCOME_SCHEMA_V01
+
+    def __post_init__(self) -> None:
+        for field in ("campaign_id", "node_name"):
+            value = getattr(self, field)
+            if not isinstance(value, str) or not value or value != value.strip():
+                raise NetworkQualificationValidationError(f"{field} is invalid")
+        if (
+            not isinstance(self.matrix_sha256, str)
+            or len(self.matrix_sha256) != 64
+            or any(character not in "0123456789abcdef" for character in self.matrix_sha256)
+        ):
+            raise NetworkQualificationValidationError(
+                "matrix_sha256 must be lowercase SHA-256"
+            )
+        if not isinstance(self.result_bindings, tuple) or any(
+            not isinstance(item, NetworkQualificationResultBinding)
+            for item in self.result_bindings
+        ):
+            raise NetworkQualificationValidationError(
+                "result_bindings must contain result bindings"
+            )
+        expected_ids = tuple(item.cell_id for item in build_network_qualification_matrix())
+        if tuple(item.cell_id for item in self.result_bindings) != expected_ids:
+            raise NetworkQualificationValidationError(
+                "result bindings must follow the complete frozen matrix"
+            )
+        if not isinstance(self.disposition, NetworkQualificationDisposition):
+            raise NetworkQualificationValidationError("campaign disposition is invalid")
+        if (
+            not isinstance(self.failures, tuple)
+            or any(not isinstance(item, str) or not item for item in self.failures)
+            or tuple(sorted(set(self.failures))) != self.failures
+        ):
+            raise NetworkQualificationValidationError(
+                "campaign failures must be unique and ordered"
+            )
+        if (self.disposition is NetworkQualificationDisposition.PASS) == bool(
+            self.failures
+        ):
+            raise NetworkQualificationValidationError(
+                "campaign disposition and failures disagree"
+            )
+        if self.schema_version != NETWORK_QUALIFICATION_CAMPAIGN_OUTCOME_SCHEMA_V01:
+            raise NetworkQualificationValidationError(
+                "unsupported network qualification campaign outcome schema"
+            )
+
+
 def build_network_qualification_matrix(
     *, normal_repeats: int = 3
 ) -> tuple[NetworkQualificationCell, ...]:
@@ -591,3 +673,35 @@ def build_network_qualification_matrix(
         )
     )
     return tuple(cells)
+
+
+def qualify_network_matrix(
+    cells: tuple[NetworkQualificationCell, ...],
+    results: tuple[NetworkQualificationResult, ...],
+) -> tuple[str, ...]:
+    """Return ordered campaign failures; an empty tuple means qualification."""
+
+    expected = build_network_qualification_matrix()
+    if cells != expected:
+        raise NetworkQualificationValidationError(
+            "qualification cells do not equal the frozen v0.1 matrix"
+        )
+    if len(results) != len(cells):
+        raise NetworkQualificationValidationError(
+            "every qualification cell must have exactly one result"
+        )
+    indexed = {item.cell_id: item for item in results}
+    if len(indexed) != len(results) or set(indexed) != {item.cell_id for item in cells}:
+        raise NetworkQualificationValidationError(
+            "qualification result identities do not match the matrix"
+        )
+    failures: list[str] = []
+    for cell in cells:
+        result = indexed[cell.cell_id]
+        if result.profile is not cell.profile:
+            raise NetworkQualificationValidationError(
+                f"{cell.cell_id} result profile disagrees"
+            )
+        if result.disposition is not NetworkQualificationDisposition.PASS:
+            failures.append(f"{cell.cell_id}-{result.disposition.value}")
+    return tuple(sorted(failures))

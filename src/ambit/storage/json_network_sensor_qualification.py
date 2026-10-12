@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 from ..schemas.network_sensor_qualification import (
+    NetworkQualificationCampaignOutcome,
     NetworkQualificationCell,
     NetworkQualificationDisposition,
     NetworkQualificationDnsTruth,
@@ -18,6 +19,7 @@ from ..schemas.network_sensor_qualification import (
     NetworkQualificationNamespace,
     NetworkQualificationProfile,
     NetworkQualificationResult,
+    NetworkQualificationResultBinding,
     NetworkQualificationSocketTruth,
     NetworkQualificationTopologyEvidence,
     NetworkQualificationValidationError,
@@ -238,6 +240,27 @@ def encode_network_qualification_topology(
             "workload_cgroup_path": value.workload_cgroup_path,
             "host_network_namespace_inode": value.host_network_namespace_inode,
             "workload_network_namespace_inode": value.workload_network_namespace_inode,
+        }
+    )
+
+
+def encode_network_qualification_campaign_outcome(
+    value: NetworkQualificationCampaignOutcome,
+) -> bytes:
+    if not isinstance(value, NetworkQualificationCampaignOutcome):
+        raise TypeError("value must be NetworkQualificationCampaignOutcome")
+    return _canonical(
+        {
+            "schema_version": value.schema_version,
+            "campaign_id": value.campaign_id,
+            "node_name": value.node_name,
+            "matrix_sha256": value.matrix_sha256,
+            "result_bindings": [
+                {"cell_id": item.cell_id, "result_sha256": item.result_sha256}
+                for item in value.result_bindings
+            ],
+            "disposition": value.disposition.value,
+            "failures": list(value.failures),
         }
     )
 
@@ -521,6 +544,61 @@ def decode_network_qualification_topology(
     return result
 
 
+def decode_network_qualification_campaign_outcome(
+    payload: bytes,
+) -> NetworkQualificationCampaignOutcome:
+    try:
+        data = _exact(
+            _decode(payload),
+            {
+                "schema_version",
+                "campaign_id",
+                "node_name",
+                "matrix_sha256",
+                "result_bindings",
+                "disposition",
+                "failures",
+            },
+        )
+        raw_bindings = data["result_bindings"]
+        failures = data["failures"]
+        if not isinstance(raw_bindings, list) or not isinstance(failures, list):
+            raise NetworkQualificationDecodeError(
+                "network qualification campaign lists are invalid"
+            )
+        result = NetworkQualificationCampaignOutcome(
+            campaign_id=data["campaign_id"],
+            node_name=data["node_name"],
+            matrix_sha256=data["matrix_sha256"],
+            result_bindings=tuple(
+                NetworkQualificationResultBinding(
+                    cell_id=_exact(item, {"cell_id", "result_sha256"})["cell_id"],
+                    result_sha256=item["result_sha256"],
+                )
+                for item in raw_bindings
+            ),
+            disposition=NetworkQualificationDisposition(data["disposition"]),
+            failures=tuple(failures),
+            schema_version=data["schema_version"],
+        )
+    except (
+        KeyError,
+        TypeError,
+        ValueError,
+        NetworkQualificationValidationError,
+    ) as exc:
+        if isinstance(exc, NetworkQualificationDecodeError):
+            raise
+        raise NetworkQualificationDecodeError(
+            "network qualification campaign outcome is invalid"
+        ) from exc
+    if encode_network_qualification_campaign_outcome(result) != payload:
+        raise NetworkQualificationDecodeError(
+            "network qualification campaign outcome is noncanonical"
+        )
+    return result
+
+
 def network_qualification_cell_sha256(value: NetworkQualificationCell) -> str:
     return hashlib.sha256(encode_network_qualification_cell(value)).hexdigest()
 
@@ -583,6 +661,13 @@ def write_network_qualification_topology(
     _write_once(path, encode_network_qualification_topology(value))
 
 
+def write_network_qualification_campaign_outcome(
+    path: Path,
+    value: NetworkQualificationCampaignOutcome,
+) -> None:
+    _write_once(path, encode_network_qualification_campaign_outcome(value))
+
+
 def read_network_qualification_cell(path: Path) -> NetworkQualificationCell:
     return decode_network_qualification_cell(_read(path))
 
@@ -601,3 +686,9 @@ def read_network_qualification_topology(
     path: Path,
 ) -> NetworkQualificationTopologyEvidence:
     return decode_network_qualification_topology(_read(path))
+
+
+def read_network_qualification_campaign_outcome(
+    path: Path,
+) -> NetworkQualificationCampaignOutcome:
+    return decode_network_qualification_campaign_outcome(_read(path))

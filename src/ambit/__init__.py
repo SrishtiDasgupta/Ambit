@@ -92,6 +92,10 @@ from .filesystem_sensor_qualification_campaign import (
     FilesystemQualificationCampaignError,
     materialize_filesystem_qualification_campaign_outcome,
 )
+from .network_sensor_qualification_campaign import (
+    NetworkQualificationCampaignError,
+    materialize_network_qualification_campaign_outcome,
+)
 from .filesystem_operation_normalizer import (
     FILESYSTEM_OPEN_NORMALIZER_ID,
     FILESYSTEM_OPEN_NORMALIZER_VERSION,

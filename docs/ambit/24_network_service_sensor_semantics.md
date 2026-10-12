@@ -262,10 +262,11 @@ Each cell fixes its evidence source, cgroup matching rule, namespace boundary,
 attempt count, ring capacity, and drain interval. DNS cells require `trusted-dns`;
 all socket cells require `kernel-socket`. Kernel socket activity is never promoted to
 a DNS observation. The matrix is an obligation list, not qualification evidence:
-the executor and campaign seal remain to be implemented. The workload-truth,
-per-cell result, and topology schemas now exist, and every profile has a
-data-expressible semantic rule. The executor must collect the topology evidence
-described below.
+the executor remains to be implemented. The workload-truth, per-cell result, and
+topology schemas now exist, and every profile has a data-expressible semantic rule.
+An independent campaign aggregator now verifies every cell's immutable manifest,
+recomputes the frozen matrix outcome, and binds every result digest. The executor
+must collect the topology evidence described below.
 
 ## 10. Current implementation and next gate
 
@@ -295,7 +296,7 @@ Implemented in this increment:
 Not yet implemented:
 
 - a complete multi-operation eBPF or other trusted producer and matrix executor;
-- the matrix executor and campaign qualification;
+- the matrix executor and execution of a complete campaign;
 - collector lifecycle and immutable capture finalization;
 - platform qualification;
 - normalization, process binding, graph projection, or bundle admission.

@@ -113,22 +113,26 @@ from .network_sensor_records import (
     NetworkUnixAddressType,
 )
 from .network_sensor_qualification import (
+    NETWORK_QUALIFICATION_CAMPAIGN_OUTCOME_SCHEMA_V01,
     NETWORK_QUALIFICATION_CELL_SCHEMA_V01,
     NETWORK_QUALIFICATION_RESULT_SCHEMA_V01,
     NETWORK_QUALIFICATION_TOPOLOGY_SCHEMA_V01,
     NETWORK_QUALIFICATION_WORKLOAD_SCHEMA_V01,
     NetworkQualificationCell,
+    NetworkQualificationCampaignOutcome,
     NetworkQualificationDisposition,
     NetworkQualificationDnsTruth,
     NetworkQualificationEvidenceSource,
     NetworkQualificationNamespace,
     NetworkQualificationProfile,
     NetworkQualificationResult,
+    NetworkQualificationResultBinding,
     NetworkQualificationSocketTruth,
     NetworkQualificationTopologyEvidence,
     NetworkQualificationValidationError,
     NetworkQualificationWorkloadResult,
     build_network_qualification_matrix,
+    qualify_network_matrix,
 )
 from .run_artifacts import (
     CollectionStatus,
