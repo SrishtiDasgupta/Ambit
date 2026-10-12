@@ -392,8 +392,9 @@ as a whole.
 
 The seventh deterministic producer cell is now implemented locally for IPv4/TCP
 unreachable. Its socket is explicitly bound to loopback, enables `SO_DONTROUTE`,
-and targets the reserved TEST-NET address `192.0.2.1`, so no host route is added or
-changed. The workload
+and targets `224.0.0.1`, so no host route is added or changed. A bounded White Lion
+probe established that this TCP connect returns `ENETUNREACH` immediately; the
+earlier TEST-NET candidate timed out and was rejected. The workload
 accepts only `ENETUNREACH` or `EHOSTUNREACH`, records the actual errno as truth, and
 the existing independent validator requires that exact failed outcome. This cell is
 not platform-qualified until White Lion produces and seals that result.

@@ -191,7 +191,7 @@ int main(int argc, char **argv)
             endpoint->sin_family = AF_INET;
             endpoint->sin_port = htons((uint16_t)port);
             const char *remote_address = profile.bind_to_loopback
-                ? "192.0.2.1" : "127.0.0.1";
+                ? "224.0.0.1" : "127.0.0.1";
             size_t remote_length = strlen(remote_address);
             if (inet_pton(AF_INET, remote_address, &endpoint->sin_addr) != 1)
                 return 70;

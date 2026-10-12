@@ -28,7 +28,8 @@ def test_v02_workload_freezes_deterministic_connect_profiles() -> None:
     assert "getaddrinfo" not in source
     assert "SO_BINDTODEVICE" in source
     assert "SO_DONTROUTE" in source
-    assert '"192.0.2.1"' in source
+    assert '"224.0.0.1"' in source
+    assert '"192.0.2.1"' not in source
     assert "ENETUNREACH" in source
     assert "EHOSTUNREACH" in source
     assert "permission-denied" not in source

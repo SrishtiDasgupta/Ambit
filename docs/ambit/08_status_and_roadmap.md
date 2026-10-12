@@ -296,10 +296,12 @@ locally transferred preservation archive verified; preservation-manifest digest
 This is six-cell subset qualification, not channel qualification. A seventh
 unreachable cell is now locally implemented without modifying host routes: it binds
 the socket to loopback and enables `SO_DONTROUTE`, so the kernel cannot wait on a
-gateway route. It targets `192.0.2.1` and accepts only `ENETUNREACH` or
-`EHOSTUNREACH` before exact truth validation. It remains unqualified until run on
-White Lion. Permission-denied remains excluded until controlled policy produces its
-exact required errno; substituting refusal would be a false pass.
+gateway route. A bounded White Lion candidate probe showed that TCP connect to
+`224.0.0.1` returns `ENETUNREACH` immediately, while the earlier TEST-NET target
+timed out. The workload therefore freezes `224.0.0.1` and accepts only
+`ENETUNREACH` or `EHOSTUNREACH` before exact truth validation. The final producer
+still requires qualification. Permission-denied remains excluded until controlled
+policy produces its exact required errno; substituting refusal would be a false pass.
 
 ## Latest identity-pilot checkpoint
 
