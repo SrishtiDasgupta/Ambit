@@ -29,6 +29,8 @@ def test_bpf_program_requires_both_syscall_and_socket_authority() -> None:
     assert 'SEC("tracepoint/syscalls/sys_enter_connect")' in source
     assert 'SEC("fentry/security_socket_connect")' in source
     assert 'SEC("tracepoint/syscalls/sys_exit_connect")' in source
+    assert "#include <bpf/bpf_tracing.h>" in source
+    assert "int BPF_PROG(\n    on_security_socket_connect," in source
     assert "bpf_get_socket_cookie" in source
     assert "__sk_common.skc_net.net->ns.inum" in source
     assert "network_namespace_inode" in source

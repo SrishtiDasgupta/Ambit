@@ -2,6 +2,7 @@
 
 #include <bpf/bpf_endian.h>
 #include <bpf/bpf_helpers.h>
+#include <bpf/bpf_tracing.h>
 
 #define __BPF__ 1
 #include "connect_qualification_abi_v01.h"
@@ -117,7 +118,8 @@ int on_sys_enter_connect(struct trace_event_raw_sys_enter *context)
 }
 
 SEC("fentry/security_socket_connect")
-int on_security_socket_connect(
+int BPF_PROG(
+    on_security_socket_connect,
     struct socket *socket,
     struct sockaddr *address,
     int address_length
