@@ -91,7 +91,9 @@ from .filesystem_operation_graph import (
 )
 from .network_sensor_records import (
     NETWORK_CAPTURE_CONTRACT_V01,
+    NETWORK_CAPTURE_CONTRACT_V02,
     NETWORK_SENSOR_SCHEMA_V01,
+    NETWORK_SENSOR_SCHEMA_V02,
     NetworkAddressFamily,
     NetworkEventCommon,
     NetworkNameResolutionEvent,

@@ -1,4 +1,4 @@
-"""Raw semantic records for the AMBIT network-service sensor v0.1."""
+"""Raw semantic records for the AMBIT network-service sensor v0.2."""
 
 from __future__ import annotations
 
@@ -12,7 +12,9 @@ from typing import Union
 
 
 NETWORK_SENSOR_SCHEMA_V01 = "ambit.network-sensor/v0.1"
+NETWORK_SENSOR_SCHEMA_V02 = "ambit.network-sensor/v0.2"
 NETWORK_CAPTURE_CONTRACT_V01 = "ambit.network-capture/v0.1"
+NETWORK_CAPTURE_CONTRACT_V02 = "ambit.network-capture/v0.2"
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _MAX_U32 = (1 << 32) - 1
@@ -194,10 +196,10 @@ class NetworkSensorContext:
     target_cgroup_path: str
     started_at_utc: datetime
     started_boot_ns: int
-    schema_version: str = NETWORK_SENSOR_SCHEMA_V01
+    schema_version: str = NETWORK_SENSOR_SCHEMA_V02
 
     def __post_init__(self) -> None:
-        if self.schema_version != NETWORK_SENSOR_SCHEMA_V01:
+        if self.schema_version != NETWORK_SENSOR_SCHEMA_V02:
             raise NetworkSensorRecordValidationError("unsupported schema")
         for field in (
             "sensor_instance_id",
@@ -213,7 +215,7 @@ class NetworkSensorContext:
         _uuid(self.boot_id, "boot_id")
         _digest(self.sensor_binary_sha256, "sensor_binary_sha256")
         _digest(self.btf_sha256, "btf_sha256")
-        if self.capture_contract != NETWORK_CAPTURE_CONTRACT_V01:
+        if self.capture_contract != NETWORK_CAPTURE_CONTRACT_V02:
             raise NetworkSensorRecordValidationError(
                 "capture_contract is unsupported"
             )
@@ -268,6 +270,7 @@ class NetworkEventCommon:
     boot_ns: int
     cpu: int
     cgroup_id: int
+    network_namespace_inode: int
     pid: int
     tgid: int
     uid: int
@@ -280,6 +283,12 @@ class NetworkEventCommon:
         _integer(self.boot_ns, "boot_ns", 0, _MAX_U64)
         _integer(self.cpu, "cpu", 0, _MAX_U32)
         _integer(self.cgroup_id, "cgroup_id", 1, _MAX_U64)
+        _integer(
+            self.network_namespace_inode,
+            "network_namespace_inode",
+            1,
+            _MAX_U64,
+        )
         _integer(self.pid, "pid", 1, _MAX_U32)
         _integer(self.tgid, "tgid", 1, _MAX_U32)
         _integer(self.uid, "uid", 0, _MAX_U32)
@@ -409,6 +418,8 @@ def _validate_outcome(
 @dataclass(frozen=True)
 class NetworkSocketEvent:
     common: NetworkEventCommon
+    socket_fd: int
+    socket_cookie: int
     operation: NetworkOperation
     outcome: NetworkOperationOutcome
     errno: int
@@ -416,13 +427,15 @@ class NetworkSocketEvent:
     remote_endpoint: NetworkSocketEndpoint | None
     bytes_transferred: int | None
     source: str
-    schema_version: str = NETWORK_SENSOR_SCHEMA_V01
+    schema_version: str = NETWORK_SENSOR_SCHEMA_V02
 
     def __post_init__(self) -> None:
-        if self.schema_version != NETWORK_SENSOR_SCHEMA_V01:
+        if self.schema_version != NETWORK_SENSOR_SCHEMA_V02:
             raise NetworkSensorRecordValidationError("unsupported schema")
         if not isinstance(self.common, NetworkEventCommon):
             raise NetworkSensorRecordValidationError("common is invalid")
+        _integer(self.socket_fd, "socket_fd", 0, (1 << 31) - 1)
+        _integer(self.socket_cookie, "socket_cookie", 1, _MAX_U64)
         if not isinstance(self.operation, NetworkOperation):
             raise NetworkSensorRecordValidationError("operation is invalid")
         _validate_outcome(self.outcome, self.errno, "errno")
@@ -479,10 +492,10 @@ class NetworkNameResolutionEvent:
     source: str
     query_truncated: bool
     answers_truncated: bool
-    schema_version: str = NETWORK_SENSOR_SCHEMA_V01
+    schema_version: str = NETWORK_SENSOR_SCHEMA_V02
 
     def __post_init__(self) -> None:
-        if self.schema_version != NETWORK_SENSOR_SCHEMA_V01:
+        if self.schema_version != NETWORK_SENSOR_SCHEMA_V02:
             raise NetworkSensorRecordValidationError("unsupported schema")
         if not isinstance(self.common, NetworkEventCommon):
             raise NetworkSensorRecordValidationError("common is invalid")
@@ -517,7 +530,9 @@ class NetworkSensorHealth:
     sensor_instance_id: str
     status: NetworkSensorStatus
     boot_ns: int
-    socket_attempts_observed: int
+    socket_entries_observed: int
+    socket_exits_observed: int
+    pending_socket_operations: int
     name_queries_observed: int
     events_submitted: int
     ring_reservation_failures: int
@@ -526,17 +541,19 @@ class NetworkSensorHealth:
     events_written: int
     userspace_write_failures: int
     error_code: str | None
-    schema_version: str = NETWORK_SENSOR_SCHEMA_V01
+    schema_version: str = NETWORK_SENSOR_SCHEMA_V02
 
     def __post_init__(self) -> None:
-        if self.schema_version != NETWORK_SENSOR_SCHEMA_V01:
+        if self.schema_version != NETWORK_SENSOR_SCHEMA_V02:
             raise NetworkSensorRecordValidationError("unsupported schema")
         _text(self.sensor_instance_id, "sensor_instance_id")
         if not isinstance(self.status, NetworkSensorStatus):
             raise NetworkSensorRecordValidationError("status is invalid")
         _integer(self.boot_ns, "boot_ns", 0, _MAX_U64)
         counters = (
-            "socket_attempts_observed",
+            "socket_entries_observed",
+            "socket_exits_observed",
+            "pending_socket_operations",
             "name_queries_observed",
             "events_submitted",
             "ring_reservation_failures",
@@ -559,7 +576,13 @@ class NetworkSensorHealth:
             raise NetworkSensorRecordValidationError(
                 "error_code is valid only for failed health"
             )
-        observed = self.socket_attempts_observed + self.name_queries_observed
+        if self.socket_entries_observed != (
+            self.socket_exits_observed + self.pending_socket_operations
+        ):
+            raise NetworkSensorRecordValidationError(
+                "socket entry/exit accounting disagrees with pending operations"
+            )
+        observed = self.socket_exits_observed + self.name_queries_observed
         terminal = self.status in (
             NetworkSensorStatus.STOPPED,
             NetworkSensorStatus.FAILED,
@@ -584,6 +607,10 @@ class NetworkSensorHealth:
                 "userspace event accounting exceeds received events"
             )
         if self.status is NetworkSensorStatus.STOPPED:
+            if self.pending_socket_operations:
+                raise NetworkSensorRecordValidationError(
+                    "clean stopped health forbids pending socket operations"
+                )
             if self.ring_reservation_failures:
                 raise NetworkSensorRecordValidationError(
                     "clean stopped health requires a loss-free ring"

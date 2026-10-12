@@ -42,7 +42,7 @@ def context() -> NetworkSensorContext:
         sensor_binary_sha256=SHA,
         kernel_release="5.15.0-194-generic",
         btf_sha256=SHA,
-        capture_contract="ambit.network-capture/v0.1",
+        capture_contract="ambit.network-capture/v0.2",
         scope_type=NetworkSensorScopeType.CGROUP_V2,
         scope_match=NetworkSensorScopeMatch.TARGET_AND_DESCENDANTS,
         ring_buffer_capacity_bytes=262_144,
@@ -63,6 +63,7 @@ def common(sequence: int = 1) -> NetworkEventCommon:
         boot_ns=110,
         cpu=0,
         cgroup_id=42,
+        network_namespace_inode=4026532000,
         pid=1001,
         tgid=1001,
         uid=39200065,
@@ -85,6 +86,8 @@ def ipv4(address: bytes, port: int) -> NetworkSocketEndpoint:
 def connect_event() -> NetworkSocketEvent:
     return NetworkSocketEvent(
         common=common(),
+        socket_fd=3,
+        socket_cookie=9001,
         operation=NetworkOperation.CONNECT,
         outcome=NetworkOperationOutcome.SUCCEEDED,
         errno=0,
@@ -103,7 +106,9 @@ def health(
         sensor_instance_id=context().sensor_instance_id,
         status=status,
         boot_ns=100 if status is NetworkSensorStatus.STARTED else 200,
-        socket_attempts_observed=count,
+        socket_entries_observed=count,
+        socket_exits_observed=count,
+        pending_socket_operations=0,
         name_queries_observed=0,
         events_submitted=count,
         ring_reservation_failures=0,
@@ -117,8 +122,12 @@ def health(
 
 def test_context_freezes_scope_transport_and_capture_limits() -> None:
     value = context()
-    assert value.capture_contract == "ambit.network-capture/v0.1"
+    assert value.capture_contract == "ambit.network-capture/v0.2"
     assert value.maximum_name_bytes == 253
+    with pytest.raises(NetworkSensorRecordValidationError, match="unsupported schema"):
+        replace(value, schema_version="ambit.network-sensor/v0.1")
+    with pytest.raises(NetworkSensorRecordValidationError, match="unsupported"):
+        replace(value, capture_contract="ambit.network-capture/v0.1")
     with pytest.raises(NetworkSensorRecordValidationError, match="power of two"):
         replace(value, ring_buffer_capacity_bytes=100_000)
     with pytest.raises(NetworkSensorRecordValidationError, match="canonical"):
@@ -153,6 +162,8 @@ def test_connect_keeps_attempt_outcome_separate_from_endpoint() -> None:
     assert event.operation is NetworkOperation.CONNECT
     assert event.remote_endpoint is not None
     assert event.remote_endpoint.port == 443
+    assert event.socket_fd == 3
+    assert event.socket_cookie == 9001
 
     with pytest.raises(NetworkSensorRecordValidationError, match="remote endpoint"):
         replace(event, remote_endpoint=None)
@@ -231,5 +242,30 @@ def test_clean_terminal_health_requires_loss_free_pipeline() -> None:
 
 def test_started_health_is_explicit_zero_not_missing() -> None:
     value = health(NetworkSensorStatus.STARTED)
-    assert value.socket_attempts_observed == 0
+    assert value.socket_entries_observed == 0
     assert value.events_written == 0
+
+
+def test_event_identity_includes_network_namespace_fd_and_socket_cookie() -> None:
+    event = connect_event()
+    assert event.common.network_namespace_inode == 4026532000
+    with pytest.raises(NetworkSensorRecordValidationError, match="namespace"):
+        replace(event, common=replace(event.common, network_namespace_inode=0))
+    with pytest.raises(NetworkSensorRecordValidationError, match="socket_fd"):
+        replace(event, socket_fd=-1)
+    with pytest.raises(NetworkSensorRecordValidationError, match="socket_cookie"):
+        replace(event, socket_cookie=0)
+
+
+def test_failed_health_can_prove_an_interrupted_inflight_socket_operation() -> None:
+    interrupted = replace(
+        health(),
+        status=NetworkSensorStatus.FAILED,
+        socket_entries_observed=2,
+        socket_exits_observed=1,
+        pending_socket_operations=1,
+        error_code="interrupted-inflight",
+    )
+    assert interrupted.pending_socket_operations == 1
+    with pytest.raises(NetworkSensorRecordValidationError, match="entry/exit"):
+        replace(interrupted, pending_socket_operations=0)

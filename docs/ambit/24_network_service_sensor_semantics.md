@@ -4,7 +4,7 @@
 [Documentation index](README.md) ·
 [Readiness authority](18_production_readiness.md)
 
-This document freezes the first raw semantic boundary for the AMBIT
+This document freezes the current raw semantic boundary for the AMBIT
 `network-service` channel. It defines what a producer may report before a White Lion
 capability probe selects Linux hooks. The current checkpoint is a portable semantic
 model and adversarial tests, not a qualified collector.
@@ -55,7 +55,10 @@ describe different operations and may be joined; neither is copied into the othe
 
 ## 3. Raw record families
 
-All records use `ambit.network-sensor/v0.1`.
+All current records use `ambit.network-sensor/v0.2`. The unqualified v0.1 draft was
+superseded before a general producer or raw platform campaign existed because the
+frozen matrix exposed three missing observables: socket identity across descriptor
+reuse, network-namespace identity, and inflight entry/exit state.
 
 ```text
 NetworkSensorRecord
@@ -66,7 +69,8 @@ NetworkSensorRecord
 |     bounded name/address capacities
 |
 |-- NetworkSocketEvent
-|     task/process/cgroup identity
+|     task/process/cgroup/network-namespace identity
+|     descriptor + stable socket cookie
 |     operation + outcome + errno
 |     local endpoint, when observed
 |     remote endpoint, when required
@@ -80,7 +84,8 @@ NetworkSensorRecord
 |     explicit truncation flags
 |
 `-- NetworkSensorHealth
-      observed/submitted/received/written counters
+      socket entry/exit/pending counters
+      submitted/received/written counters
       ring, ABI, and write-failure accounting
       started/snapshot/stopped/failed state
 ```
@@ -128,9 +133,12 @@ cardinality are distinct observations. Query and answer truncation are explicit.
 
 ## 6. Scope and identity
 
-The first contract supports one cgroup-v2 target in either exact or
+The contract supports one cgroup-v2 target in either exact or
 target-and-descendants mode. Each event carries sensor instance, monotonic sequence,
-boot-relative time, CPU, cgroup ID, PID, TGID, UID, GID, and `comm` bytes.
+boot-relative time, CPU, cgroup ID, network-namespace inode, PID, TGID, UID, GID, and
+`comm` bytes. Every socket event additionally carries the syscall descriptor and a
+positive kernel socket cookie. Descriptor equality does not imply socket equality;
+the cookie and namespace prevent close/reuse from merging different sockets.
 
 These fields support later joins; they do not alone establish logical actor identity.
 The process channel remains authoritative for process lifetimes. The network
@@ -142,7 +150,10 @@ by the filesystem channel.
 Terminal health obeys:
 
 ```text
-socket_attempts_observed + name_queries_observed
+socket_entries_observed
+    = socket_exits_observed + pending_socket_operations
+
+socket_exits_observed + name_queries_observed
     = events_submitted + ring_reservation_failures
 
 events_received <= events_submitted
@@ -151,11 +162,12 @@ events_written + ABI_rejected + write_failures
     <= events_received
 ```
 
-A clean `stopped` result additionally requires zero ring loss, zero ABI rejection,
-zero write failure, every submitted event received, and every received event written.
-A failed terminal record retains its counters and an error code. A started record has
-explicit zero counters; absence of a health record is never equivalent to an empty
-trace.
+A clean `stopped` result additionally requires zero pending socket operations, zero
+ring loss, zero ABI rejection, zero write failure, every submitted event received,
+and every received event written. A failed terminal record retains its counters and
+an error code; a positive pending count proves an entry without a joined exit rather
+than treating interruption as an empty trace. A started record has explicit zero
+counters; absence of a health record is never equivalent to an empty trace.
 
 ## 8. Capability probe boundary
 
@@ -267,6 +279,8 @@ Implemented in this increment:
   build, and immutable one-node playbook;
 - a frozen 92-cell minimum behavioral qualification plan with canonical private
   write-once serialization and fail-closed generation;
+- a v0.2 raw identity/accounting correction adding network namespace, descriptor,
+  socket cookie, and entry/exit/pending counters before general producer evidence;
 - public schema exports; and
 - semantic, canonical-stream, probe-contract, source, and playbook tests.
 

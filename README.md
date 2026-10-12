@@ -85,7 +85,8 @@ Implemented and tested:
   `openat` producer is platform-qualified and integrated into the v0.2 pilot
   lifecycle, while network, credential-context, and accelerator producers remain
   planned;
-- a network-service v0.1 semantic/storage boundary; all 28 isolated Linux/eBPF hook
+- a network-service v0.2 semantic/storage boundary with namespace and stable socket
+  identity plus explicit entry/exit/pending accounting; all 28 isolated Linux/eBPF hook
   candidates passed the White Lion capability gate, and the focused successful
   IPv4/TCP connect entry/exit formula passed its first independently validated and
   preserved White Lion calibration; a canonical private write-once 92-cell minimum

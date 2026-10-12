@@ -56,7 +56,8 @@ def records():
         resolution_event(),
         replace(
             health(),
-            socket_attempts_observed=1,
+            socket_entries_observed=1,
+            socket_exits_observed=1,
             name_queries_observed=1,
             events_submitted=2,
             userspace_events_received=2,
@@ -117,6 +118,13 @@ def test_decoder_rejects_unknown_fields_and_noncanonical_bytes() -> None:
     with pytest.raises(NetworkSensorRecordDecodeError, match="canonical"):
         decode_network_sensor_record(payload.replace(b'":', b'": ', 1))
 
+    legacy = json.loads(payload)
+    legacy["schema_version"] = "ambit.network-sensor-jsonl/v0.1"
+    with pytest.raises(NetworkSensorRecordDecodeError, match="unsupported"):
+        decode_network_sensor_record(
+            (json.dumps(legacy, sort_keys=True, separators=(",", ":")) + "\n").encode()
+        )
+
 
 def test_stream_requires_context_contiguous_events_and_terminal_health() -> None:
     value = records()
@@ -169,7 +177,8 @@ def test_nonterminal_health_snapshots_are_monotonic() -> None:
     snapshot = replace(
         health(NetworkSensorStatus.COUNTER_SNAPSHOT),
         boot_ns=115,
-        socket_attempts_observed=1,
+        socket_entries_observed=1,
+        socket_exits_observed=1,
         events_submitted=1,
         userspace_events_received=1,
         events_written=1,
@@ -182,11 +191,33 @@ def test_nonterminal_health_snapshots_are_monotonic() -> None:
                 *stream[:-1],
                 replace(
                     stream[-1],
-                    socket_attempts_observed=0,
+                    socket_entries_observed=0,
+                    socket_exits_observed=0,
                     name_queries_observed=2,
                 ),
             )
         )
+
+
+def test_pending_operation_gauge_may_decrease_when_the_exit_arrives() -> None:
+    pending = replace(
+        health(NetworkSensorStatus.COUNTER_SNAPSHOT),
+        boot_ns=105,
+        socket_entries_observed=1,
+        socket_exits_observed=0,
+        pending_socket_operations=1,
+        events_submitted=0,
+        userspace_events_received=0,
+        events_written=0,
+    )
+    stream = (
+        context(),
+        health(NetworkSensorStatus.STARTED),
+        pending,
+        connect_event(),
+        health(),
+    )
+    assert validate_network_sensor_stream(stream) == stream
 
 
 def test_exact_scope_and_declared_capacity_are_enforced() -> None:
@@ -194,7 +225,8 @@ def test_exact_scope_and_declared_capacity_are_enforced() -> None:
     outside = replace(connect_event(), common=replace(common(), cgroup_id=43))
     terminal = replace(
         health(),
-        socket_attempts_observed=1,
+        socket_entries_observed=1,
+        socket_exits_observed=1,
         events_submitted=1,
         userspace_events_received=1,
         events_written=1,
@@ -210,7 +242,8 @@ def test_exact_scope_and_declared_capacity_are_enforced() -> None:
     )
     resolution_terminal = replace(
         health(),
-        socket_attempts_observed=0,
+        socket_entries_observed=0,
+        socket_exits_observed=0,
         name_queries_observed=1,
         events_submitted=1,
         userspace_events_received=1,
@@ -230,7 +263,8 @@ def test_exact_scope_and_declared_capacity_are_enforced() -> None:
 def test_healthy_empty_and_failed_loss_streams_are_explicit() -> None:
     stopped_empty = replace(
         health(),
-        socket_attempts_observed=0,
+        socket_entries_observed=0,
+        socket_exits_observed=0,
         events_submitted=0,
         userspace_events_received=0,
         events_written=0,
@@ -240,7 +274,8 @@ def test_healthy_empty_and_failed_loss_streams_are_explicit() -> None:
     failed = replace(
         health(),
         status=NetworkSensorStatus.FAILED,
-        socket_attempts_observed=1,
+        socket_entries_observed=1,
+        socket_exits_observed=1,
         events_submitted=0,
         ring_reservation_failures=1,
         userspace_events_received=0,
@@ -249,6 +284,27 @@ def test_healthy_empty_and_failed_loss_streams_are_explicit() -> None:
     )
     loss = (context(), health(NetworkSensorStatus.STARTED), failed)
     assert validate_network_sensor_stream(loss) == loss
+
+
+def test_stream_preserves_fd_reuse_as_distinct_socket_identities() -> None:
+    first = connect_event()
+    second = replace(
+        first,
+        common=replace(first.common, sequence=2, boot_ns=120),
+        socket_cookie=9002,
+    )
+    terminal = replace(
+        health(),
+        socket_entries_observed=2,
+        socket_exits_observed=2,
+        events_submitted=2,
+        userspace_events_received=2,
+        events_written=2,
+    )
+    stream = (context(), health(NetworkSensorStatus.STARTED), first, second, terminal)
+    assert validate_network_sensor_stream(stream) == stream
+    assert first.socket_fd == second.socket_fd
+    assert first.socket_cookie != second.socket_cookie
 
 
 def test_write_once_stream_is_private_and_rejects_symlink(tmp_path: Path) -> None:

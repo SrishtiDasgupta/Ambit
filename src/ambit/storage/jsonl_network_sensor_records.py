@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Iterable
 
 from ..schemas.network_sensor_records import (
-    NETWORK_SENSOR_SCHEMA_V01,
+    NETWORK_SENSOR_SCHEMA_V02,
     NetworkAddressFamily,
     NetworkEventCommon,
     NetworkNameResolutionEvent,
@@ -35,6 +35,7 @@ from ..schemas.network_sensor_records import (
 
 
 NETWORK_SENSOR_JSONL_SCHEMA_V01 = "ambit.network-sensor-jsonl/v0.1"
+NETWORK_SENSOR_JSONL_SCHEMA_V02 = "ambit.network-sensor-jsonl/v0.2"
 
 
 class NetworkSensorRecordDecodeError(ValueError):
@@ -194,6 +195,7 @@ _COMMON_FIELDS = {
     "boot_ns",
     "cpu",
     "cgroup_id",
+    "network_namespace_inode",
     "pid",
     "tgid",
     "uid",
@@ -209,6 +211,7 @@ def _common_data(value: NetworkEventCommon) -> dict[str, object]:
         "boot_ns": value.boot_ns,
         "cpu": value.cpu,
         "cgroup_id": value.cgroup_id,
+        "network_namespace_inode": value.network_namespace_inode,
         "pid": value.pid,
         "tgid": value.tgid,
         "uid": value.uid,
@@ -225,6 +228,7 @@ def _parse_common(value: object) -> NetworkEventCommon:
         boot_ns=data["boot_ns"],
         cpu=data["cpu"],
         cgroup_id=data["cgroup_id"],
+        network_namespace_inode=data["network_namespace_inode"],
         pid=data["pid"],
         tgid=data["tgid"],
         uid=data["uid"],
@@ -275,6 +279,8 @@ def _parse_endpoint(value: object) -> NetworkSocketEndpoint:
 
 _SOCKET_FIELDS = {
     "common",
+    "socket_fd",
+    "socket_cookie",
     "operation",
     "outcome",
     "errno",
@@ -288,6 +294,8 @@ _SOCKET_FIELDS = {
 def _socket_data(value: NetworkSocketEvent) -> dict[str, object]:
     return {
         "common": _common_data(value.common),
+        "socket_fd": value.socket_fd,
+        "socket_cookie": value.socket_cookie,
         "operation": value.operation.value,
         "outcome": value.outcome.value,
         "errno": value.errno,
@@ -310,6 +318,8 @@ def _parse_socket(value: object) -> NetworkSocketEvent:
     data = _exact(value, _SOCKET_FIELDS, "socket-event payload")
     return NetworkSocketEvent(
         common=_parse_common(data["common"]),
+        socket_fd=data["socket_fd"],
+        socket_cookie=data["socket_cookie"],
         operation=_enum(NetworkOperation, data["operation"], "operation"),
         outcome=_enum(NetworkOperationOutcome, data["outcome"], "outcome"),
         errno=data["errno"],
@@ -385,7 +395,9 @@ def _parse_resolution(value: object) -> NetworkNameResolutionEvent:
 
 
 _COUNTERS = (
-    "socket_attempts_observed",
+    "socket_entries_observed",
+    "socket_exits_observed",
+    "pending_socket_operations",
     "name_queries_observed",
     "events_submitted",
     "ring_reservation_failures",
@@ -393,6 +405,9 @@ _COUNTERS = (
     "abi_records_rejected",
     "events_written",
     "userspace_write_failures",
+)
+_MONOTONIC_COUNTERS = tuple(
+    field for field in _COUNTERS if field != "pending_socket_operations"
 )
 _HEALTH_FIELDS = {"sensor_instance_id", "status", "boot_ns", "error_code", *_COUNTERS}
 
@@ -413,7 +428,9 @@ def _parse_health(value: object) -> NetworkSensorHealth:
         sensor_instance_id=data["sensor_instance_id"],
         status=_enum(NetworkSensorStatus, data["status"], "status"),
         boot_ns=data["boot_ns"],
-        socket_attempts_observed=data["socket_attempts_observed"],
+        socket_entries_observed=data["socket_entries_observed"],
+        socket_exits_observed=data["socket_exits_observed"],
+        pending_socket_operations=data["pending_socket_operations"],
         name_queries_observed=data["name_queries_observed"],
         events_submitted=data["events_submitted"],
         ring_reservation_failures=data["ring_reservation_failures"],
@@ -437,7 +454,7 @@ def _record_data(record: NetworkSensorRecord) -> dict[str, object]:
     else:
         raise NetworkSensorStreamValidationError("unsupported record type")
     return {
-        "schema_version": NETWORK_SENSOR_JSONL_SCHEMA_V01,
+        "schema_version": NETWORK_SENSOR_JSONL_SCHEMA_V02,
         "record_kind": kind,
         "payload": payload,
     }
@@ -472,7 +489,7 @@ def decode_network_sensor_record(payload: bytes) -> NetworkSensorRecord:
             {"schema_version", "record_kind", "payload"},
             "record",
         )
-        if root["schema_version"] != NETWORK_SENSOR_JSONL_SCHEMA_V01:
+        if root["schema_version"] != NETWORK_SENSOR_JSONL_SCHEMA_V02:
             raise NetworkSensorRecordDecodeError("unsupported schema")
         kind = root["record_kind"]
         if kind == "context":
@@ -567,7 +584,9 @@ def validate_network_sensor_stream(
                 raise NetworkSensorStreamValidationError(
                     "started health must be unique"
                 )
-            counters = tuple(getattr(record, field) for field in _COUNTERS)
+            counters = tuple(
+                getattr(record, field) for field in _MONOTONIC_COUNTERS
+            )
             if prior_counters is not None and any(
                 current < previous
                 for current, previous in zip(counters, prior_counters)
@@ -607,7 +626,7 @@ def validate_network_sensor_stream(
                 "terminal event count disagrees with event lines"
             )
         if terminal.status is NetworkSensorStatus.STOPPED and (
-            terminal.socket_attempts_observed != socket_event_count
+            terminal.socket_exits_observed != socket_event_count
             or terminal.name_queries_observed != name_event_count
         ):
             raise NetworkSensorStreamValidationError(
