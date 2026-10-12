@@ -62,7 +62,7 @@ to a stable section without searching through one large file.
     policy, accepted evidence, and the boundary before an experiment epoch.
 24. [Network-service sensor semantics](24_network_service_sensor_semantics.md) —
     raw DNS and socket-operation boundaries, endpoint identity, outcomes, loss
-    accounting, capability-probe requirements, and qualification outline.
+    accounting, implemented capability-probe boundary, and qualification outline.
 
 Document 14 is the chronological record of the identity pilot, including historical
 runs and defects. Document 15 is the concise normative reference for the current

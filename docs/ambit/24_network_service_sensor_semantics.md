@@ -9,8 +9,8 @@ This document freezes the first raw semantic boundary for the AMBIT
 capability probe selects Linux hooks. The current checkpoint is a portable semantic
 model and adversarial tests, not a qualified collector.
 
-The focused 22-test semantic/storage suite and the complete 1,794-test portable
-AMBIT suite passed on 2026-10-12; 38 platform-gated tests remained expected skips.
+The complete 1,804-test portable AMBIT suite passed after the capability-probe
+increment on 2026-10-12; 39 platform-gated tests remained expected skips.
 
 ## 1. Observable boundary
 
@@ -156,10 +156,38 @@ A failed terminal record retains its counters and an error code. A started recor
 explicit zero counters; absence of a health record is never equivalent to an empty
 trace.
 
-## 8. Required capability probe
+## 8. Capability probe boundary
 
-No Linux hook is frozen by this semantic model. The White Lion probe must separately
-test at least:
+The read-only v0.1 capability probe is now implemented, but has not yet been run on
+White Lion. It tests each candidate independently: open the BPF object, disable every
+other program, load the selected program, and attach it. Connect, bind, and send-to
+entry candidates also contain a minimal sockaddr-family read so verifier/helper
+compatibility is tested rather than inferred from attachment alone.
+
+```text
+one candidate
+     |
+     v
+open object -> select only this program -> load -> attach -> destroy link
+                    |                       |
+                    |                       +-- optional minimal sockaddr read
+                    v
+             exact stage status
+```
+
+The 28 frozen candidates cover entry and exit tracepoints for connect, bind, listen,
+accept4, sendto, recvfrom, and shutdown, plus fentry and LSM candidates for bind,
+connect, listen, accept, sendmsg, recvmsg, and shutdown. Results use
+`ambit.network-capability-probe/v0.1` and preserve the exact first failed stage;
+later stages are explicitly not attempted.
+
+This probe answers only whether the hook/helper formula can load and attach. It does
+not prove that emitted endpoints, return values, byte counts, cgroup scope, or
+namespace behavior are correct. It also freezes
+`dns_semantic_source=not-tested-by-kernel-hook-probe`: DNS is not silently inferred
+from socket activity.
+
+After White Lion selects viable hooks, behavioral calibration must separately test:
 
 - connect entry and return with sockaddr retention;
 - bind, listen, accept, and shutdown visibility;
@@ -167,7 +195,7 @@ test at least:
 - IPv4, IPv6, pathname Unix, abstract Unix, and unnamed Unix address extraction;
 - cgroup-v2 exact and descendant filtering;
 - failed and denied operation results;
-- DNS visibility, including whether a trusted kernel/external source can preserve
+- DNS visibility, including whether a trusted host/external source can preserve
   query-to-answer semantics without workload instrumentation;
 - ring loss under calibrated concurrency; and
 - Apptainer namespace behavior.
@@ -201,18 +229,22 @@ Implemented in this increment:
 
 - `src/ambit/schemas/network_sensor_records.py`;
 - `src/ambit/storage/jsonl_network_sensor_records.py`;
+- `src/ambit/network_capability_probe.py` and its independent CLI;
+- the isolated Linux/eBPF capability-probe producer and reproducible build script;
+- a one-node, immutable-evidence White Lion Ansible playbook;
 - public schema exports; and
-- semantic and canonical-stream adversarial tests.
+- semantic, canonical-stream, probe-contract, source, and playbook tests.
 
 Not yet implemented:
 
-- a Linux capability probe;
 - eBPF or other trusted producer;
 - collector lifecycle and immutable capture finalization;
 - platform qualification;
 - normalization, process binding, graph projection, or bundle admission.
 
-The next safe increment is the White Lion capability probe. A production collector
-must not be selected before that probe.
+The next gate is to build and execute the capability probe on exactly one White Lion
+compute node and preserve its immutable result. That result will select candidates
+for a behavioral endpoint/correlation calibration. A production collector must not
+be selected from load/attach evidence alone.
 
 [Back to documentation index](README.md)

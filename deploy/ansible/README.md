@@ -403,6 +403,41 @@ This is an acceptance record, not a reusable run template. Every later execution
 still requires a fresh run ID, nonce, plans, private variable file, evidence roots,
 and harvest destination.
 
+## Network capability probe
+
+`network_capability_probe_v01.yml` runs on exactly one compute node and must be
+limited explicitly. It does not collect workload network events. It tests each
+frozen BPF hook independently and seals the raw stage statuses, stderr, independent
+validation, build provenance, run provenance, and checksum manifest.
+
+Required extra variables are:
+
+```yaml
+ambit_network_probe_run_id: network-capability-probe-YYYYMMDD-NNN
+ambit_network_probe_repository_root: /absolute/path/to/Ambit
+ambit_network_probe_executable: /absolute/path/to/network-capability-probe-v01
+ambit_network_probe_executable_sha256: 64_lowercase_hex
+ambit_network_probe_bpf_object: /absolute/path/to/network_capability_probe_v01.bpf.o
+ambit_network_probe_bpf_object_sha256: 64_lowercase_hex
+ambit_network_probe_build_provenance: /absolute/path/to/build-provenance.txt
+ambit_network_probe_build_provenance_sha256: 64_lowercase_hex
+ambit_network_probe_evidence_root: /absolute/new/private/evidence/directory
+ambit_network_probe_evidence_owner: user_srishti
+```
+
+Run it through the validated White Lion wrapper and name one node:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
+./deploy/ansible/run_white_lion_ansible.sh \
+deploy/ansible/network_capability_probe_v01.yml \
+-e @/absolute/path/to/network-capability-probe-vars.yml
+```
+
+The output is capability evidence only. `supported` means the exact candidate loaded
+and attached (with the frozen minimal sockaddr read where applicable); it does not
+qualify endpoint values, syscall correlation, loss behavior, namespaces, or DNS.
+
 ## No-reuse rule
 
 Every attempt needs a new run ID, nonce, run directory, staging directory, evidence

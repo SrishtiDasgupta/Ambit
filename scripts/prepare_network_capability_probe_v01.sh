@@ -1,0 +1,87 @@
+#!/bin/sh
+set -eu
+
+umask 077
+
+script_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+project_root=$(dirname -- "$script_directory")
+source_directory="$project_root/src/ambit/sensors/network"
+if [ "$#" -gt 1 ]; then
+    echo "usage: prepare_network_capability_probe_v01.sh [BUILD_LABEL]" >&2
+    exit 2
+fi
+build_label="${1:-v01}"
+case "$build_label" in
+    ""|*[!A-Za-z0-9._-]*)
+        echo "BUILD_LABEL must contain only letters, digits, dot, underscore, or hyphen" >&2
+        exit 2
+        ;;
+esac
+staging_directory="$project_root/build/network-capability-probe-$build_label"
+vmlinux_header="${AMBIT_VMLINUX_H:?AMBIT_VMLINUX_H must name vmlinux.h}"
+
+if [ "$(uname -s)" != "Linux" ]; then
+    echo "network capability-probe preparation requires Linux" >&2
+    exit 1
+fi
+for command_name in clang cc file pkg-config sha256sum mktemp; do
+    if ! command -v "$command_name" >/dev/null 2>&1; then
+        echo "required command is unavailable: $command_name" >&2
+        exit 1
+    fi
+done
+if [ ! -f "$vmlinux_header" ] || [ -L "$vmlinux_header" ]; then
+    echo "AMBIT_VMLINUX_H must be a regular non-symlink file" >&2
+    exit 1
+fi
+if [ -e "$staging_directory" ]; then
+    echo "refusing to replace existing staging directory: $staging_directory" >&2
+    exit 1
+fi
+pkg-config --exists libbpf
+
+mkdir -p "$project_root/build"
+temporary_directory=$(mktemp -d "$project_root/build/.network-capability-probe-v01.XXXXXX")
+trap 'rm -rf -- "$temporary_directory"' EXIT HUP INT TERM
+
+ln -s "$vmlinux_header" "$temporary_directory/vmlinux.h"
+bpf_object="$temporary_directory/network_capability_probe_v01.bpf.o"
+probe="$temporary_directory/network-capability-probe-v01"
+provenance="$temporary_directory/build-provenance.txt"
+
+clang -g -O2 -target bpf -D__TARGET_ARCH_x86 -Wall -Werror \
+    -I "$temporary_directory" -I "$source_directory" \
+    -c "$source_directory/network_capability_probe_v01.bpf.c" \
+    -o "$bpf_object"
+
+libbpf_flags=$(pkg-config --cflags --libs libbpf)
+# libbpf's pkg-config output is a compiler/linker flag list and is intentionally split.
+# shellcheck disable=SC2086
+cc -std=c11 -Wall -Wextra -Werror -pedantic \
+    "$source_directory/network_capability_probe_v01.c" \
+    -o "$probe" $libbpf_flags
+
+file "$bpf_object" | grep -F "eBPF" >/dev/null
+file "$probe" | grep -F "ELF 64-bit" >/dev/null
+
+{
+    echo "schema=ambit.network-capability-probe-build/v0.1"
+    echo "build_label=$build_label"
+    echo "vmlinux_header_sha256=$(sha256sum "$vmlinux_header" | cut -d ' ' -f 1)"
+    echo "bpf_source_sha256=$(sha256sum "$source_directory/network_capability_probe_v01.bpf.c" | cut -d ' ' -f 1)"
+    echo "probe_source_sha256=$(sha256sum "$source_directory/network_capability_probe_v01.c" | cut -d ' ' -f 1)"
+    echo "bpf_object_sha256=$(sha256sum "$bpf_object" | cut -d ' ' -f 1)"
+    echo "probe_sha256=$(sha256sum "$probe" | cut -d ' ' -f 1)"
+    echo "libbpf_version=$(pkg-config --modversion libbpf)"
+    echo "clang_version=$(clang --version | head -n 1)"
+    echo "cc_version=$(cc --version | head -n 1)"
+} >"$provenance"
+
+rm "$temporary_directory/vmlinux.h"
+chmod 0555 "$probe"
+chmod 0444 "$bpf_object" "$provenance"
+mv "$temporary_directory" "$staging_directory"
+trap - EXIT HUP INT TERM
+
+echo "prepared=$staging_directory"
+sha256sum "$staging_directory"/*
