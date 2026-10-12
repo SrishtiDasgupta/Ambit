@@ -126,6 +126,22 @@ def _stop(process: subprocess.Popen[bytes], timeout: int) -> None:
         )
 
 
+def _collector_readiness(process: subprocess.Popen[bytes], descriptor: int, timeout: int) -> None:
+    """Require readiness and retain libbpf diagnostics when startup already failed."""
+
+    try:
+        _read_token(descriptor, timeout)
+    except NetworkConnectQualificationLinuxError as exc:
+        if process.poll() is None:
+            raise
+        stderr = process.stderr.read() if process.stderr is not None else b""
+        detail = stderr.decode("utf-8", "replace").strip()
+        suffix = f": {detail}" if detail else ""
+        raise NetworkConnectQualificationLinuxError(
+            f"collector stopped before readiness ({process.returncode}){suffix}"
+        ) from exc
+
+
 def execute_network_connect_qualification_cell(
     configuration: NetworkConnectQualificationLinuxConfiguration,
 ) -> Path:
@@ -167,7 +183,7 @@ def execute_network_connect_qualification_cell(
         )
         collector_pid = collector.pid
         os.close(collector_write)
-        _read_token(collector_read, configuration.readiness_timeout_seconds)
+        _collector_readiness(collector, collector_read, configuration.readiness_timeout_seconds)
         ready_read, ready_write = os.pipe()
         release_read, release_write = os.pipe()
         command = workload_command(

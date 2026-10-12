@@ -1,11 +1,17 @@
 from __future__ import annotations
 
 from pathlib import Path
+import io
+import os
+
+import pytest
 
 from src.ambit.network_connect_qualification_linux import (
     NetworkConnectQualificationLinuxConfiguration,
     collector_command,
     workload_command,
+    _collector_readiness,
+    NetworkConnectQualificationLinuxError,
 )
 
 
@@ -44,3 +50,17 @@ def test_workload_command_moves_its_own_pid_before_the_gated_connect(tmp_path: P
     assert command[4] == "/sys/fs/cgroup/ambit-test/cgroup.procs"
     assert command[6:10] == ("connect-ipv4-tcp-success", "44", "12345", "7")
     assert command[10] == "8"
+
+
+def test_collector_startup_failure_includes_retained_libbpf_stderr() -> None:
+    class FailedCollector:
+        returncode = 71
+        stderr = io.BytesIO(b"libbpf: verifier rejected program\n")
+
+        def poll(self) -> int:
+            return self.returncode
+
+    read_fd, write_fd = os.pipe()
+    os.close(write_fd)
+    with pytest.raises(NetworkConnectQualificationLinuxError, match="verifier rejected"):
+        _collector_readiness(FailedCollector(), read_fd, 1)  # type: ignore[arg-type]
