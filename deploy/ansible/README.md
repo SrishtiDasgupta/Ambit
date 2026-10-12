@@ -12,9 +12,9 @@ Slurm–Apptainer pilot. They deliberately separate five actions:
    `not-allocated`.
 4. `pilot_harness_recovery_wait_v01.yml` is the separate read-only acceptance
    boundary for the frozen witness-digest rejection cell. It requires one allocated
-   node to reject at sequence 6, every other node to be `not-allocated`, both sensor
-   processes and the harness to be gone, partial evidence to remain private, and no
-   success-only outcome or terminal-set file to exist.
+   node to reject at sequence 7, every other node to be `not-allocated`, both sensor
+   processes and the harness to be gone, retained failure-path evidence to remain
+   private, and no success-only outcome or terminal-set file to exist.
 5. `pilot_harness_harvest_v01.yml` verifies and copies each immutable node evidence
    tree to a new private directory on the Ansible controller.
 
@@ -370,15 +370,16 @@ ansible-playbook -i "$INVENTORY" -e @"$VARS" \
 ```
 
 The recovery wait succeeds only if exactly one node records `invocation-rejected`
-at v0.2 sequence 6 and all others record `not-allocated`. On the rejected node it
+at v0.2 sequence 7 and all others record `not-allocated`. On the rejected node it
 rechecks the process and filesystem collector identities, waits for their exact PIDs
-and the harness PID to disappear, requires all stopped-collector evidence files to
-remain root-owned mode `0600`, and rejects any false `collector-terminal-set.json`
-or `run-outcome.json`.
+and the harness PID to disappear, requires the gracefully finalized process raw
+stream and filesystem stopped-collector evidence to remain root-owned mode `0600`,
+requires the obsolete process `.partial` name to be absent, and rejects any false
+`collector-terminal-set.json` or `run-outcome.json`.
 
 After that check passes, invoke the ordinary harvest playbook deliberately. Its
 failure-capable path preserves every node archive for later independent analysis.
-Never reactivate this run ID, never convert its partial streams into clean evidence,
+Never reactivate this run ID, never convert its incomplete run into clean evidence,
 and never include it among clean RC1 repetitions.
 
 ## Verified v0.2 execution

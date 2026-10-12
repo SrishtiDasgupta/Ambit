@@ -496,3 +496,37 @@ shared-run and Slurm-accounting package verifies under `SHA256SUMS` digest
 `b78726acae13202df873f6e74d983245040cb7e308a228a9c14550ac693d9bac`.
 This closes the first clean dual-sensor lifecycle checkpoint. Source-bound
 filesystem normalization and graph projection remain separate downstream work.
+
+## 18. Witness-rejection recovery result
+
+Run `ambit-identity-pilot-20261012-recovery-002`, job `14145`, qualified the
+negative lifecycle on White Lion:
+
+```text
+frozen wrong witness digest
+             |
+             v
+stable witness capture --> independent executable hash --> mismatch evidence
+                                                            |
+                                                            v
+                                                   invocation-rejected
+                                                            |
+                         +----------------------------------+----------------+
+                         v                                                   v
+             process collector stopped                         filesystem collector stopped
+                         |                                                   |
+                         +------------ retained private evidence ------------+
+                                                            |
+                                      no worker release, terminal set, or outcome
+```
+
+`white-lion-node1` alone recorded sequence-7 `failed`; the other 15 nodes recorded
+sequence-2 `not-allocated`. The manifest-last rejection package is bound by SHA-256
+`fc15adc1a40df8102bc7dd4db2beef19fefbafbda021c8212ec8372fd13b8ed0`
+and names only `witness-executable-mismatch`. All three owned processes disappeared.
+Graceful process-collector shutdown published `process.jsonl` and removed its
+`.partial` name; that raw-file finalization is not a successful run seal. The
+filesystem raw and terminal files remained private, while the success-only dual
+terminal set and run outcome remained absent. Sixteen readable node archives and a
+shared-run/accounting package were preserved; the latter has `SHA256SUMS` digest
+`199c1047efdc1172dc7e65a84640d4732a4b4c6499fd9f278a04863dc46d980f`.

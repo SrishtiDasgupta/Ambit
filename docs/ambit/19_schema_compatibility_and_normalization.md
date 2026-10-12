@@ -80,6 +80,14 @@ executable independently; only that digest comparison can qualify the witness. T
 keeps path-based discovery separate from the authority claim and makes declared
 digest mismatches explicit rejected evidence.
 
+The rejected v0.2 lifecycle is also a compatibility boundary. A sequence-7
+`invocation-rejected` transition binds the manifest-last invocation evidence digest;
+it must not be normalized as a completed outcome. Graceful sensor shutdown may
+publish a final raw filename such as `process.jsonl`, but without the dual terminal
+set and `run-outcome.json` the run remains rejected. Recovery run 002 verifies this
+mapping on White Lion. Adapters must preserve the rejected disposition, failure
+evidence digest, retained raw bytes, and absence of success-only artifacts.
+
 ## 3. Credential-context decision
 
 The `credential-context` channel is a **snapshot and annotation channel**, not an

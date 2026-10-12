@@ -386,7 +386,7 @@ the versioned resource/operation graph described by the Phase 0 compatibility pl
 | Pilot collector terminal qualification | Yes | Stable final-stream capture, clean/loss decision, manifest-last success or rejection evidence, and `collector-sealed` append | Run 006 sealed clean terminal evidence | Active-record digest binding verified on White Lion |
 | Pilot lifecycle and final outcome | Yes | One continuous command, exact stage ordering, write-once evidence index, recoverable final append | Run 006 allocated host reached `completed` | `completed` followed durable outcome as designed |
 | Pilot completion barrier | Yes | Read-only all-node Ansible wait and terminal-binding verification | Run 007 passed exactly one completed plus 15 not-allocated nodes | Short-job remote-observer race verified corrected |
-| Pilot dual-sensor recovery acceptance | Implemented, White Lion pending | Separate read-only witness-rejection wait; exact v0.2 sequence/failure binding; one failed allocation plus all other nodes not allocated; exact harness and collector PID disappearance; retained partial evidence; forbidden success-artifact checks | Portable playbook contract and syntax tests pass | Execute, harvest, and independently inspect the fresh White Lion negative cell |
+| Pilot dual-sensor recovery acceptance | White Lion qualified for the wrong-witness-digest cell | Separate read-only witness-rejection wait; exact v0.2 sequence/failure binding; one failed allocation plus all other nodes not allocated; exact harness and collector PID disappearance; retained private failure-path evidence; forbidden success-artifact checks | Run 002/job 14145: one sequence-7 `invocation-rejected`, 15 sequence-2 `not-allocated`, sealed mismatch evidence, 16 readable archives, preserved accounting | Add cancellation, timeout, restart, and generic-package recovery cells |
 | Pilot evidence harvest | Yes | Full-state-machine Ansible boundary with outcome and evidence-digest checks | Run 007 produced 16 verified local node archives | Shared run and final accounting separately preserved and verified |
 | Pilot process identity derivation | Yes | One-time sealed loader, scope attribution, task-first ancestry, automatic gate and bounded parent anchors, atomic manifest-last publication | Run 009: 130 events, 66 tasks, 17 processes, four verified anchors, all 17 graph candidates | Names, paths, and UIDs still make no actor or authority claim |
 | Pilot task/process projection | Yes | Separate task and thread-group vertices; separate eBPF spawn and verified snapshot-parent evidence; independent identity, observation, endpoint-binding, and scope-classification status; canonical JSON v0.3 | Run 009: 17 processes, 14 derived process spawns, two confirmed parent links, nine directly observed execs | Inspection artifact; not yet the final job graph |
@@ -663,8 +663,19 @@ in-container executable target only as a locator inside two identical step-cgrou
 membership scans. Stable process capture and the independently computed executable
 digest remain the authority checks. Portable regressions prove that a located
 candidate may carry a digest different from the plan so the rejection can be sealed.
-This correction requires a rebuilt harness and a fresh White Lion negative run; job
-`14144` remains retained fail-closed evidence and is not recovery qualification.
+Job `14144` remains retained fail-closed evidence and is not recovery qualification.
+The rebuilt harness then qualified run
+`ambit-identity-pilot-20261012-recovery-002`, job `14145`. `white-lion-node1`
+alone recorded sequence-7 `invocation-rejected`; the remaining 15 nodes recorded
+sequence-2 `not-allocated`. The sealed invocation package records exactly
+`witness-executable-mismatch` and is bound by digest
+`fc15adc1a40df8102bc7dd4db2beef19fefbafbda021c8212ec8372fd13b8ed0`.
+The harness and both collectors stopped, the process stream finalized without a
+remaining `.partial` name, retained sensor files stayed root-owned mode `0600`, and
+no terminal set or run outcome was published. All 16 local archives were readable.
+The shared-run and Slurm-accounting package, including the expected `FAILED`/`70`
+result, verifies under `SHA256SUMS` digest
+`199c1047efdc1172dc7e65a84640d4732a4b4c6499fd9f278a04863dc46d980f`.
 
 ### 5. Implement the fixed common sensor bundle — in progress
 
@@ -681,7 +692,7 @@ loss-free filesystem events beside 133 loss-free process events and was independ
 harvested and preserved. Its filesystem observations are now normalized, joined to
 process evidence, projected, and composed with the structural graph in a reproducible
 manifest-last package. The package accounts for all 2,026 included elements. Next,
-qualify recovery behavior and complete the three-repeat RC1 gate. Add the other
+complete the three-repeat RC1 gate and the remaining recovery cells. Add the other
 missing channels one at a time. Keep the complete set declared for every run. On CPU-only runs,
 the accelerator channel must produce evidence-backed `not-applicable`; an absent or
 failed collector is never equivalent to an empty trace. See the

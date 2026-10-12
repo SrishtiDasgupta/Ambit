@@ -79,13 +79,17 @@ def test_recovery_wait_proves_both_collectors_stopped_and_evidence_remained() ->
     assert "filesystem-collector/active-context.jsonl" in text
     assert text.count("ansible.builtin.wait_for:") == 3
     for path in (
-        "collector-runtime/process.jsonl.partial",
+        "collector-runtime/process.jsonl",
         "collector-runtime/collector.stderr",
         "filesystem-collector/filesystem.raw",
         "filesystem-collector/collector-terminal.json",
         "filesystem-collector/collector.stderr",
     ):
         assert path in text
+    assert "collector-runtime/process.jsonl.partial" in text
+    assert "Stopped process collector left a mutable partial stream" in text
+    assert "item.stat.exists | default(false)" in text
+    assert "item.stat.isreg | default(false)" in text
     assert "collector-terminal-set.json" in text
     assert "run-outcome.json" in text
     assert "Rejected recovery cell published success-only evidence" in text

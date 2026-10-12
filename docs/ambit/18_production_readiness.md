@@ -69,7 +69,7 @@ Slurm, runtime, schema, scope, or configuration change may require requalificati
 
 ## 3. Current component ledger
 
-Status as of 2026-10-12, after the first dual-sensor recovery-cell attempt:
+Status as of 2026-10-12, after the qualified dual-sensor recovery cell:
 
 | Component | Current label | Passed gates | Qualified scope | Blocking work |
 |---|---|---|---|---|
@@ -77,11 +77,11 @@ Status as of 2026-10-12, after the first dual-sensor recovery-cell attempt:
 | Compatibility manifest | Implemented | G1–G3 | Exact seven-channel, platform, normalizer, graph, and optional contract identity; stable measurement epoch | Materialize from frozen pilot plan and verify on White Lion |
 | Pilot-to-generic package adapter | Implemented | G1–G3, partial G7 | Strict pilot process chain, v0.2 invocation manifest, complete byte-preserving source copy, generic controls, atomic publication, and pre-publication self-check | Add portable journal/workload semantic checks, real compatibility materialization, and White Lion acceptance |
 | Independent evidence verifier | Implemented | G1–G3 | Re-hashes generic run controls, frozen inputs, collected evidence, and validation report; rejects symlinks; adapter self-check uses it before publication | Integrate durable report after production harvest; White Lion clean/tamper/interruption acceptance |
-| Recovery classifier and portable CI | Implemented foundation; pilot negative-cell verifier corrected from real evidence | G1–G3 | Read-only durable-milestone inspection; Python 3.10–3.12 and package-boundary workflow; exact dual-sensor witness-rejection checks | Rebuild the harness with locator/authority separation, execute and harvest a fresh White Lion negative cell, then wire generic classification after package assembly |
+| Recovery classifier and portable CI | Implemented foundation; pilot negative cell platform-qualified | G1–G3 plus narrow G10 recovery acceptance | Read-only durable-milestone inspection; Python 3.10–3.12 and package-boundary workflow; run 002 proves exact dual-sensor witness rejection, collector cleanup, retained private evidence, and no false success seal | Wire generic classification after package assembly and add cancellation, timeout, and restart cells |
 | Process-lifecycle sensor | Platform-qualified | G1–G7 | White Lion, Linux 5.15.0-194, cgroup v2, fork/exec/exit, exact or descendants, 256 KiB/100 ms pilot setting | Bundle adapter, final graph adapter, cancellation/timeout/multi-step acceptance cells |
 | Slurm capture and reconciliation | Platform-qualified | G1–G7 | Slurm 25.05.3; one ordinary batch job, one allocated host, one explicit step, final accounting | Freeze rejection of arrays/requeue/heterogeneous jobs; bundle and graph integration |
-| Apptainer invocation qualification | Clean path platform-qualified; recovery correction implemented locally | G1–G7 for the clean path; portable regression for candidate-location versus digest authority | Apptainer 1.5.1; one frozen SIF, one witness-qualified invocation, one worker command | Rebuild and qualify the corrected wrong-digest rejection path on White Lion; graph-input v0.2 integration and failed-launch cells |
-| Pilot harness v0.2 | Platform-qualified pilot spine; production dual-sensor wiring implemented | G1–G7 plus portable source-bound filesystem planning, CLI admission, Ansible staging/reverification, mandatory dual activation, cleanup, runtime liveness propagation, release validation, canonical filesystem finalization, and a terminal-set digest binding both channels | `coordinate-job-v02` requires the source-bound filesystem plan; both collectors must start and remain alive before release; checkpoints examine both; every terminal path attempts both stops; a completed run binds both terminal manifests | Run White Lion clean/failure/recovery dual-channel acceptance, harvest it, and compose the generic bundle |
+| Apptainer invocation qualification | Clean and wrong-digest paths platform-qualified | G1–G7 plus narrow G10 recovery acceptance | Apptainer 1.5.1; frozen SIF; qualified clean invocation; explicit manifest-bound `witness-executable-mismatch` rejection after independent hashing | Graph-input v0.2 integration and additional missing/duplicate/changed-membership launch cells |
+| Pilot harness v0.2 | Platform-qualified clean and witness-rejection paths | G1–G7 plus source-bound dual-sensor lifecycle and narrow G10 recovery acceptance | `coordinate-job-v02` requires the source-bound filesystem plan; run 014 proves clean terminal composition; recovery run 002 proves both collectors stop and retain private evidence without a terminal set or outcome | Compose the generic bundle; add cancellation, timeout, restart, and three-repeat RC1 acceptance |
 | Process/task ancestry projection | Implemented and evidence-replayed | G1–G3, G9 for its narrow source set | Run 009/010 sealed process evidence | Compose with qualified invocation and resource operations in one graph version |
 | Common sensor bundle v0.1 | Implemented contract | G1–G3 | Seven fixed channels and terminal outcome semantics | Concrete channel adapters and end-to-end lifecycle |
 | Filesystem raw schema and storage | Implemented | G1–G3 | Fourteen representable operation kinds | Do not confuse representability with observed coverage |
@@ -276,6 +276,8 @@ Pure G9 composition with the structural graph is implemented and replayed. Seale
 composition/build accounting is also complete: two independent manifest-last
 packages were byte-identical and account for all 2,026 included elements. The graph,
 report, and manifest SHA-256 values are `48eb75b4…`, `1693ca2d…`, and `fa110a0e…`.
-G10 remains open: recovery-path acceptance and three fresh structurally equivalent
-RC1 repetitions are still required.
+The narrow wrong-witness-digest recovery gate is closed by recovery run 002. G10 as
+a whole remains open: cancellation, timeout, restart, generic recovery-package
+integration, and three fresh structurally equivalent RC1 repetitions are still
+required.
 

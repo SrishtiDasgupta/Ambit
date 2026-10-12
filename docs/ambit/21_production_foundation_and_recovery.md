@@ -34,14 +34,15 @@ in [document 22](22_pilot_generic_package_adapter.md). Remaining integration mus
 - use recovery inspection in the operator wrapper before any mutating action; and
 - exercise interruption/restart paths on White Lion.
 
-The first pilot-specific recovery acceptance boundary is now implemented but not yet
-executed on White Lion. `pilot_harness_recovery_wait_v01.yml` verifies a deliberately
+The first pilot-specific recovery acceptance boundary is implemented and qualified
+on White Lion. `pilot_harness_recovery_wait_v01.yml` verifies a deliberately
 mismatched witness-digest cell after both production collectors have started. It is
 read-only: it checks the immutable journal, exact expected failure, cluster-wide
 allocation vector, disappearance of the harness and both collector PIDs, retention
-and privacy of partial evidence, and absence of success-only artifacts. This does
-not replace the generic recovery classifier; it supplies the real pilot failure
-evidence that the later adapter and classifier must preserve.
+and privacy of failure-path evidence, graceful process-stream finalization, and
+absence of success-only artifacts. This does not replace the generic recovery
+classifier; it supplies the real pilot failure evidence that the later adapter and
+classifier must preserve.
 
 The current pilot uses `ambit.pilot-harness-outcome/v0.2`, while the independent
 verifier consumes `ambit.run-outcome/v0.1`. Those schemas have different meanings.
@@ -298,12 +299,13 @@ started
 ```
 
 The final failed record is sequence 7 and carries the sealed invocation-failure
-evidence digest. The process stream remains explicitly partial; filesystem raw and
-terminal bytes remain retained; neither the dual terminal-set nor a successful run
-outcome may exist. All non-allocated nodes must stop at sequence 2. The dedicated
+evidence digest. Graceful collector shutdown atomically finalizes the process raw
+stream from `process.jsonl.partial` to `process.jsonl`; this final filename does not
+make the overall run successful or produce process terminal evidence. Filesystem raw
+and terminal bytes remain retained; neither the dual terminal-set nor a successful
+run outcome may exist. All non-allocated nodes must stop at sequence 2. The dedicated
 recovery wait proves those facts before the existing harvester copies the failure
-evidence. White Lion execution is still required before this cell can be called
-platform-qualified.
+evidence.
 
 Run `ambit-identity-pilot-20261012-recovery-001`, job `14144`, was an informative
 but non-qualifying precursor. The pre-correction implementation selected candidates
@@ -312,6 +314,21 @@ by the declared digest, so its deliberately wrong digest produced
 The acceptance verifier correctly rejected that weaker result. The run remains
 retained fail-closed evidence and must not be relabelled as the recovery acceptance
 cell.
+
+Run `ambit-identity-pilot-20261012-recovery-002`, job `14145`, is the qualifying
+cell. It used corrected harness digest
+`5b093261d2475cdfee81005a0a3fd25548a4cd1aeea8c76ec423e88133af94c3`.
+`white-lion-node1` alone reached sequence-7 `failed` with
+`failure_code=invocation-rejected`; the other 15 eligible nodes reached sequence-2
+`not-allocated`. The rejected invocation evidence is bound by digest
+`fc15adc1a40df8102bc7dd4db2beef19fefbafbda021c8212ec8372fd13b8ed0`
+and records exactly `witness-executable-mismatch`. Both collector PIDs and the
+harness PID disappeared. The process raw stream was atomically finalized, both
+channels retained root-owned mode-`0600` failure-path bytes, and neither
+`collector-terminal-set.json` nor `run-outcome.json` exists. Sixteen readable node
+archives were harvested. The shared run and final Slurm accounting, including the
+expected `FAILED`/`70` batch result, verify under `SHA256SUMS` digest
+`199c1047efdc1172dc7e65a84640d4732a4b4c6499fd9f278a04863dc46d980f`.
 
 ## 6. CI and qualification tiers
 

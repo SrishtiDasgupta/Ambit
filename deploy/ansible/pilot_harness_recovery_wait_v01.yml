@@ -165,7 +165,7 @@
         path: "{{ item }}"
         follow: false
       loop:
-        - "{{ ambit_pilot_evidence_root }}/collector-runtime/process.jsonl.partial"
+        - "{{ ambit_pilot_evidence_root }}/collector-runtime/process.jsonl"
         - "{{ ambit_pilot_evidence_root }}/collector-runtime/collector.stderr"
         - "{{ ambit_pilot_evidence_root }}/filesystem-collector/filesystem.raw"
         - "{{ ambit_pilot_evidence_root }}/filesystem-collector/collector-terminal.json"
@@ -176,15 +176,30 @@
     - name: Require retained private evidence without a false clean seal
       ansible.builtin.assert:
         that:
-          - item.stat.isreg
-          - not item.stat.islnk
-          - item.stat.pw_name == 'root'
-          - item.stat.gr_name == 'root'
-          - item.stat.mode == '0600'
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(false))
+          - (item.stat.pw_name | default('')) == 'root'
+          - (item.stat.gr_name | default('')) == 'root'
+          - (item.stat.mode | default('')) == '0600'
         fail_msg: Recovery cell lost or exposed stopped-collector evidence
       loop: "{{ ambit_pilot_recovery_retained_evidence.results | default([]) }}"
       loop_control:
         label: "{{ item.item }}"
+      when: ambit_pilot_recovery_phase == 'failed'
+
+    - name: Inspect the stopped process collector partial stream name
+      ansible.builtin.stat:
+        path: "{{ ambit_pilot_evidence_root }}/collector-runtime/process.jsonl.partial"
+        follow: false
+      register: ambit_pilot_recovery_process_partial
+      when: ambit_pilot_recovery_phase == 'failed'
+
+    - name: Require graceful process collector finalization
+      ansible.builtin.assert:
+        that:
+          - not (ambit_pilot_recovery_process_partial.stat.exists | default(false))
+        fail_msg: Stopped process collector left a mutable partial stream
       when: ambit_pilot_recovery_phase == 'failed'
 
     - name: Inspect forbidden success evidence on the rejected node
