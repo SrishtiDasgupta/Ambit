@@ -9,6 +9,7 @@ from src.ambit.schemas.network_sensor_qualification import (
     NetworkQualificationEvidenceSource,
     NetworkQualificationNamespace,
     NetworkQualificationProfile,
+    NetworkQualificationTopologyEvidence,
     NetworkQualificationValidationError,
     build_network_qualification_matrix,
 )
@@ -84,3 +85,49 @@ def test_matrix_repeat_count_is_validated_but_cannot_change_the_frozen_default()
     assert len(build_network_qualification_matrix(normal_repeats=1)) == 32
     with pytest.raises(NetworkQualificationValidationError, match="positive"):
         build_network_qualification_matrix(normal_repeats=0)
+
+
+def test_topology_evidence_requires_real_scope_and_namespace_separation() -> None:
+    matrix = {item.profile: item for item in build_network_qualification_matrix()}
+    target_path = "/system.slice/ambit-network.scope"
+    exact = NetworkQualificationTopologyEvidence(
+        cell_id=matrix[NetworkQualificationProfile.CONNECT_IPV4_TCP_SUCCESS].cell_id,
+        profile=NetworkQualificationProfile.CONNECT_IPV4_TCP_SUCCESS,
+        target_cgroup_id=100,
+        target_cgroup_path=target_path,
+        workload_cgroup_id=100,
+        workload_cgroup_path=target_path,
+        host_network_namespace_inode=4_026_532_000,
+        workload_network_namespace_inode=4_026_532_000,
+    )
+    with pytest.raises(NetworkQualificationValidationError, match="exact topology"):
+        replace(exact, workload_cgroup_id=101)
+
+    descendant = NetworkQualificationTopologyEvidence(
+        cell_id=matrix[NetworkQualificationProfile.DESCENDANT_SCOPE].cell_id,
+        profile=NetworkQualificationProfile.DESCENDANT_SCOPE,
+        target_cgroup_id=100,
+        target_cgroup_path=target_path,
+        workload_cgroup_id=101,
+        workload_cgroup_path=f"{target_path}/worker",
+        host_network_namespace_inode=4_026_532_000,
+        workload_network_namespace_inode=4_026_532_000,
+    )
+    with pytest.raises(NetworkQualificationValidationError, match="descendant topology"):
+        replace(descendant, workload_cgroup_path=target_path)
+
+    isolated = NetworkQualificationTopologyEvidence(
+        cell_id=matrix[NetworkQualificationProfile.APPTAINER_NETWORK_NAMESPACE].cell_id,
+        profile=NetworkQualificationProfile.APPTAINER_NETWORK_NAMESPACE,
+        target_cgroup_id=100,
+        target_cgroup_path=target_path,
+        workload_cgroup_id=100,
+        workload_cgroup_path=target_path,
+        host_network_namespace_inode=4_026_532_000,
+        workload_network_namespace_inode=4_026_532_001,
+    )
+    with pytest.raises(NetworkQualificationValidationError, match="namespace topology"):
+        replace(
+            isolated,
+            workload_network_namespace_inode=isolated.host_network_namespace_inode,
+        )

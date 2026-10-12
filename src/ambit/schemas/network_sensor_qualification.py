@@ -21,6 +21,9 @@ NETWORK_QUALIFICATION_WORKLOAD_SCHEMA_V01 = (
 NETWORK_QUALIFICATION_RESULT_SCHEMA_V01 = (
     "ambit.network-sensor-qualification-result/v0.1"
 )
+NETWORK_QUALIFICATION_TOPOLOGY_SCHEMA_V01 = (
+    "ambit.network-sensor-qualification-topology/v0.1"
+)
 
 
 class NetworkQualificationValidationError(ValueError):
@@ -104,6 +107,20 @@ def _cell_id(value: object, profile: NetworkQualificationProfile) -> str:
         raise NetworkQualificationValidationError("cell_id is invalid")
     if int(repeat) < 1 or str(int(repeat)) != repeat:
         raise NetworkQualificationValidationError("cell_id is invalid")
+    return value
+
+
+def _cgroup_path(value: object, field: str) -> str:
+    if (
+        not isinstance(value, str)
+        or value == "/"
+        or not value.startswith("/")
+        or value.endswith("/")
+        or "//" in value
+        or "\x00" in value
+        or any(part in (".", "..") for part in value.split("/"))
+    ):
+        raise NetworkQualificationValidationError(f"{field} is invalid")
     return value
 
 
@@ -438,6 +455,69 @@ class NetworkQualificationResult:
             )
         if self.schema_version != NETWORK_QUALIFICATION_RESULT_SCHEMA_V01:
             raise NetworkQualificationValidationError("unsupported result schema")
+
+
+@dataclass(frozen=True)
+class NetworkQualificationTopologyEvidence:
+    cell_id: str
+    profile: NetworkQualificationProfile
+    target_cgroup_id: int
+    target_cgroup_path: str
+    workload_cgroup_id: int
+    workload_cgroup_path: str
+    host_network_namespace_inode: int
+    workload_network_namespace_inode: int
+    schema_version: str = NETWORK_QUALIFICATION_TOPOLOGY_SCHEMA_V01
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.profile, NetworkQualificationProfile):
+            raise NetworkQualificationValidationError("profile is invalid")
+        _cell_id(self.cell_id, self.profile)
+        for field in (
+            "target_cgroup_id",
+            "workload_cgroup_id",
+            "host_network_namespace_inode",
+            "workload_network_namespace_inode",
+        ):
+            _positive(getattr(self, field), field)
+        _cgroup_path(self.target_cgroup_path, "target_cgroup_path")
+        _cgroup_path(self.workload_cgroup_path, "workload_cgroup_path")
+
+        descendant = self.profile is NetworkQualificationProfile.DESCENDANT_SCOPE
+        outside = self.profile is NetworkQualificationProfile.OUTSIDE_SCOPE
+        strict_child = self.workload_cgroup_path.startswith(
+            f"{self.target_cgroup_path}/"
+        )
+        same_cgroup = (
+            self.workload_cgroup_id == self.target_cgroup_id
+            and self.workload_cgroup_path == self.target_cgroup_path
+        )
+        if descendant and (
+            self.workload_cgroup_id == self.target_cgroup_id or not strict_child
+        ):
+            raise NetworkQualificationValidationError(
+                "descendant topology requires a strict workload child"
+            )
+        if outside and (same_cgroup or strict_child):
+            raise NetworkQualificationValidationError(
+                "outside-scope topology must be outside the target hierarchy"
+            )
+        if not descendant and not outside and not same_cgroup:
+            raise NetworkQualificationValidationError(
+                "exact topology requires workload and target cgroups to agree"
+            )
+
+        isolated = self.profile is NetworkQualificationProfile.APPTAINER_NETWORK_NAMESPACE
+        same_namespace = (
+            self.host_network_namespace_inode
+            == self.workload_network_namespace_inode
+        )
+        if isolated == same_namespace:
+            raise NetworkQualificationValidationError(
+                "network namespace topology disagrees with profile"
+            )
+        if self.schema_version != NETWORK_QUALIFICATION_TOPOLOGY_SCHEMA_V01:
+            raise NetworkQualificationValidationError("unsupported topology schema")
 
 
 def build_network_qualification_matrix(

@@ -95,8 +95,9 @@ Implemented and tested:
   workload-truth and result records plus an independent fail-closed validator now
   enforce the operation set, protocol/address family, outcome, scope, socket identity,
   transfer, truncation, DNS, deliberate-loss, and interrupted-inflight semantics of
-  every profile; the executor must still produce topology evidence for descendant and
-  isolated-namespace claims, so this does not yet qualify a complete production
+  every profile; canonical topology evidence now binds target/workload cgroups and
+  host/workload network namespaces, so the executor must collect rather than infer
+  descendant and isolated-namespace facts; this does not yet qualify a complete production
   network producer or any unexecuted cell;
 - a filesystem-sensor v0.1 semantic boundary with byte-safe paths, explicit path
   resolution, namespace-scoped kernel object identity, 14 operation kinds, exact

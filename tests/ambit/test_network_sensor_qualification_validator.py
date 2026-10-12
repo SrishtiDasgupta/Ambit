@@ -5,13 +5,14 @@ from dataclasses import replace
 from src.ambit.network_sensor_qualification_validator import (
     _DNS_PROFILES,
     _SOCKET_PROFILES,
-    validate_network_qualification_cell,
+    validate_network_qualification_cell as _validate_network_qualification_cell,
 )
 from src.ambit.schemas.network_sensor_qualification import (
     NetworkQualificationDisposition,
     NetworkQualificationDnsTruth,
     NetworkQualificationProfile,
     NetworkQualificationSocketTruth,
+    NetworkQualificationTopologyEvidence,
     NetworkQualificationWorkloadResult,
     build_network_qualification_matrix,
 )
@@ -83,6 +84,54 @@ def cell_context(cell):
 def stream(cell, event=None):
     event = connect_event() if event is None else event
     return (cell_context(cell), health(NetworkSensorStatus.STARTED), event, health())
+
+
+def topology(
+    cell,
+    workload: NetworkQualificationWorkloadResult | None,
+) -> NetworkQualificationTopologyEvidence:
+    context_record = cell_context(cell)
+    if workload is None:
+        workload_cgroup_id = context_record.target_cgroup_id
+        workload_namespace_inode = 4_026_532_000
+    elif workload.socket_truth:
+        workload_cgroup_id = workload.socket_truth[0].cgroup_id
+        workload_namespace_inode = workload.socket_truth[0].network_namespace_inode
+    else:
+        workload_cgroup_id = workload.dns_truth[0].cgroup_id
+        workload_namespace_inode = workload.dns_truth[0].network_namespace_inode
+    if cell.profile is NetworkQualificationProfile.DESCENDANT_SCOPE:
+        workload_path = f"{context_record.target_cgroup_path}/worker"
+        if workload_cgroup_id == context_record.target_cgroup_id:
+            workload_cgroup_id += 1
+    elif cell.profile is NetworkQualificationProfile.OUTSIDE_SCOPE:
+        workload_path = "/system.slice/ambit-outside.scope"
+    else:
+        workload_path = context_record.target_cgroup_path
+    host_namespace_inode = (
+        workload_namespace_inode - 1
+        if cell.profile is NetworkQualificationProfile.APPTAINER_NETWORK_NAMESPACE
+        else workload_namespace_inode
+    )
+    return NetworkQualificationTopologyEvidence(
+        cell_id=cell.cell_id,
+        profile=cell.profile,
+        target_cgroup_id=context_record.target_cgroup_id,
+        target_cgroup_path=context_record.target_cgroup_path,
+        workload_cgroup_id=workload_cgroup_id,
+        workload_cgroup_path=workload_path,
+        host_network_namespace_inode=host_namespace_inode,
+        workload_network_namespace_inode=workload_namespace_inode,
+    )
+
+
+def validate_network_qualification_cell(cell, records, workload):
+    return _validate_network_qualification_cell(
+        cell,
+        records,
+        workload,
+        topology(cell, workload),
+    )
 
 
 def workload_for_events(
@@ -300,7 +349,21 @@ def test_descendant_scope_requires_a_non_target_cgroup() -> None:
         stream(cell),
         workload(cell.profile),
     )
-    assert result.failures == ("profile-scope-mismatch",)
+    assert result.failures == (
+        "profile-scope-mismatch",
+        "topology-workload-identity-mismatch",
+    )
+
+
+def test_missing_topology_evidence_fails_closed() -> None:
+    cell = selected(NetworkQualificationProfile.CONNECT_IPV4_TCP_SUCCESS)
+    result = _validate_network_qualification_cell(
+        cell,
+        stream(cell),
+        workload(cell.profile),
+    )
+    assert result.disposition is NetworkQualificationDisposition.FAIL
+    assert result.failures == ("topology-evidence-missing",)
 
 
 def test_fd_reuse_requires_one_descriptor_to_name_distinct_sockets() -> None:

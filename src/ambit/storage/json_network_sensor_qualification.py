@@ -19,6 +19,7 @@ from ..schemas.network_sensor_qualification import (
     NetworkQualificationProfile,
     NetworkQualificationResult,
     NetworkQualificationSocketTruth,
+    NetworkQualificationTopologyEvidence,
     NetworkQualificationValidationError,
     NetworkQualificationWorkloadResult,
 )
@@ -217,6 +218,26 @@ def encode_network_qualification_result(value: NetworkQualificationResult) -> by
             "observed_events": value.observed_events,
             "terminal_status": value.terminal_status,
             "failures": list(value.failures),
+        }
+    )
+
+
+def encode_network_qualification_topology(
+    value: NetworkQualificationTopologyEvidence,
+) -> bytes:
+    if not isinstance(value, NetworkQualificationTopologyEvidence):
+        raise TypeError("value must be NetworkQualificationTopologyEvidence")
+    return _canonical(
+        {
+            "schema_version": value.schema_version,
+            "cell_id": value.cell_id,
+            "profile": value.profile.value,
+            "target_cgroup_id": value.target_cgroup_id,
+            "target_cgroup_path": value.target_cgroup_path,
+            "workload_cgroup_id": value.workload_cgroup_id,
+            "workload_cgroup_path": value.workload_cgroup_path,
+            "host_network_namespace_inode": value.host_network_namespace_inode,
+            "workload_network_namespace_inode": value.workload_network_namespace_inode,
         }
     )
 
@@ -453,6 +474,53 @@ def decode_network_qualification_result(
     return result
 
 
+def decode_network_qualification_topology(
+    payload: bytes,
+) -> NetworkQualificationTopologyEvidence:
+    try:
+        data = _exact(
+            _decode(payload),
+            {
+                "schema_version",
+                "cell_id",
+                "profile",
+                "target_cgroup_id",
+                "target_cgroup_path",
+                "workload_cgroup_id",
+                "workload_cgroup_path",
+                "host_network_namespace_inode",
+                "workload_network_namespace_inode",
+            },
+        )
+        result = NetworkQualificationTopologyEvidence(
+            cell_id=data["cell_id"],
+            profile=NetworkQualificationProfile(data["profile"]),
+            target_cgroup_id=data["target_cgroup_id"],
+            target_cgroup_path=data["target_cgroup_path"],
+            workload_cgroup_id=data["workload_cgroup_id"],
+            workload_cgroup_path=data["workload_cgroup_path"],
+            host_network_namespace_inode=data["host_network_namespace_inode"],
+            workload_network_namespace_inode=data["workload_network_namespace_inode"],
+            schema_version=data["schema_version"],
+        )
+    except (
+        KeyError,
+        TypeError,
+        ValueError,
+        NetworkQualificationValidationError,
+    ) as exc:
+        if isinstance(exc, NetworkQualificationDecodeError):
+            raise
+        raise NetworkQualificationDecodeError(
+            "network qualification topology is invalid"
+        ) from exc
+    if encode_network_qualification_topology(result) != payload:
+        raise NetworkQualificationDecodeError(
+            "network qualification topology is noncanonical"
+        )
+    return result
+
+
 def network_qualification_cell_sha256(value: NetworkQualificationCell) -> str:
     return hashlib.sha256(encode_network_qualification_cell(value)).hexdigest()
 
@@ -508,6 +576,13 @@ def write_network_qualification_result(
     _write_once(path, encode_network_qualification_result(value))
 
 
+def write_network_qualification_topology(
+    path: Path,
+    value: NetworkQualificationTopologyEvidence,
+) -> None:
+    _write_once(path, encode_network_qualification_topology(value))
+
+
 def read_network_qualification_cell(path: Path) -> NetworkQualificationCell:
     return decode_network_qualification_cell(_read(path))
 
@@ -520,3 +595,9 @@ def read_network_qualification_workload(
 
 def read_network_qualification_result(path: Path) -> NetworkQualificationResult:
     return decode_network_qualification_result(_read(path))
+
+
+def read_network_qualification_topology(
+    path: Path,
+) -> NetworkQualificationTopologyEvidence:
+    return decode_network_qualification_topology(_read(path))

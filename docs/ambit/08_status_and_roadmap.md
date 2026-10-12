@@ -250,10 +250,12 @@ descriptor reuse rules, positive transfer counts, and explicit truncation. DNS
 profiles independently enforce success-with-answer, success-without-answer, or
 failure-without-answer. Loss and interruption remain terminal-health assertions,
 not fabricated event equality. This completes the data-expressible local semantic
-rules, but the future executor must still seal cgroup ancestry and host-versus-
-Apptainer network-namespace topology before those two profile claims can pass on
-White Lion. The complete portable suite passes with 1,842 tests and 40 expected
-platform skips at this checkpoint.
+rules. A canonical topology record now binds target/workload cgroup IDs and paths
+with host/workload network-namespace inodes. It proves exact placement, strict-child
+placement, outside placement, and host-versus-Apptainer namespace separation before
+the validator accepts a cell. The future executor must collect and seal this record;
+it may not infer it from a numeric ID. The complete portable suite passes with 1,844
+tests and 40 expected platform skips at this checkpoint.
 
 ## Latest identity-pilot checkpoint
 
@@ -516,7 +518,7 @@ and remaining recovery cells still precede `ExperimentEpoch`. See
 | Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Runtime channel adapters and complete lifecycle remain |
 | Filesystem sensor and graph-v0.2 chain | RC1-integrated for the pilot spine | Collector/lifecycle, deterministic normalizer, conservative task/process binding, source-bound resource/assertion projection, structural composition, and repeat replay | Three RC1 runs: 1,315/1,328/1,321 loss-free events; identical structural classification | Complete remaining recovery and generic-package gates before experiments |
 | Pilot-spine RC1 repeat acceptance | Qualified | Exact preservation coverage, safe archive verification, digest-chain checks, frozen bindings, two replays per run, and invariant structural signature | Runs `rc1-001`–`003`, jobs 14146–14148; report SHA-256 `a4dfe29c…` | Scope is explicitly not experiment-eligible; build missing channels next |
-| Network/service sensor | Production-candidate foundation | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; preserved successful IPv4/TCP connect calibration; canonical 92-cell minimum plan; workload-truth/result codecs and complete data-expressible fail-closed profile validation | Hook/helper availability plus one narrow loss-free behavior cell; remaining cells are obligations only | Build the matrix executor, topology evidence, and producer lifecycle; no complete producer or coverage claim yet |
+| Network/service sensor | Production-candidate foundation | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; preserved successful IPv4/TCP connect calibration; canonical 92-cell minimum plan; workload-truth/result/topology codecs and complete fail-closed profile validation | Hook/helper availability plus one narrow loss-free behavior cell; remaining cells are obligations only | Build the matrix executor and producer lifecycle; no complete producer or coverage claim yet |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
 | Workflow-state reconstruction | Golden semantics only | No | No | After real vertical trace |

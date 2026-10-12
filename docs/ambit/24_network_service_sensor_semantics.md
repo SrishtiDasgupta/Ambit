@@ -262,9 +262,10 @@ Each cell fixes its evidence source, cgroup matching rule, namespace boundary,
 attempt count, ring capacity, and drain interval. DNS cells require `trusted-dns`;
 all socket cells require `kernel-socket`. Kernel socket activity is never promoted to
 a DNS observation. The matrix is an obligation list, not qualification evidence:
-the executor and campaign seal remain to be implemented. The workload-truth and
-per-cell result schemas now exist, and every profile has a data-expressible semantic
-rule. Topology claims still require executor evidence as described below.
+the executor and campaign seal remain to be implemented. The workload-truth,
+per-cell result, and topology schemas now exist, and every profile has a
+data-expressible semantic rule. The executor must collect the topology evidence
+described below.
 
 ## 10. Current implementation and next gate
 
@@ -294,7 +295,7 @@ Implemented in this increment:
 Not yet implemented:
 
 - a complete multi-operation eBPF or other trusted producer and matrix executor;
-- the matrix executor, topology evidence, and campaign qualification;
+- the matrix executor and campaign qualification;
 - collector lifecycle and immutable capture finalization;
 - platform qualification;
 - normalization, process binding, graph projection, or bundle admission.
@@ -312,8 +313,8 @@ verified on White Lion and after local transfer.
 
 This result qualifies only the narrow successful IPv4/TCP connect formula. It does
 not qualify a production collector. The matrix coverage boundary is now frozen; the
-immediate next gate is to implement its general workload/producer execution and
-topology evidence without weakening or skipping any cell.
+immediate next gate is to implement its general workload/producer execution without
+weakening or skipping any cell.
 
 The current evidence flow is intentionally two-sided:
 
@@ -342,15 +343,16 @@ example, the descriptor-reuse profile requires distinct socket cookies sharing a
 least one descriptor, while the no-answer DNS profile requires successful resolver
 outcomes with empty answer sets.
 
-Two claims require more than the event/truth tuples alone:
+Two claims require more than the event/truth tuples alone. They are represented by a
+canonical topology record, which the validator requires and the executor must seal:
 
 - `descendant-scope` needs sealed evidence that the non-target cgroup is actually a
   descendant of the configured target; and
 - `apptainer-network-namespace` needs sealed host and contained namespace identities
   proving separation.
 
-The local validator checks the identities it can see, but the future executor must
-provide and bind those topology facts. Until then these profiles are implemented
+The local validator checks those facts against the sensor context and workload truth.
+Until the executor provides a sealed record on White Lion, these remain implemented
 contracts, not qualified behaviors.
 
 [Back to documentation index](README.md)

@@ -12,6 +12,7 @@ from .schemas.network_sensor_qualification import (
     NetworkQualificationProfile,
     NetworkQualificationResult,
     NetworkQualificationSocketTruth,
+    NetworkQualificationTopologyEvidence,
     NetworkQualificationWorkloadResult,
 )
 from .schemas.network_sensor_records import (
@@ -355,6 +356,7 @@ def _validate_socket_profile(
     cell: NetworkQualificationCell,
     context: NetworkSensorContext,
     workload: NetworkQualificationWorkloadResult,
+    topology: NetworkQualificationTopologyEvidence,
 ) -> set[str]:
     failures: set[str] = set()
     if cell.profile not in _SOCKET_PROFILES:
@@ -365,6 +367,13 @@ def _validate_socket_profile(
     _profile_endpoints(cell.profile, truth, failures)
     _profile_outcomes(cell.profile, truth, failures)
     _profile_identity_and_scope(cell, context, truth, failures)
+    if any(
+        item.cgroup_id != topology.workload_cgroup_id
+        or item.network_namespace_inode
+        != topology.workload_network_namespace_inode
+        for item in truth
+    ):
+        failures.add("topology-workload-identity-mismatch")
     if cell.profile in _TRANSFER_PROFILES and any(
         item.operation in {NetworkOperation.SEND, NetworkOperation.RECEIVE}
         and (item.bytes_transferred is None or item.bytes_transferred < 1)
@@ -385,6 +394,7 @@ def _validate_dns_profile(
     cell: NetworkQualificationCell,
     context: NetworkSensorContext,
     workload: NetworkQualificationWorkloadResult,
+    topology: NetworkQualificationTopologyEvidence,
 ) -> set[str]:
     failures: set[str] = set()
     truth = workload.dns_truth
@@ -392,6 +402,13 @@ def _validate_dns_profile(
         failures.add("profile-scope-mismatch")
     if len({item.network_namespace_inode for item in truth}) != 1:
         failures.add("profile-network-namespace-mismatch")
+    if any(
+        item.cgroup_id != topology.workload_cgroup_id
+        or item.network_namespace_inode
+        != topology.workload_network_namespace_inode
+        for item in truth
+    ):
+        failures.add("topology-workload-identity-mismatch")
     if cell.profile is NetworkQualificationProfile.DNS_FAILURE:
         if any(
             item.outcome is not NetworkOperationOutcome.FAILED or item.answers
@@ -411,6 +428,7 @@ def validate_network_qualification_cell(
     cell: NetworkQualificationCell,
     records: tuple[NetworkSensorRecord, ...],
     workload: NetworkQualificationWorkloadResult | None,
+    topology: NetworkQualificationTopologyEvidence | None = None,
 ) -> NetworkQualificationResult:
     """Compare immutable sensor evidence with independent workload truth."""
 
@@ -446,6 +464,18 @@ def validate_network_qualification_cell(
     if context.drain_interval_microseconds != cell.drain_interval_microseconds:
         failures.add("drain-interval-mismatch")
 
+    if topology is None:
+        failures.add("topology-evidence-missing")
+    elif not isinstance(topology, NetworkQualificationTopologyEvidence):
+        failures.add("topology-evidence-invalid")
+    elif (
+        topology.cell_id != cell.cell_id
+        or topology.profile is not cell.profile
+        or topology.target_cgroup_id != context.target_cgroup_id
+        or topology.target_cgroup_path != context.target_cgroup_path
+    ):
+        failures.add("topology-context-mismatch")
+
     if cell.profile is NetworkQualificationProfile.INTERRUPTED_INFLIGHT:
         if workload is not None:
             failures.add("interrupted-workload-unexpectedly-completed")
@@ -463,10 +493,15 @@ def validate_network_qualification_cell(
             failures.add("workload-attempt-count-mismatch")
         if workload.completed != workload.attempts or workload.mismatched:
             failures.add("workload-incomplete")
-        if cell.profile in _DNS_PROFILES:
-            failures.update(_validate_dns_profile(cell, context, workload))
-        else:
-            failures.update(_validate_socket_profile(cell, context, workload))
+        if isinstance(topology, NetworkQualificationTopologyEvidence):
+            if cell.profile in _DNS_PROFILES:
+                failures.update(
+                    _validate_dns_profile(cell, context, workload, topology)
+                )
+            else:
+                failures.update(
+                    _validate_socket_profile(cell, context, workload, topology)
+                )
 
         if cell.profile is NetworkQualificationProfile.LOSS_SENTINEL:
             if terminal.status is not NetworkSensorStatus.FAILED:

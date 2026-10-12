@@ -115,6 +115,7 @@ from .network_sensor_records import (
 from .network_sensor_qualification import (
     NETWORK_QUALIFICATION_CELL_SCHEMA_V01,
     NETWORK_QUALIFICATION_RESULT_SCHEMA_V01,
+    NETWORK_QUALIFICATION_TOPOLOGY_SCHEMA_V01,
     NETWORK_QUALIFICATION_WORKLOAD_SCHEMA_V01,
     NetworkQualificationCell,
     NetworkQualificationDisposition,
@@ -124,6 +125,7 @@ from .network_sensor_qualification import (
     NetworkQualificationProfile,
     NetworkQualificationResult,
     NetworkQualificationSocketTruth,
+    NetworkQualificationTopologyEvidence,
     NetworkQualificationValidationError,
     NetworkQualificationWorkloadResult,
     build_network_qualification_matrix,

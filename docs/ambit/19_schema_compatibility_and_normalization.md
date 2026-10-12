@@ -92,8 +92,10 @@ a connection. The independent validator compares these semantic multisets and em
 a separate canonical result. Every profile has an explicit data-expressible rule for
 its operation set, protocol, endpoint, outcome, scope identity, transfer, truncation,
 reuse, DNS, loss, or interruption claim; it cannot inherit qualification from a
-nearby operation family. Descendant ancestry and host-versus-container namespace
-separation additionally require topology evidence from the future executor.
+nearby operation family. The canonical topology record binds target and workload
+cgroup IDs plus paths, and host plus workload network-namespace inodes. Its schema
+requires exact, strict-child, outside-hierarchy, or isolated-namespace placement as
+appropriate; the future executor must collect this evidence before validation.
 
 For the Apptainer v0.2 witness, the frozen executable target is permitted only as a
 candidate locator inside the already verified step cgroup. It is not authoritative
@@ -311,7 +313,7 @@ initiator is weak.
 |---|---|---|---|---|
 | process-lifecycle | event stream | process JSONL v0.1 | process/task identity and exec facts | must be collected or collected-empty where valid |
 | filesystem | event stream | filesystem JSONL v0.1 | operation v0.2 + filesystem resources | must be collected or collected-empty |
-| network-service | event stream | raw semantic v0.2 implemented; 28/28 White Lion hook candidates supported; one successful IPv4/TCP connect entry/exit cell independently validated and preserved; canonical 92-cell minimum matrix frozen; canonical truth/result boundary and all data-expressible profile rules implemented, but no campaign executed | operation v0.2 + endpoint/service resources | `unavailable` until every frozen matrix cell, topology proof, producer, and platform qualification pass; DNS is explicitly assigned to trusted DNS evidence rather than inferred from the kernel-hook probe |
+| network-service | event stream | raw semantic v0.2 implemented; 28/28 White Lion hook candidates supported; one successful IPv4/TCP connect entry/exit cell independently validated and preserved; canonical 92-cell minimum matrix frozen; canonical truth/result/topology boundary and all profile rules implemented, but no campaign executed | operation v0.2 + endpoint/service resources | `unavailable` until every frozen matrix cell, executor, producer, and platform qualification pass; DNS is explicitly assigned to trusted DNS evidence rather than inferred from the kernel-hook probe |
 | credential-context | snapshot sequence | not implemented | annotations and context-state records | `unavailable` until qualified |
 | Slurm | snapshot sequence | native JSON + normalized snapshots | job/step vertices and lifecycle facts | must be collected |
 | Apptainer | snapshot sequence | v0.2 invocation evidence | invocation and container-boundary facts | must be collected |

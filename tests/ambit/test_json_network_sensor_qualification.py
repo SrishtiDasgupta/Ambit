@@ -12,6 +12,7 @@ from src.ambit.schemas.network_sensor_qualification import (
     NetworkQualificationProfile,
     NetworkQualificationResult,
     NetworkQualificationSocketTruth,
+    NetworkQualificationTopologyEvidence,
     NetworkQualificationWorkloadResult,
     build_network_qualification_matrix,
 )
@@ -19,16 +20,20 @@ from src.ambit.storage.json_network_sensor_qualification import (
     NetworkQualificationDecodeError,
     decode_network_qualification_cell,
     decode_network_qualification_result,
+    decode_network_qualification_topology,
     decode_network_qualification_workload,
     encode_network_qualification_cell,
     encode_network_qualification_result,
+    encode_network_qualification_topology,
     encode_network_qualification_workload,
     network_qualification_cell_sha256,
     read_network_qualification_cell,
     read_network_qualification_result,
+    read_network_qualification_topology,
     read_network_qualification_workload,
     write_network_qualification_cell,
     write_network_qualification_result,
+    write_network_qualification_topology,
 )
 from tests.ambit.test_network_sensor_records import connect_event
 from tests.ambit.test_jsonl_network_sensor_records import resolution_event
@@ -64,6 +69,20 @@ def workload() -> NetworkQualificationWorkloadResult:
     )
 
 
+def topology() -> NetworkQualificationTopologyEvidence:
+    event = connect_event()
+    return NetworkQualificationTopologyEvidence(
+        cell_id="connect-ipv4-tcp-success-r1",
+        profile=NetworkQualificationProfile.CONNECT_IPV4_TCP_SUCCESS,
+        target_cgroup_id=event.common.cgroup_id,
+        target_cgroup_path="/system.slice/ambit-qualification.scope",
+        workload_cgroup_id=event.common.cgroup_id,
+        workload_cgroup_path="/system.slice/ambit-qualification.scope",
+        host_network_namespace_inode=event.common.network_namespace_inode,
+        workload_network_namespace_inode=event.common.network_namespace_inode,
+    )
+
+
 def test_network_qualification_cell_round_trips_canonically() -> None:
     for cell in build_network_qualification_matrix():
         payload = encode_network_qualification_cell(cell)
@@ -84,6 +103,9 @@ def test_network_qualification_cell_round_trips_canonically() -> None:
     assert decode_network_qualification_result(
         encode_network_qualification_result(result)
     ) == result
+    assert decode_network_qualification_topology(
+        encode_network_qualification_topology(topology())
+    ) == topology()
 
     dns = resolution_event()
     dns_workload = NetworkQualificationWorkloadResult(
@@ -163,3 +185,7 @@ def test_workload_and_result_storage_preserve_the_evidence_boundary(
     assert read_network_qualification_result(result_path) == result
     with pytest.raises(FileExistsError):
         write_network_qualification_result(result_path, result)
+
+    topology_path = tmp_path / "topology.json"
+    write_network_qualification_topology(topology_path, topology())
+    assert read_network_qualification_topology(topology_path) == topology()
