@@ -301,8 +301,10 @@ Implemented in this increment:
   accounting. An independent finalizer converts only a complete, internally
   consistent raw capture into canonical JSONL (or emits an explicit failed terminal
   health record for otherwise representable incomplete evidence). Its one-cell
-  executor and platform qualification are still required before it can make a
-  platform claim;
+  Linux executor creates the measured cgroup, waits for collector readiness, moves
+  the workload before its explicit release, and finalizes the raw stream. The
+  trusted-launcher preservation wrapper and platform qualification are still
+  required before it can make a platform claim;
 - exact independent sensor-to-truth comparison plus explicit profile validation for
   operation sets, endpoint protocols/address types, outcomes, cgroup identity,
   descriptor/socket-cookie behavior, transfer counts, truncation, DNS answer shape,
