@@ -26,9 +26,7 @@ def record() -> NetworkConnectQualificationRecord:
         socket_fd=3,
         result_errno=0,
         socket_cookie=50,
-        local_port=49152,
         remote_port=43210,
-        local_address=b"\x7f\0\0\x01",
         remote_address=b"\x7f\0\0\x01",
         comm=b"net-workload",
     )
@@ -47,8 +45,7 @@ def test_binary_record_round_trips_and_projects_one_canonical_event() -> None:
     assert event.operation.value == "connect"
     assert event.outcome.value == "succeeded"
     assert event.common.network_namespace_inode == 40
-    assert event.local_endpoint is not None
-    assert event.local_endpoint.port == 49152
+    assert event.local_endpoint is None
     assert event.remote_endpoint is not None
     assert event.remote_endpoint.port == 43210
 
@@ -58,9 +55,9 @@ def test_binary_record_round_trips_and_projects_one_canonical_event() -> None:
     (
         (lambda payload: payload[:-1], "size"),
         (lambda payload: b"\0\0" + payload[2:], "header"),
-        (lambda payload: payload[:112] + b"\x01" + payload[113:], "tail"),
+        (lambda payload: payload[:92] + b"\x01" + payload[93:], "tail"),
         (
-            lambda payload: payload[:136] + b"\x01\0\0\0" + payload[140:],
+            lambda payload: payload[:120] + b"\x01\0\0\0" + payload[124:],
             "reserved",
         ),
     ),

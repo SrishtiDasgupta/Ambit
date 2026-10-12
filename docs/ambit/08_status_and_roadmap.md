@@ -254,7 +254,7 @@ rules. A canonical topology record now binds target/workload cgroup IDs and path
 with host/workload network-namespace inodes. It proves exact placement, strict-child
 placement, outside placement, and host-versus-Apptainer namespace separation before
 the validator accepts a cell. The future executor must collect and seal this record;
-it may not infer it from a numeric ID. The complete portable suite passes with 1,854
+it may not infer it from a numeric ID. The complete portable suite passes with 1,855
 tests and 40 expected platform skips at this checkpoint.
 
 The network campaign boundary is now also explicit: an independent aggregator reads
@@ -264,7 +264,7 @@ write-once campaign outcome. This is a portable boundary only; no general networ
 producer, executor, or executed campaign is claimed by it.
 
 The first general-producer ABI is frozen for the successful IPv4/TCP connect slice.
-It is a 144-byte record that projects exactly to one canonical network event and
+It is a 128-byte record that projects exactly to one canonical network event and
 fails closed on a bad header, protocol, address padding, command padding, or reserved
 field. This is an implementation boundary, not an additional platform result: the
 corresponding eBPF collector and one-cell executor remain required.

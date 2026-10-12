@@ -101,7 +101,6 @@ int main(int argc, char **argv)
 {
     static const char address_base64[] = "MTI3LjAuMC4x";
     struct sockaddr_in endpoint;
-    struct sockaddr_in local;
     char payload[2048];
     uint64_t cgroup_id;
     uint64_t namespace_inode;
@@ -109,7 +108,6 @@ int main(int argc, char **argv)
     uint64_t started_ns;
     uint64_t finished_ns;
     uint16_t remote_port;
-    socklen_t local_length = sizeof(local);
     socklen_t cookie_length = sizeof(cookie);
     int output = -1;
     int descriptor = -1;
@@ -148,8 +146,6 @@ int main(int argc, char **argv)
     started_ns = monotonic_ns();
     if (started_ns == 0U
         || connect(descriptor, (const struct sockaddr *)&endpoint, sizeof(endpoint)) != 0
-        || getsockname(descriptor, (struct sockaddr *)&local, &local_length) != 0
-        || local_length != sizeof(local) || local.sin_family != AF_INET
         || getsockopt(descriptor, SOL_SOCKET, SO_COOKIE, &cookie, &cookie_length) != 0
         || cookie == 0U || cookie_length != sizeof(cookie)) {
         goto cleanup;
@@ -165,9 +161,7 @@ int main(int argc, char **argv)
         "\"profile\":\"connect-ipv4-tcp-success\","
         "\"schema_version\":\"ambit.network-sensor-qualification-workload/v0.1\","
         "\"socket_truth\":[{\"bytes_transferred\":null,\"cgroup_id\":%" PRIu64 ","
-        "\"local_endpoint\":{\"address_base64\":\"%s\",\"family\":\"ipv4\","
-        "\"port\":%u,\"transport\":\"tcp\",\"truncated\":false,"
-        "\"unix_address_type\":null},\"network_namespace_inode\":%" PRIu64 ","
+        "\"local_endpoint\":null,\"network_namespace_inode\":%" PRIu64 ","
         "\"operation\":\"connect\",\"ordinal\":1,\"outcome\":\"succeeded\","
         "\"pid\":%ld,\"remote_endpoint\":{\"address_base64\":\"%s\","
         "\"family\":\"ipv4\",\"port\":%u,\"transport\":\"tcp\","
@@ -176,8 +170,6 @@ int main(int argc, char **argv)
         "\"started_monotonic_ns\":%" PRIu64 "}\n",
         finished_ns,
         cgroup_id,
-        address_base64,
-        (unsigned int)ntohs(local.sin_port),
         namespace_inode,
         (long)getpid(),
         address_base64,

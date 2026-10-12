@@ -18,7 +18,7 @@ typedef int32_t ambit_netq_i32;
 
 #define AMBIT_NETWORK_CONNECT_QUALIFICATION_ABI_V01 1U
 #define AMBIT_NETWORK_CONNECT_QUALIFICATION_RECORD_V01 1U
-#define AMBIT_NETWORK_CONNECT_QUALIFICATION_RECORD_BYTES_V01 144U
+#define AMBIT_NETWORK_CONNECT_QUALIFICATION_RECORD_BYTES_V01 128U
 #define AMBIT_NETWORK_CONNECT_QUALIFICATION_ADDRESS_BYTES_V01 16U
 #define AMBIT_NETWORK_CONNECT_QUALIFICATION_COMM_BYTES_V01 16U
 #define AMBIT_NETWORK_CONNECT_QUALIFICATION_AF_INET_V01 2U
@@ -58,9 +58,8 @@ struct ambit_network_connect_qualification_record_v01 {
     ambit_netq_u64 socket_cookie;
     ambit_netq_u16 address_family;
     ambit_netq_u16 transport_protocol;
-    ambit_netq_u16 local_port;
     ambit_netq_u16 remote_port;
-    ambit_netq_u8 local_address[AMBIT_NETWORK_CONNECT_QUALIFICATION_ADDRESS_BYTES_V01];
+    ambit_netq_u16 reserved_port;
     ambit_netq_u8 remote_address[AMBIT_NETWORK_CONNECT_QUALIFICATION_ADDRESS_BYTES_V01];
     ambit_netq_u8 comm[AMBIT_NETWORK_CONNECT_QUALIFICATION_COMM_BYTES_V01];
     ambit_netq_u32 reserved;
