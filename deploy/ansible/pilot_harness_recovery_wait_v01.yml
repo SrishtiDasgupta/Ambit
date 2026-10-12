@@ -71,7 +71,7 @@
           - ambit_pilot_recovery_terminal_record.node_name == inventory_hostname
           - ambit_pilot_recovery_terminal_record.phase in ['failed', 'not-allocated']
           - ambit_pilot_recovery_terminal_record.job_id | int == ambit_pilot_job_id | int
-          - (ambit_pilot_recovery_terminal_record.phase == 'failed' and ambit_pilot_recovery_terminal_record.sequence_number == 6) or (ambit_pilot_recovery_terminal_record.phase == 'not-allocated' and ambit_pilot_recovery_terminal_record.sequence_number == 2)
+          - (ambit_pilot_recovery_terminal_record.phase == 'failed' and ambit_pilot_recovery_terminal_record.sequence_number == 7) or (ambit_pilot_recovery_terminal_record.phase == 'not-allocated' and ambit_pilot_recovery_terminal_record.sequence_number == 2)
           - (ambit_pilot_recovery_terminal_record.phase == 'failed') == (ambit_pilot_recovery_terminal_record.failure_code == ambit_pilot_expected_failure_code)
           - (ambit_pilot_recovery_terminal_record.phase == 'failed') == ((ambit_pilot_recovery_terminal_record.failure_evidence_sha256 | default('', true)) is match('^[0-9a-f]{64}$'))
           - (ambit_pilot_recovery_terminal_record.phase == 'failed') == ((ambit_pilot_recovery_terminal_record.step_id | default('', true)) is match('^[1-9][0-9]*\\.[0-9]+$'))

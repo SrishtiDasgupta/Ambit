@@ -64,7 +64,7 @@ def test_recovery_wait_requires_one_rejection_and_no_false_allocations() -> None
         "ambit_pilot_recovery_terminal_record.run_id == ambit_pilot_run_id",
         "ambit_pilot_recovery_terminal_record.plan_sha256 == ambit_pilot_deployment_plan_sha256",
         "ambit_pilot_recovery_terminal_record.job_id | int == ambit_pilot_job_id | int",
-        "ambit_pilot_recovery_terminal_record.sequence_number == 6",
+        "ambit_pilot_recovery_terminal_record.sequence_number == 7",
         "select('equalto', 'failed') | list | length == 1",
         "select('equalto', 'not-allocated') | list | length == (ansible_play_hosts_all | length) - 1",
         "select('equalto', ambit_pilot_expected_failure_code) | list | length == 1",

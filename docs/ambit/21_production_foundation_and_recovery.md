@@ -293,7 +293,7 @@ started
   -> failed(invocation-rejected)  both collectors stopped first
 ```
 
-The final failed record is sequence 6 and carries the sealed invocation-failure
+The final failed record is sequence 7 and carries the sealed invocation-failure
 evidence digest. The process stream remains explicitly partial; filesystem raw and
 terminal bytes remain retained; neither the dual terminal-set nor a successful run
 outcome may exist. All non-allocated nodes must stop at sequence 2. The dedicated
