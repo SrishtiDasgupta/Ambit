@@ -99,17 +99,8 @@ static __always_inline int capture_endpoint(
     ambit_netq2_u16 family;
     long pathname_size;
 
-    if (address == 0 || address_length > sizeof(raw))
-        return -1;
-    /*
-     * The 5.15 verifier does not retain the non-negative u32 range through
-     * Clang's combined bounds-check lowering.  Values above 110 were already
-     * rejected, so this mask is identity-preserving for every accepted value
-     * and makes the helper size range explicit to the verifier.
-     */
-    address_length &= 0x7fU;
-    if (address_length < 2U
-        || bpf_probe_read_user(raw, address_length, address) != 0)
+    if (address == 0 || address_length < 2U || address_length > sizeof(raw)
+        || bpf_probe_read_user(raw, sizeof(raw), address) != 0)
         return -1;
     __builtin_memcpy(&family, raw, sizeof(family));
     pending->address_family = family;
