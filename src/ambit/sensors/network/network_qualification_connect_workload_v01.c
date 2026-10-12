@@ -92,7 +92,7 @@ static void usage(FILE *stream)
 {
     fputs(
         "usage: network-qualification-connect-workload-v01 "
-        "connect-ipv4-tcp-success CGROUP_ID SERVER_PORT READY_FD ABSOLUTE_RESULT\n",
+        "connect-ipv4-tcp-success CGROUP_ID SERVER_PORT READY_FD RELEASE_FD ABSOLUTE_RESULT\n",
         stream
     );
 }
@@ -112,6 +112,8 @@ int main(int argc, char **argv)
     int output = -1;
     int descriptor = -1;
     int ready_fd;
+    int release_fd;
+    char release;
     int length;
     int status = 1;
 
@@ -120,18 +122,19 @@ int main(int argc, char **argv)
         return 0;
     }
     if (
-        argc != 6 || strcmp(argv[1], "connect-ipv4-tcp-success") != 0
+        argc != 7 || strcmp(argv[1], "connect-ipv4-tcp-success") != 0
         || parse_u64(argv[2], &cgroup_id) != 0
         || parse_port(argv[3], &remote_port) != 0
         || parse_descriptor(argv[4], &ready_fd) != 0 || ready_fd <= STDERR_FILENO
-        || !absolute_path(argv[5])
+        || parse_descriptor(argv[5], &release_fd) != 0 || release_fd <= STDERR_FILENO
+        || ready_fd == release_fd || !absolute_path(argv[6])
     ) {
         usage(stderr);
         return 64;
     }
     if (network_namespace_inode(&namespace_inode) != 0)
         return 70;
-    output = open(argv[5], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
+    output = open(argv[6], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
     if (output < 0)
         return 74;
     memset(&endpoint, 0, sizeof(endpoint));
@@ -143,6 +146,9 @@ int main(int argc, char **argv)
     if (descriptor < 0 || write_all(ready_fd, "1", 1U) != 0 || close(ready_fd) != 0)
         goto cleanup;
     ready_fd = -1;
+    if (read(release_fd, &release, 1U) != 1 || release != 'R' || close(release_fd) != 0)
+        goto cleanup;
+    release_fd = -1;
     started_ns = monotonic_ns();
     if (started_ns == 0U
         || connect(descriptor, (const struct sockaddr *)&endpoint, sizeof(endpoint)) != 0
@@ -187,6 +193,8 @@ int main(int argc, char **argv)
 cleanup:
     if (ready_fd >= 0)
         close(ready_fd);
+    if (release_fd >= 0)
+        close(release_fd);
     if (descriptor >= 0 && close(descriptor) != 0)
         status = 1;
     if (output >= 0 && close(output) != 0)

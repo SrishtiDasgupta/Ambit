@@ -288,7 +288,8 @@ Implemented in this increment:
   `connect-ipv4-tcp-success`, which records its actual socket cookie, cgroup ID,
   network-namespace inode, endpoints, and monotonic interval in the canonical
   workload-truth schema; it rejects every other profile rather than representing
-  unimplemented coverage as a pass;
+  unimplemented coverage as a pass. It has separate readiness and release gates,
+  so a collector can attach after workload setup but before its only `connect`;
 - a frozen 128-byte binary ABI and independently tested decoder for that same
   successful IPv4/TCP connect slice. It preserves the remote endpoint, cgroup and
   network-namespace identities, socket cookie, process credentials, and
