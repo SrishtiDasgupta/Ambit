@@ -284,6 +284,11 @@ Implemented in this increment:
   write-once serialization and fail-closed generation;
 - canonical workload-truth and per-cell result records with private write-once
   result storage;
+- a static Linux workload for the first real producer slice,
+  `connect-ipv4-tcp-success`, which records its actual socket cookie, cgroup ID,
+  network-namespace inode, endpoints, and monotonic interval in the canonical
+  workload-truth schema; it rejects every other profile rather than representing
+  unimplemented coverage as a pass;
 - exact independent sensor-to-truth comparison plus explicit profile validation for
   operation sets, endpoint protocols/address types, outcomes, cgroup identity,
   descriptor/socket-cookie behavior, transfer counts, truncation, DNS answer shape,
@@ -295,7 +300,8 @@ Implemented in this increment:
 
 Not yet implemented:
 
-- a complete multi-operation eBPF or other trusted producer and matrix executor;
+- the general trusted producer, including every operation family beyond the initial
+  IPv4/TCP connect workload slice, and the matrix executor;
 - the matrix executor and execution of a complete campaign;
 - collector lifecycle and immutable capture finalization;
 - platform qualification;

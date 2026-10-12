@@ -254,7 +254,7 @@ rules. A canonical topology record now binds target/workload cgroup IDs and path
 with host/workload network-namespace inodes. It proves exact placement, strict-child
 placement, outside placement, and host-versus-Apptainer namespace separation before
 the validator accepts a cell. The future executor must collect and seal this record;
-it may not infer it from a numeric ID. The complete portable suite passes with 1,847
+it may not infer it from a numeric ID. The complete portable suite passes with 1,848
 tests and 40 expected platform skips at this checkpoint.
 
 The network campaign boundary is now also explicit: an independent aggregator reads
