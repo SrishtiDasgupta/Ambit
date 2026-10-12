@@ -62,8 +62,13 @@
           - item.stat.isreg
           - not item.stat.islnk
           - item.stat.checksum == item.item.digest
-        fail_msg: A network qualification input digest does not match
+        fail_msg: >-
+          A network qualification input digest does not match:
+          path={{ item.item.path }} expected={{ item.item.digest }}
+          observed={{ item.stat.checksum | default('missing') }}
       loop: "{{ ambit_netqual_inputs.results }}"
+      loop_control:
+        label: "{{ item.item.path }}"
 
     - name: Create protected partial evidence root
       ansible.builtin.file:

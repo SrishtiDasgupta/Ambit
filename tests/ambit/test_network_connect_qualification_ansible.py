@@ -13,6 +13,8 @@ def test_playbook_uses_one_root_node_verifies_digests_and_seals_evidence() -> No
     assert "become_user: root" in source
     assert "network_connect_qualification_linux_cli" in source
     assert "checksum_algorithm: sha256" in source
+    assert "path={{ item.item.path }} expected={{ item.item.digest }}" in source
+    assert "observed={{ item.stat.checksum | default('missing') }}" in source
     assert "SHA256SUMS.partial" in source
     assert "! -name SHA256SUMS.partial" in source
     assert "Freeze every sealed evidence file" in source
