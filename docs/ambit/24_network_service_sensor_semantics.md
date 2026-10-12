@@ -317,8 +317,9 @@ Implemented in this increment:
   Unix-stream success. A one-node Ansible launcher verifies all input digests, runs
   every cell, records its exact topology, independently compares sensor evidence to
   workload truth, requires a passing result, seals a recursive manifest, freezes the
-  evidence, and publishes it atomically. These paths are locally implemented but
-  remain unqualified until the White Lion build and six-cell execution pass;
+  evidence, and publishes it atomically. White Lion run
+  `network-connect-qualification-v02-20261012-003` qualified this exact six-cell
+  subset as recorded below;
 - exact independent sensor-to-truth comparison plus explicit profile validation for
   operation sets, endpoint protocols/address types, outcomes, cgroup identity,
   descriptor/socket-cookie behavior, transfer counts, truncation, DNS answer shape,
@@ -366,6 +367,28 @@ socket event, and terminal health. The sealed `network.raw`, `network.jsonl`,
 `workload.json`, and `collector-terminal.json` all passed the root `SHA256SUMS`
 verification. This adds platform evidence for that single producer slice only; it
 does not advance the 92-cell matrix, DNS coverage, or channel readiness.
+
+The separate v0.2 connect producer then passed its six deterministic cells on
+`white-lion-node3` as run
+`network-connect-qualification-v02-20261012-003`. IPv4 TCP success and refusal,
+IPv6 TCP success and refusal, pathname Unix-stream success, and abstract
+Unix-stream success each produced exactly one canonical socket event. Every cell
+ended with terminal status `stopped`, independent workload-versus-sensor validation
+returned `pass`, and every failure list was empty. The admitted build identities
+were:
+
+- collector: `6698b16df40f6014d7fac45f9b3484ea4f47b4b34e595268bda0c97e0bda994c`;
+- eBPF object: `50dd06b1bf91d04e62539fb359d72e3de5bfd29202aa9a1c97305aca76cf55ff`;
+- workload: `fecc18656a80c3b5c548a9c34bfba32b518cc66d4c0c964e96c8884d565f2829`.
+
+The recursive campaign manifest verified before publication. The preservation
+archive then verified both on White Lion and after local transfer; its
+`SHA256SUMS` digest is
+`af888bd8a0239af93b16cd23c6e2e03c90449ef0b196b6db7269d3d65e3cbfda`.
+This qualifies only those six connect cells. It does not qualify unreachable,
+permission-denied, other socket operations, stress/scope/lifecycle cells, DNS, the
+complete 92-cell campaign, normalization, graph integration, or the network channel
+as a whole.
 
 The current evidence flow is intentionally two-sided:
 
