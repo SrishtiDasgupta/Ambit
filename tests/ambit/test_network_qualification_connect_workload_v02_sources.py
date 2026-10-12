@@ -13,6 +13,7 @@ def test_v02_workload_freezes_deterministic_connect_profiles() -> None:
     for profile in (
         "connect-ipv4-tcp-success",
         "connect-ipv4-tcp-refused",
+        "connect-ipv4-tcp-unreachable",
         "connect-ipv6-tcp-success",
         "connect-ipv6-tcp-refused",
         "connect-unix-pathname-stream-success",
@@ -25,5 +26,8 @@ def test_v02_workload_freezes_deterministic_connect_profiles() -> None:
     assert "ambit.network-sensor-qualification-workload/v0.1" in source
     assert "RELEASE_FD" in source
     assert "getaddrinfo" not in source
-    assert "connect-ipv4-tcp-unreachable" not in source
+    assert "SO_BINDTODEVICE" in source
+    assert '"192.0.2.1"' in source
+    assert "ENETUNREACH" in source
+    assert "EHOSTUNREACH" in source
     assert "permission-denied" not in source

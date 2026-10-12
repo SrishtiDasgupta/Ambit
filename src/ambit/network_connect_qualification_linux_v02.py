@@ -43,6 +43,7 @@ from .storage.jsonl_network_sensor_records import write_network_sensor_stream
 _SUPPORTED = frozenset({
     NetworkQualificationProfile.CONNECT_IPV4_TCP_SUCCESS,
     NetworkQualificationProfile.CONNECT_IPV4_TCP_REFUSED,
+    NetworkQualificationProfile.CONNECT_IPV4_TCP_UNREACHABLE,
     NetworkQualificationProfile.CONNECT_IPV6_TCP_SUCCESS,
     NetworkQualificationProfile.CONNECT_IPV6_TCP_REFUSED,
     NetworkQualificationProfile.CONNECT_UNIX_PATHNAME_STREAM_SUCCESS,
@@ -192,7 +193,11 @@ def _collector_readiness(process: subprocess.Popen[bytes], descriptor: int, time
 
 def _listener(profile: NetworkQualificationProfile, _output: Path) -> tuple[socket.socket, str, Path | None]:
     cleanup: Path | None = None
-    if profile in {NetworkQualificationProfile.CONNECT_IPV4_TCP_SUCCESS, NetworkQualificationProfile.CONNECT_IPV4_TCP_REFUSED}:
+    if profile in {
+        NetworkQualificationProfile.CONNECT_IPV4_TCP_SUCCESS,
+        NetworkQualificationProfile.CONNECT_IPV4_TCP_REFUSED,
+        NetworkQualificationProfile.CONNECT_IPV4_TCP_UNREACHABLE,
+    }:
         server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         server.bind(("127.0.0.1", 0))
         endpoint = str(server.getsockname()[1])

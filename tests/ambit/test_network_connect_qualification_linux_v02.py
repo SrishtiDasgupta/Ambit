@@ -41,11 +41,18 @@ def test_v02_commands_freeze_abi_and_gate_before_connect(tmp_path: Path) -> None
     assert command[:5] == ("/bin/sh", "-c", 'printf "%s\\n" "$$" > "$1"; shift; exec "$@"', "sh", "/sys/fs/cgroup/cell/cgroup.procs")
 
 
-def test_v02_executor_rejects_profiles_without_a_deterministic_topology(tmp_path: Path) -> None:
+def test_v02_executor_admits_the_controlled_unreachable_profile(tmp_path: Path) -> None:
+    value = configuration(
+        tmp_path, NetworkQualificationProfile.CONNECT_IPV4_TCP_UNREACHABLE
+    )
+
+    value.validate()
+    assert qualification_cell(value.profile).profile is value.profile
+
+
+def test_v02_executor_rejects_profiles_without_an_implemented_producer(tmp_path: Path) -> None:
     with pytest.raises(NetworkConnectQualificationLinuxV02Error, match="not implemented"):
-        configuration(
-            tmp_path, NetworkQualificationProfile.CONNECT_IPV4_TCP_UNREACHABLE
-        ).validate()
+        configuration(tmp_path, NetworkQualificationProfile.PERMISSION_DENIED).validate()
 
 
 def test_v02_executor_freezes_the_regular_exact_scope_cell(tmp_path: Path) -> None:

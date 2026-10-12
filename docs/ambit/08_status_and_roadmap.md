@@ -293,9 +293,12 @@ passed all six cells on `white-lion-node3`: each emitted one event, ended cleanl
 and matched independent workload truth with no failures. Its recursive manifest and
 locally transferred preservation archive verified; preservation-manifest digest
 `af888bd8a0239af93b16cd23c6e2e03c90449ef0b196b6db7269d3d65e3cbfda`.
-This is six-cell subset qualification, not channel qualification. Unreachable and
-permission-denied remain excluded until controlled routing and policy can produce
-their exact required errno; substituting refusal would be a false pass.
+This is six-cell subset qualification, not channel qualification. A seventh
+unreachable cell is now locally implemented without modifying host routes: it binds
+the socket to loopback, targets `192.0.2.1`, and accepts only `ENETUNREACH` or
+`EHOSTUNREACH` before exact truth validation. It remains unqualified until run on
+White Lion. Permission-denied remains excluded until controlled policy produces its
+exact required errno; substituting refusal would be a false pass.
 
 ## Latest identity-pilot checkpoint
 
@@ -558,7 +561,7 @@ and remaining recovery cells still precede `ExperimentEpoch`. See
 | Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Runtime channel adapters and complete lifecycle remain |
 | Filesystem sensor and graph-v0.2 chain | RC1-integrated for the pilot spine | Collector/lifecycle, deterministic normalizer, conservative task/process binding, source-bound resource/assertion projection, structural composition, and repeat replay | Three RC1 runs: 1,315/1,328/1,321 loss-free events; identical structural classification | Complete remaining recovery and generic-package gates before experiments |
 | Pilot-spine RC1 repeat acceptance | Qualified | Exact preservation coverage, safe archive verification, digest-chain checks, frozen bindings, two replays per run, and invariant structural signature | Runs `rc1-001`–`003`, jobs 14146–14148; report SHA-256 `a4dfe29c…` | Scope is explicitly not experiment-eligible; build missing channels next |
-| Network/service sensor | Six-cell connect subset platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; preserved v0.1 successful IPv4/TCP evidence; canonical 92-cell minimum plan; workload-truth/result/topology codecs and fail-closed validation; v0.2 producer/build/executor/playbook | Run `network-connect-qualification-v02-20261012-003`: six IPv4/IPv6/Unix connect cells, one clean event and passing exact-truth result each; remote/local archive verification | Implement controlled unreachable/denial and remaining operation/stress/scope/namespace/loss/interruption/DNS cells; then normalize and integrate |
+| Network/service sensor | Six-cell connect subset platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; preserved v0.1 successful IPv4/TCP evidence; canonical 92-cell minimum plan; workload-truth/result/topology codecs and fail-closed validation; v0.2 producer/build/executor/playbook; seventh unreachable cell locally implemented | Run `network-connect-qualification-v02-20261012-003`: six IPv4/IPv6/Unix connect cells, one clean event and passing exact-truth result each; remote/local archive verification | Qualify unreachable, implement controlled denial, then remaining operation/stress/scope/namespace/loss/interruption/DNS cells; normalize and integrate |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
 | Workflow-state reconstruction | Golden semantics only | No | No | After real vertical trace |

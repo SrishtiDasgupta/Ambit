@@ -331,9 +331,9 @@ Implemented in this increment:
 
 Not yet implemented:
 
-- producer support beyond the six deterministic v0.2 connect cells. In particular,
-  unreachable and permission-denied require controlled topology/policy, and are not
-  approximated by a different errno;
+- producer support beyond the seven deterministic v0.2 connect cells. In particular,
+  permission-denied still requires controlled policy and is not approximated by a
+  different errno;
 - the remaining bind, listen/accept, transfer, shutdown, scope, concurrency, churn,
   descriptor-reuse, namespace, loss, interruption, and DNS executors;
 - execution of the complete frozen campaign, including negative, scope, concurrency,
@@ -389,6 +389,13 @@ This qualifies only those six connect cells. It does not qualify unreachable,
 permission-denied, other socket operations, stress/scope/lifecycle cells, DNS, the
 complete 92-cell campaign, normalization, graph integration, or the network channel
 as a whole.
+
+The seventh deterministic producer cell is now implemented locally for IPv4/TCP
+unreachable. Its socket is explicitly bound to loopback and targets the reserved
+TEST-NET address `192.0.2.1`, so no host route is added or changed. The workload
+accepts only `ENETUNREACH` or `EHOSTUNREACH`, records the actual errno as truth, and
+the existing independent validator requires that exact failed outcome. This cell is
+not platform-qualified until White Lion produces and seals that result.
 
 The current evidence flow is intentionally two-sided:
 

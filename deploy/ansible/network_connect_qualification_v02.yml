@@ -11,6 +11,7 @@
     ambit_netqual_v02_profiles:
       - connect-ipv4-tcp-success
       - connect-ipv4-tcp-refused
+      - connect-ipv4-tcp-unreachable
       - connect-ipv6-tcp-success
       - connect-ipv6-tcp-refused
       - connect-unix-pathname-stream-success

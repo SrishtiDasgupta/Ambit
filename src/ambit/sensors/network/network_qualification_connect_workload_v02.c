@@ -21,6 +21,8 @@
 struct profile {
     int family;
     int expected_errno;
+    int alternate_errno;
+    int bind_to_loopback;
     const char *family_name;
     const char *transport;
     const char *unix_type;
@@ -108,9 +110,16 @@ static int select_profile(const char *name, struct profile *result)
 {
     memset(result, 0, sizeof(*result));
     if (strcmp(name, "connect-ipv4-tcp-success") == 0 ||
-        strcmp(name, "connect-ipv4-tcp-refused") == 0) {
+        strcmp(name, "connect-ipv4-tcp-refused") == 0 ||
+        strcmp(name, "connect-ipv4-tcp-unreachable") == 0) {
         result->family = AF_INET;
-        result->expected_errno = strstr(name, "refused") == NULL ? 0 : ECONNREFUSED;
+        if (strstr(name, "refused") != NULL)
+            result->expected_errno = ECONNREFUSED;
+        else if (strstr(name, "unreachable") != NULL) {
+            result->expected_errno = ENETUNREACH;
+            result->alternate_errno = EHOSTUNREACH;
+            result->bind_to_loopback = 1;
+        }
         result->family_name = "ipv4";
         result->transport = "tcp";
         result->unix_type = "null";
@@ -181,10 +190,13 @@ int main(int argc, char **argv)
             struct sockaddr_in *endpoint = (struct sockaddr_in *)&storage;
             endpoint->sin_family = AF_INET;
             endpoint->sin_port = htons((uint16_t)port);
-            if (inet_pton(AF_INET, "127.0.0.1", &endpoint->sin_addr) != 1)
+            const char *remote_address = profile.bind_to_loopback
+                ? "192.0.2.1" : "127.0.0.1";
+            size_t remote_length = strlen(remote_address);
+            if (inet_pton(AF_INET, remote_address, &endpoint->sin_addr) != 1)
                 return 70;
-            memcpy(semantic_address, "127.0.0.1", 9U);
-            semantic_length = 9U;
+            memcpy(semantic_address, remote_address, remote_length);
+            semantic_length = remote_length;
             address_length = sizeof(*endpoint);
         } else {
             struct sockaddr_in6 *endpoint = (struct sockaddr_in6 *)&storage;
@@ -222,7 +234,12 @@ int main(int argc, char **argv)
         return 70;
     output = open(argv[6], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
     descriptor = socket(profile.family, SOCK_STREAM | SOCK_CLOEXEC, 0);
-    if (output < 0 || descriptor < 0 || write_all(ready_fd, "1", 1U) != 0 || close(ready_fd) != 0)
+    if (output < 0 || descriptor < 0)
+        goto cleanup;
+    if (profile.bind_to_loopback &&
+        setsockopt(descriptor, SOL_SOCKET, SO_BINDTODEVICE, "lo", 3U) != 0)
+        goto cleanup;
+    if (write_all(ready_fd, "1", 1U) != 0 || close(ready_fd) != 0)
         goto cleanup;
     ready_fd = -1;
     if (read(release_fd, &release, 1U) != 1 || release != 'R' || close(release_fd) != 0)
@@ -237,7 +254,10 @@ int main(int argc, char **argv)
     else
         result_errno = errno;
     finished_ns = monotonic_ns();
-    if (result_errno != profile.expected_errno || finished_ns < started_ns ||
+    if ((result_errno != profile.expected_errno &&
+            (profile.alternate_errno == 0 ||
+                result_errno != profile.alternate_errno)) ||
+        finished_ns < started_ns ||
         getsockopt(descriptor, SOL_SOCKET, SO_COOKIE, &cookie, &cookie_length) != 0 ||
         cookie == 0U || cookie_length != sizeof(cookie))
         goto cleanup;
