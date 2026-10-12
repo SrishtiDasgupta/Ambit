@@ -305,8 +305,12 @@ Implemented in this increment:
   the workload before its explicit release, and finalizes the raw stream. The
   one-node trusted-launcher wrapper verifies input digests, checksums every sealed
   evidence file while excluding its temporary manifest, freezes those files
-  read-only, and publishes the result atomically. A real platform execution
-  and qualification are still required before it can make a platform claim;
+  read-only, and publishes the result atomically. Its one positive platform cell is
+  recorded below; complete channel qualification remains required;
+- a separately versioned 224-byte v0.2 connect ABI and tested decoder. It retains
+  failed syscall outcomes and distinguishes IPv4, IPv6, pathname Unix, and abstract
+  Unix stream remote endpoints. It is a frozen portable contract only: no v0.2 BPF
+  object, collector, or platform claim exists yet;
 - exact independent sensor-to-truth comparison plus explicit profile validation for
   operation sets, endpoint protocols/address types, outcomes, cgroup identity,
   descriptor/socket-cookie behavior, transfer counts, truncation, DNS answer shape,
