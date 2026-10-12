@@ -303,8 +303,9 @@ Implemented in this increment:
   health record for otherwise representable incomplete evidence). Its one-cell
   Linux executor creates the measured cgroup, waits for collector readiness, moves
   the workload before its explicit release, and finalizes the raw stream. The
-  trusted-launcher preservation wrapper and platform qualification are still
-  required before it can make a platform claim;
+  one-node trusted-launcher wrapper verifies input digests, preserves and checksums
+  the resulting evidence, and publishes it atomically. A real platform execution
+  and qualification are still required before it can make a platform claim;
 - exact independent sensor-to-truth comparison plus explicit profile validation for
   operation sets, endpoint protocols/address types, outcomes, cgroup identity,
   descriptor/socket-cookie behavior, transfer counts, truncation, DNS answer shape,
