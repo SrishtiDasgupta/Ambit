@@ -59,5 +59,7 @@ def test_qualification_build_is_reproducible_and_keeps_privileged_parts_dynamic(
     assert "network_connect_qualification_v01.bpf.c" in source
     assert "network_connect_qualification_collector_v01.c" in source
     assert "network_qualification_connect_workload_v01.c" in source
+    assert "calibration_cgroup_id_v01.c" in source
+    assert "ambit-network-cgroup-id-v01" in source
     assert "-static" in source
     assert "pkg-config --cflags --libs libbpf" in source
