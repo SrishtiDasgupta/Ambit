@@ -112,9 +112,16 @@ def test_process_outside_exact_step_or_malformed_namespace_fails_closed() -> Non
 
 
 class DiscoverySystem(FakeSystem):
-    def __init__(self, executable_hashes: dict[int, str]) -> None:
+    def __init__(
+        self,
+        executable_hashes: dict[int, str],
+        executable_targets: dict[int, bytes] | None = None,
+    ) -> None:
         super().__init__()
         self.executable_hashes = executable_hashes
+        self.executable_targets = executable_targets or {
+            pid: f"/proc/{pid}/exe".encode() for pid in executable_hashes
+        }
         self.membership_reads = 0
 
     def list_cgroup_paths(self, root: str) -> tuple[str, ...]:
@@ -137,20 +144,28 @@ class DiscoverySystem(FakeSystem):
         return self.cgroup
 
     def read_process_executable_target(self, pid: int) -> bytes:
-        return f"/proc/{pid}/exe".encode()
+        return self.executable_targets[pid]
 
     def hash_process_executable(self, pid: int) -> str:
         return self.executable_hashes[pid]
 
 
 def test_discovery_accepts_exactly_one_stable_witness_in_the_step_tree() -> None:
-    system = DiscoverySystem({110: "b" * 64, 120: "a" * 64, 130: "c" * 64})
+    witness_target = b"/opt/ambit/bin/ambit-container-witness-v01"
+    system = DiscoverySystem(
+        {110: "b" * 64, 120: "a" * 64, 130: "c" * 64},
+        {
+            110: b"/usr/libexec/apptainer/bin/starter",
+            120: witness_target,
+            130: b"/usr/libexec/apptainer/bin/squashfuse_ll",
+        },
+    )
 
     result = discover_exact_witness_process(
         expected_step_cgroup_path=(
             "/system.slice/slurmstepd.scope/job_14140/step_0"
         ),
-        expected_witness_sha256="a" * 64,
+        expected_witness_executable_target=witness_target,
         system=system,
     )
 
@@ -161,22 +176,33 @@ def test_discovery_accepts_exactly_one_stable_witness_in_the_step_tree() -> None
 
 
 @pytest.mark.parametrize(
-    ("hashes", "message"),
+    ("targets", "message"),
     [
-        ({110: "b" * 64}, "no exact witness"),
-        ({110: "a" * 64, 120: "a" * 64}, "multiple exact witnesses"),
+        ({110: b"/usr/bin/other"}, "no exact witness"),
+        (
+            {
+                110: b"/opt/ambit/bin/ambit-container-witness-v01",
+                120: b"/opt/ambit/bin/ambit-container-witness-v01",
+            },
+            "multiple exact witnesses",
+        ),
     ],
 )
 def test_discovery_rejects_missing_or_ambiguous_witness(
-    hashes: dict[int, str], message: str
+    targets: dict[int, bytes], message: str
 ) -> None:
     with pytest.raises(PilotApptainerInvocationLinuxError, match=message):
         discover_exact_witness_process(
             expected_step_cgroup_path=(
                 "/system.slice/slurmstepd.scope/job_14140/step_0"
             ),
-            expected_witness_sha256="a" * 64,
-            system=DiscoverySystem(hashes),
+            expected_witness_executable_target=(
+                b"/opt/ambit/bin/ambit-container-witness-v01"
+            ),
+            system=DiscoverySystem(
+                {pid: chr(97 + index) * 64 for index, pid in enumerate(targets)},
+                targets,
+            ),
         )
 
 
@@ -193,6 +219,30 @@ def test_discovery_rejects_membership_change_during_the_scan() -> None:
             expected_step_cgroup_path=(
                 "/system.slice/slurmstepd.scope/job_14140/step_0"
             ),
-            expected_witness_sha256="a" * 64,
-            system=ChangingMembership({120: "a" * 64}),
+            expected_witness_executable_target=(
+                b"/opt/ambit/bin/ambit-container-witness-v01"
+            ),
+            system=ChangingMembership(
+                {120: "a" * 64},
+                {120: b"/opt/ambit/bin/ambit-container-witness-v01"},
+            ),
         )
+
+
+def test_discovery_does_not_prejudge_the_declared_witness_digest() -> None:
+    witness_target = b"/opt/ambit/bin/ambit-container-witness-v01"
+    system = DiscoverySystem(
+        {120: "a" * 64},
+        {120: witness_target},
+    )
+
+    result = discover_exact_witness_process(
+        expected_step_cgroup_path=(
+            "/system.slice/slurmstepd.scope/job_14140/step_0"
+        ),
+        expected_witness_executable_target=witness_target,
+        system=system,
+    )
+
+    assert result.witness.snapshot.executable_sha256 == "a" * 64
+    assert result.witness.executable_target == witness_target

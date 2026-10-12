@@ -206,15 +206,23 @@ The root observer accepts an invocation only when all required facts agree:
    command digest;
 2. the already verified step gate identifies one exact Slurm job and step root;
 3. two complete step-cgroup scans have identical membership;
-4. exactly one candidate has the expected static witness executable digest;
+4. exactly one stable candidate has the frozen in-container witness executable
+   target `/opt/ambit/bin/ambit-container-witness-v01`;
 5. PID and process-start ticks remain stable during each observation;
 6. the candidate stays inside the verified step cgroup;
 7. stable UID, cgroup, executable, namespace, and mountinfo evidence is available;
-8. the witness's mount namespace differs from the pre-Apptainer step gate; and
-9. the complete evidence package and manifest are durable before release.
+8. the independently hashed candidate executable has the expected static witness
+   digest from the invocation plan;
+9. the witness's mount namespace differs from the pre-Apptainer step gate; and
+10. the complete evidence package and manifest are durable before release.
 
 Missing, duplicate, escaped, unstable, or wrong-executable witnesses fail closed.
-The witness marker alone never satisfies the rule.
+The executable target is a candidate locator, not identity evidence. It never
+satisfies the rule without the stable process capture, independently computed
+executable digest, exact step scope, and namespace checks. Keeping candidate
+location separate from digest qualification is also what makes a wrong declared
+digest an observable, sealable rejection instead of an unclassified discovery
+failure.
 
 ## 8. v0.2 lifecycle state machine
 

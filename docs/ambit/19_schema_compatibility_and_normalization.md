@@ -73,6 +73,13 @@ output schema, version, configuration digest, and source artifact digests.
 One real operation is counted once. Additional channels strengthen identity,
 causality, scope, or sensitivity; they do not create duplicate operations.
 
+For the Apptainer v0.2 witness, the frozen executable target is permitted only as a
+candidate locator inside the already verified step cgroup. It is not authoritative
+identity. The trusted observer must stably capture the selected process and hash its
+executable independently; only that digest comparison can qualify the witness. This
+keeps path-based discovery separate from the authority claim and makes declared
+digest mismatches explicit rejected evidence.
+
 ## 3. Credential-context decision
 
 The `credential-context` channel is a **snapshot and annotation channel**, not an

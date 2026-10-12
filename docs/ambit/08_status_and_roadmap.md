@@ -649,6 +649,23 @@ The completed real v0.2 end-to-end run contains:
 
 Normalize and project this run conservatively before reintroducing an LLM controller.
 
+The first dual-sensor negative attempt, run
+`ambit-identity-pilot-20261012-recovery-001` and job `14144`, failed closed but did
+not satisfy recovery acceptance. It reached sequence 7 with
+`invocation-qualification-or-evidence-failed` and no sealed failure-evidence digest.
+The dedicated verifier first exposed and corrected its own sequence-6/sequence-7
+off-by-one assumption, then correctly rejected the weaker terminal result. The root
+cause was a contradiction in candidate discovery: the observer selected a process by
+the declared witness digest and qualification then compared that same digest again.
+A deliberately wrong digest therefore could not reach the explicit
+`witness-executable-mismatch` decision. Candidate discovery now uses the frozen
+in-container executable target only as a locator inside two identical step-cgroup
+membership scans. Stable process capture and the independently computed executable
+digest remain the authority checks. Portable regressions prove that a located
+candidate may carry a digest different from the plan so the rejection can be sealed.
+This correction requires a rebuilt harness and a fresh White Lion negative run; job
+`14144` remains retained fail-closed evidence and is not recovery qualification.
+
 ### 5. Implement the fixed common sensor bundle — in progress
 
 The seven-channel plan, terminal-outcome, qualification, canonical JSON, and

@@ -281,8 +281,12 @@ inconsistent, or rejected states, and `64` for an unsafe invocation root.
 ### 5.1 Pilot dual-sensor rejection acceptance
 
 The first real recovery cell uses the qualified v0.2 pilot with one intentionally
-incorrect declared witness SHA-256. All executable bytes remain unchanged. The
-expected state sequence on the allocated node is:
+incorrect declared witness SHA-256. All executable bytes remain unchanged. Candidate
+location uses the frozen in-container witness executable target; the independently
+computed executable digest is evaluated only after a complete stable capture. This
+separation is required: selecting the candidate by the declared digest would make a
+digest-mismatch qualification logically unreachable. The expected state sequence on
+the allocated node is:
 
 ```text
 started
@@ -300,6 +304,14 @@ outcome may exist. All non-allocated nodes must stop at sequence 2. The dedicate
 recovery wait proves those facts before the existing harvester copies the failure
 evidence. White Lion execution is still required before this cell can be called
 platform-qualified.
+
+Run `ambit-identity-pilot-20261012-recovery-001`, job `14144`, was an informative
+but non-qualifying precursor. The pre-correction implementation selected candidates
+by the declared digest, so its deliberately wrong digest produced
+`invocation-qualification-or-evidence-failed` with no sealed failure-evidence digest.
+The acceptance verifier correctly rejected that weaker result. The run remains
+retained fail-closed evidence and must not be relabelled as the recovery acceptance
+cell.
 
 ## 6. CI and qualification tiers
 

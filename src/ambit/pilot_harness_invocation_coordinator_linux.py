@@ -13,6 +13,7 @@ from .pilot_apptainer_invocation import (
 )
 from .pilot_apptainer_invocation_linux import (
     ExactWitnessProcessDiscovery,
+    PILOT_APPTAINER_WITNESS_EXECUTABLE_TARGET,
     PilotApptainerInvocationLinuxSystem,
     ProcfsApptainerInvocationLinuxSystem,
     discover_exact_witness_process,
@@ -125,7 +126,9 @@ class DefaultPilotHarnessInvocationCoordinatorOperations:
     ) -> ExactWitnessProcessDiscovery:
         return discover_exact_witness_process(
             expected_step_cgroup_path=step_root_cgroup_path,
-            expected_witness_sha256=invocation.witness_sha256,
+            expected_witness_executable_target=(
+                PILOT_APPTAINER_WITNESS_EXECUTABLE_TARGET
+            ),
             system=self._invocation_system,
         )
 

@@ -14,6 +14,11 @@ from .pilot_apptainer_invocation import (
     LinuxNamespaceKind,
     StableLinuxProcessSnapshot,
 )
+
+
+PILOT_APPTAINER_WITNESS_EXECUTABLE_TARGET = (
+    b"/opt/ambit/bin/ambit-container-witness-v01"
+)
 from .pilot_parent_identity_linux import parse_process_stat_identity
 
 
@@ -254,15 +259,16 @@ def _cgroup_membership(
 def discover_exact_witness_process(
     *,
     expected_step_cgroup_path: str,
-    expected_witness_sha256: str,
+    expected_witness_executable_target: bytes,
     system: PilotApptainerInvocationLinuxSystem,
 ) -> ExactWitnessProcessDiscovery:
-    """Discover one witness without trusting a process-reported PID.
+    """Locate one witness candidate without prejudging its executable digest.
 
     The exact step cgroup membership must remain unchanged while every process
     is captured.  A caller may retry this whole operation while the invocation
     is still converging, but an individual result is never assembled from two
-    different membership views.
+    different membership views.  The executable target is only a locator; the
+    independently hashed executable is accepted or rejected by qualification.
     """
 
     root = PurePosixPath(expected_step_cgroup_path)
@@ -272,8 +278,24 @@ def discover_exact_witness_process(
         or ".." in root.parts
     ):
         raise PilotApptainerInvocationLinuxError("step cgroup path is invalid")
-    if not re.fullmatch(r"[0-9a-f]{64}", expected_witness_sha256):
-        raise PilotApptainerInvocationLinuxError("witness digest is invalid")
+    if not isinstance(expected_witness_executable_target, bytes):
+        raise PilotApptainerInvocationLinuxError("witness executable target is invalid")
+    try:
+        target_text = expected_witness_executable_target.decode("ascii")
+    except UnicodeDecodeError as exc:
+        raise PilotApptainerInvocationLinuxError(
+            "witness executable target is invalid"
+        ) from exc
+    target_path = PurePosixPath(target_text)
+    if (
+        not target_path.is_absolute()
+        or target_path.as_posix() != target_text
+        or ".." in target_path.parts
+        or len(expected_witness_executable_target) > 4096
+    ):
+        raise PilotApptainerInvocationLinuxError(
+            "witness executable target is invalid"
+        )
     before = _cgroup_membership(expected_step_cgroup_path, system)
     if not before:
         raise PilotApptainerInvocationLinuxError("step cgroup has no processes")
@@ -298,7 +320,7 @@ def discover_exact_witness_process(
         )
     matches = tuple(
         item for item in captures
-        if item.snapshot.executable_sha256 == expected_witness_sha256
+        if item.executable_target == expected_witness_executable_target
     )
     if not matches:
         raise PilotApptainerInvocationLinuxError("no exact witness was discovered")
