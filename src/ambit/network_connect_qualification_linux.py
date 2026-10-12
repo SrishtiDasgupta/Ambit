@@ -133,7 +133,10 @@ def _collector_readiness(process: subprocess.Popen[bytes], descriptor: int, time
         _read_token(descriptor, timeout)
     except NetworkConnectQualificationLinuxError as exc:
         if process.poll() is None:
-            raise
+            try:
+                process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                raise exc
         stderr = process.stderr.read() if process.stderr is not None else b""
         detail = stderr.decode("utf-8", "replace").strip()
         suffix = f": {detail}" if detail else ""

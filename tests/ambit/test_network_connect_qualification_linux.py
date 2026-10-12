@@ -64,3 +64,22 @@ def test_collector_startup_failure_includes_retained_libbpf_stderr() -> None:
     os.close(write_fd)
     with pytest.raises(NetworkConnectQualificationLinuxError, match="verifier rejected"):
         _collector_readiness(FailedCollector(), read_fd, 1)  # type: ignore[arg-type]
+
+
+def test_collector_readiness_waits_briefly_for_a_racing_startup_failure() -> None:
+    class RacingFailedCollector:
+        returncode: int | None = None
+        stderr = io.BytesIO(b"libbpf: map creation failed\n")
+
+        def poll(self) -> int | None:
+            return self.returncode
+
+        def wait(self, timeout: float) -> int:
+            assert timeout == 1
+            self.returncode = 71
+            return self.returncode
+
+    read_fd, write_fd = os.pipe()
+    os.close(write_fd)
+    with pytest.raises(NetworkConnectQualificationLinuxError, match="map creation failed"):
+        _collector_readiness(RacingFailedCollector(), read_fd, 1)  # type: ignore[arg-type]
