@@ -1,0 +1,218 @@
+# Network-Service Sensor Semantics
+
+[Previous: Pilot RC1 repeat acceptance](23_pilot_rc1_repeat_acceptance.md) ·
+[Documentation index](README.md) ·
+[Readiness authority](18_production_readiness.md)
+
+This document freezes the first raw semantic boundary for the AMBIT
+`network-service` channel. It defines what a producer may report before a White Lion
+capability probe selects Linux hooks. The current checkpoint is a portable semantic
+model and adversarial tests, not a qualified collector.
+
+The focused 22-test semantic/storage suite and the complete 1,794-test portable
+AMBIT suite passed on 2026-10-12; 38 platform-gated tests remained expected skips.
+
+## 1. Observable boundary
+
+The channel owns two kinds of observations:
+
+1. name-resolution attempts and returned IP addresses; and
+2. socket operations: bind, listen, connect, accept, send, receive, and shutdown.
+
+These are separate facts.
+
+```text
+DNS query ----success----> returned address
+   |                              |
+   | no implied socket            | no implied service
+   v                              v
+name-resolution fact        address resource
+
+connect attempt ----success----> established connection fact
+      |                               |
+      +----failure/denial------------> attempted operation only
+```
+
+A DNS answer does not prove a connection. A connection to a port does not prove the
+application service behind it. Send or receive counts do not identify response
+content or credential sensitivity. Those claims require their own evidence and
+downstream joins.
+
+## 2. Channel ownership
+
+| Fact | Owning channel | Network interpretation |
+|---|---|---|
+| Create/remove/rename pathname-backed Unix socket object | filesystem | Not duplicated here |
+| Bind/listen/connect/accept/send/receive/shutdown | network-service | One operation observation |
+| Process birth/exec/exit | process-lifecycle | Initiator corroboration only |
+| Secret or sensitivity label on endpoint/response | credential-context | Annotation; not another network operation |
+| Slurm allocation or node placement | Slurm | Scope corroboration only |
+
+Local Unix sockets remain network operations for communication behavior even when
+their pathname object is also observed by the filesystem channel. The two records
+describe different operations and may be joined; neither is copied into the other.
+
+## 3. Raw record families
+
+All records use `ambit.network-sensor/v0.1`.
+
+```text
+NetworkSensorRecord
+|-- NetworkSensorContext
+|     collector/platform identity
+|     cgroup-v2 scope
+|     transport configuration
+|     bounded name/address capacities
+|
+|-- NetworkSocketEvent
+|     task/process/cgroup identity
+|     operation + outcome + errno
+|     local endpoint, when observed
+|     remote endpoint, when required
+|     bytes transferred for successful send/receive only
+|
+|-- NetworkNameResolutionEvent
+|     task/process/cgroup identity
+|     opaque query bytes
+|     outcome + resolver code
+|     zero or more returned IP addresses
+|     explicit truncation flags
+|
+`-- NetworkSensorHealth
+      observed/submitted/received/written counters
+      ring, ABI, and write-failure accounting
+      started/snapshot/stopped/failed state
+```
+
+## 4. Endpoint identity
+
+An endpoint contains address family, transport, address bytes, port where
+applicable, Unix address type where applicable, and an explicit truncation flag.
+
+| Family | Allowed transport | Address rule | Port rule |
+|---|---|---|---|
+| IPv4 | TCP or UDP | Canonical ASCII address | Required, 0–65535 |
+| IPv6 | TCP or UDP | Canonical compressed ASCII address | Required, 0–65535 |
+| Unix | stream or datagram | Opaque pathname, abstract, or unnamed bytes | Forbidden |
+
+Unix pathname addresses must be absolute. Abstract addresses retain the leading
+zero byte. Unnamed addresses retain an empty byte sequence. Names and Unix addresses
+are byte-safe; they are not silently decoded as UTF-8.
+
+This raw identity deliberately excludes:
+
+- inferred DNS ownership;
+- inferred application/service name from a port;
+- local/cluster/external classification without a frozen topology source;
+- credential sensitivity; and
+- connection identity derived only from temporal proximity.
+
+## 5. Attempt and outcome semantics
+
+Every socket record preserves one attempted operation and exactly one outcome:
+
+- `succeeded` requires `errno=0`;
+- `denied` requires `EPERM` or `EACCES`; and
+- `failed` requires a nonzero errno.
+
+Successful send and receive records carry the observed byte count, including zero.
+Other operations never carry a byte count. A remote endpoint is mandatory for
+connect, accept, send, receive, and shutdown. Bind and listen carry only the local
+endpoint. When both endpoints exist, their family and transport must agree.
+
+Name resolution records use the resolver's result code rather than pretending it is
+a kernel errno. Failed or denied resolution cannot contain successful answers.
+Successful resolution may contain zero answers because the API result and answer
+cardinality are distinct observations. Query and answer truncation are explicit.
+
+## 6. Scope and identity
+
+The first contract supports one cgroup-v2 target in either exact or
+target-and-descendants mode. Each event carries sensor instance, monotonic sequence,
+boot-relative time, CPU, cgroup ID, PID, TGID, UID, GID, and `comm` bytes.
+
+These fields support later joins; they do not alone establish logical actor identity.
+The process channel remains authoritative for process lifetimes. The network
+normalizer must use the same conservative strong-process binding policy already used
+by the filesystem channel.
+
+## 7. Loss accounting
+
+Terminal health obeys:
+
+```text
+socket_attempts_observed + name_queries_observed
+    = events_submitted + ring_reservation_failures
+
+events_received <= events_submitted
+
+events_written + ABI_rejected + write_failures
+    <= events_received
+```
+
+A clean `stopped` result additionally requires zero ring loss, zero ABI rejection,
+zero write failure, every submitted event received, and every received event written.
+A failed terminal record retains its counters and an error code. A started record has
+explicit zero counters; absence of a health record is never equivalent to an empty
+trace.
+
+## 8. Required capability probe
+
+No Linux hook is frozen by this semantic model. The White Lion probe must separately
+test at least:
+
+- connect entry and return with sockaddr retention;
+- bind, listen, accept, and shutdown visibility;
+- send/receive visibility and byte-result attribution;
+- IPv4, IPv6, pathname Unix, abstract Unix, and unnamed Unix address extraction;
+- cgroup-v2 exact and descendant filtering;
+- failed and denied operation results;
+- DNS visibility, including whether a trusted kernel/external source can preserve
+  query-to-answer semantics without workload instrumentation;
+- ring loss under calibrated concurrency; and
+- Apptainer namespace behavior.
+
+If DNS cannot be observed reliably from the trusted host boundary, the channel must
+report that limitation and narrow its claims. Command strings, library presence, or
+packet timing may not be used as substitute proof.
+
+## 9. Qualification outline
+
+The future frozen matrix must include positive, negative, scope, concurrency, loss,
+and lifecycle cells:
+
+```text
+IPv4 TCP/UDP + IPv6 TCP/UDP
+pathname/abstract/unnamed Unix sockets
+successful + refused + unreachable + denied operations
+DNS success + no-answer + failure
+exact + descendant + outside cgroup
+thread/process concurrency + rapid close/reuse
+collector stop + workload interruption + deliberate ring pressure
+```
+
+Port reuse, file-descriptor reuse, PID reuse, and address repetition must not merge
+distinct operations. The exact tuple used for connection correlation will be frozen
+only after capability evidence shows which kernel identities are stable.
+
+## 10. Current implementation and next gate
+
+Implemented in this increment:
+
+- `src/ambit/schemas/network_sensor_records.py`;
+- `src/ambit/storage/jsonl_network_sensor_records.py`;
+- public schema exports; and
+- semantic and canonical-stream adversarial tests.
+
+Not yet implemented:
+
+- a Linux capability probe;
+- eBPF or other trusted producer;
+- collector lifecycle and immutable capture finalization;
+- platform qualification;
+- normalization, process binding, graph projection, or bundle admission.
+
+The next safe increment is the White Lion capability probe. A production collector
+must not be selected before that probe.
+
+[Back to documentation index](README.md)

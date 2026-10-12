@@ -60,6 +60,9 @@ to a stable section without searching through one large file.
 23. [Pilot-spine RC1 repeat acceptance](23_pilot_rc1_repeat_acceptance.md) —
     three-run preservation verification, independent replay, structural-equivalence
     policy, accepted evidence, and the boundary before an experiment epoch.
+24. [Network-service sensor semantics](24_network_service_sensor_semantics.md) —
+    raw DNS and socket-operation boundaries, endpoint identity, outcomes, loss
+    accounting, capability-probe requirements, and qualification outline.
 
 Document 14 is the chronological record of the identity pilot, including historical
 runs and defects. Document 15 is the concise normative reference for the current
@@ -93,6 +96,7 @@ flowchart TB
     Y[21 Foundation and recovery]
     W[22 Pilot package adapter]
     J[23 Pilot RC1 repeat acceptance]
+    N[24 Network sensor semantics]
 
     O --> T --> A
     A --> E
@@ -104,7 +108,7 @@ flowchart TB
     C --> M
     R --> M
     M --> U --> P --> L --> B --> I --> V --> F --> X
-    X --> Q --> K --> Z --> Y --> W --> J
+    X --> Q --> K --> Z --> Y --> W --> J --> N
     Q --> R
     K --> A
 ```

@@ -509,6 +509,7 @@ Start with the [AMBIT design documentation index](docs/ambit/README.md).
 | [Production foundation and recovery](docs/ambit/21_production_foundation_and_recovery.md) | Compatibility epochs, independent evidence verification, portable CI, and safe recovery states |
 | [Pilot-to-generic package adapter](docs/ambit/22_pilot_generic_package_adapter.md) | Strict pilot validation, byte-preserving generic assembly, publication state machine, and remaining White Lion gates |
 | [Pilot-spine RC1 repeat acceptance](docs/ambit/23_pilot_rc1_repeat_acceptance.md) | Three-run preservation verification, deterministic replay, structural equivalence, and experiment-epoch boundary |
+| [Network-service sensor semantics](docs/ambit/24_network_service_sensor_semantics.md) | Raw DNS/socket semantics, endpoint identity, outcome separation, loss accounting, and capability-probe boundary |
 
 Documents elsewhere under `docs/` describe earlier iterations of the project. Unless
 an active design document explicitly cites them, they are historical and must not be

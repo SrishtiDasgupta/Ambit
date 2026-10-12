@@ -73,6 +73,13 @@ output schema, version, configuration digest, and source artifact digests.
 One real operation is counted once. Additional channels strengthen identity,
 causality, scope, or sensitivity; they do not create duplicate operations.
 
+The first raw network contract is `ambit.network-sensor/v0.1`. It separates
+`NetworkNameResolutionEvent` from `NetworkSocketEvent`; a resolver answer is never
+normalized as a connection. Socket events preserve bind/listen/connect/accept/send/
+receive/shutdown attempts, exact outcome, endpoint facts, and successful transfer
+counts. Application service identity and local/cluster/external scope remain
+downstream classifications backed by separate topology or service-registry evidence.
+
 For the Apptainer v0.2 witness, the frozen executable target is permitted only as a
 candidate locator inside the already verified step cgroup. It is not authoritative
 identity. The trusted observer must stably capture the selected process and hash its
@@ -289,7 +296,7 @@ initiator is weak.
 |---|---|---|---|---|
 | process-lifecycle | event stream | process JSONL v0.1 | process/task identity and exec facts | must be collected or collected-empty where valid |
 | filesystem | event stream | filesystem JSONL v0.1 | operation v0.2 + filesystem resources | must be collected or collected-empty |
-| network-service | event stream | not implemented | operation v0.2 + endpoint/service resources | `unavailable` until qualified; therefore RC1 cannot qualify for scientific use |
+| network-service | event stream | raw semantic v0.1 implemented; producer not implemented | operation v0.2 + endpoint/service resources | `unavailable` until codec, producer, and platform qualification pass; therefore no scientific epoch yet |
 | credential-context | snapshot sequence | not implemented | annotations and context-state records | `unavailable` until qualified |
 | Slurm | snapshot sequence | native JSON + normalized snapshots | job/step vertices and lifecycle facts | must be collected |
 | Apptainer | snapshot sequence | v0.2 invocation evidence | invocation and container-boundary facts | must be collected |

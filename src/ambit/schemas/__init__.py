@@ -89,6 +89,27 @@ from .filesystem_operation_graph import (
     FilesystemResourceIdentityStrength,
     FilesystemResourceVertex,
 )
+from .network_sensor_records import (
+    NETWORK_CAPTURE_CONTRACT_V01,
+    NETWORK_SENSOR_SCHEMA_V01,
+    NetworkAddressFamily,
+    NetworkEventCommon,
+    NetworkNameResolutionEvent,
+    NetworkOperation,
+    NetworkOperationOutcome,
+    NetworkResolvedAddress,
+    NetworkSensorContext,
+    NetworkSensorHealth,
+    NetworkSensorRecord,
+    NetworkSensorRecordValidationError,
+    NetworkSensorScopeMatch,
+    NetworkSensorScopeType,
+    NetworkSensorStatus,
+    NetworkSocketEndpoint,
+    NetworkSocketEvent,
+    NetworkTransport,
+    NetworkUnixAddressType,
+)
 from .run_artifacts import (
     CollectionStatus,
     ControllerKind,
