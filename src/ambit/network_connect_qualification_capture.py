@@ -1,0 +1,194 @@
+"""Fail-closed finalization for the narrow network-connect qualification collector."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from .network_connect_qualification import (
+    NETWORK_CONNECT_QUALIFICATION_RECORD_BYTES_V01,
+    NetworkConnectQualificationValidationError,
+    decode_network_connect_qualification_record,
+)
+from .schemas.network_sensor_records import (
+    NetworkSensorContext,
+    NetworkSensorHealth,
+    NetworkSensorRecord,
+    NetworkSensorStatus,
+)
+from .storage.jsonl_network_sensor_records import validate_network_sensor_stream
+
+
+_TERMINAL_SCHEMA = "ambit.network-connect-qualification-terminal/v0.1"
+_TERMINAL_FIELDS = {
+    "abi_records_rejected",
+    "disposition",
+    "events_written",
+    "kernel_operations_observed",
+    "pending_misses",
+    "pending_update_failures",
+    "ring_events_submitted",
+    "ring_reservation_failures",
+    "runtime_status",
+    "schema_version",
+    "syscall_entries_observed",
+    "syscall_exits_observed",
+    "userspace_events_received",
+    "userspace_write_failures",
+}
+
+
+class NetworkConnectQualificationCaptureError(ValueError):
+    """Raised when collector output cannot become a canonical evidence stream."""
+
+
+def _integer(value: object, field: str) -> int:
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, int)
+        or value < 0
+        or value > (1 << 64) - 1
+    ):
+        raise NetworkConnectQualificationCaptureError(f"terminal {field} is invalid")
+    return value
+
+
+def _terminal(payload: bytes) -> dict[str, object]:
+    try:
+        value = json.loads(payload)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise NetworkConnectQualificationCaptureError("terminal JSON is invalid") from exc
+    if not isinstance(value, dict) or set(value) != _TERMINAL_FIELDS:
+        raise NetworkConnectQualificationCaptureError("terminal field set is invalid")
+    canonical = (
+        json.dumps(value, allow_nan=False, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        + "\n"
+    ).encode("utf-8")
+    if payload != canonical:
+        raise NetworkConnectQualificationCaptureError("terminal JSON is not canonical")
+    if value["schema_version"] != _TERMINAL_SCHEMA:
+        raise NetworkConnectQualificationCaptureError("terminal schema is invalid")
+    if value["disposition"] not in {"clean", "detected-incomplete"}:
+        raise NetworkConnectQualificationCaptureError("terminal disposition is invalid")
+    for field in _TERMINAL_FIELDS - {"schema_version", "disposition"}:
+        _integer(value[field], field)
+    return value
+
+
+def build_network_connect_qualification_stream(
+    context: NetworkSensorContext,
+    raw_payload: bytes,
+    terminal_payload: bytes,
+) -> tuple[NetworkSensorRecord, ...]:
+    """Convert immutable raw records plus terminal accounting into canonical JSONL records."""
+
+    if not isinstance(context, NetworkSensorContext):
+        raise TypeError("context must be a NetworkSensorContext")
+    if not isinstance(raw_payload, bytes) or not isinstance(terminal_payload, bytes):
+        raise TypeError("collector artifacts must be bytes")
+    if len(raw_payload) % NETWORK_CONNECT_QUALIFICATION_RECORD_BYTES_V01:
+        raise NetworkConnectQualificationCaptureError("raw payload has a partial record")
+    terminal = _terminal(terminal_payload)
+    try:
+        decoded = tuple(
+            decode_network_connect_qualification_record(
+                raw_payload[offset : offset + NETWORK_CONNECT_QUALIFICATION_RECORD_BYTES_V01]
+            )
+            for offset in range(0, len(raw_payload), NETWORK_CONNECT_QUALIFICATION_RECORD_BYTES_V01)
+        )
+        events = tuple(
+            record.to_network_socket_event(
+                sensor_instance_id=context.sensor_instance_id,
+                sequence=index,
+            )
+            for index, record in enumerate(decoded, 1)
+        )
+    except NetworkConnectQualificationValidationError as exc:
+        raise NetworkConnectQualificationCaptureError("raw ABI record is invalid") from exc
+    entries = _integer(terminal["syscall_entries_observed"], "syscall_entries_observed")
+    exits = _integer(terminal["syscall_exits_observed"], "syscall_exits_observed")
+    submitted = _integer(terminal["ring_events_submitted"], "ring_events_submitted")
+    received = _integer(terminal["userspace_events_received"], "userspace_events_received")
+    written = _integer(terminal["events_written"], "events_written")
+    rejected = _integer(terminal["abi_records_rejected"], "abi_records_rejected")
+    write_failures = _integer(terminal["userspace_write_failures"], "userspace_write_failures")
+    ring_failures = _integer(terminal["ring_reservation_failures"], "ring_reservation_failures")
+    incomplete = (
+        terminal["disposition"] != "clean"
+        or _integer(terminal["runtime_status"], "runtime_status") != 0
+        or _integer(terminal["kernel_operations_observed"], "kernel_operations_observed") != exits
+        or entries < exits
+        or submitted != exits
+        or received != submitted
+        or written != len(events)
+        or rejected != 0
+        or write_failures != 0
+        or ring_failures != 0
+        or _integer(terminal["pending_misses"], "pending_misses") != 0
+        or _integer(terminal["pending_update_failures"], "pending_update_failures") != 0
+    )
+    terminal_boot_ns = max(
+        (event.common.boot_ns for event in events), default=context.started_boot_ns
+    )
+    terminal_health = NetworkSensorHealth(
+        sensor_instance_id=context.sensor_instance_id,
+        status=NetworkSensorStatus.FAILED if incomplete else NetworkSensorStatus.STOPPED,
+        boot_ns=terminal_boot_ns,
+        socket_entries_observed=entries,
+        socket_exits_observed=exits,
+        pending_socket_operations=entries - exits,
+        name_queries_observed=0,
+        events_submitted=submitted,
+        ring_reservation_failures=ring_failures,
+        userspace_events_received=received,
+        abi_records_rejected=rejected,
+        events_written=written,
+        userspace_write_failures=write_failures,
+        error_code="collector-terminal-incomplete" if incomplete else None,
+    )
+    try:
+        return validate_network_sensor_stream((
+            context,
+            NetworkSensorHealth(
+                sensor_instance_id=context.sensor_instance_id,
+                status=NetworkSensorStatus.STARTED,
+                boot_ns=context.started_boot_ns,
+                socket_entries_observed=0,
+                socket_exits_observed=0,
+                pending_socket_operations=0,
+                name_queries_observed=0,
+                events_submitted=0,
+                ring_reservation_failures=0,
+                userspace_events_received=0,
+                abi_records_rejected=0,
+                events_written=0,
+                userspace_write_failures=0,
+                error_code=None,
+            ),
+            *events,
+            terminal_health,
+        ))
+    except ValueError as exc:
+        raise NetworkConnectQualificationCaptureError(
+            "terminal accounting cannot form a canonical stream"
+        ) from exc
+
+
+def build_network_connect_qualification_stream_from_files(
+    context: NetworkSensorContext,
+    raw_path: Path,
+    terminal_path: Path,
+) -> tuple[NetworkSensorRecord, ...]:
+    """Read only regular non-symlink collector artifacts before finalization."""
+
+    for path, label in ((Path(raw_path), "raw"), (Path(terminal_path), "terminal")):
+        if not path.is_absolute() or path.is_symlink() or not path.is_file():
+            raise NetworkConnectQualificationCaptureError(
+                f"{label} artifact must be an absolute regular non-symlink file"
+            )
+    try:
+        return build_network_connect_qualification_stream(
+            context, Path(raw_path).read_bytes(), Path(terminal_path).read_bytes()
+        )
+    except OSError as exc:
+        raise NetworkConnectQualificationCaptureError("collector artifacts cannot be read") from exc
