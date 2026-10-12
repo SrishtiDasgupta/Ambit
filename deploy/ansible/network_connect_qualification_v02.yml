@@ -1,0 +1,165 @@
+---
+- name: Execute the deterministic AMBIT network connect v0.2 qualification cells
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+
+  vars:
+    ambit_netqual_v02_partial: "{{ ambit_netqual_v02_evidence_root }}.partial"
+    ambit_netqual_v02_profiles:
+      - connect-ipv4-tcp-success
+      - connect-ipv4-tcp-refused
+      - connect-ipv6-tcp-success
+      - connect-ipv6-tcp-refused
+      - connect-unix-pathname-stream-success
+      - connect-unix-abstract-stream-success
+
+  tasks:
+    - name: Validate the complete v0.2 qualification boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_netqual_v02_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_netqual_v02_repository_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_netqual_v02_evidence_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_netqual_v02_collector is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_netqual_v02_bpf_object is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_netqual_v02_workload is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_netqual_v02_cgroup_probe is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_netqual_v02_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_netqual_v02_bpf_object_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_netqual_v02_workload_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_netqual_v02_cgroup_probe_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_netqual_v02_evidence_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+        fail_msg: Refusing an ambiguous network connect v0.2 qualification request
+
+    - name: Refuse to replace prior evidence
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_netqual_v02_evidence_root }}"
+        - "{{ ambit_netqual_v02_partial }}"
+      register: ambit_netqual_v02_existing
+
+    - name: Require new final and partial paths
+      ansible.builtin.assert:
+        that: ["not item.stat.exists"]
+      loop: "{{ ambit_netqual_v02_existing.results }}"
+
+    - name: Verify every frozen executable input
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { path: "{{ ambit_netqual_v02_collector }}", digest: "{{ ambit_netqual_v02_collector_sha256 }}" }
+        - { path: "{{ ambit_netqual_v02_bpf_object }}", digest: "{{ ambit_netqual_v02_bpf_object_sha256 }}" }
+        - { path: "{{ ambit_netqual_v02_workload }}", digest: "{{ ambit_netqual_v02_workload_sha256 }}" }
+        - { path: "{{ ambit_netqual_v02_cgroup_probe }}", digest: "{{ ambit_netqual_v02_cgroup_probe_sha256 }}" }
+      register: ambit_netqual_v02_inputs
+
+    - name: Require exact regular inputs
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.digest
+        fail_msg: >-
+          A network connect v0.2 input digest does not match:
+          path={{ item.item.path }} expected={{ item.item.digest }}
+          observed={{ item.stat.checksum | default('missing') }}
+      loop: "{{ ambit_netqual_v02_inputs.results }}"
+      loop_control:
+        label: "{{ item.item.path }}"
+
+    - name: Create protected partial evidence root
+      ansible.builtin.file:
+        path: "{{ ambit_netqual_v02_partial }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+
+    - name: Execute every deterministic v0.2 connect cell
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -m
+          - src.ambit.network_connect_qualification_linux_v02_cli
+          - "{{ item }}"
+          - "{{ ambit_netqual_v02_partial }}/{{ item }}-r1"
+          - --collector
+          - "{{ ambit_netqual_v02_collector }}"
+          - --bpf-object
+          - "{{ ambit_netqual_v02_bpf_object }}"
+          - --workload
+          - "{{ ambit_netqual_v02_workload }}"
+          - --cgroup-probe
+          - "{{ ambit_netqual_v02_cgroup_probe }}"
+          - --cgroup-parent
+          - /sys/fs/cgroup
+          - --cluster-name
+          - white-lion
+        chdir: "{{ ambit_netqual_v02_repository_root }}"
+      loop: "{{ ambit_netqual_v02_profiles }}"
+      register: ambit_netqual_v02_execution
+      changed_when: true
+
+    - name: Record the frozen campaign boundary
+      ansible.builtin.copy:
+        dest: "{{ ambit_netqual_v02_partial }}/campaign-provenance.txt"
+        owner: root
+        group: root
+        mode: '0600'
+        force: false
+        content: |
+          schema=ambit.network-connect-qualification-campaign/v0.2
+          run_id={{ ambit_netqual_v02_run_id }}
+          node={{ inventory_hostname }}
+          profiles={{ ambit_netqual_v02_profiles | join(',') }}
+          collector_sha256={{ ambit_netqual_v02_collector_sha256 }}
+          bpf_object_sha256={{ ambit_netqual_v02_bpf_object_sha256 }}
+          workload_sha256={{ ambit_netqual_v02_workload_sha256 }}
+          cgroup_probe_sha256={{ ambit_netqual_v02_cgroup_probe_sha256 }}
+
+    - name: Seal a recursive checksum manifest
+      ansible.builtin.shell:
+        cmd: |
+          set -eu
+          cd {{ ambit_netqual_v02_partial | quote }}
+          find . -type f ! -name SHA256SUMS ! -name SHA256SUMS.partial -print0 \
+            | sort -z \
+            | xargs -0 sha256sum > SHA256SUMS.partial
+          chmod 0400 SHA256SUMS.partial
+          mv SHA256SUMS.partial SHA256SUMS
+          sha256sum -c SHA256SUMS
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Freeze every sealed evidence file
+      ansible.builtin.shell:
+        cmd: |
+          set -eu
+          find {{ ambit_netqual_v02_partial | quote }} -type f -exec chmod 0400 {} +
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Freeze and transfer evidence ownership
+      ansible.builtin.file:
+        path: "{{ ambit_netqual_v02_partial }}"
+        state: directory
+        owner: "{{ ambit_netqual_v02_evidence_owner }}"
+        recurse: true
+
+    - name: Atomically publish sealed v0.2 evidence
+      ansible.builtin.command:
+        argv: [/usr/bin/mv, "{{ ambit_netqual_v02_partial }}", "{{ ambit_netqual_v02_evidence_root }}"]
+      changed_when: true
+
+    - name: Report sealed v0.2 evidence
+      ansible.builtin.debug:
+        msg: "cells={{ ambit_netqual_v02_execution.results | length }} evidence={{ ambit_netqual_v02_evidence_root }}"

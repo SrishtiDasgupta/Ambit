@@ -1,0 +1,29 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / "src/ambit/sensors/network/network_qualification_connect_workload_v02.c"
+
+
+def test_v02_workload_freezes_deterministic_connect_profiles() -> None:
+    source = SOURCE.read_text(encoding="utf-8")
+
+    for profile in (
+        "connect-ipv4-tcp-success",
+        "connect-ipv4-tcp-refused",
+        "connect-ipv6-tcp-success",
+        "connect-ipv6-tcp-refused",
+        "connect-unix-pathname-stream-success",
+        "connect-unix-abstract-stream-success",
+    ):
+        assert profile in source
+    assert "SO_COOKIE" in source
+    assert 'stat("/proc/self/ns/net"' in source
+    assert "O_CREAT | O_EXCL" in source
+    assert "ambit.network-sensor-qualification-workload/v0.1" in source
+    assert "RELEASE_FD" in source
+    assert "getaddrinfo" not in source
+    assert "connect-ipv4-tcp-unreachable" not in source
+    assert "permission-denied" not in source

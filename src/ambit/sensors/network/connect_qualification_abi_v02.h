@@ -22,6 +22,21 @@ typedef int32_t ambit_netq2_i32;
 #define AMBIT_NETWORK_CONNECT_QUALIFICATION_ADDRESS_BYTES_V02 108U
 #define AMBIT_NETWORK_CONNECT_QUALIFICATION_COMM_BYTES_V02 16U
 
+struct ambit_network_connect_qualification_config_v02 {
+    ambit_netq2_u32 abi_version;
+    ambit_netq2_u32 reserved;
+    ambit_netq2_u64 target_cgroup_id;
+};
+
+struct ambit_network_connect_qualification_counters_v02 {
+    ambit_netq2_u64 entries_observed;
+    ambit_netq2_u64 exits_observed;
+    ambit_netq2_u64 ring_events_submitted;
+    ambit_netq2_u64 ring_reservation_failures;
+    ambit_netq2_u64 pending_misses;
+    ambit_netq2_u64 pending_update_failures;
+};
+
 struct ambit_network_connect_qualification_record_v02 {
     ambit_netq2_u16 abi_version;
     ambit_netq2_u16 record_type;

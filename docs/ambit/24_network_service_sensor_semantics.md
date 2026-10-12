@@ -307,10 +307,18 @@ Implemented in this increment:
   evidence file while excluding its temporary manifest, freezes those files
   read-only, and publishes the result atomically. Its one positive platform cell is
   recorded below; complete channel qualification remains required;
-- a separately versioned 224-byte v0.2 connect ABI and tested decoder. It retains
-  failed syscall outcomes and distinguishes IPv4, IPv6, pathname Unix, and abstract
-  Unix stream remote endpoints. It is a frozen portable contract only: no v0.2 BPF
-  object, collector, or platform claim exists yet;
+- a separately versioned 224-byte v0.2 connect ABI, decoder, eBPF producer, strict
+  collector, and canonical finalizer. It retains failed syscall outcomes and
+  distinguishes IPv4, IPv6, pathname Unix, and abstract Unix stream remote
+  endpoints. The v0.2 producer uses a new map/program namespace and a separate
+  build, so it cannot reinterpret the qualified v0.1 bytes;
+- a release-gated static v0.2 workload and root-only Linux executor for six
+  deterministic cells: IPv4 and IPv6 TCP success/refusal plus pathname and abstract
+  Unix-stream success. A one-node Ansible launcher verifies all input digests, runs
+  every cell, records its exact topology, independently compares sensor evidence to
+  workload truth, requires a passing result, seals a recursive manifest, freezes the
+  evidence, and publishes it atomically. These paths are locally implemented but
+  remain unqualified until the White Lion build and six-cell execution pass;
 - exact independent sensor-to-truth comparison plus explicit profile validation for
   operation sets, endpoint protocols/address types, outcomes, cgroup identity,
   descriptor/socket-cookie behavior, transfer counts, truncation, DNS answer shape,
@@ -322,8 +330,11 @@ Implemented in this increment:
 
 Not yet implemented:
 
-- producer support for every operation family beyond the initial IPv4/TCP connect
-  workload slice, and the matrix executor;
+- producer support beyond the six deterministic v0.2 connect cells. In particular,
+  unreachable and permission-denied require controlled topology/policy, and are not
+  approximated by a different errno;
+- the remaining bind, listen/accept, transfer, shutdown, scope, concurrency, churn,
+  descriptor-reuse, namespace, loss, interruption, and DNS executors;
 - execution of the complete frozen campaign, including negative, scope, concurrency,
   loss, interruption, namespace, and DNS cells;
 - normalization, process binding, graph projection, and bundle admission; and

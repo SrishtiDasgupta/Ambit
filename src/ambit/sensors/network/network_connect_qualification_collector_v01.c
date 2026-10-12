@@ -1,6 +1,40 @@
 #define _POSIX_C_SOURCE 200809L
 
+#if defined(AMBIT_NETWORK_CONNECT_COLLECTOR_V02)
+#include "connect_qualification_abi_v02.h"
+typedef ambit_netq2_u8 ambit_collector_u8;
+typedef ambit_netq2_u32 ambit_collector_u32;
+typedef ambit_netq2_u64 ambit_collector_u64;
+#define AMBIT_COLLECTOR_CONFIG ambit_network_connect_qualification_config_v02
+#define AMBIT_COLLECTOR_COUNTERS ambit_network_connect_qualification_counters_v02
+#define AMBIT_COLLECTOR_RECORD ambit_network_connect_qualification_record_v02
+#define AMBIT_COLLECTOR_ABI AMBIT_NETWORK_CONNECT_QUALIFICATION_ABI_V02
+#define AMBIT_COLLECTOR_RECORD_TYPE AMBIT_NETWORK_CONNECT_QUALIFICATION_RECORD_V02
+#define AMBIT_CONFIG_MAP "ambit_netq2_connect_config"
+#define AMBIT_COUNTS_MAP "ambit_netq2_connect_counts"
+#define AMBIT_EVENTS_MAP "ambit_netq2_connect_events"
+#define AMBIT_ENTRY_PROGRAM "on_sys_enter_connect_v02"
+#define AMBIT_FENTRY_PROGRAM "on_security_socket_connect_v02"
+#define AMBIT_EXIT_PROGRAM "on_sys_exit_connect_v02"
+#define AMBIT_COLLECTOR_NAME "ambit-network-connect-qualification-collector-v02"
+#else
 #include "connect_qualification_abi_v01.h"
+typedef ambit_netq_u8 ambit_collector_u8;
+typedef ambit_netq_u32 ambit_collector_u32;
+typedef ambit_netq_u64 ambit_collector_u64;
+#define AMBIT_COLLECTOR_CONFIG ambit_network_connect_qualification_config_v01
+#define AMBIT_COLLECTOR_COUNTERS ambit_network_connect_qualification_counters_v01
+#define AMBIT_COLLECTOR_RECORD ambit_network_connect_qualification_record_v01
+#define AMBIT_COLLECTOR_ABI AMBIT_NETWORK_CONNECT_QUALIFICATION_ABI_V01
+#define AMBIT_COLLECTOR_RECORD_TYPE AMBIT_NETWORK_CONNECT_QUALIFICATION_RECORD_V01
+#define AMBIT_CONFIG_MAP "ambit_netq_connect_config"
+#define AMBIT_COUNTS_MAP "ambit_netq_connect_counts"
+#define AMBIT_EVENTS_MAP "ambit_netq_connect_events"
+#define AMBIT_ENTRY_PROGRAM "on_sys_enter_connect"
+#define AMBIT_FENTRY_PROGRAM "on_security_socket_connect"
+#define AMBIT_EXIT_PROGRAM "on_sys_exit_connect"
+#define AMBIT_COLLECTOR_NAME "ambit-network-connect-qualification-collector-v01"
+#endif
 
 #include <bpf/bpf.h>
 #include <bpf/libbpf.h>
@@ -17,15 +51,16 @@
 #include <unistd.h>
 
 /*
- * This is deliberately a narrow qualification collector, not the eventual
- * general network collector.  It admits only successful IPv4/TCP connect
- * records from one exact cgroup and preserves the ABI bytes verbatim.
+ * This is deliberately a qualification collector, not the eventual general
+ * network collector.  The v0.1 build admits only successful IPv4/TCP records;
+ * the separately named v0.2 build admits its versioned connect record forms.
+ * Both preserve admitted ABI bytes verbatim.
  */
 struct output_state {
     int descriptor;
-    ambit_netq_u64 records_written;
-    ambit_netq_u64 abi_records_rejected;
-    ambit_netq_u64 write_failures;
+    ambit_collector_u64 records_written;
+    ambit_collector_u64 abi_records_rejected;
+    ambit_collector_u64 write_failures;
 };
 
 static volatile sig_atomic_t stopping = 0;
@@ -58,7 +93,7 @@ static int canonical_absolute_path(const char *value)
     }
 }
 
-static int parse_u64(const char *text, ambit_netq_u64 *result)
+static int parse_u64(const char *text, ambit_collector_u64 *result)
 {
     char *end = NULL;
     unsigned long long value;
@@ -69,13 +104,13 @@ static int parse_u64(const char *text, ambit_netq_u64 *result)
     value = strtoull(text, &end, 10);
     if (errno != 0 || end == text || *end != '\0' || value == 0U)
         return -1;
-    *result = (ambit_netq_u64)value;
+    *result = (ambit_collector_u64)value;
     return 0;
 }
 
 static int parse_fd(const char *text, int *result)
 {
-    ambit_netq_u64 value;
+    ambit_collector_u64 value;
 
     if (parse_u64(text, &value) != 0 || value > INT_MAX)
         return -1;
@@ -100,7 +135,7 @@ static int write_all(int descriptor, const void *data, size_t size)
     return 0;
 }
 
-static int zero_tail(const ambit_netq_u8 *value, size_t start, size_t capacity)
+static int zero_tail(const ambit_collector_u8 *value, size_t start, size_t capacity)
 {
     size_t index;
 
@@ -111,14 +146,64 @@ static int zero_tail(const ambit_netq_u8 *value, size_t start, size_t capacity)
     return 1;
 }
 
+#if defined(AMBIT_NETWORK_CONNECT_COLLECTOR_V02)
+static int any_nonzero(const ambit_collector_u8 *value, size_t size)
+{
+    size_t index;
+
+    for (index = 0U; index < size; ++index) {
+        if (value[index] != 0U)
+            return 1;
+    }
+    return 0;
+}
+#endif
+
 static int valid_record(
-    const struct ambit_network_connect_qualification_record_v01 *record,
+    const struct AMBIT_COLLECTOR_RECORD *record,
     size_t size
 )
 {
+#if defined(AMBIT_NETWORK_CONNECT_COLLECTOR_V02)
+    const int ip = record->address_family == 2U || record->address_family == 10U;
+    const int unix_socket = record->address_family == 1U;
+
     return size == sizeof(*record)
-        && record->abi_version == AMBIT_NETWORK_CONNECT_QUALIFICATION_ABI_V01
-        && record->record_type == AMBIT_NETWORK_CONNECT_QUALIFICATION_RECORD_V01
+        && record->abi_version == AMBIT_COLLECTOR_ABI
+        && record->record_type == AMBIT_COLLECTOR_RECORD_TYPE
+        && record->record_size == sizeof(*record)
+        && record->entry_boot_ns != 0U && record->exit_boot_ns != 0U
+        && record->entry_boot_ns <= record->exit_boot_ns
+        && record->cgroup_id != 0U && record->network_namespace_inode != 0U
+        && record->pid != 0U && record->tgid != 0U && record->socket_fd >= 0
+        && record->result_errno <= 4095U && record->socket_cookie != 0U
+        && ((ip && record->transport_protocol == 6U
+                && record->endpoint_kind == 0U && record->remote_port != 0U
+                && record->remote_address_length
+                    == (record->address_family == 2U ? 4U : 16U)
+                && any_nonzero(record->remote_address,
+                    record->remote_address_length))
+            || (unix_socket && record->transport_protocol == 1U
+                && (record->endpoint_kind == 1U || record->endpoint_kind == 2U)
+                && record->remote_port == 0U
+                && record->remote_address_length > 0U
+                && record->remote_address_length
+                    <= AMBIT_NETWORK_CONNECT_QUALIFICATION_ADDRESS_BYTES_V02
+                && ((record->endpoint_kind == 1U
+                        && record->remote_address[0] == (ambit_collector_u8)'/')
+                    || (record->endpoint_kind == 2U
+                        && record->remote_address[0] == 0U))))
+        && record->comm_length > 0U
+        && record->comm_length <= AMBIT_NETWORK_CONNECT_QUALIFICATION_COMM_BYTES_V02
+        && zero_tail(record->remote_address, record->remote_address_length,
+            AMBIT_NETWORK_CONNECT_QUALIFICATION_ADDRESS_BYTES_V02)
+        && zero_tail(record->comm, record->comm_length,
+            AMBIT_NETWORK_CONNECT_QUALIFICATION_COMM_BYTES_V02)
+        && zero_tail(record->reserved, 0U, sizeof(record->reserved));
+#else
+    return size == sizeof(*record)
+        && record->abi_version == AMBIT_COLLECTOR_ABI
+        && record->record_type == AMBIT_COLLECTOR_RECORD_TYPE
         && record->record_size == sizeof(*record)
         && record->entry_boot_ns <= record->exit_boot_ns
         && record->cgroup_id != 0U && record->network_namespace_inode != 0U
@@ -131,12 +216,13 @@ static int valid_record(
         && zero_tail(record->remote_address, 4U,
             AMBIT_NETWORK_CONNECT_QUALIFICATION_ADDRESS_BYTES_V01)
         && record->reserved == 0U;
+#endif
 }
 
 static int receive_record(void *opaque, void *data, size_t size)
 {
     struct output_state *output = opaque;
-    const struct ambit_network_connect_qualification_record_v01 *record = data;
+    const struct AMBIT_COLLECTOR_RECORD *record = data;
 
     if (!valid_record(record, size)) {
         output->abi_records_rejected++;
@@ -171,11 +257,11 @@ static struct bpf_link *attach_tracepoint(
 
 static int aggregate_counters(
     int descriptor,
-    struct ambit_network_connect_qualification_counters_v01 *result
+    struct AMBIT_COLLECTOR_COUNTERS *result
 )
 {
-    struct ambit_network_connect_qualification_counters_v01 *per_cpu;
-    const ambit_netq_u32 key = 0U;
+    struct AMBIT_COLLECTOR_COUNTERS *per_cpu;
+    const ambit_collector_u32 key = 0U;
     int possible_cpus;
     int index;
 
@@ -215,9 +301,9 @@ static int install_signals(void)
 
 static int clean_result(
     int runtime_status,
-    const struct ambit_network_connect_qualification_counters_v01 *counts,
+    const struct AMBIT_COLLECTOR_COUNTERS *counts,
     const struct output_state *output,
-    ambit_netq_u64 received
+    ambit_collector_u64 received
 )
 {
     return runtime_status == 0
@@ -233,9 +319,9 @@ static int clean_result(
 static int write_terminal(
     const char *path,
     int runtime_status,
-    const struct ambit_network_connect_qualification_counters_v01 *counts,
+    const struct AMBIT_COLLECTOR_COUNTERS *counts,
     const struct output_state *output,
-    ambit_netq_u64 received,
+    ambit_collector_u64 received,
     int clean
 )
 {
@@ -274,14 +360,14 @@ static int write_terminal(
 static void usage(FILE *stream)
 {
     fprintf(stream,
-        "usage: ambit-network-connect-qualification-collector-v01 BPF_OBJECT "
+        "usage: " AMBIT_COLLECTOR_NAME " BPF_OBJECT "
         "TARGET_CGROUP_ID RAW_OUTPUT TERMINAL_OUTPUT READY_FD\n");
 }
 
 int main(int argc, char **argv)
 {
-    struct ambit_network_connect_qualification_config_v01 config = {0};
-    struct ambit_network_connect_qualification_counters_v01 counts = {0};
+    struct AMBIT_COLLECTOR_CONFIG config = {0};
+    struct AMBIT_COLLECTOR_COUNTERS counts = {0};
     struct output_state output = {0};
     struct bpf_object *object = NULL;
     struct bpf_link *entry_link = NULL;
@@ -289,9 +375,9 @@ int main(int argc, char **argv)
     struct bpf_link *exit_link = NULL;
     struct bpf_program *fentry_program;
     struct ring_buffer *ring = NULL;
-    const ambit_netq_u32 zero = 0U;
-    ambit_netq_u64 target_cgroup_id;
-    ambit_netq_u64 received = 0U;
+    const ambit_collector_u32 zero = 0U;
+    ambit_collector_u64 target_cgroup_id;
+    ambit_collector_u64 received = 0U;
     int config_fd;
     int counters_fd;
     int events_fd;
@@ -328,10 +414,10 @@ int main(int argc, char **argv)
         runtime_status = 71;
         goto cleanup;
     }
-    config_fd = map_fd(object, "ambit_netq_connect_config");
-    counters_fd = map_fd(object, "ambit_netq_connect_counts");
-    events_fd = map_fd(object, "ambit_netq_connect_events");
-    config.abi_version = AMBIT_NETWORK_CONNECT_QUALIFICATION_ABI_V01;
+    config_fd = map_fd(object, AMBIT_CONFIG_MAP);
+    counters_fd = map_fd(object, AMBIT_COUNTS_MAP);
+    events_fd = map_fd(object, AMBIT_EVENTS_MAP);
+    config.abi_version = AMBIT_COLLECTOR_ABI;
     config.target_cgroup_id = target_cgroup_id;
     if (config_fd < 0 || counters_fd < 0 || events_fd < 0
         || bpf_map_update_elem(config_fd, &zero, &config, BPF_ANY) != 0) {
@@ -344,20 +430,20 @@ int main(int argc, char **argv)
         runtime_status = 73;
         goto cleanup;
     }
-    entry_link = attach_tracepoint(object, "on_sys_enter_connect", "sys_enter_connect");
+    entry_link = attach_tracepoint(object, AMBIT_ENTRY_PROGRAM, "sys_enter_connect");
     if (entry_link == NULL || libbpf_get_error(entry_link) != 0) {
         entry_link = NULL;
         runtime_status = 74;
         goto cleanup;
     }
-    fentry_program = bpf_object__find_program_by_name(object, "on_security_socket_connect");
+    fentry_program = bpf_object__find_program_by_name(object, AMBIT_FENTRY_PROGRAM);
     fentry_link = fentry_program == NULL ? NULL : bpf_program__attach(fentry_program);
     if (fentry_link == NULL || libbpf_get_error(fentry_link) != 0) {
         fentry_link = NULL;
         runtime_status = 74;
         goto cleanup;
     }
-    exit_link = attach_tracepoint(object, "on_sys_exit_connect", "sys_exit_connect");
+    exit_link = attach_tracepoint(object, AMBIT_EXIT_PROGRAM, "sys_exit_connect");
     if (exit_link == NULL || libbpf_get_error(exit_link) != 0) {
         exit_link = NULL;
         runtime_status = 74;
@@ -378,7 +464,7 @@ int main(int argc, char **argv)
             runtime_status = 76;
             break;
         }
-        received += (ambit_netq_u64)consumed;
+        received += (ambit_collector_u64)consumed;
     }
 
 cleanup:
@@ -390,11 +476,11 @@ cleanup:
         do {
             consumed = ring_buffer__consume(ring);
             if (consumed > 0)
-                received += (ambit_netq_u64)consumed;
+                received += (ambit_collector_u64)consumed;
         } while (consumed > 0);
     }
-    if (object != NULL && map_fd(object, "ambit_netq_connect_counts") >= 0
-        && aggregate_counters(map_fd(object, "ambit_netq_connect_counts"), &counts) != 0)
+    if (object != NULL && map_fd(object, AMBIT_COUNTS_MAP) >= 0
+        && aggregate_counters(map_fd(object, AMBIT_COUNTS_MAP), &counts) != 0)
         runtime_status = runtime_status == 0 ? 77 : runtime_status;
     if (fsync(output.descriptor) != 0 || close(output.descriptor) != 0)
         output.write_failures++;

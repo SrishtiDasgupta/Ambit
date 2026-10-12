@@ -228,3 +228,23 @@ def build_network_connect_qualification_stream_from_files(
         )
     except OSError as exc:
         raise NetworkConnectQualificationCaptureError("collector artifacts cannot be read") from exc
+
+
+def build_network_connect_qualification_v02_stream_from_files(
+    context: NetworkSensorContext,
+    raw_path: Path,
+    terminal_path: Path,
+) -> tuple[NetworkSensorRecord, ...]:
+    """Read trusted v0.2 collector files and finalize the general-connect stream."""
+
+    for path, label in ((Path(raw_path), "raw"), (Path(terminal_path), "terminal")):
+        if not path.is_absolute() or path.is_symlink() or not path.is_file():
+            raise NetworkConnectQualificationCaptureError(
+                f"{label} artifact must be an absolute regular non-symlink file"
+            )
+    try:
+        return build_network_connect_qualification_v02_stream(
+            context, Path(raw_path).read_bytes(), Path(terminal_path).read_bytes()
+        )
+    except OSError as exc:
+        raise NetworkConnectQualificationCaptureError("collector artifacts cannot be read") from exc

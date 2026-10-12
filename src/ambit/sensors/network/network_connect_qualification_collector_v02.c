@@ -1,0 +1,2 @@
+#define AMBIT_NETWORK_CONNECT_COLLECTOR_V02 1
+#include "network_connect_qualification_collector_v01.c"

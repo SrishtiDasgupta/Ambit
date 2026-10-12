@@ -11,6 +11,7 @@ from src.ambit.network_connect_qualification import (
 from src.ambit.network_connect_qualification_capture import (
     NetworkConnectQualificationCaptureError,
     build_network_connect_qualification_stream,
+    build_network_connect_qualification_v02_stream_from_files,
     build_network_connect_qualification_v02_stream,
 )
 from src.ambit.network_connect_qualification_v02 import (
@@ -82,6 +83,26 @@ def test_v02_finalizer_preserves_a_refused_connect_as_a_failed_event() -> None:
     assert stream[2].outcome.value == "failed"
     assert stream[2].errno == 111
     assert stream[-1].status is NetworkSensorStatus.STOPPED
+
+
+def test_v02_file_finalizer_uses_the_v02_abi(tmp_path) -> None:
+    raw = tmp_path / "network.raw"
+    terminal_path = tmp_path / "collector-terminal.json"
+    raw.write_bytes(
+        encode_network_connect_qualification_record_v02(
+            v02_record(address_family="ipv6", remote_address=b"\0" * 15 + b"\1")
+        )
+    )
+    terminal_path.write_bytes(terminal())
+
+    stream = build_network_connect_qualification_v02_stream_from_files(
+        replace(context(), target_cgroup_id=30, started_boot_ns=1),
+        raw,
+        terminal_path,
+    )
+
+    assert stream[2].remote_endpoint is not None
+    assert stream[2].remote_endpoint.family.value == "ipv6"
 
 
 @pytest.mark.parametrize(
