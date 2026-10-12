@@ -91,8 +91,12 @@ Implemented and tested:
   IPv4/TCP connect entry/exit formula passed its first independently validated and
   preserved White Lion calibration; a canonical private write-once 92-cell minimum
   behavioral matrix now freezes the remaining operation, family, failure, scope,
-  concurrency, namespace, DNS, loss, and interruption obligations; this does not yet
-  qualify a complete production network producer or any unexecuted cell;
+  concurrency, namespace, DNS, loss, and interruption obligations; canonical
+  workload-truth and result records plus an independent fail-closed validator now
+  cover the calibrated IPv4/TCP connect path, DNS truth matching, outside-scope,
+  deliberate loss, and interrupted-inflight semantics; all other profile mappings
+  remain explicitly unimplemented, so this does not yet qualify a complete
+  production network producer or any unexecuted cell;
 - a filesystem-sensor v0.1 semantic boundary with byte-safe paths, explicit path
   resolution, namespace-scoped kernel object identity, 14 operation kinds, exact
   multi-object roles, attempt outcomes, content-transfer counts, complete loss

@@ -7,16 +7,61 @@ from pathlib import Path
 import pytest
 
 from src.ambit.schemas.network_sensor_qualification import (
+    NetworkQualificationDisposition,
+    NetworkQualificationDnsTruth,
+    NetworkQualificationProfile,
+    NetworkQualificationResult,
+    NetworkQualificationSocketTruth,
+    NetworkQualificationWorkloadResult,
     build_network_qualification_matrix,
 )
 from src.ambit.storage.json_network_sensor_qualification import (
     NetworkQualificationDecodeError,
     decode_network_qualification_cell,
+    decode_network_qualification_result,
+    decode_network_qualification_workload,
     encode_network_qualification_cell,
+    encode_network_qualification_result,
+    encode_network_qualification_workload,
     network_qualification_cell_sha256,
     read_network_qualification_cell,
+    read_network_qualification_result,
+    read_network_qualification_workload,
     write_network_qualification_cell,
+    write_network_qualification_result,
 )
+from tests.ambit.test_network_sensor_records import connect_event
+from tests.ambit.test_jsonl_network_sensor_records import resolution_event
+
+
+def workload() -> NetworkQualificationWorkloadResult:
+    event = connect_event()
+    return NetworkQualificationWorkloadResult(
+        profile=NetworkQualificationProfile.CONNECT_IPV4_TCP_SUCCESS,
+        attempts=1,
+        completed=1,
+        mismatched=0,
+        socket_truth=(
+            NetworkQualificationSocketTruth(
+                ordinal=1,
+                cgroup_id=event.common.cgroup_id,
+                network_namespace_inode=event.common.network_namespace_inode,
+                pid=event.common.pid,
+                tgid=event.common.tgid,
+                socket_fd=event.socket_fd,
+                socket_cookie=event.socket_cookie,
+                operation=event.operation,
+                outcome=event.outcome,
+                result_code=event.errno,
+                local_endpoint=event.local_endpoint,
+                remote_endpoint=event.remote_endpoint,
+                bytes_transferred=event.bytes_transferred,
+            ),
+        ),
+        dns_truth=(),
+        started_monotonic_ns=100,
+        finished_monotonic_ns=200,
+    )
 
 
 def test_network_qualification_cell_round_trips_canonically() -> None:
@@ -24,6 +69,50 @@ def test_network_qualification_cell_round_trips_canonically() -> None:
         payload = encode_network_qualification_cell(cell)
         assert decode_network_qualification_cell(payload) == cell
         assert len(network_qualification_cell_sha256(cell)) == 64
+
+    result = NetworkQualificationResult(
+        cell_id="connect-ipv4-tcp-success-r1",
+        profile=NetworkQualificationProfile.CONNECT_IPV4_TCP_SUCCESS,
+        disposition=NetworkQualificationDisposition.PASS,
+        observed_events=1,
+        terminal_status="stopped",
+        failures=(),
+    )
+    assert decode_network_qualification_workload(
+        encode_network_qualification_workload(workload())
+    ) == workload()
+    assert decode_network_qualification_result(
+        encode_network_qualification_result(result)
+    ) == result
+
+    dns = resolution_event()
+    dns_workload = NetworkQualificationWorkloadResult(
+        profile=NetworkQualificationProfile.DNS_SUCCESS,
+        attempts=1,
+        completed=1,
+        mismatched=0,
+        socket_truth=(),
+        dns_truth=(
+            NetworkQualificationDnsTruth(
+                ordinal=1,
+                cgroup_id=dns.common.cgroup_id,
+                network_namespace_inode=dns.common.network_namespace_inode,
+                pid=dns.common.pid,
+                tgid=dns.common.tgid,
+                query_name=dns.query_name,
+                outcome=dns.outcome,
+                resolver_code=dns.resolver_code,
+                answers=dns.answers,
+                query_truncated=dns.query_truncated,
+                answers_truncated=dns.answers_truncated,
+            ),
+        ),
+        started_monotonic_ns=100,
+        finished_monotonic_ns=200,
+    )
+    assert decode_network_qualification_workload(
+        encode_network_qualification_workload(dns_workload)
+    ) == dns_workload
 
 
 def test_unknown_fields_and_noncanonical_bytes_are_rejected() -> None:
@@ -52,3 +141,25 @@ def test_cell_storage_is_private_write_once_and_rejects_symlinks(tmp_path: Path)
     os.symlink(destination, link)
     with pytest.raises(NetworkQualificationDecodeError, match="regular file"):
         read_network_qualification_cell(link)
+
+
+def test_workload_and_result_storage_preserve_the_evidence_boundary(
+    tmp_path: Path,
+) -> None:
+    workload_path = tmp_path / "workload.json"
+    workload_path.write_bytes(encode_network_qualification_workload(workload()))
+    assert read_network_qualification_workload(workload_path) == workload()
+
+    result = NetworkQualificationResult(
+        cell_id="connect-ipv4-tcp-success-r1",
+        profile=NetworkQualificationProfile.CONNECT_IPV4_TCP_SUCCESS,
+        disposition=NetworkQualificationDisposition.PASS,
+        observed_events=1,
+        terminal_status="stopped",
+        failures=(),
+    )
+    result_path = tmp_path / "qualification-result.json"
+    write_network_qualification_result(result_path, result)
+    assert read_network_qualification_result(result_path) == result
+    with pytest.raises(FileExistsError):
+        write_network_qualification_result(result_path, result)

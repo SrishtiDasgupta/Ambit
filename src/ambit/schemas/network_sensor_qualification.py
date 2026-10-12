@@ -5,10 +5,22 @@ from __future__ import annotations
 import enum
 from dataclasses import dataclass
 
-from .network_sensor_records import NetworkSensorScopeMatch
+from .network_sensor_records import (
+    NetworkOperation,
+    NetworkOperationOutcome,
+    NetworkResolvedAddress,
+    NetworkSensorScopeMatch,
+    NetworkSocketEndpoint,
+)
 
 
 NETWORK_QUALIFICATION_CELL_SCHEMA_V01 = "ambit.network-sensor-qualification-cell/v0.1"
+NETWORK_QUALIFICATION_WORKLOAD_SCHEMA_V01 = (
+    "ambit.network-sensor-qualification-workload/v0.1"
+)
+NETWORK_QUALIFICATION_RESULT_SCHEMA_V01 = (
+    "ambit.network-sensor-qualification-result/v0.1"
+)
 
 
 class NetworkQualificationValidationError(ValueError):
@@ -60,6 +72,12 @@ class NetworkQualificationNamespace(str, enum.Enum):
     APPTAINER_ISOLATED = "apptainer-isolated"
 
 
+class NetworkQualificationDisposition(str, enum.Enum):
+    PASS = "pass"
+    FAIL = "fail"
+    UNQUALIFIED = "unqualified"
+
+
 _DNS_PROFILES = frozenset(
     {
         NetworkQualificationProfile.DNS_SUCCESS,
@@ -74,6 +92,18 @@ def _positive(value: object, field: str) -> int:
         raise NetworkQualificationValidationError(
             f"{field} must be a positive integer"
         )
+    return value
+
+
+def _cell_id(value: object, profile: NetworkQualificationProfile) -> str:
+    if not isinstance(value, str):
+        raise NetworkQualificationValidationError("cell_id is invalid")
+    prefix = f"{profile.value}-r"
+    repeat = value.removeprefix(prefix)
+    if not value.startswith(prefix) or not repeat.isascii() or not repeat.isdigit():
+        raise NetworkQualificationValidationError("cell_id is invalid")
+    if int(repeat) < 1 or str(int(repeat)) != repeat:
+        raise NetworkQualificationValidationError("cell_id is invalid")
     return value
 
 
@@ -172,6 +202,242 @@ class NetworkQualificationCell:
             raise NetworkQualificationValidationError(
                 "unsupported network qualification cell schema"
             )
+
+
+@dataclass(frozen=True)
+class NetworkQualificationSocketTruth:
+    ordinal: int
+    cgroup_id: int
+    network_namespace_inode: int
+    pid: int
+    tgid: int
+    socket_fd: int
+    socket_cookie: int
+    operation: NetworkOperation
+    outcome: NetworkOperationOutcome
+    result_code: int
+    local_endpoint: NetworkSocketEndpoint | None
+    remote_endpoint: NetworkSocketEndpoint | None
+    bytes_transferred: int | None
+
+    def __post_init__(self) -> None:
+        for field in (
+            "ordinal",
+            "cgroup_id",
+            "network_namespace_inode",
+            "pid",
+            "tgid",
+            "socket_cookie",
+        ):
+            _positive(getattr(self, field), field)
+        if (
+            isinstance(self.socket_fd, bool)
+            or not isinstance(self.socket_fd, int)
+            or self.socket_fd < 0
+        ):
+            raise NetworkQualificationValidationError("socket_fd must be non-negative")
+        if not isinstance(self.operation, NetworkOperation):
+            raise NetworkQualificationValidationError("operation is invalid")
+        if not isinstance(self.outcome, NetworkOperationOutcome):
+            raise NetworkQualificationValidationError("outcome is invalid")
+        if isinstance(self.result_code, bool) or not isinstance(
+            self.result_code, int
+        ):
+            raise NetworkQualificationValidationError(
+                "result_code must be an integer"
+            )
+        if (self.outcome is NetworkOperationOutcome.SUCCEEDED) != (
+            self.result_code == 0
+        ):
+            raise NetworkQualificationValidationError(
+                "outcome and result_code disagree"
+            )
+        for value in (self.local_endpoint, self.remote_endpoint):
+            if value is not None and not isinstance(value, NetworkSocketEndpoint):
+                raise NetworkQualificationValidationError("endpoint is invalid")
+        if self.bytes_transferred is not None and (
+            isinstance(self.bytes_transferred, bool)
+            or not isinstance(self.bytes_transferred, int)
+            or self.bytes_transferred < 0
+        ):
+            raise NetworkQualificationValidationError("bytes_transferred is invalid")
+        if self.operation in (NetworkOperation.BIND, NetworkOperation.LISTEN):
+            if self.local_endpoint is None or self.remote_endpoint is not None:
+                raise NetworkQualificationValidationError(
+                    "bind/listen truth requires only a local endpoint"
+                )
+        elif self.remote_endpoint is None:
+            raise NetworkQualificationValidationError(
+                "socket operation truth requires a remote endpoint"
+            )
+        if self.local_endpoint is not None and self.remote_endpoint is not None:
+            if (
+                self.local_endpoint.family is not self.remote_endpoint.family
+                or self.local_endpoint.transport is not self.remote_endpoint.transport
+            ):
+                raise NetworkQualificationValidationError(
+                    "socket truth endpoint protocols disagree"
+                )
+        transfer = self.operation in (NetworkOperation.SEND, NetworkOperation.RECEIVE)
+        if transfer and self.outcome is NetworkOperationOutcome.SUCCEEDED:
+            if self.bytes_transferred is None:
+                raise NetworkQualificationValidationError(
+                    "successful transfer truth requires a byte count"
+                )
+        elif self.bytes_transferred is not None:
+            raise NetworkQualificationValidationError(
+                "byte count is valid only for successful transfer truth"
+            )
+
+
+@dataclass(frozen=True)
+class NetworkQualificationDnsTruth:
+    ordinal: int
+    cgroup_id: int
+    network_namespace_inode: int
+    pid: int
+    tgid: int
+    query_name: bytes
+    outcome: NetworkOperationOutcome
+    resolver_code: int
+    answers: tuple[NetworkResolvedAddress, ...]
+    query_truncated: bool
+    answers_truncated: bool
+
+    def __post_init__(self) -> None:
+        for field in (
+            "ordinal",
+            "cgroup_id",
+            "network_namespace_inode",
+            "pid",
+            "tgid",
+        ):
+            _positive(getattr(self, field), field)
+        if (
+            not isinstance(self.query_name, bytes)
+            or not self.query_name
+            or b"\0" in self.query_name
+        ):
+            raise NetworkQualificationValidationError("query_name is invalid")
+        if not isinstance(self.outcome, NetworkOperationOutcome):
+            raise NetworkQualificationValidationError("outcome is invalid")
+        if isinstance(self.resolver_code, bool) or not isinstance(
+            self.resolver_code, int
+        ):
+            raise NetworkQualificationValidationError(
+                "resolver_code must be an integer"
+            )
+        if (self.outcome is NetworkOperationOutcome.SUCCEEDED) != (
+            self.resolver_code == 0
+        ):
+            raise NetworkQualificationValidationError(
+                "outcome and resolver_code disagree"
+            )
+        if not isinstance(self.answers, tuple) or any(
+            not isinstance(item, NetworkResolvedAddress) for item in self.answers
+        ):
+            raise NetworkQualificationValidationError("answers are invalid")
+        if self.outcome is not NetworkOperationOutcome.SUCCEEDED and self.answers:
+            raise NetworkQualificationValidationError(
+                "unsuccessful DNS truth cannot contain answers"
+            )
+        if not isinstance(self.query_truncated, bool) or not isinstance(
+            self.answers_truncated, bool
+        ):
+            raise NetworkQualificationValidationError(
+                "DNS truth truncation flags are invalid"
+            )
+
+
+@dataclass(frozen=True)
+class NetworkQualificationWorkloadResult:
+    profile: NetworkQualificationProfile
+    attempts: int
+    completed: int
+    mismatched: int
+    socket_truth: tuple[NetworkQualificationSocketTruth, ...]
+    dns_truth: tuple[NetworkQualificationDnsTruth, ...]
+    started_monotonic_ns: int
+    finished_monotonic_ns: int
+    schema_version: str = NETWORK_QUALIFICATION_WORKLOAD_SCHEMA_V01
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.profile, NetworkQualificationProfile):
+            raise NetworkQualificationValidationError("profile is invalid")
+        _positive(self.attempts, "attempts")
+        for field in ("completed", "mismatched"):
+            value = getattr(self, field)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise NetworkQualificationValidationError(f"{field} is invalid")
+        if self.completed > self.attempts or self.mismatched > self.completed:
+            raise NetworkQualificationValidationError("workload counters are invalid")
+        if not isinstance(self.socket_truth, tuple) or any(
+            not isinstance(item, NetworkQualificationSocketTruth)
+            for item in self.socket_truth
+        ):
+            raise NetworkQualificationValidationError("socket_truth is invalid")
+        if not isinstance(self.dns_truth, tuple) or any(
+            not isinstance(item, NetworkQualificationDnsTruth) for item in self.dns_truth
+        ):
+            raise NetworkQualificationValidationError("dns_truth is invalid")
+        if self.profile in _DNS_PROFILES:
+            if self.socket_truth or not self.dns_truth:
+                raise NetworkQualificationValidationError("DNS workload truth is invalid")
+            truth_ordinals = tuple(item.ordinal for item in self.dns_truth)
+        else:
+            if self.dns_truth or not self.socket_truth:
+                raise NetworkQualificationValidationError("socket workload truth is invalid")
+            truth_ordinals = tuple(item.ordinal for item in self.socket_truth)
+        if truth_ordinals != tuple(range(1, len(truth_ordinals) + 1)):
+            raise NetworkQualificationValidationError(
+                "workload truth ordinals must be contiguous and ordered"
+            )
+        _positive(self.started_monotonic_ns, "started_monotonic_ns")
+        _positive(self.finished_monotonic_ns, "finished_monotonic_ns")
+        if self.finished_monotonic_ns < self.started_monotonic_ns:
+            raise NetworkQualificationValidationError("workload finish predates start")
+        if self.schema_version != NETWORK_QUALIFICATION_WORKLOAD_SCHEMA_V01:
+            raise NetworkQualificationValidationError("unsupported workload schema")
+
+
+@dataclass(frozen=True)
+class NetworkQualificationResult:
+    cell_id: str
+    profile: NetworkQualificationProfile
+    disposition: NetworkQualificationDisposition
+    observed_events: int | None
+    terminal_status: str | None
+    failures: tuple[str, ...]
+    schema_version: str = NETWORK_QUALIFICATION_RESULT_SCHEMA_V01
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.profile, NetworkQualificationProfile):
+            raise NetworkQualificationValidationError("profile is invalid")
+        _cell_id(self.cell_id, self.profile)
+        if not isinstance(self.disposition, NetworkQualificationDisposition):
+            raise NetworkQualificationValidationError("disposition is invalid")
+        if self.observed_events is not None and (
+            isinstance(self.observed_events, bool)
+            or not isinstance(self.observed_events, int)
+            or self.observed_events < 0
+        ):
+            raise NetworkQualificationValidationError("observed_events is invalid")
+        if self.terminal_status is not None and not self.terminal_status:
+            raise NetworkQualificationValidationError("terminal_status is invalid")
+        if tuple(sorted(set(self.failures))) != self.failures or any(
+            not item for item in self.failures
+        ):
+            raise NetworkQualificationValidationError(
+                "failures must be ordered and unique"
+            )
+        if (self.disposition is NetworkQualificationDisposition.PASS) == bool(
+            self.failures
+        ):
+            raise NetworkQualificationValidationError(
+                "disposition and failures disagree"
+            )
+        if self.schema_version != NETWORK_QUALIFICATION_RESULT_SCHEMA_V01:
+            raise NetworkQualificationValidationError("unsupported result schema")
 
 
 def build_network_qualification_matrix(

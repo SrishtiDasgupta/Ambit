@@ -262,8 +262,9 @@ Each cell fixes its evidence source, cgroup matching rule, namespace boundary,
 attempt count, ring capacity, and drain interval. DNS cells require `trusted-dns`;
 all socket cells require `kernel-socket`. Kernel socket activity is never promoted to
 a DNS observation. The matrix is an obligation list, not qualification evidence:
-result and campaign schemas, the executor, and independent semantic validator remain
-to be implemented.
+the executor and campaign seal remain to be implemented. The workload-truth and
+per-cell result schemas now exist, but their validator deliberately implements only
+the first bounded semantic subset described below.
 
 ## 10. Current implementation and next gate
 
@@ -279,6 +280,11 @@ Implemented in this increment:
   build, and immutable one-node playbook;
 - a frozen 92-cell minimum behavioral qualification plan with canonical private
   write-once serialization and fail-closed generation;
+- canonical workload-truth and per-cell result records with private write-once
+  result storage;
+- exact independent validation for the calibrated successful IPv4/TCP connect path,
+  all three DNS outcome profiles, outside-scope, deliberate loss, and
+  interrupted-inflight behavior;
 - a v0.2 raw identity/accounting correction adding network namespace, descriptor,
   socket cookie, and entry/exit/pending counters before general producer evidence;
 - public schema exports; and
@@ -287,7 +293,7 @@ Implemented in this increment:
 Not yet implemented:
 
 - a complete multi-operation eBPF or other trusted producer and matrix executor;
-- per-cell result validation and campaign qualification;
+- semantic mappings for every remaining per-cell profile and campaign qualification;
 - collector lifecycle and immutable capture finalization;
 - platform qualification;
 - normalization, process binding, graph projection, or bundle admission.
@@ -306,6 +312,32 @@ verified on White Lion and after local transfer.
 This result qualifies only the narrow successful IPv4/TCP connect formula. It does
 not qualify a production collector. The matrix coverage boundary is now frozen; the
 immediate next gate is to implement its general workload/producer execution and
-independent per-cell validation without weakening or skipping any cell.
+the remaining per-cell mappings without weakening or skipping any cell.
+
+The current evidence flow is intentionally two-sided:
+
+```text
+trusted workload                         trusted sensor
+      |                                       |
+      v                                       v
+canonical workload truth              canonical raw stream
+      |                                       |
+      +---------------+-----------------------+
+                      |
+                      v
+          independent exact validator
+                      |
+          +-----------+------------+
+          |                        |
+          v                        v
+       pass                    explicit failure
+                         (including unmapped profile)
+```
+
+The validator does not treat a clean terminal health record as sufficient. For the
+implemented socket and DNS paths, the independent truth and sensor observations must
+agree exactly on their semantic identity fields. Profiles not yet mapped return
+`profile-semantics-unimplemented`; they are not silently accepted by the generic
+tuple comparison.
 
 [Back to documentation index](README.md)

@@ -114,11 +114,18 @@ from .network_sensor_records import (
 )
 from .network_sensor_qualification import (
     NETWORK_QUALIFICATION_CELL_SCHEMA_V01,
+    NETWORK_QUALIFICATION_RESULT_SCHEMA_V01,
+    NETWORK_QUALIFICATION_WORKLOAD_SCHEMA_V01,
     NetworkQualificationCell,
+    NetworkQualificationDisposition,
+    NetworkQualificationDnsTruth,
     NetworkQualificationEvidenceSource,
     NetworkQualificationNamespace,
     NetworkQualificationProfile,
+    NetworkQualificationResult,
+    NetworkQualificationSocketTruth,
     NetworkQualificationValidationError,
+    NetworkQualificationWorkloadResult,
     build_network_qualification_matrix,
 )
 from .run_artifacts import (

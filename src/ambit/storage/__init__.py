@@ -33,10 +33,17 @@ from .json_filesystem_sensor_qualification import (
 from .json_network_sensor_qualification import (
     NetworkQualificationDecodeError,
     decode_network_qualification_cell,
+    decode_network_qualification_result,
+    decode_network_qualification_workload,
     encode_network_qualification_cell,
+    encode_network_qualification_result,
+    encode_network_qualification_workload,
     network_qualification_cell_sha256,
     read_network_qualification_cell,
+    read_network_qualification_result,
+    read_network_qualification_workload,
     write_network_qualification_cell,
+    write_network_qualification_result,
 )
 from .json_evidence_verification import (
     EvidenceVerificationAlreadyExistsError,
