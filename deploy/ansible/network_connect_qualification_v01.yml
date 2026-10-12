@@ -101,10 +101,20 @@
         cmd: |
           set -eu
           cd {{ ambit_netqual_partial | quote }}
-          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.partial
+          find . -type f ! -name SHA256SUMS ! -name SHA256SUMS.partial -print0 \
+            | sort -z \
+            | xargs -0 sha256sum > SHA256SUMS.partial
           chmod 0400 SHA256SUMS.partial
           mv SHA256SUMS.partial SHA256SUMS
           sha256sum -c SHA256SUMS
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Freeze every sealed evidence file
+      ansible.builtin.shell:
+        cmd: |
+          set -eu
+          find {{ ambit_netqual_partial | quote }} -type f -exec chmod 0400 {} +
         executable: /bin/bash
       changed_when: true
 
