@@ -289,6 +289,11 @@ Implemented in this increment:
   network-namespace inode, endpoints, and monotonic interval in the canonical
   workload-truth schema; it rejects every other profile rather than representing
   unimplemented coverage as a pass;
+- a frozen 144-byte binary ABI and independently tested decoder for that same
+  successful IPv4/TCP connect slice. It preserves both endpoint addresses and ports,
+  cgroup and network-namespace identities, socket cookie, process credentials, and
+  entry/exit timing. The matching eBPF collector is the next implementation step;
+  an ABI plus decoder alone is not collected platform evidence;
 - exact independent sensor-to-truth comparison plus explicit profile validation for
   operation sets, endpoint protocols/address types, outcomes, cgroup identity,
   descriptor/socket-cookie behavior, transfer counts, truncation, DNS answer shape,
