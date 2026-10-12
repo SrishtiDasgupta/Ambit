@@ -312,13 +312,14 @@ Implemented in this increment:
   distinguishes IPv4, IPv6, pathname Unix, and abstract Unix stream remote
   endpoints. The v0.2 producer uses a new map/program namespace and a separate
   build, so it cannot reinterpret the qualified v0.1 bytes;
-- a release-gated static v0.2 workload and root-only Linux executor for six
-  deterministic cells: IPv4 and IPv6 TCP success/refusal plus pathname and abstract
-  Unix-stream success. A one-node Ansible launcher verifies all input digests, runs
+- a release-gated static v0.2 workload and root-only Linux executor for seven
+  deterministic cells: IPv4 and IPv6 TCP success/refusal, IPv4 TCP unreachable,
+  plus pathname and abstract Unix-stream success. A one-node Ansible launcher
+  verifies all input digests, runs
   every cell, records its exact topology, independently compares sensor evidence to
   workload truth, requires a passing result, seals a recursive manifest, freezes the
   evidence, and publishes it atomically. White Lion run
-  `network-connect-qualification-v02-20261012-003` qualified this exact six-cell
+  `network-connect-qualification-v02-20261012-004` qualified this exact seven-cell
   subset as recorded below;
 - exact independent sensor-to-truth comparison plus explicit profile validation for
   operation sets, endpoint protocols/address types, outcomes, cgroup identity,
@@ -385,19 +386,35 @@ The recursive campaign manifest verified before publication. The preservation
 archive then verified both on White Lion and after local transfer; its
 `SHA256SUMS` digest is
 `af888bd8a0239af93b16cd23c6e2e03c90449ef0b196b6db7269d3d65e3cbfda`.
-This qualifies only those six connect cells. It does not qualify unreachable,
+This qualified those initial six connect cells. It did not qualify unreachable,
 permission-denied, other socket operations, stress/scope/lifecycle cells, DNS, the
 complete 92-cell campaign, normalization, graph integration, or the network channel
 as a whole.
 
-The seventh deterministic producer cell is now implemented locally for IPv4/TCP
+The seventh deterministic producer cell implements IPv4/TCP
 unreachable. Its socket is explicitly bound to loopback, enables `SO_DONTROUTE`,
 and targets `224.0.0.1`, so no host route is added or changed. A bounded White Lion
 probe established that this TCP connect returns `ENETUNREACH` immediately; the
 earlier TEST-NET candidate timed out and was rejected. The workload
 accepts only `ENETUNREACH` or `EHOSTUNREACH`, records the actual errno as truth, and
-the existing independent validator requires that exact failed outcome. This cell is
-not platform-qualified until White Lion produces and seals that result.
+the existing independent validator requires that exact failed outcome.
+
+White Lion run `network-connect-qualification-v02-20261012-004` then sealed all
+seven cells together. Each cell produced exactly one event, terminal status
+`stopped`, disposition `pass`, and an empty failure list. The unreachable event and
+workload truth agreed on IPv4 address `224.0.0.1` and result code `101`
+(`ENETUNREACH`). The admitted build identities were:
+
+- collector: `6698b16df40f6014d7fac45f9b3484ea4f47b4b34e595268bda0c97e0bda994c`;
+- eBPF object: `56233477d0215495c0d7eba5952d44a36884fd1ecbb1ad66de8300a9cb874227`;
+- workload: `4e06bfc67d7b0c8ba6049e00a7e0ece1128e94bcbe43afe85114b901199202e2`;
+- cgroup probe: `a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908`.
+
+The recursive campaign manifest verified before publication. The preservation
+archive verified on White Lion and after local transfer; its `SHA256SUMS` digest is
+`4ba0439a630257d06623923f1228731c845833996ecbbcfefea5564eab7bf82c`.
+This qualifies only the seven listed connect cells, not permission denial, the
+remaining matrix, normalization, graph integration, or the network channel.
 
 The current evidence flow is intentionally two-sided:
 

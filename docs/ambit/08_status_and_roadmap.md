@@ -284,24 +284,30 @@ IPv4, IPv6, pathname Unix, and abstract Unix endpoints together with successful 
 failed syscall outcome. The shared collector lifecycle is compile-time specialized
 under distinct v0.2 map/program names, and the v0.1 record checks remain unchanged.
 A separate static workload and root-only executor gate the only connect syscall and
-cover six deterministic profiles: IPv4/IPv6 TCP success and refusal, plus pathname
-and abstract Unix-stream success. The strict Linux build and one-node Ansible
-campaign verify input digests and atomically seal all six cell directories. Portable
+cover seven deterministic profiles: IPv4/IPv6 TCP success and refusal, IPv4 TCP
+unreachable, plus pathname and abstract Unix-stream success. The strict Linux build
+and one-node Ansible campaign verify input digests and atomically seal all seven cell
+directories. Portable
 tests cover the ABI, finalization, source/build boundary, command construction, and
 playbook. White Lion run `network-connect-qualification-v02-20261012-003` then
 passed all six cells on `white-lion-node3`: each emitted one event, ended cleanly,
 and matched independent workload truth with no failures. Its recursive manifest and
 locally transferred preservation archive verified; preservation-manifest digest
 `af888bd8a0239af93b16cd23c6e2e03c90449ef0b196b6db7269d3d65e3cbfda`.
-This is six-cell subset qualification, not channel qualification. A seventh
-unreachable cell is now locally implemented without modifying host routes: it binds
+That run established the initial six-cell subset. The seventh unreachable cell was
+then implemented without modifying host routes: it binds
 the socket to loopback and enables `SO_DONTROUTE`, so the kernel cannot wait on a
 gateway route. A bounded White Lion candidate probe showed that TCP connect to
 `224.0.0.1` returns `ENETUNREACH` immediately, while the earlier TEST-NET target
 timed out. The workload therefore freezes `224.0.0.1` and accepts only
-`ENETUNREACH` or `EHOSTUNREACH` before exact truth validation. The final producer
-still requires qualification. Permission-denied remains excluded until controlled
-policy produces its exact required errno; substituting refusal would be a false pass.
+`ENETUNREACH` or `EHOSTUNREACH` before exact truth validation. White Lion run
+`network-connect-qualification-v02-20261012-004` passed all seven cells with exactly
+one event, clean stopped health, and no failures per cell. Its preservation archive
+verified remotely and after local transfer under `SHA256SUMS` digest
+`4ba0439a630257d06623923f1228731c845833996ecbbcfefea5564eab7bf82c`.
+This remains subset rather than channel qualification. Permission-denied remains
+excluded until controlled policy produces its exact required errno; substituting
+refusal would be a false pass.
 
 ## Latest identity-pilot checkpoint
 
@@ -564,7 +570,7 @@ and remaining recovery cells still precede `ExperimentEpoch`. See
 | Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Runtime channel adapters and complete lifecycle remain |
 | Filesystem sensor and graph-v0.2 chain | RC1-integrated for the pilot spine | Collector/lifecycle, deterministic normalizer, conservative task/process binding, source-bound resource/assertion projection, structural composition, and repeat replay | Three RC1 runs: 1,315/1,328/1,321 loss-free events; identical structural classification | Complete remaining recovery and generic-package gates before experiments |
 | Pilot-spine RC1 repeat acceptance | Qualified | Exact preservation coverage, safe archive verification, digest-chain checks, frozen bindings, two replays per run, and invariant structural signature | Runs `rc1-001`–`003`, jobs 14146–14148; report SHA-256 `a4dfe29c…` | Scope is explicitly not experiment-eligible; build missing channels next |
-| Network/service sensor | Six-cell connect subset platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; preserved v0.1 successful IPv4/TCP evidence; canonical 92-cell minimum plan; workload-truth/result/topology codecs and fail-closed validation; v0.2 producer/build/executor/playbook; seventh unreachable cell locally implemented | Run `network-connect-qualification-v02-20261012-003`: six IPv4/IPv6/Unix connect cells, one clean event and passing exact-truth result each; remote/local archive verification | Qualify unreachable, implement controlled denial, then remaining operation/stress/scope/namespace/loss/interruption/DNS cells; normalize and integrate |
+| Network/service sensor | Seven-cell connect subset platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; preserved v0.1 successful IPv4/TCP evidence; canonical 92-cell minimum plan; workload-truth/result/topology codecs and fail-closed validation; seven-cell v0.2 producer/build/executor/playbook | Run `network-connect-qualification-v02-20261012-004`: seven IPv4/IPv6/Unix connect cells including exact IPv4 unreachable, one clean event and passing exact-truth result each; remote/local archive verification with preservation digest `4ba0439a…` | Implement controlled denial, then remaining operation/stress/scope/namespace/loss/interruption/DNS cells; normalize and integrate |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
 | Workflow-state reconstruction | Golden semantics only | No | No | After real vertical trace |
