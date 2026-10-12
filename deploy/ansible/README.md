@@ -468,6 +468,17 @@ successful IPv4/TCP connect entry/exit formula. It does not qualify other operat
 IPv6, Unix sockets, failure outcomes, descendant scope, concurrency, pressure,
 Apptainer namespaces, or DNS.
 
+The first sealed White Lion run, `network-connect-calibration-20261012-001`, passed
+on `white-lion-node3`. The independent validator matched the eBPF record to workload
+truth for TGID/PID `225950`, cgroup ID `75488`, address `127.0.0.1`, and ephemeral
+port `56179`. The record SHA-256 is
+`613c55dcba67f6b4c48fe8d19acb6e4117d4e8362c74ae1c41b7971223a33782`;
+the workload-result SHA-256 is
+`419ff647c47700de8f8a559d6db2f973f68b5b2b704b004268e7abe9703c7818`.
+The preservation manifest SHA-256
+`43a15299a9414ac501cad9836928bbe6f270e630ebc706e395a29a5f65682785`
+verified on White Lion and after local transfer.
+
 ## No-reuse rule
 
 Every attempt needs a new run ID, nonce, run directory, staging directory, evidence

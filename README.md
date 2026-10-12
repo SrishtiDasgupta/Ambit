@@ -86,9 +86,10 @@ Implemented and tested:
   lifecycle, while network, credential-context, and accelerator producers remain
   planned;
 - a network-service v0.1 semantic/storage boundary; all 28 isolated Linux/eBPF hook
-  candidates passed the White Lion capability gate, and a focused successful
-  IPv4/TCP connect entry/exit calibration is implemented for the next platform
-  run; this does not yet qualify a complete production network producer;
+  candidates passed the White Lion capability gate, and the focused successful
+  IPv4/TCP connect entry/exit formula passed its first independently validated and
+  preserved White Lion calibration; this does not yet qualify a complete production
+  network producer or any untested operation, address family, or failure mode;
 - a filesystem-sensor v0.1 semantic boundary with byte-safe paths, explicit path
   resolution, namespace-scoped kernel object identity, 14 operation kinds, exact
   multi-object roles, attempt outcomes, content-transfer counts, complete loss

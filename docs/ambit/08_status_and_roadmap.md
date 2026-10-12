@@ -191,15 +191,25 @@ candidates loaded and attached, and preservation archive manifest
 `6d55424dc4f4316950214c1bf5b4a131aff3d38c3cc6623b9134ef3b8282ffcc`
 verified both remotely and locally.
 
-The first behavioral increment is now implemented locally. It joins
+The first behavioral increment joins
 `sys_enter_connect` to `sys_exit_connect` for exactly one cgroup and TGID, preserves
 the user sockaddr and syscall outcome in a frozen 120-byte binary record, and checks
 it against a separate static workload's canonical PID/address/port result. Its root
 runner enforces exactly one loss-free record; an independent Python validator,
 strict Linux build, transient-cgroup playbook, immutable evidence publication, and
 adversarial tests are included. The complete portable suite passes with 1,814 tests
-and 40 expected platform skips. The next gate is the White Lion build and one-node
-execution of this narrow successful IPv4/TCP formula. DNS remains explicitly
+and 40 expected platform skips.
+
+That narrow formula then passed as White Lion run
+`network-connect-calibration-20261012-001` on `white-lion-node3`. The independent
+validator matched PID/TGID `225950`, cgroup ID `75488`, `127.0.0.1`, and ephemeral
+port `56179`; the record and workload-result digests are respectively
+`613c55dcba67f6b4c48fe8d19acb6e4117d4e8362c74ae1c41b7971223a33782`
+and `419ff647c47700de8f8a559d6db2f973f68b5b2b704b004268e7abe9703c7818`.
+Preservation manifest
+`43a15299a9414ac501cad9836928bbe6f270e630ebc706e395a29a5f65682785`
+verified remotely and locally. The next gate is the remaining frozen behavioral
+matrix and producer lifecycle. DNS remains explicitly
 `not-tested-by-kernel-hook-probe` and cannot be inferred from socket events.
 
 ## Latest identity-pilot checkpoint
@@ -463,7 +473,7 @@ and remaining recovery cells still precede `ExperimentEpoch`. See
 | Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Runtime channel adapters and complete lifecycle remain |
 | Filesystem sensor and graph-v0.2 chain | RC1-integrated for the pilot spine | Collector/lifecycle, deterministic normalizer, conservative task/process binding, source-bound resource/assertion projection, structural composition, and repeat replay | Three RC1 runs: 1,315/1,328/1,321 loss-free events; identical structural classification | Complete remaining recovery and generic-package gates before experiments |
 | Pilot-spine RC1 repeat acceptance | Qualified | Exact preservation coverage, safe archive verification, digest-chain checks, frozen bindings, two replays per run, and invariant structural signature | Runs `rc1-001`–`003`, jobs 14146–14148; report SHA-256 `a4dfe29c…` | Scope is explicitly not experiment-eligible; build missing channels next |
-| Network/service sensor | Production-candidate foundation | Raw semantics/JSONL; 28/28 White Lion capability candidates; focused connect-calibration implementation and tests | Hook/helper availability only | Build and run the IPv4/TCP connect formula, then expand the full behavioral matrix; no complete producer or coverage claim yet |
+| Network/service sensor | Production-candidate foundation | Raw semantics/JSONL; 28/28 White Lion capability candidates; preserved successful IPv4/TCP connect calibration | Hook/helper availability plus one narrow loss-free behavior cell | Expand the full behavioral matrix and build the producer lifecycle; no complete producer or coverage claim yet |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
 | Workflow-state reconstruction | Golden semantics only | No | No | After real vertical trace |

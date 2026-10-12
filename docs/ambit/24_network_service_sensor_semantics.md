@@ -260,12 +260,21 @@ Not yet implemented:
 - platform qualification;
 - normalization, process binding, graph projection, or bundle admission.
 
-The immediate gate is to build and execute the focused connect calibration on one
-White Lion compute node. It must prove that one workload-declared PID, loopback IPv4
-address, ephemeral server port, successful return, and exact cgroup identity match
-one loss-free eBPF entry/exit record. Passing that formula still qualifies only
-successful IPv4/TCP connect; the remaining operations, families, failures, scope,
-concurrency, loss, namespaces, and DNS require separate matrix cells before a
-production collector is selected.
+The focused calibration passed on `white-lion-node3` as sealed run
+`network-connect-calibration-20261012-001`. One workload-declared PID/TGID `225950`,
+cgroup ID `75488`, loopback address `127.0.0.1`, ephemeral server port `56179`, and
+successful return matched one loss-free eBPF entry/exit record. The record digest is
+`613c55dcba67f6b4c48fe8d19acb6e4117d4e8362c74ae1c41b7971223a33782`
+and the independent workload-result digest is
+`419ff647c47700de8f8a559d6db2f973f68b5b2b704b004268e7abe9703c7818`.
+The preservation manifest digest
+`43a15299a9414ac501cad9836928bbe6f270e630ebc706e395a29a5f65682785`
+verified on White Lion and after local transfer.
+
+This result qualifies only the narrow successful IPv4/TCP connect formula. It does
+not qualify a production collector. The immediate next gate is a frozen behavioral
+matrix covering the remaining operations, address families, failed and denied
+outcomes, exact/descendant/outside scope, concurrency, pressure and loss,
+namespaces, and explicit DNS handling.
 
 [Back to documentation index](README.md)
