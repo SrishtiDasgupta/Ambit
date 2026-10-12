@@ -14,6 +14,7 @@ def test_v02_workload_freezes_deterministic_connect_profiles() -> None:
         "connect-ipv4-tcp-success",
         "connect-ipv4-tcp-refused",
         "connect-ipv4-tcp-unreachable",
+        "permission-denied",
         "connect-ipv6-tcp-success",
         "connect-ipv6-tcp-refused",
         "connect-unix-pathname-stream-success",
@@ -32,4 +33,6 @@ def test_v02_workload_freezes_deterministic_connect_profiles() -> None:
     assert '"192.0.2.1"' not in source
     assert "ENETUNREACH" in source
     assert "EHOSTUNREACH" in source
-    assert "permission-denied" not in source
+    assert '"denied"' in source
+    assert "EPERM" in source
+    assert "EACCES" in source

@@ -44,5 +44,27 @@ def test_v02_build_is_separate_reproducible_and_strict() -> None:
     assert "network_connect_qualification_v02.bpf.c" in source
     assert "network_connect_qualification_collector_v02.c" in source
     assert "network_qualification_connect_workload_v02.c" in source
+    assert "network_connect_denial_policy_v01.bpf.c" in source
+    assert "network_connect_denial_policy_loader_v01.c" in source
+    assert '-fdebug-prefix-map="$temporary_directory"=/ambit/build' in source
+    assert '-fdebug-prefix-map="$project_root"=/ambit/source' in source
+    assert "denial_policy_bpf_object_sha256=" in source
+    assert "denial_policy_loader_sha256=" in source
     assert "-Wall -Wextra -Werror -pedantic" in source
     assert "schema=ambit.network-connect-qualification-build/v0.2" in source
+
+
+def test_permission_denial_policy_is_separate_and_cgroup_scoped() -> None:
+    bpf_source = (SENSOR / "network_connect_denial_policy_v01.bpf.c").read_text()
+    loader_source = (SENSOR / "network_connect_denial_policy_loader_v01.c").read_text()
+
+    assert 'SEC("cgroup/connect4")' in bpf_source
+    assert "deny_ipv4_tcp_loopback_connect_v01" in bpf_source
+    assert "context->user_family" in bpf_source
+    assert "context->type == AMBIT_SOCK_STREAM" in bpf_source
+    assert "context->protocol == AMBIT_IPPROTO_TCP" in bpf_source
+    assert "context->user_ip4" in bpf_source
+    assert "return 0" in bpf_source
+    assert "bpf_program__attach_cgroup" in loader_source
+    assert "bpf_link__destroy" in loader_source
+    assert 'write_all(ready_fd, "1", 1U)' in loader_source

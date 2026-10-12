@@ -312,15 +312,21 @@ Implemented in this increment:
   distinguishes IPv4, IPv6, pathname Unix, and abstract Unix stream remote
   endpoints. The v0.2 producer uses a new map/program namespace and a separate
   build, so it cannot reinterpret the qualified v0.1 bytes;
-- a release-gated static v0.2 workload and root-only Linux executor for seven
+- a release-gated static v0.2 workload and root-only Linux executor for eight
   deterministic cells: IPv4 and IPv6 TCP success/refusal, IPv4 TCP unreachable,
-  plus pathname and abstract Unix-stream success. A one-node Ansible launcher
+  pathname and abstract Unix-stream success, plus controlled permission denial. A
+  one-node Ansible launcher
   verifies all input digests, runs
   every cell, records its exact topology, independently compares sensor evidence to
   workload truth, requires a passing result, seals a recursive manifest, freezes the
   evidence, and publishes it atomically. White Lion run
-  `network-connect-qualification-v02-20261012-004` qualified this exact seven-cell
-  subset as recorded below;
+  `network-connect-qualification-v02-20261012-004` qualified the first seven cells
+  as recorded below. The eighth is locally implemented but not yet qualified;
+- a separate qualification-only `cgroup/connect4` policy and loader. The policy is
+  never part of the production observer. It is attached only to the exact transient
+  cgroup, admits nonmatching traffic, denies only IPv4/TCP loopback connect, and is
+  removed before evidence finalization. Its object and loader digests plus cgroup
+  identity are sealed in `denial-policy.json`;
 - exact independent sensor-to-truth comparison plus explicit profile validation for
   operation sets, endpoint protocols/address types, outcomes, cgroup identity,
   descriptor/socket-cookie behavior, transfer counts, truncation, DNS answer shape,
@@ -332,9 +338,8 @@ Implemented in this increment:
 
 Not yet implemented:
 
-- producer support beyond the seven deterministic v0.2 connect cells. In particular,
-  permission-denied still requires controlled policy and is not approximated by a
-  different errno;
+- producer support beyond the eight deterministic v0.2 connect cells;
+- White Lion qualification of the locally implemented permission-denied cell;
 - the remaining bind, listen/accept, transfer, shutdown, scope, concurrency, churn,
   descriptor-reuse, namespace, loss, interruption, and DNS executors;
 - execution of the complete frozen campaign, including negative, scope, concurrency,
@@ -415,6 +420,29 @@ archive verified on White Lion and after local transfer; its `SHA256SUMS` digest
 `4ba0439a630257d06623923f1228731c845833996ecbbcfefea5564eab7bf82c`.
 This qualifies only the seven listed connect cells, not permission denial, the
 remaining matrix, normalization, graph integration, or the network channel.
+
+The controlled denial lifecycle keeps measurement and enforcement separate:
+
+```text
+trusted qualification executor
+        |
+        +--> tracepoint/fentry observer ------> raw connect evidence
+        |
+        +--> temporary exact cgroup
+                 |
+                 +--> test-only connect4 policy --deny--> one workload connect
+                                                    |
+                                                    +--> EPERM workload truth
+
+after the syscall: detach policy -> stop observer -> compare -> seal
+```
+
+The denial workload targets a private loopback endpoint. It accepts only `EPERM`
+or `EACCES` and labels that outcome `denied`; refusal or another failure cannot pass.
+The policy process must publish readiness before workload release and exit cleanly
+after explicit detach. The executor records the policy object and loader hashes,
+effect, exact cgroup ID/path, and detach disposition. This implementation remains a
+local claim until White Lion produces a passing sealed eighth cell.
 
 The current evidence flow is intentionally two-sided:
 

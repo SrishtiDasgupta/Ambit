@@ -21,6 +21,8 @@ def parser() -> argparse.ArgumentParser:
     value.add_argument("--bpf-object", required=True, type=Path)
     value.add_argument("--workload", required=True, type=Path)
     value.add_argument("--cgroup-probe", required=True, type=Path)
+    value.add_argument("--denial-policy-loader", required=True, type=Path)
+    value.add_argument("--denial-policy-bpf-object", required=True, type=Path)
     value.add_argument("--cgroup-parent", required=True, type=Path)
     value.add_argument("--cluster-name", required=True)
     return value
@@ -33,6 +35,8 @@ def main(argv: list[str] | None = None) -> int:
             NetworkConnectQualificationLinuxV02Configuration(
                 collector=arguments.collector, bpf_object=arguments.bpf_object,
                 workload=arguments.workload, cgroup_probe=arguments.cgroup_probe,
+                denial_policy_loader=arguments.denial_policy_loader,
+                denial_policy_bpf_object=arguments.denial_policy_bpf_object,
                 cgroup_parent=arguments.cgroup_parent, output_directory=arguments.output_directory,
                 cluster_name=arguments.cluster_name, profile=arguments.profile,
             )

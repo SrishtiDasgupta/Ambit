@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import select
 import signal
@@ -44,6 +45,7 @@ _SUPPORTED = frozenset({
     NetworkQualificationProfile.CONNECT_IPV4_TCP_SUCCESS,
     NetworkQualificationProfile.CONNECT_IPV4_TCP_REFUSED,
     NetworkQualificationProfile.CONNECT_IPV4_TCP_UNREACHABLE,
+    NetworkQualificationProfile.PERMISSION_DENIED,
     NetworkQualificationProfile.CONNECT_IPV6_TCP_SUCCESS,
     NetworkQualificationProfile.CONNECT_IPV6_TCP_REFUSED,
     NetworkQualificationProfile.CONNECT_UNIX_PATHNAME_STREAM_SUCCESS,
@@ -67,6 +69,8 @@ class NetworkConnectQualificationLinuxV02Configuration:
     bpf_object: Path
     workload: Path
     cgroup_probe: Path
+    denial_policy_loader: Path
+    denial_policy_bpf_object: Path
     cgroup_parent: Path
     output_directory: Path
     cluster_name: str
@@ -95,6 +99,21 @@ def collector_command(
     return (
         str(configuration.collector), str(configuration.bpf_object), str(cgroup_id),
         str(raw), str(terminal), str(ready_fd),
+    )
+
+
+def denial_policy_command(
+    configuration: NetworkConnectQualificationLinuxV02Configuration,
+    cgroup: Path,
+    ready_fd: int,
+    stop_fd: int,
+) -> tuple[str, ...]:
+    return (
+        str(configuration.denial_policy_loader),
+        str(configuration.denial_policy_bpf_object),
+        str(cgroup),
+        str(ready_fd),
+        str(stop_fd),
     )
 
 
@@ -191,12 +210,81 @@ def _collector_readiness(process: subprocess.Popen[bytes], descriptor: int, time
         ) from exc
 
 
+def _policy_readiness(process: subprocess.Popen[bytes], descriptor: int, timeout: int) -> None:
+    try:
+        _read_token(descriptor, timeout)
+    except NetworkConnectQualificationLinuxV02Error as exc:
+        if process.poll() is None:
+            try:
+                process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                raise exc
+        stderr = process.stderr.read() if process.stderr is not None else b""
+        detail = stderr.decode("utf-8", "replace").strip()
+        raise NetworkConnectQualificationLinuxV02Error(
+            f"denial policy stopped before readiness ({process.returncode})"
+            + (f": {detail}" if detail else "")
+        ) from exc
+
+
+def _stop_policy(process: subprocess.Popen[bytes], descriptor: int, timeout: int) -> None:
+    try:
+        if os.write(descriptor, b"S") != 1:
+            raise NetworkConnectQualificationLinuxV02Error("cannot stop denial policy")
+    finally:
+        os.close(descriptor)
+    try:
+        returncode = process.wait(timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        process.kill()
+        process.wait()
+        raise NetworkConnectQualificationLinuxV02Error("denial policy stop timed out") from exc
+    if returncode != 0:
+        detail = process.stderr.read().decode("utf-8", "replace") if process.stderr else ""
+        raise NetworkConnectQualificationLinuxV02Error(
+            f"denial policy returned {returncode}" + (f": {detail.strip()}" if detail else "")
+        )
+
+
+def _write_policy_evidence(
+    path: Path,
+    configuration: NetworkConnectQualificationLinuxV02Configuration,
+    cgroup: Path,
+    cgroup_id: int,
+) -> None:
+    value = {
+        "cgroup_id": cgroup_id,
+        "cgroup_path": str(cgroup),
+        "disposition": "attached-and-removed",
+        "effect": "deny-ipv4-loopback-connect",
+        "expected_errno": "EPERM",
+        "policy_bpf_object_sha256": _digest(configuration.denial_policy_bpf_object),
+        "policy_loader_sha256": _digest(configuration.denial_policy_loader),
+        "schema_version": "ambit.network-connect-denial-policy/v0.1",
+    }
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        payload = (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode()
+        offset = 0
+        while offset < len(payload):
+            written = os.write(descriptor, payload[offset:])
+            if written < 1:
+                raise NetworkConnectQualificationLinuxV02Error(
+                    "cannot write denial policy evidence"
+                )
+            offset += written
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
 def _listener(profile: NetworkQualificationProfile, _output: Path) -> tuple[socket.socket, str, Path | None]:
     cleanup: Path | None = None
     if profile in {
         NetworkQualificationProfile.CONNECT_IPV4_TCP_SUCCESS,
         NetworkQualificationProfile.CONNECT_IPV4_TCP_REFUSED,
         NetworkQualificationProfile.CONNECT_IPV4_TCP_UNREACHABLE,
+        NetworkQualificationProfile.PERMISSION_DENIED,
     }:
         server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         server.bind(("127.0.0.1", 0))
@@ -229,7 +317,14 @@ def execute_network_connect_qualification_v02_cell(
     configuration.validate()
     if os.geteuid() != 0:
         raise NetworkConnectQualificationLinuxV02Error("executor requires root")
-    inputs = (configuration.collector, configuration.bpf_object, configuration.workload, configuration.cgroup_probe)
+    inputs = (
+        configuration.collector,
+        configuration.bpf_object,
+        configuration.workload,
+        configuration.cgroup_probe,
+        configuration.denial_policy_loader,
+        configuration.denial_policy_bpf_object,
+    )
     if any(not path.is_absolute() or path.is_symlink() or not path.is_file() for path in inputs):
         raise NetworkConnectQualificationLinuxV02Error("executable input is unsafe")
     if not configuration.cgroup_parent.is_absolute() or not configuration.cgroup_parent.is_dir():
@@ -243,6 +338,8 @@ def execute_network_connect_qualification_v02_cell(
     truth = configuration.output_directory / "workload.json"
     stream = configuration.output_directory / "network.jsonl"
     collector: subprocess.Popen[bytes] | None = None
+    denial_policy: subprocess.Popen[bytes] | None = None
+    denial_policy_stop_write: int | None = None
     workload: subprocess.Popen[bytes] | None = None
     server: socket.socket | None = None
     socket_path: Path | None = None
@@ -263,6 +360,23 @@ def execute_network_connect_qualification_v02_cell(
         collector_pid = collector.pid
         os.close(collector_write)
         _collector_readiness(collector, collector_read, configuration.readiness_timeout_seconds)
+        if configuration.profile is NetworkQualificationProfile.PERMISSION_DENIED:
+            policy_ready_read, policy_ready_write = os.pipe()
+            policy_stop_read, denial_policy_stop_write = os.pipe()
+            denial_policy = subprocess.Popen(
+                denial_policy_command(
+                    configuration, cgroup, policy_ready_write, policy_stop_read
+                ),
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                pass_fds=(policy_ready_write, policy_stop_read),
+            )
+            os.close(policy_ready_write)
+            os.close(policy_stop_read)
+            _policy_readiness(
+                denial_policy, policy_ready_read, configuration.readiness_timeout_seconds
+            )
         ready_read, ready_write = os.pipe()
         release_read, release_write = os.pipe()
         workload = subprocess.Popen(
@@ -282,6 +396,20 @@ def execute_network_connect_qualification_v02_cell(
         if workload.wait(timeout=configuration.readiness_timeout_seconds) != 0:
             detail = workload.stderr.read().decode("utf-8", "replace") if workload.stderr else ""
             raise NetworkConnectQualificationLinuxV02Error(f"workload failed: {detail.strip()}")
+        if denial_policy is not None and denial_policy_stop_write is not None:
+            _stop_policy(
+                denial_policy,
+                denial_policy_stop_write,
+                configuration.stop_timeout_seconds,
+            )
+            denial_policy = None
+            denial_policy_stop_write = None
+            _write_policy_evidence(
+                configuration.output_directory / "denial-policy.json",
+                configuration,
+                cgroup,
+                cgroup_id,
+            )
         observed_truth = read_network_qualification_workload(truth)
         if observed_truth.profile is not configuration.profile:
             raise NetworkConnectQualificationLinuxV02Error("workload profile disagrees")
@@ -327,6 +455,19 @@ def execute_network_connect_qualification_v02_cell(
         if workload is not None and workload.poll() is None:
             workload.kill()
             workload.wait()
+        if denial_policy is not None:
+            if denial_policy_stop_write is not None:
+                try:
+                    _stop_policy(
+                        denial_policy,
+                        denial_policy_stop_write,
+                        configuration.stop_timeout_seconds,
+                    )
+                except (NetworkConnectQualificationLinuxV02Error, OSError):
+                    pass
+            elif denial_policy.poll() is None:
+                denial_policy.kill()
+                denial_policy.wait()
         if collector is not None:
             try:
                 _stop(collector, configuration.stop_timeout_seconds)

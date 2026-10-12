@@ -479,6 +479,38 @@ The preservation manifest SHA-256
 `43a15299a9414ac501cad9836928bbe6f270e630ebc706e395a29a5f65682785`
 verified on White Lion and after local transfer.
 
+## Network connect v0.2 qualification subset
+
+`network_connect_qualification_v02.yml` runs the currently implemented eight-cell
+connect subset on exactly one compute node. The permission-denied cell uses a
+separate qualification-only cgroup policy; the observer itself never enforces.
+Required variables are:
+
+```yaml
+ambit_netqual_v02_run_id: network-connect-qualification-v02-YYYYMMDD-NNN
+ambit_netqual_v02_repository_root: /absolute/path/to/Ambit
+ambit_netqual_v02_evidence_root: /absolute/new/private/evidence/directory
+ambit_netqual_v02_evidence_owner: user_srishti
+ambit_netqual_v02_collector: /absolute/path/to/ambit-network-connect-qualification-collector-v02
+ambit_netqual_v02_collector_sha256: 64_lowercase_hex
+ambit_netqual_v02_bpf_object: /absolute/path/to/network_connect_qualification_v02.bpf.o
+ambit_netqual_v02_bpf_object_sha256: 64_lowercase_hex
+ambit_netqual_v02_workload: /absolute/path/to/network-qualification-connect-workload-v02
+ambit_netqual_v02_workload_sha256: 64_lowercase_hex
+ambit_netqual_v02_cgroup_probe: /absolute/path/to/ambit-network-cgroup-id-v01
+ambit_netqual_v02_cgroup_probe_sha256: 64_lowercase_hex
+ambit_netqual_v02_denial_policy_loader: /absolute/path/to/ambit-network-connect-denial-policy-v01
+ambit_netqual_v02_denial_policy_loader_sha256: 64_lowercase_hex
+ambit_netqual_v02_denial_policy_bpf_object: /absolute/path/to/network_connect_denial_policy_v01.bpf.o
+ambit_netqual_v02_denial_policy_bpf_object_sha256: 64_lowercase_hex
+```
+
+Build all inputs using `prepare_network_connect_qualification_v02.sh`, then run the
+playbook through `run_white_lion_ansible.sh` with a one-node limit. The launcher
+hashes every input, gates each workload, recursively seals its evidence, and refuses
+reuse of final or partial paths. Passing portable tests or building these artifacts
+does not qualify the denial cell; that claim requires the sealed White Lion result.
+
 The next qualification input is generated from code rather than handwritten YAML:
 
 ```bash

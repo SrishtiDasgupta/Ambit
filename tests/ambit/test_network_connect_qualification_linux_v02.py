@@ -2,12 +2,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
-
 from src.ambit.network_connect_qualification_linux_v02 import (
     NetworkConnectQualificationLinuxV02Configuration,
-    NetworkConnectQualificationLinuxV02Error,
     collector_command,
+    denial_policy_command,
     qualification_cell,
     workload_command,
 )
@@ -20,6 +18,8 @@ def configuration(tmp_path: Path, profile: NetworkQualificationProfile) -> Netwo
         bpf_object=tmp_path / "sensor.bpf.o",
         workload=tmp_path / "workload",
         cgroup_probe=tmp_path / "cgroup-id",
+        denial_policy_loader=tmp_path / "denial-policy-loader",
+        denial_policy_bpf_object=tmp_path / "denial-policy.bpf.o",
         cgroup_parent=Path("/sys/fs/cgroup"),
         output_directory=tmp_path / "evidence",
         cluster_name="white-lion",
@@ -50,9 +50,18 @@ def test_v02_executor_admits_the_controlled_unreachable_profile(tmp_path: Path) 
     assert qualification_cell(value.profile).profile is value.profile
 
 
-def test_v02_executor_rejects_profiles_without_an_implemented_producer(tmp_path: Path) -> None:
-    with pytest.raises(NetworkConnectQualificationLinuxV02Error, match="not implemented"):
-        configuration(tmp_path, NetworkQualificationProfile.PERMISSION_DENIED).validate()
+def test_v02_executor_admits_the_controlled_permission_denial_profile(tmp_path: Path) -> None:
+    value = configuration(tmp_path, NetworkQualificationProfile.PERMISSION_DENIED)
+
+    value.validate()
+    assert qualification_cell(value.profile).profile is value.profile
+    assert denial_policy_command(value, Path("/sys/fs/cgroup/cell"), 12, 13) == (
+        str(value.denial_policy_loader),
+        str(value.denial_policy_bpf_object),
+        "/sys/fs/cgroup/cell",
+        "12",
+        "13",
+    )
 
 
 def test_v02_executor_freezes_the_regular_exact_scope_cell(tmp_path: Path) -> None:

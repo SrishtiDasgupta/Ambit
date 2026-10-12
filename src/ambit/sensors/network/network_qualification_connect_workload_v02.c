@@ -23,6 +23,7 @@ struct profile {
     int expected_errno;
     int alternate_errno;
     int bind_to_loopback;
+    int denied;
     const char *family_name;
     const char *transport;
     const char *unix_type;
@@ -111,7 +112,8 @@ static int select_profile(const char *name, struct profile *result)
     memset(result, 0, sizeof(*result));
     if (strcmp(name, "connect-ipv4-tcp-success") == 0 ||
         strcmp(name, "connect-ipv4-tcp-refused") == 0 ||
-        strcmp(name, "connect-ipv4-tcp-unreachable") == 0) {
+        strcmp(name, "connect-ipv4-tcp-unreachable") == 0 ||
+        strcmp(name, "permission-denied") == 0) {
         result->family = AF_INET;
         if (strstr(name, "refused") != NULL)
             result->expected_errno = ECONNREFUSED;
@@ -119,6 +121,10 @@ static int select_profile(const char *name, struct profile *result)
             result->expected_errno = ENETUNREACH;
             result->alternate_errno = EHOSTUNREACH;
             result->bind_to_loopback = 1;
+        } else if (strcmp(name, "permission-denied") == 0) {
+            result->expected_errno = EPERM;
+            result->alternate_errno = EACCES;
+            result->denied = 1;
         }
         result->family_name = "ipv4";
         result->transport = "tcp";
@@ -275,7 +281,8 @@ int main(int argc, char **argv)
         "\"result_code\":%d,\"socket_cookie\":%" PRIu64 ",\"socket_fd\":%d,\"tgid\":%ld}],"
         "\"started_monotonic_ns\":%" PRIu64 "}\n",
         finished_ns, argv[1], cgroup_id, netns,
-        result_errno == 0 ? "succeeded" : "failed", (long)getpid(), address_base64,
+        result_errno == 0 ? "succeeded" : (profile.denied ? "denied" : "failed"),
+        (long)getpid(), address_base64,
         profile.family_name, profile.family == AF_UNIX ? "null" : argv[3],
         profile.transport, profile.unix_type, result_errno, cookie, descriptor,
         (long)getpid(), started_ns);
