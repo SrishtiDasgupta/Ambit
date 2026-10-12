@@ -163,7 +163,7 @@ int main(int argc, char **argv)
     uint64_t cgroup_id, netns, cookie = 0U, started_ns, finished_ns;
     socklen_t cookie_length = sizeof(cookie);
     int ready_fd, release_fd, descriptor = -1, output = -1, result_errno;
-    int length, status = 1;
+    int length, status = 1, enabled = 1;
     char release;
     unsigned long port = 0UL;
 
@@ -236,9 +236,12 @@ int main(int argc, char **argv)
     descriptor = socket(profile.family, SOCK_STREAM | SOCK_CLOEXEC, 0);
     if (output < 0 || descriptor < 0)
         goto cleanup;
-    if (profile.bind_to_loopback &&
-        setsockopt(descriptor, SOL_SOCKET, SO_BINDTODEVICE, "lo", 3U) != 0)
-        goto cleanup;
+    if (profile.bind_to_loopback) {
+        if (setsockopt(descriptor, SOL_SOCKET, SO_BINDTODEVICE, "lo", 3U) != 0 ||
+            setsockopt(descriptor, SOL_SOCKET, SO_DONTROUTE,
+                &enabled, sizeof(enabled)) != 0)
+            goto cleanup;
+    }
     if (write_all(ready_fd, "1", 1U) != 0 || close(ready_fd) != 0)
         goto cleanup;
     ready_fd = -1;

@@ -295,7 +295,8 @@ locally transferred preservation archive verified; preservation-manifest digest
 `af888bd8a0239af93b16cd23c6e2e03c90449ef0b196b6db7269d3d65e3cbfda`.
 This is six-cell subset qualification, not channel qualification. A seventh
 unreachable cell is now locally implemented without modifying host routes: it binds
-the socket to loopback, targets `192.0.2.1`, and accepts only `ENETUNREACH` or
+the socket to loopback and enables `SO_DONTROUTE`, so the kernel cannot wait on a
+gateway route. It targets `192.0.2.1` and accepts only `ENETUNREACH` or
 `EHOSTUNREACH` before exact truth validation. It remains unqualified until run on
 White Lion. Permission-denied remains excluded until controlled policy produces its
 exact required errno; substituting refusal would be a false pass.
