@@ -295,8 +295,10 @@ Implemented in this increment:
   entry/exit timing. This ABI plus decoder alone is not collected platform evidence;
 - the eBPF kernel program for this slice joins syscall-enter file-descriptor identity,
   the socket-security hook's cookie/remote-address/namespace identity, and
-  syscall-exit success. Its privileged userspace loader and one-cell executor are
-  still required before it can make a platform claim;
+  syscall-exit success; and a narrow privileged collector attaches exactly those
+  hooks, preserves only valid fixed-size records, and writes explicit loss
+  accounting. Its reproducible build, one-cell executor, and platform qualification
+  are still required before it can make a platform claim;
 - exact independent sensor-to-truth comparison plus explicit profile validation for
   operation sets, endpoint protocols/address types, outcomes, cgroup identity,
   descriptor/socket-cookie behavior, transfer counts, truncation, DNS answer shape,

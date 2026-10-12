@@ -1,0 +1,411 @@
+#define _POSIX_C_SOURCE 200809L
+
+#include "connect_qualification_abi_v01.h"
+
+#include <bpf/bpf.h>
+#include <bpf/libbpf.h>
+
+#include <errno.h>
+#include <fcntl.h>
+#include <limits.h>
+#include <signal.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+/*
+ * This is deliberately a narrow qualification collector, not the eventual
+ * general network collector.  It admits only successful IPv4/TCP connect
+ * records from one exact cgroup and preserves the ABI bytes verbatim.
+ */
+struct output_state {
+    int descriptor;
+    ambit_netq_u64 records_written;
+    ambit_netq_u64 abi_records_rejected;
+    ambit_netq_u64 write_failures;
+};
+
+static volatile sig_atomic_t stopping = 0;
+
+static void request_stop(int signal_number)
+{
+    (void)signal_number;
+    stopping = 1;
+}
+
+static int canonical_absolute_path(const char *value)
+{
+    const char *component;
+    const char *cursor;
+
+    if (value == NULL || value[0] != '/' || value[1] == '\0')
+        return 0;
+    component = value + 1;
+    for (cursor = component; ; ++cursor) {
+        if (*cursor != '/' && *cursor != '\0')
+            continue;
+        if (cursor == component
+            || (cursor - component == 1 && component[0] == '.')
+            || (cursor - component == 2 && component[0] == '.'
+                && component[1] == '.'))
+            return 0;
+        if (*cursor == '\0')
+            return 1;
+        component = cursor + 1;
+    }
+}
+
+static int parse_u64(const char *text, ambit_netq_u64 *result)
+{
+    char *end = NULL;
+    unsigned long long value;
+
+    if (text == NULL || text[0] == '\0' || text[0] == '-')
+        return -1;
+    errno = 0;
+    value = strtoull(text, &end, 10);
+    if (errno != 0 || end == text || *end != '\0' || value == 0U)
+        return -1;
+    *result = (ambit_netq_u64)value;
+    return 0;
+}
+
+static int parse_fd(const char *text, int *result)
+{
+    ambit_netq_u64 value;
+
+    if (parse_u64(text, &value) != 0 || value > INT_MAX)
+        return -1;
+    *result = (int)value;
+    return 0;
+}
+
+static int write_all(int descriptor, const void *data, size_t size)
+{
+    const unsigned char *cursor = data;
+
+    while (size > 0U) {
+        ssize_t written = write(descriptor, cursor, size);
+
+        if (written < 0 && errno == EINTR)
+            continue;
+        if (written <= 0)
+            return -1;
+        cursor += (size_t)written;
+        size -= (size_t)written;
+    }
+    return 0;
+}
+
+static int zero_tail(const ambit_netq_u8 *value, size_t start, size_t capacity)
+{
+    size_t index;
+
+    for (index = start; index < capacity; ++index) {
+        if (value[index] != 0U)
+            return 0;
+    }
+    return 1;
+}
+
+static int valid_record(
+    const struct ambit_network_connect_qualification_record_v01 *record,
+    size_t size
+)
+{
+    return size == sizeof(*record)
+        && record->abi_version == AMBIT_NETWORK_CONNECT_QUALIFICATION_ABI_V01
+        && record->record_type == AMBIT_NETWORK_CONNECT_QUALIFICATION_RECORD_V01
+        && record->record_size == sizeof(*record)
+        && record->entry_boot_ns <= record->exit_boot_ns
+        && record->cgroup_id != 0U && record->network_namespace_inode != 0U
+        && record->pid != 0U && record->tgid != 0U && record->socket_fd >= 0
+        && record->result_errno == 0U && record->socket_cookie != 0U
+        && record->address_family == AMBIT_NETWORK_CONNECT_QUALIFICATION_AF_INET_V01
+        && record->transport_protocol
+            == AMBIT_NETWORK_CONNECT_QUALIFICATION_IPPROTO_TCP_V01
+        && record->remote_port != 0U && record->reserved_port == 0U
+        && zero_tail(record->remote_address, 4U,
+            AMBIT_NETWORK_CONNECT_QUALIFICATION_ADDRESS_BYTES_V01)
+        && record->reserved == 0U;
+}
+
+static int receive_record(void *opaque, void *data, size_t size)
+{
+    struct output_state *output = opaque;
+    const struct ambit_network_connect_qualification_record_v01 *record = data;
+
+    if (!valid_record(record, size)) {
+        output->abi_records_rejected++;
+        return -1;
+    }
+    if (write_all(output->descriptor, record, size) != 0) {
+        output->write_failures++;
+        return -1;
+    }
+    output->records_written++;
+    return 0;
+}
+
+static int map_fd(struct bpf_object *object, const char *name)
+{
+    struct bpf_map *map = bpf_object__find_map_by_name(object, name);
+
+    return map == NULL ? -1 : bpf_map__fd(map);
+}
+
+static struct bpf_link *attach_tracepoint(
+    struct bpf_object *object, const char *program_name, const char *tracepoint
+)
+{
+    struct bpf_program *program = bpf_object__find_program_by_name(object, program_name);
+
+    return program == NULL ? NULL
+                           : bpf_program__attach_tracepoint(
+                                 program, "syscalls", tracepoint
+                             );
+}
+
+static int aggregate_counters(
+    int descriptor,
+    struct ambit_network_connect_qualification_counters_v01 *result
+)
+{
+    struct ambit_network_connect_qualification_counters_v01 *per_cpu;
+    const ambit_netq_u32 key = 0U;
+    int possible_cpus;
+    int index;
+
+    memset(result, 0, sizeof(*result));
+    possible_cpus = libbpf_num_possible_cpus();
+    if (possible_cpus <= 0)
+        return -1;
+    per_cpu = calloc((size_t)possible_cpus, sizeof(*per_cpu));
+    if (per_cpu == NULL)
+        return -1;
+    if (bpf_map_lookup_elem(descriptor, &key, per_cpu) != 0) {
+        free(per_cpu);
+        return -1;
+    }
+    for (index = 0; index < possible_cpus; ++index) {
+        result->entries_observed += per_cpu[index].entries_observed;
+        result->exits_observed += per_cpu[index].exits_observed;
+        result->ring_events_submitted += per_cpu[index].ring_events_submitted;
+        result->ring_reservation_failures += per_cpu[index].ring_reservation_failures;
+        result->pending_misses += per_cpu[index].pending_misses;
+        result->pending_update_failures += per_cpu[index].pending_update_failures;
+    }
+    free(per_cpu);
+    return 0;
+}
+
+static int install_signals(void)
+{
+    struct sigaction action;
+
+    memset(&action, 0, sizeof(action));
+    action.sa_handler = request_stop;
+    sigemptyset(&action.sa_mask);
+    return sigaction(SIGTERM, &action, NULL) == 0
+        && sigaction(SIGINT, &action, NULL) == 0 ? 0 : -1;
+}
+
+static int clean_result(
+    int runtime_status,
+    const struct ambit_network_connect_qualification_counters_v01 *counts,
+    const struct output_state *output,
+    ambit_netq_u64 received
+)
+{
+    return runtime_status == 0
+        && counts->entries_observed == counts->exits_observed
+        && counts->exits_observed == counts->ring_events_submitted
+        && counts->ring_reservation_failures == 0U && counts->pending_misses == 0U
+        && counts->pending_update_failures == 0U
+        && received == counts->ring_events_submitted
+        && output->records_written == received && output->abi_records_rejected == 0U
+        && output->write_failures == 0U;
+}
+
+static int write_terminal(
+    const char *path,
+    int runtime_status,
+    const struct ambit_network_connect_qualification_counters_v01 *counts,
+    const struct output_state *output,
+    ambit_netq_u64 received,
+    int clean
+)
+{
+    int descriptor = open(path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
+    int status;
+
+    if (descriptor < 0)
+        return -1;
+    status = dprintf(descriptor,
+        "{\"abi_records_rejected\":%llu,\"disposition\":\"%s\","
+        "\"events_written\":%llu,\"kernel_operations_observed\":%llu,"
+        "\"pending_misses\":%llu,\"pending_update_failures\":%llu,"
+        "\"ring_events_submitted\":%llu,\"ring_reservation_failures\":%llu,"
+        "\"runtime_status\":%d,"
+        "\"schema_version\":\"ambit.network-connect-qualification-terminal/v0.1\","
+        "\"syscall_entries_observed\":%llu,\"syscall_exits_observed\":%llu,"
+        "\"userspace_events_received\":%llu,\"userspace_write_failures\":%llu}\n",
+        (unsigned long long)output->abi_records_rejected,
+        clean ? "clean" : "detected-incomplete",
+        (unsigned long long)output->records_written,
+        (unsigned long long)counts->exits_observed,
+        (unsigned long long)counts->pending_misses,
+        (unsigned long long)counts->pending_update_failures,
+        (unsigned long long)counts->ring_events_submitted,
+        (unsigned long long)counts->ring_reservation_failures,
+        runtime_status,
+        (unsigned long long)counts->entries_observed,
+        (unsigned long long)counts->exits_observed,
+        (unsigned long long)received,
+        (unsigned long long)output->write_failures);
+    if (status < 0 || fsync(descriptor) != 0 || close(descriptor) != 0)
+        return -1;
+    return 0;
+}
+
+static void usage(FILE *stream)
+{
+    fprintf(stream,
+        "usage: ambit-network-connect-qualification-collector-v01 BPF_OBJECT "
+        "TARGET_CGROUP_ID RAW_OUTPUT TERMINAL_OUTPUT READY_FD\n");
+}
+
+int main(int argc, char **argv)
+{
+    struct ambit_network_connect_qualification_config_v01 config = {0};
+    struct ambit_network_connect_qualification_counters_v01 counts = {0};
+    struct output_state output = {0};
+    struct bpf_object *object = NULL;
+    struct bpf_link *entry_link = NULL;
+    struct bpf_link *fentry_link = NULL;
+    struct bpf_link *exit_link = NULL;
+    struct bpf_program *fentry_program;
+    struct ring_buffer *ring = NULL;
+    const ambit_netq_u32 zero = 0U;
+    ambit_netq_u64 target_cgroup_id;
+    ambit_netq_u64 received = 0U;
+    int config_fd;
+    int counters_fd;
+    int events_fd;
+    int ready_fd;
+    int runtime_status = 0;
+    int clean;
+    int status = 1;
+
+    if (argc == 2 && strcmp(argv[1], "--help") == 0) {
+        usage(stdout);
+        return 0;
+    }
+    if (argc != 6 || !canonical_absolute_path(argv[1])
+        || parse_u64(argv[2], &target_cgroup_id) != 0
+        || !canonical_absolute_path(argv[3]) || !canonical_absolute_path(argv[4])
+        || strcmp(argv[3], argv[4]) == 0 || parse_fd(argv[5], &ready_fd) != 0
+        || ready_fd <= STDERR_FILENO || geteuid() != 0U) {
+        usage(stderr);
+        return 64;
+    }
+    output.descriptor = open(argv[3], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
+    if (output.descriptor < 0 || install_signals() != 0) {
+        if (output.descriptor >= 0)
+            close(output.descriptor);
+        return 74;
+    }
+    object = bpf_object__open_file(argv[1], NULL);
+    if (libbpf_get_error(object) != 0) {
+        object = NULL;
+        runtime_status = 70;
+        goto cleanup;
+    }
+    if (bpf_object__load(object) != 0) {
+        runtime_status = 71;
+        goto cleanup;
+    }
+    config_fd = map_fd(object, "ambit_netq_connect_config");
+    counters_fd = map_fd(object, "ambit_netq_connect_counts");
+    events_fd = map_fd(object, "ambit_netq_connect_events");
+    config.abi_version = AMBIT_NETWORK_CONNECT_QUALIFICATION_ABI_V01;
+    config.target_cgroup_id = target_cgroup_id;
+    if (config_fd < 0 || counters_fd < 0 || events_fd < 0
+        || bpf_map_update_elem(config_fd, &zero, &config, BPF_ANY) != 0) {
+        runtime_status = 72;
+        goto cleanup;
+    }
+    ring = ring_buffer__new(events_fd, receive_record, &output, NULL);
+    if (libbpf_get_error(ring) != 0) {
+        ring = NULL;
+        runtime_status = 73;
+        goto cleanup;
+    }
+    entry_link = attach_tracepoint(object, "on_sys_enter_connect", "sys_enter_connect");
+    if (entry_link == NULL || libbpf_get_error(entry_link) != 0) {
+        entry_link = NULL;
+        runtime_status = 74;
+        goto cleanup;
+    }
+    fentry_program = bpf_object__find_program_by_name(object, "on_security_socket_connect");
+    fentry_link = fentry_program == NULL ? NULL : bpf_program__attach(fentry_program);
+    if (fentry_link == NULL || libbpf_get_error(fentry_link) != 0) {
+        fentry_link = NULL;
+        runtime_status = 74;
+        goto cleanup;
+    }
+    exit_link = attach_tracepoint(object, "on_sys_exit_connect", "sys_exit_connect");
+    if (exit_link == NULL || libbpf_get_error(exit_link) != 0) {
+        exit_link = NULL;
+        runtime_status = 74;
+        goto cleanup;
+    }
+    if (write_all(ready_fd, "1", 1U) != 0) {
+        runtime_status = 75;
+        goto cleanup;
+    }
+    close(ready_fd);
+    ready_fd = -1;
+    while (!stopping) {
+        int consumed = ring_buffer__poll(ring, 100);
+
+        if (consumed == -EINTR)
+            continue;
+        if (consumed < 0) {
+            runtime_status = 76;
+            break;
+        }
+        received += (ambit_netq_u64)consumed;
+    }
+
+cleanup:
+    if (ready_fd >= 0)
+        close(ready_fd);
+    if (ring != NULL) {
+        int consumed;
+
+        do {
+            consumed = ring_buffer__consume(ring);
+            if (consumed > 0)
+                received += (ambit_netq_u64)consumed;
+        } while (consumed > 0);
+    }
+    if (object != NULL && map_fd(object, "ambit_netq_connect_counts") >= 0
+        && aggregate_counters(map_fd(object, "ambit_netq_connect_counts"), &counts) != 0)
+        runtime_status = runtime_status == 0 ? 77 : runtime_status;
+    if (fsync(output.descriptor) != 0 || close(output.descriptor) != 0)
+        output.write_failures++;
+    clean = clean_result(runtime_status, &counts, &output, received);
+    if (write_terminal(argv[4], runtime_status, &counts, &output, received, clean) == 0
+        && clean)
+        status = 0;
+    bpf_link__destroy(exit_link);
+    bpf_link__destroy(fentry_link);
+    bpf_link__destroy(entry_link);
+    ring_buffer__free(ring);
+    bpf_object__close(object);
+    return status;
+}
