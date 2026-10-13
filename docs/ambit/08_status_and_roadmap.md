@@ -1075,7 +1075,7 @@ This promotes only the frozen admitted-child inclusion and sibling exclusion cel
 dynamic descendant discovery, namespace, loss, interruption, DNS, normalization,
 integration, and channel-level qualification remain open.
 
-### 2026-10-13: Apptainer network-namespace v0.3 implemented locally
+### 2026-10-13: Apptainer network-namespace v0.3 qualified on White Lion
 
 A digest-gated single-cell path now runs the static loopback connect workload with
 `apptainer exec --net --network none` while the trusted connect-only collector stays
@@ -1084,9 +1084,7 @@ and the BPF event independently carry the isolated namespace inode. Validation
 requires those host/workload identities to differ and still requires exact agreement
 for the cgroup, process, descriptor, cookie, endpoint, result, and namespace fields.
 The build, Apptainer executable, and SIF are individually hashed, and evidence is
-sealed per-cell and recursively before atomic publication. This checkpoint has
-portable/source verification only; White Lion qualification and preservation remain
-required.
+sealed per-cell and recursively before atomic publication.
 
 The first White Lion execution correctly failed closed: exact scope on the launcher
 cgroup captured an Apptainer NSS lookup to `/var/run/nscd/socket`, while the intended
@@ -1094,8 +1092,20 @@ contained loopback connection ran in a different cgroup and was absent. The corr
 executor now holds the contained executable at a private rendezvous, verifies its
 host PID, executable, process start, and network namespace through `/proc`, moves it
 into a dedicated AMBIT child cgroup, verifies and seals that binding, starts exact-
-cgroup collection there, and only then releases the operation. Corrected platform
-qualification remains pending.
+cgroup collection there, and only then releases the operation.
+
+Corrected run `network-namespace-qualification-v03-20261013-002` passed on
+`white-lion-node3`. The sealed subject, workload truth, and single captured connect
+event agreed on PID `237317`, cgroup ID `88877`, and contained namespace inode
+`4026532307`; the executor independently recorded host namespace inode `4026531840`.
+Terminal accounting was clean with one entry, exit, submitted event, received event,
+and written event, and zero loss/error counters. The recursive campaign-manifest
+digest is `843619fcd12979fd91baeb1561532b0dacc8d4052674fbd364d6f6dc9c1d730c`;
+the remotely and locally verified preservation-manifest digest is
+`7a76fa3a32cee2e166834eae9ec56d45fe344bc8820298956de0287b12ff9b61`.
+This promotes only the frozen single Apptainer namespace cell; arbitrary container
+topologies, loss/interruption, DNS, normalization, integration, and channel-level
+qualification remain open.
 
 ## Design invariants
 

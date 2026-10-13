@@ -656,8 +656,14 @@ Build the connect-only sensor and workload with
 `prepare_network_namespace_v03.sh`. The playbook independently hashes all four
 build artifacts plus `/usr/bin/apptainer` and the SIF before execution, seals the
 per-cell evidence, and publishes a recursive manifest last. This corrected path is
-locally implemented and has no platform claim until the White Lion cell and
-preservation checks pass.
+platform-qualified for the single frozen cell by White Lion run
+`network-namespace-qualification-v03-20261013-002`. Its sealed subject, workload
+truth, and one captured connect agreed on PID `237317`, cgroup ID `88877`, and
+contained namespace inode `4026532307`; host namespace inode `4026531840` remained
+distinct. The recursive campaign-manifest digest is
+`843619fcd12979fd91baeb1561532b0dacc8d4052674fbd364d6f6dc9c1d730c`, and the remotely
+and locally verified preservation-manifest digest is
+`7a76fa3a32cee2e166834eae9ec56d45fe344bc8820298956de0287b12ff9b61`.
 
 The next qualification input is generated from code rather than handwritten YAML:
 

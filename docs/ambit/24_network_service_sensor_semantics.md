@@ -657,8 +657,16 @@ also supplies the independently resolved cgroup ID used in workload truth, preve
 the launcher cgroup from being mistaken for the contained execution cgroup.
 Independent validation requires event/truth identity agreement and requires the
 workload network namespace inode to differ from `/proc/self/ns/net` as observed by
-the executor. This tranche is locally implemented and remains unqualified until its
-corrected White Lion evidence and preservation archive pass.
+the executor. White Lion run
+`network-namespace-qualification-v03-20261013-002` qualified this exact cell: PID
+`237317`, cgroup ID `88877`, and contained namespace inode `4026532307` agreed across
+the sealed subject, workload truth, and one loss-free event, while the independently
+observed host namespace inode was `4026531840`. The recursive campaign-manifest
+digest is `843619fcd12979fd91baeb1561532b0dacc8d4052674fbd364d6f6dc9c1d730c`;
+the remotely and locally verified preservation-manifest digest is
+`7a76fa3a32cee2e166834eae9ec56d45fe344bc8820298956de0287b12ff9b61`.
+This qualifies only the frozen single namespace cell, not arbitrary container
+topologies or the complete network channel.
 
 The current evidence flow is intentionally two-sided:
 
@@ -695,8 +703,9 @@ canonical topology record, which the validator requires and the executor must se
 - `apptainer-network-namespace` needs a sealed, host-verified contained subject
   binding plus host and contained namespace identities proving separation.
 
-The local validator checks those facts against the sensor context and workload truth.
-Until the executor provides a sealed record on White Lion, these remain implemented
-contracts, not qualified behaviors.
+The validator checks those facts against the sensor context and workload truth. The
+frozen descendant, outside-sibling, and Apptainer-isolated topology cells are
+platform-qualified only for their recorded White Lion boundaries; no broader
+topology claim follows.
 
 [Back to documentation index](README.md)
