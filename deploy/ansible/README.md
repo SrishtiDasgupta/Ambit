@@ -596,8 +596,17 @@ unique socket cookies for every lifetime, unique descriptors while concurrent, a
 actual descriptor reuse in the reuse cell. Inputs are digest-gated and evidence is
 sealed manifest-last before atomic publication.
 
-This path is locally implemented and is not platform-qualified until the three-cell
-White Lion campaign and preservation checks pass.
+White Lion run `network-connect-stress-qualification-v03-20261013-001` passed all
+three cells on `white-lion-node3`. The concurrent cell produced 64 events with 64
+unique socket cookies and 64 unique descriptors. Rapid churn produced 128 events
+with 128 unique cookies; descriptor reuse produced 64 events with 64 unique cookies
+and one deliberately reused descriptor number. Every terminal record was clean and
+all loss/error counters were zero. The recursive campaign-manifest digest is
+`0243ad3b01199f4c8593ecbc680540caa8f6d46ecb27e0beae56cbde32d33eef`;
+the remotely and locally verified preservation-manifest digest is
+`1c48ef3fc492fb5e7c9dc5c420836c3e057b9ed6673ace2735988282347699a9`.
+This qualifies only these three exact-cgroup IPv4/TCP stress cells, not the complete
+network channel.
 
 The next qualification input is generated from code rather than handwritten YAML:
 

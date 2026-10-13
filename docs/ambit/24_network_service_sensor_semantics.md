@@ -351,10 +351,10 @@ Implemented in this increment:
 Not yet implemented or qualified:
 
 - production producer support beyond the qualified connect, bind,
-  bind/listen/accept, datagram-transfer, and narrow shutdown subsets plus the locally
-  implemented connect-stress subset;
-- White Lion qualification of connect stress, then the remaining scope, namespace,
-  loss, interruption, and DNS executors;
+  bind/listen/accept, datagram-transfer, narrow shutdown, and connect-stress
+  subsets;
+- White Lion qualification of the remaining scope, namespace, loss, interruption,
+  and DNS executors;
 - execution of the complete frozen campaign, including negative, scope, concurrency,
   loss, interruption, namespace, and DNS cells;
 - normalization, process binding, graph projection, and bundle admission; and
@@ -574,10 +574,10 @@ manifest digest is
 the remotely and locally verified preservation manifest digest is
 `bac4f1b3723ca94250d54a95c0d5b5f645f8d425e9af7e8918f8fd0f7398e3eb`.
 
-The qualified subsets do not yet qualify stress, scope, namespace, loss,
-interruption, DNS, normalization, integration, or the network channel as a whole.
+The qualified subsets do not yet qualify scope, namespace, loss, interruption,
+DNS, normalization, integration, or the network channel as a whole.
 
-The next local tranche isolates stress from server setup by compiling only the three
+The connect-stress tranche isolates stress from server setup by compiling only the three
 connect hooks. `concurrent-sockets` keeps 64 client and accepted sockets alive at
 once and requires 64 distinct descriptors and cookies. `rapid-socket-churn` creates
 and closes 128 lifetimes and requires 128 distinct cookies. `fd-reuse` creates 64
@@ -585,8 +585,17 @@ lifetimes, requires 64 distinct cookies, and also requires at least one repeated
 descriptor number. All three use the normal 256-KiB ring and one-millisecond drain
 contract. The strict collector accepts only v0.3 connect records; the independent
 validator still compares every endpoint, outcome, cgroup, namespace, descriptor,
-and cookie to workload truth. This tranche is not platform-qualified until its
-White Lion evidence and preservation archive pass.
+and cookie to workload truth. White Lion run
+`network-connect-stress-qualification-v03-20261013-001` passed all three cells on
+`white-lion-node3`: the cells respectively recorded 64, 128, and 64 events with an
+equal number of unique cookies; concurrency retained 64 unique descriptors, while
+churn and descriptor reuse each reused one descriptor number sequentially. Every
+terminal record was clean with all loss/error counters zero. The recursive campaign
+manifest digest is
+`0243ad3b01199f4c8593ecbc680540caa8f6d46ecb27e0beae56cbde32d33eef`;
+the remotely and locally verified preservation manifest digest is
+`1c48ef3fc492fb5e7c9dc5c420836c3e057b9ed6673ace2735988282347699a9`.
+This qualifies those three exact-cgroup IPv4/TCP stress cells only.
 
 The current evidence flow is intentionally two-sided:
 

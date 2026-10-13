@@ -595,7 +595,7 @@ and remaining recovery cells still precede `ExperimentEpoch`. See
 | Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Runtime channel adapters and complete lifecycle remain |
 | Filesystem sensor and graph-v0.2 chain | RC1-integrated for the pilot spine | Collector/lifecycle, deterministic normalizer, conservative task/process binding, source-bound resource/assertion projection, structural composition, and repeat replay | Three RC1 runs: 1,315/1,328/1,321 loss-free events; identical structural classification | Complete remaining recovery and generic-package gates before experiments |
 | Pilot-spine RC1 repeat acceptance | Qualified | Exact preservation coverage, safe archive verification, digest-chain checks, frozen bindings, two replays per run, and invariant structural signature | Runs `rc1-001`–`003`, jobs 14146–14148; report SHA-256 `a4dfe29c…` | Scope is explicitly not experiment-eligible; build missing channels next |
-| Network/service sensor | Connect, bind, listen/accept, datagram-transfer, and narrow IPv4/TCP shutdown subsets platform-qualified; connect stress locally implemented; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; canonical 92-cell minimum plan; workload-truth/result/topology codecs and fail-closed validation; eight-cell v0.2 connect campaign; generic 352-byte v0.3 ABI with bind, server-lifecycle, datagram-transfer, shutdown, and connect-stress producers | Connect run `network-connect-qualification-v02-20261012-005` passed eight cells; bind run `network-bind-qualification-v03-20261013-002` passed three cells; listen/accept run `network-listen-accept-qualification-v03-20261013-003` passed three cells; transfer run `network-transfer-qualification-v03-20261013-001` passed five IPv4/IPv6/Unix datagram cells; shutdown run `network-shutdown-qualification-v03-20261013-001` passed two identity-matched events; stress has portable/source verification only | Run connect stress on White Lion; implement scope/namespace/loss/interruption/DNS; normalize and integrate |
+| Network/service sensor | Connect, bind, listen/accept, datagram-transfer, narrow IPv4/TCP shutdown, and connect-stress subsets platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; canonical 92-cell minimum plan; workload-truth/result/topology codecs and fail-closed validation; eight-cell v0.2 connect campaign; generic 352-byte v0.3 ABI with bind, server-lifecycle, datagram-transfer, shutdown, and connect-stress producers | Connect run `network-connect-qualification-v02-20261012-005` passed eight cells; bind run `network-bind-qualification-v03-20261013-002` passed three cells; listen/accept run `network-listen-accept-qualification-v03-20261013-003` passed three cells; transfer run `network-transfer-qualification-v03-20261013-001` passed five IPv4/IPv6/Unix datagram cells; shutdown run `network-shutdown-qualification-v03-20261013-001` passed two identity-matched events; stress run `network-connect-stress-qualification-v03-20261013-001` passed 64 concurrent, 128 churn, and 64 descriptor-reuse lifetimes with clean accounting | Implement scope/namespace/loss/interruption/DNS; normalize and integrate |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
 | Workflow-state reconstruction | Golden semantics only | No | No | After real vertical trace |
@@ -1029,6 +1029,22 @@ requires unique cookies, and fails unless at least one descriptor number repeats
 Because the eBPF object contains no bind/listen/accept or shutdown programs, server
 setup cannot inflate the connect count. This checkpoint has portable/source
 verification only; White Lion qualification and preservation remain required.
+
+### 2026-10-13: network connect stress v0.3 qualified on White Lion
+
+Run `network-connect-stress-qualification-v03-20261013-001` passed all three
+exact-cgroup IPv4/TCP cells on `white-lion-node3`. Concurrent sockets produced 64
+events with 64 unique cookies and 64 unique descriptors. Rapid churn produced 128
+events with 128 unique cookies and one sequentially reused descriptor number.
+Descriptor reuse produced 64 events with 64 unique cookies and one reused descriptor
+number. Each independent result passed, each terminal record was clean, and every
+loss/error counter was zero. The recursive campaign manifest digest is
+`0243ad3b01199f4c8593ecbc680540caa8f6d46ecb27e0beae56cbde32d33eef`.
+The remote and local preservation checks agreed on manifest digest
+`1c48ef3fc492fb5e7c9dc5c420836c3e057b9ed6673ace2735988282347699a9`.
+This evidence promotes only the three stress cells; scope, namespace, loss,
+interruption, DNS, normalization, integration, and channel-level qualification
+remain open.
 
 ## Design invariants
 
