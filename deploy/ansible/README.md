@@ -480,6 +480,13 @@ Even `supported=2/2` remains capability evidence. The sealed result must retain
 `dns_semantic_source=not-yet-calibrated`; controlled query/response calibration is
 the next boundary.
 
+White Lion run `network-dns-capability-probe-20261013-001` passed both candidates
+on `white-lion-node3`. Its source `SHA256SUMS` digest is
+`16f34bb5e122e3b1b160ea9134f27daa29310e24f1912eb979ff49c3f37592c5`;
+the preservation package verified remotely and locally with manifest digest
+`dfd2f2f7f15728d52097ecdce21fe3396d3e64c589db55851f994c4cfcad0479`.
+This qualifies only the two frozen hook/helper formulas on that White Lion boundary.
+
 ## Network successful-connect calibration
 
 `network_connect_calibration_v01.yml` is the first behavioral network cell. It runs

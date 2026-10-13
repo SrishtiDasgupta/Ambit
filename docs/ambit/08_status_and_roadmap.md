@@ -1137,7 +1137,7 @@ remote and local preservation agreed on digest
 Only these two frozen fault cells are promoted; DNS, normalization, integration, and
 channel-level qualification remain open.
 
-### 2026-10-13: DNS packet-hook capability boundary implemented locally
+### 2026-10-13: DNS packet-hook capability boundary qualified on White Lion
 
 A separate cluster-neutral DNS pre-calibration probe now tests cgroup-v2 ingress
 and egress packet programs independently. Each program performs a bounded packet
@@ -1165,10 +1165,15 @@ portable contract + eBPF/native source
    controlled query/response calibration
 ```
 
-Portable contract, source-boundary, and launcher tests pass. No platform claim is
-made yet. In particular, this checkpoint does not prove packet parsing,
-query/response pairing, answers, resolver ownership, encrypted DNS visibility,
-scope, namespaces, or loss behavior; `dns_semantic_source` remains
+Portable contract, source-boundary, and launcher tests pass. White Lion run
+`network-dns-capability-probe-20261013-001` passed both ingress and egress candidates
+on `white-lion-node3` with all stage statuses zero. Its source manifest digest is
+`16f34bb5e122e3b1b160ea9134f27daa29310e24f1912eb979ff49c3f37592c5`;
+remote and local preservation agreed on digest
+`dfd2f2f7f15728d52097ecdce21fe3396d3e64c589db55851f994c4cfcad0479`.
+This qualifies only the exact load/attach/helper formulas. It does not prove packet
+parsing, query/response pairing, answers, resolver ownership, encrypted DNS
+visibility, scope, namespaces, or loss behavior; `dns_semantic_source` remains
 `not-yet-calibrated`.
 
 ## Design invariants

@@ -253,8 +253,26 @@ accounting. Those remain obligations of the subsequent controlled DNS calibratio
 The source and canonical result contract are cluster-neutral. Every target cluster
 must nevertheless rebuild against its admitted kernel BTF and run this probe. A
 different attach topology requires a new versioned adapter and its own calibration;
-unsupported load or attach stages remain explicit and fail closed. No White Lion or
-other platform support claim is made until its sealed run has passed.
+unsupported load or attach stages remain explicit and fail closed.
+
+White Lion run `network-dns-capability-probe-20261013-001` passed both frozen
+candidates on `white-lion-node3`: ingress and egress each opened, selected, loaded,
+and attached with all stage statuses zero. The exact build digests are:
+
+```text
+probe:       f429985abec9b255fc607aa6d907009481c84593600e6140620cbb37184b15c2
+BPF object:  9a67d3c690736764e7df746a74b358fd97851ad45b9eb30144b254e41daac658
+provenance:  aef80e08bd1dcd54d9ed4c24614eee33f6f0f59a274b4ef514f1bf5b7d12260b
+```
+
+The sealed source manifest digest is
+`16f34bb5e122e3b1b160ea9134f27daa29310e24f1912eb979ff49c3f37592c5`.
+The archive verified on White Lion and after local transfer with preservation
+manifest digest
+`dfd2f2f7f15728d52097ecdce21fe3396d3e64c589db55851f994c4cfcad0479`.
+This qualifies only load/attach/helper compatibility for these two formulas on the
+recorded kernel boundary. It does not change
+`dns_semantic_source=not-yet-calibrated` or satisfy a DNS matrix cell.
 
 After White Lion selects viable hooks, behavioral calibration must separately test:
 
@@ -401,8 +419,7 @@ Not yet implemented or qualified:
   bind/listen/accept, datagram-transfer, narrow shutdown, and connect-stress
   subsets;
 - White Lion qualification of the DNS executor;
-- White Lion execution of the DNS packet-hook capability probe and controlled DNS
-  query/response calibration;
+- controlled DNS query/response calibration on White Lion;
 - execution of the complete frozen campaign, including negative, scope, concurrency,
   loss, interruption, namespace, and DNS cells;
 - normalization, process binding, graph projection, and bundle admission; and

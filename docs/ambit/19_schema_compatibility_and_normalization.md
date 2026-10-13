@@ -337,6 +337,10 @@ metadata, not an event-stream input and not a normalization source. Its two orde
 candidates preserve open/select/load/attach statuses for cgroup-v2 packet hooks.
 Even complete support cannot create a `NetworkNameResolutionEvent`; only a later
 qualified DNS producer with controlled semantic truth can enter that mapping.
+White Lion run `network-dns-capability-probe-20261013-001` qualified both frozen
+capability candidates with source manifest digest
+`16f34bb5e122e3b1b160ea9134f27daa29310e24f1912eb979ff49c3f37592c5`;
+the record remains excluded from event normalization.
 
 The platform-qualified fault subset reuses the same canonical v0.2 stream
 and v0.3 connect ABI without adding a normalization mapping. It exercises two

@@ -105,8 +105,8 @@ Implemented and tested:
   exact-cgroup concurrency, rapid-churn, descriptor-reuse, cgroup-scope,
   Apptainer-namespace, deliberate-loss, and interrupted-inflight cells have also
   passed their narrow White Lion qualifications; a separate cluster-neutral DNS
-  packet-hook capability probe is locally implemented but has no platform or DNS
-  semantic qualification yet;
+  packet-hook capability probe passed its White Lion load/attach gate but has no
+  DNS semantic qualification yet;
   canonical topology evidence now binds target/workload cgroups and
   host/workload network namespaces, so the executor must collect rather than infer
   descendant and isolated-namespace facts; this does not yet qualify a complete production
