@@ -584,6 +584,21 @@ The remotely and locally verified preservation manifest digest is
 This qualifies only the deterministic IPv4/TCP shutdown cell, not the complete
 network channel.
 
+## Network connect stress v0.3 qualification subset
+
+`network_connect_stress_qualification_v03.yml` runs three exact-cgroup IPv4/TCP
+profiles on one compute node: 64 simultaneously open sockets, 128 rapid socket
+lifetimes, and 64 connections that deliberately reuse file-descriptor numbers.
+Build the connect-only eBPF object, strict collector, static workload, cgroup probe,
+and provenance with `prepare_network_connect_stress_v03.sh`. Server setup hooks are
+absent from the object. Independent validation requires the frozen attempt count,
+unique socket cookies for every lifetime, unique descriptors while concurrent, and
+actual descriptor reuse in the reuse cell. Inputs are digest-gated and evidence is
+sealed manifest-last before atomic publication.
+
+This path is locally implemented and is not platform-qualified until the three-cell
+White Lion campaign and preservation checks pass.
+
 The next qualification input is generated from code rather than handwritten YAML:
 
 ```bash

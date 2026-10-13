@@ -55,6 +55,9 @@ _SUPPORTED = frozenset(
         NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_ABSTRACT,
         NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_UNNAMED,
         NetworkQualificationProfile.SHUTDOWN_IPV4_TCP,
+        NetworkQualificationProfile.CONCURRENT_SOCKETS,
+        NetworkQualificationProfile.RAPID_SOCKET_CHURN,
+        NetworkQualificationProfile.FD_REUSE,
     }
 )
 
@@ -132,6 +135,11 @@ def workload_command(
 def qualification_cell(profile: NetworkQualificationProfile) -> NetworkQualificationCell:
     if profile not in _SUPPORTED:
         raise NetworkBindQualificationLinuxV03Error("unsupported socket profile")
+    expected_attempts = {
+        NetworkQualificationProfile.CONCURRENT_SOCKETS: 64,
+        NetworkQualificationProfile.RAPID_SOCKET_CHURN: 128,
+        NetworkQualificationProfile.FD_REUSE: 64,
+    }.get(profile, 1)
     return NetworkQualificationCell(
         cell_id=f"{profile.value}-r1",
         profile=profile,
@@ -139,7 +147,7 @@ def qualification_cell(profile: NetworkQualificationProfile) -> NetworkQualifica
         evidence_source=NetworkQualificationEvidenceSource.KERNEL_SOCKET,
         scope_match=NetworkSensorScopeMatch.EXACT,
         namespace=NetworkQualificationNamespace.HOST,
-        expected_attempts=1,
+        expected_attempts=expected_attempts,
         ring_capacity_bytes=262_144,
         drain_interval_microseconds=1_000,
     )
@@ -350,7 +358,13 @@ def execute_network_bind_qualification_v03_cell(
             "collector_sha256": _digest(configuration.collector),
             "profile": configuration.profile.value,
             "schema_version": (
-                "ambit.network-shutdown-qualification-provenance/v0.3"
+                "ambit.network-connect-stress-qualification-provenance/v0.3"
+                if configuration.profile in {
+                    NetworkQualificationProfile.CONCURRENT_SOCKETS,
+                    NetworkQualificationProfile.RAPID_SOCKET_CHURN,
+                    NetworkQualificationProfile.FD_REUSE,
+                }
+                else "ambit.network-shutdown-qualification-provenance/v0.3"
                 if configuration.profile is NetworkQualificationProfile.SHUTDOWN_IPV4_TCP
                 else "ambit.network-transfer-qualification-provenance/v0.3"
                 if configuration.profile in {

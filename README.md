@@ -101,6 +101,8 @@ Implemented and tested:
   bind/listen/accept cells and five IPv4/IPv6/Unix datagram transfer cells have
   passed their narrow White Lion qualifications; one IPv4/TCP shutdown cell also
   passed with exactly matched connect/shutdown identity and clean loss accounting;
+  exact-cgroup concurrency, rapid-churn, and descriptor-reuse qualification
+  producers are locally implemented and await White Lion evidence;
   canonical topology evidence now binds target/workload cgroups and
   host/workload network namespaces, so the executor must collect rather than infer
   descendant and isolated-namespace facts; this does not yet qualify a complete production

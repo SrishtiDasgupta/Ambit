@@ -2,7 +2,8 @@
 
 #if defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03) \
     || defined(AMBIT_NETWORK_SOCKET_TRANSFER_COLLECTOR_V03) \
-    || defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03)
+    || defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03) \
+    || defined(AMBIT_NETWORK_SOCKET_CONNECT_STRESS_COLLECTOR_V03)
 #include "network_socket_operation_abi_v03.h"
 typedef ambit_netop3_u8 ambit_collector_u8;
 typedef ambit_netop3_u16 ambit_collector_u16;
@@ -16,7 +17,9 @@ typedef ambit_netop3_u64 ambit_collector_u64;
 #define AMBIT_CONFIG_MAP "ambit_netop3_lifecycle_config"
 #define AMBIT_COUNTS_MAP "ambit_netop3_lifecycle_counts"
 #define AMBIT_EVENTS_MAP "ambit_netop3_lifecycle_events"
-#if defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03)
+#if defined(AMBIT_NETWORK_SOCKET_CONNECT_STRESS_COLLECTOR_V03)
+#define AMBIT_COLLECTOR_NAME "ambit-network-connect-stress-collector-v03"
+#elif defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03)
 #define AMBIT_COLLECTOR_NAME "ambit-network-shutdown-collector-v03"
 #elif defined(AMBIT_NETWORK_SOCKET_TRANSFER_COLLECTOR_V03)
 #define AMBIT_COLLECTOR_NAME "ambit-network-transfer-collector-v03"
@@ -198,7 +201,8 @@ static int zero_tail(const ambit_collector_u8 *value, size_t start, size_t capac
     || defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03) \
     || defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03) \
     || defined(AMBIT_NETWORK_SOCKET_TRANSFER_COLLECTOR_V03) \
-    || defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03)
+    || defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03) \
+    || defined(AMBIT_NETWORK_SOCKET_CONNECT_STRESS_COLLECTOR_V03)
 static int any_nonzero(const ambit_collector_u8 *value, size_t size)
 {
     size_t index;
@@ -214,7 +218,8 @@ static int any_nonzero(const ambit_collector_u8 *value, size_t size)
 #if defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03) \
     || defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03) \
     || defined(AMBIT_NETWORK_SOCKET_TRANSFER_COLLECTOR_V03) \
-    || defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03)
+    || defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03) \
+    || defined(AMBIT_NETWORK_SOCKET_CONNECT_STRESS_COLLECTOR_V03)
 static int valid_v03_endpoint(
     ambit_collector_u16 family,
     ambit_collector_u16 kind_and_flags,
@@ -257,7 +262,8 @@ static int valid_record(
 #if defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03) \
     || defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03) \
     || defined(AMBIT_NETWORK_SOCKET_TRANSFER_COLLECTOR_V03) \
-    || defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03)
+    || defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03) \
+    || defined(AMBIT_NETWORK_SOCKET_CONNECT_STRESS_COLLECTOR_V03)
     return size == sizeof(*record)
         && record->abi_version == AMBIT_COLLECTOR_ABI
         && record->record_type == AMBIT_COLLECTOR_RECORD_TYPE
@@ -268,7 +274,9 @@ static int valid_record(
         && record->pid != 0U && record->tgid != 0U && record->socket_fd >= 0
         && record->result_errno <= 4095U && record->socket_cookie != 0U
         && (
-#if defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03)
+#if defined(AMBIT_NETWORK_SOCKET_CONNECT_STRESS_COLLECTOR_V03)
+            record->operation == 3U
+#elif defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03)
             record->operation == 3U || record->operation == 7U
 #else
             record->operation == 1U || record->operation == 2U

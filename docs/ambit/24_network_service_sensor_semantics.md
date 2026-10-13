@@ -334,6 +334,11 @@ Implemented in this increment:
   `(tgid, fd)` map while independently recovering socket cookie, namespace, and
   transport at both security hooks. Its narrow White Lion qualification is recorded
   below;
+- a separate connect-only v0.3 stress producer and strict collector with static
+  profiles for 64 simultaneously open sockets, 128 rapid socket lifetimes, and 64
+  connections that must reuse descriptor numbers without reusing socket cookies.
+  Its build and manifest-last single-node launcher are implemented locally and await
+  White Lion evidence;
 - exact independent sensor-to-truth comparison plus explicit profile validation for
   operation sets, endpoint protocols/address types, outcomes, cgroup identity,
   descriptor/socket-cookie behavior, transfer counts, truncation, DNS answer shape,
@@ -346,8 +351,9 @@ Implemented in this increment:
 Not yet implemented or qualified:
 
 - production producer support beyond the qualified connect, bind,
-  bind/listen/accept, datagram-transfer, and narrow shutdown subsets;
-- the remaining scope, concurrency, churn, descriptor-reuse, namespace,
+  bind/listen/accept, datagram-transfer, and narrow shutdown subsets plus the locally
+  implemented connect-stress subset;
+- White Lion qualification of connect stress, then the remaining scope, namespace,
   loss, interruption, and DNS executors;
 - execution of the complete frozen campaign, including negative, scope, concurrency,
   loss, interruption, namespace, and DNS cells;
@@ -570,6 +576,17 @@ the remotely and locally verified preservation manifest digest is
 
 The qualified subsets do not yet qualify stress, scope, namespace, loss,
 interruption, DNS, normalization, integration, or the network channel as a whole.
+
+The next local tranche isolates stress from server setup by compiling only the three
+connect hooks. `concurrent-sockets` keeps 64 client and accepted sockets alive at
+once and requires 64 distinct descriptors and cookies. `rapid-socket-churn` creates
+and closes 128 lifetimes and requires 128 distinct cookies. `fd-reuse` creates 64
+lifetimes, requires 64 distinct cookies, and also requires at least one repeated
+descriptor number. All three use the normal 256-KiB ring and one-millisecond drain
+contract. The strict collector accepts only v0.3 connect records; the independent
+validator still compares every endpoint, outcome, cgroup, namespace, descriptor,
+and cookie to workload truth. This tranche is not platform-qualified until its
+White Lion evidence and preservation archive pass.
 
 The current evidence flow is intentionally two-sided:
 
