@@ -1,4 +1,4 @@
-"""Controlled Linux execution for deterministic v0.3 socket-bind cells."""
+"""Controlled Linux execution for deterministic v0.3 socket lifecycle cells."""
 
 from __future__ import annotations
 
@@ -46,6 +46,9 @@ _SUPPORTED = frozenset(
         NetworkQualificationProfile.BIND_IPV4_TCP_SUCCESS,
         NetworkQualificationProfile.BIND_IPV6_TCP_SUCCESS,
         NetworkQualificationProfile.BIND_UNIX_PATHNAME_SUCCESS,
+        NetworkQualificationProfile.LISTEN_ACCEPT_IPV4_TCP_SUCCESS,
+        NetworkQualificationProfile.LISTEN_ACCEPT_IPV6_TCP_SUCCESS,
+        NetworkQualificationProfile.LISTEN_ACCEPT_UNIX_PATHNAME_SUCCESS,
     }
 )
 
@@ -70,7 +73,7 @@ class NetworkBindQualificationLinuxV03Configuration:
     def validate(self) -> None:
         if self.profile not in _SUPPORTED:
             raise NetworkBindQualificationLinuxV03Error(
-                "profile is not implemented by the v0.3 bind executor"
+                "profile is not implemented by the v0.3 socket executor"
             )
         if not self.cluster_name or not self.cluster_name.isascii():
             raise NetworkBindQualificationLinuxV03Error("cluster name is invalid")
@@ -122,7 +125,7 @@ def workload_command(
 
 def qualification_cell(profile: NetworkQualificationProfile) -> NetworkQualificationCell:
     if profile not in _SUPPORTED:
-        raise NetworkBindQualificationLinuxV03Error("unsupported bind profile")
+        raise NetworkBindQualificationLinuxV03Error("unsupported socket profile")
     return NetworkQualificationCell(
         cell_id=f"{profile.value}-r1",
         profile=profile,
@@ -188,10 +191,16 @@ def _stop(process: subprocess.Popen[bytes], timeout: int) -> None:
 
 
 def _endpoint(profile: NetworkQualificationProfile) -> tuple[str, Path | None]:
-    if profile is NetworkQualificationProfile.BIND_UNIX_PATHNAME_SUCCESS:
+    if profile in {
+        NetworkQualificationProfile.BIND_UNIX_PATHNAME_SUCCESS,
+        NetworkQualificationProfile.LISTEN_ACCEPT_UNIX_PATHNAME_SUCCESS,
+    }:
         path = Path("/var/tmp") / f"ambit-nqb-{uuid.uuid4().hex[:16]}.sock"
         return str(path), path
-    family = socket.AF_INET6 if profile is NetworkQualificationProfile.BIND_IPV6_TCP_SUCCESS else socket.AF_INET
+    family = socket.AF_INET6 if profile in {
+        NetworkQualificationProfile.BIND_IPV6_TCP_SUCCESS,
+        NetworkQualificationProfile.LISTEN_ACCEPT_IPV6_TCP_SUCCESS,
+    } else socket.AF_INET
     address = "::1" if family == socket.AF_INET6 else "127.0.0.1"
     reservation = socket.socket(family, socket.SOCK_STREAM)
     try:
@@ -355,3 +364,12 @@ def execute_network_bind_qualification_v03_cell(
             cgroup.rmdir()
         except OSError:
             pass
+
+
+NetworkSocketQualificationLinuxV03Configuration = (
+    NetworkBindQualificationLinuxV03Configuration
+)
+NetworkSocketQualificationLinuxV03Error = NetworkBindQualificationLinuxV03Error
+execute_network_socket_qualification_v03_cell = (
+    execute_network_bind_qualification_v03_cell
+)

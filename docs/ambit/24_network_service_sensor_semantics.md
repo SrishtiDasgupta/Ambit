@@ -501,6 +501,15 @@ three cells. Each produced exactly one event, terminal status `stopped`, disposi
 This qualifies only the three deterministic bind cells, not the remaining matrix or
 the network channel.
 
+The next local tranche reuses the identical v0.3 ABI for the complete server-side
+socket lifecycle. One eBPF object joins bind, listen, and `accept4` entries, security
+hooks, and exits. A bound-socket map carries the independently observed local
+endpoint into listen; the accept join binds the returned descriptor and accepted
+socket cookie to the peer endpoint written by the kernel. Its three controlled
+profiles cover IPv4/TCP, IPv6/TCP, and pathname Unix-stream servers. This is an
+implemented local boundary only until the nine programs load together and all three
+truth comparisons pass on White Lion.
+
 The current evidence flow is intentionally two-sided:
 
 ```text

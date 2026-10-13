@@ -1,6 +1,22 @@
 #define _POSIX_C_SOURCE 200809L
 
-#if defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03)
+#if defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03)
+#include "network_socket_operation_abi_v03.h"
+typedef ambit_netop3_u8 ambit_collector_u8;
+typedef ambit_netop3_u16 ambit_collector_u16;
+typedef ambit_netop3_u32 ambit_collector_u32;
+typedef ambit_netop3_u64 ambit_collector_u64;
+#define AMBIT_COLLECTOR_CONFIG ambit_network_socket_operation_config_v03
+#define AMBIT_COLLECTOR_COUNTERS ambit_network_socket_operation_counters_v03
+#define AMBIT_COLLECTOR_RECORD ambit_network_socket_operation_record_v03
+#define AMBIT_COLLECTOR_ABI AMBIT_NETWORK_SOCKET_OPERATION_ABI_V03
+#define AMBIT_COLLECTOR_RECORD_TYPE AMBIT_NETWORK_SOCKET_OPERATION_RECORD_V03
+#define AMBIT_CONFIG_MAP "ambit_netop3_lifecycle_config"
+#define AMBIT_COUNTS_MAP "ambit_netop3_lifecycle_counts"
+#define AMBIT_EVENTS_MAP "ambit_netop3_lifecycle_events"
+#define AMBIT_COLLECTOR_NAME "ambit-network-listen-accept-collector-v03"
+#define AMBIT_COLLECTOR_ATTACH_ALL 1
+#elif defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03)
 #include "network_socket_operation_abi_v03.h"
 typedef ambit_netop3_u8 ambit_collector_u8;
 typedef ambit_netop3_u16 ambit_collector_u16;
@@ -170,7 +186,9 @@ static int zero_tail(const ambit_collector_u8 *value, size_t start, size_t capac
     return 1;
 }
 
-#if defined(AMBIT_NETWORK_CONNECT_COLLECTOR_V02) || defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03)
+#if defined(AMBIT_NETWORK_CONNECT_COLLECTOR_V02) \
+    || defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03) \
+    || defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03)
 static int any_nonzero(const ambit_collector_u8 *value, size_t size)
 {
     size_t index;
@@ -183,18 +201,48 @@ static int any_nonzero(const ambit_collector_u8 *value, size_t size)
 }
 #endif
 
+#if defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03) \
+    || defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03)
+static int valid_v03_endpoint(
+    ambit_collector_u16 family,
+    ambit_collector_u16 kind_and_flags,
+    ambit_collector_u16 port,
+    ambit_collector_u16 length,
+    const ambit_collector_u8 *address,
+    ambit_collector_u16 transport,
+    int allow_absent)
+{
+    const ambit_collector_u16 kind = kind_and_flags & 0x7fffU;
+
+    if (family == 0U && kind_and_flags == 0U && port == 0U && length == 0U)
+        return allow_absent && zero_tail(address, 0U,
+            AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03);
+    if ((family == 2U || family == 10U) && transport == 6U && kind == 1U
+        && (kind_and_flags & 0x8000U) == 0U && port != 0U
+        && length == (family == 2U ? 4U : 16U)
+        && any_nonzero(address, length))
+        return zero_tail(address, length, AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03);
+    if (family != 1U || transport != 1U || port != 0U)
+        return 0;
+    if (kind == 4U && (kind_and_flags & 0x8000U) == 0U && length == 0U)
+        return zero_tail(address, 0U, AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03);
+    if (length == 0U || length > AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03)
+        return 0;
+    if ((kind == 2U && address[0] != (ambit_collector_u8)'/')
+        || (kind == 3U && address[0] != 0U)
+        || (kind != 2U && kind != 3U))
+        return 0;
+    return zero_tail(address, length, AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03);
+}
+#endif
+
 static int valid_record(
     const struct AMBIT_COLLECTOR_RECORD *record,
     size_t size
 )
 {
-#if defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03)
-    const ambit_collector_u16 local_kind =
-        record->local_endpoint_kind & 0x7fffU;
-    const int ip = record->local_address_family == 2U
-        || record->local_address_family == 10U;
-    const int unix_socket = record->local_address_family == 1U;
-
+#if defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03) \
+    || defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03)
     return size == sizeof(*record)
         && record->abi_version == AMBIT_COLLECTOR_ABI
         && record->record_type == AMBIT_COLLECTOR_RECORD_TYPE
@@ -204,36 +252,31 @@ static int valid_record(
         && record->cgroup_id != 0U && record->network_namespace_inode != 0U
         && record->pid != 0U && record->tgid != 0U && record->socket_fd >= 0
         && record->result_errno <= 4095U && record->socket_cookie != 0U
-        && record->operation == 1U
+        && (record->operation == 1U || record->operation == 2U
+            || record->operation == 4U)
         && (record->transport_protocol == 6U
             || record->transport_protocol == 1U)
-        && record->remote_address_family == 0U
-        && record->remote_endpoint_kind == 0U && record->remote_port == 0U
-        && record->remote_address_length == 0U
-        && ((ip && record->transport_protocol == 6U && local_kind == 1U
-                && (record->local_endpoint_kind & 0x8000U) == 0U
-                && record->local_address_length
-                    == (record->local_address_family == 2U ? 4U : 16U)
-                && any_nonzero(record->local_address,
-                    record->local_address_length))
-            || (unix_socket && record->transport_protocol == 1U
-                && (local_kind == 2U || local_kind == 3U)
-                && record->local_port == 0U
-                && record->local_address_length > 0U
-                && record->local_address_length
-                    <= AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03
-                && ((local_kind == 2U
-                        && record->local_address[0] == (ambit_collector_u8)'/')
-                    || (local_kind == 3U
-                        && record->local_address[0] == 0U))))
+        && ((record->operation == 1U || record->operation == 2U)
+            ? (valid_v03_endpoint(record->local_address_family,
+                    record->local_endpoint_kind, record->local_port,
+                    record->local_address_length, record->local_address,
+                    record->transport_protocol, 0)
+                && valid_v03_endpoint(record->remote_address_family,
+                    record->remote_endpoint_kind, record->remote_port,
+                    record->remote_address_length, record->remote_address,
+                    record->transport_protocol, 1))
+            : (valid_v03_endpoint(record->local_address_family,
+                    record->local_endpoint_kind, record->local_port,
+                    record->local_address_length, record->local_address,
+                    record->transport_protocol, 1)
+                && valid_v03_endpoint(record->remote_address_family,
+                    record->remote_endpoint_kind, record->remote_port,
+                    record->remote_address_length, record->remote_address,
+                    record->transport_protocol, 0)))
         && record->has_bytes_transferred == 0U
         && record->bytes_transferred == 0U
         && record->comm_length > 0U
         && record->comm_length <= AMBIT_NETWORK_SOCKET_COMM_BYTES_V03
-        && zero_tail(record->local_address, record->local_address_length,
-            AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03)
-        && zero_tail(record->remote_address, 0U,
-            AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03)
         && zero_tail(record->comm, record->comm_length,
             AMBIT_NETWORK_SOCKET_COMM_BYTES_V03)
         && zero_tail(record->reserved, 0U, sizeof(record->reserved));
@@ -316,6 +359,7 @@ static int map_fd(struct bpf_object *object, const char *name)
     return map == NULL ? -1 : bpf_map__fd(map);
 }
 
+#if !defined(AMBIT_COLLECTOR_ATTACH_ALL)
 static struct bpf_link *attach_tracepoint(
     struct bpf_object *object, const char *program_name, const char *tracepoint
 )
@@ -327,6 +371,7 @@ static struct bpf_link *attach_tracepoint(
                                  program, "syscalls", tracepoint
                              );
 }
+#endif
 
 static int aggregate_counters(
     int descriptor,
@@ -443,10 +488,16 @@ int main(int argc, char **argv)
     struct AMBIT_COLLECTOR_COUNTERS counts = {0};
     struct output_state output = {0};
     struct bpf_object *object = NULL;
+#if defined(AMBIT_COLLECTOR_ATTACH_ALL)
+    struct bpf_link *links[16] = {0};
+    size_t link_count = 0U;
+    struct bpf_program *program;
+#else
     struct bpf_link *entry_link = NULL;
     struct bpf_link *fentry_link = NULL;
     struct bpf_link *exit_link = NULL;
     struct bpf_program *fentry_program;
+#endif
     struct ring_buffer *ring = NULL;
     const ambit_collector_u32 zero = 0U;
     ambit_collector_u64 target_cgroup_id;
@@ -503,6 +554,27 @@ int main(int argc, char **argv)
         runtime_status = 73;
         goto cleanup;
     }
+#if defined(AMBIT_COLLECTOR_ATTACH_ALL)
+    bpf_object__for_each_program(program, object) {
+        struct bpf_link *link;
+
+        if (link_count >= sizeof(links) / sizeof(links[0])) {
+            runtime_status = 74;
+            goto cleanup;
+        }
+        link = bpf_program__attach(program);
+        if (link == NULL || libbpf_get_error(link) != 0) {
+            bpf_link__destroy(link);
+            runtime_status = 74;
+            goto cleanup;
+        }
+        links[link_count++] = link;
+    }
+    if (link_count == 0U) {
+        runtime_status = 74;
+        goto cleanup;
+    }
+#else
     entry_link = attach_tracepoint(object, AMBIT_ENTRY_PROGRAM, AMBIT_ENTRY_TRACEPOINT);
     if (entry_link == NULL || libbpf_get_error(entry_link) != 0) {
         entry_link = NULL;
@@ -522,6 +594,7 @@ int main(int argc, char **argv)
         runtime_status = 74;
         goto cleanup;
     }
+#endif
     if (write_all(ready_fd, "1", 1U) != 0) {
         runtime_status = 75;
         goto cleanup;
@@ -561,9 +634,14 @@ cleanup:
     if (write_terminal(argv[4], runtime_status, &counts, &output, received, clean) == 0
         && clean)
         status = 0;
+#if defined(AMBIT_COLLECTOR_ATTACH_ALL)
+    while (link_count > 0U)
+        bpf_link__destroy(links[--link_count]);
+#else
     bpf_link__destroy(exit_link);
     bpf_link__destroy(fentry_link);
     bpf_link__destroy(entry_link);
+#endif
     ring_buffer__free(ring);
     bpf_object__close(object);
     return status;

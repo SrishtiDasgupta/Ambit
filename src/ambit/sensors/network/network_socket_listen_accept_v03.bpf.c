@@ -1,0 +1,379 @@
+#include "vmlinux.h"
+
+#include <bpf/bpf_endian.h>
+#include <bpf/bpf_helpers.h>
+#include <bpf/bpf_tracing.h>
+
+#define __BPF__ 1
+#include "network_socket_operation_abi_v03.h"
+
+#define AF_UNIX_V03 1U
+#define AF_INET_V03 2U
+#define AF_INET6_V03 10U
+#define SOCK_STREAM_V03 1U
+#define TCP_V03 6U
+#define UNIX_STREAM_V03 1U
+#define OP_BIND_V03 1U
+#define OP_LISTEN_V03 2U
+#define OP_ACCEPT_V03 4U
+
+struct endpoint_v03 {
+    ambit_netop3_u16 family;
+    ambit_netop3_u16 kind;
+    ambit_netop3_u16 port;
+    ambit_netop3_u16 length;
+    ambit_netop3_u8 address[AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03];
+};
+
+struct pending_v03 {
+    ambit_netop3_u64 entry_boot_ns;
+    ambit_netop3_u64 cgroup_id;
+    ambit_netop3_u64 peer_address;
+    ambit_netop3_u64 peer_length;
+    ambit_netop3_u32 entry_cpu;
+    ambit_netop3_u32 pid;
+    ambit_netop3_u32 tgid;
+    ambit_netop3_u32 uid;
+    ambit_netop3_u32 gid;
+    ambit_netop3_i32 socket_fd;
+    ambit_netop3_u16 operation;
+    ambit_netop3_u16 comm_length;
+    struct endpoint_v03 local;
+    struct endpoint_v03 remote;
+    ambit_netop3_u8 comm[AMBIT_NETWORK_SOCKET_COMM_BYTES_V03];
+};
+
+struct detail_v03 {
+    ambit_netop3_u64 network_namespace_inode;
+    ambit_netop3_u64 socket_cookie;
+    ambit_netop3_u16 transport;
+};
+
+struct socket_key_v03 {
+    ambit_netop3_u32 tgid;
+    ambit_netop3_i32 fd;
+};
+
+struct bound_v03 {
+    struct endpoint_v03 local;
+    struct detail_v03 detail;
+};
+
+struct {
+    __uint(type, BPF_MAP_TYPE_ARRAY);
+    __uint(max_entries, 1);
+    __type(key, ambit_netop3_u32);
+    __type(value, struct ambit_network_socket_operation_config_v03);
+} ambit_netop3_lifecycle_config SEC(".maps");
+
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 4096);
+    __type(key, ambit_netop3_u32);
+    __type(value, struct pending_v03);
+} ambit_netop3_lifecycle_pending SEC(".maps");
+
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 4096);
+    __type(key, ambit_netop3_u32);
+    __type(value, struct detail_v03);
+} ambit_netop3_lifecycle_details SEC(".maps");
+
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 4096);
+    __type(key, struct socket_key_v03);
+    __type(value, struct bound_v03);
+} ambit_netop3_lifecycle_bound SEC(".maps");
+
+struct {
+    __uint(type, BPF_MAP_TYPE_PERCPU_ARRAY);
+    __uint(max_entries, 1);
+    __type(key, ambit_netop3_u32);
+    __type(value, struct ambit_network_socket_operation_counters_v03);
+} ambit_netop3_lifecycle_counts SEC(".maps");
+
+struct {
+    __uint(type, BPF_MAP_TYPE_RINGBUF);
+    __uint(max_entries, 262144);
+} ambit_netop3_lifecycle_events SEC(".maps");
+
+static __always_inline struct ambit_network_socket_operation_counters_v03 *counts(void)
+{
+    const ambit_netop3_u32 key = 0U;
+    return bpf_map_lookup_elem(&ambit_netop3_lifecycle_counts, &key);
+}
+
+static __always_inline int matched(void)
+{
+    const ambit_netop3_u32 key = 0U;
+    const struct ambit_network_socket_operation_config_v03 *config =
+        bpf_map_lookup_elem(&ambit_netop3_lifecycle_config, &key);
+    return config != 0
+        && config->abi_version == AMBIT_NETWORK_SOCKET_OPERATION_ABI_V03
+        && config->scope_match == 0U
+        && config->target_cgroup_id == bpf_get_current_cgroup_id();
+}
+
+static __always_inline int endpoint_from_user(
+    struct endpoint_v03 *endpoint, const void *address, ambit_netop3_u32 size)
+{
+    ambit_netop3_u8 raw[110] = {};
+    ambit_netop3_u16 family;
+    long result;
+
+    if (address == 0 || size < 2U || size > sizeof(raw)
+        || bpf_probe_read_user(raw, sizeof(raw), address) != 0)
+        return -1;
+    __builtin_memcpy(&family, raw, sizeof(family));
+    endpoint->family = family;
+    if (family == AF_INET_V03 && size >= 16U) {
+        ambit_netop3_u16 port;
+        __builtin_memcpy(&port, raw + 2, sizeof(port));
+        endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_IP_V03;
+        endpoint->port = bpf_ntohs(port);
+        endpoint->length = 4U;
+        __builtin_memcpy(endpoint->address, raw + 4, 4U);
+        return 0;
+    }
+    if (family == AF_INET6_V03 && size >= 28U) {
+        ambit_netop3_u16 port;
+        __builtin_memcpy(&port, raw + 2, sizeof(port));
+        endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_IP_V03;
+        endpoint->port = bpf_ntohs(port);
+        endpoint->length = 16U;
+        __builtin_memcpy(endpoint->address, raw + 8, 16U);
+        return 0;
+    }
+    if (family != AF_UNIX_V03)
+        return -1;
+    if (size == 2U) {
+        endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03;
+        return 0;
+    }
+    if (raw[2] == 0U) {
+        endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_ABSTRACT_V03;
+        endpoint->length = size - 2U;
+        if (endpoint->length > sizeof(endpoint->address)) {
+            endpoint->length = sizeof(endpoint->address);
+            endpoint->kind |= AMBIT_NETWORK_SOCKET_ENDPOINT_TRUNCATED_V03;
+        }
+        __builtin_memcpy(endpoint->address, raw + 2, sizeof(endpoint->address));
+        return 0;
+    }
+    endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_PATHNAME_V03;
+    result = bpf_probe_read_user_str(endpoint->address, sizeof(endpoint->address),
+        (const char *)address + 2);
+    if (result <= 1)
+        return -1;
+    endpoint->length = result > sizeof(endpoint->address)
+        ? sizeof(endpoint->address) : (ambit_netop3_u16)result - 1U;
+    if (result > sizeof(endpoint->address))
+        endpoint->kind |= AMBIT_NETWORK_SOCKET_ENDPOINT_TRUNCATED_V03;
+    return 0;
+}
+
+static __always_inline void identity(
+    struct pending_v03 *pending, ambit_netop3_u16 operation, ambit_netop3_i32 fd)
+{
+    const ambit_netop3_u64 pid_tgid = bpf_get_current_pid_tgid();
+    const ambit_netop3_u64 uid_gid = bpf_get_current_uid_gid();
+    int index;
+    pending->entry_boot_ns = bpf_ktime_get_boot_ns();
+    pending->cgroup_id = bpf_get_current_cgroup_id();
+    pending->entry_cpu = bpf_get_smp_processor_id();
+    pending->pid = (ambit_netop3_u32)pid_tgid;
+    pending->tgid = (ambit_netop3_u32)(pid_tgid >> 32U);
+    pending->uid = (ambit_netop3_u32)uid_gid;
+    pending->gid = (ambit_netop3_u32)(uid_gid >> 32U);
+    pending->socket_fd = fd;
+    pending->operation = operation;
+    (void)bpf_get_current_comm(pending->comm, sizeof(pending->comm));
+#pragma unroll
+    for (index = 0; index < AMBIT_NETWORK_SOCKET_COMM_BYTES_V03; index++) {
+        if (pending->comm[index] == 0U)
+            break;
+        pending->comm_length++;
+    }
+}
+
+static __always_inline int remember_detail(struct socket *socket)
+{
+    struct detail_v03 detail = {};
+    struct ambit_network_socket_operation_counters_v03 *count = counts();
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    if (count == 0 || socket == 0 || socket->sk == 0)
+        return 0;
+    detail.socket_cookie = bpf_get_socket_cookie(socket->sk);
+    detail.network_namespace_inode = socket->sk->__sk_common.skc_net.net->ns.inum;
+    if (socket->type == SOCK_STREAM_V03)
+        detail.transport = socket->sk->__sk_common.skc_family == AF_UNIX_V03
+            ? UNIX_STREAM_V03 : TCP_V03;
+    if (detail.socket_cookie == 0U || detail.network_namespace_inode == 0U
+        || detail.transport == 0U
+        || bpf_map_update_elem(&ambit_netop3_lifecycle_details, &tid, &detail, BPF_ANY) != 0)
+        count->pending_update_failures++;
+    return 0;
+}
+
+static __always_inline int emit(struct trace_event_raw_sys_exit *context)
+{
+    struct ambit_network_socket_operation_counters_v03 *count = counts();
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    struct pending_v03 *pending;
+    struct detail_v03 *detail;
+    struct ambit_network_socket_operation_record_v03 *output;
+    if (count == 0)
+        return 0;
+    pending = bpf_map_lookup_elem(&ambit_netop3_lifecycle_pending, &tid);
+    detail = bpf_map_lookup_elem(&ambit_netop3_lifecycle_details, &tid);
+    if (pending == 0 || detail == 0) {
+        count->pending_misses++;
+        goto cleanup;
+    }
+    count->exits_observed++;
+    if (pending->operation == OP_ACCEPT_V03) {
+        ambit_netop3_u32 peer_size = 0U;
+        if (context->ret < 0 || pending->peer_length == 0U
+            || bpf_probe_read_user(&peer_size, sizeof(peer_size),
+                (const void *)pending->peer_length) != 0
+            || endpoint_from_user(&pending->remote,
+                (const void *)pending->peer_address, peer_size) != 0) {
+            count->pending_misses++;
+            goto cleanup;
+        }
+        pending->socket_fd = (ambit_netop3_i32)context->ret;
+    }
+    output = bpf_ringbuf_reserve(&ambit_netop3_lifecycle_events, sizeof(*output), 0U);
+    if (output == 0) {
+        count->ring_reservation_failures++;
+        goto cleanup;
+    }
+    __builtin_memset(output, 0, sizeof(*output));
+    output->abi_version = AMBIT_NETWORK_SOCKET_OPERATION_ABI_V03;
+    output->record_type = AMBIT_NETWORK_SOCKET_OPERATION_RECORD_V03;
+    output->record_size = sizeof(*output);
+    output->entry_boot_ns = pending->entry_boot_ns;
+    output->exit_boot_ns = bpf_ktime_get_boot_ns();
+    output->cgroup_id = pending->cgroup_id;
+    output->network_namespace_inode = detail->network_namespace_inode;
+    output->entry_cpu = pending->entry_cpu;
+    output->exit_cpu = bpf_get_smp_processor_id();
+    output->pid = pending->pid;
+    output->tgid = pending->tgid;
+    output->uid = pending->uid;
+    output->gid = pending->gid;
+    output->socket_fd = pending->socket_fd;
+    output->result_errno = context->ret < 0 ? (ambit_netop3_u32)-context->ret : 0U;
+    output->socket_cookie = detail->socket_cookie;
+    output->operation = pending->operation;
+    output->transport_protocol = detail->transport;
+    output->local_address_family = pending->local.family;
+    output->local_endpoint_kind = pending->local.kind;
+    output->local_port = pending->local.port;
+    output->local_address_length = pending->local.length;
+    output->remote_address_family = pending->remote.family;
+    output->remote_endpoint_kind = pending->remote.kind;
+    output->remote_port = pending->remote.port;
+    output->remote_address_length = pending->remote.length;
+    output->comm_length = pending->comm_length;
+    __builtin_memcpy(output->local_address, pending->local.address, sizeof(output->local_address));
+    __builtin_memcpy(output->remote_address, pending->remote.address, sizeof(output->remote_address));
+    __builtin_memcpy(output->comm, pending->comm, sizeof(output->comm));
+    bpf_ringbuf_submit(output, 0U);
+    count->ring_events_submitted++;
+    if (pending->operation == OP_BIND_V03 && context->ret == 0) {
+        struct socket_key_v03 key = {.tgid = pending->tgid, .fd = pending->socket_fd};
+        struct bound_v03 bound = {};
+        __builtin_memcpy(&bound.local, &pending->local, sizeof(bound.local));
+        __builtin_memcpy(&bound.detail, detail, sizeof(bound.detail));
+        if (bpf_map_update_elem(&ambit_netop3_lifecycle_bound, &key, &bound, BPF_ANY) != 0)
+            count->pending_update_failures++;
+    }
+cleanup:
+    (void)bpf_map_delete_elem(&ambit_netop3_lifecycle_pending, &tid);
+    (void)bpf_map_delete_elem(&ambit_netop3_lifecycle_details, &tid);
+    return 0;
+}
+
+SEC("tracepoint/syscalls/sys_enter_bind")
+int on_enter_bind_v03(struct trace_event_raw_sys_enter *context)
+{
+    struct pending_v03 pending = {};
+    struct ambit_network_socket_operation_counters_v03 *count;
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    if (!matched()) return 0;
+    count = counts(); if (count == 0) return 0; count->entries_observed++;
+    identity(&pending, OP_BIND_V03, (ambit_netop3_i32)context->args[0]);
+    if (pending.socket_fd < 0 || pending.comm_length == 0U
+        || endpoint_from_user(&pending.local, (const void *)context->args[1],
+            (ambit_netop3_u32)context->args[2]) != 0
+        || bpf_map_update_elem(&ambit_netop3_lifecycle_pending, &tid, &pending, BPF_ANY) != 0)
+        count->pending_update_failures++;
+    return 0;
+}
+
+SEC("fentry/security_socket_bind")
+int BPF_PROG(on_security_bind_v03, struct socket *socket, struct sockaddr *address, int length)
+{ (void)address; (void)length; return matched() ? remember_detail(socket) : 0; }
+
+SEC("tracepoint/syscalls/sys_exit_bind")
+int on_exit_bind_v03(struct trace_event_raw_sys_exit *context)
+{ return matched() ? emit(context) : 0; }
+
+SEC("tracepoint/syscalls/sys_enter_listen")
+int on_enter_listen_v03(struct trace_event_raw_sys_enter *context)
+{
+    struct pending_v03 pending = {};
+    struct socket_key_v03 key;
+    struct bound_v03 *bound;
+    struct ambit_network_socket_operation_counters_v03 *count;
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    if (!matched()) return 0;
+    count = counts(); if (count == 0) return 0; count->entries_observed++;
+    identity(&pending, OP_LISTEN_V03, (ambit_netop3_i32)context->args[0]);
+    key.tgid = pending.tgid; key.fd = pending.socket_fd;
+    bound = bpf_map_lookup_elem(&ambit_netop3_lifecycle_bound, &key);
+    if (bound == 0) { count->pending_misses++; return 0; }
+    __builtin_memcpy(&pending.local, &bound->local, sizeof(pending.local));
+    if (bpf_map_update_elem(&ambit_netop3_lifecycle_pending, &tid, &pending, BPF_ANY) != 0)
+        count->pending_update_failures++;
+    return 0;
+}
+
+SEC("fentry/security_socket_listen")
+int BPF_PROG(on_security_listen_v03, struct socket *socket, int backlog)
+{ (void)backlog; return matched() ? remember_detail(socket) : 0; }
+
+SEC("tracepoint/syscalls/sys_exit_listen")
+int on_exit_listen_v03(struct trace_event_raw_sys_exit *context)
+{ return matched() ? emit(context) : 0; }
+
+SEC("tracepoint/syscalls/sys_enter_accept4")
+int on_enter_accept4_v03(struct trace_event_raw_sys_enter *context)
+{
+    struct pending_v03 pending = {};
+    struct ambit_network_socket_operation_counters_v03 *count;
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    if (!matched()) return 0;
+    count = counts(); if (count == 0) return 0; count->entries_observed++;
+    identity(&pending, OP_ACCEPT_V03, (ambit_netop3_i32)context->args[0]);
+    pending.peer_address = context->args[1];
+    pending.peer_length = context->args[2];
+    if (pending.socket_fd < 0 || pending.peer_address == 0U
+        || pending.peer_length == 0U || pending.comm_length == 0U
+        || bpf_map_update_elem(&ambit_netop3_lifecycle_pending, &tid, &pending, BPF_ANY) != 0)
+        count->pending_update_failures++;
+    return 0;
+}
+
+SEC("fentry/security_socket_accept")
+int BPF_PROG(on_security_accept_v03, struct socket *socket, struct socket *new_socket)
+{ (void)socket; return matched() ? remember_detail(new_socket) : 0; }
+
+SEC("tracepoint/syscalls/sys_exit_accept4")
+int on_exit_accept4_v03(struct trace_event_raw_sys_exit *context)
+{ return matched() ? emit(context) : 0; }
+
+char LICENSE[] SEC("license") = "GPL";

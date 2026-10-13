@@ -526,6 +526,18 @@ Build the inputs with `prepare_network_socket_bind_v03.sh`. This path is locally
 implemented but must not be called platform-qualified until its White Lion build and
 three-cell campaign pass.
 
+## Network listen/accept v0.3 qualification subset
+
+`network_listen_accept_qualification_v03.yml` runs the next three generic
+socket-lifecycle cells on exactly one compute node: IPv4/TCP, IPv6/TCP, and pathname
+Unix-stream bind/listen/accept. Build its frozen collector, eBPF object, static
+workload, cgroup probe, and provenance with
+`prepare_network_listen_accept_v03.sh`. The collector attaches all nine bind,
+listen, and accept programs as one unit. Each cell is release gated, independently
+compared with three-operation workload truth, recursively sealed, and atomically
+published. This tranche is locally implemented; it is not platform-qualified until
+the build and all three cells pass on White Lion.
+
 The next qualification input is generated from code rather than handwritten YAML:
 
 ```bash
