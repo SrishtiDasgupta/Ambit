@@ -646,11 +646,19 @@ trusted eBPF collector                  static loopback workload
 The Apptainer executable and SIF are digest-pinned inputs. The container is started
 with `--net --network none`; its workload creates both ends of one loopback TCP
 connection, so the cell does not depend on an external network. The trusted host
-sensor observes the operation through the same connect-only v0.3 ABI. Independent
-validation requires event/truth identity agreement and requires the workload network
-namespace inode to differ from `/proc/self/ns/net` as observed by the executor. This
-tranche is locally implemented and remains unqualified until its White Lion evidence
-and preservation archive pass.
+sensor observes the operation through the same connect-only v0.3 ABI. The contained
+executable first publishes its host PID through a private inherited rendezvous and
+waits. The executor verifies that PID's executable device/inode, process start time,
+and network-namespace inode through host `/proc`, moves that single process into a
+dedicated AMBIT child cgroup, and verifies its unified-cgroup path and ID. Only then
+does it start the collector on that exact worker cgroup and release the connect. The
+verified binding is sealed as `contained-subject.json`. The release
+also supplies the independently resolved cgroup ID used in workload truth, preventing
+the launcher cgroup from being mistaken for the contained execution cgroup.
+Independent validation requires event/truth identity agreement and requires the
+workload network namespace inode to differ from `/proc/self/ns/net` as observed by
+the executor. This tranche is locally implemented and remains unqualified until its
+corrected White Lion evidence and preservation archive pass.
 
 The current evidence flow is intentionally two-sided:
 
@@ -684,8 +692,8 @@ canonical topology record, which the validator requires and the executor must se
 
 - `descendant-scope` needs sealed evidence that the non-target cgroup is actually a
   descendant of the configured target; and
-- `apptainer-network-namespace` needs sealed host and contained namespace identities
-  proving separation.
+- `apptainer-network-namespace` needs a sealed, host-verified contained subject
+  binding plus host and contained namespace identities proving separation.
 
 The local validator checks those facts against the sensor context and workload truth.
 Until the executor provides a sealed record on White Lion, these remain implemented

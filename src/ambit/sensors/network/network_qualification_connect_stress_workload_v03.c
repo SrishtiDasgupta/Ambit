@@ -61,6 +61,48 @@ static uint64_t monotonic_ns(void)
     return (uint64_t)value.tv_sec * 1000000000ULL + (uint64_t)value.tv_nsec;
 }
 
+static int host_process_id(const char *field, long *result)
+{
+    FILE *stream;
+    char line[256];
+    size_t length;
+    int status = -1;
+
+    if (field == NULL || result == NULL) return -1;
+    length = strlen(field);
+    stream = fopen("/proc/self/status", "r");
+    if (stream == NULL) return -1;
+    while (fgets(line, sizeof(line), stream) != NULL) {
+        char *end = NULL;
+        unsigned long value;
+        if (strncmp(line, field, length) != 0 || line[length] != ':') continue;
+        errno = 0;
+        value = strtoul(line + length + 1U, &end, 10);
+        if (errno == 0 && end != line + length + 1U && value > 0UL
+            && value <= (unsigned long)INT32_MAX) {
+            *result = (long)value;
+            status = 0;
+        }
+        break;
+    }
+    if (fclose(stream) != 0) return -1;
+    return status;
+}
+
+static int read_release(int descriptor, int isolated, uint64_t *cgroup_id)
+{
+    char payload[96] = {0};
+    ssize_t count;
+
+    count = read(descriptor, payload, sizeof(payload) - 1U);
+    if (!isolated)
+        return count == 1 && payload[0] == 'R' ? 0 : -1;
+    if (count < 4 || payload[0] != 'R' || payload[1] != ' '
+        || payload[count - 1] != '\n') return -1;
+    payload[count - 1] = '\0';
+    return parse_u64(payload + 2, cgroup_id);
+}
+
 static int append(char *buffer, size_t capacity, size_t *used, const char *format, ...)
 {
     int result;
@@ -105,12 +147,13 @@ int main(int argc, char **argv)
     struct observation observed[AMBIT_STRESS_MAX_ATTEMPTS] = {{0}};
     int clients[AMBIT_STRESS_MAX_ATTEMPTS];
     int accepted[AMBIT_STRESS_MAX_ATTEMPTS];
-    char *payload = NULL, *end = NULL, release;
+    char *payload = NULL, *end = NULL, ready[64];
     unsigned long port;
     uint64_t cgroup_id, started_ns, finished_ns;
     size_t attempts = 0U, index, used = 0U;
-    int keep_open = 0, ready_fd = -1, release_fd = -1;
+    int isolated = 0, keep_open = 0, ready_fd = -1, release_fd = -1;
     int output = -1, listener = -1, status = 1;
+    long identity_pid = (long)getpid(), identity_tgid = (long)getpid();
 
     for (index = 0U; index < AMBIT_STRESS_MAX_ATTEMPTS; ++index) {
         clients[index] = -1; accepted[index] = -1;
@@ -124,6 +167,11 @@ int main(int argc, char **argv)
         || parse_fd(argv[5], &release_fd) != 0 || release_fd <= STDERR_FILENO
         || ready_fd == release_fd || argv[6][0] != '/') { usage(stderr); return 64; }
 
+    isolated = strcmp(argv[1], "apptainer-network-namespace") == 0;
+    if (isolated
+        && (host_process_id("NSpid", &identity_pid) != 0
+            || host_process_id("NStgid", &identity_tgid) != 0)) return 70;
+
     server.sin_family = AF_INET; server.sin_port = htons((uint16_t)port);
     if (inet_pton(AF_INET, "127.0.0.1", &server.sin_addr) != 1
         || stat("/proc/self/ns/net", &namespace) != 0 || namespace.st_ino == 0)
@@ -132,9 +180,14 @@ int main(int argc, char **argv)
     output = open(argv[6], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
     listener = socket(AF_INET, SOCK_STREAM, 0);
     if (payload == NULL || output < 0 || listener < 0) goto cleanup;
-    if (write_all(ready_fd, "1", 1U) != 0 || close(ready_fd) != 0) goto cleanup;
+    if (isolated) {
+        int ready_length = snprintf(ready, sizeof(ready), "1 %ld\n", identity_pid);
+        if (ready_length < 1 || (size_t)ready_length >= sizeof(ready)
+            || write_all(ready_fd, ready, (size_t)ready_length) != 0) goto cleanup;
+    } else if (write_all(ready_fd, "1", 1U) != 0) goto cleanup;
+    if (close(ready_fd) != 0) goto cleanup;
     ready_fd = -1;
-    if (read(release_fd, &release, 1U) != 1 || release != 'R'
+    if (read_release(release_fd, isolated, &cgroup_id) != 0
         || close(release_fd) != 0) goto cleanup;
     release_fd = -1; started_ns = monotonic_ns();
     if (started_ns == 0U || bind(listener, (struct sockaddr *)&server, sizeof(server)) != 0
@@ -174,8 +227,8 @@ int main(int argc, char **argv)
                 "\"remote_endpoint\":{\"address_base64\":\"MTI3LjAuMC4x\",\"family\":\"ipv4\",\"port\":%lu,\"transport\":\"tcp\",\"truncated\":false,\"unix_address_type\":null},"
                 "\"result_code\":0,\"socket_cookie\":%" PRIu64 ",\"socket_fd\":%d,\"tgid\":%ld}",
                 index == 0U ? "" : ",", cgroup_id, (uint64_t)namespace.st_ino,
-                index + 1U, (long)getpid(), port, observed[index].cookie,
-                observed[index].descriptor, (long)getpid()) != 0) goto cleanup;
+                index + 1U, identity_pid, port, observed[index].cookie,
+                observed[index].descriptor, identity_tgid) != 0) goto cleanup;
     }
     if (append(payload, AMBIT_STRESS_JSON_BYTES, &used,
             "],\"started_monotonic_ns\":%" PRIu64 "}\n", started_ns) != 0

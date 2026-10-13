@@ -99,8 +99,12 @@ the preserved eight-cell network-connect qualification:
 The network row's namespace action now has a local implementation candidate: a
 digest-pinned Apptainer `--net --network none` cell, connect-only host collector,
 static loopback workload, host/workload namespace-inode comparison, reproducible
-build, and sealed single-node launcher. It remains outside the qualified column
-until White Lion execution and independent preservation pass.
+build, and sealed contained-subject binding. The contained worker rendezvous is
+verified against host `/proc`, moved into a dedicated AMBIT child cgroup, and checked
+again before the collector is started there; launcher setup traffic is outside that
+measurement boundary. It remains
+outside the qualified column until corrected White Lion execution and independent
+preservation pass.
 
 No complete AMBIT experiment epoch is currently experiment-ready. The strongest
 existing unit is the process/filesystem/Slurm/Apptainer pilot spine, which has passed

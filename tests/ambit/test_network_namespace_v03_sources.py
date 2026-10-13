@@ -2,8 +2,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from src.ambit.network_bind_qualification_linux_v03 import (
     NetworkBindQualificationLinuxV03Configuration,
+    NetworkBindQualificationLinuxV03Error,
+    _parse_namespace_ready,
+    _parse_unified_cgroup,
     qualification_cell,
     workload_command,
 )
@@ -39,6 +44,24 @@ def test_namespace_profile_freezes_isolated_contract(tmp_path: Path) -> None:
 
     assert cell.expected_attempts == 1
     assert cell.namespace is NetworkQualificationNamespace.APPTAINER_ISOLATED
+
+
+def test_namespace_rendezvous_names_the_host_worker_pid() -> None:
+    assert _parse_namespace_ready(b"1 237038\n") == 237038
+
+    for malformed in (b"1\n", b"1 0\n", b"1 -1\n", b"1 237038 trailing\n"):
+        with pytest.raises(NetworkBindQualificationLinuxV03Error, match="rendezvous"):
+            _parse_namespace_ready(malformed)
+
+
+def test_namespace_subject_requires_one_unified_cgroup() -> None:
+    assert _parse_unified_cgroup("0::/ambit/container\n") == Path(
+        "/ambit/container"
+    )
+
+    for malformed in ("", "1:name=/legacy\n", "0::/a\n0::/b\n", "0::/a/../b\n"):
+        with pytest.raises(NetworkBindQualificationLinuxV03Error, match="cgroup"):
+            _parse_unified_cgroup(malformed)
 
 
 def test_namespace_workload_command_uses_pinned_apptainer_network(tmp_path: Path) -> None:

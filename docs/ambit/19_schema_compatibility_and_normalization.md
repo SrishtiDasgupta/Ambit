@@ -322,7 +322,10 @@ initiator is weak.
 The network input now also has a locally implemented Apptainer-isolated namespace
 candidate. It retains the same v0.3 connect record and canonical target schema, but
 adds digest-bound runtime/image provenance and topology evidence proving distinct
-host and workload network-namespace inodes. It is not an admitted compatibility
+host and workload network-namespace inodes. A sealed
+`ambit.network-contained-subject/v0.1` record additionally binds the contained host
+PID, process start, executable digest, dedicated cgroup, and network namespace before
+release. It is not an admitted compatibility
 input until the White Lion cell and preservation checks pass.
 
 Pilot-spine RC1 is an engineering release candidate for the existing deterministic

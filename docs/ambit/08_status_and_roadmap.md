@@ -1088,6 +1088,15 @@ sealed per-cell and recursively before atomic publication. This checkpoint has
 portable/source verification only; White Lion qualification and preservation remain
 required.
 
+The first White Lion execution correctly failed closed: exact scope on the launcher
+cgroup captured an Apptainer NSS lookup to `/var/run/nscd/socket`, while the intended
+contained loopback connection ran in a different cgroup and was absent. The corrected
+executor now holds the contained executable at a private rendezvous, verifies its
+host PID, executable, process start, and network namespace through `/proc`, moves it
+into a dedicated AMBIT child cgroup, verifies and seals that binding, starts exact-
+cgroup collection there, and only then releases the operation. Corrected platform
+qualification remains pending.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

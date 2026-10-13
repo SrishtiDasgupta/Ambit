@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import select
 import signal
 import socket
@@ -242,6 +243,136 @@ def _read_token(descriptor: int, timeout: int, label: str) -> None:
         os.close(descriptor)
 
 
+def _parse_namespace_ready(payload: bytes) -> int:
+    match = re.fullmatch(rb"1 ([1-9][0-9]{0,9})\n", payload)
+    if match is None:
+        raise NetworkBindQualificationLinuxV03Error(
+            "contained-worker rendezvous is invalid"
+        )
+    pid = int(match.group(1))
+    if pid > (1 << 31) - 1:
+        raise NetworkBindQualificationLinuxV03Error(
+            "contained-worker rendezvous PID is invalid"
+        )
+    return pid
+
+
+def _read_namespace_ready(descriptor: int, timeout: int) -> int:
+    try:
+        ready, _, _ = select.select((descriptor,), (), (), timeout)
+        if not ready:
+            raise NetworkBindQualificationLinuxV03Error(
+                "contained-worker rendezvous timed out"
+            )
+        return _parse_namespace_ready(os.read(descriptor, 64))
+    finally:
+        os.close(descriptor)
+
+
+def _parse_unified_cgroup(payload: str) -> Path:
+    matches = [
+        line.removeprefix("0::")
+        for line in payload.splitlines()
+        if line.startswith("0::")
+    ]
+    if len(matches) != 1:
+        raise NetworkBindQualificationLinuxV03Error(
+            "contained worker does not name exactly one unified cgroup"
+        )
+    value = Path(matches[0])
+    if not value.is_absolute() or ".." in value.parts:
+        raise NetworkBindQualificationLinuxV03Error(
+            "contained worker cgroup path is invalid"
+        )
+    return value
+
+
+def _process_start_ticks(pid: int) -> int:
+    try:
+        payload = Path(f"/proc/{pid}/stat").read_text(encoding="ascii")
+        fields = payload[payload.rindex(") ") + 2 :].split()
+        value = int(fields[19])
+    except (OSError, ValueError, IndexError) as exc:
+        raise NetworkBindQualificationLinuxV03Error(
+            "cannot bind the contained worker process identity"
+        ) from exc
+    if value < 1:
+        raise NetworkBindQualificationLinuxV03Error(
+            "contained worker process start time is invalid"
+        )
+    return value
+
+
+def _verified_namespace_subject(
+    pid: int,
+    workload: Path,
+    cgroup_parent: Path,
+    destination_cgroup: Path,
+    cgroup_probe: Path,
+) -> tuple[Path, int, int, int]:
+    start_ticks = _process_start_ticks(pid)
+    try:
+        expected = workload.stat()
+        observed = Path(f"/proc/{pid}/exe").stat()
+        namespace_inode = Path(f"/proc/{pid}/ns/net").stat().st_ino
+    except OSError as exc:
+        raise NetworkBindQualificationLinuxV03Error(
+            "cannot inspect the contained worker"
+        ) from exc
+    if (observed.st_dev, observed.st_ino) != (expected.st_dev, expected.st_ino):
+        raise NetworkBindQualificationLinuxV03Error(
+            "contained-worker executable identity disagrees"
+        )
+    parent = cgroup_parent.resolve(strict=True)
+    try:
+        destination = destination_cgroup.resolve(strict=True)
+        destination.relative_to(parent)
+    except (OSError, ValueError) as exc:
+        raise NetworkBindQualificationLinuxV03Error(
+            "contained worker destination cgroup is outside the trusted hierarchy"
+        ) from exc
+    if destination == parent or not destination.is_dir():
+        raise NetworkBindQualificationLinuxV03Error(
+            "contained worker destination cgroup is not an exact delegated scope"
+        )
+    descriptor = -1
+    try:
+        descriptor = os.open(
+            destination / "cgroup.procs",
+            os.O_WRONLY | os.O_CLOEXEC | os.O_NOFOLLOW,
+        )
+        identity = f"{pid}\n".encode("ascii")
+        if os.write(descriptor, identity) != len(identity):
+            raise NetworkBindQualificationLinuxV03Error(
+                "cannot place the contained worker in its exact cgroup"
+            )
+    except OSError as exc:
+        raise NetworkBindQualificationLinuxV03Error(
+            "cannot place the contained worker in its exact cgroup"
+        ) from exc
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
+    try:
+        cgroup_text = Path(f"/proc/{pid}/cgroup").read_text(encoding="ascii")
+        relative = _parse_unified_cgroup(cgroup_text)
+        observed_cgroup = (parent / str(relative).lstrip("/")).resolve(strict=True)
+    except OSError as exc:
+        raise NetworkBindQualificationLinuxV03Error(
+            "cannot verify the contained worker cgroup placement"
+        ) from exc
+    if observed_cgroup != destination:
+        raise NetworkBindQualificationLinuxV03Error(
+            "contained worker cgroup placement disagrees"
+        )
+    cgroup_id = _cgroup_id(cgroup_probe, destination)
+    if _process_start_ticks(pid) != start_ticks:
+        raise NetworkBindQualificationLinuxV03Error(
+            "contained worker changed while its identity was bound"
+        )
+    return destination, cgroup_id, start_ticks, namespace_inode
+
+
 def _cgroup_id(probe: Path, cgroup: Path) -> int:
     completed = subprocess.run(
         (str(probe), "--cgroup", str(cgroup)),
@@ -358,38 +489,56 @@ def execute_network_bind_qualification_v03_cell(
     try:
         cgroup.mkdir(mode=0o755)
         cgroup_id = _cgroup_id(configuration.cgroup_probe, cgroup)
-        if configuration.profile is NetworkQualificationProfile.DESCENDANT_SCOPE:
+        if configuration.profile in {
+            NetworkQualificationProfile.DESCENDANT_SCOPE,
+            NetworkQualificationProfile.APPTAINER_NETWORK_NAMESPACE,
+        }:
             workload_cgroup = cgroup / "workload"
             workload_cgroup.mkdir(mode=0o755)
         elif configuration.profile is NetworkQualificationProfile.OUTSIDE_SCOPE:
             workload_cgroup = configuration.cgroup_parent / f"ambit-netop-outside-v03-{uuid.uuid4().hex}"
             workload_cgroup.mkdir(mode=0o755)
         workload_cgroup_id = _cgroup_id(configuration.cgroup_probe, workload_cgroup)
+        capture_cgroup = cgroup
+        capture_cgroup_id = cgroup_id
+        capture_workload_cgroup = workload_cgroup
+        capture_workload_cgroup_id = workload_cgroup_id
+        verified_namespace_inode: int | None = None
         endpoint, cleanup_path = _endpoint(configuration.profile)
-        collector_read, collector_write = os.pipe()
-        collector = subprocess.Popen(
-            collector_command(
-                configuration,
-                cgroup_id,
-                raw,
-                terminal,
-                collector_write,
-                workload_cgroup_id,
-            ),
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.PIPE,
-            pass_fds=(collector_write,),
-        )
-        collector_pid = collector.pid
-        os.close(collector_write)
-        _read_token(collector_read, configuration.readiness_timeout_seconds, "collector")
         ready_read, ready_write = os.pipe()
         release_read, release_write = os.pipe()
+        if configuration.profile is not NetworkQualificationProfile.APPTAINER_NETWORK_NAMESPACE:
+            collector_read, collector_write = os.pipe()
+            collector = subprocess.Popen(
+                collector_command(
+                    configuration,
+                    capture_cgroup_id,
+                    raw,
+                    terminal,
+                    collector_write,
+                    capture_workload_cgroup_id,
+                ),
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                pass_fds=(collector_write,),
+            )
+            collector_pid = collector.pid
+            os.close(collector_write)
+            _read_token(
+                collector_read,
+                configuration.readiness_timeout_seconds,
+                "collector",
+            )
         workload = subprocess.Popen(
             workload_command(
                 configuration,
-                workload_cgroup,
+                (
+                    cgroup
+                    if configuration.profile
+                    is NetworkQualificationProfile.APPTAINER_NETWORK_NAMESPACE
+                    else workload_cgroup
+                ),
                 workload_cgroup_id,
                 endpoint,
                 ready_write,
@@ -403,8 +552,66 @@ def execute_network_bind_qualification_v03_cell(
         )
         os.close(ready_write)
         os.close(release_read)
-        _read_token(ready_read, configuration.readiness_timeout_seconds, "workload")
-        if os.write(release_write, b"R") != 1:
+        if configuration.profile is NetworkQualificationProfile.APPTAINER_NETWORK_NAMESPACE:
+            subject_pid = _read_namespace_ready(
+                ready_read, configuration.readiness_timeout_seconds
+            )
+            (
+                capture_cgroup,
+                capture_cgroup_id,
+                subject_start_ticks,
+                verified_namespace_inode,
+            ) = _verified_namespace_subject(
+                subject_pid,
+                configuration.workload,
+                configuration.cgroup_parent,
+                workload_cgroup,
+                configuration.cgroup_probe,
+            )
+            capture_workload_cgroup = capture_cgroup
+            capture_workload_cgroup_id = capture_cgroup_id
+            subject = {
+                "cgroup_id": capture_cgroup_id,
+                "cgroup_path": str(capture_cgroup),
+                "executable_sha256": _digest(configuration.workload),
+                "network_namespace_inode": verified_namespace_inode,
+                "pid": subject_pid,
+                "process_start_ticks": subject_start_ticks,
+                "schema_version": "ambit.network-contained-subject/v0.1",
+            }
+            (configuration.output_directory / "contained-subject.json").write_text(
+                json.dumps(subject, sort_keys=True, separators=(",", ":")) + "\n",
+                encoding="utf-8",
+            )
+            collector_read, collector_write = os.pipe()
+            collector = subprocess.Popen(
+                collector_command(
+                    configuration,
+                    capture_cgroup_id,
+                    raw,
+                    terminal,
+                    collector_write,
+                    capture_workload_cgroup_id,
+                ),
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                pass_fds=(collector_write,),
+            )
+            collector_pid = collector.pid
+            os.close(collector_write)
+            _read_token(
+                collector_read,
+                configuration.readiness_timeout_seconds,
+                "collector",
+            )
+            release = f"R {capture_cgroup_id}\n".encode("ascii")
+        else:
+            _read_token(
+                ready_read, configuration.readiness_timeout_seconds, "workload"
+            )
+            release = b"R"
+        if os.write(release_write, release) != len(release):
             raise NetworkBindQualificationLinuxV03Error("cannot release workload")
         os.close(release_write)
         if workload.wait(timeout=configuration.readiness_timeout_seconds) != 0:
@@ -432,8 +639,8 @@ def execute_network_bind_qualification_v03_cell(
             drain_interval_microseconds=1_000,
             maximum_name_bytes=253,
             maximum_unix_address_bytes=108,
-            target_cgroup_id=cgroup_id,
-            target_cgroup_path=str(cgroup),
+            target_cgroup_id=capture_cgroup_id,
+            target_cgroup_path=str(capture_cgroup),
             started_at_utc=started_at,
             started_boot_ns=started_boot_ns,
         )
@@ -441,14 +648,21 @@ def execute_network_bind_qualification_v03_cell(
         write_network_sensor_stream(stream_path, records)
         cell = qualification_cell(configuration.profile)
         workload_netns = observed_truth.socket_truth[0].network_namespace_inode
+        if (
+            verified_namespace_inode is not None
+            and workload_netns != verified_namespace_inode
+        ):
+            raise NetworkBindQualificationLinuxV03Error(
+                "contained worker network namespace changed after rendezvous"
+            )
         host_netns = os.stat("/proc/self/ns/net").st_ino
         topology = NetworkQualificationTopologyEvidence(
             cell_id=cell.cell_id,
             profile=cell.profile,
-            target_cgroup_id=cgroup_id,
-            target_cgroup_path=str(cgroup),
-            workload_cgroup_id=workload_cgroup_id,
-            workload_cgroup_path=str(workload_cgroup),
+            target_cgroup_id=capture_cgroup_id,
+            target_cgroup_path=str(capture_cgroup),
+            workload_cgroup_id=capture_workload_cgroup_id,
+            workload_cgroup_path=str(capture_workload_cgroup),
             host_network_namespace_inode=host_netns,
             workload_network_namespace_inode=workload_netns,
         )

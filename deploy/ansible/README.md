@@ -643,17 +643,21 @@ not arbitrary dynamic descendant discovery or the complete network channel.
 digest-pinned Apptainer executable and SIF with `--net --network none`. The trusted
 collector remains on the host and uses exact cgroup scope; the static workload runs
 in the container network namespace and creates its loopback server and client there.
-The executor independently records the host namespace inode and the workload truth
-records the container namespace inode. Qualification requires them to differ while
-the event and workload still agree exactly on cgroup, process, descriptor, socket
-cookie, endpoint, result, and namespace.
+The worker pauses at a private inherited rendezvous. The executor verifies its host
+PID, executable device/inode, process start, and namespace, moves it into a dedicated
+AMBIT child cgroup, verifies the placement, starts collection on that exact worker
+cgroup, seals `contained-subject.json`, and then releases the operation.
+Qualification requires the host and contained namespace
+inodes to differ while the event and workload still agree exactly on cgroup, process,
+descriptor, socket cookie, endpoint, result, and namespace. Launcher setup traffic is
+not accepted as contained workload evidence.
 
 Build the connect-only sensor and workload with
 `prepare_network_namespace_v03.sh`. The playbook independently hashes all four
 build artifacts plus `/usr/bin/apptainer` and the SIF before execution, seals the
-per-cell evidence, and publishes a recursive manifest last. This path is locally
-implemented and has no platform claim until the White Lion cell and preservation
-checks pass.
+per-cell evidence, and publishes a recursive manifest last. This corrected path is
+locally implemented and has no platform claim until the White Lion cell and
+preservation checks pass.
 
 The next qualification input is generated from code rather than handwritten YAML:
 
