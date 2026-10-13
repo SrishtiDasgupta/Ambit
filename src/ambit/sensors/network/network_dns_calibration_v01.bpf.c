@@ -122,11 +122,8 @@ static __always_inline int capture_payload(
     ambit_dns_u16 *captured,
     ambit_dns_u16 *truncated)
 {
-    ambit_dns_u32 bounded = length;
-
-    if (bounded >= AMBIT_NETWORK_DNS_PAYLOAD_BYTES_V01)
-        bounded = AMBIT_NETWORK_DNS_PAYLOAD_BYTES_V01 - 1U;
-    bounded &= AMBIT_NETWORK_DNS_PAYLOAD_BYTES_V01 - 1U;
+    ambit_dns_u32 bounded =
+        length & (AMBIT_NETWORK_DNS_PAYLOAD_BYTES_V01 - 1U);
     if (bounded < 12U
         || bpf_skb_load_bytes(skb, offset, destination, bounded) != 0)
         return -1;
