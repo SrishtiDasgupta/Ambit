@@ -7,6 +7,7 @@ import pytest
 from src.ambit.network_bind_qualification_linux_v03 import (
     NetworkBindQualificationLinuxV03Configuration,
     NetworkBindQualificationLinuxV03Error,
+    _manifest,
     collector_command,
     qualification_cell,
     workload_command,
@@ -58,3 +59,14 @@ def test_commands_bind_exact_artifacts_cgroup_and_gate_descriptors(tmp_path: Pat
         str(value.workload), value.profile.value, "42", "41000", "9", "10", str(tmp_path / "workload.json")
     )
     assert str(cgroup / "cgroup.procs") in command
+
+
+def test_manifest_is_durably_written_with_every_evidence_member(tmp_path: Path) -> None:
+    (tmp_path / "a.json").write_bytes(b"{}\n")
+    (tmp_path / "empty.stderr").write_bytes(b"")
+
+    _manifest(tmp_path)
+
+    lines = (tmp_path / "SHA256SUMS").read_text(encoding="ascii").splitlines()
+    assert [line.split("  ", 1)[1] for line in lines] == ["a.json", "empty.stderr"]
+    assert (tmp_path / "SHA256SUMS").stat().st_mode & 0o777 == 0o400

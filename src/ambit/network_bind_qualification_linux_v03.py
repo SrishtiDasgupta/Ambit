@@ -208,8 +208,9 @@ def _manifest(directory: Path) -> None:
     payload = "".join(f"{_digest(path)}  {path.name}\n" for path in members).encode("ascii")
     descriptor = os.open(directory / "SHA256SUMS", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o400)
     try:
-        if os.write(descriptor, payload) != len(payload) or os.fsync(descriptor) != 0:
+        if os.write(descriptor, payload) != len(payload):
             raise NetworkBindQualificationLinuxV03Error("cannot seal evidence manifest")
+        os.fsync(descriptor)
     finally:
         os.close(descriptor)
 
