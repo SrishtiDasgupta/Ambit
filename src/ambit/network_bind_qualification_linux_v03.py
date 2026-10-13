@@ -54,6 +54,7 @@ _SUPPORTED = frozenset(
         NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_PATHNAME,
         NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_ABSTRACT,
         NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_UNNAMED,
+        NetworkQualificationProfile.SHUTDOWN_IPV4_TCP,
     }
 )
 
@@ -349,7 +350,9 @@ def execute_network_bind_qualification_v03_cell(
             "collector_sha256": _digest(configuration.collector),
             "profile": configuration.profile.value,
             "schema_version": (
-                "ambit.network-transfer-qualification-provenance/v0.3"
+                "ambit.network-shutdown-qualification-provenance/v0.3"
+                if configuration.profile is NetworkQualificationProfile.SHUTDOWN_IPV4_TCP
+                else "ambit.network-transfer-qualification-provenance/v0.3"
                 if configuration.profile in {
                     NetworkQualificationProfile.TRANSFER_IPV4_UDP,
                     NetworkQualificationProfile.TRANSFER_IPV6_UDP,

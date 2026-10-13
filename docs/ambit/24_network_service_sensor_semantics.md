@@ -327,6 +327,13 @@ Implemented in this increment:
   cgroup, admits nonmatching traffic, denies only IPv4/TCP loopback connect, and is
   removed before evidence finalization. Its object and loader digests plus cgroup
   identity are sealed in `denial-policy.json`;
+- a narrow v0.3 IPv4/TCP shutdown producer, strict collector, static truth workload,
+  root-only executor entry point, reproducible build, and single-node immutable
+  launcher. Its object excludes bind/listen/accept programs, joins exactly connect
+  and shutdown, and carries the successful connect endpoint to shutdown through a
+  `(tgid, fd)` map while independently recovering socket cookie, namespace, and
+  transport at both security hooks. This is local implementation, not platform
+  qualification;
 - exact independent sensor-to-truth comparison plus explicit profile validation for
   operation sets, endpoint protocols/address types, outcomes, cgroup identity,
   descriptor/socket-cookie behavior, transfer counts, truncation, DNS answer shape,
@@ -339,8 +346,9 @@ Implemented in this increment:
 Not yet implemented or qualified:
 
 - production producer support beyond the qualified connect, bind,
-  bind/listen/accept, and datagram-transfer subsets;
-- the remaining shutdown, scope, concurrency, churn, descriptor-reuse, namespace,
+  bind/listen/accept, and datagram-transfer subsets and locally implemented shutdown;
+- White Lion qualification of shutdown, then the remaining scope, concurrency,
+  churn, descriptor-reuse, namespace,
   loss, interruption, and DNS executors;
 - execution of the complete frozen campaign, including negative, scope, concurrency,
   loss, interruption, namespace, and DNS cells;
@@ -533,6 +541,28 @@ bind, send, and receive—ended with terminal status `stopped`, and reported no
 failures. Recursive checksum verification passed with `SHA256SUMS.root` digest
 `08e0770ea19d4a09950c979868145e232c89c24dd40c60d961b760282c155498`.
 This qualifies only these five deterministic datagram-transfer cells.
+
+The shutdown tranche deliberately uses a narrower eBPF object than the server and
+transfer tranches:
+
+```text
+sys_enter_connect ------> pending remote endpoint ------+
+security_socket_connect -> socket cookie/netns/TCP -----+--> connect event
+sys_exit_connect --------> outcome; persist (tgid,fd) --+
+                                                        |
+                                                        v
+sys_enter_shutdown -----> recover persisted endpoint ---+
+security_socket_shutdown -> same socket identity -------+--> shutdown event
+sys_exit_shutdown -------> exact outcome ----------------+
+```
+
+The static workload creates the loopback server inside the measured cgroup, but the
+shutdown object contains no bind, listen, or accept programs. Therefore setup cannot
+inflate the required two-event truth. The validator requires one successful connect
+and one successful shutdown with the same descriptor, socket cookie, namespace,
+remote endpoint, and no byte-count claim. The build and manifest-last launcher are
+implemented locally; no platform claim is made until the White Lion cell and its
+preservation checks pass.
 
 The qualified subsets do not yet qualify shutdown, stress, scope, namespace, loss,
 interruption, DNS, normalization, integration, or the network channel as a whole.

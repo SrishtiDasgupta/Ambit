@@ -522,9 +522,11 @@ one compute node. It requires absolute paths and SHA-256 identities for the v0.3
 collector, eBPF object, static workload, and cgroup probe. Every cell is release
 gated, independently compared with workload truth, sealed under its own manifest,
 then covered by the recursively sealed campaign manifest before atomic publication.
-Build the inputs with `prepare_network_socket_bind_v03.sh`. This path is locally
-implemented but must not be called platform-qualified until its White Lion build and
-three-cell campaign pass.
+Build the inputs with `prepare_network_socket_bind_v03.sh`. White Lion run
+`network-bind-qualification-v03-20261013-002` passed all three cells and sealed the
+recursive campaign under `SHA256SUMS.root` digest
+`bb2a3c7e15ae88c338374dac3a69377d996d94f7dd38700d572b244927a65f88`.
+This qualifies only the three deterministic bind cells, not the complete channel.
 
 ## Network listen/accept v0.3 qualification subset
 
@@ -558,6 +560,23 @@ sealed the campaign under `SHA256SUMS.root` digest
 `08e0770ea19d4a09950c979868145e232c89c24dd40c60d961b760282c155498`.
 This qualifies only these five deterministic transfer cells, not the complete
 network channel.
+
+## Network shutdown v0.3 qualification subset
+
+`network_shutdown_qualification_v03.yml` runs one deterministic IPv4/TCP cell on
+exactly one compute node. Build the frozen collector, eBPF object, static workload,
+cgroup probe, and provenance with `prepare_network_shutdown_v03.sh`. The eBPF
+object deliberately exposes only connect and shutdown hooks: server setup cannot
+inflate the measured operation set. A successful connect stores its exact remote
+endpoint under the process/socket-descriptor identity; shutdown must recover that
+endpoint while the security hook independently recovers the same socket cookie,
+network namespace, and TCP transport. The independent validator requires exactly
+one successful connect and one successful shutdown with matching identity and no
+transfer-byte claim. Per-cell and recursive manifests precede ownership transfer
+and atomic publication.
+
+This path is locally implemented. It is not platform-qualified until its strict
+White Lion build and one-cell campaign pass and the preserved archive is verified.
 
 The next qualification input is generated from code rather than handwritten YAML:
 

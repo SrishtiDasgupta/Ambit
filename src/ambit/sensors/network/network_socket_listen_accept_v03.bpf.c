@@ -18,9 +18,11 @@
 #define UNIX_DGRAM_V03 2U
 #define OP_BIND_V03 1U
 #define OP_LISTEN_V03 2U
+#define OP_CONNECT_V03 3U
 #define OP_ACCEPT_V03 4U
 #define OP_SEND_V03 5U
 #define OP_RECEIVE_V03 6U
+#define OP_SHUTDOWN_V03 7U
 
 struct endpoint_v03 {
     ambit_netop3_u16 family;
@@ -96,6 +98,13 @@ struct {
     __type(key, struct socket_key_v03);
     __type(value, struct bound_v03);
 } ambit_netop3_lifecycle_bound SEC(".maps");
+
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 4096);
+    __type(key, struct socket_key_v03);
+    __type(value, struct endpoint_v03);
+} ambit_netop3_lifecycle_connected SEC(".maps");
 
 struct {
     __uint(type, BPF_MAP_TYPE_PERCPU_ARRAY);
@@ -335,12 +344,19 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
         if (bpf_map_update_elem(&ambit_netop3_lifecycle_bound, &key, &bound, BPF_ANY) != 0)
             count->pending_update_failures++;
     }
+    if (pending->operation == OP_CONNECT_V03 && context->ret == 0) {
+        struct socket_key_v03 key = {.tgid = pending->tgid, .fd = pending->socket_fd};
+        if (bpf_map_update_elem(&ambit_netop3_lifecycle_connected, &key,
+                &pending->remote, BPF_ANY) != 0)
+            count->pending_update_failures++;
+    }
 cleanup:
     (void)bpf_map_delete_elem(&ambit_netop3_lifecycle_pending, &tid);
     (void)bpf_map_delete_elem(&ambit_netop3_lifecycle_details, &tid);
     return 0;
 }
 
+#ifndef AMBIT_NETOP3_EXCLUDE_SERVER_HOOKS
 SEC("tracepoint/syscalls/sys_enter_bind")
 int on_enter_bind_v03(struct trace_event_raw_sys_enter *context)
 {
@@ -465,5 +481,6 @@ int BPF_PROG(on_unix_accept_exit_v03, struct socket *socket,
 SEC("tracepoint/syscalls/sys_exit_accept4")
 int on_exit_accept4_v03(struct trace_event_raw_sys_exit *context)
 { return matched() ? emit(context) : 0; }
+#endif
 
 char LICENSE[] SEC("license") = "GPL";
