@@ -401,9 +401,21 @@ int on_enter_accept4_v03(struct trace_event_raw_sys_enter *context)
     return 0;
 }
 
-SEC("fentry/security_socket_accept")
-int BPF_PROG(on_security_accept_v03, struct socket *socket, struct socket *new_socket)
-{ (void)socket; return matched() ? remember_detail(new_socket) : 0; }
+SEC("fentry/sock_alloc_file")
+int BPF_PROG(on_accept_sock_alloc_file_v03, struct socket *socket, int flags,
+    const char *name)
+{
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    struct pending_v03 *pending;
+    (void)flags;
+    (void)name;
+    if (!matched())
+        return 0;
+    pending = bpf_map_lookup_elem(&ambit_netop3_lifecycle_pending, &tid);
+    if (pending == 0 || pending->operation != OP_ACCEPT_V03)
+        return 0;
+    return remember_detail(socket);
+}
 
 SEC("tracepoint/syscalls/sys_exit_accept4")
 int on_exit_accept4_v03(struct trace_event_raw_sys_exit *context)

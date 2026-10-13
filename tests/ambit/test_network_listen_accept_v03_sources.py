@@ -42,7 +42,7 @@ def test_listen_accept_bpf_owns_complete_join_and_loss_accounting() -> None:
     for section in (
         "sys_enter_bind", "security_socket_bind", "sys_exit_bind",
         "sys_enter_listen", "security_socket_listen", "sys_exit_listen",
-        "sys_enter_accept4", "security_socket_accept", "sys_exit_accept4",
+        "sys_enter_accept4", "sock_alloc_file", "sys_exit_accept4",
     ):
         assert section in source
     for counter in (
