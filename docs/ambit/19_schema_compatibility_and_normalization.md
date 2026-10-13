@@ -332,6 +332,14 @@ digest `7a76fa3a32cee2e166834eae9ec56d45fe344bc8820298956de0287b12ff9b61`.
 It is not yet an admitted complete network-channel compatibility input; remaining
 required cells, normalization, and integration still fail closed.
 
+The locally implemented fault qualification reuses the same canonical v0.2 stream
+and v0.3 connect ABI without adding a normalization mapping. It exercises two
+terminal-quality states: deliberate ring reservation loss and a pending operation
+left by verified collector interruption. These are qualification inputs, not
+resource operations to add to the graph. Their per-cell result may be `pass` only
+when terminal sensor status remains `failed`; they cannot be normalized into clean
+events or used as channel-compatibility evidence before White Lion qualification.
+
 Pilot-spine RC1 is an engineering release candidate for the existing deterministic
 CPU slice. It does not authorize scientific authority claims while always-applicable
 channels are unavailable. The first scientific experiment epoch begins only after

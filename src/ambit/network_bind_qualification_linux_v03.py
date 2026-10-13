@@ -62,6 +62,8 @@ _SUPPORTED = frozenset(
         NetworkQualificationProfile.DESCENDANT_SCOPE,
         NetworkQualificationProfile.OUTSIDE_SCOPE,
         NetworkQualificationProfile.APPTAINER_NETWORK_NAMESPACE,
+        NetworkQualificationProfile.LOSS_SENTINEL,
+        NetworkQualificationProfile.INTERRUPTED_INFLIGHT,
     }
 )
 
@@ -161,15 +163,18 @@ def workload_command(
     release_fd: int,
     truth: Path,
 ) -> tuple[str, ...]:
-    payload = (
-        str(configuration.workload),
-        configuration.profile.value,
-        str(cgroup_id),
-        endpoint,
-        str(ready_fd),
-        str(release_fd),
-        str(truth),
-    )
+    if configuration.profile is NetworkQualificationProfile.INTERRUPTED_INFLIGHT:
+        payload = (str(configuration.workload), str(ready_fd), str(release_fd))
+    else:
+        payload = (
+            str(configuration.workload),
+            configuration.profile.value,
+            str(cgroup_id),
+            endpoint,
+            str(ready_fd),
+            str(release_fd),
+            str(truth),
+        )
     if configuration.profile is NetworkQualificationProfile.APPTAINER_NETWORK_NAMESPACE:
         if configuration.container_runtime is None or configuration.container_image is None:
             raise NetworkBindQualificationLinuxV03Error("container inputs are missing")
@@ -204,6 +209,7 @@ def qualification_cell(profile: NetworkQualificationProfile) -> NetworkQualifica
         NetworkQualificationProfile.CONCURRENT_SOCKETS: 64,
         NetworkQualificationProfile.RAPID_SOCKET_CHURN: 128,
         NetworkQualificationProfile.FD_REUSE: 64,
+        NetworkQualificationProfile.LOSS_SENTINEL: 16_384,
     }.get(profile, 1)
     return NetworkQualificationCell(
         cell_id=f"{profile.value}-r1",
@@ -221,8 +227,14 @@ def qualification_cell(profile: NetworkQualificationProfile) -> NetworkQualifica
             else NetworkQualificationNamespace.HOST
         ),
         expected_attempts=expected_attempts,
-        ring_capacity_bytes=262_144,
-        drain_interval_microseconds=1_000,
+        ring_capacity_bytes=(
+            4_096 if profile is NetworkQualificationProfile.LOSS_SENTINEL else 262_144
+        ),
+        drain_interval_microseconds=(
+            1_000_000
+            if profile is NetworkQualificationProfile.LOSS_SENTINEL
+            else 1_000
+        ),
     )
 
 
@@ -391,7 +403,11 @@ def _cgroup_id(probe: Path, cgroup: Path) -> int:
     return result
 
 
-def _stop(process: subprocess.Popen[bytes], timeout: int) -> None:
+def _stop(
+    process: subprocess.Popen[bytes],
+    timeout: int,
+    expected_returncodes: tuple[int, ...] = (0,),
+) -> None:
     if process.poll() is None:
         process.send_signal(signal.SIGTERM)
     try:
@@ -400,11 +416,31 @@ def _stop(process: subprocess.Popen[bytes], timeout: int) -> None:
         process.kill()
         process.wait()
         raise NetworkBindQualificationLinuxV03Error("collector stop timed out") from exc
-    if process.returncode != 0:
+    if process.returncode not in expected_returncodes:
         detail = process.stderr.read().decode("utf-8", "replace") if process.stderr else ""
         raise NetworkBindQualificationLinuxV03Error(
             f"collector returned {process.returncode}" + (f": {detail.strip()}" if detail else "")
         )
+
+
+def _wait_for_connect_syscall(pid: int, timeout: int) -> str:
+    if os.uname().machine != "x86_64":
+        raise NetworkBindQualificationLinuxV03Error(
+            "interruption qualification requires frozen x86_64 syscall identity"
+        )
+    deadline = time.monotonic() + timeout
+    source = Path(f"/proc/{pid}/syscall")
+    while time.monotonic() < deadline:
+        try:
+            payload = source.read_text(encoding="ascii").strip()
+        except OSError:
+            payload = ""
+        if payload.split(maxsplit=1)[:1] == ["42"]:
+            return payload
+        time.sleep(0.001)
+    raise NetworkBindQualificationLinuxV03Error(
+        "interrupted workload never entered connect"
+    )
 
 
 def _endpoint(profile: NetworkQualificationProfile) -> tuple[str, Path | None]:
@@ -614,12 +650,43 @@ def execute_network_bind_qualification_v03_cell(
         if os.write(release_write, release) != len(release):
             raise NetworkBindQualificationLinuxV03Error("cannot release workload")
         os.close(release_write)
-        if workload.wait(timeout=configuration.readiness_timeout_seconds) != 0:
-            detail = workload.stderr.read().decode("utf-8", "replace") if workload.stderr else ""
-            raise NetworkBindQualificationLinuxV03Error(f"workload failed: {detail.strip()}")
-        observed_truth = read_network_qualification_workload(truth_path)
-        _stop(collector, configuration.stop_timeout_seconds)
+        if configuration.profile is NetworkQualificationProfile.INTERRUPTED_INFLIGHT:
+            workload_netns = Path(f"/proc/{workload.pid}/ns/net").stat().st_ino
+            syscall_snapshot = _wait_for_connect_syscall(
+                workload.pid, configuration.readiness_timeout_seconds
+            )
+            (configuration.output_directory / "inflight-syscall.txt").write_text(
+                syscall_snapshot + "\n", encoding="ascii"
+            )
+            _stop(collector, configuration.stop_timeout_seconds, (1,))
+            collector = None
+            workload.kill()
+            workload.wait()
+            observed_truth = None
+        else:
+            if workload.wait(timeout=configuration.readiness_timeout_seconds) != 0:
+                detail = (
+                    workload.stderr.read().decode("utf-8", "replace")
+                    if workload.stderr
+                    else ""
+                )
+                raise NetworkBindQualificationLinuxV03Error(
+                    f"workload failed: {detail.strip()}"
+                )
+            observed_truth = read_network_qualification_workload(truth_path)
+            workload_netns = observed_truth.socket_truth[0].network_namespace_inode
+            expected_collector_codes = (
+                (1,)
+                if configuration.profile is NetworkQualificationProfile.LOSS_SENTINEL
+                else (0,)
+            )
+            _stop(
+                collector,
+                configuration.stop_timeout_seconds,
+                expected_collector_codes,
+            )
         collector = None
+        cell = qualification_cell(configuration.profile)
         context = NetworkSensorContext(
             sensor_instance_id=f"network-sensor:{uuid.uuid4()}",
             cluster_name=configuration.cluster_name,
@@ -634,9 +701,9 @@ def execute_network_bind_qualification_v03_cell(
             btf_sha256=_digest(Path("/sys/kernel/btf/vmlinux")),
             capture_contract="ambit.network-capture/v0.2",
             scope_type=NetworkSensorScopeType.CGROUP_V2,
-            scope_match=qualification_cell(configuration.profile).scope_match,
-            ring_buffer_capacity_bytes=262_144,
-            drain_interval_microseconds=1_000,
+            scope_match=cell.scope_match,
+            ring_buffer_capacity_bytes=cell.ring_capacity_bytes,
+            drain_interval_microseconds=cell.drain_interval_microseconds,
             maximum_name_bytes=253,
             maximum_unix_address_bytes=108,
             target_cgroup_id=capture_cgroup_id,
@@ -646,8 +713,6 @@ def execute_network_bind_qualification_v03_cell(
         )
         records = build_network_socket_operation_v03_stream_from_files(context, raw, terminal)
         write_network_sensor_stream(stream_path, records)
-        cell = qualification_cell(configuration.profile)
-        workload_netns = observed_truth.socket_truth[0].network_namespace_inode
         if (
             verified_namespace_inode is not None
             and workload_netns != verified_namespace_inode
@@ -688,6 +753,11 @@ def execute_network_bind_qualification_v03_cell(
                     NetworkQualificationProfile.CONCURRENT_SOCKETS,
                     NetworkQualificationProfile.RAPID_SOCKET_CHURN,
                     NetworkQualificationProfile.FD_REUSE,
+                }
+                else "ambit.network-fault-qualification-provenance/v0.3"
+                if configuration.profile in {
+                    NetworkQualificationProfile.LOSS_SENTINEL,
+                    NetworkQualificationProfile.INTERRUPTED_INFLIGHT,
                 }
                 else "ambit.network-shutdown-qualification-provenance/v0.3"
                 if configuration.profile is NetworkQualificationProfile.SHUTDOWN_IPV4_TCP

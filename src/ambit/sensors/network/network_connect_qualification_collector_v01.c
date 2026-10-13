@@ -691,6 +691,16 @@ int main(int argc, char **argv)
     }
     close(ready_fd);
     ready_fd = -1;
+#if defined(AMBIT_COLLECTOR_INITIAL_DRAIN_DELAY_NS)
+    {
+        struct timespec delay = {
+            .tv_sec = AMBIT_COLLECTOR_INITIAL_DRAIN_DELAY_NS / 1000000000L,
+            .tv_nsec = AMBIT_COLLECTOR_INITIAL_DRAIN_DELAY_NS % 1000000000L,
+        };
+        while (!stopping && nanosleep(&delay, &delay) != 0 && errno == EINTR) {
+        }
+    }
+#endif
     while (!stopping) {
         int consumed = ring_buffer__poll(ring, 100);
 

@@ -24,6 +24,10 @@
 #define OP_RECEIVE_V03 6U
 #define OP_SHUTDOWN_V03 7U
 
+#ifndef AMBIT_NETOP3_RING_BYTES
+#define AMBIT_NETOP3_RING_BYTES 262144U
+#endif
+
 struct endpoint_v03 {
     ambit_netop3_u16 family;
     ambit_netop3_u16 kind;
@@ -131,7 +135,7 @@ struct {
 
 struct {
     __uint(type, BPF_MAP_TYPE_RINGBUF);
-    __uint(max_entries, 262144);
+    __uint(max_entries, AMBIT_NETOP3_RING_BYTES);
 } ambit_netop3_lifecycle_events SEC(".maps");
 
 static __always_inline struct ambit_network_socket_operation_counters_v03 *counts(void)

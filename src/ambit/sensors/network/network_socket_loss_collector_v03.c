@@ -1,0 +1,3 @@
+#define AMBIT_NETWORK_SOCKET_CONNECT_STRESS_COLLECTOR_V03 1
+#define AMBIT_COLLECTOR_INITIAL_DRAIN_DELAY_NS 1000000000L
+#include "network_connect_qualification_collector_v01.c"

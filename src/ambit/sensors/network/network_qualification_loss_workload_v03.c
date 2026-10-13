@@ -1,0 +1,3 @@
+#define AMBIT_STRESS_MAX_ATTEMPTS 16384U
+#define AMBIT_STRESS_JSON_BYTES 16777216U
+#include "network_qualification_connect_stress_workload_v03.c"

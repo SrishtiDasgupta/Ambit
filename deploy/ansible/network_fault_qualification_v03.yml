@@ -1,0 +1,188 @@
+---
+- name: Execute deterministic AMBIT network fault v0.3 qualification
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+
+  vars:
+    ambit_netfault_v03_partial: "{{ ambit_netfault_v03_evidence_root }}.partial"
+    ambit_netfault_v03_cells:
+      - profile: loss-sentinel
+        collector: "{{ ambit_netfault_v03_loss_collector }}"
+        collector_sha256: "{{ ambit_netfault_v03_loss_collector_sha256 }}"
+        bpf_object: "{{ ambit_netfault_v03_loss_bpf_object }}"
+        bpf_object_sha256: "{{ ambit_netfault_v03_loss_bpf_object_sha256 }}"
+        workload: "{{ ambit_netfault_v03_loss_workload }}"
+        workload_sha256: "{{ ambit_netfault_v03_loss_workload_sha256 }}"
+      - profile: interrupted-inflight
+        collector: "{{ ambit_netfault_v03_interruption_collector }}"
+        collector_sha256: "{{ ambit_netfault_v03_interruption_collector_sha256 }}"
+        bpf_object: "{{ ambit_netfault_v03_interruption_bpf_object }}"
+        bpf_object_sha256: "{{ ambit_netfault_v03_interruption_bpf_object_sha256 }}"
+        workload: "{{ ambit_netfault_v03_interruption_workload }}"
+        workload_sha256: "{{ ambit_netfault_v03_interruption_workload_sha256 }}"
+
+  tasks:
+    - name: Validate the complete network fault qualification boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_netfault_v03_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_netfault_v03_repository_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_netfault_v03_evidence_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_netfault_v03_cgroup_probe is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_netfault_v03_cgroup_probe_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_netfault_v03_evidence_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+        fail_msg: Refusing an ambiguous network fault qualification request
+
+    - name: Validate every network fault cell input declaration
+      ansible.builtin.assert:
+        that:
+          - item.collector is match('^/[A-Za-z0-9_./:-]+$')
+          - item.collector_sha256 is match('^[0-9a-f]{64}$')
+          - item.bpf_object is match('^/[A-Za-z0-9_./:-]+$')
+          - item.bpf_object_sha256 is match('^[0-9a-f]{64}$')
+          - item.workload is match('^/[A-Za-z0-9_./:-]+$')
+          - item.workload_sha256 is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_netfault_v03_cells }}"
+      loop_control:
+        label: "{{ item.profile }}"
+
+    - name: Refuse to replace prior network fault evidence
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_netfault_v03_evidence_root }}"
+        - "{{ ambit_netfault_v03_partial }}"
+      register: ambit_netfault_v03_existing
+
+    - name: Require new final and partial paths
+      ansible.builtin.assert:
+        that: ["not item.stat.exists"]
+      loop: "{{ ambit_netfault_v03_existing.results }}"
+
+    - name: Verify the frozen common network fault input
+      ansible.builtin.stat:
+        path: "{{ ambit_netfault_v03_cgroup_probe }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_netfault_v03_probe
+
+    - name: Require the exact regular cgroup probe
+      ansible.builtin.assert:
+        that:
+          - ambit_netfault_v03_probe.stat.exists
+          - ambit_netfault_v03_probe.stat.isreg
+          - not ambit_netfault_v03_probe.stat.islnk
+          - ambit_netfault_v03_probe.stat.checksum == ambit_netfault_v03_cgroup_probe_sha256
+        fail_msg: The network fault cgroup probe digest does not match
+
+    - name: Verify every frozen network fault cell input
+      ansible.builtin.stat:
+        path: "{{ item.0[item.1] }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_netfault_v03_cells | product(['collector', 'bpf_object', 'workload']) | list }}"
+      register: ambit_netfault_v03_inputs
+      loop_control:
+        label: "{{ item.0.profile }}:{{ item.1 }}"
+
+    - name: Require exact regular network fault cell inputs
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.0[item.item.1 + '_sha256']
+        fail_msg: "A network fault input digest does not match: {{ item.stat.path | default('missing') }}"
+      loop: "{{ ambit_netfault_v03_inputs.results }}"
+      loop_control:
+        label: "{{ item.item.0.profile }}:{{ item.item.1 }}"
+
+    - name: Create protected network fault partial root
+      ansible.builtin.file:
+        path: "{{ ambit_netfault_v03_partial }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+
+    - name: Execute and independently validate every network fault cell
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -m
+          - src.ambit.network_fault_qualification_linux_v03_cli
+          - "{{ item.profile }}"
+          - "{{ ambit_netfault_v03_partial }}/{{ item.profile }}-r1"
+          - --collector
+          - "{{ item.collector }}"
+          - --bpf-object
+          - "{{ item.bpf_object }}"
+          - --workload
+          - "{{ item.workload }}"
+          - --cgroup-probe
+          - "{{ ambit_netfault_v03_cgroup_probe }}"
+          - --cgroup-parent
+          - /sys/fs/cgroup
+          - --cluster-name
+          - white-lion
+        chdir: "{{ ambit_netfault_v03_repository_root }}"
+      loop: "{{ ambit_netfault_v03_cells }}"
+      loop_control:
+        label: "{{ item.profile }}"
+      register: ambit_netfault_v03_execution
+      changed_when: true
+
+    - name: Record the frozen network fault campaign boundary
+      ansible.builtin.copy:
+        dest: "{{ ambit_netfault_v03_partial }}/campaign-provenance.txt"
+        owner: root
+        group: root
+        mode: '0600'
+        force: false
+        content: |
+          schema=ambit.network-fault-qualification-campaign/v0.3
+          run_id={{ ambit_netfault_v03_run_id }}
+          node={{ inventory_hostname }}
+          profiles=loss-sentinel,interrupted-inflight
+          loss_collector_sha256={{ ambit_netfault_v03_loss_collector_sha256 }}
+          loss_bpf_object_sha256={{ ambit_netfault_v03_loss_bpf_object_sha256 }}
+          loss_workload_sha256={{ ambit_netfault_v03_loss_workload_sha256 }}
+          interruption_collector_sha256={{ ambit_netfault_v03_interruption_collector_sha256 }}
+          interruption_bpf_object_sha256={{ ambit_netfault_v03_interruption_bpf_object_sha256 }}
+          interruption_workload_sha256={{ ambit_netfault_v03_interruption_workload_sha256 }}
+          cgroup_probe_sha256={{ ambit_netfault_v03_cgroup_probe_sha256 }}
+
+    - name: Seal the recursive network fault campaign manifest
+      ansible.builtin.shell:
+        cmd: |
+          set -eu
+          cd {{ ambit_netfault_v03_partial | quote }}
+          find . -type f ! -name SHA256SUMS.root ! -name SHA256SUMS.root.partial -print0 \
+            | sort -z | xargs -0 sha256sum > SHA256SUMS.root.partial
+          chmod 0400 SHA256SUMS.root.partial
+          mv SHA256SUMS.root.partial SHA256SUMS.root
+          sha256sum -c SHA256SUMS.root
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Freeze and transfer network fault evidence ownership
+      ansible.builtin.file:
+        path: "{{ ambit_netfault_v03_partial }}"
+        state: directory
+        owner: "{{ ambit_netfault_v03_evidence_owner }}"
+        recurse: true
+        mode: u=rX,g=,o=
+
+    - name: Atomically publish sealed network fault evidence
+      ansible.builtin.command:
+        argv: [/usr/bin/mv, "{{ ambit_netfault_v03_partial }}", "{{ ambit_netfault_v03_evidence_root }}"]
+      changed_when: true
+
+    - name: Report sealed network fault evidence
+      ansible.builtin.debug:
+        msg: "cells={{ ambit_netfault_v03_execution.results | length }} evidence={{ ambit_netfault_v03_evidence_root }}"

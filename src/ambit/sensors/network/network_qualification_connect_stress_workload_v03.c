@@ -18,8 +18,12 @@
 #define SO_COOKIE 57
 #endif
 
+#ifndef AMBIT_STRESS_MAX_ATTEMPTS
 #define AMBIT_STRESS_MAX_ATTEMPTS 128U
+#endif
+#ifndef AMBIT_STRESS_JSON_BYTES
 #define AMBIT_STRESS_JSON_BYTES 131072U
+#endif
 
 struct observation {
     uint64_t cookie;
@@ -127,6 +131,9 @@ static int profile_attempts(const char *profile, size_t *attempts, int *keep_ope
     if (strcmp(profile, "fd-reuse") == 0) {
         *attempts = 64U; *keep_open = 0; return 0;
     }
+    if (strcmp(profile, "loss-sentinel") == 0) {
+        *attempts = 16384U; *keep_open = 0; return 0;
+    }
     if (strcmp(profile, "descendant-scope") == 0
         || strcmp(profile, "outside-scope") == 0
         || strcmp(profile, "apptainer-network-namespace") == 0) {
@@ -144,28 +151,36 @@ int main(int argc, char **argv)
 {
     struct sockaddr_in server = {0};
     struct stat namespace = {0};
-    struct observation observed[AMBIT_STRESS_MAX_ATTEMPTS] = {{0}};
-    int clients[AMBIT_STRESS_MAX_ATTEMPTS];
-    int accepted[AMBIT_STRESS_MAX_ATTEMPTS];
+    struct observation *observed = NULL;
+    int *clients = NULL;
+    int *accepted = NULL;
     char *payload = NULL, *end = NULL, ready[64];
     unsigned long port;
     uint64_t cgroup_id, started_ns, finished_ns;
     size_t attempts = 0U, index, used = 0U;
-    int isolated = 0, keep_open = 0, ready_fd = -1, release_fd = -1;
+    int arrays_initialized = 0, isolated = 0, keep_open = 0;
+    int ready_fd = -1, release_fd = -1;
     int output = -1, listener = -1, status = 1;
     long identity_pid = (long)getpid(), identity_tgid = (long)getpid();
 
-    for (index = 0U; index < AMBIT_STRESS_MAX_ATTEMPTS; ++index) {
-        clients[index] = -1; accepted[index] = -1;
-    }
     if (argc == 2 && strcmp(argv[1], "--help") == 0) { usage(stdout); return 0; }
     errno = 0; port = argc > 3 ? strtoul(argv[3], &end, 10) : 0UL;
     if (argc != 7 || profile_attempts(argv[1], &attempts, &keep_open) != 0
+        || attempts > AMBIT_STRESS_MAX_ATTEMPTS
         || parse_u64(argv[2], &cgroup_id) != 0 || errno != 0
         || end == argv[3] || *end != '\0' || port < 1UL || port > 65535UL
         || parse_fd(argv[4], &ready_fd) != 0 || ready_fd <= STDERR_FILENO
         || parse_fd(argv[5], &release_fd) != 0 || release_fd <= STDERR_FILENO
         || ready_fd == release_fd || argv[6][0] != '/') { usage(stderr); return 64; }
+
+    observed = calloc(AMBIT_STRESS_MAX_ATTEMPTS, sizeof(*observed));
+    clients = malloc(AMBIT_STRESS_MAX_ATTEMPTS * sizeof(*clients));
+    accepted = malloc(AMBIT_STRESS_MAX_ATTEMPTS * sizeof(*accepted));
+    if (observed == NULL || clients == NULL || accepted == NULL) goto cleanup;
+    for (index = 0U; index < AMBIT_STRESS_MAX_ATTEMPTS; ++index) {
+        clients[index] = -1; accepted[index] = -1;
+    }
+    arrays_initialized = 1;
 
     isolated = strcmp(argv[1], "apptainer-network-namespace") == 0;
     if (isolated
@@ -236,13 +251,16 @@ int main(int argc, char **argv)
     status = 0;
 cleanup:
     for (index = 0U; index < AMBIT_STRESS_MAX_ATTEMPTS; ++index) {
-        if (accepted[index] >= 0) (void)close(accepted[index]);
-        if (clients[index] >= 0) (void)close(clients[index]);
+        if (arrays_initialized && accepted[index] >= 0) (void)close(accepted[index]);
+        if (arrays_initialized && clients[index] >= 0) (void)close(clients[index]);
     }
     if (listener >= 0) (void)close(listener);
     if (ready_fd >= 0) (void)close(ready_fd);
     if (release_fd >= 0) (void)close(release_fd);
     if (output >= 0 && close(output) != 0) status = 1;
     free(payload);
+    free(accepted);
+    free(clients);
+    free(observed);
     return status;
 }

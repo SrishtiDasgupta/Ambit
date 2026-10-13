@@ -1107,6 +1107,25 @@ This promotes only the frozen single Apptainer namespace cell; arbitrary contain
 topologies, loss/interruption, DNS, normalization, integration, and channel-level
 qualification remain open.
 
+### 2026-10-13: network loss/interruption v0.3 implemented locally
+
+The two frozen fault sentinels now have distinct eBPF objects, collectors, static
+workloads, a shared root-only executor, a reproducible build, and a digest-gated
+single-node launcher. The loss sentinel performs 16,384 completed loopback connects
+against a fixed 4 KiB ring while delaying initial draining for one second; it passes
+only when kernel entry accounting remains complete, ring reservation failures are
+nonzero, and terminal health is explicitly `failed`. The interruption sentinel
+releases one connect to `192.0.2.1:9`, directly observes x86-64 syscall 42 in
+`/proc/PID/syscall`, seals that snapshot, stops collection before exit, and passes
+only with a pending operation, failed terminal health, and no completed workload
+truth.
+
+The launcher independently hashes each sentinel's collector, object, and workload,
+plus the common cgroup probe, seals each cell, then creates a recursive campaign
+manifest before atomic publication. Portable semantic, source-boundary, and launcher
+tests pass. This checkpoint is local implementation only; White Lion execution and
+preservation are the next gate, so the network channel remains unavailable.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

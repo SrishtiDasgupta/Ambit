@@ -665,6 +665,41 @@ distinct. The recursive campaign-manifest digest is
 and locally verified preservation-manifest digest is
 `7a76fa3a32cee2e166834eae9ec56d45fe344bc8820298956de0287b12ff9b61`.
 
+## Network loss/interruption v0.3 qualification subset
+
+`network_fault_qualification_v03.yml` runs the two explicit negative-quality cells
+on exactly one compute node. Build their distinct collectors, eBPF objects, workloads,
+common cgroup probe, and provenance with `prepare_network_fault_v03.sh`. Supply all
+artifact paths and SHA-256 digests through these variables:
+
+```yaml
+ambit_netfault_v03_run_id: network-fault-qualification-v03-YYYYMMDD-NNN
+ambit_netfault_v03_repository_root: /absolute/path/to/Ambit
+ambit_netfault_v03_evidence_root: /absolute/new/private/evidence/directory
+ambit_netfault_v03_evidence_owner: user_srishti
+ambit_netfault_v03_cgroup_probe: /absolute/path/to/ambit-network-cgroup-id-v01
+ambit_netfault_v03_cgroup_probe_sha256: 64_lowercase_hex
+ambit_netfault_v03_loss_collector: /absolute/path/to/ambit-network-loss-collector-v03
+ambit_netfault_v03_loss_collector_sha256: 64_lowercase_hex
+ambit_netfault_v03_loss_bpf_object: /absolute/path/to/network_socket_loss_v03.bpf.o
+ambit_netfault_v03_loss_bpf_object_sha256: 64_lowercase_hex
+ambit_netfault_v03_loss_workload: /absolute/path/to/network-qualification-loss-workload-v03
+ambit_netfault_v03_loss_workload_sha256: 64_lowercase_hex
+ambit_netfault_v03_interruption_collector: /absolute/path/to/ambit-network-interruption-collector-v03
+ambit_netfault_v03_interruption_collector_sha256: 64_lowercase_hex
+ambit_netfault_v03_interruption_bpf_object: /absolute/path/to/network_socket_interruption_v03.bpf.o
+ambit_netfault_v03_interruption_bpf_object_sha256: 64_lowercase_hex
+ambit_netfault_v03_interruption_workload: /absolute/path/to/network-qualification-interruption-workload-v03
+ambit_netfault_v03_interruption_workload_sha256: 64_lowercase_hex
+```
+
+The loss cell is expected to produce failed terminal health with nonzero ring loss;
+the interruption cell is expected to produce failed terminal health with a pending
+connect. The playbook passes only when the independent validator recognizes those
+exact failures. It then seals each cell, recursively hashes the campaign, freezes
+ownership, and publishes atomically. This path is locally implemented and is not
+platform-qualified until a White Lion campaign and preservation copy verify.
+
 The next qualification input is generated from code rather than handwritten YAML:
 
 ```bash

@@ -337,8 +337,13 @@ Implemented in this increment:
 - a separate connect-only v0.3 stress producer and strict collector with static
   profiles for 64 simultaneously open sockets, 128 rapid socket lifetimes, and 64
   connections that must reuse descriptor numbers without reusing socket cookies.
-  Its build and manifest-last single-node launcher are implemented locally and await
-  White Lion evidence;
+  Its build and manifest-last single-node launcher are qualified on White Lion;
+- separate v0.3 loss and interruption objects, collectors, static workloads, a
+  root-only executor, reproducible build, and manifest-last launcher. The loss cell
+  fixes a 4 KiB ring, one-second initial drain delay, and 16,384 completed connects;
+  the interruption cell proves the workload is blocked in x86-64 `connect(2)` from
+  `/proc/PID/syscall` before stopping the collector. These two cells are locally
+  implemented and still require White Lion qualification;
 - exact independent sensor-to-truth comparison plus explicit profile validation for
   operation sets, endpoint protocols/address types, outcomes, cgroup identity,
   descriptor/socket-cookie behavior, transfer counts, truncation, DNS answer shape,
@@ -353,8 +358,7 @@ Not yet implemented or qualified:
 - production producer support beyond the qualified connect, bind,
   bind/listen/accept, datagram-transfer, narrow shutdown, and connect-stress
   subsets;
-- White Lion qualification of the remaining scope, namespace, loss, interruption,
-  and DNS executors;
+- White Lion qualification of the loss, interruption, and DNS executors;
 - execution of the complete frozen campaign, including negative, scope, concurrency,
   loss, interruption, namespace, and DNS cells;
 - normalization, process binding, graph projection, and bundle admission; and
@@ -667,6 +671,40 @@ the remotely and locally verified preservation-manifest digest is
 `7a76fa3a32cee2e166834eae9ec56d45fe344bc8820298956de0287b12ff9b61`.
 This qualifies only the frozen single namespace cell, not arbitrary container
 topologies or the complete network channel.
+
+The fault tranche makes expected evidence failure an explicit passing test:
+
+```text
+loss-sentinel
+16,384 connect entry/exit pairs
+              |
+              v
+     fixed 4 KiB ring + 1 s delayed drain
+              |
+              v
+reservation_failures > 0 ---> terminal FAILED ---> qualification PASS
+
+interrupted-inflight
+released connect ---> /proc/PID/syscall == 42
+              |
+              v
+       stop collector before syscall exit
+              |
+              v
+entries=1, exits=0, pending=1 ---> terminal FAILED ---> qualification PASS
+```
+
+Neither sentinel is a clean-stream test. Loss passes only if workload truth records
+all 16,384 completed operations, the kernel entry counter agrees with that attempt
+count, at least one ring reservation fails, and terminal health is `failed`.
+Interruption passes only if the executor directly observes the workload in the
+frozen x86-64 connect syscall, the finalized stream reports at least one pending
+socket operation, no workload-completion truth exists, and terminal health is
+`failed`. A clean terminal record, an unobserved loss, a completed interrupted
+workload, or a different syscall fails closed. Per-cell files and the two distinct
+collector/object/workload identities are sealed before recursive campaign
+publication. This is implemented locally; no White Lion qualification claim is made
+until the real-platform campaign and preservation checks pass.
 
 The current evidence flow is intentionally two-sided:
 
