@@ -9,6 +9,21 @@ It distinguishes code existence, platform qualification, integration, and experi
 readiness. Detailed historical evidence remains in the sensor and pilot documents;
 this page records the current conclusion.
 
+## Active execution boundary
+
+Effective 2026-10-13, new pilot feature development is frozen. Pilot changes are
+allowed only for correctness, evidence preservation, or migration into a generic
+production interface. The active critical path is the production network channel,
+followed by common-channel adapters for the already qualified filesystem,
+process-lifecycle, Slurm, and Apptainer paths; credential-context and
+device/accelerator applicability; the seven-channel runtime; generic packaging and
+recovery; and finally state/contract evaluation. This boundary is normative and is
+also recorded in the canonical research plan.
+
+Schedule pressure may reduce secondary replication or the declared experiment scope.
+It must not relax identity, loss accounting, immutable evidence, platform
+qualification, or fail-closed acceptance.
+
 ## 1. Meaning of production-ready
 
 In this project, *production-ready* means ready to collect defensible research data
@@ -87,7 +102,7 @@ the preserved eight-cell network-connect qualification:
 | Common sensor bundle v0.1 | Implemented contract | G1–G3 | Seven fixed channels and terminal outcome semantics | Concrete channel adapters and end-to-end lifecycle |
 | Filesystem raw schema and storage | Implemented | G1–G3 | Fourteen representable operation kinds | Do not confuse representability with observed coverage |
 | Filesystem `openat` collector and graph chain | Platform-qualified and RC1-integrated | G1–G9 plus three-repeat pilot-spine acceptance | White Lion frozen build and 29-cell matrix; the three RC1 runs sealed 1,315, 1,328, and 1,321 loss-free events with an unchanged structural classification | Remaining recovery cells, generic-package integration, and overhead characterization where claimed |
-| Network/service sensor | Connect, bind, listen/accept, datagram-transfer, narrow IPv4/TCP shutdown, connect-stress, frozen cgroup-scope, one Apptainer-namespace subset, two fault sentinels, and three controlled DNS profiles platform-qualified; channel not qualified | G1–G4 plus narrow G5–G7 operation and DNS evidence | Raw v0.2 IPv4/IPv6/Unix connect semantics and generic 352-byte v0.3 operation semantics with explicit loss accounting; all 28 isolated hook candidates load/attach on White Lion. Run `network-connect-qualification-v02-20261012-005` qualified eight connect cells, including exact unreachable and controlled denial. Run `network-bind-qualification-v03-20261013-002` qualified three bind cells with recursive manifest digest `bb2a3c7e15ae88c338374dac3a69377d996d94f7dd38700d572b244927a65f88`. Run `network-listen-accept-qualification-v03-20261013-003` qualified three bind/listen/accept cells with recursive manifest digest `8797a658ade483a0e0920fb155c89e577bbeacc70f895b275b7feffde2d8c047`. Run `network-transfer-qualification-v03-20261013-001` qualified five IPv4/IPv6/Unix datagram bind/send/receive cells with recursive manifest digest `08e0770ea19d4a09950c979868145e232c89c24dd40c60d961b760282c155498`. Run `network-shutdown-qualification-v03-20261013-001` qualified one IPv4/TCP connect/shutdown cell with two identity-matched events, clean terminal accounting, recursive manifest digest `ce9f3db42da0872d8b7493a512087e52bb3b2df79ec988dba98dbaa0a0e8132c`, and remotely/locally verified preservation digest `bac4f1b3723ca94250d54a95c0d5b5f645f8d425e9af7e8918f8fd0f7398e3eb`. Run `network-connect-stress-qualification-v03-20261013-001` qualified 64 concurrent, 128 churn, and 64 descriptor-reuse connect lifetimes with unique socket cookies, clean terminal accounting, recursive manifest digest `0243ad3b01199f4c8593ecbc680540caa8f6d46ecb27e0beae56cbde32d33eef`, and remotely/locally verified preservation digest `1c48ef3fc492fb5e7c9dc5c420836c3e057b9ed6673ace2735988282347699a9`. Run `network-scope-qualification-v03-20261013-001` qualified strict-child inclusion and outside-sibling exclusion with clean terminal accounting, recursive manifest digest `5d6ed458dab89ffc7e8695b0b32497ccd9594036644042e7cf038b86a325b0ae`, and remotely/locally verified preservation digest `62cc48d6cb5c87dfa4d03805b373d1c0303628d0aa3577934ff6b36589f0b20f`. Run `network-namespace-qualification-v03-20261013-002` qualified one isolated Apptainer loopback-connect cell with sealed contained-subject binding, recursive campaign digest `843619fcd12979fd91baeb1561532b0dacc8d4052674fbd364d6f6dc9c1d730c`, and remotely/locally verified preservation digest `7a76fa3a32cee2e166834eae9ec56d45fe344bc8820298956de0287b12ff9b61`. Run `network-fault-qualification-v03-20261013-001` qualified loss and interruption with recursive campaign digest `1140ffccaee5f2d62ec33414f32b23448e26d3a89c2b29bd4bae52eb960f8eda` and preservation digest `49ad76855e779d94dab8076326cefcc5a352d198eda43f7c012387463c2a5c5c`. DNS run `network-dns-calibration-20261013-004` qualified exact-cgroup controlled IPv4/UDP A-answer, no-answer, and NXDOMAIN with one event each, recursive manifest digest `2fbf93a24046edcfecc1d211354397a2379c6e0ad6dd1c3b00e2a112e138ed95`, and remotely/locally verified preservation digest `e5d3ac2f4001a11c2412456b5405fbfbe814d8087919ea54c57d5904913c4b02`. The 92-cell minimum matrix remains frozen. | Add remaining namespace and DNS topologies; normalize and integrate. Do not generalize the three controlled DNS cells. |
+| Network/service sensor | Production runtime candidate implemented; native operation subsets qualified; combined channel not qualified | G1–G3 for channel runtime/finalization/clean-cell verifier, narrow G4–G7 operation and DNS evidence | Three role-specific native producers—socket lifecycle/transfer, socket connect/shutdown, and DNS—are coordinated behind all-ready and two-phase bounded-stop gates, then merged deterministically into one canonical stream and common channel outcome. A combined clean-cell executor compares five expected canonical events against independently recorded socket, cgroup, namespace, cookie, endpoint, byte-count, and DNS truth. Target cgroup and DNS subject identity are independently verified; source-bound atomic packages retain native diagnostics, verify exact digests and sizes, aggregate loss, and preserve component, runtime, or qualification failure. A strict combined native build script binds all C/eBPF and Python runtime and verifier sources. Existing White Lion operation, scope, namespace, stress, fault, and controlled-DNS campaigns remain the admitted native evidence boundary. | Execute the combined build and clean-cell qualification on White Lion; add and run readiness failure, timeout, interruption, and producer failure cells; then qualify normalization, binding, graph, and bundle admission. Exact-cgroup/single-DNS-subject scope remains explicit. |
 | Credential-context channel | Represented | G1 at bundle level | Context and exposure labels only; never a duplicate operation source | Privacy model, snapshot producer, calibration, carrier join |
 | Device/accelerator sensor | Planned | None | None | White Lion 2/GPU capability probe and implementation |
 | Workflow-state reconstruction | Planned | Golden concepts only | None | Versioned state machine and evidence joins |
@@ -95,6 +110,24 @@ the preserved eight-cell network-connect qualification:
 | R/G/A/E/U measurements | Planned | Research definition only | None | Qualified bundle, graph, state, and contract inputs |
 | Scientific CPU/GPU tasks | Planned | None | Current CSV task is an instrumentation pilot only | Application selection, task oracle, fault and contract |
 | Current agent treatment | Historical implementation only | None in AMBIT | None | Rebuild after deterministic experiment path is reproducible |
+
+The production channel finalizer, clean-cell executor and independent validator,
+canonical network operation schema, strict JSONL codec, clean-stream normalizer,
+conservative task/process binder, lossless network-resource graph projector,
+three-view pilot job graph v0.3 composer, and digest-bound atomic materializers are
+implemented locally with portable coverage.
+The binder accounts for every operation as exact task/process, process-only,
+unresolved, or ambiguous. The graph projector retains socket, endpoint, DNS-name,
+and resolved-address resources without discarding ambiguity. Every stage verifies
+its exact upstream packages before publication. The composer leaves the qualified
+filesystem-only v0.2 format unchanged and adds a new structural/filesystem/network
+v0.3 package with deduplicated confirmed process mappings and complete accounting.
+These components are not yet platform-qualified and therefore do not change the
+channel's `not qualified` disposition. The multi-producer runtime, Linux backend,
+controlled DNS/TCP workload, failure retention, exact native-capture manifest, and combined reproducible build
+are now locally implemented. The immediate next gate is strict compilation and
+combined clean-cell and failure-lifecycle qualification on White Lion, before derived-chain replay and
+bundle admission.
 
 The DNS host-sensor calibration candidate is locally implemented through its fixed
 binary ABI, cgroup ingress/egress join, native loss-accounting collector, strict

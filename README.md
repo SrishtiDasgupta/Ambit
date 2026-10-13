@@ -85,8 +85,11 @@ Implemented and tested:
   `openat` producer is platform-qualified and integrated into the v0.2 pilot
   lifecycle; narrow network connect, bind, listen/accept, datagram-transfer,
   shutdown, stress, cgroup-scope, Apptainer-namespace, loss, and interruption
-  subsets are platform-qualified but not yet integrated as a complete channel,
-  while
+  subsets are platform-qualified but not yet integrated as a complete channel;
+  strict source-bound canonical operation normalization, conservative
+  network-to-process binding, network graph projection, and lossless v0.3 pilot-job
+  composition are implemented locally but still require White Lion qualification
+  and bundle integration, while
   credential-context and accelerator producers remain planned;
 - a network-service v0.2 semantic/storage boundary with namespace and stable socket
   identity plus explicit entry/exit/pending accounting; all 28 isolated Linux/eBPF hook
@@ -113,7 +116,13 @@ Implemented and tested:
   canonical topology evidence now binds target/workload cgroups and
   host/workload network namespaces, so the executor must collect rather than infer
   descendant and isolated-namespace facts; this does not yet qualify a complete production
-  network producer or any unexecuted cell;
+  network producer or any unexecuted cell; a production-only channel finalizer now
+  verifies and combines the exact lifecycle/transfer, connect/shutdown, and DNS
+  native roles into one canonical stream, loss-preserving channel outcome, and
+  atomic source-bound package; an all-ready, two-phase-stop production runtime,
+  concrete Linux backend, failed-runtime evidence path, and strict combined native
+  build are also implemented locally, while White Lion build and combined lifecycle
+  qualification remain pending;
 - a filesystem-sensor v0.1 semantic boundary with byte-safe paths, explicit path
   resolution, namespace-scoped kernel object identity, 14 operation kinds, exact
   multi-object roles, attempt outcomes, content-transfer counts, complete loss

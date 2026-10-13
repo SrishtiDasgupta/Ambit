@@ -352,6 +352,21 @@ overlap study and cannot assume equivalent observability.
 
 ## Artifact placement and ownership
 
+The combined production network candidate uses
+`scripts/prepare_network_channel_production_v01.sh` and
+`deploy/ansible/network_channel_qualification_v01.yml`. This is a trusted host
+runtime independent of the pilot harness. Its current admitted topology is one
+exact cgroup and one independently verified DNS subject. Three role-specific
+collectors must all acknowledge readiness before workload release, and shutdown is
+requested from all producers before bounded waits begin. Clean evidence is accepted
+only after the controlled workload truth, canonical stream, channel outcome, source
+bindings, and recursive checksums agree. Runtime or qualification failure remains
+under a `.partial` evidence path and is never renamed into the accepted directory.
+
+White Lion execution is the next gate; local tests do not establish Linux, eBPF, or
+cluster readiness. The exact variables and acceptance semantics are documented in
+the [Ansible runbook](../../deploy/ansible/README.md).
+
 The final deployment must decide:
 
 - per-node local versus shared artifact staging;

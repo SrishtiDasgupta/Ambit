@@ -1,0 +1,210 @@
+---
+- name: Qualify the complete AMBIT production network channel
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+
+  vars:
+    ambit_network_channel_partial: "{{ ambit_network_channel_evidence_root }}.partial"
+
+  tasks:
+    - name: Validate the complete production network qualification boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_network_channel_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_network_channel_repository_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_channel_evidence_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_channel_python is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_channel_cgroup_probe is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_channel_lifecycle_collector is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_channel_lifecycle_bpf is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_channel_connect_collector is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_channel_connect_bpf is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_channel_dns_collector is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_channel_dns_bpf is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_channel_workload is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_channel_build_provenance is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_channel_runtime_source_manifest is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_channel_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_channel_cgroup_probe_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_channel_lifecycle_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_channel_lifecycle_bpf_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_channel_connect_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_channel_connect_bpf_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_channel_dns_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_channel_dns_bpf_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_channel_workload_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_channel_build_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_channel_runtime_source_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_channel_evidence_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+        fail_msg: Refusing an ambiguous production network qualification request
+
+    - name: Refuse to replace final or retained partial evidence
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_network_channel_evidence_root }}"
+        - "{{ ambit_network_channel_partial }}"
+      register: ambit_network_channel_existing
+
+    - name: Require unused evidence paths
+      ansible.builtin.assert:
+        that: ["not item.stat.exists"]
+      loop: "{{ ambit_network_channel_existing.results }}"
+
+    - name: Hash every frozen production input
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { path: "{{ ambit_network_channel_python }}", digest: "{{ ambit_network_channel_python_sha256 }}" }
+        - { path: "{{ ambit_network_channel_cgroup_probe }}", digest: "{{ ambit_network_channel_cgroup_probe_sha256 }}" }
+        - { path: "{{ ambit_network_channel_lifecycle_collector }}", digest: "{{ ambit_network_channel_lifecycle_collector_sha256 }}" }
+        - { path: "{{ ambit_network_channel_lifecycle_bpf }}", digest: "{{ ambit_network_channel_lifecycle_bpf_sha256 }}" }
+        - { path: "{{ ambit_network_channel_connect_collector }}", digest: "{{ ambit_network_channel_connect_collector_sha256 }}" }
+        - { path: "{{ ambit_network_channel_connect_bpf }}", digest: "{{ ambit_network_channel_connect_bpf_sha256 }}" }
+        - { path: "{{ ambit_network_channel_dns_collector }}", digest: "{{ ambit_network_channel_dns_collector_sha256 }}" }
+        - { path: "{{ ambit_network_channel_dns_bpf }}", digest: "{{ ambit_network_channel_dns_bpf_sha256 }}" }
+        - { path: "{{ ambit_network_channel_workload }}", digest: "{{ ambit_network_channel_workload_sha256 }}" }
+        - { path: "{{ ambit_network_channel_build_provenance }}", digest: "{{ ambit_network_channel_build_provenance_sha256 }}" }
+        - { path: "{{ ambit_network_channel_runtime_source_manifest }}", digest: "{{ ambit_network_channel_runtime_source_manifest_sha256 }}" }
+      register: ambit_network_channel_inputs
+
+    - name: Require exact regular production inputs
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.digest
+        fail_msg: >-
+          A production network input digest does not match:
+          path={{ item.item.path }} expected={{ item.item.digest }}
+          observed={{ item.stat.checksum | default('missing') }}
+      loop: "{{ ambit_network_channel_inputs.results }}"
+      loop_control:
+        label: "{{ item.item.path }}"
+
+    - name: Verify the complete runtime Python source boundary
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/sha256sum
+          - -c
+          - "{{ ambit_network_channel_runtime_source_manifest }}"
+        chdir: "{{ ambit_network_channel_repository_root }}"
+      changed_when: false
+
+    - name: Execute the combined production network clean cell
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_network_channel_python }}"
+          - -m
+          - src.ambit.network_channel_qualification_linux_cli
+          - "{{ ambit_network_channel_run_id }}"
+          - "{{ ambit_network_channel_evidence_root }}"
+          - --cluster-name
+          - white-lion
+          - --cgroup-parent
+          - /sys/fs/cgroup
+          - --cgroup-probe
+          - "{{ ambit_network_channel_cgroup_probe }}"
+          - --lifecycle-collector
+          - "{{ ambit_network_channel_lifecycle_collector }}"
+          - --lifecycle-bpf
+          - "{{ ambit_network_channel_lifecycle_bpf }}"
+          - --connect-collector
+          - "{{ ambit_network_channel_connect_collector }}"
+          - --connect-bpf
+          - "{{ ambit_network_channel_connect_bpf }}"
+          - --dns-collector
+          - "{{ ambit_network_channel_dns_collector }}"
+          - --dns-bpf
+          - "{{ ambit_network_channel_dns_bpf }}"
+          - --workload
+          - "{{ ambit_network_channel_workload }}"
+          - --runtime-identity
+          - "{{ ambit_network_channel_python }}"
+          - --build-provenance
+          - "{{ ambit_network_channel_build_provenance }}"
+          - --runtime-source-manifest
+          - "{{ ambit_network_channel_runtime_source_manifest }}"
+        chdir: "{{ ambit_network_channel_repository_root }}"
+      register: ambit_network_channel_execution
+      changed_when: true
+
+    - name: Read independently materialized qualification result
+      ansible.builtin.slurp:
+        src: "{{ ambit_network_channel_evidence_root }}/qualification-result.json"
+      register: ambit_network_channel_result_payload
+
+    - name: Read independently materialized channel outcome
+      ansible.builtin.slurp:
+        src: "{{ ambit_network_channel_evidence_root }}/channel-package/network-channel-outcome.json"
+      register: ambit_network_channel_outcome_payload
+
+    - name: Decode production network acceptance records
+      ansible.builtin.set_fact:
+        ambit_network_channel_result: >-
+          {{ ambit_network_channel_result_payload.content | b64decode | from_json }}
+        ambit_network_channel_outcome: >-
+          {{ ambit_network_channel_outcome_payload.content | b64decode | from_json }}
+
+    - name: Require a loss-free independently qualified channel
+      ansible.builtin.assert:
+        that:
+          - ambit_network_channel_result.schema_version == 'ambit.network-channel-qualification-result/v0.1'
+          - ambit_network_channel_result.disposition == 'pass'
+          - ambit_network_channel_result.failures | length == 0
+          - ambit_network_channel_result.observed_events == 5
+          - ambit_network_channel_outcome.schema_version == 'ambit.sensor-channel-outcome-document/v0.1'
+          - ambit_network_channel_outcome.outcome.channel == 'network-service'
+          - ambit_network_channel_outcome.outcome.disposition == 'collected'
+          - ambit_network_channel_outcome.outcome.observed_records == 5
+          - ambit_network_channel_outcome.outcome.lost_records == 0
+          - ambit_network_channel_outcome.outcome.reason_code == None
+        fail_msg: The combined production network channel did not pass clean acceptance
+
+    - name: Seal and verify the complete qualification package
+      ansible.builtin.shell:
+        cmd: |
+          set -eu
+          cd {{ ambit_network_channel_evidence_root | quote }}
+          find . -type f ! -name SHA256SUMS ! -name SHA256SUMS.partial -print0 \
+            | sort -z | xargs -0 sha256sum > SHA256SUMS.partial
+          chmod 0400 SHA256SUMS.partial
+          mv SHA256SUMS.partial SHA256SUMS
+          sha256sum -c SHA256SUMS
+          find . -type f -exec chmod 0400 {} +
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Independently replay the sealed native and semantic evidence
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_network_channel_python }}"
+          - -m
+          - src.ambit.network_channel_qualification_verifier_cli
+          - "{{ ambit_network_channel_evidence_root }}"
+        chdir: "{{ ambit_network_channel_repository_root }}"
+      register: ambit_network_channel_verification
+      changed_when: false
+
+    - name: Transfer sealed evidence ownership
+      ansible.builtin.file:
+        path: "{{ ambit_network_channel_evidence_root }}"
+        state: directory
+        owner: "{{ ambit_network_channel_evidence_owner }}"
+        recurse: true
+
+    - name: Report sealed production network evidence
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_network_channel_execution.stdout_lines }}"
+          - "{{ ambit_network_channel_verification.stdout_lines }}"
+          - "evidence={{ ambit_network_channel_evidence_root }}"
+          - "qualification=pass events=5 lost=0"

@@ -9,9 +9,11 @@ from src.ambit.schemas.sensor_bundle import (
     SensorBundleQualification,
 )
 from src.ambit.storage.json_sensor_bundle import (
+    decode_sensor_channel_outcome,
     decode_sensor_bundle_outcome,
     decode_sensor_bundle_plan,
     decode_sensor_bundle_qualification,
+    encode_sensor_channel_outcome,
     encode_sensor_bundle_outcome,
     encode_sensor_bundle_plan,
     encode_sensor_bundle_qualification,
@@ -136,3 +138,12 @@ def test_decoder_rejects_noncanonical_or_unknown_fields(
         decoder(payload[:-1] + b' ,"unknown":1}\n')
     with pytest.raises(ValueError, match="noncanonical"):
         decoder(payload.replace(b'":', b'": ', 1))
+
+
+def test_individual_channel_outcome_round_trips_canonically() -> None:
+    value = next(item for item in outcome().channels if item.channel.value == "network-service")
+    payload = encode_sensor_channel_outcome(value)
+
+    assert decode_sensor_channel_outcome(payload) == value
+    with pytest.raises(ValueError, match="noncanonical"):
+        decode_sensor_channel_outcome(payload.replace(b'":', b'": ', 1))

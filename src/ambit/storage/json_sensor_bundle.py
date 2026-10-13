@@ -28,6 +28,11 @@ class SensorBundleDecodeError(ValueError):
     """Raised when sensor-bundle JSON is invalid or noncanonical."""
 
 
+SENSOR_CHANNEL_OUTCOME_DOCUMENT_SCHEMA_V01 = (
+    "ambit.sensor-channel-outcome-document/v0.1"
+)
+
+
 def _canonical(value: object) -> bytes:
     return (
         json.dumps(
@@ -97,6 +102,71 @@ def sensor_bundle_plan_sha256(value: SensorBundlePlan) -> str:
     return hashlib.sha256(encode_sensor_bundle_plan(value)).hexdigest()
 
 
+def _channel_outcome_data(value: SensorChannelOutcome) -> dict[str, object]:
+    return {
+        "channel": value.channel.value,
+        "disposition": value.disposition.value,
+        "evidence_artifact_ids": list(value.evidence_artifact_ids),
+        "observed_records": value.observed_records,
+        "lost_records": value.lost_records,
+        "reason_code": value.reason_code,
+    }
+
+
+def _parse_channel_outcome(value: object) -> SensorChannelOutcome:
+    item = _exact(
+        value,
+        {
+            "channel",
+            "disposition",
+            "evidence_artifact_ids",
+            "observed_records",
+            "lost_records",
+            "reason_code",
+        },
+    )
+    if not isinstance(item["evidence_artifact_ids"], list):
+        raise ValueError("evidence artifact IDs")
+    return SensorChannelOutcome(
+        channel=SensorChannel(item["channel"]),
+        disposition=SensorTerminalDisposition(item["disposition"]),
+        evidence_artifact_ids=tuple(item["evidence_artifact_ids"]),
+        observed_records=item["observed_records"],
+        lost_records=item["lost_records"],
+        reason_code=item["reason_code"],
+    )
+
+
+def encode_sensor_channel_outcome(value: SensorChannelOutcome) -> bytes:
+    """Encode one independently materialized channel terminal outcome."""
+
+    if not isinstance(value, SensorChannelOutcome):
+        raise TypeError("value must be SensorChannelOutcome")
+    return _canonical(
+        {
+            "schema_version": SENSOR_CHANNEL_OUTCOME_DOCUMENT_SCHEMA_V01,
+            "outcome": _channel_outcome_data(value),
+        }
+    )
+
+
+def decode_sensor_channel_outcome(payload: bytes) -> SensorChannelOutcome:
+    """Decode one strict canonical channel terminal outcome document."""
+
+    try:
+        data = _exact(_decode(payload), {"schema_version", "outcome"})
+        if data["schema_version"] != SENSOR_CHANNEL_OUTCOME_DOCUMENT_SCHEMA_V01:
+            raise ValueError("schema")
+        result = _parse_channel_outcome(data["outcome"])
+    except (KeyError, TypeError, ValueError, SensorBundleValidationError) as exc:
+        if isinstance(exc, SensorBundleDecodeError):
+            raise
+        raise SensorBundleDecodeError("sensor channel outcome is invalid") from exc
+    if encode_sensor_channel_outcome(result) != payload:
+        raise SensorBundleDecodeError("sensor channel outcome is noncanonical")
+    return result
+
+
 def encode_sensor_bundle_outcome(value: SensorBundleOutcome) -> bytes:
     if not isinstance(value, SensorBundleOutcome):
         raise TypeError("value must be SensorBundleOutcome")
@@ -107,14 +177,7 @@ def encode_sensor_bundle_outcome(value: SensorBundleOutcome) -> bytes:
             "sensor_bundle_plan_sha256": value.sensor_bundle_plan_sha256,
             "finished_at_utc": _time(value.finished_at_utc),
             "channels": [
-                {
-                    "channel": item.channel.value,
-                    "disposition": item.disposition.value,
-                    "evidence_artifact_ids": list(item.evidence_artifact_ids),
-                    "observed_records": item.observed_records,
-                    "lost_records": item.lost_records,
-                    "reason_code": item.reason_code,
-                }
+                _channel_outcome_data(item)
                 for item in value.channels
             ],
         }
@@ -216,30 +279,7 @@ def decode_sensor_bundle_outcome(payload: bytes) -> SensorBundleOutcome:
         channels_raw = data["channels"]
         if not isinstance(channels_raw, list):
             raise ValueError("channels")
-        channels = tuple(
-            SensorChannelOutcome(
-                channel=SensorChannel(item["channel"]),
-                disposition=SensorTerminalDisposition(item["disposition"]),
-                evidence_artifact_ids=tuple(item["evidence_artifact_ids"]),
-                observed_records=item["observed_records"],
-                lost_records=item["lost_records"],
-                reason_code=item["reason_code"],
-            )
-            for raw in channels_raw
-            for item in [
-                _exact(
-                    raw,
-                    {
-                        "channel",
-                        "disposition",
-                        "evidence_artifact_ids",
-                        "observed_records",
-                        "lost_records",
-                        "reason_code",
-                    },
-                )
-            ]
-        )
+        channels = tuple(_parse_channel_outcome(raw) for raw in channels_raw)
         result = SensorBundleOutcome(
             run_id=data["run_id"],
             sensor_bundle_plan_sha256=data["sensor_bundle_plan_sha256"],

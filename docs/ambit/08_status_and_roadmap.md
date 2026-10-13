@@ -595,7 +595,7 @@ and remaining recovery cells still precede `ExperimentEpoch`. See
 | Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Runtime channel adapters and complete lifecycle remain |
 | Filesystem sensor and graph-v0.2 chain | RC1-integrated for the pilot spine | Collector/lifecycle, deterministic normalizer, conservative task/process binding, source-bound resource/assertion projection, structural composition, and repeat replay | Three RC1 runs: 1,315/1,328/1,321 loss-free events; identical structural classification | Complete remaining recovery and generic-package gates before experiments |
 | Pilot-spine RC1 repeat acceptance | Qualified | Exact preservation coverage, safe archive verification, digest-chain checks, frozen bindings, two replays per run, and invariant structural signature | Runs `rc1-001`–`003`, jobs 14146–14148; report SHA-256 `a4dfe29c…` | Scope is explicitly not experiment-eligible; build missing channels next |
-| Network/service sensor | Connect, bind, listen/accept, datagram-transfer, narrow IPv4/TCP shutdown, connect-stress, frozen cgroup-scope, Apptainer-namespace, fault-sentinel, and controlled DNS subsets platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; canonical 92-cell minimum plan; fail-closed truth/result/topology validation; generic v0.3 socket-operation ABI; fixed DNS query/response ABI and raw-to-result verifier | Existing socket campaigns passed; DNS run `network-dns-calibration-20261013-004` passed success, no-answer, and NXDOMAIN with one event each, evidence digest `2fbf93a24046edcfecc1d211354397a2379c6e0ad6dd1c3b00e2a112e138ed95`, and preservation digest `e5d3ac2f4001a11c2412456b5405fbfbe814d8087919ea54c57d5904913c4b02` | Complete remaining DNS and namespace coverage; normalize and integrate |
+| Network/service sensor | Connect, bind, listen/accept, datagram-transfer, narrow IPv4/TCP shutdown, connect-stress, frozen cgroup-scope, Apptainer-namespace, fault-sentinel, and controlled DNS subsets platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; local canonical operation v0.2 normalization, conservative process binding, lossless graph projection, and structural/filesystem/network pilot graph v0.3 composition; 28/28 White Lion capability candidates; canonical 92-cell minimum plan; fail-closed truth/result/topology validation; generic v0.3 socket-operation ABI; fixed DNS query/response ABI and raw-to-result verifier | Existing socket campaigns passed; DNS run `network-dns-calibration-20261013-004` passed success, no-answer, and NXDOMAIN with one event each, evidence digest `2fbf93a24046edcfecc1d211354397a2379c6e0ad6dd1c3b00e2a112e138ed95`, and preservation digest `e5d3ac2f4001a11c2412456b5405fbfbe814d8087919ea54c57d5904913c4b02`; derived chain and v0.3 composition have portable tests only | Qualify the derived chain and v0.3 composition; add bundle integration and remaining DNS/namespace coverage |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
 | Workflow-state reconstruction | Golden semantics only | No | No | After real vertical trace |
@@ -620,6 +620,10 @@ and remaining recovery cells still precede `ExperimentEpoch`. See
 | Network-service raw semantics, storage, and capability probe | [`network_sensor_records.py`](../../src/ambit/schemas/network_sensor_records.py), [`jsonl_network_sensor_records.py`](../../src/ambit/storage/jsonl_network_sensor_records.py), [`network_capability_probe.py`](../../src/ambit/network_capability_probe.py), [`network_capability_probe_v01.bpf.c`](../../src/ambit/sensors/network/network_capability_probe_v01.bpf.c), [`network_capability_probe_v01.c`](../../src/ambit/sensors/network/network_capability_probe_v01.c) | `test_network_sensor_records.py`, `test_jsonl_network_sensor_records.py`, `test_network_capability_probe_records.py`, `test_network_capability_probe_cli.py`, `test_network_sensor_capability_probe.py`, `test_network_capability_probe_ansible.py` |
 | Network successful IPv4/TCP connect calibration | [`network_connect_calibration.py`](../../src/ambit/network_connect_calibration.py), [`network_connect_calibration_v01.bpf.c`](../../src/ambit/sensors/network/network_connect_calibration_v01.bpf.c), [`network_connect_calibration_v01.c`](../../src/ambit/sensors/network/network_connect_calibration_v01.c), [`network_connect_workload_v01.c`](../../src/ambit/sensors/network/network_connect_workload_v01.c) | `test_network_connect_calibration_records.py`, `test_network_connect_calibration_cli.py`, `test_network_connect_calibration_sources.py`, `test_network_connect_calibration_ansible.py` |
 | Network qualification matrix, truth contract, and versioned connect collectors | [`network_sensor_qualification.py`](../../src/ambit/schemas/network_sensor_qualification.py), [`json_network_sensor_qualification.py`](../../src/ambit/storage/json_network_sensor_qualification.py), [`network_sensor_qualification_validator.py`](../../src/ambit/network_sensor_qualification_validator.py), [`connect_qualification_abi_v01.h`](../../src/ambit/sensors/network/connect_qualification_abi_v01.h), [`connect_qualification_abi_v02.h`](../../src/ambit/sensors/network/connect_qualification_abi_v02.h), [`network_connect_qualification_v01.bpf.c`](../../src/ambit/sensors/network/network_connect_qualification_v01.bpf.c), [`network_connect_qualification_v02.bpf.c`](../../src/ambit/sensors/network/network_connect_qualification_v02.bpf.c), [`network_connect_qualification_collector_v01.c`](../../src/ambit/sensors/network/network_connect_qualification_collector_v01.c), [`network_connect_qualification_capture.py`](../../src/ambit/network_connect_qualification_capture.py), [`network_connect_qualification_linux_v02.py`](../../src/ambit/network_connect_qualification_linux_v02.py) | `test_network_sensor_qualification.py`, `test_json_network_sensor_qualification.py`, `test_network_sensor_qualification_validator.py`, `test_network_connect_qualification_records.py`, `test_network_connect_qualification_v02_records.py`, `test_network_connect_qualification_sources.py`, `test_network_connect_qualification_v02_sources.py`, `test_network_connect_qualification_capture.py`, `test_network_connect_qualification_linux_v02.py`, `test_network_connect_qualification_v02_ansible.py` |
+| Network canonical operation normalization | [`network_operation_records.py`](../../src/ambit/schemas/network_operation_records.py), [`network_operation_normalizer.py`](../../src/ambit/network_operation_normalizer.py), [`jsonl_network_operations.py`](../../src/ambit/storage/jsonl_network_operations.py), [`network_operation_normalization_run.py`](../../src/ambit/network_operation_normalization_run.py) | `test_network_operation_normalizer.py`, `test_jsonl_network_operations.py`, `test_network_operation_normalization_run.py` |
+| Network/process binding | [`network_process_bindings.py`](../../src/ambit/schemas/network_process_bindings.py), [`network_process_binding.py`](../../src/ambit/network_process_binding.py), [`json_network_process_bindings.py`](../../src/ambit/storage/json_network_process_bindings.py), [`network_process_binding_run.py`](../../src/ambit/network_process_binding_run.py) | `test_network_process_binding.py`, `test_network_process_binding_run.py` |
+| Network operation graph projection | [`network_operation_graph.py`](../../src/ambit/schemas/network_operation_graph.py), [`network_operation_graph.py`](../../src/ambit/network_operation_graph.py), [`json_network_operation_graph.py`](../../src/ambit/storage/json_network_operation_graph.py), [`network_operation_graph_run.py`](../../src/ambit/network_operation_graph_run.py) | `test_network_operation_graph.py`, `test_network_operation_graph_run.py` |
+| Pilot job graph v0.3 composition | [`pilot_job_graph_v03.py`](../../src/ambit/pilot_job_graph_v03.py), [`json_pilot_job_graph_v03.py`](../../src/ambit/storage/json_pilot_job_graph_v03.py), [`pilot_job_graph_v03_run.py`](../../src/ambit/pilot_job_graph_v03_run.py) | `test_pilot_job_graph_v03.py`, `test_pilot_job_graph_v03_run.py` |
 | Network shutdown v0.3 qualification candidate | [`network_socket_shutdown_v03.bpf.c`](../../src/ambit/sensors/network/network_socket_shutdown_v03.bpf.c), [`network_socket_shutdown_collector_v03.c`](../../src/ambit/sensors/network/network_socket_shutdown_collector_v03.c), [`network_qualification_shutdown_workload_v03.c`](../../src/ambit/sensors/network/network_qualification_shutdown_workload_v03.c), [`network_shutdown_qualification_linux_v03_cli.py`](../../src/ambit/network_shutdown_qualification_linux_v03_cli.py), [`network_shutdown_qualification_v03.yml`](../../deploy/ansible/network_shutdown_qualification_v03.yml) | `test_network_shutdown_v03_sources.py`, shared v0.3 decoder/capture/validator tests |
 | Network connect stress v0.3 qualification candidate | [`network_socket_connect_stress_v03.bpf.c`](../../src/ambit/sensors/network/network_socket_connect_stress_v03.bpf.c), [`network_socket_connect_stress_collector_v03.c`](../../src/ambit/sensors/network/network_socket_connect_stress_collector_v03.c), [`network_qualification_connect_stress_workload_v03.c`](../../src/ambit/sensors/network/network_qualification_connect_stress_workload_v03.c), [`network_connect_stress_qualification_linux_v03_cli.py`](../../src/ambit/network_connect_stress_qualification_linux_v03_cli.py), [`network_connect_stress_qualification_v03.yml`](../../deploy/ansible/network_connect_stress_qualification_v03.yml) | `test_network_connect_stress_v03_sources.py`, shared v0.3 decoder/capture/validator tests |
 | Filesystem sensor semantics, capability probe, and production candidate | [`filesystem_sensor_records.py`](../../src/ambit/schemas/filesystem_sensor_records.py), [`jsonl_filesystem_sensor_records.py`](../../src/ambit/storage/jsonl_filesystem_sensor_records.py), [`filesystem_sensor_abi.py`](../../src/ambit/filesystem_sensor_abi.py), [`filesystem_sensor_capture.py`](../../src/ambit/filesystem_sensor_capture.py), [`filesystem_open_v01.bpf.c`](../../src/ambit/sensors/filesystem/filesystem_open_v01.bpf.c), [`filesystem_runtime_v01.c`](../../src/ambit/sensors/filesystem/filesystem_runtime_v01.c), [`filesystem_collector_v01.c`](../../src/ambit/sensors/filesystem/filesystem_collector_v01.c) | `test_filesystem_sensor_records.py`, `test_jsonl_filesystem_sensor_records.py`, `test_filesystem_sensor_abi.py`, `test_filesystem_sensor_capture.py`, `test_filesystem_sensor_bpf_source.py`, `test_filesystem_sensor_production_sources.py`, capability-probe tests |
@@ -1213,6 +1217,128 @@ digest `e5d3ac2f4001a11c2412456b5405fbfbe814d8087919ea54c57d5904913c4b02`.
 This promotes only controlled exact-cgroup IPv4/UDP IN/A success, no-answer, and
 NXDOMAIN. All broader DNS, namespace, normalization, integration, and channel claims
 remain open.
+
+### 2026-10-13: canonical network operation normalization implemented locally
+
+The raw v0.2 network stream now maps fail-closed into canonical operation v0.2
+records for bind, listen, connect, accept, send, receive, shutdown, and name
+resolution. The mapping preserves attempts and outcomes, socket cookies and
+descriptors, namespace-scoped endpoint identities, DNS answer order and truncation,
+raw evidence locators, and only a weak process join key. Its strict JSONL codec
+recomputes identities, and its digest-bound materializer atomically seals the
+operation stream, report, and manifest. Clean empty streams remain explicit;
+failed/lossy streams are rejected. This checkpoint has portable verification only
+and does not qualify or admit the network channel.
+
+### 2026-10-13: conservative network/process binding implemented locally
+
+Canonical network operations can now be joined to the v0.3 task/process projection
+without treating a PID, UID, name, namespace, socket, path, or timestamp proximity
+as identity. Every operation receives exactly one of four outcomes:
+`confirmed-task-and-process`, `confirmed-process-only`, `unresolved-process`, or
+`ambiguous-process`. The source-bound materializer verifies the normalization
+manifest, its semantic report, the process derivation manifest, the exact process
+stream digest, and every derived artifact before atomic publication. Clean empty
+operation streams produce an explicit empty binding set. This remains portable-only
+implementation evidence and does not qualify or admit the network channel.
+
+### 2026-10-13: lossless network graph projection implemented locally
+
+The network derived chain now projects every canonical operation into one graph
+assertion plus its referenced socket, namespace-scoped endpoint, DNS-name, and
+resolved-address vertices. Socket operations retain local/remote role, outcome,
+native result, and byte count. Resolution operations retain ordered answers,
+resolver result, and both truncation states. Exact, process-only, unresolved, and
+ambiguous initiator bindings remain explicit, including ambiguous candidate sets.
+The source-bound graph materializer verifies the operation and binding package
+digest chain and publishes a canonical projection, report, and manifest atomically.
+This checkpoint remains portable-only and does not qualify the network channel.
+
+### 2026-10-13: three-view pilot job graph v0.3 implemented locally
+
+The existing qualified filesystem-only job graph v0.2 remains unchanged. A new
+v0.3 composition boundary verifies and embeds the structural graph, filesystem
+projection, and network projection without rewriting any source assertion. It
+deduplicates only confirmed process endpoints shared across operation channels,
+requires every such endpoint to match a canonical structural process identity, and
+retains unresolved and ambiguous network initiators inside the network projection.
+Its source-bound materializer verifies all three manifests, reports, artifact
+digests, run identities, counts, and complete structural accounting before atomic
+publication of the graph, complete accounting report, and final manifest. This is
+portable implementation evidence only; White Lion replay and bundle admission are
+still required.
+
+### 2026-10-13: production critical path locked; pilot feature work frozen
+
+The project has explicitly ended pilot feature expansion. Existing pilot code and
+evidence remain available for qualification, regression, preservation, and migration,
+but the pilot harness is not the destination architecture. New pilot schemas,
+topologies, and orchestration features are prohibited unless they are narrowly
+required to correct evidence or migrate it into a generic production interface.
+
+The binding delivery order is now: production network channel; common-channel
+adapters for qualified filesystem, process-lifecycle, Slurm, and Apptainer paths;
+credential-context and resource-conditional accelerator applicability; seven-channel
+runtime; generic packaging and recovery; then state reconstruction and contract
+evaluation. Correctness and fail-closed qualification remain mandatory under
+schedule pressure. The canonical directive is recorded in the research plan and the
+production-readiness authority.
+
+### 2026-10-13: production network channel finalizer implemented locally
+
+The first production-only network boundary now accepts exactly three native capture
+roles: socket lifecycle/transfer, socket connect/shutdown, and DNS. It verifies a
+canonical digest-and-size source manifest, decodes each role with its qualified raw
+boundary, rejects role overlap and duplicate events, merges deterministically, and
+aggregates every terminal loss counter into one canonical network stream and one
+common `network-service` channel outcome. Failed components remain failed while all
+available evidence is retained. A source-bound CLI publishes the native inputs,
+canonical stream, outcome, report, and package manifest with an atomic rename.
+
+Portable adversarial tests cover deterministic publication, tampering, symlinks,
+failed-component retention, and the CLI. This passes G1–G3 for the finalizer only.
+The production multi-producer runtime, strict build/deployment path, bounded
+lifecycle, and combined White Lion campaign remain the immediate G4–G7 gate; no new
+pilot feature was introduced.
+
+### 2026-10-13: production network multi-producer runtime implemented locally
+
+The production network path now has an injected lifecycle coordinator and concrete
+Linux backend for its three admitted producer roles. Activation independently checks
+the target cgroup, binds a stable exact DNS subject, starts all collectors before
+waiting for each readiness acknowledgement, and exposes a session only after the
+complete set is ready. Shutdown requests all producers first, performs bounded
+wait/drain, accepts only documented evidence-bearing statuses, and publishes either
+the exact native-capture manifest or a separate immutable runtime-failure package.
+Native stderr and source/build identities remain in the evidence boundary.
+
+`prepare_network_channel_production_v01.sh` builds the two role-specific v0.3 socket
+collector/object pairs, the qualified DNS collector/object pair, and cgroup identity
+helper under strict warnings, with a runtime-source manifest and build provenance.
+Portable lifecycle, command-contract, finalizer, and build-contract tests pass. The
+script still requires execution on White Lion and the combined clean/failure/
+timeout/interruption lifecycle campaign before the channel can advance beyond a
+production candidate.
+
+### 2026-10-13: production network combined clean-cell gate implemented locally
+
+The production network path now includes a static controlled DNS/TCP workload, a
+Linux executor for the complete three-producer lifecycle, and an independent
+semantic validator. The gate requires one exact-cgroup subject and exactly five
+canonical truth-bound events: DNS send, DNS receive, connect, shutdown, and name
+resolution. It compares process, credentials, cgroup, network namespace, socket
+cookies, endpoints, byte counts, and the fixed DNS answer. Inputs are regular-file
+checked and source-bound; success is atomic and manifest-last; an execution failure
+retains a deterministic `.partial` directory with a separate failure record. The
+combined build now binds the executor and validator sources. This closes the local
+clean-cell implementation boundary only. White Lion build and lifecycle evidence
+remain required before the network channel is called platform-qualified.
+
+The same change adds a post-seal read-only verifier. It re-hashes every recursively
+bound file, rebuilds the canonical stream from native producer evidence, replays the
+workload-truth comparison, checks the common channel outcome, and verifies the
+qualification-to-native and qualification-to-channel manifest links. The White Lion
+launcher runs this verifier after creating the outer checksum manifest.
 
 ## Design invariants
 

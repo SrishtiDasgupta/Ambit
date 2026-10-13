@@ -482,11 +482,12 @@ Not yet implemented or qualified:
 - production producer support beyond the qualified connect, bind,
   bind/listen/accept, datagram-transfer, narrow shutdown, and connect-stress
   subsets;
-- White Lion qualification of the DNS executor;
-- controlled DNS query/response calibration on White Lion;
 - execution of the complete frozen campaign, including negative, scope, concurrency,
-  loss, interruption, namespace, and DNS cells;
-- normalization, process binding, graph projection, and bundle admission; and
+  namespace, and remaining DNS cells;
+- White Lion qualification of the locally implemented normalization, process-binding,
+  and graph-projection chain;
+- White Lion qualification of local job-graph v0.3 composition and bundle admission;
+  and
 - channel-level platform qualification.
 
 The focused calibration passed on `white-lion-node3` as sealed run
@@ -881,5 +882,238 @@ The validator checks those facts against the sensor context and workload truth. 
 frozen descendant, outside-sibling, and Apptainer-isolated topology cells are
 platform-qualified only for their recorded White Lion boundaries; no broader
 topology claim follows.
+
+## Canonical operation normalization boundary
+
+The network semantic stream now has a local canonical normalization boundary. It
+maps every clean socket event to one `ambit.operation/v0.2` socket operation and
+every clean name-resolution event to one `network.resolve` operation. Socket,
+endpoint, name, and resolved-address identities are content-derived. The initiator
+remains a trace-local task observation plus a weak `(boot ID, TGID)` process join
+key; normalization never claims a process vertex or strengthens that join.
+
+```mermaid
+sequenceDiagram
+    participant S as Digest-bound network JSONL
+    participant V as Strict stream validator
+    participant N as network-service-normalizer v0.1
+    participant O as Canonical operations JSONL
+    participant M as Derived manifest
+    S->>V: bytes + expected SHA-256
+    V->>V: require context, started health, events, clean stopped health
+    V->>N: validated immutable records
+    N->>O: one operation per event with source sequence and raw locator
+    N->>M: bind source digest, output digest, counts, producer version
+```
+
+The materializer refuses symlinked or changing source files, requires the declared
+source SHA-256, writes through a private partial directory, and publishes with one
+rename. A clean zero-event stream becomes a collected-empty operation file. Failed
+or lossy terminal health is rejected. The JSONL codec is strict, canonical,
+write-once, and recomputes every record identity while decoding.
+
+## Conservative process binding boundary
+
+The local binding layer consumes the sealed normalized operation package, the v0.3
+identity-derivation package, and the exact process JSONL stream named by the
+derivation manifest. It validates all digest and size bindings, canonical manifests,
+run identity, boot identity, strong process candidates, confirmed task membership,
+and operation-time lifetimes before emitting one accounted result per operation.
+
+```mermaid
+flowchart LR
+    N[Network normalization package] --> V{Source-bound verification}
+    P[Process derivation v0.3] --> V
+    R[Exact process JSONL] --> V
+    V -->|unique process + confirmed live task| TP[confirmed-task-and-process]
+    V -->|unique process, task not provable| PO[confirmed-process-only]
+    V -->|no strong live process| U[unresolved-process]
+    V -->|multiple strong live processes| A[ambiguous-process]
+    TP --> S[Canonical binding set + report + manifest]
+    PO --> S
+    U --> S
+    A --> S
+```
+
+The binding layer deliberately does not use socket cookies, endpoints, network
+namespaces, UID/GID, command names, paths, or timestamp proximity to strengthen a
+process identity. A process-group lifetime is not ended merely because its leader
+task exits. Clean collected-empty operation streams produce an explicit empty set;
+unresolved and ambiguous operations remain present rather than being discarded.
+
+## Network graph projection boundary
+
+The graph projection converts each bound operation into one assertion and reuses
+content-derived resource vertices within the run. A socket cookie identifies a
+boot- and network-namespace-scoped socket vertex; it never identifies a process.
+Endpoint vertices retain their namespace and local/remote role. DNS names and
+resolved addresses remain separate resource kinds, and answer ordering stays on the
+assertion rather than being inferred from vertex ordering.
+
+```mermaid
+classDiagram
+    class NetworkOperationAssertion {
+      operation_record_id
+      operation + outcome + result_code
+      binding_status
+      process_vertex_id?
+      task_vertex_id?
+      candidate_process_vertex_ids
+    }
+    class SocketVertex {
+      boot_id
+      network_namespace_inode
+      socket_cookie
+    }
+    class EndpointVertex {
+      family + transport
+      address + port
+      unix_address_type
+    }
+    class NameVertex {
+      query_name
+    }
+    class AddressVertex {
+      family + address
+    }
+    NetworkOperationAssertion --> SocketVertex : socket operation
+    NetworkOperationAssertion --> EndpointVertex : local / remote
+    NetworkOperationAssertion --> NameVertex : DNS query
+    NetworkOperationAssertion --> AddressVertex : ordered DNS answers
+```
+
+The source-bound graph run accepts only an operation package and binding package
+whose manifests form the exact digest chain. It checks one-to-one operation
+accounting and exact resource support before atomically publishing the graph,
+projection report, and manifest. A collected-empty source remains an explicit empty
+projection.
+
+## Production channel finalization boundary
+
+The portable production finalizer now combines exactly three independently
+accounted native producers into one `network-service` channel:
+
+```mermaid
+flowchart LR
+    A[Socket lifecycle + transfer<br/>bind/listen/accept/send/receive] --> D
+    B[Socket connect + shutdown] --> D
+    C[DNS query + response] --> D
+    M[Exact native capture manifest<br/>digest + size for every input] --> D
+    D[Production network finalizer<br/>role checks, decode, merge, loss aggregation]
+    D --> J[Canonical network.jsonl]
+    D --> O[SensorChannelOutcome<br/>network-service]
+    D --> P[Self-contained sealed package<br/>native evidence + report + manifest]
+```
+
+The three roles are required exactly once. A component may emit only the operations
+owned by its role, exact duplicate native events are rejected, and records are
+merged deterministically by boot time, role, and source sequence before receiving a
+new channel-wide sequence. Terminal counters are summed rather than hidden. Any
+component failure produces a failed channel outcome while retaining all available
+native and canonical evidence; it cannot become a clean or empty channel.
+
+`ambit-finalize-network-channel-v01` accepts only absolute source and destination
+paths. It rejects symlinks, non-regular inputs, incomplete or noncanonical source
+manifests, digest or size disagreement, unsafe directory chains, and an existing
+destination. Publication uses a private temporary directory and one atomic rename.
+The resulting package contains the exact source bytes, source manifest, canonical
+stream, common channel outcome, finalization report, and package manifest.
+
+The production runtime layer is now locally implemented behind a narrow Linux
+system boundary. It independently re-reads the target cgroup identity, verifies the
+frozen DNS subject against stable `/proc` process, credential, cgroup, namespace,
+command, and start-time evidence, starts all three role-specific collector/object
+pairs, and returns control only after all three readiness gates pass. Stop is
+two-phase: every collector receives its stop request before any bounded wait, so one
+slow drain cannot leave another producer running. Exit 0 and the producers'
+evidence-bearing exit 1 are retained for semantic finalization; any other exit,
+startup error, readiness error, timeout, or missing artifact publishes a separate
+failed-runtime manifest and cannot be accepted as a native capture.
+
+```mermaid
+sequenceDiagram
+    participant R as Trusted network runtime
+    participant L as Lifecycle/transfer producer
+    participant C as Connect/shutdown producer
+    participant D as DNS producer
+    participant W as Common workload gate
+    R->>L: start exact admitted binary + object
+    R->>C: start exact admitted binary + object
+    R->>D: start with independently verified subject
+    L-->>R: ready
+    C-->>R: ready
+    D-->>R: ready
+    R-->>W: all-ready session (release may proceed)
+    W-->>R: workload terminal
+    par stop requests
+        R->>L: SIGTERM
+        R->>C: SIGTERM
+        R->>D: SIGTERM
+    end
+    R->>R: bounded waits, drain, exact artifact check
+    R->>R: manifest-last atomic publication
+```
+
+The reproducible combined native build script compiles the qualified
+lifecycle/transfer, connect/shutdown, and DNS producer pairs plus the cgroup identity
+helper and a static controlled DNS/TCP workload, and binds the complete Python
+runtime/finalizer/qualification source set. The clean-cell executor starts the three
+producers behind the all-ready gate, releases one exact-cgroup workload, serves one
+fixed DNS answer and one TCP listener, then independently requires exactly five
+truth-bound events: DNS send, DNS receive, connect, shutdown, and name resolution.
+It compares cgroup, process, credential, namespace, socket-cookie, endpoint,
+byte-count, and DNS-answer identity. Success is manifest-last and atomic; failures
+remain under one deterministic `.partial` path with an explicit failure record and
+cannot be mistaken for a qualified package. This establishes
+local implementation and a G4 candidate, not G4 evidence: the script has not yet
+been executed on the White Lion toolchain. The current admitted runtime is also
+deliberately fail-closed to exact cgroup scope and one pre-verified DNS subject and
+server port, matching the qualified DNS evidence. Descendant-wide DNS attribution
+and broader resolver topology remain unsupported rather than inferred.
+
+Therefore G1–G3 are closed locally for finalization, lifecycle coordination, and the
+combined clean-cell gate, but
+the combined channel is not platform-qualified. The immediate next gate is strict
+White Lion build reproduction followed by the combined clean cell and then
+failed-component, readiness-failure, timeout, and interruption cells. No pilot
+harness is part of this interface.
+
+The trusted launcher also invokes a separate read-only verifier after recursive
+sealing. It requires complete digest-and-size coverage, optionally checks the outer
+`SHA256SUMS`, rebuilds the canonical stream from the three native raw/terminal
+producer pairs, replays the independent workload comparison, checks the common
+channel outcome, and verifies provenance links to the native and finalized package
+manifests. Producer output alone is therefore insufficient to qualify the cell.
+
+## Pilot job graph v0.3 composition boundary
+
+The v0.3 composer adds network operations to the pilot graph without changing the
+already qualified filesystem-only v0.2 format. It embeds each verified view intact,
+then creates a shared process-endpoint table only for confirmed process identities.
+The table is a join index, not new observational evidence.
+
+```mermaid
+flowchart LR
+    S[Sealed structural graph] --> V{Verify manifests, reports,\ndigests, run identity}
+    F[Sealed filesystem projection] --> V
+    N[Sealed network projection] --> V
+    V --> C[Compose v0.3 without rewriting assertions]
+    C --> P[Deduplicated confirmed\nprocess endpoint mappings]
+    C --> U[Unresolved and ambiguous\nassertions retained in channel views]
+    P --> O[Graph + complete accounting report + manifest]
+    U --> O
+```
+
+Every confirmed filesystem or network process endpoint must match the canonical
+identity of a structural process vertex. A process shared by both channels appears
+once in the endpoint table. Candidate processes on ambiguous assertions are not
+promoted. Publication accounts for every structural vertex and relationship, both
+channels' resources and assertions, and every confirmed endpoint mapping before a
+single directory rename.
+
+These are implemented portable transformation boundaries, not a platform-qualified
+network channel. Production collector admission, a sealed White Lion derived-chain
+and v0.3 composition replay, bundle integration, remaining frozen qualification
+cells, and channel-level acceptance remain required.
 
 [Back to documentation index](README.md)

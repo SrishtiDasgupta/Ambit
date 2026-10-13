@@ -774,6 +774,51 @@ Rules:
 
 ## 13. Work Packages and Order
 
+### Active production execution directive — effective 2026-10-13
+
+The engineering critical path is now **production integration**, not further pilot
+feature development. This directive remains in force until the production readiness
+ledger records an experiment-ready epoch or this plan is explicitly amended.
+
+The following rules are binding:
+
+1. Do not add a pilot feature, pilot schema revision, pilot topology, or pilot-only
+   orchestration path. Existing pilot code is frozen except for correctness fixes,
+   evidence preservation, or a narrowly necessary migration into a generic
+   production interface.
+2. Treat the existing pilot evidence as qualification and regression input. Do not
+   make the pilot harness the destination architecture.
+3. Complete the production network channel first: one governed lifecycle over the
+   qualified socket and DNS producers, canonical evidence, terminal loss accounting,
+   source-bound normalization, process binding, graph projection, common-channel
+   outcome, reproducible deployment, and real-platform qualification.
+4. Production-adapt the already qualified filesystem, process-lifecycle, Slurm, and
+   Apptainer paths into the common bundle rather than redesigning their proven
+   producers.
+5. Implement and qualify the missing credential-context channel and the
+   resource-conditional device/accelerator applicability boundary.
+6. Complete generic evidence packaging, recovery, workflow-state reconstruction,
+   task-authority contract evaluation, and R/G/A/E/U outputs only through the common
+   production interfaces.
+7. Prefer the smallest defensible experiment scope when schedule pressure requires a
+   cut. Never save time by weakening identity, loss accounting, immutable evidence,
+   platform qualification, or fail-closed behavior.
+
+The immediate delivery order is therefore:
+
+```text
+production network channel
+    -> qualified-channel adapters for existing producers
+    -> credential and accelerator applicability channels
+    -> seven-channel bundle lifecycle
+    -> generic package and recovery
+    -> state reconstruction and contract evaluation
+    -> experiment-readiness acceptance
+```
+
+Any proposed work outside this order must identify a production blocker that it
+removes. A new pilot capability is not such a blocker.
+
 ### WP0 — Repository transition
 
 - Preserve the current CANOPIE-era code and documents with a recorded commit/tag.

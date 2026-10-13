@@ -351,6 +351,51 @@ plus transferred-local preservation passed with digest
 Those events remain excluded from a production channel until normalization and
 integration are qualified; no broader DNS visibility is implied.
 
+The portable `network-service-normalizer` v0.1 now implements the target operation
+v0.2 mapping for socket and name-resolution events. Its source-bound materializer
+requires a caller-declared SHA-256 for canonical raw JSONL and seals canonical
+operations, a normalization report, and a derived manifest. This removes the local
+normalization implementation gap only.
+
+The production channel finalizer preceding normalization is also implemented. It
+requires exactly the admitted lifecycle/transfer, connect/shutdown, and DNS native
+roles; verifies a canonical digest-and-size manifest; deterministically merges their
+strictly decoded events; aggregates terminal accounting; and emits one canonical
+network stream plus one `SensorChannelOutcome` for `network-service`. Component
+failure remains a failed outcome with retained evidence. This is a portable G1–G3
+boundary, not a compatibility admission: the combined runtime and White Lion
+qualification are still unavailable, so no production compatibility manifest may
+name this channel yet.
+
+The portable `ambit.network-process-binding/v0.1` layer then joins each canonical
+operation to the v0.3 process projection using boot identity, TGID/TID, confirmed
+task membership, and evidence-bounded lifetimes. It never uses endpoint, namespace,
+socket, UID, GID, command name, or temporal proximity to invent identity. Its four
+explicit outcomes preserve exact, process-only, unresolved, and ambiguous cases. A
+source-bound run verifies both upstream manifests and the exact process stream digest
+before sealing the binding set, report, and manifest.
+
+The portable `ambit.job-graph-network-projection/v0.1` layer maps each operation to
+one assertion and deduplicated resource vertices. Its resource kinds are kernel
+socket, namespace-scoped endpoint, DNS name, and resolved address. It preserves
+local/remote roles, ordered DNS answers, transfer byte counts, native results,
+truncation, and all four initiator binding outcomes—including candidate process IDs
+when ambiguity is unresolved. A source-bound materializer verifies the operation and
+binding package chain before sealing the projection.
+
+The portable `ambit.pilot-job-graph/v0.3` composer embeds the unchanged structural,
+filesystem, and network projections and binds their exact artifact SHA-256 values.
+It constructs one structural endpoint mapping for each distinct confirmed process
+used by either operation channel. A process named by both channels is mapped once;
+an unresolved or ambiguous operation remains only an uncertain assertion and is not
+promoted into a confirmed structural edge. The source-bound publisher verifies all
+three upstream manifests and semantic reports, then emits complete accounting for
+every structural vertex/relationship, filesystem/network resource and assertion,
+and confirmed process mapping. The qualified filesystem-only v0.2 schema remains
+unchanged. This v0.3 addition does not admit a channel bundle: production collector
+integration, remaining matrix coverage, White Lion qualification, and channel
+acceptance remain unavailable and fail closed.
+
 The platform-qualified fault subset reuses the same canonical v0.2 stream
 and v0.3 connect ABI without adding a normalization mapping. It exercises two
 terminal-quality states: deliberate ring reservation loss and a pending operation
