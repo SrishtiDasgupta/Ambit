@@ -465,6 +465,38 @@ after local transfer, with `SHA256SUMS` digest
 This qualifies the eight deterministic connect cells only. It does not qualify the
 remaining frozen matrix, normalization, graph integration, or the network channel.
 
+### Generic socket-operation v0.3 foundation
+
+The next increment replaces per-operation raw layouts with one fixed 352-byte ABI
+capable of representing all non-DNS operation kinds already frozen in the semantic
+schema:
+
+```text
+syscall entry --------------------------+
+  process + cgroup + endpoint arguments |
+                                         +--> joined v0.3 record --> canonical event
+security_socket_* ----------------------+              |
+  cookie + network namespace + transport               +--> explicit loss counters
+syscall exit ---------------------------+
+  errno + result + transfer byte count
+```
+
+Local and remote endpoints have independent family, address form, port, length, and
+Unix truncation state. Transfer-byte presence is separate from a zero byte count.
+The first producer uses `sys_enter_bind`, `security_socket_bind`, and
+`sys_exit_bind`; it observes only the exact configured cgroup and emits one joined
+record for every admitted completed bind. The strict collector rejects malformed
+headers, padding, endpoint shapes, operation shapes, and accounting disagreement.
+
+Three release-gated workloads and an independent executor cover IPv4/TCP,
+IPv6/TCP, and pathname Unix-stream bind. Each records socket cookie, network
+namespace, descriptor, PID/TGID, exact local endpoint, and monotonic interval as
+workload truth. Per-cell evidence is sealed before a recursively sealed, atomically
+published campaign. The source, build, command, ABI, capture, workload, and launcher
+boundary passes 27 focused portable tests. These are local implementation facts,
+not White Lion qualification; the eight-cell connect subset remains the latest
+platform-qualified network evidence until this v0.3 build and campaign pass there.
+
 The current evidence flow is intentionally two-sided:
 
 ```text

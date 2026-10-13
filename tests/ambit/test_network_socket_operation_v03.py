@@ -1,0 +1,156 @@
+from __future__ import annotations
+
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from src.ambit.network_socket_operation_v03 import (
+    NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03,
+    NetworkSocketOperationRecordV03,
+    NetworkSocketOperationV03ValidationError,
+    decode_network_socket_operation_record_v03,
+    encode_network_socket_operation_record_v03,
+)
+from src.ambit.schemas.network_sensor_records import (
+    NetworkAddressFamily,
+    NetworkOperation,
+    NetworkSocketEndpoint,
+    NetworkTransport,
+    NetworkUnixAddressType,
+)
+
+
+def ipv4(port: int) -> NetworkSocketEndpoint:
+    return NetworkSocketEndpoint(
+        NetworkAddressFamily.IPV4,
+        NetworkTransport.TCP,
+        b"127.0.0.1",
+        port,
+        None,
+        False,
+    )
+
+
+def record(**changes: object) -> NetworkSocketOperationRecordV03:
+    values: dict[str, object] = {
+        "entry_boot_ns": 10,
+        "exit_boot_ns": 20,
+        "cgroup_id": 30,
+        "network_namespace_inode": 40,
+        "entry_cpu": 1,
+        "exit_cpu": 2,
+        "pid": 100,
+        "tgid": 100,
+        "uid": 1000,
+        "gid": 1000,
+        "socket_fd": 3,
+        "result_errno": 0,
+        "socket_cookie": 50,
+        "operation": NetworkOperation.CONNECT,
+        "transport": NetworkTransport.TCP,
+        "local_endpoint": None,
+        "remote_endpoint": ipv4(43210),
+        "bytes_transferred": None,
+        "comm": b"net-workload",
+    }
+    values.update(changes)
+    return NetworkSocketOperationRecordV03(**values)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("value", "operation"),
+    (
+        (record(operation=NetworkOperation.BIND, local_endpoint=ipv4(41000), remote_endpoint=None), "bind"),
+        (record(operation=NetworkOperation.LISTEN, local_endpoint=ipv4(41000), remote_endpoint=None), "listen"),
+        (record(operation=NetworkOperation.ACCEPT, local_endpoint=ipv4(41000), remote_endpoint=ipv4(41001)), "accept"),
+        (record(operation=NetworkOperation.SHUTDOWN), "shutdown"),
+    ),
+)
+def test_v03_round_trips_server_lifecycle_operations(
+    value: NetworkSocketOperationRecordV03,
+    operation: str,
+) -> None:
+    payload = encode_network_socket_operation_record_v03(value)
+
+    assert len(payload) == NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03
+    assert decode_network_socket_operation_record_v03(payload) == value
+    event = value.to_network_socket_event(
+        sensor_instance_id="network-sensor:aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+        sequence=1,
+    )
+    assert event.operation.value == operation
+    assert event.outcome.value == "succeeded"
+
+
+def test_v03_round_trips_transfer_bytes_and_permission_denial() -> None:
+    udp_local = replace(ipv4(41000), transport=NetworkTransport.UDP)
+    udp_remote = replace(ipv4(41001), transport=NetworkTransport.UDP)
+    sent = record(
+        operation=NetworkOperation.SEND,
+        transport=NetworkTransport.UDP,
+        local_endpoint=udp_local,
+        remote_endpoint=udp_remote,
+        bytes_transferred=17,
+    )
+    denied = record(result_errno=1)
+
+    assert decode_network_socket_operation_record_v03(
+        encode_network_socket_operation_record_v03(sent)
+    ) == sent
+    event = decode_network_socket_operation_record_v03(
+        encode_network_socket_operation_record_v03(denied)
+    ).to_network_socket_event(
+        sensor_instance_id="network-sensor:aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+        sequence=2,
+    )
+    assert event.outcome.value == "denied"
+    assert event.errno == 1
+
+
+def test_v03_preserves_all_unix_endpoint_forms() -> None:
+    forms = (
+        NetworkSocketEndpoint(NetworkAddressFamily.UNIX, NetworkTransport.UNIX_DATAGRAM, b"/tmp/a", None, NetworkUnixAddressType.PATHNAME, False),
+        NetworkSocketEndpoint(NetworkAddressFamily.UNIX, NetworkTransport.UNIX_DATAGRAM, b"\0ambit", None, NetworkUnixAddressType.ABSTRACT, False),
+        NetworkSocketEndpoint(NetworkAddressFamily.UNIX, NetworkTransport.UNIX_DATAGRAM, b"", None, NetworkUnixAddressType.UNNAMED, False),
+    )
+    for index, endpoint in enumerate(forms, 1):
+        value = record(
+            operation=NetworkOperation.RECEIVE,
+            transport=NetworkTransport.UNIX_DATAGRAM,
+            local_endpoint=forms[0],
+            remote_endpoint=endpoint,
+            bytes_transferred=index,
+        )
+        assert decode_network_socket_operation_record_v03(
+            encode_network_socket_operation_record_v03(value)
+        ) == value
+
+
+def test_v03_rejects_noncanonical_padding_and_invalid_operation_shape() -> None:
+    payload = bytearray(encode_network_socket_operation_record_v03(record()))
+    payload[-1] = 1
+    with pytest.raises(
+        NetworkSocketOperationV03ValidationError,
+        match="encoding",
+    ):
+        decode_network_socket_operation_record_v03(bytes(payload))
+
+    with pytest.raises(
+        NetworkSocketOperationV03ValidationError,
+        match="bind/listen",
+    ):
+        record(operation=NetworkOperation.BIND)
+
+
+def test_v03_c_header_freezes_the_same_fixed_record_size() -> None:
+    header = (
+        Path(__file__).resolve().parents[2]
+        / "src/ambit/sensors/network/network_socket_operation_abi_v03.h"
+    ).read_text(encoding="utf-8")
+
+    assert "AMBIT_NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03 352U" in header
+    assert "local_address[AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03]" in header
+    assert "remote_address[AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03]" in header
+    assert "bytes_transferred" in header
+    assert "_Static_assert" in header

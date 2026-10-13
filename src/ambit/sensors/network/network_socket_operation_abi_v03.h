@@ -1,0 +1,89 @@
+#ifndef AMBIT_NETWORK_SOCKET_OPERATION_ABI_V03_H
+#define AMBIT_NETWORK_SOCKET_OPERATION_ABI_V03_H
+
+#if defined(__BPF__)
+typedef __u8 ambit_netop3_u8;
+typedef __u16 ambit_netop3_u16;
+typedef __u32 ambit_netop3_u32;
+typedef __u64 ambit_netop3_u64;
+typedef __s32 ambit_netop3_i32;
+#else
+#include <stdint.h>
+typedef uint8_t ambit_netop3_u8;
+typedef uint16_t ambit_netop3_u16;
+typedef uint32_t ambit_netop3_u32;
+typedef uint64_t ambit_netop3_u64;
+typedef int32_t ambit_netop3_i32;
+#endif
+
+#define AMBIT_NETWORK_SOCKET_OPERATION_ABI_V03 3U
+#define AMBIT_NETWORK_SOCKET_OPERATION_RECORD_V03 1U
+#define AMBIT_NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03 352U
+#define AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03 108U
+#define AMBIT_NETWORK_SOCKET_COMM_BYTES_V03 16U
+
+#define AMBIT_NETWORK_SOCKET_ENDPOINT_ABSENT_V03 0U
+#define AMBIT_NETWORK_SOCKET_ENDPOINT_IP_V03 1U
+#define AMBIT_NETWORK_SOCKET_ENDPOINT_PATHNAME_V03 2U
+#define AMBIT_NETWORK_SOCKET_ENDPOINT_ABSTRACT_V03 3U
+#define AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03 4U
+#define AMBIT_NETWORK_SOCKET_ENDPOINT_TRUNCATED_V03 0x8000U
+
+struct ambit_network_socket_operation_config_v03 {
+    ambit_netop3_u32 abi_version;
+    ambit_netop3_u32 scope_match;
+    ambit_netop3_u64 target_cgroup_id;
+};
+
+struct ambit_network_socket_operation_counters_v03 {
+    ambit_netop3_u64 entries_observed;
+    ambit_netop3_u64 exits_observed;
+    ambit_netop3_u64 ring_events_submitted;
+    ambit_netop3_u64 ring_reservation_failures;
+    ambit_netop3_u64 pending_misses;
+    ambit_netop3_u64 pending_update_failures;
+};
+
+struct ambit_network_socket_operation_record_v03 {
+    ambit_netop3_u16 abi_version;
+    ambit_netop3_u16 record_type;
+    ambit_netop3_u32 record_size;
+    ambit_netop3_u64 entry_boot_ns;
+    ambit_netop3_u64 exit_boot_ns;
+    ambit_netop3_u64 cgroup_id;
+    ambit_netop3_u64 network_namespace_inode;
+    ambit_netop3_u32 entry_cpu;
+    ambit_netop3_u32 exit_cpu;
+    ambit_netop3_u32 pid;
+    ambit_netop3_u32 tgid;
+    ambit_netop3_u32 uid;
+    ambit_netop3_u32 gid;
+    ambit_netop3_i32 socket_fd;
+    ambit_netop3_u32 result_errno;
+    ambit_netop3_u64 socket_cookie;
+    ambit_netop3_u16 operation;
+    ambit_netop3_u16 transport_protocol;
+    ambit_netop3_u16 local_address_family;
+    ambit_netop3_u16 local_endpoint_kind;
+    ambit_netop3_u16 local_port;
+    ambit_netop3_u16 local_address_length;
+    ambit_netop3_u16 remote_address_family;
+    ambit_netop3_u16 remote_endpoint_kind;
+    ambit_netop3_u16 remote_port;
+    ambit_netop3_u16 remote_address_length;
+    ambit_netop3_u64 bytes_transferred;
+    ambit_netop3_u16 has_bytes_transferred;
+    ambit_netop3_u16 comm_length;
+    ambit_netop3_u8 local_address[AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03];
+    ambit_netop3_u8 remote_address[AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03];
+    ambit_netop3_u8 comm[AMBIT_NETWORK_SOCKET_COMM_BYTES_V03];
+    ambit_netop3_u8 reserved[8];
+};
+
+_Static_assert(
+    sizeof(struct ambit_network_socket_operation_record_v03)
+        == AMBIT_NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03,
+    "network socket operation v0.3 ABI size changed"
+);
+
+#endif

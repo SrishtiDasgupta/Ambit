@@ -13,14 +13,19 @@ from src.ambit.network_connect_qualification_capture import (
     build_network_connect_qualification_stream,
     build_network_connect_qualification_v02_stream_from_files,
     build_network_connect_qualification_v02_stream,
+    build_network_socket_operation_v03_stream,
 )
 from src.ambit.network_connect_qualification_v02 import (
     encode_network_connect_qualification_record_v02,
 )
 from tests.ambit.test_network_connect_qualification_v02_records import record as v02_record
-from src.ambit.schemas.network_sensor_records import NetworkSensorStatus
+from src.ambit.network_socket_operation_v03 import (
+    encode_network_socket_operation_record_v03,
+)
+from src.ambit.schemas.network_sensor_records import NetworkOperation, NetworkSensorStatus
 from tests.ambit.test_network_connect_qualification_records import record
 from tests.ambit.test_network_sensor_records import context
+from tests.ambit.test_network_socket_operation_v03 import ipv4, record as v03_record
 
 
 def terminal(**changes: object) -> bytes:
@@ -103,6 +108,24 @@ def test_v02_file_finalizer_uses_the_v02_abi(tmp_path) -> None:
 
     assert stream[2].remote_endpoint is not None
     assert stream[2].remote_endpoint.family.value == "ipv6"
+
+
+def test_v03_finalizer_preserves_server_operation_and_terminal_accounting() -> None:
+    value = v03_record(
+        operation=NetworkOperation.BIND,
+        local_endpoint=ipv4(41000),
+        remote_endpoint=None,
+    )
+
+    stream = build_network_socket_operation_v03_stream(
+        replace(context(), target_cgroup_id=30, started_boot_ns=1),
+        encode_network_socket_operation_record_v03(value),
+        terminal(),
+    )
+
+    assert stream[2].operation is NetworkOperation.BIND
+    assert stream[2].local_endpoint == ipv4(41000)
+    assert stream[-1].status is NetworkSensorStatus.STOPPED
 
 
 @pytest.mark.parametrize(

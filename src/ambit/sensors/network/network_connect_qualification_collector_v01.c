@@ -1,6 +1,26 @@
 #define _POSIX_C_SOURCE 200809L
 
-#if defined(AMBIT_NETWORK_CONNECT_COLLECTOR_V02)
+#if defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03)
+#include "network_socket_operation_abi_v03.h"
+typedef ambit_netop3_u8 ambit_collector_u8;
+typedef ambit_netop3_u16 ambit_collector_u16;
+typedef ambit_netop3_u32 ambit_collector_u32;
+typedef ambit_netop3_u64 ambit_collector_u64;
+#define AMBIT_COLLECTOR_CONFIG ambit_network_socket_operation_config_v03
+#define AMBIT_COLLECTOR_COUNTERS ambit_network_socket_operation_counters_v03
+#define AMBIT_COLLECTOR_RECORD ambit_network_socket_operation_record_v03
+#define AMBIT_COLLECTOR_ABI AMBIT_NETWORK_SOCKET_OPERATION_ABI_V03
+#define AMBIT_COLLECTOR_RECORD_TYPE AMBIT_NETWORK_SOCKET_OPERATION_RECORD_V03
+#define AMBIT_CONFIG_MAP "ambit_netop3_bind_config"
+#define AMBIT_COUNTS_MAP "ambit_netop3_bind_counts"
+#define AMBIT_EVENTS_MAP "ambit_netop3_bind_events"
+#define AMBIT_ENTRY_PROGRAM "on_sys_enter_bind_v03"
+#define AMBIT_FENTRY_PROGRAM "on_security_socket_bind_v03"
+#define AMBIT_EXIT_PROGRAM "on_sys_exit_bind_v03"
+#define AMBIT_ENTRY_TRACEPOINT "sys_enter_bind"
+#define AMBIT_EXIT_TRACEPOINT "sys_exit_bind"
+#define AMBIT_COLLECTOR_NAME "ambit-network-socket-collector-v03"
+#elif defined(AMBIT_NETWORK_CONNECT_COLLECTOR_V02)
 #include "connect_qualification_abi_v02.h"
 typedef ambit_netq2_u8 ambit_collector_u8;
 typedef ambit_netq2_u32 ambit_collector_u32;
@@ -16,6 +36,8 @@ typedef ambit_netq2_u64 ambit_collector_u64;
 #define AMBIT_ENTRY_PROGRAM "on_sys_enter_connect_v02"
 #define AMBIT_FENTRY_PROGRAM "on_security_socket_connect_v02"
 #define AMBIT_EXIT_PROGRAM "on_sys_exit_connect_v02"
+#define AMBIT_ENTRY_TRACEPOINT "sys_enter_connect"
+#define AMBIT_EXIT_TRACEPOINT "sys_exit_connect"
 #define AMBIT_COLLECTOR_NAME "ambit-network-connect-qualification-collector-v02"
 #else
 #include "connect_qualification_abi_v01.h"
@@ -33,6 +55,8 @@ typedef ambit_netq_u64 ambit_collector_u64;
 #define AMBIT_ENTRY_PROGRAM "on_sys_enter_connect"
 #define AMBIT_FENTRY_PROGRAM "on_security_socket_connect"
 #define AMBIT_EXIT_PROGRAM "on_sys_exit_connect"
+#define AMBIT_ENTRY_TRACEPOINT "sys_enter_connect"
+#define AMBIT_EXIT_TRACEPOINT "sys_exit_connect"
 #define AMBIT_COLLECTOR_NAME "ambit-network-connect-qualification-collector-v01"
 #endif
 
@@ -146,7 +170,7 @@ static int zero_tail(const ambit_collector_u8 *value, size_t start, size_t capac
     return 1;
 }
 
-#if defined(AMBIT_NETWORK_CONNECT_COLLECTOR_V02)
+#if defined(AMBIT_NETWORK_CONNECT_COLLECTOR_V02) || defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03)
 static int any_nonzero(const ambit_collector_u8 *value, size_t size)
 {
     size_t index;
@@ -164,7 +188,56 @@ static int valid_record(
     size_t size
 )
 {
-#if defined(AMBIT_NETWORK_CONNECT_COLLECTOR_V02)
+#if defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03)
+    const ambit_collector_u16 local_kind =
+        record->local_endpoint_kind & 0x7fffU;
+    const int ip = record->local_address_family == 2U
+        || record->local_address_family == 10U;
+    const int unix_socket = record->local_address_family == 1U;
+
+    return size == sizeof(*record)
+        && record->abi_version == AMBIT_COLLECTOR_ABI
+        && record->record_type == AMBIT_COLLECTOR_RECORD_TYPE
+        && record->record_size == sizeof(*record)
+        && record->entry_boot_ns != 0U && record->exit_boot_ns != 0U
+        && record->entry_boot_ns <= record->exit_boot_ns
+        && record->cgroup_id != 0U && record->network_namespace_inode != 0U
+        && record->pid != 0U && record->tgid != 0U && record->socket_fd >= 0
+        && record->result_errno <= 4095U && record->socket_cookie != 0U
+        && record->operation == 1U
+        && (record->transport_protocol == 6U
+            || record->transport_protocol == 1U)
+        && record->remote_address_family == 0U
+        && record->remote_endpoint_kind == 0U && record->remote_port == 0U
+        && record->remote_address_length == 0U
+        && ((ip && record->transport_protocol == 6U && local_kind == 1U
+                && (record->local_endpoint_kind & 0x8000U) == 0U
+                && record->local_address_length
+                    == (record->local_address_family == 2U ? 4U : 16U)
+                && any_nonzero(record->local_address,
+                    record->local_address_length))
+            || (unix_socket && record->transport_protocol == 1U
+                && (local_kind == 2U || local_kind == 3U)
+                && record->local_port == 0U
+                && record->local_address_length > 0U
+                && record->local_address_length
+                    <= AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03
+                && ((local_kind == 2U
+                        && record->local_address[0] == (ambit_collector_u8)'/')
+                    || (local_kind == 3U
+                        && record->local_address[0] == 0U))))
+        && record->has_bytes_transferred == 0U
+        && record->bytes_transferred == 0U
+        && record->comm_length > 0U
+        && record->comm_length <= AMBIT_NETWORK_SOCKET_COMM_BYTES_V03
+        && zero_tail(record->local_address, record->local_address_length,
+            AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03)
+        && zero_tail(record->remote_address, 0U,
+            AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03)
+        && zero_tail(record->comm, record->comm_length,
+            AMBIT_NETWORK_SOCKET_COMM_BYTES_V03)
+        && zero_tail(record->reserved, 0U, sizeof(record->reserved));
+#elif defined(AMBIT_NETWORK_CONNECT_COLLECTOR_V02)
     const int ip = record->address_family == 2U || record->address_family == 10U;
     const int unix_socket = record->address_family == 1U;
 
@@ -430,7 +503,7 @@ int main(int argc, char **argv)
         runtime_status = 73;
         goto cleanup;
     }
-    entry_link = attach_tracepoint(object, AMBIT_ENTRY_PROGRAM, "sys_enter_connect");
+    entry_link = attach_tracepoint(object, AMBIT_ENTRY_PROGRAM, AMBIT_ENTRY_TRACEPOINT);
     if (entry_link == NULL || libbpf_get_error(entry_link) != 0) {
         entry_link = NULL;
         runtime_status = 74;
@@ -443,7 +516,7 @@ int main(int argc, char **argv)
         runtime_status = 74;
         goto cleanup;
     }
-    exit_link = attach_tracepoint(object, AMBIT_EXIT_PROGRAM, "sys_exit_connect");
+    exit_link = attach_tracepoint(object, AMBIT_EXIT_PROGRAM, AMBIT_EXIT_TRACEPOINT);
     if (exit_link == NULL || libbpf_get_error(exit_link) != 0) {
         exit_link = NULL;
         runtime_status = 74;

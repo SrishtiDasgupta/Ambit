@@ -514,6 +514,18 @@ reuse of final or partial paths. White Lion run
 `2a24bc80b2a42c8a7bd782b19aadb362355a5082161472585338bca6ec4f0669`.
 This remains a connect-subset result, not complete network-channel qualification.
 
+## Network bind v0.3 qualification subset
+
+`network_bind_qualification_v03.yml` runs the first generic socket-operation v0.3
+producer against IPv4/TCP, IPv6/TCP, and pathname Unix-stream bind cells on exactly
+one compute node. It requires absolute paths and SHA-256 identities for the v0.3
+collector, eBPF object, static workload, and cgroup probe. Every cell is release
+gated, independently compared with workload truth, sealed under its own manifest,
+then covered by the recursively sealed campaign manifest before atomic publication.
+Build the inputs with `prepare_network_socket_bind_v03.sh`. This path is locally
+implemented but must not be called platform-qualified until its White Lion build and
+three-cell campaign pass.
+
 The next qualification input is generated from code rather than handwritten YAML:
 
 ```bash

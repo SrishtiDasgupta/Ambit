@@ -15,6 +15,11 @@ from .network_connect_qualification_v02 import (
     NetworkConnectQualificationV02ValidationError,
     decode_network_connect_qualification_record_v02,
 )
+from .network_socket_operation_v03 import (
+    NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03,
+    NetworkSocketOperationV03ValidationError,
+    decode_network_socket_operation_record_v03,
+)
 from .schemas.network_sensor_records import (
     NetworkSensorContext,
     NetworkSensorHealth,
@@ -111,7 +116,11 @@ def _build_network_connect_qualification_stream(
             )
             for index, record in enumerate(decoded, 1)
         )
-    except (NetworkConnectQualificationValidationError, NetworkConnectQualificationV02ValidationError) as exc:
+    except (
+        NetworkConnectQualificationValidationError,
+        NetworkConnectQualificationV02ValidationError,
+        NetworkSocketOperationV03ValidationError,
+    ) as exc:
         raise NetworkConnectQualificationCaptureError("raw ABI record is invalid") from exc
     entries = _integer(terminal["syscall_entries_observed"], "syscall_entries_observed")
     exits = _integer(terminal["syscall_exits_observed"], "syscall_exits_observed")
@@ -210,6 +219,22 @@ def build_network_connect_qualification_v02_stream(
     )
 
 
+def build_network_socket_operation_v03_stream(
+    context: NetworkSensorContext,
+    raw_payload: bytes,
+    terminal_payload: bytes,
+) -> tuple[NetworkSensorRecord, ...]:
+    """Finalize the generic v0.3 socket-operation stream."""
+
+    return _build_network_connect_qualification_stream(
+        context,
+        raw_payload,
+        terminal_payload,
+        record_bytes=NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03,
+        decoder=decode_network_socket_operation_record_v03,
+    )
+
+
 def build_network_connect_qualification_stream_from_files(
     context: NetworkSensorContext,
     raw_path: Path,
@@ -248,3 +273,27 @@ def build_network_connect_qualification_v02_stream_from_files(
         )
     except OSError as exc:
         raise NetworkConnectQualificationCaptureError("collector artifacts cannot be read") from exc
+
+
+def build_network_socket_operation_v03_stream_from_files(
+    context: NetworkSensorContext,
+    raw_path: Path,
+    terminal_path: Path,
+) -> tuple[NetworkSensorRecord, ...]:
+    """Read trusted v0.3 collector files and finalize generic socket operations."""
+
+    for path, label in ((Path(raw_path), "raw"), (Path(terminal_path), "terminal")):
+        if not path.is_absolute() or path.is_symlink() or not path.is_file():
+            raise NetworkConnectQualificationCaptureError(
+                f"{label} artifact must be an absolute regular non-symlink file"
+            )
+    try:
+        return build_network_socket_operation_v03_stream(
+            context,
+            Path(raw_path).read_bytes(),
+            Path(terminal_path).read_bytes(),
+        )
+    except OSError as exc:
+        raise NetworkConnectQualificationCaptureError(
+            "collector artifacts cannot be read"
+        ) from exc

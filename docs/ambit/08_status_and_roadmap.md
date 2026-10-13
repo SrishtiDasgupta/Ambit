@@ -322,6 +322,18 @@ preservation archive verified remotely and after local transfer. The preservatio
 `SHA256SUMS` digest is
 `2a24bc80b2a42c8a7bd782b19aadb362355a5082161472585338bca6ec4f0669`.
 
+The next production increment is locally complete, tests first. A fixed 352-byte
+generic v0.3 raw ABI represents bind, listen, connect, accept, send, receive, and
+shutdown without collapsing local and remote endpoints, byte counts, errno, Unix
+address form/truncation, socket cookie, namespace, or process identity. Its first
+producer implements exact-cgroup `bind` entry/exit joining with
+`security_socket_bind` enrichment. A strict collector, three-profile static workload,
+root-only executor, canonical finalizer, exact truth validator, reproducible Linux
+build, and one-node atomic Ansible campaign cover IPv4/TCP, IPv6/TCP, and pathname
+Unix-stream bind. Twenty-seven focused tests pass locally. This is represented
+behavior only until the build and campaign pass on White Lion; it does not extend
+the eight-cell qualified set yet.
+
 ## Latest identity-pilot checkpoint
 
 Corrected White Lion run `008`, Slurm job `14135`, produced one clean job-wide
@@ -583,7 +595,7 @@ and remaining recovery cells still precede `ExperimentEpoch`. See
 | Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Runtime channel adapters and complete lifecycle remain |
 | Filesystem sensor and graph-v0.2 chain | RC1-integrated for the pilot spine | Collector/lifecycle, deterministic normalizer, conservative task/process binding, source-bound resource/assertion projection, structural composition, and repeat replay | Three RC1 runs: 1,315/1,328/1,321 loss-free events; identical structural classification | Complete remaining recovery and generic-package gates before experiments |
 | Pilot-spine RC1 repeat acceptance | Qualified | Exact preservation coverage, safe archive verification, digest-chain checks, frozen bindings, two replays per run, and invariant structural signature | Runs `rc1-001`–`003`, jobs 14146–14148; report SHA-256 `a4dfe29c…` | Scope is explicitly not experiment-eligible; build missing channels next |
-| Network/service sensor | Eight-cell connect subset platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; preserved v0.1 successful IPv4/TCP evidence; canonical 92-cell minimum plan; workload-truth/result/topology codecs and fail-closed validation; reproducible eight-cell v0.2 build/executor/playbook with a separate qualification-only cgroup denial policy | Run `network-connect-qualification-v02-20261012-005`: eight IPv4/IPv6/Unix connect cells including exact unreachable and controlled denial, one clean event and passing exact-truth result each; remote/local archive verification with preservation digest `2a24bc80…` | Implement remaining operation/stress/scope/namespace/loss/interruption/DNS cells; normalize and integrate |
+| Network/service sensor | Eight-cell connect subset platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; preserved v0.1 successful IPv4/TCP evidence; canonical 92-cell minimum plan; workload-truth/result/topology codecs and fail-closed validation; reproducible eight-cell v0.2 connect campaign; generic v0.3 ABI and three bind cells locally implemented | Run `network-connect-qualification-v02-20261012-005`: eight IPv4/IPv6/Unix connect cells including exact unreachable and controlled denial, one clean event and passing exact-truth result each; remote/local archive verification with preservation digest `2a24bc80…` | Qualify v0.3 bind on White Lion, then implement listen/accept, transfer, shutdown, stress/scope/namespace/loss/interruption/DNS; normalize and integrate |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
 | Workflow-state reconstruction | Golden semantics only | No | No | After real vertical trace |

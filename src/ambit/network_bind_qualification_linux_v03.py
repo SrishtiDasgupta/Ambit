@@ -1,0 +1,356 @@
+"""Controlled Linux execution for deterministic v0.3 socket-bind cells."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import select
+import signal
+import socket
+import subprocess
+import time
+import uuid
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .network_connect_qualification_capture import (
+    build_network_socket_operation_v03_stream_from_files,
+)
+from .network_sensor_qualification_validator import validate_network_qualification_cell
+from .schemas.network_sensor_qualification import (
+    NetworkQualificationCell,
+    NetworkQualificationDisposition,
+    NetworkQualificationEvidenceSource,
+    NetworkQualificationNamespace,
+    NetworkQualificationProfile,
+    NetworkQualificationTopologyEvidence,
+)
+from .schemas.network_sensor_records import (
+    NetworkSensorContext,
+    NetworkSensorScopeMatch,
+    NetworkSensorScopeType,
+)
+from .storage.json_network_sensor_qualification import (
+    read_network_qualification_workload,
+    write_network_qualification_cell,
+    write_network_qualification_result,
+    write_network_qualification_topology,
+)
+from .storage.jsonl_network_sensor_records import write_network_sensor_stream
+
+
+_SUPPORTED = frozenset(
+    {
+        NetworkQualificationProfile.BIND_IPV4_TCP_SUCCESS,
+        NetworkQualificationProfile.BIND_IPV6_TCP_SUCCESS,
+        NetworkQualificationProfile.BIND_UNIX_PATHNAME_SUCCESS,
+    }
+)
+
+
+class NetworkBindQualificationLinuxV03Error(RuntimeError):
+    """Raised when controlled bind observation cannot complete safely."""
+
+
+@dataclass(frozen=True)
+class NetworkBindQualificationLinuxV03Configuration:
+    collector: Path
+    bpf_object: Path
+    workload: Path
+    cgroup_probe: Path
+    cgroup_parent: Path
+    output_directory: Path
+    cluster_name: str
+    profile: NetworkQualificationProfile
+    readiness_timeout_seconds: int = 10
+    stop_timeout_seconds: int = 10
+
+    def validate(self) -> None:
+        if self.profile not in _SUPPORTED:
+            raise NetworkBindQualificationLinuxV03Error(
+                "profile is not implemented by the v0.3 bind executor"
+            )
+        if not self.cluster_name or not self.cluster_name.isascii():
+            raise NetworkBindQualificationLinuxV03Error("cluster name is invalid")
+        if self.readiness_timeout_seconds < 1 or self.stop_timeout_seconds < 1:
+            raise NetworkBindQualificationLinuxV03Error("timeout is invalid")
+
+
+def collector_command(
+    configuration: NetworkBindQualificationLinuxV03Configuration,
+    cgroup_id: int,
+    raw: Path,
+    terminal: Path,
+    ready_fd: int,
+) -> tuple[str, ...]:
+    return (
+        str(configuration.collector),
+        str(configuration.bpf_object),
+        str(cgroup_id),
+        str(raw),
+        str(terminal),
+        str(ready_fd),
+    )
+
+
+def workload_command(
+    configuration: NetworkBindQualificationLinuxV03Configuration,
+    cgroup: Path,
+    cgroup_id: int,
+    endpoint: str,
+    ready_fd: int,
+    release_fd: int,
+    truth: Path,
+) -> tuple[str, ...]:
+    return (
+        "/bin/sh",
+        "-c",
+        'printf "%s\\n" "$$" > "$1"; shift; exec "$@"',
+        "sh",
+        str(cgroup / "cgroup.procs"),
+        str(configuration.workload),
+        configuration.profile.value,
+        str(cgroup_id),
+        endpoint,
+        str(ready_fd),
+        str(release_fd),
+        str(truth),
+    )
+
+
+def qualification_cell(profile: NetworkQualificationProfile) -> NetworkQualificationCell:
+    if profile not in _SUPPORTED:
+        raise NetworkBindQualificationLinuxV03Error("unsupported bind profile")
+    return NetworkQualificationCell(
+        cell_id=f"{profile.value}-r1",
+        profile=profile,
+        repeat=1,
+        evidence_source=NetworkQualificationEvidenceSource.KERNEL_SOCKET,
+        scope_match=NetworkSensorScopeMatch.EXACT,
+        namespace=NetworkQualificationNamespace.HOST,
+        expected_attempts=1,
+        ring_capacity_bytes=262_144,
+        drain_interval_microseconds=1_000,
+    )
+
+
+def _digest(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _read_token(descriptor: int, timeout: int, label: str) -> None:
+    try:
+        ready, _, _ = select.select((descriptor,), (), (), timeout)
+        if not ready or os.read(descriptor, 2) != b"1":
+            raise NetworkBindQualificationLinuxV03Error(f"{label} readiness is invalid")
+    finally:
+        os.close(descriptor)
+
+
+def _cgroup_id(probe: Path, cgroup: Path) -> int:
+    completed = subprocess.run(
+        (str(probe), "--cgroup", str(cgroup)),
+        check=False,
+        capture_output=True,
+    )
+    prefix = b"ambit-cgroup-id-v0.1 "
+    if completed.returncode != 0 or not completed.stdout.startswith(prefix):
+        raise NetworkBindQualificationLinuxV03Error("cannot read cgroup identity")
+    try:
+        result = int(completed.stdout[len(prefix) :].strip())
+    except ValueError as exc:
+        raise NetworkBindQualificationLinuxV03Error("invalid cgroup identity") from exc
+    if result < 1:
+        raise NetworkBindQualificationLinuxV03Error("invalid cgroup identity")
+    return result
+
+
+def _stop(process: subprocess.Popen[bytes], timeout: int) -> None:
+    if process.poll() is None:
+        process.send_signal(signal.SIGTERM)
+    try:
+        process.wait(timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        process.kill()
+        process.wait()
+        raise NetworkBindQualificationLinuxV03Error("collector stop timed out") from exc
+    if process.returncode != 0:
+        detail = process.stderr.read().decode("utf-8", "replace") if process.stderr else ""
+        raise NetworkBindQualificationLinuxV03Error(
+            f"collector returned {process.returncode}" + (f": {detail.strip()}" if detail else "")
+        )
+
+
+def _endpoint(profile: NetworkQualificationProfile) -> tuple[str, Path | None]:
+    if profile is NetworkQualificationProfile.BIND_UNIX_PATHNAME_SUCCESS:
+        path = Path("/var/tmp") / f"ambit-nqb-{uuid.uuid4().hex[:16]}.sock"
+        return str(path), path
+    family = socket.AF_INET6 if profile is NetworkQualificationProfile.BIND_IPV6_TCP_SUCCESS else socket.AF_INET
+    address = "::1" if family == socket.AF_INET6 else "127.0.0.1"
+    reservation = socket.socket(family, socket.SOCK_STREAM)
+    try:
+        reservation.bind((address, 0))
+        return str(reservation.getsockname()[1]), None
+    finally:
+        reservation.close()
+
+
+def _manifest(directory: Path) -> None:
+    members = sorted(path for path in directory.iterdir() if path.name != "SHA256SUMS")
+    if any(path.is_symlink() or not path.is_file() for path in members):
+        raise NetworkBindQualificationLinuxV03Error("unsafe evidence member")
+    payload = "".join(f"{_digest(path)}  {path.name}\n" for path in members).encode("ascii")
+    descriptor = os.open(directory / "SHA256SUMS", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o400)
+    try:
+        if os.write(descriptor, payload) != len(payload) or os.fsync(descriptor) != 0:
+            raise NetworkBindQualificationLinuxV03Error("cannot seal evidence manifest")
+    finally:
+        os.close(descriptor)
+
+
+def execute_network_bind_qualification_v03_cell(
+    configuration: NetworkBindQualificationLinuxV03Configuration,
+) -> Path:
+    """Execute, independently validate, and seal one v0.3 bind cell."""
+
+    configuration.validate()
+    if os.geteuid() != 0:
+        raise NetworkBindQualificationLinuxV03Error("executor requires root")
+    inputs = (configuration.collector, configuration.bpf_object, configuration.workload, configuration.cgroup_probe)
+    if any(not path.is_absolute() or path.is_symlink() or not path.is_file() for path in inputs):
+        raise NetworkBindQualificationLinuxV03Error("executable input is unsafe")
+    if not configuration.cgroup_parent.is_absolute() or not configuration.cgroup_parent.is_dir():
+        raise NetworkBindQualificationLinuxV03Error("cgroup parent is unsafe")
+    if not configuration.output_directory.is_absolute() or configuration.output_directory.exists():
+        raise NetworkBindQualificationLinuxV03Error("output directory is unsafe")
+    configuration.output_directory.mkdir(mode=0o700)
+    cgroup = configuration.cgroup_parent / f"ambit-netbind-v03-{uuid.uuid4().hex}"
+    raw = configuration.output_directory / "network.raw"
+    terminal = configuration.output_directory / "collector-terminal.json"
+    truth_path = configuration.output_directory / "workload.json"
+    stream_path = configuration.output_directory / "network.jsonl"
+    collector: subprocess.Popen[bytes] | None = None
+    workload: subprocess.Popen[bytes] | None = None
+    cleanup_path: Path | None = None
+    started_at = datetime.now(timezone.utc)
+    started_boot_ns = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+    try:
+        cgroup.mkdir(mode=0o755)
+        cgroup_id = _cgroup_id(configuration.cgroup_probe, cgroup)
+        endpoint, cleanup_path = _endpoint(configuration.profile)
+        collector_read, collector_write = os.pipe()
+        collector = subprocess.Popen(
+            collector_command(configuration, cgroup_id, raw, terminal, collector_write),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            pass_fds=(collector_write,),
+        )
+        collector_pid = collector.pid
+        os.close(collector_write)
+        _read_token(collector_read, configuration.readiness_timeout_seconds, "collector")
+        ready_read, ready_write = os.pipe()
+        release_read, release_write = os.pipe()
+        workload = subprocess.Popen(
+            workload_command(configuration, cgroup, cgroup_id, endpoint, ready_write, release_read, truth_path),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            pass_fds=(ready_write, release_read),
+        )
+        os.close(ready_write)
+        os.close(release_read)
+        _read_token(ready_read, configuration.readiness_timeout_seconds, "workload")
+        if os.write(release_write, b"R") != 1:
+            raise NetworkBindQualificationLinuxV03Error("cannot release workload")
+        os.close(release_write)
+        if workload.wait(timeout=configuration.readiness_timeout_seconds) != 0:
+            detail = workload.stderr.read().decode("utf-8", "replace") if workload.stderr else ""
+            raise NetworkBindQualificationLinuxV03Error(f"workload failed: {detail.strip()}")
+        observed_truth = read_network_qualification_workload(truth_path)
+        _stop(collector, configuration.stop_timeout_seconds)
+        collector = None
+        context = NetworkSensorContext(
+            sensor_instance_id=f"network-sensor:{uuid.uuid4()}",
+            cluster_name=configuration.cluster_name,
+            node_name=socket.gethostname(),
+            collector_pid=collector_pid,
+            collector_euid=0,
+            boot_id=Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
+            sensor_name="ambit-network-socket-qualification",
+            sensor_version="0.3",
+            sensor_binary_sha256=_digest(configuration.collector),
+            kernel_release=os.uname().release,
+            btf_sha256=_digest(Path("/sys/kernel/btf/vmlinux")),
+            capture_contract="ambit.network-capture/v0.2",
+            scope_type=NetworkSensorScopeType.CGROUP_V2,
+            scope_match=NetworkSensorScopeMatch.EXACT,
+            ring_buffer_capacity_bytes=262_144,
+            drain_interval_microseconds=1_000,
+            maximum_name_bytes=253,
+            maximum_unix_address_bytes=108,
+            target_cgroup_id=cgroup_id,
+            target_cgroup_path=str(cgroup),
+            started_at_utc=started_at,
+            started_boot_ns=started_boot_ns,
+        )
+        records = build_network_socket_operation_v03_stream_from_files(context, raw, terminal)
+        write_network_sensor_stream(stream_path, records)
+        cell = qualification_cell(configuration.profile)
+        netns = observed_truth.socket_truth[0].network_namespace_inode
+        topology = NetworkQualificationTopologyEvidence(
+            cell_id=cell.cell_id,
+            profile=cell.profile,
+            target_cgroup_id=cgroup_id,
+            target_cgroup_path=str(cgroup),
+            workload_cgroup_id=cgroup_id,
+            workload_cgroup_path=str(cgroup),
+            host_network_namespace_inode=netns,
+            workload_network_namespace_inode=netns,
+        )
+        result = validate_network_qualification_cell(cell, records, observed_truth, topology)
+        write_network_qualification_cell(configuration.output_directory / "cell.json", cell)
+        write_network_qualification_topology(configuration.output_directory / "topology.json", topology)
+        write_network_qualification_result(configuration.output_directory / "qualification-result.json", result)
+        provenance = {
+            "bpf_object_sha256": _digest(configuration.bpf_object),
+            "cgroup_probe_sha256": _digest(configuration.cgroup_probe),
+            "collector_sha256": _digest(configuration.collector),
+            "profile": configuration.profile.value,
+            "schema_version": "ambit.network-bind-qualification-provenance/v0.3",
+            "workload_sha256": _digest(configuration.workload),
+        }
+        (configuration.output_directory / "provenance.json").write_text(
+            json.dumps(provenance, sort_keys=True, separators=(",", ":")) + "\n",
+            encoding="utf-8",
+        )
+        if result.disposition is not NetworkQualificationDisposition.PASS:
+            raise NetworkBindQualificationLinuxV03Error(
+                "independent qualification rejected the cell: " + ",".join(result.failures)
+            )
+        _manifest(configuration.output_directory)
+        return stream_path
+    finally:
+        if workload is not None and workload.poll() is None:
+            workload.kill()
+            workload.wait()
+        if collector is not None:
+            try:
+                _stop(collector, configuration.stop_timeout_seconds)
+            except NetworkBindQualificationLinuxV03Error:
+                pass
+        if cleanup_path is not None:
+            try:
+                cleanup_path.unlink()
+            except FileNotFoundError:
+                pass
+        try:
+            cgroup.rmdir()
+        except OSError:
+            pass
