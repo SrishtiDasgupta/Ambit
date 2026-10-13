@@ -25,7 +25,7 @@ NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03 = 352
 NETWORK_SOCKET_ADDRESS_BYTES_V03 = 108
 NETWORK_SOCKET_COMM_BYTES_V03 = 16
 
-_RECORD = struct.Struct("<HHIQQQQIIIIIIiIQHHHHHHHHHHQHH108s108s16s8s")
+_RECORD = struct.Struct("<HHIQQQQIIIIIIiIQQHHHHHHHHHHHH108s108s16s8s")
 assert _RECORD.size == NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03
 
 _OPERATIONS = {
@@ -249,6 +249,7 @@ def encode_network_socket_operation_record_v03(
         value.socket_fd,
         value.result_errno,
         value.socket_cookie,
+        value.bytes_transferred or 0,
         _OPERATIONS[value.operation],
         _TRANSPORTS[value.transport],
         local_family,
@@ -259,7 +260,6 @@ def encode_network_socket_operation_record_v03(
         remote_kind,
         remote_port,
         len(remote_address),
-        value.bytes_transferred or 0,
         int(value.bytes_transferred is not None),
         len(value.comm),
         local_address.ljust(NETWORK_SOCKET_ADDRESS_BYTES_V03, b"\0"),
@@ -281,9 +281,9 @@ def decode_network_socket_operation_record_v03(
         NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03,
     ):
         raise NetworkSocketOperationV03ValidationError("binary record header is invalid")
-    operation = _OPERATIONS_BY_ID.get(fields[16])
-    transport = _TRANSPORTS_BY_ID.get(fields[17])
-    local_length, remote_length, has_bytes, comm_length = fields[21], fields[25], fields[27], fields[28]
+    operation = _OPERATIONS_BY_ID.get(fields[17])
+    transport = _TRANSPORTS_BY_ID.get(fields[18])
+    local_length, remote_length, has_bytes, comm_length = fields[22], fields[26], fields[27], fields[28]
     local_raw, remote_raw, comm, reserved = fields[29:33]
     if (
         operation is None
@@ -299,8 +299,8 @@ def decode_network_socket_operation_record_v03(
         or any(reserved)
     ):
         raise NetworkSocketOperationV03ValidationError("binary record encoding is invalid")
-    local = _decode_endpoint(fields[18], fields[19], fields[20], local_raw[:local_length], transport)
-    remote = _decode_endpoint(fields[22], fields[23], fields[24], remote_raw[:remote_length], transport)
+    local = _decode_endpoint(fields[19], fields[20], fields[21], local_raw[:local_length], transport)
+    remote = _decode_endpoint(fields[23], fields[24], fields[25], remote_raw[:remote_length], transport)
     return NetworkSocketOperationRecordV03(
         entry_boot_ns=fields[3],
         exit_boot_ns=fields[4],
@@ -319,6 +319,6 @@ def decode_network_socket_operation_record_v03(
         transport=transport,
         local_endpoint=local,
         remote_endpoint=remote,
-        bytes_transferred=fields[26] if has_bytes else None,
+        bytes_transferred=fields[16] if has_bytes else None,
         comm=comm[:comm_length],
     )

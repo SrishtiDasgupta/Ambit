@@ -61,6 +61,7 @@ struct ambit_network_socket_operation_record_v03 {
     ambit_netop3_i32 socket_fd;
     ambit_netop3_u32 result_errno;
     ambit_netop3_u64 socket_cookie;
+    ambit_netop3_u64 bytes_transferred;
     ambit_netop3_u16 operation;
     ambit_netop3_u16 transport_protocol;
     ambit_netop3_u16 local_address_family;
@@ -71,7 +72,6 @@ struct ambit_network_socket_operation_record_v03 {
     ambit_netop3_u16 remote_endpoint_kind;
     ambit_netop3_u16 remote_port;
     ambit_netop3_u16 remote_address_length;
-    ambit_netop3_u64 bytes_transferred;
     ambit_netop3_u16 has_bytes_transferred;
     ambit_netop3_u16 comm_length;
     ambit_netop3_u8 local_address[AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03];

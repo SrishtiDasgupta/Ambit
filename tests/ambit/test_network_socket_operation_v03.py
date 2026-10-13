@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ctypes
 from dataclasses import replace
 from pathlib import Path
 
@@ -154,3 +155,46 @@ def test_v03_c_header_freezes_the_same_fixed_record_size() -> None:
     assert "remote_address[AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03]" in header
     assert "bytes_transferred" in header
     assert "_Static_assert" in header
+
+
+def test_v03_native_c_layout_has_no_implicit_padding() -> None:
+    class NativeRecord(ctypes.Structure):
+        _fields_ = [
+            ("abi_version", ctypes.c_uint16),
+            ("record_type", ctypes.c_uint16),
+            ("record_size", ctypes.c_uint32),
+            ("entry_boot_ns", ctypes.c_uint64),
+            ("exit_boot_ns", ctypes.c_uint64),
+            ("cgroup_id", ctypes.c_uint64),
+            ("network_namespace_inode", ctypes.c_uint64),
+            ("entry_cpu", ctypes.c_uint32),
+            ("exit_cpu", ctypes.c_uint32),
+            ("pid", ctypes.c_uint32),
+            ("tgid", ctypes.c_uint32),
+            ("uid", ctypes.c_uint32),
+            ("gid", ctypes.c_uint32),
+            ("socket_fd", ctypes.c_int32),
+            ("result_errno", ctypes.c_uint32),
+            ("socket_cookie", ctypes.c_uint64),
+            ("bytes_transferred", ctypes.c_uint64),
+            ("operation", ctypes.c_uint16),
+            ("transport_protocol", ctypes.c_uint16),
+            ("local_address_family", ctypes.c_uint16),
+            ("local_endpoint_kind", ctypes.c_uint16),
+            ("local_port", ctypes.c_uint16),
+            ("local_address_length", ctypes.c_uint16),
+            ("remote_address_family", ctypes.c_uint16),
+            ("remote_endpoint_kind", ctypes.c_uint16),
+            ("remote_port", ctypes.c_uint16),
+            ("remote_address_length", ctypes.c_uint16),
+            ("has_bytes_transferred", ctypes.c_uint16),
+            ("comm_length", ctypes.c_uint16),
+            ("local_address", ctypes.c_uint8 * 108),
+            ("remote_address", ctypes.c_uint8 * 108),
+            ("comm", ctypes.c_uint8 * 16),
+            ("reserved", ctypes.c_uint8 * 8),
+        ]
+
+    assert ctypes.sizeof(NativeRecord) == NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03
+    assert NativeRecord.bytes_transferred.offset == 80
+    assert NativeRecord.operation.offset == 88
