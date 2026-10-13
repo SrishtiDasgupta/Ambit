@@ -320,8 +320,8 @@ Implemented in this increment:
   every cell, records its exact topology, independently compares sensor evidence to
   workload truth, requires a passing result, seals a recursive manifest, freezes the
   evidence, and publishes it atomically. White Lion run
-  `network-connect-qualification-v02-20261012-004` qualified the first seven cells
-  as recorded below. The eighth is locally implemented but not yet qualified;
+  `network-connect-qualification-v02-20261012-005` qualified all eight cells as
+  recorded below;
 - a separate qualification-only `cgroup/connect4` policy and loader. The policy is
   never part of the production observer. It is attached only to the exact transient
   cgroup, admits nonmatching traffic, denies only IPv4/TCP loopback connect, and is
@@ -339,7 +339,6 @@ Implemented in this increment:
 Not yet implemented:
 
 - producer support beyond the eight deterministic v0.2 connect cells;
-- White Lion qualification of the locally implemented permission-denied cell;
 - the remaining bind, listen/accept, transfer, shutdown, scope, concurrency, churn,
   descriptor-reuse, namespace, loss, interruption, and DNS executors;
 - execution of the complete frozen campaign, including negative, scope, concurrency,
@@ -441,8 +440,30 @@ The denial workload targets a private loopback endpoint. It accepts only `EPERM`
 or `EACCES` and labels that outcome `denied`; refusal or another failure cannot pass.
 The policy process must publish readiness before workload release and exit cleanly
 after explicit detach. The executor records the policy object and loader hashes,
-effect, exact cgroup ID/path, and detach disposition. This implementation remains a
-local claim until White Lion produces a passing sealed eighth cell.
+effect, exact cgroup ID/path, and detach disposition.
+
+Before platform execution, independent White Lion builds `008` and `009` reproduced
+all six executable and eBPF artifacts byte-for-byte. The admitted build `008`
+identities were:
+
+- cgroup helper: `a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908`;
+- observer collector: `6698b16df40f6014d7fac45f9b3484ea4f47b4b34e595268bda0c97e0bda994c`;
+- observer eBPF object: `16905990c3425ddf5c841eac1c085af741ee0e84dfb3047faf3f5be52f4c1c02`;
+- workload: `1401a8d6ff343f6f98285fb5b7234d0b06ea47d56cafc4f0426a2e34f40c6f5a`;
+- denial-policy loader: `b52d377d5257804450ce02e99105bf6b17ea479e22d0d6263c846ae8d1875c42`;
+- denial-policy eBPF object: `1c4115d9ac21e54a64af7f660036c8f261d7ab01773989b0ba841f443e976297`.
+
+A bounded denial-only run first proved the lifecycle independently. White Lion run
+`network-connect-qualification-v02-20261012-005` on `white-lion-node3` then sealed
+the complete eight-cell subset. Every result had disposition `pass`, one observed
+event, terminal status `stopped`, and an empty failure list. The denial event and
+workload truth agreed on outcome `denied` and errno `EPERM` or `EACCES`; its policy
+record had disposition `attached-and-removed`. The recursive campaign manifest
+verified before publication. The preservation archive verified both remotely and
+after local transfer, with `SHA256SUMS` digest
+`2a24bc80b2a42c8a7bd782b19aadb362355a5082161472585338bca6ec4f0669`.
+This qualifies the eight deterministic connect cells only. It does not qualify the
+remaining frozen matrix, normalization, graph integration, or the network channel.
 
 The current evidence flow is intentionally two-sided:
 

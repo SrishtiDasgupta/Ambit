@@ -284,10 +284,10 @@ IPv4, IPv6, pathname Unix, and abstract Unix endpoints together with successful 
 failed syscall outcome. The shared collector lifecycle is compile-time specialized
 under distinct v0.2 map/program names, and the v0.1 record checks remain unchanged.
 A separate static workload and root-only executor gate the only connect syscall and
-cover seven deterministic profiles: IPv4/IPv6 TCP success and refusal, IPv4 TCP
-unreachable, plus pathname and abstract Unix-stream success. The strict Linux build
-and one-node Ansible campaign verify input digests and atomically seal all seven cell
-directories. Portable
+cover eight deterministic profiles: IPv4/IPv6 TCP success and refusal, IPv4 TCP
+unreachable, pathname and abstract Unix-stream success, and controlled permission
+denial. The strict Linux build and one-node Ansible campaign verify input digests and
+atomically seal all eight cell directories. Portable
 tests cover the ABI, finalization, source/build boundary, command construction, and
 playbook. White Lion run `network-connect-qualification-v02-20261012-003` then
 passed all six cells on `white-lion-node3`: each emitted one event, ended cleanly,
@@ -305,15 +305,22 @@ timed out. The workload therefore freezes `224.0.0.1` and accepts only
 one event, clean stopped health, and no failures per cell. Its preservation archive
 verified remotely and after local transfer under `SHA256SUMS` digest
 `4ba0439a630257d06623923f1228731c845833996ecbbcfefea5564eab7bf82c`.
-This remains subset rather than channel qualification. Permission-denied remains
-excluded from the qualified set; substituting refusal would be a false pass. A
-separate qualification-only `cgroup/connect4` policy and loader are now implemented
-locally. The trusted executor attaches that policy only to the new transient cell
-cgroup, gates the workload until both observer and policy are ready, requires the
-single loopback TCP connect to return `EPERM` or `EACCES`, removes the policy before
-finalization, and seals the policy artifact digests and attachment topology. The
-production observer contains no enforcement program. This eighth cell remains
-unqualified until White Lion builds and executes it.
+This remains subset rather than channel qualification. Substituting refusal for
+permission denial would be a false pass. A separate qualification-only
+`cgroup/connect4` policy and loader attach only to the transient denial-cell cgroup,
+gate the workload until observer and policy are ready, require the single loopback
+TCP connect to return `EPERM` or `EACCES`, remove the policy before finalization, and
+seal the policy artifact digests and attachment topology. The production observer
+contains no enforcement program. Independent builds `008` and `009` reproduced all
+six executable and eBPF artifacts byte-for-byte. The bounded denial-only run then
+passed, followed by the complete eight-cell White Lion run
+`network-connect-qualification-v02-20261012-005` on `white-lion-node3`. Every cell
+produced one event, stopped cleanly, matched workload truth, and had no validation
+failures; the denial evidence recorded outcome `denied`, errno `EPERM` or `EACCES`,
+and policy disposition `attached-and-removed`. The recursive evidence manifest and
+preservation archive verified remotely and after local transfer. The preservation
+`SHA256SUMS` digest is
+`2a24bc80b2a42c8a7bd782b19aadb362355a5082161472585338bca6ec4f0669`.
 
 ## Latest identity-pilot checkpoint
 
@@ -576,7 +583,7 @@ and remaining recovery cells still precede `ExperimentEpoch`. See
 | Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Runtime channel adapters and complete lifecycle remain |
 | Filesystem sensor and graph-v0.2 chain | RC1-integrated for the pilot spine | Collector/lifecycle, deterministic normalizer, conservative task/process binding, source-bound resource/assertion projection, structural composition, and repeat replay | Three RC1 runs: 1,315/1,328/1,321 loss-free events; identical structural classification | Complete remaining recovery and generic-package gates before experiments |
 | Pilot-spine RC1 repeat acceptance | Qualified | Exact preservation coverage, safe archive verification, digest-chain checks, frozen bindings, two replays per run, and invariant structural signature | Runs `rc1-001`–`003`, jobs 14146–14148; report SHA-256 `a4dfe29c…` | Scope is explicitly not experiment-eligible; build missing channels next |
-| Network/service sensor | Seven-cell connect subset platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; preserved v0.1 successful IPv4/TCP evidence; canonical 92-cell minimum plan; workload-truth/result/topology codecs and fail-closed validation; eight-cell v0.2 build/executor/playbook with a separate qualification-only cgroup denial policy | Run `network-connect-qualification-v02-20261012-004`: seven IPv4/IPv6/Unix connect cells including exact IPv4 unreachable, one clean event and passing exact-truth result each; remote/local archive verification with preservation digest `4ba0439a…` | Qualify controlled denial, then implement remaining operation/stress/scope/namespace/loss/interruption/DNS cells; normalize and integrate |
+| Network/service sensor | Eight-cell connect subset platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; preserved v0.1 successful IPv4/TCP evidence; canonical 92-cell minimum plan; workload-truth/result/topology codecs and fail-closed validation; reproducible eight-cell v0.2 build/executor/playbook with a separate qualification-only cgroup denial policy | Run `network-connect-qualification-v02-20261012-005`: eight IPv4/IPv6/Unix connect cells including exact unreachable and controlled denial, one clean event and passing exact-truth result each; remote/local archive verification with preservation digest `2a24bc80…` | Implement remaining operation/stress/scope/namespace/loss/interruption/DNS cells; normalize and integrate |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
 | Workflow-state reconstruction | Golden semantics only | No | No | After real vertical trace |

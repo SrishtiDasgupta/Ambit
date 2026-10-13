@@ -508,8 +508,11 @@ ambit_netqual_v02_denial_policy_bpf_object_sha256: 64_lowercase_hex
 Build all inputs using `prepare_network_connect_qualification_v02.sh`, then run the
 playbook through `run_white_lion_ansible.sh` with a one-node limit. The launcher
 hashes every input, gates each workload, recursively seals its evidence, and refuses
-reuse of final or partial paths. Passing portable tests or building these artifacts
-does not qualify the denial cell; that claim requires the sealed White Lion result.
+reuse of final or partial paths. White Lion run
+`network-connect-qualification-v02-20261012-005` qualified all eight cells on
+`white-lion-node3`; its preservation manifest digest is
+`2a24bc80b2a42c8a7bd782b19aadb362355a5082161472585338bca6ec4f0669`.
+This remains a connect-subset result, not complete network-channel qualification.
 
 The next qualification input is generated from code rather than handwritten YAML:
 
