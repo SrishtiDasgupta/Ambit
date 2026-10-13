@@ -338,8 +338,8 @@ Implemented in this increment:
 
 Not yet implemented or qualified:
 
-- production producer support beyond the qualified connect, bind, and
-  bind/listen/accept subsets and the locally implemented transfer subset;
+- production producer support beyond the qualified connect, bind,
+  bind/listen/accept, and datagram-transfer subsets;
 - the remaining shutdown, scope, concurrency, churn, descriptor-reuse, namespace,
   loss, interruption, and DNS executors;
 - execution of the complete frozen campaign, including negative, scope, concurrency,
@@ -526,9 +526,13 @@ represented separately from a missing byte count. Five release-gated workloads
 cover IPv4/UDP, IPv6/UDP, and pathname, abstract, and unnamed Unix datagrams. Every
 cell must independently match exactly one bind, one send, and one receive against
 workload-declared descriptor, socket cookie, endpoint, namespace, outcome, and byte
-count. Per-cell evidence and the campaign are sealed before publication. This is a
-locally implemented boundary only; no transfer profile is platform-qualified until
-the frozen artifacts load and all five cells pass on White Lion.
+count. Per-cell evidence and the campaign are sealed before publication. White Lion
+run `network-transfer-qualification-v03-20261013-001` on `white-lion-node3`
+qualified all five profiles. Each cell independently matched exactly three events—
+bind, send, and receive—ended with terminal status `stopped`, and reported no
+failures. Recursive checksum verification passed with `SHA256SUMS.root` digest
+`08e0770ea19d4a09950c979868145e232c89c24dd40c60d961b760282c155498`.
+This qualifies only these five deterministic datagram-transfer cells.
 
 The qualified subsets do not yet qualify shutdown, stress, scope, namespace, loss,
 interruption, DNS, normalization, integration, or the network channel as a whole.

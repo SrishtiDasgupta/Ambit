@@ -97,9 +97,8 @@ Implemented and tested:
   enforce the operation set, protocol/address family, outcome, scope, socket identity,
   transfer, truncation, DNS, deliberate-loss, and interrupted-inflight semantics of
   every profile; eight connect cells, three bind cells, and three IPv4/IPv6/Unix
-  bind/listen/accept cells have passed their narrow White Lion qualifications, while
-  the five-profile datagram transfer path is locally implemented and awaits its
-  platform gate;
+  bind/listen/accept cells and five IPv4/IPv6/Unix datagram transfer cells have
+  passed their narrow White Lion qualifications;
   canonical topology evidence now binds target/workload cgroups and
   host/workload network namespaces, so the executor must collect rather than infer
   descendant and isolated-namespace facts; this does not yet qualify a complete production

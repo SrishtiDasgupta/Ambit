@@ -552,8 +552,12 @@ probe, and provenance with `prepare_network_transfer_v03.sh`. Every cell is rele
 gated and independently requires one bind, one send, and one receive with exact
 endpoint, socket, namespace, outcome, and transferred-byte agreement. Per-cell
 manifests and the recursive campaign manifest precede ownership transfer and atomic
-publication. This path is locally implemented and must not be called
-platform-qualified until all five cells pass on White Lion.
+publication. White Lion run `network-transfer-qualification-v03-20261013-001`
+passed all five cells with exactly three matched operations per cell and recursively
+sealed the campaign under `SHA256SUMS.root` digest
+`08e0770ea19d4a09950c979868145e232c89c24dd40c60d961b760282c155498`.
+This qualifies only these five deterministic transfer cells, not the complete
+network channel.
 
 The next qualification input is generated from code rather than handwritten YAML:
 
