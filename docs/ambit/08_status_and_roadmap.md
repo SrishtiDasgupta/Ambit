@@ -951,6 +951,18 @@ model, controller policy, runtime, and placement.
 - number of repetitions based on pilot variance; and
 - second runtime or site replication.
 
+### 2026-10-13: generic network bind v0.3 qualified on White Lion
+
+Run `network-bind-qualification-v03-20261013-002` qualified the first generic
+socket-operation v0.3 producer on `white-lion-node3`. IPv4/TCP, IPv6/TCP, and
+pathname Unix-stream bind each produced one independently matched event with clean
+terminal accounting. The recursively sealed campaign verified under
+`SHA256SUMS.root` digest
+`bb2a3c7e15ae88c338374dac3a69377d996d94f7dd38700d572b244927a65f88`.
+This advances the network family from connect-only coverage to qualified bind
+coverage without claiming the still-incomplete channel. Listen/accept is the next
+operation tranche on the same ABI.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

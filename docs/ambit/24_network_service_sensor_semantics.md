@@ -492,10 +492,14 @@ Three release-gated workloads and an independent executor cover IPv4/TCP,
 IPv6/TCP, and pathname Unix-stream bind. Each records socket cookie, network
 namespace, descriptor, PID/TGID, exact local endpoint, and monotonic interval as
 workload truth. Per-cell evidence is sealed before a recursively sealed, atomically
-published campaign. The source, build, command, ABI, capture, workload, and launcher
-boundary passes 27 focused portable tests. These are local implementation facts,
-not White Lion qualification; the eight-cell connect subset remains the latest
-platform-qualified network evidence until this v0.3 build and campaign pass there.
+published campaign. White Lion run
+`network-bind-qualification-v03-20261013-002` on `white-lion-node3` qualified all
+three cells. Each produced exactly one event, terminal status `stopped`, disposition
+`pass`, and no failures. Independent recursive verification passed with
+`SHA256SUMS.root` digest
+`bb2a3c7e15ae88c338374dac3a69377d996d94f7dd38700d572b244927a65f88`.
+This qualifies only the three deterministic bind cells, not the remaining matrix or
+the network channel.
 
 The current evidence flow is intentionally two-sided:
 
