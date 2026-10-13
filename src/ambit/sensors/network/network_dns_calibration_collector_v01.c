@@ -59,6 +59,19 @@ static int parse_u32(const char *text, uint32_t *result)
     return 0;
 }
 
+static int parse_identity_u32(const char *text, uint32_t *result)
+{
+    char *end = NULL;
+    unsigned long value;
+
+    errno = 0;
+    value = strtoul(text, &end, 10);
+    if (errno != 0 || end == text || *end != '\0' || value > UINT32_MAX)
+        return -1;
+    *result = (uint32_t)value;
+    return 0;
+}
+
 static int parse_u64(const char *text, uint64_t *result)
 {
     char *end = NULL;
@@ -240,16 +253,23 @@ int main(int argc, char **argv)
     int status = 1;
     bool clean;
 
-    if (argc != 9 || geteuid() != 0U || argv[1][0] != '/'
+    if (argc != 13 || geteuid() != 0U || argv[1][0] != '/'
         || argv[2][0] != '/' || argv[3][0] != '/' || argv[4][0] != '/'
         || parse_port(argv[5], &config.server_port) != 0
-        || parse_u32(argv[6], &config.expected_tgid) != 0
-        || parse_u64(argv[7], &config.target_cgroup_id) != 0
-        || parse_u64(argv[8], &config.network_namespace_inode) != 0) {
-        fputs("usage: collector BPF CGROUP RAW TERMINAL PORT TGID CGROUP_ID NETNS_INODE\n", stderr);
+        || parse_u32(argv[6], &config.subject_pid) != 0
+        || parse_u32(argv[7], &config.subject_tgid) != 0
+        || parse_identity_u32(argv[8], &config.subject_uid) != 0
+        || parse_identity_u32(argv[9], &config.subject_gid) != 0
+        || argv[10][0] == '\0'
+        || strlen(argv[10]) > AMBIT_NETWORK_DNS_COMM_BYTES_V01
+        || parse_u64(argv[11], &config.target_cgroup_id) != 0
+        || parse_u64(argv[12], &config.network_namespace_inode) != 0) {
+        fputs("usage: collector BPF CGROUP RAW TERMINAL PORT PID TGID UID GID COMM CGROUP_ID NETNS_INODE\n", stderr);
         return 64;
     }
     config.abi_version = AMBIT_NETWORK_DNS_ABI_V01;
+    config.subject_comm_length = (uint16_t)strlen(argv[10]);
+    memcpy(config.subject_comm, argv[10], config.subject_comm_length);
     capture.raw_fd = open(argv[3], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0400);
     cgroup_fd = open(argv[2], O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
     if (capture.raw_fd < 0 || cgroup_fd < 0)

@@ -23,7 +23,13 @@ typedef uint64_t ambit_dns_u64;
 struct ambit_network_dns_config_v01 {
     ambit_dns_u16 abi_version;
     ambit_dns_u16 server_port;
-    ambit_dns_u32 expected_tgid;
+    ambit_dns_u32 subject_pid;
+    ambit_dns_u32 subject_tgid;
+    ambit_dns_u32 subject_uid;
+    ambit_dns_u32 subject_gid;
+    ambit_dns_u16 subject_comm_length;
+    ambit_dns_u16 reserved16;
+    ambit_dns_u8 subject_comm[AMBIT_NETWORK_DNS_COMM_BYTES_V01];
     ambit_dns_u64 target_cgroup_id;
     ambit_dns_u64 network_namespace_inode;
     ambit_dns_u64 reserved;

@@ -279,16 +279,20 @@ recorded kernel boundary. It does not change
 The host-sensor half of the behavioral calibration is now locally implemented. Its
 fixed 1,120-byte ABI preserves the complete bounded query and response DNS payloads,
 query-process identity, cgroup identity, a trusted namespace identity supplied by
-the launcher, timing, CPU, credentials, and command name. The eBPF formula attaches
-to the admitted workload cgroup, accepts only IPv4/UDP traffic for the configured
-controlled server port and TGID, and joins response to query by transaction ID.
+the launcher, timing, CPU, credentials, and command name. White Lion's cgroup-skb
+program type does not admit current-task identity helpers. The trusted launcher
+therefore proves that the blocked dedicated cgroup contains exactly one workload,
+snapshots its PID/TGID/UID/GID/comm and namespace from `/proc`, and binds those values
+into the BPF configuration before release. The eBPF formula attaches to that exact
+cgroup, accepts only IPv4/UDP traffic for the controlled server port, and joins the
+response to its query by transaction ID.
 
 ```text
 workload cgroup egress                         workload cgroup ingress
 query packet                                         response packet
      |                                                      |
      v                                                      v
-IPv4/UDP + port + TGID gate                         IPv4/UDP + port gate
+exact cgroup + server-port gate                     server-port response gate
      |                                                      |
      +---- pending[transaction ID] ---- exact join ----------+
                                 |
@@ -308,6 +312,10 @@ loss remains. The independent Python projection accepts one canonical IN/A or
 IN/AAAA question, exact transaction/question agreement, bounded A/AAAA answers,
 explicit response code, and explicit truncation; compression or unsupported answer
 shapes fail closed in this first formula.
+
+PID/TGID and credentials in this calibration are launcher-bound subject metadata,
+not values read from packet-hook current-task context. That distinction is part of
+the capture contract and must remain explicit in any later production mapping.
 
 The candidate now includes a deterministic loopback UDP server, a separately
 implemented workload truth producer, a root-only cgroup executor, explicit cgroup

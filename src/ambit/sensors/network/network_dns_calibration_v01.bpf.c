@@ -138,9 +138,6 @@ SEC("cgroup_skb/egress")
 int ambit_dns_query_egress_v01(struct __sk_buff *skb)
 {
     const ambit_dns_u32 zero = 0U;
-    const ambit_dns_u64 pid_tgid = bpf_get_current_pid_tgid();
-    const ambit_dns_u64 uid_gid = bpf_get_current_uid_gid();
-    const ambit_dns_u64 cgroup_id = bpf_get_current_cgroup_id();
     struct ambit_network_dns_counters_v01 *counter;
     struct ambit_network_dns_config_v01 *config;
     struct ambit_network_dns_record_v01 *record;
@@ -150,8 +147,9 @@ int ambit_dns_query_egress_v01(struct __sk_buff *skb)
 
     config = bpf_map_lookup_elem(&ambit_dns_config_v01, &zero);
     if (config == 0 || config->abi_version != AMBIT_NETWORK_DNS_ABI_V01
-        || cgroup_id != config->target_cgroup_id
-        || (ambit_dns_u32)(pid_tgid >> 32U) != config->expected_tgid
+        || config->subject_pid == 0U || config->subject_tgid == 0U
+        || config->subject_comm_length == 0U
+        || config->subject_comm_length > AMBIT_NETWORK_DNS_COMM_BYTES_V01
         || packet(skb, &parsed) != 0
         || parsed.destination_port != config->server_port)
         return 1;
@@ -169,20 +167,18 @@ int ambit_dns_query_egress_v01(struct __sk_buff *skb)
     record->record_type = AMBIT_NETWORK_DNS_RECORD_V01;
     record->record_size = sizeof(*record);
     record->query_boot_ns = bpf_ktime_get_boot_ns();
-    record->cgroup_id = cgroup_id;
+    record->cgroup_id = config->target_cgroup_id;
     record->network_namespace_inode = config->network_namespace_inode;
     record->query_cpu = bpf_get_smp_processor_id();
-    record->pid = (ambit_dns_u32)pid_tgid;
-    record->tgid = (ambit_dns_u32)(pid_tgid >> 32U);
-    record->uid = (ambit_dns_u32)uid_gid;
-    record->gid = (ambit_dns_u32)(uid_gid >> 32U);
-    (void)bpf_get_current_comm(record->comm, sizeof(record->comm));
+    record->pid = config->subject_pid;
+    record->tgid = config->subject_tgid;
+    record->uid = config->subject_uid;
+    record->gid = config->subject_gid;
 #pragma unroll
     for (index = 0; index < AMBIT_NETWORK_DNS_COMM_BYTES_V01; index++) {
-        if (record->comm[index] == 0U)
-            break;
-        record->comm_length++;
+        record->comm[index] = config->subject_comm[index];
     }
+    record->comm_length = config->subject_comm_length;
     if (record->comm_length == 0U
         || capture_payload(skb, parsed.dns_offset, parsed.dns_length,
             record->query_payload, &record->query_payload_length,

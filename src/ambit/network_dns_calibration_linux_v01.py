@@ -107,6 +107,42 @@ def _token(descriptor: int, timeout: int) -> None:
         os.close(descriptor)
 
 
+def _workload_identity(process: subprocess.Popen[bytes], cgroup: Path) -> tuple[int, int, str]:
+    """Bind the one blocked workload process to trusted procfs identity."""
+
+    try:
+        members = tuple(
+            int(item) for item in (cgroup / "cgroup.procs").read_text().splitlines()
+        )
+        status = Path(f"/proc/{process.pid}/status").read_text().splitlines()
+        comm = Path(f"/proc/{process.pid}/comm").read_text().rstrip("\n")
+    except (OSError, ValueError) as exc:
+        raise NetworkDnsCalibrationLinuxError(
+            "cannot bind the blocked workload identity"
+        ) from exc
+    fields = {
+        line.split(":", 1)[0]: line.split(":", 1)[1].split()
+        for line in status if ":" in line
+    }
+    try:
+        uids = tuple(int(item) for item in fields["Uid"])
+        gids = tuple(int(item) for item in fields["Gid"])
+    except (KeyError, ValueError) as exc:
+        raise NetworkDnsCalibrationLinuxError("workload credentials are invalid") from exc
+    if (
+        members != (process.pid,)
+        or len(uids) != 4 or len(set(uids)) != 1
+        or len(gids) != 4 or len(set(gids)) != 1
+        or not comm or len(comm.encode("utf-8")) > 16 or "\0" in comm
+    ):
+        raise NetworkDnsCalibrationLinuxError("workload identity is ambiguous")
+    try:
+        comm.encode("ascii")
+    except UnicodeEncodeError as exc:
+        raise NetworkDnsCalibrationLinuxError("workload comm is non-ASCII") from exc
+    return uids[0], gids[0], comm
+
+
 def _response(profile: NetworkQualificationProfile, query: bytes) -> bytes:
     name, resolver_code, address = _PROFILES[profile]
     transaction = 0xA101 + tuple(_PROFILES).index(profile)
@@ -191,6 +227,7 @@ def execute_network_dns_calibration_cell_v01(
         os.close(ready_write)
         os.close(release_read)
         _token(ready_read, configuration.timeout_seconds)
+        workload_uid, workload_gid, workload_comm = _workload_identity(workload, cgroup)
         host_netns = os.stat("/proc/self/ns/net", follow_symlinks=True).st_ino
         workload_netns = os.stat(
             f"/proc/{workload.pid}/ns/net", follow_symlinks=True
@@ -198,8 +235,9 @@ def execute_network_dns_calibration_cell_v01(
         collector = subprocess.Popen(
             (
                 str(configuration.collector), str(configuration.bpf_object), str(cgroup),
-                str(raw), str(terminal), str(port), str(workload.pid), str(cgroup_id),
-                str(workload_netns),
+                str(raw), str(terminal), str(port), str(workload.pid),
+                str(workload.pid), str(workload_uid), str(workload_gid), workload_comm,
+                str(cgroup_id), str(workload_netns),
             ),
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         )

@@ -1183,8 +1183,11 @@ cgroup-skb producer that joins one controlled response to its query, a strict na
 collector with end-to-end counters, a fail-closed DNS wire projector, and a
 reproducible kernel/BTF-bound build. A deterministic loopback server and independent
 workload truth producer now exercise success, valid no-answer, and NXDOMAIN. The
-root-only executor freezes the workload TGID, exact cgroup, and network namespace
-before collector release; it compares the canonical stream to workload truth and
+root-only executor proves the blocked cgroup has exactly one workload and freezes
+its procfs PID/TGID/credentials/comm plus exact cgroup and network namespace before
+collector release. This launcher binding is required because White Lion's
+`cgroup_skb` program type rejects current-task identity helpers. The executor
+compares the canonical stream to workload truth and
 the Ansible launcher seals all three cells without replacing prior evidence. Unit
 tests cover successful A answers,
 successful no-answer responses, NXDOMAIN failure, transaction mismatch, unsupported

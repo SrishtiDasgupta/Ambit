@@ -31,8 +31,11 @@ def test_dns_calibration_bpf_joins_only_controlled_udp_dns() -> None:
     assert "ambit_dns_pending_v01" in source
     assert "ambit_dns_events_v01" in source
     assert "server_port" in source
-    assert "bpf_get_current_pid_tgid" in source
-    assert "bpf_get_current_cgroup_id" in source
+    assert "subject_tgid" in source
+    assert "bpf_get_current_pid_tgid" not in source
+    assert "bpf_get_current_uid_gid" not in source
+    assert "bpf_get_current_cgroup_id" not in source
+    assert "bpf_get_current_comm" not in source
     assert "zero_record_v01" in source
     assert "copy_record_v01" in source
     assert "__builtin_memset" not in source
@@ -49,6 +52,9 @@ def test_dns_collector_attaches_both_hooks_and_fails_closed() -> None:
     assert "detected-incomplete" in source
     assert "pending_queries" in source
     assert "O_EXCL" in source
+    assert "subject_pid" in source
+    assert "subject_uid" in source
+    assert "subject_comm" in source
 
 
 def test_dns_calibration_build_is_reproducible_and_source_bound() -> None:
