@@ -55,6 +55,8 @@ cc -std=c11 -Wall -Wextra -Werror -pedantic \
   sha256sum \
     src/ambit/network_dns_calibration_linux_v01.py \
     src/ambit/network_dns_calibration_linux_v01_cli.py \
+    src/ambit/network_dns_calibration_campaign.py \
+    src/ambit/network_dns_calibration_campaign_cli.py \
     src/ambit/network_dns_calibration_workload_v01.py \
     src/ambit/network_dns_calibration_capture.py \
     src/ambit/network_dns_packet_projection.py \
@@ -76,6 +78,7 @@ cc -std=c11 -Wall -Wextra -Werror -pedantic \
   echo "packet_projection_sha256=$(sha256sum "$project_root/src/ambit/network_dns_packet_projection.py" | cut -d ' ' -f 1)"
   echo "capture_projection_sha256=$(sha256sum "$project_root/src/ambit/network_dns_calibration_capture.py" | cut -d ' ' -f 1)"
   echo "executor_sha256=$(sha256sum "$project_root/src/ambit/network_dns_calibration_linux_v01.py" | cut -d ' ' -f 1)"
+  echo "campaign_verifier_sha256=$(sha256sum "$project_root/src/ambit/network_dns_calibration_campaign.py" | cut -d ' ' -f 1)"
   echo "workload_sha256=$(sha256sum "$project_root/src/ambit/network_dns_calibration_workload_v01.py" | cut -d ' ' -f 1)"
   echo "cgroup_source_sha256=$(sha256sum "$cgroup_source" | cut -d ' ' -f 1)"
   echo "bpf_object_sha256=$(sha256sum "$temporary/network_dns_calibration_v01.bpf.o" | cut -d ' ' -f 1)"

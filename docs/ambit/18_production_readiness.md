@@ -100,9 +100,10 @@ The DNS host-sensor calibration candidate is locally implemented through its fix
 binary ABI, cgroup ingress/egress join, native loss-accounting collector, strict
 wire projection, deterministic server/workload truth, topology-bound execution,
 independent comparison, sealed three-profile campaign, and reproducible build. It
-has no readiness gate until the exact candidate builds and all three profiles pass
-on White Lion with loss-free terminal accounting and independently preserved
-evidence.
+also has a read-only verifier that recomputes each result from sealed raw evidence.
+White Lion run `network-dns-calibration-20261013-004` published three cells, but its
+read-only campaign verification and remotely/locally checked preservation package
+remain required before this ledger promotes DNS semantics.
 
 The network row's namespace action is now a platform-qualified narrow subset: a
 digest-pinned Apptainer `--net --network none` cell, connect-only host collector,

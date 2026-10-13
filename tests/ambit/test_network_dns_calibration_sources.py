@@ -73,6 +73,9 @@ def test_dns_calibration_build_is_reproducible_and_source_bound() -> None:
     assert "collector_sha256=" in source
     assert "network_dns_calibration_workload_v01.py" in source
     assert "network_dns_calibration_linux_v01.py" in source
+    assert "network_dns_calibration_campaign.py" in source
+    assert "network_dns_calibration_campaign_cli.py" in source
+    assert "campaign_verifier_sha256=" in source
     assert "ambit-network-cgroup-id-v01" in source
     assert "runtime-source-SHA256SUMS" in source
     assert "network_sensor_qualification_validator.py" in source

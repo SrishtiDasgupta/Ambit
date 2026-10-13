@@ -1199,6 +1199,17 @@ load/verifier acceptance, three clean behavioral cells, independent preservation
 and channel binding remain open. The capability result stays valid, but DNS
 semantic status remains `not-yet-calibrated`.
 
+### 2026-10-13: DNS campaign sealed; independent verification boundary added
+
+White Lion run `network-dns-calibration-20261013-004` atomically published the
+success, no-answer, and NXDOMAIN cell directories after per-cell comparison and a
+complete recursive checksum seal. A separate read-only verifier now requires exact
+tree coverage, checks the campaign identity and build-provenance binding, rebuilds
+each canonical stream from `network.raw` plus `collector-terminal.json`, and reruns
+the independent validator against workload and topology truth. Promotion remains
+pending until that verifier passes and the campaign is preserved and verified both
+remotely and after transfer.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

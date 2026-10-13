@@ -342,7 +342,11 @@ capability candidates with source manifest digest
 `16f34bb5e122e3b1b160ea9134f27daa29310e24f1912eb979ff49c3f37592c5`;
 the record remains excluded from event normalization.
 
-The locally implemented DNS calibration capture candidate also remains excluded.
+The DNS calibration capture candidate also remains excluded. White Lion run
+`network-dns-calibration-20261013-004` has a sealed three-profile evidence tree and
+a read-only raw-to-result verifier, but preservation plus remote and transferred
+checksum verification remain mandatory before those narrow semantics can enter the
+mapping.
 Its fixed binary record and strict packet projection can represent a joined
 query/response as `NetworkNameResolutionEvent`, but representation is not admission:
 the controlled workload/server, independent truth comparison, topology evidence,

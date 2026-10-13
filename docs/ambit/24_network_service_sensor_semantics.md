@@ -321,11 +321,15 @@ the capture contract and must remain explicit in any later production mapping.
 The candidate now includes a deterministic loopback UDP server, a separately
 implemented workload truth producer, a root-only cgroup executor, explicit cgroup
 and network-namespace topology binding, exact sensor-versus-workload comparison,
-and a write-once Ansible campaign for success, valid no-answer, and NXDOMAIN.
-This is still not platform-qualified: its kernel object must build and load on
-White Lion, all three cells must pass with loss-free terminal accounting, and the
-sealed campaign must be independently preserved before any
-`NetworkNameResolutionEvent` claim is promoted.
+and a write-once Ansible campaign for success, valid no-answer, and NXDOMAIN. A
+read-only campaign verifier checks exact manifest coverage, rebuilds every canonical
+stream from the sealed raw record and terminal record, reruns the independent cell
+validator, and requires exact agreement with every stored result.
+
+White Lion run `network-dns-calibration-20261013-004` has produced a sealed
+three-cell evidence tree. This is not yet recorded as platform-qualified: the new
+post-publication verifier, preservation archive, remote checksum, and transferred
+local checksum must all pass first.
 
 After White Lion selects viable hooks, behavioral calibration must separately test:
 

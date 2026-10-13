@@ -487,6 +487,27 @@ the preservation package verified remotely and locally with manifest digest
 `dfd2f2f7f15728d52097ecdce21fe3396d3e64c589db55851f994c4cfcad0479`.
 This qualifies only the two frozen hook/helper formulas on that White Lion boundary.
 
+## Controlled DNS semantic calibration
+
+`network_dns_calibration_v01.yml` executes the three narrow IPv4/UDP profiles on
+one named compute node: A-answer success, successful no-answer, and NXDOMAIN. It
+uses a dedicated exact cgroup, deterministic private loopback server, independently
+written workload truth, loss-accounted ingress/egress packet capture, and atomic
+no-replace publication. After publication, verify without changing the evidence:
+
+```bash
+/usr/bin/python3.10 -m src.ambit.network_dns_calibration_campaign_cli \
+  /absolute/path/to/network-dns-calibration-RUN \
+  --run-id network-dns-calibration-RUN \
+  --node white-lion-node3
+```
+
+The verifier requires the exact three-cell tree and recursive `SHA256SUMS`, rebuilds
+each JSONL stream from sealed raw and terminal inputs, reruns the cell validator,
+and fails unless every recomputed result is an exact pass. A successful campaign
+still qualifies only these controlled DNS profiles; it does not establish arbitrary
+resolver, TCP DNS, encrypted DNS, truncation, namespace, or channel-wide coverage.
+
 ## Network successful-connect calibration
 
 `network_connect_calibration_v01.yml` is the first behavioral network cell. It runs
