@@ -697,8 +697,15 @@ The loss cell is expected to produce failed terminal health with nonzero ring lo
 the interruption cell is expected to produce failed terminal health with a pending
 connect. The playbook passes only when the independent validator recognizes those
 exact failures. It then seals each cell, recursively hashes the campaign, freezes
-ownership, and publishes atomically. This path is locally implemented and is not
-platform-qualified until a White Lion campaign and preservation copy verify.
+ownership, and publishes atomically. White Lion run
+`network-fault-qualification-v03-20261013-001` qualified both cells: loss accounting
+was 16,384 entries/exits = 11 submitted events + 16,373 reservation failures, and
+interruption accounting was one entry, zero exits, and one pending operation. Both
+terminal states were explicitly failed and both qualification results passed. The
+recursive campaign digest is
+`1140ffccaee5f2d62ec33414f32b23448e26d3a89c2b29bd4bae52eb960f8eda`;
+the remotely and locally verified preservation digest is
+`49ad76855e779d94dab8076326cefcc5a352d198eda43f7c012387463c2a5c5c`.
 
 The next qualification input is generated from code rather than handwritten YAML:
 

@@ -595,7 +595,7 @@ and remaining recovery cells still precede `ExperimentEpoch`. See
 | Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Runtime channel adapters and complete lifecycle remain |
 | Filesystem sensor and graph-v0.2 chain | RC1-integrated for the pilot spine | Collector/lifecycle, deterministic normalizer, conservative task/process binding, source-bound resource/assertion projection, structural composition, and repeat replay | Three RC1 runs: 1,315/1,328/1,321 loss-free events; identical structural classification | Complete remaining recovery and generic-package gates before experiments |
 | Pilot-spine RC1 repeat acceptance | Qualified | Exact preservation coverage, safe archive verification, digest-chain checks, frozen bindings, two replays per run, and invariant structural signature | Runs `rc1-001`–`003`, jobs 14146–14148; report SHA-256 `a4dfe29c…` | Scope is explicitly not experiment-eligible; build missing channels next |
-| Network/service sensor | Connect, bind, listen/accept, datagram-transfer, narrow IPv4/TCP shutdown, connect-stress, and frozen cgroup-scope subsets platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; canonical 92-cell minimum plan; workload-truth/result/topology codecs and fail-closed validation; eight-cell v0.2 connect campaign; generic 352-byte v0.3 ABI with bind, server-lifecycle, datagram-transfer, shutdown, connect-stress, and cgroup-scope producers | Connect run `network-connect-qualification-v02-20261012-005` passed eight cells; bind run `network-bind-qualification-v03-20261013-002` passed three cells; listen/accept run `network-listen-accept-qualification-v03-20261013-003` passed three cells; transfer run `network-transfer-qualification-v03-20261013-001` passed five IPv4/IPv6/Unix datagram cells; shutdown run `network-shutdown-qualification-v03-20261013-001` passed two identity-matched events; stress run `network-connect-stress-qualification-v03-20261013-001` passed 64 concurrent, 128 churn, and 64 descriptor-reuse lifetimes with clean accounting; scope run `network-scope-qualification-v03-20261013-001` passed strict-child inclusion and outside-sibling exclusion with clean accounting | Implement namespace/loss/interruption/DNS; normalize and integrate |
+| Network/service sensor | Connect, bind, listen/accept, datagram-transfer, narrow IPv4/TCP shutdown, connect-stress, and frozen cgroup-scope, Apptainer-namespace, and fault-sentinel subsets platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; canonical 92-cell minimum plan; workload-truth/result/topology codecs and fail-closed validation; eight-cell v0.2 connect campaign; generic 352-byte v0.3 ABI with bind, server-lifecycle, datagram-transfer, shutdown, connect-stress, cgroup-scope, namespace, and fault producers | Connect run `network-connect-qualification-v02-20261012-005` passed eight cells; bind run `network-bind-qualification-v03-20261013-002` passed three cells; listen/accept run `network-listen-accept-qualification-v03-20261013-003` passed three cells; transfer run `network-transfer-qualification-v03-20261013-001` passed five IPv4/IPv6/Unix datagram cells; shutdown run `network-shutdown-qualification-v03-20261013-001` passed two identity-matched events; stress run `network-connect-stress-qualification-v03-20261013-001` passed 64 concurrent, 128 churn, and 64 descriptor-reuse lifetimes with clean accounting; scope run `network-scope-qualification-v03-20261013-001` passed strict-child inclusion and outside-sibling exclusion with clean accounting; namespace run `network-namespace-qualification-v03-20261013-002` passed its isolated cell; fault run `network-fault-qualification-v03-20261013-001` passed explicit loss and interruption | Implement DNS and remaining namespace coverage; normalize and integrate |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
 | Workflow-state reconstruction | Golden semantics only | No | No | After real vertical trace |
@@ -1123,8 +1123,19 @@ truth.
 The launcher independently hashes each sentinel's collector, object, and workload,
 plus the common cgroup probe, seals each cell, then creates a recursive campaign
 manifest before atomic publication. Portable semantic, source-boundary, and launcher
-tests pass. This checkpoint is local implementation only; White Lion execution and
-preservation are the next gate, so the network channel remains unavailable.
+tests pass.
+
+White Lion run `network-fault-qualification-v03-20261013-001` then passed both
+cells. The loss sentinel accounted for all 16,384 completed connects as 11 submitted
+and preserved events plus 16,373 ring reservation failures. The interruption
+sentinel sealed syscall 42 in flight and finalized one entry, zero exits, one pending
+operation, and zero events. Both terminal states were explicitly failed and both
+independent results passed with empty failure lists. The recursive campaign digest
+is `1140ffccaee5f2d62ec33414f32b23448e26d3a89c2b29bd4bae52eb960f8eda`;
+remote and local preservation agreed on digest
+`49ad76855e779d94dab8076326cefcc5a352d198eda43f7c012387463c2a5c5c`.
+Only these two frozen fault cells are promoted; DNS, normalization, integration, and
+channel-level qualification remain open.
 
 ## Design invariants
 

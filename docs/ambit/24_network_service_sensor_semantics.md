@@ -343,7 +343,7 @@ Implemented in this increment:
   fixes a 4 KiB ring, one-second initial drain delay, and 16,384 completed connects;
   the interruption cell proves the workload is blocked in x86-64 `connect(2)` from
   `/proc/PID/syscall` before stopping the collector. These two cells are locally
-  implemented and still require White Lion qualification;
+  implemented and qualified on White Lion for the frozen source boundary;
 - exact independent sensor-to-truth comparison plus explicit profile validation for
   operation sets, endpoint protocols/address types, outcomes, cgroup identity,
   descriptor/socket-cookie behavior, transfer counts, truncation, DNS answer shape,
@@ -358,7 +358,7 @@ Not yet implemented or qualified:
 - production producer support beyond the qualified connect, bind,
   bind/listen/accept, datagram-transfer, narrow shutdown, and connect-stress
   subsets;
-- White Lion qualification of the loss, interruption, and DNS executors;
+- White Lion qualification of the DNS executor;
 - execution of the complete frozen campaign, including negative, scope, concurrency,
   loss, interruption, namespace, and DNS cells;
 - normalization, process binding, graph projection, and bundle admission; and
@@ -703,8 +703,19 @@ socket operation, no workload-completion truth exists, and terminal health is
 `failed`. A clean terminal record, an unobserved loss, a completed interrupted
 workload, or a different syscall fails closed. Per-cell files and the two distinct
 collector/object/workload identities are sealed before recursive campaign
-publication. This is implemented locally; no White Lion qualification claim is made
-until the real-platform campaign and preservation checks pass.
+publication. White Lion run `network-fault-qualification-v03-20261013-001` passed
+both sentinels. The loss cell recorded all 16,384 entry/exit operations, submitted
+and preserved 11 events, and explicitly accounted for 16,373 ring reservation
+failures. The interruption cell preserved its syscall-42 snapshot and reported one
+entry, zero exits, one pending operation, and zero emitted events. Both terminal
+records were `failed`/`detected-incomplete`, as required, while both independent
+qualification results were `pass` with empty failure lists. The recursive campaign
+manifest digest is
+`1140ffccaee5f2d62ec33414f32b23448e26d3a89c2b29bd4bae52eb960f8eda`;
+the remotely and locally verified preservation-manifest digest is
+`49ad76855e779d94dab8076326cefcc5a352d198eda43f7c012387463c2a5c5c`.
+This qualifies only these two frozen expected-failure cells, not general overload or
+cancellation behavior and not the network channel as a whole.
 
 The current evidence flow is intentionally two-sided:
 
