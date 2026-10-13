@@ -277,7 +277,8 @@ recorded kernel boundary. It does not change
 ### 8.2 Controlled DNS calibration sensor candidate
 
 The host-sensor half of the behavioral calibration is now locally implemented. Its
-fixed 1,120-byte ABI preserves the complete bounded query and response DNS payloads,
+fixed 1,120-byte ABI preserves up to 511 bytes of each query and response DNS payload
+(with explicit truncation in the 512-byte ABI fields),
 query-process identity, cgroup identity, a trusted namespace identity supplied by
 the launcher, timing, CPU, credentials, and command name. White Lion's cgroup-skb
 program type does not admit current-task identity helpers. The trusted launcher

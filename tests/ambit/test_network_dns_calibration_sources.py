@@ -36,6 +36,7 @@ def test_dns_calibration_bpf_joins_only_controlled_udp_dns() -> None:
     assert "bpf_get_current_uid_gid" not in source
     assert "bpf_get_current_cgroup_id" not in source
     assert "bpf_get_current_comm" not in source
+    assert "bounded &= AMBIT_NETWORK_DNS_PAYLOAD_BYTES_V01 - 1U" in source
     assert "zero_record_v01" in source
     assert "copy_record_v01" in source
     assert "__builtin_memset" not in source
