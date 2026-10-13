@@ -96,6 +96,14 @@ the preserved eight-cell network-connect qualification:
 | Scientific CPU/GPU tasks | Planned | None | Current CSV task is an instrumentation pilot only | Application selection, task oracle, fault and contract |
 | Current agent treatment | Historical implementation only | None in AMBIT | None | Rebuild after deterministic experiment path is reproducible |
 
+The DNS host-sensor calibration candidate is locally implemented through its fixed
+binary ABI, cgroup ingress/egress join, native loss-accounting collector, strict
+wire projection, deterministic server/workload truth, topology-bound execution,
+independent comparison, sealed three-profile campaign, and reproducible build. It
+has no readiness gate until the exact candidate builds and all three profiles pass
+on White Lion with loss-free terminal accounting and independently preserved
+evidence.
+
 The network row's namespace action is now a platform-qualified narrow subset: a
 digest-pinned Apptainer `--net --network none` cell, connect-only host collector,
 static loopback workload, host/workload namespace-inode comparison, reproducible

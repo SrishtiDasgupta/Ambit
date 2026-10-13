@@ -1,0 +1,181 @@
+---
+- name: Qualify the AMBIT deterministic DNS packet channel
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+
+  vars:
+    ambit_dns_calibration_partial: "{{ ambit_dns_calibration_evidence_root }}.partial"
+    ambit_dns_calibration_profiles:
+      - dns-success
+      - dns-no-answer
+      - dns-failure
+
+  tasks:
+    - name: Validate the complete DNS calibration boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_dns_calibration_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_dns_calibration_repository_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_dns_calibration_evidence_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_dns_calibration_collector is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_dns_calibration_bpf_object is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_dns_calibration_cgroup_probe is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_dns_calibration_build_provenance is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_dns_calibration_python is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_dns_calibration_runtime_sources | length == 16
+          - ambit_dns_calibration_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_dns_calibration_bpf_object_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_dns_calibration_cgroup_probe_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_dns_calibration_build_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_dns_calibration_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_dns_calibration_evidence_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+        fail_msg: Refusing an ambiguous DNS calibration request
+
+    - name: Refuse to replace final or partial evidence
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_dns_calibration_evidence_root }}"
+        - "{{ ambit_dns_calibration_partial }}"
+      register: ambit_dns_calibration_existing
+
+    - name: Require unused evidence paths
+      ansible.builtin.assert:
+        that: ["not item.stat.exists"]
+      loop: "{{ ambit_dns_calibration_existing.results }}"
+
+    - name: Hash every frozen native input
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { path: "{{ ambit_dns_calibration_collector }}", digest: "{{ ambit_dns_calibration_collector_sha256 }}" }
+        - { path: "{{ ambit_dns_calibration_bpf_object }}", digest: "{{ ambit_dns_calibration_bpf_object_sha256 }}" }
+        - { path: "{{ ambit_dns_calibration_cgroup_probe }}", digest: "{{ ambit_dns_calibration_cgroup_probe_sha256 }}" }
+        - { path: "{{ ambit_dns_calibration_build_provenance }}", digest: "{{ ambit_dns_calibration_build_provenance_sha256 }}" }
+        - { path: "{{ ambit_dns_calibration_python }}", digest: "{{ ambit_dns_calibration_python_sha256 }}" }
+        - { path: "{{ ambit_dns_calibration_runtime_sources.executor }}", digest: "{{ ambit_dns_calibration_runtime_sources.executor_sha256 }}" }
+        - { path: "{{ ambit_dns_calibration_runtime_sources.workload }}", digest: "{{ ambit_dns_calibration_runtime_sources.workload_sha256 }}" }
+        - { path: "{{ ambit_dns_calibration_runtime_sources.capture }}", digest: "{{ ambit_dns_calibration_runtime_sources.capture_sha256 }}" }
+        - { path: "{{ ambit_dns_calibration_runtime_sources.projection }}", digest: "{{ ambit_dns_calibration_runtime_sources.projection_sha256 }}" }
+        - { path: "{{ ambit_dns_calibration_runtime_sources.validator }}", digest: "{{ ambit_dns_calibration_runtime_sources.validator_sha256 }}" }
+        - { path: "{{ ambit_dns_calibration_runtime_sources.records_schema }}", digest: "{{ ambit_dns_calibration_runtime_sources.records_schema_sha256 }}" }
+        - { path: "{{ ambit_dns_calibration_runtime_sources.qualification_schema }}", digest: "{{ ambit_dns_calibration_runtime_sources.qualification_schema_sha256 }}" }
+        - { path: "{{ ambit_dns_calibration_runtime_sources.qualification_storage }}", digest: "{{ ambit_dns_calibration_runtime_sources.qualification_storage_sha256 }}" }
+      register: ambit_dns_calibration_inputs
+
+    - name: Require exact regular native inputs
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.digest
+        fail_msg: A DNS calibration input digest does not match
+      loop: "{{ ambit_dns_calibration_inputs.results }}"
+
+    - name: Create protected partial evidence root
+      ansible.builtin.file:
+        path: "{{ ambit_dns_calibration_partial }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Execute and independently validate all DNS profiles
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_dns_calibration_python }}"
+          - -m
+          - src.ambit.network_dns_calibration_linux_v01_cli
+          - "{{ item }}"
+          - "{{ ambit_dns_calibration_partial }}/{{ item }}-r1"
+          - --collector
+          - "{{ ambit_dns_calibration_collector }}"
+          - --python
+          - "{{ ambit_dns_calibration_python }}"
+          - --bpf-object
+          - "{{ ambit_dns_calibration_bpf_object }}"
+          - --cgroup-probe
+          - "{{ ambit_dns_calibration_cgroup_probe }}"
+          - --repository-root
+          - "{{ ambit_dns_calibration_repository_root }}"
+          - --cluster-name
+          - white-lion
+        chdir: "{{ ambit_dns_calibration_repository_root }}"
+      loop: "{{ ambit_dns_calibration_profiles }}"
+      register: ambit_dns_calibration_execution
+      changed_when: true
+
+    - name: Preserve exact build provenance
+      ansible.builtin.copy:
+        src: "{{ ambit_dns_calibration_build_provenance }}"
+        dest: "{{ ambit_dns_calibration_partial }}/build-provenance.txt"
+        remote_src: true
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+
+    - name: Record the frozen campaign boundary
+      ansible.builtin.copy:
+        dest: "{{ ambit_dns_calibration_partial }}/campaign-provenance.txt"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+        content: |
+          schema=ambit.network-dns-calibration-campaign/v0.1
+          run_id={{ ambit_dns_calibration_run_id }}
+          node={{ inventory_hostname }}
+          profiles={{ ambit_dns_calibration_profiles | join(',') }}
+          collector_sha256={{ ambit_dns_calibration_collector_sha256 }}
+          bpf_object_sha256={{ ambit_dns_calibration_bpf_object_sha256 }}
+          cgroup_probe_sha256={{ ambit_dns_calibration_cgroup_probe_sha256 }}
+          build_provenance_sha256={{ ambit_dns_calibration_build_provenance_sha256 }}
+          python_sha256={{ ambit_dns_calibration_python_sha256 }}
+          executor_sha256={{ ambit_dns_calibration_runtime_sources.executor_sha256 }}
+          workload_sha256={{ ambit_dns_calibration_runtime_sources.workload_sha256 }}
+          capture_sha256={{ ambit_dns_calibration_runtime_sources.capture_sha256 }}
+          projection_sha256={{ ambit_dns_calibration_runtime_sources.projection_sha256 }}
+          validator_sha256={{ ambit_dns_calibration_runtime_sources.validator_sha256 }}
+          records_schema_sha256={{ ambit_dns_calibration_runtime_sources.records_schema_sha256 }}
+          qualification_schema_sha256={{ ambit_dns_calibration_runtime_sources.qualification_schema_sha256 }}
+          qualification_storage_sha256={{ ambit_dns_calibration_runtime_sources.qualification_storage_sha256 }}
+          semantic_scope=controlled-ipv4-udp-in-a-query-response
+
+    - name: Seal and verify every campaign file
+      ansible.builtin.shell:
+        cmd: |
+          set -eu
+          cd {{ ambit_dns_calibration_partial | quote }}
+          find . -type f ! -name SHA256SUMS ! -name SHA256SUMS.partial -print0 \
+            | sort -z | xargs -0 sha256sum > SHA256SUMS.partial
+          chmod 0400 SHA256SUMS.partial
+          mv SHA256SUMS.partial SHA256SUMS
+          sha256sum -c SHA256SUMS
+          find . -type f -exec chmod 0400 {} +
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Transfer sealed evidence ownership
+      ansible.builtin.file:
+        path: "{{ ambit_dns_calibration_partial }}"
+        state: directory
+        owner: "{{ ambit_dns_calibration_evidence_owner }}"
+        recurse: true
+
+    - name: Atomically publish DNS calibration evidence
+      ansible.builtin.command:
+        argv: [/usr/bin/mv, "{{ ambit_dns_calibration_partial }}", "{{ ambit_dns_calibration_evidence_root }}"]
+      changed_when: true
+
+    - name: Report sealed DNS calibration evidence
+      ansible.builtin.debug:
+        msg: "cells={{ ambit_dns_calibration_execution.results | length }} evidence={{ ambit_dns_calibration_evidence_root }}"

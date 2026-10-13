@@ -1176,6 +1176,26 @@ parsing, query/response pairing, answers, resolver ownership, encrypted DNS
 visibility, scope, namespaces, or loss behavior; `dns_semantic_source` remains
 `not-yet-calibrated`.
 
+### 2026-10-13: controlled DNS calibration candidate implemented locally
+
+The next DNS tranche now has a fixed 1,120-byte raw query/response ABI, an IPv4/UDP
+cgroup-skb producer that joins one controlled response to its query, a strict native
+collector with end-to-end counters, a fail-closed DNS wire projector, and a
+reproducible kernel/BTF-bound build. A deterministic loopback server and independent
+workload truth producer now exercise success, valid no-answer, and NXDOMAIN. The
+root-only executor freezes the workload TGID, exact cgroup, and network namespace
+before collector release; it compares the canonical stream to workload truth and
+the Ansible launcher seals all three cells without replacing prior evidence. Unit
+tests cover successful A answers,
+successful no-answer responses, NXDOMAIN failure, transaction mismatch, unsupported
+compression, trailing data, truncation flags, binary record sizing, zero tails, and
+identity corruption.
+
+This checkpoint deliberately stops before a behavioral claim. White Lion build,
+load/verifier acceptance, three clean behavioral cells, independent preservation,
+and channel binding remain open. The capability result stays valid, but DNS
+semantic status remains `not-yet-calibrated`.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

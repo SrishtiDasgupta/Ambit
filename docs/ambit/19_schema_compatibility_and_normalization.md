@@ -342,6 +342,13 @@ capability candidates with source manifest digest
 `16f34bb5e122e3b1b160ea9134f27daa29310e24f1912eb979ff49c3f37592c5`;
 the record remains excluded from event normalization.
 
+The locally implemented DNS calibration capture candidate also remains excluded.
+Its fixed binary record and strict packet projection can represent a joined
+query/response as `NetworkNameResolutionEvent`, but representation is not admission:
+the controlled workload/server, independent truth comparison, topology evidence,
+and sealed three-profile launcher are implemented locally, but the loss-free White
+Lion campaign, preservation, and channel binding have not passed.
+
 The platform-qualified fault subset reuses the same canonical v0.2 stream
 and v0.3 connect ABI without adding a normalization mapping. It exercises two
 terminal-quality states: deliberate ring reservation loss and a pending operation

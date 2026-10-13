@@ -274,6 +274,50 @@ This qualifies only load/attach/helper compatibility for these two formulas on t
 recorded kernel boundary. It does not change
 `dns_semantic_source=not-yet-calibrated` or satisfy a DNS matrix cell.
 
+### 8.2 Controlled DNS calibration sensor candidate
+
+The host-sensor half of the behavioral calibration is now locally implemented. Its
+fixed 1,120-byte ABI preserves the complete bounded query and response DNS payloads,
+query-process identity, cgroup identity, a trusted namespace identity supplied by
+the launcher, timing, CPU, credentials, and command name. The eBPF formula attaches
+to the admitted workload cgroup, accepts only IPv4/UDP traffic for the configured
+controlled server port and TGID, and joins response to query by transaction ID.
+
+```text
+workload cgroup egress                         workload cgroup ingress
+query packet                                         response packet
+     |                                                      |
+     v                                                      v
+IPv4/UDP + port + TGID gate                         IPv4/UDP + port gate
+     |                                                      |
+     +---- pending[transaction ID] ---- exact join ----------+
+                                |
+                                v
+                    fixed binary query/response record
+                                |
+                    strict independent wire projection
+                                |
+          success / no-answer / DNS failure (still unqualified)
+```
+
+The native collector attaches both programs to the exact cgroup, writes raw records
+without replacement, and reports queries, responses, pending entries, submitted
+events, ring loss, userspace receipt, ABI rejection, and write failure separately.
+It reports `clean` only when every owned boundary agrees and no pending query or
+loss remains. The independent Python projection accepts one canonical IN/A or
+IN/AAAA question, exact transaction/question agreement, bounded A/AAAA answers,
+explicit response code, and explicit truncation; compression or unsupported answer
+shapes fail closed in this first formula.
+
+The candidate now includes a deterministic loopback UDP server, a separately
+implemented workload truth producer, a root-only cgroup executor, explicit cgroup
+and network-namespace topology binding, exact sensor-versus-workload comparison,
+and a write-once Ansible campaign for success, valid no-answer, and NXDOMAIN.
+This is still not platform-qualified: its kernel object must build and load on
+White Lion, all three cells must pass with loss-free terminal accounting, and the
+sealed campaign must be independently preserved before any
+`NetworkNameResolutionEvent` claim is promoted.
+
 After White Lion selects viable hooks, behavioral calibration must separately test:
 
 - connect entry and return with sockaddr retention;

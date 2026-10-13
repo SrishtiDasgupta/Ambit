@@ -106,7 +106,10 @@ Implemented and tested:
   Apptainer-namespace, deliberate-loss, and interrupted-inflight cells have also
   passed their narrow White Lion qualifications; a separate cluster-neutral DNS
   packet-hook capability probe passed its White Lion load/attach gate but has no
-  DNS semantic qualification yet;
+  DNS semantic qualification yet; the fixed DNS packet ABI, strict wire projection,
+  cgroup-scoped query/response join, native collector, deterministic server/workload,
+  topology-bound executor, three-profile sealed campaign, and reproducible build are
+  locally implemented as the next calibration candidate;
   canonical topology evidence now binds target/workload cgroups and
   host/workload network namespaces, so the executor must collect rather than infer
   descendant and isolated-namespace facts; this does not yet qualify a complete production
