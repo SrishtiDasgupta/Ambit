@@ -51,6 +51,8 @@ def test_listen_accept_bpf_owns_complete_join_and_loss_accounting() -> None:
     ):
         assert counter in source
     assert "ambit_netop3_lifecycle_bound" in source
+    assert "BPF_MAP_TYPE_PERCPU_ARRAY" in source
+    assert "ambit_netop3_lifecycle_scratch" in source
     assert "bpf_get_socket_cookie" in source
 
 
