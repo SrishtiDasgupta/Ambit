@@ -543,6 +543,18 @@ exactly three matched operations per cell and recursively sealed the campaign un
 This qualifies only these three deterministic lifecycle cells, not the complete
 network channel.
 
+## Network transfer v0.3 qualification subset
+
+`network_transfer_qualification_v03.yml` runs five deterministic datagram cells on
+exactly one compute node: IPv4/UDP, IPv6/UDP, and pathname, abstract, and unnamed
+Unix datagrams. Build the frozen collector, eBPF object, static workload, cgroup
+probe, and provenance with `prepare_network_transfer_v03.sh`. Every cell is release
+gated and independently requires one bind, one send, and one receive with exact
+endpoint, socket, namespace, outcome, and transferred-byte agreement. Per-cell
+manifests and the recursive campaign manifest precede ownership transfer and atomic
+publication. This path is locally implemented and must not be called
+platform-qualified until all five cells pass on White Lion.
+
 The next qualification input is generated from code rather than handwritten YAML:
 
 ```bash

@@ -1,0 +1,2 @@
+#define AMBIT_NETWORK_SOCKET_TRANSFER_COLLECTOR_V03 1
+#include "network_connect_qualification_collector_v01.c"

@@ -1,0 +1,91 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from src.ambit.network_bind_qualification_linux_v03 import (
+    NetworkSocketQualificationLinuxV03Configuration,
+    qualification_cell,
+)
+from src.ambit.schemas.network_sensor_qualification import NetworkQualificationProfile
+
+
+ROOT = Path(__file__).resolve().parents[2]
+SENSOR = ROOT / "src/ambit/sensors/network"
+TRANSFER_PROFILES = (
+    NetworkQualificationProfile.TRANSFER_IPV4_UDP,
+    NetworkQualificationProfile.TRANSFER_IPV6_UDP,
+    NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_PATHNAME,
+    NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_ABSTRACT,
+    NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_UNNAMED,
+)
+
+
+@pytest.mark.parametrize("profile", TRANSFER_PROFILES)
+def test_socket_executor_accepts_transfer_profiles(
+    tmp_path: Path, profile: NetworkQualificationProfile
+) -> None:
+    configuration = NetworkSocketQualificationLinuxV03Configuration(
+        collector=tmp_path / "collector",
+        bpf_object=tmp_path / "sensor.bpf.o",
+        workload=tmp_path / "workload",
+        cgroup_probe=tmp_path / "probe",
+        cgroup_parent=Path("/sys/fs/cgroup"),
+        output_directory=tmp_path / "output",
+        cluster_name="white-lion",
+        profile=profile,
+    )
+    configuration.validate()
+    assert qualification_cell(profile).cell_id == f"{profile.value}-r1"
+
+
+def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
+    source = (SENSOR / "network_socket_transfer_v03.bpf.c").read_text()
+    for section in (
+        "sys_enter_sendto",
+        "security_socket_sendmsg",
+        "sys_exit_sendto",
+        "sys_enter_recvfrom",
+        "security_socket_recvmsg",
+        "sys_exit_recvfrom",
+    ):
+        assert section in source
+    assert "OP_SEND_V03" in source
+    assert "OP_RECEIVE_V03" in source
+    lifecycle = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
+    assert "output->bytes_transferred" in lifecycle
+    assert "output->has_bytes_transferred" in lifecycle
+    collector = (SENSOR / "network_connect_qualification_collector_v01.c").read_text()
+    assert "record->operation == 5U" in collector
+    assert "record->operation == 6U" in collector
+    assert "record->transport_protocol == 17U" in collector
+    assert "record->transport_protocol == 2U" in collector
+
+
+def test_transfer_workload_records_bind_send_receive_truth() -> None:
+    source = (SENSOR / "network_qualification_transfer_workload_v03.c").read_text()
+    assert "bind(" in source
+    assert "sendto(" in source
+    assert "recvfrom(" in source
+    assert '\"operation\\\":\\\"bind' in source
+    assert '\"operation\\\":\\\"send' in source
+    assert '\"operation\\\":\\\"receive' in source
+    assert "bytes_transferred" in source
+    assert "SO_COOKIE" in source
+
+
+def test_transfer_build_and_launcher_freeze_all_inputs() -> None:
+    build = (ROOT / "scripts/prepare_network_transfer_v03.sh").read_text()
+    playbook = (ROOT / "deploy/ansible/network_transfer_qualification_v03.yml").read_text()
+    collector = (SENSOR / "network_socket_transfer_collector_v03.c").read_text()
+    assert "AMBIT_NETWORK_SOCKET_TRANSFER_COLLECTOR_V03" in collector
+    assert "-Wall -Wextra -Werror -pedantic" in build
+    assert "network_socket_transfer_v03.bpf.c" in build
+    assert "network_qualification_transfer_workload_v03.c" in build
+    for profile in TRANSFER_PROFILES:
+        assert profile.value in playbook
+    assert "ansible_play_hosts_all | length == 1" in playbook
+    assert "checksum_algorithm: sha256" in playbook
+    assert "SHA256SUMS.root" in playbook
+    assert "src.ambit.network_transfer_qualification_linux_v03_cli" in playbook

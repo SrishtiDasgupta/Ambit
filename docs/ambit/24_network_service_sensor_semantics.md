@@ -339,9 +339,9 @@ Implemented in this increment:
 Not yet implemented or qualified:
 
 - production producer support beyond the qualified connect, bind, and
-  bind/listen/accept subsets;
-- the remaining transfer, shutdown, scope, concurrency, churn, descriptor-reuse,
-  namespace, loss, interruption, and DNS executors;
+  bind/listen/accept subsets and the locally implemented transfer subset;
+- the remaining shutdown, scope, concurrency, churn, descriptor-reuse, namespace,
+  loss, interruption, and DNS executors;
 - execution of the complete frozen campaign, including negative, scope, concurrency,
   loss, interruption, namespace, and DNS cells;
 - normalization, process binding, graph projection, and bundle admission; and
@@ -516,9 +516,22 @@ exactly three events—bind, listen, and accept—against workload truth, ended 
 terminal status `stopped`, and reported no failures. Recursive checksum verification
 passed with `SHA256SUMS.root` digest
 `8797a658ade483a0e0920fb155c89e577bbeacc70f895b275b7feffde2d8c047`.
-This result qualifies only these three deterministic server-lifecycle cells. It does
-not qualify transfer, shutdown, stress, scope, namespace, loss, interruption, DNS,
-normalization, integration, or the network channel as a whole.
+This result qualifies only these three deterministic server-lifecycle cells.
+
+The next local tranche uses the same ABI for completed datagram transfers. One eBPF
+object joins `sendto` and `recvfrom` entry, socket-security enrichment, and exit
+observations while retaining bind coverage for the receiver endpoint. Successful
+send and receive records carry the exact kernel return byte count; a zero count is
+represented separately from a missing byte count. Five release-gated workloads
+cover IPv4/UDP, IPv6/UDP, and pathname, abstract, and unnamed Unix datagrams. Every
+cell must independently match exactly one bind, one send, and one receive against
+workload-declared descriptor, socket cookie, endpoint, namespace, outcome, and byte
+count. Per-cell evidence and the campaign are sealed before publication. This is a
+locally implemented boundary only; no transfer profile is platform-qualified until
+the frozen artifacts load and all five cells pass on White Lion.
+
+The qualified subsets do not yet qualify shutdown, stress, scope, namespace, loss,
+interruption, DNS, normalization, integration, or the network channel as a whole.
 
 The current evidence flow is intentionally two-sided:
 

@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 
-#if defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03)
+#if defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03) \
+    || defined(AMBIT_NETWORK_SOCKET_TRANSFER_COLLECTOR_V03)
 #include "network_socket_operation_abi_v03.h"
 typedef ambit_netop3_u8 ambit_collector_u8;
 typedef ambit_netop3_u16 ambit_collector_u16;
@@ -14,7 +15,11 @@ typedef ambit_netop3_u64 ambit_collector_u64;
 #define AMBIT_CONFIG_MAP "ambit_netop3_lifecycle_config"
 #define AMBIT_COUNTS_MAP "ambit_netop3_lifecycle_counts"
 #define AMBIT_EVENTS_MAP "ambit_netop3_lifecycle_events"
+#if defined(AMBIT_NETWORK_SOCKET_TRANSFER_COLLECTOR_V03)
+#define AMBIT_COLLECTOR_NAME "ambit-network-transfer-collector-v03"
+#else
 #define AMBIT_COLLECTOR_NAME "ambit-network-listen-accept-collector-v03"
+#endif
 #define AMBIT_COLLECTOR_ATTACH_ALL 1
 #elif defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03)
 #include "network_socket_operation_abi_v03.h"
@@ -188,7 +193,8 @@ static int zero_tail(const ambit_collector_u8 *value, size_t start, size_t capac
 
 #if defined(AMBIT_NETWORK_CONNECT_COLLECTOR_V02) \
     || defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03) \
-    || defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03)
+    || defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03) \
+    || defined(AMBIT_NETWORK_SOCKET_TRANSFER_COLLECTOR_V03)
 static int any_nonzero(const ambit_collector_u8 *value, size_t size)
 {
     size_t index;
@@ -202,7 +208,8 @@ static int any_nonzero(const ambit_collector_u8 *value, size_t size)
 #endif
 
 #if defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03) \
-    || defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03)
+    || defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03) \
+    || defined(AMBIT_NETWORK_SOCKET_TRANSFER_COLLECTOR_V03)
 static int valid_v03_endpoint(
     ambit_collector_u16 family,
     ambit_collector_u16 kind_and_flags,
@@ -217,12 +224,13 @@ static int valid_v03_endpoint(
     if (family == 0U && kind_and_flags == 0U && port == 0U && length == 0U)
         return allow_absent && zero_tail(address, 0U,
             AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03);
-    if ((family == 2U || family == 10U) && transport == 6U && kind == 1U
+    if ((family == 2U || family == 10U)
+        && (transport == 6U || transport == 17U) && kind == 1U
         && (kind_and_flags & 0x8000U) == 0U && port != 0U
         && length == (family == 2U ? 4U : 16U)
         && any_nonzero(address, length))
         return zero_tail(address, length, AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03);
-    if (family != 1U || transport != 1U || port != 0U)
+    if (family != 1U || (transport != 1U && transport != 2U) || port != 0U)
         return 0;
     if (kind == 4U && (kind_and_flags & 0x8000U) == 0U && length == 0U)
         return zero_tail(address, 0U, AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03);
@@ -242,7 +250,8 @@ static int valid_record(
 )
 {
 #if defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03) \
-    || defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03)
+    || defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03) \
+    || defined(AMBIT_NETWORK_SOCKET_TRANSFER_COLLECTOR_V03)
     return size == sizeof(*record)
         && record->abi_version == AMBIT_COLLECTOR_ABI
         && record->record_type == AMBIT_COLLECTOR_RECORD_TYPE
@@ -253,8 +262,14 @@ static int valid_record(
         && record->pid != 0U && record->tgid != 0U && record->socket_fd >= 0
         && record->result_errno <= 4095U && record->socket_cookie != 0U
         && (record->operation == 1U || record->operation == 2U
-            || record->operation == 4U)
+            || record->operation == 4U || record->operation == 5U
+            || record->operation == 6U)
         && (record->transport_protocol == 6U
+            || record->transport_protocol == 17U
+            || record->transport_protocol == 1U
+            || record->transport_protocol == 2U)
+        && ((record->operation != 2U && record->operation != 4U)
+            || record->transport_protocol == 6U
             || record->transport_protocol == 1U)
         && ((record->operation == 1U || record->operation == 2U)
             ? (valid_v03_endpoint(record->local_address_family,
@@ -273,8 +288,11 @@ static int valid_record(
                     record->remote_endpoint_kind, record->remote_port,
                     record->remote_address_length, record->remote_address,
                     record->transport_protocol, 0)))
-        && record->has_bytes_transferred == 0U
-        && record->bytes_transferred == 0U
+        && (((record->operation == 5U || record->operation == 6U)
+                && record->result_errno == 0U)
+            ? record->has_bytes_transferred == 1U
+            : (record->has_bytes_transferred == 0U
+                && record->bytes_transferred == 0U))
         && record->comm_length > 0U
         && record->comm_length <= AMBIT_NETWORK_SOCKET_COMM_BYTES_V03
         && zero_tail(record->comm, record->comm_length,

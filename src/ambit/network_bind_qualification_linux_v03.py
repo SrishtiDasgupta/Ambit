@@ -49,6 +49,11 @@ _SUPPORTED = frozenset(
         NetworkQualificationProfile.LISTEN_ACCEPT_IPV4_TCP_SUCCESS,
         NetworkQualificationProfile.LISTEN_ACCEPT_IPV6_TCP_SUCCESS,
         NetworkQualificationProfile.LISTEN_ACCEPT_UNIX_PATHNAME_SUCCESS,
+        NetworkQualificationProfile.TRANSFER_IPV4_UDP,
+        NetworkQualificationProfile.TRANSFER_IPV6_UDP,
+        NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_PATHNAME,
+        NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_ABSTRACT,
+        NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_UNNAMED,
     }
 )
 
@@ -194,15 +199,25 @@ def _endpoint(profile: NetworkQualificationProfile) -> tuple[str, Path | None]:
     if profile in {
         NetworkQualificationProfile.BIND_UNIX_PATHNAME_SUCCESS,
         NetworkQualificationProfile.LISTEN_ACCEPT_UNIX_PATHNAME_SUCCESS,
+        NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_PATHNAME,
     }:
         path = Path("/var/tmp") / f"ambit-nqb-{uuid.uuid4().hex[:16]}.sock"
         return str(path), path
+    if profile is NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_ABSTRACT:
+        return f"ambit-nqt-{uuid.uuid4().hex[:16]}", None
+    if profile is NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_UNNAMED:
+        return "unnamed", None
     family = socket.AF_INET6 if profile in {
         NetworkQualificationProfile.BIND_IPV6_TCP_SUCCESS,
         NetworkQualificationProfile.LISTEN_ACCEPT_IPV6_TCP_SUCCESS,
+        NetworkQualificationProfile.TRANSFER_IPV6_UDP,
     } else socket.AF_INET
     address = "::1" if family == socket.AF_INET6 else "127.0.0.1"
-    reservation = socket.socket(family, socket.SOCK_STREAM)
+    socket_type = socket.SOCK_DGRAM if profile in {
+        NetworkQualificationProfile.TRANSFER_IPV4_UDP,
+        NetworkQualificationProfile.TRANSFER_IPV6_UDP,
+    } else socket.SOCK_STREAM
+    reservation = socket.socket(family, socket_type)
     try:
         reservation.bind((address, 0))
         return str(reservation.getsockname()[1]), None
@@ -240,7 +255,7 @@ def execute_network_bind_qualification_v03_cell(
     if not configuration.output_directory.is_absolute() or configuration.output_directory.exists():
         raise NetworkBindQualificationLinuxV03Error("output directory is unsafe")
     configuration.output_directory.mkdir(mode=0o700)
-    cgroup = configuration.cgroup_parent / f"ambit-netbind-v03-{uuid.uuid4().hex}"
+    cgroup = configuration.cgroup_parent / f"ambit-netop-v03-{uuid.uuid4().hex}"
     raw = configuration.output_directory / "network.raw"
     terminal = configuration.output_directory / "collector-terminal.json"
     truth_path = configuration.output_directory / "workload.json"
@@ -333,7 +348,17 @@ def execute_network_bind_qualification_v03_cell(
             "cgroup_probe_sha256": _digest(configuration.cgroup_probe),
             "collector_sha256": _digest(configuration.collector),
             "profile": configuration.profile.value,
-            "schema_version": "ambit.network-bind-qualification-provenance/v0.3",
+            "schema_version": (
+                "ambit.network-transfer-qualification-provenance/v0.3"
+                if configuration.profile in {
+                    NetworkQualificationProfile.TRANSFER_IPV4_UDP,
+                    NetworkQualificationProfile.TRANSFER_IPV6_UDP,
+                    NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_PATHNAME,
+                    NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_ABSTRACT,
+                    NetworkQualificationProfile.TRANSFER_UNIX_DATAGRAM_UNNAMED,
+                }
+                else "ambit.network-bind-qualification-provenance/v0.3"
+            ),
             "workload_sha256": _digest(configuration.workload),
         }
         (configuration.output_directory / "provenance.json").write_text(

@@ -11,11 +11,16 @@
 #define AF_INET_V03 2U
 #define AF_INET6_V03 10U
 #define SOCK_STREAM_V03 1U
+#define SOCK_DGRAM_V03 2U
 #define TCP_V03 6U
+#define UDP_V03 17U
 #define UNIX_STREAM_V03 1U
+#define UNIX_DGRAM_V03 2U
 #define OP_BIND_V03 1U
 #define OP_LISTEN_V03 2U
 #define OP_ACCEPT_V03 4U
+#define OP_SEND_V03 5U
+#define OP_RECEIVE_V03 6U
 
 struct endpoint_v03 {
     ambit_netop3_u16 family;
@@ -225,6 +230,9 @@ static __always_inline int remember_detail(struct socket *socket)
     if (socket->type == SOCK_STREAM_V03)
         detail.transport = socket->sk->__sk_common.skc_family == AF_UNIX_V03
             ? UNIX_STREAM_V03 : TCP_V03;
+    else if (socket->type == SOCK_DGRAM_V03)
+        detail.transport = socket->sk->__sk_common.skc_family == AF_UNIX_V03
+            ? UNIX_DGRAM_V03 : UDP_V03;
     if (detail.socket_cookie == 0U || detail.network_namespace_inode == 0U
         || detail.transport == 0U
         || bpf_map_update_elem(&ambit_netop3_lifecycle_details, &tid, &detail, BPF_ANY) != 0)
@@ -248,17 +256,32 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
         goto cleanup;
     }
     count->exits_observed++;
-    if (pending->operation == OP_ACCEPT_V03) {
+    if (pending->operation == OP_ACCEPT_V03
+        || pending->operation == OP_RECEIVE_V03) {
         ambit_netop3_u32 peer_size = 0U;
-        if (context->ret < 0 || pending->peer_length == 0U
-            || bpf_probe_read_user(&peer_size, sizeof(peer_size),
-                (const void *)pending->peer_length) != 0
-            || endpoint_from_user(&pending->remote,
+        if (context->ret < 0
+            || (pending->operation == OP_ACCEPT_V03
+                && (pending->peer_address == 0U || pending->peer_length == 0U))) {
+            count->pending_misses++;
+            goto cleanup;
+        }
+        if (pending->peer_address == 0U) {
+            pending->remote.family = AF_UNIX_V03;
+            pending->remote.kind = AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03;
+        } else if (bpf_probe_read_user(&peer_size, sizeof(peer_size),
+                (const void *)pending->peer_length) != 0) {
+            count->pending_misses++;
+            goto cleanup;
+        } else if (pending->operation == OP_RECEIVE_V03 && peer_size <= 2U) {
+            pending->remote.family = AF_UNIX_V03;
+            pending->remote.kind = AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03;
+        } else if (endpoint_from_user(&pending->remote,
                 (const void *)pending->peer_address, peer_size) != 0) {
             count->pending_misses++;
             goto cleanup;
         }
-        pending->socket_fd = (ambit_netop3_i32)context->ret;
+        if (pending->operation == OP_ACCEPT_V03)
+            pending->socket_fd = (ambit_netop3_i32)context->ret;
     }
     output = bpf_ringbuf_reserve(&ambit_netop3_lifecycle_events, sizeof(*output), 0U);
     if (output == 0) {
@@ -282,6 +305,12 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
     output->socket_fd = pending->socket_fd;
     output->result_errno = context->ret < 0 ? (ambit_netop3_u32)-context->ret : 0U;
     output->socket_cookie = detail->socket_cookie;
+    if ((pending->operation == OP_SEND_V03
+            || pending->operation == OP_RECEIVE_V03)
+        && context->ret >= 0) {
+        output->bytes_transferred = (ambit_netop3_u64)context->ret;
+        output->has_bytes_transferred = 1U;
+    }
     output->operation = pending->operation;
     output->transport_protocol = detail->transport;
     output->local_address_family = pending->local.family;
