@@ -595,7 +595,7 @@ and remaining recovery cells still precede `ExperimentEpoch`. See
 | Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Runtime channel adapters and complete lifecycle remain |
 | Filesystem sensor and graph-v0.2 chain | RC1-integrated for the pilot spine | Collector/lifecycle, deterministic normalizer, conservative task/process binding, source-bound resource/assertion projection, structural composition, and repeat replay | Three RC1 runs: 1,315/1,328/1,321 loss-free events; identical structural classification | Complete remaining recovery and generic-package gates before experiments |
 | Pilot-spine RC1 repeat acceptance | Qualified | Exact preservation coverage, safe archive verification, digest-chain checks, frozen bindings, two replays per run, and invariant structural signature | Runs `rc1-001`–`003`, jobs 14146–14148; report SHA-256 `a4dfe29c…` | Scope is explicitly not experiment-eligible; build missing channels next |
-| Network/service sensor | Eight-cell connect subset platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; preserved v0.1 successful IPv4/TCP evidence; canonical 92-cell minimum plan; workload-truth/result/topology codecs and fail-closed validation; reproducible eight-cell v0.2 connect campaign; generic v0.3 ABI and three bind cells locally implemented | Run `network-connect-qualification-v02-20261012-005`: eight IPv4/IPv6/Unix connect cells including exact unreachable and controlled denial, one clean event and passing exact-truth result each; remote/local archive verification with preservation digest `2a24bc80…` | Qualify v0.3 bind on White Lion, then implement listen/accept, transfer, shutdown, stress/scope/namespace/loss/interruption/DNS; normalize and integrate |
+| Network/service sensor | Connect, bind, and listen/accept subsets platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; canonical 92-cell minimum plan; workload-truth/result/topology codecs and fail-closed validation; eight-cell v0.2 connect campaign; generic 352-byte v0.3 ABI with bind and server-lifecycle producers | Connect run `network-connect-qualification-v02-20261012-005` passed eight cells; bind run `network-bind-qualification-v03-20261013-002` passed three cells; listen/accept run `network-listen-accept-qualification-v03-20261013-003` passed three IPv4/IPv6/Unix cells with exactly three events each and recursive manifest digest `8797a658…` | Implement transfer and shutdown, then stress/scope/namespace/loss/interruption/DNS; normalize and integrate |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
 | Workflow-state reconstruction | Golden semantics only | No | No | After real vertical trace |
@@ -962,6 +962,19 @@ terminal accounting. The recursively sealed campaign verified under
 This advances the network family from connect-only coverage to qualified bind
 coverage without claiming the still-incomplete channel. Listen/accept is the next
 operation tranche on the same ABI.
+
+### 2026-10-13: network listen/accept v0.3 qualified on White Lion
+
+Run `network-listen-accept-qualification-v03-20261013-003` qualified the server-side
+socket lifecycle producer on `white-lion-node3`. IPv4/TCP, IPv6/TCP, and pathname
+Unix-stream cells each matched exactly three events—bind, listen, and accept—to
+independent workload truth, ended with terminal status `stopped`, and reported no
+failures. The recursively sealed campaign verified under `SHA256SUMS.root` digest
+`8797a658ade483a0e0920fb155c89e577bbeacc70f895b275b7feffde2d8c047`.
+The earlier missing accept observation was corrected by capturing the initialized
+accepted socket at the successful protocol-specific accept return. This qualifies
+only the three deterministic lifecycle cells; transfer, shutdown, adverse-condition
+coverage, normalization, integration, and channel qualification remain open.
 
 ## Design invariants
 

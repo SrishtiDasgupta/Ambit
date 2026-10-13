@@ -83,8 +83,9 @@ Implemented and tested:
   permits evidence-backed `not-applicable` only for the accelerator channel; the
   contract and canonical write-once records are implemented; the filesystem
   `openat` producer is platform-qualified and integrated into the v0.2 pilot
-  lifecycle, while network, credential-context, and accelerator producers remain
-  planned;
+  lifecycle; network connect, bind, and bind/listen/accept subsets are
+  platform-qualified but not yet integrated as a complete channel, while
+  credential-context and accelerator producers remain planned;
 - a network-service v0.2 semantic/storage boundary with namespace and stable socket
   identity plus explicit entry/exit/pending accounting; all 28 isolated Linux/eBPF hook
   candidates passed the White Lion capability gate, and the focused successful
@@ -95,7 +96,9 @@ Implemented and tested:
   workload-truth and result records plus an independent fail-closed validator now
   enforce the operation set, protocol/address family, outcome, scope, socket identity,
   transfer, truncation, DNS, deliberate-loss, and interrupted-inflight semantics of
-  every profile; canonical topology evidence now binds target/workload cgroups and
+  every profile; eight connect cells, three bind cells, and three IPv4/IPv6/Unix
+  bind/listen/accept cells have passed their narrow White Lion qualifications;
+  canonical topology evidence now binds target/workload cgroups and
   host/workload network namespaces, so the executor must collect rather than infer
   descendant and isolated-namespace facts; this does not yet qualify a complete production
   network producer or any unexecuted cell;

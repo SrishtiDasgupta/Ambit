@@ -336,11 +336,12 @@ Implemented in this increment:
 - public schema exports; and
 - semantic, canonical-stream, probe-contract, source, and playbook tests.
 
-Not yet implemented:
+Not yet implemented or qualified:
 
-- producer support beyond the eight deterministic v0.2 connect cells;
-- the remaining bind, listen/accept, transfer, shutdown, scope, concurrency, churn,
-  descriptor-reuse, namespace, loss, interruption, and DNS executors;
+- production producer support beyond the qualified connect, bind, and
+  bind/listen/accept subsets;
+- the remaining transfer, shutdown, scope, concurrency, churn, descriptor-reuse,
+  namespace, loss, interruption, and DNS executors;
 - execution of the complete frozen campaign, including negative, scope, concurrency,
   loss, interruption, namespace, and DNS cells;
 - normalization, process binding, graph projection, and bundle admission; and
@@ -501,14 +502,23 @@ three cells. Each produced exactly one event, terminal status `stopped`, disposi
 This qualifies only the three deterministic bind cells, not the remaining matrix or
 the network channel.
 
-The next local tranche reuses the identical v0.3 ABI for the complete server-side
-socket lifecycle. One eBPF object joins bind, listen, and `accept4` entries, security
-hooks, and exits. A bound-socket map carries the independently observed local
-endpoint into listen; the accept join binds the returned descriptor and accepted
-socket cookie to the peer endpoint written by the kernel. Its three controlled
-profiles cover IPv4/TCP, IPv6/TCP, and pathname Unix-stream servers. This is an
-implemented local boundary only until the nine programs load together and all three
-truth comparisons pass on White Lion.
+The next tranche reuses the identical v0.3 ABI for the complete server-side socket
+lifecycle. One eBPF object joins bind, listen, and `accept4` entries, security hooks,
+protocol-specific successful accept returns, and syscall exits. A bound-socket map
+carries the independently observed local endpoint into listen; the accept join binds
+the returned descriptor and accepted socket cookie to the peer endpoint written by
+the kernel. Its three controlled profiles cover IPv4/TCP, IPv6/TCP, and pathname
+Unix-stream servers.
+
+White Lion run `network-listen-accept-qualification-v03-20261013-003` on
+`white-lion-node3` qualified all three profiles. Each cell independently matched
+exactly three events—bind, listen, and accept—against workload truth, ended with
+terminal status `stopped`, and reported no failures. Recursive checksum verification
+passed with `SHA256SUMS.root` digest
+`8797a658ade483a0e0920fb155c89e577bbeacc70f895b275b7feffde2d8c047`.
+This result qualifies only these three deterministic server-lifecycle cells. It does
+not qualify transfer, shutdown, stress, scope, namespace, loss, interruption, DNS,
+normalization, integration, or the network channel as a whole.
 
 The current evidence flow is intentionally two-sided:
 

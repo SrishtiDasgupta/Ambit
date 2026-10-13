@@ -535,8 +535,13 @@ workload, cgroup probe, and provenance with
 `prepare_network_listen_accept_v03.sh`. The collector attaches all bind, listen,
 and accept programs as one unit. Each cell is release gated, independently
 compared with three-operation workload truth, recursively sealed, and atomically
-published. This tranche is locally implemented; it is not platform-qualified until
-the build and all three cells pass on White Lion.
+published. White Lion run
+`network-listen-accept-qualification-v03-20261013-003` passed all three cells with
+exactly three matched operations per cell and recursively sealed the campaign under
+`SHA256SUMS.root` digest
+`8797a658ade483a0e0920fb155c89e577bbeacc70f895b275b7feffde2d8c047`.
+This qualifies only these three deterministic lifecycle cells, not the complete
+network channel.
 
 The next qualification input is generated from code rather than handwritten YAML:
 
