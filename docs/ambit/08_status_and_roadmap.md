@@ -595,7 +595,7 @@ and remaining recovery cells still precede `ExperimentEpoch`. See
 | Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Runtime channel adapters and complete lifecycle remain |
 | Filesystem sensor and graph-v0.2 chain | RC1-integrated for the pilot spine | Collector/lifecycle, deterministic normalizer, conservative task/process binding, source-bound resource/assertion projection, structural composition, and repeat replay | Three RC1 runs: 1,315/1,328/1,321 loss-free events; identical structural classification | Complete remaining recovery and generic-package gates before experiments |
 | Pilot-spine RC1 repeat acceptance | Qualified | Exact preservation coverage, safe archive verification, digest-chain checks, frozen bindings, two replays per run, and invariant structural signature | Runs `rc1-001`–`003`, jobs 14146–14148; report SHA-256 `a4dfe29c…` | Scope is explicitly not experiment-eligible; build missing channels next |
-| Network/service sensor | Connect, bind, listen/accept, and datagram-transfer subsets platform-qualified; shutdown locally implemented; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; canonical 92-cell minimum plan; workload-truth/result/topology codecs and fail-closed validation; eight-cell v0.2 connect campaign; generic 352-byte v0.3 ABI with bind, server-lifecycle, datagram-transfer, and narrow connect/shutdown producers | Connect run `network-connect-qualification-v02-20261012-005` passed eight cells; bind run `network-bind-qualification-v03-20261013-002` passed three cells; listen/accept run `network-listen-accept-qualification-v03-20261013-003` passed three cells; transfer run `network-transfer-qualification-v03-20261013-001` passed five IPv4/IPv6/Unix datagram cells with exactly three events each and recursive manifest digest `08e0770e…`; shutdown has portable/source verification only | Run the shutdown platform gate; implement stress/scope/namespace/loss/interruption/DNS; normalize and integrate |
+| Network/service sensor | Connect, bind, listen/accept, datagram-transfer, and narrow IPv4/TCP shutdown subsets platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; canonical 92-cell minimum plan; workload-truth/result/topology codecs and fail-closed validation; eight-cell v0.2 connect campaign; generic 352-byte v0.3 ABI with bind, server-lifecycle, datagram-transfer, and narrow connect/shutdown producers | Connect run `network-connect-qualification-v02-20261012-005` passed eight cells; bind run `network-bind-qualification-v03-20261013-002` passed three cells; listen/accept run `network-listen-accept-qualification-v03-20261013-003` passed three cells; transfer run `network-transfer-qualification-v03-20261013-001` passed five IPv4/IPv6/Unix datagram cells with exactly three events each and recursive manifest digest `08e0770e…`; shutdown run `network-shutdown-qualification-v03-20261013-001` passed two identity-matched events with recursive manifest digest `ce9f3db4…` | Implement stress/scope/namespace/loss/interruption/DNS; normalize and integrate |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
 | Workflow-state reconstruction | Golden semantics only | No | No | After real vertical trace |
@@ -992,7 +992,7 @@ on `white-lion-node3`. Each cell matched three events, ended with terminal statu
 `08e0770ea19d4a09950c979868145e232c89c24dd40c60d961b760282c155498`.
 This qualifies the five deterministic transfer cells, not the complete channel.
 
-### 2026-10-13: deterministic network shutdown v0.3 implemented locally
+### 2026-10-13: deterministic network shutdown v0.3 qualified on White Lion
 
 The next narrow producer now joins IPv4/TCP `connect` and `shutdown` on the generic
 352-byte v0.3 ABI. Its eBPF object excludes server-lifecycle programs, so the
@@ -1005,8 +1005,17 @@ same socket. Strict raw admission, independent truth validation, reproducible Li
 build, single-node digest gate, per-cell sealing, recursive campaign sealing, and
 atomic evidence publication are implemented with regression coverage.
 
-This checkpoint is implementation only. White Lion build, execution, preservation,
-and checksum evidence are still required before shutdown is platform-qualified.
+White Lion run `network-shutdown-qualification-v03-20261013-001` subsequently
+passed on `white-lion-node3`. The cell produced exactly one connect and one shutdown
+event; descriptor 7, socket cookie 32, network namespace 4026531840, loopback
+address, and port 34481 agreed across both operations and workload truth. Terminal
+status was `stopped`; all loss, rejection, miss, update-failure, reservation-failure,
+and write-failure counters were zero. The recursive campaign manifest digest is
+`ce9f3db42da0872d8b7493a512087e52bb3b2df79ec988dba98dbaa0a0e8132c`.
+The remotely and locally verified preservation manifest digest is
+`bac4f1b3723ca94250d54a95c0d5b5f645f8d425e9af7e8918f8fd0f7398e3eb`.
+This qualifies only the narrow deterministic shutdown cell, not the complete
+network channel.
 
 ## Design invariants
 

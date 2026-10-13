@@ -575,8 +575,14 @@ one successful connect and one successful shutdown with matching identity and no
 transfer-byte claim. Per-cell and recursive manifests precede ownership transfer
 and atomic publication.
 
-This path is locally implemented. It is not platform-qualified until its strict
-White Lion build and one-cell campaign pass and the preserved archive is verified.
+White Lion run `network-shutdown-qualification-v03-20261013-001` passed the cell
+with exactly two matched operations, clean terminal accounting, and recursive
+campaign-manifest digest
+`ce9f3db42da0872d8b7493a512087e52bb3b2df79ec988dba98dbaa0a0e8132c`.
+The remotely and locally verified preservation manifest digest is
+`bac4f1b3723ca94250d54a95c0d5b5f645f8d425e9af7e8918f8fd0f7398e3eb`.
+This qualifies only the deterministic IPv4/TCP shutdown cell, not the complete
+network channel.
 
 The next qualification input is generated from code rather than handwritten YAML:
 

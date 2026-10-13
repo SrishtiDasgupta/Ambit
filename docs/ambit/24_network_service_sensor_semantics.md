@@ -332,8 +332,8 @@ Implemented in this increment:
   launcher. Its object excludes bind/listen/accept programs, joins exactly connect
   and shutdown, and carries the successful connect endpoint to shutdown through a
   `(tgid, fd)` map while independently recovering socket cookie, namespace, and
-  transport at both security hooks. This is local implementation, not platform
-  qualification;
+  transport at both security hooks. Its narrow White Lion qualification is recorded
+  below;
 - exact independent sensor-to-truth comparison plus explicit profile validation for
   operation sets, endpoint protocols/address types, outcomes, cgroup identity,
   descriptor/socket-cookie behavior, transfer counts, truncation, DNS answer shape,
@@ -346,9 +346,8 @@ Implemented in this increment:
 Not yet implemented or qualified:
 
 - production producer support beyond the qualified connect, bind,
-  bind/listen/accept, and datagram-transfer subsets and locally implemented shutdown;
-- White Lion qualification of shutdown, then the remaining scope, concurrency,
-  churn, descriptor-reuse, namespace,
+  bind/listen/accept, datagram-transfer, and narrow shutdown subsets;
+- the remaining scope, concurrency, churn, descriptor-reuse, namespace,
   loss, interruption, and DNS executors;
 - execution of the complete frozen campaign, including negative, scope, concurrency,
   loss, interruption, namespace, and DNS cells;
@@ -560,11 +559,16 @@ The static workload creates the loopback server inside the measured cgroup, but 
 shutdown object contains no bind, listen, or accept programs. Therefore setup cannot
 inflate the required two-event truth. The validator requires one successful connect
 and one successful shutdown with the same descriptor, socket cookie, namespace,
-remote endpoint, and no byte-count claim. The build and manifest-last launcher are
-implemented locally; no platform claim is made until the White Lion cell and its
-preservation checks pass.
+remote endpoint, and no byte-count claim. White Lion run
+`network-shutdown-qualification-v03-20261013-001` passed with exactly two events and
+exact descriptor, socket-cookie, namespace, endpoint, and outcome agreement. The
+terminal record was clean with every loss/error counter zero. The recursive campaign
+manifest digest is
+`ce9f3db42da0872d8b7493a512087e52bb3b2df79ec988dba98dbaa0a0e8132c`;
+the remotely and locally verified preservation manifest digest is
+`bac4f1b3723ca94250d54a95c0d5b5f645f8d425e9af7e8918f8fd0f7398e3eb`.
 
-The qualified subsets do not yet qualify shutdown, stress, scope, namespace, loss,
+The qualified subsets do not yet qualify stress, scope, namespace, loss,
 interruption, DNS, normalization, integration, or the network channel as a whole.
 
 The current evidence flow is intentionally two-sided:
