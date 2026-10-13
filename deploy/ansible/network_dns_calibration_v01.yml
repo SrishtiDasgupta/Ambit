@@ -26,12 +26,13 @@
           - ambit_dns_calibration_cgroup_probe is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_dns_calibration_build_provenance is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_dns_calibration_python is match('^/[A-Za-z0-9_./:-]+$')
-          - ambit_dns_calibration_runtime_sources | length == 16
+          - ambit_dns_calibration_runtime_source_manifest is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_dns_calibration_collector_sha256 is match('^[0-9a-f]{64}$')
           - ambit_dns_calibration_bpf_object_sha256 is match('^[0-9a-f]{64}$')
           - ambit_dns_calibration_cgroup_probe_sha256 is match('^[0-9a-f]{64}$')
           - ambit_dns_calibration_build_provenance_sha256 is match('^[0-9a-f]{64}$')
           - ambit_dns_calibration_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_dns_calibration_runtime_source_manifest_sha256 is match('^[0-9a-f]{64}$')
           - ambit_dns_calibration_evidence_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
         fail_msg: Refusing an ambiguous DNS calibration request
 
@@ -60,14 +61,7 @@
         - { path: "{{ ambit_dns_calibration_cgroup_probe }}", digest: "{{ ambit_dns_calibration_cgroup_probe_sha256 }}" }
         - { path: "{{ ambit_dns_calibration_build_provenance }}", digest: "{{ ambit_dns_calibration_build_provenance_sha256 }}" }
         - { path: "{{ ambit_dns_calibration_python }}", digest: "{{ ambit_dns_calibration_python_sha256 }}" }
-        - { path: "{{ ambit_dns_calibration_runtime_sources.executor }}", digest: "{{ ambit_dns_calibration_runtime_sources.executor_sha256 }}" }
-        - { path: "{{ ambit_dns_calibration_runtime_sources.workload }}", digest: "{{ ambit_dns_calibration_runtime_sources.workload_sha256 }}" }
-        - { path: "{{ ambit_dns_calibration_runtime_sources.capture }}", digest: "{{ ambit_dns_calibration_runtime_sources.capture_sha256 }}" }
-        - { path: "{{ ambit_dns_calibration_runtime_sources.projection }}", digest: "{{ ambit_dns_calibration_runtime_sources.projection_sha256 }}" }
-        - { path: "{{ ambit_dns_calibration_runtime_sources.validator }}", digest: "{{ ambit_dns_calibration_runtime_sources.validator_sha256 }}" }
-        - { path: "{{ ambit_dns_calibration_runtime_sources.records_schema }}", digest: "{{ ambit_dns_calibration_runtime_sources.records_schema_sha256 }}" }
-        - { path: "{{ ambit_dns_calibration_runtime_sources.qualification_schema }}", digest: "{{ ambit_dns_calibration_runtime_sources.qualification_schema_sha256 }}" }
-        - { path: "{{ ambit_dns_calibration_runtime_sources.qualification_storage }}", digest: "{{ ambit_dns_calibration_runtime_sources.qualification_storage_sha256 }}" }
+        - { path: "{{ ambit_dns_calibration_runtime_source_manifest }}", digest: "{{ ambit_dns_calibration_runtime_source_manifest_sha256 }}" }
       register: ambit_dns_calibration_inputs
 
     - name: Require exact regular native inputs
@@ -79,6 +73,15 @@
           - item.stat.checksum == item.item.digest
         fail_msg: A DNS calibration input digest does not match
       loop: "{{ ambit_dns_calibration_inputs.results }}"
+
+    - name: Verify the complete runtime Python source boundary
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/sha256sum
+          - -c
+          - "{{ ambit_dns_calibration_runtime_source_manifest }}"
+        chdir: "{{ ambit_dns_calibration_repository_root }}"
+      changed_when: false
 
     - name: Create protected partial evidence root
       ansible.builtin.file:
@@ -140,14 +143,7 @@
           cgroup_probe_sha256={{ ambit_dns_calibration_cgroup_probe_sha256 }}
           build_provenance_sha256={{ ambit_dns_calibration_build_provenance_sha256 }}
           python_sha256={{ ambit_dns_calibration_python_sha256 }}
-          executor_sha256={{ ambit_dns_calibration_runtime_sources.executor_sha256 }}
-          workload_sha256={{ ambit_dns_calibration_runtime_sources.workload_sha256 }}
-          capture_sha256={{ ambit_dns_calibration_runtime_sources.capture_sha256 }}
-          projection_sha256={{ ambit_dns_calibration_runtime_sources.projection_sha256 }}
-          validator_sha256={{ ambit_dns_calibration_runtime_sources.validator_sha256 }}
-          records_schema_sha256={{ ambit_dns_calibration_runtime_sources.records_schema_sha256 }}
-          qualification_schema_sha256={{ ambit_dns_calibration_runtime_sources.qualification_schema_sha256 }}
-          qualification_storage_sha256={{ ambit_dns_calibration_runtime_sources.qualification_storage_sha256 }}
+          runtime_source_manifest_sha256={{ ambit_dns_calibration_runtime_source_manifest_sha256 }}
           semantic_scope=controlled-ipv4-udp-in-a-query-response
 
     - name: Seal and verify every campaign file

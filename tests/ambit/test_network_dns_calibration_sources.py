@@ -67,6 +67,9 @@ def test_dns_calibration_build_is_reproducible_and_source_bound() -> None:
     assert "network_dns_calibration_workload_v01.py" in source
     assert "network_dns_calibration_linux_v01.py" in source
     assert "ambit-network-cgroup-id-v01" in source
+    assert "runtime-source-SHA256SUMS" in source
+    assert "network_sensor_qualification_validator.py" in source
+    assert "jsonl_network_sensor_records.py" in source
 
 
 def test_dns_calibration_campaign_is_single_node_sealed_and_three_profile() -> None:
@@ -79,5 +82,7 @@ def test_dns_calibration_campaign_is_single_node_sealed_and_three_profile() -> N
     assert "dns-no-answer" in source
     assert "dns-failure" in source
     assert "checksum_algorithm: sha256" in source
+    assert "ambit_dns_calibration_runtime_source_manifest_sha256" in source
+    assert "sha256sum -c" in source
     assert "! -name SHA256SUMS.partial" in source
     assert "Atomically publish DNS calibration evidence" in source
