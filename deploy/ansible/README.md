@@ -438,6 +438,48 @@ The output is capability evidence only. `supported` means the exact candidate lo
 and attached (with the frozen minimal sockaddr read where applicable); it does not
 qualify endpoint values, syscall correlation, loss behavior, namespaces, or DNS.
 
+## DNS packet-hook capability probe
+
+`network_dns_capability_probe_v01.yml` is a separate one-node pre-calibration
+boundary. It creates a dedicated empty cgroup-v2 directory, tests ingress and egress
+packet programs one at a time, and removes only that transient empty cgroup. It does
+not attach to the root cgroup and does not generate or interpret DNS traffic.
+
+Build on the target Linux system with its admitted BTF-derived header:
+
+```bash
+AMBIT_VMLINUX_H=/absolute/path/to/vmlinux.h \
+./scripts/prepare_network_dns_capability_probe_v01.sh wl-YYYYMMDD-NNN
+```
+
+Create a private variable file with the fresh build digests:
+
+```yaml
+ambit_dns_probe_run_id: network-dns-capability-probe-YYYYMMDD-NNN
+ambit_dns_probe_repository_root: /absolute/path/to/Ambit
+ambit_dns_probe_executable: /absolute/path/to/network-dns-capability-probe-v01
+ambit_dns_probe_executable_sha256: 64_lowercase_hex
+ambit_dns_probe_bpf_object: /absolute/path/to/network_dns_capability_probe_v01.bpf.o
+ambit_dns_probe_bpf_object_sha256: 64_lowercase_hex
+ambit_dns_probe_build_provenance: /absolute/path/to/build-provenance.txt
+ambit_dns_probe_build_provenance_sha256: 64_lowercase_hex
+ambit_dns_probe_evidence_root: /absolute/new/private/evidence/directory
+ambit_dns_probe_evidence_owner: user_srishti
+```
+
+Then select exactly one compute node:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
+./deploy/ansible/run_white_lion_ansible.sh \
+deploy/ansible/network_dns_capability_probe_v01.yml \
+-e @/absolute/path/to/network-dns-capability-probe-vars.yml
+```
+
+Even `supported=2/2` remains capability evidence. The sealed result must retain
+`dns_semantic_source=not-yet-calibrated`; controlled query/response calibration is
+the next boundary.
+
 ## Network successful-connect calibration
 
 `network_connect_calibration_v01.yml` is the first behavioral network cell. It runs

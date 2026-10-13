@@ -1137,6 +1137,40 @@ remote and local preservation agreed on digest
 Only these two frozen fault cells are promoted; DNS, normalization, integration, and
 channel-level qualification remain open.
 
+### 2026-10-13: DNS packet-hook capability boundary implemented locally
+
+A separate cluster-neutral DNS pre-calibration probe now tests cgroup-v2 ingress
+and egress packet programs independently. Each program performs a bounded packet
+prefix read, attaches only to a dedicated empty cgroup, and records exact
+open/select/load/attach statuses in canonical
+`ambit.network-dns-capability-probe/v0.1` evidence. The strict reproducible build
+binds source, BTF header, native runner, BPF object, tool versions, and output
+digests. The one-node launcher digest-checks every input, independently validates
+the result, seals provenance and checksums, atomically publishes evidence, and
+removes only its empty transient cgroup.
+
+```text
+portable contract + eBPF/native source
+                  |
+                  v
+       per-cluster kernel/BTF build
+                  |
+                  v
+       isolated empty-cgroup probe
+                  |
+                  v
+       capability status, not DNS truth
+                  |
+                  v
+   controlled query/response calibration
+```
+
+Portable contract, source-boundary, and launcher tests pass. No platform claim is
+made yet. In particular, this checkpoint does not prove packet parsing,
+query/response pairing, answers, resolver ownership, encrypted DNS visibility,
+scope, namespaces, or loss behavior; `dns_semantic_source` remains
+`not-yet-calibrated`.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

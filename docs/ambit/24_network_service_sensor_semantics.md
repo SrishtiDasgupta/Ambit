@@ -214,6 +214,48 @@ archive:     6d55424dc4f4316950214c1bf5b4a131aff3d38c3cc6623b9134ef3b8282ffcc
 The sealed source run is `network-capability-probe-20261012-001`. The preservation
 archive verified both on White Lion and after local transfer.
 
+### 8.1 DNS packet-hook capability boundary
+
+DNS needs a separate capability boundary because the 28-operation probe tests
+socket syscalls and security hooks, not packet visibility. The locally implemented
+`ambit.network-dns-capability-probe/v0.1` candidate tests cgroup-v2 ingress and
+egress packet programs independently. Each selected program performs one bounded
+12-byte packet-prefix read, attaches to a dedicated empty cgroup, and is detached
+before the cgroup is removed.
+
+```text
+cluster-neutral source
+         |
+         v
+per-kernel BTF build
+         |
+         v
+dedicated empty cgroup-v2
+         |
+         +-- egress: open -> select -> load -> attach -> detach
+         |
+         `-- ingress: open -> select -> load -> attach -> detach
+                              |
+                              v
+                exact stage statuses only
+                              |
+                              v
+          dns_semantic_source=not-yet-calibrated
+```
+
+This boundary deliberately does not generate traffic. A successful candidate proves
+only that the exact program can load, use `bpf_skb_load_bytes`, and attach on that
+kernel/cgroup topology. It does not prove Ethernet/IP/UDP/TCP parsing, port 53 or
+encrypted-DNS coverage, query/response pairing, resolver ownership, answer
+semantics, cgroup attribution, namespace visibility, truncation behavior, or loss
+accounting. Those remain obligations of the subsequent controlled DNS calibration.
+
+The source and canonical result contract are cluster-neutral. Every target cluster
+must nevertheless rebuild against its admitted kernel BTF and run this probe. A
+different attach topology requires a new versioned adapter and its own calibration;
+unsupported load or attach stages remain explicit and fail closed. No White Lion or
+other platform support claim is made until its sealed run has passed.
+
 After White Lion selects viable hooks, behavioral calibration must separately test:
 
 - connect entry and return with sockaddr retention;
@@ -359,6 +401,8 @@ Not yet implemented or qualified:
   bind/listen/accept, datagram-transfer, narrow shutdown, and connect-stress
   subsets;
 - White Lion qualification of the DNS executor;
+- White Lion execution of the DNS packet-hook capability probe and controlled DNS
+  query/response calibration;
 - execution of the complete frozen campaign, including negative, scope, concurrency,
   loss, interruption, namespace, and DNS cells;
 - normalization, process binding, graph projection, and bundle admission; and

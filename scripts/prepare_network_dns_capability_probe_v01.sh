@@ -1,0 +1,49 @@
+#!/bin/sh
+set -eu
+umask 077
+
+script_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+project_root=$(dirname -- "$script_directory")
+source_directory="$project_root/src/ambit/sensors/network"
+[ "$#" -le 1 ] || { echo "usage: prepare_network_dns_capability_probe_v01.sh [BUILD_LABEL]" >&2; exit 2; }
+label="${1:-v01}"
+case "$label" in ""|*[!A-Za-z0-9._-]*) echo "invalid BUILD_LABEL" >&2; exit 2 ;; esac
+destination="$project_root/build/network-dns-capability-probe-$label"
+vmlinux_header="${AMBIT_VMLINUX_H:?AMBIT_VMLINUX_H must name vmlinux.h}"
+[ "$(uname -s)" = Linux ] || { echo "Linux is required" >&2; exit 1; }
+[ -f "$vmlinux_header" ] && [ ! -L "$vmlinux_header" ] || { echo "unsafe vmlinux header" >&2; exit 1; }
+[ ! -e "$destination" ] || { echo "refusing to replace existing staging directory: $destination" >&2; exit 1; }
+pkg-config --exists libbpf
+mkdir -p "$project_root/build"
+temporary=$(mktemp -d "$project_root/build/.network-dns-capability.XXXXXX")
+trap 'rm -rf -- "$temporary"' EXIT HUP INT TERM
+ln -s "$vmlinux_header" "$temporary/vmlinux.h"
+clang -g -O2 -target bpf -D__TARGET_ARCH_x86 -Wall -Werror \
+  -fdebug-prefix-map="$temporary"=/ambit/build -fdebug-prefix-map="$project_root"=/ambit/source \
+  -I "$temporary" -I "$source_directory" \
+  -c "$source_directory/network_dns_capability_probe_v01.bpf.c" \
+  -o "$temporary/network_dns_capability_probe_v01.bpf.o"
+flags=$(pkg-config --cflags --libs libbpf)
+# shellcheck disable=SC2086
+cc -std=c11 -Wall -Wextra -Werror -pedantic \
+  "$source_directory/network_dns_capability_probe_v01.c" \
+  -o "$temporary/network-dns-capability-probe-v01" $flags
+{
+  echo "schema=ambit.network-dns-capability-probe-build/v0.1"
+  echo "build_label=$label"
+  echo "vmlinux_header_sha256=$(sha256sum "$vmlinux_header" | cut -d ' ' -f 1)"
+  echo "bpf_source_sha256=$(sha256sum "$source_directory/network_dns_capability_probe_v01.bpf.c" | cut -d ' ' -f 1)"
+  echo "runner_source_sha256=$(sha256sum "$source_directory/network_dns_capability_probe_v01.c" | cut -d ' ' -f 1)"
+  echo "bpf_object_sha256=$(sha256sum "$temporary/network_dns_capability_probe_v01.bpf.o" | cut -d ' ' -f 1)"
+  echo "probe_sha256=$(sha256sum "$temporary/network-dns-capability-probe-v01" | cut -d ' ' -f 1)"
+  echo "libbpf_version=$(pkg-config --modversion libbpf)"
+  echo "clang_version=$(clang --version | sed -n '1p')"
+  echo "cc_version=$(cc --version | sed -n '1p')"
+} > "$temporary/build-provenance.txt"
+rm "$temporary/vmlinux.h"
+chmod 0555 "$temporary/network-dns-capability-probe-v01"
+chmod 0444 "$temporary"/*.bpf.o "$temporary/build-provenance.txt"
+mv "$temporary" "$destination"
+trap - EXIT HUP INT TERM
+echo "prepared=$destination"
+sha256sum "$destination"/*

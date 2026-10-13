@@ -332,6 +332,12 @@ digest `7a76fa3a32cee2e166834eae9ec56d45fe344bc8820298956de0287b12ff9b61`.
 It is not yet an admitted complete network-channel compatibility input; remaining
 required cells, normalization, and integration still fail closed.
 
+The separate `ambit.network-dns-capability-probe/v0.1` record is capability
+metadata, not an event-stream input and not a normalization source. Its two ordered
+candidates preserve open/select/load/attach statuses for cgroup-v2 packet hooks.
+Even complete support cannot create a `NetworkNameResolutionEvent`; only a later
+qualified DNS producer with controlled semantic truth can enter that mapping.
+
 The platform-qualified fault subset reuses the same canonical v0.2 stream
 and v0.3 connect ABI without adding a normalization mapping. It exercises two
 terminal-quality states: deliberate ring reservation loss and a pending operation

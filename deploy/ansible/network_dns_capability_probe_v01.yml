@@ -1,0 +1,290 @@
+---
+- name: Run and preserve one AMBIT DNS packet-hook capability probe
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+
+  vars:
+    ambit_dns_probe_partial_root: "{{ ambit_dns_probe_evidence_root }}.partial"
+    ambit_dns_probe_result_path: "{{ ambit_dns_probe_partial_root }}/probe-result.json"
+    ambit_dns_probe_result_partial_path: >-
+      {{ ambit_dns_probe_partial_root }}/probe-result.json.partial
+    ambit_dns_probe_stderr_path: "{{ ambit_dns_probe_partial_root }}/probe-stderr.txt"
+    ambit_dns_probe_stderr_partial_path: >-
+      {{ ambit_dns_probe_partial_root }}/probe-stderr.txt.partial
+    ambit_dns_probe_validation_path: "{{ ambit_dns_probe_partial_root }}/validation.txt"
+    ambit_dns_probe_cgroup_path: "/sys/fs/cgroup/ambit-dns-probe-{{ ambit_dns_probe_run_id }}"
+
+  tasks:
+    - name: Validate the complete DNS probe input boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_dns_probe_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_dns_probe_repository_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_dns_probe_executable is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_dns_probe_bpf_object is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_dns_probe_build_provenance is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_dns_probe_evidence_root is match('^/[A-Za-z0-9_./:-]+$')
+          - "'..' not in ambit_dns_probe_repository_root.split('/')"
+          - "'..' not in ambit_dns_probe_executable.split('/')"
+          - "'..' not in ambit_dns_probe_bpf_object.split('/')"
+          - "'..' not in ambit_dns_probe_build_provenance.split('/')"
+          - "'..' not in ambit_dns_probe_evidence_root.split('/')"
+          - ambit_dns_probe_executable_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_dns_probe_bpf_object_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_dns_probe_build_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_dns_probe_evidence_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+        fail_msg: Refusing an ambiguous DNS capability probe request
+
+    - name: Inspect the evidence parent
+      ansible.builtin.stat:
+        path: "{{ ambit_dns_probe_evidence_root | dirname }}"
+        follow: false
+      register: ambit_dns_probe_evidence_parent
+
+    - name: Require a real private evidence parent
+      ansible.builtin.assert:
+        that:
+          - ambit_dns_probe_evidence_parent.stat.exists
+          - ambit_dns_probe_evidence_parent.stat.isdir
+          - not ambit_dns_probe_evidence_parent.stat.islnk
+        fail_msg: The DNS capability evidence parent is unavailable or unsafe
+
+    - name: Inspect final and partial evidence paths
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_dns_probe_evidence_root }}"
+        - "{{ ambit_dns_probe_partial_root }}"
+      register: ambit_dns_probe_existing_paths
+
+    - name: Refuse to replace existing evidence
+      ansible.builtin.assert:
+        that:
+          - not item.stat.exists
+        fail_msg: A final or partial DNS capability evidence path already exists
+      loop: "{{ ambit_dns_probe_existing_paths.results }}"
+
+    - name: Inspect every frozen probe input
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - name: executable
+          path: "{{ ambit_dns_probe_executable }}"
+          digest: "{{ ambit_dns_probe_executable_sha256 }}"
+        - name: bpf-object
+          path: "{{ ambit_dns_probe_bpf_object }}"
+          digest: "{{ ambit_dns_probe_bpf_object_sha256 }}"
+        - name: build-provenance
+          path: "{{ ambit_dns_probe_build_provenance }}"
+          digest: "{{ ambit_dns_probe_build_provenance_sha256 }}"
+      register: ambit_dns_probe_inputs
+
+    - name: Require every frozen probe input to match its digest
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.digest
+          - item.item.name != 'executable' or item.stat.executable
+        fail_msg: A DNS capability probe input does not match its frozen digest
+      loop: "{{ ambit_dns_probe_inputs.results }}"
+
+    - name: Require a unified cgroup-v2 host boundary
+      ansible.builtin.stat:
+        path: /sys/fs/cgroup/cgroup.controllers
+        follow: false
+      register: ambit_dns_probe_cgroup_v2
+
+    - name: Reject unsupported cgroup topology
+      ansible.builtin.assert:
+        that:
+          - ambit_dns_probe_cgroup_v2.stat.exists
+          - ambit_dns_probe_cgroup_v2.stat.isreg
+          - not ambit_dns_probe_cgroup_v2.stat.islnk
+        fail_msg: DNS capability probing requires a unified cgroup-v2 hierarchy
+
+    - name: Inspect the transient probe cgroup
+      ansible.builtin.stat:
+        path: "{{ ambit_dns_probe_cgroup_path }}"
+        follow: false
+      register: ambit_dns_probe_existing_cgroup
+
+    - name: Refuse to reuse a transient probe cgroup
+      ansible.builtin.assert:
+        that:
+          - not ambit_dns_probe_existing_cgroup.stat.exists
+        fail_msg: The transient DNS probe cgroup already exists
+
+    - name: Create the protected partial evidence directory
+      ansible.builtin.file:
+        path: "{{ ambit_dns_probe_partial_root }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Probe only inside a dedicated empty cgroup
+      block:
+        - name: Create the dedicated empty cgroup
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/mkdir
+              - --mode=0700
+              - "{{ ambit_dns_probe_cgroup_path }}"
+          register: ambit_dns_probe_cgroup_created
+          changed_when: true
+
+        - name: Require the dedicated cgroup to remain empty
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/test
+              - "!"
+              - -s
+              - "{{ ambit_dns_probe_cgroup_path }}/cgroup.procs"
+          changed_when: false
+
+        - name: Run the privileged packet-hook capability probe
+          ansible.builtin.shell:
+            cmd: >-
+              set -eu;
+              umask 077;
+              {{ ambit_dns_probe_executable | quote }}
+              {{ ambit_dns_probe_bpf_object | quote }}
+              {{ ambit_dns_probe_cgroup_path | quote }}
+              > {{ ambit_dns_probe_result_partial_path | quote }}
+              2> {{ ambit_dns_probe_stderr_partial_path | quote }};
+              mv {{ ambit_dns_probe_result_partial_path | quote }}
+              {{ ambit_dns_probe_result_path | quote }};
+              mv {{ ambit_dns_probe_stderr_partial_path | quote }}
+              {{ ambit_dns_probe_stderr_path | quote }}
+            executable: /bin/bash
+          register: ambit_dns_probe_execution
+          changed_when: true
+      always:
+        - name: Remove the empty transient probe cgroup
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/rmdir
+              - "{{ ambit_dns_probe_cgroup_path }}"
+          changed_when: true
+          when:
+            - ambit_dns_probe_cgroup_created is defined
+            - ambit_dns_probe_cgroup_created is succeeded
+
+    - name: Independently validate the canonical result
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -m
+          - src.ambit.network_dns_capability_probe_cli
+          - "{{ ambit_dns_probe_result_path }}"
+        chdir: "{{ ambit_dns_probe_repository_root }}"
+        strip_empty_ends: false
+      register: ambit_dns_probe_validation
+      changed_when: false
+
+    - name: Preserve the independent validation summary
+      ansible.builtin.copy:
+        content: "{{ ambit_dns_probe_validation.stdout }}"
+        dest: "{{ ambit_dns_probe_validation_path }}"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+
+    - name: Preserve the exact build provenance
+      ansible.builtin.copy:
+        src: "{{ ambit_dns_probe_build_provenance }}"
+        dest: "{{ ambit_dns_probe_partial_root }}/build-provenance.txt"
+        remote_src: true
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+
+    - name: Read the kernel release
+      ansible.builtin.command:
+        argv: [/usr/bin/uname, -r]
+      register: ambit_dns_probe_kernel_release
+      changed_when: false
+
+    - name: Read the node boot identifier
+      ansible.builtin.command:
+        argv: [/usr/bin/cat, /proc/sys/kernel/random/boot_id]
+      register: ambit_dns_probe_boot_id
+      changed_when: false
+
+    - name: Preserve run provenance and the semantic claim limit
+      ansible.builtin.copy:
+        content: |
+          schema=ambit.network-dns-capability-probe-run/v0.1
+          run_id={{ ambit_dns_probe_run_id }}
+          node={{ inventory_hostname }}
+          kernel_release={{ ambit_dns_probe_kernel_release.stdout }}
+          boot_id={{ ambit_dns_probe_boot_id.stdout }}
+          cgroup_mechanism=dedicated-empty-cgroup-v2
+          probe_scope=cgroup-v2-load-attach-and-minimal-packet-read
+          dns_semantic_source=not-yet-calibrated
+          executable_sha256={{ ambit_dns_probe_executable_sha256 }}
+          bpf_object_sha256={{ ambit_dns_probe_bpf_object_sha256 }}
+          build_provenance_sha256={{ ambit_dns_probe_build_provenance_sha256 }}
+        dest: "{{ ambit_dns_probe_partial_root }}/run-provenance.txt"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+
+    - name: Make raw probe files immutable to the evidence owner
+      ansible.builtin.file:
+        path: "{{ item }}"
+        owner: root
+        group: root
+        mode: "0400"
+      loop:
+        - "{{ ambit_dns_probe_result_path }}"
+        - "{{ ambit_dns_probe_stderr_path }}"
+
+    - name: Create and verify the evidence checksum manifest
+      ansible.builtin.shell:
+        cmd: |
+          set -eu
+          cd {{ ambit_dns_probe_partial_root | quote }}
+          sha256sum \
+            build-provenance.txt \
+            probe-result.json \
+            probe-stderr.txt \
+            run-provenance.txt \
+            validation.txt > SHA256SUMS.partial
+          chmod 0400 SHA256SUMS.partial
+          mv SHA256SUMS.partial SHA256SUMS
+          sha256sum -c SHA256SUMS
+        executable: /bin/bash
+      register: ambit_dns_probe_checksum_validation
+      changed_when: true
+
+    - name: Transfer sealed evidence ownership to the researcher
+      ansible.builtin.file:
+        path: "{{ ambit_dns_probe_partial_root }}"
+        state: directory
+        owner: "{{ ambit_dns_probe_evidence_owner }}"
+        recurse: true
+
+    - name: Atomically publish the completed evidence directory
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_dns_probe_partial_root }}"
+          - "{{ ambit_dns_probe_evidence_root }}"
+      changed_when: true
+
+    - name: Report the independently validated capability summary
+      ansible.builtin.debug:
+        msg: "{{ ambit_dns_probe_validation.stdout_lines }}"
