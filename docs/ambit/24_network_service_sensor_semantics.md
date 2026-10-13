@@ -617,8 +617,17 @@ outside cell uses exact target matching and independently proves that its worklo
 cgroup is neither the target nor a child. The workload truth still declares the
 outside operation, so an empty sensor stream demonstrates exclusion rather than an
 idle test. Target/workload IDs and paths are sealed in topology evidence and checked
-again by the independent validator. This tranche is locally implemented and remains
-unqualified until its White Lion campaign and preservation archive pass.
+again by the independent validator. White Lion run
+`network-scope-qualification-v03-20261013-001` passed both cells on
+`white-lion-node3`. The strict child (`87873` under target `87824`) produced exactly
+one event; the outside sibling (`87938` beside target `87889`) completed its declared
+operation while the sensor stream stayed clean and empty. Every loss/error counter
+was zero. The recursive campaign manifest digest is
+`5d6ed458dab89ffc7e8695b0b32497ccd9594036644042e7cf038b86a325b0ae`;
+the remotely and locally verified preservation manifest digest is
+`62cc48d6cb5c87dfa4d03805b373d1c0303628d0aa3577934ff6b36589f0b20f`.
+This evidence qualifies only the frozen admitted-child and outside-sibling cells;
+it does not establish arbitrary dynamic descendant discovery.
 
 The current evidence flow is intentionally two-sided:
 

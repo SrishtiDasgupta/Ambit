@@ -623,8 +623,19 @@ any outside-scope event.
 Build the connect-only object, strict collector, static workload, cgroup probe, and
 provenance with `prepare_network_scope_v03.sh`. The playbook digest-gates every
 input and seals each cell and the recursive campaign before ownership transfer and
-atomic publication. This path is locally implemented and has no platform claim
-until its two-cell White Lion campaign and preservation checks pass.
+atomic publication.
+
+White Lion run `network-scope-qualification-v03-20261013-001` passed both cells on
+`white-lion-node3`. The descendant workload cgroup `87873` was a strict child of
+target `87824` and produced exactly one captured event. The outside workload cgroup
+`87938` was a sibling of target `87889`; its declared operation completed while the
+sensor stream remained clean and empty. All loss/error counters were zero. The
+recursive campaign-manifest digest is
+`5d6ed458dab89ffc7e8695b0b32497ccd9594036644042e7cf038b86a325b0ae`;
+the remotely and locally verified preservation-manifest digest is
+`62cc48d6cb5c87dfa4d03805b373d1c0303628d0aa3577934ff6b36589f0b20f`.
+This qualifies only the frozen descendant-inclusion and sibling-exclusion cells,
+not arbitrary dynamic descendant discovery or the complete network channel.
 
 The next qualification input is generated from code rather than handwritten YAML:
 
