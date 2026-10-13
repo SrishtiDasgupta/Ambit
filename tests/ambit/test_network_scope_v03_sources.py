@@ -91,11 +91,17 @@ def test_scope_bpf_uses_an_explicit_admitted_cgroup_set() -> None:
 
 def test_scope_collector_and_workload_are_strict() -> None:
     collector = (SENSOR / "network_socket_scope_collector_v03.c").read_text()
+    shared_collector = (
+        SENSOR / "network_connect_qualification_collector_v01.c"
+    ).read_text()
     workload = (
         SENSOR / "network_qualification_connect_stress_workload_v03.c"
     ).read_text()
 
     assert "AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03" in collector
+    assert shared_collector.count("AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03") >= 8
+    assert "defined(AMBIT_NETWORK_SOCKET_CONNECT_STRESS_COLLECTOR_V03)" in shared_collector
+    assert "defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)" in shared_collector
     assert '"descendant-scope"' in workload
     assert '"outside-scope"' in workload
 
