@@ -46,6 +46,35 @@ struct packet_v01 {
     ambit_dns_u16 transaction_id;
 };
 
+#define AMBIT_NETWORK_DNS_RECORD_WORDS_V01 \
+    ((int)(AMBIT_NETWORK_DNS_RECORD_BYTES_V01 / sizeof(ambit_dns_u64)))
+
+static __always_inline void zero_record_v01(
+    struct ambit_network_dns_record_v01 *record)
+{
+    volatile ambit_dns_u64 *words = (volatile ambit_dns_u64 *)(void *)record;
+    int index;
+
+#pragma unroll
+    for (index = 0; index < AMBIT_NETWORK_DNS_RECORD_WORDS_V01; index++)
+        words[index] = 0U;
+}
+
+static __always_inline void copy_record_v01(
+    struct ambit_network_dns_record_v01 *destination,
+    const struct ambit_network_dns_record_v01 *source)
+{
+    volatile ambit_dns_u64 *output =
+        (volatile ambit_dns_u64 *)(void *)destination;
+    const volatile ambit_dns_u64 *input =
+        (const volatile ambit_dns_u64 *)(const void *)source;
+    int index;
+
+#pragma unroll
+    for (index = 0; index < AMBIT_NETWORK_DNS_RECORD_WORDS_V01; index++)
+        output[index] = input[index];
+}
+
 static __always_inline struct ambit_network_dns_counters_v01 *counts(void)
 {
     const ambit_dns_u32 zero = 0U;
@@ -135,7 +164,7 @@ int ambit_dns_query_egress_v01(struct __sk_buff *skb)
         counter->pending_update_failures++;
         return 1;
     }
-    __builtin_memset(record, 0, sizeof(*record));
+    zero_record_v01(record);
     record->abi_version = AMBIT_NETWORK_DNS_ABI_V01;
     record->record_type = AMBIT_NETWORK_DNS_RECORD_V01;
     record->record_size = sizeof(*record);
@@ -200,7 +229,7 @@ int ambit_dns_response_ingress_v01(struct __sk_buff *skb)
         bpf_map_delete_elem(&ambit_dns_pending_v01, &key);
         return 1;
     }
-    __builtin_memcpy(output, pending, sizeof(*output));
+    copy_record_v01(output, pending);
     output->response_boot_ns = bpf_ktime_get_boot_ns();
     output->response_cpu = bpf_get_smp_processor_id();
     if (capture_payload(skb, parsed.dns_offset, parsed.dns_length,

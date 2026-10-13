@@ -33,6 +33,10 @@ def test_dns_calibration_bpf_joins_only_controlled_udp_dns() -> None:
     assert "server_port" in source
     assert "bpf_get_current_pid_tgid" in source
     assert "bpf_get_current_cgroup_id" in source
+    assert "zero_record_v01" in source
+    assert "copy_record_v01" in source
+    assert "__builtin_memset" not in source
+    assert "__builtin_memcpy" not in source
 
 
 def test_dns_collector_attaches_both_hooks_and_fails_closed() -> None:
