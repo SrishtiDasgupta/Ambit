@@ -532,8 +532,8 @@ three-cell campaign pass.
 socket-lifecycle cells on exactly one compute node: IPv4/TCP, IPv6/TCP, and pathname
 Unix-stream bind/listen/accept. Build its frozen collector, eBPF object, static
 workload, cgroup probe, and provenance with
-`prepare_network_listen_accept_v03.sh`. The collector attaches all nine bind,
-listen, and accept programs as one unit. Each cell is release gated, independently
+`prepare_network_listen_accept_v03.sh`. The collector attaches all bind, listen,
+and accept programs as one unit. Each cell is release gated, independently
 compared with three-operation workload truth, recursively sealed, and atomically
 published. This tranche is locally implemented; it is not platform-qualified until
 the build and all three cells pass on White Lion.

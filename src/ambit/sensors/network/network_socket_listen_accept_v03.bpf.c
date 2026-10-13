@@ -401,20 +401,36 @@ int on_enter_accept4_v03(struct trace_event_raw_sys_enter *context)
     return 0;
 }
 
-SEC("fentry/sock_alloc_file")
-int BPF_PROG(on_accept_sock_alloc_file_v03, struct socket *socket, int flags,
-    const char *name)
+static __always_inline int remember_accept_detail(struct socket *socket)
 {
     const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
     struct pending_v03 *pending;
-    (void)flags;
-    (void)name;
     if (!matched())
         return 0;
     pending = bpf_map_lookup_elem(&ambit_netop3_lifecycle_pending, &tid);
     if (pending == 0 || pending->operation != OP_ACCEPT_V03)
         return 0;
     return remember_detail(socket);
+}
+
+SEC("fexit/inet_accept")
+int BPF_PROG(on_inet_accept_exit_v03, struct socket *socket,
+    struct socket *new_socket, int flags, bool kernel, int result)
+{
+    (void)socket;
+    (void)flags;
+    (void)kernel;
+    return result == 0 ? remember_accept_detail(new_socket) : 0;
+}
+
+SEC("fexit/unix_accept")
+int BPF_PROG(on_unix_accept_exit_v03, struct socket *socket,
+    struct socket *new_socket, int flags, bool kernel, int result)
+{
+    (void)socket;
+    (void)flags;
+    (void)kernel;
+    return result == 0 ? remember_accept_detail(new_socket) : 0;
 }
 
 SEC("tracepoint/syscalls/sys_exit_accept4")
