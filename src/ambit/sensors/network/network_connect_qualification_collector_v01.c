@@ -102,6 +102,7 @@ typedef ambit_netq_u64 ambit_collector_u64;
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 
 /*

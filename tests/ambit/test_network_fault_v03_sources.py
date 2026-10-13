@@ -47,12 +47,17 @@ def test_interruption_command_exposes_only_private_gate_descriptors(tmp_path: Pa
 def test_fault_sources_freeze_ring_loss_and_inflight_detection() -> None:
     bpf = (SENSOR / "network_socket_loss_v03.bpf.c").read_text()
     collector = (SENSOR / "network_socket_loss_collector_v03.c").read_text()
+    collector_base = (
+        SENSOR / "network_connect_qualification_collector_v01.c"
+    ).read_text()
     interruption = (SENSOR / "network_qualification_interruption_workload_v03.c").read_text()
     loss_workload = (SENSOR / "network_qualification_loss_workload_v03.c").read_text()
     build = (ROOT / "scripts/prepare_network_fault_v03.sh").read_text()
 
     assert "AMBIT_NETOP3_RING_BYTES 4096U" in bpf
     assert "AMBIT_COLLECTOR_INITIAL_DRAIN_DELAY_NS 1000000000L" in collector
+    assert "#include <time.h>" in collector_base
+    assert "nanosleep(&delay, &delay)" in collector_base
     assert 'inet_pton(AF_INET, "192.0.2.1"' in interruption
     assert "AMBIT_STRESS_MAX_ATTEMPTS 16384U" in loss_workload
     assert "-Wall -Wextra -Werror -pedantic" in build
