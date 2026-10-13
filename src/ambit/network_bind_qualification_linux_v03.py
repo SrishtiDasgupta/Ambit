@@ -58,6 +58,8 @@ _SUPPORTED = frozenset(
         NetworkQualificationProfile.CONCURRENT_SOCKETS,
         NetworkQualificationProfile.RAPID_SOCKET_CHURN,
         NetworkQualificationProfile.FD_REUSE,
+        NetworkQualificationProfile.DESCENDANT_SCOPE,
+        NetworkQualificationProfile.OUTSIDE_SCOPE,
     }
 )
 
@@ -96,7 +98,31 @@ def collector_command(
     raw: Path,
     terminal: Path,
     ready_fd: int,
+    workload_cgroup_id: int | None = None,
 ) -> tuple[str, ...]:
+    if configuration.profile in {
+        NetworkQualificationProfile.DESCENDANT_SCOPE,
+        NetworkQualificationProfile.OUTSIDE_SCOPE,
+    }:
+        if workload_cgroup_id is None:
+            raise NetworkBindQualificationLinuxV03Error(
+                "scope qualification requires the workload cgroup identity"
+            )
+        mode = (
+            "target-and-descendants"
+            if configuration.profile is NetworkQualificationProfile.DESCENDANT_SCOPE
+            else "exact"
+        )
+        return (
+            str(configuration.collector),
+            str(configuration.bpf_object),
+            mode,
+            str(cgroup_id),
+            str(workload_cgroup_id),
+            str(raw),
+            str(terminal),
+            str(ready_fd),
+        )
     return (
         str(configuration.collector),
         str(configuration.bpf_object),
@@ -145,7 +171,11 @@ def qualification_cell(profile: NetworkQualificationProfile) -> NetworkQualifica
         profile=profile,
         repeat=1,
         evidence_source=NetworkQualificationEvidenceSource.KERNEL_SOCKET,
-        scope_match=NetworkSensorScopeMatch.EXACT,
+        scope_match=(
+            NetworkSensorScopeMatch.TARGET_AND_DESCENDANTS
+            if profile is NetworkQualificationProfile.DESCENDANT_SCOPE
+            else NetworkSensorScopeMatch.EXACT
+        ),
         namespace=NetworkQualificationNamespace.HOST,
         expected_attempts=expected_attempts,
         ring_capacity_bytes=262_144,
@@ -265,6 +295,7 @@ def execute_network_bind_qualification_v03_cell(
         raise NetworkBindQualificationLinuxV03Error("output directory is unsafe")
     configuration.output_directory.mkdir(mode=0o700)
     cgroup = configuration.cgroup_parent / f"ambit-netop-v03-{uuid.uuid4().hex}"
+    workload_cgroup = cgroup
     raw = configuration.output_directory / "network.raw"
     terminal = configuration.output_directory / "collector-terminal.json"
     truth_path = configuration.output_directory / "workload.json"
@@ -277,10 +308,24 @@ def execute_network_bind_qualification_v03_cell(
     try:
         cgroup.mkdir(mode=0o755)
         cgroup_id = _cgroup_id(configuration.cgroup_probe, cgroup)
+        if configuration.profile is NetworkQualificationProfile.DESCENDANT_SCOPE:
+            workload_cgroup = cgroup / "workload"
+            workload_cgroup.mkdir(mode=0o755)
+        elif configuration.profile is NetworkQualificationProfile.OUTSIDE_SCOPE:
+            workload_cgroup = configuration.cgroup_parent / f"ambit-netop-outside-v03-{uuid.uuid4().hex}"
+            workload_cgroup.mkdir(mode=0o755)
+        workload_cgroup_id = _cgroup_id(configuration.cgroup_probe, workload_cgroup)
         endpoint, cleanup_path = _endpoint(configuration.profile)
         collector_read, collector_write = os.pipe()
         collector = subprocess.Popen(
-            collector_command(configuration, cgroup_id, raw, terminal, collector_write),
+            collector_command(
+                configuration,
+                cgroup_id,
+                raw,
+                terminal,
+                collector_write,
+                workload_cgroup_id,
+            ),
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
@@ -292,7 +337,15 @@ def execute_network_bind_qualification_v03_cell(
         ready_read, ready_write = os.pipe()
         release_read, release_write = os.pipe()
         workload = subprocess.Popen(
-            workload_command(configuration, cgroup, cgroup_id, endpoint, ready_write, release_read, truth_path),
+            workload_command(
+                configuration,
+                workload_cgroup,
+                workload_cgroup_id,
+                endpoint,
+                ready_write,
+                release_read,
+                truth_path,
+            ),
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
@@ -324,7 +377,7 @@ def execute_network_bind_qualification_v03_cell(
             btf_sha256=_digest(Path("/sys/kernel/btf/vmlinux")),
             capture_contract="ambit.network-capture/v0.2",
             scope_type=NetworkSensorScopeType.CGROUP_V2,
-            scope_match=NetworkSensorScopeMatch.EXACT,
+            scope_match=qualification_cell(configuration.profile).scope_match,
             ring_buffer_capacity_bytes=262_144,
             drain_interval_microseconds=1_000,
             maximum_name_bytes=253,
@@ -343,8 +396,8 @@ def execute_network_bind_qualification_v03_cell(
             profile=cell.profile,
             target_cgroup_id=cgroup_id,
             target_cgroup_path=str(cgroup),
-            workload_cgroup_id=cgroup_id,
-            workload_cgroup_path=str(cgroup),
+            workload_cgroup_id=workload_cgroup_id,
+            workload_cgroup_path=str(workload_cgroup),
             host_network_namespace_inode=netns,
             workload_network_namespace_inode=netns,
         )
@@ -358,7 +411,12 @@ def execute_network_bind_qualification_v03_cell(
             "collector_sha256": _digest(configuration.collector),
             "profile": configuration.profile.value,
             "schema_version": (
-                "ambit.network-connect-stress-qualification-provenance/v0.3"
+                "ambit.network-scope-qualification-provenance/v0.3"
+                if configuration.profile in {
+                    NetworkQualificationProfile.DESCENDANT_SCOPE,
+                    NetworkQualificationProfile.OUTSIDE_SCOPE,
+                }
+                else "ambit.network-connect-stress-qualification-provenance/v0.3"
                 if configuration.profile in {
                     NetworkQualificationProfile.CONCURRENT_SOCKETS,
                     NetworkQualificationProfile.RAPID_SOCKET_CHURN,
@@ -403,6 +461,8 @@ def execute_network_bind_qualification_v03_cell(
             except FileNotFoundError:
                 pass
         try:
+            if workload_cgroup != cgroup:
+                workload_cgroup.rmdir()
             cgroup.rmdir()
         except OSError:
             pass

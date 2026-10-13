@@ -608,6 +608,24 @@ the remotely and locally verified preservation-manifest digest is
 This qualifies only these three exact-cgroup IPv4/TCP stress cells, not the complete
 network channel.
 
+## Network cgroup-scope v0.3 qualification subset
+
+`network_scope_qualification_v03.yml` runs two connect-only topology cells on one
+compute node. `descendant-scope` places the workload in a strict child of the target
+cgroup and admits the target plus that verified child into the BPF scope set.
+`outside-scope` places the workload in a sibling cgroup while the collector remains
+exactly scoped to the target; the required result is clean zero-event evidence plus
+one independently declared workload operation. The executor records target and
+workload cgroup IDs and paths in topology evidence, and the independent validator
+rejects a non-child, an in-scope outside workload, a missing descendant event, or
+any outside-scope event.
+
+Build the connect-only object, strict collector, static workload, cgroup probe, and
+provenance with `prepare_network_scope_v03.sh`. The playbook digest-gates every
+input and seals each cell and the recursive campaign before ownership transfer and
+atomic publication. This path is locally implemented and has no platform claim
+until its two-cell White Lion campaign and preservation checks pass.
+
 The next qualification input is generated from code rather than handwritten YAML:
 
 ```bash

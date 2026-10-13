@@ -78,6 +78,15 @@ struct {
     __type(value, struct ambit_network_socket_operation_config_v03);
 } ambit_netop3_lifecycle_config SEC(".maps");
 
+#if defined(AMBIT_NETOP3_SCOPE_SET)
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 2);
+    __type(key, ambit_netop3_u64);
+    __type(value, ambit_netop3_u8);
+} ambit_netop3_lifecycle_scope SEC(".maps");
+#endif
+
 struct {
     __uint(type, BPF_MAP_TYPE_HASH);
     __uint(max_entries, 4096);
@@ -136,10 +145,18 @@ static __always_inline int matched(void)
     const ambit_netop3_u32 key = 0U;
     const struct ambit_network_socket_operation_config_v03 *config =
         bpf_map_lookup_elem(&ambit_netop3_lifecycle_config, &key);
-    return config != 0
-        && config->abi_version == AMBIT_NETWORK_SOCKET_OPERATION_ABI_V03
-        && config->scope_match == 0U
-        && config->target_cgroup_id == bpf_get_current_cgroup_id();
+    const ambit_netop3_u64 current = bpf_get_current_cgroup_id();
+
+    if (config == 0
+        || config->abi_version != AMBIT_NETWORK_SOCKET_OPERATION_ABI_V03)
+        return 0;
+    if (config->scope_match == 0U)
+        return config->target_cgroup_id == current;
+#if defined(AMBIT_NETOP3_SCOPE_SET)
+    if (config->scope_match == 1U)
+        return bpf_map_lookup_elem(&ambit_netop3_lifecycle_scope, &current) != 0;
+#endif
+    return 0;
 }
 
 static __always_inline int endpoint_from_user(

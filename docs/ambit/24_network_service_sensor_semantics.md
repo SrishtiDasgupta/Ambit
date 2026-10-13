@@ -597,6 +597,29 @@ the remotely and locally verified preservation manifest digest is
 `1c48ef3fc492fb5e7c9dc5c420836c3e057b9ed6673ace2735988282347699a9`.
 This qualifies those three exact-cgroup IPv4/TCP stress cells only.
 
+The next bounded tranche separates inclusion from exclusion at the cgroup boundary:
+
+```text
+descendant-scope                         outside-scope
+
+target cgroup [admitted]                 target cgroup [admitted]
+       |                                         |
+       `-- child [admitted, workload]     sibling cgroup [workload, excluded]
+                    |                                |
+                 connect                         connect
+                    |                                |
+              exactly 1 event                    0 events
+```
+
+The connect-only BPF object uses an explicit two-entry admitted-cgroup map for the
+frozen descendant topology; it does not infer ancestry from path strings. The
+outside cell uses exact target matching and independently proves that its workload
+cgroup is neither the target nor a child. The workload truth still declares the
+outside operation, so an empty sensor stream demonstrates exclusion rather than an
+idle test. Target/workload IDs and paths are sealed in topology evidence and checked
+again by the independent validator. This tranche is locally implemented and remains
+unqualified until its White Lion campaign and preservation archive pass.
+
 The current evidence flow is intentionally two-sided:
 
 ```text

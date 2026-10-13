@@ -3,7 +3,8 @@
 #if defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03) \
     || defined(AMBIT_NETWORK_SOCKET_TRANSFER_COLLECTOR_V03) \
     || defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03) \
-    || defined(AMBIT_NETWORK_SOCKET_CONNECT_STRESS_COLLECTOR_V03)
+    || defined(AMBIT_NETWORK_SOCKET_CONNECT_STRESS_COLLECTOR_V03) \
+    || defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
 #include "network_socket_operation_abi_v03.h"
 typedef ambit_netop3_u8 ambit_collector_u8;
 typedef ambit_netop3_u16 ambit_collector_u16;
@@ -19,6 +20,8 @@ typedef ambit_netop3_u64 ambit_collector_u64;
 #define AMBIT_EVENTS_MAP "ambit_netop3_lifecycle_events"
 #if defined(AMBIT_NETWORK_SOCKET_CONNECT_STRESS_COLLECTOR_V03)
 #define AMBIT_COLLECTOR_NAME "ambit-network-connect-stress-collector-v03"
+#elif defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
+#define AMBIT_COLLECTOR_NAME "ambit-network-scope-collector-v03"
 #elif defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03)
 #define AMBIT_COLLECTOR_NAME "ambit-network-shutdown-collector-v03"
 #elif defined(AMBIT_NETWORK_SOCKET_TRANSFER_COLLECTOR_V03)
@@ -516,9 +519,15 @@ static int write_terminal(
 
 static void usage(FILE *stream)
 {
+#if defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
+    fprintf(stream,
+        "usage: " AMBIT_COLLECTOR_NAME " BPF_OBJECT exact|target-and-descendants "
+        "TARGET_CGROUP_ID WORKLOAD_CGROUP_ID RAW_OUTPUT TERMINAL_OUTPUT READY_FD\n");
+#else
     fprintf(stream,
         "usage: " AMBIT_COLLECTOR_NAME " BPF_OBJECT "
         "TARGET_CGROUP_ID RAW_OUTPUT TERMINAL_OUTPUT READY_FD\n");
+#endif
 }
 
 int main(int argc, char **argv)
@@ -540,6 +549,14 @@ int main(int argc, char **argv)
     struct ring_buffer *ring = NULL;
     const ambit_collector_u32 zero = 0U;
     ambit_collector_u64 target_cgroup_id;
+#if defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
+    ambit_collector_u64 workload_cgroup_id;
+    const ambit_collector_u8 admitted = 1U;
+    int scope_fd;
+    int scope_match;
+    const char *raw_path;
+    const char *terminal_path;
+#endif
     ambit_collector_u64 received = 0U;
     int config_fd;
     int counters_fd;
@@ -553,6 +570,22 @@ int main(int argc, char **argv)
         usage(stdout);
         return 0;
     }
+#if defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
+    if (argc != 8 || !canonical_absolute_path(argv[1])
+        || (strcmp(argv[2], "exact") != 0
+            && strcmp(argv[2], "target-and-descendants") != 0)
+        || parse_u64(argv[3], &target_cgroup_id) != 0
+        || parse_u64(argv[4], &workload_cgroup_id) != 0
+        || !canonical_absolute_path(argv[5]) || !canonical_absolute_path(argv[6])
+        || strcmp(argv[5], argv[6]) == 0 || parse_fd(argv[7], &ready_fd) != 0
+        || ready_fd <= STDERR_FILENO || geteuid() != 0U) {
+        usage(stderr);
+        return 64;
+    }
+    scope_match = strcmp(argv[2], "target-and-descendants") == 0 ? 1 : 0;
+    raw_path = argv[5];
+    terminal_path = argv[6];
+#else
     if (argc != 6 || !canonical_absolute_path(argv[1])
         || parse_u64(argv[2], &target_cgroup_id) != 0
         || !canonical_absolute_path(argv[3]) || !canonical_absolute_path(argv[4])
@@ -561,7 +594,10 @@ int main(int argc, char **argv)
         usage(stderr);
         return 64;
     }
-    output.descriptor = open(argv[3], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
+    const char *raw_path = argv[3];
+    const char *terminal_path = argv[4];
+#endif
+    output.descriptor = open(raw_path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
     if (output.descriptor < 0 || install_signals() != 0) {
         if (output.descriptor >= 0)
             close(output.descriptor);
@@ -582,8 +618,19 @@ int main(int argc, char **argv)
     events_fd = map_fd(object, AMBIT_EVENTS_MAP);
     config.abi_version = AMBIT_COLLECTOR_ABI;
     config.target_cgroup_id = target_cgroup_id;
+#if defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
+    config.scope_match = (ambit_collector_u32)scope_match;
+    scope_fd = map_fd(object, "ambit_netop3_lifecycle_scope");
+#endif
     if (config_fd < 0 || counters_fd < 0 || events_fd < 0
-        || bpf_map_update_elem(config_fd, &zero, &config, BPF_ANY) != 0) {
+        || bpf_map_update_elem(config_fd, &zero, &config, BPF_ANY) != 0
+#if defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
+        || scope_fd < 0
+        || (scope_match == 1
+            && (bpf_map_update_elem(scope_fd, &target_cgroup_id, &admitted, BPF_ANY) != 0
+                || bpf_map_update_elem(scope_fd, &workload_cgroup_id, &admitted, BPF_ANY) != 0))
+#endif
+        ) {
         runtime_status = 72;
         goto cleanup;
     }
@@ -670,7 +717,7 @@ cleanup:
     if (fsync(output.descriptor) != 0 || close(output.descriptor) != 0)
         output.write_failures++;
     clean = clean_result(runtime_status, &counts, &output, received);
-    if (write_terminal(argv[4], runtime_status, &counts, &output, received, clean) == 0
+    if (write_terminal(terminal_path, runtime_status, &counts, &output, received, clean) == 0
         && clean)
         status = 0;
 #if defined(AMBIT_COLLECTOR_ATTACH_ALL)
