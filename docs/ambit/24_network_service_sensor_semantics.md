@@ -1078,6 +1078,42 @@ White Lion build reproduction followed by the combined clean cell and then
 failed-component, readiness-failure, timeout, and interruption cells. No pilot
 harness is part of this interface.
 
+The production lifecycle failure campaign is now also implemented locally. Four
+strict static fixtures drive the real coordinator through exit-before-readiness,
+readiness timeout, shutdown timeout, and invalid-exit paths. They run beside the
+unmodified companion producers against an independently established exact-cgroup
+subject. Acceptance is based on the coordinator's retained runtime-failure package,
+not the thrown exception: an independent verifier requires the exact failure code,
+role, diagnostic class, run binding, complete file set, and every digest and size.
+Readiness cleanup failure has its own failure code and cannot pass a declared
+readiness-only cell; shutdown-timeout evidence must name the lifecycle/transfer
+producer. The campaign binds a conservative ten-second producer-readiness bound and
+a separate two-second shutdown bound into both cell and campaign provenance.
+After recursive sealing, a campaign-level verifier additionally requires exactly
+the four declared scenario directories, complete outer checksum coverage, matching
+cell manifests/results/provenance, and replayed runtime-failure semantics. A
+separate no-replace preservation launcher reruns the clean or lifecycle verifier
+before creating and sealing a readable archive. Its portable verifier validates the
+outer manifest and provenance, rejects unsafe tar members, checks the embedded
+source-manifest identity, and streams every archived source artifact through
+SHA-256 without extracting it.
+
+```mermaid
+flowchart LR
+    S[Exact-cgroup subject] --> R[Production network runtime]
+    F[One digest-gated fault fixture] --> R
+    C[Unmodified companion producers] --> R
+    R --> X{Declared lifecycle failure}
+    X --> E[Immutable runtime-failure package]
+    E --> V[Independent scenario + manifest verifier]
+    V --> Q[Sealed four-cell campaign]
+```
+
+These executables exist only to qualify failure handling and are never admitted as
+production producers. Portable tests establish their strict compilation and signal
+behavior, but G4–G7 remain open until the combined build, clean cell, and all four
+failure cells pass and are preserved on White Lion.
+
 The trusted launcher also invokes a separate read-only verifier after recursive
 sealing. It requires complete digest-and-size coverage, optionally checks the outer
 `SHA256SUMS`, rebuilds the canonical stream from the three native raw/terminal

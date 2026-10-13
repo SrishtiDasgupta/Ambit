@@ -1,0 +1,249 @@
+---
+- name: Qualify the AMBIT production network failure lifecycle
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+
+  vars:
+    ambit_network_lifecycle_partial: "{{ ambit_network_lifecycle_evidence_root }}.partial"
+    ambit_network_lifecycle_readiness_timeout_seconds: 10
+    ambit_network_lifecycle_stop_timeout_seconds: 2
+    ambit_network_lifecycle_cells:
+      - scenario: readiness-exit
+        collector: "{{ ambit_network_lifecycle_readiness_exit_collector }}"
+        digest: "{{ ambit_network_lifecycle_readiness_exit_collector_sha256 }}"
+      - scenario: readiness-timeout
+        collector: "{{ ambit_network_lifecycle_readiness_timeout_collector }}"
+        digest: "{{ ambit_network_lifecycle_readiness_timeout_collector_sha256 }}"
+      - scenario: shutdown-timeout
+        collector: "{{ ambit_network_lifecycle_shutdown_timeout_collector }}"
+        digest: "{{ ambit_network_lifecycle_shutdown_timeout_collector_sha256 }}"
+      - scenario: invalid-exit
+        collector: "{{ ambit_network_lifecycle_invalid_exit_collector }}"
+        digest: "{{ ambit_network_lifecycle_invalid_exit_collector_sha256 }}"
+
+  tasks:
+    - name: Validate the production network lifecycle boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_network_lifecycle_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_network_lifecycle_repository_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_lifecycle_evidence_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_lifecycle_evidence_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_network_lifecycle_python is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_lifecycle_cgroup_probe is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_lifecycle_lifecycle_bpf is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_lifecycle_connect_collector is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_lifecycle_connect_bpf is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_lifecycle_dns_collector is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_lifecycle_dns_bpf is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_lifecycle_subject_executable is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_lifecycle_build_provenance is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_lifecycle_runtime_source_manifest is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_lifecycle_readiness_exit_collector is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_lifecycle_readiness_timeout_collector is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_lifecycle_shutdown_timeout_collector is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_lifecycle_invalid_exit_collector is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_lifecycle_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_lifecycle_cgroup_probe_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_lifecycle_lifecycle_bpf_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_lifecycle_connect_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_lifecycle_connect_bpf_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_lifecycle_dns_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_lifecycle_dns_bpf_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_lifecycle_subject_executable_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_lifecycle_build_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_lifecycle_runtime_source_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_lifecycle_readiness_exit_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_lifecycle_readiness_timeout_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_lifecycle_shutdown_timeout_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_lifecycle_invalid_exit_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_lifecycle_readiness_timeout_seconds | int >= 5
+          - ambit_network_lifecycle_readiness_timeout_seconds | int <= 60
+          - ambit_network_lifecycle_stop_timeout_seconds | int >= 1
+          - ambit_network_lifecycle_stop_timeout_seconds | int <= 10
+        fail_msg: Refusing an ambiguous production network lifecycle request
+
+    - name: Refuse to replace lifecycle evidence
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_network_lifecycle_evidence_root }}"
+        - "{{ ambit_network_lifecycle_partial }}"
+      register: ambit_network_lifecycle_existing
+
+    - name: Require unused lifecycle evidence paths
+      ansible.builtin.assert:
+        that: ["not item.stat.exists"]
+      loop: "{{ ambit_network_lifecycle_existing.results }}"
+
+    - name: Hash every frozen lifecycle input
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { path: "{{ ambit_network_lifecycle_python }}", digest: "{{ ambit_network_lifecycle_python_sha256 }}" }
+        - { path: "{{ ambit_network_lifecycle_cgroup_probe }}", digest: "{{ ambit_network_lifecycle_cgroup_probe_sha256 }}" }
+        - { path: "{{ ambit_network_lifecycle_lifecycle_bpf }}", digest: "{{ ambit_network_lifecycle_lifecycle_bpf_sha256 }}" }
+        - { path: "{{ ambit_network_lifecycle_connect_collector }}", digest: "{{ ambit_network_lifecycle_connect_collector_sha256 }}" }
+        - { path: "{{ ambit_network_lifecycle_connect_bpf }}", digest: "{{ ambit_network_lifecycle_connect_bpf_sha256 }}" }
+        - { path: "{{ ambit_network_lifecycle_dns_collector }}", digest: "{{ ambit_network_lifecycle_dns_collector_sha256 }}" }
+        - { path: "{{ ambit_network_lifecycle_dns_bpf }}", digest: "{{ ambit_network_lifecycle_dns_bpf_sha256 }}" }
+        - { path: "{{ ambit_network_lifecycle_subject_executable }}", digest: "{{ ambit_network_lifecycle_subject_executable_sha256 }}" }
+        - { path: "{{ ambit_network_lifecycle_build_provenance }}", digest: "{{ ambit_network_lifecycle_build_provenance_sha256 }}" }
+        - { path: "{{ ambit_network_lifecycle_runtime_source_manifest }}", digest: "{{ ambit_network_lifecycle_runtime_source_manifest_sha256 }}" }
+        - { path: "{{ ambit_network_lifecycle_readiness_exit_collector }}", digest: "{{ ambit_network_lifecycle_readiness_exit_collector_sha256 }}" }
+        - { path: "{{ ambit_network_lifecycle_readiness_timeout_collector }}", digest: "{{ ambit_network_lifecycle_readiness_timeout_collector_sha256 }}" }
+        - { path: "{{ ambit_network_lifecycle_shutdown_timeout_collector }}", digest: "{{ ambit_network_lifecycle_shutdown_timeout_collector_sha256 }}" }
+        - { path: "{{ ambit_network_lifecycle_invalid_exit_collector }}", digest: "{{ ambit_network_lifecycle_invalid_exit_collector_sha256 }}" }
+      register: ambit_network_lifecycle_inputs
+
+    - name: Require exact regular lifecycle inputs
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.digest
+        fail_msg: A production network lifecycle input digest does not match
+      loop: "{{ ambit_network_lifecycle_inputs.results }}"
+
+    - name: Verify the complete runtime Python source boundary
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, -c, "{{ ambit_network_lifecycle_runtime_source_manifest }}"]
+        chdir: "{{ ambit_network_lifecycle_repository_root }}"
+      changed_when: false
+
+    - name: Create protected lifecycle campaign staging
+      ansible.builtin.file:
+        path: "{{ ambit_network_lifecycle_partial }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Execute every declared lifecycle failure cell
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_network_lifecycle_python }}"
+          - -m
+          - src.ambit.network_channel_lifecycle_qualification_linux_cli
+          - "{{ ambit_network_lifecycle_run_id }}-{{ item.scenario }}-r1"
+          - "{{ item.scenario }}"
+          - "{{ ambit_network_lifecycle_partial }}/{{ item.scenario }}-r1"
+          - --cluster-name
+          - white-lion
+          - --cgroup-parent
+          - /sys/fs/cgroup
+          - --cgroup-probe
+          - "{{ ambit_network_lifecycle_cgroup_probe }}"
+          - --lifecycle-fault-collector
+          - "{{ item.collector }}"
+          - --lifecycle-bpf
+          - "{{ ambit_network_lifecycle_lifecycle_bpf }}"
+          - --connect-collector
+          - "{{ ambit_network_lifecycle_connect_collector }}"
+          - --connect-bpf
+          - "{{ ambit_network_lifecycle_connect_bpf }}"
+          - --dns-collector
+          - "{{ ambit_network_lifecycle_dns_collector }}"
+          - --dns-bpf
+          - "{{ ambit_network_lifecycle_dns_bpf }}"
+          - --subject-executable
+          - "{{ ambit_network_lifecycle_subject_executable }}"
+          - --runtime-identity
+          - "{{ ambit_network_lifecycle_python }}"
+          - --build-provenance
+          - "{{ ambit_network_lifecycle_build_provenance }}"
+          - --runtime-source-manifest
+          - "{{ ambit_network_lifecycle_runtime_source_manifest }}"
+          - --readiness-timeout-seconds
+          - "{{ ambit_network_lifecycle_readiness_timeout_seconds | string }}"
+          - --stop-timeout-seconds
+          - "{{ ambit_network_lifecycle_stop_timeout_seconds | string }}"
+        chdir: "{{ ambit_network_lifecycle_repository_root }}"
+      loop: "{{ ambit_network_lifecycle_cells }}"
+      register: ambit_network_lifecycle_execution
+      changed_when: true
+
+    - name: Independently verify every retained runtime failure
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_network_lifecycle_python }}"
+          - -m
+          - src.ambit.network_channel_lifecycle_qualification_verifier_cli
+          - "{{ ambit_network_lifecycle_run_id }}-{{ item.scenario }}-r1"
+          - "{{ item.scenario }}"
+          - "{{ ambit_network_lifecycle_partial }}/{{ item.scenario }}-r1/runtime-evidence"
+        chdir: "{{ ambit_network_lifecycle_repository_root }}"
+      loop: "{{ ambit_network_lifecycle_cells }}"
+      register: ambit_network_lifecycle_verification
+      changed_when: false
+
+    - name: Record the frozen lifecycle campaign boundary
+      ansible.builtin.copy:
+        dest: "{{ ambit_network_lifecycle_partial }}/campaign-provenance.txt"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+        content: |
+          schema=ambit.network-channel-lifecycle-campaign/v0.1
+          run_id={{ ambit_network_lifecycle_run_id }}
+          node={{ inventory_hostname }}
+          scenarios={{ ambit_network_lifecycle_cells | map(attribute='scenario') | join(',') }}
+          runtime_source_manifest_sha256={{ ambit_network_lifecycle_runtime_source_manifest_sha256 }}
+          build_provenance_sha256={{ ambit_network_lifecycle_build_provenance_sha256 }}
+          readiness_timeout_seconds={{ ambit_network_lifecycle_readiness_timeout_seconds }}
+          stop_timeout_seconds={{ ambit_network_lifecycle_stop_timeout_seconds }}
+
+    - name: Seal and verify lifecycle campaign evidence
+      ansible.builtin.shell:
+        cmd: |
+          set -eu
+          cd {{ ambit_network_lifecycle_partial | quote }}
+          find . -type f ! -name SHA256SUMS ! -name SHA256SUMS.partial -print0 \
+            | sort -z | xargs -0 sha256sum > SHA256SUMS.partial
+          chmod 0400 SHA256SUMS.partial
+          mv SHA256SUMS.partial SHA256SUMS
+          sha256sum -c SHA256SUMS
+          find . -type f -exec chmod 0400 {} +
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Independently verify the complete sealed lifecycle campaign
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_network_lifecycle_python }}"
+          - -m
+          - src.ambit.network_channel_lifecycle_campaign_cli
+          - "{{ ambit_network_lifecycle_partial }}"
+          - "{{ ambit_network_lifecycle_run_id }}"
+        chdir: "{{ ambit_network_lifecycle_repository_root }}"
+      register: ambit_network_lifecycle_campaign_verification
+      changed_when: false
+
+    - name: Transfer lifecycle evidence ownership
+      ansible.builtin.file:
+        path: "{{ ambit_network_lifecycle_partial }}"
+        state: directory
+        owner: "{{ ambit_network_lifecycle_evidence_owner }}"
+        recurse: true
+
+    - name: Atomically publish lifecycle campaign
+      ansible.builtin.command:
+        argv: [/usr/bin/mv, "{{ ambit_network_lifecycle_partial }}", "{{ ambit_network_lifecycle_evidence_root }}"]
+      changed_when: true
+
+    - name: Report sealed production lifecycle evidence
+      ansible.builtin.debug:
+        msg:
+          - "cells={{ ambit_network_lifecycle_execution.results | length }}"
+          - "verifications={{ ambit_network_lifecycle_verification.results | length }}"
+          - "{{ ambit_network_lifecycle_campaign_verification.stdout_lines }}"
+          - "evidence={{ ambit_network_lifecycle_evidence_root }}"

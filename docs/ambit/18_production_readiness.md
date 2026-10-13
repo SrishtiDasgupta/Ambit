@@ -102,7 +102,7 @@ the preserved eight-cell network-connect qualification:
 | Common sensor bundle v0.1 | Implemented contract | G1–G3 | Seven fixed channels and terminal outcome semantics | Concrete channel adapters and end-to-end lifecycle |
 | Filesystem raw schema and storage | Implemented | G1–G3 | Fourteen representable operation kinds | Do not confuse representability with observed coverage |
 | Filesystem `openat` collector and graph chain | Platform-qualified and RC1-integrated | G1–G9 plus three-repeat pilot-spine acceptance | White Lion frozen build and 29-cell matrix; the three RC1 runs sealed 1,315, 1,328, and 1,321 loss-free events with an unchanged structural classification | Remaining recovery cells, generic-package integration, and overhead characterization where claimed |
-| Network/service sensor | Production runtime candidate implemented; native operation subsets qualified; combined channel not qualified | G1–G3 for channel runtime/finalization/clean-cell verifier, narrow G4–G7 operation and DNS evidence | Three role-specific native producers—socket lifecycle/transfer, socket connect/shutdown, and DNS—are coordinated behind all-ready and two-phase bounded-stop gates, then merged deterministically into one canonical stream and common channel outcome. A combined clean-cell executor compares five expected canonical events against independently recorded socket, cgroup, namespace, cookie, endpoint, byte-count, and DNS truth. Target cgroup and DNS subject identity are independently verified; source-bound atomic packages retain native diagnostics, verify exact digests and sizes, aggregate loss, and preserve component, runtime, or qualification failure. A strict combined native build script binds all C/eBPF and Python runtime and verifier sources. Existing White Lion operation, scope, namespace, stress, fault, and controlled-DNS campaigns remain the admitted native evidence boundary. | Execute the combined build and clean-cell qualification on White Lion; add and run readiness failure, timeout, interruption, and producer failure cells; then qualify normalization, binding, graph, and bundle admission. Exact-cgroup/single-DNS-subject scope remains explicit. |
+| Network/service sensor | Production runtime candidate implemented; native operation subsets qualified; combined channel not qualified | G1–G3 for channel runtime/finalization/clean and lifecycle-failure verifiers, narrow G4–G7 operation and DNS evidence | Three role-specific native producers—socket lifecycle/transfer, socket connect/shutdown, and DNS—are coordinated behind all-ready and two-phase bounded-stop gates, then merged deterministically into one canonical stream and common channel outcome. A combined clean-cell executor compares five expected canonical events against independently recorded socket, cgroup, namespace, cookie, endpoint, byte-count, and DNS truth. Four real-process failure cells verify exit-before-readiness, readiness timeout, shutdown timeout, and invalid exit through the same production coordinator. Target cgroup and DNS subject identity are independently verified; source-bound atomic packages retain native diagnostics, verify exact digests and sizes, aggregate loss, and preserve component, runtime, or qualification failure. A strict combined native build script binds all C/eBPF and Python runtime and verifier sources. Existing White Lion operation, scope, namespace, stress, fault, and controlled-DNS campaigns remain the admitted native evidence boundary. | Execute the combined build, clean cell, and four lifecycle-failure cells on White Lion; preserve and independently verify the campaign; then qualify normalization, binding, graph, and bundle admission. Exact-cgroup/single-DNS-subject scope remains explicit. |
 | Credential-context channel | Represented | G1 at bundle level | Context and exposure labels only; never a duplicate operation source | Privacy model, snapshot producer, calibration, carrier join |
 | Device/accelerator sensor | Planned | None | None | White Lion 2/GPU capability probe and implementation |
 | Workflow-state reconstruction | Planned | Golden concepts only | None | Versioned state machine and evidence joins |
@@ -124,10 +124,16 @@ filesystem-only v0.2 format unchanged and adds a new structural/filesystem/netwo
 v0.3 package with deduplicated confirmed process mappings and complete accounting.
 These components are not yet platform-qualified and therefore do not change the
 channel's `not qualified` disposition. The multi-producer runtime, Linux backend,
-controlled DNS/TCP workload, failure retention, exact native-capture manifest, and combined reproducible build
-are now locally implemented. The immediate next gate is strict compilation and
-combined clean-cell and failure-lifecycle qualification on White Lion, before derived-chain replay and
-bundle admission.
+controlled DNS/TCP workload, failure retention, exact native-capture manifest,
+combined reproducible build, and four-cell real-process lifecycle failure campaign
+are now locally implemented. Campaign-wide replay and no-replace archive
+preservation, including safe-member and complete archived-source replay, are also
+implemented locally. The immediate next gate is strict compilation and
+combined clean-cell plus failure-lifecycle qualification on White Lion, before
+derived-chain replay and bundle admission.
+The failure gate distinguishes readiness failure from readiness-plus-cleanup
+failure, identifies the producer responsible for the injected shutdown timeout,
+and binds its readiness and stop limits into sealed provenance.
 
 The DNS host-sensor calibration candidate is locally implemented through its fixed
 binary ABI, cgroup ingress/egress join, native loss-accounting collector, strict

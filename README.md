@@ -120,9 +120,10 @@ Implemented and tested:
   verifies and combines the exact lifecycle/transfer, connect/shutdown, and DNS
   native roles into one canonical stream, loss-preserving channel outcome, and
   atomic source-bound package; an all-ready, two-phase-stop production runtime,
-  concrete Linux backend, failed-runtime evidence path, and strict combined native
-  build are also implemented locally, while White Lion build and combined lifecycle
-  qualification remain pending;
+  concrete Linux backend, failed-runtime evidence path, strict combined native
+  build, clean-cell verifier, and four-cell real-process lifecycle-failure campaign
+  with campaign replay and preservation launchers are also implemented locally,
+  while White Lion build and combined clean/failure qualification remain pending;
 - a filesystem-sensor v0.1 semantic boundary with byte-safe paths, explicit path
   resolution, namespace-scoped kernel object identity, 14 operation kinds, exact
   multi-object roles, attempt outcomes, content-transfer counts, complete loss

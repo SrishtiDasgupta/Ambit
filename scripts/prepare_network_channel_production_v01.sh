@@ -77,6 +77,23 @@ cc -std=c11 -Wall -Wextra -Werror -pedantic -static \
     -fdebug-prefix-map="$project_root"=/ambit/source \
     "$source_directory/network_channel_qualification_workload_v01.c" \
     -o "$temporary/network-channel-qualification-workload-v01"
+cc -std=c11 -Wall -Wextra -Werror -pedantic -static \
+    -fdebug-prefix-map="$project_root"=/ambit/source \
+    "$source_directory/network_channel_lifecycle_subject_v01.c" \
+    -o "$temporary/ambit-network-channel-lifecycle-subject-v01"
+for mode_binding in \
+    readiness-exit:1 \
+    readiness-timeout:2 \
+    shutdown-timeout:3 \
+    invalid-exit:4; do
+    mode_name=${mode_binding%%:*}
+    mode_value=${mode_binding##*:}
+    cc -std=c11 -Wall -Wextra -Werror -pedantic -static \
+        -DAMBIT_NETWORK_CHANNEL_FAULT_MODE="$mode_value" \
+        -fdebug-prefix-map="$project_root"=/ambit/source \
+        "$source_directory/network_channel_lifecycle_fault_v01.c" \
+        -o "$temporary/ambit-network-channel-fault-$mode_name-v01"
+done
 
 for artifact in \
     network_socket_transfer_v03.bpf.o \
@@ -89,7 +106,12 @@ for artifact in \
     ambit-network-connect-shutdown-collector-v01 \
     ambit-network-dns-collector-v01 \
     ambit-network-cgroup-id-v01 \
-    network-channel-qualification-workload-v01; do
+    network-channel-qualification-workload-v01 \
+    ambit-network-channel-lifecycle-subject-v01 \
+    ambit-network-channel-fault-readiness-exit-v01 \
+    ambit-network-channel-fault-readiness-timeout-v01 \
+    ambit-network-channel-fault-shutdown-timeout-v01 \
+    ambit-network-channel-fault-invalid-exit-v01; do
     file "$temporary/$artifact" | grep -F "ELF 64-bit" >/dev/null
 done
 
@@ -105,6 +127,14 @@ done
         src/ambit/network_channel_qualification_linux_cli.py \
         src/ambit/network_channel_qualification_verifier.py \
         src/ambit/network_channel_qualification_verifier_cli.py \
+        src/ambit/network_channel_lifecycle_qualification.py \
+        src/ambit/network_channel_lifecycle_qualification_linux.py \
+        src/ambit/network_channel_lifecycle_qualification_linux_cli.py \
+        src/ambit/network_channel_lifecycle_qualification_verifier_cli.py \
+        src/ambit/network_channel_lifecycle_campaign.py \
+        src/ambit/network_channel_lifecycle_campaign_cli.py \
+        src/ambit/network_channel_preservation.py \
+        src/ambit/network_channel_preservation_cli.py \
         src/ambit/network_connect_qualification_capture.py \
         src/ambit/network_dns_calibration_capture.py \
         src/ambit/network_dns_packet_projection.py \
@@ -133,6 +163,8 @@ done
         echo "${source_name}_sha256=$(sha256sum "$source_directory/$source_name" | cut -d ' ' -f 1)"
     done
     echo "network_channel_qualification_workload_v01.c_sha256=$(sha256sum "$source_directory/network_channel_qualification_workload_v01.c" | cut -d ' ' -f 1)"
+    echo "network_channel_lifecycle_subject_v01.c_sha256=$(sha256sum "$source_directory/network_channel_lifecycle_subject_v01.c" | cut -d ' ' -f 1)"
+    echo "network_channel_lifecycle_fault_v01.c_sha256=$(sha256sum "$source_directory/network_channel_lifecycle_fault_v01.c" | cut -d ' ' -f 1)"
     echo "cgroup_source_sha256=$(sha256sum "$cgroup_source" | cut -d ' ' -f 1)"
     for artifact in \
         ambit-network-lifecycle-transfer-collector-v01 \
@@ -143,6 +175,11 @@ done
         network_dns_calibration_v01.bpf.o \
         ambit-network-cgroup-id-v01 \
         network-channel-qualification-workload-v01 \
+        ambit-network-channel-lifecycle-subject-v01 \
+        ambit-network-channel-fault-readiness-exit-v01 \
+        ambit-network-channel-fault-readiness-timeout-v01 \
+        ambit-network-channel-fault-shutdown-timeout-v01 \
+        ambit-network-channel-fault-invalid-exit-v01 \
         runtime-source-SHA256SUMS; do
         echo "${artifact}_sha256=$(sha256sum "$temporary/$artifact" | cut -d ' ' -f 1)"
     done
@@ -157,7 +194,12 @@ chmod 0555 \
     "$temporary/ambit-network-connect-shutdown-collector-v01" \
     "$temporary/ambit-network-dns-collector-v01" \
     "$temporary/ambit-network-cgroup-id-v01" \
-    "$temporary/network-channel-qualification-workload-v01"
+    "$temporary/network-channel-qualification-workload-v01" \
+    "$temporary/ambit-network-channel-lifecycle-subject-v01" \
+    "$temporary/ambit-network-channel-fault-readiness-exit-v01" \
+    "$temporary/ambit-network-channel-fault-readiness-timeout-v01" \
+    "$temporary/ambit-network-channel-fault-shutdown-timeout-v01" \
+    "$temporary/ambit-network-channel-fault-invalid-exit-v01"
 chmod 0444 \
     "$temporary/network_socket_transfer_v03.bpf.o" \
     "$temporary/network_socket_shutdown_v03.bpf.o" \

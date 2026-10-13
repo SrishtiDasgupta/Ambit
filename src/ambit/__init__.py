@@ -178,6 +178,34 @@ from .network_channel_qualification_verifier import (
     VerifiedNetworkChannelQualification,
     verify_network_channel_qualification,
 )
+from .network_channel_lifecycle_qualification import (
+    NETWORK_CHANNEL_LIFECYCLE_QUALIFICATION_MANIFEST_SCHEMA_V01,
+    NETWORK_CHANNEL_LIFECYCLE_QUALIFICATION_PROVENANCE_SCHEMA_V01,
+    NETWORK_CHANNEL_LIFECYCLE_QUALIFICATION_RESULT_SCHEMA_V01,
+    NetworkChannelLifecycleQualificationError,
+    NetworkChannelLifecycleQualificationResult,
+    NetworkChannelLifecycleScenario,
+    encode_network_channel_lifecycle_qualification_result,
+    validate_network_channel_lifecycle_failure,
+)
+from .network_channel_lifecycle_qualification_linux import (
+    NetworkChannelLifecycleQualificationLinuxConfiguration,
+    NetworkChannelLifecycleQualificationLinuxError,
+    NetworkChannelLifecycleQualificationLinuxResult,
+    execute_network_channel_lifecycle_failure,
+)
+from .network_channel_lifecycle_campaign import (
+    NETWORK_CHANNEL_LIFECYCLE_CAMPAIGN_SCHEMA_V01,
+    NetworkChannelLifecycleCampaignError,
+    VerifiedNetworkChannelLifecycleCampaign,
+    verify_network_channel_lifecycle_campaign,
+)
+from .network_channel_preservation import (
+    NETWORK_CHANNEL_PRESERVATION_SCHEMA_V01,
+    NetworkChannelPreservationError,
+    VerifiedNetworkChannelPreservation,
+    verify_network_channel_preservation,
+)
 from .filesystem_process_binding import (
     FilesystemProcessBindingError,
     bind_filesystem_operations_to_processes,

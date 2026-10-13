@@ -784,6 +784,74 @@ recursive campaign digest is
 the remotely and locally verified preservation digest is
 `49ad76855e779d94dab8076326cefcc5a352d198eda43f7c012387463c2a5c5c`.
 
+## Combined production network channel clean cell
+
+`network_channel_qualification_v01.yml` is the first production-channel launcher;
+it is not a pilot-harness playbook. Build its three admitted producer pairs, cgroup
+identity helper, and static controlled workload with
+`prepare_network_channel_production_v01.sh`. The playbook runs on exactly one compute
+node and independently digest-gates the Python runtime, every collector and eBPF
+object, the workload, build provenance, and the runtime-source manifest. It verifies
+the source manifest before starting any privileged collector.
+
+The executor creates one exact cgroup, starts lifecycle/transfer,
+connect/shutdown, and DNS producers behind a common all-ready barrier, and then
+releases a controlled DNS/TCP workload. Acceptance requires exactly five canonical
+events with zero loss: DNS send, DNS receive, TCP connect, TCP shutdown, and DNS name
+resolution. The workload truth independently binds cgroup, process, network
+namespace, socket cookies, endpoints, byte counts, and the fixed answer. The
+playbook checks both the qualification result and common channel outcome, creates a
+recursive checksum manifest, freezes the files, and transfers ownership. A failure
+retains `EVIDENCE_ROOT.partial`; operators must use a new run ID and evidence root
+after diagnosis.
+
+This clean cell is necessary but not sufficient for platform qualification. The
+readiness-failure, timeout, interruption, and producer-failure lifecycle cells must
+also pass before the combined network channel closes G4–G7.
+
+## Combined production network lifecycle-failure campaign
+
+`network_channel_lifecycle_qualification_v01.yml` exercises four failures through
+the real production coordinator and Linux process backend rather than a mocked
+runtime: collector exit before readiness, readiness timeout, shutdown timeout, and
+an undocumented terminal exit status. The same admitted connect/shutdown and DNS
+producers run alongside one fault-injected lifecycle/transfer producer, while a
+separate exact-cgroup subject supplies the independently verified DNS identity.
+The default campaign allows ten seconds for real producer readiness but only two
+seconds for the injected bounded-stop check; both values are range-checked and
+sealed into cell and campaign provenance. Cleanup failure after a readiness error is
+a different failure code and cannot satisfy the readiness-only cells.
+
+Each cell must publish the expected immutable runtime-failure record and a complete
+digest-and-size manifest. A separate read-only verifier checks that the failure
+code, failed role, diagnostic detail, run identity, file set, sizes, and digests
+match the declared scenario. The campaign then recursively seals all four cells and
+an independent campaign verifier requires the exact four-cell set, outer checksum
+coverage, cell manifests, passing result records, source-bound provenance, and
+runtime-failure semantics before atomic publication. Fault fixtures are
+qualification inputs only; their digests are gated and they are never production
+collectors.
+
+The playbook requires a fresh absolute evidence root plus exact SHA-256 values for
+the Python interpreter, cgroup probe, three production object files, the two
+unmodified companion collectors, lifecycle subject, four fault executables, build
+provenance, and runtime-source manifest. Use artifacts from
+`prepare_network_channel_production_v01.sh`; failed attempts retain their partial
+evidence and must be followed by a new run ID and root.
+
+After either a clean or lifecycle campaign passes, use
+`network_channel_preservation_v01.yml` with
+`ambit_network_preservation_kind` set to `clean` or `lifecycle`. It reruns the
+appropriate semantic verifier before archiving, records the source checksum
+identity and archive digest, seals `SHA256SUMS`, checks archive readability,
+then invokes a portable archive verifier before transferring ownership and
+publishing through one rename. That verifier rejects links, devices, traversal,
+duplicate or unsupported archive members and re-hashes every archived source file
+against the embedded source `SHA256SUMS`. Run the same
+`src.ambit.network_channel_preservation_cli` command after local transfer. The
+source basename must be the run ID, and both the preservation final and partial
+paths must be unused.
+
 The next qualification input is generated from code rather than handwritten YAML:
 
 ```bash

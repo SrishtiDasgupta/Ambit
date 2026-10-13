@@ -418,7 +418,9 @@ def _stop_all(
             if first_error is None:
                 first_error = exc
     if first_error is not None:
-        raise NetworkChannelRuntimeError("collector shutdown or drain failed") from first_error
+        raise NetworkChannelRuntimeError(
+            f"collector shutdown or drain failed: {first_error}"
+        ) from first_error
     return tuple(statuses)
 
 
@@ -616,17 +618,31 @@ def activate_network_channel_runtime(
             try:
                 system.wait_ready(handle, configuration.readiness_timeout_seconds)
             except BaseException as exc:
+                cleanup_failure: BaseException | None = None
                 try:
                     _stop_all(system, handles, configuration.stop_timeout_seconds)
-                finally:
-                    _retain_failure(
-                        partial=partial,
-                        destination=configuration.output_directory,
-                        run_id=configuration.run_id,
-                        failure_code="collector-readiness-failed",
-                        failed_role=role,
-                        detail=str(exc),
-                    )
+                except BaseException as cleanup_exc:
+                    cleanup_failure = cleanup_exc
+                _retain_failure(
+                    partial=partial,
+                    destination=configuration.output_directory,
+                    run_id=configuration.run_id,
+                    failure_code=(
+                        "collector-readiness-cleanup-failed"
+                        if cleanup_failure is not None
+                        else "collector-readiness-failed"
+                    ),
+                    failed_role=role,
+                    detail=(
+                        f"{exc}; cleanup failed: {cleanup_failure}"
+                        if cleanup_failure is not None
+                        else str(exc)
+                    ),
+                )
+                if cleanup_failure is not None:
+                    raise NetworkChannelRuntimeError(
+                        f"{role.value} collector readiness cleanup failed"
+                    ) from cleanup_failure
                 raise NetworkChannelRuntimeError(
                     f"{role.value} collector readiness failed"
                 ) from exc

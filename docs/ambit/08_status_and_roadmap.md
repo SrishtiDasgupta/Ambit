@@ -1340,6 +1340,34 @@ workload-truth comparison, checks the common channel outcome, and verifies the
 qualification-to-native and qualification-to-channel manifest links. The White Lion
 launcher runs this verifier after creating the outer checksum manifest.
 
+### 2026-10-13: production network lifecycle-failure gate implemented locally
+
+The combined production network runtime now has a four-cell real-process failure
+campaign. Digest-gated static fixtures exercise collector exit before readiness,
+readiness timeout, shutdown timeout, and an invalid terminal exit while the other
+production producers and an independently verified exact-cgroup subject use the
+normal Linux backend. Each expected failure produces the runtime's immutable failure
+record and complete manifest. A separate verifier recomputes manifest coverage and
+requires the exact scenario-to-code, role, and diagnostic binding before campaign
+sealing. A second verifier checks the exact four-cell campaign, outer checksums,
+cell manifests, passing results, and provenance. A no-replace preservation launcher
+reruns the appropriate clean or lifecycle verifier before sealing a readable archive
+with source and archive identities. Its portable post-transfer verifier rejects
+unsafe members and re-hashes every archived source artifact against the embedded
+source manifest without extraction.
+
+A final pre-platform audit separated the ten-second producer-readiness allowance
+from the two-second shutdown-failure bound and records both in every cell and the
+campaign. It also introduced a distinct readiness-cleanup failure code and requires
+shutdown-timeout evidence to name the injected lifecycle/transfer producer, so an
+unrelated or compound collector failure cannot satisfy the declared cell.
+
+Strict source compilation and portable behavior tests pass for all fixtures. This
+closes the local G6 implementation boundary; it does not establish platform
+qualification. The next action is one fresh White Lion build followed by the
+combined clean campaign and all four lifecycle cells, with independent verification
+and preservation. No pilot feature was added.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

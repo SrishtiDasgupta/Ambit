@@ -1,0 +1,201 @@
+---
+- name: Preserve one verified AMBIT production network qualification
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+
+  vars:
+    ambit_network_preservation_partial: "{{ ambit_network_preservation_root }}.partial"
+    ambit_network_preservation_archive: >-
+      {{ ambit_network_preservation_partial }}/{{ ambit_network_preservation_run_id }}.tar.gz
+
+  tasks:
+    - name: Validate the network preservation boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_network_preservation_kind in ['clean', 'lifecycle']
+          - ambit_network_preservation_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_network_preservation_repository_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_preservation_source_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_preservation_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_preservation_python is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_preservation_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_network_preservation_evidence_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_network_preservation_source_root | basename == ambit_network_preservation_run_id
+        fail_msg: Refusing an ambiguous production network preservation request
+
+    - name: Inspect source and destination boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_network_preservation_source_root }}"
+        - "{{ ambit_network_preservation_root }}"
+        - "{{ ambit_network_preservation_partial }}"
+      register: ambit_network_preservation_paths
+
+    - name: Require one regular source directory and unused destinations
+      ansible.builtin.assert:
+        that:
+          - ambit_network_preservation_paths.results[0].stat.exists
+          - ambit_network_preservation_paths.results[0].stat.isdir
+          - not ambit_network_preservation_paths.results[0].stat.islnk
+          - not ambit_network_preservation_paths.results[1].stat.exists
+          - not ambit_network_preservation_paths.results[2].stat.exists
+
+    - name: Hash the preservation Python identity
+      ansible.builtin.stat:
+        path: "{{ ambit_network_preservation_python }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_network_preservation_python_identity
+
+    - name: Require the exact preservation Python identity
+      ansible.builtin.assert:
+        that:
+          - ambit_network_preservation_python_identity.stat.exists
+          - ambit_network_preservation_python_identity.stat.isreg
+          - not ambit_network_preservation_python_identity.stat.islnk
+          - ambit_network_preservation_python_identity.stat.checksum == ambit_network_preservation_python_sha256
+
+    - name: Verify clean production network evidence before preservation
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_network_preservation_python }}"
+          - -m
+          - src.ambit.network_channel_qualification_verifier_cli
+          - "{{ ambit_network_preservation_source_root }}"
+        chdir: "{{ ambit_network_preservation_repository_root }}"
+      changed_when: false
+      when: ambit_network_preservation_kind == 'clean'
+
+    - name: Verify lifecycle campaign evidence before preservation
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_network_preservation_python }}"
+          - -m
+          - src.ambit.network_channel_lifecycle_campaign_cli
+          - "{{ ambit_network_preservation_source_root }}"
+          - "{{ ambit_network_preservation_run_id }}"
+        chdir: "{{ ambit_network_preservation_repository_root }}"
+      changed_when: false
+      when: ambit_network_preservation_kind == 'lifecycle'
+
+    - name: Create protected preservation staging
+      ansible.builtin.file:
+        path: "{{ ambit_network_preservation_partial }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Archive the verified source without rewriting it
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/tar
+          - --create
+          - --gzip
+          - --file
+          - "{{ ambit_network_preservation_archive }}.partial"
+          - --directory
+          - "{{ ambit_network_preservation_source_root | dirname }}"
+          - "{{ ambit_network_preservation_run_id }}"
+      changed_when: true
+
+    - name: Publish the complete archive inside staging
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_network_preservation_archive }}.partial"
+          - "{{ ambit_network_preservation_archive }}"
+      changed_when: true
+
+    - name: Hash the source and archive identities
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_network_preservation_source_root }}/SHA256SUMS"
+        - "{{ ambit_network_preservation_archive }}"
+      register: ambit_network_preservation_identities
+
+    - name: Require regular preservation inputs
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.size > 0
+      loop: "{{ ambit_network_preservation_identities.results }}"
+
+    - name: Record preservation provenance
+      ansible.builtin.copy:
+        dest: "{{ ambit_network_preservation_partial }}/provenance.txt"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+        content: |
+          schema=ambit.network-channel-preservation/v0.1
+          kind={{ ambit_network_preservation_kind }}
+          run_id={{ ambit_network_preservation_run_id }}
+          node={{ inventory_hostname }}
+          source_sha256sums_sha256={{ ambit_network_preservation_identities.results[0].stat.checksum }}
+          archive_sha256={{ ambit_network_preservation_identities.results[1].stat.checksum }}
+          python_sha256={{ ambit_network_preservation_python_sha256 }}
+
+    - name: Seal the preservation package
+      ansible.builtin.shell:
+        cmd: |
+          set -eu
+          cd {{ ambit_network_preservation_partial | quote }}
+          sha256sum \
+            {{ (ambit_network_preservation_run_id ~ '.tar.gz') | quote }} \
+            provenance.txt | sort -k2 > SHA256SUMS.partial
+          chmod 0400 SHA256SUMS.partial
+          mv SHA256SUMS.partial SHA256SUMS
+          sha256sum -c SHA256SUMS
+          tar -tzf {{ (ambit_network_preservation_run_id ~ '.tar.gz') | quote }} >/dev/null
+          chmod 0400 {{ (ambit_network_preservation_run_id ~ '.tar.gz') | quote }}
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Independently verify every archived source artifact
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_network_preservation_python }}"
+          - -m
+          - src.ambit.network_channel_preservation_cli
+          - "{{ ambit_network_preservation_partial }}"
+          - "{{ ambit_network_preservation_kind }}"
+          - "{{ ambit_network_preservation_run_id }}"
+        chdir: "{{ ambit_network_preservation_repository_root }}"
+      register: ambit_network_preservation_verification
+      changed_when: false
+
+    - name: Transfer preservation ownership
+      ansible.builtin.file:
+        path: "{{ ambit_network_preservation_partial }}"
+        state: directory
+        owner: "{{ ambit_network_preservation_evidence_owner }}"
+        recurse: true
+
+    - name: Atomically publish the preservation package
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_network_preservation_partial }}"
+          - "{{ ambit_network_preservation_root }}"
+      changed_when: true
+
+    - name: Report the verified preservation package
+      ansible.builtin.debug:
+        msg:
+          - "source={{ ambit_network_preservation_source_root }}"
+          - "preservation={{ ambit_network_preservation_root }}"
+          - "archive={{ ambit_network_preservation_root }}/{{ ambit_network_preservation_run_id }}.tar.gz"
+          - "{{ ambit_network_preservation_verification.stdout_lines }}"

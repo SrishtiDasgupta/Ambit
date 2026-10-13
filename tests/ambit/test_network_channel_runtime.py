@@ -31,9 +31,11 @@ class FakeSystem:
         self,
         *,
         readiness_failure: NetworkChannelComponentRole | None = None,
+        stop_failure: NetworkChannelComponentRole | None = None,
         exit_codes: dict[NetworkChannelComponentRole, int] | None = None,
     ) -> None:
         self.readiness_failure = readiness_failure
+        self.stop_failure = stop_failure
         self.exit_codes = exit_codes or {}
         self.actions: list[str] = []
         self.payloads = {item.role: item for item in components()}
@@ -68,6 +70,8 @@ class FakeSystem:
     def wait_stopped(self, handle: Handle, timeout_seconds: int) -> int:
         assert timeout_seconds == 11
         self.actions.append(f"wait-stop:{handle.role.value}")
+        if handle.role is self.stop_failure:
+            raise RuntimeError(f"{handle.role.value} collector stop timed out")
         return self.exit_codes.get(handle.role, 0)
 
 
@@ -207,6 +211,25 @@ def test_unexpected_collector_exit_fails_closed_and_retains_evidence(
         (config.output_directory / "runtime-failure.json").read_bytes()
     )
     assert failure["failure_code"] == "collector-exit-invalid"
+
+
+def test_readiness_cleanup_failure_cannot_masquerade_as_declared_readiness_cell(
+    tmp_path: Path,
+) -> None:
+    system = FakeSystem(
+        readiness_failure=NetworkChannelComponentRole.SOCKET_LIFECYCLE_TRANSFER,
+        stop_failure=NetworkChannelComponentRole.DNS,
+    )
+    config = configuration(tmp_path)
+
+    with pytest.raises(NetworkChannelRuntimeError, match="cleanup"):
+        activate_network_channel_runtime(config, system=system)
+
+    failure = json.loads(
+        (config.output_directory / "runtime-failure.json").read_bytes()
+    )
+    assert failure["failure_code"] == "collector-readiness-cleanup-failed"
+    assert "dns collector stop timed out" in failure["detail"]
 
 
 def test_configuration_requires_context_and_cgroup_identity_agreement(
