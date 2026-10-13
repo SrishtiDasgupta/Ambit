@@ -595,7 +595,7 @@ and remaining recovery cells still precede `ExperimentEpoch`. See
 | Common sensor bundle v0.1 | Yes | Exact seven-channel plan/outcome/qualification, canonical JSON, private write-once storage | Platform-independent contract only | Runtime channel adapters and complete lifecycle remain |
 | Filesystem sensor and graph-v0.2 chain | RC1-integrated for the pilot spine | Collector/lifecycle, deterministic normalizer, conservative task/process binding, source-bound resource/assertion projection, structural composition, and repeat replay | Three RC1 runs: 1,315/1,328/1,321 loss-free events; identical structural classification | Complete remaining recovery and generic-package gates before experiments |
 | Pilot-spine RC1 repeat acceptance | Qualified | Exact preservation coverage, safe archive verification, digest-chain checks, frozen bindings, two replays per run, and invariant structural signature | Runs `rc1-001`–`003`, jobs 14146–14148; report SHA-256 `a4dfe29c…` | Scope is explicitly not experiment-eligible; build missing channels next |
-| Network/service sensor | Connect, bind, listen/accept, datagram-transfer, narrow IPv4/TCP shutdown, connect-stress, and frozen cgroup-scope, Apptainer-namespace, and fault-sentinel subsets platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; canonical 92-cell minimum plan; workload-truth/result/topology codecs and fail-closed validation; eight-cell v0.2 connect campaign; generic 352-byte v0.3 ABI with bind, server-lifecycle, datagram-transfer, shutdown, connect-stress, cgroup-scope, namespace, and fault producers | Connect run `network-connect-qualification-v02-20261012-005` passed eight cells; bind run `network-bind-qualification-v03-20261013-002` passed three cells; listen/accept run `network-listen-accept-qualification-v03-20261013-003` passed three cells; transfer run `network-transfer-qualification-v03-20261013-001` passed five IPv4/IPv6/Unix datagram cells; shutdown run `network-shutdown-qualification-v03-20261013-001` passed two identity-matched events; stress run `network-connect-stress-qualification-v03-20261013-001` passed 64 concurrent, 128 churn, and 64 descriptor-reuse lifetimes with clean accounting; scope run `network-scope-qualification-v03-20261013-001` passed strict-child inclusion and outside-sibling exclusion with clean accounting; namespace run `network-namespace-qualification-v03-20261013-002` passed its isolated cell; fault run `network-fault-qualification-v03-20261013-001` passed explicit loss and interruption | Implement DNS and remaining namespace coverage; normalize and integrate |
+| Network/service sensor | Connect, bind, listen/accept, datagram-transfer, narrow IPv4/TCP shutdown, connect-stress, frozen cgroup-scope, Apptainer-namespace, fault-sentinel, and controlled DNS subsets platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; 28/28 White Lion capability candidates; canonical 92-cell minimum plan; fail-closed truth/result/topology validation; generic v0.3 socket-operation ABI; fixed DNS query/response ABI and raw-to-result verifier | Existing socket campaigns passed; DNS run `network-dns-calibration-20261013-004` passed success, no-answer, and NXDOMAIN with one event each, evidence digest `2fbf93a24046edcfecc1d211354397a2379c6e0ad6dd1c3b00e2a112e138ed95`, and preservation digest `e5d3ac2f4001a11c2412456b5405fbfbe814d8087919ea54c57d5904913c4b02` | Complete remaining DNS and namespace coverage; normalize and integrate |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
 | Workflow-state reconstruction | Golden semantics only | No | No | After real vertical trace |
@@ -1194,10 +1194,9 @@ successful no-answer responses, NXDOMAIN failure, transaction mismatch, unsuppor
 compression, trailing data, truncation flags, binary record sizing, zero tails, and
 identity corruption.
 
-This checkpoint deliberately stops before a behavioral claim. White Lion build,
-load/verifier acceptance, three clean behavioral cells, independent preservation,
-and channel binding remain open. The capability result stays valid, but DNS
-semantic status remains `not-yet-calibrated`.
+This implementation checkpoint was subsequently superseded by the qualified
+three-cell White Lion result below. Broader DNS semantics and channel binding remain
+open.
 
 ### 2026-10-13: DNS campaign sealed; independent verification boundary added
 
@@ -1206,9 +1205,14 @@ success, no-answer, and NXDOMAIN cell directories after per-cell comparison and 
 complete recursive checksum seal. A separate read-only verifier now requires exact
 tree coverage, checks the campaign identity and build-provenance binding, rebuilds
 each canonical stream from `network.raw` plus `collector-terminal.json`, and reruns
-the independent validator against workload and topology truth. Promotion remains
-pending until that verifier passes and the campaign is preserved and verified both
-remotely and after transfer.
+the independent validator against workload and topology truth. All three cells
+recomputed to one event and no failures under recursive evidence-manifest digest
+`2fbf93a24046edcfecc1d211354397a2379c6e0ad6dd1c3b00e2a112e138ed95`.
+The preservation archive verified remotely and after local transfer under manifest
+digest `e5d3ac2f4001a11c2412456b5405fbfbe814d8087919ea54c57d5904913c4b02`.
+This promotes only controlled exact-cgroup IPv4/UDP IN/A success, no-answer, and
+NXDOMAIN. All broader DNS, namespace, normalization, integration, and channel claims
+remain open.
 
 ## Design invariants
 

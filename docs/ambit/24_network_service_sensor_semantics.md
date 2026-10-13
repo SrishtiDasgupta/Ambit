@@ -302,7 +302,7 @@ exact cgroup + server-port gate                     server-port response gate
                                 |
                     strict independent wire projection
                                 |
-          success / no-answer / DNS failure (still unqualified)
+          success / no-answer / DNS failure (narrow calibrated profiles)
 ```
 
 The native collector attaches both programs to the exact cgroup, writes raw records
@@ -326,10 +326,17 @@ read-only campaign verifier checks exact manifest coverage, rebuilds every canon
 stream from the sealed raw record and terminal record, reruns the independent cell
 validator, and requires exact agreement with every stored result.
 
-White Lion run `network-dns-calibration-20261013-004` has produced a sealed
-three-cell evidence tree. This is not yet recorded as platform-qualified: the new
-post-publication verifier, preservation archive, remote checksum, and transferred
-local checksum must all pass first.
+White Lion run `network-dns-calibration-20261013-004` platform-qualified these three
+controlled profiles on `white-lion-node3`. Each recomputed to one exact event with
+no failures. The read-only verifier rebuilt every JSONL stream from its sealed raw
+and terminal inputs and verified recursive manifest digest
+`2fbf93a24046edcfecc1d211354397a2379c6e0ad6dd1c3b00e2a112e138ed95`.
+The preservation package passed both remote and transferred-local verification with
+manifest digest
+`e5d3ac2f4001a11c2412456b5405fbfbe814d8087919ea54c57d5904913c4b02`.
+This qualifies only exact-cgroup, host-namespace, controlled IPv4/UDP IN/A success,
+no-answer, and NXDOMAIN—not arbitrary resolvers, TCP DNS, encrypted DNS, truncation,
+other record types, other namespaces, normalization, or the network channel.
 
 After White Lion selects viable hooks, behavioral calibration must separately test:
 

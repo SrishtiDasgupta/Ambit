@@ -508,6 +508,13 @@ and fails unless every recomputed result is an exact pass. A successful campaign
 still qualifies only these controlled DNS profiles; it does not establish arbitrary
 resolver, TCP DNS, encrypted DNS, truncation, namespace, or channel-wide coverage.
 
+White Lion run `network-dns-calibration-20261013-004` passed all three profiles with
+one event each. Independent raw-to-result verification passed under recursive
+manifest digest
+`2fbf93a24046edcfecc1d211354397a2379c6e0ad6dd1c3b00e2a112e138ed95`;
+the archive verified remotely and after local transfer under preservation-manifest
+digest `e5d3ac2f4001a11c2412456b5405fbfbe814d8087919ea54c57d5904913c4b02`.
+
 ## Network successful-connect calibration
 
 `network_connect_calibration_v01.yml` is the first behavioral network cell. It runs

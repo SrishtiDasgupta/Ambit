@@ -342,16 +342,14 @@ capability candidates with source manifest digest
 `16f34bb5e122e3b1b160ea9134f27daa29310e24f1912eb979ff49c3f37592c5`;
 the record remains excluded from event normalization.
 
-The DNS calibration capture candidate also remains excluded. White Lion run
-`network-dns-calibration-20261013-004` has a sealed three-profile evidence tree and
-a read-only raw-to-result verifier, but preservation plus remote and transferred
-checksum verification remain mandatory before those narrow semantics can enter the
-mapping.
-Its fixed binary record and strict packet projection can represent a joined
-query/response as `NetworkNameResolutionEvent`, but representation is not admission:
-the controlled workload/server, independent truth comparison, topology evidence,
-and sealed three-profile launcher are implemented locally, but the loss-free White
-Lion campaign, preservation, and channel binding have not passed.
+White Lion run `network-dns-calibration-20261013-004` qualifies only controlled
+exact-cgroup IPv4/UDP IN/A success, no-answer, and NXDOMAIN production. Its
+raw-to-result verifier passed with recursive evidence digest
+`2fbf93a24046edcfecc1d211354397a2379c6e0ad6dd1c3b00e2a112e138ed95`, and remote
+plus transferred-local preservation passed with digest
+`e5d3ac2f4001a11c2412456b5405fbfbe814d8087919ea54c57d5904913c4b02`.
+Those events remain excluded from a production channel until normalization and
+integration are qualified; no broader DNS visibility is implied.
 
 The platform-qualified fault subset reuses the same canonical v0.2 stream
 and v0.3 connect ABI without adding a normalization mapping. It exercises two
