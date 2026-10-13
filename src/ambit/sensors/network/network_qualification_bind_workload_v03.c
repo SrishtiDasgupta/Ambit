@@ -17,6 +17,11 @@
 
 #define AMBIT_ENDPOINT_BYTES 108U
 
+/* Linux UAPI value; older glibc feature profiles do not expose SO_COOKIE. */
+#ifndef SO_COOKIE
+#define SO_COOKIE 57
+#endif
+
 struct profile {
     int family;
     const char *family_name;

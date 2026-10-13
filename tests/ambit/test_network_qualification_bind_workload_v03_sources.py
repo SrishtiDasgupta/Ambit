@@ -22,6 +22,8 @@ def test_bind_workload_covers_all_frozen_bind_profiles_and_gates_the_only_bind()
     assert 'release != \'R\'' in source
     assert '\\"operation\\\":\\\"bind\\\"' in source
     assert "SO_COOKIE" in source
+    assert "#ifndef SO_COOKIE" in source
+    assert "#define SO_COOKIE 57" in source
     assert 'stat("/proc/self/ns/net"' in source
 
 
