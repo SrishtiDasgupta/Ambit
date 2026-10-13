@@ -319,6 +319,12 @@ initiator is weak.
 | Apptainer | snapshot sequence | v0.2 invocation evidence | invocation and container-boundary facts | must be collected |
 | device-accelerator | event or snapshot sequence | not implemented | allocation/visibility/use facts | evidence-backed `not-applicable` on CPU; required on GPU |
 
+The network input now also has a locally implemented Apptainer-isolated namespace
+candidate. It retains the same v0.3 connect record and canonical target schema, but
+adds digest-bound runtime/image provenance and topology evidence proving distinct
+host and workload network-namespace inodes. It is not an admitted compatibility
+input until the White Lion cell and preservation checks pass.
+
 Pilot-spine RC1 is an engineering release candidate for the existing deterministic
 CPU slice. It does not authorize scientific authority claims while always-applicable
 channels are unavailable. The first scientific experiment epoch begins only after

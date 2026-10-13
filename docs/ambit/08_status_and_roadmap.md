@@ -1075,6 +1075,19 @@ This promotes only the frozen admitted-child inclusion and sibling exclusion cel
 dynamic descendant discovery, namespace, loss, interruption, DNS, normalization,
 integration, and channel-level qualification remain open.
 
+### 2026-10-13: Apptainer network-namespace v0.3 implemented locally
+
+A digest-gated single-cell path now runs the static loopback connect workload with
+`apptainer exec --net --network none` while the trusted connect-only collector stays
+on the host. The executor records the host network-namespace inode; workload truth
+and the BPF event independently carry the isolated namespace inode. Validation
+requires those host/workload identities to differ and still requires exact agreement
+for the cgroup, process, descriptor, cookie, endpoint, result, and namespace fields.
+The build, Apptainer executable, and SIF are individually hashed, and evidence is
+sealed per-cell and recursively before atomic publication. This checkpoint has
+portable/source verification only; White Lion qualification and preservation remain
+required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

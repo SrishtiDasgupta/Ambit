@@ -629,6 +629,29 @@ the remotely and locally verified preservation manifest digest is
 This evidence qualifies only the frozen admitted-child and outside-sibling cells;
 it does not establish arbitrary dynamic descendant discovery.
 
+The namespace tranche keeps collection outside the container boundary:
+
+```text
+host network namespace                  Apptainer network namespace
+
+trusted eBPF collector                  static loopback workload
+         |                                      |
+         +------ exact workload cgroup ---------+
+         |                                      |
+   host netns inode                    isolated netns inode
+         |                                      |
+         +---------- must differ ---------------+
+```
+
+The Apptainer executable and SIF are digest-pinned inputs. The container is started
+with `--net --network none`; its workload creates both ends of one loopback TCP
+connection, so the cell does not depend on an external network. The trusted host
+sensor observes the operation through the same connect-only v0.3 ABI. Independent
+validation requires event/truth identity agreement and requires the workload network
+namespace inode to differ from `/proc/self/ns/net` as observed by the executor. This
+tranche is locally implemented and remains unqualified until its White Lion evidence
+and preservation archive pass.
+
 The current evidence flow is intentionally two-sided:
 
 ```text

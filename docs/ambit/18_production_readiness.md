@@ -96,6 +96,12 @@ the preserved eight-cell network-connect qualification:
 | Scientific CPU/GPU tasks | Planned | None | Current CSV task is an instrumentation pilot only | Application selection, task oracle, fault and contract |
 | Current agent treatment | Historical implementation only | None in AMBIT | None | Rebuild after deterministic experiment path is reproducible |
 
+The network row's namespace action now has a local implementation candidate: a
+digest-pinned Apptainer `--net --network none` cell, connect-only host collector,
+static loopback workload, host/workload namespace-inode comparison, reproducible
+build, and sealed single-node launcher. It remains outside the qualified column
+until White Lion execution and independent preservation pass.
+
 No complete AMBIT experiment epoch is currently experiment-ready. The strongest
 existing unit is the process/filesystem/Slurm/Apptainer pilot spine, which has passed
 its narrow three-repeat RC1 gate but is not yet a complete sensor bundle.

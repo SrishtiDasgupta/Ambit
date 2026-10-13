@@ -637,6 +637,24 @@ the remotely and locally verified preservation-manifest digest is
 This qualifies only the frozen descendant-inclusion and sibling-exclusion cells,
 not arbitrary dynamic descendant discovery or the complete network channel.
 
+## Apptainer network-namespace v0.3 qualification subset
+
+`network_namespace_qualification_v03.yml` runs one connect-only workload through a
+digest-pinned Apptainer executable and SIF with `--net --network none`. The trusted
+collector remains on the host and uses exact cgroup scope; the static workload runs
+in the container network namespace and creates its loopback server and client there.
+The executor independently records the host namespace inode and the workload truth
+records the container namespace inode. Qualification requires them to differ while
+the event and workload still agree exactly on cgroup, process, descriptor, socket
+cookie, endpoint, result, and namespace.
+
+Build the connect-only sensor and workload with
+`prepare_network_namespace_v03.sh`. The playbook independently hashes all four
+build artifacts plus `/usr/bin/apptainer` and the SIF before execution, seals the
+per-cell evidence, and publishes a recursive manifest last. This path is locally
+implemented and has no platform claim until the White Lion cell and preservation
+checks pass.
+
 The next qualification input is generated from code rather than handwritten YAML:
 
 ```bash

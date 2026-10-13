@@ -86,7 +86,8 @@ static int profile_attempts(const char *profile, size_t *attempts, int *keep_ope
         *attempts = 64U; *keep_open = 0; return 0;
     }
     if (strcmp(profile, "descendant-scope") == 0
-        || strcmp(profile, "outside-scope") == 0) {
+        || strcmp(profile, "outside-scope") == 0
+        || strcmp(profile, "apptainer-network-namespace") == 0) {
         *attempts = 1U; *keep_open = 0; return 0;
     }
     return -1;

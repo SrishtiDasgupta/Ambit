@@ -60,6 +60,7 @@ _SUPPORTED = frozenset(
         NetworkQualificationProfile.FD_REUSE,
         NetworkQualificationProfile.DESCENDANT_SCOPE,
         NetworkQualificationProfile.OUTSIDE_SCOPE,
+        NetworkQualificationProfile.APPTAINER_NETWORK_NAMESPACE,
     }
 )
 
@@ -78,6 +79,8 @@ class NetworkBindQualificationLinuxV03Configuration:
     output_directory: Path
     cluster_name: str
     profile: NetworkQualificationProfile
+    container_runtime: Path | None = None
+    container_image: Path | None = None
     readiness_timeout_seconds: int = 10
     stop_timeout_seconds: int = 10
 
@@ -90,6 +93,21 @@ class NetworkBindQualificationLinuxV03Configuration:
             raise NetworkBindQualificationLinuxV03Error("cluster name is invalid")
         if self.readiness_timeout_seconds < 1 or self.stop_timeout_seconds < 1:
             raise NetworkBindQualificationLinuxV03Error("timeout is invalid")
+        container_profile = (
+            self.profile is NetworkQualificationProfile.APPTAINER_NETWORK_NAMESPACE
+        )
+        if container_profile != (
+            self.container_runtime is not None and self.container_image is not None
+        ):
+            raise NetworkBindQualificationLinuxV03Error(
+                "container inputs disagree with the namespace profile"
+            )
+        if not container_profile and (
+            self.container_runtime is not None or self.container_image is not None
+        ):
+            raise NetworkBindQualificationLinuxV03Error(
+                "container inputs are forbidden outside the namespace profile"
+            )
 
 
 def collector_command(
@@ -142,12 +160,7 @@ def workload_command(
     release_fd: int,
     truth: Path,
 ) -> tuple[str, ...]:
-    return (
-        "/bin/sh",
-        "-c",
-        'printf "%s\\n" "$$" > "$1"; shift; exec "$@"',
-        "sh",
-        str(cgroup / "cgroup.procs"),
+    payload = (
         str(configuration.workload),
         configuration.profile.value,
         str(cgroup_id),
@@ -155,6 +168,31 @@ def workload_command(
         str(ready_fd),
         str(release_fd),
         str(truth),
+    )
+    if configuration.profile is NetworkQualificationProfile.APPTAINER_NETWORK_NAMESPACE:
+        if configuration.container_runtime is None or configuration.container_image is None:
+            raise NetworkBindQualificationLinuxV03Error("container inputs are missing")
+        payload = (
+            str(configuration.container_runtime),
+            "exec",
+            "--cleanenv",
+            "--net",
+            "--network",
+            "none",
+            "--bind",
+            f"{configuration.workload}:{configuration.workload}:ro",
+            "--bind",
+            f"{truth.parent}:{truth.parent}",
+            str(configuration.container_image),
+            *payload,
+        )
+    return (
+        "/bin/sh",
+        "-c",
+        'printf "%s\\n" "$$" > "$1"; shift; exec "$@"',
+        "sh",
+        str(cgroup / "cgroup.procs"),
+        *payload,
     )
 
 
@@ -176,7 +214,11 @@ def qualification_cell(profile: NetworkQualificationProfile) -> NetworkQualifica
             if profile is NetworkQualificationProfile.DESCENDANT_SCOPE
             else NetworkSensorScopeMatch.EXACT
         ),
-        namespace=NetworkQualificationNamespace.HOST,
+        namespace=(
+            NetworkQualificationNamespace.APPTAINER_ISOLATED
+            if profile is NetworkQualificationProfile.APPTAINER_NETWORK_NAMESPACE
+            else NetworkQualificationNamespace.HOST
+        ),
         expected_attempts=expected_attempts,
         ring_capacity_bytes=262_144,
         drain_interval_microseconds=1_000,
@@ -286,7 +328,15 @@ def execute_network_bind_qualification_v03_cell(
     configuration.validate()
     if os.geteuid() != 0:
         raise NetworkBindQualificationLinuxV03Error("executor requires root")
-    inputs = (configuration.collector, configuration.bpf_object, configuration.workload, configuration.cgroup_probe)
+    inputs = (
+        configuration.collector,
+        configuration.bpf_object,
+        configuration.workload,
+        configuration.cgroup_probe,
+        *((configuration.container_runtime, configuration.container_image)
+          if configuration.container_runtime is not None
+          and configuration.container_image is not None else ()),
+    )
     if any(not path.is_absolute() or path.is_symlink() or not path.is_file() for path in inputs):
         raise NetworkBindQualificationLinuxV03Error("executable input is unsafe")
     if not configuration.cgroup_parent.is_absolute() or not configuration.cgroup_parent.is_dir():
@@ -390,7 +440,8 @@ def execute_network_bind_qualification_v03_cell(
         records = build_network_socket_operation_v03_stream_from_files(context, raw, terminal)
         write_network_sensor_stream(stream_path, records)
         cell = qualification_cell(configuration.profile)
-        netns = observed_truth.socket_truth[0].network_namespace_inode
+        workload_netns = observed_truth.socket_truth[0].network_namespace_inode
+        host_netns = os.stat("/proc/self/ns/net").st_ino
         topology = NetworkQualificationTopologyEvidence(
             cell_id=cell.cell_id,
             profile=cell.profile,
@@ -398,8 +449,8 @@ def execute_network_bind_qualification_v03_cell(
             target_cgroup_path=str(cgroup),
             workload_cgroup_id=workload_cgroup_id,
             workload_cgroup_path=str(workload_cgroup),
-            host_network_namespace_inode=netns,
-            workload_network_namespace_inode=netns,
+            host_network_namespace_inode=host_netns,
+            workload_network_namespace_inode=workload_netns,
         )
         result = validate_network_qualification_cell(cell, records, observed_truth, topology)
         write_network_qualification_cell(configuration.output_directory / "cell.json", cell)
@@ -411,7 +462,9 @@ def execute_network_bind_qualification_v03_cell(
             "collector_sha256": _digest(configuration.collector),
             "profile": configuration.profile.value,
             "schema_version": (
-                "ambit.network-scope-qualification-provenance/v0.3"
+                "ambit.network-namespace-qualification-provenance/v0.3"
+                if configuration.profile is NetworkQualificationProfile.APPTAINER_NETWORK_NAMESPACE
+                else "ambit.network-scope-qualification-provenance/v0.3"
                 if configuration.profile in {
                     NetworkQualificationProfile.DESCENDANT_SCOPE,
                     NetworkQualificationProfile.OUTSIDE_SCOPE,
@@ -436,6 +489,13 @@ def execute_network_bind_qualification_v03_cell(
             ),
             "workload_sha256": _digest(configuration.workload),
         }
+        if configuration.container_runtime is not None and configuration.container_image is not None:
+            provenance.update(
+                {
+                    "container_runtime_sha256": _digest(configuration.container_runtime),
+                    "container_image_sha256": _digest(configuration.container_image),
+                }
+            )
         (configuration.output_directory / "provenance.json").write_text(
             json.dumps(provenance, sort_keys=True, separators=(",", ":")) + "\n",
             encoding="utf-8",
