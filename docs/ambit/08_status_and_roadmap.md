@@ -1616,6 +1616,22 @@ before ownership transfer, and leaves the historical sources unchanged. Producti
 admission and fresh White Lion joint-lifecycle replay remain required; no new pilot
 feature was introduced.
 
+The follow-on source-bound admission package now binds the exact capture
+materializer, observation schema and codec, historical projection validator and
+codec, and common outcome codec to the replayed capture manifest. Its independent
+bundle adapter verifies complete package coverage and every cross-document digest
+before producing a common snapshot-sequence channel plan. A trusted-launcher
+playbook performs admission and independent replay before ownership transfer.
+White Lion migration capture `apptainer-channel-capture-20261014-001` has now
+independently replayed the complete retained run-010 invocation on
+`white-lion-node1`. It admitted invocation identity
+`apptainer-invocation-sha256:20a3b09637ec4327a87cf66f8eeedd083e24a92f3e33b237013f14b9401b7222`,
+required the `snapshot-to-fork-worker-exec-corroborated` worker binding, and sealed
+manifest SHA-256
+`8ed436042d649cfac3cf50071f77979df6a8a78eac828e5819110b5ac8019b6c`.
+Source-bound admission of that capture and joint production execution remain
+required before advancing G8.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

@@ -489,9 +489,13 @@ the invocation, image, command, worker, task, and source-digest bindings.
 Publication copies every admitted source byte beneath `source/`, emits a common
 `apptainer` channel outcome with one observed record and zero loss, and seals the
 package recursively under `SHA256SUMS`. Independent verification re-hashes the whole
-package and repeats the semantic replay. This is locally implemented and portable-
-tested; source-bound admission and fresh White Lion production replay are still
-required, so it is not yet a platform G8 result.
+package and repeats the semantic replay. White Lion migration capture
+`apptainer-channel-capture-20261014-001` replayed the preserved run-010 source on
+`white-lion-node1`, admitted the corroborated worker-exec binding, and sealed
+manifest SHA-256
+`8ed436042d649cfac3cf50071f77979df6a8a78eac828e5819110b5ac8019b6c`.
+Source-bound admission and joint production execution are still required, so this
+does not yet establish a platform G8 result.
 
 ## 17. Dual-sensor lifecycle result
 

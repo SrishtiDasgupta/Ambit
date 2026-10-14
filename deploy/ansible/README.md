@@ -427,14 +427,42 @@ ambit_apptainer_capture_gid: 39200065
 Run it on exactly one compute node through the White Lion wrapper:
 
 ```bash
-AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
+AMBIT_ANSIBLE_LIMIT=white-lion-node1 \
 ./deploy/ansible/run_white_lion_ansible.sh \
 deploy/ansible/apptainer_channel_capture_v01.yml \
+  -e ambit_apptainer_capture_hosts=white-lion-node1 \
   -e @/private/path/apptainer-channel-capture-vars.yml
 ```
 
 Never point the destination at the historical run tree. The migration package is a
 new derived artifact and retains byte-identical copies of all admitted sources.
+
+After that replay passes, `apptainer_channel_qualification_binding_v01.yml` binds
+the migrated capture to the exact materializer, observation schema/codec, historical
+projection validator/codec, and common outcome codec. It independently loads the
+resulting six-file package into a common `apptainer` channel plan before transferring
+ownership. Use another unused destination; the capture and historical sources remain
+unchanged.
+
+Required binding variables are:
+
+```yaml
+ambit_apptainer_binding_hosts: white-lion-node1
+ambit_apptainer_capture_root: /absolute/path/to/apptainer-channel-capture
+ambit_apptainer_binding_destination: /absolute/new/apptainer-channel-binding
+ambit_apptainer_binding_python_sha256: 64_lowercase_hex
+ambit_apptainer_binding_owner: user_srishti
+ambit_apptainer_binding_gid: 39200065
+```
+
+Run the binding on the same host that can read the migrated capture:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-node1 \
+./deploy/ansible/run_white_lion_ansible.sh \
+deploy/ansible/apptainer_channel_qualification_binding_v01.yml \
+  -e @/private/path/apptainer-channel-binding-vars.yml
+```
 
 ## Network capability probe
 

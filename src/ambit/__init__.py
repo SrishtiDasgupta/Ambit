@@ -541,6 +541,16 @@ from .apptainer_channel_capture_run import (
     materialize_apptainer_channel_capture,
     verify_apptainer_channel_capture,
 )
+from .apptainer_channel_qualification_binding import (
+    ApptainerChannelImplementationSources,
+    ApptainerChannelQualificationBindingError,
+    materialize_apptainer_channel_qualification_binding,
+)
+from .apptainer_channel_bundle_adapter import (
+    ApptainerChannelBundleAdapterError,
+    QualifiedApptainerChannel,
+    load_qualified_apptainer_channel,
+)
 from .pilot_csv_summary import validate_pilot_csv_summary
 from .pilot_barrier_wait import (
     PILOT_BARRIER_POLL_INTERVAL_SECONDS_V01,
@@ -1082,6 +1092,12 @@ __all__ = [
     "VerifiedApptainerChannelCapture",
     "materialize_apptainer_channel_capture",
     "verify_apptainer_channel_capture",
+    "ApptainerChannelImplementationSources",
+    "ApptainerChannelQualificationBindingError",
+    "materialize_apptainer_channel_qualification_binding",
+    "ApptainerChannelBundleAdapterError",
+    "QualifiedApptainerChannel",
+    "load_qualified_apptainer_channel",
     "FILESYSTEM_CHANNEL_FINALIZATION_REPORT_SCHEMA_V01",
     "FILESYSTEM_CHANNEL_NATIVE_CAPTURE_MANIFEST_SCHEMA_V01",
     "FILESYSTEM_CHANNEL_PACKAGE_MANIFEST_SCHEMA_V01",
