@@ -473,6 +473,27 @@ does not modify the reconciliation. The source directory must contain exactly
 consistent, cover the ordered live-job, live-step, final-accounting, and final-job
 attempts, and map to four observed records with zero loss.
 
+Fresh sources are reconciled with the production CLI after all four raw/normalized
+pairs have been sealed:
+
+```bash
+/usr/bin/python3.10 -m src.ambit.slurm_reconciliation_cli \
+  --output-root /absolute/new/reconciliation-parent \
+  --reconciliation-id slurm-production-reconciliation-001 \
+  --run-id production-run-001 \
+  --explicit-step-component 0 \
+  --live-job /absolute/live-job-raw /absolute/live-job-normalized \
+  --live-step /absolute/live-step-raw /absolute/live-step-normalized \
+  --final-accounting /absolute/final-accounting-raw /absolute/final-accounting-normalized \
+  --final-job /absolute/final-job-raw /absolute/final-job-normalized
+```
+
+The command verifies all source sidecars, payload hashes, normalization reports,
+identities, and fixed source ordering before publishing the two-file reconciliation.
+Exit status 0 means `consistent`; status 2 means a scientifically valid but
+incomplete/conflicting reconciliation was sealed and must not be admitted; status 65
+means infrastructure or evidence validation failed.
+
 Required variables are:
 
 ```yaml

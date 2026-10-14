@@ -30,6 +30,14 @@ disposition and independently replays the sealed result before ownership transfe
 This makes a truthful blocked production ledger operational without treating that
 ledger as acceptance.
 
+The production Slurm reconciliation API now also has an ordinary CLI boundary. It
+requires the live-job, live-step, final-accounting, and final-job raw/normalized
+pairs in fixed roles, revalidates their immutable bindings, seals the reconciliation
+and report, and independently checks the published digest/size relationship. A
+consistent result exits zero, a sealed incomplete/conflicting scientific result
+exits two, and evidence or infrastructure failure exits 65. Fresh White Lion source
+capture is still required; absent historical inputs are not reconstructed.
+
 ## Phase 0 coherence checkpoint
 
 The 2026-10-09 audit found strong individual components but no complete
