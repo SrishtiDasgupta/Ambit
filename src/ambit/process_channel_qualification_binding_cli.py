@@ -23,6 +23,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("campaign_root", type=Path)
     parser.add_argument("analysis", type=Path)
     parser.add_argument("destination", type=Path)
+    parser.add_argument("--preservation", type=Path, required=True)
     parser.add_argument("--collector", type=Path, required=True)
     parser.add_argument("--bpf-object", type=Path, required=True)
     parser.add_argument("--record-schema", type=Path, required=True)
@@ -40,6 +41,7 @@ def main(argv: list[str] | None = None) -> int:
         result = materialize_process_channel_qualification_binding(
             campaign_root=arguments.campaign_root,
             analysis_path=arguments.analysis,
+            preservation_root=arguments.preservation,
             implementation=ProcessChannelImplementationSources(
                 collector=arguments.collector,
                 bpf_object=arguments.bpf_object,

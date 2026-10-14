@@ -17,7 +17,7 @@ from .process_channel_qualification_binding import (
     PROCESS_CHANNEL_DRAIN_INTERVAL_MICROSECONDS_V01,
     PROCESS_CHANNEL_IMPLEMENTATION_SCHEMA_V01,
     PROCESS_CHANNEL_PRODUCER_V01,
-    PROCESS_CHANNEL_QUALIFICATION_SOURCE_SCHEMA_V01,
+    PROCESS_CHANNEL_QUALIFICATION_SOURCE_SCHEMA_V02,
     PROCESS_CHANNEL_RING_CAPACITY_BYTES_V01,
     PROCESS_CHANNEL_SCOPE_V01,
     PROCESS_CHANNEL_VALIDATOR_SCHEMA_V01,
@@ -136,13 +136,14 @@ def _source(payload: bytes, campaign_id: str) -> None:
         "schema_version", "campaign_id", "campaign_plan_sha256",
         "boundary_selection_sha256", "boundary_outcome_sha256",
         "analysis_sha256", "collector_sha256", "bpf_object_sha256", "runs",
-        "nodes", "boot_ids", "selected_setting",
+        "preservation_archive_sha256", "preservation_campaign_manifest_sha256",
+        "preservation_manifest_sha256", "nodes", "boot_ids", "selected_setting",
     }
     selected = value.get("selected_setting") if isinstance(value, dict) else None
     if (
         not isinstance(value, dict)
         or set(value) != fields
-        or value["schema_version"] != PROCESS_CHANNEL_QUALIFICATION_SOURCE_SCHEMA_V01
+        or value["schema_version"] != PROCESS_CHANNEL_QUALIFICATION_SOURCE_SCHEMA_V02
         or value["campaign_id"] != campaign_id
         or value["runs"] != 180
         or any(
@@ -151,6 +152,9 @@ def _source(payload: bytes, campaign_id: str) -> None:
                 "campaign_plan_sha256", "boundary_selection_sha256",
                 "boundary_outcome_sha256", "analysis_sha256",
                 "collector_sha256", "bpf_object_sha256",
+                "preservation_archive_sha256",
+                "preservation_campaign_manifest_sha256",
+                "preservation_manifest_sha256",
             )
         )
         or not isinstance(value["nodes"], list)

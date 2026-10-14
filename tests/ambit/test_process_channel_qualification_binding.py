@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import tarfile
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,7 @@ from src.ambit.process_channel_bundle_adapter import (
 )
 from src.ambit.process_channel_bundle_adapter_cli import main as verify_main
 from src.ambit.process_channel_qualification_binding_cli import main as bind_main
+from src.ambit.process_channel_preservation import write_process_campaign_manifest
 from src.ambit.process_sensor_boundary_analysis import (
     analyze_process_boundary_campaign,
     write_process_boundary_analysis,
@@ -97,14 +99,40 @@ def _qualified_inputs(tmp_path: Path):
     write_process_boundary_analysis(
         analysis, analyze_process_boundary_campaign(campaign)
     )
-    return campaign, analysis, implementation, validator
+    preservation = tmp_path / "preservation"
+    preservation.mkdir()
+    campaign_manifest = preservation / "campaign-SHA256SUMS"
+    write_process_campaign_manifest(campaign, campaign_manifest)
+    archived_analysis = preservation / "boundary-analysis.json"
+    archived_analysis.write_bytes(analysis.read_bytes())
+    archive = preservation / f"{campaign.name}.tar.gz"
+    with tarfile.open(archive, "w:gz") as stream:
+        stream.add(campaign, arcname=campaign.name)
+    provenance = preservation / "provenance.txt"
+    provenance.write_text(
+        "schema=ambit.process-channel-preservation/v0.1\n"
+        f"run_id={campaign.name}\n"
+        "node=white-lion-node3\n"
+        f"campaign_manifest_sha256={_digest(campaign_manifest)}\n"
+        f"analysis_sha256={_digest(archived_analysis)}\n"
+        f"archive_sha256={_digest(archive)}\n"
+        f"python_sha256={'a' * 64}\n",
+        encoding="ascii",
+    )
+    covered = sorted((archive, archived_analysis, campaign_manifest, provenance))
+    (preservation / "SHA256SUMS").write_text(
+        "".join(f"{_digest(path)}  ./{path.name}\n" for path in covered),
+        encoding="ascii",
+    )
+    return campaign, analysis, preservation, implementation, validator
 
 
 def test_materializes_source_bound_process_channel(tmp_path: Path) -> None:
-    campaign, analysis, implementation, validator = _qualified_inputs(tmp_path)
+    campaign, analysis, preservation, implementation, validator = _qualified_inputs(tmp_path)
     result = materialize_process_channel_qualification_binding(
         campaign_root=campaign,
         analysis_path=analysis,
+        preservation_root=preservation,
         implementation=implementation,
         validator=validator,
         destination=tmp_path / "binding",
@@ -114,6 +142,7 @@ def test_materializes_source_bound_process_channel(tmp_path: Path) -> None:
     assert result.binding.qualified
     assert result.binding.failure_codes == ()
     source = json.loads(result.source_evidence_path.read_bytes())
+    assert source["schema_version"] == "ambit.process-channel-qualification-source/v0.2"
     assert source["runs"] == 180
     assert source["selected_setting"] == {
         "drain_interval_microseconds": 100_000,
@@ -121,6 +150,12 @@ def test_materializes_source_bound_process_channel(tmp_path: Path) -> None:
     }
     assert source["collector_sha256"] == _digest(implementation.collector)
     assert source["bpf_object_sha256"] == _digest(implementation.bpf_object)
+    assert source["preservation_archive_sha256"] == _digest(
+        preservation / f"{campaign.name}.tar.gz"
+    )
+    assert source["preservation_manifest_sha256"] == _digest(
+        preservation / "SHA256SUMS"
+    )
 
     qualified = load_qualified_process_channel(binding_root=tmp_path / "binding")
     assert qualified.plan.channel is SensorChannel.PROCESS_LIFECYCLE
@@ -132,12 +167,13 @@ def test_materializes_source_bound_process_channel(tmp_path: Path) -> None:
 
 
 def test_rejects_analysis_or_native_artifact_substitution(tmp_path: Path) -> None:
-    campaign, analysis, implementation, validator = _qualified_inputs(tmp_path)
+    campaign, analysis, preservation, implementation, validator = _qualified_inputs(tmp_path)
     analysis.write_bytes(analysis.read_bytes().replace(b'"runs":[', b'"runs": [', 1))
     with pytest.raises(ProcessChannelQualificationBindingError):
         materialize_process_channel_qualification_binding(
             campaign_root=campaign,
             analysis_path=analysis,
+            preservation_root=preservation,
             implementation=implementation,
             validator=validator,
             destination=tmp_path / "bad-analysis",
@@ -151,18 +187,41 @@ def test_rejects_analysis_or_native_artifact_substitution(tmp_path: Path) -> Non
         materialize_process_channel_qualification_binding(
             campaign_root=campaign,
             analysis_path=tmp_path / "analysis-2.json",
+            preservation_root=preservation,
             implementation=implementation,
             validator=validator,
             destination=tmp_path / "bad-collector",
         )
 
 
+def test_rejects_live_campaign_that_differs_from_preservation(tmp_path: Path) -> None:
+    campaign, analysis, preservation, implementation, validator = _qualified_inputs(
+        tmp_path
+    )
+    (campaign / "post-preservation-artifact.txt").write_text(
+        "unbound\n", encoding="ascii"
+    )
+
+    with pytest.raises(
+        ProcessChannelQualificationBindingError, match="preservation"
+    ):
+        materialize_process_channel_qualification_binding(
+            campaign_root=campaign,
+            analysis_path=analysis,
+            preservation_root=preservation,
+            implementation=implementation,
+            validator=validator,
+            destination=tmp_path / "bad-live-campaign",
+        )
+
+
 def test_adapter_rejects_package_tampering(tmp_path: Path) -> None:
-    campaign, analysis, implementation, validator = _qualified_inputs(tmp_path)
+    campaign, analysis, preservation, implementation, validator = _qualified_inputs(tmp_path)
     root = tmp_path / "binding"
     materialize_process_channel_qualification_binding(
         campaign_root=campaign,
         analysis_path=analysis,
+        preservation_root=preservation,
         implementation=implementation,
         validator=validator,
         destination=root,
@@ -173,10 +232,11 @@ def test_adapter_rejects_package_tampering(tmp_path: Path) -> None:
 
 
 def test_binding_and_verification_clis(tmp_path: Path, capsys) -> None:
-    campaign, analysis, implementation, validator = _qualified_inputs(tmp_path)
+    campaign, analysis, preservation, implementation, validator = _qualified_inputs(tmp_path)
     destination = tmp_path / "binding"
     assert bind_main([
         str(campaign), str(analysis), str(destination),
+        "--preservation", str(preservation),
         "--collector", str(implementation.collector),
         "--bpf-object", str(implementation.bpf_object),
         "--record-schema", str(implementation.record_schema),

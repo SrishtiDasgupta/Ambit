@@ -18,8 +18,16 @@ def test_process_binding_playbook_is_strict_and_replays_adapter() -> None:
         "Independently replay process bundle adapter"
     )
     text = PLAYBOOK.read_text(encoding="utf-8")
+    assert "ansible_play_hosts_all | length == 1" in text
     assert "process_channel_qualification_binding_cli" in text
     assert "process_channel_bundle_adapter_cli" in text
+    assert "ambit_process_boundary_preservation_root" in text
+    assert "--preservation" in text
+    assert "ambit_process_binding_owner" in text
+    assert "ambit_process_binding_gid" in text
+    assert "ambit_process_binding_python_sha256" in text
+    assert "Transfer sealed process package ownership" in text
+    assert "Keep the process package directory private" in text
     assert "sha256sum" in text
 
 

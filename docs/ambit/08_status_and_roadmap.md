@@ -1476,6 +1476,32 @@ not weakened. A reproducible production process build and a digest-gated 180-run
 requalification playbook now provide the correction path. White Lion compilation,
 campaign replay, preservation, and exact-build binding remain outstanding.
 
+### 2026-10-14: production process build is reproducible; preservation boundary implemented
+
+White Lion production builds `process-channel-production-wl-20261014-001` and
+`-002` were byte-identical for the collector, BPF object, workload, launcher,
+cgroup probe, and runtime-source manifest. The collector retained identity
+`62bcd12c…`; the new source-bound BPF object is `ddb3ece2…`.
+
+The source-bound campaign
+`process-channel-production-qualification-20261014-001` then completed all 180
+runs: 171 were clean, nine deliberately crossed the measured transport boundary
+and were classified `detected-incomplete`, and none was unqualified. Eleven settings
+met the frozen selection rule, which independently selected the existing 256 KiB
+ring and 100 ms drain interval. This closes the fresh production build and platform
+boundary replay; preservation and admission remain separate gates.
+
+A dedicated preservation path now inventories all campaign files without modifying
+the campaign, independently recomputes the published analysis, archives through a
+no-reuse staging directory, and verifies the result by safe extraction, complete
+byte hashing, and semantic replay of all 180 cells. Remote preservation,
+transferred-local replay, and exact-build admission are the next gates.
+
+The process admission boundary now also requires the verified preservation package.
+It compares the live campaign and analysis identities to the archived copies and
+includes all three preservation trust anchors in the source-bound channel package;
+binding directly from an unpreserved or subsequently changed campaign fails closed.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

@@ -883,6 +883,28 @@ edits the historical Phase-B campaign. Only after this campaign passes should
 `process_channel_qualification_binding_v01.yml` admit its exact collector and BPF
 object.
 
+Preserve a passing campaign with `process_channel_preservation_v01.yml` before
+admission. The playbook independently recomputes the boundary analysis, creates a
+complete stable campaign manifest without modifying the campaign, archives the
+source, and publishes through an unused partial directory. Its portable verifier
+then rejects unsafe archive members, re-hashes every archived artifact, safely
+extracts into a temporary directory, and semantically replays all 180 runs against
+the preserved analysis. Run the same
+`src.ambit.process_channel_preservation_cli verify` command after transferring the
+package off-cluster.
+
+`process_channel_qualification_binding_v01.yml` requires that verified preservation
+as an input. Admission recomputes the live campaign manifest, requires it and the
+analysis to match the preserved copies, and records the preservation archive,
+campaign-manifest, and outer-manifest digests in the qualification source document.
+Consequently a mutable live directory cannot silently diverge from the evidence
+package admitted into the production bundle. The playbook also gates the Python
+interpreter identity, requires a single target host, and transfers the sealed package
+to the declared researcher UID/GID so independent off-cluster preservation does not
+depend on root-readable files.
+The admitted qualification-source schema is v0.2; v0.1 packages predate mandatory
+preservation binding and are rejected by the production adapter.
+
 The next qualification input is generated from code rather than handwritten YAML:
 
 ```bash

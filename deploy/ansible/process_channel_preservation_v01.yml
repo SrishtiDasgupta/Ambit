@@ -1,0 +1,230 @@
+---
+- name: Preserve one qualified production process-lifecycle campaign
+  hosts: "{{ ambit_process_preservation_hosts | default('white-lion-node3') }}"
+  become: true
+  gather_facts: false
+  strategy: linear
+  vars:
+    ambit_process_preservation_partial: "{{ ambit_process_preservation_root }}.partial"
+    ambit_process_preservation_archive: >-
+      {{ ambit_process_preservation_partial }}/{{ ambit_process_preservation_run_id }}.tar.gz
+  tasks:
+    - name: Validate the process preservation boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_process_preservation_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_process_preservation_repository_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_process_preservation_source_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_process_preservation_analysis is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_process_preservation_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_process_preservation_python is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_process_preservation_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_process_preservation_evidence_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_process_preservation_source_root | basename == ambit_process_preservation_run_id
+        fail_msg: Refusing an ambiguous production process preservation request
+
+    - name: Inspect process preservation inputs and destinations
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_process_preservation_source_root }}"
+        - "{{ ambit_process_preservation_analysis }}"
+        - "{{ ambit_process_preservation_root }}"
+        - "{{ ambit_process_preservation_partial }}"
+      register: ambit_process_preservation_paths
+
+    - name: Require real inputs and unused preservation destinations
+      ansible.builtin.assert:
+        that:
+          - ambit_process_preservation_paths.results[0].stat.exists
+          - ambit_process_preservation_paths.results[0].stat.isdir
+          - not ambit_process_preservation_paths.results[0].stat.islnk
+          - ambit_process_preservation_paths.results[1].stat.exists
+          - ambit_process_preservation_paths.results[1].stat.isreg
+          - not ambit_process_preservation_paths.results[1].stat.islnk
+          - not ambit_process_preservation_paths.results[2].stat.exists
+          - not ambit_process_preservation_paths.results[3].stat.exists
+
+    - name: Hash the preservation Python identity
+      ansible.builtin.stat:
+        path: "{{ ambit_process_preservation_python }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_process_preservation_python_identity
+
+    - name: Require the exact preservation Python identity
+      ansible.builtin.assert:
+        that:
+          - ambit_process_preservation_python_identity.stat.exists
+          - ambit_process_preservation_python_identity.stat.isreg
+          - not ambit_process_preservation_python_identity.stat.islnk
+          - ambit_process_preservation_python_identity.stat.checksum == ambit_process_preservation_python_sha256
+
+    - name: Create protected process preservation staging
+      ansible.builtin.file:
+        path: "{{ ambit_process_preservation_partial }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Independently replay the source campaign analysis
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_process_preservation_python }}"
+          - -m
+          - src.ambit.process_sensor_boundary_analysis_cli
+          - "{{ ambit_process_preservation_source_root }}"
+          - "{{ ambit_process_preservation_partial }}/replayed-analysis.json"
+      args:
+        chdir: "{{ ambit_process_preservation_repository_root }}"
+      changed_when: true
+
+    - name: Require the published analysis to equal independent replay
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/cmp
+          - "{{ ambit_process_preservation_analysis }}"
+          - "{{ ambit_process_preservation_partial }}/replayed-analysis.json"
+      changed_when: false
+
+    - name: Remove temporary analysis replay
+      ansible.builtin.file:
+        path: "{{ ambit_process_preservation_partial }}/replayed-analysis.json"
+        state: absent
+
+    - name: Create a stable complete campaign manifest
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_process_preservation_python }}"
+          - -m
+          - src.ambit.process_channel_preservation_cli
+          - manifest
+          - "{{ ambit_process_preservation_source_root }}"
+          - "{{ ambit_process_preservation_partial }}/campaign-SHA256SUMS"
+      args:
+        chdir: "{{ ambit_process_preservation_repository_root }}"
+      changed_when: true
+
+    - name: Copy the immutable analysis into preservation staging
+      ansible.builtin.copy:
+        src: "{{ ambit_process_preservation_analysis }}"
+        dest: "{{ ambit_process_preservation_partial }}/boundary-analysis.json"
+        remote_src: true
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+
+    - name: Archive the verified campaign without rewriting it
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/tar
+          - --create
+          - --gzip
+          - --file
+          - "{{ ambit_process_preservation_archive }}.partial"
+          - --directory
+          - "{{ ambit_process_preservation_source_root | dirname }}"
+          - "{{ ambit_process_preservation_run_id }}"
+      changed_when: true
+
+    - name: Publish the complete archive inside staging
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_process_preservation_archive }}.partial"
+          - "{{ ambit_process_preservation_archive }}"
+      changed_when: true
+
+    - name: Hash process preservation components
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_process_preservation_partial }}/campaign-SHA256SUMS"
+        - "{{ ambit_process_preservation_partial }}/boundary-analysis.json"
+        - "{{ ambit_process_preservation_archive }}"
+      register: ambit_process_preservation_identities
+
+    - name: Require regular process preservation components
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.size > 0
+      loop: "{{ ambit_process_preservation_identities.results }}"
+
+    - name: Record process preservation provenance
+      ansible.builtin.copy:
+        dest: "{{ ambit_process_preservation_partial }}/provenance.txt"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+        content: |
+          schema=ambit.process-channel-preservation/v0.1
+          run_id={{ ambit_process_preservation_run_id }}
+          node={{ inventory_hostname }}
+          campaign_manifest_sha256={{ ambit_process_preservation_identities.results[0].stat.checksum }}
+          analysis_sha256={{ ambit_process_preservation_identities.results[1].stat.checksum }}
+          archive_sha256={{ ambit_process_preservation_identities.results[2].stat.checksum }}
+          python_sha256={{ ambit_process_preservation_python_sha256 }}
+
+    - name: Seal the process preservation package
+      ansible.builtin.shell:
+        cmd: |
+          set -eu
+          cd {{ ambit_process_preservation_partial | quote }}
+          sha256sum \
+            ./boundary-analysis.json \
+            ./campaign-SHA256SUMS \
+            {{ ('./' ~ ambit_process_preservation_run_id ~ '.tar.gz') | quote }} \
+            ./provenance.txt | sort -k2 > SHA256SUMS.partial
+          chmod 0400 SHA256SUMS.partial
+          mv SHA256SUMS.partial SHA256SUMS
+          sha256sum -c SHA256SUMS
+          chmod 0400 {{ (ambit_process_preservation_run_id ~ '.tar.gz') | quote }}
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Re-hash and semantically replay the archived process campaign
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_process_preservation_python }}"
+          - -m
+          - src.ambit.process_channel_preservation_cli
+          - verify
+          - "{{ ambit_process_preservation_partial }}"
+          - "{{ ambit_process_preservation_run_id }}"
+      args:
+        chdir: "{{ ambit_process_preservation_repository_root }}"
+      register: ambit_process_preservation_verification
+      changed_when: false
+
+    - name: Transfer process preservation ownership
+      ansible.builtin.file:
+        path: "{{ ambit_process_preservation_partial }}"
+        state: directory
+        owner: "{{ ambit_process_preservation_evidence_owner }}"
+        recurse: true
+
+    - name: Atomically publish the process preservation package
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_process_preservation_partial }}"
+          - "{{ ambit_process_preservation_root }}"
+      changed_when: true
+
+    - name: Report the verified process preservation package
+      ansible.builtin.debug:
+        msg:
+          - "source={{ ambit_process_preservation_source_root }}"
+          - "preservation={{ ambit_process_preservation_root }}"
+          - "archive={{ ambit_process_preservation_root }}/{{ ambit_process_preservation_run_id }}.tar.gz"
+          - "{{ ambit_process_preservation_verification.stdout_lines }}"

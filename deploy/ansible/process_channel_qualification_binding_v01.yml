@@ -10,10 +10,23 @@
     - name: Require explicit process qualification inputs
       ansible.builtin.assert:
         that:
+          - ansible_play_hosts_all | length == 1
           - ambit_process_boundary_campaign_root is defined
           - ambit_process_boundary_analysis_path is defined
+          - ambit_process_boundary_preservation_root is defined
           - ambit_process_binding_destination is defined
           - ambit_process_build_root is defined
+          - ambit_process_binding_python_sha256 is defined
+          - ambit_process_binding_owner is defined
+          - ambit_process_binding_gid is defined
+          - ambit_process_boundary_campaign_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_process_boundary_analysis_path is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_process_boundary_preservation_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_process_binding_destination is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_process_build_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_process_binding_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_process_binding_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_process_binding_gid | int > 0
         fail_msg: Process channel binding inputs are incomplete
 
     - name: Inspect process channel binding inputs
@@ -23,6 +36,7 @@
       loop:
         - "{{ ambit_process_boundary_campaign_root }}"
         - "{{ ambit_process_boundary_analysis_path }}"
+        - "{{ ambit_process_boundary_preservation_root }}"
         - "{{ ambit_process_build_root }}/ambit-process-collector-v01"
         - "{{ ambit_process_build_root }}/process_lifecycle_v01.bpf.o"
         - "{{ ambit_process_repo_root }}/src/ambit/schemas/process_sensor_records.py"
@@ -51,6 +65,21 @@
         that:
           - not ambit_process_binding_output.stat.exists
 
+    - name: Hash the process binding Python identity
+      ansible.builtin.stat:
+        path: "{{ ambit_process_python }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_process_binding_python_identity
+
+    - name: Require the exact process binding Python identity
+      ansible.builtin.assert:
+        that:
+          - ambit_process_binding_python_identity.stat.exists
+          - ambit_process_binding_python_identity.stat.isreg
+          - not ambit_process_binding_python_identity.stat.islnk
+          - ambit_process_binding_python_identity.stat.checksum == ambit_process_binding_python_sha256
+
     - name: Materialize source-bound process channel package
       ansible.builtin.command:
         argv:
@@ -60,6 +89,8 @@
           - "{{ ambit_process_boundary_campaign_root }}"
           - "{{ ambit_process_boundary_analysis_path }}"
           - "{{ ambit_process_binding_destination }}"
+          - --preservation
+          - "{{ ambit_process_boundary_preservation_root }}"
           - --collector
           - "{{ ambit_process_build_root }}/ambit-process-collector-v01"
           - --bpf-object
@@ -78,8 +109,26 @@
           - "{{ ambit_process_repo_root }}/src/ambit/storage/json_process_sensor_calibration_campaign.py"
       args:
         chdir: "{{ ambit_process_repo_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
       register: ambit_process_binding_result
       changed_when: true
+
+    - name: Transfer sealed process package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_process_binding_destination }}"
+        state: directory
+        owner: "{{ ambit_process_binding_owner }}"
+        group: "{{ ambit_process_binding_gid }}"
+        recurse: true
+
+    - name: Keep the process package directory private
+      ansible.builtin.file:
+        path: "{{ ambit_process_binding_destination }}"
+        state: directory
+        owner: "{{ ambit_process_binding_owner }}"
+        group: "{{ ambit_process_binding_gid }}"
+        mode: "0700"
 
     - name: Verify package checksums
       ansible.builtin.command:
@@ -98,6 +147,8 @@
           - "{{ ambit_process_binding_destination }}"
       args:
         chdir: "{{ ambit_process_repo_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
       register: ambit_process_binding_verification
       changed_when: false
 

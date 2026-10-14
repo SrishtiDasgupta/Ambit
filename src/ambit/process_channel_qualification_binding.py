@@ -19,6 +19,11 @@ from .process_sensor_boundary_analysis import (
     analyze_process_boundary_campaign,
     read_process_boundary_analysis,
 )
+from .process_channel_preservation import (
+    ProcessChannelPreservationError,
+    process_campaign_manifest_bytes,
+    verify_process_channel_preservation,
+)
 from .schemas.run_artifacts import VersionedReference
 from .schemas.sensor_bundle import SensorChannel
 from .storage.json_process_sensor_calibration import read_calibration_provenance
@@ -34,6 +39,9 @@ PROCESS_CHANNEL_IMPLEMENTATION_SCHEMA_V01 = (
 PROCESS_CHANNEL_VALIDATOR_SCHEMA_V01 = "ambit.process-channel-validator/v0.1"
 PROCESS_CHANNEL_QUALIFICATION_SOURCE_SCHEMA_V01 = (
     "ambit.process-channel-qualification-source/v0.1"
+)
+PROCESS_CHANNEL_QUALIFICATION_SOURCE_SCHEMA_V02 = (
+    "ambit.process-channel-qualification-source/v0.2"
 )
 PROCESS_CHANNEL_PRODUCER_V01 = VersionedReference(
     "ambit-process-lifecycle-collector", "0.1"
@@ -186,6 +194,7 @@ def materialize_process_channel_qualification_binding(
     *,
     campaign_root: Path,
     analysis_path: Path,
+    preservation_root: Path,
     implementation: ProcessChannelImplementationSources,
     validator: ProcessChannelValidatorSources,
     destination: Path,
@@ -212,6 +221,21 @@ def materialize_process_channel_qualification_binding(
         )
     analysis_payload = _stable_file(analysis_path, "boundary analysis")
     try:
+        preservation = verify_process_channel_preservation(
+            Path(preservation_root), campaign.name
+        )
+        current_campaign_manifest_sha256 = hashlib.sha256(
+            process_campaign_manifest_bytes(campaign)
+        ).hexdigest()
+        if (
+            preservation.campaign_manifest_sha256
+            != current_campaign_manifest_sha256
+            or preservation.analysis_sha256
+            != hashlib.sha256(analysis_payload).hexdigest()
+        ):
+            raise ProcessChannelQualificationBindingError(
+                "live process qualification sources disagree with preservation"
+            )
         parsed_analysis = json.loads(analysis_payload)
         if _canonical(parsed_analysis) != analysis_payload:
             raise ProcessChannelQualificationBindingError(
@@ -221,7 +245,12 @@ def materialize_process_channel_qualification_binding(
         recomputed = analyze_process_boundary_campaign(campaign)
     except ProcessChannelQualificationBindingError:
         raise
-    except (OSError, ValueError, ProcessSensorBoundaryAnalysisError) as exc:
+    except (
+        OSError,
+        ValueError,
+        ProcessChannelPreservationError,
+        ProcessSensorBoundaryAnalysisError,
+    ) as exc:
         raise ProcessChannelQualificationBindingError(
             "boundary qualification failed validation"
         ) from exc
@@ -306,12 +335,19 @@ def materialize_process_channel_qualification_binding(
     )
     source_payload = _canonical(
         {
-            "schema_version": PROCESS_CHANNEL_QUALIFICATION_SOURCE_SCHEMA_V01,
+            "schema_version": PROCESS_CHANNEL_QUALIFICATION_SOURCE_SCHEMA_V02,
             "campaign_id": recomputed.campaign_id,
             "campaign_plan_sha256": recomputed.campaign_plan_sha256,
             "boundary_selection_sha256": recomputed.boundary_selection_sha256,
             "boundary_outcome_sha256": recomputed.boundary_outcome_sha256,
             "analysis_sha256": hashlib.sha256(analysis_payload).hexdigest(),
+            "preservation_archive_sha256": preservation.archive_sha256,
+            "preservation_campaign_manifest_sha256": (
+                preservation.campaign_manifest_sha256
+            ),
+            "preservation_manifest_sha256": (
+                preservation.preservation_manifest_sha256
+            ),
             "collector_sha256": collector_sha,
             "bpf_object_sha256": bpf_sha,
             "runs": len(recomputed.runs),

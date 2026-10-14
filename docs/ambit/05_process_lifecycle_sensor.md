@@ -386,6 +386,31 @@ is a fresh, source-bound 180-run production requalification using the reproducib
 `process_channel_requalification_v01.yml`; substituting a merely similar object is
 forbidden.
 
+Fresh campaign `process-channel-production-qualification-20261014-001` completed
+all 180 source-bound runs with 171 clean, nine expected detected-incomplete, and
+zero unqualified results. Eleven settings qualified and the frozen rule selected
+the existing 256 KiB/100 ms operating point. This establishes the production build
+and platform boundary result but does not substitute for preservation or admission.
+
+Fresh production evidence is preserved by a separate no-rewrite boundary. The
+process preservation manifest covers every campaign file, including legitimate
+zero-length diagnostics. The outer package binds that manifest, the canonical
+analysis, archive, exact Python runtime, run identity, and node. Verification after
+archive creation and again after transfer rejects links and unsupported members,
+re-hashes every archived file, extracts only verified regular files into a private
+temporary directory, and recomputes the complete boundary analysis. A readable
+archive or matching outer checksum alone is not accepted as qualification evidence.
+The production binding requires this preservation package, recomputes the live
+campaign manifest, and refuses admission unless both the live campaign and analysis
+are byte-bound to the preserved copies. Its qualification-source record retains the
+archive, campaign-manifest, and outer preservation-manifest digests. Deployment also
+pins the Python interpreter and publishes the sealed binding under the declared
+researcher identity for independent transfer and verification.
+Because those preservation fields extend the earlier local-only source record, this
+strict document is explicitly versioned
+`ambit.process-channel-qualification-source/v0.2`; a v0.1 record cannot be mistaken
+for preservation-bound production admission.
+
 Implementation files and next steps are listed in
 [status and roadmap](08_status_and_roadmap.md). The way this sensor participates in
 the current pilot is specified in
