@@ -239,7 +239,7 @@ def _manifest(root: Path) -> bytes:
     )
     return "".join(
         f"{hashlib.sha256(_read(path, path.name, allow_empty=path.name == 'slurm-job.stderr')).hexdigest()}  "
-        f"{path.relative_to(root).as_posix()}\n"
+        f"./{path.relative_to(root).as_posix()}\n"
         for path in entries
     ).encode("ascii")
 

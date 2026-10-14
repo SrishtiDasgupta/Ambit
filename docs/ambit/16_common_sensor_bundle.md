@@ -276,7 +276,13 @@ the declared Slurm job and that the path inode equals the recorded cgroup identi
 No allocation and no visible device produces evidence-backed
 `not-applicable`; allocation plus visibility makes the channel required; either
 one without the other fails closed. The atomic capture and independent semantic
-replay are implemented locally and await White Lion CPU and GPU cells.
+replay are implemented locally. A derived qualification package copies every
+sealed capture byte into a new directory, records the declared CPU-absence or
+GPU-allocation/visibility profile, recursively seals both layers, and independently
+recomputes the verdict. It never adds metadata to the source capture. White Lion
+CPU and GPU cells remain required. Qualification and preservation use dedicated
+single-host, digest-bound Ansible entry points and refuse existing final or partial
+destinations.
 The unqualified v0.1 draft lacked exact cgroup-path-to-job proof and is not an
 admissible production input.
 

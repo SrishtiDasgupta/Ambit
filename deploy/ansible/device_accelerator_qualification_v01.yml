@@ -1,0 +1,160 @@
+---
+- name: Qualify one production device-accelerator applicability capture
+  hosts: "{{ ambit_device_qualification_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_device_qualification_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_device_qualification_python: /usr/bin/python3.10
+    ambit_device_qualification_module: >-
+      {{ ambit_device_qualification_repository_root }}/src/ambit/device_accelerator_qualification.py
+    ambit_device_qualification_partial: >-
+      {{ ambit_device_qualification_destination }}.partial
+
+  tasks:
+    - name: Require one explicit device qualification request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_device_qualification_source_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_device_qualification_destination is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_device_qualification_cell_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_device_qualification_profile in ['cpu-not-applicable', 'gpu-allocated-visible']
+          - ambit_device_qualification_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_device_qualification_module_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_device_qualification_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_device_qualification_gid | int > 0
+        fail_msg: Device-accelerator qualification inputs are incomplete
+
+    - name: Inspect source and destination boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_device_qualification_source_root }}"
+        - "{{ ambit_device_qualification_destination }}"
+        - "{{ ambit_device_qualification_partial }}"
+      register: ambit_device_qualification_paths
+
+    - name: Require a real source and unused qualification paths
+      ansible.builtin.assert:
+        that:
+          - ambit_device_qualification_paths.results[0].stat.exists
+          - ambit_device_qualification_paths.results[0].stat.isdir
+          - not ambit_device_qualification_paths.results[0].stat.islnk
+          - not ambit_device_qualification_paths.results[1].stat.exists
+          - not ambit_device_qualification_paths.results[2].stat.exists
+
+    - name: Hash qualification runtime identities
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_device_qualification_python }}"
+          digest: "{{ ambit_device_qualification_python_sha256 }}"
+        - path: "{{ ambit_device_qualification_module }}"
+          digest: "{{ ambit_device_qualification_module_sha256 }}"
+      register: ambit_device_qualification_inputs
+
+    - name: Require exact regular qualification runtime identities
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Device qualification runtime disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_device_qualification_inputs.results }}"
+
+    - name: Independently replay the source batch capture
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_device_qualification_python }}"
+          - -m
+          - src.ambit.device_accelerator_capture_cli
+          - verify
+          - "{{ ambit_device_qualification_source_root }}"
+      args:
+        chdir: "{{ ambit_device_qualification_repository_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      changed_when: false
+
+    - name: Materialize the immutable derived qualification
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_device_qualification_python }}"
+          - -m
+          - src.ambit.device_accelerator_qualification_cli
+          - seal
+          - "{{ ambit_device_qualification_source_root }}"
+          - "{{ ambit_device_qualification_destination }}"
+          - --cell-id
+          - "{{ ambit_device_qualification_cell_id }}"
+          - --profile
+          - "{{ ambit_device_qualification_profile }}"
+      args:
+        chdir: "{{ ambit_device_qualification_repository_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_device_qualification_materialization
+      changed_when: true
+
+    - name: Independently replay the derived qualification
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_device_qualification_python }}"
+          - -m
+          - src.ambit.device_accelerator_qualification_cli
+          - verify
+          - "{{ ambit_device_qualification_destination }}"
+      args:
+        chdir: "{{ ambit_device_qualification_repository_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_device_qualification_verification
+      changed_when: false
+
+    - name: Read the qualification verdict
+      ansible.builtin.slurp:
+        src: "{{ ambit_device_qualification_destination }}/qualification-result.json"
+      register: ambit_device_qualification_result_source
+
+    - name: Decode the qualification verdict
+      ansible.builtin.set_fact:
+        ambit_device_qualification_result: >-
+          {{ ambit_device_qualification_result_source.content | b64decode | from_json }}
+
+    - name: Require the declared profile to pass independently
+      ansible.builtin.assert:
+        that:
+          - ambit_device_qualification_result.cell_id == ambit_device_qualification_cell_id
+          - ambit_device_qualification_result.profile == ambit_device_qualification_profile
+          - ambit_device_qualification_result.disposition == 'pass'
+          - ambit_device_qualification_result.failures | length == 0
+        fail_msg: Device-accelerator qualification did not pass
+
+    - name: Transfer the sealed qualification ownership
+      ansible.builtin.file:
+        path: "{{ ambit_device_qualification_destination }}"
+        state: directory
+        owner: "{{ ambit_device_qualification_owner }}"
+        group: "{{ ambit_device_qualification_gid }}"
+        recurse: true
+
+    - name: Keep the qualification package private
+      ansible.builtin.file:
+        path: "{{ ambit_device_qualification_destination }}"
+        state: directory
+        mode: "0700"
+
+    - name: Report verified device-accelerator qualification
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_device_qualification_materialization.stdout }}"
+          - "{{ ambit_device_qualification_verification.stdout }}"
+          - "evidence={{ ambit_device_qualification_destination }}"
+

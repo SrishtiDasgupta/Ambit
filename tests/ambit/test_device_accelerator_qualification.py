@@ -80,6 +80,12 @@ def test_materializes_and_replays_cpu_qualification(tmp_path: Path) -> None:
     assert (result.directory / "capture" / "SHA256SUMS").read_bytes() == (
         capture / "SHA256SUMS"
     ).read_bytes()
+    assert all(
+        "  ./" in line
+        for line in (result.directory / "SHA256SUMS.root")
+        .read_text(encoding="ascii")
+        .splitlines()
+    )
 
 
 def test_profile_disagreement_is_sealed_as_failure(tmp_path: Path) -> None:

@@ -1737,6 +1737,16 @@ the resource-required boundary is qualified.
 The earlier unqualified v0.1 draft did not bind the exact live cgroup path to the
 declared Slurm job and is explicitly not admitted.
 
+A separate qualification materializer now preserves the raw/atomic distinction: it
+copies the complete sealed capture without modification into a fresh private
+package, evaluates either `cpu-not-applicable` or `gpu-allocated-visible`, writes a
+canonical result, and recursively seals the package. Independent replay verifies
+both manifests, replays the copied capture, and recomputes the profile verdict.
+Manifest-consistent result substitution and unsafe source entries are rejected.
+Trusted Ansible entry points now replay and seal one batch capture and then preserve
+the resulting qualification through the generic archive verifier. These deployment
+paths remain unqualified until the White Lion CPU batch cell completes.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

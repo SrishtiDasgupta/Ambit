@@ -1,0 +1,215 @@
+---
+- name: Preserve one verified device-accelerator qualification package
+  hosts: "{{ ambit_device_preservation_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_device_preservation_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_device_preservation_python: /usr/bin/python3.10
+    ambit_device_preservation_kind: device-accelerator-qualification
+    ambit_device_preservation_verifier: >-
+      {{ ambit_device_preservation_repository_root }}/src/ambit/production_evidence_preservation.py
+    ambit_device_qualification_verifier: >-
+      {{ ambit_device_preservation_repository_root }}/src/ambit/device_accelerator_qualification.py
+    ambit_device_preservation_partial: "{{ ambit_device_preservation_root }}.partial"
+    ambit_device_preservation_archive: >-
+      {{ ambit_device_preservation_partial }}/{{ ambit_device_preservation_run_id }}.tar.gz
+
+  tasks:
+    - name: Require one explicit device preservation request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_device_preservation_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_device_preservation_source_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_device_preservation_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_device_preservation_source_root | basename == ambit_device_preservation_run_id
+          - ambit_device_preservation_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_device_preservation_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_device_qualification_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_device_preservation_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_device_preservation_gid | int > 0
+        fail_msg: Device-accelerator preservation inputs are incomplete
+
+    - name: Inspect source and preservation boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_device_preservation_source_root }}"
+        - "{{ ambit_device_preservation_root }}"
+        - "{{ ambit_device_preservation_partial }}"
+      register: ambit_device_preservation_paths
+
+    - name: Require a real source and unused preservation paths
+      ansible.builtin.assert:
+        that:
+          - ambit_device_preservation_paths.results[0].stat.exists
+          - ambit_device_preservation_paths.results[0].stat.isdir
+          - not ambit_device_preservation_paths.results[0].stat.islnk
+          - not ambit_device_preservation_paths.results[1].stat.exists
+          - not ambit_device_preservation_paths.results[2].stat.exists
+
+    - name: Hash preservation runtime identities
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_device_preservation_python }}"
+          digest: "{{ ambit_device_preservation_python_sha256 }}"
+        - path: "{{ ambit_device_preservation_verifier }}"
+          digest: "{{ ambit_device_preservation_verifier_sha256 }}"
+        - path: "{{ ambit_device_qualification_verifier }}"
+          digest: "{{ ambit_device_qualification_verifier_sha256 }}"
+      register: ambit_device_preservation_inputs
+
+    - name: Require exact regular preservation runtime identities
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.digest
+      loop: "{{ ambit_device_preservation_inputs.results }}"
+
+    - name: Require the immutable root manifest
+      ansible.builtin.stat:
+        path: "{{ ambit_device_preservation_source_root }}/SHA256SUMS.root"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_device_source_manifest
+
+    - name: Require a regular immutable source manifest
+      ansible.builtin.assert:
+        that:
+          - ambit_device_source_manifest.stat.exists
+          - ambit_device_source_manifest.stat.isreg
+          - not ambit_device_source_manifest.stat.islnk
+          - ambit_device_source_manifest.stat.size > 0
+
+    - name: Replay device qualification before preservation
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_device_preservation_python }}"
+          - -m
+          - src.ambit.device_accelerator_qualification_cli
+          - verify
+          - "{{ ambit_device_preservation_source_root }}"
+      args:
+        chdir: "{{ ambit_device_preservation_repository_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      changed_when: false
+
+    - name: Create protected preservation staging
+      ansible.builtin.file:
+        path: "{{ ambit_device_preservation_partial }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Archive verified device evidence without rewriting it
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/tar
+          - --create
+          - --gzip
+          - --file
+          - "{{ ambit_device_preservation_archive }}.partial"
+          - --directory
+          - "{{ ambit_device_preservation_source_root | dirname }}"
+          - "{{ ambit_device_preservation_run_id }}"
+      changed_when: true
+
+    - name: Publish the archive inside staging
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_device_preservation_archive }}.partial"
+          - "{{ ambit_device_preservation_archive }}"
+      changed_when: true
+
+    - name: Hash the preservation archive
+      ansible.builtin.stat:
+        path: "{{ ambit_device_preservation_archive }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_device_preservation_archive_identity
+
+    - name: Require a regular nonempty archive
+      ansible.builtin.assert:
+        that:
+          - ambit_device_preservation_archive_identity.stat.exists
+          - ambit_device_preservation_archive_identity.stat.isreg
+          - not ambit_device_preservation_archive_identity.stat.islnk
+          - ambit_device_preservation_archive_identity.stat.size > 0
+
+    - name: Record canonical generic preservation provenance
+      ansible.builtin.copy:
+        dest: "{{ ambit_device_preservation_partial }}/provenance.json"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+        content: |
+          {"archive_sha256":"{{ ambit_device_preservation_archive_identity.stat.checksum }}","evidence_kind":"{{ ambit_device_preservation_kind }}","node_name":"{{ inventory_hostname }}","python_sha256":"{{ ambit_device_preservation_python_sha256 }}","run_id":"{{ ambit_device_preservation_run_id }}","schema_version":"ambit.production-evidence-preservation/v0.1","source_manifest_sha256":"{{ ambit_device_source_manifest.stat.checksum }}","verifier_sha256":"{{ ambit_device_preservation_verifier_sha256 }}"}
+
+    - name: Seal the generic preservation package
+      ansible.builtin.shell: |
+        set -euo pipefail
+        cd {{ ambit_device_preservation_partial | quote }}
+        sha256sum \
+          {{ ('./' ~ ambit_device_preservation_run_id ~ '.tar.gz') | quote }} \
+          ./provenance.json | sort -k2 > SHA256SUMS.partial
+        chmod 0400 SHA256SUMS.partial
+        mv SHA256SUMS.partial SHA256SUMS
+        sha256sum -c SHA256SUMS
+        tar -tzf {{ (ambit_device_preservation_run_id ~ '.tar.gz') | quote }} >/dev/null
+        chmod 0400 {{ (ambit_device_preservation_run_id ~ '.tar.gz') | quote }}
+      args:
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Independently verify every archived source artifact
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_device_preservation_python }}"
+          - -m
+          - src.ambit.production_evidence_preservation_cli
+          - "{{ ambit_device_preservation_partial }}"
+          - "{{ ambit_device_preservation_kind }}"
+          - "{{ ambit_device_preservation_run_id }}"
+      args:
+        chdir: "{{ ambit_device_preservation_repository_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_device_preservation_verification
+      changed_when: false
+
+    - name: Transfer preservation ownership
+      ansible.builtin.file:
+        path: "{{ ambit_device_preservation_partial }}"
+        state: directory
+        owner: "{{ ambit_device_preservation_owner }}"
+        group: "{{ ambit_device_preservation_gid }}"
+        recurse: true
+
+    - name: Atomically publish the preservation package
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_device_preservation_partial }}"
+          - "{{ ambit_device_preservation_root }}"
+      changed_when: true
+
+    - name: Report verified device preservation
+      ansible.builtin.debug:
+        msg:
+          - "source={{ ambit_device_preservation_source_root }}"
+          - "preservation={{ ambit_device_preservation_root }}"
+          - "archive={{ ambit_device_preservation_root }}/{{ ambit_device_preservation_run_id }}.tar.gz"
+          - "{{ ambit_device_preservation_verification.stdout_lines }}"

@@ -449,6 +449,14 @@ namespace, and atomically seals the snapshot and common channel outcome. Running
 directly from an Ansible SSH session is invalid because that session is not the
 Slurm job subject. CPU qualification therefore uses an ordinary user-submitted
 batch job; GPU qualification additionally requires an allocated White Lion 2 GPU.
+After the batch capture terminates, use
+`device_accelerator_qualification_v01.yml` to replay it and copy it into a distinct
+qualification package with the declared profile. The playbook runs both the `seal`
+and independent `verify` commands, rejects a profile failure, and retains the source
+capture unchanged. Then use `device_accelerator_preservation_v01.yml` to replay,
+archive, and verify every sealed source byte through the generic production
+preservation envelope. A failed profile is preserved by the CLI and returns status
+1; malformed or unsafe evidence returns status 65.
 
 ## Deployment security checklist
 
