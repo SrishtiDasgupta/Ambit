@@ -238,7 +238,7 @@ def materialize_slurm_channel_qualification_binding(
         verified = verify_slurm_reconciliation(reconciliation_root)
     except SlurmChannelCaptureRunError as exc:
         raise SlurmChannelQualificationBindingError(
-            "Slurm reconciliation replay failed"
+            f"Slurm reconciliation replay failed: {exc}"
         ) from exc
     if (
         verified.outcome.disposition is not SensorTerminalDisposition.COLLECTED

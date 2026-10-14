@@ -117,6 +117,24 @@ def test_binding_rejects_nonconsistent_reconciliation(tmp_path: Path) -> None:
         )
 
 
+def test_binding_reports_reconciliation_replay_failure_detail(tmp_path: Path) -> None:
+    reconciliation, implementation = _inputs(tmp_path)
+    (reconciliation / "unexpected.txt").write_text("not indexed\n")
+
+    with pytest.raises(
+        SlurmChannelQualificationBindingError,
+        match=(
+            "Slurm reconciliation replay failed: "
+            "Slurm reconciliation directory contains unindexed artifacts"
+        ),
+    ):
+        materialize_slurm_channel_qualification_binding(
+            reconciliation_root=reconciliation,
+            implementation=implementation,
+            destination=tmp_path / "binding",
+        )
+
+
 def test_loader_rejects_manifest_consistent_semantic_tampering(
     tmp_path: Path,
 ) -> None:
