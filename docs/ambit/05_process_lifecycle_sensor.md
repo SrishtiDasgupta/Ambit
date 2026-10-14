@@ -333,6 +333,23 @@ remains visible in calibration logs and must not be hidden.
   with a paused in-image witness and independent host observations.
 - New kernels, event loads, collector settings, or sensor changes reopen calibration.
 
+## Production channel admission
+
+The production adapter no longer treats a pilot deployment plan as qualification.
+It independently replays the complete 180-run descendant-scope Phase-B campaign,
+requires the
+canonical analysis to select the frozen 256 KiB ring and 100 ms drain interval,
+and checks every run's provenance against the exact collector and BPF object being
+admitted. It separately hashes the record schema, JSONL codec, boundary analyzer,
+boundary validator, and calibration/campaign codecs. The resulting six-file package
+contains a common `process-lifecycle` channel binding and a read-only adapter that
+reconstructs its `SensorChannelPlan` only after all source hashes agree.
+
+This is implemented and portable-tested. It does not become a White Lion G8 result
+until the package is materialized from the preserved production campaign and its
+adapter is replayed there. A later joint process/network collection must use that
+admitted plan; pilot harness provenance is not substituted for it.
+
 Implementation files and next steps are listed in
 [status and roadmap](08_status_and_roadmap.md). The way this sensor participates in
 the current pilot is specified in

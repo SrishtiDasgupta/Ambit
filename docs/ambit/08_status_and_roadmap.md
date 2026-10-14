@@ -1446,6 +1446,19 @@ derives the frozen `network-service` channel plan from an existing package. A jo
 process/network production collection—not the qualification workload—is required
 before process binding and graph replay.
 
+### 2026-10-14: process-lifecycle production admission implemented locally
+
+The process-lifecycle adapter now binds the complete preserved 180-run
+descendant-scope Phase-B campaign rather than a pilot deployment claim. It
+recomputes the boundary analysis,
+requires the qualified 256 KiB/100 ms operating point, verifies every run provenance
+record, and requires all 180 records to identify the exact collector and BPF object
+being admitted. Separate implementation and validator manifests cover the raw
+schema, JSONL codec, analyzer, boundary validator, and calibration/campaign codecs.
+The atomic package has an independent read-only bundle adapter and a White Lion
+materialization playbook. Portable tamper, substitution, CLI, and playbook tests
+pass. White Lion materialization and replay remain required before claiming G8.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
