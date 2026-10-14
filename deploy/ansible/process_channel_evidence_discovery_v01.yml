@@ -1,0 +1,84 @@
+---
+- name: Discover preserved process qualification inputs read-only
+  hosts: "{{ ambit_process_discovery_hosts | default('white-lion-node3') }}"
+  become: true
+  gather_facts: false
+  vars:
+    ambit_process_evidence_root: /nfshome/user_srishti/ambit-private-evidence
+    ambit_process_build_root: /nfshome/user_srishti/Ambit/Ambit/build
+  tasks:
+    - name: Find process boundary campaign outcomes
+      ansible.builtin.find:
+        paths: "{{ ambit_process_evidence_root }}"
+        recurse: true
+        file_type: file
+        patterns: boundary-outcome.json
+      register: ambit_process_boundary_outcomes
+      changed_when: false
+
+    - name: Find process boundary analyses
+      ansible.builtin.find:
+        paths: "{{ ambit_process_evidence_root }}"
+        recurse: true
+        file_type: file
+        use_regex: true
+        patterns: ".*boundary.*analysis.*\\.json"
+      register: ambit_process_boundary_analyses
+      changed_when: false
+
+    - name: Find process collector executables
+      ansible.builtin.find:
+        paths: "{{ ambit_process_build_root }}"
+        recurse: true
+        file_type: file
+        patterns: ambit-process-collector-v01
+        checksum_algorithm: sha256
+        get_checksum: true
+      register: ambit_process_collectors
+      changed_when: false
+
+    - name: Find process BPF objects
+      ansible.builtin.find:
+        paths: "{{ ambit_process_build_root }}"
+        recurse: true
+        file_type: file
+        patterns: process_lifecycle_v01.bpf.o
+        checksum_algorithm: sha256
+        get_checksum: true
+      register: ambit_process_bpf_objects
+      changed_when: false
+
+    - name: Report process collector identities
+      ansible.builtin.debug:
+        msg:
+          path: "{{ item.path }}"
+          sha256: "{{ item.checksum }}"
+      loop: "{{ ambit_process_collectors.files | sort(attribute='path') }}"
+      loop_control:
+        label: "{{ item.path }}"
+      changed_when: false
+
+    - name: Report process BPF object identities
+      ansible.builtin.debug:
+        msg:
+          path: "{{ item.path }}"
+          sha256: "{{ item.checksum }}"
+      loop: "{{ ambit_process_bpf_objects.files | sort(attribute='path') }}"
+      loop_control:
+        label: "{{ item.path }}"
+      changed_when: false
+
+    - name: Report process channel evidence candidates
+      ansible.builtin.debug:
+        msg:
+          boundary_campaign_roots: >-
+            {{ ambit_process_boundary_outcomes.files
+               | map(attribute='path')
+               | map('dirname')
+               | sort
+               | list }}
+          boundary_analyses: >-
+            {{ ambit_process_boundary_analyses.files
+               | map(attribute='path')
+               | sort
+               | list }}

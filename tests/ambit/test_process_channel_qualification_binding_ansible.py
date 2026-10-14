@@ -4,6 +4,7 @@ import yaml
 
 
 PLAYBOOK = Path("deploy/ansible/process_channel_qualification_binding_v01.yml")
+DISCOVERY = Path("deploy/ansible/process_channel_evidence_discovery_v01.yml")
 
 
 def test_process_binding_playbook_is_strict_and_replays_adapter() -> None:
@@ -20,3 +21,21 @@ def test_process_binding_playbook_is_strict_and_replays_adapter() -> None:
     assert "process_channel_qualification_binding_cli" in text
     assert "process_channel_bundle_adapter_cli" in text
     assert "sha256sum" in text
+
+
+def test_process_evidence_discovery_is_read_only_and_privileged() -> None:
+    value = yaml.safe_load(DISCOVERY.read_text(encoding="utf-8"))
+    play = value[0]
+    assert play["become"] is True
+    tasks = play["tasks"]
+    assert all(
+        "ansible.builtin.find" in task or "ansible.builtin.debug" in task
+        for task in tasks
+    )
+    assert all(task.get("changed_when", False) is False for task in tasks)
+    text = DISCOVERY.read_text(encoding="utf-8")
+    assert text.count("checksum_algorithm: sha256") == 2
+    assert text.count("get_checksum: true") == 2
+    assert "Report process collector identities" in text
+    assert "Report process BPF object identities" in text
+    assert 'sha256: "{{ item.checksum }}"' in text
