@@ -271,18 +271,24 @@ then exposes the common snapshot-sequence plan. Binding
 The resource-conditional device boundary is frozen narrowly in
 `ambit.device-accelerator-applicability-snapshot/v0.2`. It combines exact raw
 `scontrol --json show job` bytes for the running job with the live device namespace.
-Slurm TRES/GRES establishes allocation; recognized NVIDIA, DRM render, and AMD KFD
-character-device major/minor identities establish visibility. Neither fact proves
-device use. The capture process must also prove that its exact cgroup-v2 path names
+Slurm TRES/GRES establishes allocation. NVIDIA and AMD KFD character devices are
+compute candidates; DRM render nodes additionally require complete driver and PCI
+vendor/device identity. The exact Virtio/QEMU display identity is retained in
+candidate evidence as `excluded-non-compute`, rather than silently counted or
+dropped. Unknown or incomplete DRM identity fails closed. Classified compute-device
+major/minor identities establish visibility. None of these facts proves device use.
+The capture process must also prove that its exact cgroup-v2 path names
 the declared Slurm job and that the path inode equals the recorded cgroup identity.
 No allocation and no visible device produces evidence-backed
 `not-applicable`; allocation plus visibility makes the channel required; either
-one without the other fails closed. The atomic capture and independent semantic
-replay are implemented locally. A derived qualification package copies every
+one without the other fails closed. Capture provenance v0.2 binds canonical
+`device-candidates.json`; independent replay derives visibility from it and remains
+compatible with sealed provenance v0.1 packages. A derived qualification package copies every
 sealed capture byte into a new directory, records the declared CPU-absence or
 GPU-allocation/visibility profile, recursively seals both layers, and independently
-recomputes the verdict. It never adds metadata to the source capture. White Lion
-CPU and GPU cells remain required. Qualification and preservation use dedicated
+recomputes the verdict. It never adds metadata to the source capture. White Lion is
+CPU-only and can qualify only `cpu-not-applicable`; `gpu-allocated-visible` requires
+the separate scheduler-managed GPU twin cluster. Qualification and preservation use dedicated
 single-host, digest-bound Ansible entry points and refuse existing final or partial
 destinations. A source-bound admission package then binds the exact implementation,
 validator, qualification, and preservation identities; its independent adapter

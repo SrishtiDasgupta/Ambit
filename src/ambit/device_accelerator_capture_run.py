@@ -20,10 +20,16 @@ from .device_accelerator_applicability import (
     build_device_accelerator_channel_outcome,
     derive_device_accelerator_snapshot,
 )
+from .device_accelerator_linux import (
+    AcceleratorCandidateDisposition,
+    AcceleratorDeviceCandidate,
+    derive_visible_accelerator_devices,
+)
 from .schemas.credential_context import CredentialSubjectIdentity
 from .schemas.device_accelerator import (
     DeviceAcceleratorSnapshot,
     VisibleAcceleratorDevice,
+    VisibleAcceleratorInterface,
 )
 from .schemas.sensor_bundle import SensorChannelOutcome
 from .storage.json_device_accelerator import (
@@ -41,7 +47,13 @@ from .storage.json_sensor_bundle import (
 DEVICE_ACCELERATOR_CAPTURE_PROVENANCE_SCHEMA_V01 = (
     "ambit.device-accelerator-capture-provenance/v0.1"
 )
-_PACKAGE_FILES = {
+DEVICE_ACCELERATOR_CAPTURE_PROVENANCE_SCHEMA_V02 = (
+    "ambit.device-accelerator-capture-provenance/v0.2"
+)
+DEVICE_ACCELERATOR_CANDIDATES_SCHEMA_V01 = (
+    "ambit.device-accelerator-device-candidates/v0.1"
+)
+_PACKAGE_FILES_V01 = {
     "SHA256SUMS",
     "capture-provenance.json",
     "device-accelerator.json",
@@ -49,6 +61,7 @@ _PACKAGE_FILES = {
     "slurm-job.json",
     "slurm-job.stderr",
 }
+_PACKAGE_FILES_V02 = _PACKAGE_FILES_V01 | {"device-candidates.json"}
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -158,6 +171,84 @@ def _manifest(payloads: dict[str, bytes]) -> bytes:
     ).encode("ascii")
 
 
+def _encode_candidates(candidates: tuple[AcceleratorDeviceCandidate, ...]) -> bytes:
+    if (
+        not isinstance(candidates, tuple)
+        or any(not isinstance(item, AcceleratorDeviceCandidate) for item in candidates)
+        or candidates != tuple(sorted(set(candidates)))
+    ):
+        raise DeviceAcceleratorCaptureRunError(
+            "device candidates must be ordered and unique"
+        )
+    return _canonical(
+        {
+            "schema_version": DEVICE_ACCELERATOR_CANDIDATES_SCHEMA_V01,
+            "candidates": [
+                {
+                    "interface": item.interface.value,
+                    "major": item.major,
+                    "minor": item.minor,
+                    "driver": item.driver,
+                    "pci_vendor_id": item.pci_vendor_id,
+                    "pci_device_id": item.pci_device_id,
+                    "disposition": item.disposition.value,
+                    "reason_code": item.reason_code,
+                }
+                for item in candidates
+            ],
+        }
+    )
+
+
+def _decode_candidates(payload: bytes) -> tuple[AcceleratorDeviceCandidate, ...]:
+    try:
+        raw = json.loads(payload)
+        if (
+            not isinstance(raw, dict)
+            or set(raw) != {"schema_version", "candidates"}
+            or raw["schema_version"] != DEVICE_ACCELERATOR_CANDIDATES_SCHEMA_V01
+            or not isinstance(raw["candidates"], list)
+        ):
+            raise ValueError("candidate document")
+        candidates = tuple(
+            AcceleratorDeviceCandidate(
+                interface=VisibleAcceleratorInterface(item["interface"]),
+                major=item["major"],
+                minor=item["minor"],
+                driver=item["driver"],
+                pci_vendor_id=item["pci_vendor_id"],
+                pci_device_id=item["pci_device_id"],
+                disposition=AcceleratorCandidateDisposition(item["disposition"]),
+                reason_code=item["reason_code"],
+            )
+            for item in raw["candidates"]
+            if isinstance(item, dict)
+            and set(item)
+            == {
+                "interface",
+                "major",
+                "minor",
+                "driver",
+                "pci_vendor_id",
+                "pci_device_id",
+                "disposition",
+                "reason_code",
+            }
+        )
+        if len(candidates) != len(raw["candidates"]):
+            raise ValueError("candidate entry")
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise DeviceAcceleratorCaptureRunError(
+            "device candidate evidence is invalid"
+        ) from exc
+    if (
+        candidates != tuple(sorted(set(candidates)))
+        or _encode_candidates(candidates) != payload
+    ):
+        raise DeviceAcceleratorCaptureRunError("device candidate evidence is invalid")
+    return candidates
+
+
 def _default_runner(argv: tuple[str, ...], timeout_seconds: int) -> DeviceCommandResult:
     try:
         completed = subprocess.run(
@@ -184,6 +275,10 @@ def materialize_device_accelerator_capture(
     subject_observer: Callable[[], CredentialSubjectIdentity] | None = None,
     cgroup_path_observer: Callable[[int, int], str] | None = None,
     device_observer: Callable[[], tuple[VisibleAcceleratorDevice, ...]] | None = None,
+    candidate_observer: Callable[
+        [], tuple[AcceleratorDeviceCandidate, ...]
+    ]
+    | None = None,
     utc_clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
     monotonic_ns: Callable[[], int] = time.monotonic_ns,
     timeout_seconds: int = 10,
@@ -208,12 +303,31 @@ def materialize_device_accelerator_capture(
     )
     if not isinstance(subject, CredentialSubjectIdentity):
         raise DeviceAcceleratorCaptureRunError("subject observer returned invalid data")
-    if device_observer is None:
-        from .device_accelerator_linux import observe_visible_accelerator_devices
+    if device_observer is not None and candidate_observer is not None:
+        raise DeviceAcceleratorCaptureRunError(
+            "device and candidate observers are mutually exclusive"
+        )
+    if candidate_observer is not None:
+        candidates = candidate_observer()
+        devices = derive_visible_accelerator_devices(candidates)
+    elif device_observer is None:
+        from .device_accelerator_linux import observe_accelerator_device_candidates
 
-        devices = observe_visible_accelerator_devices()
+        candidates = observe_accelerator_device_candidates()
+        devices = derive_visible_accelerator_devices(candidates)
     else:
         devices = device_observer()
+        if not isinstance(devices, tuple) or any(
+            not isinstance(item, VisibleAcceleratorDevice) for item in devices
+        ):
+            raise DeviceAcceleratorCaptureRunError(
+                "device observer returned invalid data"
+            )
+        if devices:
+            raise DeviceAcceleratorCaptureRunError(
+                "device observer cannot supply auditable candidate identity"
+            )
+        candidates = ()
     if cgroup_path_observer is None:
         from .device_accelerator_linux import observe_current_slurm_job_cgroup_path
 
@@ -243,10 +357,12 @@ def materialize_device_accelerator_capture(
         captured_monotonic_ns=monotonic_ns(),
     )
     outcome = build_device_accelerator_channel_outcome(snapshot)
+    candidate_payload = _encode_candidates(candidates)
     provenance = _canonical(
         {
-            "schema_version": DEVICE_ACCELERATOR_CAPTURE_PROVENANCE_SCHEMA_V01,
+            "schema_version": DEVICE_ACCELERATOR_CAPTURE_PROVENANCE_SCHEMA_V02,
             "command_argv": list(argv),
+            "device_candidates_sha256": hashlib.sha256(candidate_payload).hexdigest(),
             "scontrol_sha256": observed_executable_sha,
             "slurm_stdout_sha256": hashlib.sha256(command.stdout).hexdigest(),
             "slurm_stderr_sha256": hashlib.sha256(command.stderr).hexdigest(),
@@ -256,6 +372,7 @@ def materialize_device_accelerator_capture(
     )
     payloads = {
         "capture-provenance.json": provenance,
+        "device-candidates.json": candidate_payload,
         "device-accelerator.json": encode_device_accelerator_snapshot(snapshot),
         "device-channel-outcome.json": encode_sensor_channel_outcome(outcome),
         "slurm-job.json": command.stdout,
@@ -295,7 +412,8 @@ def verify_device_accelerator_capture(
     if root.is_symlink() or not root.is_dir():
         raise DeviceAcceleratorCaptureRunError("capture must be a real directory")
     entries = tuple(root.iterdir())
-    if {path.name for path in entries} != _PACKAGE_FILES or any(
+    names = {path.name for path in entries}
+    if (names != _PACKAGE_FILES_V01 and names != _PACKAGE_FILES_V02) or any(
         path.is_symlink() or not path.is_file() for path in entries
     ):
         raise DeviceAcceleratorCaptureRunError("capture package is incomplete or unsafe")
@@ -303,13 +421,18 @@ def verify_device_accelerator_capture(
         name: _read_package(
             root / name, name, allow_empty=name == "slurm-job.stderr"
         )
-        for name in _PACKAGE_FILES
+        for name in names
         if name != "SHA256SUMS"
     }
     if _read_package(root / "SHA256SUMS", "capture manifest") != _manifest(payloads):
         raise DeviceAcceleratorCaptureRunError("capture manifest disagrees")
     try:
         provenance = json.loads(payloads["capture-provenance.json"])
+        schema = (
+            provenance.get("schema_version")
+            if isinstance(provenance, dict)
+            else None
+        )
         fields = {
             "schema_version",
             "command_argv",
@@ -319,16 +442,34 @@ def verify_device_accelerator_capture(
             "subject_tgid",
             "subject_process_start_ticks",
         }
+        if schema == DEVICE_ACCELERATOR_CAPTURE_PROVENANCE_SCHEMA_V02:
+            fields.add("device_candidates_sha256")
         if (
             not isinstance(provenance, dict)
             or set(provenance) != fields
-            or provenance["schema_version"]
-            != DEVICE_ACCELERATOR_CAPTURE_PROVENANCE_SCHEMA_V01
+            or schema
+            not in {
+                DEVICE_ACCELERATOR_CAPTURE_PROVENANCE_SCHEMA_V01,
+                DEVICE_ACCELERATOR_CAPTURE_PROVENANCE_SCHEMA_V02,
+            }
+            or (
+                schema == DEVICE_ACCELERATOR_CAPTURE_PROVENANCE_SCHEMA_V01
+                and names != _PACKAGE_FILES_V01
+            )
+            or (
+                schema == DEVICE_ACCELERATOR_CAPTURE_PROVENANCE_SCHEMA_V02
+                and names != _PACKAGE_FILES_V02
+            )
             or _canonical(provenance) != payloads["capture-provenance.json"]
         ):
             raise ValueError("provenance")
         snapshot = decode_device_accelerator_snapshot(
             payloads["device-accelerator.json"]
+        )
+        candidates = (
+            _decode_candidates(payloads["device-candidates.json"])
+            if schema == DEVICE_ACCELERATOR_CAPTURE_PROVENANCE_SCHEMA_V02
+            else None
         )
         command_argv = provenance["command_argv"]
         if (
@@ -349,6 +490,16 @@ def verify_device_accelerator_capture(
             != hashlib.sha256(payloads["slurm-job.json"]).hexdigest()
             or provenance["slurm_stderr_sha256"]
             != hashlib.sha256(payloads["slurm-job.stderr"]).hexdigest()
+            or (
+                schema == DEVICE_ACCELERATOR_CAPTURE_PROVENANCE_SCHEMA_V02
+                and provenance["device_candidates_sha256"]
+                != hashlib.sha256(payloads["device-candidates.json"]).hexdigest()
+            )
+            or (
+                candidates is not None
+                and derive_visible_accelerator_devices(candidates)
+                != snapshot.visible_devices
+            )
         ):
             raise ValueError("provenance")
         outcome = decode_sensor_channel_outcome(

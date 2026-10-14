@@ -1725,17 +1725,35 @@ the applicability snapshot collected; either mismatch fails closed.
 
 The Linux observer recognizes NVIDIA character devices, DRM render nodes, and AMD
 KFD without treating device paths as identities. The production capture digest-gates
-`scontrol`, uses a fixed job query, publishes a private atomic six-file package, and
+`scontrol`, uses a fixed job query, publishes a private atomic package, and
 independently re-derives both snapshot and common channel outcome from the raw Slurm
 bytes. The live process must prove that its cgroup path contains the exact declared
 Slurm job component and that the cgroup directory inode equals the recorded kernel
 identity. Manifest-consistent provenance substitution is rejected. Portable schema,
 codec, capture, replay, and public-API tests pass. This is not yet a platform claim:
 an ordinary CPU batch job must establish White Lion `not-applicable`, and a GPU
-allocation on White Lion 2 must establish allocation/visibility agreement before
+allocation on the twin GPU cluster must establish allocation/visibility agreement before
 the resource-required boundary is qualified.
 The earlier unqualified v0.1 draft did not bind the exact live cgroup path to the
 declared Slurm job and is explicitly not admitted.
+
+### 2026-10-14: White Lion display device separated from accelerator capability
+
+White Lion job 14150 completed, but capture
+`device-accelerator-cpu-qualification-20261014-002` correctly failed its declared
+CPU profile after the original observer counted `/dev/dri/renderD128` as visible
+accelerator hardware. PCI and driver evidence identified that node as the QEMU
+Virtio display adapter (`1af4:1050`, `virtio-pci`), while Slurm reported no GPU
+allocation. The failed capture remains immutable discovery evidence.
+
+Capture provenance v0.2 now records canonical candidate-level driver, PCI, kernel
+major/minor, disposition, and reason evidence. The exact Virtio display identity is
+classified `excluded-non-compute`; incomplete DRM identity fails closed; independent
+replay derives the applicability-visible set from the candidate record and rejects
+manifest-consistent reclassification. Legacy provenance v0.1 remains replayable.
+White Lion is explicitly limited to the CPU `not-applicable` qualification. The GPU
+allocation/visibility cell and any GPU capability or use claim are assigned to a
+separate scheduler-managed twin GPU cluster.
 
 A separate qualification materializer now preserves the raw/atomic distinction: it
 copies the complete sealed capture without modification into a fresh private

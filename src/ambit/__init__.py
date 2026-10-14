@@ -146,7 +146,9 @@ from .device_accelerator_applicability import (
     device_accelerator_channel_plan,
 )
 from .device_accelerator_capture_run import (
+    DEVICE_ACCELERATOR_CANDIDATES_SCHEMA_V01,
     DEVICE_ACCELERATOR_CAPTURE_PROVENANCE_SCHEMA_V01,
+    DEVICE_ACCELERATOR_CAPTURE_PROVENANCE_SCHEMA_V02,
     DeviceAcceleratorCaptureResult,
     DeviceAcceleratorCaptureRunError,
     DeviceCommandResult,
@@ -154,7 +156,12 @@ from .device_accelerator_capture_run import (
     verify_device_accelerator_capture,
 )
 from .device_accelerator_linux import (
+    AcceleratorCandidateDisposition,
+    AcceleratorDeviceCandidate,
     DeviceAcceleratorLinuxError,
+    classify_accelerator_candidate,
+    derive_visible_accelerator_devices,
+    observe_accelerator_device_candidates,
     observe_current_slurm_job_cgroup_path,
     observe_visible_accelerator_devices,
 )
@@ -1470,10 +1477,17 @@ __all__ = [
     "DeviceCommandResult",
     "VisibleAcceleratorDevice",
     "VisibleAcceleratorInterface",
+    "AcceleratorCandidateDisposition",
+    "AcceleratorDeviceCandidate",
+    "DEVICE_ACCELERATOR_CANDIDATES_SCHEMA_V01",
+    "DEVICE_ACCELERATOR_CAPTURE_PROVENANCE_SCHEMA_V02",
     "build_device_accelerator_channel_outcome",
     "derive_device_accelerator_snapshot",
     "device_accelerator_channel_plan",
+    "classify_accelerator_candidate",
+    "derive_visible_accelerator_devices",
     "materialize_device_accelerator_capture",
+    "observe_accelerator_device_candidates",
     "observe_current_slurm_job_cgroup_path",
     "observe_visible_accelerator_devices",
     "verify_device_accelerator_capture",

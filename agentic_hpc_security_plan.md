@@ -827,6 +827,13 @@ production network channel
 Any proposed work outside this order must identify a production blocker that it
 removes. A new pilot capability is not such a blocker.
 
+Device applicability qualification is intentionally split by platform. White Lion
+has no scheduler-managed compute accelerators and may qualify only the CPU
+`not-applicable` cell. Its Virtio/QEMU DRM display device is infrastructure graphics,
+not a GPU allocation. The `gpu-allocated-visible` cell and every GPU capability or
+use claim require a separate twin cluster with scheduler-managed accelerators. A
+result from either platform must not be generalized to the other.
+
 ### WP0 — Repository transition
 
 - Preserve the current CANOPIE-era code and documents with a recorded commit/tag.
