@@ -19,6 +19,19 @@ from .json_compatibility_manifest import (
     read_compatibility_manifest,
     write_compatibility_manifest,
 )
+from .json_credential_context import (
+    CredentialContextDecodeError,
+    decode_credential_context_snapshot,
+    encode_credential_context_snapshot,
+    read_credential_context_snapshot,
+    write_credential_context_snapshot,
+)
+from .json_credential_context_configuration import (
+    CredentialClassificationManifestDecodeError,
+    credential_classification_manifest_sha256,
+    decode_credential_classification_manifest,
+    encode_credential_classification_manifest,
+)
 from .json_filesystem_sensor_qualification import (
     FilesystemQualificationDecodeError,
     decode_filesystem_qualification_campaign_outcome,
@@ -338,6 +351,15 @@ from .pilot_harness_outcome_store import (
 )
 
 __all__ = [
+    "CredentialContextDecodeError",
+    "CredentialClassificationManifestDecodeError",
+    "credential_classification_manifest_sha256",
+    "decode_credential_classification_manifest",
+    "encode_credential_classification_manifest",
+    "decode_credential_context_snapshot",
+    "encode_credential_context_snapshot",
+    "read_credential_context_snapshot",
+    "write_credential_context_snapshot",
     "ApptainerInvocationObservationDecodeError",
     "decode_apptainer_invocation_observation",
     "encode_apptainer_invocation_observation",

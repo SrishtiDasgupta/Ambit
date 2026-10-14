@@ -80,6 +80,17 @@ from .compatibility_manifest_materializer import (
     materialize_compatibility_manifest,
     write_channel_qualification_binding,
 )
+from .credential_context_channel import (
+    CREDENTIAL_CONTEXT_EVIDENCE_ARTIFACT_IDS_V01,
+    CREDENTIAL_CONTEXT_PRODUCER_V01,
+    CREDENTIAL_CONTEXT_SCOPE_V01,
+    build_credential_context_channel_outcome,
+    credential_context_channel_plan,
+)
+from .credential_context_linux import (
+    CredentialContextLinuxError,
+    capture_environment_credential_context,
+)
 from .filesystem_sensor_qualification_validator import (
     validate_filesystem_qualification_cell,
 )
@@ -935,6 +946,23 @@ from .schemas.operation_records import (
     ResourceReference,
     ResourceType,
 )
+from .schemas.credential_context import (
+    CREDENTIAL_CONTEXT_SNAPSHOT_SCHEMA_V01,
+    CredentialCarrierAnnotation,
+    CredentialCarrierKind,
+    CredentialClass,
+    CredentialContextSnapshot,
+    CredentialContextValidationError,
+    CredentialExposure,
+    CredentialSubjectIdentity,
+    CredentialVisibility,
+)
+from .schemas.credential_context_configuration import (
+    CREDENTIAL_CLASSIFICATION_MANIFEST_SCHEMA_V01,
+    CredentialClassificationManifest,
+    CredentialContextConfigurationValidationError,
+    CredentialEnvironmentRule,
+)
 from .schemas.filesystem_operation_records import (
     FILESYSTEM_OPERATION_SCHEMA_V02,
     CanonicalFilesystemOperation,
@@ -1267,6 +1295,26 @@ __all__ = [
     "FilesystemOperationGraphRun",
     "FilesystemOperationGraphRunError",
     "materialize_filesystem_operation_graph",
+    "CREDENTIAL_CONTEXT_EVIDENCE_ARTIFACT_IDS_V01",
+    "CREDENTIAL_CONTEXT_PRODUCER_V01",
+    "CREDENTIAL_CONTEXT_SCOPE_V01",
+    "CREDENTIAL_CONTEXT_SNAPSHOT_SCHEMA_V01",
+    "CREDENTIAL_CLASSIFICATION_MANIFEST_SCHEMA_V01",
+    "CredentialCarrierAnnotation",
+    "CredentialCarrierKind",
+    "CredentialClass",
+    "CredentialContextSnapshot",
+    "CredentialContextValidationError",
+    "CredentialClassificationManifest",
+    "CredentialContextConfigurationValidationError",
+    "CredentialContextLinuxError",
+    "CredentialEnvironmentRule",
+    "CredentialExposure",
+    "CredentialSubjectIdentity",
+    "CredentialVisibility",
+    "build_credential_context_channel_outcome",
+    "capture_environment_credential_context",
+    "credential_context_channel_plan",
     "PILOT_JOB_GRAPH_COMPOSER_V02",
     "PILOT_JOB_GRAPH_SCHEMA_V02",
     "PilotJobGraphV02",

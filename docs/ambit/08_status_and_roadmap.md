@@ -1652,6 +1652,29 @@ snapshot-sequence plan. A single-host trusted-launcher playbook performs admissi
 and independent replay before ownership transfer. Portable tests pass; preserved
 White Lion reconciliation admission and joint production execution remain required.
 
+### 2026-10-14: credential-context privacy contract implemented
+
+The missing credential channel now has a portable v0.1 snapshot schema, canonical
+write-once JSON storage, and a common-channel plan/outcome mapping. The schema binds
+each annotation to a strong observed task identity, a declared safe carrier label,
+a closed credential class, exposure and visibility semantics, the trusted
+classification-manifest digest, and the exact process-stream digest. It contains no
+credential value, environment name, or secret-derived carrier digest; exact-field
+decoding rejects added secret-bearing fields. Complete empty coverage is distinct
+from unavailable collection and maps to `collected-empty`. This checkpoint is the
+privacy-safe contract foundation only. The trusted Linux producer, adversarial
+privacy calibration, White Lion qualification, and source-bound admission remain
+open and the channel is not yet production-qualified.
+
+The same checkpoint now includes a value-free trusted classification manifest and
+a Linux environment-presence capture implementation. It validates the strong task
+identity supplied by the process channel by reading the process start tick before
+and after the environment snapshot, fails closed on reuse or malformed encoding,
+and emits only matching declared carrier labels. Portable tests prove that neither
+the configured environment name nor the synthetic secret value enters the emitted
+snapshot. Production CLI/lifecycle integration and real-platform adversarial
+qualification are still required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
