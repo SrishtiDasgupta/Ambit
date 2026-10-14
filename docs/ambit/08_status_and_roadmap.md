@@ -1696,9 +1696,20 @@ campaign reported `secret_values_recorded=false`. This qualifies the declared
 environment-presence slice, not the full credential channel. The subsequently
 implemented campaign verifier accepts the already sealed first-run
 `SHA256SUMS.root` name read-only, and the generic preservation verifier now supports
-that manifest name without changing archived source evidence. Preservation,
-source-bound admission, process-stream reconciliation, and non-environment joins
-remain open.
+that manifest name without changing archived source evidence.
+
+White Lion subsequently preserved and independently replayed all ten campaign
+files in
+`credential-context-qualification-preservation-20261014-001`. The archive SHA-256
+is `d2824c44fa01f77532c15e00114015d866096f89d6070a0571c0c341229f9004`
+and the preservation manifest SHA-256 is
+`d0ab46ca6a59bbbf7bad658bfca43fd1f49675c1797bba71d6f23b41b96c105a`.
+No sealed campaign byte was rewritten. A local source-bound admission package now
+replays the live campaign and preservation package, binds the exact classification,
+campaign, archive, implementation, and validator source digests, and rejects
+manifest-consistent semantic tampering before returning the common credential plan.
+White Lion admission execution, process-stream reconciliation, recovery cells, and
+non-environment joins remain open.
 
 ## Design invariants
 

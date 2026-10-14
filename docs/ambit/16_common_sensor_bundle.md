@@ -257,8 +257,14 @@ and emits labels without names or values. The production CLI atomically seals a
 five-file package with independent replay. The White Lion qualification playbook
 exercises present and complete-empty semantics plus an evidence-wide synthetic-value
 leak scan, then a separate read-only campaign verifier re-hashes every nested
-artifact and replays both packages. Real-platform execution and source-bound
-admission remain required.
+artifact and replays both packages. White Lion campaign
+`credential-context-qualification-20261014-001` passed that boundary, and its
+generic preservation package independently replayed all ten archived source files
+without rewriting its sealed `SHA256SUMS.root`. The source-bound admission layer is
+implemented locally: it replays both live and preserved evidence, binds the exact
+classification, campaign, archive, implementation, and validator digests, and only
+then exposes the common snapshot-sequence plan. That binding still requires White
+Lion execution before it is platform-qualified.
 
 ## 9. Relationship to the task suite
 

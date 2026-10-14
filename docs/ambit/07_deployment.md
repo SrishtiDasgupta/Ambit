@@ -430,8 +430,15 @@ boot/TGID/start-tick identity and cgroup-v2 membership, publishes through a priv
 qualification uses only a synthetic canary: one cell inherits it and one explicitly
 unsets it. Acceptance requires one value-free annotation, one complete empty
 snapshot, zero loss in both channel outcomes, and absence of the canary bytes from
-every evidence artifact. A passed local test does not establish this White Lion
-claim; the documented playbook must run on one compute host.
+every evidence artifact. White Lion campaign
+`credential-context-qualification-20261014-001` passed this boundary. Use
+`credential_context_preservation_v01.yml` to replay and archive that sealed source;
+the verified preservation archive contains ten source files and has SHA-256
+`d2824c44fa01f77532c15e00114015d866096f89d6070a0571c0c341229f9004`.
+After preservation, `credential_context_qualification_binding_v01.yml` replays the
+campaign and archive, binds the exact implementation and validator sources, checks
+the package manifest, and independently loads the resulting common-channel plan.
+The binding playbook must pass on one compute host before the package is admitted.
 
 ## Deployment security checklist
 

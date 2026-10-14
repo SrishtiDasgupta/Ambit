@@ -72,7 +72,7 @@ def _seal(root: Path) -> None:
 
 
 def _campaign(tmp_path: Path) -> Path:
-    root = tmp_path / "campaign"
+    root = tmp_path / "credential-context-qualification-001"
     root.mkdir()
     manifest = CredentialClassificationManifest(
         rules=(
