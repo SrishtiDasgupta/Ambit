@@ -284,6 +284,13 @@ DEVICE_ACCELERATOR_SERVICE_EXPORTS = (
     "observe_current_slurm_job_cgroup_path",
     "observe_visible_accelerator_devices",
     "verify_device_accelerator_capture",
+    "DEVICE_ACCELERATOR_QUALIFICATION_RESULT_SCHEMA_V01",
+    "DeviceAcceleratorQualificationError",
+    "DeviceAcceleratorQualificationPackage",
+    "DeviceAcceleratorQualificationProfile",
+    "DeviceAcceleratorQualificationResult",
+    "materialize_device_accelerator_qualification",
+    "verify_device_accelerator_qualification",
 )
 
 

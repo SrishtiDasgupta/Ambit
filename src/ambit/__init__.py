@@ -143,6 +143,15 @@ from .device_accelerator_linux import (
     observe_current_slurm_job_cgroup_path,
     observe_visible_accelerator_devices,
 )
+from .device_accelerator_qualification import (
+    DEVICE_ACCELERATOR_QUALIFICATION_RESULT_SCHEMA_V01,
+    DeviceAcceleratorQualificationError,
+    DeviceAcceleratorQualificationPackage,
+    DeviceAcceleratorQualificationProfile,
+    DeviceAcceleratorQualificationResult,
+    materialize_device_accelerator_qualification,
+    verify_device_accelerator_qualification,
+)
 from .filesystem_sensor_qualification_validator import (
     validate_filesystem_qualification_cell,
 )
@@ -1423,6 +1432,13 @@ __all__ = [
     "observe_current_slurm_job_cgroup_path",
     "observe_visible_accelerator_devices",
     "verify_device_accelerator_capture",
+    "DEVICE_ACCELERATOR_QUALIFICATION_RESULT_SCHEMA_V01",
+    "DeviceAcceleratorQualificationError",
+    "DeviceAcceleratorQualificationPackage",
+    "DeviceAcceleratorQualificationProfile",
+    "DeviceAcceleratorQualificationResult",
+    "materialize_device_accelerator_qualification",
+    "verify_device_accelerator_qualification",
     "PILOT_JOB_GRAPH_COMPOSER_V02",
     "PILOT_JOB_GRAPH_SCHEMA_V02",
     "PilotJobGraphV02",

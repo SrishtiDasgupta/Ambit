@@ -18,7 +18,7 @@ from .compatibility_manifest import (
     NormalizerCompatibility,
 )
 from .device_accelerator import (
-    DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V01,
+    DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V02,
     DeviceAcceleratorApplicability,
     DeviceAcceleratorSnapshot,
     DeviceAcceleratorValidationError,
@@ -353,7 +353,7 @@ __all__ = [
     "ApptainerInvocationObservationError",
     "ApptainerProcessIdentityStrength",
     "ApptainerWorkerBindingKind",
-    "DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V01",
+    "DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V02",
     "DeviceAcceleratorApplicability",
     "DeviceAcceleratorSnapshot",
     "DeviceAcceleratorValidationError",
