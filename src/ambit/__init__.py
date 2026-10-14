@@ -80,6 +80,14 @@ from .compatibility_manifest_materializer import (
     materialize_compatibility_manifest,
     write_channel_qualification_binding,
 )
+from .production_sensor_bundle_admission import (
+    AdmittedProductionChannel,
+    AdmittedProductionSensorBundle,
+    ProductionChannelBindingRoots,
+    ProductionSensorBundleAdmissionError,
+    assemble_production_sensor_bundle,
+    load_qualified_production_sensor_bundle,
+)
 from .credential_context_channel import (
     CREDENTIAL_CONTEXT_EVIDENCE_ARTIFACT_IDS_V01,
     CREDENTIAL_CONTEXT_PRODUCER_V01,
@@ -1230,6 +1238,12 @@ from .schemas.pilot_harness import (
 )
 
 __all__ = [
+    "AdmittedProductionChannel",
+    "AdmittedProductionSensorBundle",
+    "ProductionChannelBindingRoots",
+    "ProductionSensorBundleAdmissionError",
+    "assemble_production_sensor_bundle",
+    "load_qualified_production_sensor_bundle",
     "APPTAINER_CHANNEL_ADAPTER_IDENTIFIER_V01",
     "APPTAINER_CHANNEL_ADAPTER_VERSION_V01",
     "APPTAINER_CHANNEL_CAPTURE_PROVENANCE_SCHEMA_V01",

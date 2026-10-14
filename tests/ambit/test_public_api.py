@@ -308,6 +308,15 @@ DEVICE_ACCELERATOR_SERVICE_EXPORTS = (
     "load_qualified_device_accelerator_channel",
 )
 
+PRODUCTION_SENSOR_BUNDLE_ADMISSION_EXPORTS = (
+    "AdmittedProductionChannel",
+    "AdmittedProductionSensorBundle",
+    "ProductionChannelBindingRoots",
+    "ProductionSensorBundleAdmissionError",
+    "assemble_production_sensor_bundle",
+    "load_qualified_production_sensor_bundle",
+)
+
 
 def test_runtime_relationship_types_are_part_of_schema_public_api() -> None:
     for name in RUNTIME_RELATIONSHIP_EXPORTS:
@@ -523,5 +532,11 @@ def test_device_accelerator_schema_is_part_of_both_public_apis() -> None:
 
 def test_device_accelerator_services_are_part_of_ambit_public_api() -> None:
     for name in DEVICE_ACCELERATOR_SERVICE_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_production_sensor_bundle_admission_is_part_of_ambit_public_api() -> None:
+    for name in PRODUCTION_SENSOR_BUNDLE_ADMISSION_EXPORTS:
         assert name in ambit.__all__
         assert getattr(ambit, name) is not None

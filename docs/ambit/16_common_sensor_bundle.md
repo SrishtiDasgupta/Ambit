@@ -7,11 +7,13 @@ This document is the normative v0.1 contract for the observation channels used b
 AMBIT experiments. It fixes *what must be observed* before the task suite, controller
 treatments, and repeated experiments are allowed to vary.
 
-The schema and canonical storage boundary are implemented. Process-lifecycle,
-filesystem, network-service, Slurm, and narrow Apptainer paths have platform-qualified
-producers or source adapters, although they are not yet assembled as one production
-seven-channel run. Credential-context and device-accelerator remain incomplete. A
-schema that requires a channel is not evidence that its sensor exists.
+The schema and canonical storage boundary are implemented. All seven channels now
+have source-bound admission adapters, and a production admission layer can replay
+exactly one package per channel and freeze one canonical seven-channel plan. That
+portable assembly is not yet a qualified seven-channel run: the Slurm package still
+requires a usable preserved source on White Lion, and device applicability still
+requires CPU and GPU platform cells. A schema or locally assembled plan is not
+evidence that every runtime sensor qualified together.
 
 ## 1. Why the bundle is fixed
 
@@ -344,30 +346,33 @@ Implemented:
 - run-, plan-, outcome-digest-, and artifact-bound pure qualification;
 - strict canonical JSON codecs;
 - private write-once storage for plan, outcome, and qualification; and
-- focused tests plus the complete AMBIT regression suite.
+- focused tests plus the complete AMBIT regression suite; and
+- fail-closed production plan admission that independently replays exactly one
+  source-bound package for each fixed channel and preserves the seven exact
+  materialization sources and qualification-run identities.
 
 Main implementation:
 
 - [`sensor_bundle.py`](../../src/ambit/schemas/sensor_bundle.py)
 - [`json_sensor_bundle.py`](../../src/ambit/storage/json_sensor_bundle.py)
+- [`production_sensor_bundle_admission.py`](../../src/ambit/production_sensor_bundle_admission.py)
 - `tests/ambit/test_sensor_bundle.py`
 - `tests/ambit/test_json_sensor_bundle.py`
+- `tests/ambit/test_production_sensor_bundle_admission.py`
 
-The platform-qualified filesystem, process-lifecycle, network-service, and narrow
-Apptainer migration channels now have source-bound admission adapters. Each produces
-one channel plan plus the materialization source required by the generic
-compatibility-manifest boundary; none fabricates the remaining channels. The Slurm
-adapter now has the same local boundary: it independently replays the immutable
-four-source reconciliation pair, requires a clean four-record outcome, and binds the
-exact adapter, schemas, and codecs. Its White Lion admission remains outstanding.
-No individual adapter can make an incomplete bundle qualify.
+Each channel adapter produces one plan plus the materialization source required by
+the generic compatibility-manifest boundary; none fabricates another channel. The
+production admission layer rejects omissions, duplicates, channel/source mismatch,
+and any package that fails independent replay. Slurm White Lion admission and device
+platform qualification remain outstanding, so a complete admitted platform plan has
+not yet been materialized. No individual adapter or portable seven-channel assembly
+can make an incomplete runtime bundle qualify.
 
 Not yet implemented:
 
 - production integration of all seven plan/outcome lifecycles without the pilot runner;
 - White Lion joint lifecycle integration of the admitted process, filesystem, and
   network producers;
-- credential-context source-bound admission and device-accelerator producer;
 - bundle-wide calibration and loss injection;
 - multi-node channel-manifest formats;
 - normalized cross-channel joins; and

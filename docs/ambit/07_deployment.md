@@ -449,6 +449,12 @@ namespace, and atomically seals the snapshot and common channel outcome. Running
 directly from an Ansible SSH session is invalid because that session is not the
 Slurm job subject. CPU qualification therefore uses an ordinary user-submitted
 batch job; GPU qualification additionally requires an allocated White Lion 2 GPU.
+The submission must use `sbatch --export=NIL` and absolute executables, with the
+frozen run parameters embedded in the batch command rather than supplied through
+`--export=ALL,NAME=value`. Slurm treats the latter form as an implicit
+`--get-user-env` request; a site environment lookup failure can otherwise prevent
+allocation before AMBIT starts. `SLURM_*` variables remain supplied under `NIL` and
+bind the capture to the allocated job.
 After the batch capture terminates, use
 `device_accelerator_qualification_v01.yml` to replay it and copy it into a distinct
 qualification package with the declared profile. The playbook runs both the `seal`

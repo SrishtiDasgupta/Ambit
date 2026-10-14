@@ -1752,6 +1752,25 @@ manifest agreement, exact implementation and validator source manifests, and an
 unchanged `use_claimed=false` boundary. Manifest-consistent source-profile
 substitution is rejected.
 
+The first White Lion CPU submission, job `14149`, remained unallocated with the
+scheduler reason `user env retrieval fail`. No AMBIT process ran and no raw capture
+was published. The cause boundary is submission-time Slurm environment retrieval,
+not sensor behavior. Replacement submission must retain the scheduler diagnostic,
+use `--export=NIL`, absolute executables, and a new run/evidence identity; the failed
+attempt must not be relabeled as a sensor qualification.
+
+### 2026-10-14: production seven-channel plan admission implemented locally
+
+The production bundle now has a non-pilot admission boundary. It independently
+replays the source-bound process-lifecycle, filesystem, network-service,
+credential-context, Slurm, Apptainer, and device-accelerator packages, requires each
+fixed channel exactly once, rejects plan-to-materialization-source disagreement, and
+freezes one canonical UTC-stamped `ambit-common-hpc-sensor-bundle/0.1` plan together
+with the seven exact materialization sources and qualification-run identities. This
+does not yet establish a platform-qualified seven-channel run: the missing usable
+Slurm binding and the pending device CPU/GPU cells intentionally prevent White Lion
+materialization and runtime qualification.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

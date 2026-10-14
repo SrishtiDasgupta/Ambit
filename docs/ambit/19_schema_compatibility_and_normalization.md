@@ -528,6 +528,13 @@ run ID, capture time, node names, and boot IDs as per-run provenance. See
 [production foundation and recovery](21_production_foundation_and_recovery.md) for
 the precise inclusion boundary, independent verifier, and recovery lifecycle.
 
+The production sensor-plan admission layer now independently replays exactly one
+source-bound binding for each fixed channel before it exposes their channel plans
+and compatibility-manifest materialization sources. It rejects missing, duplicate,
+or cross-wired channels and preserves each qualification-run identity. This is a
+portable admission boundary, not proof that all seven ran together. Slurm and device
+platform admission remain prerequisites for the first White Lion materialization.
+
 Manifest materialization is also implemented, but a production manifest has not
 yet been issued. The materializer accepts every channel exactly once, computes the
 implementation digest from a real regular file, and requires a canonical
