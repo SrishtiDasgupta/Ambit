@@ -8,6 +8,7 @@ from src.ambit.device_accelerator_linux import (
     AcceleratorCandidateDisposition,
     AcceleratorDeviceCandidate,
     DeviceAcceleratorLinuxError,
+    _drm_kernel_identity,
     classify_accelerator_candidate,
     derive_visible_accelerator_devices,
     observe_current_slurm_job_cgroup_path,
@@ -138,3 +139,25 @@ def test_candidate_evidence_rejects_false_exclusion() -> None:
             disposition=AcceleratorCandidateDisposition.EXCLUDED,
             reason_code="virtio-display-device",
         )
+
+
+def test_drm_identity_uses_the_verified_pci_ancestor(tmp_path: Path) -> None:
+    sys_char = tmp_path / "char"
+    buses = tmp_path / "bus"
+    drivers = tmp_path / "drivers"
+    pci = tmp_path / "devices" / "pci0000:00" / "0000:00:02.0"
+    render = pci / "virtio1" / "drm" / "renderD128"
+    render.mkdir(parents=True)
+    sys_char.mkdir()
+    (buses / "pci").mkdir(parents=True)
+    (drivers / "virtio-pci").mkdir(parents=True)
+    (pci / "vendor").write_text("0x1af4\n", encoding="ascii")
+    (pci / "device").write_text("0x1050\n", encoding="ascii")
+    (pci / "subsystem").symlink_to(buses / "pci")
+    (pci / "driver").symlink_to(drivers / "virtio-pci")
+    (render / "device").symlink_to(pci / "virtio1")
+    (sys_char / "226:128").symlink_to(render)
+
+    assert _drm_kernel_identity(
+        major=226, minor=128, sys_dev_char_root=sys_char
+    ) == ("virtio-pci", "0x1af4", "0x1050")

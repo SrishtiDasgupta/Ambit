@@ -21,6 +21,27 @@ BINDING = (
     / "ansible"
     / "device_accelerator_qualification_binding_v01.yml"
 )
+CPU_BATCH_TEMPLATE = (
+    ROOT
+    / "deploy"
+    / "ansible"
+    / "device_accelerator_cpu_capture_v01.sbatch.in"
+)
+
+
+def test_cpu_capture_template_has_a_closed_white_lion_submission_boundary() -> None:
+    payload = CPU_BATCH_TEMPLATE.read_text(encoding="utf-8")
+
+    assert "#SBATCH --export=NONE" in payload
+    assert "#SBATCH --nodelist=white-lion-node3" in payload
+    assert "--get-user-env" not in payload
+    assert "@RUN_ID@" in payload
+    assert "@RUN_ROOT@" in payload
+    assert "@SCONTROL_SHA256@" in payload
+    assert "src.ambit.device_accelerator_capture_cli capture" in payload
+    assert '--job-id "$SLURM_JOB_ID"' in payload
+    assert "--cluster-name white-lion" in payload
+    assert "--node-name white-lion-node3" in payload
 
 
 def test_device_qualification_replays_and_seals_one_batch_capture() -> None:

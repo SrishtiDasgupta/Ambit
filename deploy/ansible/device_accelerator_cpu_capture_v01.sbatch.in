@@ -1,0 +1,26 @@
+#!/bin/bash
+#SBATCH --job-name=ambit-device-cpu-qual
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --nodelist=white-lion-node3
+#SBATCH --time=00:05:00
+#SBATCH --export=NONE
+#SBATCH --chdir=/nfshome/user_srishti/Ambit/Ambit
+#SBATCH --output=@RUN_ROOT@/slurm-%j.out
+#SBATCH --error=@RUN_ROOT@/slurm-%j.err
+
+set -euo pipefail
+umask 077
+
+test -n "${SLURM_JOB_ID:-}"
+test "$(hostname -s)" = white-lion-node3
+
+exec env PYTHONDONTWRITEBYTECODE=1 \
+  /usr/bin/python3.10 -m src.ambit.device_accelerator_capture_cli capture \
+  @RUN_ROOT@/cpu-not-applicable-r1 \
+  --run-id @RUN_ID@ \
+  --cluster-name white-lion \
+  --node-name white-lion-node3 \
+  --job-id "$SLURM_JOB_ID" \
+  --scontrol /usr/bin/scontrol \
+  --scontrol-sha256 @SCONTROL_SHA256@

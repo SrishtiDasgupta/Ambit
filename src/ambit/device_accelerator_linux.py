@@ -253,19 +253,34 @@ def _drm_kernel_identity(
     device = root / f"{major}:{minor}" / "device"
     try:
         resolved = device.resolve(strict=True)
-        driver_link = resolved / "driver"
-        driver = driver_link.resolve(strict=True).name
     except OSError as exc:
         raise DeviceAcceleratorLinuxError("DRM render identity is incomplete") from exc
-    vendor = _small_sysfs_text(resolved / "vendor", "vendor identity")
-    pci_device = _small_sysfs_text(resolved / "device", "device identity")
-    if (
-        not driver
-        or _PCI_ID.fullmatch(vendor) is None
-        or _PCI_ID.fullmatch(pci_device) is None
-    ):
-        raise DeviceAcceleratorLinuxError("DRM render identity is incomplete")
-    return driver, vendor, pci_device
+    ancestors = (resolved, *tuple(resolved.parents)[:8])
+    for candidate in ancestors:
+        try:
+            subsystem = (candidate / "subsystem").resolve(strict=True).name
+        except OSError:
+            continue
+        if subsystem != "pci":
+            continue
+        try:
+            driver = (candidate / "driver").resolve(strict=True).name
+            vendor = _small_sysfs_text(candidate / "vendor", "vendor identity")
+            pci_device = _small_sysfs_text(
+                candidate / "device", "device identity"
+            )
+        except OSError as exc:
+            raise DeviceAcceleratorLinuxError(
+                "DRM render identity is incomplete"
+            ) from exc
+        if (
+            not driver
+            or _PCI_ID.fullmatch(vendor) is None
+            or _PCI_ID.fullmatch(pci_device) is None
+        ):
+            raise DeviceAcceleratorLinuxError("DRM render identity is incomplete")
+        return driver, vendor, pci_device
+    raise DeviceAcceleratorLinuxError("DRM render PCI identity is unavailable")
 
 
 def observe_accelerator_device_candidates(
