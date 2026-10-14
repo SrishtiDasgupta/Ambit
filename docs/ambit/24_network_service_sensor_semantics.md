@@ -1112,6 +1112,13 @@ outer manifest and provenance, rejects unsafe tar members, checks the embedded
 source-manifest identity, and streams every archived source artifact through
 SHA-256 without extracting it.
 
+The first clean-campaign preservation attempt correctly stopped before publication
+because its launcher emitted bare checksum names while the portable verifier
+requires canonical `./`-prefixed names. The launcher now hashes explicit `./archive`
+and `./provenance.txt` paths, matching both the source-evidence checksum convention
+and the parser's safe relative-name contract. The failed `.partial` preservation is
+retained and is not evidence; preservation must use a fresh destination.
+
 ```mermaid
 flowchart LR
     S[Exact-cgroup subject] --> R[Production network runtime]

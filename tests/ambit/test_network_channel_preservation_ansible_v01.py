@@ -20,6 +20,8 @@ def test_network_preservation_is_verified_no_replace_and_atomically_published() 
     assert "network_channel_preservation_cli" in payload
     assert "source_sha256sums_sha256" in payload
     assert "archive_sha256" in payload
+    assert "('./' ~ ambit_network_preservation_run_id ~ '.tar.gz')" in payload
+    assert "./provenance.txt" in payload
     assert "sha256sum -c SHA256SUMS" in payload
     assert "tar -tzf" in payload
     assert "/usr/bin/mv" in payload

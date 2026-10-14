@@ -1382,6 +1382,17 @@ builder has been aligned with the independent verifier. The retained failed run 
 not qualification evidence; a new build identity and fresh evidence root are
 required before the clean and lifecycle campaigns continue.
 
+### 2026-10-14: production network preservation checksum names corrected
+
+After clean run `network-channel-production-qualification-20261014-003` and the
+four-cell lifecycle campaign passed independent replay, the first clean preservation
+attempt stopped inside its `.partial` directory. The archive and provenance existed,
+but the launcher generated bare `sha256sum` names while the preservation verifier
+requires canonical `./`-prefixed relative names. The launcher now hashes explicit
+`./archive` and `./provenance.txt` paths. The failed partial package remains retained;
+a fresh preservation destination is required and no preservation claim is made from
+that attempt.
+
 ### 2026-10-14: clean semantics passed; provenance disagreement retained
 
 Corrected build `network-channel-production-wl-20261014-002` ran the complete clean

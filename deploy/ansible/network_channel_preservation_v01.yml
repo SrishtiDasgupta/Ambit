@@ -154,8 +154,8 @@
           set -eu
           cd {{ ambit_network_preservation_partial | quote }}
           sha256sum \
-            {{ (ambit_network_preservation_run_id ~ '.tar.gz') | quote }} \
-            provenance.txt | sort -k2 > SHA256SUMS.partial
+            {{ ('./' ~ ambit_network_preservation_run_id ~ '.tar.gz') | quote }} \
+            ./provenance.txt | sort -k2 > SHA256SUMS.partial
           chmod 0400 SHA256SUMS.partial
           mv SHA256SUMS.partial SHA256SUMS
           sha256sum -c SHA256SUMS
