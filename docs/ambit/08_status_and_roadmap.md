@@ -1682,9 +1682,23 @@ snapshot, channel outcome, and checksum manifest. A single-host White Lion
 qualification playbook captures one synthetic present cell and one explicitly
 unset complete-empty cell, verifies both packages, requires `collected` versus
 `collected-empty`, scans every evidence byte for the synthetic value, and seals a
-recursive campaign manifest without self-inclusion. Portable and static tests pass;
-the playbook has not yet executed on White Lion, so source-bound admission and a
-platform-qualified channel claim remain open.
+recursive campaign manifest without self-inclusion. A separate read-only verifier
+requires the exact two-cell topology, verifies complete canonical recursive checksum
+coverage, replays both atomic packages, and rechecks the frozen classification and
+present/empty semantics. Portable and static tests passed; at that checkpoint the
+playbook had not yet executed on White Lion, so no platform claim was made.
+
+White Lion then executed the first narrow production campaign as
+`credential-context-qualification-20261014-001` on `white-lion-node3`. The present
+cell independently replayed with one annotation and `collected`; the explicitly
+unset cell independently replayed with zero annotations and `collected-empty`; the
+campaign reported `secret_values_recorded=false`. This qualifies the declared
+environment-presence slice, not the full credential channel. The subsequently
+implemented campaign verifier accepts the already sealed first-run
+`SHA256SUMS.root` name read-only, and the generic preservation verifier now supports
+that manifest name without changing archived source evidence. Preservation,
+source-bound admission, process-stream reconciliation, and non-environment joins
+remain open.
 
 ## Design invariants
 

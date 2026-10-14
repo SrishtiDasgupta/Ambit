@@ -226,7 +226,15 @@ def _archive(path: Path, run_id: str, source_manifest_sha256: str) -> int:
                                 "archive expanded size is excessive"
                             )
                     indexed[name] = member
-                source_name = f"{run_id}/SHA256SUMS"
+                source_manifest_names = {
+                    f"{run_id}/SHA256SUMS",
+                    f"{run_id}/SHA256SUMS.root",
+                } & set(indexed)
+                if len(source_manifest_names) != 1:
+                    raise ProductionEvidencePreservationError(
+                        "archived source manifest is missing or ambiguous"
+                    )
+                source_name = next(iter(source_manifest_names))
                 source_member = indexed.get(source_name)
                 if source_member is None or not source_member.isreg():
                     raise ProductionEvidencePreservationError(

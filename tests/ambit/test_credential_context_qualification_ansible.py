@@ -37,11 +37,12 @@ def test_qualification_playbook_is_single_host_digest_bound_and_private() -> Non
     assert "checksum_algorithm: sha256" in payload
     assert "src.ambit.credential_context_capture_cli" in payload
     assert "src.ambit.credential_context_capture_verify_cli" in payload
+    assert "src.ambit.credential_context_qualification_campaign_cli" in payload
     assert "AMBIT_SYNTHETIC_TOKEN" in payload
     assert "no_log: true" in payload
     assert "collected-empty" in payload
     assert "sha256sum -c SHA256SUMS" in payload
-    assert "! -name SHA256SUMS.root.partial" in payload
+    assert "! -name SHA256SUMS.partial" in payload
     assert "force: true" not in payload
 
 

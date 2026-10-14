@@ -23,9 +23,9 @@ def _canonical(value: object) -> bytes:
     return (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
-def _seal_source(source: Path) -> None:
+def _seal_source(source: Path, manifest_name: str = "SHA256SUMS") -> None:
     files = sorted(path for path in source.rglob("*") if path.is_file())
-    (source / "SHA256SUMS").write_text(
+    (source / manifest_name).write_text(
         "".join(
             f"{hashlib.sha256(path.read_bytes()).hexdigest()}  ./{path.relative_to(source)}\n"
             for path in files
@@ -39,6 +39,7 @@ def _package(
     *,
     unsafe_link: bool = False,
     uncovered: bool = False,
+    source_manifest_name: str = "SHA256SUMS",
 ) -> Path:
     source = root.parent / RUN_ID
     source.mkdir()
@@ -46,7 +47,7 @@ def _package(
     nested = source / "process-channel"
     nested.mkdir()
     (nested / "process.jsonl").write_bytes(b"evidence\n")
-    _seal_source(source)
+    _seal_source(source, source_manifest_name)
     root.mkdir()
     archive_path = root / f"{RUN_ID}.tar.gz"
     with tarfile.open(archive_path, "w:gz") as archive:
@@ -61,7 +62,9 @@ def _package(
             member = tarfile.TarInfo(f"{RUN_ID}/uncovered")
             member.size = len(payload)
             archive.addfile(member, io.BytesIO(payload))
-    source_digest = hashlib.sha256((source / "SHA256SUMS").read_bytes()).hexdigest()
+    source_digest = hashlib.sha256(
+        (source / source_manifest_name).read_bytes()
+    ).hexdigest()
     archive_digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
     provenance = _canonical(
         {
@@ -95,6 +98,21 @@ def test_generic_preservation_verifies_every_archived_source_file(
     )
 
     assert result.node_name == "white-lion-node3"
+    assert result.archived_files == 2
+
+
+def test_generic_preservation_accepts_legacy_root_source_manifest(
+    tmp_path: Path,
+) -> None:
+    result = verify_production_evidence_preservation(
+        _package(
+            tmp_path / "preservation",
+            source_manifest_name="SHA256SUMS.root",
+        ),
+        KIND,
+        RUN_ID,
+    )
+
     assert result.archived_files == 2
 
 

@@ -254,10 +254,11 @@ rejects added secret-bearing fields. A Linux capture implementation performs sta
 process-start checks around `/proc/<tgid>/environ`, derives the cgroup-v2 identity
 from the same live subject, retains names only long enough to match trusted rules,
 and emits labels without names or values. The production CLI atomically seals a
-five-file package with independent replay, and the White Lion qualification
-playbook exercises present and complete-empty semantics plus an evidence-wide
-synthetic-value leak scan. Real-platform execution and source-bound admission
-remain required.
+five-file package with independent replay. The White Lion qualification playbook
+exercises present and complete-empty semantics plus an evidence-wide synthetic-value
+leak scan, then a separate read-only campaign verifier re-hashes every nested
+artifact and replays both packages. Real-platform execution and source-bound
+admission remain required.
 
 ## 9. Relationship to the task suite
 

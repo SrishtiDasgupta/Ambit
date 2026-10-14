@@ -1039,7 +1039,9 @@ derives the live process and cgroup-v2 identity, and captures two cells: one wit
 synthetic inherited carrier and one with that carrier explicitly unset. Both atomic
 five-file packages are independently replayed. The campaign is accepted only when
 the first maps to `collected`, the second maps to `collected-empty`, both report
-zero loss, and the synthetic value is absent from every evidence byte.
+zero loss, and the synthetic value is absent from every evidence byte. After
+publication, `src.ambit.credential_context_qualification_campaign_cli` independently
+requires exact recursive checksum coverage and replays both cells again.
 
 Use a new run ID and evidence root for every attempt:
 
@@ -1058,6 +1060,13 @@ AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
 This campaign qualifies only declared environment-carrier presence. It does not
 yet admit the channel into a production bundle or establish filesystem, socket, or
 network carrier joins.
+
+Preserve the passed campaign with
+`credential_context_preservation_v01.yml`. The preservation workflow first invokes
+the exact campaign verifier, accepts either the current `SHA256SUMS` name or the
+sealed first-run `SHA256SUMS.root` name, archives without modifying the source, and
+then uses the generic production preservation verifier to re-hash every archived
+byte. Both final and `.partial` preservation paths must be unused.
 
 ## No-reuse rule
 

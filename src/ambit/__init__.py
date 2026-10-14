@@ -93,6 +93,11 @@ from .credential_context_capture_run import (
     materialize_credential_context_capture,
     verify_credential_context_capture,
 )
+from .credential_context_qualification_campaign import (
+    CredentialContextQualificationCampaignError,
+    CredentialContextQualificationCampaignResult,
+    verify_credential_context_qualification_campaign,
+)
 from .credential_context_linux import (
     CredentialContextLinuxError,
     capture_environment_credential_context,
@@ -1316,6 +1321,8 @@ __all__ = [
     "CredentialContextSnapshot",
     "CredentialContextCaptureResult",
     "CredentialContextCaptureRunError",
+    "CredentialContextQualificationCampaignError",
+    "CredentialContextQualificationCampaignResult",
     "CredentialContextValidationError",
     "CredentialClassificationManifest",
     "CredentialContextConfigurationValidationError",
@@ -1331,6 +1338,7 @@ __all__ = [
     "derive_process_lifetime_identity",
     "materialize_credential_context_capture",
     "verify_credential_context_capture",
+    "verify_credential_context_qualification_campaign",
     "PILOT_JOB_GRAPH_COMPOSER_V02",
     "PILOT_JOB_GRAPH_SCHEMA_V02",
     "PilotJobGraphV02",
