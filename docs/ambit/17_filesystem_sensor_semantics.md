@@ -892,7 +892,19 @@ a common `filesystem` channel outcome, a finalization report, and a recursively
 bound package manifest. Portable clean, loss, readiness, cgroup-mismatch, tamper,
 provenance-mismatch, CLI, and Linux-command tests pass. This is an implemented
 production boundary, not a White Lion co-collection claim; a fresh v0.2 binding and
-joint platform run remain required.
+joint platform run remain required. The fresh binding is now
+`filesystem-channel-production-binding-20261014-001`, with implementation digest
+`957e61ce…` and package seal `fad58efe…`.
+
+The next production gate composes this runtime with the admitted process and network
+channels. All three collectors must reach readiness before one controlled workload
+is released. The filesystem correlation proof is exactly one successful
+write/create/truncate open of that workload's canonical truth file by the same
+PID/TGID, UID/GID, and cgroup already established by the process and network
+streams. Additional scoped filesystem observations remain evidence and are counted,
+but they cannot substitute for that truth-bound operation. The independent verifier
+replays the three canonical streams and terminal outcomes and supports relocated
+archives without resolving the retained absolute path locally.
 
 The dual-activation coordinator now starts both collectors before accepting either
 as sufficient, seals both active contexts, rechecks both for liveness, publishes the

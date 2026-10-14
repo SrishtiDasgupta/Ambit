@@ -239,6 +239,30 @@ from .process_network_channel_qualification_verifier import (
     VerifiedProcessNetworkChannelQualification,
     verify_process_network_channel_qualification,
 )
+from .process_network_filesystem_channel_qualification import (
+    PROCESS_NETWORK_FILESYSTEM_CHANNEL_QUALIFICATION_RESULT_SCHEMA_V01,
+    ProcessNetworkFilesystemChannelQualificationDisposition,
+    ProcessNetworkFilesystemChannelQualificationError,
+    ProcessNetworkFilesystemChannelQualificationResult,
+    encode_process_network_filesystem_channel_qualification_result,
+    validate_process_network_filesystem_channel_qualification,
+)
+from .process_network_filesystem_channel_qualification_linux import (
+    PROCESS_NETWORK_FILESYSTEM_CHANNEL_ADMISSION_SCHEMA_V01,
+    PROCESS_NETWORK_FILESYSTEM_CHANNEL_QUALIFICATION_FAILURE_SCHEMA_V01,
+    PROCESS_NETWORK_FILESYSTEM_CHANNEL_QUALIFICATION_MANIFEST_SCHEMA_V01,
+    PROCESS_NETWORK_FILESYSTEM_CHANNEL_QUALIFICATION_PROVENANCE_SCHEMA_V01,
+    ProcessNetworkFilesystemChannelQualificationLinuxConfiguration,
+    ProcessNetworkFilesystemChannelQualificationLinuxError,
+    ProcessNetworkFilesystemChannelQualificationLinuxResult,
+    execute_process_network_filesystem_channel_qualification,
+    verify_process_network_filesystem_channel_admission,
+)
+from .process_network_filesystem_channel_qualification_verifier import (
+    ProcessNetworkFilesystemChannelQualificationVerificationError,
+    VerifiedProcessNetworkFilesystemChannelQualification,
+    verify_process_network_filesystem_channel_qualification,
+)
 from .production_evidence_preservation import (
     PRODUCTION_EVIDENCE_PRESERVATION_SCHEMA_V01,
     ProductionEvidencePreservationError,
@@ -499,6 +523,23 @@ from .slurm_reconciliation_run import (
     SLURM_RECONCILER_IDENTIFIER,
     SLURM_RECONCILER_VERSION,
     run_slurm_reconciliation,
+)
+from .slurm_channel_capture_run import (
+    SLURM_CHANNEL_EVIDENCE_ARTIFACT_IDS_V01,
+    SlurmChannelCaptureRunError,
+    adapt_slurm_reconciliation,
+    build_slurm_channel_outcome,
+)
+from .apptainer_channel_capture_run import (
+    APPTAINER_CHANNEL_ADAPTER_IDENTIFIER_V01,
+    APPTAINER_CHANNEL_ADAPTER_VERSION_V01,
+    APPTAINER_CHANNEL_CAPTURE_PROVENANCE_SCHEMA_V01,
+    APPTAINER_CHANNEL_EVIDENCE_ARTIFACT_IDS_V01,
+    ApptainerChannelCapture,
+    ApptainerChannelCaptureRunError,
+    VerifiedApptainerChannelCapture,
+    materialize_apptainer_channel_capture,
+    verify_apptainer_channel_capture,
 )
 from .pilot_csv_summary import validate_pilot_csv_summary
 from .pilot_barrier_wait import (
@@ -1032,6 +1073,15 @@ from .schemas.pilot_harness import (
 )
 
 __all__ = [
+    "APPTAINER_CHANNEL_ADAPTER_IDENTIFIER_V01",
+    "APPTAINER_CHANNEL_ADAPTER_VERSION_V01",
+    "APPTAINER_CHANNEL_CAPTURE_PROVENANCE_SCHEMA_V01",
+    "APPTAINER_CHANNEL_EVIDENCE_ARTIFACT_IDS_V01",
+    "ApptainerChannelCapture",
+    "ApptainerChannelCaptureRunError",
+    "VerifiedApptainerChannelCapture",
+    "materialize_apptainer_channel_capture",
+    "verify_apptainer_channel_capture",
     "FILESYSTEM_CHANNEL_FINALIZATION_REPORT_SCHEMA_V01",
     "FILESYSTEM_CHANNEL_NATIVE_CAPTURE_MANIFEST_SCHEMA_V01",
     "FILESYSTEM_CHANNEL_PACKAGE_MANIFEST_SCHEMA_V01",
@@ -1118,6 +1168,24 @@ __all__ = [
     "validate_network_channel_qualification",
     "encode_process_network_channel_qualification_result",
     "validate_process_network_channel_qualification",
+    "PROCESS_NETWORK_FILESYSTEM_CHANNEL_ADMISSION_SCHEMA_V01",
+    "PROCESS_NETWORK_FILESYSTEM_CHANNEL_QUALIFICATION_FAILURE_SCHEMA_V01",
+    "PROCESS_NETWORK_FILESYSTEM_CHANNEL_QUALIFICATION_MANIFEST_SCHEMA_V01",
+    "PROCESS_NETWORK_FILESYSTEM_CHANNEL_QUALIFICATION_PROVENANCE_SCHEMA_V01",
+    "PROCESS_NETWORK_FILESYSTEM_CHANNEL_QUALIFICATION_RESULT_SCHEMA_V01",
+    "ProcessNetworkFilesystemChannelQualificationDisposition",
+    "ProcessNetworkFilesystemChannelQualificationError",
+    "ProcessNetworkFilesystemChannelQualificationLinuxConfiguration",
+    "ProcessNetworkFilesystemChannelQualificationLinuxError",
+    "ProcessNetworkFilesystemChannelQualificationLinuxResult",
+    "ProcessNetworkFilesystemChannelQualificationResult",
+    "ProcessNetworkFilesystemChannelQualificationVerificationError",
+    "VerifiedProcessNetworkFilesystemChannelQualification",
+    "encode_process_network_filesystem_channel_qualification_result",
+    "execute_process_network_filesystem_channel_qualification",
+    "validate_process_network_filesystem_channel_qualification",
+    "verify_process_network_filesystem_channel_admission",
+    "verify_process_network_filesystem_channel_qualification",
     "NetworkChannelQualificationVerificationError",
     "VerifiedNetworkChannelQualification",
     "verify_network_channel_qualification",
@@ -1646,6 +1714,10 @@ __all__ = [
     "load_slurm_reconciliation_artifacts",
     "reconcile_slurm_artifacts",
     "run_slurm_reconciliation",
+    "SLURM_CHANNEL_EVIDENCE_ARTIFACT_IDS_V01",
+    "SlurmChannelCaptureRunError",
+    "adapt_slurm_reconciliation",
+    "build_slurm_channel_outcome",
     "PROCESS_SENSOR_BOUNDARY_ANALYSIS_SCHEMA_V01",
     "PROCESS_SENSOR_BOUNDARY_OPERATING_POINT_POLICY_V01",
     "ProcessSensorBoundaryAnalysisError",

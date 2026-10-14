@@ -1,5 +1,13 @@
 """Versioned, infrastructure-independent AMBIT domain schemas."""
 
+from .apptainer_invocation import (
+    APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V01,
+    ApptainerInvocationObservation,
+    ApptainerInvocationObservationError,
+    ApptainerProcessIdentityStrength,
+    ApptainerWorkerBindingKind,
+)
+
 from .compatibility_manifest import (
     COMPATIBILITY_EPOCH_PREFIX,
     COMPATIBILITY_MANIFEST_SCHEMA_V01,
@@ -332,6 +340,11 @@ from .pilot_harness import (
 )
 
 __all__ = [
+    "APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V01",
+    "ApptainerInvocationObservation",
+    "ApptainerInvocationObservationError",
+    "ApptainerProcessIdentityStrength",
+    "ApptainerWorkerBindingKind",
     "FILESYSTEM_QUALIFICATION_CAMPAIGN_OUTCOME_SCHEMA_V01",
     "FILESYSTEM_QUALIFICATION_CELL_SCHEMA_V01",
     "FILESYSTEM_QUALIFICATION_RESULT_SCHEMA_V01",

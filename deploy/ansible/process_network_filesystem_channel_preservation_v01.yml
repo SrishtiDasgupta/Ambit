@@ -1,0 +1,204 @@
+---
+- name: Preserve one verified process network filesystem qualification
+  hosts: "{{ ambit_pnf_preservation_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_pnf_preservation_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_pnf_preservation_python: /usr/bin/python3.10
+    ambit_pnf_preservation_kind: process-network-filesystem-qualification
+    ambit_pnf_preservation_verifier: >-
+      {{ ambit_pnf_preservation_repository_root }}/src/ambit/production_evidence_preservation.py
+    ambit_pnf_preservation_qualification_verifier: >-
+      {{ ambit_pnf_preservation_repository_root }}/src/ambit/process_network_filesystem_channel_qualification_verifier.py
+    ambit_pnf_preservation_partial: "{{ ambit_pnf_preservation_root }}.partial"
+    ambit_pnf_preservation_archive: >-
+      {{ ambit_pnf_preservation_partial }}/{{ ambit_pnf_preservation_run_id }}.tar.gz
+
+  tasks:
+    - name: Require one explicit three-channel preservation request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_pnf_preservation_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_pnf_preservation_source_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_pnf_preservation_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_pnf_preservation_source_root | basename == ambit_pnf_preservation_run_id
+          - ambit_pnf_preservation_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pnf_preservation_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pnf_preservation_qualification_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pnf_preservation_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_pnf_preservation_gid | int > 0
+        fail_msg: Three-channel preservation inputs are incomplete
+
+    - name: Inspect source and preservation boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_pnf_preservation_source_root }}"
+        - "{{ ambit_pnf_preservation_root }}"
+        - "{{ ambit_pnf_preservation_partial }}"
+      register: ambit_pnf_preservation_paths
+
+    - name: Require a real source and unused preservation paths
+      ansible.builtin.assert:
+        that:
+          - ambit_pnf_preservation_paths.results[0].stat.exists
+          - ambit_pnf_preservation_paths.results[0].stat.isdir
+          - not ambit_pnf_preservation_paths.results[0].stat.islnk
+          - not ambit_pnf_preservation_paths.results[1].stat.exists
+          - not ambit_pnf_preservation_paths.results[2].stat.exists
+
+    - name: Hash all preservation verifier identities
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_pnf_preservation_python }}"
+          digest: "{{ ambit_pnf_preservation_python_sha256 }}"
+        - path: "{{ ambit_pnf_preservation_verifier }}"
+          digest: "{{ ambit_pnf_preservation_verifier_sha256 }}"
+        - path: "{{ ambit_pnf_preservation_qualification_verifier }}"
+          digest: "{{ ambit_pnf_preservation_qualification_verifier_sha256 }}"
+      register: ambit_pnf_preservation_inputs
+
+    - name: Require exact preservation runtime and verifier identities
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.digest
+      loop: "{{ ambit_pnf_preservation_inputs.results }}"
+
+    - name: Verify three-channel evidence before preservation
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_pnf_preservation_python }}"
+          - -m
+          - src.ambit.process_network_filesystem_channel_qualification_verifier_cli
+          - "{{ ambit_pnf_preservation_source_root }}"
+          - "{{ ambit_pnf_preservation_run_id }}"
+      args:
+        chdir: "{{ ambit_pnf_preservation_repository_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      changed_when: false
+
+    - name: Create protected preservation staging
+      ansible.builtin.file:
+        path: "{{ ambit_pnf_preservation_partial }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Archive the verified source without rewriting it
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/tar
+          - --create
+          - --gzip
+          - --file
+          - "{{ ambit_pnf_preservation_archive }}.partial"
+          - --directory
+          - "{{ ambit_pnf_preservation_source_root | dirname }}"
+          - "{{ ambit_pnf_preservation_run_id }}"
+      changed_when: true
+
+    - name: Publish the complete archive inside staging
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_pnf_preservation_archive }}.partial"
+          - "{{ ambit_pnf_preservation_archive }}"
+      changed_when: true
+
+    - name: Hash source and archive identities
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_pnf_preservation_source_root }}/SHA256SUMS"
+        - "{{ ambit_pnf_preservation_archive }}"
+      register: ambit_pnf_preservation_identities
+
+    - name: Require regular source and archive identities
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.size > 0
+      loop: "{{ ambit_pnf_preservation_identities.results }}"
+
+    - name: Record canonical generic preservation provenance
+      ansible.builtin.copy:
+        dest: "{{ ambit_pnf_preservation_partial }}/provenance.json"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+        content: |
+          {"archive_sha256":"{{ ambit_pnf_preservation_identities.results[1].stat.checksum }}","evidence_kind":"{{ ambit_pnf_preservation_kind }}","node_name":"{{ inventory_hostname }}","python_sha256":"{{ ambit_pnf_preservation_python_sha256 }}","run_id":"{{ ambit_pnf_preservation_run_id }}","schema_version":"ambit.production-evidence-preservation/v0.1","source_manifest_sha256":"{{ ambit_pnf_preservation_identities.results[0].stat.checksum }}","verifier_sha256":"{{ ambit_pnf_preservation_verifier_sha256 }}"}
+
+    - name: Seal the generic preservation package
+      ansible.builtin.shell: |
+        set -euo pipefail
+        cd {{ ambit_pnf_preservation_partial | quote }}
+        sha256sum \
+          {{ ('./' ~ ambit_pnf_preservation_run_id ~ '.tar.gz') | quote }} \
+          ./provenance.json | sort -k2 > SHA256SUMS.partial
+        chmod 0400 SHA256SUMS.partial
+        mv SHA256SUMS.partial SHA256SUMS
+        sha256sum -c SHA256SUMS
+        tar -tzf {{ (ambit_pnf_preservation_run_id ~ '.tar.gz') | quote }} >/dev/null
+        chmod 0400 {{ (ambit_pnf_preservation_run_id ~ '.tar.gz') | quote }}
+      args:
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Independently verify every archived source artifact
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_pnf_preservation_python }}"
+          - -m
+          - src.ambit.production_evidence_preservation_cli
+          - "{{ ambit_pnf_preservation_partial }}"
+          - "{{ ambit_pnf_preservation_kind }}"
+          - "{{ ambit_pnf_preservation_run_id }}"
+      args:
+        chdir: "{{ ambit_pnf_preservation_repository_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_pnf_preservation_verification
+      changed_when: false
+
+    - name: Transfer preservation ownership
+      ansible.builtin.file:
+        path: "{{ ambit_pnf_preservation_partial }}"
+        state: directory
+        owner: "{{ ambit_pnf_preservation_owner }}"
+        group: "{{ ambit_pnf_preservation_gid }}"
+        recurse: true
+
+    - name: Atomically publish the preservation package
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_pnf_preservation_partial }}"
+          - "{{ ambit_pnf_preservation_root }}"
+      changed_when: true
+
+    - name: Report the verified preservation package
+      ansible.builtin.debug:
+        msg:
+          - "source={{ ambit_pnf_preservation_source_root }}"
+          - "preservation={{ ambit_pnf_preservation_root }}"
+          - "archive={{ ambit_pnf_preservation_root }}/{{ ambit_pnf_preservation_run_id }}.tar.gz"
+          - "{{ ambit_pnf_preservation_verification.stdout_lines }}"

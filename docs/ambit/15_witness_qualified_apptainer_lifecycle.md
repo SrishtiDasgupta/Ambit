@@ -476,6 +476,23 @@ byte-identical reproduction under the committed correction, then add graph-input
 schema v0.2 with one `apptainer-invocation` vertex and evidence-backed step/process
 relationships. Executable identity and agent/controller identity remain deferred.
 
+### 16.1 Production evidence migration
+
+The qualified lifecycle now has a pilot-independent migration boundary. The adapter
+does not rerun or weaken the pilot qualification. It verifies complete manifest
+coverage and every declared digest and size, rejects symlinks and extra files,
+decodes the canonical task/process projection, and replays the exact invocation join.
+Only verified-start identity or snapshot-to-fork worker-exec corroboration is
+admitted. The resulting `ambit.apptainer-invocation-observation/v0.1` record preserves
+the invocation, image, command, worker, task, and source-digest bindings.
+
+Publication copies every admitted source byte beneath `source/`, emits a common
+`apptainer` channel outcome with one observed record and zero loss, and seals the
+package recursively under `SHA256SUMS`. Independent verification re-hashes the whole
+package and repeats the semantic replay. This is locally implemented and portable-
+tested; source-bound admission and fresh White Lion production replay are still
+required, so it is not yet a platform G8 result.
+
 ## 17. Dual-sensor lifecycle result
 
 Run `ambit-identity-pilot-20261009-014`, job `14143`, extended the same

@@ -186,6 +186,18 @@ The site integration, not the measured user, supplies:
 - protected output location; and
 - start/stop signals.
 
+The production Slurm adapter consumes only an immutable two-file reconciliation
+directory produced by `run_slurm_reconciliation`: `reconciliation.json` and its
+digest- and size-binding `reconciliation-report.json`. It independently requires
+the four ordered live-job, live-step, final-accounting, and final-job attempts and
+the frozen `ambit-slurm-reconciler` v0.1 identity. A consistent result becomes a
+common `slurm` channel outcome with four observed snapshot attempts and zero missing
+attempts. Incomplete evidence becomes `unavailable`; contradictory evidence becomes
+`failed`. Job exit status remains a scheduler fact and is not relabeled as channel
+health. The adapter writes a separate outcome and never modifies the sealed source.
+This portable adapter does not yet constitute source-bound production admission or
+a White Lion joint-runtime qualification.
+
 ## Required lifecycle guarantees
 
 Any chosen Slurm mechanism must guarantee:
@@ -290,6 +302,15 @@ from the witness result. White Lion run `010`, job `14139`, completed the v0.2
 lifecycle and qualified one invocation. The earlier v0.1 job graph still retains its
 deferred container identity; run `010` requires a new, source-bound derivation.
 
+The production migration adapter accepts only the complete qualified invocation
+directory and its canonical v0.2/v0.3 task/process projection. It independently
+re-hashes every manifest entry, rejects symlinks and undeclared files, replays the
+existing qualification-to-process join, and requires either verified-start identity
+or snapshot-to-fork worker-exec corroboration. It then copies every source byte and
+atomically seals a pilot-independent invocation observation, common `apptainer`
+channel outcome, provenance, and recursive checksum manifest. This local adapter is
+not yet source-bound or replayed in a fresh White Lion production lifecycle.
+
 The process sensor alone cannot confirm container identity. That requires Apptainer or
 other runtime evidence and a versioned normalizer, as described in
 [evidence and job graph](04_evidence_and_job_graph.md). The exact current protocol is
@@ -366,6 +387,16 @@ under a `.partial` evidence path and is never renamed into the accepted director
 White Lion execution is the next gate; local tests do not establish Linux, eBPF, or
 cluster readiness. The exact variables and acceptance semantics are documented in
 the [Ansible runbook](../../deploy/ansible/README.md).
+
+The next production composition step uses
+`process_network_filesystem_channel_qualification_v01.yml`. It admits the sealed
+process, network, and filesystem packages independently, verifies every declared
+producer and joint-validator digest, starts all three collectors before workload
+release, and finalizes all three before publishing a result. The filesystem proof is
+the workload's own canonical truth-file open, not an unrelated probe operation.
+`process_network_filesystem_channel_preservation_v01.yml` first replays those
+semantics, then creates a generic archive without modifying the sealed source.
+Neither playbook may reuse a final or partial path.
 
 The final deployment must decide:
 

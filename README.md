@@ -29,9 +29,18 @@ White Lion collection, and that 45-file joint package has passed remote preserva
 replay. The filesystem `openat` collector is platform-qualified for its frozen
 White Lion scope after the complete 29-cell campaign; its pilot-independent runtime,
 common-channel finalizer, and expanded v0.2 implementation binding are implemented
-and portable-tested, with fresh White Lion binding and three-channel execution next.
+and portable-tested. Fresh White Lion binding
+`filesystem-channel-production-binding-20261014-001` passed with package seal
+`fad58efe…`. A source-bound process/network/filesystem executor, semantic validator,
+independent replay verifier, trusted-launcher playbook, and preservation playbook are
+implemented and portable-tested; their first White Lion execution is next.
 The narrow Slurm path and witness-qualified Apptainer invocation remain
-platform-qualified but are not yet in the common production lifecycle. The
+platform-qualified. Slurm reconciliation now has a fail-closed common-channel
+outcome adapter, but its source-bound production admission and joint runtime gate,
+are not yet complete. The Apptainer path now has a pilot-independent migration
+adapter that replays the qualified invocation against strong process evidence,
+copies every manifest-bound source byte, and emits a sealed common-channel outcome;
+source-bound production admission and fresh White Lion replay remain. The
 filesystem observable does not cover filesystem
 operations other than `openat`. Its source-bound `ambit.operation/v0.2` normalizer
 has been replayed byte-identically over that 1,313-event run, but the resulting

@@ -909,6 +909,22 @@ materializer, runtime coordinator, shell-free Linux launcher, and common outcome
 codec in addition to the collector, BPF object, record schema, and JSONL codec.
 The adapter rejects the earlier four-role v0.1 implementation manifest.
 
+## Production process/network/filesystem co-collection
+
+`process_network_filesystem_channel_qualification_v01.yml` is the first non-pilot
+three-channel lifecycle. It requires the admitted process, network, and filesystem
+package roots plus their exact native build roots. The trusted launcher verifies the
+Python, cgroup-probe, and workload digests; the executor independently verifies all
+producer components and the joint semantic/executor/verifier sources. It starts all
+three collectors before releasing one cgroup-bound workload and accepts only a
+loss-free process exec/exit pair, the five controlled network events, and one
+successful filesystem open of the workload truth artifact by the identical subject.
+
+Use a fresh `ambit_pnf_run_id` and `ambit_pnf_evidence_root` for every attempt. After
+the independent verifier passes, preserve the sealed result with
+`process_network_filesystem_channel_preservation_v01.yml` and another unused
+destination. A local portable test does not replace this White Lion gate.
+
 The next qualification input is generated from code rather than handwritten YAML:
 
 ```bash

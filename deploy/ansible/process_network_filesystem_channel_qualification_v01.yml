@@ -1,0 +1,217 @@
+---
+- name: Qualify admitted process, network, and filesystem production channels together
+  hosts: "{{ ambit_pnf_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_pnf_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_pnf_python: /usr/bin/python3.10
+    ambit_pnf_cgroup_parent: /sys/fs/cgroup
+    ambit_pnf_cgroup_probe: "{{ ambit_pnf_network_build_root }}/ambit-network-cgroup-id-v01"
+    ambit_pnf_process_collector: "{{ ambit_pnf_process_build_root }}/ambit-process-collector-v01"
+    ambit_pnf_process_bpf: "{{ ambit_pnf_process_build_root }}/process_lifecycle_v01.bpf.o"
+    ambit_pnf_lifecycle_collector: "{{ ambit_pnf_network_build_root }}/ambit-network-lifecycle-transfer-collector-v01"
+    ambit_pnf_lifecycle_bpf: "{{ ambit_pnf_network_build_root }}/network_socket_transfer_v03.bpf.o"
+    ambit_pnf_connect_collector: "{{ ambit_pnf_network_build_root }}/ambit-network-connect-shutdown-collector-v01"
+    ambit_pnf_connect_bpf: "{{ ambit_pnf_network_build_root }}/network_socket_shutdown_v03.bpf.o"
+    ambit_pnf_dns_collector: "{{ ambit_pnf_network_build_root }}/ambit-network-dns-collector-v01"
+    ambit_pnf_dns_bpf: "{{ ambit_pnf_network_build_root }}/network_dns_calibration_v01.bpf.o"
+    ambit_pnf_filesystem_collector: "{{ ambit_pnf_filesystem_build_root }}/ambit-filesystem-collector-v01"
+    ambit_pnf_filesystem_bpf: "{{ ambit_pnf_filesystem_build_root }}/filesystem_open_v01.bpf.o"
+    ambit_pnf_workload: "{{ ambit_pnf_network_build_root }}/network-channel-qualification-workload-v01"
+    ambit_pnf_partial: "{{ ambit_pnf_evidence_root }}.partial"
+
+  tasks:
+    - name: Require one explicit three-channel production request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_pnf_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_pnf_evidence_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_pnf_process_binding_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_pnf_network_binding_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_pnf_filesystem_binding_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_pnf_process_build_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_pnf_network_build_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_pnf_filesystem_build_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_pnf_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pnf_cgroup_probe_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pnf_workload_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pnf_evidence_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_pnf_evidence_gid | int > 0
+        fail_msg: Three-channel production qualification inputs are incomplete
+
+    - name: Refuse to replace final or retained partial evidence
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_pnf_evidence_root }}"
+        - "{{ ambit_pnf_partial }}"
+      register: ambit_pnf_existing
+
+    - name: Require unused three-channel evidence paths
+      ansible.builtin.assert:
+        that: ["not item.stat.exists"]
+      loop: "{{ ambit_pnf_existing.results }}"
+
+    - name: Inspect admitted packages and runtime artifacts
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_pnf_process_binding_root }}"
+        - "{{ ambit_pnf_network_binding_root }}"
+        - "{{ ambit_pnf_filesystem_binding_root }}"
+        - "{{ ambit_pnf_python }}"
+        - "{{ ambit_pnf_cgroup_probe }}"
+        - "{{ ambit_pnf_process_collector }}"
+        - "{{ ambit_pnf_process_bpf }}"
+        - "{{ ambit_pnf_lifecycle_collector }}"
+        - "{{ ambit_pnf_lifecycle_bpf }}"
+        - "{{ ambit_pnf_connect_collector }}"
+        - "{{ ambit_pnf_connect_bpf }}"
+        - "{{ ambit_pnf_dns_collector }}"
+        - "{{ ambit_pnf_dns_bpf }}"
+        - "{{ ambit_pnf_filesystem_collector }}"
+        - "{{ ambit_pnf_filesystem_bpf }}"
+        - "{{ ambit_pnf_workload }}"
+      register: ambit_pnf_inputs
+
+    - name: Require safe admitted packages and runtime artifacts
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - not item.stat.islnk
+          - item.stat.isdir or item.stat.isreg
+        fail_msg: "Unsafe three-channel input: {{ item.item }}"
+      loop: "{{ ambit_pnf_inputs.results }}"
+
+    - name: Require exact non-admitted runtime identities
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg
+          - item.stat.checksum == item.expected
+        fail_msg: "Three-channel runtime identity disagrees: {{ item.path }}"
+      loop:
+        - path: "{{ ambit_pnf_python }}"
+          stat: "{{ ambit_pnf_inputs.results[3].stat }}"
+          expected: "{{ ambit_pnf_python_sha256 }}"
+        - path: "{{ ambit_pnf_cgroup_probe }}"
+          stat: "{{ ambit_pnf_inputs.results[4].stat }}"
+          expected: "{{ ambit_pnf_cgroup_probe_sha256 }}"
+        - path: "{{ ambit_pnf_workload }}"
+          stat: "{{ ambit_pnf_inputs.results[15].stat }}"
+          expected: "{{ ambit_pnf_workload_sha256 }}"
+
+    - name: Execute admitted three-channel co-collection
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_pnf_python }}"
+          - -m
+          - src.ambit.process_network_filesystem_channel_qualification_linux_cli
+          - "{{ ambit_pnf_run_id }}"
+          - "{{ ambit_pnf_evidence_root }}"
+          - --cluster-name
+          - white-lion
+          - --cgroup-parent
+          - "{{ ambit_pnf_cgroup_parent }}"
+          - --cgroup-probe
+          - "{{ ambit_pnf_cgroup_probe }}"
+          - --repository-root
+          - "{{ ambit_pnf_repository_root }}"
+          - --process-binding
+          - "{{ ambit_pnf_process_binding_root }}"
+          - --network-binding
+          - "{{ ambit_pnf_network_binding_root }}"
+          - --filesystem-binding
+          - "{{ ambit_pnf_filesystem_binding_root }}"
+          - --process-collector
+          - "{{ ambit_pnf_process_collector }}"
+          - --process-bpf
+          - "{{ ambit_pnf_process_bpf }}"
+          - --network-lifecycle-collector
+          - "{{ ambit_pnf_lifecycle_collector }}"
+          - --network-lifecycle-bpf
+          - "{{ ambit_pnf_lifecycle_bpf }}"
+          - --network-connect-collector
+          - "{{ ambit_pnf_connect_collector }}"
+          - --network-connect-bpf
+          - "{{ ambit_pnf_connect_bpf }}"
+          - --network-dns-collector
+          - "{{ ambit_pnf_dns_collector }}"
+          - --network-dns-bpf
+          - "{{ ambit_pnf_dns_bpf }}"
+          - --filesystem-collector
+          - "{{ ambit_pnf_filesystem_collector }}"
+          - --filesystem-bpf
+          - "{{ ambit_pnf_filesystem_bpf }}"
+          - --workload
+          - "{{ ambit_pnf_workload }}"
+          - --runtime-identity
+          - "{{ ambit_pnf_python }}"
+      args:
+        chdir: "{{ ambit_pnf_repository_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_pnf_execution
+      changed_when: true
+
+    - name: Independently verify three-channel semantics and bindings
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_pnf_python }}"
+          - -m
+          - src.ambit.process_network_filesystem_channel_qualification_verifier_cli
+          - "{{ ambit_pnf_evidence_root }}"
+          - "{{ ambit_pnf_run_id }}"
+      args:
+        chdir: "{{ ambit_pnf_repository_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_pnf_verification
+      changed_when: false
+
+    - name: Seal every three-channel qualification artifact
+      ansible.builtin.shell: |
+        set -euo pipefail
+        root={{ ambit_pnf_evidence_root | quote }}
+        temporary="$(mktemp "${root}.SHA256SUMS.XXXXXX")"
+        trap 'rm -f "$temporary"' EXIT
+        cd "$root"
+        find . -type f ! -name SHA256SUMS -print0 \
+          | sort -z \
+          | xargs -0 sha256sum > "$temporary"
+        chmod 0400 "$temporary"
+        mv "$temporary" SHA256SUMS
+        trap - EXIT
+        sha256sum -c SHA256SUMS
+      args:
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Transfer sealed three-channel evidence ownership
+      ansible.builtin.file:
+        path: "{{ ambit_pnf_evidence_root }}"
+        state: directory
+        owner: "{{ ambit_pnf_evidence_owner }}"
+        group: "{{ ambit_pnf_evidence_gid }}"
+        recurse: true
+
+    - name: Keep the three-channel evidence directory private
+      ansible.builtin.file:
+        path: "{{ ambit_pnf_evidence_root }}"
+        state: directory
+        owner: "{{ ambit_pnf_evidence_owner }}"
+        group: "{{ ambit_pnf_evidence_gid }}"
+        mode: "0700"
+
+    - name: Report the verified three-channel production co-collection
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_pnf_execution.stdout_lines }}"
+          - "{{ ambit_pnf_verification.stdout_lines }}"
+          - "evidence={{ ambit_pnf_evidence_root }}"

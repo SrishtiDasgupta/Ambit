@@ -3,6 +3,14 @@
 Storage modules depend on domain schemas. Domain schemas never depend on storage.
 """
 
+from .json_apptainer_invocation import (
+    ApptainerInvocationObservationDecodeError,
+    decode_apptainer_invocation_observation,
+    encode_apptainer_invocation_observation,
+    read_apptainer_invocation_observation,
+    write_apptainer_invocation_observation,
+)
+
 from .json_compatibility_manifest import (
     CompatibilityManifestAlreadyExistsError,
     CompatibilityManifestDecodeError,
@@ -190,6 +198,10 @@ from .json_slurm_normalization import (
 )
 from .json_slurm_reconciliation import (
     SlurmReconciliationDecodeError,
+    decode_slurm_reconciliation_result,
+    decode_slurm_reconciliation_run_report,
+    encode_slurm_reconciliation_result,
+    encode_slurm_reconciliation_run_report,
     read_slurm_reconciliation_result,
     read_slurm_reconciliation_run_report,
     write_slurm_reconciliation_result,
@@ -326,6 +338,11 @@ from .pilot_harness_outcome_store import (
 )
 
 __all__ = [
+    "ApptainerInvocationObservationDecodeError",
+    "decode_apptainer_invocation_observation",
+    "encode_apptainer_invocation_observation",
+    "read_apptainer_invocation_observation",
+    "write_apptainer_invocation_observation",
     "FilesystemProcessBindingDecodeError",
     "decode_filesystem_process_binding_set",
     "encode_filesystem_process_binding_set",
@@ -492,6 +509,10 @@ __all__ = [
     "read_slurm_normalization_report",
     "read_slurm_reconciliation_result",
     "read_slurm_reconciliation_run_report",
+    "decode_slurm_reconciliation_result",
+    "decode_slurm_reconciliation_run_report",
+    "encode_slurm_reconciliation_result",
+    "encode_slurm_reconciliation_run_report",
     "read_slurm_normalized_snapshot",
     "sha256_file",
     "write_evidence_manifest",

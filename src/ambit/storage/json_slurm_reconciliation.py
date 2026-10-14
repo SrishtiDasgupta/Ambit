@@ -65,16 +65,7 @@ def _write(path: Path, value: Mapping[str, Any]) -> None:
     destination = Path(path)
     if not destination.parent.is_dir():
         raise FileNotFoundError(destination.parent)
-    payload = (
-        json.dumps(
-            value,
-            allow_nan=False,
-            ensure_ascii=False,
-            separators=(",", ":"),
-            sort_keys=True,
-        )
-        + "\n"
-    ).encode("utf-8")
+    payload = _encode(value)
     descriptor = os.open(
         destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
     )
@@ -88,12 +79,34 @@ def _write(path: Path, value: Mapping[str, Any]) -> None:
         raise
 
 
-def _read(path: Path, decoder: Callable[[object], T]) -> T:
+def _encode(value: Mapping[str, Any]) -> bytes:
+    return (
+        json.dumps(
+            value,
+            allow_nan=False,
+            ensure_ascii=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        )
+        + "\n"
+    ).encode("utf-8")
+
+
+def _decode(payload: bytes, decoder: Callable[[object], T]) -> T:
     try:
-        value = json.loads(Path(path).read_text(encoding="utf-8"))
+        value = json.loads(payload)
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-        raise SlurmReconciliationDecodeError(f"invalid JSON in {path}") from exc
-    return decoder(value)
+        raise SlurmReconciliationDecodeError("invalid reconciliation JSON") from exc
+    result = decoder(value)
+    if _encode(value) != payload:
+        raise SlurmReconciliationDecodeError(
+            "reconciliation JSON is not canonical"
+        )
+    return result
+
+
+def _read(path: Path, decoder: Callable[[object], T]) -> T:
+    return _decode(Path(path).read_bytes(), decoder)
 
 
 def _exit_data(value: SlurmExitObservation | None) -> object:
@@ -335,6 +348,20 @@ def write_slurm_reconciliation_result(
     _write(path, _result_data(value))
 
 
+def encode_slurm_reconciliation_result(
+    value: SlurmReconciliationResult,
+) -> bytes:
+    if not isinstance(value, SlurmReconciliationResult):
+        raise TypeError("value must be a SlurmReconciliationResult")
+    return _encode(_result_data(value))
+
+
+def decode_slurm_reconciliation_result(
+    payload: bytes,
+) -> SlurmReconciliationResult:
+    return _decode(payload, _result)
+
+
 def read_slurm_reconciliation_result(path: Path) -> SlurmReconciliationResult:
     return _read(path, _result)
 
@@ -343,6 +370,20 @@ def write_slurm_reconciliation_run_report(
     path: Path, value: SlurmReconciliationRunReport
 ) -> None:
     _write(path, _report_data(value))
+
+
+def encode_slurm_reconciliation_run_report(
+    value: SlurmReconciliationRunReport,
+) -> bytes:
+    if not isinstance(value, SlurmReconciliationRunReport):
+        raise TypeError("value must be a SlurmReconciliationRunReport")
+    return _encode(_report_data(value))
+
+
+def decode_slurm_reconciliation_run_report(
+    payload: bytes,
+) -> SlurmReconciliationRunReport:
+    return _decode(payload, _report)
 
 
 def read_slurm_reconciliation_run_report(

@@ -1562,8 +1562,56 @@ JSONL, terminal outcome, finalization report, and recursive manifest. Filesystem
 implementation admission is upgraded to v0.2 and binds the materializer, runtime
 coordinator, Linux launcher, record schema, and outcome codec in addition to the
 previous native and decoding components. The complete AMBIT portable suite passes
-with 2,130 tests and 41 platform skips. Fresh White Lion source binding and joint
-process/network/filesystem execution remain required before a platform G8 claim.
+with 2,130 tests and 41 platform skips. At that checkpoint, fresh White Lion source
+binding and joint process/network/filesystem execution remained required before a
+platform G8 claim.
+
+The expanded binding was subsequently materialized as
+`filesystem-channel-production-binding-20261014-001`. Its exact v0.2 implementation
+digest is `957e61ce92f05267ece517374578a2417ad612f698fa5f3cf041150baffb2b81`
+and its six-file package seal is
+`fad58efe902eff9e51833de792c32b5540c280c0f79bc940ecd3232798b621b8`.
+
+### 2026-10-14: three-channel production qualification boundary implemented
+
+A pilot-independent process/network/filesystem co-collection executor now admits
+all three sealed channel packages, verifies every producer component, starts all
+collectors before workload release, and retains failure evidence on any partial
+lifecycle. Its semantic gate requires the process and network joint truth plus a
+successful write/create/truncate open of the workload truth file by the identical
+PID/TGID, UID/GID, and cgroup. The independent verifier replays all three streams,
+terminal outcomes, source admission, provenance, and recursive manifest after
+relocation. The joint semantic, executor, and verifier sources are themselves bound
+into admission. Trusted-launcher and generic preservation playbooks are present.
+Portable tests pass; White Lion execution and preservation remain required before
+claiming this three-channel boundary as platform-qualified.
+
+### 2026-10-14: Slurm common-channel adaptation implemented locally
+
+The existing generic Slurm snapshot, normalization, and reconciliation pipeline now
+terminates in the common sensor-channel outcome contract. The adapter opens the
+sealed reconciliation and report without following final symlinks, requires exact
+directory coverage, checks the result digest and size, admits only reconciler v0.1,
+and binds the ordered live-job, live-step, final-accounting, and final-job source
+identities. Consistent evidence produces `collected` with four observed attempts and
+zero missing attempts; incomplete evidence remains `unavailable`, and conflicts are
+`failed`. Scheduler task success remains separate from channel quality. The adapter
+writes a new derived outcome rather than modifying source evidence. Focused Slurm
+tests pass. A source-bound qualification package and fresh White Lion common-runtime
+execution are still required before this adapter advances the platform gate.
+
+### 2026-10-14: Apptainer common-channel migration implemented locally
+
+The witness-qualified invocation now has a strict production migration adapter.
+It consumes the complete manifest-bound invocation evidence and canonical v0.2/v0.3
+task/process projection, verifies every source file without following symlinks,
+replays the existing qualification-to-process join, and requires a strong
+verified-start or observed-birth worker identity. The atomically published package
+copies every source byte and adds a pilot-independent invocation observation, common
+`apptainer` outcome, provenance, and recursive checksum manifest. Its independent
+verifier re-hashes and semantically replays the relocated package. Focused migration
+and historical projection tests pass. Production admission and fresh White Lion
+joint-lifecycle replay remain required; no new pilot feature was introduced.
 
 ## Design invariants
 
