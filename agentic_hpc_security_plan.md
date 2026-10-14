@@ -836,6 +836,14 @@ not runtime integration or experiment readiness. The immediate blocker is now th
 joint seven-channel lifecycle and its preservation/recovery evidence, followed by
 normalization, graph/state reconstruction, and contract/task/oracle acceptance.
 
+The first runtime integration increment also passed on 2026-10-14. White Lion run
+`process-network-filesystem-production-qualification-20261014-002` jointly captured
+the admitted process, network, and filesystem channels for one controlled subject,
+and its 61-file preservation package passed independent semantic replay. The next
+runtime increment must place the Slurm, Apptainer, credential-context, and
+CPU-not-applicable device snapshots around that same job/invocation lifecycle; it
+must not substitute their separate qualification runs for joint runtime evidence.
+
 Device applicability qualification is intentionally split by platform. White Lion
 has no scheduler-managed compute accelerators and may qualify only the CPU
 `not-applicable` cell. Its Virtio/QEMU DRM display device is infrastructure graphics,

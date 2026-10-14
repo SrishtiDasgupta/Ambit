@@ -2032,6 +2032,25 @@ normalization/graph/state integration and a frozen scientific task contract and
 oracle. GPU applicability remains a separate twin-cluster qualification and does not
 block CPU-only White Lion execution.
 
+### 2026-10-14: three-channel production runtime qualified and preserved
+
+Run `process-network-filesystem-production-qualification-20261014-002` passed the
+first non-pilot runtime integration gate after correcting the validator to the
+workload's actual write-once truth-file contract:
+`write/create/exclusive/nofollow`, not truncate. Independent validation tied two
+process events, five network events, and one filesystem event to the same PID/TGID,
+UID/GID, cgroup, node, boot, and kernel with loss-free terminal outcomes.
+Preservation then replayed all 61 archived files. The archive SHA-256 is
+`bc509259611e3c83b2420d5dc6c095306876f0d7cea2c0adcab12c212384dfed`; the outer
+manifest SHA-256 is
+`991236093d2bcdf1d1a5a3a7afbead25ae4eef580432bd377560ed23363b86f6`.
+Failed run `-001` remains retained evidence of the incorrect validator contract.
+
+The next runtime increment is Slurm/Apptainer-hosted execution that surrounds this
+three-channel core with credential-context and CPU-only device applicability
+snapshots. Historical qualification packages cannot stand in for those same-run
+observations.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

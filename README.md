@@ -26,8 +26,10 @@ The project is being rebuilt for an ISC main-track submission. The current branc
 There is not yet a complete experiment-ready AMBIT release. The production network,
 process-lifecycle, filesystem, Apptainer, and credential-context channels have passed
 their currently declared White Lion qualification and source-bound admission
-boundaries. Process and network also passed a joint non-pilot collection and remote
-preservation replay. The filesystem `openat` claim remains limited to its frozen
+boundaries. Process, network, and filesystem also passed a joint non-pilot
+collection, independent replay, and remote preservation in run
+`process-network-filesystem-production-qualification-20261014-002`; its 61-file
+archive SHA-256 is `bc509259…`. The filesystem `openat` claim remains limited to its frozen
 29-cell scope; it does not cover other filesystem operations. A fresh ordinary-user
 Slurm qualifier, independent replay, preservation, and source-bound admission passed
 from run `slurm-channel-production-qualification-20261014-003`, job `14154`. Its 28

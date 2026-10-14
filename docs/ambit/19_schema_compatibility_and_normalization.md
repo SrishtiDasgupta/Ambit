@@ -518,6 +518,14 @@ implementation plus the three-channel semantic, executor, and independent verifi
 The retained truth path is byte-preserved so replay remains valid after archive
 relocation; it is never resolved against the verifier's local filesystem.
 
+White Lion run `process-network-filesystem-production-qualification-20261014-002`
+passed this boundary with two process events, five network events, and one matching
+filesystem event. Its preservation package independently replayed 61 source files;
+archive SHA-256 is
+`bc509259611e3c83b2420d5dc6c095306876f0d7cea2c0adcab12c212384dfed` and outer
+manifest SHA-256 is
+`991236093d2bcdf1d1a5a3a7afbead25ae4eef580432bd377560ed23363b86f6`.
+
 The platform-qualified fault subset reuses the same canonical v0.2 stream
 and v0.3 connect ABI without adding a normalization mapping. It exercises two
 terminal-quality states: deliberate ring reservation loss and a pending operation

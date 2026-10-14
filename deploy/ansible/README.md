@@ -1144,6 +1144,13 @@ the independent verifier passes, preserve the sealed result with
 `process_network_filesystem_channel_preservation_v01.yml` and another unused
 destination. A local portable test does not replace this White Lion gate.
 
+White Lion run `process-network-filesystem-production-qualification-20261014-002`
+passed with two process, five network, and one filesystem event. Preservation
+independently replayed all 61 archived files with archive SHA-256
+`bc509259611e3c83b2420d5dc6c095306876f0d7cea2c0adcab12c212384dfed` and outer
+manifest SHA-256
+`991236093d2bcdf1d1a5a3a7afbead25ae4eef580432bd377560ed23363b86f6`.
+
 The next qualification input is generated from code rather than handwritten YAML:
 
 ```bash
