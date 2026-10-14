@@ -535,6 +535,16 @@ or cross-wired channels and preserves each qualification-run identity. This is a
 portable admission boundary, not proof that all seven ran together. Slurm and device
 platform admission remain prerequisites for the first White Lion materialization.
 
+`production_compatibility_package.py` composes that admitted result with explicit
+node/kernel/BTF, Slurm, Apptainer, normalizer, graph-builder, and optional contract
+identities. It publishes `sensor-bundle-plan.json`,
+`compatibility-manifest.json`, and their complete `SHA256SUMS` through a fresh
+private staging directory and atomic rename. Independent replay re-hashes all exact
+channel qualification inputs and interpretation implementations, reconstructs both
+canonical controls, rejects extra files, and compares the claimed compatibility
+epoch. The CLI requires all seven binding roots and every interpretation identity;
+it cannot create a partial production epoch.
+
 Manifest materialization is also implemented, but a production manifest has not
 yet been issued. The materializer accepts every channel exactly once, computes the
 implementation digest from a real regular file, and requires a canonical

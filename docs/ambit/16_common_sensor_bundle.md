@@ -349,16 +349,21 @@ Implemented:
 - focused tests plus the complete AMBIT regression suite; and
 - fail-closed production plan admission that independently replays exactly one
   source-bound package for each fixed channel and preserves the seven exact
-  materialization sources and qualification-run identities.
+  materialization sources and qualification-run identities; and
+- atomic production compatibility packaging that binds the admitted plan to exact
+  platform, normalizer, graph-builder, and optional contract-evaluator identities,
+  seals both canonical control files, and independently reconstructs the package.
 
 Main implementation:
 
 - [`sensor_bundle.py`](../../src/ambit/schemas/sensor_bundle.py)
 - [`json_sensor_bundle.py`](../../src/ambit/storage/json_sensor_bundle.py)
 - [`production_sensor_bundle_admission.py`](../../src/ambit/production_sensor_bundle_admission.py)
+- [`production_compatibility_package.py`](../../src/ambit/production_compatibility_package.py)
 - `tests/ambit/test_sensor_bundle.py`
 - `tests/ambit/test_json_sensor_bundle.py`
 - `tests/ambit/test_production_sensor_bundle_admission.py`
+- `tests/ambit/test_production_compatibility_package.py`
 
 Each channel adapter produces one plan plus the materialization source required by
 the generic compatibility-manifest boundary; none fabricates another channel. The

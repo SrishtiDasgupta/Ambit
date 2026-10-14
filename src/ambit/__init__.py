@@ -88,6 +88,13 @@ from .production_sensor_bundle_admission import (
     assemble_production_sensor_bundle,
     load_qualified_production_sensor_bundle,
 )
+from .production_compatibility_package import (
+    ProductionCompatibilityContext,
+    ProductionCompatibilityPackage,
+    ProductionCompatibilityPackageError,
+    materialize_production_compatibility_package,
+    verify_production_compatibility_package,
+)
 from .credential_context_channel import (
     CREDENTIAL_CONTEXT_EVIDENCE_ARTIFACT_IDS_V01,
     CREDENTIAL_CONTEXT_PRODUCER_V01,
@@ -1244,6 +1251,11 @@ __all__ = [
     "ProductionSensorBundleAdmissionError",
     "assemble_production_sensor_bundle",
     "load_qualified_production_sensor_bundle",
+    "ProductionCompatibilityContext",
+    "ProductionCompatibilityPackage",
+    "ProductionCompatibilityPackageError",
+    "materialize_production_compatibility_package",
+    "verify_production_compatibility_package",
     "APPTAINER_CHANNEL_ADAPTER_IDENTIFIER_V01",
     "APPTAINER_CHANNEL_ADAPTER_VERSION_V01",
     "APPTAINER_CHANNEL_CAPTURE_PROVENANCE_SCHEMA_V01",

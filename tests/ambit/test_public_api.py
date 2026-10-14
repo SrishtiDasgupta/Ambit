@@ -315,6 +315,11 @@ PRODUCTION_SENSOR_BUNDLE_ADMISSION_EXPORTS = (
     "ProductionSensorBundleAdmissionError",
     "assemble_production_sensor_bundle",
     "load_qualified_production_sensor_bundle",
+    "ProductionCompatibilityContext",
+    "ProductionCompatibilityPackage",
+    "ProductionCompatibilityPackageError",
+    "materialize_production_compatibility_package",
+    "verify_production_compatibility_package",
 )
 
 

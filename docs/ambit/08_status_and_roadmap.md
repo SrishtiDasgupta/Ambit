@@ -1771,6 +1771,15 @@ does not yet establish a platform-qualified seven-channel run: the missing usabl
 Slurm binding and the pending device CPU/GPU cells intentionally prevent White Lion
 materialization and runtime qualification.
 
+The next generic layer is also implemented locally. A manifest-last production
+compatibility package freezes the admitted plan beside its exact compatibility
+manifest, binds platform, normalizer, graph-builder, and optional contract-evaluator
+implementations, seals both controls under a complete checksum manifest, and
+independently reconstructs every claim before acceptance. Changed qualified binaries,
+cross-wired inputs, extra files, and manifest-consistent control substitution fail
+closed. The package remains a portable mechanism until the outstanding Slurm and
+device packages allow a real seven-channel White Lion materialization.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
