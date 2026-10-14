@@ -258,6 +258,33 @@ PILOT_CSV_SUMMARY_EXPORTS = (
     "validate_pilot_csv_summary",
 )
 
+DEVICE_ACCELERATOR_SCHEMA_EXPORTS = (
+    "DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V01",
+    "DeviceAcceleratorApplicability",
+    "DeviceAcceleratorSnapshot",
+    "DeviceAcceleratorValidationError",
+    "VisibleAcceleratorDevice",
+    "VisibleAcceleratorInterface",
+)
+
+DEVICE_ACCELERATOR_SERVICE_EXPORTS = (
+    "DEVICE_ACCELERATOR_CAPTURE_PROVENANCE_SCHEMA_V01",
+    "DEVICE_ACCELERATOR_EVIDENCE_ARTIFACT_IDS_V01",
+    "DEVICE_ACCELERATOR_PRODUCER_V01",
+    "DEVICE_ACCELERATOR_SCOPE_V01",
+    "DeviceAcceleratorApplicabilityError",
+    "DeviceAcceleratorCaptureResult",
+    "DeviceAcceleratorCaptureRunError",
+    "DeviceAcceleratorLinuxError",
+    "DeviceCommandResult",
+    "build_device_accelerator_channel_outcome",
+    "derive_device_accelerator_snapshot",
+    "device_accelerator_channel_plan",
+    "materialize_device_accelerator_capture",
+    "observe_visible_accelerator_devices",
+    "verify_device_accelerator_capture",
+)
+
 
 def test_runtime_relationship_types_are_part_of_schema_public_api() -> None:
     for name in RUNTIME_RELATIONSHIP_EXPORTS:
@@ -459,5 +486,19 @@ def test_slurm_reconciliation_run_is_part_of_ambit_public_api() -> None:
 
 def test_pilot_csv_summary_contract_is_part_of_ambit_public_api() -> None:
     for name in PILOT_CSV_SUMMARY_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_device_accelerator_schema_is_part_of_both_public_apis() -> None:
+    for name in DEVICE_ACCELERATOR_SCHEMA_EXPORTS:
+        assert name in schemas.__all__
+        assert name in ambit.__all__
+        assert getattr(schemas, name) is not None
+        assert getattr(ambit, name) is not None
+
+
+def test_device_accelerator_services_are_part_of_ambit_public_api() -> None:
+    for name in DEVICE_ACCELERATOR_SERVICE_EXPORTS:
         assert name in ambit.__all__
         assert getattr(ambit, name) is not None

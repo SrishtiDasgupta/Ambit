@@ -58,10 +58,10 @@ following seven channels, once each:
 | `process-lifecycle` | process and thread birth, exec, and exit | always | implemented and White Lion calibrated |
 | `filesystem` | filesystem operations and affected objects | always | `openat` collector platform-qualified on White Lion; bundle adapter not yet integrated |
 | `network-service` | network endpoints and service interactions | always | exact-cgroup/single-DNS-subject production configuration platform-qualified and source-bound |
-| `credential-context` | inherited or exposed credential context, without recording secret values | always | planned |
+| `credential-context` | inherited or exposed credential context, without recording secret values | always | narrow environment-presence slice source-bound and White Lion-qualified |
 | `slurm` | scheduler job and step identity, placement, and lifecycle | always | pilot sources implemented |
 | `apptainer` | runtime invocation and qualified container boundary evidence | always | narrow pilot path implemented |
-| `device-accelerator` | device visibility and accelerator interaction | resource-conditional | planned |
+| `device-accelerator` | device allocation and visibility; interaction requires separate evidence | resource-conditional | applicability capture implemented locally; platform qualification pending |
 
 “Always” means that the channel must run and terminate even if it observes no
 records. It does not mean that every task must exercise that resource.
@@ -260,11 +260,21 @@ leak scan, then a separate read-only campaign verifier re-hashes every nested
 artifact and replays both packages. White Lion campaign
 `credential-context-qualification-20261014-001` passed that boundary, and its
 generic preservation package independently replayed all ten archived source files
-without rewriting its sealed `SHA256SUMS.root`. The source-bound admission layer is
-implemented locally: it replays both live and preserved evidence, binds the exact
+without rewriting its sealed `SHA256SUMS.root`. The source-bound admission layer
+replays both live and preserved evidence, binds the exact
 classification, campaign, archive, implementation, and validator digests, and only
-then exposes the common snapshot-sequence plan. That binding still requires White
-Lion execution before it is platform-qualified.
+then exposes the common snapshot-sequence plan. Binding
+`credential-context-channel-binding-20261014-001` passed that replay on White Lion.
+
+The resource-conditional device boundary is frozen narrowly in
+`ambit.device-accelerator-applicability-snapshot/v0.1`. It combines exact raw
+`scontrol --json show job` bytes for the running job with the live device namespace.
+Slurm TRES/GRES establishes allocation; recognized NVIDIA, DRM render, and AMD KFD
+character-device major/minor identities establish visibility. Neither fact proves
+device use. No allocation and no visible device produces evidence-backed
+`not-applicable`; allocation plus visibility makes the channel required; either
+one without the other fails closed. The atomic capture and independent semantic
+replay are implemented locally and await White Lion CPU and GPU cells.
 
 ## 9. Relationship to the task suite
 

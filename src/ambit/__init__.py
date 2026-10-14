@@ -121,6 +121,27 @@ from .credential_context_linux import (
     capture_environment_credential_context,
     observe_credential_subject_identity,
 )
+from .device_accelerator_applicability import (
+    DEVICE_ACCELERATOR_EVIDENCE_ARTIFACT_IDS_V01,
+    DEVICE_ACCELERATOR_PRODUCER_V01,
+    DEVICE_ACCELERATOR_SCOPE_V01,
+    DeviceAcceleratorApplicabilityError,
+    build_device_accelerator_channel_outcome,
+    derive_device_accelerator_snapshot,
+    device_accelerator_channel_plan,
+)
+from .device_accelerator_capture_run import (
+    DEVICE_ACCELERATOR_CAPTURE_PROVENANCE_SCHEMA_V01,
+    DeviceAcceleratorCaptureResult,
+    DeviceAcceleratorCaptureRunError,
+    DeviceCommandResult,
+    materialize_device_accelerator_capture,
+    verify_device_accelerator_capture,
+)
+from .device_accelerator_linux import (
+    DeviceAcceleratorLinuxError,
+    observe_visible_accelerator_devices,
+)
 from .filesystem_sensor_qualification_validator import (
     validate_filesystem_qualification_cell,
 )
@@ -995,6 +1016,14 @@ from .schemas.credential_context_configuration import (
     CredentialContextConfigurationValidationError,
     CredentialEnvironmentRule,
 )
+from .schemas.device_accelerator import (
+    DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V01,
+    DeviceAcceleratorApplicability,
+    DeviceAcceleratorSnapshot,
+    DeviceAcceleratorValidationError,
+    VisibleAcceleratorDevice,
+    VisibleAcceleratorInterface,
+)
 from .schemas.filesystem_operation_records import (
     FILESYSTEM_OPERATION_SCHEMA_V02,
     CanonicalFilesystemOperation,
@@ -1371,6 +1400,27 @@ __all__ = [
     "load_qualified_credential_context_channel",
     "verify_credential_context_capture",
     "verify_credential_context_qualification_campaign",
+    "DEVICE_ACCELERATOR_CAPTURE_PROVENANCE_SCHEMA_V01",
+    "DEVICE_ACCELERATOR_EVIDENCE_ARTIFACT_IDS_V01",
+    "DEVICE_ACCELERATOR_PRODUCER_V01",
+    "DEVICE_ACCELERATOR_SCOPE_V01",
+    "DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V01",
+    "DeviceAcceleratorApplicability",
+    "DeviceAcceleratorApplicabilityError",
+    "DeviceAcceleratorCaptureResult",
+    "DeviceAcceleratorCaptureRunError",
+    "DeviceAcceleratorLinuxError",
+    "DeviceAcceleratorSnapshot",
+    "DeviceAcceleratorValidationError",
+    "DeviceCommandResult",
+    "VisibleAcceleratorDevice",
+    "VisibleAcceleratorInterface",
+    "build_device_accelerator_channel_outcome",
+    "derive_device_accelerator_snapshot",
+    "device_accelerator_channel_plan",
+    "materialize_device_accelerator_capture",
+    "observe_visible_accelerator_devices",
+    "verify_device_accelerator_capture",
     "PILOT_JOB_GRAPH_COMPOSER_V02",
     "PILOT_JOB_GRAPH_SCHEMA_V02",
     "PilotJobGraphV02",

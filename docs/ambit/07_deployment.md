@@ -438,7 +438,17 @@ the verified preservation archive contains ten source files and has SHA-256
 After preservation, `credential_context_qualification_binding_v01.yml` replays the
 campaign and archive, binds the exact implementation and validator sources, checks
 the package manifest, and independently loads the resulting common-channel plan.
-The binding playbook must pass on one compute host before the package is admitted.
+Binding `credential-context-channel-binding-20261014-001` passed on
+`white-lion-node3`; all five source-bound artifacts and the common channel plan
+independently replayed.
+
+The device/accelerator applicability producer must run inside the ordinary Slurm
+batch allocation being measured. It digest-gates `scontrol`, captures that running
+job's raw JSON, observes accelerator character devices in the same process device
+namespace, and atomically seals the snapshot and common channel outcome. Running it
+directly from an Ansible SSH session is invalid because that session is not the
+Slurm job subject. CPU qualification therefore uses an ordinary user-submitted
+batch job; GPU qualification additionally requires an allocated White Lion 2 GPU.
 
 ## Deployment security checklist
 

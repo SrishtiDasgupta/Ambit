@@ -1704,12 +1704,34 @@ files in
 is `d2824c44fa01f77532c15e00114015d866096f89d6070a0571c0c341229f9004`
 and the preservation manifest SHA-256 is
 `d0ab46ca6a59bbbf7bad658bfca43fd1f49675c1797bba71d6f23b41b96c105a`.
-No sealed campaign byte was rewritten. A local source-bound admission package now
+No sealed campaign byte was rewritten. A source-bound admission package
 replays the live campaign and preservation package, binds the exact classification,
 campaign, archive, implementation, and validator source digests, and rejects
 manifest-consistent semantic tampering before returning the common credential plan.
-White Lion admission execution, process-stream reconciliation, recovery cells, and
-non-environment joins remain open.
+White Lion binding `credential-context-channel-binding-20261014-001` then passed
+independent replay with configuration digest `b91bbc6a…`, implementation digest
+`89a3c480…`, source-evidence digest `ca851d3a…`, and validator digest `30a7aba3…`.
+Process-stream reconciliation, recovery cells, and non-environment joins remain open.
+
+### 2026-10-14: device applicability boundary implemented locally
+
+The resource-conditional seventh channel now has a narrow portable foundation.
+Schema `ambit.device-accelerator-applicability-snapshot/v0.1` binds a running Slurm
+job's exact JSON source and GRES/TRES GPU allocation facts to stable cgroup/boot
+identity and live accelerator character-device major/minor identities. It does not
+infer device use from either allocation or visibility. No allocation and no visible
+device maps to evidence-backed `not-applicable`; allocation plus visibility makes
+the applicability snapshot collected; either mismatch fails closed.
+
+The Linux observer recognizes NVIDIA character devices, DRM render nodes, and AMD
+KFD without treating device paths as identities. The production capture digest-gates
+`scontrol`, uses a fixed job query, publishes a private atomic six-file package, and
+independently re-derives both snapshot and common channel outcome from the raw Slurm
+bytes. Manifest-consistent provenance substitution is rejected. Portable schema,
+codec, capture, replay, and public-API tests pass. This is not yet a platform claim:
+an ordinary CPU batch job must establish White Lion `not-applicable`, and a GPU
+allocation on White Lion 2 must establish allocation/visibility agreement before
+the resource-required boundary is qualified.
 
 ## Design invariants
 

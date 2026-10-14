@@ -17,6 +17,14 @@ from .compatibility_manifest import (
     NodePlatformIdentity,
     NormalizerCompatibility,
 )
+from .device_accelerator import (
+    DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V01,
+    DeviceAcceleratorApplicability,
+    DeviceAcceleratorSnapshot,
+    DeviceAcceleratorValidationError,
+    VisibleAcceleratorDevice,
+    VisibleAcceleratorInterface,
+)
 from .filesystem_sensor_qualification import (
     FILESYSTEM_QUALIFICATION_CAMPAIGN_OUTCOME_SCHEMA_V01,
     FILESYSTEM_QUALIFICATION_CELL_SCHEMA_V01,
@@ -345,6 +353,12 @@ __all__ = [
     "ApptainerInvocationObservationError",
     "ApptainerProcessIdentityStrength",
     "ApptainerWorkerBindingKind",
+    "DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V01",
+    "DeviceAcceleratorApplicability",
+    "DeviceAcceleratorSnapshot",
+    "DeviceAcceleratorValidationError",
+    "VisibleAcceleratorDevice",
+    "VisibleAcceleratorInterface",
     "FILESYSTEM_QUALIFICATION_CAMPAIGN_OUTCOME_SCHEMA_V01",
     "FILESYSTEM_QUALIFICATION_CELL_SCHEMA_V01",
     "FILESYSTEM_QUALIFICATION_RESULT_SCHEMA_V01",
