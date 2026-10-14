@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from src.ambit.network_channel_qualification_linux import (
     NetworkChannelQualificationLinuxConfiguration,
     NetworkChannelQualificationLinuxError,
     _QUERY,
+    _qualification_provenance,
     _recursive_bindings,
     dns_response,
     execute_network_channel_qualification,
@@ -105,6 +107,33 @@ def test_recursive_bindings_admit_directories_but_reject_symlinks(
         match="qualification evidence contains an unsafe entry",
     ):
         _recursive_bindings(tmp_path, set())
+
+
+def test_qualification_provenance_binds_sealed_workload_truth() -> None:
+    workload = b'{"truth":"sealed"}\n'
+    build = b"build provenance\n"
+    sources = b"source manifest\n"
+
+    payload = json.loads(
+        _qualification_provenance(
+            run_id="run-001",
+            cgroup_id=42,
+            cgroup_path="/sys/fs/cgroup/run-001",
+            dns_port=5353,
+            tcp_port=8443,
+            runtime_manifest_sha256="a" * 64,
+            channel_manifest_sha256="b" * 64,
+            workload_payload=workload,
+            build_provenance=build,
+            runtime_source_manifest=sources,
+            runtime_identity_sha256="c" * 64,
+            cgroup_probe_sha256="d" * 64,
+        )
+    )
+
+    assert payload["workload_sha256"] == hashlib.sha256(workload).hexdigest()
+    assert payload["build_provenance_sha256"] == hashlib.sha256(build).hexdigest()
+    assert payload["runtime_source_manifest_sha256"] == hashlib.sha256(sources).hexdigest()
 
 
 def test_executor_retains_a_named_failure_record(tmp_path: Path) -> None:

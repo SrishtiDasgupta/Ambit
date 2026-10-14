@@ -339,25 +339,45 @@ def verify_network_channel_qualification(
         },
         "qualification provenance",
     )
-    if (
-        provenance["schema_version"]
-        != NETWORK_CHANNEL_QUALIFICATION_PROVENANCE_SCHEMA_V01
-        or provenance["run_id"] != run_id
-        or provenance["cgroup_id"] != workload.cgroup_id
-        or provenance["dns_port"] != workload.dns_port
-        or provenance["tcp_port"] != workload.tcp_port
-        or provenance["workload_sha256"] != _sha256(workload_payload)
-        or provenance["build_provenance_sha256"]
-        != _sha256(_read(root / "build-provenance.txt"))
-        or provenance["runtime_source_manifest_sha256"]
-        != _sha256(_read(root / "runtime-source-SHA256SUMS"))
-        or provenance["runtime_manifest_sha256"]
-        != _sha256(_read(root / "native-capture" / "manifest.json"))
-        or provenance["channel_manifest_sha256"]
-        != _sha256(_read(root / "channel-package" / "manifest.json"))
-    ):
+    checks = (
+        (
+            "schema_version",
+            provenance["schema_version"]
+            == NETWORK_CHANNEL_QUALIFICATION_PROVENANCE_SCHEMA_V01,
+        ),
+        ("run_id", provenance["run_id"] == run_id),
+        ("cgroup_id", provenance["cgroup_id"] == workload.cgroup_id),
+        ("dns_port", provenance["dns_port"] == workload.dns_port),
+        ("tcp_port", provenance["tcp_port"] == workload.tcp_port),
+        (
+            "workload_sha256",
+            provenance["workload_sha256"] == _sha256(workload_payload),
+        ),
+        (
+            "build_provenance_sha256",
+            provenance["build_provenance_sha256"]
+            == _sha256(_read(root / "build-provenance.txt")),
+        ),
+        (
+            "runtime_source_manifest_sha256",
+            provenance["runtime_source_manifest_sha256"]
+            == _sha256(_read(root / "runtime-source-SHA256SUMS")),
+        ),
+        (
+            "runtime_manifest_sha256",
+            provenance["runtime_manifest_sha256"]
+            == _sha256(_read(root / "native-capture" / "manifest.json")),
+        ),
+        (
+            "channel_manifest_sha256",
+            provenance["channel_manifest_sha256"]
+            == _sha256(_read(root / "channel-package" / "manifest.json")),
+        ),
+    )
+    mismatches = [name for name, agrees in checks if not agrees]
+    if mismatches:
         raise NetworkChannelQualificationVerificationError(
-            "qualification provenance disagrees"
+            "qualification provenance disagrees: " + ",".join(mismatches)
         )
     return VerifiedNetworkChannelQualification(
         run_id,

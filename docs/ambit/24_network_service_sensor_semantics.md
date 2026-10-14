@@ -1072,7 +1072,15 @@ builder rejected ordinary package directories along with unsafe entries. The
 builder now skips real directories while continuing to reject symlinks and every
 non-regular, non-directory entry; its independent verifier already enforced this
 same distinction. A fresh build and clean-cell run are required before G5 may be
-claimed. The current admitted runtime is also
+claimed. That fresh run produced a clean five-event semantic result and zero-loss
+channel outcome, but the independent verifier correctly rejected its qualification
+provenance: the producer had recorded the executable digest in `workload_sha256`,
+while the frozen v0.1 verifier and fixtures define that field as the digest of the
+sealed workload-truth payload. The producer now uses the established meaning, while
+the executable remains separately bound by build provenance and the trusted
+launcher. Verifier diagnostics now identify every disagreeing provenance field. Run
+`network-channel-production-qualification-20261014-002` remains rejected evidence;
+a new source-bound build and run are required. The current admitted runtime is also
 deliberately fail-closed to exact cgroup scope and one pre-verified DNS subject and
 server port, matching the qualified DNS evidence. Descendant-wide DNS attribution
 and broader resolver topology remain unsupported rather than inferred.

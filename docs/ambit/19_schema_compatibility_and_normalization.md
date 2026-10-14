@@ -374,6 +374,14 @@ rejecting symlinks and special filesystem entries. The failed pre-correction run
 not qualification evidence, and the channel remains unavailable until a fresh
 source-bound build and White Lion campaign pass.
 
+The v0.1 production qualification provenance field `workload_sha256` binds the
+sealed canonical workload-truth payload, not the workload executable. This is the
+meaning already enforced by the independent verifier and its fixtures. The native
+workload executable remains bound independently through build provenance and the
+digest-gated launcher. Correcting the producer to this existing meaning changes no
+schema or compatibility identity; rejected run
+`network-channel-production-qualification-20261014-002` cannot be admitted.
+
 The portable `ambit.network-process-binding/v0.1` layer then joins each canonical
 operation to the v0.3 process projection using boot identity, TGID/TID, confirmed
 task membership, and evidence-bounded lifetimes. It never uses endpoint, namespace,

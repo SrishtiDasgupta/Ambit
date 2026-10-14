@@ -347,6 +347,42 @@ def _recursive_bindings(root: Path, excluded: set[str]) -> list[dict[str, object
     return result
 
 
+def _qualification_provenance(
+    *,
+    run_id: str,
+    cgroup_id: int,
+    cgroup_path: str,
+    dns_port: int,
+    tcp_port: int,
+    runtime_manifest_sha256: str,
+    channel_manifest_sha256: str,
+    workload_payload: bytes,
+    build_provenance: bytes,
+    runtime_source_manifest: bytes,
+    runtime_identity_sha256: str,
+    cgroup_probe_sha256: str,
+) -> bytes:
+    return _canonical(
+        {
+            "schema_version": NETWORK_CHANNEL_QUALIFICATION_PROVENANCE_SCHEMA_V01,
+            "run_id": run_id,
+            "cgroup_id": cgroup_id,
+            "cgroup_path": cgroup_path,
+            "dns_port": dns_port,
+            "tcp_port": tcp_port,
+            "runtime_manifest_sha256": runtime_manifest_sha256,
+            "channel_manifest_sha256": channel_manifest_sha256,
+            "workload_sha256": hashlib.sha256(workload_payload).hexdigest(),
+            "build_provenance_sha256": hashlib.sha256(build_provenance).hexdigest(),
+            "runtime_source_manifest_sha256": hashlib.sha256(
+                runtime_source_manifest
+            ).hexdigest(),
+            "runtime_identity_sha256": runtime_identity_sha256,
+            "cgroup_probe_sha256": cgroup_probe_sha256,
+        }
+    )
+
+
 def execute_network_channel_qualification(
     configuration: NetworkChannelQualificationLinuxConfiguration,
 ) -> NetworkChannelQualificationLinuxResult:
@@ -472,7 +508,8 @@ def execute_network_channel_qualification(
         runtime_result = session.stop()
         session = None
         finalization = materialize_network_channel_capture(native, channel)
-        truth = decode_network_channel_qualification_workload(truth_path.read_bytes())
+        workload_payload = truth_path.read_bytes()
+        truth = decode_network_channel_qualification_workload(workload_payload)
         result = validate_network_channel_qualification(
             read_network_sensor_stream(channel / "network.jsonl"), truth, subject
         )
@@ -481,22 +518,19 @@ def execute_network_channel_qualification(
         runtime_source_manifest = _read_regular(configuration.runtime_source_manifest)
         _publish(partial / "build-provenance.txt", build_provenance)
         _publish(partial / "runtime-source-SHA256SUMS", runtime_source_manifest)
-        provenance = _canonical(
-            {
-                "schema_version": NETWORK_CHANNEL_QUALIFICATION_PROVENANCE_SCHEMA_V01,
-                "run_id": configuration.run_id,
-                "cgroup_id": cgroup_id,
-                "cgroup_path": str(cgroup),
-                "dns_port": dns_port,
-                "tcp_port": tcp_port,
-                "runtime_manifest_sha256": runtime_result.manifest_sha256,
-                "channel_manifest_sha256": finalization.manifest_sha256,
-                "workload_sha256": _digest(configuration.workload),
-                "build_provenance_sha256": hashlib.sha256(build_provenance).hexdigest(),
-                "runtime_source_manifest_sha256": hashlib.sha256(runtime_source_manifest).hexdigest(),
-                "runtime_identity_sha256": _digest(configuration.runtime_identity),
-                "cgroup_probe_sha256": _digest(configuration.cgroup_probe),
-            }
+        provenance = _qualification_provenance(
+            run_id=configuration.run_id,
+            cgroup_id=cgroup_id,
+            cgroup_path=str(cgroup),
+            dns_port=dns_port,
+            tcp_port=tcp_port,
+            runtime_manifest_sha256=runtime_result.manifest_sha256,
+            channel_manifest_sha256=finalization.manifest_sha256,
+            workload_payload=workload_payload,
+            build_provenance=build_provenance,
+            runtime_source_manifest=runtime_source_manifest,
+            runtime_identity_sha256=_digest(configuration.runtime_identity),
+            cgroup_probe_sha256=_digest(configuration.cgroup_probe),
         )
         _publish(partial / "provenance.json", provenance)
         if result.disposition is not NetworkChannelQualificationDisposition.PASS:

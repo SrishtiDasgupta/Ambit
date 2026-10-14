@@ -1382,6 +1382,19 @@ builder has been aligned with the independent verifier. The retained failed run 
 not qualification evidence; a new build identity and fresh evidence root are
 required before the clean and lifecycle campaigns continue.
 
+### 2026-10-14: clean semantics passed; provenance disagreement retained
+
+Corrected build `network-channel-production-wl-20261014-002` ran the complete clean
+cell. Its qualification result reported `pass` with five events, and the common
+channel outcome reported five observed records, zero loss, and `collected`.
+Recursive outer checksums also passed. The independent verifier nevertheless
+rejected the package because qualification provenance disagreed. The producer used
+the workload executable digest for `workload_sha256`; the existing v0.1 verifier and
+fixtures bind that field to the sealed canonical workload-truth payload. The
+producer now follows the established contract, and verifier failures name the exact
+disagreeing fields. Run `002` remains immutable rejected evidence and does not close
+G5. A fresh source-bound build and run are required.
+
 ### 2026-10-14: GitLab portable runner boundary added
 
 The primary remote is GitLab, but portable verification previously existed only as
