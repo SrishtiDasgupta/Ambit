@@ -23,6 +23,14 @@ def test_process_binding_playbook_is_strict_and_replays_adapter() -> None:
     assert "process_channel_bundle_adapter_cli" in text
     assert "ambit_process_boundary_preservation_root" in text
     assert "--preservation" in text
+    assert "--capture-materializer" in text
+    assert "--runtime-coordinator" in text
+    assert "--runtime-linux" in text
+    assert "--outcome-codec" in text
+    assert "process_channel_capture_run.py" in text
+    assert "process_channel_runtime.py" in text
+    assert "process_channel_runtime_linux.py" in text
+    assert "json_sensor_bundle.py" in text
     assert "ambit_process_binding_owner" in text
     assert "ambit_process_binding_gid" in text
     assert "ambit_process_binding_python_sha256" in text

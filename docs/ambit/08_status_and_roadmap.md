@@ -1502,6 +1502,23 @@ It compares the live campaign and analysis identities to the archived copies and
 includes all three preservation trust anchors in the source-bound channel package;
 binding directly from an unpreserved or subsequently changed campaign fails closed.
 
+The process channel now also has a production-native lifecycle and finalizer rather
+than relying on pilot harness provenance. The runtime verifies the target cgroup,
+uses only the qualified 256 KiB/100 ms operating point, gates workload release on
+collector readiness, drains on stop, and retains explicit failure evidence. The
+finalizer binds and validates the native manifest, stream, diagnostics, runtime
+provenance, terminal counters, common channel outcome, and package manifest. Local
+tests cover clean collection, measured loss, readiness failure, invalid exit,
+unsafe source files, tampering, deterministic output, and the shell-free Linux
+command. White Lion joint process/network execution remains required.
+
+The source-bound implementation manifest is now v0.2 and admits that whole runtime
+boundary. In addition to the campaign-proven collector and BPF object, it requires
+the capture materializer, runtime coordinator, shell-free Linux launcher, outcome
+codec, record schema, and JSONL codec. The adapter rejects the earlier four-role
+v0.1 implementation manifest so production execution cannot depend on unhashed
+orchestration or finalization code.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

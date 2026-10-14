@@ -340,8 +340,11 @@ It independently replays the complete 180-run descendant-scope Phase-B campaign,
 requires the
 canonical analysis to select the frozen 256 KiB ring and 100 ms drain interval,
 and checks every run's provenance against the exact collector and BPF object being
-admitted. It separately hashes the record schema, JSONL codec, boundary analyzer,
-boundary validator, and calibration/campaign codecs. The resulting six-file package
+admitted. Implementation-manifest v0.2 additionally hashes the production capture
+materializer, runtime coordinator, shell-free Linux launcher, outcome codec, record
+schema, and JSONL codec. The boundary analyzer, boundary validator, and
+calibration/campaign codecs remain separately bound as validator sources. The
+resulting six-file package
 contains a common `process-lifecycle` channel binding and a read-only adapter that
 reconstructs its `SensorChannelPlan` only after all source hashes agree.
 
@@ -410,6 +413,25 @@ Because those preservation fields extend the earlier local-only source record, t
 strict document is explicitly versioned
 `ambit.process-channel-qualification-source/v0.2`; a v0.1 record cannot be mistaken
 for preservation-bound production admission.
+
+The implementation manifest is likewise explicitly versioned
+`ambit.process-channel-implementation/v0.2`. Its v0.1 predecessor covered only the
+native collector/BPF and record schema/codec; it is retained as historical identity
+but cannot admit the production runtime or finalizer. The production adapter accepts
+only v0.2 with all eight required component roles.
+
+The production runtime is separate from the pilot harness. It starts the admitted
+collector directly with the qualified 256 KiB/100 ms operating point and descendant
+cgroup scope, verifies the live cgroup identity before activation, waits for the
+native readiness token, and retains a sealed failure package if readiness, shutdown,
+drain, or artifact publication fails. A clean or explicitly incomplete terminal
+stream is then finalized into a common `process-lifecycle` channel outcome. The
+finalizer re-hashes the complete native capture, validates the canonical process
+stream, cross-checks runtime provenance against the emitted context, and reports
+loss as the difference between kernel-observed and durably written events. A
+stopped collector with any measured loss therefore produces `failed`, never a false
+`collected` outcome. This runtime/finalizer boundary is portable-tested; it still
+requires a joint White Lion process/network execution before it is platform-qualified.
 
 Implementation files and next steps are listed in
 [status and roadmap](08_status_and_roadmap.md). The way this sensor participates in

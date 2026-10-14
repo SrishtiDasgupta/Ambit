@@ -15,7 +15,7 @@ from .compatibility_manifest_materializer import (
 from .process_channel_qualification_binding import (
     PROCESS_CHANNEL_CONFIGURATION_SCHEMA_V01,
     PROCESS_CHANNEL_DRAIN_INTERVAL_MICROSECONDS_V01,
-    PROCESS_CHANNEL_IMPLEMENTATION_SCHEMA_V01,
+    PROCESS_CHANNEL_IMPLEMENTATION_SCHEMA_V02,
     PROCESS_CHANNEL_PRODUCER_V01,
     PROCESS_CHANNEL_QUALIFICATION_SOURCE_SCHEMA_V02,
     PROCESS_CHANNEL_RING_CAPACITY_BYTES_V01,
@@ -46,7 +46,14 @@ _PACKAGE_FILES = {
     "process-channel-validator.json",
 }
 _IMPLEMENTATION_ROLES = {
-    "bpf-object", "collector", "jsonl-codec", "record-schema"
+    "bpf-object",
+    "capture-materializer",
+    "collector",
+    "jsonl-codec",
+    "outcome-codec",
+    "record-schema",
+    "runtime-coordinator",
+    "runtime-linux",
 }
 _VALIDATOR_ROLES = {
     "boundary-analyzer", "boundary-validator", "calibration-codec", "campaign-codec"
@@ -209,7 +216,7 @@ def load_qualified_process_channel(*, binding_root: Path) -> QualifiedProcessCha
         )
     _component_manifest(
         implementation,
-        schema=PROCESS_CHANNEL_IMPLEMENTATION_SCHEMA_V01,
+        schema=PROCESS_CHANNEL_IMPLEMENTATION_SCHEMA_V02,
         identity=PROCESS_CHANNEL_PRODUCER_V01,
         roles=_IMPLEMENTATION_ROLES,
         field="process implementation manifest",

@@ -28,6 +28,10 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--bpf-object", type=Path, required=True)
     parser.add_argument("--record-schema", type=Path, required=True)
     parser.add_argument("--jsonl-codec", type=Path, required=True)
+    parser.add_argument("--capture-materializer", type=Path, required=True)
+    parser.add_argument("--runtime-coordinator", type=Path, required=True)
+    parser.add_argument("--runtime-linux", type=Path, required=True)
+    parser.add_argument("--outcome-codec", type=Path, required=True)
     parser.add_argument("--boundary-analyzer", type=Path, required=True)
     parser.add_argument("--boundary-validator", type=Path, required=True)
     parser.add_argument("--calibration-codec", type=Path, required=True)
@@ -47,6 +51,10 @@ def main(argv: list[str] | None = None) -> int:
                 bpf_object=arguments.bpf_object,
                 record_schema=arguments.record_schema,
                 jsonl_codec=arguments.jsonl_codec,
+                capture_materializer=arguments.capture_materializer,
+                runtime_coordinator=arguments.runtime_coordinator,
+                runtime_linux=arguments.runtime_linux,
+                outcome_codec=arguments.outcome_codec,
             ),
             validator=ProcessChannelValidatorSources(
                 boundary_analyzer=arguments.boundary_analyzer,

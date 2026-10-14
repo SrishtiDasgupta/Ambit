@@ -904,6 +904,10 @@ to the declared researcher UID/GID so independent off-cluster preservation does 
 depend on root-readable files.
 The admitted qualification-source schema is v0.2; v0.1 packages predate mandatory
 preservation binding and are rejected by the production adapter.
+The admitted implementation schema is also v0.2. It binds the production capture
+materializer, runtime coordinator, shell-free Linux launcher, and common outcome
+codec in addition to the collector, BPF object, record schema, and JSONL codec.
+The adapter rejects the earlier four-role v0.1 implementation manifest.
 
 The next qualification input is generated from code rather than handwritten YAML:
 

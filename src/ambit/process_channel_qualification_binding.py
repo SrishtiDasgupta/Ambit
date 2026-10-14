@@ -36,6 +36,9 @@ PROCESS_CHANNEL_CONFIGURATION_SCHEMA_V01 = (
 PROCESS_CHANNEL_IMPLEMENTATION_SCHEMA_V01 = (
     "ambit.process-channel-implementation/v0.1"
 )
+PROCESS_CHANNEL_IMPLEMENTATION_SCHEMA_V02 = (
+    "ambit.process-channel-implementation/v0.2"
+)
 PROCESS_CHANNEL_VALIDATOR_SCHEMA_V01 = "ambit.process-channel-validator/v0.1"
 PROCESS_CHANNEL_QUALIFICATION_SOURCE_SCHEMA_V01 = (
     "ambit.process-channel-qualification-source/v0.1"
@@ -56,7 +59,14 @@ PROCESS_CHANNEL_RING_CAPACITY_BYTES_V01 = 262_144
 PROCESS_CHANNEL_DRAIN_INTERVAL_MICROSECONDS_V01 = 100_000
 
 _IMPLEMENTATION_ROLES = (
-    "bpf-object", "collector", "jsonl-codec", "record-schema"
+    "bpf-object",
+    "capture-materializer",
+    "collector",
+    "jsonl-codec",
+    "outcome-codec",
+    "record-schema",
+    "runtime-coordinator",
+    "runtime-linux",
 )
 _VALIDATOR_ROLES = (
     "boundary-analyzer", "boundary-validator", "calibration-codec", "campaign-codec"
@@ -73,6 +83,10 @@ class ProcessChannelImplementationSources:
     bpf_object: Path
     record_schema: Path
     jsonl_codec: Path
+    capture_materializer: Path
+    runtime_coordinator: Path
+    runtime_linux: Path
+    outcome_codec: Path
 
 
 @dataclass(frozen=True)
@@ -313,6 +327,10 @@ def materialize_process_channel_qualification_binding(
         "bpf-object": implementation.bpf_object,
         "record-schema": implementation.record_schema,
         "jsonl-codec": implementation.jsonl_codec,
+        "capture-materializer": implementation.capture_materializer,
+        "runtime-coordinator": implementation.runtime_coordinator,
+        "runtime-linux": implementation.runtime_linux,
+        "outcome-codec": implementation.outcome_codec,
     }
     validator_components = {
         "boundary-analyzer": validator.boundary_analyzer,
@@ -324,7 +342,7 @@ def materialize_process_channel_qualification_binding(
     assert tuple(sorted(validator_components)) == _VALIDATOR_ROLES
     configuration_payload = process_channel_configuration_v01()
     implementation_payload = _component_manifest(
-        PROCESS_CHANNEL_IMPLEMENTATION_SCHEMA_V01,
+        PROCESS_CHANNEL_IMPLEMENTATION_SCHEMA_V02,
         PROCESS_CHANNEL_PRODUCER_V01,
         implementation_components,
     )

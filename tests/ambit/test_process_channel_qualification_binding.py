@@ -41,6 +41,8 @@ def _sources(root: Path):
     paths = {}
     for name in (
         "collector", "bpf-object", "record-schema", "jsonl-codec",
+        "capture-materializer", "runtime-coordinator", "runtime-linux",
+        "outcome-codec",
         "boundary-analyzer", "boundary-validator", "calibration-codec",
         "campaign-codec",
     ):
@@ -52,6 +54,10 @@ def _sources(root: Path):
             bpf_object=paths["bpf-object"],
             record_schema=paths["record-schema"],
             jsonl_codec=paths["jsonl-codec"],
+            capture_materializer=paths["capture-materializer"],
+            runtime_coordinator=paths["runtime-coordinator"],
+            runtime_linux=paths["runtime-linux"],
+            outcome_codec=paths["outcome-codec"],
         ),
         ProcessChannelValidatorSources(
             boundary_analyzer=paths["boundary-analyzer"],
@@ -156,6 +162,20 @@ def test_materializes_source_bound_process_channel(tmp_path: Path) -> None:
     assert source["preservation_manifest_sha256"] == _digest(
         preservation / "SHA256SUMS"
     )
+    implementation_manifest = json.loads(result.implementation_path.read_bytes())
+    assert implementation_manifest["schema_version"] == (
+        "ambit.process-channel-implementation/v0.2"
+    )
+    assert {item["role"] for item in implementation_manifest["components"]} == {
+        "bpf-object",
+        "capture-materializer",
+        "collector",
+        "jsonl-codec",
+        "outcome-codec",
+        "record-schema",
+        "runtime-coordinator",
+        "runtime-linux",
+    }
 
     qualified = load_qualified_process_channel(binding_root=tmp_path / "binding")
     assert qualified.plan.channel is SensorChannel.PROCESS_LIFECYCLE
@@ -215,6 +235,39 @@ def test_rejects_live_campaign_that_differs_from_preservation(tmp_path: Path) ->
         )
 
 
+def test_runtime_source_is_part_of_process_implementation_identity(
+    tmp_path: Path,
+) -> None:
+    campaign, analysis, preservation, implementation, validator = _qualified_inputs(
+        tmp_path
+    )
+    first = materialize_process_channel_qualification_binding(
+        campaign_root=campaign,
+        analysis_path=analysis,
+        preservation_root=preservation,
+        implementation=implementation,
+        validator=validator,
+        destination=tmp_path / "binding-first",
+    )
+
+    implementation.runtime_coordinator.write_text(
+        "component:runtime-coordinator-v2\n", encoding="ascii"
+    )
+    second = materialize_process_channel_qualification_binding(
+        campaign_root=campaign,
+        analysis_path=analysis,
+        preservation_root=preservation,
+        implementation=implementation,
+        validator=validator,
+        destination=tmp_path / "binding-second",
+    )
+
+    assert (
+        first.binding.implementation_sha256
+        != second.binding.implementation_sha256
+    )
+
+
 def test_adapter_rejects_package_tampering(tmp_path: Path) -> None:
     campaign, analysis, preservation, implementation, validator = _qualified_inputs(tmp_path)
     root = tmp_path / "binding"
@@ -241,6 +294,10 @@ def test_binding_and_verification_clis(tmp_path: Path, capsys) -> None:
         "--bpf-object", str(implementation.bpf_object),
         "--record-schema", str(implementation.record_schema),
         "--jsonl-codec", str(implementation.jsonl_codec),
+        "--capture-materializer", str(implementation.capture_materializer),
+        "--runtime-coordinator", str(implementation.runtime_coordinator),
+        "--runtime-linux", str(implementation.runtime_linux),
+        "--outcome-codec", str(implementation.outcome_codec),
         "--boundary-analyzer", str(validator.boundary_analyzer),
         "--boundary-validator", str(validator.boundary_validator),
         "--calibration-codec", str(validator.calibration_codec),

@@ -41,6 +41,10 @@
         - "{{ ambit_process_build_root }}/process_lifecycle_v01.bpf.o"
         - "{{ ambit_process_repo_root }}/src/ambit/schemas/process_sensor_records.py"
         - "{{ ambit_process_repo_root }}/src/ambit/storage/jsonl_process_sensor_records.py"
+        - "{{ ambit_process_repo_root }}/src/ambit/process_channel_capture_run.py"
+        - "{{ ambit_process_repo_root }}/src/ambit/process_channel_runtime.py"
+        - "{{ ambit_process_repo_root }}/src/ambit/process_channel_runtime_linux.py"
+        - "{{ ambit_process_repo_root }}/src/ambit/storage/json_sensor_bundle.py"
         - "{{ ambit_process_repo_root }}/src/ambit/process_sensor_boundary_analysis.py"
         - "{{ ambit_process_repo_root }}/src/ambit/process_sensor_boundary_validation.py"
         - "{{ ambit_process_repo_root }}/src/ambit/storage/json_process_sensor_calibration.py"
@@ -99,6 +103,14 @@
           - "{{ ambit_process_repo_root }}/src/ambit/schemas/process_sensor_records.py"
           - --jsonl-codec
           - "{{ ambit_process_repo_root }}/src/ambit/storage/jsonl_process_sensor_records.py"
+          - --capture-materializer
+          - "{{ ambit_process_repo_root }}/src/ambit/process_channel_capture_run.py"
+          - --runtime-coordinator
+          - "{{ ambit_process_repo_root }}/src/ambit/process_channel_runtime.py"
+          - --runtime-linux
+          - "{{ ambit_process_repo_root }}/src/ambit/process_channel_runtime_linux.py"
+          - --outcome-codec
+          - "{{ ambit_process_repo_root }}/src/ambit/storage/json_sensor_bundle.py"
           - --boundary-analyzer
           - "{{ ambit_process_repo_root }}/src/ambit/process_sensor_boundary_analysis.py"
           - --boundary-validator
