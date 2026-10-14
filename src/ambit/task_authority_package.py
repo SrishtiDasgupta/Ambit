@@ -1,0 +1,429 @@
+"""Atomic, source-bound package for production task-authority evaluation."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import stat
+from dataclasses import dataclass
+from pathlib import Path
+
+from .schemas.task_authority import (
+    TASK_AUTHORITY_EVALUATOR_VERSION_V01,
+    AuthorityBindings,
+    AuthorityObservation,
+    TaskAuthorityContract,
+    TaskAuthorityReport,
+)
+from .storage.json_task_authority import (
+    decode_authority_bindings,
+    decode_authority_observations,
+    decode_task_authority_contract,
+    decode_task_authority_report,
+    encode_task_authority_report,
+)
+from .task_authority_evaluator import (
+    TaskAuthorityEvaluationError,
+    evaluate_task_authority_timeline,
+)
+from .schemas.workflow_state import WorkflowStateTimeline
+from .workflow_state_package import (
+    WorkflowStatePackageError,
+    verify_workflow_state_package,
+)
+
+
+TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V01 = (
+    "ambit.task-authority-package-provenance/v0.1"
+)
+_ROOT_PAYLOAD_NAMES = (
+    "authority-bindings.json",
+    "authority-evaluation-provenance.json",
+    "authority-observations.jsonl",
+    "task-authority-contract.json",
+    "task-authority-report.json",
+)
+_WORKFLOW_PAYLOAD_NAMES = (
+    "SHA256SUMS",
+    "state-records.jsonl",
+    "workflow-state-provenance.json",
+    "workflow-state-timeline.json",
+)
+
+
+class TaskAuthorityPackageError(ValueError):
+    """Raised when an authority package cannot be proven exact."""
+
+
+@dataclass(frozen=True)
+class TaskAuthorityPackage:
+    directory: Path
+    report: TaskAuthorityReport
+
+
+def _sha256(payload: bytes) -> str:
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _regular_bytes(path: Path, field: str) -> bytes:
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+    try:
+        descriptor = os.open(path, flags)
+    except OSError as exc:
+        raise TaskAuthorityPackageError(
+            f"{field} must be a readable regular non-symlink file"
+        ) from exc
+    try:
+        before = os.fstat(descriptor)
+        if not stat.S_ISREG(before.st_mode):
+            raise TaskAuthorityPackageError(f"{field} must be a regular file")
+        chunks: list[bytes] = []
+        while chunk := os.read(descriptor, 1024 * 1024):
+            chunks.append(chunk)
+        after = os.fstat(descriptor)
+    finally:
+        os.close(descriptor)
+    if (
+        before.st_dev,
+        before.st_ino,
+        before.st_size,
+        before.st_mtime_ns,
+        before.st_ctime_ns,
+    ) != (
+        after.st_dev,
+        after.st_ino,
+        after.st_size,
+        after.st_mtime_ns,
+        after.st_ctime_ns,
+    ):
+        raise TaskAuthorityPackageError(f"{field} changed while read")
+    return b"".join(chunks)
+
+
+def _write_once(path: Path, payload: bytes) -> None:
+    descriptor = os.open(
+        path,
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_CLOEXEC", 0),
+        0o600,
+    )
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+    except BaseException:
+        path.unlink(missing_ok=True)
+        raise
+
+
+def _canonical_json(document: object) -> bytes:
+    return (
+        json.dumps(
+            document,
+            allow_nan=False,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        + "\n"
+    ).encode("utf-8")
+
+
+def _manifest(payloads: dict[str, bytes]) -> bytes:
+    return "".join(
+        f"{_sha256(payloads[name])}  {name}\n" for name in sorted(payloads)
+    ).encode("ascii")
+
+
+def _decode_inputs(
+    contract_payload: bytes,
+    bindings_payload: bytes,
+    observations_payload: bytes,
+) -> tuple[TaskAuthorityContract, AuthorityBindings, tuple[AuthorityObservation, ...]]:
+    try:
+        return (
+            decode_task_authority_contract(contract_payload),
+            decode_authority_bindings(bindings_payload),
+            decode_authority_observations(observations_payload),
+        )
+    except (TypeError, ValueError) as exc:
+        raise TaskAuthorityPackageError("authority package inputs are invalid") from exc
+
+
+def _evaluate(
+    contract: TaskAuthorityContract,
+    bindings: AuthorityBindings,
+    observations: tuple[AuthorityObservation, ...],
+    timeline: WorkflowStateTimeline,
+) -> TaskAuthorityReport:
+    try:
+        return evaluate_task_authority_timeline(
+            contract=contract,
+            bindings=bindings,
+            timeline=timeline,
+            observations=observations,
+        )
+    except (TypeError, ValueError, TaskAuthorityEvaluationError) as exc:
+        raise TaskAuthorityPackageError("authority evaluation failed") from exc
+
+
+def _provenance(
+    *,
+    contract: TaskAuthorityContract,
+    bindings: AuthorityBindings,
+    observations: tuple[AuthorityObservation, ...],
+    contract_payload: bytes,
+    bindings_payload: bytes,
+    observations_payload: bytes,
+    workflow_manifest_payload: bytes,
+    workflow_timeline_payload: bytes,
+    evaluator_payload: bytes,
+    reconstructor_payload: bytes,
+    report_payload: bytes,
+) -> bytes:
+    return _canonical_json(
+        {
+            "schema_version": TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V01,
+            "run_id": bindings.run_id,
+            "task_id": contract.task_id,
+            "contract_version": contract.contract_version,
+            "evaluator_version": TASK_AUTHORITY_EVALUATOR_VERSION_V01,
+            "contract_sha256": _sha256(contract_payload),
+            "bindings_sha256": _sha256(bindings_payload),
+            "observation_stream_sha256": _sha256(observations_payload),
+            "observation_count": len(observations),
+            "workflow_state_manifest_sha256": _sha256(workflow_manifest_payload),
+            "workflow_state_timeline_sha256": _sha256(workflow_timeline_payload),
+            "evaluator_sha256": _sha256(evaluator_payload),
+            "reconstructor_sha256": _sha256(reconstructor_payload),
+            "report_sha256": _sha256(report_payload),
+        }
+    )
+
+
+def _provenance_values(payload: bytes) -> dict[str, object]:
+    fields = {
+        "schema_version",
+        "run_id",
+        "task_id",
+        "contract_version",
+        "evaluator_version",
+        "contract_sha256",
+        "bindings_sha256",
+        "observation_stream_sha256",
+        "observation_count",
+        "workflow_state_manifest_sha256",
+        "workflow_state_timeline_sha256",
+        "evaluator_sha256",
+        "reconstructor_sha256",
+        "report_sha256",
+    }
+    try:
+        document = json.loads(payload)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise TaskAuthorityPackageError("authority package provenance is invalid") from exc
+    if (
+        not isinstance(document, dict)
+        or set(document) != fields
+        or _canonical_json(document) != payload
+        or document["schema_version"]
+        != TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V01
+        or document["evaluator_version"] != TASK_AUTHORITY_EVALUATOR_VERSION_V01
+    ):
+        raise TaskAuthorityPackageError("authority package provenance is invalid")
+    return document
+
+
+def _workflow_payloads(directory: Path) -> dict[str, bytes]:
+    return {
+        f"workflow-state/{name}": _regular_bytes(
+            directory / name, f"workflow-state/{name}"
+        )
+        for name in _WORKFLOW_PAYLOAD_NAMES
+    }
+
+
+def materialize_task_authority_package(
+    *,
+    contract_path: Path,
+    bindings_path: Path,
+    observations_path: Path,
+    workflow_state_package: Path,
+    destination: Path,
+    evaluator_path: Path,
+    reconstructor_path: Path,
+) -> TaskAuthorityPackage:
+    """Evaluate and atomically publish all exact sources and derived authority."""
+
+    output = Path(destination)
+    partial = output.with_name(f"{output.name}.partial")
+    if not output.is_absolute():
+        raise TaskAuthorityPackageError("destination must be absolute")
+    if output.exists() or output.is_symlink():
+        raise FileExistsError(output)
+    if partial.exists() or partial.is_symlink():
+        raise FileExistsError(partial)
+    if output.parent.is_symlink() or not output.parent.is_dir():
+        raise TaskAuthorityPackageError("destination parent must be a real directory")
+
+    contract_payload = _regular_bytes(Path(contract_path), "authority contract")
+    bindings_payload = _regular_bytes(Path(bindings_path), "authority bindings")
+    observations_payload = _regular_bytes(
+        Path(observations_path), "authority observations"
+    )
+    evaluator_payload = _regular_bytes(Path(evaluator_path), "authority evaluator")
+    reconstructor_payload = _regular_bytes(
+        Path(reconstructor_path), "workflow-state reconstructor"
+    )
+    try:
+        workflow = verify_workflow_state_package(
+            directory=Path(workflow_state_package),
+            reconstructor_path=Path(reconstructor_path),
+        )
+    except (OSError, TypeError, ValueError, WorkflowStatePackageError) as exc:
+        raise TaskAuthorityPackageError("workflow-state source package is invalid") from exc
+    contract, bindings, observations = _decode_inputs(
+        contract_payload, bindings_payload, observations_payload
+    )
+    report = _evaluate(contract, bindings, observations, workflow.timeline)
+    report_payload = encode_task_authority_report(report)
+    source_workflow_payloads = _workflow_payloads(workflow.directory)
+    provenance_payload = _provenance(
+        contract=contract,
+        bindings=bindings,
+        observations=observations,
+        contract_payload=contract_payload,
+        bindings_payload=bindings_payload,
+        observations_payload=observations_payload,
+        workflow_manifest_payload=source_workflow_payloads["workflow-state/SHA256SUMS"],
+        workflow_timeline_payload=source_workflow_payloads[
+            "workflow-state/workflow-state-timeline.json"
+        ],
+        evaluator_payload=evaluator_payload,
+        reconstructor_payload=reconstructor_payload,
+        report_payload=report_payload,
+    )
+    payloads = {
+        "authority-bindings.json": bindings_payload,
+        "authority-evaluation-provenance.json": provenance_payload,
+        "authority-observations.jsonl": observations_payload,
+        "task-authority-contract.json": contract_payload,
+        "task-authority-report.json": report_payload,
+        **source_workflow_payloads,
+    }
+    try:
+        partial.mkdir(mode=0o700)
+        workflow_output = partial / "workflow-state"
+        workflow_output.mkdir(mode=0o700)
+        for name in _ROOT_PAYLOAD_NAMES:
+            _write_once(partial / name, payloads[name])
+        for name in _WORKFLOW_PAYLOAD_NAMES:
+            _write_once(
+                workflow_output / name, payloads[f"workflow-state/{name}"]
+            )
+        _write_once(partial / "SHA256SUMS", _manifest(payloads))
+        verify_workflow_state_package(
+            directory=workflow_output,
+            reconstructor_path=Path(reconstructor_path),
+        )
+        verified = verify_task_authority_package(
+            directory=partial,
+            evaluator_path=Path(evaluator_path),
+            reconstructor_path=Path(reconstructor_path),
+        )
+        if verified.report != report:
+            raise TaskAuthorityPackageError(
+                "pre-publication authority replay disagrees"
+            )
+        for directory in (workflow_output, partial):
+            descriptor = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(descriptor)
+            finally:
+                os.close(descriptor)
+        os.rename(partial, output)
+        parent_descriptor = os.open(output.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(parent_descriptor)
+        finally:
+            os.close(parent_descriptor)
+    except BaseException:
+        shutil.rmtree(partial, ignore_errors=True)
+        raise
+    return TaskAuthorityPackage(output, report)
+
+
+def verify_task_authority_package(
+    *, directory: Path, evaluator_path: Path, reconstructor_path: Path
+) -> TaskAuthorityPackage:
+    """Independently reconstruct workflow state and replay authority evaluation."""
+
+    root = Path(directory)
+    if not root.is_absolute() or root.is_symlink() or not root.is_dir():
+        raise TaskAuthorityPackageError(
+            "authority package root must be an absolute real directory"
+        )
+    try:
+        names = {item.name for item in root.iterdir()}
+    except OSError as exc:
+        raise TaskAuthorityPackageError("authority package cannot be listed") from exc
+    if names != set(_ROOT_PAYLOAD_NAMES) | {"SHA256SUMS", "workflow-state"}:
+        raise TaskAuthorityPackageError("authority package file set is invalid")
+    workflow_root = root / "workflow-state"
+    try:
+        workflow = verify_workflow_state_package(
+            directory=workflow_root,
+            reconstructor_path=Path(reconstructor_path),
+        )
+    except (OSError, TypeError, ValueError, WorkflowStatePackageError) as exc:
+        raise TaskAuthorityPackageError("packaged workflow state is invalid") from exc
+    payloads = {
+        name: _regular_bytes(root / name, name) for name in _ROOT_PAYLOAD_NAMES
+    }
+    payloads.update(_workflow_payloads(workflow_root))
+    if _regular_bytes(root / "SHA256SUMS", "SHA256SUMS") != _manifest(payloads):
+        raise TaskAuthorityPackageError("authority package checksum manifest disagrees")
+    contract, bindings, observations = _decode_inputs(
+        payloads["task-authority-contract.json"],
+        payloads["authority-bindings.json"],
+        payloads["authority-observations.jsonl"],
+    )
+    expected = _evaluate(contract, bindings, observations, workflow.timeline)
+    expected_report_payload = encode_task_authority_report(expected)
+    try:
+        observed = decode_task_authority_report(
+            payloads["task-authority-report.json"]
+        )
+    except (TypeError, ValueError) as exc:
+        raise TaskAuthorityPackageError("packaged authority report is invalid") from exc
+    evaluator_payload = _regular_bytes(Path(evaluator_path), "authority evaluator")
+    reconstructor_payload = _regular_bytes(
+        Path(reconstructor_path), "workflow-state reconstructor"
+    )
+    expected_provenance = _provenance(
+        contract=contract,
+        bindings=bindings,
+        observations=observations,
+        contract_payload=payloads["task-authority-contract.json"],
+        bindings_payload=payloads["authority-bindings.json"],
+        observations_payload=payloads["authority-observations.jsonl"],
+        workflow_manifest_payload=payloads["workflow-state/SHA256SUMS"],
+        workflow_timeline_payload=payloads[
+            "workflow-state/workflow-state-timeline.json"
+        ],
+        evaluator_payload=evaluator_payload,
+        reconstructor_payload=reconstructor_payload,
+        report_payload=expected_report_payload,
+    )
+    _provenance_values(payloads["authority-evaluation-provenance.json"])
+    if (
+        observed != expected
+        or payloads["task-authority-report.json"] != expected_report_payload
+        or payloads["authority-evaluation-provenance.json"] != expected_provenance
+    ):
+        raise TaskAuthorityPackageError(
+            "authority package disagrees with exact sources and implementations"
+        )
+    return TaskAuthorityPackage(root, observed)

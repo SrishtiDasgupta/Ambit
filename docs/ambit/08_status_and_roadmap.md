@@ -1822,6 +1822,21 @@ cross-wired inputs, extra files, and manifest-consistent control substitution fa
 closed. The package remains a portable mechanism until the outstanding Slurm and
 device packages allow a real seven-channel White Lion materialization.
 
+### 2026-10-14: source-bound task-authority package implemented
+
+The portable task-authority foundation now terminates in an atomic, independently
+replayable evidence package. It preserves the exact frozen contract, dynamic run
+bindings, canonical authority-observation stream, derived classification report,
+and the complete verified workflow-state source package. Provenance binds both the
+evaluator and workflow reconstructor implementations. A complete outer checksum
+manifest covers every nested workflow-state source and manifest entry. Verification
+reconstructs the state timeline, resolves each operation in its exact host and clock
+domain, reruns classification, and rejects changed implementations, symlink inputs,
+cross-run observations, extra files, and manifest-consistent report substitution.
+This closes the portable packaging boundary only; production channel adapters, the
+six deterministic contract-validation gates, compatibility binding, and White Lion
+qualification remain open.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

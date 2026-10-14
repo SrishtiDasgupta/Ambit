@@ -361,6 +361,9 @@ TASK_AUTHORITY_SCHEMA_EXPORTS = (
 )
 
 TASK_AUTHORITY_SERVICE_EXPORTS = (
+    "TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V01",
+    "TaskAuthorityPackage",
+    "TaskAuthorityPackageError",
     "TaskAuthorityEvaluationError",
     "decode_authority_bindings",
     "decode_authority_observations",
@@ -372,6 +375,8 @@ TASK_AUTHORITY_SERVICE_EXPORTS = (
     "encode_task_authority_report",
     "evaluate_task_authority",
     "evaluate_task_authority_timeline",
+    "materialize_task_authority_package",
+    "verify_task_authority_package",
 )
 
 PRODUCTION_SENSOR_BUNDLE_ADMISSION_EXPORTS = (

@@ -621,3 +621,14 @@ sequenceDiagram
 No later layer repairs or suppresses malformed raw evidence. Rejection or uncertainty
 is propagated explicitly.
 
+The authority result is published only through
+`ambit.task-authority-package-provenance/v0.1`. The package retains the canonical
+contract, dynamic bindings, authority-observation stream, derived report, and the
+entire verified workflow-state package. Independent replay first reconstructs the
+workflow timeline from its canonical state records, then resolves each observation
+within its exact host and clock domain, and finally reruns the authority evaluator.
+The outer checksum manifest covers the nested workflow source and its own manifest;
+checksum-consistent replacement of a report or timeline therefore cannot substitute
+for semantic replay. The evaluator and workflow reconstructor are separate
+interpretation identities and must both be compatibility-bound.
+

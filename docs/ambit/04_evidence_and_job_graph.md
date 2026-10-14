@@ -664,7 +664,7 @@ flowchart LR
     O[Observed operation]
     G[Bind initiator/resource<br/>into job graph]
     S[Evidence-bound workflow state<br/>portable foundation]
-    C[Matching contract rule<br/>planned]
+    C[Matching frozen contract rule]
     X{Classification}
     R[Required]
     A[Conditionally allowed]
@@ -677,22 +677,25 @@ flowchart LR
     X --> E
     X --> U
 
-    classDef planned stroke-dasharray: 5 5;
-    class C,X,R,A,E,U planned;
 ```
 
 The contract, reconstructed state, and classifications are deliberately downstream of
 raw evidence and graph identity. They must not be embedded into a sensor. The state
-timeline, exact-time resolver, and atomic source-bound replay package are implemented
-as a portable foundation; the contract matcher and classifications remain planned,
-and platform qualification still requires a real production transition stream.
+timeline, exact-time resolver, frozen contract matcher, and their atomic source-bound
+replay packages are implemented as a portable foundation. Production
+channel-to-observation adapters and qualification against a real production
+transition stream remain required.
 
 The authority-evaluation package must preserve the frozen contract, dynamic bindings,
 workflow timeline, authority-observation stream, derived report, and provenance as a
 closed write-once set. Provenance binds the exact evaluator implementation. Replay
 must resolve every observation against the packaged host/clock timeline and recompute
 the report; a caller-supplied state assignment or checksum-consistent report rewrite
-is never accepted.
+is never accepted. `task_authority_package.py` implements that boundary by nesting
+the complete independently replayable workflow-state package beside the canonical
+contract, run bindings, authority observations, derived report, and evaluator
+provenance. Its outer checksum manifest covers every nested source file as well as
+the nested manifest.
 
 ## Deterministic-pilot graph input
 

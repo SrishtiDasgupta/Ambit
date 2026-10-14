@@ -1063,6 +1063,13 @@ from .storage.json_task_authority import (
     encode_task_authority_contract,
     encode_task_authority_report,
 )
+from .task_authority_package import (
+    TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V01,
+    TaskAuthorityPackage,
+    TaskAuthorityPackageError,
+    materialize_task_authority_package,
+    verify_task_authority_package,
+)
 from .schemas.sensor_health_records import (
     LossReportingState,
     SensorHealthRecord,
@@ -2049,6 +2056,7 @@ __all__ = [
     "TASK_AUTHORITY_CONTRACT_SCHEMA_V01",
     "TASK_AUTHORITY_EVALUATOR_VERSION_V01",
     "TASK_AUTHORITY_REPORT_SCHEMA_V01",
+    "TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V01",
     "AuthorityBinding",
     "AuthorityBindings",
     "AuthorityClassification",
@@ -2059,10 +2067,14 @@ __all__ = [
     "AuthoritySelector",
     "TaskAuthorityContract",
     "TaskAuthorityEvaluationError",
+    "TaskAuthorityPackage",
+    "TaskAuthorityPackageError",
     "TaskAuthorityReport",
     "TaskAuthorityValidationError",
     "evaluate_task_authority",
     "evaluate_task_authority_timeline",
+    "materialize_task_authority_package",
+    "verify_task_authority_package",
     "decode_authority_bindings",
     "decode_authority_observations",
     "decode_task_authority_contract",
