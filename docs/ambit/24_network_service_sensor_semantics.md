@@ -1071,8 +1071,8 @@ than publishing success, but exposed a packaging defect: its recursive manifest
 builder rejected ordinary package directories along with unsafe entries. The
 builder now skips real directories while continuing to reject symlinks and every
 non-regular, non-directory entry; its independent verifier already enforced this
-same distinction. A fresh build and clean-cell run are required before G5 may be
-claimed. That fresh run produced a clean five-event semantic result and zero-loss
+same distinction. At that checkpoint, a fresh build and clean-cell run were required
+before G5 could be claimed. The next run produced a clean five-event semantic result and zero-loss
 channel outcome, but the independent verifier correctly rejected its qualification
 provenance: the producer had recorded the executable digest in `workload_sha256`,
 while the frozen v0.1 verifier and fixtures define that field as the digest of the
@@ -1080,17 +1080,23 @@ sealed workload-truth payload. The producer now uses the established meaning, wh
 the executable remains separately bound by build provenance and the trusted
 launcher. Verifier diagnostics now identify every disagreeing provenance field. Run
 `network-channel-production-qualification-20261014-002` remains rejected evidence;
-a new source-bound build and run are required. The current admitted runtime is also
+build/run `003` later supplied the required fresh boundary. The current admitted runtime is also
 deliberately fail-closed to exact cgroup scope and one pre-verified DNS subject and
 server port, matching the qualified DNS evidence. Descendant-wide DNS attribution
 and broader resolver topology remain unsupported rather than inferred.
 
-Therefore G1–G4 are closed for finalization, lifecycle coordination, and the
-combined clean-cell build boundary, but
-the combined channel is not platform-qualified. The immediate next gate is strict
-White Lion rebuild followed by the combined clean cell and then
-failed-component, readiness-failure, timeout, and interruption cells. No pilot
-harness is part of this interface.
+Build `network-channel-production-wl-20261014-003` and clean run
+`network-channel-production-qualification-20261014-003` supersede the rejected
+attempts without rewriting them. Independent replay accepted exactly five events,
+zero loss, and manifest identity
+`62e04ae8732adf81d07fb68866c23363f35f1d254b1b88c786c1ec1ae7386b98`.
+Lifecycle campaign `network-channel-lifecycle-qualification-20261014-001` accepted
+all four declared failure cells with campaign manifest identity
+`c12ebfa2dcc2b4953c41876d57bf694d922cd62f1e4c0060e96ee1846521747c`.
+Both campaigns were separately archived and passed remote plus transferred-local
+verification. Therefore G1–G7 are closed for this exact White Lion configuration.
+No pilot harness is part of this interface, and no descendant-wide DNS or general
+resolver-topology claim follows.
 
 The production lifecycle failure campaign is now also implemented locally. Four
 strict static fixtures drive the real coordinator through exit-before-readiness,
@@ -1131,9 +1137,37 @@ flowchart LR
 ```
 
 These executables exist only to qualify failure handling and are never admitted as
-production producers. Portable tests establish their strict compilation and signal
-behavior, but G4–G7 remain open until the combined build, clean cell, and all four
-failure cells pass and are preserved on White Lion.
+production producers. Their four-cell campaign and preservation package passed on
+White Lion as recorded above. The production binding consequently hashes the real
+producer set separately from the lifecycle fixtures and validators.
+
+## Source-bound production admission
+
+The `ambit.network-channel-qualification-source/v0.1` record requires four mutually
+consistent inputs: independently replayed clean evidence, the independently replayed
+four-cell lifecycle campaign, the clean preservation package, and the lifecycle
+preservation package. It also binds the clean build provenance and runtime-source
+manifest. Six native artifacts must match their exact build-provenance fields, and
+every Python finalizer, decoder, codec, coordinator, semantic validator, campaign
+verifier, and preservation verifier must match its exact sealed source-manifest
+entry.
+
+```mermaid
+flowchart LR
+    C[Clean five-event package] --> B[Network qualification binding]
+    L[Four lifecycle-failure cells] --> B
+    CP[Verified clean archive] --> B
+    LP[Verified lifecycle archive] --> B
+    I[Native build + runtime sources] --> B
+    V[Independent validators] --> B
+    B --> A[Reverified network-service channel plan]
+```
+
+Publication is manifest-last, write-once, and atomic. The bundle adapter requires
+the exact six-file package, canonical configuration, complete role sets, matching
+content hashes, v0.2 raw schema, qualified status, and no failure codes. This closes
+the portable G8 admission implementation; White Lion materialization and a complete
+production bundle run remain the next platform gates.
 
 The trusted launcher also invokes a separate read-only verifier after recursive
 sealing. It requires complete digest-and-size coverage, optionally checks the outer

@@ -1418,6 +1418,27 @@ developer machine's transitive installation made the clean runner fail with
 `No module named yaml`. This is portable CI only and creates no White Lion platform
 claim.
 
+### 2026-10-14: production network channel passed G4–G7 and gained a G8 admission gate
+
+White Lion build `network-channel-production-wl-20261014-003` produced the corrected
+source-bound artifact set. Clean run
+`network-channel-production-qualification-20261014-003` passed independent replay
+with five events, zero loss, and package-manifest SHA-256
+`62e04ae8732adf81d07fb68866c23363f35f1d254b1b88c786c1ec1ae7386b98`.
+Lifecycle campaign `network-channel-lifecycle-qualification-20261014-001` passed all
+four declared failure cells with manifest SHA-256
+`c12ebfa2dcc2b4953c41876d57bf694d922cd62f1e4c0060e96ee1846521747c`.
+Clean and lifecycle preservation archives passed both remote and transferred-local
+verification with archive identities `c7111373…` and `d552f6b8…` and preservation
+manifest identities `680c3854…` and `e5f30271…`.
+
+The network source-binding materializer and bundle adapter now require all four
+evidence boundaries, six build-provenance-bound native artifacts, the sealed
+runtime-source set, and the independent validator set before emitting a qualified
+`network-service` plan. This closes G1–G7 only for exact-cgroup scope and one exact
+DNS subject/server port. The G8 implementation is portable; White Lion binding
+materialization and production bundle execution remain next.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

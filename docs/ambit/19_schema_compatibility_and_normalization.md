@@ -348,8 +348,9 @@ raw-to-result verifier passed with recursive evidence digest
 `2fbf93a24046edcfecc1d211354397a2379c6e0ad6dd1c3b00e2a112e138ed95`, and remote
 plus transferred-local preservation passed with digest
 `e5d3ac2f4001a11c2412456b5405fbfbe814d8087919ea54c57d5904913c4b02`.
-Those events remain excluded from a production channel until normalization and
-integration are qualified; no broader DNS visibility is implied.
+Those calibration events alone did not admit a production channel. They are now
+admitted only through the later combined clean/lifecycle binding described below;
+no broader DNS visibility is implied.
 
 The portable `network-service-normalizer` v0.1 now implements the target operation
 v0.2 mapping for socket and name-resolution events. Its source-bound materializer
@@ -362,17 +363,16 @@ requires exactly the admitted lifecycle/transfer, connect/shutdown, and DNS nati
 roles; verifies a canonical digest-and-size manifest; deterministically merges their
 strictly decoded events; aggregates terminal accounting; and emits one canonical
 network stream plus one `SensorChannelOutcome` for `network-service`. Component
-failure remains a failed outcome with retained evidence. This is a portable G1–G3
-boundary, not a compatibility admission: the combined runtime and White Lion
-qualification are still unavailable, so no production compatibility manifest may
-name this channel yet.
+failure remains a failed outcome with retained evidence. This began as a portable
+G1–G3 boundary; the later White Lion run and source-binding gate below supply the
+narrow platform qualification and compatibility-admission prerequisites.
 
 The 2026-10-14 correction to clean-cell recursive manifest construction changes no
 network record schema, normalization mapping, or compatibility identity. It aligns
 the producer with the verifier by admitting real package directories while still
 rejecting symlinks and special filesystem entries. The failed pre-correction run is
-not qualification evidence, and the channel remains unavailable until a fresh
-source-bound build and White Lion campaign pass.
+not qualification evidence. The later build `003` and accepted campaigns satisfy
+that required fresh-evidence boundary.
 
 The v0.1 production qualification provenance field `workload_sha256` binds the
 sealed canonical workload-truth payload, not the workload executable. This is the
@@ -381,6 +381,28 @@ workload executable remains bound independently through build provenance and the
 digest-gated launcher. Correcting the producer to this existing meaning changes no
 schema or compatibility identity; rejected run
 `network-channel-production-qualification-20261014-002` cannot be admitted.
+
+The corrected compatibility epoch is build
+`network-channel-production-wl-20261014-003`, clean run
+`network-channel-production-qualification-20261014-003`, and lifecycle campaign
+`network-channel-lifecycle-qualification-20261014-001`. Independent replay accepted
+the clean five-event, zero-loss stream and all four declared lifecycle-failure cells.
+The preserved clean and lifecycle archives have SHA-256 identities
+`c7111373f01139a1bcd606cd669f185dc60fb90581a043de66eae375a077866f` and
+`d552f6b8818086a0723b10c3bbfa865603d5731b16e140d94d1c660ee39cb634`;
+their preservation manifests are
+`680c38546dc74ad7ba2cea2dc9b8f71166fe556717ca7909863422bcd420e62e` and
+`e5f30271caf99724dd41164281268c8213e92f37f638affdaa99f098c6557762`.
+
+`ambit.network-channel-qualification-source/v0.1` now binds those four evidence
+identities together with the clean package manifest, lifecycle campaign manifest,
+build provenance, runtime-source manifest, and independent qualification result.
+The generic `ambit.channel-qualification-binding/v0.1` names raw schema
+`ambit.network-sensor-jsonl/v0.2`, producer `ambit-network-channel/0.1`, exact-cgroup
+plus exact-DNS-subject scope, and hashes of the complete implementation and validator
+manifests. The network bundle adapter re-verifies the six-file package before
+emitting a `network-service` `SensorChannelPlan`. This is a source-bound G8 admission
+mechanism, not evidence that a production seven-channel bundle has yet run.
 
 The portable `ambit.network-process-binding/v0.1` layer then joins each canonical
 operation to the v0.3 process projection using boot identity, TGID/TID, confirmed
