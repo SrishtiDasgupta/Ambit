@@ -395,6 +395,24 @@ TASK_AUTHORITY_SERVICE_EXPORTS = (
     "verify_authority_observation_projection",
 )
 
+EXPERIMENT_READINESS_EXPORTS = (
+    "EXPERIMENT_READINESS_DECISION_SCHEMA_V01",
+    "EXPERIMENT_READINESS_INPUT_SCHEMA_V01",
+    "ExperimentReadinessArtifact",
+    "ExperimentReadinessAssessment",
+    "ExperimentReadinessDecision",
+    "ExperimentReadinessDisposition",
+    "ExperimentReadinessGate",
+    "ExperimentReadinessGateDisposition",
+    "ExperimentReadinessInput",
+    "ExperimentReadinessValidationError",
+    "decode_experiment_readiness_decision",
+    "decode_experiment_readiness_input",
+    "encode_experiment_readiness_decision",
+    "encode_experiment_readiness_input",
+    "evaluate_experiment_readiness",
+)
+
 PRODUCTION_SENSOR_BUNDLE_ADMISSION_EXPORTS = (
     "AdmittedProductionChannel",
     "AdmittedProductionSensorBundle",
@@ -654,6 +672,15 @@ def test_task_authority_services_are_part_of_ambit_public_api() -> None:
     for name in TASK_AUTHORITY_SERVICE_EXPORTS:
         assert name in ambit.__all__
         assert getattr(ambit, name) is not None
+
+
+def test_experiment_readiness_is_part_of_the_public_api() -> None:
+    for name in EXPERIMENT_READINESS_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+    for name in EXPERIMENT_READINESS_EXPORTS[:10]:
+        assert name in schemas.__all__
+        assert getattr(schemas, name) is not None
 
 
 def test_production_sensor_bundle_admission_is_part_of_ambit_public_api() -> None:

@@ -1094,6 +1094,25 @@ from .authority_observation_projection_package import (
     materialize_authority_observation_projection,
     verify_authority_observation_projection,
 )
+from .schemas.experiment_readiness import (
+    EXPERIMENT_READINESS_DECISION_SCHEMA_V01,
+    EXPERIMENT_READINESS_INPUT_SCHEMA_V01,
+    ExperimentReadinessArtifact,
+    ExperimentReadinessAssessment,
+    ExperimentReadinessDecision,
+    ExperimentReadinessDisposition,
+    ExperimentReadinessGate,
+    ExperimentReadinessGateDisposition,
+    ExperimentReadinessInput,
+    ExperimentReadinessValidationError,
+)
+from .experiment_readiness import evaluate_experiment_readiness
+from .storage.json_experiment_readiness import (
+    decode_experiment_readiness_decision,
+    decode_experiment_readiness_input,
+    encode_experiment_readiness_decision,
+    encode_experiment_readiness_input,
+)
 from .schemas.sensor_health_records import (
     LossReportingState,
     SensorHealthRecord,
@@ -2113,6 +2132,21 @@ __all__ = [
     "project_network_authority_observations",
     "verify_task_authority_package",
     "verify_authority_observation_projection",
+    "EXPERIMENT_READINESS_DECISION_SCHEMA_V01",
+    "EXPERIMENT_READINESS_INPUT_SCHEMA_V01",
+    "ExperimentReadinessArtifact",
+    "ExperimentReadinessAssessment",
+    "ExperimentReadinessDecision",
+    "ExperimentReadinessDisposition",
+    "ExperimentReadinessGate",
+    "ExperimentReadinessGateDisposition",
+    "ExperimentReadinessInput",
+    "ExperimentReadinessValidationError",
+    "decode_experiment_readiness_decision",
+    "decode_experiment_readiness_input",
+    "encode_experiment_readiness_decision",
+    "encode_experiment_readiness_input",
+    "evaluate_experiment_readiness",
     "decode_authority_bindings",
     "decode_authority_operation_binding_set",
     "decode_authority_observations",

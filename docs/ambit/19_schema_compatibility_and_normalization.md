@@ -230,6 +230,14 @@ device / accelerator-allocation
 The operation schema records observed facts. `allowed`, `excess`, and workflow state
 belong to a later contract-evaluation artifact, not to normalization.
 
+Experiment admission is likewise a derived, versioned decision. The
+`ambit.experiment-readiness-input/v0.1` ledger names one compatibility epoch,
+digest-identifies every cited artifact, and accounts for G1 through G10 exactly
+once. `ambit.experiment-readiness-decision/v0.1` can say `experiment-ready` only
+when every gate is evidence-backed and passing. The portable codec and evaluator do
+not turn a caller-supplied digest into proof of a file; the production package must
+independently read and hash each cited source before the ledger is admissible.
+
 ### Workflow-state compatibility boundary
 
 `ambit.state-change/v0.1` remains readable with its original narrow workflow values.
