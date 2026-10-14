@@ -645,6 +645,14 @@ from .slurm_channel_capture_run import (
     build_slurm_channel_outcome,
     verify_slurm_reconciliation,
 )
+from .slurm_channel_qualification_linux import (
+    SlurmQualificationCommandResult,
+    SlurmQualificationLinuxError,
+    SlurmQualificationResult,
+    SlurmQualificationSystem,
+    execute_slurm_channel_qualification,
+    verify_slurm_channel_qualification_package,
+)
 from .slurm_channel_qualification_binding import (
     SLURM_CHANNEL_CONFIGURATION_SCHEMA_V01,
     SLURM_CHANNEL_IMPLEMENTATION_SCHEMA_V01,
@@ -2227,6 +2235,12 @@ __all__ = [
     "adapt_slurm_reconciliation",
     "build_slurm_channel_outcome",
     "verify_slurm_reconciliation",
+    "SlurmQualificationCommandResult",
+    "SlurmQualificationLinuxError",
+    "SlurmQualificationResult",
+    "SlurmQualificationSystem",
+    "execute_slurm_channel_qualification",
+    "verify_slurm_channel_qualification_package",
     "SLURM_CHANNEL_CONFIGURATION_SCHEMA_V01",
     "SLURM_CHANNEL_IMPLEMENTATION_SCHEMA_V01",
     "SLURM_CHANNEL_PRODUCER_V01",

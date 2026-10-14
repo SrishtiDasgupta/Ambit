@@ -203,6 +203,18 @@ packages before returning a common Slurm channel plan. Portable implementation a
 tests are complete; White Lion admission and joint-runtime qualification remain
 required.
 
+Fresh production qualification is coordinated from the login host by
+`src.ambit.slurm_channel_qualification_linux_cli` as the ordinary Slurm user. It is
+deliberately outside the compute-node Ansible inventory: the login-side Slurm client
+submits one controlled job and can observe both live controller state and final
+accounting. The job creates one explicit step and waits at a private file barrier.
+Live job and step snapshots are sealed before release; final accounting and final
+job attempts are sealed after a clean terminal job row. The launcher retains failed
+attempts under `.partial`, best-effort cancels only its own pre-terminal job, and
+independently verifies the checksum package after atomic publication. The controlled
+job's `COMPLETED/0:0` result remains separate from the reconciliation's `consistent`
+trace disposition.
+
 ## Required lifecycle guarantees
 
 Any chosen Slurm mechanism must guarantee:

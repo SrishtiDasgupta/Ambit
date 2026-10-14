@@ -1884,6 +1884,21 @@ clock evidence are rejected. Qualified Slurm, Apptainer, and process evidence st
 must be normalized into these canonical operation records. Platform integration and
 the six contract gates remain open.
 
+### 2026-10-14: fresh production Slurm qualification launcher implemented
+
+The missing live-capture bridge is now implemented as an ordinary-user login-side
+command rather than a compute-node Ansible action or another pilot harness. It
+submits one controlled single-node job with one explicit `srun` step, holds that step
+at a private barrier while the existing immutable collector captures live job and
+step state, then releases it and captures final accounting and final controller
+state. The existing source-verifying reconciler consumes the four fixed-role pairs.
+Successful output is atomically renamed only after a clean controlled workload,
+consistent reconciliation, complete checksum manifest, and independent package
+replay. Pre-terminal failures retain private partial evidence and best-effort cancel
+only the submitted job. This is portable implementation evidence; a new White Lion
+execution, preservation, and source-bound admission are still required before the
+fresh production Slurm claim passes.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

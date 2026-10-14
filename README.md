@@ -230,6 +230,10 @@ Implemented and tested:
   complete raw-to-normalized path for one snapshot. White Lion validation normalized
   live job, live step, immediate final job, and final accounting records and retained
   an aged-out final-job query as an explicit rejection; and
+- an ordinary-user login-side Slurm qualification launcher that coordinates one
+  controlled explicit step, captures all four fixed lifecycle views, invokes the
+  source-verifying reconciler, and atomically seals and replays the complete package;
+  and
 - a pure, source-aware Slurm reconciler that requires live job, live explicit step,
   final accounting, and proof of a final-job capture attempt. It distinguishes
   consistent, incomplete, and conflicting evidence, keeps accounting authoritative

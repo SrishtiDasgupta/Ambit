@@ -473,6 +473,36 @@ does not modify the reconciliation. The source directory must contain exactly
 consistent, cover the ordered live-job, live-step, final-accounting, and final-job
 attempts, and map to four observed records with zero loss.
 
+Create a fresh source on `white-lion-login` as the ordinary Slurm user, not through
+the compute-node Ansible inventory and never as root. The production launcher
+submits one controlled batch job containing one explicit `srun` step, holds that
+step at a private file barrier, captures the live job and step, releases the step,
+captures final accounting and final controller state, and independently reconciles
+the four immutable raw/normalized pairs. A failed attempt remains under the
+`.partial` name and the launcher cancels only the job it submitted if the barrier or
+live capture fails.
+
+```bash
+cd /nfshome/user_srishti/Ambit/Ambit
+/usr/bin/python3.10 -m src.ambit.slurm_channel_qualification_linux_cli \
+  slurm-channel-production-qualification-20261014-001 \
+  /nfshome/user_srishti/ambit-private-evidence/slurm-channel-production-qualification-20261014-001 \
+  --cluster-name white-lion \
+  --partition batch \
+  --target-node white-lion-node3
+```
+
+Success prints the job ID, explicit step component, clean controlled-workload exit,
+and package-manifest digest. The binding input is then:
+
+```text
+/nfshome/user_srishti/ambit-private-evidence/slurm-channel-production-qualification-20261014-001/reconciliations/reconciliation
+```
+
+The package verifier treats the controlled workload result and reconciliation
+quality as separate fields and re-hashes every source artifact after atomic
+publication. Do not reuse a destination from a failed or successful attempt.
+
 Fresh sources are reconciled with the production CLI after all four raw/normalized
 pairs have been sealed:
 
