@@ -27,6 +27,9 @@ CPU_BATCH_TEMPLATE = (
     / "ansible"
     / "device_accelerator_cpu_capture_v01.sbatch.in"
 )
+DEVICE_QUALIFICATION_GUIDE = (
+    ROOT / "docs" / "ambit" / "25_device_accelerator_qualification.md"
+)
 
 
 def test_cpu_capture_template_has_a_closed_white_lion_submission_boundary() -> None:
@@ -43,6 +46,14 @@ def test_cpu_capture_template_has_a_closed_white_lion_submission_boundary() -> N
     assert '--job-id "$SLURM_JOB_ID"' in payload
     assert "--cluster-name white-lion" in payload
     assert "--node-name white-lion-node3" in payload
+
+
+def test_cpu_capture_operator_command_uses_nil_environment_export() -> None:
+    payload = DEVICE_QUALIFICATION_GUIDE.read_text(encoding="utf-8")
+
+    assert "sbatch --parsable --export=NIL" in payload
+    assert "sbatch --parsable --export=NONE" not in payload
+    assert "user_env_retrieval_failed_requeued_held" in payload
 
 
 def test_device_qualification_replays_and_seals_one_batch_capture() -> None:

@@ -490,10 +490,14 @@ disagreement. Creation performs semantic replay internally; the playbook then st
 a second `--verify-existing` process that reloads all seven channel packages and
 reconstructs both sealed controls without modifying them. Acceptance requires seven
 channels plus matching run, epoch, and manifest identities from both processes.
-This launcher cannot be run until fresh Slurm run
-`slurm-channel-production-qualification-20261014-003` has been preserved and
-source-bound and the corrected CPU-only device binding exists; it is not a
-substitute for those platform qualifications.
+The first accepted White Lion package is
+`production-compatibility-package-20261014-001`, for run
+`production-compatibility-20261014-001`. It contains seven channels, compatibility
+epoch `compatibility-sha256:6e0b661d5e8a8d78c51ebe6ee9b0890cb539f9b0b17fafd206d9fa5e4059d819`,
+manifest SHA-256 `3f1cae3e964021d21130d9f79ba45eb0ec7dc4a67ec0d1f81e8f43e04d68e638`,
+and plan SHA-256 `3c18b6e3f6050d354c2b2d4ea3235fbd4407d9b266533e82a732efb21b39e43d`.
+It binds platform-qualified inputs but is not a substitute for executing and
+qualifying the joint runtime.
 
 Fresh Slurm channel qualification uses `sbatch --export=NIL`. `NONE` is forbidden
 for this White Lion path because Slurm treats it as an implicit user-environment

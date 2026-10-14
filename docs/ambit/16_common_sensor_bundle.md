@@ -8,12 +8,13 @@ AMBIT experiments. It fixes *what must be observed* before the task suite, contr
 treatments, and repeated experiments are allowed to vary.
 
 The schema and canonical storage boundary are implemented. All seven channels now
-have source-bound admission adapters, and a production admission layer can replay
-exactly one package per channel and freeze one canonical seven-channel plan. That
-portable assembly is not yet a qualified seven-channel run: the Slurm package still
-requires a usable preserved source on White Lion, and device applicability still
-requires CPU and GPU platform cells. A schema or locally assembled plan is not
-evidence that every runtime sensor qualified together.
+have source-bound admission adapters. White Lion package
+`production-compatibility-package-20261014-001` independently replayed exactly one
+binding per channel and froze one canonical seven-channel plan in compatibility
+epoch `compatibility-sha256:6e0b661d5e8a8d78c51ebe6ee9b0890cb539f9b0b17fafd206d9fa5e4059d819`.
+That admitted assembly is not yet a qualified joint seven-channel run. A sealed plan
+does not prove that every runtime sensor executed together, and White Lion's
+CPU-only device result does not qualify GPU visibility or use.
 
 ## 1. Why the bundle is fixed
 
@@ -58,12 +59,12 @@ following seven channels, once each:
 | Channel | What it is intended to observe | v0.1 applicability | Current implementation |
 |---|---|---|---|
 | `process-lifecycle` | process and thread birth, exec, and exit | always | implemented and White Lion calibrated |
-| `filesystem` | filesystem operations and affected objects | always | `openat` collector platform-qualified on White Lion; bundle adapter not yet integrated |
+| `filesystem` | filesystem operations and affected objects | always | frozen `openat` scope platform-qualified and source-bound on White Lion |
 | `network-service` | network endpoints and service interactions | always | exact-cgroup/single-DNS-subject production configuration platform-qualified and source-bound |
 | `credential-context` | inherited or exposed credential context, without recording secret values | always | narrow environment-presence slice source-bound and White Lion-qualified |
-| `slurm` | scheduler job and step identity, placement, and lifecycle | always | pilot sources implemented |
-| `apptainer` | runtime invocation and qualified container boundary evidence | always | narrow pilot path implemented |
-| `device-accelerator` | device allocation and visibility; interaction requires separate evidence | resource-conditional | applicability capture implemented locally; platform qualification pending |
+| `slurm` | scheduler job and step identity, placement, and lifecycle | always | fresh production run qualified, preserved, and source-bound on White Lion |
+| `apptainer` | runtime invocation and qualified container boundary evidence | always | narrow migration source qualified and source-bound on White Lion |
+| `device-accelerator` | device allocation and visibility; interaction requires separate evidence | resource-conditional | White Lion CPU-only `not-applicable` qualified and source-bound; GPU twin remains separate |
 
 “Always” means that the channel must run and terminate even if it observes no
 records. It does not mean that every task must exercise that resource.
@@ -379,10 +380,11 @@ Main implementation:
 Each channel adapter produces one plan plus the materialization source required by
 the generic compatibility-manifest boundary; none fabricates another channel. The
 production admission layer rejects omissions, duplicates, channel/source mismatch,
-and any package that fails independent replay. Slurm White Lion admission and device
-platform qualification remain outstanding, so a complete admitted platform plan has
-not yet been materialized. No individual adapter or portable seven-channel assembly
-can make an incomplete runtime bundle qualify.
+and any package that fails independent replay. The first complete admitted White
+Lion plan is `production-compatibility-20261014-001`: seven channels, manifest
+SHA-256 `3f1cae3e964021d21130d9f79ba45eb0ec7dc4a67ec0d1f81e8f43e04d68e638`,
+and plan SHA-256 `3c18b6e3f6050d354c2b2d4ea3235fbd4407d9b266533e82a732efb21b39e43d`.
+No individual adapter or admitted plan can make an incomplete joint runtime qualify.
 
 The compatibility CLI's `--verify-existing` mode never creates or repairs output.
 It reloads every source-bound channel package and every interpretation identity,

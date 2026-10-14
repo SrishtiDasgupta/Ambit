@@ -109,11 +109,11 @@ The adapter now performs portable semantic re-verification of both the complete
 journal chain and workload-completion package before publication. A separate
 fail-closed materializer can create the seven-channel compatibility manifest only
 from the canonical bundle plan, real implementation files, and qualification
-  bindings backed by retained evidence. It cannot yet issue a production manifest:
-network-service and credential-context are unimplemented. The filesystem matrix has
-since passed in Phase 3, so its next increment is bundle integration rather than
-qualification. Clean, tampered, interrupted, and repeat acceptance runs on White
-Lion then remain. The normative
+bindings backed by retained evidence. At this checkpoint it could not issue a
+production manifest because network-service and credential-context were not yet
+implemented. Those channels and the filesystem matrix have since passed their
+declared production boundaries. Clean, tampered, interrupted, and repeat acceptance
+runs on the joint lifecycle remain. The normative
 layout, trust boundary, state machine, and operator command are in
 [pilot-to-generic package adapter](22_pilot_generic_package_adapter.md).
 Portable suite totals are recorded by CI rather than frozen in this document.
@@ -1847,9 +1847,9 @@ credential-context, Slurm, Apptainer, and device-accelerator packages, requires 
 fixed channel exactly once, rejects plan-to-materialization-source disagreement, and
 freezes one canonical UTC-stamped `ambit-common-hpc-sensor-bundle/0.1` plan together
 with the seven exact materialization sources and qualification-run identities. This
-does not yet establish a platform-qualified seven-channel run: the missing usable
-Slurm binding and the pending device CPU/GPU cells intentionally prevent White Lion
-materialization and runtime qualification.
+did not yet establish a platform-qualified seven-channel run: at that checkpoint the
+missing usable Slurm binding and pending device cells intentionally prevented White
+Lion materialization and runtime qualification.
 
 The next generic layer is also implemented locally. A manifest-last production
 compatibility package freezes the admitted plan beside its exact compatibility
@@ -1857,8 +1857,8 @@ manifest, binds platform, normalizer, graph-builder, and optional contract-evalu
 implementations, seals both controls under a complete checksum manifest, and
 independently reconstructs every claim before acceptance. Changed qualified binaries,
 cross-wired inputs, extra files, and manifest-consistent control substitution fail
-closed. The package remains a portable mechanism until the outstanding Slurm and
-device packages allow a real seven-channel White Lion materialization.
+closed. The package remained a portable mechanism until the subsequent Slurm and
+device admissions allowed the first seven-channel White Lion materialization.
 
 ### 2026-10-14: source-bound task-authority package implemented
 
@@ -2012,6 +2012,25 @@ the builder performs two byte-for-byte builds, emits a read-only executable plus
 normalizer copy, source manifest, and provenance, and refuses destination reuse.
 Interrupted-attempt recovery, cross-source binding, and White Lion build/execution
 qualification remain open.
+
+### 2026-10-14: first seven-channel production compatibility epoch materialized
+
+All seven White Lion channel bindings now pass source-bound admission: process,
+filesystem, network, credential context, Slurm, Apptainer, and the CPU-only
+device-applicability result. The digest-gated launcher materialized and independently
+replayed `production-compatibility-package-20261014-001` for run
+`production-compatibility-20261014-001`. The sealed plan contains exactly seven
+channels and identifies compatibility epoch
+`compatibility-sha256:6e0b661d5e8a8d78c51ebe6ee9b0890cb539f9b0b17fafd206d9fa5e4059d819`,
+manifest SHA-256 `3f1cae3e964021d21130d9f79ba45eb0ec7dc4a67ec0d1f81e8f43e04d68e638`,
+and plan SHA-256 `3c18b6e3f6050d354c2b2d4ea3235fbd4407d9b266533e82a732efb21b39e43d`.
+
+This closes the production compatibility-identity gate, not the runtime or experiment
+gate. The next critical path is one production lifecycle that executes, preserves,
+and independently replays all admitted channels under this epoch, followed by
+normalization/graph/state integration and a frozen scientific task contract and
+oracle. GPU applicability remains a separate twin-cluster qualification and does not
+block CPU-only White Lion execution.
 
 ## Design invariants
 

@@ -377,7 +377,7 @@ initiator is weak.
 | credential-context | snapshot sequence | portable `ambit.credential-context-snapshot/v0.1` schema, canonical codec, common-channel mapping, trusted classification manifest, stable-start Linux environment-presence capture, production capture/verify CLIs, atomic five-file package, and exact two-cell campaign replay implemented; White Lion campaign `credential-context-qualification-20261014-001` passed the present/empty/privacy boundary and its ten-file source archive passed generic preservation replay with archive digest `d2824c44…`; source-bound binding `credential-context-channel-binding-20261014-001` passed and binds the exact classification, campaign, preservation, implementation, and validator identities | privacy-safe carrier annotations and context-state records | complete empty snapshot maps to `collected-empty`; annotated complete snapshot maps to `collected`; finalized process-stream reconciliation remains required before bundle use |
 | Slurm | snapshot sequence | native JSON + normalized snapshots + immutable reconciliation/report pair; the ordinary-user production launcher seals the four ordered source attempts under a canonical complete manifest and independently replays source-to-reconciliation semantics. Fresh White Lion run `slurm-channel-production-qualification-20261014-003`, job `14154`, passed with step `0`, exit `0:0`, and manifest `bb172c9c…`; all 28 source files then passed no-rewrite preservation/archive replay with archive digest `795f43f9…` and outer-manifest digest `e79e30f3…`. Local common adapter and source-bound admission require the frozen reconciler identity, exact result digest/size, clean four-record outcome, and exact adapter/schema/codec identities | job/step vertices and lifecycle facts | consistent reconciliation maps to `collected`; incomplete maps to `unavailable`; conflict maps to `failed`; admission of run `-003` and common-lifecycle execution remain required |
 | Apptainer | snapshot sequence | qualified v0.2 invocation evidence plus canonical v0.2/v0.3 task/process projection; migration capture `apptainer-channel-capture-20261014-001` and binding `apptainer-channel-binding-20261014-001` passed on `white-lion-node1`, binding the exact migration, schema, codecs, and projection validator | pilot-independent invocation observation and container-boundary facts plus common channel outcome | White Lion migration maps one replayed qualified invocation to `collected` with one observed record and zero loss; source-bound admission independently loads into the common plan with implementation digest `4f21379b…`; joint-lifecycle execution remains required |
-| device-accelerator | snapshot sequence for v0.1 applicability | canonical applicability snapshot, exact Slurm running-job JSON source, GRES/TRES GPU allocation parser, live Linux device-candidate classification, atomic package, and independent replay implemented locally. Capture provenance v0.2 binds driver/PCI-backed candidate evidence and excludes the exact Virtio/QEMU display identity without erasing it; sealed provenance v0.1 remains replayable. | allocation and classified compute visibility facts; use remains a separate future event claim | White Lion CPU absence maps to evidence-backed `not-applicable`; allocation plus visibility maps to required/collected applicability evidence; disagreement and incomplete DRM identity fail closed; GPU qualification is required on the separate scheduler-managed twin cluster |
+| device-accelerator | snapshot sequence for v0.1 applicability | canonical applicability snapshot, exact Slurm running-job JSON source, GRES/TRES GPU allocation parser, live Linux device-candidate classification, atomic package, and independent replay. Capture provenance v0.2 binds driver/PCI-backed candidate evidence and excludes the exact Virtio/QEMU display identity without erasing it; sealed provenance v0.1 remains replayable. White Lion job `14155` and run `device-accelerator-cpu-qualification-20261014-003` passed the CPU-only capture, qualification, preservation, and binding path. | allocation and classified compute visibility facts; use remains a separate future event claim | White Lion CPU absence is admitted as evidence-backed `not-applicable` by `device-accelerator-channel-binding-20261014-001`; allocation plus visibility maps to required/collected applicability evidence; disagreement and incomplete DRM identity fail closed; GPU qualification is required on the separate scheduler-managed twin cluster |
 
 The network input now also has a locally implemented Apptainer-isolated namespace
 candidate. It retains the same v0.3 connect record and canonical target schema, but
@@ -580,12 +580,13 @@ run ID, capture time, node names, and boot IDs as per-run provenance. See
 [production foundation and recovery](21_production_foundation_and_recovery.md) for
 the precise inclusion boundary, independent verifier, and recovery lifecycle.
 
-The production sensor-plan admission layer now independently replays exactly one
+The production sensor-plan admission layer independently replays exactly one
 source-bound binding for each fixed channel before it exposes their channel plans
 and compatibility-manifest materialization sources. It rejects missing, duplicate,
 or cross-wired channels and preserves each qualification-run identity. This is a
-portable admission boundary, not proof that all seven ran together. Slurm and device
-platform admission remain prerequisites for the first White Lion materialization.
+source-bound admission boundary, not proof that all seven ran together. White Lion
+package `production-compatibility-package-20261014-001` passed this boundary with all
+seven admitted channel bindings.
 
 `production_compatibility_package.py` composes that admitted result with explicit
 node/kernel/BTF, Slurm, Apptainer, normalizer, graph-builder, and optional contract
@@ -597,14 +598,21 @@ canonical controls, rejects extra files, and compares the claimed compatibility
 epoch. The CLI requires all seven binding roots and every interpretation identity;
 it cannot create a partial production epoch.
 
-Manifest materialization is also implemented, but a production manifest has not
-yet been issued. The materializer accepts every channel exactly once, computes the
+The first production manifest was issued by run
+`production-compatibility-20261014-001`. Its compatibility epoch is
+`compatibility-sha256:6e0b661d5e8a8d78c51ebe6ee9b0890cb539f9b0b17fafd206d9fa5e4059d819`,
+its manifest SHA-256 is
+`3f1cae3e964021d21130d9f79ba45eb0ec7dc4a67ec0d1f81e8f43e04d68e638`,
+and its plan SHA-256 is
+`3c18b6e3f6050d354c2b2d4ea3235fbd4407d9b266533e82a732efb21b39e43d`.
+The materializer accepts every channel exactly once, computes the
 implementation digest from a real regular file, and requires a canonical
 `ambit.channel-qualification-binding/v0.1` record plus its retained source-evidence
 file. The binding must match the exact producer, configuration, and scope in the
-canonical bundle plan. Missing and unqualified channels fail closed. Consequently,
-the present planned network and credential channels cannot be disguised with dummy
-digests to make RC1 appear complete.
+canonical bundle plan. Missing and unqualified channels fail closed. This manifest
+is necessary compatibility identity; it does not establish joint execution,
+experiment readiness, or GPU applicability beyond White Lion's admitted
+`not-applicable` result.
 
 The pilot RC1 repeat report and compatibility manifest are deliberately distinct:
 

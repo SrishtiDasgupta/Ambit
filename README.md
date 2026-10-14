@@ -29,23 +29,25 @@ their currently declared White Lion qualification and source-bound admission
 boundaries. Process and network also passed a joint non-pilot collection and remote
 preservation replay. The filesystem `openat` claim remains limited to its frozen
 29-cell scope; it does not cover other filesystem operations. A fresh ordinary-user
-Slurm qualifier, independent replay, preservation, and admission path are implemented,
-and fresh run `slurm-channel-production-qualification-20261014-003` passed on job
-`14154`. Its 28 source files then passed no-rewrite preservation and archive replay
-with archive SHA-256 `795f43f9…`; source-bound admission remains pending.
-Device/accelerator applicability is
-split correctly: a corrected CPU-only `not-applicable` run remains pending on White
-Lion, while any GPU-visible claim requires the separate scheduler-managed GPU twin
-cluster.
+Slurm qualifier, independent replay, preservation, and source-bound admission passed
+from run `slurm-channel-production-qualification-20261014-003`, job `14154`. Its 28
+source files passed no-rewrite preservation and archive replay with archive SHA-256
+`795f43f9…`. Device/accelerator applicability is split correctly: White Lion job
+`14155` passed the corrected CPU-only `not-applicable` capture, qualification,
+preservation, and source-bound admission; any GPU-visible claim requires the separate
+scheduler-managed GPU twin cluster.
 
 The portable seven-channel admission, atomic compatibility package, workflow-state
 reconstruction package, source-bound task-authority projection/evaluation packages,
 and experiment-readiness gate are implemented. A digest-gated trusted launcher now
 requires all seven channel bindings and independently replays the compatibility
-package in a second process. These portable mechanisms are not evidence of a complete
-production epoch: fresh Slurm and device bindings, the joint seven-channel lifecycle,
-normalization/graph integration, contract qualification, and scientific task/oracle
-bindings remain open. The historical three-repeat pilot spine remains evidence only
+package in a second process. White Lion package
+`production-compatibility-package-20261014-001` now admits all seven source-bound
+channels into compatibility epoch `compatibility-sha256:6e0b661d…` and passed
+independent replay. This is a complete compatibility identity, not evidence that all
+seven channels ran together: the joint lifecycle, normalization/graph integration,
+contract qualification, and scientific task/oracle bindings remain open. The
+historical three-repeat pilot spine remains evidence only
 for `compatibility_scope=pilot-spine` and is not being extended with new pilot
 features.
 
@@ -109,8 +111,9 @@ Implemented and tested:
   and bundle integration; the credential-context schema, value-free Linux
   environment-presence producer, atomic capture/replay package, and White Lion
   present/empty qualification, preservation, and source-bound admission have passed;
-  device/accelerator applicability is implemented, but the corrected CPU-only White
-  Lion qualification and separate GPU-twin qualification remain open;
+  device/accelerator applicability is implemented and the corrected CPU-only White
+  Lion qualification, preservation, and binding passed; separate GPU-twin
+  qualification remains open;
 - a network-service v0.2 semantic/storage boundary with namespace and stable socket
   identity plus explicit entry/exit/pending accounting; all 28 isolated Linux/eBPF hook
   candidates passed the White Lion capability gate, and the focused successful

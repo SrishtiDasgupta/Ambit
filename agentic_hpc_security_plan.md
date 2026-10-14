@@ -827,6 +827,15 @@ production network channel
 Any proposed work outside this order must identify a production blocker that it
 removes. A new pilot capability is not such a blocker.
 
+As of 2026-10-14, the first three delivery stages are complete for their declared
+White Lion scope. All seven source-bound channel bindings were admitted into
+`production-compatibility-20261014-001`, compatibility epoch
+`compatibility-sha256:6e0b661d5e8a8d78c51ebe6ee9b0890cb539f9b0b17fafd206d9fa5e4059d819`,
+and the sealed package passed independent replay. This closes compatibility identity,
+not runtime integration or experiment readiness. The immediate blocker is now the
+joint seven-channel lifecycle and its preservation/recovery evidence, followed by
+normalization, graph/state reconstruction, and contract/task/oracle acceptance.
+
 Device applicability qualification is intentionally split by platform. White Lion
 has no scheduler-managed compute accelerators and may qualify only the CPU
 `not-applicable` cell. Its Virtio/QEMU DRM display device is infrastructure graphics,

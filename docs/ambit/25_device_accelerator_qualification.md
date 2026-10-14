@@ -81,10 +81,17 @@ The required result is `applicability=not-applicable`, zero allocated GPU facts,
 zero classified visible compute devices, and a candidate record retaining the
 excluded Virtio display device. A completed Slurm job alone is not acceptance.
 
-Next run `device_accelerator_qualification_v01.yml` with a fresh qualification
-destination and profile `cpu-not-applicable`, then preserve and bind it with the
-dedicated preservation and binding playbooks. Those playbooks must replay every
-layer before ownership transfer.
+White Lion job `14155` completed this corrected path. Capture
+`device-accelerator-cpu-qualification-20261014-003/cpu-not-applicable-r1` and
+qualification `device-accelerator-cpu-profile-qualification-20261014-003` passed
+independent replay with snapshot SHA-256
+`7a239568d0b8c3fe730f3a33e87471501fa57e121fccaae5ba617be5ddd8928b`, outcome
+SHA-256 `0ff142d8a0d3a43b3e19b3447a2036aba4d5566bc5549eb2ef919e6fb43aceab`,
+and source-capture manifest SHA-256
+`44c4539ae6f5eaf46758ba3adda1a313fca56bcf7d96c70d7fff5d528c037781`.
+The dedicated preservation and source-bound admission also passed, producing
+`device-accelerator-channel-binding-20261014-001`. This qualifies only the White
+Lion `cpu-not-applicable` profile.
 
 ## 4. Twin GPU qualification
 
