@@ -362,7 +362,16 @@ TASK_AUTHORITY_SCHEMA_EXPORTS = (
 
 TASK_AUTHORITY_SERVICE_EXPORTS = (
     "TaskAuthorityEvaluationError",
+    "decode_authority_bindings",
+    "decode_authority_observations",
+    "decode_task_authority_contract",
+    "decode_task_authority_report",
+    "encode_authority_bindings",
+    "encode_authority_observations",
+    "encode_task_authority_contract",
+    "encode_task_authority_report",
     "evaluate_task_authority",
+    "evaluate_task_authority_timeline",
 )
 
 PRODUCTION_SENSOR_BUNDLE_ADMISSION_EXPORTS = (

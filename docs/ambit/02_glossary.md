@@ -66,7 +66,7 @@ components.
 | **Attempted authority** | Typed operations the workflow initiated, whether they succeeded or failed. |
 | **Exercised authority** | Typed operations that successfully took effect during the run. |
 | **Observed authority** | Attempted or exercised operations represented in AMBIT evidence. It may be incomplete and is always limited by stated sensor coverage and trace quality. |
-| **Task-authority contract** | A versioned description of operations/resources that are required, conditionally allowed, or outside the task. It is planned, not implemented. |
+| **Task-authority contract** | A versioned description of operations/resources that are required, conditionally allowed, or outside the task. Its portable schema and fail-closed evaluator foundation are implemented; canonical packaging and production qualification remain pending. |
 | **Required authority** | Authority needed for a declared successful task path under the contract. |
 | **Conditionally allowed authority** | Authority permitted only in a declared state or recovery condition. |
 | **Excess** | An attempted or exercised operation classified outside the applicable contract rule. Reports must state which of those two sets is being classified. It is not automatically a vulnerability or malicious act. |

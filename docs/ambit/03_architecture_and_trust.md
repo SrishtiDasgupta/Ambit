@@ -214,7 +214,7 @@ agent cannot reconfigure, stop, or overwrite the trusted collector.
 | Layer | Component | Responsibility | Status |
 |---|---|---|---|
 | Definition | Run plan and frozen inputs | Freeze one experiment before execution | Implemented |
-| Definition | Task-authority contract | State required and conditionally allowed authority | Planned |
+| Definition | Task-authority contract | State required and conditionally allowed authority | Portable schema/evaluator foundation implemented; production packaging and qualification pending |
 | Collection | Process eBPF producer | Observe scoped fork, exec, and exit | Implemented; White Lion verified |
 | Collection | BPF loader/runtime | Load, attach, poll, drain, count, and unload | Implemented; White Lion verified |
 | Collection | Strict ABI decoder | Reject malformed or non-canonical kernel records | Implemented; White Lion verified |

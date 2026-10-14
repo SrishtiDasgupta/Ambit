@@ -687,6 +687,13 @@ timeline, exact-time resolver, and atomic source-bound replay package are implem
 as a portable foundation; the contract matcher and classifications remain planned,
 and platform qualification still requires a real production transition stream.
 
+The authority-evaluation package must preserve the frozen contract, dynamic bindings,
+workflow timeline, authority-observation stream, derived report, and provenance as a
+closed write-once set. Provenance binds the exact evaluator implementation. Replay
+must resolve every observation against the packaged host/clock timeline and recompute
+the report; a caller-supplied state assignment or checksum-consistent report rewrite
+is never accepted.
+
 ## Deterministic-pilot graph input
 
 The first real pilot does not force its evidence into the older generic graph v0.1

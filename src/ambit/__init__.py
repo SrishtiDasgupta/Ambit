@@ -1051,6 +1051,17 @@ from .schemas.task_authority import (
 from .task_authority_evaluator import (
     TaskAuthorityEvaluationError,
     evaluate_task_authority,
+    evaluate_task_authority_timeline,
+)
+from .storage.json_task_authority import (
+    decode_authority_bindings,
+    decode_authority_observations,
+    decode_task_authority_contract,
+    decode_task_authority_report,
+    encode_authority_bindings,
+    encode_authority_observations,
+    encode_task_authority_contract,
+    encode_task_authority_report,
 )
 from .schemas.sensor_health_records import (
     LossReportingState,
@@ -2051,6 +2062,15 @@ __all__ = [
     "TaskAuthorityReport",
     "TaskAuthorityValidationError",
     "evaluate_task_authority",
+    "evaluate_task_authority_timeline",
+    "decode_authority_bindings",
+    "decode_authority_observations",
+    "decode_task_authority_contract",
+    "decode_task_authority_report",
+    "encode_authority_bindings",
+    "encode_authority_observations",
+    "encode_task_authority_contract",
+    "encode_task_authority_report",
     "validate_run_artifact_set",
     "validate_graph_build_accounting",
     "validate_graph_build_outputs",
