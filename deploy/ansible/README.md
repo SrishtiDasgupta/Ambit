@@ -852,6 +852,37 @@ against the embedded source `SHA256SUMS`. Run the same
 source basename must be the run ID, and both the preservation final and partial
 paths must be unused.
 
+## Production process-channel recovery and requalification
+
+`process_channel_evidence_import_v01.yml` restores the accepted local Phase-B
+preservation after it has been copied to a new user-owned White Lion staging
+directory. The importer pins the accepted outer and analysis manifest digests,
+rejects unsafe archive members, publishes through a new destination, and recursively
+seals the restored tree. It is evidence migration only; it does not qualify a
+different executable.
+
+The historical campaign names BPF object `64041e4a…`, which is not present in the
+audited build or local preservation inventories. Do not point the binding playbook
+at another object. Instead build a fresh production set:
+
+```bash
+AMBIT_VMLINUX_H=/absolute/qualified/vmlinux.h \
+./scripts/prepare_process_channel_production_v01.sh wl-YYYYMMDD-001
+```
+
+The build emits the collector, BPF object, deterministic stress workload, affinity
+launcher, cgroup identity probe, source manifest, and provenance in one no-replace
+directory. Debug paths are normalized so repeated builds from the same source,
+header, and toolchain can be compared byte-for-byte.
+
+`process_channel_requalification_v01.yml` then digest-gates the recovered Phase-A
+analysis, all five native artifacts, and `bpftool`; freezes a new source-bound design
+before execution; runs all 180 cells; performs the BPF/cgroup cleanup audits; and
+writes a separate canonical analysis. It uses a new campaign ID and never reuses or
+edits the historical Phase-B campaign. Only after this campaign passes should
+`process_channel_qualification_binding_v01.yml` admit its exact collector and BPF
+object.
+
 The next qualification input is generated from code rather than handwritten YAML:
 
 ```bash

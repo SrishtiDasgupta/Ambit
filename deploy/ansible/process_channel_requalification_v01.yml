@@ -1,0 +1,147 @@
+---
+- name: Requalify the production process-lifecycle channel implementation
+  hosts: "{{ ambit_process_requalification_hosts | default('white-lion-node3') }}"
+  become: true
+  gather_facts: false
+  vars:
+    ambit_process_repo_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_process_python: /usr/bin/python3.10
+    ambit_process_requalification_evidence_root: /nfshome/user_srishti/ambit-private-evidence
+  tasks:
+    - name: Require explicit production process requalification inputs
+      ansible.builtin.assert:
+        that:
+          - ambit_process_requalification_run_id is defined
+          - ambit_process_requalification_created_at_utc is defined
+          - ambit_process_requalification_phase_a_analysis is defined
+          - ambit_process_requalification_phase_a_sha256 is defined
+          - ambit_process_requalification_build_root is defined
+          - ambit_process_requalification_collector_sha256 is defined
+          - ambit_process_requalification_bpf_sha256 is defined
+          - ambit_process_requalification_workload_sha256 is defined
+          - ambit_process_requalification_launcher_sha256 is defined
+          - ambit_process_requalification_cgroup_probe_sha256 is defined
+          - ambit_process_requalification_bpftool is defined
+          - ambit_process_requalification_bpftool_sha256 is defined
+          - ambit_process_requalification_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_process_requalification_created_at_utc is match('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$')
+          - ambit_process_requalification_phase_a_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_process_requalification_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_process_requalification_bpf_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_process_requalification_workload_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_process_requalification_launcher_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_process_requalification_cgroup_probe_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_process_requalification_bpftool_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Production process requalification inputs are incomplete or unsafe
+
+    - name: Inspect exact production process requalification artifacts
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        checksum_algorithm: sha256
+        follow: false
+      loop:
+        - { path: "{{ ambit_process_requalification_phase_a_analysis }}", digest: "{{ ambit_process_requalification_phase_a_sha256 }}" }
+        - { path: "{{ ambit_process_requalification_build_root }}/ambit-process-collector-v01", digest: "{{ ambit_process_requalification_collector_sha256 }}" }
+        - { path: "{{ ambit_process_requalification_build_root }}/process_lifecycle_v01.bpf.o", digest: "{{ ambit_process_requalification_bpf_sha256 }}" }
+        - { path: "{{ ambit_process_requalification_build_root }}/process-stress-workload-v01", digest: "{{ ambit_process_requalification_workload_sha256 }}" }
+        - { path: "{{ ambit_process_requalification_build_root }}/ambit-calibration-launch-v01", digest: "{{ ambit_process_requalification_launcher_sha256 }}" }
+        - { path: "{{ ambit_process_requalification_build_root }}/ambit-calibration-cgroup-id-v01", digest: "{{ ambit_process_requalification_cgroup_probe_sha256 }}" }
+        - { path: "{{ ambit_process_requalification_bpftool }}", digest: "{{ ambit_process_requalification_bpftool_sha256 }}" }
+      register: ambit_process_requalification_inputs
+
+    - name: Require exact regular production process requalification artifacts
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.digest
+        fail_msg: A production process requalification artifact disagrees with its declared digest
+      loop: "{{ ambit_process_requalification_inputs.results }}"
+      loop_control:
+        label: "{{ item.item.path }}"
+
+    - name: Inspect production process evidence destinations
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - "{{ ambit_process_requalification_evidence_root }}/{{ ambit_process_requalification_run_id }}-design"
+        - "{{ ambit_process_requalification_evidence_root }}/{{ ambit_process_requalification_run_id }}.partial"
+        - "{{ ambit_process_requalification_evidence_root }}/{{ ambit_process_requalification_run_id }}"
+        - "{{ ambit_process_requalification_evidence_root }}/{{ ambit_process_requalification_run_id }}-analysis.json"
+      register: ambit_process_requalification_destinations
+
+    - name: Require unused production process evidence destinations
+      ansible.builtin.assert:
+        that:
+          - not item.stat.exists
+      loop: "{{ ambit_process_requalification_destinations.results }}"
+
+    - name: Freeze the source-bound Phase-B design
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_process_python }}"
+          - -m
+          - src.ambit.process_sensor_boundary_campaign_cli
+          - "{{ ambit_process_requalification_phase_a_analysis }}"
+          - "{{ ambit_process_requalification_evidence_root }}/{{ ambit_process_requalification_run_id }}-design"
+          - --campaign-id
+          - "{{ ambit_process_requalification_run_id }}"
+          - --created-at-utc
+          - "{{ ambit_process_requalification_created_at_utc }}"
+      args:
+        chdir: "{{ ambit_process_repo_root }}"
+      register: ambit_process_requalification_design
+      changed_when: true
+
+    - name: Execute the complete production Phase-B campaign
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_process_python }}"
+          - -m
+          - src.ambit.process_sensor_boundary_execute_cli
+          - "{{ ambit_process_requalification_evidence_root }}/{{ ambit_process_requalification_run_id }}-design"
+          - "{{ ambit_process_requalification_evidence_root }}"
+          - --collector
+          - "{{ ambit_process_requalification_build_root }}/ambit-process-collector-v01"
+          - --bpf-object
+          - "{{ ambit_process_requalification_build_root }}/process_lifecycle_v01.bpf.o"
+          - --workload
+          - "{{ ambit_process_requalification_build_root }}/process-stress-workload-v01"
+          - --launcher
+          - "{{ ambit_process_requalification_build_root }}/ambit-calibration-launch-v01"
+          - --cgroup-probe
+          - "{{ ambit_process_requalification_build_root }}/ambit-calibration-cgroup-id-v01"
+          - --bpftool
+          - "{{ ambit_process_requalification_bpftool }}"
+          - --cluster-name
+          - white-lion
+          - --confirm-boundary-run
+      args:
+        chdir: "{{ ambit_process_repo_root }}"
+      async: 1800
+      poll: 5
+      register: ambit_process_requalification_execution
+      changed_when: true
+
+    - name: Analyze the sealed production Phase-B campaign
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_process_python }}"
+          - -m
+          - src.ambit.process_sensor_boundary_analysis_cli
+          - "{{ ambit_process_requalification_evidence_root }}/{{ ambit_process_requalification_run_id }}"
+          - "{{ ambit_process_requalification_evidence_root }}/{{ ambit_process_requalification_run_id }}-analysis.json"
+      args:
+        chdir: "{{ ambit_process_repo_root }}"
+      register: ambit_process_requalification_analysis
+      changed_when: true
+
+    - name: Report the qualified production process campaign
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_process_requalification_design.stdout }}"
+          - "{{ ambit_process_requalification_execution.stdout }}"
+          - "{{ ambit_process_requalification_analysis.stdout }}"
+          - "campaign={{ ambit_process_requalification_evidence_root }}/{{ ambit_process_requalification_run_id }}"
+          - "analysis={{ ambit_process_requalification_evidence_root }}/{{ ambit_process_requalification_run_id }}-analysis.json"

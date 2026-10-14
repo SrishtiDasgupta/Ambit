@@ -804,6 +804,14 @@ The following rules are binding:
    cut. Never save time by weakening identity, loss accounting, immutable evidence,
    platform qualification, or fail-closed behavior.
 
+The 2026-10-14 production-adaptation audit recovered the complete sealed Phase-B
+campaign and its exact collector, but did not recover the campaign-qualified BPF
+object. The available White Lion BPF objects have different SHA-256 identities and
+must not be substituted. Process-lifecycle production admission therefore requires
+a fresh, source- and binary-bound execution of the existing 180-cell Phase-B design
+before its common-channel binding can pass. This is a production compatibility
+requalification under rules 2 and 4, not new pilot feature development.
+
 The immediate delivery order is therefore:
 
 ```text

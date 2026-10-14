@@ -1459,6 +1459,23 @@ The atomic package has an independent read-only bundle adapter and a White Lion
 materialization playbook. Portable tamper, substitution, CLI, and playbook tests
 pass. White Lion materialization and replay remain required before claiming G8.
 
+### 2026-10-14: process evidence recovered; exact-object mismatch fails closed
+
+The research-laptop Phase-B preservation was independently audited and restored in
+a temporary verification tree. Both preservation manifests passed, the accepted
+analysis digest was reproduced, the archive contained no links or unsafe paths, and
+all 180 run provenance records were present. A new fail-closed importer now pins the
+accepted preservation and analysis manifest digests and atomically produces a new
+sealed restoration tree without modifying the archive.
+
+Every historical run names collector `62bcd12c…` and BPF object `64041e4a…`. The
+collector remains available on White Lion, but the only discovered BPF objects are
+`ad4f0ce7…` and `aaadc449…`; none of eleven process-BPF objects in locally preserved
+pilot archives matches either, all being `76bcfef2…`. The binding was intentionally
+not weakened. A reproducible production process build and a digest-gated 180-run
+requalification playbook now provide the correction path. White Lion compilation,
+campaign replay, preservation, and exact-build binding remain outstanding.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

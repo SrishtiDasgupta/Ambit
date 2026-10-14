@@ -350,6 +350,42 @@ until the package is materialized from the preserved production campaign and its
 adapter is replayed there. A later joint process/network collection must use that
 admitted plan; pilot harness provenance is not substituted for it.
 
+The accepted Phase-B preservation was recovered from the research laptop and
+verified against two independent trust anchors: preservation manifest
+`870e33a8…` and analysis manifest `3e9c81b2…`. Its archive contains all 180 run
+provenance records and reproduces the accepted plan, selection, outcome, and
+analysis hashes. The `process_channel_evidence_import` command validates those
+fixed anchors, rejects links, traversal, duplicate members, unsupported member
+types, incomplete manifests, expansion beyond a bounded limit, and an existing
+destination. It writes a new sealed restoration tree and never edits the preserved
+archive.
+
+```mermaid
+flowchart LR
+    P[Preserved Phase-B archive<br/>trusted manifest 870e33a8…]
+    A[Preserved analysis<br/>trusted manifest 3e9c81b2…]
+    I[Fail-closed importer]
+    R[New sealed restoration tree]
+    B{Exact collector and BPF<br/>still available?}
+    Q[Source-bound channel package]
+    N[Fresh production Phase-B<br/>qualification]
+
+    P --> I
+    A --> I
+    I --> R --> B
+    B -->|yes| Q
+    B -->|no| N --> Q
+```
+
+The campaign records collector `62bcd12c…` and BPF object `64041e4a…`. The exact
+collector survives, but neither BPF object currently present in the White Lion
+build tree matches the recorded object, and the research-laptop archive inventory
+does not contain it. Admission therefore remains fail closed. The supported recovery
+is a fresh, source-bound 180-run production requalification using the reproducible
+`prepare_process_channel_production_v01.sh` build and
+`process_channel_requalification_v01.yml`; substituting a merely similar object is
+forbidden.
+
 Implementation files and next steps are listed in
 [status and roadmap](08_status_and_roadmap.md). The way this sensor participates in
 the current pilot is specified in
