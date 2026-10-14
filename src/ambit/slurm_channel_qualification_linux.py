@@ -364,7 +364,7 @@ def _manifest(root: Path) -> tuple[bytes, str]:
             if relative == Path("SHA256SUMS"):
                 continue
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
-            lines.append(f"{digest}  {relative.as_posix()}\n")
+            lines.append(f"{digest}  ./{relative.as_posix()}\n")
         elif not stat.S_ISDIR(metadata.st_mode):
             raise SlurmQualificationLinuxError(
                 "qualification contains a non-regular artifact"
@@ -404,9 +404,9 @@ def verify_slurm_channel_qualification_package(
     except UnicodeDecodeError as exc:
         raise SlurmQualificationLinuxError("qualification manifest is invalid") from exc
     for line in lines:
-        if len(line) < 67 or line[64:66] != "  ":
+        if len(line) < 68 or line[64:68] != "  ./":
             raise SlurmQualificationLinuxError("qualification manifest is invalid")
-        digest, name = line[:64], line[66:]
+        digest, name = line[:64], line[68:]
         relative = Path(name)
         if (
             re.fullmatch(r"[0-9a-f]{64}", digest) is None

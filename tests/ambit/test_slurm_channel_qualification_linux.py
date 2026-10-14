@@ -134,6 +134,10 @@ def test_executes_four_phase_capture_and_seals_package(tmp_path: Path) -> None:
     assert destination.is_dir()
     assert not destination.with_name(destination.name + ".partial").exists()
     assert (destination / "SHA256SUMS").is_file()
+    assert all(
+        line[64:68] == "  ./"
+        for line in (destination / "SHA256SUMS").read_text().splitlines()
+    )
     assert (destination / "qualification.json").is_file()
     assert (
         destination / "reconciliations" / "reconciliation" / "reconciliation.json"

@@ -45,6 +45,7 @@ def test_cli_maps_exact_white_lion_inputs_and_prints_summary(
     assert observed["run_id"] == "slurm-production-qualification-001"
     assert observed["destination"] == destination
     assert observed["python_path"] == Path("/usr/bin/python3.10")
+    assert observed["shell_path"] == Path("/bin/sh").resolve(strict=True)
     summary = json.loads(capsys.readouterr().out)  # type: ignore[attr-defined]
     assert summary["verification"] == "pass"
     assert summary["job_id"] == 14201

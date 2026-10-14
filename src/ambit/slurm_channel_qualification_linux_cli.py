@@ -23,6 +23,10 @@ def _positive(value: str) -> int:
     return parsed
 
 
+def _default_shell() -> Path:
+    return Path("/bin/sh").resolve(strict=True)
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ambit-qualify-slurm-channel-v01")
     parser.add_argument("run_id")
@@ -36,7 +40,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--scontrol", type=Path, default=Path("/usr/bin/scontrol"))
     parser.add_argument("--scancel", type=Path, default=Path("/usr/bin/scancel"))
     parser.add_argument("--srun", type=Path, default=Path("/usr/bin/srun"))
-    parser.add_argument("--shell", type=Path, default=Path("/bin/sh"))
+    parser.add_argument("--shell", type=Path, default=_default_shell())
     parser.add_argument("--readiness-timeout-seconds", type=_positive, default=120)
     parser.add_argument("--completion-timeout-seconds", type=_positive, default=300)
     parser.add_argument("--command-timeout-seconds", type=_positive, default=10)

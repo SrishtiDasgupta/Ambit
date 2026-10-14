@@ -1899,6 +1899,16 @@ only the submitted job. This is portable implementation evidence; a new White Li
 execution, preservation, and source-bound admission are still required before the
 fresh production Slurm claim passes.
 
+The same boundary now has an independent replay CLI and a trusted preservation
+playbook. Its source manifest uses the canonical `sha256  ./relative-path` form
+required by the generic archive verifier. Preservation replays the complete source,
+archives without mutation, binds the source-manifest identity and exact verifier
+implementations, and verifies every archived member before atomic publication. The
+launcher resolves `/bin/sh` once and passes its canonical regular executable into
+the batch script because executable identity checks correctly reject symlink paths.
+On White Lion this resolves to `/usr/bin/dash`; other clusters retain their own
+explicit canonical shell identity.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

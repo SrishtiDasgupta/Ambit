@@ -503,6 +503,35 @@ The package verifier treats the controlled workload result and reconciliation
 quality as separate fields and re-hashes every source artifact after atomic
 publication. Do not reuse a destination from a failed or successful attempt.
 
+After the launcher passes, preserve the entire four-source package with
+`slurm_channel_preservation_v01.yml`. The playbook first invokes the standalone
+qualification replay command, archives the source without modifying it, binds the
+canonical source-manifest digest into generic preservation provenance, and re-hashes
+every archived byte before publication. Required variables are:
+
+```yaml
+ambit_slurm_preservation_hosts: white-lion-node3
+ambit_slurm_preservation_run_id: slurm-channel-production-qualification-20261014-001
+ambit_slurm_preservation_source_root: /nfshome/user_srishti/ambit-private-evidence/slurm-channel-production-qualification-20261014-001
+ambit_slurm_preservation_root: /nfshome/user_srishti/ambit-private-evidence/slurm-channel-production-qualification-preservation-20261014-001
+ambit_slurm_preservation_python_sha256: 64_lowercase_hex
+ambit_slurm_preservation_verifier_sha256: 64_lowercase_hex
+ambit_slurm_qualification_verifier_sha256: 64_lowercase_hex
+ambit_slurm_qualification_verify_cli_sha256: 64_lowercase_hex
+ambit_slurm_preservation_owner: user_srishti
+ambit_slurm_preservation_gid: 39200065
+```
+
+Run it through the compute-node trusted launcher after independently hashing the
+four named implementation files:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
+./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_channel_preservation_v01.yml \
+  -e @/private/path/slurm-channel-preservation-vars.yml
+```
+
 Fresh sources are reconciled with the production CLI after all four raw/normalized
 pairs have been sealed:
 
