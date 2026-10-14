@@ -9,13 +9,31 @@ import shutil
 import stat
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Union
 
 from .authority_observation_projection import (
     AuthorityObservationProjectionError,
+    project_canonical_authority_observations,
     project_filesystem_authority_observations,
     project_network_authority_observations,
 )
+from .schemas.authority_operation_bindings import (
+    AUTHORITY_OPERATION_BINDING_SCHEMA_V01,
+    AuthorityOperationBindingSet,
+)
+from .schemas.filesystem_process_bindings import (
+    FILESYSTEM_PROCESS_BINDING_SCHEMA_V01,
+    FilesystemProcessBindingSet,
+)
+from .schemas.network_process_bindings import (
+    NETWORK_PROCESS_BINDING_SCHEMA_V01,
+    NetworkProcessBindingSet,
+)
+from .schemas.operation_records import OperationRecord
 from .schemas.task_authority import AuthorityObservation
+from .storage.json_authority_operation_bindings import (
+    decode_authority_operation_binding_set,
+)
 from .storage.json_filesystem_process_bindings import (
     decode_filesystem_process_binding_set,
 )
@@ -30,6 +48,10 @@ from .storage.jsonl_filesystem_operations import (
     decode_filesystem_operation_stream,
 )
 from .storage.jsonl_network_operations import decode_network_operation_stream
+from .storage.jsonl_canonical_records import (
+    decode_canonical_record_line,
+    encode_canonical_record,
+)
 
 
 AUTHORITY_OBSERVATION_PROJECTION_PROVENANCE_SCHEMA_V01 = (
@@ -39,9 +61,14 @@ _PAYLOAD_NAMES = (
     "authority-observation-projection-provenance.json",
     "authority-observations.jsonl",
     "source-operations.jsonl",
-    "source-process-bindings.json",
+    "source-bindings.json",
 )
-_CHANNELS = {"filesystem", "network"}
+_CHANNELS = {"canonical", "filesystem", "network"}
+_ProjectionBindings = Union[
+    AuthorityOperationBindingSet,
+    FilesystemProcessBindingSet,
+    NetworkProcessBindingSet,
+]
 
 
 class AuthorityObservationProjectionPackageError(ValueError):
@@ -140,9 +167,30 @@ def _project(
     binding_payload: bytes,
     contract_task_id: str,
     task_vertex_id: str,
-) -> tuple[tuple[AuthorityObservation, ...], object]:
+) -> tuple[tuple[AuthorityObservation, ...], _ProjectionBindings]:
     try:
-        if channel == "filesystem":
+        if channel == "canonical":
+            bindings = decode_authority_operation_binding_set(binding_payload)
+            operations_list: list[OperationRecord] = []
+            for line in operation_payload.splitlines(keepends=True):
+                record = decode_canonical_record_line(line)
+                if not isinstance(record, OperationRecord):
+                    raise AuthorityObservationProjectionPackageError(
+                        "canonical source contains a non-operation record"
+                    )
+                if encode_canonical_record(record) != line:
+                    raise AuthorityObservationProjectionPackageError(
+                        "canonical operation source is noncanonical"
+                    )
+                operations_list.append(record)
+            operations = tuple(operations_list)
+            observations = project_canonical_authority_observations(
+                operations=operations,
+                bindings=bindings,
+                contract_task_id=contract_task_id,
+                task_vertex_id=task_vertex_id,
+            )
+        elif channel == "filesystem":
             bindings = decode_filesystem_process_binding_set(binding_payload)
             operations = decode_filesystem_operation_stream(
                 operation_payload, expected_run_id=bindings.run_id
@@ -166,7 +214,7 @@ def _project(
             )
         else:
             raise AuthorityObservationProjectionPackageError(
-                "channel must be filesystem or network"
+                "channel must be canonical, filesystem, or network"
             )
     except AuthorityObservationProjectionPackageError:
         raise
@@ -176,13 +224,40 @@ def _project(
         ) from exc
     if _sha256(operation_payload) != bindings.source_operation_stream_sha256:
         raise AuthorityObservationProjectionPackageError(
-            "operation source digest disagrees with process bindings"
+            "operation source digest disagrees with source bindings"
         )
     if len(observations) != len(operations):
         raise AuthorityObservationProjectionPackageError(
             "authority-observation projection accounting is incomplete"
         )
     return observations, bindings
+
+
+def _binding_metadata(
+    bindings: _ProjectionBindings,
+) -> tuple[str, dict[str, str]]:
+    if isinstance(bindings, AuthorityOperationBindingSet):
+        return (
+            AUTHORITY_OPERATION_BINDING_SCHEMA_V01,
+            {"task-projection": bindings.source_task_projection_sha256},
+        )
+    if isinstance(bindings, FilesystemProcessBindingSet):
+        return (
+            FILESYSTEM_PROCESS_BINDING_SCHEMA_V01,
+            {
+                "process-projection": bindings.source_process_projection_sha256,
+                "process-stream": bindings.source_process_stream_sha256,
+            },
+        )
+    if isinstance(bindings, NetworkProcessBindingSet):
+        return (
+            NETWORK_PROCESS_BINDING_SCHEMA_V01,
+            {
+                "process-projection": bindings.source_process_projection_sha256,
+                "process-stream": bindings.source_process_stream_sha256,
+            },
+        )
+    raise AuthorityObservationProjectionPackageError("binding set type is invalid")
 
 
 def _provenance(
@@ -193,8 +268,8 @@ def _provenance(
     task_vertex_id: str,
     operation_payload: bytes,
     binding_payload: bytes,
-    process_projection_sha256: str,
-    process_stream_sha256: str,
+    binding_schema_version: str,
+    binding_source_digests: dict[str, str],
     projector_payload: bytes,
     operation_count: int,
     observation_payload: bytes,
@@ -210,10 +285,10 @@ def _provenance(
             "task_vertex_id": task_vertex_id,
             "source_operation_stream_sha256": _sha256(operation_payload),
             "source_operation_stream_size_bytes": len(operation_payload),
-            "source_process_bindings_sha256": _sha256(binding_payload),
-            "source_process_bindings_size_bytes": len(binding_payload),
-            "source_process_projection_sha256": process_projection_sha256,
-            "source_process_stream_sha256": process_stream_sha256,
+            "binding_schema_version": binding_schema_version,
+            "source_bindings_sha256": _sha256(binding_payload),
+            "source_bindings_size_bytes": len(binding_payload),
+            "binding_source_digests": binding_source_digests,
             "projector_sha256": _sha256(projector_payload),
             "operation_count": operation_count,
             "observation_count": len(
@@ -233,10 +308,10 @@ def _provenance_values(payload: bytes) -> dict[str, object]:
         "task_vertex_id",
         "source_operation_stream_sha256",
         "source_operation_stream_size_bytes",
-        "source_process_bindings_sha256",
-        "source_process_bindings_size_bytes",
-        "source_process_projection_sha256",
-        "source_process_stream_sha256",
+        "binding_schema_version",
+        "source_bindings_sha256",
+        "source_bindings_size_bytes",
+        "binding_source_digests",
         "projector_sha256",
         "operation_count",
         "observation_count",
@@ -268,7 +343,7 @@ def materialize_authority_observation_projection(
     *,
     channel: str,
     operation_stream: Path,
-    process_bindings: Path,
+    operation_bindings: Path,
     destination: Path,
     contract_task_id: str,
     task_vertex_id: str,
@@ -294,7 +369,7 @@ def materialize_authority_observation_projection(
             "destination parent must be a real directory"
         )
     operation_payload = _regular_bytes(Path(operation_stream), "operation stream")
-    binding_payload = _regular_bytes(Path(process_bindings), "process bindings")
+    binding_payload = _regular_bytes(Path(operation_bindings), "operation bindings")
     projector_payload = _regular_bytes(Path(projector_path), "projector implementation")
     observations, bindings = _project(
         channel=channel_value,
@@ -303,6 +378,7 @@ def materialize_authority_observation_projection(
         contract_task_id=contract_task,
         task_vertex_id=task_vertex,
     )
+    binding_schema_version, binding_source_digests = _binding_metadata(bindings)
     observation_payload = encode_authority_observations(observations)
     provenance_payload = _provenance(
         channel=channel_value,
@@ -311,8 +387,8 @@ def materialize_authority_observation_projection(
         task_vertex_id=task_vertex,
         operation_payload=operation_payload,
         binding_payload=binding_payload,
-        process_projection_sha256=bindings.source_process_projection_sha256,
-        process_stream_sha256=bindings.source_process_stream_sha256,
+        binding_schema_version=binding_schema_version,
+        binding_source_digests=binding_source_digests,
         projector_payload=projector_payload,
         operation_count=len(bindings.bindings),
         observation_payload=observation_payload,
@@ -321,7 +397,7 @@ def materialize_authority_observation_projection(
         "authority-observation-projection-provenance.json": provenance_payload,
         "authority-observations.jsonl": observation_payload,
         "source-operations.jsonl": operation_payload,
-        "source-process-bindings.json": binding_payload,
+        "source-bindings.json": binding_payload,
     }
     try:
         partial.mkdir(mode=0o700)
@@ -386,10 +462,11 @@ def verify_authority_observation_projection(
     observations, bindings = _project(
         channel=provenance["channel"],  # type: ignore[arg-type]
         operation_payload=payloads["source-operations.jsonl"],
-        binding_payload=payloads["source-process-bindings.json"],
+        binding_payload=payloads["source-bindings.json"],
         contract_task_id=provenance["contract_task_id"],  # type: ignore[arg-type]
         task_vertex_id=provenance["task_vertex_id"],  # type: ignore[arg-type]
     )
+    binding_schema_version, binding_source_digests = _binding_metadata(bindings)
     expected_observations = encode_authority_observations(observations)
     expected_provenance = _provenance(
         channel=provenance["channel"],  # type: ignore[arg-type]
@@ -397,9 +474,9 @@ def verify_authority_observation_projection(
         contract_task_id=provenance["contract_task_id"],  # type: ignore[arg-type]
         task_vertex_id=provenance["task_vertex_id"],  # type: ignore[arg-type]
         operation_payload=payloads["source-operations.jsonl"],
-        binding_payload=payloads["source-process-bindings.json"],
-        process_projection_sha256=bindings.source_process_projection_sha256,
-        process_stream_sha256=bindings.source_process_stream_sha256,
+        binding_payload=payloads["source-bindings.json"],
+        binding_schema_version=binding_schema_version,
+        binding_source_digests=binding_source_digests,
         projector_payload=projector_payload,
         operation_count=len(bindings.bindings),
         observation_payload=expected_observations,

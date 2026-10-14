@@ -1072,8 +1072,20 @@ from .task_authority_package import (
 )
 from .authority_observation_projection import (
     AuthorityObservationProjectionError,
+    project_canonical_authority_observations,
     project_filesystem_authority_observations,
     project_network_authority_observations,
+)
+from .schemas.authority_operation_bindings import (
+    AUTHORITY_OPERATION_BINDING_SCHEMA_V01,
+    AuthorityOperationBinding,
+    AuthorityOperationBindingError,
+    AuthorityOperationBindingSet,
+    AuthorityOperationBindingStatus,
+)
+from .storage.json_authority_operation_bindings import (
+    decode_authority_operation_binding_set,
+    encode_authority_operation_binding_set,
 )
 from .authority_observation_projection_package import (
     AUTHORITY_OBSERVATION_PROJECTION_PROVENANCE_SCHEMA_V01,
@@ -2066,6 +2078,7 @@ __all__ = [
     "resolve_workflow_state",
     "verify_workflow_state_package",
     "TASK_AUTHORITY_CONTRACT_SCHEMA_V01",
+    "AUTHORITY_OPERATION_BINDING_SCHEMA_V01",
     "TASK_AUTHORITY_EVALUATOR_VERSION_V01",
     "TASK_AUTHORITY_REPORT_SCHEMA_V01",
     "TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V01",
@@ -2076,6 +2089,10 @@ __all__ = [
     "AuthorityClassificationRecord",
     "AuthorityGrant",
     "AuthorityObservation",
+    "AuthorityOperationBinding",
+    "AuthorityOperationBindingError",
+    "AuthorityOperationBindingSet",
+    "AuthorityOperationBindingStatus",
     "AuthorityObservationProjectionError",
     "AuthorityObservationProjectionPackage",
     "AuthorityObservationProjectionPackageError",
@@ -2092,14 +2109,17 @@ __all__ = [
     "materialize_task_authority_package",
     "materialize_authority_observation_projection",
     "project_filesystem_authority_observations",
+    "project_canonical_authority_observations",
     "project_network_authority_observations",
     "verify_task_authority_package",
     "verify_authority_observation_projection",
     "decode_authority_bindings",
+    "decode_authority_operation_binding_set",
     "decode_authority_observations",
     "decode_task_authority_contract",
     "decode_task_authority_report",
     "encode_authority_bindings",
+    "encode_authority_operation_binding_set",
     "encode_authority_observations",
     "encode_task_authority_contract",
     "encode_task_authority_report",

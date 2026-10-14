@@ -707,10 +707,20 @@ to the requested contract. Each authority observation carries its exact source
 operation record ID, and duplicate source-operation projection is rejected.
 `authority_observation_projection_package.py` publishes those projections only as
 an atomic closed package containing the exact canonical operation stream, exact
-process-binding set, derived observation stream, projector identity, and canonical
+operation-binding set, derived observation stream, projector identity, and canonical
 provenance. Its verifier replays the complete one-to-one projection and rejects
 changed implementations, source-digest disagreement, extra files, and
 manifest-consistent observation substitution.
+
+The original canonical operation vocabulary for scheduler submit/query, container
+launch, and process execution now enters the same boundary through
+`ambit.authority-operation-binding-set/v0.1`. Every binding repeats the operation
+record ID, source sequence, host monotonic time, source host, and explicit clock
+domain, and either names a task vertex with independent supporting record IDs or
+states that task attribution is unresolved. The projector does not derive task or
+clock identity from a controller assertion, PID, filename, or wall-clock proximity.
+Producing these canonical operations from the qualified Slurm, Apptainer, and process
+sources remains a separate source-normalization gate.
 
 ## Deterministic-pilot graph input
 

@@ -19,9 +19,11 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ambit-package-authority-observations-v01")
     actions = parser.add_subparsers(dest="action", required=True)
     create = actions.add_parser("create")
-    create.add_argument("channel", choices=("filesystem", "network"))
+    create.add_argument(
+        "channel", choices=("canonical", "filesystem", "network")
+    )
     create.add_argument("operation_stream", type=Path)
-    create.add_argument("process_bindings", type=Path)
+    create.add_argument("operation_bindings", type=Path)
     create.add_argument("destination", type=Path)
     create.add_argument("--contract-task-id", required=True)
     create.add_argument("--task-vertex-id", required=True)
@@ -39,7 +41,7 @@ def main(argv: list[str] | None = None) -> int:
             created = materialize_authority_observation_projection(
                 channel=arguments.channel,
                 operation_stream=arguments.operation_stream,
-                process_bindings=arguments.process_bindings,
+                operation_bindings=arguments.operation_bindings,
                 destination=arguments.destination,
                 contract_task_id=arguments.contract_task_id,
                 task_vertex_id=arguments.task_vertex_id,

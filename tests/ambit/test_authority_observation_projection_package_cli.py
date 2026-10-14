@@ -10,12 +10,12 @@ from tests.ambit.test_task_authority import TASK_ID as CONTRACT_TASK_ID
 
 
 def test_cli_creates_and_verifies_projection(tmp_path: Path, capsys: object) -> None:
-    inputs = _inputs(tmp_path, "filesystem")
+    inputs = _inputs(tmp_path, "canonical")
     destination = tmp_path / "projection"
     assert main(
         [
             "create",
-            "filesystem",
+            "canonical",
             str(inputs["operations"]),
             str(inputs["bindings"]),
             str(destination),

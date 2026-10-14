@@ -67,6 +67,13 @@ from .binding_records import (
     BindingStatus,
     resolve_terminal_binding,
 )
+from .authority_operation_bindings import (
+    AUTHORITY_OPERATION_BINDING_SCHEMA_V01,
+    AuthorityOperationBinding,
+    AuthorityOperationBindingError,
+    AuthorityOperationBindingSet,
+    AuthorityOperationBindingStatus,
+)
 from .operation_records import (
     CorrelationStatus,
     DecisionSource,
@@ -593,6 +600,11 @@ __all__ = [
     "WorkflowStateTimeline",
     "WorkflowStateValidationError",
     "TASK_AUTHORITY_CONTRACT_SCHEMA_V01",
+    "AUTHORITY_OPERATION_BINDING_SCHEMA_V01",
+    "AuthorityOperationBinding",
+    "AuthorityOperationBindingError",
+    "AuthorityOperationBindingSet",
+    "AuthorityOperationBindingStatus",
     "TASK_AUTHORITY_EVALUATOR_VERSION_V01",
     "TASK_AUTHORITY_REPORT_SCHEMA_V01",
     "AuthorityBinding",

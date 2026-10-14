@@ -6,6 +6,11 @@ import hashlib
 import json
 from collections.abc import Iterable
 
+from .schemas.authority_operation_bindings import (
+    AuthorityOperationBinding,
+    AuthorityOperationBindingSet,
+    AuthorityOperationBindingStatus,
+)
 from .schemas.filesystem_operation_records import FilesystemOpenOperationRecord
 from .schemas.filesystem_process_bindings import (
     FilesystemProcessBinding,
@@ -24,6 +29,7 @@ from .schemas.network_process_bindings import (
     NetworkProcessBindingStatus,
 )
 from .schemas.network_sensor_records import NetworkOperationOutcome
+from .schemas.operation_records import OperationOutcome, OperationRecord
 from .schemas.task_authority import AuthorityObservation
 
 
@@ -74,7 +80,7 @@ def _authority_observation(
     initiator_canonical_identity: str | None,
     resource_canonical_identity: str | None,
     attributes: tuple[tuple[str, str], ...],
-    succeeded: bool,
+    succeeded: bool | None,
 ) -> AuthorityObservation:
     material: dict[str, object] = {
         "source_operation_record_id": source_operation_record_id,
@@ -107,6 +113,115 @@ def _authority_observation(
         attempted=True,
         succeeded=succeeded,
     )
+
+
+def _canonical_binding_identity(
+    binding: AuthorityOperationBinding,
+    task_vertex_id: str,
+    contract_task_id: str,
+) -> str | None:
+    if (
+        binding.status is AuthorityOperationBindingStatus.CONFIRMED_TASK
+        and binding.task_vertex_id == task_vertex_id
+    ):
+        return contract_task_id
+    return None
+
+
+def project_canonical_authority_observations(
+    *,
+    operations: Iterable[OperationRecord],
+    bindings: AuthorityOperationBindingSet,
+    contract_task_id: str,
+    task_vertex_id: str,
+) -> tuple[AuthorityObservation, ...]:
+    """Project scheduler, container, and process operations with explicit binding."""
+
+    task = _text(contract_task_id, "contract_task_id")
+    task_vertex = _text(task_vertex_id, "task_vertex_id")
+    values = tuple(operations)
+    if any(not isinstance(item, OperationRecord) for item in values):
+        raise AuthorityObservationProjectionError("canonical operations are invalid")
+    if not isinstance(bindings, AuthorityOperationBindingSet):
+        raise AuthorityObservationProjectionError(
+            "canonical operation bindings are invalid"
+        )
+    operation_ids = tuple(item.envelope.record_id for item in values)
+    binding_ids = tuple(item.operation_record_id for item in bindings.bindings)
+    _binding_accounting(operation_ids, binding_ids)
+    if any(item.envelope.run_id != bindings.run_id for item in values):
+        raise AuthorityObservationProjectionError("canonical run identity disagrees")
+    result: list[AuthorityObservation] = []
+    outcomes = {
+        OperationOutcome.SUCCEEDED: True,
+        OperationOutcome.DENIED: False,
+        OperationOutcome.FAILED: False,
+        OperationOutcome.PENDING: None,
+        OperationOutcome.UNKNOWN: None,
+    }
+    for operation, binding in zip(values, bindings.bindings):
+        envelope = operation.envelope
+        if (
+            envelope.source_sequence is None
+            or envelope.observed_monotonic_time_ns is None
+            or envelope.source_host is None
+        ):
+            raise AuthorityObservationProjectionError(
+                "canonical operation lacks host clock evidence"
+            )
+        if (
+            envelope.source_sequence != binding.operation_source_sequence
+            or envelope.observed_monotonic_time_ns
+            != binding.operation_monotonic_time_ns
+            or envelope.source_host != binding.source_host
+        ):
+            raise AuthorityObservationProjectionError(
+                "canonical operation binding content disagrees"
+            )
+        attributes = {
+            ("binding-status", binding.status.value),
+            ("correlation-status", operation.correlation_status.value),
+        }
+        if binding.task_vertex_id is not None:
+            attributes.add(("task-vertex-id", binding.task_vertex_id))
+        if operation.result_code is not None:
+            attributes.add(("result-code", operation.result_code))
+        if operation.decision_source is not None:
+            attributes.update(
+                {
+                    (
+                        "decision-source-type",
+                        operation.decision_source.source_type.value,
+                    ),
+                    ("decision-source-identity", operation.decision_source.identity),
+                }
+            )
+        if operation.possible_duplicate_group_id is not None:
+            attributes.add(
+                (
+                    "possible-duplicate-group-id",
+                    operation.possible_duplicate_group_id,
+                )
+            )
+        result.append(
+            _authority_observation(
+                source_operation_record_id=envelope.record_id,
+                run_id=envelope.run_id,
+                task_id=_canonical_binding_identity(binding, task_vertex, task),
+                source_host=envelope.source_host,
+                clock_domain_id=binding.clock_domain_id,
+                observed_monotonic_time_ns=envelope.observed_monotonic_time_ns,
+                operation=operation.operation.value,
+                resource_type=operation.resource.resource_type.value,
+                initiator_canonical_identity=(
+                    operation.initiator.canonical_identity
+                ),
+                resource_canonical_identity=operation.resource.canonical_identity,
+                attributes=tuple(sorted(attributes)),
+                succeeded=outcomes[operation.outcome],
+            )
+        )
+    return tuple(result)
 
 
 def _filesystem_binding_identity(
@@ -233,9 +348,16 @@ def _network_resource(
             ("resolver-code", str(operation.resolver_code)),
             ("query-truncated", str(operation.query_truncated).lower()),
             ("answers-truncated", str(operation.answers_truncated).lower()),
-            *(("answer-identity", item.observed_identity) for item in operation.answers),
+            *(
+                ("answer-identity", item.observed_identity)
+                for item in operation.answers
+            ),
         }
-        return "network-name", operation.query.observed_identity, tuple(sorted(attributes))
+        return (
+            "network-name",
+            operation.query.observed_identity,
+            tuple(sorted(attributes)),
+        )
     if not isinstance(operation, NetworkSocketOperationRecord):
         raise AuthorityObservationProjectionError("network operation type is invalid")
     endpoint = operation.remote_endpoint or operation.local_endpoint

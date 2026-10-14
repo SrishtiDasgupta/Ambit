@@ -6,13 +6,23 @@ import pytest
 
 from src.ambit.authority_observation_projection import (
     AuthorityObservationProjectionError,
+    project_canonical_authority_observations,
     project_filesystem_authority_observations,
     project_network_authority_observations,
+)
+from src.ambit.schemas.authority_operation_bindings import (
+    AuthorityOperationBindingSet,
+    AuthorityOperationBindingStatus,
 )
 from src.ambit.schemas.filesystem_process_bindings import (
     FilesystemProcessBindingStatus,
 )
 from src.ambit.schemas.network_process_bindings import NetworkProcessBindingStatus
+from src.ambit.schemas.operation_records import OperationOutcome
+from tests.ambit.test_authority_operation_bindings import (
+    PROJECTION_DIGEST,
+    binding as authority_binding,
+)
 from tests.ambit.test_filesystem_process_binding import (
     PROCESS_ID,
     TASK_ID,
@@ -24,6 +34,7 @@ from tests.ambit.test_network_process_binding import (
     operations as network_operations,
 )
 from tests.ambit.test_task_authority import TASK_ID as CONTRACT_TASK_ID
+from tests.ambit.test_jsonl_canonical_records import operation as canonical_operation
 
 
 def test_projects_every_exact_filesystem_operation_with_source_identity() -> None:
@@ -128,4 +139,72 @@ def test_projection_rejects_missing_duplicate_or_cross_wired_binding() -> None:
             bindings=replace(bindings, bindings=(changed,)),
             contract_task_id=CONTRACT_TASK_ID,
             task_vertex_id=TASK_ID,
+        )
+
+
+def test_projects_canonical_scheduler_operation_with_explicit_task_binding() -> None:
+    operation = canonical_operation()
+    bindings = AuthorityOperationBindingSet(
+        run_id=operation.envelope.run_id,
+        source_operation_stream_sha256="a" * 64,
+        source_task_projection_sha256=PROJECTION_DIGEST,
+        bindings=(authority_binding(),),
+    )
+    result = project_canonical_authority_observations(
+        operations=(operation,),
+        bindings=bindings,
+        contract_task_id=CONTRACT_TASK_ID,
+        task_vertex_id="task-vertex:worker",
+    )
+    assert len(result) == 1
+    assert result[0].source_operation_record_id == operation.envelope.record_id
+    assert result[0].task_id == CONTRACT_TASK_ID
+    assert result[0].operation == "scheduler.submit"
+    assert result[0].resource_type == "scheduler"
+    assert result[0].succeeded is True
+    assert ("decision-source-type", "deterministic-rule") in result[0].attributes
+
+
+def test_canonical_projection_preserves_unknown_outcome_and_unresolved_task() -> None:
+    operation = replace(canonical_operation(), outcome=OperationOutcome.UNKNOWN)
+    unresolved = authority_binding(
+        status=AuthorityOperationBindingStatus.UNRESOLVED_TASK,
+        task_vertex_id=None,
+        supporting_record_ids=(),
+        reason="task attribution is unavailable",
+    )
+    bindings = AuthorityOperationBindingSet(
+        run_id=operation.envelope.run_id,
+        source_operation_stream_sha256="a" * 64,
+        source_task_projection_sha256=PROJECTION_DIGEST,
+        bindings=(unresolved,),
+    )
+    result = project_canonical_authority_observations(
+        operations=(operation,),
+        bindings=bindings,
+        contract_task_id=CONTRACT_TASK_ID,
+        task_vertex_id="task-vertex:worker",
+    )
+    assert result[0].task_id is None
+    assert result[0].succeeded is None
+
+
+def test_canonical_projection_rejects_missing_clock_evidence() -> None:
+    operation = canonical_operation()
+    operation = replace(
+        operation,
+        envelope=replace(operation.envelope, observed_monotonic_time_ns=None),
+    )
+    bindings = AuthorityOperationBindingSet(
+        run_id=operation.envelope.run_id,
+        source_operation_stream_sha256="a" * 64,
+        source_task_projection_sha256=PROJECTION_DIGEST,
+        bindings=(authority_binding(),),
+    )
+    with pytest.raises(AuthorityObservationProjectionError, match="clock"):
+        project_canonical_authority_observations(
+            operations=(operation,),
+            bindings=bindings,
+            contract_task_id=CONTRACT_TASK_ID,
+            task_vertex_id="task-vertex:worker",
         )

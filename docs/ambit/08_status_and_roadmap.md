@@ -1848,8 +1848,13 @@ rejected. Atomic materialization preserves the exact operation stream and bindin
 set, binds the projector digest, and independently replays the complete projection
 before and after publication. Changed projectors, source-digest disagreement, extra
 files, and manifest-consistent observation substitution fail closed.
-Scheduler/container/process adapters, platform integration, and the six contract
-gates remain open.
+The existing canonical scheduler, container-launch, and process-execute vocabulary
+now shares that package through an explicit source-bound task/clock binding set.
+Confirmed bindings require independent supporting record identities; unresolved
+task attribution remains null, and operations without exact source-host monotonic
+clock evidence are rejected. Qualified Slurm, Apptainer, and process evidence still
+must be normalized into these canonical operation records. Platform integration and
+the six contract gates remain open.
 
 ## Design invariants
 

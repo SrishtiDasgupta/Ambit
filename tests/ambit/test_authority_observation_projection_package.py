@@ -18,10 +18,17 @@ from src.ambit.storage.json_filesystem_process_bindings import (
 from src.ambit.storage.json_network_process_bindings import (
     encode_network_process_binding_set,
 )
+from src.ambit.storage.json_authority_operation_bindings import (
+    encode_authority_operation_binding_set,
+)
 from src.ambit.storage.jsonl_filesystem_operations import (
     encode_filesystem_operation_record,
 )
 from src.ambit.storage.jsonl_network_operations import encode_network_operation_record
+from src.ambit.storage.jsonl_canonical_records import encode_canonical_record
+from tests.ambit.test_authority_operation_bindings import (
+    binding_set as authority_binding_set,
+)
 from tests.ambit.test_filesystem_process_binding import (
     TASK_ID,
     bind as bind_filesystem,
@@ -31,6 +38,7 @@ from tests.ambit.test_network_process_binding import (
     bind as bind_network,
     operations as network_operations,
 )
+from tests.ambit.test_jsonl_canonical_records import operation as canonical_operation
 from tests.ambit.test_task_authority import TASK_ID as CONTRACT_TASK_ID
 
 
@@ -39,7 +47,15 @@ def _digest(payload: bytes) -> str:
 
 
 def _inputs(root: Path, channel: str) -> dict[str, Path]:
-    if channel == "filesystem":
+    if channel == "canonical":
+        operation = canonical_operation()
+        operation_payload = encode_canonical_record(operation)
+        bindings = replace(
+            authority_binding_set(),
+            source_operation_stream_sha256=_digest(operation_payload),
+        )
+        binding_payload = encode_authority_operation_binding_set(bindings)
+    elif channel == "filesystem":
         operations = filesystem_operations()
         operation_payload = b"".join(
             encode_filesystem_operation_record(item) for item in operations
@@ -72,7 +88,7 @@ def _inputs(root: Path, channel: str) -> dict[str, Path]:
     }
 
 
-@pytest.mark.parametrize("channel", ("filesystem", "network"))
+@pytest.mark.parametrize("channel", ("canonical", "filesystem", "network"))
 def test_materializes_and_replays_source_bound_projection(
     tmp_path: Path, channel: str
 ) -> None:
@@ -81,7 +97,7 @@ def test_materializes_and_replays_source_bound_projection(
     created = materialize_authority_observation_projection(
         channel=channel,
         operation_stream=inputs["operations"],
-        process_bindings=inputs["bindings"],
+        operation_bindings=inputs["bindings"],
         destination=destination,
         contract_task_id=CONTRACT_TASK_ID,
         task_vertex_id=TASK_ID,
@@ -98,7 +114,7 @@ def test_materializes_and_replays_source_bound_projection(
         "authority-observation-projection-provenance.json",
         "authority-observations.jsonl",
         "source-operations.jsonl",
-        "source-process-bindings.json",
+        "source-bindings.json",
     }
     provenance = json.loads(
         (
@@ -119,7 +135,7 @@ def test_replay_rejects_manifest_consistent_observation_substitution(
     materialize_authority_observation_projection(
         channel="filesystem",
         operation_stream=inputs["operations"],
-        process_bindings=inputs["bindings"],
+        operation_bindings=inputs["bindings"],
         destination=destination,
         contract_task_id=CONTRACT_TASK_ID,
         task_vertex_id=TASK_ID,
@@ -153,7 +169,7 @@ def test_replay_rejects_changed_projector_identity(tmp_path: Path) -> None:
     materialize_authority_observation_projection(
         channel="network",
         operation_stream=inputs["operations"],
-        process_bindings=inputs["bindings"],
+        operation_bindings=inputs["bindings"],
         destination=destination,
         contract_task_id=CONTRACT_TASK_ID,
         task_vertex_id=TASK_ID,
@@ -187,7 +203,7 @@ def test_materializer_rejects_binding_source_digest_disagreement(
         materialize_authority_observation_projection(
             channel="network",
             operation_stream=inputs["operations"],
-            process_bindings=inputs["bindings"],
+            operation_bindings=inputs["bindings"],
             destination=tmp_path / "bad-projection",
             contract_task_id=CONTRACT_TASK_ID,
             task_vertex_id=TASK_ID,

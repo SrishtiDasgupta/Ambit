@@ -642,10 +642,20 @@ name, path, or timestamp proximity.
 
 The corresponding source package uses
 `ambit.authority-observation-projection-provenance/v0.1`. It preserves the exact
-canonical operation stream and exact process-binding set rather than merely their
-derived observations. Provenance binds both upstream process-source digests and the
+canonical operation stream and exact operation-binding set rather than merely their
+derived observations. Provenance binds the upstream binding-source digests and the
 projector implementation digest. Acceptance recomputes the source digest declared by
 the binding set, replays every projection, and requires byte-identical canonical
 observations and provenance. This package is portable compatibility evidence; it is
 not a substitute for platform qualification of the upstream sensors and binders.
+
+Canonical v0.1 scheduler, container-launch, and process-execute operations use
+`ambit.authority-operation-binding-set/v0.1`. The binding repeats the operation's
+record identity, source sequence, source host, and monotonic time, supplies the exact
+clock-domain identity, and accounts for task attribution as either
+`confirmed-task` with independent supporting record IDs or `unresolved-task` with no
+task identity. A confirmed binding for another task remains unresolved for the
+contract being evaluated; it is never reassigned. Pending and unknown operation
+outcomes preserve `succeeded=null`, while denied and failed outcomes preserve
+`succeeded=false`.
 
