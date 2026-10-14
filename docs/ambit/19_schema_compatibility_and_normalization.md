@@ -404,6 +404,19 @@ manifests. The network bundle adapter re-verifies the six-file package before
 emitting a `network-service` `SensorChannelPlan`. This is a source-bound G8 admission
 mechanism, not evidence that a production seven-channel bundle has yet run.
 
+White Lion materialization `network-channel-binding-20261014-001` produced
+configuration, implementation, qualification-source, qualification, and validator
+artifacts with package-manifest SHA-256
+`43dc46e99a0fb15bc19e67f3f09ee40714a78d00c21853ad824571c5324dc58c`.
+The configuration, implementation, source-evidence, and validator identities are
+`8e1c30f643cccefce379ca8c9c8c2689df6694598149e032e5ddd705e7b19480`,
+`932ce0c414abf9817da3938796366c617ebb932ef09072bd45451b2f4ff7c32e`,
+`a8ba3bf94d37aa58a67a292d0b110f736160cae5df70f91666e6ba2e68e3fca1`,
+and `db496bd298d3b2ef37a85cd79c4881db4ba7c29ceed57b613b9d9ad5ef42adbc`.
+The read-only adapter CLI is the independent consumer of this package; it derives
+the channel plan only after rechecking package membership, canonical encodings,
+role sets, all cross-digests, and qualified/no-failure status.
+
 The portable `ambit.network-process-binding/v0.1` layer then joins each canonical
 operation to the v0.3 process projection using boot identity, TGID/TID, confirmed
 task membership, and evidence-bounded lifetimes. It never uses endpoint, namespace,

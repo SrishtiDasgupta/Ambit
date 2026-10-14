@@ -20,6 +20,7 @@ from src.ambit.network_channel_bundle_adapter import (
     NetworkChannelBundleAdapterError,
     load_qualified_network_channel,
 )
+from src.ambit.network_channel_bundle_adapter_cli import main as adapter_main
 from src.ambit.schemas.sensor_bundle import SensorChannel
 
 
@@ -223,6 +224,32 @@ def test_bundle_adapter_rejects_post_binding_tampering(
 
     with pytest.raises(NetworkChannelBundleAdapterError, match="manifest disagrees"):
         load_qualified_network_channel(binding_root=destination)
+
+
+def test_bundle_adapter_cli_reports_the_derived_channel_plan(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    verified(monkeypatch)
+    clean, lifecycle, clean_p, lifecycle_p, implementation, validator = inputs(tmp_path)
+    destination = tmp_path / "binding"
+    materialize_network_channel_qualification_binding(
+        clean_root=clean,
+        lifecycle_root=lifecycle,
+        clean_preservation_root=clean_p,
+        lifecycle_preservation_root=lifecycle_p,
+        lifecycle_run_id=LIFECYCLE_RUN_ID,
+        implementation=implementation,
+        validator=validator,
+        destination=destination,
+    )
+
+    assert adapter_main([str(destination)]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["verification"] == "pass"
+    assert result["channel"] == "network-service"
+    assert result["qualification_run_id"] == CLEAN_RUN_ID
 
 
 def test_rejects_native_artifact_not_named_by_build_provenance(

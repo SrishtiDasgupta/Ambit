@@ -1,0 +1,67 @@
+---
+- name: Independently verify an existing production network channel binding
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+
+  tasks:
+    - name: Validate the read-only network binding verification request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_network_binding_repository_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_binding_destination is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_binding_python is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_network_binding_python_sha256 is match('^[0-9a-f]{64}$')
+          - "'..' not in ambit_network_binding_repository_root.split('/')"
+          - "'..' not in ambit_network_binding_destination.split('/')"
+          - "'..' not in ambit_network_binding_python.split('/')"
+        fail_msg: Refusing an ambiguous network binding verification request
+
+    - name: Verify the frozen Python interpreter
+      ansible.builtin.stat:
+        path: "{{ ambit_network_binding_python }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_network_binding_python_stat
+
+    - name: Require the exact regular Python interpreter
+      ansible.builtin.assert:
+        that:
+          - ambit_network_binding_python_stat.stat.exists
+          - ambit_network_binding_python_stat.stat.isreg
+          - not ambit_network_binding_python_stat.stat.islnk
+          - ambit_network_binding_python_stat.stat.checksum == ambit_network_binding_python_sha256
+        fail_msg: Network channel binding Python identity disagrees
+
+    - name: Reverify the existing network package manifest
+      ansible.builtin.shell:
+        executable: /bin/bash
+        cmd: |
+          set -euo pipefail
+          cd {{ ambit_network_binding_destination | quote }}
+          sha256sum -c SHA256SUMS
+          sha256sum SHA256SUMS
+      register: ambit_network_binding_manifest_verification
+      changed_when: false
+
+    - name: Independently derive the qualified network channel plan
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_network_binding_python }}"
+          - -m
+          - src.ambit.network_channel_bundle_adapter_cli
+          - "{{ ambit_network_binding_destination }}"
+        chdir: "{{ ambit_network_binding_repository_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_network_binding_adapter_verification
+      changed_when: false
+
+    - name: Print bounded network binding verification
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_network_binding_manifest_verification.stdout_lines }}"
+          - "{{ ambit_network_binding_adapter_verification.stdout }}"

@@ -1436,8 +1436,15 @@ The network source-binding materializer and bundle adapter now require all four
 evidence boundaries, six build-provenance-bound native artifacts, the sealed
 runtime-source set, and the independent validator set before emitting a qualified
 `network-service` plan. This closes G1–G7 only for exact-cgroup scope and one exact
-DNS subject/server port. The G8 implementation is portable; White Lion binding
-materialization and production bundle execution remain next.
+DNS subject/server port. White Lion then materialized
+`network-channel-binding-20261014-001`; all five artifacts passed checksum replay,
+and the outer package manifest is
+`43dc46e99a0fb15bc19e67f3f09ee40714a78d00c21853ad824571c5324dc58c`.
+The configuration, implementation, qualification-source, and validator hashes are
+`8e1c30f6…`, `932ce0c4…`, `a8ba3bf9…`, and `db496bd2…`. A read-only adapter CLI now
+derives the frozen `network-service` channel plan from an existing package. A joint
+process/network production collection—not the qualification workload—is required
+before process binding and graph replay.
 
 ## Design invariants
 

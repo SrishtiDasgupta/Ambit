@@ -1169,6 +1169,17 @@ content hashes, v0.2 raw schema, qualified status, and no failure codes. This cl
 the portable G8 admission implementation; White Lion materialization and a complete
 production bundle run remain the next platform gates.
 
+White Lion binding `network-channel-binding-20261014-001` subsequently materialized
+this package and reverified every member. Its outer `SHA256SUMS` identity is
+`43dc46e99a0fb15bc19e67f3f09ee40714a78d00c21853ad824571c5324dc58c`;
+the bound configuration, implementation, source-evidence, and validator identities
+are `8e1c30f6…`, `932ce0c4…`, `a8ba3bf9…`, and `db496bd2…`. A separate read-only CLI
+now exercises the bundle adapter against an existing package, so compatibility
+admission is independently replayable without invoking the write path. The next
+claim requires a joint production process/network collection; the clean
+qualification package cannot supply process identity and must not be repurposed as
+process-binding evidence.
+
 The trusted launcher also invokes a separate read-only verifier after recursive
 sealing. It requires complete digest-and-size coverage, optionally checks the outer
 `SHA256SUMS`, rebuilds the canonical stream from the three native raw/terminal
