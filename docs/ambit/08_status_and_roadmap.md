@@ -1606,7 +1606,7 @@ A pilot-independent process/network/filesystem co-collection executor now admits
 all three sealed channel packages, verifies every producer component, starts all
 collectors before workload release, and retains failure evidence on any partial
 lifecycle. Its semantic gate requires the process and network joint truth plus a
-successful write/create/truncate open of the workload truth file by the identical
+successful write/create/exclusive/nofollow open of the workload truth file by the identical
 PID/TGID, UID/GID, and cgroup. The independent verifier replays all three streams,
 terminal outcomes, source admission, provenance, and recursive manifest after
 relocation. The joint semantic, executor, and verifier sources are themselves bound

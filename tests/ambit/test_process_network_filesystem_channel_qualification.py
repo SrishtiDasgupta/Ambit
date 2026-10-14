@@ -64,7 +64,8 @@ def _filesystem_stream(truth_path: bytes = TRUTH_PATH) -> tuple[object, ...]:
         references=(target(truth_path),),
         access_modes=(
             FilesystemAccessMode.CREATE,
-            FilesystemAccessMode.TRUNCATE,
+            FilesystemAccessMode.EXCLUSIVE,
+            FilesystemAccessMode.NOFOLLOW,
             FilesystemAccessMode.WRITE,
         ),
     )
@@ -146,6 +147,32 @@ def test_three_channel_qualification_rejects_uncorrelated_filesystem_event() -> 
         result.disposition
         is ProcessNetworkFilesystemChannelQualificationDisposition.FAIL
     )
+    assert "filesystem-truth-open-mismatch" in result.failures
+
+
+def test_three_channel_qualification_rejects_replaceable_truth_creation() -> None:
+    records = list(_filesystem_stream())
+    records[2] = replace(
+        records[2],
+        access_modes=(
+            FilesystemAccessMode.CREATE,
+            FilesystemAccessMode.TRUNCATE,
+            FilesystemAccessMode.WRITE,
+        ),
+    )
+
+    result = validate_process_network_filesystem_channel_qualification(
+        _process_stream(),
+        network_stream(),
+        tuple(records),
+        workload(),
+        subject(),
+        TRUTH_PATH,
+        _outcome(SensorChannel.PROCESS_LIFECYCLE, 2),
+        _outcome(SensorChannel.NETWORK_SERVICE, 5),
+        _filesystem_outcome(),
+    )
+
     assert "filesystem-truth-open-mismatch" in result.failures
 
 

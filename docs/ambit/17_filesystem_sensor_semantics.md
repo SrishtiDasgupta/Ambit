@@ -899,7 +899,7 @@ joint platform run remain required. The fresh binding is now
 The next production gate composes this runtime with the admitted process and network
 channels. All three collectors must reach readiness before one controlled workload
 is released. The filesystem correlation proof is exactly one successful
-write/create/truncate open of that workload's canonical truth file by the same
+write/create/exclusive/nofollow open of that workload's canonical truth file by the same
 PID/TGID, UID/GID, and cgroup already established by the process and network
 streams. Additional scoped filesystem observations remain evidence and are counted,
 but they cannot substitute for that truth-bound operation. The independent verifier

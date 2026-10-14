@@ -627,7 +627,8 @@ def execute_process_network_filesystem_channel_qualification(
             is not ProcessNetworkFilesystemChannelQualificationDisposition.PASS
         ):
             raise ProcessNetworkFilesystemChannelQualificationLinuxError(
-                "independent three-channel qualification failed"
+                "independent three-channel qualification failed: "
+                + ",".join(result.failures)
             )
         manifest = _canonical(
             {

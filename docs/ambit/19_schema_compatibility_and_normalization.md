@@ -510,7 +510,7 @@ The production co-collection boundary now has a separate
 `ambit.process-network-filesystem-channel-qualification-result/v0.1` contract. It
 does not infer correlation from collector overlap: the process exec/exit and five
 network events must already pass their joint validator, while the filesystem stream
-must contain exactly one successful write/create/truncate `open` by that same
+must contain exactly one successful write/create/exclusive/nofollow `open` by that same
 PID/TGID, UID/GID, and cgroup for the workload's canonical truth artifact. All three
 contexts must agree on cluster, node, boot, kernel, cgroup ID, and cgroup path, and
 all three terminal outcomes must be loss-free. Admission digest-binds every channel

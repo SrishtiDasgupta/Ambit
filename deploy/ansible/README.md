@@ -1134,7 +1134,10 @@ Python, cgroup-probe, and workload digests; the executor independently verifies 
 producer components and the joint semantic/executor/verifier sources. It starts all
 three collectors before releasing one cgroup-bound workload and accepts only a
 loss-free process exec/exit pair, the five controlled network events, and one
-successful filesystem open of the workload truth artifact by the identical subject.
+successful write/create/exclusive/nofollow filesystem open of the workload truth
+artifact by the identical subject. Exclusive creation is required because the
+workload publishes a new write-once truth file; truncate is neither requested nor
+reported.
 
 Use a fresh `ambit_pnf_run_id` and `ambit_pnf_evidence_root` for every attempt. After
 the independent verifier passes, preserve the sealed result with

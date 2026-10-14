@@ -270,7 +270,8 @@ def validate_process_network_filesystem_channel_qualification(
     required_modes = {
         FilesystemAccessMode.WRITE,
         FilesystemAccessMode.CREATE,
-        FilesystemAccessMode.TRUNCATE,
+        FilesystemAccessMode.EXCLUSIVE,
+        FilesystemAccessMode.NOFOLLOW,
     }
     matching_truth_opens = tuple(
         event
