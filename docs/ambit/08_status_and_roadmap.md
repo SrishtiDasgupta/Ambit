@@ -1746,6 +1746,11 @@ Manifest-consistent result substitution and unsafe source entries are rejected.
 Trusted Ansible entry points now replay and seal one batch capture and then preserve
 the resulting qualification through the generic archive verifier. These deployment
 paths remain unqualified until the White Lion CPU batch cell completes.
+A source-bound admission materializer and independent common-bundle adapter are also
+implemented locally. They require a passing profile, exact qualification-to-archive
+manifest agreement, exact implementation and validator source manifests, and an
+unchanged `use_claimed=false` boundary. Manifest-consistent source-profile
+substitution is rejected.
 
 ## Design invariants
 

@@ -456,7 +456,11 @@ and independent `verify` commands, rejects a profile failure, and retains the so
 capture unchanged. Then use `device_accelerator_preservation_v01.yml` to replay,
 archive, and verify every sealed source byte through the generic production
 preservation envelope. A failed profile is preserved by the CLI and returns status
-1; malformed or unsafe evidence returns status 65.
+1; malformed or unsafe evidence returns status 65. After preservation,
+`device_accelerator_qualification_binding_v01.yml` replays both layers, binds the
+exact observer, capture, codecs, schema, qualification validator, and preservation
+validator, and independently loads the resulting resource-conditional common
+channel plan.
 
 ## Deployment security checklist
 

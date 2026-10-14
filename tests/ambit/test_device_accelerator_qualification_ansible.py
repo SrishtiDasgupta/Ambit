@@ -15,6 +15,12 @@ QUALIFICATION = (
 PRESERVATION = (
     ROOT / "deploy" / "ansible" / "device_accelerator_preservation_v01.yml"
 )
+BINDING = (
+    ROOT
+    / "deploy"
+    / "ansible"
+    / "device_accelerator_qualification_binding_v01.yml"
+)
 
 
 def test_device_qualification_replays_and_seals_one_batch_capture() -> None:
@@ -47,7 +53,20 @@ def test_device_preservation_replays_and_archives_exact_qualification() -> None:
     assert ".partial" in payload
 
 
-@pytest.mark.parametrize("playbook", [QUALIFICATION, PRESERVATION])
+def test_device_binding_replays_preservation_and_exact_sources() -> None:
+    payload = BINDING.read_text(encoding="utf-8")
+    document = yaml.safe_load(payload)
+
+    assert isinstance(document, list) and len(document) == 1
+    assert "ansible_play_hosts_all | length == 1" in payload
+    assert "checksum_algorithm: sha256" in payload
+    assert "src.ambit.device_accelerator_qualification_binding_cli" in payload
+    assert "src.ambit.device_accelerator_bundle_adapter_cli" in payload
+    assert "sha256sum" in payload
+    assert "force: true" not in payload
+
+
+@pytest.mark.parametrize("playbook", [QUALIFICATION, PRESERVATION, BINDING])
 def test_ansible_accepts_device_playbook_syntax_when_available(
     playbook: Path,
 ) -> None:

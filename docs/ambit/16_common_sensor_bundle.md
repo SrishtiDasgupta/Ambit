@@ -282,7 +282,9 @@ GPU-allocation/visibility profile, recursively seals both layers, and independen
 recomputes the verdict. It never adds metadata to the source capture. White Lion
 CPU and GPU cells remain required. Qualification and preservation use dedicated
 single-host, digest-bound Ansible entry points and refuse existing final or partial
-destinations.
+destinations. A source-bound admission package then binds the exact implementation,
+validator, qualification, and preservation identities; its independent adapter
+materializes the resource-conditional common channel without claiming device use.
 The unqualified v0.1 draft lacked exact cgroup-path-to-job proof and is not an
 admissible production input.
 

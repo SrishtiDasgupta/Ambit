@@ -152,6 +152,25 @@ from .device_accelerator_qualification import (
     materialize_device_accelerator_qualification,
     verify_device_accelerator_qualification,
 )
+from .device_accelerator_qualification_binding import (
+    DEVICE_ACCELERATOR_CONFIGURATION_SCHEMA_V01,
+    DEVICE_ACCELERATOR_IMPLEMENTATION_SCHEMA_V01,
+    DEVICE_ACCELERATOR_PRESERVATION_KIND_V01,
+    DEVICE_ACCELERATOR_QUALIFICATION_SOURCE_SCHEMA_V01,
+    DEVICE_ACCELERATOR_VALIDATOR_SCHEMA_V01,
+    DEVICE_ACCELERATOR_VALIDATOR_V01,
+    DeviceAcceleratorBindingResult,
+    DeviceAcceleratorImplementationSources,
+    DeviceAcceleratorQualificationBindingError,
+    DeviceAcceleratorValidatorSources,
+    device_accelerator_channel_configuration_v01,
+    materialize_device_accelerator_qualification_binding,
+)
+from .device_accelerator_bundle_adapter import (
+    DeviceAcceleratorBundleAdapterError,
+    QualifiedDeviceAcceleratorChannel,
+    load_qualified_device_accelerator_channel,
+)
 from .filesystem_sensor_qualification_validator import (
     validate_filesystem_qualification_cell,
 )
@@ -1439,6 +1458,21 @@ __all__ = [
     "DeviceAcceleratorQualificationResult",
     "materialize_device_accelerator_qualification",
     "verify_device_accelerator_qualification",
+    "DEVICE_ACCELERATOR_CONFIGURATION_SCHEMA_V01",
+    "DEVICE_ACCELERATOR_IMPLEMENTATION_SCHEMA_V01",
+    "DEVICE_ACCELERATOR_PRESERVATION_KIND_V01",
+    "DEVICE_ACCELERATOR_QUALIFICATION_SOURCE_SCHEMA_V01",
+    "DEVICE_ACCELERATOR_VALIDATOR_SCHEMA_V01",
+    "DEVICE_ACCELERATOR_VALIDATOR_V01",
+    "DeviceAcceleratorBindingResult",
+    "DeviceAcceleratorImplementationSources",
+    "DeviceAcceleratorQualificationBindingError",
+    "DeviceAcceleratorValidatorSources",
+    "device_accelerator_channel_configuration_v01",
+    "materialize_device_accelerator_qualification_binding",
+    "DeviceAcceleratorBundleAdapterError",
+    "QualifiedDeviceAcceleratorChannel",
+    "load_qualified_device_accelerator_channel",
     "PILOT_JOB_GRAPH_COMPOSER_V02",
     "PILOT_JOB_GRAPH_SCHEMA_V02",
     "PilotJobGraphV02",

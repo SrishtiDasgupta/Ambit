@@ -291,6 +291,21 @@ DEVICE_ACCELERATOR_SERVICE_EXPORTS = (
     "DeviceAcceleratorQualificationResult",
     "materialize_device_accelerator_qualification",
     "verify_device_accelerator_qualification",
+    "DEVICE_ACCELERATOR_CONFIGURATION_SCHEMA_V01",
+    "DEVICE_ACCELERATOR_IMPLEMENTATION_SCHEMA_V01",
+    "DEVICE_ACCELERATOR_PRESERVATION_KIND_V01",
+    "DEVICE_ACCELERATOR_QUALIFICATION_SOURCE_SCHEMA_V01",
+    "DEVICE_ACCELERATOR_VALIDATOR_SCHEMA_V01",
+    "DEVICE_ACCELERATOR_VALIDATOR_V01",
+    "DeviceAcceleratorBindingResult",
+    "DeviceAcceleratorImplementationSources",
+    "DeviceAcceleratorQualificationBindingError",
+    "DeviceAcceleratorValidatorSources",
+    "device_accelerator_channel_configuration_v01",
+    "materialize_device_accelerator_qualification_binding",
+    "DeviceAcceleratorBundleAdapterError",
+    "QualifiedDeviceAcceleratorChannel",
+    "load_qualified_device_accelerator_channel",
 )
 
 
