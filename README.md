@@ -23,37 +23,28 @@ vulnerability scanner.
 The project is being rebuilt for an ISC main-track submission. The current branch is
 `isc27-ambit-jobgraph`.
 
-There is not yet a complete experiment-ready AMBIT release. The process and network
-channels now have source-bound production admission, have passed one joint non-pilot
-White Lion collection, and that 45-file joint package has passed remote preservation
-replay. The filesystem `openat` collector is platform-qualified for its frozen
-White Lion scope after the complete 29-cell campaign; its pilot-independent runtime,
-common-channel finalizer, and expanded v0.2 implementation binding are implemented
-and portable-tested. Fresh White Lion binding
-`filesystem-channel-production-binding-20261014-001` passed with package seal
-`fad58efe…`. A source-bound process/network/filesystem executor, semantic validator,
-independent replay verifier, trusted-launcher playbook, and preservation playbook are
-implemented and portable-tested; their first White Lion execution is next.
-The narrow Slurm path and witness-qualified Apptainer invocation remain
-platform-qualified. Slurm reconciliation now has a fail-closed common-channel
-outcome adapter, but its source-bound production admission and joint runtime gate,
-are not yet complete. The Apptainer path now has a pilot-independent migration
-adapter that replays the qualified invocation against strong process evidence,
-copies every manifest-bound source byte, and emits a sealed common-channel outcome;
-source-bound production admission and fresh White Lion replay remain. The
-filesystem observable does not cover filesystem
-operations other than `openat`. Its source-bound `ambit.operation/v0.2` normalizer
-has been replayed byte-identically over that 1,313-event run, but the resulting
-operations are conservatively joined to process evidence: all 1,313 have a unique
-process endpoint, while 21 deliberately remain process-only because exact thread
-identity is not proven. A pure graph-input stage preserves all 1,313 assertions over
-647 resource vertices. Its source-bound manifest-last package reproduces
-byte-identically, and the pure v0.2 composer resolves every used process endpoint
-into the structural graph. The composed graph is now also published through a
-source-bound, manifest-last adapter with complete build accounting: run `014`
-accounts for all 2,026 structural, resource, operation, and endpoint-mapping items.
-The other sensor families, state reconstruction, task contracts, authority
-classification, and scientific workloads remain incomplete.
+There is not yet a complete experiment-ready AMBIT release. The production network,
+process-lifecycle, filesystem, Apptainer, and credential-context channels have passed
+their currently declared White Lion qualification and source-bound admission
+boundaries. Process and network also passed a joint non-pilot collection and remote
+preservation replay. The filesystem `openat` claim remains limited to its frozen
+29-cell scope; it does not cover other filesystem operations. A fresh ordinary-user
+Slurm qualifier, independent replay, preservation, and admission path are implemented,
+but its new White Lion capture is still pending. Device/accelerator applicability is
+split correctly: a corrected CPU-only `not-applicable` run remains pending on White
+Lion, while any GPU-visible claim requires the separate scheduler-managed GPU twin
+cluster.
+
+The portable seven-channel admission, atomic compatibility package, workflow-state
+reconstruction package, source-bound task-authority projection/evaluation packages,
+and experiment-readiness gate are implemented. A digest-gated trusted launcher now
+requires all seven channel bindings and independently replays the compatibility
+package in a second process. These portable mechanisms are not evidence of a complete
+production epoch: fresh Slurm and device bindings, the joint seven-channel lifecycle,
+normalization/graph integration, contract qualification, and scientific task/oracle
+bindings remain open. The historical three-repeat pilot spine remains evidence only
+for `compatibility_scope=pilot-spine` and is not being extended with new pilot
+features.
 
 Use [production readiness](docs/ambit/18_production_readiness.md) as the authoritative
 component ledger, [schema compatibility](docs/ambit/19_schema_compatibility_and_normalization.md)

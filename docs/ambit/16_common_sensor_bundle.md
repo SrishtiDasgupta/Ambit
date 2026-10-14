@@ -358,7 +358,11 @@ Implemented:
   materialization sources and qualification-run identities; and
 - atomic production compatibility packaging that binds the admitted plan to exact
   platform, normalizer, graph-builder, and optional contract-evaluator identities,
-  seals both canonical control files, and independently reconstructs the package.
+  seals both canonical control files, and independently reconstructs the package;
+  and
+- a trusted production launcher that digest-gates its runtime, admission controls,
+  channel adapters, normalizers, graph builder, and contract evaluator before
+  creation, then replays the package in a separate non-mutating process.
 
 Main implementation:
 
@@ -366,6 +370,7 @@ Main implementation:
 - [`json_sensor_bundle.py`](../../src/ambit/storage/json_sensor_bundle.py)
 - [`production_sensor_bundle_admission.py`](../../src/ambit/production_sensor_bundle_admission.py)
 - [`production_compatibility_package.py`](../../src/ambit/production_compatibility_package.py)
+- [`production_compatibility_package_v01.yml`](../../deploy/ansible/production_compatibility_package_v01.yml)
 - `tests/ambit/test_sensor_bundle.py`
 - `tests/ambit/test_json_sensor_bundle.py`
 - `tests/ambit/test_production_sensor_bundle_admission.py`
@@ -378,6 +383,14 @@ and any package that fails independent replay. Slurm White Lion admission and de
 platform qualification remain outstanding, so a complete admitted platform plan has
 not yet been materialized. No individual adapter or portable seven-channel assembly
 can make an incomplete runtime bundle qualify.
+
+The compatibility CLI's `--verify-existing` mode never creates or repairs output.
+It reloads every source-bound channel package and every interpretation identity,
+then reconstructs the sealed plan and compatibility manifest. The trusted launcher
+requires that second process to report the same manifest digest and compatibility
+epoch as creation and requires exactly seven channels. Its contract-evaluator input
+is mandatory even though the lower-level portable model permits an absent evaluator
+for pre-contract development contexts.
 
 Not yet implemented:
 

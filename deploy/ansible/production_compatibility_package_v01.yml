@@ -1,0 +1,335 @@
+---
+- name: Materialize one source-bound seven-channel compatibility package
+  hosts: "{{ ambit_compatibility_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_compatibility_repo_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_compatibility_python: /usr/bin/python3.10
+    ambit_compatibility_cli: >-
+      {{ ambit_compatibility_repo_root }}/src/ambit/production_compatibility_package_cli.py
+    ambit_compatibility_package_source: >-
+      {{ ambit_compatibility_repo_root }}/src/ambit/production_compatibility_package.py
+    ambit_compatibility_admission_source: >-
+      {{ ambit_compatibility_repo_root }}/src/ambit/production_sensor_bundle_admission.py
+    ambit_compatibility_materializer_source: >-
+      {{ ambit_compatibility_repo_root }}/src/ambit/compatibility_manifest_materializer.py
+    ambit_compatibility_partial: "{{ ambit_compatibility_destination }}.partial"
+    ambit_compatibility_required_control_paths:
+      - "{{ ambit_compatibility_python }}"
+      - "{{ ambit_compatibility_cli }}"
+      - "{{ ambit_compatibility_package_source }}"
+      - "{{ ambit_compatibility_admission_source }}"
+      - "{{ ambit_compatibility_materializer_source }}"
+      - "{{ ambit_compatibility_repo_root }}/src/ambit/process_channel_bundle_adapter.py"
+      - "{{ ambit_compatibility_repo_root }}/src/ambit/filesystem_channel_bundle_adapter.py"
+      - "{{ ambit_compatibility_repo_root }}/src/ambit/network_channel_bundle_adapter.py"
+      - "{{ ambit_compatibility_repo_root }}/src/ambit/credential_context_bundle_adapter.py"
+      - "{{ ambit_compatibility_repo_root }}/src/ambit/slurm_channel_bundle_adapter.py"
+      - "{{ ambit_compatibility_repo_root }}/src/ambit/apptainer_channel_bundle_adapter.py"
+      - "{{ ambit_compatibility_repo_root }}/src/ambit/device_accelerator_bundle_adapter.py"
+      - "{{ ambit_compatibility_repo_root }}/src/ambit/schemas/compatibility_manifest.py"
+      - "{{ ambit_compatibility_repo_root }}/src/ambit/schemas/run_artifacts.py"
+      - "{{ ambit_compatibility_repo_root }}/src/ambit/schemas/sensor_bundle.py"
+      - "{{ ambit_compatibility_repo_root }}/src/ambit/storage/json_compatibility_manifest.py"
+      - "{{ ambit_compatibility_repo_root }}/src/ambit/storage/json_sensor_bundle.py"
+    ambit_compatibility_binding_roots:
+      - { channel: process-lifecycle, option: --process-binding, path: "{{ ambit_compatibility_process_binding }}" }
+      - { channel: filesystem, option: --filesystem-binding, path: "{{ ambit_compatibility_filesystem_binding }}" }
+      - { channel: network-service, option: --network-binding, path: "{{ ambit_compatibility_network_binding }}" }
+      - { channel: credential-context, option: --credential-binding, path: "{{ ambit_compatibility_credential_binding }}" }
+      - { channel: slurm, option: --slurm-binding, path: "{{ ambit_compatibility_slurm_binding }}" }
+      - { channel: apptainer, option: --apptainer-binding, path: "{{ ambit_compatibility_apptainer_binding }}" }
+      - { channel: device-accelerator, option: --device-binding, path: "{{ ambit_compatibility_device_binding }}" }
+    ambit_compatibility_node_argv: []
+    ambit_compatibility_normalizer_argv: []
+    ambit_compatibility_binding_argv: []
+
+  tasks:
+    - name: Require one explicit seven-channel compatibility request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_compatibility_destination is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_compatibility_run_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
+          - ambit_compatibility_created_at is match('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$')
+          - ambit_compatibility_code_commit is match('^[0-9a-f]{40}$')
+          - ambit_compatibility_cluster_name is match('^[A-Za-z0-9][A-Za-z0-9._-]*$')
+          - ambit_compatibility_slurm_version | length > 0
+          - ambit_compatibility_apptainer_version | length > 0
+          - ambit_compatibility_nodes is sequence
+          - ambit_compatibility_nodes | length > 0
+          - ambit_compatibility_nodes | map(attribute='name') | list | unique | length == ambit_compatibility_nodes | length
+          - ambit_compatibility_normalizers is sequence
+          - ambit_compatibility_normalizers | length > 0
+          - ambit_compatibility_normalizers | map(attribute='identifier') | list | unique | length == ambit_compatibility_normalizers | length
+          - ambit_compatibility_graph_builder.identifier | length > 0
+          - ambit_compatibility_graph_builder.version | length > 0
+          - ambit_compatibility_graph_builder.path is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_compatibility_graph_builder.sha256 is match('^[0-9a-f]{64}$')
+          - ambit_compatibility_graph_builder.schema | length > 0
+          - ambit_compatibility_contract_evaluator.identifier | length > 0
+          - ambit_compatibility_contract_evaluator.version | length > 0
+          - ambit_compatibility_contract_evaluator.path is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_compatibility_contract_evaluator.sha256 is match('^[0-9a-f]{64}$')
+          - ambit_compatibility_contract_evaluator.schema | length > 0
+          - ambit_compatibility_control_sources is sequence
+          - ambit_compatibility_control_sources | length >= ambit_compatibility_required_control_paths | length
+          - ambit_compatibility_control_sources | map(attribute='path') | list | unique | length == ambit_compatibility_control_sources | length
+          - ambit_compatibility_required_control_paths | difference(ambit_compatibility_control_sources | map(attribute='path') | list) | length == 0
+          - ambit_compatibility_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_compatibility_gid | int > 0
+        fail_msg: Seven-channel compatibility inputs are incomplete
+
+    - name: Require canonical platform-node identities
+      ansible.builtin.assert:
+        that:
+          - item.name is match('^[A-Za-z0-9][A-Za-z0-9._-]*$')
+          - item.kernel_release | length > 0
+          - item.boot_id is match('^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
+          - item.btf_sha256 is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_compatibility_nodes }}"
+      loop_control:
+        label: "{{ item.name | default('invalid-node') }}"
+
+    - name: Require canonical normalizer identities
+      ansible.builtin.assert:
+        that:
+          - item.identifier | length > 0
+          - item.version | length > 0
+          - item.path is match('^/[A-Za-z0-9_./:-]+$')
+          - item.sha256 is match('^[0-9a-f]{64}$')
+          - item.source_schema | length > 0
+          - item.target_schema | length > 0
+      loop: "{{ ambit_compatibility_normalizers }}"
+      loop_control:
+        label: "{{ item.identifier | default('invalid-normalizer') }}"
+
+    - name: Require canonical compatibility control declarations
+      ansible.builtin.assert:
+        that:
+          - item.path is match('^/[A-Za-z0-9_./:-]+$')
+          - item.sha256 is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_compatibility_control_sources }}"
+      loop_control:
+        label: "{{ item.path | default('invalid-control') }}"
+
+    - name: Inspect compatibility destinations
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_compatibility_destination }}"
+        - "{{ ambit_compatibility_partial }}"
+      register: ambit_compatibility_destinations
+
+    - name: Require unused compatibility destinations
+      ansible.builtin.assert:
+        that:
+          - not item.stat.exists
+      loop: "{{ ambit_compatibility_destinations.results }}"
+
+    - name: Inspect all seven source-bound channel packages
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+      loop: "{{ ambit_compatibility_binding_roots }}"
+      loop_control:
+        label: "{{ item.channel }}"
+      register: ambit_compatibility_bindings
+
+    - name: Require seven real source-bound channel directories
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isdir
+          - not item.stat.islnk
+        fail_msg: "Production channel binding is unavailable: {{ item.item.channel }}"
+      loop: "{{ ambit_compatibility_bindings.results }}"
+
+    - name: Hash every compatibility control
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_compatibility_control_sources }}"
+      loop_control:
+        label: "{{ item.path }}"
+      register: ambit_compatibility_controls
+
+    - name: Require exact regular compatibility controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.sha256
+        fail_msg: "Compatibility control disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_compatibility_controls.results }}"
+
+    - name: Hash normalizer implementations
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_compatibility_normalizers }}"
+      loop_control:
+        label: "{{ item.identifier }}"
+      register: ambit_compatibility_normalizer_sources
+
+    - name: Require exact normalizer implementations
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.sha256
+        fail_msg: "Normalizer implementation disagrees: {{ item.item.identifier }}"
+      loop: "{{ ambit_compatibility_normalizer_sources.results }}"
+
+    - name: Hash graph and contract implementations
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_compatibility_graph_builder }}"
+        - "{{ ambit_compatibility_contract_evaluator }}"
+      loop_control:
+        label: "{{ item.identifier }}"
+      register: ambit_compatibility_interpreters
+
+    - name: Require exact graph and contract implementations
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.sha256
+        fail_msg: "Interpretation implementation disagrees: {{ item.item.identifier }}"
+      loop: "{{ ambit_compatibility_interpreters.results }}"
+
+    - name: Construct explicit node arguments
+      ansible.builtin.set_fact:
+        ambit_compatibility_node_argv: >-
+          {{ ambit_compatibility_node_argv
+             + ['--node', item.name, item.kernel_release, item.boot_id, item.btf_sha256] }}
+      loop: "{{ ambit_compatibility_nodes }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Construct explicit normalizer arguments
+      ansible.builtin.set_fact:
+        ambit_compatibility_normalizer_argv: >-
+          {{ ambit_compatibility_normalizer_argv
+             + ['--normalizer', item.identifier, item.version, item.path,
+                item.source_schema, item.target_schema] }}
+      loop: "{{ ambit_compatibility_normalizers }}"
+      loop_control:
+        label: "{{ item.identifier }}"
+
+    - name: Construct exact seven-channel binding arguments
+      ansible.builtin.set_fact:
+        ambit_compatibility_binding_argv: >-
+          {{ ambit_compatibility_binding_argv + [item.option, item.path] }}
+      loop: "{{ ambit_compatibility_binding_roots }}"
+      loop_control:
+        label: "{{ item.channel }}"
+
+    - name: Construct immutable compatibility command
+      ansible.builtin.set_fact:
+        ambit_compatibility_argv: >-
+          {{
+            [
+              ambit_compatibility_python,
+              '-m',
+              'src.ambit.production_compatibility_package_cli',
+              ambit_compatibility_destination,
+              '--run-id', ambit_compatibility_run_id,
+              '--created-at', ambit_compatibility_created_at,
+              '--code-commit', ambit_compatibility_code_commit,
+              '--cluster-name', ambit_compatibility_cluster_name,
+              '--slurm-version', ambit_compatibility_slurm_version,
+              '--apptainer-version', ambit_compatibility_apptainer_version
+            ]
+            + ambit_compatibility_node_argv
+            + ambit_compatibility_normalizer_argv
+            + [
+              '--graph-builder-id', ambit_compatibility_graph_builder.identifier,
+              '--graph-builder-version', ambit_compatibility_graph_builder.version,
+              '--graph-builder-path', ambit_compatibility_graph_builder.path,
+              '--graph-schema', ambit_compatibility_graph_builder.schema,
+              '--contract-evaluator',
+              ambit_compatibility_contract_evaluator.identifier,
+              ambit_compatibility_contract_evaluator.version,
+              ambit_compatibility_contract_evaluator.path,
+              ambit_compatibility_contract_evaluator.schema
+            ]
+            + ambit_compatibility_binding_argv
+          }}
+
+    - name: Materialize the seven-channel compatibility package
+      ansible.builtin.command:
+        argv: "{{ ambit_compatibility_argv }}"
+      args:
+        chdir: "{{ ambit_compatibility_repo_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_compatibility_creation
+      changed_when: true
+
+    - name: Independently replay the seven-channel compatibility package
+      ansible.builtin.command:
+        argv: >-
+          {{ ambit_compatibility_argv[:4]
+             + ['--verify-existing']
+             + ambit_compatibility_argv[4:] }}
+      args:
+        chdir: "{{ ambit_compatibility_repo_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_compatibility_replay
+      changed_when: false
+
+    - name: Decode compatibility summaries
+      ansible.builtin.set_fact:
+        ambit_compatibility_created_summary: >-
+          {{ ambit_compatibility_creation.stdout | from_json }}
+        ambit_compatibility_verified_summary: >-
+          {{ ambit_compatibility_replay.stdout | from_json }}
+
+    - name: Require exact seven-channel independent replay
+      ansible.builtin.assert:
+        that:
+          - ambit_compatibility_created_summary.verification == 'pass'
+          - ambit_compatibility_verified_summary.verification == 'pass'
+          - ambit_compatibility_created_summary.channels == 7
+          - ambit_compatibility_verified_summary.channels == 7
+          - ambit_compatibility_created_summary.run_id == ambit_compatibility_run_id
+          - ambit_compatibility_verified_summary.run_id == ambit_compatibility_run_id
+          - ambit_compatibility_created_summary.compatibility_epoch_id == ambit_compatibility_verified_summary.compatibility_epoch_id
+          - ambit_compatibility_created_summary.manifest_sha256 == ambit_compatibility_verified_summary.manifest_sha256
+        fail_msg: Seven-channel compatibility replay disagrees
+
+    - name: Transfer compatibility package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_compatibility_destination }}"
+        state: directory
+        owner: "{{ ambit_compatibility_owner }}"
+        group: "{{ ambit_compatibility_gid }}"
+        recurse: true
+
+    - name: Keep the compatibility package private
+      ansible.builtin.file:
+        path: "{{ ambit_compatibility_destination }}"
+        state: directory
+        mode: "0700"
+
+    - name: Report the verified seven-channel compatibility package
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_compatibility_creation.stdout }}"
+          - "{{ ambit_compatibility_replay.stdout }}"
+          - "package={{ ambit_compatibility_destination }}"

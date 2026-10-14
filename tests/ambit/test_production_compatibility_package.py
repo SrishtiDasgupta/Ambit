@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+import src.ambit.production_compatibility_package_cli as compatibility_cli
 from src.ambit.compatibility_manifest_materializer import (
     ChannelMaterializationSource,
     ChannelQualificationBinding,
@@ -270,3 +271,89 @@ def test_cli_requires_explicit_seven_bindings_and_interpretation_identity() -> N
         "graph_schema",
     ):
         assert actions[name].required
+
+    assert actions["verify_existing"].default is False
+
+
+def test_cli_verify_existing_replays_without_mutating_package(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    admitted = _admitted(tmp_path)
+    context = _context(tmp_path)
+    destination = tmp_path / "compatibility-package"
+    materialize_production_compatibility_package(
+        admitted=admitted,
+        context=context,
+        destination=destination,
+    )
+    before = {
+        item.name: item.read_bytes()
+        for item in destination.iterdir()
+        if item.is_file()
+    }
+    monkeypatch.setattr(
+        compatibility_cli,
+        "load_qualified_production_sensor_bundle",
+        lambda **_kwargs: admitted,
+    )
+    node = context.nodes[0]
+    normalizer = context.normalizers[0]
+    bindings = [str(tmp_path / f"binding-{index}") for index in range(7)]
+
+    assert compatibility_cli.main(
+        [
+            str(destination),
+            "--verify-existing",
+            "--run-id",
+            context.run_id,
+            "--created-at",
+            "2026-10-14T15:00:00Z",
+            "--code-commit",
+            context.code_commit,
+            "--cluster-name",
+            context.cluster_name,
+            "--slurm-version",
+            context.slurm_version,
+            "--apptainer-version",
+            context.apptainer_version,
+            "--node",
+            node.node_name,
+            node.kernel_release,
+            node.boot_id,
+            node.btf_sha256,
+            "--normalizer",
+            normalizer.normalizer.identifier,
+            normalizer.normalizer.version,
+            str(normalizer.implementation_path),
+            normalizer.source_schema,
+            normalizer.target_schema,
+            "--graph-builder-id",
+            context.graph_builder.identifier,
+            "--graph-builder-version",
+            context.graph_builder.version,
+            "--graph-builder-path",
+            str(context.graph_builder_path),
+            "--graph-schema",
+            context.graph_schema,
+            "--process-binding",
+            bindings[0],
+            "--filesystem-binding",
+            bindings[1],
+            "--network-binding",
+            bindings[2],
+            "--credential-binding",
+            bindings[3],
+            "--slurm-binding",
+            bindings[4],
+            "--apptainer-binding",
+            bindings[5],
+            "--device-binding",
+            bindings[6],
+        ]
+    ) == 0
+    assert {
+        item.name: item.read_bytes()
+        for item in destination.iterdir()
+        if item.is_file()
+    } == before

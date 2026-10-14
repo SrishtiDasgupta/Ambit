@@ -154,6 +154,9 @@ def test_executes_four_phase_capture_and_seals_package(tmp_path: Path) -> None:
         "final-job",
     ]
     assert not system.cancelled
+    submission = next(call for call in system.calls if Path(call[0]).name == "sbatch")
+    assert "--export=NIL" in submission
+    assert "--export=NONE" not in submission
 
     verified = verify_slurm_channel_qualification_package(
         destination, reconciliation_verifier=lambda path: path

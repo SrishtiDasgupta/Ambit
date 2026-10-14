@@ -1907,7 +1907,27 @@ implementations, and verifies every archived member before atomic publication. T
 launcher resolves `/bin/sh` once and passes its canonical regular executable into
 the batch script because executable identity checks correctly reject symlink paths.
 On White Lion this resolves to `/usr/bin/dash`; other clusters retain their own
-explicit canonical shell identity.
+explicit canonical shell identity. The first live attempt then retained a safe
+partial after step-readiness timeout. Audit found that the launcher used
+`sbatch --export=NONE`, which invokes the same site user-environment retrieval that
+previously held the device job before execution. The corrected launcher uses
+`--export=NIL`, preserving scheduler-owned `SLURM_*` identity without requesting
+that site lookup. The retained attempt is failure evidence, not qualification.
+
+### 2026-10-14: trusted seven-channel compatibility launcher implemented
+
+The portable compatibility package now exposes a non-mutating
+`--verify-existing` action, and the production deployment boundary invokes it in a
+second process after creation. The trusted launcher requires exactly one host, all
+seven real source-bound binding directories, explicit UTC/run/platform identity,
+one or more digest-bound normalizers, an exact graph builder, and an exact contract
+evaluator. It also digest-gates the Python runtime, compatibility/admission controls,
+all seven adapters, the relevant schemas/codecs, and any additional declared control
+sources. Creation is accepted only when the second replay reports seven channels and
+the same run ID, compatibility epoch, and compatibility-manifest digest. This is
+portable and deployment implementation evidence only: fresh Slurm admission and the
+corrected White Lion CPU-only device cell still intentionally prevent a real complete
+seven-channel materialization.
 
 ## Design invariants
 

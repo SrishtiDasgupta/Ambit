@@ -616,7 +616,7 @@ def execute_slurm_channel_qualification(
                 "--time=00:05:00",
                 f"--output={partial / 'slurm.out'}",
                 f"--error={partial / 'slurm.err'}",
-                "--export=NONE",
+                "--export=NIL",
                 str(script),
             ),
             command_timeout_seconds,

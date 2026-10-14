@@ -23,6 +23,7 @@ from .production_sensor_bundle_admission import (
 )
 from .schemas.compatibility_manifest import NodePlatformIdentity
 from .schemas.run_artifacts import VersionedReference
+from .storage.json_compatibility_manifest import encode_compatibility_manifest
 
 
 def _utc(value: str) -> datetime:
@@ -40,6 +41,11 @@ def _utc(value: str) -> datetime:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ambit-package-production-compatibility-v01")
     parser.add_argument("destination", type=Path)
+    parser.add_argument(
+        "--verify-existing",
+        action="store_true",
+        help="replay an existing package without creating or changing it",
+    )
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--created-at", required=True, type=_utc)
     parser.add_argument("--code-commit", required=True)
@@ -131,11 +137,13 @@ def main(argv: list[str] | None = None) -> int:
             contract_evaluator_path=(None if contract is None else Path(contract[2])),
             contract_schema=(None if contract is None else contract[3]),
         )
-        created = materialize_production_compatibility_package(
-            admitted=admitted,
-            context=context,
-            destination=arguments.destination,
-        )
+        created = None
+        if not arguments.verify_existing:
+            created = materialize_production_compatibility_package(
+                admitted=admitted,
+                context=context,
+                destination=arguments.destination,
+            )
         verified = verify_production_compatibility_package(
             directory=arguments.destination,
             admitted=admitted,
@@ -151,7 +159,6 @@ def main(argv: list[str] | None = None) -> int:
     ) as exc:
         print(f"ambit-package-production-compatibility-v01: {exc}", file=sys.stderr)
         return 65
-    manifest_path = arguments.destination / "compatibility-manifest.json"
     print(
         json.dumps(
             {
@@ -162,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
                     verified.compatibility_manifest.compatibility_epoch_id
                 ),
                 "manifest_sha256": hashlib.sha256(
-                    manifest_path.read_bytes()
+                    encode_compatibility_manifest(verified.compatibility_manifest)
                 ).hexdigest(),
                 "verification": "pass",
             },
@@ -170,7 +177,10 @@ def main(argv: list[str] | None = None) -> int:
             separators=(",", ":"),
         )
     )
-    if created.compatibility_manifest != verified.compatibility_manifest:
+    if (
+        created is not None
+        and created.compatibility_manifest != verified.compatibility_manifest
+    ):
         return 65
     return 0
 

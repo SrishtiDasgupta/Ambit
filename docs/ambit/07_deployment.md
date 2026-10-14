@@ -480,6 +480,25 @@ exact observer, capture, codecs, schema, qualification validator, and preservati
 validator, and independently loads the resulting resource-conditional common
 channel plan.
 
+Once all seven source-bound channel directories exist,
+`production_compatibility_package_v01.yml` is the trusted materialization boundary
+for the common production plan and compatibility epoch. The request supplies exact
+node identities, normalizers, graph builder, contract evaluator, and one digest for
+every declared control source. The playbook refuses symlink controls, missing or
+duplicate channel roots, reused final or partial destinations, and any digest
+disagreement. Creation performs semantic replay internally; the playbook then starts
+a second `--verify-existing` process that reloads all seven channel packages and
+reconstructs both sealed controls without modifying them. Acceptance requires seven
+channels plus matching run, epoch, and manifest identities from both processes.
+This launcher cannot be run until the fresh Slurm and corrected CPU-only device
+bindings exist; it is not a substitute for those platform qualifications.
+
+Fresh Slurm channel qualification uses `sbatch --export=NIL`. `NONE` is forbidden
+for this White Lion path because Slurm treats it as an implicit user-environment
+retrieval request; that site lookup can keep the allocation from ever starting and
+therefore prevent the explicit step from publishing its readiness record. `NIL`
+still supplies the scheduler-owned `SLURM_*` identity used by the batch barrier.
+
 ## Deployment security checklist
 
 - Collector configuration is not writable by the measured user.
