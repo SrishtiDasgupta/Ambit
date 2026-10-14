@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import stat
 import time
+import uuid
 from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,6 +16,7 @@ from .schemas.credential_context import (
     CredentialContextSnapshot,
     CredentialSubjectIdentity,
     CredentialVisibility,
+    derive_process_lifetime_identity,
 )
 from .schemas.credential_context_configuration import (
     CredentialClassificationManifest,
@@ -22,6 +24,7 @@ from .schemas.credential_context_configuration import (
 from .storage.json_credential_context_configuration import (
     credential_classification_manifest_sha256,
 )
+from .storage.json_credential_context import credential_subject_identity_sha256
 
 
 _MAX_PROC_FILE_BYTES = 16 * 1024 * 1024
@@ -38,7 +41,20 @@ def _stable_read(path: Path, label: str) -> bytes:
         before = os.fstat(descriptor)
         if not stat.S_ISREG(before.st_mode) or before.st_size > _MAX_PROC_FILE_BYTES:
             raise OSError("unsafe")
-        payload = os.read(descriptor, _MAX_PROC_FILE_BYTES + 1)
+        chunks: list[bytes] = []
+        length = 0
+        while True:
+            chunk = os.read(
+                descriptor,
+                min(64 * 1024, _MAX_PROC_FILE_BYTES + 1 - length),
+            )
+            if not chunk:
+                break
+            chunks.append(chunk)
+            length += len(chunk)
+            if length > _MAX_PROC_FILE_BYTES:
+                break
+        payload = b"".join(chunks)
         after = os.fstat(descriptor)
     except OSError as exc:
         raise CredentialContextLinuxError(f"{label} is not safely readable") from exc
@@ -52,6 +68,91 @@ def _stable_read(path: Path, label: str) -> bytes:
     ):
         raise CredentialContextLinuxError(f"{label} changed while read")
     return payload
+
+
+def observe_credential_subject_identity(
+    *,
+    pid: int,
+    cgroup_id: int | None = None,
+    proc_root: Path = Path("/proc"),
+    cgroup_root: Path = Path("/sys/fs/cgroup"),
+) -> CredentialSubjectIdentity:
+    """Read stable kernel lifetime facts for one live credential subject."""
+
+    if isinstance(pid, bool) or not isinstance(pid, int) or pid < 1:
+        raise CredentialContextLinuxError("pid must be positive")
+    if cgroup_id is not None and (
+        isinstance(cgroup_id, bool)
+        or not isinstance(cgroup_id, int)
+        or cgroup_id < 1
+    ):
+        raise CredentialContextLinuxError("cgroup_id must be positive")
+    root = Path(proc_root)
+    if root.is_symlink() or not root.is_dir():
+        raise CredentialContextLinuxError("proc_root must be a real directory")
+    try:
+        boot_id = _stable_read(
+            root / "sys" / "kernel" / "random" / "boot_id",
+            "kernel boot identity",
+        ).decode("ascii").strip()
+        parsed = uuid.UUID(boot_id)
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise CredentialContextLinuxError("kernel boot identity is invalid") from exc
+    if str(parsed) != boot_id:
+        raise CredentialContextLinuxError("kernel boot identity is invalid")
+    start_ticks = _start_ticks(
+        _stable_read(root / str(pid) / "stat", "process stat"), pid
+    )
+    try:
+        membership = _stable_read(
+            root / str(pid) / "cgroup", "process cgroup membership"
+        ).decode("ascii").strip().splitlines()
+        if len(membership) != 1:
+            raise ValueError("membership")
+        hierarchy, controllers, cgroup_path = membership[0].split(":", 2)
+        parts = cgroup_path.split("/")
+        if (
+            hierarchy != "0"
+            or controllers != ""
+            or not cgroup_path.startswith("/")
+            or any(part in {"", ".", ".."} for part in parts[1:])
+        ):
+            raise ValueError("membership")
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise CredentialContextLinuxError(
+            "process cgroup v2 membership is invalid"
+        ) from exc
+    hierarchy_root = Path(cgroup_root)
+    if hierarchy_root.is_symlink() or not hierarchy_root.is_dir():
+        raise CredentialContextLinuxError("cgroup_root must be a real directory")
+    target = hierarchy_root.joinpath(*parts[1:])
+    try:
+        target_stat = target.lstat()
+    except OSError as exc:
+        raise CredentialContextLinuxError(
+            "process cgroup v2 directory is not safely readable"
+        ) from exc
+    if target.is_symlink() or not stat.S_ISDIR(target_stat.st_mode):
+        raise CredentialContextLinuxError(
+            "process cgroup v2 directory is not safely readable"
+        )
+    observed_cgroup_id = target_stat.st_ino
+    if observed_cgroup_id < 1:
+        raise CredentialContextLinuxError("process cgroup v2 identity is invalid")
+    if cgroup_id is not None and cgroup_id != observed_cgroup_id:
+        raise CredentialContextLinuxError("cgroup_id disagrees with process membership")
+    cgroup_id = observed_cgroup_id
+    return CredentialSubjectIdentity(
+        boot_id=boot_id,
+        tgid=pid,
+        process_start_ticks=start_ticks,
+        cgroup_id=cgroup_id,
+        process_lifetime_identity=derive_process_lifetime_identity(
+            boot_id=boot_id,
+            tgid=pid,
+            process_start_ticks=start_ticks,
+        ),
+    )
 
 
 def _start_ticks(payload: bytes, expected_pid: int) -> int:
@@ -97,7 +198,6 @@ def capture_environment_credential_context(
     snapshot_sequence: int,
     subject: CredentialSubjectIdentity,
     classification_manifest: CredentialClassificationManifest,
-    source_process_stream_sha256: str,
     proc_root: Path = Path("/proc"),
     utc_clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
     monotonic_ns: Callable[[], int] = time.monotonic_ns,
@@ -155,6 +255,6 @@ def capture_environment_credential_context(
         classification_manifest_sha256=(
             credential_classification_manifest_sha256(classification_manifest)
         ),
-        source_process_stream_sha256=source_process_stream_sha256,
+        subject_identity_sha256=credential_subject_identity_sha256(subject),
         annotations=annotations,
     )

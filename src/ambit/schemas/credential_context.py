@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import enum
+import hashlib
 import re
 import uuid
 from dataclasses import dataclass
@@ -10,8 +11,9 @@ from datetime import datetime, timezone
 
 
 CREDENTIAL_CONTEXT_SNAPSHOT_SCHEMA_V01 = "ambit.credential-context-snapshot/v0.1"
+CREDENTIAL_SUBJECT_IDENTITY_SCHEMA_V01 = "ambit.credential-subject-identity/v0.1"
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
-_TASK_ID = re.compile(r"^linux-task-observation-sha256:[0-9a-f]{64}$")
+_PROCESS_LIFETIME_ID = re.compile(r"^process-lifetime-sha256:[0-9a-f]{64}$")
 _RECORD_ID = re.compile(r"^record-sha256:[0-9a-f]{64}$")
 _LABEL = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 
@@ -68,6 +70,25 @@ def _digest(value: object, field: str) -> None:
         raise CredentialContextValidationError(f"{field} must be SHA-256")
 
 
+def derive_process_lifetime_identity(
+    *, boot_id: str, tgid: int, process_start_ticks: int
+) -> str:
+    """Derive a production-native identity from kernel process-lifetime facts."""
+
+    try:
+        parsed = uuid.UUID(boot_id)
+    except (TypeError, ValueError) as exc:
+        raise CredentialContextValidationError(
+            "boot_id must be a canonical UUID"
+        ) from exc
+    if str(parsed) != boot_id:
+        raise CredentialContextValidationError("boot_id must be a canonical UUID")
+    _positive(tgid, "tgid")
+    _positive(process_start_ticks, "process_start_ticks")
+    payload = f"{boot_id}\0{tgid}\0{process_start_ticks}".encode("ascii")
+    return f"process-lifetime-sha256:{hashlib.sha256(payload).hexdigest()}"
+
+
 @dataclass(frozen=True)
 class CredentialSubjectIdentity:
     """Strong task identity to which a carrier annotation applies."""
@@ -76,7 +97,7 @@ class CredentialSubjectIdentity:
     tgid: int
     process_start_ticks: int
     cgroup_id: int
-    observed_task_identity: str
+    process_lifetime_identity: str
 
     def __post_init__(self) -> None:
         try:
@@ -93,11 +114,20 @@ class CredentialSubjectIdentity:
         _positive(self.process_start_ticks, "subject.process_start_ticks")
         _positive(self.cgroup_id, "subject.cgroup_id")
         if (
-            not isinstance(self.observed_task_identity, str)
-            or _TASK_ID.fullmatch(self.observed_task_identity) is None
+            not isinstance(self.process_lifetime_identity, str)
+            or _PROCESS_LIFETIME_ID.fullmatch(self.process_lifetime_identity) is None
         ):
             raise CredentialContextValidationError(
-                "subject.observed_task_identity is invalid"
+                "subject.process_lifetime_identity is invalid"
+            )
+        expected = derive_process_lifetime_identity(
+            boot_id=self.boot_id,
+            tgid=self.tgid,
+            process_start_ticks=self.process_start_ticks,
+        )
+        if self.process_lifetime_identity != expected:
+            raise CredentialContextValidationError(
+                "subject.process_lifetime_identity disagrees with lifetime facts"
             )
 
 
@@ -182,7 +212,7 @@ class CredentialContextSnapshot:
     captured_at_utc: datetime
     target_cgroup_id: int
     classification_manifest_sha256: str
-    source_process_stream_sha256: str
+    subject_identity_sha256: str
     annotations: tuple[CredentialCarrierAnnotation, ...]
     coverage_complete: bool = True
     values_recorded: bool = False
@@ -206,7 +236,7 @@ class CredentialContextSnapshot:
             self.classification_manifest_sha256,
             "classification_manifest_sha256",
         )
-        _digest(self.source_process_stream_sha256, "source_process_stream_sha256")
+        _digest(self.subject_identity_sha256, "subject_identity_sha256")
         if self.coverage_complete is not True:
             raise CredentialContextValidationError("coverage_complete must be true")
         if self.values_recorded is not False:
@@ -222,7 +252,7 @@ class CredentialContextSnapshot:
             )
         identities = [
             (
-                item.subject.observed_task_identity,
+                item.subject.process_lifetime_identity,
                 item.carrier_label,
                 item.exposure,
             )

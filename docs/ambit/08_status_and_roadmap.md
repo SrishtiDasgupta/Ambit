@@ -1656,9 +1656,10 @@ White Lion reconciliation admission and joint production execution remain requir
 
 The missing credential channel now has a portable v0.1 snapshot schema, canonical
 write-once JSON storage, and a common-channel plan/outcome mapping. The schema binds
-each annotation to a strong observed task identity, a declared safe carrier label,
-a closed credential class, exposure and visibility semantics, the trusted
-classification-manifest digest, and the exact process-stream digest. It contains no
+each annotation to a production-native process-lifetime identity derived from boot
+ID, TGID, and process start ticks, a declared safe carrier label, a closed
+credential class, exposure and visibility semantics, the trusted
+classification-manifest digest, and the exact live subject-identity digest. It contains no
 credential value, environment name, or secret-derived carrier digest; exact-field
 decoding rejects added secret-bearing fields. Complete empty coverage is distinct
 from unavailable collection and maps to `collected-empty`. This checkpoint is the
@@ -1668,12 +1669,22 @@ open and the channel is not yet production-qualified.
 
 The same checkpoint now includes a value-free trusted classification manifest and
 a Linux environment-presence capture implementation. It validates the strong task
-identity supplied by the process channel by reading the process start tick before
-and after the environment snapshot, fails closed on reuse or malformed encoding,
-and emits only matching declared carrier labels. Portable tests prove that neither
-the configured environment name nor the synthetic secret value enters the emitted
-snapshot. Production CLI/lifecycle integration and real-platform adversarial
-qualification are still required.
+identity by reading the process start tick before and after the environment
+snapshot, derives cgroup identity from that process's cgroup-v2 membership, fails
+closed on declared identity disagreement, reuse, or malformed encoding, and emits
+only matching declared carrier labels. The configured environment name remains
+only in the trusted classification input; neither it nor the synthetic value enters
+the emitted snapshot.
+
+The production capture and verification CLIs now atomically seal and independently
+replay an exact five-file package containing the classification input, subject,
+snapshot, channel outcome, and checksum manifest. A single-host White Lion
+qualification playbook captures one synthetic present cell and one explicitly
+unset complete-empty cell, verifies both packages, requires `collected` versus
+`collected-empty`, scans every evidence byte for the synthetic value, and seals a
+recursive campaign manifest without self-inclusion. Portable and static tests pass;
+the playbook has not yet executed on White Lion, so source-bound admission and a
+platform-qualified channel claim remain open.
 
 ## Design invariants
 

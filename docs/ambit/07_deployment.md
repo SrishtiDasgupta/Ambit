@@ -421,6 +421,18 @@ The final deployment must decide:
 The current writer creates files with mode `0600` and refuses overwrites. These
 properties must survive the deployment wrapper.
 
+The credential-context production candidate uses
+`credential_context_qualification_v01.yml` without a separate native build. Its
+trusted input is a digest-gated canonical classification manifest plus the exact
+Python runtime and repository source. Each capture observes its own stable
+boot/TGID/start-tick identity and cgroup-v2 membership, publishes through a private
+`.partial` directory, and is independently replayed before campaign sealing. The
+qualification uses only a synthetic canary: one cell inherits it and one explicitly
+unsets it. Acceptance requires one value-free annotation, one complete empty
+snapshot, zero loss in both channel outcomes, and absence of the canary bytes from
+every evidence artifact. A passed local test does not establish this White Lion
+claim; the documented playbook must run on one compute host.
+
 ## Deployment security checklist
 
 - Collector configuration is not writable by the measured user.

@@ -243,16 +243,21 @@ coarser classification and record that limit.
 
 The v0.1 portable contract now freezes that boundary in
 `ambit.credential-context-snapshot/v0.1`. Each annotation uses a declared safe
-carrier label, a closed credential class, strong observed task identity, carrier
-kind, exposure, visibility, and (only for non-environment carriers) an existing
+carrier label, a closed credential class, production-native process-lifetime
+identity derived from boot ID, TGID, and process start ticks, carrier kind,
+exposure, visibility, and (only for non-environment carriers) an existing
 canonical operation-record identity. Environment annotations never serialize the
 environment name or value. Snapshots bind the trusted classification manifest and
-the exact process stream, require contiguous annotation accounting and complete
-coverage, and require `values_recorded=false`. Exact-field canonical decoding
+the exact live subject-identity digest, require contiguous annotation accounting
+and complete coverage, and require `values_recorded=false`. Exact-field canonical decoding
 rejects added secret-bearing fields. A Linux capture implementation performs stable
-process-start checks around `/proc/<tgid>/environ`, retains names only long enough
-to match trusted rules, and emits labels without names or values. Production
-orchestration, source-bound admission, and White Lion qualification remain required.
+process-start checks around `/proc/<tgid>/environ`, derives the cgroup-v2 identity
+from the same live subject, retains names only long enough to match trusted rules,
+and emits labels without names or values. The production CLI atomically seals a
+five-file package with independent replay, and the White Lion qualification
+playbook exercises present and complete-empty semantics plus an evidence-wide
+synthetic-value leak scan. Real-platform execution and source-bound admission
+remain required.
 
 ## 9. Relationship to the task suite
 
@@ -333,7 +338,7 @@ Not yet implemented:
 - production integration of all seven plan/outcome lifecycles without the pilot runner;
 - White Lion joint lifecycle integration of the admitted process, filesystem, and
   network producers;
-- credential-context production orchestration/admission and device-accelerator producer;
+- credential-context source-bound admission and device-accelerator producer;
 - bundle-wide calibration and loss injection;
 - multi-node channel-manifest formats;
 - normalized cross-channel joins; and

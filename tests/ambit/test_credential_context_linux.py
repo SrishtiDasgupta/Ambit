@@ -8,11 +8,13 @@ import pytest
 from src.ambit.credential_context_linux import (
     CredentialContextLinuxError,
     capture_environment_credential_context,
+    observe_credential_subject_identity,
 )
 from src.ambit.schemas.credential_context import (
     CredentialClass,
     CredentialExposure,
     CredentialSubjectIdentity,
+    derive_process_lifetime_identity,
 )
 from src.ambit.schemas.credential_context_configuration import (
     CredentialClassificationManifest,
@@ -20,6 +22,7 @@ from src.ambit.schemas.credential_context_configuration import (
     CredentialContextConfigurationValidationError,
 )
 from src.ambit.storage.json_credential_context import (
+    credential_subject_identity_sha256,
     encode_credential_context_snapshot,
 )
 from src.ambit.storage.json_credential_context_configuration import (
@@ -51,7 +54,11 @@ def _subject(*, start_ticks: int = 4242) -> CredentialSubjectIdentity:
         tgid=1234,
         process_start_ticks=start_ticks,
         cgroup_id=700,
-        observed_task_identity=f"linux-task-observation-sha256:{_DIGEST}",
+        process_lifetime_identity=derive_process_lifetime_identity(
+            boot_id=_BOOT_ID,
+            tgid=1234,
+            process_start_ticks=start_ticks,
+        ),
     )
 
 
@@ -97,7 +104,6 @@ def test_linux_capture_emits_only_safe_annotation_metadata(tmp_path: Path) -> No
         snapshot_sequence=1,
         subject=_subject(),
         classification_manifest=_manifest(),
-        source_process_stream_sha256="b" * 64,
         proc_root=_proc(tmp_path),
         utc_clock=lambda: datetime(2026, 10, 14, 13, 0, tzinfo=timezone.utc),
         monotonic_ns=lambda: 987654,
@@ -105,6 +111,9 @@ def test_linux_capture_emits_only_safe_annotation_metadata(tmp_path: Path) -> No
 
     assert len(snapshot.annotations) == 1
     assert snapshot.annotations[0].carrier_label == "synthetic-service-token"
+    assert snapshot.subject_identity_sha256 == (
+        credential_subject_identity_sha256(_subject())
+    )
     payload = encode_credential_context_snapshot(snapshot)
     assert b"AMBIT_SYNTHETIC_TOKEN" not in payload
     assert b"never-record-this-secret" not in payload
@@ -121,7 +130,6 @@ def test_linux_capture_rejects_process_reuse_and_malformed_environment(
             snapshot_sequence=1,
             subject=_subject(start_ticks=9999),
             classification_manifest=_manifest(),
-            source_process_stream_sha256="b" * 64,
             proc_root=_proc(tmp_path),
         )
 
@@ -135,6 +143,64 @@ def test_linux_capture_rejects_process_reuse_and_malformed_environment(
             snapshot_sequence=1,
             subject=_subject(),
             classification_manifest=_manifest(),
-            source_process_stream_sha256="b" * 64,
             proc_root=proc,
+        )
+
+
+def test_observes_subject_and_derives_cgroup_id_from_cgroup_v2(
+    tmp_path: Path,
+) -> None:
+    proc = _proc(tmp_path)
+    (proc / "1234" / "cgroup").write_text("0::/ambit/subject\n")
+    boot = proc / "sys" / "kernel" / "random"
+    boot.mkdir(parents=True)
+    (boot / "boot_id").write_text(f"{_BOOT_ID}\n")
+    cgroup_root = tmp_path / "cgroup"
+    cgroup = cgroup_root / "ambit" / "subject"
+    cgroup.mkdir(parents=True)
+
+    result = observe_credential_subject_identity(
+        pid=1234,
+        proc_root=proc,
+        cgroup_root=cgroup_root,
+    )
+
+    assert result.cgroup_id == cgroup.stat().st_ino
+    assert result.process_start_ticks == 4242
+
+
+def test_subject_observation_rejects_non_v2_cgroup_membership(tmp_path: Path) -> None:
+    proc = _proc(tmp_path)
+    (proc / "1234" / "cgroup").write_text("2:cpu:/legacy\n")
+    boot = proc / "sys" / "kernel" / "random"
+    boot.mkdir(parents=True)
+    (boot / "boot_id").write_text(f"{_BOOT_ID}\n")
+    cgroup_root = tmp_path / "cgroup"
+    cgroup_root.mkdir()
+
+    with pytest.raises(CredentialContextLinuxError, match="cgroup v2"):
+        observe_credential_subject_identity(
+            pid=1234,
+            proc_root=proc,
+            cgroup_root=cgroup_root,
+        )
+
+
+def test_subject_observation_rejects_declared_cgroup_disagreement(
+    tmp_path: Path,
+) -> None:
+    proc = _proc(tmp_path)
+    (proc / "1234" / "cgroup").write_text("0::/ambit/subject\n")
+    boot = proc / "sys" / "kernel" / "random"
+    boot.mkdir(parents=True)
+    (boot / "boot_id").write_text(f"{_BOOT_ID}\n")
+    cgroup_root = tmp_path / "cgroup"
+    (cgroup_root / "ambit" / "subject").mkdir(parents=True)
+
+    with pytest.raises(CredentialContextLinuxError, match="disagrees"):
+        observe_credential_subject_identity(
+            pid=1234,
+            cgroup_id=1,
+            proc_root=proc,
+            cgroup_root=cgroup_root,
         )

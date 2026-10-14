@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import tempfile
@@ -10,6 +11,7 @@ from pathlib import Path
 
 from ..schemas.credential_context import (
     CREDENTIAL_CONTEXT_SNAPSHOT_SCHEMA_V01,
+    CREDENTIAL_SUBJECT_IDENTITY_SCHEMA_V01,
     CredentialCarrierAnnotation,
     CredentialCarrierKind,
     CredentialClass,
@@ -63,8 +65,65 @@ def _subject_data(value: CredentialSubjectIdentity) -> dict[str, object]:
         "tgid": value.tgid,
         "process_start_ticks": value.process_start_ticks,
         "cgroup_id": value.cgroup_id,
-        "observed_task_identity": value.observed_task_identity,
+        "process_lifetime_identity": value.process_lifetime_identity,
     }
+
+
+def encode_credential_subject_identity(value: CredentialSubjectIdentity) -> bytes:
+    if not isinstance(value, CredentialSubjectIdentity):
+        raise TypeError("value must be CredentialSubjectIdentity")
+    return _canonical(
+        {
+            "schema_version": CREDENTIAL_SUBJECT_IDENTITY_SCHEMA_V01,
+            "subject": _subject_data(value),
+        }
+    )
+
+
+def credential_subject_identity_sha256(value: CredentialSubjectIdentity) -> str:
+    return hashlib.sha256(encode_credential_subject_identity(value)).hexdigest()
+
+
+def decode_credential_subject_identity(payload: bytes) -> CredentialSubjectIdentity:
+    if not isinstance(payload, bytes):
+        raise TypeError("payload must be bytes")
+    try:
+        root = _exact(json.loads(payload), {"schema_version", "subject"})
+        if root["schema_version"] != CREDENTIAL_SUBJECT_IDENTITY_SCHEMA_V01:
+            raise ValueError("schema")
+        subject = _exact(
+            root["subject"],
+            {
+                "boot_id",
+                "tgid",
+                "process_start_ticks",
+                "cgroup_id",
+                "process_lifetime_identity",
+            },
+        )
+        result = CredentialSubjectIdentity(
+            boot_id=subject["boot_id"],
+            tgid=subject["tgid"],
+            process_start_ticks=subject["process_start_ticks"],
+            cgroup_id=subject["cgroup_id"],
+            process_lifetime_identity=subject["process_lifetime_identity"],
+        )
+    except (
+        KeyError,
+        TypeError,
+        ValueError,
+        UnicodeDecodeError,
+        json.JSONDecodeError,
+        CredentialContextValidationError,
+    ) as exc:
+        raise CredentialContextDecodeError(
+            "credential subject identity is invalid"
+        ) from exc
+    if encode_credential_subject_identity(result) != payload:
+        raise CredentialContextDecodeError(
+            "credential subject identity is noncanonical"
+        )
+    return result
 
 
 def _annotation_data(value: CredentialCarrierAnnotation) -> dict[str, object]:
@@ -96,7 +155,7 @@ def encode_credential_context_snapshot(value: CredentialContextSnapshot) -> byte
             "classification_manifest_sha256": (
                 value.classification_manifest_sha256
             ),
-            "source_process_stream_sha256": value.source_process_stream_sha256,
+            "subject_identity_sha256": value.subject_identity_sha256,
             "coverage_complete": value.coverage_complete,
             "values_recorded": value.values_recorded,
             "annotations": [_annotation_data(item) for item in value.annotations],
@@ -119,7 +178,7 @@ def decode_credential_context_snapshot(payload: bytes) -> CredentialContextSnaps
                 "captured_at_utc",
                 "target_cgroup_id",
                 "classification_manifest_sha256",
-                "source_process_stream_sha256",
+                "subject_identity_sha256",
                 "coverage_complete",
                 "values_recorded",
                 "annotations",
@@ -152,7 +211,7 @@ def decode_credential_context_snapshot(payload: bytes) -> CredentialContextSnaps
                     "tgid",
                     "process_start_ticks",
                     "cgroup_id",
-                    "observed_task_identity",
+                    "process_lifetime_identity",
                 },
             )
             annotations.append(
@@ -163,7 +222,7 @@ def decode_credential_context_snapshot(payload: bytes) -> CredentialContextSnaps
                         tgid=subject["tgid"],
                         process_start_ticks=subject["process_start_ticks"],
                         cgroup_id=subject["cgroup_id"],
-                        observed_task_identity=subject["observed_task_identity"],
+                        process_lifetime_identity=subject["process_lifetime_identity"],
                     ),
                     carrier_label=item["carrier_label"],
                     carrier_kind=CredentialCarrierKind(item["carrier_kind"]),
@@ -182,7 +241,7 @@ def decode_credential_context_snapshot(payload: bytes) -> CredentialContextSnaps
             captured_at_utc=_parse_time(root["captured_at_utc"]),
             target_cgroup_id=root["target_cgroup_id"],
             classification_manifest_sha256=root["classification_manifest_sha256"],
-            source_process_stream_sha256=root["source_process_stream_sha256"],
+            subject_identity_sha256=root["subject_identity_sha256"],
             coverage_complete=root["coverage_complete"],
             values_recorded=root["values_recorded"],
             annotations=tuple(annotations),

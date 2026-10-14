@@ -87,9 +87,16 @@ from .credential_context_channel import (
     build_credential_context_channel_outcome,
     credential_context_channel_plan,
 )
+from .credential_context_capture_run import (
+    CredentialContextCaptureResult,
+    CredentialContextCaptureRunError,
+    materialize_credential_context_capture,
+    verify_credential_context_capture,
+)
 from .credential_context_linux import (
     CredentialContextLinuxError,
     capture_environment_credential_context,
+    observe_credential_subject_identity,
 )
 from .filesystem_sensor_qualification_validator import (
     validate_filesystem_qualification_cell,
@@ -948,6 +955,7 @@ from .schemas.operation_records import (
 )
 from .schemas.credential_context import (
     CREDENTIAL_CONTEXT_SNAPSHOT_SCHEMA_V01,
+    CREDENTIAL_SUBJECT_IDENTITY_SCHEMA_V01,
     CredentialCarrierAnnotation,
     CredentialCarrierKind,
     CredentialClass,
@@ -956,6 +964,7 @@ from .schemas.credential_context import (
     CredentialExposure,
     CredentialSubjectIdentity,
     CredentialVisibility,
+    derive_process_lifetime_identity,
 )
 from .schemas.credential_context_configuration import (
     CREDENTIAL_CLASSIFICATION_MANIFEST_SCHEMA_V01,
@@ -1299,11 +1308,14 @@ __all__ = [
     "CREDENTIAL_CONTEXT_PRODUCER_V01",
     "CREDENTIAL_CONTEXT_SCOPE_V01",
     "CREDENTIAL_CONTEXT_SNAPSHOT_SCHEMA_V01",
+    "CREDENTIAL_SUBJECT_IDENTITY_SCHEMA_V01",
     "CREDENTIAL_CLASSIFICATION_MANIFEST_SCHEMA_V01",
     "CredentialCarrierAnnotation",
     "CredentialCarrierKind",
     "CredentialClass",
     "CredentialContextSnapshot",
+    "CredentialContextCaptureResult",
+    "CredentialContextCaptureRunError",
     "CredentialContextValidationError",
     "CredentialClassificationManifest",
     "CredentialContextConfigurationValidationError",
@@ -1314,7 +1326,11 @@ __all__ = [
     "CredentialVisibility",
     "build_credential_context_channel_outcome",
     "capture_environment_credential_context",
+    "observe_credential_subject_identity",
     "credential_context_channel_plan",
+    "derive_process_lifetime_identity",
+    "materialize_credential_context_capture",
+    "verify_credential_context_capture",
     "PILOT_JOB_GRAPH_COMPOSER_V02",
     "PILOT_JOB_GRAPH_SCHEMA_V02",
     "PilotJobGraphV02",

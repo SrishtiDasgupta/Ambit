@@ -21,7 +21,10 @@ from .json_compatibility_manifest import (
 )
 from .json_credential_context import (
     CredentialContextDecodeError,
+    credential_subject_identity_sha256,
+    decode_credential_subject_identity,
     decode_credential_context_snapshot,
+    encode_credential_subject_identity,
     encode_credential_context_snapshot,
     read_credential_context_snapshot,
     write_credential_context_snapshot,
@@ -352,11 +355,14 @@ from .pilot_harness_outcome_store import (
 
 __all__ = [
     "CredentialContextDecodeError",
+    "credential_subject_identity_sha256",
+    "decode_credential_subject_identity",
     "CredentialClassificationManifestDecodeError",
     "credential_classification_manifest_sha256",
     "decode_credential_classification_manifest",
     "encode_credential_classification_manifest",
     "decode_credential_context_snapshot",
+    "encode_credential_subject_identity",
     "encode_credential_context_snapshot",
     "read_credential_context_snapshot",
     "write_credential_context_snapshot",

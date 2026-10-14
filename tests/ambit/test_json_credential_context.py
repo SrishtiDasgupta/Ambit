@@ -14,6 +14,7 @@ from src.ambit.schemas.credential_context import (
     CredentialExposure,
     CredentialSubjectIdentity,
     CredentialVisibility,
+    derive_process_lifetime_identity,
 )
 from src.ambit.storage.json_credential_context import (
     CredentialContextDecodeError,
@@ -33,7 +34,11 @@ def _subject() -> CredentialSubjectIdentity:
         tgid=1200,
         process_start_ticks=9001,
         cgroup_id=771,
-        observed_task_identity=f"linux-task-observation-sha256:{_DIGEST}",
+        process_lifetime_identity=derive_process_lifetime_identity(
+            boot_id=_BOOT_ID,
+            tgid=1200,
+            process_start_ticks=9001,
+        ),
     )
 
 
@@ -46,7 +51,7 @@ def _snapshot(*, annotations: tuple[CredentialCarrierAnnotation, ...] = ()) -> C
         captured_at_utc=datetime(2026, 10, 14, 12, 30, tzinfo=timezone.utc),
         target_cgroup_id=771,
         classification_manifest_sha256=_DIGEST,
-        source_process_stream_sha256=_OTHER_DIGEST,
+        subject_identity_sha256=_OTHER_DIGEST,
         annotations=annotations,
     )
 

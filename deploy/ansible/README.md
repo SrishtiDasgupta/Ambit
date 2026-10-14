@@ -1030,6 +1030,35 @@ It creates 92 private, canonical, write-once cell files. This is the minimum fro
 coverage boundary, not a passing campaign: no cell is qualified until a future
 executor and independent validator produce sealed results for it.
 
+## Production credential-context qualification
+
+`credential_context_qualification_v01.yml` qualifies the value-free environment
+presence slice of the credential-context channel on one White Lion compute node.
+It digest-gates the canonical trusted classification manifest and Python runtime,
+derives the live process and cgroup-v2 identity, and captures two cells: one with a
+synthetic inherited carrier and one with that carrier explicitly unset. Both atomic
+five-file packages are independently replayed. The campaign is accepted only when
+the first maps to `collected`, the second maps to `collected-empty`, both report
+zero loss, and the synthetic value is absent from every evidence byte.
+
+Use a new run ID and evidence root for every attempt:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
+./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/credential_context_qualification_v01.yml \
+  -e ambit_credential_run_id=credential-context-qualification-YYYYMMDD-001 \
+  -e ambit_credential_evidence_root=/absolute/private/evidence/credential-context-qualification-YYYYMMDD-001 \
+  -e ambit_credential_python_sha256=64_HEX \
+  -e ambit_credential_classification_sha256=64_HEX \
+  -e ambit_credential_evidence_owner=RESEARCHER \
+  -e ambit_credential_evidence_gid=NUMERIC_GID
+```
+
+This campaign qualifies only declared environment-carrier presence. It does not
+yet admit the channel into a production bundle or establish filesystem, socket, or
+network carrier joins.
+
 ## No-reuse rule
 
 Every attempt needs a new run ID, nonce, run directory, staging directory, evidence

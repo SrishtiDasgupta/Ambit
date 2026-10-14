@@ -25,7 +25,7 @@ def _empty_snapshot() -> CredentialContextSnapshot:
         captured_at_utc=datetime(2026, 10, 14, 12, 30, tzinfo=timezone.utc),
         target_cgroup_id=771,
         classification_manifest_sha256="a" * 64,
-        source_process_stream_sha256="b" * 64,
+        subject_identity_sha256="b" * 64,
         annotations=(),
     )
 

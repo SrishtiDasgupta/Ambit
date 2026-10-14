@@ -102,8 +102,10 @@ Implemented and tested:
   strict source-bound canonical operation normalization, conservative
   network-to-process binding, network graph projection, and lossless v0.3 pilot-job
   composition are implemented locally but still require White Lion qualification
-  and bundle integration, while
-  credential-context and accelerator producers remain planned;
+  and bundle integration; the credential-context schema, value-free Linux
+  environment-presence producer, atomic capture/replay package, and White Lion
+  present/empty qualification workflow are implemented locally but have not yet
+  passed the platform gate, while the accelerator producer remains planned;
 - a network-service v0.2 semantic/storage boundary with namespace and stable socket
   identity plus explicit entry/exit/pending accounting; all 28 isolated Linux/eBPF hook
   candidates passed the White Lion capability gate, and the focused successful
