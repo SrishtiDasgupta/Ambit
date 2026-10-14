@@ -1388,8 +1388,11 @@ The primary remote is GitLab, but portable verification previously existed only 
 a GitHub Actions workflow. GitLab therefore reported `no yaml found` before any job
 could start. Root `.gitlab-ci.yml` now mirrors the admitted Python 3.10–3.12 test
 matrix, explicit native contract-test dependencies, compile check, and wheel/sdist
-distribution-boundary rejection. This is portable CI only and creates no White Lion
-platform claim.
+distribution-boundary rejection. The active `dev` extra explicitly includes PyYAML
+because current Ansible contract tests parse the admitted playbooks; relying on a
+developer machine's transitive installation made the clean runner fail with
+`No module named yaml`. This is portable CI only and creates no White Lion platform
+claim.
 
 ## Design invariants
 

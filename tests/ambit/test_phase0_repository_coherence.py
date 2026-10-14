@@ -16,6 +16,8 @@ def test_distribution_metadata_exposes_only_the_active_ambit_product() -> None:
     assert 'include = ["src", "src.ambit*"]' in metadata
     assert '"sensors/filesystem/*.c"' in metadata
     assert '"sensors/process_lifecycle/*.c"' in metadata
+    dev = metadata.split("dev = [", 1)[1].split("]", 1)[0]
+    assert '"PyYAML>=6.0"' in dev
     assert 'historical = [' in metadata
 
 
