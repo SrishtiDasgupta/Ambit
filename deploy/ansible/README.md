@@ -1152,6 +1152,44 @@ It creates 92 private, canonical, write-once cell files. This is the minimum fro
 coverage boundary, not a passing campaign: no cell is qualified until a future
 executor and independent validator produce sealed results for it.
 
+## Production process and Apptainer operation normalization
+
+`production_operation_normalization_v01.yml` converts one admitted clean process
+stream plus its exact task/process projection and qualified Apptainer observation
+into canonical `process.execute` and `container.launch` records. It does not emit a
+scheduler operation: Slurm state cannot identify a submit/query actor or operation
+clock. The request supplies SHA-256 identities for all three sources, Python, and
+every fixed normalizer/package/schema/codec control, plus the exact expected
+operation count. Creation and verification run in separate processes before
+ownership transfer. Use a new absolute destination for every attempt.
+
+The required control-digest mapping keys are `normalizer`, `package`, `cli`,
+`identifiers`, `canonical-schema`, `operation-schema`, `process-schema`,
+`apptainer-schema`, `process-projection`, `canonical-codec`, `process-codec`,
+`apptainer-codec`, and `process-projection-codec`. The remaining required variables
+are:
+
+```yaml
+ambit_operation_hosts: white-lion-node1
+ambit_operation_run_id: production-run-id
+ambit_operation_process_stream: /absolute/process.jsonl
+ambit_operation_process_stream_sha256: 64_lowercase_hex
+ambit_operation_process_projection: /absolute/task-process-projection.json
+ambit_operation_process_projection_sha256: 64_lowercase_hex
+ambit_operation_apptainer_observation: /absolute/apptainer-invocation.json
+ambit_operation_apptainer_observation_sha256: 64_lowercase_hex
+ambit_operation_destination: /absolute/new/production-operations
+ambit_operation_python_sha256: 64_lowercase_hex
+ambit_operation_control_sha256: {}
+ambit_operation_expected_count: 2
+ambit_operation_owner: user_srishti
+ambit_operation_gid: 39200065
+```
+
+Run it through the trusted White Lion launcher with an explicit single-host limit.
+The input paths must belong to the same production lifecycle; historical files may
+not be mixed merely because their schemas decode.
+
 ## Production credential-context qualification
 
 `credential_context_qualification_v01.yml` qualifies the value-free environment

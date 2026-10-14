@@ -1961,6 +1961,20 @@ CLI summary hashes the verified report object rather than reopening its pathname
 This remains portable implementation evidence until qualified production operations,
 state, bindings, and deterministic contract cells exist on White Lion.
 
+### 2026-10-14: production process and Apptainer operation normalization implemented
+
+A source-bound normalizer now converts every completely projected exec in a clean
+process stream to `process.execute` and adds `container.launch` only for a qualified
+Apptainer observation that exactly matches the run, node, worker process/task,
+sequence, and untruncated exec path. The executable path remains observed identity;
+no content identity is inferred. Its atomic package retains every source byte and
+rejects source, implementation, manifest, and derived-operation substitution. A
+trusted launcher pins the full interpreter set and requires a matching second-process
+replay and explicit operation count. Scheduler operations remain absent by design:
+Slurm state does not observe the controller actor or operation clock. Platform
+qualification against the joint lifecycle and controller-side scheduler-operation
+capture remain open.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

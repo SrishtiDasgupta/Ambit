@@ -520,6 +520,15 @@ the expected run ID, task ID, total classification count, and unsatisfied requir
 rule count. Unexpected missing requirements therefore fail the launcher even when
 the resulting package is internally well-formed.
 
+Before canonical authority projection, use
+`production_operation_normalization_v01.yml` for the admitted process stream,
+task/process projection, and qualified Apptainer observation. The launcher pins all
+three source digests, the Python runtime, normalizer, package/CLI, identity logic,
+schemas, and codecs; it then performs creation and a separate replay and requires an
+explicit operation count and matching manifest identity. This boundary emits
+process-execute and container-launch operations only. It cannot derive scheduler
+submit/query authority from Slurm state evidence.
+
 ## Deployment security checklist
 
 - Collector configuration is not writable by the measured user.

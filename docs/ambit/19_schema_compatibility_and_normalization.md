@@ -685,3 +685,13 @@ contract being evaluated; it is never reassigned. Pending and unknown operation
 outcomes preserve `succeeded=null`, while denied and failed outcomes preserve
 `succeeded=false`.
 
+`production_operation_normalizer.py` now closes the process/Apptainer portion of
+that source-normalization gate. It requires a clean stopped process stream and exact
+one-to-one exec coverage in the strong task/process projection. A qualified
+Apptainer observation adds one `container.launch` only when its run, node, worker
+process, worker task, exec sequence, and untruncated executable path all agree with
+the process sources. The resulting atomic package retains all source bytes and is
+recomputed under a digest-gated trusted launcher. It explicitly records
+`scheduler_operations_derived=false`: Slurm state reconciliation cannot prove a
+controller submit/query attempt, actor, or host clock.
+

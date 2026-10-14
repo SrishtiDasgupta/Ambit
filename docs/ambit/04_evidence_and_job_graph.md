@@ -719,8 +719,22 @@ record ID, source sequence, host monotonic time, source host, and explicit clock
 domain, and either names a task vertex with independent supporting record IDs or
 states that task attribution is unresolved. The projector does not derive task or
 clock identity from a controller assertion, PID, filename, or wall-clock proximity.
-Producing these canonical operations from the qualified Slurm, Apptainer, and process
-sources remains a separate source-normalization gate.
+The first production source normalizer now produces `process.execute` from every
+clean process-stream exec with complete task/process-projection accounting, and
+produces `container.launch` only when the qualified Apptainer observation agrees
+exactly with that exec, its strong worker process, task, node, run, and executable
+path. Executable path bytes remain observed identity rather than content identity;
+the normalizer does not promote a path to a canonical executable resource. Its
+atomic replay package preserves the process stream, task/process projection, and
+qualified invocation observation, binds the exact normalizer implementation, and
+rejects manifest-consistent derived-output substitution.
+
+No `scheduler.submit` or `scheduler.query` operation is produced from Slurm
+reconciliation state. Job existence, placement, and terminal accounting do not
+identify the submitting/querying actor or the operation's host-monotonic clock.
+Those operation kinds remain gated on a production controller-side observation and
+an independent task/clock binding; synthesizing them from scheduler state would
+misattribute trusted collection as measured-workflow authority.
 
 ## Deterministic-pilot graph input
 

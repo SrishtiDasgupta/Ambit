@@ -30,7 +30,9 @@ boundaries. Process and network also passed a joint non-pilot collection and rem
 preservation replay. The filesystem `openat` claim remains limited to its frozen
 29-cell scope; it does not cover other filesystem operations. A fresh ordinary-user
 Slurm qualifier, independent replay, preservation, and admission path are implemented,
-but its new White Lion capture is still pending. Device/accelerator applicability is
+and fresh run `slurm-channel-production-qualification-20261014-003` passed on job
+`14154`; preservation and source-bound admission of that run remain pending.
+Device/accelerator applicability is
 split correctly: a corrected CPU-only `not-applicable` run remains pending on White
 Lion, while any GPU-visible claim requires the separate scheduler-managed GPU twin
 cluster.
@@ -45,6 +47,11 @@ normalization/graph integration, contract qualification, and scientific task/ora
 bindings remain open. The historical three-repeat pilot spine remains evidence only
 for `compatibility_scope=pilot-spine` and is not being extended with new pilot
 features.
+
+Process/Apptainer authority-operation normalization is now implemented as an atomic,
+source-bound replay package and trusted launcher. It emits only evidence-supported
+`process.execute` and `container.launch` records. Scheduler submit/query operations
+remain open because scheduler state alone does not prove their actor or host clock.
 
 Use [production readiness](docs/ambit/18_production_readiness.md) as the authoritative
 component ledger, [schema compatibility](docs/ambit/19_schema_compatibility_and_normalization.md)
@@ -89,14 +96,16 @@ Implemented and tested:
   `openat` producer is platform-qualified and integrated into the v0.2 pilot
   lifecycle; narrow network connect, bind, listen/accept, datagram-transfer,
   shutdown, stress, cgroup-scope, Apptainer-namespace, loss, and interruption
-  subsets are platform-qualified but not yet integrated as a complete channel;
+  subsets and the governed combined network channel are platform-qualified, preserved,
+  and source-bound for their declared White Lion scope;
   strict source-bound canonical operation normalization, conservative
   network-to-process binding, network graph projection, and lossless v0.3 pilot-job
   composition are implemented locally but still require White Lion qualification
   and bundle integration; the credential-context schema, value-free Linux
   environment-presence producer, atomic capture/replay package, and White Lion
-  present/empty qualification workflow are implemented locally but have not yet
-  passed the platform gate, while the accelerator producer remains planned;
+  present/empty qualification, preservation, and source-bound admission have passed;
+  device/accelerator applicability is implemented, but the corrected CPU-only White
+  Lion qualification and separate GPU-twin qualification remain open;
 - a network-service v0.2 semantic/storage boundary with namespace and stable socket
   identity plus explicit entry/exit/pending accounting; all 28 isolated Linux/eBPF hook
   candidates passed the White Lion capability gate, and the focused successful
@@ -114,22 +123,21 @@ Implemented and tested:
   exact-cgroup concurrency, rapid-churn, descriptor-reuse, cgroup-scope,
   Apptainer-namespace, deliberate-loss, and interrupted-inflight cells have also
   passed their narrow White Lion qualifications; a separate cluster-neutral DNS
-  packet-hook capability probe passed its White Lion load/attach gate but has no
-  DNS semantic qualification yet; the fixed DNS packet ABI, strict wire projection,
+  packet-hook capability probe passed its White Lion load/attach gate, and the
+  controlled DNS semantic campaign passed for the declared exact subject; the fixed DNS packet ABI, strict wire projection,
   cgroup-scoped query/response join, native collector, deterministic server/workload,
   topology-bound executor, three-profile sealed campaign, and reproducible build are
-  locally implemented as the next calibration candidate;
+  platform-qualified for that narrow scope;
   canonical topology evidence now binds target/workload cgroups and
   host/workload network namespaces, so the executor must collect rather than infer
-  descendant and isolated-namespace facts; this does not yet qualify a complete production
-  network producer or any unexecuted cell; a production-only channel finalizer now
+  descendant and isolated-namespace facts; a production-only channel finalizer
   verifies and combines the exact lifecycle/transfer, connect/shutdown, and DNS
   native roles into one canonical stream, loss-preserving channel outcome, and
   atomic source-bound package; an all-ready, two-phase-stop production runtime,
   concrete Linux backend, failed-runtime evidence path, strict combined native
   build, clean-cell verifier, and four-cell real-process lifecycle-failure campaign
-  with campaign replay and preservation launchers are also implemented locally,
-  while White Lion build and combined clean/failure qualification remain pending;
+  with campaign replay and preservation launchers passed their White Lion clean and
+  lifecycle qualifications; the source-bound network binding independently replayed;
 - a filesystem-sensor v0.1 semantic boundary with byte-safe paths, explicit path
   resolution, namespace-scoped kernel object identity, 14 operation kinds, exact
   multi-object roles, attempt outcomes, content-transfer counts, complete loss

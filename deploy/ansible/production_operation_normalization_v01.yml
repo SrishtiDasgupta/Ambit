@@ -1,0 +1,182 @@
+---
+- name: Materialize source-bound production process and Apptainer operations
+  hosts: "{{ ambit_operation_hosts | default('white-lion-node1') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_operation_repo_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_operation_python: /usr/bin/python3.10
+    ambit_operation_normalizer: >-
+      {{ ambit_operation_repo_root }}/src/ambit/production_operation_normalizer.py
+    ambit_operation_control_paths:
+      normalizer: "{{ ambit_operation_normalizer }}"
+      package: "{{ ambit_operation_repo_root }}/src/ambit/production_operation_normalization_package.py"
+      cli: "{{ ambit_operation_repo_root }}/src/ambit/production_operation_normalization_package_cli.py"
+      identifiers: "{{ ambit_operation_repo_root }}/src/ambit/identifiers.py"
+      canonical-schema: "{{ ambit_operation_repo_root }}/src/ambit/schemas/canonical_records.py"
+      operation-schema: "{{ ambit_operation_repo_root }}/src/ambit/schemas/operation_records.py"
+      process-schema: "{{ ambit_operation_repo_root }}/src/ambit/schemas/process_sensor_records.py"
+      apptainer-schema: "{{ ambit_operation_repo_root }}/src/ambit/schemas/apptainer_invocation.py"
+      process-projection: "{{ ambit_operation_repo_root }}/src/ambit/pilot_task_process_projection.py"
+      canonical-codec: "{{ ambit_operation_repo_root }}/src/ambit/storage/jsonl_canonical_records.py"
+      process-codec: "{{ ambit_operation_repo_root }}/src/ambit/storage/jsonl_process_sensor_records.py"
+      apptainer-codec: "{{ ambit_operation_repo_root }}/src/ambit/storage/json_apptainer_invocation.py"
+      process-projection-codec: "{{ ambit_operation_repo_root }}/src/ambit/storage/json_pilot_task_process_projection.py"
+    ambit_operation_required_control_keys: >-
+      {{ ambit_operation_control_paths.keys() | list | sort }}
+    ambit_operation_partial: "{{ ambit_operation_destination }}.partial"
+
+  tasks:
+    - name: Require explicit operation normalization inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_operation_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_operation_process_stream is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_operation_process_projection is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_operation_apptainer_observation is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_operation_destination is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_operation_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_operation_process_stream_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_operation_process_projection_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_operation_apptainer_observation_sha256 is match('^[0-9a-f]{64}$')
+          - (ambit_operation_control_sha256 | default({})) is mapping
+          - ((ambit_operation_control_sha256 | default({})).keys() | list | sort) == (ambit_operation_required_control_keys | sort)
+          - ((ambit_operation_control_sha256 | default({})).values() | select('match', '^[0-9a-f]{64}$') | list | length) == (ambit_operation_required_control_keys | length)
+          - ambit_operation_expected_count | int > 1
+          - ambit_operation_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_operation_gid | int > 0
+
+    - name: Inspect normalization sources and runtime
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_operation_python }}"
+          digest: "{{ ambit_operation_python_sha256 }}"
+        - path: "{{ ambit_operation_process_stream }}"
+          digest: "{{ ambit_operation_process_stream_sha256 }}"
+        - path: "{{ ambit_operation_process_projection }}"
+          digest: "{{ ambit_operation_process_projection_sha256 }}"
+        - path: "{{ ambit_operation_apptainer_observation }}"
+          digest: "{{ ambit_operation_apptainer_observation_sha256 }}"
+      register: ambit_operation_sources
+
+    - name: Require exact regular normalization sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == item.item.digest
+      loop: "{{ ambit_operation_sources.results }}"
+
+    - name: Inspect normalization controls
+      ansible.builtin.stat:
+        path: "{{ item.value }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_operation_control_paths | dict2items }}"
+      register: ambit_operation_controls
+
+    - name: Require exact regular normalization controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == (ambit_operation_control_sha256 | default({})).get(item.item.key, '')
+      loop: "{{ ambit_operation_controls.results }}"
+
+    - name: Inspect production operation destinations
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_operation_destination }}"
+        - "{{ ambit_operation_partial }}"
+      register: ambit_operation_destinations
+
+    - name: Require unused production operation destinations
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_operation_destinations.results }}"
+
+    - name: Materialize production operations
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_operation_python }}"
+          - -m
+          - src.ambit.production_operation_normalization_package_cli
+          - create
+          - --run-id
+          - "{{ ambit_operation_run_id }}"
+          - --process-stream
+          - "{{ ambit_operation_process_stream }}"
+          - --process-projection
+          - "{{ ambit_operation_process_projection }}"
+          - --apptainer-observation
+          - "{{ ambit_operation_apptainer_observation }}"
+          - --normalizer
+          - "{{ ambit_operation_normalizer }}"
+          - "{{ ambit_operation_destination }}"
+      args:
+        chdir: "{{ ambit_operation_repo_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_operation_creation
+      changed_when: true
+
+    - name: Independently replay production operations
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_operation_python }}"
+          - -m
+          - src.ambit.production_operation_normalization_package_cli
+          - verify
+          - --normalizer
+          - "{{ ambit_operation_normalizer }}"
+          - "{{ ambit_operation_destination }}"
+      args:
+        chdir: "{{ ambit_operation_repo_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_operation_verification
+      changed_when: false
+
+    - name: Decode production operation reports
+      ansible.builtin.set_fact:
+        ambit_operation_created: "{{ ambit_operation_creation.stdout | from_json }}"
+        ambit_operation_verified: "{{ ambit_operation_verification.stdout | from_json }}"
+
+    - name: Require matching normalization replay
+      ansible.builtin.assert:
+        that:
+          - ambit_operation_created.verification == 'pass'
+          - ambit_operation_verified.verification == 'pass'
+          - ambit_operation_created.run_id == ambit_operation_run_id
+          - ambit_operation_verified.run_id == ambit_operation_run_id
+          - ambit_operation_created.operation_count | int == ambit_operation_expected_count | int
+          - ambit_operation_verified.operation_count | int == ambit_operation_expected_count | int
+          - ambit_operation_created.manifest_sha256 == ambit_operation_verified.manifest_sha256
+
+    - name: Transfer production operation package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_operation_destination }}"
+        state: directory
+        owner: "{{ ambit_operation_owner }}"
+        group: "{{ ambit_operation_gid }}"
+        mode: "0700"
+        recurse: true
+
+    - name: Report verified production operations
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_operation_created }}"
+          - "{{ ambit_operation_verified }}"

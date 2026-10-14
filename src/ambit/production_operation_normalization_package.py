@@ -1,0 +1,456 @@
+"""Atomic source-bound packages for production operation normalization."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import stat
+from dataclasses import dataclass
+from pathlib import Path
+
+from .production_operation_normalizer import normalize_production_operations
+from .schemas.operation_records import OperationRecord
+from .storage.json_apptainer_invocation import (
+    decode_apptainer_invocation_observation,
+    encode_apptainer_invocation_observation,
+)
+from .storage.json_pilot_task_process_projection import (
+    decode_pilot_task_process_projection,
+    encode_pilot_task_process_projection,
+)
+from .storage.jsonl_canonical_records import (
+    decode_canonical_record_line,
+    encode_canonical_record,
+)
+from .storage.jsonl_process_sensor_records import (
+    decode_process_sensor_stream,
+    encode_process_sensor_record,
+)
+
+
+PRODUCTION_OPERATION_NORMALIZATION_PROVENANCE_SCHEMA_V01 = (
+    "ambit.production-operation-normalization-provenance/v0.1"
+)
+_BASE_FILES = {
+    "operations.jsonl",
+    "provenance.json",
+    "source/process.jsonl",
+    "source/task-process-projection.json",
+}
+_APPTAINER_FILE = "source/apptainer-invocation.json"
+_MAX_FILE_BYTES = 1024 * 1024 * 1024
+
+
+class ProductionOperationNormalizationPackageError(ValueError):
+    """Raised when a normalization package is unsafe or cannot be replayed."""
+
+
+@dataclass(frozen=True)
+class ProductionOperationNormalizationPackage:
+    directory: Path
+    operations: tuple[OperationRecord, ...]
+    manifest_sha256: str
+
+
+def _sha256(payload: bytes) -> str:
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _regular_bytes(path: Path, field: str) -> bytes:
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+    try:
+        descriptor = os.open(path, flags)
+    except OSError as exc:
+        raise ProductionOperationNormalizationPackageError(
+            f"{field} must be a readable regular non-symlink file"
+        ) from exc
+    try:
+        before = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or before.st_size < 1
+            or before.st_size > _MAX_FILE_BYTES
+        ):
+            raise ProductionOperationNormalizationPackageError(
+                f"{field} must be a nonempty bounded regular file"
+            )
+        chunks: list[bytes] = []
+        while chunk := os.read(descriptor, 1024 * 1024):
+            chunks.append(chunk)
+        after = os.fstat(descriptor)
+    finally:
+        os.close(descriptor)
+    identity = lambda value: (  # noqa: E731
+        value.st_dev,
+        value.st_ino,
+        value.st_size,
+        value.st_mtime_ns,
+        value.st_ctime_ns,
+    )
+    if identity(before) != identity(after):
+        raise ProductionOperationNormalizationPackageError(
+            f"{field} changed while being read"
+        )
+    return b"".join(chunks)
+
+
+def _write_once(path: Path, payload: bytes) -> None:
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    descriptor = os.open(
+        path,
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_CLOEXEC", 0),
+        0o600,
+    )
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+    except BaseException:
+        path.unlink(missing_ok=True)
+        raise
+
+
+def _canonical_json(document: object) -> bytes:
+    return (
+        json.dumps(
+            document,
+            allow_nan=False,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        + "\n"
+    ).encode("utf-8")
+
+
+def _manifest(payloads: dict[str, bytes]) -> bytes:
+    return "".join(
+        f"{_sha256(payloads[name])}  {name}\n" for name in sorted(payloads)
+    ).encode("ascii")
+
+
+def _text(value: object, field: str) -> str:
+    if not isinstance(value, str) or not value.strip() or value != value.strip():
+        raise ProductionOperationNormalizationPackageError(
+            f"{field} must be canonical text"
+        )
+    return value
+
+
+def _decode_sources(
+    *,
+    run_id: str,
+    process_payload: bytes,
+    projection_payload: bytes,
+    apptainer_payload: bytes | None,
+) -> tuple[OperationRecord, ...]:
+    try:
+        records = decode_process_sensor_stream(process_payload)
+        if (
+            b"".join(encode_process_sensor_record(item) for item in records)
+            != process_payload
+        ):
+            raise ProductionOperationNormalizationPackageError(
+                "process source is noncanonical"
+            )
+        projection = decode_pilot_task_process_projection(projection_payload)
+        if encode_pilot_task_process_projection(projection) != projection_payload:
+            raise ProductionOperationNormalizationPackageError(
+                "process projection source is noncanonical"
+            )
+        if apptainer_payload is None:
+            invocations = ()
+        else:
+            invocation = decode_apptainer_invocation_observation(apptainer_payload)
+            if (
+                encode_apptainer_invocation_observation(invocation)
+                != apptainer_payload
+            ):
+                raise ProductionOperationNormalizationPackageError(
+                    "Apptainer source is noncanonical"
+                )
+            invocations = (invocation,)
+        return normalize_production_operations(
+            run_id=run_id,
+            process_records=records,
+            process_projection=projection,
+            apptainer_invocations=invocations,
+            process_artifact_id="process-lifecycle-stream",
+            projection_artifact_id="task-process-projection",
+            apptainer_artifact_id="apptainer-invocation-observation",
+        )
+    except ProductionOperationNormalizationPackageError:
+        raise
+    except (TypeError, ValueError) as exc:
+        raise ProductionOperationNormalizationPackageError(
+            "production operation source replay failed"
+        ) from exc
+
+
+def _operations_payload(operations: tuple[OperationRecord, ...]) -> bytes:
+    return b"".join(encode_canonical_record(item) for item in operations)
+
+
+def _decode_operations(payload: bytes) -> tuple[OperationRecord, ...]:
+    result: list[OperationRecord] = []
+    try:
+        for line in payload.splitlines(keepends=True):
+            value = decode_canonical_record_line(line)
+            if not isinstance(value, OperationRecord):
+                raise ProductionOperationNormalizationPackageError(
+                    "operation output contains a non-operation record"
+                )
+            if encode_canonical_record(value) != line:
+                raise ProductionOperationNormalizationPackageError(
+                    "operation output is noncanonical"
+                )
+            result.append(value)
+    except ProductionOperationNormalizationPackageError:
+        raise
+    except (TypeError, ValueError) as exc:
+        raise ProductionOperationNormalizationPackageError(
+            "operation output is invalid"
+        ) from exc
+    if not result:
+        raise ProductionOperationNormalizationPackageError(
+            "operation output must not be empty"
+        )
+    return tuple(result)
+
+
+def _provenance(
+    *,
+    run_id: str,
+    process_payload: bytes,
+    projection_payload: bytes,
+    apptainer_payload: bytes | None,
+    normalizer_payload: bytes,
+    operation_payload: bytes,
+    operation_count: int,
+) -> bytes:
+    return _canonical_json(
+        {
+            "schema_version": PRODUCTION_OPERATION_NORMALIZATION_PROVENANCE_SCHEMA_V01,
+            "run_id": run_id,
+            "process_stream_sha256": _sha256(process_payload),
+            "process_stream_size_bytes": len(process_payload),
+            "process_projection_sha256": _sha256(projection_payload),
+            "process_projection_size_bytes": len(projection_payload),
+            "apptainer_observation_sha256": (
+                _sha256(apptainer_payload)
+                if apptainer_payload is not None
+                else None
+            ),
+            "apptainer_observation_size_bytes": (
+                len(apptainer_payload) if apptainer_payload is not None else None
+            ),
+            "normalizer_sha256": _sha256(normalizer_payload),
+            "operation_count": operation_count,
+            "operations_sha256": _sha256(operation_payload),
+            "operations_size_bytes": len(operation_payload),
+            "scheduler_operations_derived": False,
+        }
+    )
+
+
+def _provenance_values(payload: bytes) -> dict[str, object]:
+    fields = {
+        "schema_version",
+        "run_id",
+        "process_stream_sha256",
+        "process_stream_size_bytes",
+        "process_projection_sha256",
+        "process_projection_size_bytes",
+        "apptainer_observation_sha256",
+        "apptainer_observation_size_bytes",
+        "normalizer_sha256",
+        "operation_count",
+        "operations_sha256",
+        "operations_size_bytes",
+        "scheduler_operations_derived",
+    }
+    try:
+        document = json.loads(payload)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ProductionOperationNormalizationPackageError(
+            "normalization provenance is invalid"
+        ) from exc
+    if (
+        not isinstance(document, dict)
+        or set(document) != fields
+        or _canonical_json(document) != payload
+        or document["schema_version"]
+        != PRODUCTION_OPERATION_NORMALIZATION_PROVENANCE_SCHEMA_V01
+        or document["scheduler_operations_derived"] is not False
+    ):
+        raise ProductionOperationNormalizationPackageError(
+            "normalization provenance is invalid"
+        )
+    _text(document["run_id"], "run_id")
+    return document
+
+
+def materialize_production_operation_normalization_package(
+    *,
+    run_id: str,
+    process_stream_path: Path,
+    process_projection_path: Path,
+    apptainer_observation_path: Path | None,
+    normalizer_path: Path,
+    destination: Path,
+) -> ProductionOperationNormalizationPackage:
+    """Publish one exact normalization and independently replay it first."""
+
+    run = _text(run_id, "run_id")
+    output = Path(destination)
+    partial = output.with_name(f"{output.name}.partial")
+    if not output.is_absolute():
+        raise ProductionOperationNormalizationPackageError(
+            "destination must be absolute"
+        )
+    if output.exists() or output.is_symlink():
+        raise FileExistsError(output)
+    if partial.exists() or partial.is_symlink():
+        raise FileExistsError(partial)
+    if output.parent.is_symlink() or not output.parent.is_dir():
+        raise ProductionOperationNormalizationPackageError(
+            "destination parent must be a real directory"
+        )
+    process_payload = _regular_bytes(Path(process_stream_path), "process stream")
+    projection_payload = _regular_bytes(
+        Path(process_projection_path), "process projection"
+    )
+    apptainer_payload = (
+        _regular_bytes(Path(apptainer_observation_path), "Apptainer observation")
+        if apptainer_observation_path is not None
+        else None
+    )
+    normalizer_payload = _regular_bytes(Path(normalizer_path), "normalizer")
+    operations = _decode_sources(
+        run_id=run,
+        process_payload=process_payload,
+        projection_payload=projection_payload,
+        apptainer_payload=apptainer_payload,
+    )
+    operation_payload = _operations_payload(operations)
+    provenance_payload = _provenance(
+        run_id=run,
+        process_payload=process_payload,
+        projection_payload=projection_payload,
+        apptainer_payload=apptainer_payload,
+        normalizer_payload=normalizer_payload,
+        operation_payload=operation_payload,
+        operation_count=len(operations),
+    )
+    payloads = {
+        "operations.jsonl": operation_payload,
+        "provenance.json": provenance_payload,
+        "source/process.jsonl": process_payload,
+        "source/task-process-projection.json": projection_payload,
+    }
+    if apptainer_payload is not None:
+        payloads[_APPTAINER_FILE] = apptainer_payload
+    manifest_payload = _manifest(payloads)
+    try:
+        partial.mkdir(mode=0o700)
+        for name in sorted(payloads):
+            _write_once(partial / name, payloads[name])
+        _write_once(partial / "SHA256SUMS", manifest_payload)
+        verified = verify_production_operation_normalization_package(
+            partial, normalizer_path=normalizer_path
+        )
+        if verified.operations != operations:
+            raise ProductionOperationNormalizationPackageError(
+                "pre-publication normalization replay disagrees"
+            )
+        directory_descriptor = os.open(partial, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(directory_descriptor)
+        finally:
+            os.close(directory_descriptor)
+        os.rename(partial, output)
+        parent_descriptor = os.open(output.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(parent_descriptor)
+        finally:
+            os.close(parent_descriptor)
+    except BaseException:
+        shutil.rmtree(partial, ignore_errors=True)
+        raise
+    return ProductionOperationNormalizationPackage(
+        output, operations, _sha256(manifest_payload)
+    )
+
+
+def verify_production_operation_normalization_package(
+    directory: Path, *, normalizer_path: Path
+) -> ProductionOperationNormalizationPackage:
+    """Recompute canonical operations from every packaged source byte."""
+
+    root = Path(directory)
+    if not root.is_absolute() or root.is_symlink() or not root.is_dir():
+        raise ProductionOperationNormalizationPackageError(
+            "normalization root must be an absolute real directory"
+        )
+    try:
+        actual_files = {
+            item.relative_to(root).as_posix()
+            for item in root.rglob("*")
+            if item.is_file() or item.is_symlink()
+        }
+    except OSError as exc:
+        raise ProductionOperationNormalizationPackageError(
+            "normalization package cannot be listed"
+        ) from exc
+    allowed = (_BASE_FILES | {"SHA256SUMS"}, _BASE_FILES | {_APPTAINER_FILE, "SHA256SUMS"})
+    if actual_files not in allowed:
+        raise ProductionOperationNormalizationPackageError(
+            "normalization package file set is invalid"
+        )
+    payload_names = actual_files - {"SHA256SUMS"}
+    payloads = {
+        name: _regular_bytes(root / name, name) for name in sorted(payload_names)
+    }
+    manifest_payload = _regular_bytes(root / "SHA256SUMS", "SHA256SUMS")
+    if manifest_payload != _manifest(payloads):
+        raise ProductionOperationNormalizationPackageError(
+            "normalization checksum manifest disagrees"
+        )
+    provenance = _provenance_values(payloads["provenance.json"])
+    has_apptainer = _APPTAINER_FILE in payloads
+    if has_apptainer != (provenance["apptainer_observation_sha256"] is not None):
+        raise ProductionOperationNormalizationPackageError(
+            "normalization Apptainer source presence disagrees"
+        )
+    normalizer_payload = _regular_bytes(Path(normalizer_path), "normalizer")
+    operations = _decode_sources(
+        run_id=provenance["run_id"],  # type: ignore[arg-type]
+        process_payload=payloads["source/process.jsonl"],
+        projection_payload=payloads["source/task-process-projection.json"],
+        apptainer_payload=payloads.get(_APPTAINER_FILE),
+    )
+    expected_operation_payload = _operations_payload(operations)
+    expected_provenance = _provenance(
+        run_id=provenance["run_id"],  # type: ignore[arg-type]
+        process_payload=payloads["source/process.jsonl"],
+        projection_payload=payloads["source/task-process-projection.json"],
+        apptainer_payload=payloads.get(_APPTAINER_FILE),
+        normalizer_payload=normalizer_payload,
+        operation_payload=expected_operation_payload,
+        operation_count=len(operations),
+    )
+    observed_operations = _decode_operations(payloads["operations.jsonl"])
+    if (
+        observed_operations != operations
+        or payloads["operations.jsonl"] != expected_operation_payload
+        or payloads["provenance.json"] != expected_provenance
+    ):
+        raise ProductionOperationNormalizationPackageError(
+            "normalization package replay disagrees with exact sources"
+        )
+    return ProductionOperationNormalizationPackage(
+        root, operations, _sha256(manifest_payload)
+    )
