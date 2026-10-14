@@ -15,6 +15,13 @@ def test_joint_preservation_verifies_before_and_after_archiving() -> None:
     assert "sha256sum -c SHA256SUMS" in text
 
 
+def test_joint_preservation_keeps_canonical_json_trailing_newline() -> None:
+    text = PLAYBOOK.read_text(encoding="utf-8")
+
+    assert "content: |\n" in text
+    assert "content: >-" not in text
+
+
 def test_joint_preservation_is_write_once_and_rejects_symlinks() -> None:
     text = PLAYBOOK.read_text(encoding="utf-8")
 

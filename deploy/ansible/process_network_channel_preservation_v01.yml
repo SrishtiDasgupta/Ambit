@@ -140,7 +140,7 @@
         group: root
         mode: "0400"
         force: false
-        content: >-
+        content: |
           {"archive_sha256":"{{ ambit_process_network_preservation_identities.results[1].stat.checksum }}","evidence_kind":"{{ ambit_process_network_preservation_kind }}","node_name":"{{ inventory_hostname }}","python_sha256":"{{ ambit_process_network_preservation_python_sha256 }}","run_id":"{{ ambit_process_network_preservation_run_id }}","schema_version":"ambit.production-evidence-preservation/v0.1","source_manifest_sha256":"{{ ambit_process_network_preservation_identities.results[0].stat.checksum }}","verifier_sha256":"{{ ambit_process_network_preservation_verifier_sha256 }}"}
 
     - name: Seal the generic preservation package
