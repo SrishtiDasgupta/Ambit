@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 
 import pytest
 
@@ -47,6 +48,26 @@ def test_authority_observation_stream_round_trips_canonically() -> None:
     values = (observation(2), observation(1))
     payload = encode_authority_observations(values)
     assert decode_authority_observations(payload) == (observation(1), observation(2))
+
+
+def test_empty_authority_observation_stream_is_canonical() -> None:
+    assert encode_authority_observations(()) == b""
+    assert decode_authority_observations(b"") == ()
+
+
+def test_authority_observation_stream_rejects_duplicate_source_operation() -> None:
+    with pytest.raises(TaskAuthorityValidationError, match="source operations"):
+        encode_authority_observations(
+            (
+                observation(1),
+                replace(
+                    observation(2),
+                    source_operation_record_id=(
+                        observation(1).source_operation_record_id
+                    ),
+                ),
+            )
+        )
 
 
 @pytest.mark.parametrize(

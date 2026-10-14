@@ -253,10 +253,15 @@ def encode_authority_observations(values: tuple[AuthorityObservation, ...]) -> b
     ordered = tuple(sorted(values, key=lambda item: item.record_id))
     if len({item.record_id for item in ordered}) != len(ordered):
         raise TaskAuthorityValidationError("observation IDs must be unique")
+    if len({item.source_operation_record_id for item in ordered}) != len(ordered):
+        raise TaskAuthorityValidationError(
+            "observation source operations must be unique"
+        )
     return b"".join(
         _canonical(
             {
                 "record_id": item.record_id, "run_id": item.run_id,
+                "source_operation_record_id": item.source_operation_record_id,
                 "task_id": item.task_id, "source_host": item.source_host,
                 "clock_domain_id": item.clock_domain_id,
                 "observed_monotonic_time_ns": item.observed_monotonic_time_ns,
@@ -273,7 +278,8 @@ def encode_authority_observations(values: tuple[AuthorityObservation, ...]) -> b
 
 def decode_authority_observations(payload: bytes) -> tuple[AuthorityObservation, ...]:
     fields = {
-        "record_id", "run_id", "task_id", "source_host", "clock_domain_id",
+        "record_id", "source_operation_record_id", "run_id", "task_id",
+        "source_host", "clock_domain_id",
         "observed_monotonic_time_ns", "operation", "resource_type",
         "initiator_canonical_identity", "resource_canonical_identity", "attributes",
         "attempted", "succeeded",
@@ -294,6 +300,6 @@ def decode_authority_observations(payload: bytes) -> tuple[AuthorityObservation,
         )
     except (UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
         raise TaskAuthorityValidationError("authority observations are invalid") from exc
-    if not values or encode_authority_observations(values) != payload:
+    if encode_authority_observations(values) != payload:
         raise TaskAuthorityValidationError("authority observations are noncanonical")
     return values

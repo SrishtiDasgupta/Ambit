@@ -257,3 +257,27 @@ def test_materializer_rejects_cross_run_observation(tmp_path: Path) -> None:
             evaluator_path=inputs["evaluator"],
             reconstructor_path=inputs["reconstructor"],
         )
+
+
+def test_empty_observation_stream_replays_with_required_rule_unsatisfied(
+    tmp_path: Path,
+) -> None:
+    inputs = _inputs(tmp_path)
+    inputs["observations"].write_bytes(b"")
+    destination = tmp_path / "empty-authority-package"
+    created = materialize_task_authority_package(
+        contract_path=inputs["contract"],
+        bindings_path=inputs["bindings"],
+        observations_path=inputs["observations"],
+        workflow_state_package=inputs["state_package"],
+        destination=destination,
+        evaluator_path=inputs["evaluator"],
+        reconstructor_path=inputs["reconstructor"],
+    )
+    assert created.report.classifications == ()
+    assert created.report.unsatisfied_required_rule_ids == ("read-input",)
+    assert verify_task_authority_package(
+        directory=destination,
+        evaluator_path=inputs["evaluator"],
+        reconstructor_path=inputs["reconstructor"],
+    ) == created

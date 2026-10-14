@@ -1070,6 +1070,18 @@ from .task_authority_package import (
     materialize_task_authority_package,
     verify_task_authority_package,
 )
+from .authority_observation_projection import (
+    AuthorityObservationProjectionError,
+    project_filesystem_authority_observations,
+    project_network_authority_observations,
+)
+from .authority_observation_projection_package import (
+    AUTHORITY_OBSERVATION_PROJECTION_PROVENANCE_SCHEMA_V01,
+    AuthorityObservationProjectionPackage,
+    AuthorityObservationProjectionPackageError,
+    materialize_authority_observation_projection,
+    verify_authority_observation_projection,
+)
 from .schemas.sensor_health_records import (
     LossReportingState,
     SensorHealthRecord,
@@ -2057,12 +2069,16 @@ __all__ = [
     "TASK_AUTHORITY_EVALUATOR_VERSION_V01",
     "TASK_AUTHORITY_REPORT_SCHEMA_V01",
     "TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V01",
+    "AUTHORITY_OBSERVATION_PROJECTION_PROVENANCE_SCHEMA_V01",
     "AuthorityBinding",
     "AuthorityBindings",
     "AuthorityClassification",
     "AuthorityClassificationRecord",
     "AuthorityGrant",
     "AuthorityObservation",
+    "AuthorityObservationProjectionError",
+    "AuthorityObservationProjectionPackage",
+    "AuthorityObservationProjectionPackageError",
     "AuthorityRule",
     "AuthoritySelector",
     "TaskAuthorityContract",
@@ -2074,7 +2090,11 @@ __all__ = [
     "evaluate_task_authority",
     "evaluate_task_authority_timeline",
     "materialize_task_authority_package",
+    "materialize_authority_observation_projection",
+    "project_filesystem_authority_observations",
+    "project_network_authority_observations",
     "verify_task_authority_package",
+    "verify_authority_observation_projection",
     "decode_authority_bindings",
     "decode_authority_observations",
     "decode_task_authority_contract",

@@ -22,7 +22,7 @@ components.
 | **Resolver** | The component that joins a canonical record's evidence references to the sealed manifest. Resolution checks provenance but does not decide truth. |
 | **Evidence policy** | A versioned rule deciding whether resolved evidence is sufficient to confirm a particular relationship. |
 | **Graph builder** | The component that projects assessed records into vertices and edges and accounts for every input record. |
-| **Contract evaluator** | The planned component that compares observed operations with the task-authority contract in reconstructed workflow state. |
+| **Contract evaluator** | The portable fail-closed component that compares source-accounted authority observations with the frozen task-authority contract in reconstructed workflow state. Production integration and platform qualification remain separate gates. |
 
 ## Evidence terms
 

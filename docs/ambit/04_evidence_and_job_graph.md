@@ -683,8 +683,9 @@ The contract, reconstructed state, and classifications are deliberately downstre
 raw evidence and graph identity. They must not be embedded into a sensor. The state
 timeline, exact-time resolver, frozen contract matcher, and their atomic source-bound
 replay packages are implemented as a portable foundation. Production
-channel-to-observation adapters and qualification against a real production
-transition stream remain required.
+channel-to-observation projection is source-bound for filesystem and network;
+scheduler, container, and process adapters plus qualification against a real
+production transition stream remain required.
 
 The authority-evaluation package must preserve the frozen contract, dynamic bindings,
 workflow timeline, authority-observation stream, derived report, and provenance as a
@@ -696,6 +697,20 @@ the complete independently replayable workflow-state package beside the canonica
 contract, run bindings, authority observations, derived report, and evaluator
 provenance. Its outer checksum manifest covers every nested source file as well as
 the nested manifest.
+
+The first production operation adapters are implemented for normalized filesystem
+and network records. They require exact one-to-one process-binding accounting and
+recheck record ID, sequence, boot time, observed task identity, boot ID, TGID, and
+TID before projection. A confirmed process without an independently confirmed task
+remains an observation with unresolved task identity; it is not dropped or assigned
+to the requested contract. Each authority observation carries its exact source
+operation record ID, and duplicate source-operation projection is rejected.
+`authority_observation_projection_package.py` publishes those projections only as
+an atomic closed package containing the exact canonical operation stream, exact
+process-binding set, derived observation stream, projector identity, and canonical
+provenance. Its verifier replays the complete one-to-one projection and rejects
+changed implementations, source-digest disagreement, extra files, and
+manifest-consistent observation substitution.
 
 ## Deterministic-pilot graph input
 

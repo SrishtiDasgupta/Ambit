@@ -86,11 +86,13 @@ def observation(
     operation: str = "filesystem.read-content",
     resource_type: str = "file",
     succeeded: bool | None = True,
+    task_id: str | None = TASK_ID,
 ) -> AuthorityObservation:
     return AuthorityObservation(
         record_id=f"record-sha256:{index:064x}",
+        source_operation_record_id=f"record-sha256:{index + 100:064x}",
         run_id=RUN_ID,
-        task_id=TASK_ID,
+        task_id=task_id,
         source_host="node-1",
         clock_domain_id="boot:test",
         observed_monotonic_time_ns=100 + index,
@@ -282,3 +284,15 @@ def test_precomputed_resolution_cannot_be_reused_for_another_host() -> None:
         AuthorityClassification.UNRESOLVED
     )
     assert report.classifications[0].reason_code == "workflow-state-unresolved"
+
+
+def test_unresolved_task_identity_is_retained_and_classified_unresolved() -> None:
+    report = evaluate_task_authority(
+        contract=contract(),
+        bindings=bindings(),
+        observations=((observation(task_id=None), matched_resolution()),),
+    )
+    assert report.classifications[0].classification is (
+        AuthorityClassification.UNRESOLVED
+    )
+    assert report.classifications[0].reason_code == "task-identity-unresolved"

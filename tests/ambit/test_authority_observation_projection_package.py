@@ -1,0 +1,195 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from src.ambit.authority_observation_projection_package import (
+    AuthorityObservationProjectionPackageError,
+    materialize_authority_observation_projection,
+    verify_authority_observation_projection,
+)
+from src.ambit.storage.json_filesystem_process_bindings import (
+    encode_filesystem_process_binding_set,
+)
+from src.ambit.storage.json_network_process_bindings import (
+    encode_network_process_binding_set,
+)
+from src.ambit.storage.jsonl_filesystem_operations import (
+    encode_filesystem_operation_record,
+)
+from src.ambit.storage.jsonl_network_operations import encode_network_operation_record
+from tests.ambit.test_filesystem_process_binding import (
+    TASK_ID,
+    bind as bind_filesystem,
+    operations as filesystem_operations,
+)
+from tests.ambit.test_network_process_binding import (
+    bind as bind_network,
+    operations as network_operations,
+)
+from tests.ambit.test_task_authority import TASK_ID as CONTRACT_TASK_ID
+
+
+def _digest(payload: bytes) -> str:
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _inputs(root: Path, channel: str) -> dict[str, Path]:
+    if channel == "filesystem":
+        operations = filesystem_operations()
+        operation_payload = b"".join(
+            encode_filesystem_operation_record(item) for item in operations
+        )
+        bindings = replace(
+            bind_filesystem(operations, ()),
+            source_operation_stream_sha256=_digest(operation_payload),
+        )
+        binding_payload = encode_filesystem_process_binding_set(bindings)
+    else:
+        operations = network_operations()
+        operation_payload = b"".join(
+            encode_network_operation_record(item) for item in operations
+        )
+        bindings = replace(
+            bind_network(operations),
+            source_operation_stream_sha256=_digest(operation_payload),
+        )
+        binding_payload = encode_network_process_binding_set(bindings)
+    operation_path = root / f"{channel}-operations.jsonl"
+    operation_path.write_bytes(operation_payload)
+    binding_path = root / f"{channel}-process-bindings.json"
+    binding_path.write_bytes(binding_payload)
+    projector = root / "authority-observation-projector.py"
+    projector.write_bytes(b"authority-observation-projector-v01\n")
+    return {
+        "operations": operation_path,
+        "bindings": binding_path,
+        "projector": projector,
+    }
+
+
+@pytest.mark.parametrize("channel", ("filesystem", "network"))
+def test_materializes_and_replays_source_bound_projection(
+    tmp_path: Path, channel: str
+) -> None:
+    inputs = _inputs(tmp_path, channel)
+    destination = tmp_path / f"{channel}-authority-projection"
+    created = materialize_authority_observation_projection(
+        channel=channel,
+        operation_stream=inputs["operations"],
+        process_bindings=inputs["bindings"],
+        destination=destination,
+        contract_task_id=CONTRACT_TASK_ID,
+        task_vertex_id=TASK_ID,
+        projector_path=inputs["projector"],
+    )
+    replayed = verify_authority_observation_projection(
+        directory=destination,
+        projector_path=inputs["projector"],
+    )
+    assert created == replayed
+    assert len(created.observations) == 1
+    assert {item.name for item in destination.iterdir()} == {
+        "SHA256SUMS",
+        "authority-observation-projection-provenance.json",
+        "authority-observations.jsonl",
+        "source-operations.jsonl",
+        "source-process-bindings.json",
+    }
+    provenance = json.loads(
+        (
+            destination / "authority-observation-projection-provenance.json"
+        ).read_bytes()
+    )
+    assert provenance["channel"] == channel
+    assert provenance["projector_sha256"] == _digest(
+        inputs["projector"].read_bytes()
+    )
+
+
+def test_replay_rejects_manifest_consistent_observation_substitution(
+    tmp_path: Path,
+) -> None:
+    inputs = _inputs(tmp_path, "filesystem")
+    destination = tmp_path / "filesystem-authority-projection"
+    materialize_authority_observation_projection(
+        channel="filesystem",
+        operation_stream=inputs["operations"],
+        process_bindings=inputs["bindings"],
+        destination=destination,
+        contract_task_id=CONTRACT_TASK_ID,
+        task_vertex_id=TASK_ID,
+        projector_path=inputs["projector"],
+    )
+    observations = destination / "authority-observations.jsonl"
+    observations.write_bytes(
+        observations.read_bytes().replace(b'"succeeded":true', b'"succeeded":false')
+    )
+    payloads = {
+        item.name: item.read_bytes()
+        for item in destination.iterdir()
+        if item.name != "SHA256SUMS"
+    }
+    (destination / "SHA256SUMS").write_text(
+        "".join(
+            f"{_digest(payloads[name])}  {name}\n" for name in sorted(payloads)
+        ),
+        encoding="ascii",
+    )
+    with pytest.raises(AuthorityObservationProjectionPackageError):
+        verify_authority_observation_projection(
+            directory=destination,
+            projector_path=inputs["projector"],
+        )
+
+
+def test_replay_rejects_changed_projector_identity(tmp_path: Path) -> None:
+    inputs = _inputs(tmp_path, "network")
+    destination = tmp_path / "network-authority-projection"
+    materialize_authority_observation_projection(
+        channel="network",
+        operation_stream=inputs["operations"],
+        process_bindings=inputs["bindings"],
+        destination=destination,
+        contract_task_id=CONTRACT_TASK_ID,
+        task_vertex_id=TASK_ID,
+        projector_path=inputs["projector"],
+    )
+    inputs["projector"].write_bytes(b"changed\n")
+    with pytest.raises(AuthorityObservationProjectionPackageError):
+        verify_authority_observation_projection(
+            directory=destination,
+            projector_path=inputs["projector"],
+        )
+
+
+def test_materializer_rejects_binding_source_digest_disagreement(
+    tmp_path: Path,
+) -> None:
+    inputs = _inputs(tmp_path, "network")
+    from src.ambit.storage.json_network_process_bindings import (
+        decode_network_process_binding_set,
+    )
+
+    bindings = decode_network_process_binding_set(inputs["bindings"].read_bytes())
+    inputs["bindings"].write_bytes(
+        encode_network_process_binding_set(
+            replace(bindings, source_operation_stream_sha256="f" * 64)
+        )
+    )
+    with pytest.raises(
+        AuthorityObservationProjectionPackageError, match="source digest"
+    ):
+        materialize_authority_observation_projection(
+            channel="network",
+            operation_stream=inputs["operations"],
+            process_bindings=inputs["bindings"],
+            destination=tmp_path / "bad-projection",
+            contract_task_id=CONTRACT_TASK_ID,
+            task_vertex_id=TASK_ID,
+            projector_path=inputs["projector"],
+        )

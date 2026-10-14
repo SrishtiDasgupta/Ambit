@@ -361,6 +361,10 @@ TASK_AUTHORITY_SCHEMA_EXPORTS = (
 )
 
 TASK_AUTHORITY_SERVICE_EXPORTS = (
+    "AUTHORITY_OBSERVATION_PROJECTION_PROVENANCE_SCHEMA_V01",
+    "AuthorityObservationProjectionError",
+    "AuthorityObservationProjectionPackage",
+    "AuthorityObservationProjectionPackageError",
     "TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V01",
     "TaskAuthorityPackage",
     "TaskAuthorityPackageError",
@@ -376,7 +380,11 @@ TASK_AUTHORITY_SERVICE_EXPORTS = (
     "evaluate_task_authority",
     "evaluate_task_authority_timeline",
     "materialize_task_authority_package",
+    "materialize_authority_observation_projection",
+    "project_filesystem_authority_observations",
+    "project_network_authority_observations",
     "verify_task_authority_package",
+    "verify_authority_observation_projection",
 )
 
 PRODUCTION_SENSOR_BUNDLE_ADMISSION_EXPORTS = (

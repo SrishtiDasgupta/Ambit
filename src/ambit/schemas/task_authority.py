@@ -165,8 +165,9 @@ class AuthorityBindings:
 @dataclass(frozen=True)
 class AuthorityObservation:
     record_id: str
+    source_operation_record_id: str
     run_id: str
-    task_id: str
+    task_id: str | None
     source_host: str
     clock_domain_id: str
     observed_monotonic_time_ns: int
@@ -181,8 +182,16 @@ class AuthorityObservation:
     def __post_init__(self) -> None:
         if not isinstance(self.record_id, str) or _RECORD_ID.fullmatch(self.record_id) is None:
             raise TaskAuthorityValidationError("record_id is invalid")
+        if (
+            not isinstance(self.source_operation_record_id, str)
+            or _RECORD_ID.fullmatch(self.source_operation_record_id) is None
+        ):
+            raise TaskAuthorityValidationError(
+                "source_operation_record_id is invalid"
+            )
         _text(self.run_id, "run_id")
-        _text(self.task_id, "task_id")
+        if self.task_id is not None:
+            _text(self.task_id, "task_id")
         _text(self.source_host, "source_host")
         _text(self.clock_domain_id, "clock_domain_id")
         if (

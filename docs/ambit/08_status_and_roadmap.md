@@ -1837,6 +1837,20 @@ This closes the portable packaging boundary only; production channel adapters, t
 six deterministic contract-validation gates, compatibility binding, and White Lion
 qualification remain open.
 
+Filesystem and network normalized operations now have a source-bound portable
+authority projection boundary. Projection requires complete ordered one-to-one binding
+coverage and rechecks the source record, sequence, boot time, observed initiator,
+boot ID, TGID, and TID. Exact process identity is retained separately from task
+identity. Process-only, ambiguous, and unresolved joins remain explicit unresolved
+task observations rather than disappearing or being assigned by proximity. Each
+derived observation names its source operation record, and duplicate source use is
+rejected. Atomic materialization preserves the exact operation stream and binding
+set, binds the projector digest, and independently replays the complete projection
+before and after publication. Changed projectors, source-digest disagreement, extra
+files, and manifest-consistent observation substitution fail closed.
+Scheduler/container/process adapters, platform integration, and the six contract
+gates remain open.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

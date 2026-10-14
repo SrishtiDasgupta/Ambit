@@ -81,8 +81,14 @@ def evaluate_task_authority(
     records = [item[0] for item in ordered]
     if len({item.record_id for item in records}) != len(records):
         raise TaskAuthorityEvaluationError("observation record IDs are not unique")
+    if len({item.source_operation_record_id for item in records}) != len(records):
+        raise TaskAuthorityEvaluationError(
+            "observation source operation IDs are not unique"
+        )
+    if any(item.run_id != bindings.run_id for item in records):
+        raise TaskAuthorityEvaluationError("run or task identity disagrees")
     if any(
-        item.run_id != bindings.run_id or item.task_id != contract.task_id
+        item.task_id is not None and item.task_id != contract.task_id
         for item in records
     ):
         raise TaskAuthorityEvaluationError("run or task identity disagrees")
@@ -93,6 +99,19 @@ def evaluate_task_authority(
     satisfied: set[str] = set()
     classifications: list[AuthorityClassificationRecord] = []
     for observation, resolution in ordered:
+        if observation.task_id is None:
+            classifications.append(
+                AuthorityClassificationRecord(
+                    observation.record_id,
+                    None,
+                    AuthorityClassification.UNRESOLVED,
+                    None,
+                    True,
+                    observation.succeeded is True,
+                    "task-identity-unresolved",
+                )
+            )
+            continue
         interval = resolution.interval
         if (
             resolution.disposition is not WorkflowStateResolutionDisposition.MATCHED

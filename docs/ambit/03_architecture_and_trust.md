@@ -85,7 +85,7 @@ This plane freezes what is supposed to happen before execution:
 - runtime profile;
 - component versions;
 - injected fault, if any; and
-- eventually, the task-authority contract.
+- the frozen task-authority contract and its versioned dynamic-binding policy.
 
 Changing a frozen input creates a different run. It does not mutate the original.
 

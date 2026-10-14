@@ -632,3 +632,20 @@ checksum-consistent replacement of a report or timeline therefore cannot substit
 for semantic replay. The evaluator and workflow reconstructor are separate
 interpretation identities and must both be compatibility-bound.
 
+Authority-observation projection is itself derived interpretation. Every observation
+therefore retains one `source_operation_record_id`; a source operation may appear at
+most once in a canonical observation stream. Filesystem and network projections
+require exact complete process-binding coverage. `task_id` remains null when the
+binding proves only a process, is ambiguous, or is unresolved, and the evaluator
+classifies that record as unresolved rather than assigning it to a task by PID,
+name, path, or timestamp proximity.
+
+The corresponding source package uses
+`ambit.authority-observation-projection-provenance/v0.1`. It preserves the exact
+canonical operation stream and exact process-binding set rather than merely their
+derived observations. Provenance binds both upstream process-source digests and the
+projector implementation digest. Acceptance recomputes the source digest declared by
+the binding set, replays every projection, and requires byte-identical canonical
+observations and provenance. This package is portable compatibility evidence; it is
+not a substitute for platform qualification of the upstream sensors and binders.
+
