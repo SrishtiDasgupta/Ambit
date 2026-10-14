@@ -1538,6 +1538,16 @@ adapter returned `verification=pass`, and it binds campaign
 This closes process admission for the joint run; it does not by itself prove
 co-collection.
 
+White Lion co-collection `process-network-production-qualification-20261014-001`
+subsequently passed. The admitted process channel emitted the exact subject exec and
+exit (`process_events=2`), the admitted network channel emitted its five qualified
+events (`network_events=5`), and the independent joint verifier reproduced the pass
+with manifest SHA-256
+`79b292b6275175fb468892e2db98a785d3369cedc34cc1553cb87466ec458364`.
+This is the first production, non-pilot two-channel lifecycle gate. Generic safe
+preservation for sealed production evidence is now implemented and portable-tested;
+the joint archive and local replay remain outstanding.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

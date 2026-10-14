@@ -213,6 +213,12 @@ from .process_network_channel_qualification_verifier import (
     VerifiedProcessNetworkChannelQualification,
     verify_process_network_channel_qualification,
 )
+from .production_evidence_preservation import (
+    PRODUCTION_EVIDENCE_PRESERVATION_SCHEMA_V01,
+    ProductionEvidencePreservationError,
+    VerifiedProductionEvidencePreservation,
+    verify_production_evidence_preservation,
+)
 from .network_channel_qualification_linux import (
     NETWORK_CHANNEL_QUALIFICATION_FAILURE_SCHEMA_V01,
     NETWORK_CHANNEL_QUALIFICATION_MANIFEST_SCHEMA_V01,

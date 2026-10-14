@@ -443,7 +443,11 @@ admitted network stack against the same cgroup and subject, finalizes both commo
 channel packages, and then runs the independent comparison. It rejects any producer
 or source whose digest differs from either qualification binding. The validator,
 admission checks, launcher boundary, and retained-failure behavior are portable-tested;
-White Lion replay remains the next gate.
+White Lion run `process-network-production-qualification-20261014-001` then passed
+with exactly two process events and five network events. Independent replay produced
+the same pass result and manifest SHA-256
+`79b292b6275175fb468892e2db98a785d3369cedc34cc1553cb87466ec458364`.
+The remaining step for this gate is preservation and local transfer replay.
 
 Implementation files and next steps are listed in
 [status and roadmap](08_status_and_roadmap.md). The way this sensor participates in
