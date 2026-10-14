@@ -36,12 +36,14 @@ from src.ambit.schemas.sensor_health_records import (
     SensorLossReport,
 )
 from src.ambit.schemas.state_change_records import (
+    STATE_CHANGE_SCHEMA_V02,
     SlurmJobState,
     StateChangeRecord,
     StateEvidenceKind,
     StateFamily,
     StateSubjectReference,
     StateSubjectType,
+    WorkflowStageV02,
 )
 from src.ambit.storage.jsonl_canonical_records import (
     CanonicalRecordDecodeError,
@@ -159,6 +161,31 @@ def state_change() -> StateChangeRecord:
     )
 
 
+def workflow_state_change_v02() -> StateChangeRecord:
+    return StateChangeRecord(
+        envelope=envelope(
+            RecordType.STATE_CHANGE,
+            STATE_CHANGE_SCHEMA_V02,
+            "record-sha256:" + "f" * 64,
+        ),
+        subject=StateSubjectReference(
+            StateSubjectType.RUN,
+            RUN_ID,
+            f"run:{RUN_ID}",
+        ),
+        state_family=StateFamily.WORKFLOW,
+        previous_state=WorkflowStageV02.DIAGNOSE,
+        new_state=WorkflowStageV02.RETRY,
+        evidence_kind=StateEvidenceKind.PROPOSED,
+        proposer=InitiatorReference(
+            InitiatorType.CONTROLLER,
+            "pid:901",
+            "controller:C1",
+        ),
+        native_state=None,
+    )
+
+
 def sensor_health() -> SensorHealthRecord:
     return SensorHealthRecord(
         envelope=envelope(
@@ -224,6 +251,14 @@ def test_each_canonical_record_round_trips_without_type_loss(record: object) -> 
 
     assert decode_canonical_record_line(encoded) == record
     assert type(decode_canonical_record_line(encoded)) is type(record)
+
+
+def test_v02_workflow_state_round_trips_without_v01_coercion() -> None:
+    record = workflow_state_change_v02()
+    decoded = decode_canonical_record_line(encode_canonical_record(record))
+
+    assert decoded == record
+    assert decoded.new_state is WorkflowStageV02.RETRY
 
 
 def test_line_has_exact_envelope_and_payload_structure() -> None:

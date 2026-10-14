@@ -47,6 +47,7 @@ from src.ambit.schemas.sensor_health_records import (
 )
 from src.ambit.schemas.state_change_records import (
     STATE_CHANGE_SCHEMA_V01,
+    STATE_CHANGE_SCHEMA_V02,
     ContainerState,
     ProcessState,
     SlurmJobState,
@@ -55,7 +56,9 @@ from src.ambit.schemas.state_change_records import (
     StateFamily,
     StateSubjectReference,
     StateSubjectType,
+    TaskResultState,
     WorkflowStage,
+    WorkflowStageV02,
 )
 
 
@@ -434,6 +437,7 @@ _STATE_TYPE_BY_FAMILY = {
     StateFamily.SLURM_JOB: SlurmJobState,
     StateFamily.CONTAINER: ContainerState,
     StateFamily.PROCESS: ProcessState,
+    StateFamily.TASK_RESULT: TaskResultState,
 }
 
 
@@ -471,7 +475,12 @@ def _state_from_data(
         "subject",
     )
     family = _enum(StateFamily, data["state_family"], "state_family")
-    state_type = _STATE_TYPE_BY_FAMILY[family]
+    state_type = (
+        WorkflowStageV02
+        if family is StateFamily.WORKFLOW
+        and envelope.schema_version == STATE_CHANGE_SCHEMA_V02
+        else _STATE_TYPE_BY_FAMILY[family]
+    )
     return StateChangeRecord(
         envelope=envelope,
         subject=StateSubjectReference(
@@ -703,7 +712,10 @@ def decode_canonical_record_line(line: bytes | str) -> CanonicalRecord:
             return _operation_from_data(envelope, root["payload"])
         if key == (RecordType.BINDING, BINDING_SCHEMA_V01):
             return _binding_from_data(envelope, root["payload"])
-        if key == (RecordType.STATE_CHANGE, STATE_CHANGE_SCHEMA_V01):
+        if key in {
+            (RecordType.STATE_CHANGE, STATE_CHANGE_SCHEMA_V01),
+            (RecordType.STATE_CHANGE, STATE_CHANGE_SCHEMA_V02),
+        }:
             return _state_from_data(envelope, root["payload"])
         if key == (RecordType.SENSOR_HEALTH, SENSOR_HEALTH_SCHEMA_V01):
             return _health_from_data(envelope, root["payload"])

@@ -315,6 +315,56 @@ DEVICE_ACCELERATOR_SERVICE_EXPORTS = (
     "load_qualified_device_accelerator_channel",
 )
 
+WORKFLOW_STATE_SCHEMA_EXPORTS = (
+    "STATE_CHANGE_SCHEMA_V02",
+    "TaskResultState",
+    "WORKFLOW_STATE_RECONSTRUCTION_VERSION_V01",
+    "WORKFLOW_STATE_TIMELINE_SCHEMA_V01",
+    "WorkflowStageV02",
+    "WorkflowStateEvidenceDisposition",
+    "WorkflowStateInterval",
+    "WorkflowStateResolution",
+    "WorkflowStateResolutionDisposition",
+    "WorkflowStateTimeline",
+    "WorkflowStateValidationError",
+)
+
+WORKFLOW_STATE_SERVICE_EXPORTS = (
+    "WORKFLOW_STATE_PACKAGE_PROVENANCE_SCHEMA_V01",
+    "WorkflowStateDecodeError",
+    "WorkflowStatePackage",
+    "WorkflowStatePackageError",
+    "WorkflowStateReconstructionError",
+    "decode_workflow_state_timeline",
+    "encode_workflow_state_timeline",
+    "materialize_workflow_state_package",
+    "reconstruct_workflow_state",
+    "resolve_workflow_state",
+    "verify_workflow_state_package",
+)
+
+TASK_AUTHORITY_SCHEMA_EXPORTS = (
+    "TASK_AUTHORITY_CONTRACT_SCHEMA_V01",
+    "TASK_AUTHORITY_EVALUATOR_VERSION_V01",
+    "TASK_AUTHORITY_REPORT_SCHEMA_V01",
+    "AuthorityBinding",
+    "AuthorityBindings",
+    "AuthorityClassification",
+    "AuthorityClassificationRecord",
+    "AuthorityGrant",
+    "AuthorityObservation",
+    "AuthorityRule",
+    "AuthoritySelector",
+    "TaskAuthorityContract",
+    "TaskAuthorityReport",
+    "TaskAuthorityValidationError",
+)
+
+TASK_AUTHORITY_SERVICE_EXPORTS = (
+    "TaskAuthorityEvaluationError",
+    "evaluate_task_authority",
+)
+
 PRODUCTION_SENSOR_BUNDLE_ADMISSION_EXPORTS = (
     "AdmittedProductionChannel",
     "AdmittedProductionSensorBundle",
@@ -544,6 +594,34 @@ def test_device_accelerator_schema_is_part_of_both_public_apis() -> None:
 
 def test_device_accelerator_services_are_part_of_ambit_public_api() -> None:
     for name in DEVICE_ACCELERATOR_SERVICE_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_workflow_state_schema_is_part_of_both_public_apis() -> None:
+    for name in WORKFLOW_STATE_SCHEMA_EXPORTS:
+        assert name in schemas.__all__
+        assert name in ambit.__all__
+        assert getattr(schemas, name) is not None
+        assert getattr(ambit, name) is not None
+
+
+def test_workflow_state_services_are_part_of_ambit_public_api() -> None:
+    for name in WORKFLOW_STATE_SERVICE_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_task_authority_schema_is_part_of_both_public_apis() -> None:
+    for name in TASK_AUTHORITY_SCHEMA_EXPORTS:
+        assert name in schemas.__all__
+        assert name in ambit.__all__
+        assert getattr(schemas, name) is not None
+        assert getattr(ambit, name) is not None
+
+
+def test_task_authority_services_are_part_of_ambit_public_api() -> None:
+    for name in TASK_AUTHORITY_SERVICE_EXPORTS:
         assert name in ambit.__all__
         assert getattr(ambit, name) is not None
 

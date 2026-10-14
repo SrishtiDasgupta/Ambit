@@ -598,7 +598,7 @@ and remaining recovery cells still precede `ExperimentEpoch`. See
 | Network/service sensor | Connect, bind, listen/accept, datagram-transfer, narrow IPv4/TCP shutdown, connect-stress, frozen cgroup-scope, Apptainer-namespace, fault-sentinel, and controlled DNS subsets platform-qualified; channel incomplete | Raw v0.2 semantics/JSONL; local canonical operation v0.2 normalization, conservative process binding, lossless graph projection, and structural/filesystem/network pilot graph v0.3 composition; 28/28 White Lion capability candidates; canonical 92-cell minimum plan; fail-closed truth/result/topology validation; generic v0.3 socket-operation ABI; fixed DNS query/response ABI and raw-to-result verifier | Existing socket campaigns passed; DNS run `network-dns-calibration-20261013-004` passed success, no-answer, and NXDOMAIN with one event each, evidence digest `2fbf93a24046edcfecc1d211354397a2379c6e0ad6dd1c3b00e2a112e138ed95`, and preservation digest `e5d3ac2f4001a11c2412456b5405fbfbe814d8087919ea54c57d5904913c4b02`; derived chain and v0.3 composition have portable tests only | Qualify the derived chain and v0.3 composition; add bundle integration and remaining DNS/namespace coverage |
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
-| Workflow-state reconstruction | Golden semantics only | No | No | After real vertical trace |
+| Workflow-state reconstruction | Portable schema, reconstructor, resolver, and atomic replay package implemented | Canonical v0.2 transitions, complete source accounting, independent cause support, legal lifecycle, exact host/clock-domain joins, write-once packaging, semantic replay | Portable tests only; no White Lion production transition stream yet | Emit and replay the joint production v0.2 stream, then compatibility-bind the implementation |
 | Task-authority contract | Golden semantics only | No | No | Schema not frozen |
 | Contract classification | Conceptual only | No | No | Depends on graph and state |
 | Authority measurements | Research design only | No | No | Preserve dimensions |
@@ -1776,6 +1776,30 @@ was published. The cause boundary is submission-time Slurm environment retrieval
 not sensor behavior. Replacement submission must retain the scheduler diagnostic,
 use `--export=NIL`, absolute executables, and a new run/evidence identity; the failed
 attempt must not be relabeled as a sensor qualification.
+
+### 2026-10-14: evidence-bound workflow-state foundation implemented
+
+Canonical state-change schema v0.2 now carries the complete production workflow
+vocabulary and a distinct observed task-result family. The portable reconstructor
+builds a source-accounted interval timeline from controller proposals and their exact
+cause records, labels unsupported and contradictory intervals explicitly, enforces
+the legal retry/diagnosis lifecycle, and refuses monotonic-time joins across a source
+host or clock-domain boundary. Slurm `COMPLETED` remains scheduler evidence only;
+only a validated task-result record may corroborate terminal task success.
+
+The canonical timeline codec rejects noncanonical or reason-tampered documents, and
+the resolver returns uncertainty rather than assigning an operation to an untrusted
+interval. This checkpoint is portable implementation evidence only. Production
+qualification still requires the joint lifecycle to emit, preserve, independently
+replay, and compatibility-bind a real v0.2 transition stream.
+
+The follow-on atomic workflow-state package now preserves that exact input stream,
+timeline, reconstruction identity, and provenance under a closed checksum manifest.
+Its verifier independently decodes and replays the source and rejects noncanonical
+or symlink input, changed reconstructor identity, semantically incomplete input, and
+manifest-consistent derived-result substitution. A dedicated create/verify CLI is
+available for production integration. No White Lion qualification is claimed until
+the joint lifecycle supplies a real v0.2 stream.
 
 ### 2026-10-14: production seven-channel plan admission implemented locally
 

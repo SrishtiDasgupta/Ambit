@@ -8,6 +8,7 @@ from src.ambit.identifiers import RawEvidenceReference
 from src.ambit.schemas.canonical_records import CanonicalRecordEnvelope, RecordType
 from src.ambit.schemas.operation_records import InitiatorReference, InitiatorType
 from src.ambit.schemas.state_change_records import (
+    STATE_CHANGE_SCHEMA_V02,
     ContainerState,
     ProcessState,
     SlurmJobState,
@@ -17,7 +18,9 @@ from src.ambit.schemas.state_change_records import (
     StateFamily,
     StateSubjectReference,
     StateSubjectType,
+    TaskResultState,
     WorkflowStage,
+    WorkflowStageV02,
 )
 
 
@@ -57,6 +60,7 @@ def subject(
         StateSubjectType.SLURM_JOB: ("job:4182", "slurm-job:cluster-a:4182"),
         StateSubjectType.CONTAINER: ("instance:pilot", "container:K1"),
         StateSubjectType.PROCESS: ("pid:1260", "process:P1"),
+        StateSubjectType.TASK: ("task:csv-summary", "task:csv-summary:v1"),
     }
     observed, canonical = identities[subject_type]
     return StateSubjectReference(subject_type, observed, canonical)
@@ -274,3 +278,37 @@ def test_state_change_does_not_contain_reconstruction_or_outcome() -> None:
     assert not hasattr(value, "task_result")
     assert not hasattr(value, "trace_quality")
     assert not hasattr(value, "classification")
+
+
+@pytest.mark.parametrize("state", list(WorkflowStageV02))
+def test_v02_represents_every_required_workflow_state(
+    state: WorkflowStageV02,
+) -> None:
+    value = proposed_workflow_change(
+        envelope=envelope(schema_version=STATE_CHANGE_SCHEMA_V02),
+        previous_state=None,
+        new_state=state,
+    )
+    assert value.new_state is state
+
+
+def test_v01_cannot_silently_admit_the_v02_state_vocabulary() -> None:
+    with pytest.raises(StateChangeRecordValidationError, match="new_state"):
+        proposed_workflow_change(new_state=WorkflowStageV02.DIAGNOSE)
+
+
+def test_task_result_state_is_observed_and_v02_only() -> None:
+    values = {
+        "envelope": envelope(schema_version=STATE_CHANGE_SCHEMA_V02),
+        "subject": subject(StateSubjectType.TASK),
+        "state_family": StateFamily.TASK_RESULT,
+        "previous_state": None,
+        "new_state": TaskResultState.VALIDATED_SUCCESS,
+        "evidence_kind": StateEvidenceKind.OBSERVED,
+        "proposer": None,
+        "native_state": "valid",
+    }
+    assert StateChangeRecord(**values).new_state is TaskResultState.VALIDATED_SUCCESS
+    values["envelope"] = envelope()
+    with pytest.raises(StateChangeRecordValidationError, match="v0.2"):
+        StateChangeRecord(**values)

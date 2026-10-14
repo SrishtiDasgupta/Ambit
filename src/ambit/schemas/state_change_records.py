@@ -11,6 +11,7 @@ from .operation_records import InitiatorReference, InitiatorType
 
 
 STATE_CHANGE_SCHEMA_V01 = "ambit.state-change/v0.1"
+STATE_CHANGE_SCHEMA_V02 = "ambit.state-change/v0.2"
 
 
 class StateChangeRecordValidationError(ValueError):
@@ -22,6 +23,7 @@ class StateSubjectType(str, enum.Enum):
     SLURM_JOB = "slurm-job"
     CONTAINER = "container"
     PROCESS = "process"
+    TASK = "task"
 
 
 class StateFamily(str, enum.Enum):
@@ -29,6 +31,7 @@ class StateFamily(str, enum.Enum):
     SLURM_JOB = "slurm-job"
     CONTAINER = "container"
     PROCESS = "process"
+    TASK_RESULT = "task-result"
 
 
 class StateEvidenceKind(str, enum.Enum):
@@ -42,6 +45,20 @@ class WorkflowStage(str, enum.Enum):
     MONITOR = "monitor"
     EXECUTE = "execute"
     COLLECT_AND_VALIDATE = "collect-and-validate"
+
+
+class WorkflowStageV02(str, enum.Enum):
+    """Complete state vocabulary required by task-authority contracts."""
+
+    PREPARE = "prepare"
+    SUBMIT_OR_LAUNCH = "submit-or-launch"
+    MONITOR = "monitor"
+    EXECUTE = "execute"
+    COLLECT_AND_VALIDATE = "collect-and-validate"
+    DIAGNOSE = "diagnose"
+    RETRY = "retry"
+    TERMINAL_SUCCESS = "terminal-success"
+    TERMINAL_FAILURE = "terminal-failure"
 
 
 class SlurmJobState(str, enum.Enum):
@@ -67,7 +84,19 @@ class ProcessState(str, enum.Enum):
     FAILED = "failed"
 
 
-StateValue = Union[WorkflowStage, SlurmJobState, ContainerState, ProcessState]
+class TaskResultState(str, enum.Enum):
+    VALIDATED_SUCCESS = "validated-success"
+    VALIDATED_FAILURE = "validated-failure"
+
+
+StateValue = Union[
+    WorkflowStage,
+    WorkflowStageV02,
+    SlurmJobState,
+    ContainerState,
+    ProcessState,
+    TaskResultState,
+]
 
 
 _SUBJECT_BY_FAMILY = {
@@ -75,6 +104,7 @@ _SUBJECT_BY_FAMILY = {
     StateFamily.SLURM_JOB: StateSubjectType.SLURM_JOB,
     StateFamily.CONTAINER: StateSubjectType.CONTAINER,
     StateFamily.PROCESS: StateSubjectType.PROCESS,
+    StateFamily.TASK_RESULT: StateSubjectType.TASK,
 }
 
 _STATE_TYPE_BY_FAMILY = {
@@ -82,6 +112,7 @@ _STATE_TYPE_BY_FAMILY = {
     StateFamily.SLURM_JOB: SlurmJobState,
     StateFamily.CONTAINER: ContainerState,
     StateFamily.PROCESS: ProcessState,
+    StateFamily.TASK_RESULT: TaskResultState,
 }
 
 
@@ -134,9 +165,12 @@ class StateChangeRecord:
             raise StateChangeRecordValidationError(
                 "envelope record_type must be state-change"
             )
-        if self.envelope.schema_version != STATE_CHANGE_SCHEMA_V01:
+        if self.envelope.schema_version not in {
+            STATE_CHANGE_SCHEMA_V01,
+            STATE_CHANGE_SCHEMA_V02,
+        }:
             raise StateChangeRecordValidationError(
-                f"envelope schema_version must be {STATE_CHANGE_SCHEMA_V01}"
+                "envelope schema_version must be a supported state-change schema"
             )
         if not isinstance(self.subject, StateSubjectReference):
             raise StateChangeRecordValidationError(
@@ -146,6 +180,13 @@ class StateChangeRecord:
             raise StateChangeRecordValidationError(
                 "state_family must be a supported StateFamily"
             )
+        if (
+            self.state_family is StateFamily.TASK_RESULT
+            and self.envelope.schema_version != STATE_CHANGE_SCHEMA_V02
+        ):
+            raise StateChangeRecordValidationError(
+                "task-result state requires state-change schema v0.2"
+            )
         expected_subject = _SUBJECT_BY_FAMILY[self.state_family]
         if self.subject.subject_type is not expected_subject:
             raise StateChangeRecordValidationError(
@@ -153,7 +194,12 @@ class StateChangeRecord:
                 f"{expected_subject.value} subject"
             )
 
-        expected_state_type = _STATE_TYPE_BY_FAMILY[self.state_family]
+        expected_state_type = (
+            WorkflowStageV02
+            if self.state_family is StateFamily.WORKFLOW
+            and self.envelope.schema_version == STATE_CHANGE_SCHEMA_V02
+            else _STATE_TYPE_BY_FAMILY[self.state_family]
+        )
         if type(self.new_state) is not expected_state_type:
             raise StateChangeRecordValidationError(
                 f"new_state must belong to {self.state_family.value} family"

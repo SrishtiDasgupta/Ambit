@@ -164,8 +164,34 @@ evidence requires it.
 ### State-change records
 
 State-change records describe observed or proposed changes for runs, Slurm jobs,
-containers, and processes. They are inputs to future workflow-state reconstruction;
-they do not themselves declare one globally reconstructed state.
+containers, processes, and validated task results. They do not themselves declare one
+globally reconstructed state. Schema v0.2 adds the complete workflow vocabulary
+`prepare`, `submit-or-launch`, `monitor`, `execute`, `collect-and-validate`,
+`diagnose`, `retry`, `terminal-success`, and `terminal-failure` without changing the
+meaning of sealed v0.1 records.
+
+The portable workflow-state reconstructor consumes those canonical records and emits
+an evidence-accounted timeline. A controller transition remains `proposed-only`
+unless its cause references resolve to independently observed records of the required
+family. Invalid transition continuity is `conflicting`; evidence of the wrong kind is
+`insufficient`; unused observations remain explicitly listed. In particular, a Slurm
+`COMPLETED` state can support collection, but it cannot establish task success.
+`terminal-success` requires a separately validated task-result record.
+
+Monotonic timestamps are joined only within an exact source-host and clock-domain
+identity. Resolution across another boot or host returns an explicit clock-domain
+mismatch. This portable reconstruction boundary is implemented, but no production
+platform qualification is claimed until a real production run emits and replays the
+v0.2 transition stream.
+
+The source-bound package is manifest-last and write-once. It preserves the exact
+canonical state stream as `state-records.jsonl`, derives
+`workflow-state-timeline.json`, and binds the source digest, clock domain, record
+count, reconstruction version, and exact reconstructor implementation digest in
+`workflow-state-provenance.json`. Independent verification checks the closed file
+set and checksum manifest, rejects symlink or noncanonical sources, replays every
+transition, and compares the derived timeline and provenance byte for byte. A
+manifest-consistent replacement of a derived result therefore does not verify.
 
 ### Binding records
 
@@ -631,13 +657,13 @@ Cross-host times provide context but do not establish a total causal order. Expl
 relationships, cause references, process ancestry, and platform evidence must support
 causal claims.
 
-## Planned contract-analysis path
+## Contract-analysis path
 
 ```mermaid
 flowchart LR
     O[Observed operation]
     G[Bind initiator/resource<br/>into job graph]
-    S[Workflow state<br/>planned]
+    S[Evidence-bound workflow state<br/>portable foundation]
     C[Matching contract rule<br/>planned]
     X{Classification}
     R[Required]
@@ -652,11 +678,14 @@ flowchart LR
     X --> U
 
     classDef planned stroke-dasharray: 5 5;
-    class S,C,X,R,A,E,U planned;
+    class C,X,R,A,E,U planned;
 ```
 
 The contract, reconstructed state, and classifications are deliberately downstream of
-raw evidence and graph identity. They must not be embedded into a sensor.
+raw evidence and graph identity. They must not be embedded into a sensor. The state
+timeline, exact-time resolver, and atomic source-bound replay package are implemented
+as a portable foundation; the contract matcher and classifications remain planned,
+and platform qualification still requires a real production transition stream.
 
 ## Deterministic-pilot graph input
 

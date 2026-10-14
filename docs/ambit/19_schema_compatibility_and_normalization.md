@@ -230,6 +230,40 @@ device / accelerator-allocation
 The operation schema records observed facts. `allowed`, `excess`, and workflow state
 belong to a later contract-evaluation artifact, not to normalization.
 
+### Workflow-state compatibility boundary
+
+`ambit.state-change/v0.1` remains readable with its original narrow workflow values.
+`ambit.state-change/v0.2` adds the complete production workflow vocabulary and an
+observed `task-result` family; a v0.1 record cannot silently carry either addition.
+The derived `ambit.workflow-state-timeline/v0.1` binds the digest and identifiers of
+all canonical source records, the controller identity, source host, and explicit
+clock-domain identity. Every source record is assigned as a proposal, supporting
+observation, or unassigned observation.
+
+The mapping is deliberately asymmetric:
+
+| Input claim or observation | Derived treatment |
+|---|---|
+| Controller workflow marker without independent support | `proposed-only` |
+| Cause-bound observation of the required state family | `corroborated` |
+| Cause-bound observation that cannot establish the stage | `insufficient` |
+| Illegal transition, discontinuity, or contradictory terminal evidence | `conflicting` |
+| Slurm `COMPLETED` | May support `collect-and-validate`; never `terminal-success` |
+| Validated task success/failure | May support the corresponding terminal workflow state |
+| Different source host or clock domain | No timestamp join; explicit mismatch |
+
+This is a portable semantic and storage boundary, not yet a platform-qualified
+production timeline. The compatibility manifest must eventually bind the exact
+reconstructor implementation used for the preserved production stream.
+
+The atomic `ambit.workflow-state-package-provenance/v0.1` package carries the exact
+canonical source stream rather than a reference that may later change. Its closed
+four-file set consists of source, timeline, provenance, and `SHA256SUMS`.
+Verification is semantic as well as cryptographic: it re-decodes canonical source
+lines, reconstructs the timeline with the independently supplied implementation,
+and recomputes provenance. Rewriting both a timeline and its checksum manifest is
+therefore rejected.
+
 The current implementation is intentionally not a generic fourteen-operation
 normalizer. It accepts only sealed filesystem `open` observations and emits exactly
 `filesystem.open`. Access flags are preserved but never converted into
