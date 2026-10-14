@@ -497,6 +497,48 @@ The playbook hashes the exact adapter, reconciliation schemas and codec, and com
 outcome schema and codec. It independently loads the six-file result before
 transferring ownership.
 
+## Experiment-readiness package
+
+`experiment_readiness_package_v01.yml` materializes one G1–G10 decision from an
+already canonical readiness input and an exact set of immutable evidence files. It
+does not decide that missing work passed. The caller must explicitly state whether
+the expected result is `blocked` or `experiment-ready`; the playbook independently
+replays the package and rejects any disagreement before ownership transfer.
+
+Required variables are:
+
+```yaml
+ambit_readiness_hosts: white-lion-node3
+ambit_readiness_input: /absolute/path/experiment-readiness-input.json
+ambit_readiness_input_sha256: 64_lowercase_hex
+ambit_readiness_destination: /absolute/new/experiment-readiness-package
+ambit_readiness_python_sha256: 64_lowercase_hex
+ambit_readiness_evaluator_sha256: 64_lowercase_hex
+ambit_readiness_packager_sha256: 64_lowercase_hex
+ambit_readiness_cli_sha256: 64_lowercase_hex
+ambit_readiness_expected_disposition: blocked
+ambit_readiness_owner: user_srishti
+ambit_readiness_gid: 39200065
+ambit_readiness_artifacts:
+  - artifact_id: compatibility-package
+    path: /absolute/path/compatibility-manifest.json
+    sha256: 64_lowercase_hex
+```
+
+The artifact list must contain exactly the logical identifiers declared by the
+readiness input. Run it on one host that can read every source:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
+./deploy/ansible/run_white_lion_ansible.sh \
+deploy/ansible/experiment_readiness_package_v01.yml \
+  -e @/private/path/experiment-readiness-vars.yml
+```
+
+A verified `blocked` package is the correct result while production gates remain
+open. Never change `ambit_readiness_expected_disposition` merely to make the
+playbook pass.
+
 ## Network capability probe
 
 `network_capability_probe_v01.yml` runs on exactly one compute node and must be

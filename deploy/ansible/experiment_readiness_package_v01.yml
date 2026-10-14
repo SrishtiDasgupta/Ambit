@@ -1,0 +1,200 @@
+---
+- name: Materialize one source-verified AMBIT experiment-readiness decision
+  hosts: "{{ ambit_readiness_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_readiness_repo_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_readiness_python: /usr/bin/python3.10
+    ambit_readiness_evaluator: >-
+      {{ ambit_readiness_repo_root }}/src/ambit/experiment_readiness.py
+    ambit_readiness_packager: >-
+      {{ ambit_readiness_repo_root }}/src/ambit/experiment_readiness_package.py
+    ambit_readiness_cli: >-
+      {{ ambit_readiness_repo_root }}/src/ambit/experiment_readiness_package_cli.py
+    ambit_readiness_partial: "{{ ambit_readiness_destination }}.partial"
+    ambit_readiness_artifact_argv: []
+
+  tasks:
+    - name: Require one explicit readiness packaging request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_readiness_input is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_readiness_destination is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_readiness_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_readiness_evaluator_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_readiness_packager_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_readiness_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_readiness_input_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_readiness_expected_disposition in ['blocked', 'experiment-ready']
+          - ambit_readiness_artifacts is sequence
+          - ambit_readiness_artifacts | length > 0
+          - ambit_readiness_artifacts | map(attribute='artifact_id') | list | unique | length == ambit_readiness_artifacts | length
+          - ambit_readiness_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_readiness_gid | int > 0
+        fail_msg: Experiment-readiness packaging inputs are incomplete
+
+    - name: Require canonical readiness artifact bindings
+      ansible.builtin.assert:
+        that:
+          - item.artifact_id is match('^[a-z0-9][a-z0-9._-]*$')
+          - item.path is match('^/[A-Za-z0-9_./:-]+$')
+          - item.sha256 is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_readiness_artifacts }}"
+      loop_control:
+        label: "{{ item.artifact_id | default('invalid-artifact') }}"
+
+    - name: Inspect readiness destinations
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_readiness_destination }}"
+        - "{{ ambit_readiness_partial }}"
+      register: ambit_readiness_destinations
+
+    - name: Require unused readiness destinations
+      ansible.builtin.assert:
+        that:
+          - not item.stat.exists
+      loop: "{{ ambit_readiness_destinations.results }}"
+
+    - name: Hash readiness control implementations and input
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { path: "{{ ambit_readiness_python }}", digest: "{{ ambit_readiness_python_sha256 }}" }
+        - { path: "{{ ambit_readiness_evaluator }}", digest: "{{ ambit_readiness_evaluator_sha256 }}" }
+        - { path: "{{ ambit_readiness_packager }}", digest: "{{ ambit_readiness_packager_sha256 }}" }
+        - { path: "{{ ambit_readiness_cli }}", digest: "{{ ambit_readiness_cli_sha256 }}" }
+        - { path: "{{ ambit_readiness_input }}", digest: "{{ ambit_readiness_input_sha256 }}" }
+      register: ambit_readiness_controls
+
+    - name: Require exact regular readiness controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Readiness control disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_readiness_controls.results }}"
+
+    - name: Hash every readiness evidence source
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_readiness_artifacts }}"
+      loop_control:
+        label: "{{ item.artifact_id }}"
+      register: ambit_readiness_sources
+
+    - name: Require exact regular readiness evidence sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.sha256
+        fail_msg: "Readiness evidence disagrees: {{ item.item.artifact_id }}"
+      loop: "{{ ambit_readiness_sources.results }}"
+
+    - name: Construct explicit readiness artifact arguments
+      ansible.builtin.set_fact:
+        ambit_readiness_artifact_argv: >-
+          {{ ambit_readiness_artifact_argv
+             + ['--artifact-source', item.artifact_id, item.path] }}
+      loop: "{{ ambit_readiness_artifacts }}"
+      loop_control:
+        label: "{{ item.artifact_id }}"
+
+    - name: Materialize the source-verified readiness package
+      ansible.builtin.command:
+        argv: >-
+          {{
+            [
+              ambit_readiness_python,
+              '-m',
+              'src.ambit.experiment_readiness_package_cli',
+              'create',
+              ambit_readiness_input,
+              ambit_readiness_destination,
+              '--evaluator',
+              ambit_readiness_evaluator
+            ] + ambit_readiness_artifact_argv
+          }}
+      args:
+        chdir: "{{ ambit_readiness_repo_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_readiness_creation
+      changed_when: true
+
+    - name: Independently replay the readiness package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_readiness_python }}"
+          - -m
+          - src.ambit.experiment_readiness_package_cli
+          - verify
+          - "{{ ambit_readiness_destination }}"
+          - --evaluator
+          - "{{ ambit_readiness_evaluator }}"
+      args:
+        chdir: "{{ ambit_readiness_repo_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_readiness_replay
+      changed_when: false
+
+    - name: Decode independently replayed readiness summary
+      ansible.builtin.set_fact:
+        ambit_readiness_verified_summary: >-
+          {{ ambit_readiness_replay.stdout | from_json }}
+
+    - name: Read the sealed readiness decision
+      ansible.builtin.slurp:
+        src: >-
+          {{ ambit_readiness_destination }}/experiment-readiness-decision.json
+      register: ambit_readiness_decision_source
+
+    - name: Decode the sealed readiness decision
+      ansible.builtin.set_fact:
+        ambit_readiness_decision: >-
+          {{ ambit_readiness_decision_source.content | b64decode | from_json }}
+
+    - name: Require the expected independently verified disposition
+      ansible.builtin.assert:
+        that:
+          - ambit_readiness_verified_summary.verification == 'pass'
+          - ambit_readiness_verified_summary.disposition == ambit_readiness_expected_disposition
+          - ambit_readiness_decision.disposition == ambit_readiness_expected_disposition
+        fail_msg: Experiment-readiness disposition disagrees with the explicit request
+
+    - name: Transfer sealed readiness package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_readiness_destination }}"
+        state: directory
+        owner: "{{ ambit_readiness_owner }}"
+        group: "{{ ambit_readiness_gid }}"
+        recurse: true
+
+    - name: Keep the readiness package private
+      ansible.builtin.file:
+        path: "{{ ambit_readiness_destination }}"
+        state: directory
+        mode: "0700"
+
+    - name: Report the verified experiment-readiness package
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_readiness_creation.stdout }}"
+          - "{{ ambit_readiness_replay.stdout }}"
+          - "evidence={{ ambit_readiness_destination }}"
+

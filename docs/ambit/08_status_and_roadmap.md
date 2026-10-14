@@ -23,6 +23,13 @@ ten gates pass. This is portable implementation evidence, not an experiment-read
 claim: the seven-channel compatibility epoch, scientific task/oracle bindings, and
 White Lion acceptance remain open.
 
+The matching trusted-launcher playbook now pins the Python interpreter, evaluator,
+packager, CLI, canonical input, and every evidence source before materialization. It
+requires the operator to declare the expected `blocked` or `experiment-ready`
+disposition and independently replays the sealed result before ownership transfer.
+This makes a truthful blocked production ledger operational without treating that
+ledger as acceptance.
+
 ## Phase 0 coherence checkpoint
 
 The 2026-10-09 audit found strong individual components but no complete
