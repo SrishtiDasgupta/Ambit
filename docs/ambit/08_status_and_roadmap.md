@@ -1716,7 +1716,7 @@ Process-stream reconciliation, recovery cells, and non-environment joins remain 
 ### 2026-10-14: device applicability boundary implemented locally
 
 The resource-conditional seventh channel now has a narrow portable foundation.
-Schema `ambit.device-accelerator-applicability-snapshot/v0.1` binds a running Slurm
+Schema `ambit.device-accelerator-applicability-snapshot/v0.2` binds a running Slurm
 job's exact JSON source and GRES/TRES GPU allocation facts to stable cgroup/boot
 identity and live accelerator character-device major/minor identities. It does not
 infer device use from either allocation or visibility. No allocation and no visible
@@ -1727,11 +1727,15 @@ The Linux observer recognizes NVIDIA character devices, DRM render nodes, and AM
 KFD without treating device paths as identities. The production capture digest-gates
 `scontrol`, uses a fixed job query, publishes a private atomic six-file package, and
 independently re-derives both snapshot and common channel outcome from the raw Slurm
-bytes. Manifest-consistent provenance substitution is rejected. Portable schema,
+bytes. The live process must prove that its cgroup path contains the exact declared
+Slurm job component and that the cgroup directory inode equals the recorded kernel
+identity. Manifest-consistent provenance substitution is rejected. Portable schema,
 codec, capture, replay, and public-API tests pass. This is not yet a platform claim:
 an ordinary CPU batch job must establish White Lion `not-applicable`, and a GPU
 allocation on White Lion 2 must establish allocation/visibility agreement before
 the resource-required boundary is qualified.
+The earlier unqualified v0.1 draft did not bind the exact live cgroup path to the
+declared Slurm job and is explicitly not admitted.
 
 ## Design invariants
 

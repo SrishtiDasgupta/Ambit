@@ -9,8 +9,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 
-DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V01 = (
-    "ambit.device-accelerator-applicability-snapshot/v0.1"
+DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V02 = (
+    "ambit.device-accelerator-applicability-snapshot/v0.2"
 )
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _SIMPLE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
@@ -70,6 +70,7 @@ class DeviceAcceleratorSnapshot:
     node_name: str
     job_id: int
     target_cgroup_id: int
+    target_cgroup_path: str
     boot_id: str
     captured_at_utc: datetime
     captured_monotonic_ns: int
@@ -83,15 +84,27 @@ class DeviceAcceleratorSnapshot:
     visible_devices: tuple[VisibleAcceleratorDevice, ...]
     applicability: DeviceAcceleratorApplicability
     reason_code: str | None
-    schema_version: str = DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V01
+    schema_version: str = DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V02
 
     def __post_init__(self) -> None:
-        if self.schema_version != DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V01:
+        if self.schema_version != DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V02:
             raise DeviceAcceleratorValidationError("unsupported snapshot schema")
         for field in ("run_id", "cluster_name", "node_name"):
             _text(getattr(self, field), field)
         _positive(self.job_id, "job_id")
         _positive(self.target_cgroup_id, "target_cgroup_id")
+        if (
+            not isinstance(self.target_cgroup_path, str)
+            or not self.target_cgroup_path.startswith("/")
+            or any(
+                part in {"", ".", ".."}
+                for part in self.target_cgroup_path.split("/")[1:]
+            )
+            or f"job_{self.job_id}" not in self.target_cgroup_path.split("/")
+        ):
+            raise DeviceAcceleratorValidationError(
+                "target_cgroup_path must identify the Slurm job"
+            )
         try:
             parsed_boot = uuid.UUID(self.boot_id)
         except (TypeError, ValueError) as exc:

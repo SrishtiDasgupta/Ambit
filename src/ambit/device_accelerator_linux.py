@@ -21,6 +21,88 @@ class DeviceAcceleratorLinuxError(RuntimeError):
     """Raised when the live device namespace cannot be inspected safely."""
 
 
+def _stable_cgroup_membership(path: Path) -> str:
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+    try:
+        descriptor = os.open(path, flags)
+        before = os.fstat(descriptor)
+        payload = os.read(descriptor, 16 * 1024 + 1)
+        after = os.fstat(descriptor)
+    except OSError as exc:
+        raise DeviceAcceleratorLinuxError(
+            "process cgroup membership is not safely readable"
+        ) from exc
+    finally:
+        if "descriptor" in locals():
+            os.close(descriptor)
+    if (
+        not stat.S_ISREG(before.st_mode)
+        or len(payload) > 16 * 1024
+        or (before.st_dev, before.st_ino, before.st_size)
+        != (after.st_dev, after.st_ino, after.st_size)
+    ):
+        raise DeviceAcceleratorLinuxError(
+            "process cgroup membership changed or is invalid"
+        )
+    try:
+        lines = payload.decode("ascii").strip().splitlines()
+        if len(lines) != 1:
+            raise ValueError("membership")
+        hierarchy, controllers, cgroup_path = lines[0].split(":", 2)
+        parts = cgroup_path.split("/")
+        if (
+            hierarchy != "0"
+            or controllers != ""
+            or not cgroup_path.startswith("/")
+            or any(part in {"", ".", ".."} for part in parts[1:])
+        ):
+            raise ValueError("membership")
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise DeviceAcceleratorLinuxError(
+            "process cgroup v2 membership is invalid"
+        ) from exc
+    return cgroup_path
+
+
+def observe_current_slurm_job_cgroup_path(
+    *,
+    job_id: int,
+    expected_cgroup_id: int,
+    proc_self_cgroup: Path = Path("/proc/self/cgroup"),
+    cgroup_root: Path = Path("/sys/fs/cgroup"),
+) -> str:
+    """Prove that this process is a member of the declared Slurm job cgroup."""
+
+    for value, field in ((job_id, "job_id"), (expected_cgroup_id, "cgroup_id")):
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            raise DeviceAcceleratorLinuxError(f"{field} must be positive")
+    cgroup_path = _stable_cgroup_membership(Path(proc_self_cgroup))
+    parts = cgroup_path.split("/")
+    if f"job_{job_id}" not in parts:
+        raise DeviceAcceleratorLinuxError(
+            "capture process is not in the declared Slurm job cgroup"
+        )
+    root = Path(cgroup_root)
+    if root.is_symlink() or not root.is_dir():
+        raise DeviceAcceleratorLinuxError("cgroup root must be a real directory")
+    target = root.joinpath(*parts[1:])
+    try:
+        metadata = target.lstat()
+    except OSError as exc:
+        raise DeviceAcceleratorLinuxError(
+            "process cgroup directory is not safely readable"
+        ) from exc
+    if (
+        target.is_symlink()
+        or not stat.S_ISDIR(metadata.st_mode)
+        or metadata.st_ino != expected_cgroup_id
+    ):
+        raise DeviceAcceleratorLinuxError(
+            "process cgroup path and kernel identity disagree"
+        )
+    return cgroup_path
+
+
 def _candidate_paths(root: Path) -> tuple[tuple[Path, VisibleAcceleratorInterface], ...]:
     candidates: list[tuple[Path, VisibleAcceleratorInterface]] = []
     try:

@@ -182,6 +182,7 @@ def materialize_device_accelerator_capture(
     scontrol_sha256: str,
     command_runner: Callable[[tuple[str, ...], int], DeviceCommandResult] = _default_runner,
     subject_observer: Callable[[], CredentialSubjectIdentity] | None = None,
+    cgroup_path_observer: Callable[[int, int], str] | None = None,
     device_observer: Callable[[], tuple[VisibleAcceleratorDevice, ...]] | None = None,
     utc_clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
     monotonic_ns: Callable[[], int] = time.monotonic_ns,
@@ -213,6 +214,15 @@ def materialize_device_accelerator_capture(
         devices = observe_visible_accelerator_devices()
     else:
         devices = device_observer()
+    if cgroup_path_observer is None:
+        from .device_accelerator_linux import observe_current_slurm_job_cgroup_path
+
+        target_cgroup_path = observe_current_slurm_job_cgroup_path(
+            job_id=job_id,
+            expected_cgroup_id=subject.cgroup_id,
+        )
+    else:
+        target_cgroup_path = cgroup_path_observer(job_id, subject.cgroup_id)
     argv = (str(executable), "--json", "show", "job", str(job_id))
     command = command_runner(argv, timeout_seconds)
     if command.returncode != 0:
@@ -226,6 +236,7 @@ def materialize_device_accelerator_capture(
         expected_node_name=node_name,
         expected_job_id=job_id,
         target_cgroup_id=subject.cgroup_id,
+        target_cgroup_path=target_cgroup_path,
         boot_id=subject.boot_id,
         visible_devices=devices,
         captured_at_utc=utc_clock(),
@@ -350,6 +361,7 @@ def verify_device_accelerator_capture(
             expected_node_name=snapshot.node_name,
             expected_job_id=snapshot.job_id,
             target_cgroup_id=snapshot.target_cgroup_id,
+            target_cgroup_path=snapshot.target_cgroup_path,
             boot_id=snapshot.boot_id,
             visible_devices=snapshot.visible_devices,
             captured_at_utc=snapshot.captured_at_utc,

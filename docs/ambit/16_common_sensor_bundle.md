@@ -267,14 +267,18 @@ then exposes the common snapshot-sequence plan. Binding
 `credential-context-channel-binding-20261014-001` passed that replay on White Lion.
 
 The resource-conditional device boundary is frozen narrowly in
-`ambit.device-accelerator-applicability-snapshot/v0.1`. It combines exact raw
+`ambit.device-accelerator-applicability-snapshot/v0.2`. It combines exact raw
 `scontrol --json show job` bytes for the running job with the live device namespace.
 Slurm TRES/GRES establishes allocation; recognized NVIDIA, DRM render, and AMD KFD
 character-device major/minor identities establish visibility. Neither fact proves
-device use. No allocation and no visible device produces evidence-backed
+device use. The capture process must also prove that its exact cgroup-v2 path names
+the declared Slurm job and that the path inode equals the recorded cgroup identity.
+No allocation and no visible device produces evidence-backed
 `not-applicable`; allocation plus visibility makes the channel required; either
 one without the other fails closed. The atomic capture and independent semantic
 replay are implemented locally and await White Lion CPU and GPU cells.
+The unqualified v0.1 draft lacked exact cgroup-path-to-job proof and is not an
+admissible production input.
 
 ## 9. Relationship to the task suite
 

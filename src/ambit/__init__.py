@@ -140,6 +140,7 @@ from .device_accelerator_capture_run import (
 )
 from .device_accelerator_linux import (
     DeviceAcceleratorLinuxError,
+    observe_current_slurm_job_cgroup_path,
     observe_visible_accelerator_devices,
 )
 from .filesystem_sensor_qualification_validator import (
@@ -1017,7 +1018,7 @@ from .schemas.credential_context_configuration import (
     CredentialEnvironmentRule,
 )
 from .schemas.device_accelerator import (
-    DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V01,
+    DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V02,
     DeviceAcceleratorApplicability,
     DeviceAcceleratorSnapshot,
     DeviceAcceleratorValidationError,
@@ -1404,7 +1405,7 @@ __all__ = [
     "DEVICE_ACCELERATOR_EVIDENCE_ARTIFACT_IDS_V01",
     "DEVICE_ACCELERATOR_PRODUCER_V01",
     "DEVICE_ACCELERATOR_SCOPE_V01",
-    "DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V01",
+    "DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V02",
     "DeviceAcceleratorApplicability",
     "DeviceAcceleratorApplicabilityError",
     "DeviceAcceleratorCaptureResult",
@@ -1419,6 +1420,7 @@ __all__ = [
     "derive_device_accelerator_snapshot",
     "device_accelerator_channel_plan",
     "materialize_device_accelerator_capture",
+    "observe_current_slurm_job_cgroup_path",
     "observe_visible_accelerator_devices",
     "verify_device_accelerator_capture",
     "PILOT_JOB_GRAPH_COMPOSER_V02",

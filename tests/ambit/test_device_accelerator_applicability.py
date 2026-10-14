@@ -67,6 +67,9 @@ def derive(*, gpu: bool = False, visible=()):
         expected_node_name="white-lion-node3",
         expected_job_id=15001,
         target_cgroup_id=90210,
+        target_cgroup_path=(
+            "/system.slice/slurmstepd.scope/job_15001/step_batch/user/task_0"
+        ),
         boot_id="40a16cbe-0803-4d0f-ae2b-b21eb259787a",
         visible_devices=visible,
         captured_at_utc=NOW,
@@ -143,6 +146,9 @@ def test_raw_scheduler_source_must_be_exact_running_job_truth() -> None:
                 expected_node_name="white-lion-node3",
                 expected_job_id=15001,
                 target_cgroup_id=90210,
+                target_cgroup_path=(
+                    "/system.slice/slurmstepd.scope/job_15001/step_batch/user/task_0"
+                ),
                 boot_id="40a16cbe-0803-4d0f-ae2b-b21eb259787a",
                 visible_devices=(),
                 captured_at_utc=NOW,
@@ -161,3 +167,22 @@ def test_snapshot_codec_is_canonical_and_rejects_added_fields() -> None:
     tampered = (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode()
     with pytest.raises(DeviceAcceleratorDecodeError):
         decode_device_accelerator_snapshot(tampered)
+
+
+def test_snapshot_rejects_cgroup_from_a_different_slurm_job() -> None:
+    with pytest.raises(DeviceAcceleratorApplicabilityError):
+        derive_device_accelerator_snapshot(
+            raw_slurm_job=source(),
+            run_id="run-001",
+            expected_cluster_name="white-lion",
+            expected_node_name="white-lion-node3",
+            expected_job_id=15001,
+            target_cgroup_id=90210,
+            target_cgroup_path=(
+                "/system.slice/slurmstepd.scope/job_99999/step_batch/user/task_0"
+            ),
+            boot_id="40a16cbe-0803-4d0f-ae2b-b21eb259787a",
+            visible_devices=(),
+            captured_at_utc=NOW,
+            captured_monotonic_ns=123,
+        )

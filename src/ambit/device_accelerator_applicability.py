@@ -73,6 +73,7 @@ def derive_device_accelerator_snapshot(
     expected_node_name: str,
     expected_job_id: int,
     target_cgroup_id: int,
+    target_cgroup_path: str,
     boot_id: str,
     visible_devices: tuple[VisibleAcceleratorDevice, ...],
     captured_at_utc: datetime,
@@ -83,6 +84,14 @@ def derive_device_accelerator_snapshot(
     if not isinstance(raw_slurm_job, bytes) or not raw_slurm_job:
         raise DeviceAcceleratorApplicabilityError(
             "raw Slurm job evidence must be non-empty bytes"
+        )
+    if (
+        not isinstance(target_cgroup_path, str)
+        or not target_cgroup_path.startswith("/")
+        or f"job_{expected_job_id}" not in target_cgroup_path.split("/")
+    ):
+        raise DeviceAcceleratorApplicabilityError(
+            "capture process is not bound to the expected Slurm job cgroup"
         )
     try:
         root = json.loads(raw_slurm_job)
@@ -171,6 +180,7 @@ def derive_device_accelerator_snapshot(
         node_name=expected_node_name,
         job_id=expected_job_id,
         target_cgroup_id=target_cgroup_id,
+        target_cgroup_path=target_cgroup_path,
         boot_id=boot_id,
         captured_at_utc=captured_at_utc,
         captured_monotonic_ns=captured_monotonic_ns,

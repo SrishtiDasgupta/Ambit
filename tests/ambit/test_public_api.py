@@ -259,7 +259,7 @@ PILOT_CSV_SUMMARY_EXPORTS = (
 )
 
 DEVICE_ACCELERATOR_SCHEMA_EXPORTS = (
-    "DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V01",
+    "DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V02",
     "DeviceAcceleratorApplicability",
     "DeviceAcceleratorSnapshot",
     "DeviceAcceleratorValidationError",
@@ -281,6 +281,7 @@ DEVICE_ACCELERATOR_SERVICE_EXPORTS = (
     "derive_device_accelerator_snapshot",
     "device_accelerator_channel_plan",
     "materialize_device_accelerator_capture",
+    "observe_current_slurm_job_cgroup_path",
     "observe_visible_accelerator_devices",
     "verify_device_accelerator_capture",
 )

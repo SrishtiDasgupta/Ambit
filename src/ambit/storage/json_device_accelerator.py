@@ -6,7 +6,7 @@ import json
 from datetime import datetime, timezone
 
 from ..schemas.device_accelerator import (
-    DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V01,
+    DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V02,
     DeviceAcceleratorApplicability,
     DeviceAcceleratorSnapshot,
     DeviceAcceleratorValidationError,
@@ -47,6 +47,7 @@ def encode_device_accelerator_snapshot(value: DeviceAcceleratorSnapshot) -> byte
             "node_name": value.node_name,
             "job_id": value.job_id,
             "target_cgroup_id": value.target_cgroup_id,
+            "target_cgroup_path": value.target_cgroup_path,
             "boot_id": value.boot_id,
             "captured_at_utc": _time(value.captured_at_utc),
             "captured_monotonic_ns": value.captured_monotonic_ns,
@@ -81,6 +82,7 @@ def decode_device_accelerator_snapshot(payload: bytes) -> DeviceAcceleratorSnaps
         "node_name",
         "job_id",
         "target_cgroup_id",
+        "target_cgroup_path",
         "boot_id",
         "captured_at_utc",
         "captured_monotonic_ns",
@@ -99,7 +101,7 @@ def decode_device_accelerator_snapshot(payload: bytes) -> DeviceAcceleratorSnaps
         root = json.loads(payload)
         if not isinstance(root, dict) or set(root) != fields:
             raise ValueError("fields")
-        if root["schema_version"] != DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V01:
+        if root["schema_version"] != DEVICE_ACCELERATOR_SNAPSHOT_SCHEMA_V02:
             raise ValueError("schema")
         captured = root["captured_at_utc"]
         if not isinstance(captured, str) or not captured.endswith("Z"):
@@ -134,6 +136,7 @@ def decode_device_accelerator_snapshot(payload: bytes) -> DeviceAcceleratorSnaps
             node_name=root["node_name"],
             job_id=root["job_id"],
             target_cgroup_id=root["target_cgroup_id"],
+            target_cgroup_path=root["target_cgroup_path"],
             boot_id=root["boot_id"],
             captured_at_utc=captured_at,
             captured_monotonic_ns=root["captured_monotonic_ns"],

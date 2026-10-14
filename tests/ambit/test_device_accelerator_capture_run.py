@@ -55,6 +55,9 @@ def test_materializes_and_independently_replays_cpu_applicability(
         scontrol_sha256=hashlib.sha256(scontrol.read_bytes()).hexdigest(),
         command_runner=lambda argv, timeout: DeviceCommandResult(0, source(), b""),
         subject_observer=subject,
+        cgroup_path_observer=lambda job_id, cgroup_id: (
+            "/system.slice/slurmstepd.scope/job_15001/step_batch/user/task_0"
+        ),
         device_observer=lambda: (),
         utc_clock=lambda: NOW,
         monotonic_ns=lambda: 123,
@@ -88,6 +91,9 @@ def test_capture_rejects_command_failure_and_source_tampering(tmp_path: Path) ->
         scontrol_path=scontrol,
         scontrol_sha256=digest,
         subject_observer=subject,
+        cgroup_path_observer=lambda job_id, cgroup_id: (
+            "/system.slice/slurmstepd.scope/job_15001/step_batch/user/task_0"
+        ),
         device_observer=lambda: (),
         utc_clock=lambda: NOW,
         monotonic_ns=lambda: 123,
@@ -124,6 +130,9 @@ def test_capture_rejects_executable_substitution(tmp_path: Path) -> None:
             scontrol_sha256="0" * 64,
             command_runner=lambda argv, timeout: DeviceCommandResult(0, source(), b""),
             subject_observer=subject,
+            cgroup_path_observer=lambda job_id, cgroup_id: (
+                "/system.slice/slurmstepd.scope/job_15001/step_batch/user/task_0"
+            ),
             device_observer=lambda: (),
             utc_clock=lambda: NOW,
             monotonic_ns=lambda: 123,
@@ -146,6 +155,9 @@ def test_replay_rejects_manifest_consistent_provenance_substitution(
         scontrol_sha256=hashlib.sha256(scontrol.read_bytes()).hexdigest(),
         command_runner=lambda argv, timeout: DeviceCommandResult(0, source(), b""),
         subject_observer=subject,
+        cgroup_path_observer=lambda job_id, cgroup_id: (
+            "/system.slice/slurmstepd.scope/job_15001/step_batch/user/task_0"
+        ),
         device_observer=lambda: (),
         utc_clock=lambda: NOW,
         monotonic_ns=lambda: 123,
