@@ -13,6 +13,7 @@ from .task_authority_package import (
     materialize_task_authority_package,
     verify_task_authority_package,
 )
+from .storage.json_task_authority import encode_task_authority_report
 
 
 def _implementations(parser: argparse.ArgumentParser) -> None:
@@ -67,7 +68,6 @@ def main(argv: list[str] | None = None) -> int:
     except (FileExistsError, OSError, TypeError, ValueError) as exc:
         print(f"ambit-package-task-authority-v01: {exc}", file=sys.stderr)
         return 65
-    report_path = result.directory / "task-authority-report.json"
     print(
         json.dumps(
             {
@@ -79,7 +79,7 @@ def main(argv: list[str] | None = None) -> int:
                     result.report.unsatisfied_required_rule_ids
                 ),
                 "report_sha256": hashlib.sha256(
-                    report_path.read_bytes()
+                    encode_task_authority_report(result.report)
                 ).hexdigest(),
                 "verification": "pass",
             },

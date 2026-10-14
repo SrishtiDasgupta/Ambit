@@ -13,6 +13,7 @@ from .workflow_state_package import (
     materialize_workflow_state_package,
     verify_workflow_state_package,
 )
+from .storage.json_workflow_state import encode_workflow_state_timeline
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -57,7 +58,6 @@ def main(argv: list[str] | None = None) -> int:
     except (FileExistsError, OSError, TypeError, ValueError) as exc:
         print(f"ambit-package-workflow-state-v01: {exc}", file=sys.stderr)
         return 65
-    timeline_path = result.directory / "workflow-state-timeline.json"
     print(
         json.dumps(
             {
@@ -65,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
                 "run_id": result.timeline.run_id,
                 "intervals": len(result.timeline.intervals),
                 "timeline_sha256": hashlib.sha256(
-                    timeline_path.read_bytes()
+                    encode_workflow_state_timeline(result.timeline)
                 ).hexdigest(),
                 "verification": "pass",
             },

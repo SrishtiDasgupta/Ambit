@@ -151,6 +151,16 @@ def _write_once(path: Path, payload: bytes, mode: int = 0o600) -> None:
         os.close(descriptor)
 
 
+def _notify(progress: Callable[[str], None] | None, message: str) -> None:
+    if progress is None:
+        return
+    try:
+        progress(message)
+    except OSError:
+        # Observation output must never alter evidence-producing control flow.
+        pass
+
+
 def _canonical(value: object) -> bytes:
     return (
         json.dumps(
@@ -545,6 +555,7 @@ def execute_slurm_channel_qualification(
     command_timeout_seconds: int = 10,
     system: SlurmQualificationSystem | None = None,
     reconciliation_verifier: Callable[[Path], object] = verify_slurm_reconciliation,
+    progress: Callable[[str], None] | None = None,
 ) -> SlurmQualificationResult:
     """Capture, reconcile, and atomically seal one production Slurm source."""
 
@@ -630,9 +641,11 @@ def execute_slurm_channel_qualification(
         if not token.isdigit() or int(token) < 1:
             raise SlurmQualificationLinuxError("job submission returned an invalid id")
         job_id = int(token)
+        _notify(progress, f"submitted job_id={job_id}")
         step_component = _wait_ready(
             operations, ready, job_id, readiness_timeout_seconds
         )
+        _notify(progress, f"step-ready job_id={job_id} step={step_component}")
         pairs = {
             "live-job": _capture(
                 system=operations,
@@ -663,7 +676,9 @@ def execute_slurm_channel_qualification(
                 command_timeout_seconds=command_timeout_seconds,
             ),
         }
+        _notify(progress, "captured live-job and live-step")
         _write_once(release, b"release\n")
+        _notify(progress, f"released job_id={job_id} step={step_component}")
         terminal_state, exit_code = _wait_terminal(
             operations,
             executables["sacct_path"],
@@ -672,6 +687,10 @@ def execute_slurm_channel_qualification(
             command_timeout_seconds,
         )
         terminal_seen = True
+        _notify(
+            progress,
+            f"terminal job_id={job_id} state={terminal_state} exit_code={exit_code}",
+        )
         if terminal_state != "COMPLETED" or exit_code != "0:0":
             raise SlurmQualificationLinuxError(
                 f"controlled job did not complete cleanly: {terminal_state} {exit_code}"
@@ -704,6 +723,7 @@ def execute_slurm_channel_qualification(
             sacct=executables["sacct_path"],
             command_timeout_seconds=command_timeout_seconds,
         )
+        _notify(progress, "captured final-accounting and final-job")
         reconcile = (
             str(executables["python_path"]),
             "-m",
@@ -727,6 +747,7 @@ def execute_slurm_channel_qualification(
         )
         reconciliation = reconciliation_root / "reconciliation"
         reconciliation_verifier(reconciliation)
+        _notify(progress, "reconciliation=pass")
         _write_once(
             partial / "qualification.json",
             _canonical(
@@ -754,6 +775,7 @@ def execute_slurm_channel_qualification(
             raise SlurmQualificationLinuxError(
                 "qualification manifest changed after publication"
             )
+        _notify(progress, "publication=pass")
         return verified
     except BaseException as exc:
         if job_id is not None and not terminal_seen:
@@ -774,7 +796,7 @@ def execute_slurm_channel_qualification(
                         ),
                         "run_id": run,
                         "job_id": job_id,
-                        "failure": str(exc),
+                        "failure": str(exc).strip() or type(exc).__name__,
                     }
                 ),
             )

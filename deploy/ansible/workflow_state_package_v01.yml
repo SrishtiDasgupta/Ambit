@@ -1,0 +1,189 @@
+---
+- name: Materialize one source-bound AMBIT workflow-state package
+  hosts: "{{ ambit_workflow_state_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_workflow_state_repo_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_workflow_state_python: /usr/bin/python3.10
+    ambit_workflow_state_cli: >-
+      {{ ambit_workflow_state_repo_root }}/src/ambit/workflow_state_package_cli.py
+    ambit_workflow_state_package_source: >-
+      {{ ambit_workflow_state_repo_root }}/src/ambit/workflow_state_package.py
+    ambit_workflow_state_reconstructor: >-
+      {{ ambit_workflow_state_repo_root }}/src/ambit/workflow_state_reconstruction.py
+    ambit_workflow_state_partial: "{{ ambit_workflow_state_destination }}.partial"
+    ambit_workflow_state_required_control_paths:
+      - "{{ ambit_workflow_state_python }}"
+      - "{{ ambit_workflow_state_cli }}"
+      - "{{ ambit_workflow_state_package_source }}"
+      - "{{ ambit_workflow_state_reconstructor }}"
+      - "{{ ambit_workflow_state_repo_root }}/src/ambit/schemas/state_change_records.py"
+      - "{{ ambit_workflow_state_repo_root }}/src/ambit/schemas/workflow_state.py"
+      - "{{ ambit_workflow_state_repo_root }}/src/ambit/storage/json_workflow_state.py"
+      - "{{ ambit_workflow_state_repo_root }}/src/ambit/storage/jsonl_canonical_records.py"
+
+  tasks:
+    - name: Require one explicit workflow-state packaging request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_workflow_state_source is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_workflow_state_destination is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_workflow_state_run_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
+          - ambit_workflow_state_clock_domain_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
+          - ambit_workflow_state_source_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_workflow_state_reconstructor_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_workflow_state_expected_intervals | int > 0
+          - ambit_workflow_state_control_sources is sequence
+          - ambit_workflow_state_control_sources | length >= ambit_workflow_state_required_control_paths | length
+          - ambit_workflow_state_control_sources | map(attribute='path') | list | unique | length == ambit_workflow_state_control_sources | length
+          - ambit_workflow_state_required_control_paths | difference(ambit_workflow_state_control_sources | map(attribute='path') | list) | length == 0
+          - ambit_workflow_state_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_workflow_state_gid | int > 0
+        fail_msg: Workflow-state packaging inputs are incomplete
+
+    - name: Require canonical workflow-state control declarations
+      ansible.builtin.assert:
+        that:
+          - item.path is match('^/[A-Za-z0-9_./:-]+$')
+          - item.sha256 is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_workflow_state_control_sources }}"
+      loop_control:
+        label: "{{ item.path | default('invalid-control') }}"
+
+    - name: Inspect workflow-state destinations
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_workflow_state_destination }}"
+        - "{{ ambit_workflow_state_partial }}"
+      register: ambit_workflow_state_destinations
+
+    - name: Require unused workflow-state destinations
+      ansible.builtin.assert:
+        that:
+          - not item.stat.exists
+      loop: "{{ ambit_workflow_state_destinations.results }}"
+
+    - name: Hash workflow-state source and reconstructor
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { path: "{{ ambit_workflow_state_source }}", sha256: "{{ ambit_workflow_state_source_sha256 }}" }
+        - { path: "{{ ambit_workflow_state_reconstructor }}", sha256: "{{ ambit_workflow_state_reconstructor_sha256 }}" }
+      register: ambit_workflow_state_primary_sources
+
+    - name: Require exact workflow-state source and reconstructor
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.sha256
+        fail_msg: "Workflow-state source disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_workflow_state_primary_sources.results }}"
+
+    - name: Hash workflow-state control implementations
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_workflow_state_control_sources }}"
+      loop_control:
+        label: "{{ item.path }}"
+      register: ambit_workflow_state_controls
+
+    - name: Require exact regular workflow-state controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.sha256
+        fail_msg: "Workflow-state control disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_workflow_state_controls.results }}"
+
+    - name: Materialize the source-bound workflow-state package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_workflow_state_python }}"
+          - -m
+          - src.ambit.workflow_state_package_cli
+          - create
+          - "{{ ambit_workflow_state_source }}"
+          - "{{ ambit_workflow_state_destination }}"
+          - --run-id
+          - "{{ ambit_workflow_state_run_id }}"
+          - --clock-domain-id
+          - "{{ ambit_workflow_state_clock_domain_id }}"
+          - --reconstructor
+          - "{{ ambit_workflow_state_reconstructor }}"
+      args:
+        chdir: "{{ ambit_workflow_state_repo_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_workflow_state_creation
+      changed_when: true
+
+    - name: Independently replay the workflow-state package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_workflow_state_python }}"
+          - -m
+          - src.ambit.workflow_state_package_cli
+          - verify
+          - "{{ ambit_workflow_state_destination }}"
+          - --reconstructor
+          - "{{ ambit_workflow_state_reconstructor }}"
+      args:
+        chdir: "{{ ambit_workflow_state_repo_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_workflow_state_replay
+      changed_when: false
+
+    - name: Decode workflow-state replay summaries
+      ansible.builtin.set_fact:
+        ambit_workflow_state_created_summary: >-
+          {{ ambit_workflow_state_creation.stdout | from_json }}
+        ambit_workflow_state_verified_summary: >-
+          {{ ambit_workflow_state_replay.stdout | from_json }}
+
+    - name: Require exact independently replayed workflow state
+      ansible.builtin.assert:
+        that:
+          - ambit_workflow_state_created_summary.verification == 'pass'
+          - ambit_workflow_state_verified_summary.verification == 'pass'
+          - ambit_workflow_state_created_summary.run_id == ambit_workflow_state_run_id
+          - ambit_workflow_state_verified_summary.run_id == ambit_workflow_state_run_id
+          - ambit_workflow_state_created_summary.intervals == ambit_workflow_state_expected_intervals | int
+          - ambit_workflow_state_verified_summary.intervals == ambit_workflow_state_expected_intervals | int
+          - ambit_workflow_state_created_summary.timeline_sha256 == ambit_workflow_state_verified_summary.timeline_sha256
+        fail_msg: Workflow-state independent replay disagrees
+
+    - name: Transfer workflow-state package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_workflow_state_destination }}"
+        state: directory
+        owner: "{{ ambit_workflow_state_owner }}"
+        group: "{{ ambit_workflow_state_gid }}"
+        recurse: true
+
+    - name: Keep the workflow-state package private
+      ansible.builtin.file:
+        path: "{{ ambit_workflow_state_destination }}"
+        state: directory
+        mode: "0700"
+
+    - name: Report the verified workflow-state package
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_workflow_state_creation.stdout }}"
+          - "{{ ambit_workflow_state_replay.stdout }}"
+          - "package={{ ambit_workflow_state_destination }}"

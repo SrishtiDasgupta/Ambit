@@ -1914,6 +1914,14 @@ previously held the device job before execution. The corrected launcher uses
 `--export=NIL`, preserving scheduler-owned `SLURM_*` identity without requesting
 that site lookup. The retained attempt is failure evidence, not qualification.
 
+Fresh White Lion run `slurm-channel-production-qualification-20261014-003`
+subsequently passed on ordinary-user Slurm job `14154`. The controlled workload
+completed with exit `0:0`; the launcher observed explicit step component `0`,
+independently replayed the complete four-source package, and sealed manifest
+`bb172c9ceec6f3718c02c64ec69c9631758aa1910b06721f9af5bab3c0574387`.
+This qualifies the fresh narrow Slurm source. Preservation and source-bound common
+channel admission remain separate pending gates and are not implied by this result.
+
 ### 2026-10-14: trusted seven-channel compatibility launcher implemented
 
 The portable compatibility package now exposes a non-mutating
@@ -1928,6 +1936,30 @@ the same run ID, compatibility epoch, and compatibility-manifest digest. This is
 portable and deployment implementation evidence only: fresh Slurm admission and the
 corrected White Lion CPU-only device cell still intentionally prevent a real complete
 seven-channel materialization.
+
+### 2026-10-14: trusted workflow-state package launcher implemented
+
+The source-bound workflow-state package now has a production deployment boundary.
+It digest-gates the exact canonical state stream, Python runtime, package CLI,
+package/reconstructor implementations, schemas, codecs, and any additional declared
+controls. Creation is followed by a separate read-only semantic replay, and
+acceptance requires the declared run identity, exact interval count, and matching
+canonical timeline digest. The CLI summary now hashes the verified canonical
+timeline object rather than reopening its pathname after verification. No White Lion
+workflow-state qualification is claimed because the joint production lifecycle has
+not yet emitted the required v0.2 stream.
+
+### 2026-10-14: trusted task-authority package launcher implemented
+
+The closed authority evaluation package now has a production deployment boundary.
+It digest-gates the frozen contract, dynamic bindings, authority observations,
+nested workflow-state manifest, evaluator, reconstructor, Python runtime, package
+controls, schemas, and codecs. A second process reconstructs workflow state and
+reruns evaluation. Acceptance requires explicit run/task identities, classification
+and unsatisfied-required-rule counts, and a matching canonical report digest. The
+CLI summary hashes the verified report object rather than reopening its pathname.
+This remains portable implementation evidence until qualified production operations,
+state, bindings, and deterministic contract cells exist on White Lion.
 
 ## Design invariants
 

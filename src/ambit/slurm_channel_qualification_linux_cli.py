@@ -66,6 +66,11 @@ def main(argv: list[str] | None = None) -> int:
             readiness_timeout_seconds=arguments.readiness_timeout_seconds,
             completion_timeout_seconds=arguments.completion_timeout_seconds,
             command_timeout_seconds=arguments.command_timeout_seconds,
+            progress=lambda message: print(
+                f"ambit-qualify-slurm-channel-v01: {message}",
+                file=sys.stderr,
+                flush=True,
+            ),
         )
     except (
         FileExistsError,

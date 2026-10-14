@@ -105,6 +105,7 @@ def test_executes_four_phase_capture_and_seals_package(tmp_path: Path) -> None:
     destination = tmp_path / "slurm-production-qualification-001"
     system = FakeSystem(destination)
     paths = tools(tmp_path)
+    progress: list[str] = []
 
     result = execute_slurm_channel_qualification(
         run_id="slurm-production-qualification-001",
@@ -124,6 +125,7 @@ def test_executes_four_phase_capture_and_seals_package(tmp_path: Path) -> None:
         command_timeout_seconds=3,
         system=system,
         reconciliation_verifier=lambda path: path,
+        progress=progress.append,
     )
 
     assert result.destination == destination
@@ -157,6 +159,16 @@ def test_executes_four_phase_capture_and_seals_package(tmp_path: Path) -> None:
     submission = next(call for call in system.calls if Path(call[0]).name == "sbatch")
     assert "--export=NIL" in submission
     assert "--export=NONE" not in submission
+    assert progress == [
+        "submitted job_id=14200",
+        "step-ready job_id=14200 step=0",
+        "captured live-job and live-step",
+        "released job_id=14200 step=0",
+        "terminal job_id=14200 state=COMPLETED exit_code=0:0",
+        "captured final-accounting and final-job",
+        "reconciliation=pass",
+        "publication=pass",
+    ]
 
     verified = verify_slurm_channel_qualification_package(
         destination, reconciliation_verifier=lambda path: path
@@ -238,6 +250,49 @@ def test_readiness_timeout_retains_partial_and_cancels_owned_job(
 
     assert not destination.exists()
     assert destination.with_name(destination.name + ".partial").is_dir()
+    assert system.cancelled
+
+
+def test_interruption_retains_named_failure_and_cancels_owned_job(
+    tmp_path: Path,
+) -> None:
+    destination = tmp_path / "slurm-production-qualification-interrupted"
+    system = FakeSystem(destination)
+    paths = tools(tmp_path)
+    original_run = system.run
+
+    def interrupt_capture(
+        argv: tuple[str, ...], timeout_seconds: int
+    ) -> SlurmQualificationCommandResult:
+        if "src.ambit.slurm_snapshot_capture_cli" in argv:
+            raise KeyboardInterrupt
+        return original_run(argv, timeout_seconds)
+
+    system.run = interrupt_capture  # type: ignore[method-assign]
+
+    with pytest.raises(KeyboardInterrupt):
+        execute_slurm_channel_qualification(
+            run_id="slurm-production-qualification-interrupted",
+            destination=destination,
+            cluster_name="white-lion",
+            partition="batch",
+            target_node="white-lion-node3",
+            python_path=paths["python3.10"],
+            sbatch_path=paths["sbatch"],
+            sacct_path=paths["sacct"],
+            scontrol_path=paths["scontrol"],
+            scancel_path=paths["scancel"],
+            srun_path=paths["srun"],
+            shell_path=paths["sh"],
+            system=system,
+        )
+
+    failure = json.loads(
+        destination.with_name(destination.name + ".partial")
+        .joinpath("failure.json")
+        .read_text(encoding="utf-8")
+    )
+    assert failure["failure"] == "KeyboardInterrupt"
     assert system.cancelled
 
 

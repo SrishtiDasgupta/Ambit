@@ -490,14 +490,35 @@ disagreement. Creation performs semantic replay internally; the playbook then st
 a second `--verify-existing` process that reloads all seven channel packages and
 reconstructs both sealed controls without modifying them. Acceptance requires seven
 channels plus matching run, epoch, and manifest identities from both processes.
-This launcher cannot be run until the fresh Slurm and corrected CPU-only device
-bindings exist; it is not a substitute for those platform qualifications.
+This launcher cannot be run until fresh Slurm run
+`slurm-channel-production-qualification-20261014-003` has been preserved and
+source-bound and the corrected CPU-only device binding exists; it is not a
+substitute for those platform qualifications.
 
 Fresh Slurm channel qualification uses `sbatch --export=NIL`. `NONE` is forbidden
 for this White Lion path because Slurm treats it as an implicit user-environment
 retrieval request; that site lookup can keep the allocation from ever starting and
 therefore prevent the explicit step from publishing its readiness record. `NIL`
 still supplies the scheduler-owned `SLURM_*` identity used by the batch barrier.
+Run `slurm-channel-production-qualification-20261014-003` passed this boundary on
+job `14154` with explicit step component `0`, exit `0:0`, and independently replayed
+manifest `bb172c9ceec6f3718c02c64ec69c9631758aa1910b06721f9af5bab3c0574387`.
+Preservation and source-bound admission remain separate required actions.
+
+After the joint lifecycle emits its canonical v0.2 state-change stream, use
+`workflow_state_package_v01.yml` to create the production state package. The
+playbook pins the input stream and reconstructor separately, verifies every declared
+control digest, refuses destination reuse, and launches an independent replay
+process. The request must state the exact expected interval count; a matching digest
+alone cannot hide missing or extra reconstructed intervals.
+
+After canonical authority observations and run bindings exist, use
+`task_authority_package_v01.yml`. It verifies the complete workflow-state package
+before evaluation, pins the contract, bindings, observations, evaluator, and
+reconstructor independently, and runs a second semantic replay. The request states
+the expected run ID, task ID, total classification count, and unsatisfied required
+rule count. Unexpected missing requirements therefore fail the launcher even when
+the resulting package is internally well-formed.
 
 ## Deployment security checklist
 
