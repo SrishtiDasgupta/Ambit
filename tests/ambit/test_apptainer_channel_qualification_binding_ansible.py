@@ -11,6 +11,15 @@ def test_apptainer_binding_playbook_is_source_bound_and_independently_verified()
     assert "not ambit_apptainer_binding_output.stat.exists" in source
     assert "src.ambit.apptainer_channel_qualification_binding_cli" in source
     assert "src.ambit.apptainer_channel_bundle_adapter_cli" in source
+    for role in (
+        "capture-materializer",
+        "observation-schema",
+        "observation-codec",
+        "projection-validator",
+        "projection-codec",
+        "outcome-codec",
+    ):
+        assert f"--{role}" in source
     assert (
         source.index("Materialize source-bound")
         < source.index("Independently verify")

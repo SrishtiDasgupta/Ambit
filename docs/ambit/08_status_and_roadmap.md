@@ -1629,8 +1629,28 @@ independently replayed the complete retained run-010 invocation on
 required the `snapshot-to-fork-worker-exec-corroborated` worker binding, and sealed
 manifest SHA-256
 `8ed436042d649cfac3cf50071f77979df6a8a78eac828e5819110b5ac8019b6c`.
-Source-bound admission of that capture and joint production execution remain
-required before advancing G8.
+Source-bound admission of that capture subsequently passed on
+`white-lion-node1` as `apptainer-channel-binding-20261014-001`. Independent package
+loading admitted implementation SHA-256
+`4f21379b642a4101364b3e548a3cf886102ee0820914fe58b65f3506f46a7c30`
+and source-evidence SHA-256
+`06e82609d1328d5c01647e3f9a10e8d81d77df7285b7adeb07f46d82a661611e`.
+Joint production execution remains required before advancing the complete common
+lifecycle gate.
+
+### 2026-10-14: Slurm source-bound production admission implemented locally
+
+The Slurm common-channel adapter now exposes a read-only verification result that
+binds the immutable reconciliation/result pair, their exact byte digests, the four
+ordered source references, and the derived channel outcome without publishing a
+side effect. A source-bound admission package requires a consistent four-record,
+zero-loss outcome and binds the adapter, reconciliation schemas and codec, and
+common outcome schema and codec. Its independent loader rejects extra entries,
+symlinks, noncanonical JSON, malformed component/source digests, reordered sources,
+and any cross-document digest disagreement before returning the common Slurm
+snapshot-sequence plan. A single-host trusted-launcher playbook performs admission
+and independent replay before ownership transfer. Portable tests pass; preserved
+White Lion reconciliation admission and joint production execution remain required.
 
 ## Design invariants
 

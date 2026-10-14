@@ -195,8 +195,13 @@ common `slurm` channel outcome with four observed snapshot attempts and zero mis
 attempts. Incomplete evidence becomes `unavailable`; contradictory evidence becomes
 `failed`. Job exit status remains a scheduler fact and is not relabeled as channel
 health. The adapter writes a separate outcome and never modifies the sealed source.
-This portable adapter does not yet constitute source-bound production admission or
-a White Lion joint-runtime qualification.
+The source-bound admission layer additionally requires a clean four-record,
+zero-loss outcome and binds the exact adapter, reconciliation runner and semantics,
+artifact and reconciliation schemas, normalized/source snapshot schemas, codecs,
+and common outcome contract. Its independent loader rejects incomplete or altered
+packages before returning a common Slurm channel plan. Portable implementation and
+tests are complete; White Lion admission and joint-runtime qualification remain
+required.
 
 ## Required lifecycle guarantees
 

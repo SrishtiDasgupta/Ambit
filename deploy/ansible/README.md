@@ -464,6 +464,39 @@ deploy/ansible/apptainer_channel_qualification_binding_v01.yml \
   -e @/private/path/apptainer-channel-binding-vars.yml
 ```
 
+## Production Slurm channel admission
+
+`slurm_channel_qualification_binding_v01.yml` admits one immutable, already
+reconciled Slurm source pair into the common channel. It does not submit a job and
+does not modify the reconciliation. The source directory must contain exactly
+`reconciliation.json` and `reconciliation-report.json`; the result must be
+consistent, cover the ordered live-job, live-step, final-accounting, and final-job
+attempts, and map to four observed records with zero loss.
+
+Required variables are:
+
+```yaml
+ambit_slurm_binding_hosts: white-lion-node1
+ambit_slurm_reconciliation_root: /absolute/path/to/reconciliation-directory
+ambit_slurm_binding_destination: /absolute/new/slurm-channel-binding
+ambit_slurm_binding_python_sha256: 64_lowercase_hex
+ambit_slurm_binding_owner: user_srishti
+ambit_slurm_binding_gid: 39200065
+```
+
+Run it on exactly one host that can read the preserved reconciliation:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-node1 \
+./deploy/ansible/run_white_lion_ansible.sh \
+deploy/ansible/slurm_channel_qualification_binding_v01.yml \
+  -e @/private/path/slurm-channel-binding-vars.yml
+```
+
+The playbook hashes the exact adapter, reconciliation schemas and codec, and common
+outcome schema and codec. It independently loads the six-file result before
+transferring ownership.
+
 ## Network capability probe
 
 `network_capability_probe_v01.yml` runs on exactly one compute node and must be

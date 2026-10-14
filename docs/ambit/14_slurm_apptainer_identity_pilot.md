@@ -1425,6 +1425,26 @@ The verified archive is under
 `slurm-reconciliation-validation-preserved-2026-10-04`; its `SHA256SUMS` digest is
 `77180c4a0cc79f0e6a81f088523819118b12ade2519fb273ff66ee7deba7b127`.
 
+### 7.7 Production common-channel admission
+
+The preserved reconciliation now has a pilot-independent, source-bound admission
+boundary. A read-only verifier reopens the exact two-file source without following
+symlinks, checks complete directory coverage and stable reads, validates the frozen
+reconciler identity and four-source order, rechecks the result digest and size, and
+derives the common Slurm outcome without writing. Admission requires the consistent
+four-record, zero-loss case; incomplete and conflicting reconciliations remain valid
+runtime outcomes but cannot serve as qualification evidence.
+
+The resulting six-file package binds the channel adapter, reconciliation runner and
+semantics, artifact/result/report schemas, normalized and native snapshot schemas,
+reconciliation codec, and common outcome schema and codec. It also binds the exact
+two reconciliation files and every source snapshot, normalization report, and
+observation digest named by the report. An independent loader verifies canonical
+JSON, exact package coverage, all component and source digests, ordered source
+semantics, and the generic qualification binding before exposing a common Slurm
+snapshot-sequence plan. Portable verification passes; White Lion admission of the
+preserved directory above remains the next platform checkpoint.
+
 ## 8. Expected graph fragment
 
 The target is evidence support for this fragment, with a step vertex added only if

@@ -34,6 +34,7 @@ from src.ambit.slurm_channel_capture_run import (
     SlurmChannelCaptureRunError,
     adapt_slurm_reconciliation,
     build_slurm_channel_outcome,
+    verify_slurm_reconciliation,
 )
 from src.ambit.storage.json_sensor_bundle import decode_sensor_channel_outcome
 from src.ambit.storage.json_slurm_reconciliation import (
@@ -196,6 +197,27 @@ def test_adapter_verifies_source_bytes_and_writes_separate_outcome(tmp_path: Pat
     outcome = adapt_slurm_reconciliation(source, destination)
 
     assert decode_sensor_channel_outcome(destination.read_bytes()) == outcome
+    assert set(path.name for path in source.iterdir()) == {
+        "reconciliation-report.json",
+        "reconciliation.json",
+    }
+
+
+def test_verifier_returns_digest_bound_source_without_writing(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    report = _write_source(source, _result())
+
+    verified = verify_slurm_reconciliation(source)
+
+    assert verified.result == _result()
+    assert verified.report == report
+    assert verified.outcome.disposition is SensorTerminalDisposition.COLLECTED
+    assert verified.result_sha256 == hashlib.sha256(
+        (source / "reconciliation.json").read_bytes()
+    ).hexdigest()
+    assert verified.report_sha256 == hashlib.sha256(
+        (source / "reconciliation-report.json").read_bytes()
+    ).hexdigest()
     assert set(path.name for path in source.iterdir()) == {
         "reconciliation-report.json",
         "reconciliation.json",

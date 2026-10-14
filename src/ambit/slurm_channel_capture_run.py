@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import os
 import stat
+from dataclasses import dataclass
 from pathlib import Path
 
 from .schemas.sensor_bundle import (
@@ -54,6 +55,18 @@ _MAX_SOURCE_BYTES = 16 * 1024 * 1024
 
 class SlurmChannelCaptureRunError(RuntimeError):
     """Raised when Slurm evidence cannot produce a common channel outcome."""
+
+
+@dataclass(frozen=True)
+class VerifiedSlurmChannelSource:
+    """Independently decoded source pair and its exact byte identities."""
+
+    directory: Path
+    result: SlurmReconciliationResult
+    report: SlurmReconciliationRunReport
+    outcome: SensorChannelOutcome
+    result_sha256: str
+    report_sha256: str
 
 
 def _read_regular(path: Path, label: str) -> bytes:
@@ -198,11 +211,10 @@ def _publish(path: Path, payload: bytes) -> None:
         raise
 
 
-def adapt_slurm_reconciliation(
+def verify_slurm_reconciliation(
     reconciliation_root: Path,
-    destination: Path,
-) -> SensorChannelOutcome:
-    """Verify a sealed reconciliation and publish a separate common outcome."""
+) -> VerifiedSlurmChannelSource:
+    """Verify one immutable reconciliation pair without publishing output."""
 
     root = Path(reconciliation_root)
     if root.is_symlink() or not root.is_dir():
@@ -245,6 +257,23 @@ def adapt_slurm_reconciliation(
         raise SlurmChannelCaptureRunError(
             "Slurm reconciliation result is invalid"
         ) from exc
-    outcome = build_slurm_channel_outcome(result, report)
+    return VerifiedSlurmChannelSource(
+        directory=root,
+        result=result,
+        report=report,
+        outcome=build_slurm_channel_outcome(result, report),
+        result_sha256=hashlib.sha256(result_payload).hexdigest(),
+        report_sha256=hashlib.sha256(report_payload).hexdigest(),
+    )
+
+
+def adapt_slurm_reconciliation(
+    reconciliation_root: Path,
+    destination: Path,
+) -> SensorChannelOutcome:
+    """Verify a sealed reconciliation and publish a separate common outcome."""
+
+    verified = verify_slurm_reconciliation(reconciliation_root)
+    outcome = verified.outcome
     _publish(Path(destination), encode_sensor_channel_outcome(outcome))
     return outcome

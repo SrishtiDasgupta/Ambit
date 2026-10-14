@@ -306,11 +306,14 @@ Main implementation:
 - `tests/ambit/test_sensor_bundle.py`
 - `tests/ambit/test_json_sensor_bundle.py`
 
-The platform-qualified filesystem channel now also has a source-bound admission
-adapter. It converts the sealed run-`004` campaign and exact multi-file producer into
+The platform-qualified filesystem, process-lifecycle, network-service, and narrow
+Apptainer migration channels now have source-bound admission adapters. Each produces
 one channel plan plus the materialization source required by the generic
-compatibility-manifest boundary. It does not fabricate the other six channels and
-therefore cannot make an incomplete bundle qualify.
+compatibility-manifest boundary; none fabricates the remaining channels. The Slurm
+adapter now has the same local boundary: it independently replays the immutable
+four-source reconciliation pair, requires a clean four-record outcome, and binds the
+exact adapter, schemas, and codecs. Its White Lion admission remains outstanding.
+No individual adapter can make an incomplete bundle qualify.
 
 Not yet implemented:
 
