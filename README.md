@@ -31,7 +31,8 @@ preservation replay. The filesystem `openat` claim remains limited to its frozen
 29-cell scope; it does not cover other filesystem operations. A fresh ordinary-user
 Slurm qualifier, independent replay, preservation, and admission path are implemented,
 and fresh run `slurm-channel-production-qualification-20261014-003` passed on job
-`14154`; preservation and source-bound admission of that run remain pending.
+`14154`. Its 28 source files then passed no-rewrite preservation and archive replay
+with archive SHA-256 `795f43f9…`; source-bound admission remains pending.
 Device/accelerator applicability is
 split correctly: a corrected CPU-only `not-applicable` run remains pending on White
 Lion, while any GPU-visible claim requires the separate scheduler-managed GPU twin
@@ -50,8 +51,12 @@ features.
 
 Process/Apptainer authority-operation normalization is now implemented as an atomic,
 source-bound replay package and trusted launcher. It emits only evidence-supported
-`process.execute` and `container.launch` records. Scheduler submit/query operations
-remain open because scheduler state alone does not prove their actor or host clock.
+`process.execute` and `container.launch` records. A separate controller-side Slurm
+gateway now durably records command attempts before execution and seals exact command,
+caller, monotonic-clock, stdout/stderr, and result evidence into replayable
+`scheduler.submit` or `scheduler.query` records. These records remain single-source
+claims until production process and scheduler evidence independently bind the actor
+and job; gateway deployment and platform qualification remain open.
 
 Use [production readiness](docs/ambit/18_production_readiness.md) as the authoritative
 component ledger, [schema compatibility](docs/ambit/19_schema_compatibility_and_normalization.md)

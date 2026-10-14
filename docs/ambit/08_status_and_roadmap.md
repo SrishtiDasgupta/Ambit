@@ -1792,6 +1792,16 @@ Manifest-consistent result substitution and unsafe source entries are rejected.
 Trusted Ansible entry points now replay and seal one batch capture and then preserve
 the resulting qualification through the generic archive verifier. These deployment
 paths remain unqualified until the White Lion CPU batch cell completes.
+
+The first CPU-only submission, job `14149`, never executed the batch script because
+White Lion held and repeatedly requeued it with
+`user_env_retrieval_failed_requeued_held`. The repository-controlled batch template
+and documented submission now use `--export=NIL` rather than `--export=NONE`.
+`NIL` retains scheduler-owned `SLURM_*` variables without importing the submitting
+shell or triggering Slurm's site-side user-environment retrieval. The change is a
+production compatibility correction; it does not weaken the closed execution
+environment or convert either failed attempt into qualification evidence.
+
 A source-bound admission materializer and independent common-bundle adapter are also
 implemented locally. They require a passing profile, exact qualification-to-archive
 manifest agreement, exact implementation and validator source manifests, and an
@@ -1920,7 +1930,13 @@ completed with exit `0:0`; the launcher observed explicit step component `0`,
 independently replayed the complete four-source package, and sealed manifest
 `bb172c9ceec6f3718c02c64ec69c9631758aa1910b06721f9af5bab3c0574387`.
 This qualifies the fresh narrow Slurm source. Preservation and source-bound common
-channel admission remain separate pending gates and are not implied by this result.
+channel admission remain separate gates and are not implied by this result. The
+28-file source then passed independent no-rewrite preservation and archive replay in
+`slurm-channel-production-qualification-preservation-20261014-003-v03`, with archive
+SHA-256 `795f43f905229247c77ddd1bc73e8987df4d01c0d0ff66760aa8b9e714d44a9b`
+and outer-manifest SHA-256
+`e79e30f3833b1465f6b45524d670f4bf82e9855c98e688719133a17969818daf`.
+Only source-bound common-channel admission remains pending for this source.
 
 ### 2026-10-14: trusted seven-channel compatibility launcher implemented
 
@@ -1974,6 +1990,28 @@ replay and explicit operation count. Scheduler operations remain absent by desig
 Slurm state does not observe the controller actor or operation clock. Platform
 qualification against the joint lifecycle and controller-side scheduler-operation
 capture remain open.
+
+### 2026-10-14: controller-side scheduler operation evidence implemented locally
+
+A production-only ordinary-user gateway now records an immutable controller request
+before invoking one digest-pinned Slurm command without a shell. Its completed
+package binds the exact argument vector, distinct caller and gateway PID/start-tick
+identities in one boot clock, decision source, monotonic interval, stdout/stderr
+bytes, exit status, command and normalizer identities, and an optional parsable
+submission job-ID claim. Both process identities are rechecked before sealing, so
+later process evidence has an exact executable-boundary lifetime to corroborate.
+Independent
+replay recomputes the canonical `scheduler.submit` or `scheduler.query` operation and
+rejects manifest-consistent derived substitution. These canonical records are
+deliberately single-source: controller, scheduler, and job identities remain
+unresolved until process and scheduler-origin evidence independently corroborates
+them. Execution/identity failures retain an unsealed request under `.partial`, so an
+interrupted attempt cannot disappear or masquerade as clean evidence. Immutable
+gateway deployment is now backed by a narrow fixed-member reproducible zipapp build:
+the builder performs two byte-for-byte builds, emits a read-only executable plus
+normalizer copy, source manifest, and provenance, and refuses destination reuse.
+Interrupted-attempt recovery, cross-source binding, and White Lion build/execution
+qualification remain open.
 
 ## Design invariants
 

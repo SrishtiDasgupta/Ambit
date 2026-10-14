@@ -53,13 +53,17 @@ sed \
   > "$run_root/device-accelerator-cpu.sbatch"
 chmod 0500 "$run_root/device-accelerator-cpu.sbatch"
 
-job_id=$(/usr/bin/sbatch --parsable --export=NONE \
+job_id=$(/usr/bin/sbatch --parsable --export=NIL \
   "$run_root/device-accelerator-cpu.sbatch")
 printf 'job_id=%s\n' "$job_id"
 ```
 
-The template sets `#SBATCH --export=NONE`; it must not use `--get-user-env` or
-implicit environment export. Slurm still supplies its own `SLURM_*` variables.
+The template and submission both use `--export=NIL`. That retains Slurm's own
+`SLURM_*` variables without importing the submitting shell and, unlike `NONE`, does
+not ask Slurm to retrieve the user's login environment on the compute node. It must
+not use `--get-user-env` or implicit environment export. This distinction is required
+on White Lion: `NONE` caused `user_env_retrieval_failed_requeued_held` before the
+batch script could execute.
 Wait for the exact job and require a successful terminal accounting record:
 
 ```bash

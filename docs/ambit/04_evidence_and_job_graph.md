@@ -736,6 +736,23 @@ Those operation kinds remain gated on a production controller-side observation a
 an independent task/clock binding; synthesizing them from scheduler state would
 misattribute trusted collection as measured-workflow authority.
 
+`controller_scheduler_operation_linux.py` implements that controller observation
+boundary without treating it as scheduler truth. Before invoking a digest-pinned
+`sbatch`, `scontrol`, `sacct`, or `squeue` executable without a shell, it writes an
+immutable request containing the run/operation sequence, controller PID and start
+ticks, gateway PID and start ticks, boot clock domain, source host, decision source,
+exact argument vector, and command digest. Recording both identities distinguishes
+the measured controller from the executable boundary that actually invokes Slurm
+and gives later process evidence an exact gateway lifetime to corroborate. A
+completed package separately retains raw stdout and stderr, their
+digests, the exit status, monotonic finish, and—only for a successful parsable
+submission—the controller-observed job-ID claim. The verifier reconstructs the
+request/completion relationship and canonical operation and rejects even a
+manifest-consistent operation substitution. If execution or identity stabilization
+fails, the `.partial` request remains visible and cannot be mistaken for a sealed
+operation. Canonical controller and scheduler/job identities remain null until
+independent process and Slurm evidence confirms them.
+
 ## Deterministic-pilot graph input
 
 The first real pilot does not force its evidence into the older generic graph v0.1

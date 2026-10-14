@@ -503,7 +503,13 @@ still supplies the scheduler-owned `SLURM_*` identity used by the batch barrier.
 Run `slurm-channel-production-qualification-20261014-003` passed this boundary on
 job `14154` with explicit step component `0`, exit `0:0`, and independently replayed
 manifest `bb172c9ceec6f3718c02c64ec69c9631758aa1910b06721f9af5bab3c0574387`.
-Preservation and source-bound admission remain separate required actions.
+The 28-file source subsequently passed no-rewrite preservation and complete archive
+replay in `slurm-channel-production-qualification-preservation-20261014-003-v03`;
+the archive SHA-256 is
+`795f43f905229247c77ddd1bc73e8987df4d01c0d0ff66760aa8b9e714d44a9b`
+and the outer manifest SHA-256 is
+`e79e30f3833b1465f6b45524d670f4bf82e9855c98e688719133a17969818daf`.
+Source-bound admission remains a separate required action.
 
 After the joint lifecycle emits its canonical v0.2 state-change stream, use
 `workflow_state_package_v01.yml` to create the production state package. The
@@ -528,6 +534,29 @@ schemas, and codecs; it then performs creation and a separate replay and require
 explicit operation count and matching manifest identity. This boundary emits
 process-execute and container-launch operations only. It cannot derive scheduler
 submit/query authority from Slurm state evidence.
+
+Controller-side scheduler attempts must pass through
+`controller_scheduler_operation_cli.py` once its exact build has been admitted into
+the production controller environment. `execute` writes its immutable request before
+running the digest-pinned Slurm executable. The request binds both the caller
+controller identity and the gateway process identity by boot ID, PID, and process
+start ticks. The gateway forwards the command's exact stdout, stderr, and exit status
+only after the completed package independently replays.
+`verify` rechecks an existing package without executing the command. An unsealed
+`.partial` directory is interruption evidence, not a successful operation package.
+Build the immutable controller executable on the target Linux platform with:
+
+```bash
+./scripts/prepare_controller_scheduler_gateway_v01.sh wl-YYYYMMDD-001
+```
+
+The build runs twice and requires byte-identical output before publishing the
+read-only zipapp, a read-only copy of the normalizer source used for provenance, a
+complete source manifest, and build provenance. The zipapp contains only the gateway
+and its canonical schema/codec dependency closure; it contains no pilot modules.
+The current implementation and reproducible build boundary are portable; White Lion
+execution qualification, interrupted-attempt recovery, and cross-source binding
+remain required before experiment use.
 
 ## Deployment security checklist
 

@@ -4,7 +4,7 @@
 #SBATCH --ntasks=1
 #SBATCH --nodelist=white-lion-node3
 #SBATCH --time=00:05:00
-#SBATCH --export=NONE
+#SBATCH --export=NIL
 #SBATCH --chdir=/nfshome/user_srishti/Ambit/Ambit
 #SBATCH --output=@RUN_ROOT@/slurm-%j.out
 #SBATCH --error=@RUN_ROOT@/slurm-%j.err

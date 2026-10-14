@@ -1228,6 +1228,30 @@ sealed first-run `SHA256SUMS.root` name, archives without modifying the source, 
 then uses the generic production preservation verifier to re-hash every archived
 byte. Both final and `.partial` preservation paths must be unused.
 
+## Production controller scheduler-operation gateway
+
+Build the ordinary-user controller gateway on the Linux controller host with an
+unused label:
+
+```bash
+./scripts/prepare_controller_scheduler_gateway_v01.sh wl-YYYYMMDD-001
+```
+
+The builder requires `/usr/bin/python3.10` by default (override only with an exact
+regular non-symlink executable through `AMBIT_PYTHON`), creates the fixed-member
+zipapp twice, and refuses publication unless both byte streams agree. The published
+directory contains the read-only gateway, the exact read-only normalizer source used
+for operation provenance, `runtime-source-SHA256SUMS`, and build provenance. Use the
+gateway only on the controller boundary and pass an unused absolute evidence
+destination to every `execute` invocation. A `.partial` destination is retained
+interruption evidence and must never be deleted or reused to make a retry pass.
+
+The gateway is not a substitute for Slurm reconciliation. Its submitted job ID,
+controller identity, and target identity remain claims until separately bound to
+process/task/clock and scheduler-origin records. Platform qualification must exercise
+both `execute` and independent `verify` from the published artifact before its digest
+can enter an experiment compatibility epoch.
+
 ## No-reuse rule
 
 Every attempt needs a new run ID, nonce, run directory, staging directory, evidence

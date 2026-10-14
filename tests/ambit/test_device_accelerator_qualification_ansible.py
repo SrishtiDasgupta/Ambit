@@ -32,7 +32,8 @@ CPU_BATCH_TEMPLATE = (
 def test_cpu_capture_template_has_a_closed_white_lion_submission_boundary() -> None:
     payload = CPU_BATCH_TEMPLATE.read_text(encoding="utf-8")
 
-    assert "#SBATCH --export=NONE" in payload
+    assert "#SBATCH --export=NIL" in payload
+    assert "#SBATCH --export=NONE" not in payload
     assert "#SBATCH --nodelist=white-lion-node3" in payload
     assert "--get-user-env" not in payload
     assert "@RUN_ID@" in payload
