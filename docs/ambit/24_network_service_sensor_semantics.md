@@ -1064,17 +1064,23 @@ truth-bound events: DNS send, DNS receive, connect, shutdown, and name resolutio
 It compares cgroup, process, credential, namespace, socket-cookie, endpoint,
 byte-count, and DNS-answer identity. Success is manifest-last and atomic; failures
 remain under one deterministic `.partial` path with an explicit failure record and
-cannot be mistaken for a qualified package. This establishes
-local implementation and a G4 candidate, not G4 evidence: the script has not yet
-been executed on the White Lion toolchain. The current admitted runtime is also
+cannot be mistaken for a qualified package. White Lion build
+`network-channel-production-wl-20261014-001` subsequently established the G4
+artifact boundary. The first clean-cell attempt correctly retained a failure rather
+than publishing success, but exposed a packaging defect: its recursive manifest
+builder rejected ordinary package directories along with unsafe entries. The
+builder now skips real directories while continuing to reject symlinks and every
+non-regular, non-directory entry; its independent verifier already enforced this
+same distinction. A fresh build and clean-cell run are required before G5 may be
+claimed. The current admitted runtime is also
 deliberately fail-closed to exact cgroup scope and one pre-verified DNS subject and
 server port, matching the qualified DNS evidence. Descendant-wide DNS attribution
 and broader resolver topology remain unsupported rather than inferred.
 
-Therefore G1–G3 are closed locally for finalization, lifecycle coordination, and the
-combined clean-cell gate, but
+Therefore G1–G4 are closed for finalization, lifecycle coordination, and the
+combined clean-cell build boundary, but
 the combined channel is not platform-qualified. The immediate next gate is strict
-White Lion build reproduction followed by the combined clean cell and then
+White Lion rebuild followed by the combined clean cell and then
 failed-component, readiness-failure, timeout, and interruption cells. No pilot
 harness is part of this interface.
 

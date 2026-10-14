@@ -367,6 +367,13 @@ boundary, not a compatibility admission: the combined runtime and White Lion
 qualification are still unavailable, so no production compatibility manifest may
 name this channel yet.
 
+The 2026-10-14 correction to clean-cell recursive manifest construction changes no
+network record schema, normalization mapping, or compatibility identity. It aligns
+the producer with the verifier by admitting real package directories while still
+rejecting symlinks and special filesystem entries. The failed pre-correction run is
+not qualification evidence, and the channel remains unavailable until a fresh
+source-bound build and White Lion campaign pass.
+
 The portable `ambit.network-process-binding/v0.1` layer then joins each canonical
 operation to the v0.3 process projection using boot identity, TGID/TID, confirmed
 task membership, and evidence-bounded lifetimes. It never uses endpoint, namespace,

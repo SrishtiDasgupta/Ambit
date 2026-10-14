@@ -327,7 +327,13 @@ def _recursive_bindings(root: Path, excluded: set[str]) -> list[dict[str, object
         if relative in excluded:
             continue
         metadata = path.lstat()
-        if stat.S_ISLNK(metadata.st_mode) or not stat.S_ISREG(metadata.st_mode):
+        if stat.S_ISLNK(metadata.st_mode):
+            raise NetworkChannelQualificationLinuxError(
+                "qualification evidence contains an unsafe entry"
+            )
+        if stat.S_ISDIR(metadata.st_mode):
+            continue
+        if not stat.S_ISREG(metadata.st_mode):
             raise NetworkChannelQualificationLinuxError(
                 "qualification evidence contains an unsafe entry"
             )

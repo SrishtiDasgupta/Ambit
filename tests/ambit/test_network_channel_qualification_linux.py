@@ -10,6 +10,7 @@ from src.ambit.network_channel_qualification_linux import (
     NetworkChannelQualificationLinuxConfiguration,
     NetworkChannelQualificationLinuxError,
     _QUERY,
+    _recursive_bindings,
     dns_response,
     execute_network_channel_qualification,
 )
@@ -78,6 +79,32 @@ def test_failure_schema_is_stable() -> None:
         "failure": "detail",
     }
     assert json.loads(json.dumps(payload)) == payload
+
+
+def test_recursive_bindings_admit_directories_but_reject_symlinks(
+    tmp_path: Path,
+) -> None:
+    nested = tmp_path / "native-capture"
+    nested.mkdir()
+    artifact = nested / "network.raw"
+    artifact.write_bytes(b"record")
+
+    assert _recursive_bindings(tmp_path, set()) == [
+        {
+            "name": "native-capture/network.raw",
+            "sha256": (
+                "70ce871f8a3d3fb449bc3c3ace6547cef02dfc74ffe48d912532a724bfdbe5b9"
+            ),
+            "size_bytes": 6,
+        }
+    ]
+
+    (tmp_path / "unsafe").symlink_to(artifact)
+    with pytest.raises(
+        NetworkChannelQualificationLinuxError,
+        match="qualification evidence contains an unsafe entry",
+    ):
+        _recursive_bindings(tmp_path, set())
 
 
 def test_executor_retains_a_named_failure_record(tmp_path: Path) -> None:

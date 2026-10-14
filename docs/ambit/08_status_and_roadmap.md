@@ -1368,6 +1368,20 @@ qualification. The next action is one fresh White Lion build followed by the
 combined clean campaign and all four lifecycle cells, with independent verification
 and preservation. No pilot feature was added.
 
+### 2026-10-14: combined network build passed; clean package traversal corrected
+
+White Lion build `network-channel-production-wl-20261014-001` successfully produced
+the complete source-bound production network artifact set. The first combined clean
+run reached qualification packaging and then failed closed with
+`qualification evidence contains an unsafe entry`. Diagnosis showed that the
+manifest builder treated every directory returned by recursive traversal as unsafe,
+including the required `native-capture` and `channel-package` directories. A
+regression test now requires ordinary directories to be traversed without becoming
+manifest file entries, while symlinks and special entries remain rejected. The
+builder has been aligned with the independent verifier. The retained failed run is
+not qualification evidence; a new build identity and fresh evidence root are
+required before the clean and lifecycle campaigns continue.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
