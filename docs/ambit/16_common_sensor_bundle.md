@@ -7,13 +7,11 @@ This document is the normative v0.1 contract for the observation channels used b
 AMBIT experiments. It fixes *what must be observed* before the task suite, controller
 treatments, and repeated experiments are allowed to vary.
 
-The schema and canonical storage boundary are implemented. The process-lifecycle,
-Slurm, and narrow Apptainer identity paths have platform-qualified producers or
-source adapters. The filesystem channel has a production-candidate `openat`
-collector after one successful real-event calibration, but is not yet qualified or
-integrated. Network-service, credential-context, and device-accelerator producers
-remain planned. A schema that requires a channel is not evidence that its sensor
-exists.
+The schema and canonical storage boundary are implemented. Process-lifecycle,
+filesystem, network-service, Slurm, and narrow Apptainer paths have platform-qualified
+producers or source adapters, although they are not yet assembled as one production
+seven-channel run. Credential-context and device-accelerator remain incomplete. A
+schema that requires a channel is not evidence that its sensor exists.
 
 ## 1. Why the bundle is fixed
 
@@ -59,7 +57,7 @@ following seven channels, once each:
 |---|---|---|---|
 | `process-lifecycle` | process and thread birth, exec, and exit | always | implemented and White Lion calibrated |
 | `filesystem` | filesystem operations and affected objects | always | `openat` collector platform-qualified on White Lion; bundle adapter not yet integrated |
-| `network-service` | network endpoints and service interactions | always | planned |
+| `network-service` | network endpoints and service interactions | always | exact-cgroup/single-DNS-subject production configuration platform-qualified and source-bound |
 | `credential-context` | inherited or exposed credential context, without recording secret values | always | planned |
 | `slurm` | scheduler job and step identity, placement, and lifecycle | always | pilot sources implemented |
 | `apptainer` | runtime invocation and qualified container boundary evidence | always | narrow pilot path implemented |
@@ -316,10 +314,10 @@ therefore cannot make an incomplete bundle qualify.
 
 Not yet implemented:
 
-- integration of the plan/outcome lifecycle into the pilot runner;
-- White Lion replay and lifecycle integration of the platform-qualified filesystem
-  `openat` admission package;
-- Linux network-service, credential-context, and device-accelerator producers;
+- production integration of all seven plan/outcome lifecycles without the pilot runner;
+- White Lion joint lifecycle integration of the admitted process, filesystem, and
+  network producers;
+- credential-context and device-accelerator producers;
 - bundle-wide calibration and loss injection;
 - multi-node channel-manifest formats;
 - normalized cross-channel joins; and

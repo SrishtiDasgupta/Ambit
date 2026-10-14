@@ -433,6 +433,18 @@ stopped collector with any measured loss therefore produces `failed`, never a fa
 `collected` outcome. This runtime/finalizer boundary is portable-tested; it still
 requires a joint White Lion process/network execution before it is platform-qualified.
 
+The joint acceptance semantics are implemented separately from both producers. They
+require the finalized process and network channels to identify the same node, boot,
+kernel, target cgroup, PID/TGID, UID/GID, and controlled workload truth. The process
+side must contain exactly the subject exec and exit with zero loss, while the network
+side must independently pass its five-event workload comparison. The Linux executor
+starts the admitted process collector before the controlled workload, activates the
+admitted network stack against the same cgroup and subject, finalizes both common
+channel packages, and then runs the independent comparison. It rejects any producer
+or source whose digest differs from either qualification binding. The validator,
+admission checks, launcher boundary, and retained-failure behavior are portable-tested;
+White Lion replay remains the next gate.
+
 Implementation files and next steps are listed in
 [status and roadmap](08_status_and_roadmap.md). The way this sensor participates in
 the current pilot is specified in

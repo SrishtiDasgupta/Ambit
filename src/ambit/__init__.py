@@ -189,6 +189,30 @@ from .network_channel_qualification import (
     encode_network_channel_qualification_result,
     validate_network_channel_qualification,
 )
+from .process_network_channel_qualification import (
+    PROCESS_NETWORK_CHANNEL_QUALIFICATION_RESULT_SCHEMA_V01,
+    ProcessNetworkChannelQualificationDisposition,
+    ProcessNetworkChannelQualificationError,
+    ProcessNetworkChannelQualificationResult,
+    encode_process_network_channel_qualification_result,
+    validate_process_network_channel_qualification,
+)
+from .process_network_channel_qualification_linux import (
+    PROCESS_NETWORK_CHANNEL_ADMISSION_SCHEMA_V01,
+    PROCESS_NETWORK_CHANNEL_QUALIFICATION_FAILURE_SCHEMA_V01,
+    PROCESS_NETWORK_CHANNEL_QUALIFICATION_MANIFEST_SCHEMA_V01,
+    PROCESS_NETWORK_CHANNEL_QUALIFICATION_PROVENANCE_SCHEMA_V01,
+    ProcessNetworkChannelQualificationLinuxConfiguration,
+    ProcessNetworkChannelQualificationLinuxError,
+    ProcessNetworkChannelQualificationLinuxResult,
+    execute_process_network_channel_qualification,
+    verify_process_network_channel_admission,
+)
+from .process_network_channel_qualification_verifier import (
+    ProcessNetworkChannelQualificationVerificationError,
+    VerifiedProcessNetworkChannelQualification,
+    verify_process_network_channel_qualification,
+)
 from .network_channel_qualification_linux import (
     NETWORK_CHANNEL_QUALIFICATION_FAILURE_SCHEMA_V01,
     NETWORK_CHANNEL_QUALIFICATION_MANIFEST_SCHEMA_V01,
@@ -1032,10 +1056,16 @@ __all__ = [
     "NetworkChannelQualificationLinuxResult",
     "NetworkChannelQualificationResult",
     "NetworkChannelQualificationWorkload",
+    "PROCESS_NETWORK_CHANNEL_QUALIFICATION_RESULT_SCHEMA_V01",
+    "ProcessNetworkChannelQualificationDisposition",
+    "ProcessNetworkChannelQualificationError",
+    "ProcessNetworkChannelQualificationResult",
     "decode_network_channel_qualification_workload",
     "encode_network_channel_qualification_result",
     "execute_network_channel_qualification",
     "validate_network_channel_qualification",
+    "encode_process_network_channel_qualification_result",
+    "validate_process_network_channel_qualification",
     "NetworkChannelQualificationVerificationError",
     "VerifiedNetworkChannelQualification",
     "verify_network_channel_qualification",

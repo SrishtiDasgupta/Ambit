@@ -1519,6 +1519,25 @@ codec, record schema, and JSONL codec. The adapter rejects the earlier four-role
 v0.1 implementation manifest so production execution cannot depend on unhashed
 orchestration or finalization code.
 
+An independent process/network co-collection validator now requires both finalized
+channel outcomes to be loss-free and binds the process exec/exit lifetime to the
+same workload PID/TGID, credentials, cgroup, node, boot, and kernel as the five
+network truth-bound events. The production Linux executor admits both source-bound
+packages, verifies every producer component digest, starts both runtimes around one
+controlled cgroup workload, finalizes both channel packages, and seals a recursively
+bound result. A separate verifier recomputes the semantics and root manifest.
+Portable positive, cross-channel identity mismatch, loss/scope, admission-substitution,
+retained-failure, and trusted-launcher tests pass. White Lion joint replay is still
+required; local coverage is not itself a G8 platform result.
+
+The source-bound process package was then materialized on White Lion as
+`process-channel-binding-20261014-001`. Its six-file package verified, the common
+adapter returned `verification=pass`, and it binds campaign
+`process-channel-production-qualification-20261014-001` to implementation digest
+`d9670985a2ad21e8fbb437ecd6feb2eaf7733eb1f2dc689f3cf60353d0b667fa`.
+This closes process admission for the joint run; it does not by itself prove
+co-collection.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

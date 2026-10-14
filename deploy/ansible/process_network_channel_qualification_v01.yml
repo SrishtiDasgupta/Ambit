@@ -1,0 +1,204 @@
+---
+- name: Qualify admitted process and network production channels together
+  hosts: "{{ ambit_process_network_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_process_network_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_process_network_python: /usr/bin/python3.10
+    ambit_process_network_cgroup_parent: /sys/fs/cgroup
+    ambit_process_network_cgroup_probe: "{{ ambit_process_network_network_build_root }}/ambit-network-cgroup-id-v01"
+    ambit_process_network_process_collector: "{{ ambit_process_network_process_build_root }}/ambit-process-collector-v01"
+    ambit_process_network_process_bpf: "{{ ambit_process_network_process_build_root }}/process_lifecycle_v01.bpf.o"
+    ambit_process_network_lifecycle_collector: "{{ ambit_process_network_network_build_root }}/ambit-network-lifecycle-transfer-collector-v01"
+    ambit_process_network_lifecycle_bpf: "{{ ambit_process_network_network_build_root }}/network_socket_transfer_v03.bpf.o"
+    ambit_process_network_connect_collector: "{{ ambit_process_network_network_build_root }}/ambit-network-connect-shutdown-collector-v01"
+    ambit_process_network_connect_bpf: "{{ ambit_process_network_network_build_root }}/network_socket_shutdown_v03.bpf.o"
+    ambit_process_network_dns_collector: "{{ ambit_process_network_network_build_root }}/ambit-network-dns-collector-v01"
+    ambit_process_network_dns_bpf: "{{ ambit_process_network_network_build_root }}/network_dns_calibration_v01.bpf.o"
+    ambit_process_network_workload: "{{ ambit_process_network_network_build_root }}/network-channel-qualification-workload-v01"
+    ambit_process_network_partial: "{{ ambit_process_network_evidence_root }}.partial"
+
+  tasks:
+    - name: Require one explicit production co-collection request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_process_network_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_process_network_evidence_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_process_network_process_binding_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_process_network_network_binding_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_process_network_process_build_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_process_network_network_build_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_process_network_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_process_network_cgroup_probe_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_process_network_workload_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_process_network_evidence_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_process_network_evidence_gid | int > 0
+        fail_msg: Process/network production qualification inputs are incomplete
+
+    - name: Refuse to replace final or retained partial evidence
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_process_network_evidence_root }}"
+        - "{{ ambit_process_network_partial }}"
+      register: ambit_process_network_existing
+
+    - name: Require unused process and network evidence paths
+      ansible.builtin.assert:
+        that: ["not item.stat.exists"]
+      loop: "{{ ambit_process_network_existing.results }}"
+
+    - name: Inspect admitted packages and runtime artifacts
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_process_network_process_binding_root }}"
+        - "{{ ambit_process_network_network_binding_root }}"
+        - "{{ ambit_process_network_python }}"
+        - "{{ ambit_process_network_cgroup_probe }}"
+        - "{{ ambit_process_network_process_collector }}"
+        - "{{ ambit_process_network_process_bpf }}"
+        - "{{ ambit_process_network_lifecycle_collector }}"
+        - "{{ ambit_process_network_lifecycle_bpf }}"
+        - "{{ ambit_process_network_connect_collector }}"
+        - "{{ ambit_process_network_connect_bpf }}"
+        - "{{ ambit_process_network_dns_collector }}"
+        - "{{ ambit_process_network_dns_bpf }}"
+        - "{{ ambit_process_network_workload }}"
+      register: ambit_process_network_inputs
+
+    - name: Require safe admitted packages and runtime artifacts
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - not item.stat.islnk
+          - item.stat.isdir or item.stat.isreg
+        fail_msg: "Unsafe process/network input: {{ item.item }}"
+      loop: "{{ ambit_process_network_inputs.results }}"
+
+    - name: Require exact non-admitted runtime identities
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg
+          - item.stat.checksum == item.expected
+        fail_msg: "Process/network runtime identity disagrees: {{ item.path }}"
+      loop:
+        - path: "{{ ambit_process_network_python }}"
+          stat: "{{ ambit_process_network_inputs.results[2].stat }}"
+          expected: "{{ ambit_process_network_python_sha256 }}"
+        - path: "{{ ambit_process_network_cgroup_probe }}"
+          stat: "{{ ambit_process_network_inputs.results[3].stat }}"
+          expected: "{{ ambit_process_network_cgroup_probe_sha256 }}"
+        - path: "{{ ambit_process_network_workload }}"
+          stat: "{{ ambit_process_network_inputs.results[12].stat }}"
+          expected: "{{ ambit_process_network_workload_sha256 }}"
+
+    - name: Execute admitted process and network co-collection
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_process_network_python }}"
+          - -m
+          - src.ambit.process_network_channel_qualification_linux_cli
+          - "{{ ambit_process_network_run_id }}"
+          - "{{ ambit_process_network_evidence_root }}"
+          - --cluster-name
+          - white-lion
+          - --cgroup-parent
+          - "{{ ambit_process_network_cgroup_parent }}"
+          - --cgroup-probe
+          - "{{ ambit_process_network_cgroup_probe }}"
+          - --repository-root
+          - "{{ ambit_process_network_repository_root }}"
+          - --process-binding
+          - "{{ ambit_process_network_process_binding_root }}"
+          - --network-binding
+          - "{{ ambit_process_network_network_binding_root }}"
+          - --process-collector
+          - "{{ ambit_process_network_process_collector }}"
+          - --process-bpf
+          - "{{ ambit_process_network_process_bpf }}"
+          - --network-lifecycle-collector
+          - "{{ ambit_process_network_lifecycle_collector }}"
+          - --network-lifecycle-bpf
+          - "{{ ambit_process_network_lifecycle_bpf }}"
+          - --network-connect-collector
+          - "{{ ambit_process_network_connect_collector }}"
+          - --network-connect-bpf
+          - "{{ ambit_process_network_connect_bpf }}"
+          - --network-dns-collector
+          - "{{ ambit_process_network_dns_collector }}"
+          - --network-dns-bpf
+          - "{{ ambit_process_network_dns_bpf }}"
+          - --workload
+          - "{{ ambit_process_network_workload }}"
+          - --runtime-identity
+          - "{{ ambit_process_network_python }}"
+      args:
+        chdir: "{{ ambit_process_network_repository_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_process_network_execution
+      changed_when: true
+
+    - name: Independently verify process and network semantics
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_process_network_python }}"
+          - -m
+          - src.ambit.process_network_channel_qualification_verifier_cli
+          - "{{ ambit_process_network_evidence_root }}"
+          - "{{ ambit_process_network_run_id }}"
+      args:
+        chdir: "{{ ambit_process_network_repository_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_process_network_verification
+      changed_when: false
+
+    - name: Seal every process and network qualification artifact
+      ansible.builtin.shell: |
+        set -euo pipefail
+        root={{ ambit_process_network_evidence_root | quote }}
+        temporary="$(mktemp "${root}.SHA256SUMS.XXXXXX")"
+        trap 'rm -f "$temporary"' EXIT
+        cd "$root"
+        find . -type f ! -name SHA256SUMS -print0 \
+          | sort -z \
+          | xargs -0 sha256sum > "$temporary"
+        chmod 0400 "$temporary"
+        mv "$temporary" SHA256SUMS
+        trap - EXIT
+        sha256sum -c SHA256SUMS
+      args:
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Transfer sealed co-collection evidence ownership
+      ansible.builtin.file:
+        path: "{{ ambit_process_network_evidence_root }}"
+        state: directory
+        owner: "{{ ambit_process_network_evidence_owner }}"
+        group: "{{ ambit_process_network_evidence_gid }}"
+        recurse: true
+
+    - name: Keep the co-collection evidence directory private
+      ansible.builtin.file:
+        path: "{{ ambit_process_network_evidence_root }}"
+        state: directory
+        owner: "{{ ambit_process_network_evidence_owner }}"
+        group: "{{ ambit_process_network_evidence_gid }}"
+        mode: "0700"
+
+    - name: Report the verified production co-collection
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_process_network_execution.stdout_lines }}"
+          - "{{ ambit_process_network_verification.stdout_lines }}"
+          - "evidence={{ ambit_process_network_evidence_root }}"
