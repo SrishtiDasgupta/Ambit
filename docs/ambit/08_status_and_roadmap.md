@@ -12,14 +12,16 @@ Detailed design belongs in the focused documents linked throughout this page.
 
 ## 2026-10-14 fail-closed experiment-readiness decision foundation
 
-The production path now has a canonical G1–G10 readiness ledger and deterministic
-decision evaluator. Every gate must occur exactly once; passing gates require cited
-immutable evidence, blocked gates require explicit blocker codes, and unknown or
-unreferenced evidence identities fail validation. An epoch is `experiment-ready`
-only when all ten gates pass. This is portable implementation evidence, not an
-experiment-ready claim: independent source-file hashing, atomic packaging, the
-seven-channel compatibility epoch, scientific task/oracle bindings, and White Lion
-acceptance remain open.
+The production path now has a canonical G1–G10 readiness ledger, deterministic
+decision evaluator, and atomic source-verifying package. Every gate must occur
+exactly once; passing gates require cited immutable evidence, blocked gates require
+explicit blocker codes, and unknown or unreferenced evidence identities fail
+validation. Packaging reads and hashes every regular non-symlink source, preserves
+its exact bytes, binds the evaluator implementation, publishes manifest-last, and
+recomputes the decision during replay. An epoch is `experiment-ready` only when all
+ten gates pass. This is portable implementation evidence, not an experiment-ready
+claim: the seven-channel compatibility epoch, scientific task/oracle bindings, and
+White Lion acceptance remain open.
 
 ## Phase 0 coherence checkpoint
 

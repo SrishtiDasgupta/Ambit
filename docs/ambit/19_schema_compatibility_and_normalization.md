@@ -234,9 +234,11 @@ Experiment admission is likewise a derived, versioned decision. The
 `ambit.experiment-readiness-input/v0.1` ledger names one compatibility epoch,
 digest-identifies every cited artifact, and accounts for G1 through G10 exactly
 once. `ambit.experiment-readiness-decision/v0.1` can say `experiment-ready` only
-when every gate is evidence-backed and passing. The portable codec and evaluator do
-not turn a caller-supplied digest into proof of a file; the production package must
-independently read and hash each cited source before the ledger is admissible.
+when every gate is evidence-backed and passing. The atomic readiness package turns
+the ledger into a source-verified boundary: it independently reads each regular
+non-symlink artifact, rejects a declared/observed digest mismatch, preserves the
+exact bytes, binds the evaluator implementation, publishes manifest-last, and
+recomputes the decision during replay.
 
 ### Workflow-state compatibility boundary
 

@@ -411,6 +411,12 @@ EXPERIMENT_READINESS_EXPORTS = (
     "encode_experiment_readiness_decision",
     "encode_experiment_readiness_input",
     "evaluate_experiment_readiness",
+    "EXPERIMENT_READINESS_PACKAGE_PROVENANCE_SCHEMA_V01",
+    "ExperimentReadinessArtifactSource",
+    "ExperimentReadinessPackage",
+    "ExperimentReadinessPackageError",
+    "materialize_experiment_readiness_package",
+    "verify_experiment_readiness_package",
 )
 
 PRODUCTION_SENSOR_BUNDLE_ADMISSION_EXPORTS = (

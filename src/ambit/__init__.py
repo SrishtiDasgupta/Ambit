@@ -1107,6 +1107,14 @@ from .schemas.experiment_readiness import (
     ExperimentReadinessValidationError,
 )
 from .experiment_readiness import evaluate_experiment_readiness
+from .experiment_readiness_package import (
+    EXPERIMENT_READINESS_PACKAGE_PROVENANCE_SCHEMA_V01,
+    ExperimentReadinessArtifactSource,
+    ExperimentReadinessPackage,
+    ExperimentReadinessPackageError,
+    materialize_experiment_readiness_package,
+    verify_experiment_readiness_package,
+)
 from .storage.json_experiment_readiness import (
     decode_experiment_readiness_decision,
     decode_experiment_readiness_input,
@@ -2147,6 +2155,12 @@ __all__ = [
     "encode_experiment_readiness_decision",
     "encode_experiment_readiness_input",
     "evaluate_experiment_readiness",
+    "EXPERIMENT_READINESS_PACKAGE_PROVENANCE_SCHEMA_V01",
+    "ExperimentReadinessArtifactSource",
+    "ExperimentReadinessPackage",
+    "ExperimentReadinessPackageError",
+    "materialize_experiment_readiness_package",
+    "verify_experiment_readiness_package",
     "decode_authority_bindings",
     "decode_authority_operation_binding_set",
     "decode_authority_observations",
