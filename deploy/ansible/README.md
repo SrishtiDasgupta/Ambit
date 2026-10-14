@@ -403,6 +403,39 @@ This is an acceptance record, not a reusable run template. Every later execution
 still requires a fresh run ID, nonce, plans, private variable file, evidence roots,
 and harvest destination.
 
+## Production Apptainer evidence migration
+
+`apptainer_channel_capture_v01.yml` migrates one already-qualified invocation into
+the pilot-independent common-channel package. It does not launch a new pilot. The
+input invocation directory must be the complete manifest-last directory for one
+qualified invocation, and the task/process projection must be the canonical strong
+identity projection derived from the same retained run. The playbook pins the Python
+interpreter, refuses existing final or partial destinations, materializes the package,
+independently replays it, and only then transfers ownership.
+
+Required extra variables are:
+
+```yaml
+ambit_apptainer_invocation_directory: /absolute/path/to/qualified/invocation
+ambit_apptainer_process_projection: /absolute/path/to/task-process-projection.json
+ambit_apptainer_capture_destination: /absolute/new/apptainer-channel-capture
+ambit_apptainer_capture_python_sha256: 64_lowercase_hex
+ambit_apptainer_capture_owner: user_srishti
+ambit_apptainer_capture_gid: 39200065
+```
+
+Run it on exactly one compute node through the White Lion wrapper:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
+./deploy/ansible/run_white_lion_ansible.sh \
+deploy/ansible/apptainer_channel_capture_v01.yml \
+  -e @/private/path/apptainer-channel-capture-vars.yml
+```
+
+Never point the destination at the historical run tree. The migration package is a
+new derived artifact and retains byte-identical copies of all admitted sources.
+
 ## Network capability probe
 
 `network_capability_probe_v01.yml` runs on exactly one compute node and must be

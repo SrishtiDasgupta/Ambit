@@ -1,0 +1,138 @@
+---
+- name: Migrate one qualified Apptainer invocation into the production channel
+  hosts: "{{ ambit_apptainer_capture_hosts | default('white-lion-node3') }}"
+  become: true
+  gather_facts: false
+  vars:
+    ambit_apptainer_repo_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_apptainer_capture_python: /usr/bin/python3.10
+  tasks:
+    - name: Require explicit Apptainer migration inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_apptainer_invocation_directory is defined
+          - ambit_apptainer_process_projection is defined
+          - ambit_apptainer_capture_destination is defined
+          - ambit_apptainer_capture_python_sha256 is defined
+          - ambit_apptainer_capture_owner is defined
+          - ambit_apptainer_capture_gid is defined
+          - ambit_apptainer_invocation_directory is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_apptainer_process_projection is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_apptainer_capture_destination is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_apptainer_capture_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_apptainer_capture_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_apptainer_capture_gid | int > 0
+        fail_msg: Apptainer production migration inputs are incomplete
+
+    - name: Inspect immutable Apptainer migration inputs
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_apptainer_invocation_directory }}"
+        - "{{ ambit_apptainer_process_projection }}"
+        - "{{ ambit_apptainer_repo_root }}/src/ambit/apptainer_channel_capture_run.py"
+        - "{{ ambit_apptainer_repo_root }}/src/ambit/apptainer_channel_capture_cli.py"
+        - "{{ ambit_apptainer_repo_root }}/src/ambit/schemas/apptainer_invocation.py"
+        - "{{ ambit_apptainer_repo_root }}/src/ambit/storage/json_apptainer_invocation.py"
+        - "{{ ambit_apptainer_repo_root }}/src/ambit/pilot_apptainer_invocation_projection.py"
+        - "{{ ambit_apptainer_repo_root }}/src/ambit/storage/json_sensor_bundle.py"
+      register: ambit_apptainer_capture_inputs
+
+    - name: Require safe Apptainer migration inputs
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - not item.stat.islnk
+          - item.stat.isdir or item.stat.isreg
+      loop: "{{ ambit_apptainer_capture_inputs.results }}"
+
+    - name: Inspect Apptainer production destination
+      ansible.builtin.stat:
+        path: "{{ ambit_apptainer_capture_destination }}"
+        follow: false
+      register: ambit_apptainer_capture_output
+
+    - name: Inspect Apptainer production partial destination
+      ansible.builtin.stat:
+        path: "{{ ambit_apptainer_capture_destination }}.partial"
+        follow: false
+      register: ambit_apptainer_capture_partial
+
+    - name: Require unused Apptainer production paths
+      ansible.builtin.assert:
+        that:
+          - not ambit_apptainer_capture_output.stat.exists
+          - not ambit_apptainer_capture_partial.stat.exists
+
+    - name: Hash the Apptainer migration Python identity
+      ansible.builtin.stat:
+        path: "{{ ambit_apptainer_capture_python }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_apptainer_capture_python_identity
+
+    - name: Require the exact Apptainer migration Python identity
+      ansible.builtin.assert:
+        that:
+          - ambit_apptainer_capture_python_identity.stat.exists
+          - ambit_apptainer_capture_python_identity.stat.isreg
+          - not ambit_apptainer_capture_python_identity.stat.islnk
+          - ambit_apptainer_capture_python_identity.stat.checksum == ambit_apptainer_capture_python_sha256
+
+    - name: Materialize the production Apptainer channel package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_apptainer_capture_python }}"
+          - -m
+          - src.ambit.apptainer_channel_capture_cli
+          - materialize
+          - "{{ ambit_apptainer_invocation_directory }}"
+          - "{{ ambit_apptainer_process_projection }}"
+          - "{{ ambit_apptainer_capture_destination }}"
+      args:
+        chdir: "{{ ambit_apptainer_repo_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_apptainer_capture_materialization
+      changed_when: true
+
+    - name: Independently replay the production Apptainer package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_apptainer_capture_python }}"
+          - -m
+          - src.ambit.apptainer_channel_capture_cli
+          - verify
+          - "{{ ambit_apptainer_capture_destination }}"
+      args:
+        chdir: "{{ ambit_apptainer_repo_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_apptainer_capture_verification
+      changed_when: false
+
+    - name: Transfer the sealed Apptainer package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_apptainer_capture_destination }}"
+        state: directory
+        owner: "{{ ambit_apptainer_capture_owner }}"
+        group: "{{ ambit_apptainer_capture_gid }}"
+        recurse: true
+
+    - name: Keep the Apptainer package directory private
+      ansible.builtin.file:
+        path: "{{ ambit_apptainer_capture_destination }}"
+        state: directory
+        owner: "{{ ambit_apptainer_capture_owner }}"
+        group: "{{ ambit_apptainer_capture_gid }}"
+        mode: "0700"
+
+    - name: Report the verified production Apptainer package
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_apptainer_capture_materialization.stdout_lines }}"
+          - "{{ ambit_apptainer_capture_verification.stdout_lines }}"
+          - "evidence={{ ambit_apptainer_capture_destination }}"

@@ -1610,8 +1610,11 @@ verified-start or observed-birth worker identity. The atomically published packa
 copies every source byte and adds a pilot-independent invocation observation, common
 `apptainer` outcome, provenance, and recursive checksum manifest. Its independent
 verifier re-hashes and semantically replays the relocated package. Focused migration
-and historical projection tests pass. Production admission and fresh White Lion
-joint-lifecycle replay remain required; no new pilot feature was introduced.
+and historical projection tests pass. A single-host trusted-launcher playbook now
+pins the interpreter, prevents destination reuse, performs materialization and replay
+before ownership transfer, and leaves the historical sources unchanged. Production
+admission and fresh White Lion joint-lifecycle replay remain required; no new pilot
+feature was introduced.
 
 ## Design invariants
 

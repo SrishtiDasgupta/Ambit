@@ -309,7 +309,11 @@ existing qualification-to-process join, and requires either verified-start ident
 or snapshot-to-fork worker-exec corroboration. It then copies every source byte and
 atomically seals a pilot-independent invocation observation, common `apptainer`
 channel outcome, provenance, and recursive checksum manifest. This local adapter is
-not yet source-bound or replayed in a fresh White Lion production lifecycle.
+not yet source-bound or replayed in a fresh White Lion production lifecycle. The
+single-node trusted-launcher entry point is
+`deploy/ansible/apptainer_channel_capture_v01.yml`; it pins the interpreter identity,
+requires unused final and partial destinations, verifies before ownership transfer,
+and never mutates the historical invocation directory.
 
 The process sensor alone cannot confirm container identity. That requires Apptainer or
 other runtime evidence and a versioned normalizer, as described in
