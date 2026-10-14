@@ -113,6 +113,13 @@ portable three-channel production gate:
 | Scientific CPU/GPU tasks | Planned | None | Current CSV task is an instrumentation pilot only | Application selection, task oracle, fault and contract |
 | Current agent treatment | Historical implementation only | None in AMBIT | None | Rebuild after deterministic experiment path is reproducible |
 
+The readiness package is operated through
+`python -m src.ambit.experiment_readiness_package_cli create` and independently
+replayed with its `verify` action. `create` requires the canonical readiness input,
+one explicit `--artifact-source ARTIFACT_ID PATH` binding for every ledger artifact,
+the exact evaluator source, and a new absolute destination. A successfully verified
+blocked package remains blocked; packaging is not a mechanism for promoting gates.
+
 The production channel finalizer, clean-cell executor and independent validator,
 canonical network operation schema, strict JSONL codec, clean-stream normalizer,
 conservative task/process binder, lossless network-resource graph projector,

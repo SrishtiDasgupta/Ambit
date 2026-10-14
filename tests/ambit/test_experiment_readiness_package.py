@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ from src.ambit.experiment_readiness_package import (
     materialize_experiment_readiness_package,
     verify_experiment_readiness_package,
 )
+from src.ambit.experiment_readiness import evaluate_experiment_readiness
 from src.ambit.schemas.experiment_readiness import (
     ExperimentReadinessArtifact,
     ExperimentReadinessAssessment,
@@ -18,6 +20,9 @@ from src.ambit.schemas.experiment_readiness import (
     ExperimentReadinessGate,
     ExperimentReadinessGateDisposition,
     ExperimentReadinessInput,
+)
+from src.ambit.storage.json_experiment_readiness import (
+    encode_experiment_readiness_decision,
 )
 
 
@@ -93,7 +98,7 @@ def test_materializes_and_replays_source_verified_readiness_package(
     assert len(tuple((destination / "evidence").iterdir())) == 10
 
 
-def test_rejects_source_digest_mismatch_and_symlink(tmp_path: Path) -> None:
+def test_rejects_source_digest_mismatch(tmp_path: Path) -> None:
     value, sources, evaluator = _inputs(tmp_path)
     sources[0].path.write_text("changed\n", encoding="utf-8")
 
@@ -105,6 +110,39 @@ def test_rejects_source_digest_mismatch_and_symlink(tmp_path: Path) -> None:
             destination=tmp_path / "digest-mismatch",
         )
 
+
+def test_package_preserves_a_blocked_epoch_as_blocked(tmp_path: Path) -> None:
+    value, sources, evaluator = _inputs(tmp_path)
+    assessments = list(value.assessments)
+    index = tuple(ExperimentReadinessGate).index(
+        ExperimentReadinessGate.G9_INTERPRETATION
+    )
+    assessments[index] = replace(
+        assessments[index],
+        disposition=ExperimentReadinessGateDisposition.BLOCKED,
+        blocker_codes=("production-normalization-incomplete",),
+    )
+    blocked = replace(value, assessments=tuple(assessments))
+    destination = tmp_path / "blocked-readiness-package"
+
+    result = materialize_experiment_readiness_package(
+        readiness_input=blocked,
+        artifact_sources=sources,
+        evaluator_path=evaluator,
+        destination=destination,
+    )
+
+    assert result.decision.disposition is ExperimentReadinessDisposition.BLOCKED
+    assert result.decision.blocked_gates == (
+        ExperimentReadinessGate.G9_INTERPRETATION,
+    )
+    assert verify_experiment_readiness_package(
+        directory=destination,
+        evaluator_path=evaluator,
+    ) == result
+
+
+def test_rejects_symlink_source(tmp_path: Path) -> None:
     value, sources, evaluator = _inputs(tmp_path)
     link = tmp_path / "source-link"
     link.symlink_to(sources[0].path)
@@ -134,6 +172,49 @@ def test_replay_rejects_preserved_evidence_tampering(tmp_path: Path) -> None:
     target.write_text("tampered\n", encoding="utf-8")
 
     with pytest.raises(ExperimentReadinessPackageError):
+        verify_experiment_readiness_package(
+            directory=destination,
+            evaluator_path=evaluator,
+        )
+
+
+def test_replay_rejects_manifest_consistent_decision_substitution(
+    tmp_path: Path,
+) -> None:
+    value, sources, evaluator = _inputs(tmp_path)
+    destination = tmp_path / "readiness-package"
+    materialize_experiment_readiness_package(
+        readiness_input=value,
+        artifact_sources=sources,
+        evaluator_path=evaluator,
+        destination=destination,
+    )
+    assessments = list(value.assessments)
+    assessments[0] = replace(
+        assessments[0],
+        disposition=ExperimentReadinessGateDisposition.BLOCKED,
+        blocker_codes=("invented-blocker",),
+    )
+    substituted = evaluate_experiment_readiness(
+        replace(value, assessments=tuple(assessments))
+    )
+    decision_path = destination / "experiment-readiness-decision.json"
+    decision_path.chmod(0o600)
+    decision_path.write_bytes(encode_experiment_readiness_decision(substituted))
+    names = (
+        "experiment-readiness-decision.json",
+        "experiment-readiness-input.json",
+        "experiment-readiness-provenance.json",
+    ) + tuple(f"evidence/{source.artifact_id}" for source in sources)
+    manifest = "".join(
+        f"{_digest((destination / name).read_bytes())}  {name}\n"
+        for name in sorted(names)
+    )
+    manifest_path = destination / "SHA256SUMS"
+    manifest_path.chmod(0o600)
+    manifest_path.write_text(manifest, encoding="ascii")
+
+    with pytest.raises(ExperimentReadinessPackageError, match="decision"):
         verify_experiment_readiness_package(
             directory=destination,
             evaluator_path=evaluator,
