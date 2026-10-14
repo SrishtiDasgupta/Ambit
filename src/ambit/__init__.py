@@ -109,6 +109,32 @@ from .filesystem_operation_normalization_run import (
     FilesystemOperationNormalizationRunError,
     materialize_filesystem_operation_normalization,
 )
+from .filesystem_channel_capture_run import (
+    FILESYSTEM_CHANNEL_FINALIZATION_REPORT_SCHEMA_V01,
+    FILESYSTEM_CHANNEL_NATIVE_CAPTURE_MANIFEST_SCHEMA_V01,
+    FILESYSTEM_CHANNEL_PACKAGE_MANIFEST_SCHEMA_V01,
+    FilesystemChannelCaptureRun,
+    FilesystemChannelCaptureRunError,
+    materialize_filesystem_channel_capture,
+)
+from .filesystem_channel_runtime import (
+    FILESYSTEM_CHANNEL_RUNTIME_FAILURE_MANIFEST_SCHEMA_V01,
+    FILESYSTEM_CHANNEL_RUNTIME_FAILURE_SCHEMA_V01,
+    FILESYSTEM_CHANNEL_RUNTIME_PROVENANCE_SCHEMA_V01,
+    FilesystemChannelCollectorLaunchRequest,
+    FilesystemChannelPlatformIdentity,
+    FilesystemChannelRuntimeConfiguration,
+    FilesystemChannelRuntimeError,
+    FilesystemChannelRuntimeResult,
+    FilesystemChannelRuntimeSession,
+    activate_filesystem_channel_runtime,
+)
+from .filesystem_channel_runtime_linux import (
+    FilesystemChannelLinuxCollectorHandle,
+    FilesystemChannelLinuxSystem,
+    FilesystemChannelLinuxSystemConfiguration,
+    collector_command as build_filesystem_channel_collector_command,
+)
 from .network_operation_normalizer import (
     NetworkOperationNormalizationError,
     normalize_network_operations,
@@ -1006,6 +1032,26 @@ from .schemas.pilot_harness import (
 )
 
 __all__ = [
+    "FILESYSTEM_CHANNEL_FINALIZATION_REPORT_SCHEMA_V01",
+    "FILESYSTEM_CHANNEL_NATIVE_CAPTURE_MANIFEST_SCHEMA_V01",
+    "FILESYSTEM_CHANNEL_PACKAGE_MANIFEST_SCHEMA_V01",
+    "FilesystemChannelCaptureRun",
+    "FilesystemChannelCaptureRunError",
+    "materialize_filesystem_channel_capture",
+    "FILESYSTEM_CHANNEL_RUNTIME_FAILURE_MANIFEST_SCHEMA_V01",
+    "FILESYSTEM_CHANNEL_RUNTIME_FAILURE_SCHEMA_V01",
+    "FILESYSTEM_CHANNEL_RUNTIME_PROVENANCE_SCHEMA_V01",
+    "FilesystemChannelCollectorLaunchRequest",
+    "FilesystemChannelLinuxCollectorHandle",
+    "FilesystemChannelLinuxSystem",
+    "FilesystemChannelLinuxSystemConfiguration",
+    "FilesystemChannelPlatformIdentity",
+    "FilesystemChannelRuntimeConfiguration",
+    "FilesystemChannelRuntimeError",
+    "FilesystemChannelRuntimeResult",
+    "FilesystemChannelRuntimeSession",
+    "activate_filesystem_channel_runtime",
+    "build_filesystem_channel_collector_command",
     "NETWORK_CHANNEL_EVIDENCE_ARTIFACT_IDS_V01",
     "NETWORK_CHANNEL_FINALIZATION_REPORT_SCHEMA_V01",
     "NETWORK_CHANNEL_NATIVE_CAPTURE_MANIFEST_SCHEMA_V01",

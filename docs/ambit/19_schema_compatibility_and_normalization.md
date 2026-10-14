@@ -192,6 +192,14 @@ Rules:
 7. The present production candidate observes only the `open` row. The other rows are
    representable, not implemented coverage.
 
+The production filesystem capture package now binds this mapping boundary before
+normalization. Its native manifest covers context, raw ABI bytes, terminal counters,
+collector diagnostics, and runtime provenance; its derived manifest additionally
+covers canonical JSONL and the common channel outcome. Projection consumes the
+already-bound payload bytes, so a path substitution between checksum verification
+and decoding cannot become accepted evidence. This packaging does not broaden the
+qualified raw operation set beyond `openat`.
+
 ## 6. Canonical operation v0.2 requirements
 
 The implemented filesystem-open subset of `ambit.operation/v0.2` contains:

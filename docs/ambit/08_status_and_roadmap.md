@@ -1544,9 +1544,26 @@ exit (`process_events=2`), the admitted network channel emitted its five qualifi
 events (`network_events=5`), and the independent joint verifier reproduced the pass
 with manifest SHA-256
 `79b292b6275175fb468892e2db98a785d3369cedc34cc1553cb87466ec458364`.
-This is the first production, non-pilot two-channel lifecycle gate. Generic safe
-preservation for sealed production evidence is now implemented and portable-tested;
-the joint archive and local replay remain outstanding.
+This is the first production, non-pilot two-channel lifecycle gate. Its corrected
+generic preservation run then verified all 45 archived files. Archive SHA-256 is
+`7132fa48b1d33ada7e3a8eed129d5d40067c2cd8c6876e1f7ee628c0ddc7a6bc`
+and preservation-manifest SHA-256 is
+`51058dc85e4d211a81252f9dfdabf61c622112298cf6e0e3090a6196d3a6f31a`.
+Transferred-local replay remains outstanding.
+
+### 2026-10-14: filesystem production lifecycle implemented locally
+
+The filesystem channel now has a pilot-independent runtime and source-bound common
+channel finalizer. It admits only the qualified 256 KiB/1 ms descendant-scope
+setting, verifies cgroup and Linux platform identity before workload release,
+requires native readiness, drains on stop, and retains unsealed failure evidence.
+The materializer consumes the exact digest-bound raw payloads and emits canonical
+JSONL, terminal outcome, finalization report, and recursive manifest. Filesystem
+implementation admission is upgraded to v0.2 and binds the materializer, runtime
+coordinator, Linux launcher, record schema, and outcome codec in addition to the
+previous native and decoding components. The complete AMBIT portable suite passes
+with 2,130 tests and 41 platform skips. Fresh White Lion source binding and joint
+process/network/filesystem execution remain required before a platform G8 claim.
 
 ## Design invariants
 

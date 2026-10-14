@@ -10,6 +10,7 @@ from src.ambit.filesystem_sensor_abi import encode_filesystem_open_record
 from src.ambit.filesystem_sensor_capture import (
     FilesystemCaptureFinalizationError,
     build_filesystem_sensor_stream,
+    build_filesystem_sensor_stream_from_bytes,
     finalize_filesystem_sensor_capture,
 )
 from src.ambit.schemas.filesystem_sensor_records import FilesystemSensorStatus
@@ -59,6 +60,19 @@ def test_clean_raw_capture_becomes_canonical_immutable_stream(tmp_path: Path) ->
     assert records[-1].status is FilesystemSensorStatus.STOPPED
     assert records[-1].events_written == 1
     assert read_filesystem_sensor_stream(destination) == records
+
+
+def test_already_bound_capture_bytes_can_be_finalized_without_rereading(
+    tmp_path: Path,
+) -> None:
+    raw, report = evidence(tmp_path)
+
+    records = build_filesystem_sensor_stream_from_bytes(
+        raw.read_bytes(), report.read_bytes(), capture_context()
+    )
+
+    assert records[-1].status is FilesystemSensorStatus.STOPPED
+    assert records[-1].events_written == 1
 
 
 def test_partial_or_count_mismatched_raw_capture_is_rejected(tmp_path: Path) -> None:

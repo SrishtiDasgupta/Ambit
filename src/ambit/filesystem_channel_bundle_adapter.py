@@ -13,7 +13,7 @@ from .compatibility_manifest_materializer import (
     decode_channel_qualification_binding,
 )
 from .filesystem_channel_qualification_binding import (
-    FILESYSTEM_CHANNEL_IMPLEMENTATION_SCHEMA_V01,
+    FILESYSTEM_CHANNEL_IMPLEMENTATION_SCHEMA_V02,
     FILESYSTEM_CHANNEL_PRODUCER_V01,
     FILESYSTEM_CHANNEL_QUALIFICATION_SOURCE_SCHEMA_V01,
     FILESYSTEM_CHANNEL_SCOPE_V01,
@@ -53,8 +53,13 @@ _IMPLEMENTATION_ROLES = {
     "abi-decoder",
     "bpf-object",
     "capture-finalizer",
+    "capture-materializer",
     "collector",
     "jsonl-codec",
+    "outcome-codec",
+    "record-schema",
+    "runtime-coordinator",
+    "runtime-linux",
 }
 _VALIDATOR_ROLES = {
     "campaign-verifier",
@@ -254,7 +259,7 @@ def load_qualified_filesystem_channel(*, binding_root: Path) -> QualifiedFilesys
         )
     _component_manifest(
         implementation_payload,
-        schema_version=FILESYSTEM_CHANNEL_IMPLEMENTATION_SCHEMA_V01,
+        schema_version=FILESYSTEM_CHANNEL_IMPLEMENTATION_SCHEMA_V02,
         identifier=FILESYSTEM_CHANNEL_PRODUCER_V01.identifier,
         version=FILESYSTEM_CHANNEL_PRODUCER_V01.version,
         roles=_IMPLEMENTATION_ROLES,

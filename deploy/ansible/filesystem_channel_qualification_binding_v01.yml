@@ -72,8 +72,18 @@
           - "{{ ambit_fs_binding_repository_root }}/src/ambit/filesystem_sensor_abi.py"
           - --capture-finalizer
           - "{{ ambit_fs_binding_repository_root }}/src/ambit/filesystem_sensor_capture.py"
+          - --capture-materializer
+          - "{{ ambit_fs_binding_repository_root }}/src/ambit/filesystem_channel_capture_run.py"
           - --jsonl-codec
           - "{{ ambit_fs_binding_repository_root }}/src/ambit/storage/jsonl_filesystem_sensor_records.py"
+          - --outcome-codec
+          - "{{ ambit_fs_binding_repository_root }}/src/ambit/storage/json_sensor_bundle.py"
+          - --record-schema
+          - "{{ ambit_fs_binding_repository_root }}/src/ambit/schemas/filesystem_sensor_records.py"
+          - --runtime-coordinator
+          - "{{ ambit_fs_binding_repository_root }}/src/ambit/filesystem_channel_runtime.py"
+          - --runtime-linux
+          - "{{ ambit_fs_binding_repository_root }}/src/ambit/filesystem_channel_runtime_linux.py"
           - --campaign-verifier
           - "{{ ambit_fs_binding_repository_root }}/src/ambit/filesystem_sensor_qualification_campaign.py"
           - --cell-validator

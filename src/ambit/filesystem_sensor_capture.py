@@ -44,13 +44,10 @@ class FilesystemCaptureFinalizationError(ValueError):
     """Raised when raw collector evidence is incomplete or contradictory."""
 
 
-def _terminal(path: Path) -> dict[str, object]:
-    source = Path(path)
-    if source.is_symlink() or not source.is_file():
-        raise FilesystemCaptureFinalizationError("terminal report must be a regular file")
+def _terminal_payload(payload: bytes) -> dict[str, object]:
     try:
-        value = json.loads(source.read_bytes())
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        value = json.loads(payload)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise FilesystemCaptureFinalizationError("terminal report is invalid") from exc
     if not isinstance(value, dict) or set(value) != _TERMINAL_FIELDS:
         raise FilesystemCaptureFinalizationError("terminal report fields are not exact")
@@ -65,26 +62,25 @@ def _terminal(path: Path) -> dict[str, object]:
     return value
 
 
-def build_filesystem_sensor_stream(
-    raw_path: Path,
-    terminal_path: Path,
+def build_filesystem_sensor_stream_from_bytes(
+    raw_payload: bytes,
+    terminal_payload: bytes,
     context: FilesystemSensorContext,
 ) -> tuple[FilesystemSensorRecord, ...]:
-    """Validate raw evidence and return its canonical semantic stream."""
+    """Validate already-bound collector bytes and return their semantic stream."""
 
-    source = Path(raw_path)
-    if source.is_symlink() or not source.is_file():
-        raise FilesystemCaptureFinalizationError("raw capture must be a regular file")
-    try:
-        payload = source.read_bytes()
-    except OSError as exc:
-        raise FilesystemCaptureFinalizationError("raw capture cannot be read") from exc
-    if len(payload) % FILESYSTEM_SENSOR_RECORD_BYTES_V01:
+    if not isinstance(raw_payload, bytes) or not isinstance(terminal_payload, bytes):
+        raise TypeError("capture payloads must be bytes")
+    if len(raw_payload) % FILESYSTEM_SENSOR_RECORD_BYTES_V01:
         raise FilesystemCaptureFinalizationError("raw capture ends in a partial record")
-    terminal = _terminal(terminal_path)
+    terminal = _terminal_payload(terminal_payload)
     raw_records = tuple(
-        decode_filesystem_open_record(payload[offset:offset + FILESYSTEM_SENSOR_RECORD_BYTES_V01])
-        for offset in range(0, len(payload), FILESYSTEM_SENSOR_RECORD_BYTES_V01)
+        decode_filesystem_open_record(
+            raw_payload[offset:offset + FILESYSTEM_SENSOR_RECORD_BYTES_V01]
+        )
+        for offset in range(
+            0, len(raw_payload), FILESYSTEM_SENSOR_RECORD_BYTES_V01
+        )
     )
     if terminal["events_written"] != len(raw_records):
         raise FilesystemCaptureFinalizationError(
@@ -136,10 +132,41 @@ def build_filesystem_sensor_stream(
         userspace_write_failures=terminal["userspace_write_failures"],
         pending_misses=terminal["pending_misses"],
         pending_update_failures=terminal["pending_update_failures"],
-        error_code=None if status is FilesystemSensorStatus.STOPPED
-        else "collector-incomplete",
+        error_code=(
+            None
+            if status is FilesystemSensorStatus.STOPPED
+            else "collector-incomplete"
+        ),
     )
     return (context, started, *events, terminal_health)
+
+
+def build_filesystem_sensor_stream(
+    raw_path: Path,
+    terminal_path: Path,
+    context: FilesystemSensorContext,
+) -> tuple[FilesystemSensorRecord, ...]:
+    """Validate raw evidence and return its canonical semantic stream."""
+
+    source = Path(raw_path)
+    if source.is_symlink() or not source.is_file():
+        raise FilesystemCaptureFinalizationError("raw capture must be a regular file")
+    try:
+        payload = source.read_bytes()
+    except OSError as exc:
+        raise FilesystemCaptureFinalizationError("raw capture cannot be read") from exc
+    terminal_source = Path(terminal_path)
+    if terminal_source.is_symlink() or not terminal_source.is_file():
+        raise FilesystemCaptureFinalizationError(
+            "terminal report must be a regular file"
+        )
+    try:
+        terminal_payload = terminal_source.read_bytes()
+    except OSError as exc:
+        raise FilesystemCaptureFinalizationError("terminal report is invalid") from exc
+    return build_filesystem_sensor_stream_from_bytes(
+        payload, terminal_payload, context
+    )
 
 
 def finalize_filesystem_sensor_capture(

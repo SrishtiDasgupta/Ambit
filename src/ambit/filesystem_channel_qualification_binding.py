@@ -44,6 +44,9 @@ FILESYSTEM_CHANNEL_CONFIGURATION_SCHEMA_V01 = (
 FILESYSTEM_CHANNEL_IMPLEMENTATION_SCHEMA_V01 = (
     "ambit.filesystem-channel-implementation/v0.1"
 )
+FILESYSTEM_CHANNEL_IMPLEMENTATION_SCHEMA_V02 = (
+    "ambit.filesystem-channel-implementation/v0.2"
+)
 FILESYSTEM_CHANNEL_VALIDATOR_SCHEMA_V01 = "ambit.filesystem-channel-validator/v0.1"
 FILESYSTEM_CHANNEL_QUALIFICATION_SOURCE_SCHEMA_V01 = (
     "ambit.filesystem-channel-qualification-source/v0.1"
@@ -65,8 +68,13 @@ _IMPLEMENTATION_ROLES = (
     "abi-decoder",
     "bpf-object",
     "capture-finalizer",
+    "capture-materializer",
     "collector",
     "jsonl-codec",
+    "outcome-codec",
+    "record-schema",
+    "runtime-coordinator",
+    "runtime-linux",
 )
 _VALIDATOR_ROLES = (
     "campaign-verifier",
@@ -98,7 +106,12 @@ class FilesystemChannelImplementationSources:
     bpf_object: Path
     abi_decoder: Path
     capture_finalizer: Path
+    capture_materializer: Path
     jsonl_codec: Path
+    outcome_codec: Path
+    record_schema: Path
+    runtime_coordinator: Path
+    runtime_linux: Path
 
 
 @dataclass(frozen=True)
@@ -435,7 +448,12 @@ def materialize_filesystem_channel_qualification_binding(
         "bpf-object": implementation.bpf_object,
         "abi-decoder": implementation.abi_decoder,
         "capture-finalizer": implementation.capture_finalizer,
+        "capture-materializer": implementation.capture_materializer,
         "jsonl-codec": implementation.jsonl_codec,
+        "outcome-codec": implementation.outcome_codec,
+        "record-schema": implementation.record_schema,
+        "runtime-coordinator": implementation.runtime_coordinator,
+        "runtime-linux": implementation.runtime_linux,
     }
     if tuple(sorted(implementation_components)) != _IMPLEMENTATION_ROLES:
         raise AssertionError("filesystem implementation role set changed")
@@ -461,7 +479,7 @@ def materialize_filesystem_channel_qualification_binding(
 
     configuration_payload = filesystem_channel_configuration_v01()
     implementation_payload = _component_manifest(
-        schema_version=FILESYSTEM_CHANNEL_IMPLEMENTATION_SCHEMA_V01,
+        schema_version=FILESYSTEM_CHANNEL_IMPLEMENTATION_SCHEMA_V02,
         identity=FILESYSTEM_CHANNEL_PRODUCER_V01,
         components=implementation_components,
     )

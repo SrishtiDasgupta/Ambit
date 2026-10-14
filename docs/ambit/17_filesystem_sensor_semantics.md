@@ -728,7 +728,12 @@ runtime implementation manifest
   +-- native collector
   +-- ABI decoder
   +-- capture finalizer
+  +-- capture materializer
   +-- JSONL codec
+  +-- record schema
+  +-- outcome codec
+  +-- runtime coordinator
+  +-- shell-free Linux runtime
 
 validator implementation manifest
   +-- campaign verifier
@@ -760,11 +765,21 @@ changed campaign byte, per-cell seal, substituted collector or BPF object, symli
 missing package member, noncanonical component manifest, changed qualification
 source, or existing destination fails before publication.
 
+The production implementation manifest is now v0.2. The earlier v0.1 five-role
+manifest remains historical admission evidence, but is intentionally insufficient
+to start a production run because it did not bind orchestration, platform identity,
+common-channel outcome materialization, or the record schema. A fresh White Lion
+binding is therefore required; the previously sealed qualification campaign is
+verified read-only and is not rewritten.
+
 Implementation:
 
 - [`filesystem_channel_qualification_binding.py`](../../src/ambit/filesystem_channel_qualification_binding.py)
 - [`filesystem_channel_qualification_binding_cli.py`](../../src/ambit/filesystem_channel_qualification_binding_cli.py)
 - [`filesystem_channel_bundle_adapter.py`](../../src/ambit/filesystem_channel_bundle_adapter.py)
+- [`filesystem_channel_capture_run.py`](../../src/ambit/filesystem_channel_capture_run.py)
+- [`filesystem_channel_runtime.py`](../../src/ambit/filesystem_channel_runtime.py)
+- [`filesystem_channel_runtime_linux.py`](../../src/ambit/filesystem_channel_runtime_linux.py)
 - [`pilot_filesystem_channel_plan.py`](../../src/ambit/pilot_filesystem_channel_plan.py)
 - [`pilot_filesystem_channel_plan_cli.py`](../../src/ambit/pilot_filesystem_channel_plan_cli.py)
 - [`filesystem_channel_qualification_binding_v01.yml`](../../deploy/ansible/filesystem_channel_qualification_binding_v01.yml)
@@ -858,6 +873,26 @@ qualified channel plan
                          v
              active-context-manifest.json (0600)
 ```
+
+## 18. Pilot-independent production lifecycle
+
+The filesystem channel now also has a production lifecycle independent of the
+pilot harness. The coordinator rejects any setting other than the qualified 256 KiB
+ring and 1 ms drain interval, independently checks the target cgroup ID, records the
+Linux boot ID/kernel/BTF identity, and returns control only after the native
+collector's readiness token. Stop accepts only the collector's clean or explicitly
+incomplete terminal status. Activation, shutdown, unexpected-exit, and artifact-set
+failures are retained with a failure manifest and can never acquire a clean native
+capture seal.
+
+The source-bound materializer verifies the exact native manifest and all five
+source artifacts, decodes context and terminal health, projects already-bound raw
+bytes without rereading mutable source paths, and emits canonical filesystem JSONL,
+a common `filesystem` channel outcome, a finalization report, and a recursively
+bound package manifest. Portable clean, loss, readiness, cgroup-mismatch, tamper,
+provenance-mismatch, CLI, and Linux-command tests pass. This is an implemented
+production boundary, not a White Lion co-collection claim; a fresh v0.2 binding and
+joint platform run remain required.
 
 The dual-activation coordinator now starts both collectors before accepting either
 as sufficient, seals both active contexts, rechecks both for liveness, publishes the

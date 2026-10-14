@@ -19,7 +19,12 @@ def test_playbook_binds_exact_sources_then_reverifies_before_reporting() -> None
     assert "--bpf-object" in source
     assert "--abi-decoder" in source
     assert "--capture-finalizer" in source
+    assert "--capture-materializer" in source
     assert "--jsonl-codec" in source
+    assert "--outcome-codec" in source
+    assert "--record-schema" in source
+    assert "--runtime-coordinator" in source
+    assert "--runtime-linux" in source
     assert "--campaign-verifier" in source
     assert "--cell-validator" in source
     assert "--qualification-schema" in source

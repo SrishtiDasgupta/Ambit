@@ -23,12 +23,16 @@ vulnerability scanner.
 The project is being rebuilt for an ISC main-track submission. The current branch is
 `isc27-ambit-jobgraph`.
 
-There is not yet a complete experiment-ready AMBIT release. The process sensor,
-narrow Slurm path, witness-qualified Apptainer invocation, and run-scoped pilot
-harness are platform-qualified for the current single-node White Lion topology. The
-filesystem `openat` collector is also platform-qualified for its frozen White Lion
-scope after the complete 29-cell campaign and has completed one clean, harvested
-dual-sensor pilot run beside the process collector. It does not cover filesystem
+There is not yet a complete experiment-ready AMBIT release. The process and network
+channels now have source-bound production admission, have passed one joint non-pilot
+White Lion collection, and that 45-file joint package has passed remote preservation
+replay. The filesystem `openat` collector is platform-qualified for its frozen
+White Lion scope after the complete 29-cell campaign; its pilot-independent runtime,
+common-channel finalizer, and expanded v0.2 implementation binding are implemented
+and portable-tested, with fresh White Lion binding and three-channel execution next.
+The narrow Slurm path and witness-qualified Apptainer invocation remain
+platform-qualified but are not yet in the common production lifecycle. The
+filesystem observable does not cover filesystem
 operations other than `openat`. Its source-bound `ambit.operation/v0.2` normalizer
 has been replayed byte-identically over that 1,313-event run, but the resulting
 operations are conservatively joined to process evidence: all 1,313 have a unique
@@ -132,10 +136,12 @@ Implemented and tested:
   ABI, loader/runtime, collector, and finalizer passed the frozen 29-cell White Lion
   campaign covering negative, concurrent, scope, loss, and lifecycle behavior;
 - a source-bound filesystem channel admission package that re-verifies the sealed
-  campaign, binds the BPF object, native collector, ABI decoder, finalizer, JSONL
-  codec, and qualification validator manifests, and yields the exact common-bundle
-  plan entry plus compatibility-materialization source without weakening the
-  seven-channel requirement;
+  campaign and whose v0.2 implementation manifest binds the BPF object, native
+  collector, ABI decoder, capture finalizer/materializer, record and JSONL codecs,
+  outcome codec, runtime coordinator, and shell-free Linux launcher; the production
+  runtime gates readiness and retains failures, while the finalizer consumes the
+  digest-bound raw payloads and emits an exact common-bundle outcome without
+  weakening the seven-channel requirement;
 - a conservative filesystem-open normalizer that verifies the complete dual-sensor
   completion chain, decodes only the already-hashed canonical stream, emits exactly
   `filesystem.open` records with trace-local initiator and object-or-path resource

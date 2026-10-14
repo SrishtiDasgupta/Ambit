@@ -29,7 +29,12 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--bpf-object", required=True, type=Path)
     parser.add_argument("--abi-decoder", required=True, type=Path)
     parser.add_argument("--capture-finalizer", required=True, type=Path)
+    parser.add_argument("--capture-materializer", required=True, type=Path)
     parser.add_argument("--jsonl-codec", required=True, type=Path)
+    parser.add_argument("--outcome-codec", required=True, type=Path)
+    parser.add_argument("--record-schema", required=True, type=Path)
+    parser.add_argument("--runtime-coordinator", required=True, type=Path)
+    parser.add_argument("--runtime-linux", required=True, type=Path)
     parser.add_argument("--campaign-verifier", required=True, type=Path)
     parser.add_argument("--cell-validator", required=True, type=Path)
     parser.add_argument("--qualification-schema", required=True, type=Path)
@@ -47,7 +52,12 @@ def main(argv: list[str] | None = None) -> int:
                 bpf_object=arguments.bpf_object,
                 abi_decoder=arguments.abi_decoder,
                 capture_finalizer=arguments.capture_finalizer,
+                capture_materializer=arguments.capture_materializer,
                 jsonl_codec=arguments.jsonl_codec,
+                outcome_codec=arguments.outcome_codec,
+                record_schema=arguments.record_schema,
+                runtime_coordinator=arguments.runtime_coordinator,
+                runtime_linux=arguments.runtime_linux,
             ),
             validator=FilesystemChannelValidatorSources(
                 campaign_verifier=arguments.campaign_verifier,
