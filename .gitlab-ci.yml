@@ -1,0 +1,56 @@
+stages:
+  - test
+  - package
+
+default:
+  interruptible: true
+
+variables:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  PYTHONPYCACHEPREFIX: "$CI_PROJECT_DIR/.pytest_cache/pycache"
+
+cache:
+  key: "pip-$CI_JOB_NAME"
+  paths:
+    - .cache/pip/
+
+portable:
+  stage: test
+  image: "python:${PYTHON_VERSION}-bookworm"
+  parallel:
+    matrix:
+      - PYTHON_VERSION: ["3.10", "3.11", "3.12"]
+  before_script:
+    - apt-get update
+    - >-
+      apt-get install --no-install-recommends -y
+      build-essential libbpf-dev libelf-dev libjson-c-dev libssl-dev
+      pkg-config zlib1g-dev
+    - python -m pip install -e '.[dev]'
+  script:
+    - python -m compileall -q src/ambit
+    - python -m pytest -q tests/ambit
+
+distribution-boundary:
+  stage: package
+  image: "python:3.10-bookworm"
+  before_script:
+    - python -m pip install build
+  script:
+    - python -m build
+    - |
+      python - <<'PY'
+      from pathlib import Path
+      from zipfile import ZipFile
+
+      wheel = next(Path("dist").glob("*.whl"))
+      with ZipFile(wheel) as archive:
+          names = archive.namelist()
+      forbidden = ("src/agent/", "src/tools/", "src/tasks/", "src/runner/")
+      found = sorted(name for name in names if name.startswith(forbidden))
+      if found:
+          raise SystemExit("historical packages entered wheel: " + ", ".join(found))
+      if not any(name.startswith("src/ambit/") for name in names):
+          raise SystemExit("active src/ambit package is absent from wheel")
+      PY

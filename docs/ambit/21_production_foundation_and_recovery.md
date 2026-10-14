@@ -336,8 +336,8 @@ CI does not replace target-platform qualification.
 
 | Tier | Automation | Claim |
 |---|---|---|
-| Portable Python | GitHub Actions on Python 3.10, 3.11, 3.12, with explicit Ubuntu C-contract dependencies | Schemas, codecs, pure coordination, adversarial tests, and unprivileged C boundary builds |
-| Distribution boundary | GitHub Actions wheel/sdist build | Active `src.ambit` included; historical packages excluded |
+| Portable Python | GitHub Actions and GitLab CI on Python 3.10, 3.11, 3.12, with explicit Debian/Ubuntu C-contract dependencies | Schemas, codecs, pure coordination, adversarial tests, and unprivileged C boundary builds |
+| Distribution boundary | GitHub Actions and GitLab CI wheel/sdist build | Active `src.ambit` included; historical packages excluded |
 | Strict Linux build | White Lion build commands | C/eBPF compiles against the frozen toolchain and BTF |
 | Platform behavior | White Lion calibration playbooks | Hook, scope, concurrency, loss, lifecycle behavior |
 | RC acceptance | Three fresh deterministic runs | End-to-end repeatability in one compatibility epoch |
@@ -348,9 +348,9 @@ The portable local entry point is:
 ./scripts/check_ambit_portable_v01.sh
 ```
 
-The workflow intentionally does not label generic GitHub-hosted Linux as White Lion
-qualification. Privileged eBPF and Slurm/Apptainer behavior remain explicit manual
-or controlled-runner gates.
+The workflows intentionally do not label generic GitHub- or GitLab-hosted Linux as
+White Lion qualification. Privileged eBPF and Slurm/Apptainer behavior remain
+explicit manual or controlled-runner gates.
 
 ## 7. Failure rules
 

@@ -1382,6 +1382,15 @@ builder has been aligned with the independent verifier. The retained failed run 
 not qualification evidence; a new build identity and fresh evidence root are
 required before the clean and lifecycle campaigns continue.
 
+### 2026-10-14: GitLab portable runner boundary added
+
+The primary remote is GitLab, but portable verification previously existed only as
+a GitHub Actions workflow. GitLab therefore reported `no yaml found` before any job
+could start. Root `.gitlab-ci.yml` now mirrors the admitted Python 3.10–3.12 test
+matrix, explicit native contract-test dependencies, compile check, and wheel/sdist
+distribution-boundary rejection. This is portable CI only and creates no White Lion
+platform claim.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
