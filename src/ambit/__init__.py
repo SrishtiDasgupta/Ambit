@@ -129,6 +129,22 @@ from .production_slurm_precondition import (
     ProductionSlurmPreconditionError,
     ProductionSlurmPreconditionVerifier,
 )
+from .production_apptainer_precondition import (
+    PRODUCTION_APPTAINER_ACTIVE_SCHEMA_V01,
+    PRODUCTION_APPTAINER_LAUNCH_PLAN_SCHEMA_V01,
+    ProductionApptainerPreconditionActivation,
+    ProductionApptainerPreconditionError,
+    ProductionApptainerPreconditionVerifier,
+    ProductionApptainerProcessObservation,
+    ProductionApptainerRuntimeObservation,
+    observe_production_apptainer_runtime,
+)
+from .production_seven_channel_release import (
+    ProductionSevenChannelPreconditionSet,
+    ProductionSevenChannelReleaseError,
+    build_production_channel_precondition_verifiers,
+    coordinate_production_seven_channel_release,
+)
 from .credential_context_channel import (
     CREDENTIAL_CONTEXT_EVIDENCE_ARTIFACT_IDS_V01,
     CREDENTIAL_CONTEXT_PRODUCER_V01,
@@ -1693,6 +1709,18 @@ __all__ = [
     "ProductionSlurmPreconditionActivation",
     "ProductionSlurmPreconditionError",
     "ProductionSlurmPreconditionVerifier",
+    "PRODUCTION_APPTAINER_ACTIVE_SCHEMA_V01",
+    "PRODUCTION_APPTAINER_LAUNCH_PLAN_SCHEMA_V01",
+    "ProductionApptainerPreconditionActivation",
+    "ProductionApptainerPreconditionError",
+    "ProductionApptainerPreconditionVerifier",
+    "ProductionApptainerProcessObservation",
+    "ProductionApptainerRuntimeObservation",
+    "observe_production_apptainer_runtime",
+    "ProductionSevenChannelPreconditionSet",
+    "ProductionSevenChannelReleaseError",
+    "build_production_channel_precondition_verifiers",
+    "coordinate_production_seven_channel_release",
     "DeviceCommandResult",
     "VisibleAcceleratorDevice",
     "VisibleAcceleratorInterface",

@@ -49,6 +49,9 @@ channels into compatibility epoch `compatibility-sha256:6e0b661d…` and passed
 independent replay. This is a complete compatibility identity, not evidence that all
 seven channels ran together: the joint lifecycle, normalization/graph integration,
 contract qualification, and scientific task/oracle bindings remain open. The
+production release coordinator and all seven live-precondition adapters are now
+implemented locally; Slurm and Apptainer still require their composed White Lion
+execution before this becomes a platform claim. The
 historical three-repeat pilot spine remains evidence only
 for `compatibility_scope=pilot-spine` and is not being extended with new pilot
 features.

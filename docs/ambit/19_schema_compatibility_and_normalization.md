@@ -586,6 +586,18 @@ stdout, intentionally empty stderr, sidecars, normalized records, the active
 observation, and admitted controls are all immutable receipt artifacts. Historical
 qualification or terminal accounting cannot substitute for this pre-release fact.
 
+The Apptainer receipt adapter is production-native and does not accept a pilot
+barrier or migrated qualification package as a live fact. The trusted launcher
+supplies the exact pre-exec Apptainer argv and launcher PID/start identity. The
+adapter rehashes the installed Apptainer executable and SIF before and after
+observation, reobserves the complete ready subject, walks a stable `/proc` ancestry
+chain to that exact launcher lifetime, and requires the gate to occupy a distinct
+mount namespace. The launch argv must bind the same coordination root, run, nonce,
+cluster, SIF and released command as workload readiness. Raw mountinfo, the launch
+plan, active ancestry, and admitted controls remain immutable receipt artifacts.
+This establishes a pre-release invocation boundary; final worker execution and
+terminal channel outcome still require post-release evidence.
+
 The native `ambit-production-gate-v01` is the only implemented consumer of this
 release contract. It hashes its own executable and the opened SIF, derives the same
 canonical argv and process-lifetime digests as the Python codecs, publishes

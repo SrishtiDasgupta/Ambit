@@ -515,6 +515,17 @@ and the outer manifest SHA-256 is
 `e79e30f3833b1465f6b45524d670f4bf82e9855c98e688719133a17969818daf`.
 Source-bound admission remains a separate required action.
 
+The joint production launcher must retain the exact process handle returned when it
+starts `apptainer exec`; PID and process-start ticks from that handle are inputs to
+the Apptainer live-precondition verifier. It must also pass the complete launch argv,
+installed Apptainer digest, and SIF digest without reconstruction. Before release,
+the verifier requires a stable gate-to-launcher `/proc` ancestry, a distinct gate
+mount namespace, the exact ready subject, and launch options that bind the same
+coordination root, run, nonce, cluster, SIF, and workload command. A name match,
+environment variable, migrated pilot record, or SIF path alone is insufficient.
+These mechanics are implemented portably but remain unqualified until the composed
+launcher passes on White Lion.
+
 After the joint lifecycle emits its canonical v0.2 state-change stream, use
 `workflow_state_package_v01.yml` to create the production state package. The
 playbook pins the input stream and reconstructor separately, verifies every declared

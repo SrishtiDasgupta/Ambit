@@ -2144,6 +2144,28 @@ cover the passing observation, wrong-node rejection, and executable substitution
 Apptainer remains the final live adapter before a joint seven-channel White Lion
 execution.
 
+### 2026-10-15: production Apptainer live-precondition adapter implemented locally
+
+All seven production channels now have concrete live-precondition adapters. The
+Apptainer adapter independently rehashes the installed runtime and SIF, binds the
+trusted launch argv to the same coordination root, run, nonce, cluster, SIF, and
+released command as gate readiness, reobserves the exact gate subject, and walks a
+stable kernel process ancestry to the launcher's PID/start identity. It rejects a
+host-namespace gate, changed SIF, changed command, launcher lifetime substitution,
+or incomplete ancestry. The receipt retains the exact launch plan, gate mountinfo,
+ancestry, and admitted controls. This is portable implementation evidence; the next
+required checkpoint is composition in one trusted launcher followed by joint White
+Lion execution, preservation, independent replay, and recovery.
+
+The pure seven-channel composition boundary is also implemented. It accepts typed
+activations for exactly three event streams, two snapshots, Slurm, and Apptainer;
+requires verifier pins in the frozen `SensorChannel` order; constructs exactly one
+concrete verifier per channel; and delegates only that ordered set to the generic
+release coordinator. Portable tests reject swapped snapshot channels and reordered
+pins. The remaining composition work is the mutating Linux launcher that creates
+these activations, owns process handles, shuts channels down, and seals terminal
+evidence.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
