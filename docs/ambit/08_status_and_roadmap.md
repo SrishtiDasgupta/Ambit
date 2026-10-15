@@ -2070,8 +2070,19 @@ with canonical write-once storage and cross-record validation. It binds readines
 and release by run, nonce, exact runtime-subject digest, SIF, canonical argv digest,
 compatibility epoch/manifest, and exactly seven ordered channel-precondition
 digests. The portable tests reject missing, duplicate, reordered, or substituted
-preconditions and reject ready/release interchange. The static production gate and
-joint White Lion execution remain the next platform step.
+preconditions and reject ready/release interchange.
+
+The static `ambit-production-gate-v01` source and reproducible build entry point now
+implement that contract without the pilot protocol. The gate hashes its executable
+and SIF, derives the Python-compatible subject and argv digests, publishes one
+canonical readiness record, validates the exact seven-channel release, reobserves
+the job/step/process/cgroup identity, and uses `execve` without a shell. Focused
+portable tests pass; Linux behavior tests cover exact release, changed command,
+changed subject, and missing-channel rejection. The source passed strict C11 syntax
+checking, but macOS cannot establish the static Linux build or runtime behavior.
+Therefore this remains a local implementation checkpoint: the static White Lion
+build and behavior cells, trusted release coordinator, joint execution,
+preservation, and recovery evidence remain required.
 
 ## Design invariants
 

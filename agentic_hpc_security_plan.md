@@ -859,6 +859,13 @@ SIF digest, intended argv digest, run, and nonce. The trusted release must bind 
 exact ready subject, compatibility epoch and manifest, exact SIF and argv, and one
 pre-release evidence digest for every frozen channel. A partial channel set, changed
 command, substituted subject, or release from another run cannot open the gate.
+The production gate is a distinct native executable for this contract: it publishes
+readiness, accepts only the exact canonical production release, rechecks the same
+live Linux identity, and executes the released absolute argv without a shell. Its
+reuse of the earlier gate code is limited to frozen Linux identity acquisition,
+write-once storage, and bounded waiting; it neither reads nor emits pilot protocol
+records. This implementation does not become platform-qualified until its static
+build and positive and negative release cells pass on the named cluster.
 
 Device applicability qualification is intentionally split by platform. White Lion
 has no scheduler-managed compute accelerators and may qualify only the CPU

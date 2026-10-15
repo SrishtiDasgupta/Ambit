@@ -69,7 +69,12 @@ def _command_argv(value: object) -> None:
     if (
         not isinstance(value, tuple)
         or not value
-        or any(not isinstance(item, str) or "\x00" in item for item in value)
+        or any(
+            not isinstance(item, str)
+            or "\x00" in item
+            or not item.isascii()
+            for item in value
+        )
         or not value[0]
     ):
         raise ProductionWorkloadBarrierValidationError(

@@ -157,6 +157,12 @@ def test_release_rejects_command_digest_disagreement() -> None:
     ):
         replace(release(), command_argv_sha256="f" * 64)
 
+    with pytest.raises(
+        ProductionWorkloadBarrierValidationError,
+        match="command_argv must be a non-empty safe tuple",
+    ):
+        derive_command_argv_sha256(("/opt/ambit/wörkload",))
+
 
 def test_ready_rejects_subject_from_another_run() -> None:
     with pytest.raises(

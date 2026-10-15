@@ -543,6 +543,18 @@ seven channels in frozen order. These are preconditions, not terminal channel
 outcomes; final qualification must still verify every raw source and terminal
 outcome after workload completion.
 
+The native `ambit-production-gate-v01` is the only implemented consumer of this
+release contract. It hashes its own executable and the opened SIF, derives the same
+canonical argv and process-lifetime digests as the Python codecs, publishes
+`workload-ready.json` once, accepts only a mode-0600 canonical
+`workload-release.json`, rechecks the live job/step/process/cgroup identity, and then
+calls `execve` on the released absolute command. Its build inventory deliberately
+imports only the frozen pilot gate's Linux identity, atomic store, and bounded wait
+sources. This is source compatibility reuse, not a mapping from pilot barrier
+records: no `ambit.pilot-barrier/*` document can satisfy the production parser.
+The executable and its rejection cells remain unqualified until built and exercised
+on White Lion.
+
 The platform-qualified fault subset reuses the same canonical v0.2 stream
 and v0.3 connect ABI without adding a normalization mapping. It exercises two
 terminal-quality states: deliberate ring reservation loss and a pending operation

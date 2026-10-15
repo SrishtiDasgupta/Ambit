@@ -376,7 +376,13 @@ Implemented:
 - the canonical `ambit.production-workload-barrier/v0.1` ready/release contract,
   which refuses workload release until one digest-bound precondition exists for
   every frozen channel and the subject, SIF, command, compatibility epoch, run, and
-  nonce all agree.
+  nonce all agree; and
+- a separate static production gate implementation that publishes the canonical
+  ready record, validates the exact canonical release and frozen seven-channel
+  order in native code, rechecks its Linux process identity after release, and uses
+  `execve` without shell interpretation. It reuses only the frozen pilot gate's
+  low-level Linux identity, write-once file, and bounded-wait primitives; no pilot
+  record, schema, or lifecycle transition is accepted.
 
 Main implementation:
 
@@ -390,6 +396,9 @@ Main implementation:
 - [`production_runtime_subject_linux.py`](../../src/ambit/production_runtime_subject_linux.py)
 - [`production_workload_barrier.py`](../../src/ambit/schemas/production_workload_barrier.py)
 - [`json_production_workload_barrier.py`](../../src/ambit/storage/json_production_workload_barrier.py)
+- [`gate_main_v01.c`](../../src/ambit/production_gate/gate_main_v01.c)
+- [`gate_json_v01.c`](../../src/ambit/production_gate/gate_json_v01.c)
+- [`prepare_production_gate_v01.sh`](../../scripts/prepare_production_gate_v01.sh)
 - `tests/ambit/test_sensor_bundle.py`
 - `tests/ambit/test_json_sensor_bundle.py`
 - `tests/ambit/test_production_sensor_bundle_admission.py`
@@ -397,6 +406,8 @@ Main implementation:
 - `tests/ambit/test_json_production_runtime_subject.py`
 - `tests/ambit/test_production_runtime_subject_linux.py`
 - `tests/ambit/test_json_production_workload_barrier.py`
+- `tests/ambit/test_production_gate_source_contract.py`
+- `tests/ambit/test_production_gate_behavior.py`
 
 Each channel adapter produces one plan plus the materialization source required by
 the generic compatibility-manifest boundary; none fabricates another channel. The
@@ -417,6 +428,8 @@ for pre-contract development contexts.
 
 Not yet implemented:
 
+- the trusted production coordinator that independently verifies all seven live
+  preconditions and publishes the release consumed by the gate;
 - production integration of all seven plan/outcome lifecycles without the pilot runner;
 - live emission of the production runtime-subject anchor from a Slurm/Apptainer
   lifecycle and agreement checks against all seven channel sources;
