@@ -1,0 +1,230 @@
+---
+- name: Bind one controller scheduler operation to independent production evidence
+  hosts: "{{ ambit_controller_scheduler_binding_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_controller_scheduler_binding_python: /usr/bin/python3.10
+    ambit_controller_scheduler_binding_observation: >-
+      {{ ambit_controller_scheduler_binding_gateway_root }}/observation.json
+    ambit_controller_scheduler_binding_operation: >-
+      {{ ambit_controller_scheduler_binding_gateway_root }}/operation.jsonl
+    ambit_controller_scheduler_binding_gateway_manifest: >-
+      {{ ambit_controller_scheduler_binding_gateway_root }}/SHA256SUMS
+    ambit_controller_scheduler_binding_reconciliation: >-
+      {{ ambit_controller_scheduler_binding_reconciliation_root }}/reconciliation.json
+    ambit_controller_scheduler_binding_reconciliation_report: >-
+      {{ ambit_controller_scheduler_binding_reconciliation_root }}/reconciliation-report.json
+    ambit_controller_scheduler_binding_partial: >-
+      {{ ambit_controller_scheduler_binding_destination }}.partial
+
+  tasks:
+    - name: Require explicit controller scheduler binding inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_controller_scheduler_binding_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_controller_scheduler_binding_gateway_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_controller_scheduler_binding_controller_projection is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_controller_scheduler_binding_reconciliation_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_controller_scheduler_binding_destination is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_controller_scheduler_binding_runtime_zipapp is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_controller_scheduler_binding_expected_status in ['confirmed', 'unresolved']
+          - ambit_controller_scheduler_binding_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_scheduler_binding_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_scheduler_binding_normalizer_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_scheduler_binding_binder_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_scheduler_binding_gateway_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_scheduler_binding_observation_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_scheduler_binding_operation_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_scheduler_binding_controller_projection_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_scheduler_binding_reconciliation_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_scheduler_binding_reconciliation_report_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_scheduler_binding_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_controller_scheduler_binding_gid | int > 0
+        fail_msg: Controller scheduler-operation binding inputs are incomplete
+
+    - name: Inspect exact controller scheduler binding sources and runtime
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { path: "{{ ambit_controller_scheduler_binding_python }}", digest: "{{ ambit_controller_scheduler_binding_python_sha256 }}" }
+        - { path: "{{ ambit_controller_scheduler_binding_runtime_zipapp }}", digest: "{{ ambit_controller_scheduler_binding_runtime_zipapp_sha256 }}" }
+        - { path: "{{ ambit_controller_scheduler_binding_normalizer }}", digest: "{{ ambit_controller_scheduler_binding_normalizer_sha256 }}" }
+        - { path: "{{ ambit_controller_scheduler_binding_binder }}", digest: "{{ ambit_controller_scheduler_binding_binder_sha256 }}" }
+        - { path: "{{ ambit_controller_scheduler_binding_gateway_manifest }}", digest: "{{ ambit_controller_scheduler_binding_gateway_manifest_sha256 }}" }
+        - { path: "{{ ambit_controller_scheduler_binding_observation }}", digest: "{{ ambit_controller_scheduler_binding_observation_sha256 }}" }
+        - { path: "{{ ambit_controller_scheduler_binding_operation }}", digest: "{{ ambit_controller_scheduler_binding_operation_sha256 }}" }
+        - { path: "{{ ambit_controller_scheduler_binding_controller_projection }}", digest: "{{ ambit_controller_scheduler_binding_controller_projection_sha256 }}" }
+        - { path: "{{ ambit_controller_scheduler_binding_reconciliation }}", digest: "{{ ambit_controller_scheduler_binding_reconciliation_sha256 }}" }
+        - { path: "{{ ambit_controller_scheduler_binding_reconciliation_report }}", digest: "{{ ambit_controller_scheduler_binding_reconciliation_report_sha256 }}" }
+      register: ambit_controller_scheduler_binding_inputs
+
+    - name: Require exact regular controller scheduler binding sources and runtime
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == item.item.digest
+        fail_msg: "Controller scheduler binding input disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_controller_scheduler_binding_inputs.results }}"
+
+    - name: Inspect controller scheduler binding destinations
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_controller_scheduler_binding_destination }}"
+        - "{{ ambit_controller_scheduler_binding_partial }}"
+      register: ambit_controller_scheduler_binding_destinations
+
+    - name: Require unused controller scheduler binding destinations
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_controller_scheduler_binding_destinations.results }}"
+
+    - name: Independently replay the controller gateway source package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_controller_scheduler_binding_python }}"
+          - -m
+          - src.ambit.controller_scheduler_operation_cli
+          - verify
+          - "{{ ambit_controller_scheduler_binding_gateway_root }}"
+          - --normalizer
+          - "{{ ambit_controller_scheduler_binding_normalizer }}"
+      args:
+        chdir: /
+      environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_controller_scheduler_binding_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_controller_scheduler_binding_gateway_replay
+      changed_when: false
+
+    - name: Read scheduler-origin reconciliation controls
+      ansible.builtin.slurp:
+        src: "{{ item }}"
+      loop:
+        - "{{ ambit_controller_scheduler_binding_reconciliation }}"
+        - "{{ ambit_controller_scheduler_binding_reconciliation_report }}"
+      register: ambit_controller_scheduler_binding_slurm_records
+
+    - name: Decode upstream controller and scheduler reports
+      ansible.builtin.set_fact:
+        ambit_controller_scheduler_binding_gateway_verified: >-
+          {{ ambit_controller_scheduler_binding_gateway_replay.stdout | from_json }}
+        ambit_controller_scheduler_binding_reconciliation_record: >-
+          {{ ambit_controller_scheduler_binding_slurm_records.results[0].content | b64decode | from_json }}
+        ambit_controller_scheduler_binding_reconciliation_report_record: >-
+          {{ ambit_controller_scheduler_binding_slurm_records.results[1].content | b64decode | from_json }}
+
+    - name: Require source-bound gateway and scheduler-origin identities
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_scheduler_binding_gateway_verified.verification == 'pass'
+          - ambit_controller_scheduler_binding_gateway_verified.run_id == ambit_controller_scheduler_binding_run_id
+          - ambit_controller_scheduler_binding_reconciliation_record.run_id == ambit_controller_scheduler_binding_run_id
+          - ambit_controller_scheduler_binding_reconciliation_report_record.run_id == ambit_controller_scheduler_binding_run_id
+          - ambit_controller_scheduler_binding_reconciliation_report_record.reconciliation_result_relative_path == 'reconciliation.json'
+          - ambit_controller_scheduler_binding_reconciliation_report_record.reconciliation_result_sha256 == ambit_controller_scheduler_binding_reconciliation_sha256
+          - ambit_controller_scheduler_binding_reconciliation_report_record.result_disposition == ambit_controller_scheduler_binding_reconciliation_record.disposition
+        fail_msg: Controller gateway or scheduler-origin source binding disagrees
+
+    - name: Materialize controller scheduler-operation cross-source binding
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_controller_scheduler_binding_python }}"
+          - -m
+          - src.ambit.controller_scheduler_operation_binding_package_cli
+          - create
+          - "{{ ambit_controller_scheduler_binding_observation }}"
+          - "{{ ambit_controller_scheduler_binding_operation }}"
+          - "{{ ambit_controller_scheduler_binding_gateway_manifest }}"
+          - "{{ ambit_controller_scheduler_binding_controller_projection }}"
+          - "{{ ambit_controller_scheduler_binding_reconciliation }}"
+          - "{{ ambit_controller_scheduler_binding_reconciliation_report }}"
+          - "{{ ambit_controller_scheduler_binding_destination }}"
+          - --observation-sha256
+          - "{{ ambit_controller_scheduler_binding_observation_sha256 }}"
+          - --operation-sha256
+          - "{{ ambit_controller_scheduler_binding_operation_sha256 }}"
+          - --gateway-manifest-sha256
+          - "{{ ambit_controller_scheduler_binding_gateway_manifest_sha256 }}"
+          - --controller-projection-sha256
+          - "{{ ambit_controller_scheduler_binding_controller_projection_sha256 }}"
+          - --slurm-reconciliation-sha256
+          - "{{ ambit_controller_scheduler_binding_reconciliation_sha256 }}"
+          - --slurm-reconciliation-report-sha256
+          - "{{ ambit_controller_scheduler_binding_reconciliation_report_sha256 }}"
+          - --binder
+          - "{{ ambit_controller_scheduler_binding_binder }}"
+      args:
+        chdir: /
+      environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_controller_scheduler_binding_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_controller_scheduler_binding_creation
+      changed_when: true
+
+    - name: Independently replay controller scheduler-operation binding
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_controller_scheduler_binding_python }}"
+          - -m
+          - src.ambit.controller_scheduler_operation_binding_package_cli
+          - verify
+          - "{{ ambit_controller_scheduler_binding_destination }}"
+          - --binder
+          - "{{ ambit_controller_scheduler_binding_binder }}"
+      args:
+        chdir: /
+      environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_controller_scheduler_binding_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_controller_scheduler_binding_verification
+      changed_when: false
+
+    - name: Decode controller scheduler-operation binding reports
+      ansible.builtin.set_fact:
+        ambit_controller_scheduler_binding_created: >-
+          {{ ambit_controller_scheduler_binding_creation.stdout | from_json }}
+        ambit_controller_scheduler_binding_verified: >-
+          {{ ambit_controller_scheduler_binding_verification.stdout | from_json }}
+
+    - name: Require exact cross-source binding replay
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_scheduler_binding_created == ambit_controller_scheduler_binding_verified
+          - ambit_controller_scheduler_binding_verified.verification == 'pass'
+          - ambit_controller_scheduler_binding_verified.run_id == ambit_controller_scheduler_binding_run_id
+          - ambit_controller_scheduler_binding_verified.status == ambit_controller_scheduler_binding_expected_status
+        fail_msg: Controller scheduler-operation binding replay disagrees
+
+    - name: Transfer controller scheduler-operation binding ownership
+      ansible.builtin.file:
+        path: "{{ ambit_controller_scheduler_binding_destination }}"
+        state: directory
+        owner: "{{ ambit_controller_scheduler_binding_owner }}"
+        group: "{{ ambit_controller_scheduler_binding_gid }}"
+        mode: "0700"
+        recurse: true
+
+    - name: Report verified controller scheduler-operation binding
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_controller_scheduler_binding_gateway_verified }}"
+          - "{{ ambit_controller_scheduler_binding_verified }}"
+          - "binding={{ ambit_controller_scheduler_binding_destination }}"
