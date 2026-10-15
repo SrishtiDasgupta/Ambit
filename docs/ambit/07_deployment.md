@@ -529,6 +529,22 @@ environment variable, migrated pilot record, or SIF path alone is insufficient.
 These launch and verification mechanics are implemented portably but remain
 unqualified until the complete composed launcher passes on White Lion.
 
+After gate readiness identifies the exact target cgroup, the trusted launcher uses
+the existing production channel runtimes to start process, filesystem, and network
+collectors. The Linux activation adapter accepts only their concrete owned process
+handles, rejects an already-terminal session or exited collector, requires all
+three sessions to name the same run and cgroup path/inode, and freezes network roles
+in lifecycle-transfer, connect-shutdown, DNS order. PID or executable discovery by
+name is not an admitted fallback.
+
+The credential and device snapshots are captured only after the gate publishes the
+strong ready subject and before release. The snapshot bridge reobserves that exact
+PID/start/boot/cgroup lifetime before capture, seals and independently replays the
+credential package, queries the live Slurm job and device candidates for the device
+package, independently replays that package, and then reobserves the subject again.
+If device capture fails, the already sealed credential capture remains evidence;
+the launcher must fail the release rather than delete or reinterpret it.
+
 After the joint lifecycle emits its canonical v0.2 state-change stream, use
 `workflow_state_package_v01.yml` to create the production state package. The
 playbook pins the input stream and reconstructor separately, verifies every declared

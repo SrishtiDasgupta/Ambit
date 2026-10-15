@@ -118,10 +118,22 @@ from .production_event_stream_precondition import (
     observe_linux_cgroup_id,
     observe_linux_collector_process,
 )
+from .production_event_stream_activation_linux import (
+    ProductionEventStreamActivationLinuxError,
+    ProductionEventStreamActivations,
+    ProductionEventStreamImplementationPaths,
+    build_production_event_stream_activations,
+)
 from .production_snapshot_precondition import (
     ProductionSnapshotPreconditionActivation,
     ProductionSnapshotPreconditionError,
     ProductionSnapshotPreconditionVerifier,
+)
+from .production_snapshot_capture_linux import (
+    ProductionSnapshotActivations,
+    ProductionSnapshotCaptureConfiguration,
+    ProductionSnapshotCaptureLinuxError,
+    capture_production_snapshot_activations,
 )
 from .production_slurm_precondition import (
     PRODUCTION_SLURM_ACTIVE_SCHEMA_V01,
@@ -1711,9 +1723,17 @@ __all__ = [
     "ProductionEventStreamPreconditionVerifier",
     "observe_linux_cgroup_id",
     "observe_linux_collector_process",
+    "ProductionEventStreamActivationLinuxError",
+    "ProductionEventStreamActivations",
+    "ProductionEventStreamImplementationPaths",
+    "build_production_event_stream_activations",
     "ProductionSnapshotPreconditionActivation",
     "ProductionSnapshotPreconditionError",
     "ProductionSnapshotPreconditionVerifier",
+    "ProductionSnapshotActivations",
+    "ProductionSnapshotCaptureConfiguration",
+    "ProductionSnapshotCaptureLinuxError",
+    "capture_production_snapshot_activations",
     "PRODUCTION_SLURM_ACTIVE_SCHEMA_V01",
     "ProductionSlurmPreconditionActivation",
     "ProductionSlurmPreconditionError",

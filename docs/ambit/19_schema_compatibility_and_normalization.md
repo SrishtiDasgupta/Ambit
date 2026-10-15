@@ -566,6 +566,15 @@ observation, runtime provenance, and admitted implementation manifest so the gen
 coordinator can rehash all three before release. This is portable implementation
 evidence until the adapters run inside the joint White Lion lifecycle.
 
+The Linux activation boundary does not rediscover these collectors. It consumes the
+concrete process handles retained by the existing process, filesystem, and network
+runtimes after readiness, reobserves PID/start/executable identity, and requires the
+three live sessions to share one run and exact cgroup path/inode. Network handles
+must appear in the frozen lifecycle-transfer, connect-shutdown, DNS order. The
+corresponding runtime provenance must remain a regular file beneath the private
+coordination root. An exited collector, terminal session, role reorder, or mixed
+scope fails before receipt verification.
+
 Credential-context and device/accelerator snapshot receipt adapters are also
 implemented. They independently replay the complete sealed capture package before
 release, require its run/node/process or job/cgroup facts to agree exactly with the
@@ -576,6 +585,13 @@ rejects inconsistent allocation/visibility and binds its raw running-job respons
 candidate classification, and subject lifetime provenance. Receipt artifact sizes
 are non-negative so intentionally empty stderr remains covered by the coordinator's
 pre/post-release mutation checks rather than being omitted.
+
+The Linux snapshot bridge materializes these preconditions against the ready gate,
+not against a historical worker record. It reobserves the exact process lifetime
+before capture, atomically seals and independently replays credential context and
+live Slurm/device applicability, and reobserves the lifetime afterward. A later
+device failure does not erase a sealed credential package, and neither snapshot is
+a terminal outcome or evidence that the workload command executed.
 
 The Slurm receipt adapter collects new `scontrol --json` live-job and live-step
 snapshots only after the production gate publishes readiness. It normalizes both

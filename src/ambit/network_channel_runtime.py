@@ -480,6 +480,12 @@ class NetworkChannelRuntimeSession:
     ]
     _finished: bool = field(default=False, init=False)
 
+    @property
+    def is_active(self) -> bool:
+        """Whether every launcher-owned collector is still live."""
+
+        return not self._finished
+
     def stop(self) -> NetworkChannelRuntimeResult:
         if self._finished:
             raise NetworkChannelRuntimeError("network runtime session is already terminal")

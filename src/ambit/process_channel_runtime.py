@@ -360,6 +360,12 @@ class ProcessChannelRuntimeSession:
     handle: ProcessChannelCollectorHandle
     _finished: bool = field(default=False, init=False)
 
+    @property
+    def is_active(self) -> bool:
+        """Whether this launcher-owned collector session is still live."""
+
+        return not self._finished
+
     def stop(self) -> ProcessChannelRuntimeResult:
         if self._finished:
             raise ProcessChannelRuntimeError("process runtime session is already terminal")

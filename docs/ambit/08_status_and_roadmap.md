@@ -2182,6 +2182,28 @@ cover exact argv, digest substitution, early exit, and owned-process cleanup. Th
 does not yet claim a complete lifecycle: collector startup, snapshot capture,
 seven-channel release, terminal shutdown/sealing, and White Lion recovery remain.
 
+The next lifecycle boundary is also implemented locally. Existing production
+process, filesystem, and network runtimes already own shell-free native collector
+handles and return only after readiness. A strict Linux adapter now consumes those
+exact live session handles, reobserves every PID/start/executable identity, requires
+one run and one cgroup path/inode across all three, and constructs the three typed
+event-stream activations in frozen channel and network-role order. It rejects an
+exited collector, reordered network handles, a terminal session, evidence outside
+the private coordination root, or mixed cgroups. This removes process-name lookup
+from the joint launcher design. Snapshot capture, release orchestration, and
+terminal shutdown/sealing remain the next implementation boundary.
+
+Credential-context and device/accelerator capture are now connected to the same
+pre-release subject locally. The snapshot bridge independently reobserves the gate
+PID/start/boot/cgroup identity, atomically materializes and replays the classified
+credential package, captures the live Slurm allocation and auditable accelerator
+candidates, replays the device package, and reobserves the subject afterward. It
+rejects subject disagreement or lifetime change and preserves a successfully sealed
+credential package when later device discovery fails. The resulting activations
+name only run-relative immutable capture and admitted-control paths. These remain
+pre-release facts; the next boundary assembles all seven activations and performs
+the release with full cleanup ownership.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

@@ -388,6 +388,12 @@ class FilesystemChannelRuntimeSession:
     handle: FilesystemChannelCollectorHandle
     _finished: bool = field(default=False, init=False)
 
+    @property
+    def is_active(self) -> bool:
+        """Whether this launcher-owned collector session is still live."""
+
+        return not self._finished
+
     def stop(self) -> FilesystemChannelRuntimeResult:
         if self._finished:
             raise FilesystemChannelRuntimeError("filesystem runtime is already terminal")

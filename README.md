@@ -52,8 +52,13 @@ contract qualification, and scientific task/oracle bindings remain open. The
 production release coordinator and all seven live-precondition adapters are now
 implemented locally. The trusted Linux boundary now also spawns the exact
 Apptainer/gate argv without a shell, retains the returned process handle and start
-identity, and writes an exclusive launch record; the complete composed lifecycle
-still requires White Lion execution before this becomes a platform claim. The
+identity, and writes an exclusive launch record. A Linux session adapter now also
+turns the exact owned process/filesystem/network collector handles into the three
+ordered event-stream activations while enforcing one run and cgroup. The same
+pre-release layer now reobserves the ready subject around atomic credential and
+device-applicability captures and independently replays both packages; the complete
+composed lifecycle still requires White Lion execution before this becomes a
+platform claim. The
 historical three-repeat pilot spine remains evidence only
 for `compatibility_scope=pilot-spine` and is not being extended with new pilot
 features.
