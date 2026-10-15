@@ -883,7 +883,12 @@ those artifacts, publishes all seven canonical receipts, rechecks its ready reco
 manifest, receipts, and artifacts, and only then publishes the release. A static
 channel binding or historical qualification package cannot satisfy this live
 precondition boundary. Channel-specific live verifier adapters and the joint
-Slurm/Apptainer execution remain required.
+Slurm/Apptainer execution remain required. The process-lifecycle, filesystem, and
+network-service adapters are now implemented portably: they reobserve the exact
+cgroup and collector lifetimes, hash opened collector executables, validate runtime
+provenance, and require those collector digests under the implementation manifest
+admitted by the compatibility epoch. Credential-context, Slurm, Apptainer, and
+device/accelerator adapters remain, followed by the joint platform execution.
 
 Device applicability qualification is intentionally split by platform. White Lion
 has no scheduler-managed compute accelerators and may qualify only the CPU

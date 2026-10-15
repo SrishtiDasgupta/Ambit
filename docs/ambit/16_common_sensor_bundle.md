@@ -387,7 +387,12 @@ Implemented:
   coordinator engine that pins exactly one verifier per frozen channel, binds every
   receipt to the same live subject and compatibility epoch, independently rehashes
   every named live artifact, and publishes the release only after all seven receipts
-  pass and are rechecked.
+  pass and are rechecked; and
+- concrete pre-release verifiers for the process-lifecycle, filesystem, and network
+  event streams. Each verifier reobserves every collector by PID, process-start
+  ticks, and opened-executable digest, reobserves the exact cgroup, validates the
+  canonical runtime provenance, and proves that the live collector components occur
+  in the implementation manifest admitted by the compatibility epoch.
 
 Main implementation:
 
@@ -404,6 +409,7 @@ Main implementation:
 - [`production_channel_precondition.py`](../../src/ambit/schemas/production_channel_precondition.py)
 - [`json_production_channel_precondition.py`](../../src/ambit/storage/json_production_channel_precondition.py)
 - [`production_workload_release_coordinator.py`](../../src/ambit/production_workload_release_coordinator.py)
+- [`production_event_stream_precondition.py`](../../src/ambit/production_event_stream_precondition.py)
 - [`gate_main_v01.c`](../../src/ambit/production_gate/gate_main_v01.c)
 - [`gate_json_v01.c`](../../src/ambit/production_gate/gate_json_v01.c)
 - [`prepare_production_gate_v01.sh`](../../scripts/prepare_production_gate_v01.sh)
@@ -416,6 +422,7 @@ Main implementation:
 - `tests/ambit/test_json_production_workload_barrier.py`
 - `tests/ambit/test_json_production_channel_precondition.py`
 - `tests/ambit/test_production_workload_release_coordinator.py`
+- `tests/ambit/test_production_event_stream_precondition.py`
 - `tests/ambit/test_production_gate_source_contract.py`
 - `tests/ambit/test_production_gate_behavior.py`
 
@@ -438,9 +445,11 @@ for pre-contract development contexts.
 
 Not yet implemented:
 
-- the seven channel-specific live verifier adapters consumed by the trusted
-  coordinator; its generic exact-subject, exact-epoch, artifact-rehashing and
-  write-once release engine is implemented;
+- the credential-context, Slurm, Apptainer, and device/accelerator live verifier
+  adapters consumed by the trusted coordinator. The first three event-stream
+  adapters and the generic exact-subject, exact-epoch, artifact-rehashing and
+  write-once release engine are implemented portably but not yet exercised in one
+  joint White Lion lifecycle;
 - production integration of all seven plan/outcome lifecycles without the pilot runner;
 - live emission of the production runtime-subject anchor from a Slurm/Apptainer
   lifecycle and agreement checks against all seven channel sources;

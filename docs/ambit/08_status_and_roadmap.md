@@ -2098,6 +2098,22 @@ substitution, and manifest/command substitution. The immediate remaining runtime
 work is the seven channel-specific live verifier adapters, followed by one joint
 White Lion Slurm/Apptainer execution, preservation, and recovery campaign.
 
+### 2026-10-15: first three production live-precondition adapters implemented locally
+
+The process-lifecycle, filesystem, and network-service event streams now have
+concrete pre-release verifiers for the trusted coordinator. Each adapter binds the
+exact ready subject and cgroup to live collectors reobserved by PID, process-start
+ticks, and opened-executable SHA-256. It independently validates canonical runtime
+provenance and the exact implementation manifest admitted by the compatibility
+epoch; the network adapter explicitly maps its three runtime collector roles to the
+corresponding admitted implementation roles. The receipt retains the active
+observation, provenance, and implementation manifest for the coordinator's second
+rehash. Portable tests cover all three positive paths plus dead/reused collector,
+scope/provenance substitution, and implementation-manifest substitution rejection.
+This is a portable implementation checkpoint only. Credential-context, Slurm,
+Apptainer, and device/accelerator live adapters and one complete White Lion
+Slurm/Apptainer lifecycle remain required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

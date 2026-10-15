@@ -555,6 +555,17 @@ artifacts independently before and after receipt publication. There is deliberat
 no compatibility mapping from a static binding package or historical qualification
 artifact to a live precondition receipt.
 
+The process-lifecycle, filesystem, and network-service event-stream receipt adapters
+are now implemented. They accept only the exact ready subject cgroup, reobserve each
+live collector by PID and process-start ticks, hash the opened executable, validate
+the channel's canonical runtime provenance, and validate the exact implementation
+manifest digest admitted by the compatibility epoch. Network runtime roles are
+mapped explicitly to their admitted implementation roles; matching digests with an
+unrecognized role cannot pass. The immutable receipt artifacts include the active
+observation, runtime provenance, and admitted implementation manifest so the generic
+coordinator can rehash all three before release. This is portable implementation
+evidence until the adapters run inside the joint White Lion lifecycle.
+
 The native `ambit-production-gate-v01` is the only implemented consumer of this
 release contract. It hashes its own executable and the opened SIF, derives the same
 canonical argv and process-lifetime digests as the Python codecs, publishes

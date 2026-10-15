@@ -109,6 +109,15 @@ from .production_workload_release_coordinator import (
     ProductionWorkloadReleaseCoordinatorError,
     coordinate_production_workload_release,
 )
+from .production_event_stream_precondition import (
+    PRODUCTION_EVENT_STREAM_ACTIVE_SCHEMA_V01,
+    ProductionEventStreamActivation,
+    ProductionEventStreamCollector,
+    ProductionEventStreamPreconditionError,
+    ProductionEventStreamPreconditionVerifier,
+    observe_linux_cgroup_id,
+    observe_linux_collector_process,
+)
 from .credential_context_channel import (
     CREDENTIAL_CONTEXT_EVIDENCE_ARTIFACT_IDS_V01,
     CREDENTIAL_CONTEXT_PRODUCER_V01,
@@ -1659,6 +1668,13 @@ __all__ = [
     "ProductionPreconditionVerificationContext",
     "ProductionWorkloadReleaseCoordinatorError",
     "coordinate_production_workload_release",
+    "PRODUCTION_EVENT_STREAM_ACTIVE_SCHEMA_V01",
+    "ProductionEventStreamActivation",
+    "ProductionEventStreamCollector",
+    "ProductionEventStreamPreconditionError",
+    "ProductionEventStreamPreconditionVerifier",
+    "observe_linux_cgroup_id",
+    "observe_linux_collector_process",
     "DeviceCommandResult",
     "VisibleAcceleratorDevice",
     "VisibleAcceleratorInterface",
