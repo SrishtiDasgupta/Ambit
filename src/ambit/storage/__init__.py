@@ -65,6 +65,15 @@ from .json_production_workload_barrier import (
     write_production_workload_ready,
     write_production_workload_release,
 )
+from .json_production_workload_execution import (
+    ProductionWorkloadExecutionAlreadyExistsError,
+    ProductionWorkloadExecutionDecodeError,
+    decode_production_workload_execution_observation,
+    encode_production_workload_execution_observation,
+    production_workload_execution_observation_sha256,
+    read_production_workload_execution_observation,
+    write_production_workload_execution_observation,
+)
 from .json_filesystem_sensor_qualification import (
     FilesystemQualificationDecodeError,
     decode_filesystem_qualification_campaign_outcome,
@@ -384,6 +393,13 @@ from .pilot_harness_outcome_store import (
 )
 
 __all__ = [
+    "ProductionWorkloadExecutionAlreadyExistsError",
+    "ProductionWorkloadExecutionDecodeError",
+    "decode_production_workload_execution_observation",
+    "encode_production_workload_execution_observation",
+    "production_workload_execution_observation_sha256",
+    "read_production_workload_execution_observation",
+    "write_production_workload_execution_observation",
     "ProductionChannelPreconditionAlreadyExistsError",
     "ProductionChannelPreconditionDecodeError",
     "decode_production_channel_precondition_receipt",

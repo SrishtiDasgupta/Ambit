@@ -150,7 +150,8 @@ def test_success_publishes_exact_seven_channel_set_without_cleanup(
         event_activation_builder=lambda **kwargs: event_streams,
     )
 
-    assert result is sentinel
+    assert result.release is sentinel
+    assert result.live is live
     assert captured["configuration"].process is event_streams.process
     assert captured["configuration"].credential is live.snapshots.credential
     assert captured["configuration"].slurm is live.slurm

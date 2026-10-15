@@ -403,6 +403,16 @@ Implemented:
   handles, live credential/device snapshot capture, and a fail-closed release
   transaction. Before release ownership transfers, failure aborts every still-live
   collector in reverse startup order and terminates only the owned gated child.
+- a typed terminal event-stream owner. It consumes only the exact released-workload
+  ownership value, observes exit/timeout/wait failure without treating exit status as
+  task correctness, drains network/filesystem/process sessions, writes a canonical
+  release-digest-bound workload observation, and attempts every independently
+  recoverable capture even when another terminal action fails; and
+- a production-native Apptainer terminal package. It preserves the exact release,
+  workload observation, compatibility manifest, invocation receipt, live ancestry,
+  mount namespace, launch plan, and every receipt-declared artifact. Independent
+  replay rejects file substitution, unsafe entries, identity disagreement, or a
+  command/SIF/release mismatch. Pilot-migration artifact identifiers are not reused.
 
 Main implementation:
 
@@ -424,10 +434,14 @@ Main implementation:
 - [`production_slurm_precondition.py`](../../src/ambit/production_slurm_precondition.py)
 - [`production_apptainer_precondition.py`](../../src/ambit/production_apptainer_precondition.py)
 - [`production_apptainer_launcher_linux.py`](../../src/ambit/production_apptainer_launcher_linux.py)
+- [`production_apptainer_capture_run.py`](../../src/ambit/production_apptainer_capture_run.py)
 - [`production_event_stream_activation_linux.py`](../../src/ambit/production_event_stream_activation_linux.py)
 - [`production_snapshot_capture_linux.py`](../../src/ambit/production_snapshot_capture_linux.py)
 - [`production_seven_channel_release.py`](../../src/ambit/production_seven_channel_release.py)
 - [`production_seven_channel_lifecycle_linux.py`](../../src/ambit/production_seven_channel_lifecycle_linux.py)
+- [`production_workload_execution.py`](../../src/ambit/schemas/production_workload_execution.py)
+- [`json_production_workload_execution.py`](../../src/ambit/storage/json_production_workload_execution.py)
+- [`production_event_stream_terminal_linux.py`](../../src/ambit/production_event_stream_terminal_linux.py)
 - [`gate_main_v01.c`](../../src/ambit/production_gate/gate_main_v01.c)
 - [`gate_json_v01.c`](../../src/ambit/production_gate/gate_json_v01.c)
 - [`prepare_production_gate_v01.sh`](../../scripts/prepare_production_gate_v01.sh)
@@ -464,8 +478,9 @@ for pre-contract development contexts.
 
 Not yet implemented or qualified:
 
-- terminal workload wait, all-seven channel finalization, bundle sealing, recovery,
-  and White Lion execution of the complete release transaction;
+- terminal finalization for Slurm, credential context, and device/accelerator;
+  all-seven bundle sealing, recovery, and White Lion execution
+  of the complete release transaction;
 - production integration of all seven terminal plan/outcome lifecycles without the
   pilot runner;
 - live end-to-end emission and terminal corroboration of the production

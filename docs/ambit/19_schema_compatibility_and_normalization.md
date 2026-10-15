@@ -543,6 +543,26 @@ seven channels in frozen order. These are preconditions, not terminal channel
 outcomes; final qualification must still verify every raw source and terminal
 outcome after workload completion.
 
+`ambit.production-workload-execution/v0.1` binds the trusted terminal observation
+to the SHA-256 of that exact canonical release. It distinguishes `exited`,
+`timed-out`, and `observation-failed`; only `exited` carries the observed signed exit
+code. The record deliberately does not contain task correctness or trace quality.
+Those are derived separately after task/oracle validation and channel finalization.
+Its canonical file is private and write-once, and failure to publish it cannot be
+silently converted into a clean terminal trace.
+
+The production Apptainer terminal source is
+`ambit.production-apptainer-capture-manifest/v0.1`. It binds the exact workload
+release and execution records to the invocation precondition receipt and copies
+every receipt-declared artifact into one private, manifest-complete package. Replay
+revalidates the admitted compatibility epoch, runtime/SIF and command identities,
+gate/launcher ancestry, mount-namespace separation, and channel outcome. `exited`
+and `timed-out` are collected invocation evidence; `observation-failed` is a failed
+channel outcome. None is a task-correctness claim. This source is not compatible by
+renaming with the pilot-derived Apptainer capture: their source artifacts and
+semantics differ, so admission of this production source requires a new
+compatibility epoch after platform qualification.
+
 Each digest in that release identifies one canonical
 `ambit.production-channel-precondition/v0.1` receipt. The receipt kind is fixed by
 channel: active event streams for process/filesystem/network, observed snapshots

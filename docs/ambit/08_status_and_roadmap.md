@@ -2215,6 +2215,41 @@ portable tests cover success, coordinator rejection, a terminal-session rejectio
 cleanup continuation, and idempotent child termination. Terminal workload wait,
 collector finalization, bundle sealing, and White Lion recovery remain next.
 
+### 2026-10-15: production event-stream terminal ownership implemented locally
+
+The release transaction now returns one typed ownership value containing the exact
+release, launcher-owned child, and three live collector sessions. A new terminal
+owner waits on that child once, binds a canonical
+`ambit.production-workload-execution/v0.1` record to the exact release digest, and
+keeps nonzero exit, timeout, and wait-observation failure separate from both task
+correctness and trace quality. It drains network, filesystem, then process and
+materializes every independently recoverable capture package. Collector-stop,
+capture-materialization, workload-publication, and owned-child termination failures
+are accumulated as explicit trace failure codes without preventing other cleanup or
+evidence retention. Fourteen focused portable tests cover success, nonzero exit,
+timeout, wait failure, partial collector/capture failure, publication failure, and
+release ownership. Slurm, Apptainer, credential, and device terminal composition,
+the all-seven package seal, recovery cells, and White Lion execution remain open.
+
+### 2026-10-15: production-native Apptainer terminal capture implemented locally
+
+The terminal owner now materializes the Apptainer channel from the exact production
+release transaction rather than from the historical pilot migration. Its atomic
+package preserves and independently replays the ready/release chain, workload
+execution observation, compatibility manifest, invocation receipt, live ancestry,
+mount namespace, launch plan, and every receipt-declared byte. Nonzero exit and
+timeout remain collected invocation evidence rather than task correctness;
+wait-observation failure produces a failed channel while retaining the available
+source. Verification rejects digest substitution, semantic disagreement, extra
+files, symlinks, and unsupported entries, and self-verification occurs before the
+final directory is published. The joint terminal lifecycle attempts this package
+after the three event-stream packages and reports its failure independently. Thirteen
+focused portable tests pass for the combined terminal and Apptainer package paths.
+Because this source has different artifact identities and semantics from the
+pilot-derived binding, White Lion qualification must produce a new source-bound
+Apptainer binding and compatibility epoch. Slurm, credential, and device terminal
+capture, all-seven sealing, recovery, and joint White Lion qualification remain.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

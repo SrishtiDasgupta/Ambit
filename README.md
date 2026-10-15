@@ -60,8 +60,16 @@ device-applicability captures and independently replays both packages; the compl
 release transaction now derives event activations from those exact owned sessions,
 publishes the ordered seven-channel release once, and on any pre-release failure
 aborts every still-owned collector in reverse startup order before terminating only
-the owned gated child. Terminal shutdown/sealing and complete White Lion execution
-still remain before this becomes a platform claim. The
+the owned gated child. The first terminal ownership layer is also implemented: it
+waits on that exact child, records exit, timeout, or observation failure separately
+from task correctness, drains network/filesystem/process collectors in fixed order,
+and materializes every recoverable event-stream package even when another terminal
+operation fails. The same transaction now seals production-native Apptainer terminal
+evidence by replaying the exact release, invocation precondition, live ancestry,
+mount namespace, launch plan, admitted compatibility manifest, and workload
+observation. Terminal composition for Slurm, credential context, and
+device/accelerator, all-seven bundle sealing, recovery, and complete White Lion
+execution still remain before this becomes a platform claim. The
 historical three-repeat pilot spine remains evidence only
 for `compatibility_scope=pilot-spine` and is not being extended with new pilot
 features.

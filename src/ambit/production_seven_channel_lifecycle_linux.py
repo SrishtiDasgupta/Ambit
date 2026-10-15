@@ -68,6 +68,23 @@ class ProductionSevenChannelLiveInputs:
             )
 
 
+@dataclass(frozen=True)
+class ProductionSevenChannelReleasedWorkload:
+    """Successful release plus the exact lifetimes whose ownership transferred."""
+
+    release: ProductionWorkloadRelease
+    live: ProductionSevenChannelLiveInputs
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.release, ProductionWorkloadRelease)
+            or not isinstance(self.live, ProductionSevenChannelLiveInputs)
+        ):
+            raise ProductionSevenChannelLifecycleLinuxError(
+                "released workload ownership is invalid"
+            )
+
+
 ReleaseCoordinator = Callable[..., ProductionWorkloadRelease]
 EventActivationBuilder = Callable[..., ProductionEventStreamActivations]
 
@@ -139,7 +156,7 @@ def release_production_seven_channel_workload(
     event_activation_builder: EventActivationBuilder = (
         build_production_event_stream_activations
     ),
-) -> ProductionWorkloadRelease:
+) -> ProductionSevenChannelReleasedWorkload:
     """Publish release once or abort every still-owned pre-release lifetime.
 
     Ownership transfers to the terminal lifecycle only after the coordinator
@@ -182,7 +199,10 @@ def release_production_seven_channel_workload(
             raise ProductionSevenChannelLifecycleLinuxError(
                 "release coordinator result is invalid"
             )
-        return released
+        return ProductionSevenChannelReleasedWorkload(
+            release=released,
+            live=live,
+        )
     except BaseException as exc:
         cleanup_failures = _abort_owned(live)
         if not isinstance(exc, Exception):

@@ -555,6 +555,25 @@ Apptainer child. Cleanup continues after an individual cleanup error, and the
 original failure remains the exception cause. A successful return transfers
 ownership to the terminal lifecycle and leaves workload and collectors running.
 
+That ownership transfer is represented by one typed released-workload value; the
+terminal owner does not accept separately rediscovered sessions or a caller-supplied
+PID. It waits once for the exact launcher-owned child, records a canonical
+`ambit.production-workload-execution/v0.1` observation, then stops network,
+filesystem, and process collectors in that order. Exit status remains an observation,
+not a task-correctness verdict. Timeout and wait failure terminate only the owned
+child and remain distinct. Collector, capture-materialization, and observation-write
+failures are accumulated as trace failures while every independent recoverable
+channel package is still attempted. After the workload observation is durable, the
+same owner also creates a production-native Apptainer terminal package. That package
+copies and rehashes every artifact named by the invocation precondition receipt,
+replays the release and compatibility bindings, verifies the live ancestry, mount
+namespace, SIF, and launched command, and records timeout as invocation evidence
+rather than task success. It never treats the older pilot-derived Apptainer artifact
+set as this production source. This terminal boundary is currently portable
+implementation evidence only; do not deploy it as a complete seven-channel run
+until Slurm, credential, and device terminal finalization, package sealing,
+recovery, and the White Lion acceptance cells are added.
+
 After the joint lifecycle emits its canonical v0.2 state-change stream, use
 `workflow_state_package_v01.yml` to create the production state package. The
 playbook pins the input stream and reconstructor separately, verifies every declared

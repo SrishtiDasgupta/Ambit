@@ -161,6 +161,15 @@ from .production_apptainer_launcher_linux import (
     observe_process_start_ticks,
     terminate_production_apptainer_launch,
 )
+from .production_apptainer_capture_run import (
+    PRODUCTION_APPTAINER_CAPTURE_MANIFEST_SCHEMA_V01,
+    PRODUCTION_APPTAINER_CAPTURE_PROVENANCE_SCHEMA_V01,
+    PRODUCTION_APPTAINER_EVIDENCE_ARTIFACT_IDS_V01,
+    ProductionApptainerCaptureRun,
+    ProductionApptainerCaptureRunError,
+    materialize_production_apptainer_capture,
+    verify_production_apptainer_capture,
+)
 from .production_seven_channel_release import (
     ProductionSevenChannelPreconditionSet,
     ProductionSevenChannelReleaseError,
@@ -170,7 +179,14 @@ from .production_seven_channel_release import (
 from .production_seven_channel_lifecycle_linux import (
     ProductionSevenChannelLifecycleLinuxError,
     ProductionSevenChannelLiveInputs,
+    ProductionSevenChannelReleasedWorkload,
     release_production_seven_channel_workload,
+)
+from .production_event_stream_terminal_linux import (
+    ProductionEventStreamTerminalConfiguration,
+    ProductionEventStreamTerminalLinuxError,
+    ProductionEventStreamTerminalResult,
+    finalize_production_event_streams,
 )
 from .credential_context_channel import (
     CREDENTIAL_CONTEXT_EVIDENCE_ARTIFACT_IDS_V01,
@@ -1300,6 +1316,12 @@ from .schemas.production_workload_barrier import (
     ProductionWorkloadRelease,
     derive_command_argv_sha256,
 )
+from .schemas.production_workload_execution import (
+    PRODUCTION_WORKLOAD_EXECUTION_SCHEMA_V01,
+    ProductionWorkloadExecutionObservation,
+    ProductionWorkloadExecutionValidationError,
+    ProductionWorkloadTermination,
+)
 from .schemas.filesystem_operation_records import (
     FILESYSTEM_OPERATION_SCHEMA_V02,
     CanonicalFilesystemOperation,
@@ -1717,6 +1739,10 @@ __all__ = [
     "ProductionWorkloadReady",
     "ProductionWorkloadRelease",
     "derive_command_argv_sha256",
+    "PRODUCTION_WORKLOAD_EXECUTION_SCHEMA_V01",
+    "ProductionWorkloadExecutionObservation",
+    "ProductionWorkloadExecutionValidationError",
+    "ProductionWorkloadTermination",
     "validate_production_workload_release",
     "ProductionChannelPreconditionVerifier",
     "ProductionPreconditionVerificationContext",
@@ -1760,13 +1786,25 @@ __all__ = [
     "launch_production_apptainer_gate",
     "observe_process_start_ticks",
     "terminate_production_apptainer_launch",
+    "PRODUCTION_APPTAINER_CAPTURE_MANIFEST_SCHEMA_V01",
+    "PRODUCTION_APPTAINER_CAPTURE_PROVENANCE_SCHEMA_V01",
+    "PRODUCTION_APPTAINER_EVIDENCE_ARTIFACT_IDS_V01",
+    "ProductionApptainerCaptureRun",
+    "ProductionApptainerCaptureRunError",
+    "materialize_production_apptainer_capture",
+    "verify_production_apptainer_capture",
     "ProductionSevenChannelPreconditionSet",
     "ProductionSevenChannelReleaseError",
     "build_production_channel_precondition_verifiers",
     "coordinate_production_seven_channel_release",
     "ProductionSevenChannelLifecycleLinuxError",
     "ProductionSevenChannelLiveInputs",
+    "ProductionSevenChannelReleasedWorkload",
     "release_production_seven_channel_workload",
+    "ProductionEventStreamTerminalConfiguration",
+    "ProductionEventStreamTerminalLinuxError",
+    "ProductionEventStreamTerminalResult",
+    "finalize_production_event_streams",
     "DeviceCommandResult",
     "VisibleAcceleratorDevice",
     "VisibleAcceleratorInterface",

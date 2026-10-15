@@ -409,6 +409,12 @@ from .production_workload_barrier import (
     ProductionWorkloadRelease,
     derive_command_argv_sha256,
 )
+from .production_workload_execution import (
+    PRODUCTION_WORKLOAD_EXECUTION_SCHEMA_V01,
+    ProductionWorkloadExecutionObservation,
+    ProductionWorkloadExecutionValidationError,
+    ProductionWorkloadTermination,
+)
 from .pilot_harness import (
     PILOT_HARNESS_TRANSITION_SCHEMA_V01,
     PILOT_HARNESS_TRANSITION_SCHEMA_V02,
@@ -558,6 +564,10 @@ __all__ = [
     "ProductionWorkloadReady",
     "ProductionWorkloadRelease",
     "derive_command_argv_sha256",
+    "PRODUCTION_WORKLOAD_EXECUTION_SCHEMA_V01",
+    "ProductionWorkloadExecutionObservation",
+    "ProductionWorkloadExecutionValidationError",
+    "ProductionWorkloadTermination",
     "PILOT_HARNESS_TRANSITION_SCHEMA_V01",
     "PILOT_HARNESS_TRANSITION_SCHEMA_V02",
     "PilotHarnessPhase",

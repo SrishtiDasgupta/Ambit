@@ -898,6 +898,21 @@ allocation/visibility, and retain every package memberâ€”including empty stderrâ
 the coordinator's mutation recheck. Slurm and Apptainer live adapters remain before
 the joint platform execution.
 
+All seven live adapters, their typed release composition, and the first terminal
+ownership boundary are now implemented portably. Release success transfers the
+exact launcher-owned child and process/filesystem/network sessions rather than
+rediscovered identifiers. The terminal owner binds one canonical workload execution
+observation to the exact release digest, distinguishes exit, timeout, and wait
+failure without declaring task correctness, drains all three event streams, and
+continues independent capture materialization after another terminal failure. This
+terminal owner now also emits a production-native Apptainer package that replays the
+exact release, workload observation, invocation receipt and every receipt artifact;
+the historical pilot-derived package is not accepted as a substitute. This source
+must receive a new source-bound qualification and compatibility epoch after White
+Lion execution. The seven-channel lifecycle remains open for final Slurm accounting,
+credential/device terminal inclusion, the all-channel package seal, recovery, and
+White Lion qualification. No new pilot feature work is authorized.
+
 Device applicability qualification is intentionally split by platform. White Lion
 has no scheduler-managed compute accelerators and may qualify only the CPU
 `not-applicable` cell. Its Virtio/QEMU DRM display device is infrastructure graphics,
