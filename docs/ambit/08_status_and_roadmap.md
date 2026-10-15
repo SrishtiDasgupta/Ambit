@@ -2388,6 +2388,16 @@ user UID/GID. The holder is released even after coordinator failure so an alloca
 cannot be leaked. These launcher mechanics remain locally tested until their first
 White Lion execution.
 
+### 2026-10-15: White Lion rejected nonportable `srun --uid`
+
+The first digest-pinned seven-channel launcher attempt stopped before the
+coordinator ran because White Lion Slurm 25.05.3 does not recognize
+`srun --uid=0`. The ordinary-user allocation holder was released by the trusted
+playbook, so that run remains terminal and is not reusable. The launcher now relies
+on the root Ansible task's inherited step identity and omits `--uid`; privilege is
+still dropped only for the Apptainer/gate child inside the coordinator. A portable
+regression test rejects reintroduction of any `--uid` argument.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

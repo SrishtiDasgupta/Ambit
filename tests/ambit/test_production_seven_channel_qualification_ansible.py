@@ -22,7 +22,7 @@ def test_playbook_runs_one_pinned_root_coordinator_inside_the_allocation() -> No
     assert play["become"] is True
     assert "'--jobid=' + (ambit_p7_job_id | string)" in argv
     assert "--overlap" in argv
-    assert "--uid=0" in argv
+    assert not any("--uid" in item for item in argv)
     assert "--export=NIL" in argv
     assert "ambit_p7_coordinator" in argv
     assert "+ ambit_p7_cli_argv" in argv

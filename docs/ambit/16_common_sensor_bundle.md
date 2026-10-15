@@ -370,6 +370,10 @@ Implemented:
 - a trusted production launcher that digest-gates its runtime, admission controls,
   channel adapters, normalizers, graph builder, and contract evaluator before
   creation, then replays the package in a separate non-mutating process; and
+- a portable root-step boundary: the trusted Ansible task enters the ordinary-user
+  allocation without `srun --uid`, which White Lion Slurm 25.05.3 does not support;
+  only the measured Apptainer/gate child is explicitly dropped to the declared
+  execution UID/GID; and
 - the canonical `ambit.production-runtime-subject/v0.1` identity and write-once JSON
   codec used to join one live Slurm job/step and Linux process lifetime without weak
   name, UID, path, or timestamp correlation; and

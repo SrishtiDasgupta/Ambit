@@ -84,5 +84,19 @@ def test_launcher_replays_before_ownership_enforcement() -> None:
     assert any("manifest_sha256" in item for item in require)
     assert any("reconciliation_disposition" in item for item in require)
     assert names.index("Independently replay terminal Slurm package") < names.index(
-        "Enforce private terminal package ownership"
+        "Transfer verified terminal package ownership"
     )
+    transfer = next(
+        item
+        for item in values
+        if item["name"] == "Transfer verified terminal package ownership"
+    )["ansible.builtin.file"]
+    assert transfer["recurse"] is True
+    assert "mode" not in transfer
+    root_mode = next(
+        item
+        for item in values
+        if item["name"] == "Enforce private terminal package root mode"
+    )["ansible.builtin.file"]
+    assert root_mode["mode"] == "0700"
+    assert "recurse" not in root_mode

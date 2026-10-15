@@ -218,14 +218,21 @@
           - ambit_slurm_terminal_verified.reconciliation_disposition == ambit_slurm_terminal_expected_disposition
           - ambit_slurm_terminal_created.manifest_sha256 == ambit_slurm_terminal_verified.manifest_sha256
 
-    - name: Enforce private terminal package ownership
+    - name: Transfer verified terminal package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_slurm_terminal_destination }}"
+        state: directory
+        owner: "{{ ambit_slurm_terminal_owner }}"
+        group: "{{ ambit_slurm_terminal_gid }}"
+        recurse: true
+
+    - name: Enforce private terminal package root mode
       ansible.builtin.file:
         path: "{{ ambit_slurm_terminal_destination }}"
         state: directory
         owner: "{{ ambit_slurm_terminal_owner }}"
         group: "{{ ambit_slurm_terminal_gid }}"
         mode: "0700"
-        recurse: true
 
     - name: Report verified production Slurm terminal package
       ansible.builtin.debug:

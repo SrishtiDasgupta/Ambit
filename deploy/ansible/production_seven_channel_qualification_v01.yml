@@ -234,7 +234,6 @@
               '--ntasks=1',
               '--exact',
               '--nodelist=white-lion-node3',
-              '--uid=0',
               '--export=NIL',
               ambit_p7_coordinator
             ]
