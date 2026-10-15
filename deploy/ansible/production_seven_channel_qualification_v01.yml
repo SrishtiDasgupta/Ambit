@@ -1,0 +1,270 @@
+---
+- name: Execute one admitted seven-channel production lifecycle
+  hosts: "{{ ambit_p7_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_p7_python: /usr/bin/python3.10
+    ambit_p7_srun: /usr/bin/srun
+    ambit_p7_scontrol: /usr/bin/scontrol
+    ambit_p7_apptainer: /usr/bin/apptainer
+    ambit_p7_cgroup_root: /sys/fs/cgroup
+    ambit_p7_compatibility_manifest: "{{ ambit_p7_compatibility_root }}/compatibility-manifest.json"
+    ambit_p7_cgroup_probe: "{{ ambit_p7_network_build_root }}/ambit-network-cgroup-id-v01"
+    ambit_p7_process_collector: "{{ ambit_p7_process_build_root }}/ambit-process-collector-v01"
+    ambit_p7_process_bpf: "{{ ambit_p7_process_build_root }}/process_lifecycle_v01.bpf.o"
+    ambit_p7_filesystem_collector: "{{ ambit_p7_filesystem_build_root }}/ambit-filesystem-collector-v01"
+    ambit_p7_filesystem_bpf: "{{ ambit_p7_filesystem_build_root }}/filesystem_open_v01.bpf.o"
+    ambit_p7_network_lifecycle_collector: "{{ ambit_p7_network_build_root }}/ambit-network-lifecycle-transfer-collector-v01"
+    ambit_p7_network_lifecycle_bpf: "{{ ambit_p7_network_build_root }}/network_socket_transfer_v03.bpf.o"
+    ambit_p7_network_connect_collector: "{{ ambit_p7_network_build_root }}/ambit-network-connect-shutdown-collector-v01"
+    ambit_p7_network_connect_bpf: "{{ ambit_p7_network_build_root }}/network_socket_shutdown_v03.bpf.o"
+    ambit_p7_network_dns_collector: "{{ ambit_p7_network_build_root }}/ambit-network-dns-collector-v01"
+    ambit_p7_network_dns_bpf: "{{ ambit_p7_network_build_root }}/network_dns_calibration_v01.bpf.o"
+    ambit_p7_channels:
+      - channel: process-lifecycle
+        configuration: "{{ ambit_p7_process_binding }}/process-channel-configuration.json"
+        implementation: "{{ ambit_p7_process_binding }}/process-channel-implementation.json"
+      - channel: filesystem
+        configuration: "{{ ambit_p7_filesystem_binding }}/filesystem-channel-configuration.json"
+        implementation: "{{ ambit_p7_filesystem_binding }}/filesystem-channel-implementation.json"
+      - channel: network-service
+        configuration: "{{ ambit_p7_network_binding }}/network-channel-configuration.json"
+        implementation: "{{ ambit_p7_network_binding }}/network-channel-implementation.json"
+      - channel: credential-context
+        configuration: "{{ ambit_p7_credential_binding }}/credential-channel-configuration.json"
+        implementation: "{{ ambit_p7_credential_binding }}/credential-channel-implementation.json"
+      - channel: slurm
+        configuration: "{{ ambit_p7_slurm_binding }}/slurm-channel-configuration.json"
+        implementation: "{{ ambit_p7_slurm_binding }}/slurm-channel-implementation.json"
+      - channel: apptainer
+        configuration: "{{ ambit_p7_apptainer_binding }}/apptainer-channel-configuration.json"
+        implementation: "{{ ambit_p7_apptainer_binding }}/apptainer-channel-implementation.json"
+      - channel: device-accelerator
+        configuration: "{{ ambit_p7_device_binding }}/device-channel-configuration.json"
+        implementation: "{{ ambit_p7_device_binding }}/device-channel-implementation.json"
+    ambit_p7_cli_argv: []
+
+  tasks:
+    - name: Require one explicit seven-channel allocation request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_p7_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_p7_job_id | string is match('^[1-9][0-9]*$')
+          - ambit_p7_nonce is match('^[0-9a-f]{64}$')
+          - ambit_p7_trusted_root is match('^/var/lib/ambit/[A-Za-z0-9_./:-]+$')
+          - ambit_p7_barrier_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_p7_allocation_release is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_p7_execution_uid | int > 0
+          - ambit_p7_execution_gid | int > 0
+          - ambit_p7_coordinator_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_p7_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_p7_srun_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_p7_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_p7_apptainer_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_p7_sif_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_p7_gate_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_p7_cgroup_probe_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_p7_workload_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_p7_compatibility_manifest_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Seven-channel production qualification inputs are incomplete
+
+    - name: Inspect one unused trusted root barrier and holder release
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_p7_trusted_root }}"
+        - "{{ ambit_p7_barrier_root }}"
+        - "{{ ambit_p7_allocation_release }}"
+      register: ambit_p7_destinations
+
+    - name: Require unused production lifecycle destinations
+      ansible.builtin.assert:
+        that:
+          - not item.stat.exists
+      loop: "{{ ambit_p7_destinations.results }}"
+
+    - name: Inspect exact executable and compatibility identities
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { path: "{{ ambit_p7_coordinator }}", digest: "{{ ambit_p7_coordinator_sha256 }}" }
+        - { path: "{{ ambit_p7_python }}", digest: "{{ ambit_p7_python_sha256 }}" }
+        - { path: "{{ ambit_p7_srun }}", digest: "{{ ambit_p7_srun_sha256 }}" }
+        - { path: "{{ ambit_p7_scontrol }}", digest: "{{ ambit_p7_scontrol_sha256 }}" }
+        - { path: "{{ ambit_p7_apptainer }}", digest: "{{ ambit_p7_apptainer_sha256 }}" }
+        - { path: "{{ ambit_p7_sif }}", digest: "{{ ambit_p7_sif_sha256 }}" }
+        - { path: "{{ ambit_p7_gate }}", digest: "{{ ambit_p7_gate_sha256 }}" }
+        - { path: "{{ ambit_p7_cgroup_probe }}", digest: "{{ ambit_p7_cgroup_probe_sha256 }}" }
+        - { path: "{{ ambit_p7_workload }}", digest: "{{ ambit_p7_workload_sha256 }}" }
+        - { path: "{{ ambit_p7_compatibility_manifest }}", digest: "{{ ambit_p7_compatibility_manifest_sha256 }}" }
+      register: ambit_p7_exact_inputs
+
+    - name: Require exact regular production lifecycle identities
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Production lifecycle identity disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_p7_exact_inputs.results }}"
+
+    - name: Inspect channel controls and native runtime artifacts
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop: >-
+        {{ (ambit_p7_channels | map(attribute='configuration') | list)
+           + (ambit_p7_channels | map(attribute='implementation') | list)
+           + [
+             ambit_p7_credential_classification,
+             ambit_p7_process_collector, ambit_p7_process_bpf,
+             ambit_p7_filesystem_collector, ambit_p7_filesystem_bpf,
+             ambit_p7_network_lifecycle_collector, ambit_p7_network_lifecycle_bpf,
+             ambit_p7_network_connect_collector, ambit_p7_network_connect_bpf,
+             ambit_p7_network_dns_collector, ambit_p7_network_dns_bpf
+           ] }}
+      register: ambit_p7_runtime_inputs
+
+    - name: Require real regular channel controls and runtime artifacts
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+        fail_msg: "Production lifecycle input is unsafe: {{ item.item }}"
+      loop: "{{ ambit_p7_runtime_inputs.results }}"
+
+    - name: Construct the immutable seven-channel coordinator arguments
+      ansible.builtin.set_fact:
+        ambit_p7_cli_argv:
+          - "{{ ambit_p7_run_id }}"
+          - "{{ ambit_p7_trusted_root }}"
+          - "{{ ambit_p7_barrier_root }}"
+          - --nonce
+          - "{{ ambit_p7_nonce }}"
+          - --cluster-name
+          - white-lion
+          - --compatibility-manifest
+          - "{{ ambit_p7_compatibility_manifest }}"
+          - --compatibility-manifest-sha256
+          - "{{ ambit_p7_compatibility_manifest_sha256 }}"
+          - --apptainer
+          - "{{ ambit_p7_apptainer }}"
+          - --apptainer-sha256
+          - "{{ ambit_p7_apptainer_sha256 }}"
+          - --sif
+          - "{{ ambit_p7_sif }}"
+          - --sif-sha256
+          - "{{ ambit_p7_sif_sha256 }}"
+          - --gate
+          - "{{ ambit_p7_gate }}"
+          - --gate-sha256
+          - "{{ ambit_p7_gate_sha256 }}"
+          - --scontrol
+          - "{{ ambit_p7_scontrol }}"
+          - --scontrol-sha256
+          - "{{ ambit_p7_scontrol_sha256 }}"
+          - --collector-host
+          - white-lion-node3
+          - --execution-uid
+          - "{{ ambit_p7_execution_uid | string }}"
+          - --execution-gid
+          - "{{ ambit_p7_execution_gid | string }}"
+          - --cgroup-root
+          - "{{ ambit_p7_cgroup_root }}"
+          - --cgroup-probe
+          - "{{ ambit_p7_cgroup_probe }}"
+          - --runtime-identity
+          - "{{ ambit_p7_python }}"
+          - --process-collector
+          - "{{ ambit_p7_process_collector }}"
+          - --process-bpf
+          - "{{ ambit_p7_process_bpf }}"
+          - --filesystem-collector
+          - "{{ ambit_p7_filesystem_collector }}"
+          - --filesystem-bpf
+          - "{{ ambit_p7_filesystem_bpf }}"
+          - --network-lifecycle-collector
+          - "{{ ambit_p7_network_lifecycle_collector }}"
+          - --network-lifecycle-bpf
+          - "{{ ambit_p7_network_lifecycle_bpf }}"
+          - --network-connect-collector
+          - "{{ ambit_p7_network_connect_collector }}"
+          - --network-connect-bpf
+          - "{{ ambit_p7_network_connect_bpf }}"
+          - --network-dns-collector
+          - "{{ ambit_p7_network_dns_collector }}"
+          - --network-dns-bpf
+          - "{{ ambit_p7_network_dns_bpf }}"
+          - --workload
+          - "{{ ambit_p7_workload }}"
+          - --workload-sha256
+          - "{{ ambit_p7_workload_sha256 }}"
+          - --credential-classification
+          - "{{ ambit_p7_credential_classification }}"
+
+    - name: Append frozen channel controls and verifier pins
+      ansible.builtin.set_fact:
+        ambit_p7_cli_argv: >-
+          {{ ambit_p7_cli_argv
+             + ['--channel-control', item.channel, item.configuration, item.implementation,
+                '--verifier', item.channel, ambit_p7_coordinator,
+                ambit_p7_coordinator_sha256] }}
+      loop: "{{ ambit_p7_channels }}"
+      loop_control:
+        label: "{{ item.channel }}"
+
+    - name: Execute the trusted coordinator in one overlapping Slurm step
+      ansible.builtin.command:
+        argv: >-
+          {{
+            [
+              ambit_p7_srun,
+              '--jobid=' + (ambit_p7_job_id | string),
+              '--overlap',
+              '--nodes=1',
+              '--ntasks=1',
+              '--exact',
+              '--nodelist=white-lion-node3',
+              '--uid=0',
+              '--export=NIL',
+              ambit_p7_coordinator
+            ]
+            + ambit_p7_cli_argv
+          }}
+      register: ambit_p7_execution
+      changed_when: true
+      failed_when: false
+
+    - name: Release the ordinary-user allocation holder
+      ansible.builtin.copy:
+        dest: "{{ ambit_p7_allocation_release }}"
+        content: "{{ ambit_p7_run_id }}\n"
+        owner: "{{ ambit_p7_execution_uid }}"
+        group: "{{ ambit_p7_execution_gid }}"
+        mode: "0600"
+        force: false
+
+    - name: Require successful joint qualification after releasing the holder
+      ansible.builtin.assert:
+        that:
+          - ambit_p7_execution.rc == 0
+          - ambit_p7_execution.stdout | length > 0
+        fail_msg: >-
+          Seven-channel coordinator failed rc={{ ambit_p7_execution.rc }}
+          stderr={{ ambit_p7_execution.stderr }}
+
+    - name: Report the retained seven-channel qualification
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_p7_execution.stdout_lines }}"
+          - "trusted={{ ambit_p7_trusted_root }}"
+          - "barrier={{ ambit_p7_barrier_root }}"

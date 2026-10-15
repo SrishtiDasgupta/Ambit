@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import secrets
 import stat
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -36,6 +37,7 @@ from .storage.json_production_runtime_subject import (
 )
 from .storage.json_production_workload_barrier import (
     decode_production_workload_ready,
+    encode_production_workload_release,
     read_production_workload_release,
     write_production_workload_release,
 )
@@ -144,6 +146,168 @@ def _require_coordination_root(path: Path) -> Path:
     return root
 
 
+def _directory_identity(metadata: os.stat_result) -> tuple[int, ...]:
+    return (
+        metadata.st_dev,
+        metadata.st_ino,
+        metadata.st_uid,
+        metadata.st_gid,
+        metadata.st_mode,
+        metadata.st_mtime_ns,
+        metadata.st_ctime_ns,
+    )
+
+
+def _require_barrier_root(
+    path: Path,
+    coordination_root: Path,
+) -> tuple[Path, os.stat_result]:
+    root = Path(path)
+    try:
+        metadata = root.lstat()
+    except OSError as exc:
+        raise ProductionWorkloadReleaseCoordinatorError(
+            "barrier root is invalid"
+        ) from exc
+    if (
+        not root.is_absolute()
+        or root == Path("/")
+        or stat.S_ISLNK(metadata.st_mode)
+        or not stat.S_ISDIR(metadata.st_mode)
+        or stat.S_IMODE(metadata.st_mode) != 0o700
+        or metadata.st_uid < 1
+        or metadata.st_gid < 1
+        or root.parts[: len(coordination_root.parts)]
+        == coordination_root.parts
+        or coordination_root.parts[: len(root.parts)] == root.parts
+    ):
+        raise ProductionWorkloadReleaseCoordinatorError(
+            "barrier root is invalid"
+        )
+    release_path = root / "workload-release.json"
+    if release_path.exists() or release_path.is_symlink():
+        raise ProductionWorkloadReleaseCoordinatorError(
+            "exchange release already exists"
+        )
+    return root, metadata
+
+
+def _publish_exchange_release(
+    root: Path,
+    expected_root: os.stat_result,
+    release: ProductionWorkloadRelease,
+) -> None:
+    payload = encode_production_workload_release(release)
+    directory_descriptor = -1
+    temporary_descriptor = -1
+    temporary_name = (
+        f".workload-release.json.partial.{os.getpid()}."
+        f"{secrets.token_hex(16)}"
+    )
+    published = False
+    try:
+        directory_descriptor = os.open(
+            root,
+            os.O_RDONLY
+            | getattr(os, "O_DIRECTORY", 0)
+            | getattr(os, "O_NOFOLLOW", 0)
+            | getattr(os, "O_CLOEXEC", 0),
+        )
+        observed_root = os.fstat(directory_descriptor)
+        if _directory_identity(observed_root) != _directory_identity(
+            expected_root
+        ):
+            raise OSError("barrier root changed")
+        try:
+            os.stat(
+                "workload-release.json",
+                dir_fd=directory_descriptor,
+                follow_symlinks=False,
+            )
+        except FileNotFoundError:
+            pass
+        else:
+            raise FileExistsError("workload-release.json")
+        temporary_descriptor = os.open(
+            temporary_name,
+            os.O_WRONLY
+            | os.O_CREAT
+            | os.O_EXCL
+            | getattr(os, "O_NOFOLLOW", 0)
+            | getattr(os, "O_CLOEXEC", 0),
+            0o600,
+            dir_fd=directory_descriptor,
+        )
+        os.fchmod(temporary_descriptor, 0o600)
+        offset = 0
+        while offset < len(payload):
+            written = os.write(temporary_descriptor, payload[offset:])
+            if written < 1:
+                raise OSError("short write")
+            offset += written
+        temporary_metadata = os.fstat(temporary_descriptor)
+        if (
+            temporary_metadata.st_uid != expected_root.st_uid
+            or temporary_metadata.st_gid != expected_root.st_gid
+        ):
+            os.fchown(
+                temporary_descriptor,
+                expected_root.st_uid,
+                expected_root.st_gid,
+            )
+        os.fsync(temporary_descriptor)
+        os.close(temporary_descriptor)
+        temporary_descriptor = -1
+        os.link(
+            temporary_name,
+            "workload-release.json",
+            src_dir_fd=directory_descriptor,
+            dst_dir_fd=directory_descriptor,
+            follow_symlinks=False,
+        )
+        published = True
+        os.unlink(temporary_name, dir_fd=directory_descriptor)
+        os.fsync(directory_descriptor)
+        release_descriptor = os.open(
+            "workload-release.json",
+            os.O_RDONLY
+            | getattr(os, "O_NOFOLLOW", 0)
+            | getattr(os, "O_CLOEXEC", 0),
+            dir_fd=directory_descriptor,
+        )
+        try:
+            observed_payload = b"".join(
+                iter(lambda: os.read(release_descriptor, 65536), b"")
+            )
+            release_metadata = os.fstat(release_descriptor)
+        finally:
+            os.close(release_descriptor)
+        if (
+            not stat.S_ISREG(release_metadata.st_mode)
+            or stat.S_IMODE(release_metadata.st_mode) != 0o600
+            or release_metadata.st_uid != expected_root.st_uid
+            or release_metadata.st_gid != expected_root.st_gid
+            or observed_payload != payload
+        ):
+            raise OSError("published release disagrees")
+    except OSError as exc:
+        raise ProductionWorkloadReleaseCoordinatorError(
+            "cannot publish exact exchange release"
+        ) from exc
+    finally:
+        if temporary_descriptor >= 0:
+            os.close(temporary_descriptor)
+        if directory_descriptor >= 0:
+            if not published:
+                try:
+                    os.unlink(temporary_name, dir_fd=directory_descriptor)
+                except FileNotFoundError:
+                    pass
+                except OSError:
+                    pass
+            os.close(directory_descriptor)
+
+
 def _artifact_bytes(root: Path, relative_path: str) -> bytes:
     current = root
     parts = Path(relative_path).parts
@@ -242,6 +406,7 @@ def _receipt_agrees(
 def coordinate_production_workload_release(
     *,
     coordination_root: Path,
+    barrier_root: Path,
     compatibility_manifest_path: Path,
     expected_compatibility_manifest_sha256: str,
     command_argv: tuple[str, ...],
@@ -254,6 +419,10 @@ def coordinate_production_workload_release(
     """Verify all live channel preconditions and publish one release."""
 
     root = _require_coordination_root(coordination_root)
+    exchange_root, exchange_metadata = _require_barrier_root(
+        barrier_root,
+        root,
+    )
     pins = _validate_verifiers(
         verifiers,
         expected_verifier_implementation_sha256,
@@ -401,4 +570,5 @@ def coordinate_production_workload_release(
     write_production_workload_release(release_path, release)
     published = read_production_workload_release(release_path)
     validate_production_workload_release(ready, published)
+    _publish_exchange_release(exchange_root, exchange_metadata, published)
     return published

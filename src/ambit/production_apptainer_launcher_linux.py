@@ -81,6 +81,7 @@ class ProductionApptainerLaunchRequest:
     """Frozen inputs for spawning the measured command behind its gate."""
 
     coordination_root: Path
+    barrier_root: Path
     run_id: str
     nonce: str
     cluster_name: str
@@ -90,6 +91,8 @@ class ProductionApptainerLaunchRequest:
     sif_sha256: str
     gate_path: Path
     gate_sha256: str
+    execution_uid: int
+    execution_gid: int
     command_argv: tuple[str, ...]
     runtime_options: tuple[str, ...]
     live_relative_path: str
@@ -98,6 +101,16 @@ class ProductionApptainerLaunchRequest:
 
     def __post_init__(self) -> None:
         _absolute(self.coordination_root, "coordination root")
+        _absolute(self.barrier_root, "barrier root")
+        if (
+            self.barrier_root.parts[: len(self.coordination_root.parts)]
+            == self.coordination_root.parts
+            or self.coordination_root.parts[: len(self.barrier_root.parts)]
+            == self.barrier_root.parts
+        ):
+            raise ProductionApptainerLauncherLinuxError(
+                "barrier root must not overlap trusted evidence"
+            )
         _absolute(self.apptainer_path, "Apptainer path")
         _absolute(self.sif_path, "SIF path")
         _absolute(self.gate_path, "production gate path")
@@ -107,6 +120,17 @@ class ProductionApptainerLaunchRequest:
         _digest(self.apptainer_sha256, "Apptainer digest")
         _digest(self.sif_sha256, "SIF digest")
         _digest(self.gate_sha256, "production gate digest")
+        if (
+            isinstance(self.execution_uid, bool)
+            or not isinstance(self.execution_uid, int)
+            or self.execution_uid < 1
+            or isinstance(self.execution_gid, bool)
+            or not isinstance(self.execution_gid, int)
+            or self.execution_gid < 1
+        ):
+            raise ProductionApptainerLauncherLinuxError(
+                "execution identity is invalid"
+            )
         if (
             not isinstance(self.cluster_name, str)
             or not self.cluster_name
@@ -158,6 +182,7 @@ class ProductionApptainerLaunch:
 
     process: ProductionLaunchedProcess
     activation: ProductionApptainerPreconditionActivation
+    barrier_root: Path
     launch_record_path: Path
     stdout_path: Path
     stderr_path: Path
@@ -190,6 +215,30 @@ def _private_root(path: Path) -> None:
     ):
         raise ProductionApptainerLauncherLinuxError(
             "coordination root must be a private real directory"
+        )
+
+
+def _private_barrier(
+    path: Path,
+    *,
+    execution_uid: int,
+    execution_gid: int,
+) -> None:
+    try:
+        metadata = path.lstat()
+    except OSError as exc:
+        raise ProductionApptainerLauncherLinuxError(
+            "barrier root is unavailable"
+        ) from exc
+    if (
+        stat.S_ISLNK(metadata.st_mode)
+        or not stat.S_ISDIR(metadata.st_mode)
+        or stat.S_IMODE(metadata.st_mode) != 0o700
+        or metadata.st_uid != execution_uid
+        or metadata.st_gid != execution_gid
+    ):
+        raise ProductionApptainerLauncherLinuxError(
+            "barrier root must belong exclusively to the execution identity"
         )
 
 
@@ -368,7 +417,7 @@ def _launch_argv(request: ProductionApptainerLaunchRequest) -> tuple[str, ...]:
         str(request.sif_path),
         str(request.gate_path),
         "--coordination-root",
-        str(request.coordination_root),
+        str(request.barrier_root),
         "--run-id",
         request.run_id,
         "--nonce",
@@ -386,6 +435,15 @@ def _launch_argv(request: ProductionApptainerLaunchRequest) -> tuple[str, ...]:
 
 PopenFactory = Callable[..., ProductionLaunchedProcess]
 ProcessStartObserver = Callable[[int], int]
+
+
+def _minimal_environment(source: Mapping[str, str]) -> dict[str, str]:
+    result = {"PATH": "/usr/bin:/bin", "LANG": "C"}
+    for name in ("SLURM_JOB_ID", "SLURM_STEP_ID"):
+        value = source.get(name)
+        if isinstance(value, str) and value and "\0" not in value:
+            result[name] = value
+    return result
 
 
 def launch_production_apptainer_gate(
@@ -417,6 +475,11 @@ def launch_production_apptainer_gate(
             "launcher environment is invalid"
         )
     _private_root(request.coordination_root)
+    _private_barrier(
+        request.barrier_root,
+        execution_uid=request.execution_uid,
+        execution_gid=request.execution_gid,
+    )
     apptainer_before = _stable_sha256(
         request.apptainer_path, "Apptainer executable", executable=True
     )
@@ -451,8 +514,14 @@ def launch_production_apptainer_gate(
             stderr=stderr_descriptor,
             shell=False,
             close_fds=True,
-            cwd=str(request.coordination_root),
-            env=None if environment is None else dict(environment),
+            cwd=str(request.barrier_root),
+            env=(
+                _minimal_environment(os.environ)
+                if environment is None
+                else dict(environment)
+            ),
+            user=request.execution_uid,
+            group=request.execution_gid,
         )
     except Exception as exc:
         raise ProductionApptainerLauncherLinuxError(
@@ -540,6 +609,7 @@ def launch_production_apptainer_gate(
         return ProductionApptainerLaunch(
             process=process,
             activation=activation,
+            barrier_root=request.barrier_root,
             launch_record_path=record_path,
             stdout_path=stdout_path,
             stderr_path=stderr_path,

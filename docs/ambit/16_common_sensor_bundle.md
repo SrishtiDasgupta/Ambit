@@ -388,6 +388,13 @@ Implemented:
   receipt to the same live subject and compatibility epoch, independently rehashes
   every named live artifact, and publishes the release only after all seven receipts
   pass and are rechecked; and
+- a split barrier trust boundary. The coordinator retains controls, sensor evidence,
+  receipts, and canonical ready/release copies under a root-owned private evidence
+  root, while the dropped-privilege gate sees only a distinct private exchange root
+  owned by its exact UID/GID. Readiness is stably decoded and copied into trusted
+  evidence; release is sealed there first and atomically linked into the pinned
+  exchange with identical canonical bytes. Existing exchange releases, ownership or
+  mode disagreement, root overlap, and directory replacement fail closed; and
 - concrete pre-release verifiers for the process-lifecycle, filesystem, and network
   event streams. Each verifier reobserves every collector by PID, process-start
   ticks, and opened-executable digest, reobserves the exact cgroup, validates the
@@ -464,6 +471,13 @@ Main implementation:
 - [`production_seven_channel_release.py`](../../src/ambit/production_seven_channel_release.py)
 - [`production_seven_channel_lifecycle_linux.py`](../../src/ambit/production_seven_channel_lifecycle_linux.py)
 - [`production_seven_channel_activation_linux.py`](../../src/ambit/production_seven_channel_activation_linux.py)
+- [`production_seven_channel_controls.py`](../../src/ambit/production_seven_channel_controls.py)
+- [`production_seven_channel_qualification_linux.py`](../../src/ambit/production_seven_channel_qualification_linux.py)
+- [`production_seven_channel_qualification_linux_cli.py`](../../src/ambit/production_seven_channel_qualification_linux_cli.py)
+- [`production_seven_channel_zipapp.py`](../../src/ambit/production_seven_channel_zipapp.py)
+- [`prepare_production_seven_channel_v01.sh`](../../scripts/prepare_production_seven_channel_v01.sh)
+- [`production_seven_channel_qualification_v01.yml`](../../deploy/ansible/production_seven_channel_qualification_v01.yml)
+- [`production_seven_channel_holder_v01.sh`](../../deploy/ansible/production_seven_channel_holder_v01.sh)
 - [`production_network_qualification_service.py`](../../src/ambit/production_network_qualification_service.py)
 - [`production_qualification_workload_v01.c`](../../src/ambit/production_workload/production_qualification_workload_v01.c)
 - [`prepare_production_qualification_workload_v01.sh`](../../scripts/prepare_production_qualification_workload_v01.sh)
@@ -531,8 +545,10 @@ therefore unwinds only that acquired prefix in reverse order; a successful retur
 transfers those exact handles to the release transaction. The portable transaction
 uses a concrete Linux constructor that derives the exact cgroup-v2 directory from
 gate readiness, reobserves the DNS subject, and constructs the frozen qualified
-runtime settings with the native backends. The DNS listener and complete trusted
-CLI/playbook remain outside this checkpoint, so it does not establish White Lion
+runtime settings with the native backends. The DNS listener and local in-allocation
+CLI are now connected, including explicit privilege drop and separate
+trusted/exchange roots. The digest-pinned White Lion launcher playbook and platform
+execution remain outside this checkpoint, so it does not establish White Lion
 qualification.
 
 ## 12. Next implementation order

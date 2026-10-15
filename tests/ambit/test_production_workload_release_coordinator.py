@@ -213,21 +213,25 @@ def prepare(tmp_path: Path):
     root = tmp_path / "coordination"
     root.mkdir(mode=0o700)
     root.chmod(0o700)
+    barrier = tmp_path / "barrier"
+    barrier.mkdir(mode=0o700)
+    barrier.chmod(0o700)
     write_production_workload_ready(root / "workload-ready.json", ready())
     compatibility = tmp_path / "compatibility-manifest.json"
     write_compatibility_manifest(compatibility, manifest())
     digest = hashlib.sha256(encode_compatibility_manifest(manifest())).hexdigest()
-    return root, compatibility, digest
+    return root, barrier, compatibility, digest
 
 
 def test_coordinator_verifies_every_channel_then_publishes_exact_release(
     tmp_path: Path,
 ) -> None:
-    root, compatibility, digest = prepare(tmp_path)
+    root, barrier, compatibility, digest = prepare(tmp_path)
     channel_verifiers = verifiers()
 
     result = coordinate_production_workload_release(
         coordination_root=root,
+        barrier_root=barrier,
         compatibility_manifest_path=compatibility,
         expected_compatibility_manifest_sha256=digest,
         command_argv=COMMAND,
@@ -243,6 +247,12 @@ def test_coordinator_verifies_every_channel_then_publishes_exact_release(
     assert result == read_production_workload_release(
         root / "workload-release.json"
     )
+    assert (barrier / "workload-release.json").read_bytes() == (
+        root / "workload-release.json"
+    ).read_bytes()
+    assert read_production_workload_release(
+        barrier / "workload-release.json"
+    ) == result
     assert tuple(item.channel for item in result.channel_preconditions) == tuple(
         SensorChannel
     )
@@ -254,7 +264,7 @@ def test_coordinator_verifies_every_channel_then_publishes_exact_release(
 def test_coordinator_rejects_missing_or_unpinned_verifier_before_release(
     tmp_path: Path,
 ) -> None:
-    root, compatibility, digest = prepare(tmp_path)
+    root, barrier, compatibility, digest = prepare(tmp_path)
     channel_verifiers = verifiers()
 
     with pytest.raises(
@@ -263,6 +273,7 @@ def test_coordinator_rejects_missing_or_unpinned_verifier_before_release(
     ):
         coordinate_production_workload_release(
             coordination_root=root,
+            barrier_root=barrier,
             compatibility_manifest_path=compatibility,
             expected_compatibility_manifest_sha256=digest,
             command_argv=COMMAND,
@@ -282,7 +293,7 @@ def test_coordinator_rejects_a_receipt_outside_the_exact_runtime_and_epoch(
     tmp_path: Path,
     mutation: str,
 ) -> None:
-    root, compatibility, digest = prepare(tmp_path)
+    root, barrier, compatibility, digest = prepare(tmp_path)
     channel_verifiers = verifiers(
         mutate_channel=SensorChannel.NETWORK_SERVICE,
         mutate=mutation,
@@ -294,6 +305,7 @@ def test_coordinator_rejects_a_receipt_outside_the_exact_runtime_and_epoch(
     ):
         coordinate_production_workload_release(
             coordination_root=root,
+            barrier_root=barrier,
             compatibility_manifest_path=compatibility,
             expected_compatibility_manifest_sha256=digest,
             command_argv=COMMAND,
@@ -309,10 +321,11 @@ def test_coordinator_rejects_a_receipt_outside_the_exact_runtime_and_epoch(
 
 
 def test_coordinator_rejects_manifest_or_command_substitution(tmp_path: Path) -> None:
-    root, compatibility, digest = prepare(tmp_path)
+    root, barrier, compatibility, digest = prepare(tmp_path)
     channel_verifiers = verifiers()
     common = dict(
         coordination_root=root,
+        barrier_root=barrier,
         compatibility_manifest_path=compatibility,
         command_argv=COMMAND,
         verifiers=channel_verifiers,
@@ -343,7 +356,7 @@ def test_coordinator_rejects_manifest_or_command_substitution(tmp_path: Path) ->
 
 
 def test_coordinator_independently_rehashes_live_artifacts(tmp_path: Path) -> None:
-    root, compatibility, digest = prepare(tmp_path)
+    root, barrier, compatibility, digest = prepare(tmp_path)
     channel_verifiers = verifiers(
         mutate_channel=SensorChannel.NETWORK_SERVICE,
         mutate="artifact",
@@ -355,6 +368,7 @@ def test_coordinator_independently_rehashes_live_artifacts(tmp_path: Path) -> No
     ):
         coordinate_production_workload_release(
             coordination_root=root,
+            barrier_root=barrier,
             compatibility_manifest_path=compatibility,
             expected_compatibility_manifest_sha256=digest,
             command_argv=COMMAND,
@@ -370,7 +384,7 @@ def test_coordinator_independently_rehashes_live_artifacts(tmp_path: Path) -> No
 
 
 def test_coordinator_rehashes_intentionally_empty_live_artifact(tmp_path: Path) -> None:
-    root, compatibility, digest = prepare(tmp_path)
+    root, barrier, compatibility, digest = prepare(tmp_path)
     channel_verifiers = verifiers(
         mutate_channel=SensorChannel.SLURM,
         mutate="empty",
@@ -378,6 +392,7 @@ def test_coordinator_rehashes_intentionally_empty_live_artifact(tmp_path: Path) 
 
     result = coordinate_production_workload_release(
         coordination_root=root,
+        barrier_root=barrier,
         compatibility_manifest_path=compatibility,
         expected_compatibility_manifest_sha256=digest,
         command_argv=COMMAND,
@@ -390,4 +405,34 @@ def test_coordinator_rehashes_intentionally_empty_live_artifact(tmp_path: Path) 
     )
 
     assert result.channel_preconditions[4].channel is SensorChannel.SLURM
+
+
+def test_coordinator_rejects_a_preexisting_exchange_release_before_verification(
+    tmp_path: Path,
+) -> None:
+    root, barrier, compatibility, digest = prepare(tmp_path)
+    channel_verifiers = verifiers()
+    (barrier / "workload-release.json").write_bytes(b"substituted\n")
+    (barrier / "workload-release.json").chmod(0o600)
+
+    with pytest.raises(
+        ProductionWorkloadReleaseCoordinatorError,
+        match="exchange release already exists",
+    ):
+        coordinate_production_workload_release(
+            coordination_root=root,
+            barrier_root=barrier,
+            compatibility_manifest_path=compatibility,
+            expected_compatibility_manifest_sha256=digest,
+            command_argv=COMMAND,
+            verifiers=channel_verifiers,
+            expected_verifier_implementation_sha256=tuple(
+                (item.channel, item.implementation_sha256)
+                for item in channel_verifiers
+            ),
+            clock=lambda: NOW,
+        )
+
+    assert tuple(item.calls for item in channel_verifiers) == (0,) * 7
+    assert not (root / "workload-release.json").exists()
 

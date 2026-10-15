@@ -2357,6 +2357,37 @@ attempts peer finalization and publication. Portable positive and failure-path t
 pass. The digest-pinned CLI/playbook, all-channel package seal, recovery cells, and
 White Lion run remain open, so this does not yet establish platform qualification.
 
+### 2026-10-15: production barrier privilege boundary split locally
+
+The joint qualification no longer asks the measured Apptainer child to share its
+root-owned evidence directory. The local CLI now requires distinct trusted and
+exchange roots, creates trusted evidence as root, assigns only the exchange and its
+qualification subdirectory to the declared execution UID/GID, and launches the
+Apptainer gate after an explicit UID/GID drop with the exchange as both its working
+directory and sole barrier bind. Gate readiness is read through a stable no-follow
+descriptor, checked for exact execution ownership, and retained canonically under
+trusted evidence. The coordinator seals release under trusted evidence and then
+publishes byte-identical mode-0600 release bytes into the still-pinned exchange using
+an atomic no-replace link. Root overlap, unsafe ownership or modes, directory
+replacement, and a pre-existing exchange release fail closed. The live Slurm adapter
+also now requires the ready cgroup to name the same adjacent White Lion job and step
+reported by the fresh scheduler observations. Forty-five focused tests pass. The
+complete portable suite reports 2,573 passing and 56 skipped tests in the restricted
+Codex sandbox; its only four failures are the already-passing loopback service tests,
+which that sandbox rejects at socket bind with `EPERM`. A digest-pinned White Lion
+launcher and real joint run remain required before any platform claim.
+
+The coordinator is packaged as one fixed-member executable containing the complete
+active `src/ambit` Python package. Two independent builds must be byte-identical
+before publication. The White Lion launcher pins that executable, Python, `srun`,
+`scontrol`, Apptainer, SIF, production gate, cgroup probe, workload, compatibility
+manifest, every channel control, and every native runtime artifact. An ordinary-user
+holder owns the allocation; the trusted coordinator enters it through one explicit
+overlapping root Slurm step, then drops only the gate/Apptainer child to the declared
+user UID/GID. The holder is released even after coordinator failure so an allocation
+cannot be leaked. These launcher mechanics remain locally tested until their first
+White Lion execution.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

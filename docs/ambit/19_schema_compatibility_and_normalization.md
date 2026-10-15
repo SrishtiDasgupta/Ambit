@@ -567,6 +567,15 @@ seven channels in frozen order. These are preconditions, not terminal channel
 outcomes; final qualification must still verify every raw source and terminal
 outcome after workload completion.
 
+The same schema is deliberately stored twice across a privilege boundary, without a
+schema conversion. The unprivileged gate writes ready and consumes release beneath a
+dedicated execution-identity-owned exchange root. The trusted coordinator stably
+decodes ready into a canonical root-owned copy and seals release in trusted evidence
+before publishing the exact same bytes write-once to the exchange. Only the trusted
+copies are evidence inputs; exchange files are transport artifacts and cannot replace
+their trusted counterparts. The two roots must be private, disjoint, correctly owned,
+and absent before activation.
+
 `ambit.production-workload-execution/v0.1` binds the trusted terminal observation
 to the SHA-256 of that exact canonical release. It distinguishes `exited`,
 `timed-out`, and `observation-failed`; only `exited` carries the observed signed exit
@@ -669,7 +678,9 @@ collection; it is not itself a terminal channel outcome.
 The Slurm receipt adapter collects new `scontrol --json` live-job and live-step
 snapshots only after the production gate publishes readiness. It normalizes both
 through the admitted Slurm semantics, requires the exact cluster, job, explicit
-step, running state, and single-node placement named by the ready subject, and
+step, running state, and single-node placement named by the ready subject, requires
+the ready cgroup path to contain the adjacent White Lion `job_ID/step_COMPONENT`
+scope for those same identifiers, and
 hashes the configured `scontrol` executable before and after observation. Raw
 stdout, intentionally empty stderr, sidecars, normalized records, the active
 observation, and admitted controls are all immutable receipt artifacts. Historical

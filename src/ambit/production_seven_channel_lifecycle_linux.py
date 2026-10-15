@@ -194,6 +194,7 @@ def release_production_seven_channel_workload(
         configured = _configuration(live, event_streams)
         released = coordinator(
             coordination_root=coordination_root,
+            barrier_root=live.apptainer_launch.barrier_root,
             compatibility_manifest_path=compatibility_manifest_path,
             expected_compatibility_manifest_sha256=(
                 expected_compatibility_manifest_sha256

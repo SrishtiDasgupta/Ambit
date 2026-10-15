@@ -151,6 +151,7 @@ def build_production_channel_precondition_verifiers(
 def coordinate_production_seven_channel_release(
     *,
     coordination_root: Path,
+    barrier_root: Path,
     compatibility_manifest_path: Path,
     expected_compatibility_manifest_sha256: str,
     command_argv: tuple[str, ...],
@@ -161,6 +162,7 @@ def coordinate_production_seven_channel_release(
     verifiers = build_production_channel_precondition_verifiers(configuration)
     return coordinate_production_workload_release(
         coordination_root=coordination_root,
+        barrier_root=barrier_root,
         compatibility_manifest_path=compatibility_manifest_path,
         expected_compatibility_manifest_sha256=(
             expected_compatibility_manifest_sha256

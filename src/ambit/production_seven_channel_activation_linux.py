@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import stat
 import time
@@ -41,7 +42,9 @@ from .schemas.production_workload_barrier import (
 )
 from .schemas.sensor_bundle import SensorChannel
 from .storage.json_production_workload_barrier import (
-    read_production_workload_ready,
+    decode_production_workload_ready,
+    encode_production_workload_ready,
+    write_production_workload_ready,
 )
 
 
@@ -136,7 +139,28 @@ def await_production_workload_ready(
         raise ProductionSevenChannelActivationLinuxError(
             "readiness wait inputs are invalid"
         )
-    ready_path = launch.coordination_root / "workload-ready.json"
+    ready_path = launch.barrier_root / "workload-ready.json"
+    trusted_ready_path = launch.coordination_root / "workload-ready.json"
+    try:
+        barrier_metadata = launch.barrier_root.lstat()
+    except OSError as exc:
+        raise ProductionSevenChannelActivationLinuxError(
+            "production barrier root is unavailable"
+        ) from exc
+    if (
+        stat.S_ISLNK(barrier_metadata.st_mode)
+        or not stat.S_ISDIR(barrier_metadata.st_mode)
+        or stat.S_IMODE(barrier_metadata.st_mode) != 0o700
+        or barrier_metadata.st_uid != launch.execution_uid
+        or barrier_metadata.st_gid != launch.execution_gid
+    ):
+        raise ProductionSevenChannelActivationLinuxError(
+            "production barrier root is unsafe"
+        )
+    if trusted_ready_path.exists() or trusted_ready_path.is_symlink():
+        raise ProductionSevenChannelActivationLinuxError(
+            "trusted production gate readiness already exists"
+        )
     deadline = monotonic() + timeout_seconds
     while True:
         if process.poll() is not None:
@@ -165,12 +189,46 @@ def await_production_workload_ready(
             raise ProductionSevenChannelActivationLinuxError(
                 "production gate readiness is unsafe"
             )
+        descriptor = -1
         try:
-            observed = read_production_workload_ready(ready_path)
+            descriptor = os.open(
+                ready_path,
+                os.O_RDONLY
+                | getattr(os, "O_NOFOLLOW", 0)
+                | getattr(os, "O_CLOEXEC", 0),
+            )
+            before = os.fstat(descriptor)
+            if (
+                not stat.S_ISREG(before.st_mode)
+                or stat.S_IMODE(before.st_mode) != 0o600
+                or before.st_uid != launch.execution_uid
+                or before.st_gid != launch.execution_gid
+                or before.st_size < 1
+                or before.st_size > 16 * 1024 * 1024
+            ):
+                raise OSError("unsafe")
+            payload = b"".join(iter(lambda: os.read(descriptor, 65536), b""))
+            after = os.fstat(descriptor)
+            identity = lambda item: (
+                item.st_dev,
+                item.st_ino,
+                item.st_size,
+                item.st_mtime_ns,
+                item.st_ctime_ns,
+                item.st_mode,
+                item.st_uid,
+                item.st_gid,
+            )
+            if identity(before) != identity(after) or len(payload) != before.st_size:
+                raise OSError("changed")
+            observed = decode_production_workload_ready(payload)
         except (OSError, TypeError, ValueError) as exc:
             raise ProductionSevenChannelActivationLinuxError(
                 "production gate readiness is invalid"
             ) from exc
+        finally:
+            if descriptor >= 0:
+                os.close(descriptor)
         if process.poll() is not None:
             raise ProductionSevenChannelActivationLinuxError(
                 "production gate exited during readiness observation"
@@ -185,6 +243,18 @@ def await_production_workload_ready(
         ):
             raise ProductionSevenChannelActivationLinuxError(
                 "production gate readiness disagrees with launch request"
+            )
+        try:
+            write_production_workload_ready(trusted_ready_path, observed)
+        except (OSError, FileExistsError, TypeError, ValueError) as exc:
+            raise ProductionSevenChannelActivationLinuxError(
+                "trusted production gate readiness cannot be retained"
+            ) from exc
+        if trusted_ready_path.read_bytes() != encode_production_workload_ready(
+            observed
+        ):
+            raise ProductionSevenChannelActivationLinuxError(
+                "trusted production gate readiness disagrees"
             )
         return observed
 

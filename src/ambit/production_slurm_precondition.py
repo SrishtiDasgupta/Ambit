@@ -249,6 +249,29 @@ def _default_runner(
     return SlurmCommandResult(completed.returncode, completed.stdout, completed.stderr)
 
 
+def _require_white_lion_job_step_cgroup(
+    cgroup_path: str,
+    *,
+    job_id: int,
+    step_component: str,
+) -> None:
+    try:
+        parts = PurePosixPath(cgroup_path).parts
+        job_index = parts.index(f"job_{job_id}")
+    except (TypeError, ValueError) as exc:
+        raise ProductionSlurmPreconditionError(
+            "subject cgroup does not bind the live Slurm job and step"
+        ) from exc
+    if (
+        not cgroup_path.startswith("/")
+        or job_index + 1 >= len(parts)
+        or parts[job_index + 1] != f"step_{step_component}"
+    ):
+        raise ProductionSlurmPreconditionError(
+            "subject cgroup does not bind the live Slurm job and step"
+        )
+
+
 def _write_once(path: Path, payload: bytes) -> None:
     descriptor = os.open(
         path,
@@ -348,6 +371,11 @@ class ProductionSlurmPreconditionVerifier:
                 "Slurm collector host disagrees with subject node"
             )
         step_component = subject.step_id[len(f"{subject.job_id}.") :]
+        _require_white_lion_job_step_cgroup(
+            subject.cgroup_path,
+            job_id=subject.job_id,
+            step_component=step_component,
+        )
         live_path = _create_private_directory(
             context.coordination_root, activation.live_relative_path
         )

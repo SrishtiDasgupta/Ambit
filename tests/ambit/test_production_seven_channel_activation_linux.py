@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -48,6 +49,7 @@ from src.ambit.schemas.production_workload_barrier import (
 )
 from src.ambit.schemas.sensor_bundle import SensorChannel
 from src.ambit.storage.json_production_workload_barrier import (
+    read_production_workload_ready,
     write_production_workload_ready,
 )
 
@@ -146,8 +148,12 @@ def ready() -> ProductionWorkloadReady:
 
 
 def launch_request(tmp_path: Path) -> ProductionApptainerLaunchRequest:
+    barrier = tmp_path.parent / f"{tmp_path.name}-barrier"
+    barrier.mkdir(exist_ok=True)
+    barrier.chmod(0o700)
     return ProductionApptainerLaunchRequest(
         coordination_root=tmp_path,
+        barrier_root=barrier,
         run_id=RUN_ID,
         nonce=NONCE,
         cluster_name="white-lion",
@@ -157,6 +163,8 @@ def launch_request(tmp_path: Path) -> ProductionApptainerLaunchRequest:
         sif_sha256=SIF_SHA256,
         gate_path=tmp_path / "gate",
         gate_sha256="5" * 64,
+        execution_uid=os.getuid(),
+        execution_gid=os.getgid(),
         command_argv=COMMAND,
         runtime_options=("--containall",),
         live_relative_path="live/apptainer",
@@ -253,6 +261,7 @@ def launched(
             ),
             runtime_options=configured.runtime_options,
         ),
+        barrier_root=configured.barrier_root,
         launch_record_path=configured.coordination_root / "apptainer-launch.json",
         stdout_path=configured.coordination_root / "apptainer-launch.stdout",
         stderr_path=configured.coordination_root / "apptainer-launch.stderr",
@@ -389,13 +398,42 @@ def test_ready_wait_rejects_exit_timeout_and_identity_substitution(tmp_path: Pat
         sif_sha256=SIF_SHA256,
         command_argv_sha256=derive_command_argv_sha256(COMMAND),
     )
-    write_production_workload_ready(tmp_path / "workload-ready.json", wrong)
+    configured = launch_request(tmp_path)
+    write_production_workload_ready(
+        configured.barrier_root / "workload-ready.json", wrong
+    )
     with pytest.raises(ProductionSevenChannelActivationLinuxError, match="disagrees"):
         await_production_workload_ready(
-            launch=launch_request(tmp_path),
+            launch=configured,
             process=process,
             timeout_seconds=1,
         )
+
+
+def test_ready_wait_retains_an_exact_trusted_copy(tmp_path: Path) -> None:
+    tmp_path.chmod(0o700)
+    configured = launch_request(tmp_path)
+    expected = ready()
+    write_production_workload_ready(
+        configured.barrier_root / "workload-ready.json",
+        expected,
+    )
+
+    observed = await_production_workload_ready(
+        launch=configured,
+        process=FakeProcess(),
+        timeout_seconds=1,
+    )
+
+    assert observed == expected
+    assert read_production_workload_ready(
+        configured.coordination_root / "workload-ready.json"
+    ) == expected
+    assert (
+        configured.coordination_root / "workload-ready.json"
+    ).read_bytes() == (
+        configured.barrier_root / "workload-ready.json"
+    ).read_bytes()
 
 
 def test_native_entrypoint_wires_concrete_runtime_activator(tmp_path: Path) -> None:

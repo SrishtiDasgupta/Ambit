@@ -208,6 +208,12 @@ from .production_seven_channel_qualification_linux import (
     ProductionSevenChannelQualificationResult,
     run_production_seven_channel_qualification,
 )
+from .production_seven_channel_controls import (
+    ProductionSevenChannelControlSources,
+    ProductionSevenChannelControls,
+    ProductionSevenChannelControlsError,
+    materialize_production_seven_channel_controls,
+)
 from .schemas.production_network_qualification_service import (
     PRODUCTION_NETWORK_QUALIFICATION_SERVICE_SCHEMA_V01,
     ProductionNetworkQualificationServiceValidationError,
@@ -1872,6 +1878,10 @@ __all__ = [
     "ProductionSevenChannelQualificationLinuxError",
     "ProductionSevenChannelQualificationResult",
     "run_production_seven_channel_qualification",
+    "ProductionSevenChannelControlSources",
+    "ProductionSevenChannelControls",
+    "ProductionSevenChannelControlsError",
+    "materialize_production_seven_channel_controls",
     "ProductionEventStreamTerminalConfiguration",
     "ProductionEventStreamTerminalLinuxError",
     "ProductionEventStreamTerminalResult",

@@ -183,6 +183,7 @@ def ownership(
     launch = ProductionApptainerLaunch(
         process=process,
         activation=configured.apptainer,
+        barrier_root=tmp_path.parent / f"{tmp_path.name}-barrier",
         launch_record_path=tmp_path / "launch.json",
         stdout_path=tmp_path / "stdout",
         stderr_path=tmp_path / "stderr",

@@ -1277,6 +1277,54 @@ process/task/clock and scheduler-origin records. Platform qualification must exe
 both `execute` and independent `verify` from the published artifact before its digest
 can enter an experiment compatibility epoch.
 
+## Joint seven-channel production qualification
+
+Build the root coordinator and static measured workload twice on White Lion with
+unused labels. Each pair must be byte-identical before use:
+
+```bash
+./scripts/prepare_production_seven_channel_v01.sh wl-YYYYMMDD-001
+./scripts/prepare_production_seven_channel_v01.sh wl-YYYYMMDD-002
+./scripts/prepare_production_qualification_workload_v01.sh wl-YYYYMMDD-001
+./scripts/prepare_production_qualification_workload_v01.sh wl-YYYYMMDD-002
+cmp build/production-seven-channel-wl-YYYYMMDD-001/ambit-production-seven-channel-v01.pyz \
+    build/production-seven-channel-wl-YYYYMMDD-002/ambit-production-seven-channel-v01.pyz
+cmp build/production-qualification-workload-wl-YYYYMMDD-001/ambit-production-qualification-workload-v01 \
+    build/production-qualification-workload-wl-YYYYMMDD-002/ambit-production-qualification-workload-v01
+```
+
+The ordinary user then submits exactly one holder allocation. The release pathname,
+submission directory, run ID, and job ID are unique per attempt; `--export=NIL` is
+required on White Lion:
+
+```bash
+run_id=production-seven-channel-qualification-YYYYMMDD-001
+submission=/nfshome/RESEARCHER/ambit-private-evidence/${run_id}-submission
+release=${submission}/allocation-release
+mkdir -m 0700 "$submission"
+job_id=$(/usr/bin/sbatch --parsable --export=NIL --nodes=1 --ntasks=1 \
+  --nodelist=white-lion-node3 --time=00:15:00 \
+  --output="$submission/slurm-%j.out" --error="$submission/slurm-%j.err" \
+  ./deploy/ansible/production_seven_channel_holder_v01.sh "$release" "$run_id")
+printf 'job_id=%s\n' "$job_id"
+```
+
+Wait until that job is `RUNNING`, then invoke
+`production_seven_channel_qualification_v01.yml` from the trusted Mac launcher with
+an explicit `white-lion-node3` limit. Supply the exact job/run/nonce, a new local
+`/var/lib/ambit/...` trusted root, a distinct new `/nfshome/...` barrier root, the
+holder release pathname, numeric execution UID/GID, compatibility package and
+digest, all seven source-bound binding roots, process/filesystem/network build roots,
+coordinator/workload/gate/SIF paths, and the requested executable digests. The
+playbook hashes every declared input before entering the allocation through one
+overlapping root step. It releases the holder even when the coordinator fails.
+
+The gate and workload never receive the root-owned evidence directory. They use only
+the execution-identity-owned barrier. A failed trusted or barrier root is retained
+and cannot be reused. This playbook establishes no platform claim until its output,
+post-allocation Slurm observer package, independent replay, and preservation all
+pass.
+
 ## No-reuse rule
 
 Every attempt needs a new run ID, nonce, run directory, staging directory, evidence

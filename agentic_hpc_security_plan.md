@@ -928,6 +928,18 @@ subject and peer result, and rehashes the workload before and after execution. T
 is portable transaction wiring only; a digest-pinned CLI/playbook, complete package
 seal, recovery campaign, and White Lion execution remain mandatory.
 
+The production barrier uses two non-overlapping roots. Trusted controls, live sensor
+evidence, canonical precondition receipts, and the retained ready/release records
+remain in a mode-0700 root-owned evidence directory. The gate and measured workload
+receive only a separate mode-0700 exchange directory owned by the allocated execution
+UID/GID. The trusted launcher drops to that exact identity before Apptainer starts;
+the gate publishes readiness in the exchange, the coordinator retains an independently
+decoded canonical copy, and release is first sealed in trusted evidence and then
+published byte-identically and write-once to the pinned exchange directory. The
+measured child is never given the trusted evidence root as its working directory or
+container bind. A shared writable root, a root-executed measured workload, or a
+pre-existing exchange release invalidates the run.
+
 Device applicability qualification is intentionally split by platform. White Lion
 has no scheduler-managed compute accelerators and may qualify only the CPU
 `not-applicable` cell. Its Virtio/QEMU DRM display device is infrastructure graphics,

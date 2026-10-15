@@ -396,7 +396,8 @@ def run_production_seven_channel_qualification(
             "qualification workload digest disagrees"
         )
     truth_path = _unused_destination(
-        root, configuration.workload_truth_relative_path
+        configuration.activation_template.launch.barrier_root,
+        configuration.workload_truth_relative_path,
     )
     service_path = _unused_destination(
         root, configuration.service_result_relative_path
@@ -537,7 +538,7 @@ def run_production_seven_channel_qualification(
                     configuration.workload_path,
                     "qualification workload",
                     128 * 1024 * 1024,
-                required_mode=0o555,
+                    required_mode=0o555,
                 )
             ).hexdigest()
             != configuration.workload_sha256

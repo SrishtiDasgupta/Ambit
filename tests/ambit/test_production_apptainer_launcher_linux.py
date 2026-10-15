@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -51,6 +52,8 @@ def sha256(path: Path) -> str:
 def request(tmp_path: Path) -> ProductionApptainerLaunchRequest:
     root = tmp_path / "coordination"
     root.mkdir(mode=0o700)
+    barrier = tmp_path / "barrier"
+    barrier.mkdir(mode=0o700)
     apptainer = tmp_path / "bin" / "apptainer"
     apptainer.parent.mkdir()
     apptainer.write_bytes(b"apptainer executable\n")
@@ -60,6 +63,7 @@ def request(tmp_path: Path) -> ProductionApptainerLaunchRequest:
     gate = Path("/opt/ambit/bin/ambit-production-gate-v01")
     return ProductionApptainerLaunchRequest(
         coordination_root=root,
+        barrier_root=barrier,
         run_id=RUN_ID,
         nonce=NONCE,
         cluster_name="white-lion",
@@ -69,6 +73,8 @@ def request(tmp_path: Path) -> ProductionApptainerLaunchRequest:
         sif_sha256=sha256(sif),
         gate_path=gate,
         gate_sha256="2" * 64,
+        execution_uid=os.getuid(),
+        execution_gid=os.getgid(),
         command_argv=COMMAND,
         runtime_options=(
             "--cleanenv",
@@ -110,7 +116,7 @@ def test_launcher_spawns_exact_shell_free_command_and_records_owned_lifetime(
         str(configured.sif_path),
         str(configured.gate_path),
         "--coordination-root",
-        str(configured.coordination_root),
+        str(configured.barrier_root),
         "--run-id",
         RUN_ID,
         "--nonce",
@@ -126,6 +132,9 @@ def test_launcher_spawns_exact_shell_free_command_and_records_owned_lifetime(
     )
     assert tuple(captured["argv"]) == expected
     assert captured["kwargs"]["shell"] is False
+    assert captured["kwargs"]["cwd"] == str(configured.barrier_root)
+    assert captured["kwargs"]["user"] == os.getuid()
+    assert captured["kwargs"]["group"] == os.getgid()
     assert launched.process is process
     assert launched.activation.launcher_pid == process.pid
     assert launched.activation.launcher_process_start_ticks == 444
@@ -136,6 +145,35 @@ def test_launcher_spawns_exact_shell_free_command_and_records_owned_lifetime(
     assert document["launcher_process_start_ticks"] == 444
     assert document["launch_argv"] == list(expected)
     assert launched.launch_record_path.stat().st_mode & 0o777 == 0o600
+
+
+def test_launcher_default_environment_does_not_inherit_root_credentials(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    configured = request(tmp_path)
+    captured: dict[str, object] = {}
+    monkeypatch.setenv("SLURM_JOB_ID", "14156")
+    monkeypatch.setenv("SLURM_STEP_ID", "0")
+    monkeypatch.setenv("ROOT_SECRET", "must-not-cross")
+
+    def popen(argv: list[str], **kwargs: object) -> FakeProcess:
+        del argv
+        captured.update(kwargs)
+        return FakeProcess()
+
+    launch_production_apptainer_gate(
+        configured,
+        popen=popen,
+        process_start_observer=lambda pid: 444,
+    )
+
+    assert captured["env"] == {
+        "PATH": "/usr/bin:/bin",
+        "LANG": "C",
+        "SLURM_JOB_ID": "14156",
+        "SLURM_STEP_ID": "0",
+    }
 
 
 def test_launcher_rejects_input_digest_before_spawning(tmp_path: Path) -> None:
@@ -150,6 +188,31 @@ def test_launcher_rejects_input_digest_before_spawning(tmp_path: Path) -> None:
         return FakeProcess()
 
     with pytest.raises(ProductionApptainerLauncherLinuxError, match="Apptainer"):
+        launch_production_apptainer_gate(
+            configured,
+            popen=popen,
+            process_start_observer=lambda pid: pid,
+        )
+    assert called is False
+
+
+def test_launcher_rejects_a_barrier_not_private_to_the_execution_identity(
+    tmp_path: Path,
+) -> None:
+    configured = request(tmp_path)
+    configured.barrier_root.chmod(0o755)
+    called = False
+
+    def popen(argv: list[str], **kwargs: object) -> FakeProcess:
+        del argv, kwargs
+        nonlocal called
+        called = True
+        return FakeProcess()
+
+    with pytest.raises(
+        ProductionApptainerLauncherLinuxError,
+        match="barrier root",
+    ):
         launch_production_apptainer_gate(
             configured,
             popen=popen,

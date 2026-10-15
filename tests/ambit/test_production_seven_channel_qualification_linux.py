@@ -171,7 +171,10 @@ def test_transaction_wires_dynamic_ports_and_seals_service_truth(tmp_path: Path)
 
     def finalize(**kwargs):
         captured["terminal"] = kwargs
-        truth = tmp_path / configured.workload_truth_relative_path
+        truth = (
+            configured.activation_template.launch.barrier_root
+            / configured.workload_truth_relative_path
+        )
         truth.write_bytes(truth_payload(service.dns_server_port, service.tcp_server_port))
         return terminal
 
@@ -188,7 +191,10 @@ def test_transaction_wires_dynamic_ports_and_seals_service_truth(tmp_path: Path)
         str(configured.workload_path),
         str(service.dns_server_port),
         str(service.tcp_server_port),
-        str(tmp_path / configured.workload_truth_relative_path),
+        str(
+            configured.activation_template.launch.barrier_root
+            / configured.workload_truth_relative_path
+        ),
     )
     assert captured["runtime"].dns_server_port == service.dns_server_port
     assert captured["release"]["command_argv"] == command
@@ -232,7 +238,10 @@ def test_terminal_failure_still_finishes_and_publishes_service_truth(
 
     def finalize(**kwargs):
         del kwargs
-        truth = tmp_path / configured.workload_truth_relative_path
+        truth = (
+            configured.activation_template.launch.barrier_root
+            / configured.workload_truth_relative_path
+        )
         truth.write_bytes(truth_payload(service.dns_server_port, service.tcp_server_port))
         raise ProductionEventStreamTerminalLinuxError("terminal", terminal)
 
@@ -263,7 +272,10 @@ def test_workload_truth_must_match_service_ports_and_ready_subject(tmp_path: Pat
 
     def finalize(**kwargs):
         del kwargs
-        truth = tmp_path / configured.workload_truth_relative_path
+        truth = (
+            configured.activation_template.launch.barrier_root
+            / configured.workload_truth_relative_path
+        )
         truth.write_bytes(truth_payload(service.dns_server_port + 1, service.tcp_server_port))
         return terminal
 
@@ -295,7 +307,10 @@ def test_service_terminal_digest_substitution_fails_closed(tmp_path: Path) -> No
 
     def finalize(**kwargs):
         del kwargs
-        truth = tmp_path / configured.workload_truth_relative_path
+        truth = (
+            configured.activation_template.launch.barrier_root
+            / configured.workload_truth_relative_path
+        )
         truth.write_bytes(truth_payload(service.dns_server_port, service.tcp_server_port))
         return terminal
 

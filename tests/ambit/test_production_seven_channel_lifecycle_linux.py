@@ -96,6 +96,7 @@ def inputs(tmp_path: Path) -> tuple[ProductionSevenChannelLiveInputs, list[str],
     launch = ProductionApptainerLaunch(
         process=process,
         activation=configured.apptainer,
+        barrier_root=tmp_path.parent / f"{tmp_path.name}-barrier",
         launch_record_path=tmp_path / "apptainer-launch.json",
         stdout_path=tmp_path / "apptainer.stdout",
         stderr_path=tmp_path / "apptainer.stderr",
@@ -161,6 +162,7 @@ def test_success_publishes_exact_seven_channel_set_without_cleanup(
     assert captured["configuration"].credential is live.snapshots.credential
     assert captured["configuration"].slurm is live.slurm
     assert captured["configuration"].apptainer is live.apptainer_launch.activation
+    assert captured["barrier_root"] == live.apptainer_launch.barrier_root
     assert tuple(channel for channel, _ in captured["configuration"].verifier_implementation_sha256) == tuple(SensorChannel)
     assert order == []
     assert process.terminated is False

@@ -186,6 +186,27 @@ def test_slurm_precondition_rejects_wrong_allocated_node(tmp_path: Path) -> None
         verifier.verify(context)
 
 
+def test_slurm_precondition_rejects_subject_outside_the_live_job_step_cgroup(
+    tmp_path: Path,
+) -> None:
+    verifier, context = arrange(tmp_path)
+    wrong_subject = replace(
+        context.ready.subject,
+        cgroup_path=(
+            "/system.slice/slurmstepd.scope/job_99999/step_0/user/task_0"
+        ),
+    )
+    wrong_ready = replace(context.ready, subject=wrong_subject)
+    context = replace(
+        context,
+        ready=wrong_ready,
+        subject_sha256=production_runtime_subject_sha256(wrong_subject),
+    )
+
+    with pytest.raises(ProductionSlurmPreconditionError, match="cgroup"):
+        verifier.verify(context)
+
+
 def test_slurm_precondition_rejects_scontrol_identity_substitution(tmp_path: Path) -> None:
     verifier, context = arrange(tmp_path)
     verifier.activation.scontrol_path.write_bytes(b"changed\n")
