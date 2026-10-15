@@ -563,6 +563,14 @@ renaming with the pilot-derived Apptainer capture: their source artifacts and
 semantics differ, so admission of this production source requires a new
 compatibility epoch after platform qualification.
 
+`ambit.production-slurm-terminal-handoff/v0.1` is not a terminal scheduler
+snapshot. It is the immutable authorization for a distinct trusted observer to run
+after the allocation exits. It binds the job/step and subject to the exact workload
+release, workload execution observation, live Slurm precondition receipt, and
+compatibility manifest. Final accounting, final job state, retry attempts, and the
+reconciliation outcome remain absent until that observer produces them. Treating the
+handoff itself as `collected` Slurm evidence is a schema error and must fail closed.
+
 Each digest in that release identifies one canonical
 `ambit.production-channel-precondition/v0.1` receipt. The receipt kind is fixed by
 channel: active event streams for process/filesystem/network, observed snapshots

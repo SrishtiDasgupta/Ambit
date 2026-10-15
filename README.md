@@ -67,9 +67,11 @@ and materializes every recoverable event-stream package even when another termin
 operation fails. The same transaction now seals production-native Apptainer terminal
 evidence by replaying the exact release, invocation precondition, live ancestry,
 mount namespace, launch plan, admitted compatibility manifest, and workload
-observation. Terminal composition for Slurm, credential context, and
-device/accelerator, all-seven bundle sealing, recovery, and complete White Lion
-execution still remain before this becomes a platform claim. The
+observation. It also publishes a digest-bound Slurm terminal handoff for an external
+post-allocation observer; it does not falsely call a still-running allocation
+terminal. Post-job Slurm collection/reconciliation, credential context and
+device/accelerator terminal inclusion, all-seven bundle sealing, recovery, and
+complete White Lion execution still remain before this becomes a platform claim. The
 historical three-repeat pilot spine remains evidence only
 for `compatibility_scope=pilot-spine` and is not being extended with new pilot
 features.

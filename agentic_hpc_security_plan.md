@@ -909,9 +909,13 @@ terminal owner now also emits a production-native Apptainer package that replays
 exact release, workload observation, invocation receipt and every receipt artifact;
 the historical pilot-derived package is not accepted as a substitute. This source
 must receive a new source-bound qualification and compatibility epoch after White
-Lion execution. The seven-channel lifecycle remains open for final Slurm accounting,
-credential/device terminal inclusion, the all-channel package seal, recovery, and
-White Lion qualification. No new pilot feature work is authorized.
+Lion execution. Because the in-allocation owner cannot observe its enclosing job's
+final state, it publishes a release-bound Slurm terminal handoff rather than a false
+terminal claim. A separate trusted post-allocation observer must capture and
+reconcile final accounting and final job state. The seven-channel lifecycle remains
+open for that observer, credential/device terminal inclusion, the all-channel
+package seal, recovery, and White Lion qualification. No new pilot feature work is
+authorized.
 
 Device applicability qualification is intentionally split by platform. White Lion
 has no scheduler-managed compute accelerators and may qualify only the CPU

@@ -571,8 +571,16 @@ namespace, SIF, and launched command, and records timeout as invocation evidence
 rather than task success. It never treats the older pilot-derived Apptainer artifact
 set as this production source. This terminal boundary is currently portable
 implementation evidence only; do not deploy it as a complete seven-channel run
-until Slurm, credential, and device terminal finalization, package sealing,
-recovery, and the White Lion acceptance cells are added.
+until post-allocation Slurm collection, credential and device terminal finalization,
+package sealing, recovery, and the White Lion acceptance cells are added.
+
+The in-allocation process must never claim final Slurm accounting for the job that
+still contains it. Its last scheduler action is therefore publication of canonical
+`ambit.production-slurm-terminal-handoff/v0.1`. The handoff binds the exact ready
+subject, release digest, workload-observation digest, Slurm precondition receipt,
+and compatibility manifest. An external trusted observer may consume it only after
+Slurm reports the allocation terminal; that observer must retain every accounting
+attempt, capture final accounting and final job state, and replay reconciliation.
 
 After the joint lifecycle emits its canonical v0.2 state-change stream, use
 `workflow_state_package_v01.yml` to create the production state package. The

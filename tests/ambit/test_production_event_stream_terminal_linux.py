@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -39,6 +40,9 @@ from src.ambit.production_seven_channel_lifecycle_linux import (
 from src.ambit.production_snapshot_capture_linux import ProductionSnapshotActivations
 from src.ambit.schemas.production_workload_execution import (
     ProductionWorkloadTermination,
+)
+from src.ambit.schemas.production_slurm_terminal import (
+    ProductionSlurmTerminalHandoff,
 )
 from src.ambit.schemas.sensor_bundle import (
     SensorChannel,
@@ -137,6 +141,7 @@ def terminal_configuration(tmp_path: Path) -> ProductionEventStreamTerminalConfi
         network_capture_relative_path="terminal/network",
         apptainer_capture_relative_path="terminal/apptainer",
         workload_observation_relative_path="terminal/workload-execution.json",
+        slurm_handoff_relative_path="terminal/slurm-terminal-handoff.json",
         compatibility_manifest_path=tmp_path / "compatibility-manifest.json",
         workload_timeout_seconds=30,
     )
@@ -154,6 +159,7 @@ def test_terminal_destinations_must_not_overlap(tmp_path: Path) -> None:
             network_capture_relative_path="terminal/network",
             apptainer_capture_relative_path="terminal/apptainer",
             workload_observation_relative_path="terminal/workload-execution.json",
+            slurm_handoff_relative_path="terminal/slurm-terminal-handoff.json",
             compatibility_manifest_path=tmp_path / "compatibility-manifest.json",
             workload_timeout_seconds=30,
         )
@@ -273,6 +279,33 @@ def apptainer_materializer(
     return materialize
 
 
+def slurm_handoff_materializer(calls: list[tuple[str, Path, Path]]):
+    def materialize(
+        coordination_root: Path,
+        compatibility_manifest_path: Path,
+        workload_observation_relative_path: str,
+        destination: Path,
+    ) -> ProductionSlurmTerminalHandoff:
+        assert compatibility_manifest_path.name == "compatibility-manifest.json"
+        observed = read_production_workload_execution_observation(
+            coordination_root / workload_observation_relative_path
+        )
+        calls.append(("slurm-handoff", coordination_root, destination))
+        return ProductionSlurmTerminalHandoff(
+            run_id=observed.run_id,
+            created_at_utc=datetime(2026, 10, 15, 14, 0, tzinfo=timezone.utc),
+            job_id=14156,
+            step_id="14156.0",
+            subject_sha256=workload_release().subject_sha256,
+            workload_release_sha256=observed.workload_release_sha256,
+            workload_execution_sha256="2" * 64,
+            slurm_precondition_sha256="3" * 64,
+            compatibility_manifest_sha256="4" * 64,
+        )
+
+    return materialize
+
+
 def test_nonzero_workload_exit_is_observed_separately_from_clean_trace(
     tmp_path: Path,
 ) -> None:
@@ -288,6 +321,7 @@ def test_nonzero_workload_exit_is_observed_separately_from_clean_trace(
         filesystem_materializer=filesystem_materializer,
         network_materializer=network_materializer,
         apptainer_materializer=apptainer_materializer(calls),
+        slurm_handoff_materializer=slurm_handoff_materializer(calls),
     )
 
     assert result.workload.termination is ProductionWorkloadTermination.EXITED
@@ -299,8 +333,10 @@ def test_nonzero_workload_exit_is_observed_separately_from_clean_trace(
         "filesystem",
         "process",
         "apptainer",
+        "slurm-handoff",
     ]
     assert result.apptainer is not None
+    assert result.slurm_handoff is not None
     assert read_production_workload_execution_observation(
         configured.coordination_root / configured.workload_observation_relative_path
     ) == result.workload
@@ -322,6 +358,7 @@ def test_timeout_terminates_owned_workload_then_drains_collectors(
         filesystem_materializer=materialize[1],
         network_materializer=materialize[2],
         apptainer_materializer=apptainer_materializer([]),
+        slurm_handoff_materializer=slurm_handoff_materializer([]),
     )
 
     assert result.workload.termination is ProductionWorkloadTermination.TIMED_OUT
@@ -345,6 +382,7 @@ def test_wait_observation_failure_is_explicit_and_still_drains_collectors(
         filesystem_materializer=materialize[1],
         network_materializer=materialize[2],
         apptainer_materializer=apptainer_materializer([]),
+        slurm_handoff_materializer=slurm_handoff_materializer([]),
     )
 
     assert (
@@ -373,6 +411,7 @@ def test_stop_failure_does_not_prevent_other_collectors_from_sealing(
             filesystem_materializer=materialize[1],
             network_materializer=materialize[2],
             apptainer_materializer=apptainer_materializer(calls),
+            slurm_handoff_materializer=slurm_handoff_materializer(calls),
         )
 
     assert captured.value.result.failure_codes == (
@@ -383,6 +422,7 @@ def test_stop_failure_does_not_prevent_other_collectors_from_sealing(
         "filesystem",
         "process",
         "apptainer",
+        "slurm-handoff",
     ]
 
 
@@ -407,6 +447,7 @@ def test_materialization_failure_is_trace_failure_and_other_channels_continue(
             filesystem_materializer=materialize[1],
             network_materializer=materialize[2],
             apptainer_materializer=apptainer_materializer(calls),
+            slurm_handoff_materializer=slurm_handoff_materializer(calls),
         )
 
     assert captured.value.result.failure_codes == (
@@ -418,6 +459,7 @@ def test_materialization_failure_is_trace_failure_and_other_channels_continue(
         "filesystem",
         "process",
         "apptainer",
+        "slurm-handoff",
     ]
 
 
@@ -447,6 +489,7 @@ def test_observation_publication_failure_retains_all_available_channel_captures(
             filesystem_materializer=materialize[1],
             network_materializer=materialize[2],
             apptainer_materializer=apptainer_materializer(calls),
+            slurm_handoff_materializer=slurm_handoff_materializer(calls),
         )
 
     assert order == ["network", "filesystem", "process"]
@@ -458,9 +501,11 @@ def test_observation_publication_failure_retains_all_available_channel_captures(
     ]
     assert captured.value.result.failure_codes == (
         "apptainer-channel-materialization-failed",
+        "slurm-terminal-handoff-publication-failed",
         "workload-observation-publication-failed",
     )
     assert captured.value.result.network is not None
     assert captured.value.result.filesystem is not None
     assert captured.value.result.process is not None
     assert captured.value.result.apptainer is None
+    assert captured.value.result.slurm_handoff is None

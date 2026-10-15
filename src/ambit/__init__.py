@@ -188,6 +188,10 @@ from .production_event_stream_terminal_linux import (
     ProductionEventStreamTerminalResult,
     finalize_production_event_streams,
 )
+from .production_slurm_terminal_handoff import (
+    ProductionSlurmTerminalHandoffError,
+    materialize_production_slurm_terminal_handoff,
+)
 from .credential_context_channel import (
     CREDENTIAL_CONTEXT_EVIDENCE_ARTIFACT_IDS_V01,
     CREDENTIAL_CONTEXT_PRODUCER_V01,
@@ -1322,6 +1326,11 @@ from .schemas.production_workload_execution import (
     ProductionWorkloadExecutionValidationError,
     ProductionWorkloadTermination,
 )
+from .schemas.production_slurm_terminal import (
+    PRODUCTION_SLURM_TERMINAL_HANDOFF_SCHEMA_V01,
+    ProductionSlurmTerminalHandoff,
+    ProductionSlurmTerminalValidationError,
+)
 from .schemas.filesystem_operation_records import (
     FILESYSTEM_OPERATION_SCHEMA_V02,
     CanonicalFilesystemOperation,
@@ -1743,6 +1752,9 @@ __all__ = [
     "ProductionWorkloadExecutionObservation",
     "ProductionWorkloadExecutionValidationError",
     "ProductionWorkloadTermination",
+    "PRODUCTION_SLURM_TERMINAL_HANDOFF_SCHEMA_V01",
+    "ProductionSlurmTerminalHandoff",
+    "ProductionSlurmTerminalValidationError",
     "validate_production_workload_release",
     "ProductionChannelPreconditionVerifier",
     "ProductionPreconditionVerificationContext",
@@ -1805,6 +1817,8 @@ __all__ = [
     "ProductionEventStreamTerminalLinuxError",
     "ProductionEventStreamTerminalResult",
     "finalize_production_event_streams",
+    "ProductionSlurmTerminalHandoffError",
+    "materialize_production_slurm_terminal_handoff",
     "DeviceCommandResult",
     "VisibleAcceleratorDevice",
     "VisibleAcceleratorInterface",

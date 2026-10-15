@@ -2250,6 +2250,22 @@ pilot-derived binding, White Lion qualification must produce a new source-bound
 Apptainer binding and compatibility epoch. Slurm, credential, and device terminal
 capture, all-seven sealing, recovery, and joint White Lion qualification remain.
 
+### 2026-10-15: external Slurm terminal handoff implemented locally
+
+The compute-side terminal owner no longer has an architectural temptation to label
+its still-running Slurm allocation terminal. It now publishes canonical
+`ambit.production-slurm-terminal-handoff/v0.1` only after the workload observation
+and recoverable in-allocation captures have been attempted. The handoff binds the
+exact run, job/step, runtime subject, workload release, workload execution record,
+live Slurm precondition receipt, and compatibility manifest. Materialization
+independently replays the release chain and rehashes every live Slurm receipt
+artifact. Thirteen focused handoff/terminal tests pass, including changed-artifact,
+early-time, noncanonical, overlap, and workload-observation publication failures.
+The handoff is not a Slurm channel outcome. A separate trusted observer must wait for
+the allocation to become terminal, retain bounded accounting attempts, collect final
+accounting/final-job evidence, reconcile all four scheduler sources, and only then
+emit the Slurm terminal channel package.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

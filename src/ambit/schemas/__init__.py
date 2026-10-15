@@ -415,6 +415,11 @@ from .production_workload_execution import (
     ProductionWorkloadExecutionValidationError,
     ProductionWorkloadTermination,
 )
+from .production_slurm_terminal import (
+    PRODUCTION_SLURM_TERMINAL_HANDOFF_SCHEMA_V01,
+    ProductionSlurmTerminalHandoff,
+    ProductionSlurmTerminalValidationError,
+)
 from .pilot_harness import (
     PILOT_HARNESS_TRANSITION_SCHEMA_V01,
     PILOT_HARNESS_TRANSITION_SCHEMA_V02,
@@ -567,6 +572,9 @@ __all__ = [
     "PRODUCTION_WORKLOAD_EXECUTION_SCHEMA_V01",
     "ProductionWorkloadExecutionObservation",
     "ProductionWorkloadExecutionValidationError",
+    "PRODUCTION_SLURM_TERMINAL_HANDOFF_SCHEMA_V01",
+    "ProductionSlurmTerminalHandoff",
+    "ProductionSlurmTerminalValidationError",
     "ProductionWorkloadTermination",
     "PILOT_HARNESS_TRANSITION_SCHEMA_V01",
     "PILOT_HARNESS_TRANSITION_SCHEMA_V02",

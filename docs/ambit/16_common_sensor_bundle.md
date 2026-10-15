@@ -413,6 +413,10 @@ Implemented:
   mount namespace, launch plan, and every receipt-declared artifact. Independent
   replay rejects file substitution, unsafe entries, identity disagreement, or a
   command/SIF/release mismatch. Pilot-migration artifact identifiers are not reused.
+- a canonical Slurm terminal handoff. The in-allocation owner binds its exact
+  workload observation and live Slurm receipt to the release and compatibility
+  epoch, but deliberately leaves final accounting to an external post-job observer.
+  A running allocation can never satisfy its own scheduler-terminal gate.
 
 Main implementation:
 
@@ -442,6 +446,7 @@ Main implementation:
 - [`production_workload_execution.py`](../../src/ambit/schemas/production_workload_execution.py)
 - [`json_production_workload_execution.py`](../../src/ambit/storage/json_production_workload_execution.py)
 - [`production_event_stream_terminal_linux.py`](../../src/ambit/production_event_stream_terminal_linux.py)
+- [`production_slurm_terminal_handoff.py`](../../src/ambit/production_slurm_terminal_handoff.py)
 - [`gate_main_v01.c`](../../src/ambit/production_gate/gate_main_v01.c)
 - [`gate_json_v01.c`](../../src/ambit/production_gate/gate_json_v01.c)
 - [`prepare_production_gate_v01.sh`](../../scripts/prepare_production_gate_v01.sh)
@@ -478,7 +483,8 @@ for pre-contract development contexts.
 
 Not yet implemented or qualified:
 
-- terminal finalization for Slurm, credential context, and device/accelerator;
+- external post-allocation Slurm capture/reconciliation and terminal finalization
+  for credential context and device/accelerator;
   all-seven bundle sealing, recovery, and White Lion execution
   of the complete release transaction;
 - production integration of all seven terminal plan/outcome lifecycles without the

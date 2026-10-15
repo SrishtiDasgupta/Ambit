@@ -35,6 +35,10 @@ from .production_apptainer_capture_run import (
 from .production_seven_channel_lifecycle_linux import (
     ProductionSevenChannelReleasedWorkload,
 )
+from .production_slurm_terminal_handoff import (
+    materialize_production_slurm_terminal_handoff,
+)
+from .schemas.production_slurm_terminal import ProductionSlurmTerminalHandoff
 from .schemas.production_workload_execution import (
     ProductionWorkloadExecutionObservation,
     ProductionWorkloadTermination,
@@ -82,6 +86,7 @@ class ProductionEventStreamTerminalConfiguration:
     network_capture_relative_path: str
     apptainer_capture_relative_path: str
     workload_observation_relative_path: str
+    slurm_handoff_relative_path: str
     compatibility_manifest_path: Path
     workload_timeout_seconds: int
 
@@ -101,6 +106,7 @@ class ProductionEventStreamTerminalConfiguration:
                 "network_capture_relative_path",
                 "apptainer_capture_relative_path",
                 "workload_observation_relative_path",
+                "slurm_handoff_relative_path",
             )
         )
         if len(set(relatives)) != len(relatives):
@@ -137,6 +143,7 @@ class ProductionEventStreamTerminalResult:
     filesystem: FilesystemChannelCaptureRun | None
     network: NetworkChannelCaptureRun | None
     apptainer: ProductionApptainerCaptureRun | None
+    slurm_handoff: ProductionSlurmTerminalHandoff | None
     failure_codes: tuple[str, ...]
 
     def __post_init__(self) -> None:
@@ -158,6 +165,10 @@ class ProductionEventStreamTerminalResult:
             self.apptainer, ProductionApptainerCaptureRun
         ):
             raise TypeError("Apptainer capture result is invalid")
+        if self.slurm_handoff is not None and not isinstance(
+            self.slurm_handoff, ProductionSlurmTerminalHandoff
+        ):
+            raise TypeError("Slurm terminal handoff is invalid")
         if (
             not isinstance(self.failure_codes, tuple)
             or tuple(sorted(set(self.failure_codes))) != self.failure_codes
@@ -171,6 +182,10 @@ NetworkMaterializer = Callable[[Path, Path], NetworkChannelCaptureRun]
 ApptainerMaterializer = Callable[
     [Path, Path, str, Path],
     ProductionApptainerCaptureRun,
+]
+SlurmHandoffMaterializer = Callable[
+    [Path, Path, str, Path],
+    ProductionSlurmTerminalHandoff,
 ]
 
 
@@ -237,6 +252,9 @@ def finalize_production_event_streams(
     apptainer_materializer: ApptainerMaterializer = (
         materialize_production_apptainer_capture
     ),
+    slurm_handoff_materializer: SlurmHandoffMaterializer = (
+        materialize_production_slurm_terminal_handoff
+    ),
     clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
 ) -> ProductionEventStreamTerminalResult:
     """Wait once, drain all event streams, and retain every possible package."""
@@ -248,6 +266,7 @@ def finalize_production_event_streams(
         or not callable(filesystem_materializer)
         or not callable(network_materializer)
         or not callable(apptainer_materializer)
+        or not callable(slurm_handoff_materializer)
         or not callable(clock)
     ):
         raise ValueError("terminal inputs are invalid")
@@ -280,6 +299,10 @@ def finalize_production_event_streams(
         "workload": _destination(
             configuration.coordination_root,
             configuration.workload_observation_relative_path,
+        ),
+        "slurm-handoff": _destination(
+            configuration.coordination_root,
+            configuration.slurm_handoff_relative_path,
         ),
     }
     release_sha256 = hashlib.sha256(
@@ -376,12 +399,31 @@ def finalize_production_event_streams(
     except Exception:
         failures.append("apptainer-channel-materialization-failed")
 
+    try:
+        slurm_handoff = slurm_handoff_materializer(
+            configuration.coordination_root,
+            configuration.compatibility_manifest_path,
+            configuration.workload_observation_relative_path,
+            destinations["slurm-handoff"],
+        )
+        if (
+            not isinstance(slurm_handoff, ProductionSlurmTerminalHandoff)
+            or slurm_handoff.run_id != released.release.run_id
+            or slurm_handoff.workload_release_sha256 != release_sha256
+            or slurm_handoff.subject_sha256 != released.release.subject_sha256
+        ):
+            raise ValueError("Slurm terminal handoff disagrees")
+        capture["slurm-handoff"] = slurm_handoff
+    except Exception:
+        failures.append("slurm-terminal-handoff-publication-failed")
+
     result = ProductionEventStreamTerminalResult(
         workload=workload,
         process=capture.get("process"),
         filesystem=capture.get("filesystem"),
         network=capture.get("network"),
         apptainer=capture.get("apptainer"),
+        slurm_handoff=capture.get("slurm-handoff"),
         failure_codes=tuple(sorted(set(failures))),
     )
     if result.failure_codes:

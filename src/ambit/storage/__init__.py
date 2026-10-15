@@ -74,6 +74,12 @@ from .json_production_workload_execution import (
     read_production_workload_execution_observation,
     write_production_workload_execution_observation,
 )
+from .json_production_slurm_terminal import (
+    decode_production_slurm_terminal_handoff,
+    encode_production_slurm_terminal_handoff,
+    read_production_slurm_terminal_handoff,
+    write_production_slurm_terminal_handoff,
+)
 from .json_filesystem_sensor_qualification import (
     FilesystemQualificationDecodeError,
     decode_filesystem_qualification_campaign_outcome,
@@ -400,6 +406,10 @@ __all__ = [
     "production_workload_execution_observation_sha256",
     "read_production_workload_execution_observation",
     "write_production_workload_execution_observation",
+    "decode_production_slurm_terminal_handoff",
+    "encode_production_slurm_terminal_handoff",
+    "read_production_slurm_terminal_handoff",
+    "write_production_slurm_terminal_handoff",
     "ProductionChannelPreconditionAlreadyExistsError",
     "ProductionChannelPreconditionDecodeError",
     "decode_production_channel_precondition_receipt",
