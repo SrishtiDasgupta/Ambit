@@ -2279,8 +2279,10 @@ set. The observer then captures final `scontrol` state, reuses the existing veri
 four-source reconciliation, emits the common Slurm outcome without promoting exit
 status to task correctness, seals a complete checksum manifest, and independently
 replays the package before atomic publication. Exhaustion retains all attempts and a
-canonical failure record in the private partial directory. This is portable evidence;
-the CLI and White Lion launcher still require real-platform qualification.
+canonical failure record in the private partial directory. The ordinary-user CLI
+and digest-pinned single-host White Lion launcher now require separate replay before
+acceptance. This remains portable evidence until the clean, delayed-accounting,
+exhaustion, substitution, and final-job-empty cells run on White Lion.
 
 ## Design invariants
 

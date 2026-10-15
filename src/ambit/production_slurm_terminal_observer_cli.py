@@ -13,6 +13,7 @@ from typing import Sequence
 from .production_slurm_terminal_observer import (
     ProductionSlurmTerminalObserverConfiguration,
     observe_production_slurm_terminal,
+    verify_production_slurm_terminal_observer_package,
 )
 from .slurm_snapshot_capture_cli import run_subprocess_slurm_command
 
@@ -44,26 +45,56 @@ def _parser() -> argparse.ArgumentParser:
             "allocation exits"
         )
     )
-    parser.add_argument("coordination_root", type=Path)
-    parser.add_argument("compatibility_manifest", type=Path)
-    parser.add_argument("destination", type=Path)
-    parser.add_argument("--workload-observation-relative-path", required=True)
-    parser.add_argument("--handoff-relative-path", required=True)
-    parser.add_argument("--scontrol", type=Path, required=True)
-    parser.add_argument("--scontrol-sha256", required=True)
-    parser.add_argument("--sacct", type=Path, required=True)
-    parser.add_argument("--sacct-sha256", required=True)
-    parser.add_argument("--cluster-name", required=True)
-    parser.add_argument("--slurm-version", required=True)
-    parser.add_argument("--collector-host")
-    parser.add_argument("--command-timeout-seconds", type=_positive, default=10)
-    parser.add_argument("--maximum-accounting-attempts", type=_positive, default=30)
-    parser.add_argument("--retry-interval-seconds", type=_nonnegative, default=1.0)
+    subparsers = parser.add_subparsers(dest="command", required=True)
+    create = subparsers.add_parser("create")
+    create.add_argument("coordination_root", type=Path)
+    create.add_argument("compatibility_manifest", type=Path)
+    create.add_argument("destination", type=Path)
+    create.add_argument("--workload-observation-relative-path", required=True)
+    create.add_argument("--handoff-relative-path", required=True)
+    create.add_argument("--scontrol", type=Path, required=True)
+    create.add_argument("--scontrol-sha256", required=True)
+    create.add_argument("--sacct", type=Path, required=True)
+    create.add_argument("--sacct-sha256", required=True)
+    create.add_argument("--cluster-name", required=True)
+    create.add_argument("--slurm-version", required=True)
+    create.add_argument("--collector-host")
+    create.add_argument("--command-timeout-seconds", type=_positive, default=10)
+    create.add_argument(
+        "--maximum-accounting-attempts", type=_positive, default=30
+    )
+    create.add_argument(
+        "--retry-interval-seconds", type=_nonnegative, default=1.0
+    )
+    verify = subparsers.add_parser("verify")
+    verify.add_argument("destination", type=Path)
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = _parser().parse_args(argv)
+    if arguments.command == "verify":
+        result = verify_production_slurm_terminal_observer_package(
+            arguments.destination
+        )
+        print(
+            json.dumps(
+                {
+                    "output": str(result.directory),
+                    "run_id": result.run_id,
+                    "job_id": result.job_id,
+                    "accounting_attempts": result.accounting_attempts,
+                    "reconciliation_disposition": (
+                        result.reconciliation_disposition.value
+                    ),
+                    "manifest_sha256": result.manifest_sha256,
+                    "verification": "pass",
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            )
+        )
+        return 0
     if os.geteuid() == 0:
         raise PermissionError("Slurm terminal observer must run as an ordinary user")
     result = observe_production_slurm_terminal(
@@ -100,6 +131,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     result.reconciliation_disposition.value
                 ),
                 "manifest_sha256": result.manifest_sha256,
+                "verification": "pass",
             },
             sort_keys=True,
             separators=(",", ":"),

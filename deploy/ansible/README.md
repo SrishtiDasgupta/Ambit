@@ -28,6 +28,16 @@ The complete design and evidence semantics are in
 The normative v0.2 protocol is in
 [`docs/ambit/15_witness_qualified_apptainer_lifecycle.md`](../../docs/ambit/15_witness_qualified_apptainer_lifecycle.md).
 
+Production launchers in this directory are separate from that frozen pilot. In
+particular, `production_slurm_terminal_observer_v01.yml` runs only after the target
+allocation has exited. It requires one host, an exact expected run/job identity, an
+unused destination and `.partial` path, pinned Python/`scontrol`/`sacct` digests, and
+an exact digest map for every observer control listed by the playbook. Creation runs
+as the evidence owner; a separate root-launched process replays the completed
+package before ownership is enforced. Use `consistent` as the expected disposition
+for clean qualification. Deliberate incomplete/conflict cells must use their exact
+expected disposition and separate fresh destinations.
+
 The playbook filenames retain `v01` because the administrator deployment protocol
 is still the temporary first-pilot protocol. Their validated variables select one
 of two incompatible workload lifecycles:

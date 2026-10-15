@@ -1,0 +1,227 @@
+---
+- name: Observe and reconcile one terminal production Slurm allocation
+  hosts: "{{ ambit_slurm_terminal_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_slurm_terminal_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_slurm_terminal_python: /usr/bin/python3.10
+    ambit_slurm_terminal_scontrol: /usr/bin/scontrol
+    ambit_slurm_terminal_sacct: /usr/bin/sacct
+    ambit_slurm_terminal_workload_relative: terminal/workload-execution.json
+    ambit_slurm_terminal_handoff_relative: terminal/slurm-terminal-handoff.json
+    ambit_slurm_terminal_partial: "{{ ambit_slurm_terminal_destination }}.partial"
+    ambit_slurm_terminal_control_paths:
+      observer: "{{ ambit_slurm_terminal_repository_root }}/src/ambit/production_slurm_terminal_observer.py"
+      observer-cli: "{{ ambit_slurm_terminal_repository_root }}/src/ambit/production_slurm_terminal_observer_cli.py"
+      handoff: "{{ ambit_slurm_terminal_repository_root }}/src/ambit/production_slurm_terminal_handoff.py"
+      snapshot-collector: "{{ ambit_slurm_terminal_repository_root }}/src/ambit/slurm_snapshot_collector.py"
+      snapshot-normalizer: "{{ ambit_slurm_terminal_repository_root }}/src/ambit/slurm_snapshot_normalization_run.py"
+      reconciliation-artifacts: "{{ ambit_slurm_terminal_repository_root }}/src/ambit/slurm_reconciliation_artifacts.py"
+      reconciliation-run: "{{ ambit_slurm_terminal_repository_root }}/src/ambit/slurm_reconciliation_run.py"
+      channel-adapter: "{{ ambit_slurm_terminal_repository_root }}/src/ambit/slurm_channel_capture_run.py"
+      handoff-schema: "{{ ambit_slurm_terminal_repository_root }}/src/ambit/schemas/production_slurm_terminal.py"
+      snapshot-schema: "{{ ambit_slurm_terminal_repository_root }}/src/ambit/schemas/slurm_snapshot.py"
+      normalized-schema: "{{ ambit_slurm_terminal_repository_root }}/src/ambit/schemas/slurm_normalized_snapshot.py"
+      reconciliation-schema: "{{ ambit_slurm_terminal_repository_root }}/src/ambit/schemas/slurm_reconciliation.py"
+      handoff-codec: "{{ ambit_slurm_terminal_repository_root }}/src/ambit/storage/json_production_slurm_terminal.py"
+      snapshot-codec: "{{ ambit_slurm_terminal_repository_root }}/src/ambit/storage/json_slurm_snapshot.py"
+      normalization-codec: "{{ ambit_slurm_terminal_repository_root }}/src/ambit/storage/json_slurm_normalization.py"
+      reconciliation-codec: "{{ ambit_slurm_terminal_repository_root }}/src/ambit/storage/json_slurm_reconciliation.py"
+      outcome-codec: "{{ ambit_slurm_terminal_repository_root }}/src/ambit/storage/json_sensor_bundle.py"
+    ambit_slurm_terminal_control_keys: >-
+      {{ ambit_slurm_terminal_control_paths.keys() | list | sort }}
+
+  tasks:
+    - name: Require one explicit production Slurm terminal request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_slurm_terminal_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_slurm_terminal_job_id | int > 0
+          - ambit_slurm_terminal_coordination_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_slurm_terminal_compatibility_manifest is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_slurm_terminal_destination is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_slurm_terminal_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_slurm_terminal_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_slurm_terminal_sacct_sha256 is match('^[0-9a-f]{64}$')
+          - (ambit_slurm_terminal_control_sha256 | default({})) is mapping
+          - ((ambit_slurm_terminal_control_sha256 | default({})).keys() | list | sort) == (ambit_slurm_terminal_control_keys | sort)
+          - ((ambit_slurm_terminal_control_sha256 | default({})).values() | select('match', '^[0-9a-f]{64}$') | list | length) == (ambit_slurm_terminal_control_keys | length)
+          - ambit_slurm_terminal_slurm_version is match('^slurm [0-9]+\.[0-9]+\.[0-9]+$')
+          - ambit_slurm_terminal_command_timeout_seconds | int >= 1
+          - ambit_slurm_terminal_command_timeout_seconds | int <= 120
+          - ambit_slurm_terminal_maximum_accounting_attempts | int >= 1
+          - ambit_slurm_terminal_maximum_accounting_attempts | int <= 600
+          - ambit_slurm_terminal_retry_interval_seconds | float >= 0
+          - ambit_slurm_terminal_expected_disposition in ['consistent', 'incomplete', 'conflict']
+          - ambit_slurm_terminal_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_slurm_terminal_gid | int > 0
+        fail_msg: Production Slurm terminal observer inputs are incomplete
+
+    - name: Inspect terminal source and destination boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_slurm_terminal_coordination_root }}"
+        - "{{ ambit_slurm_terminal_compatibility_manifest }}"
+        - "{{ ambit_slurm_terminal_coordination_root }}/{{ ambit_slurm_terminal_workload_relative }}"
+        - "{{ ambit_slurm_terminal_coordination_root }}/{{ ambit_slurm_terminal_handoff_relative }}"
+        - "{{ ambit_slurm_terminal_destination }}"
+        - "{{ ambit_slurm_terminal_partial }}"
+      register: ambit_slurm_terminal_boundaries
+
+    - name: Require real terminal sources and unused destinations
+      ansible.builtin.assert:
+        that:
+          - ambit_slurm_terminal_boundaries.results[0].stat.exists | default(false)
+          - ambit_slurm_terminal_boundaries.results[0].stat.isdir | default(false)
+          - not (ambit_slurm_terminal_boundaries.results[0].stat.islnk | default(true))
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - not (ambit_slurm_terminal_boundaries.results[4].stat.exists | default(false))
+          - not (ambit_slurm_terminal_boundaries.results[5].stat.exists | default(false))
+      loop: "{{ ambit_slurm_terminal_boundaries.results[1:4] }}"
+
+    - name: Hash terminal runtime identities
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_slurm_terminal_python }}"
+          digest: "{{ ambit_slurm_terminal_python_sha256 }}"
+        - path: "{{ ambit_slurm_terminal_scontrol }}"
+          digest: "{{ ambit_slurm_terminal_scontrol_sha256 }}"
+        - path: "{{ ambit_slurm_terminal_sacct }}"
+          digest: "{{ ambit_slurm_terminal_sacct_sha256 }}"
+      register: ambit_slurm_terminal_runtime
+
+    - name: Require exact regular executable identities
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.executable | default(false)
+          - item.stat.checksum | default('') == item.item.digest
+      loop: "{{ ambit_slurm_terminal_runtime.results }}"
+
+    - name: Hash exact terminal observer controls
+      ansible.builtin.stat:
+        path: "{{ item.value }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_slurm_terminal_control_paths | dict2items }}"
+      register: ambit_slurm_terminal_controls
+
+    - name: Require exact regular terminal observer controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == (ambit_slurm_terminal_control_sha256 | default({})).get(item.item.key, '')
+      loop: "{{ ambit_slurm_terminal_controls.results }}"
+
+    - name: Observe and reconcile terminal Slurm evidence as the evidence owner
+      become_user: "{{ ambit_slurm_terminal_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_slurm_terminal_python }}"
+          - -m
+          - src.ambit.production_slurm_terminal_observer_cli
+          - create
+          - "{{ ambit_slurm_terminal_coordination_root }}"
+          - "{{ ambit_slurm_terminal_compatibility_manifest }}"
+          - "{{ ambit_slurm_terminal_destination }}"
+          - --workload-observation-relative-path
+          - "{{ ambit_slurm_terminal_workload_relative }}"
+          - --handoff-relative-path
+          - "{{ ambit_slurm_terminal_handoff_relative }}"
+          - --scontrol
+          - "{{ ambit_slurm_terminal_scontrol }}"
+          - --scontrol-sha256
+          - "{{ ambit_slurm_terminal_scontrol_sha256 }}"
+          - --sacct
+          - "{{ ambit_slurm_terminal_sacct }}"
+          - --sacct-sha256
+          - "{{ ambit_slurm_terminal_sacct_sha256 }}"
+          - --cluster-name
+          - white-lion
+          - --slurm-version
+          - "{{ ambit_slurm_terminal_slurm_version }}"
+          - --collector-host
+          - "{{ inventory_hostname }}"
+          - --command-timeout-seconds
+          - "{{ ambit_slurm_terminal_command_timeout_seconds }}"
+          - --maximum-accounting-attempts
+          - "{{ ambit_slurm_terminal_maximum_accounting_attempts }}"
+          - --retry-interval-seconds
+          - "{{ ambit_slurm_terminal_retry_interval_seconds }}"
+      args:
+        chdir: "{{ ambit_slurm_terminal_repository_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_slurm_terminal_creation
+      changed_when: true
+
+    - name: Independently replay terminal Slurm package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_slurm_terminal_python }}"
+          - -m
+          - src.ambit.production_slurm_terminal_observer_cli
+          - verify
+          - "{{ ambit_slurm_terminal_destination }}"
+      args:
+        chdir: "{{ ambit_slurm_terminal_repository_root }}"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_slurm_terminal_verification
+      changed_when: false
+
+    - name: Decode terminal observer reports
+      ansible.builtin.set_fact:
+        ambit_slurm_terminal_created: >-
+          {{ ambit_slurm_terminal_creation.stdout | from_json }}
+        ambit_slurm_terminal_verified: >-
+          {{ ambit_slurm_terminal_verification.stdout | from_json }}
+
+    - name: Require exact independently replayed terminal result
+      ansible.builtin.assert:
+        that:
+          - ambit_slurm_terminal_created.verification == 'pass'
+          - ambit_slurm_terminal_verified.verification == 'pass'
+          - ambit_slurm_terminal_created.run_id == ambit_slurm_terminal_run_id
+          - ambit_slurm_terminal_verified.run_id == ambit_slurm_terminal_run_id
+          - ambit_slurm_terminal_created.job_id | int == ambit_slurm_terminal_job_id | int
+          - ambit_slurm_terminal_verified.job_id | int == ambit_slurm_terminal_job_id | int
+          - ambit_slurm_terminal_created.accounting_attempts | int >= 1
+          - ambit_slurm_terminal_created.accounting_attempts | int <= ambit_slurm_terminal_maximum_accounting_attempts | int
+          - ambit_slurm_terminal_created.accounting_attempts | int == ambit_slurm_terminal_verified.accounting_attempts | int
+          - ambit_slurm_terminal_created.reconciliation_disposition == ambit_slurm_terminal_expected_disposition
+          - ambit_slurm_terminal_verified.reconciliation_disposition == ambit_slurm_terminal_expected_disposition
+          - ambit_slurm_terminal_created.manifest_sha256 == ambit_slurm_terminal_verified.manifest_sha256
+
+    - name: Enforce private terminal package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_slurm_terminal_destination }}"
+        state: directory
+        owner: "{{ ambit_slurm_terminal_owner }}"
+        group: "{{ ambit_slurm_terminal_gid }}"
+        mode: "0700"
+        recurse: true
+
+    - name: Report verified production Slurm terminal package
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_slurm_terminal_created }}"
+          - "{{ ambit_slurm_terminal_verified }}"
+          - "evidence={{ ambit_slurm_terminal_destination }}"

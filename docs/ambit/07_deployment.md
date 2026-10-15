@@ -587,6 +587,13 @@ The local implementation is
 outside the allocation, pin both Slurm executable digests, and use a fresh absolute
 destination. A terminal-accounting exhaustion leaves the private `.partial` package
 and every attempt intact; it does not manufacture a terminal channel outcome.
+The White Lion launcher is
+`deploy/ansible/production_slurm_terminal_observer_v01.yml`. Its request must pin
+the expected run ID, job ID, Slurm version, reconciliation disposition, Python and
+Slurm executable identities, and the exact control-digest mapping declared in the
+playbook. It refuses both the final and `.partial` destination before collection,
+runs creation as the evidence owner, and requires a separate replay with the same
+manifest digest before changing package metadata.
 
 After the joint lifecycle emits its canonical v0.2 state-change stream, use
 `workflow_state_package_v01.yml` to create the production state package. The

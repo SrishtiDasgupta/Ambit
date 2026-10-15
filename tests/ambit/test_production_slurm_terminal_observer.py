@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from datetime import timedelta
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from src.ambit.production_slurm_terminal_observer import (
     observe_production_slurm_terminal,
     verify_production_slurm_terminal_observer_package,
 )
+from src.ambit.production_slurm_terminal_observer_cli import main as observer_main
 from src.ambit.schemas.slurm_reconciliation import SlurmReconciliationDisposition
 from src.ambit.slurm_snapshot_collector import SlurmCommandResult
 
@@ -227,6 +229,24 @@ def test_observer_accepts_verified_empty_final_controller_snapshot(
     assert verify_production_slurm_terminal_observer_package(
         result.directory
     ) == result
+
+
+def test_cli_independently_verifies_existing_package(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    context, config = configuration(tmp_path)
+    result = observe_production_slurm_terminal(
+        configuration=config,
+        runner=Runner(context.ready.subject.job_id, ("COMPLETED",)),
+        clock=Clock(),
+        sleeper=lambda _: None,
+    )
+
+    assert observer_main(("verify", str(result.directory))) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["verification"] == "pass"
+    assert report["run_id"] == result.run_id
+    assert report["manifest_sha256"] == result.manifest_sha256
 
 
 def test_observer_rejects_slurm_executable_substitution(tmp_path: Path) -> None:
