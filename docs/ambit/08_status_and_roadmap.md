@@ -2129,6 +2129,21 @@ empty stderr file remains covered by both coordinator rehashes. Focused portable
 tests pass for both positive paths, empty stderr, and subject substitution. Slurm
 and Apptainer are the two remaining live adapters before joint White Lion execution.
 
+### 2026-10-15: production Slurm live-precondition adapter implemented locally
+
+The trusted release coordinator can now collect fresh live-job and explicit
+live-step Slurm JSON snapshots after gate readiness, normalize both through the
+existing source-verifying path, and require their exact cluster, job, step, running
+state, and single-node placement to agree with the production runtime subject. The
+adapter binds the admitted Slurm configuration and implementation manifest, pins
+and rechecks the `scontrol` executable identity, and retains raw bytes, sidecars,
+normalized observations, and active provenance as immutable receipt artifacts.
+The coordinator now independently rehashes intentionally empty artifacts as well,
+so empty Slurm stderr is covered rather than omitted. Portable regression tests
+cover the passing observation, wrong-node rejection, and executable substitution.
+Apptainer remains the final live adapter before a joint seven-channel White Lion
+execution.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

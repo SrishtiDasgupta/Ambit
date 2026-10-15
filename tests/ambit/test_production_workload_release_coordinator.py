@@ -152,7 +152,11 @@ class Verifier:
         )
         artifact_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         artifact_path.parent.chmod(0o700)
-        payload = (self.channel.value + "\n").encode("ascii")
+        payload = (
+            b""
+            if self.mutate == "empty"
+            else (self.channel.value + "\n").encode("ascii")
+        )
         artifact_path.write_bytes(payload)
         artifact_path.chmod(0o600)
         result = ProductionChannelPreconditionReceipt(
@@ -363,4 +367,27 @@ def test_coordinator_independently_rehashes_live_artifacts(tmp_path: Path) -> No
         )
     assert not (root / "workload-release.json").exists()
     assert not (root / "preconditions").exists()
+
+
+def test_coordinator_rehashes_intentionally_empty_live_artifact(tmp_path: Path) -> None:
+    root, compatibility, digest = prepare(tmp_path)
+    channel_verifiers = verifiers(
+        mutate_channel=SensorChannel.SLURM,
+        mutate="empty",
+    )
+
+    result = coordinate_production_workload_release(
+        coordination_root=root,
+        compatibility_manifest_path=compatibility,
+        expected_compatibility_manifest_sha256=digest,
+        command_argv=COMMAND,
+        verifiers=channel_verifiers,
+        expected_verifier_implementation_sha256=tuple(
+            (item.channel, item.implementation_sha256)
+            for item in channel_verifiers
+        ),
+        clock=lambda: NOW,
+    )
+
+    assert result.channel_preconditions[4].channel is SensorChannel.SLURM
 

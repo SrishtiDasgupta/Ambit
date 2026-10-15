@@ -123,6 +123,12 @@ from .production_snapshot_precondition import (
     ProductionSnapshotPreconditionError,
     ProductionSnapshotPreconditionVerifier,
 )
+from .production_slurm_precondition import (
+    PRODUCTION_SLURM_ACTIVE_SCHEMA_V01,
+    ProductionSlurmPreconditionActivation,
+    ProductionSlurmPreconditionError,
+    ProductionSlurmPreconditionVerifier,
+)
 from .credential_context_channel import (
     CREDENTIAL_CONTEXT_EVIDENCE_ARTIFACT_IDS_V01,
     CREDENTIAL_CONTEXT_PRODUCER_V01,
@@ -1683,6 +1689,10 @@ __all__ = [
     "ProductionSnapshotPreconditionActivation",
     "ProductionSnapshotPreconditionError",
     "ProductionSnapshotPreconditionVerifier",
+    "PRODUCTION_SLURM_ACTIVE_SCHEMA_V01",
+    "ProductionSlurmPreconditionActivation",
+    "ProductionSlurmPreconditionError",
+    "ProductionSlurmPreconditionVerifier",
     "DeviceCommandResult",
     "VisibleAcceleratorDevice",
     "VisibleAcceleratorInterface",

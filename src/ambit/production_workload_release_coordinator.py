@@ -78,6 +78,7 @@ def _stable_regular_bytes(
     *,
     expected_mode: int | None = None,
     maximum_bytes: int = _MAX_DOCUMENT_BYTES,
+    allow_empty: bool = False,
 ) -> bytes:
     try:
         before = path.lstat()
@@ -85,7 +86,7 @@ def _stable_regular_bytes(
             raise OSError("not a regular file")
         if expected_mode is not None and stat.S_IMODE(before.st_mode) != expected_mode:
             raise OSError("wrong mode")
-        if before.st_size < 1 or before.st_size > maximum_bytes:
+        if (before.st_size == 0 and not allow_empty) or before.st_size > maximum_bytes:
             raise OSError("invalid size")
         descriptor = os.open(
             path,
@@ -161,6 +162,7 @@ def _artifact_bytes(root: Path, relative_path: str) -> bytes:
     return _stable_regular_bytes(
         root.joinpath(*parts),
         "precondition artifact",
+        allow_empty=True,
     )
 
 

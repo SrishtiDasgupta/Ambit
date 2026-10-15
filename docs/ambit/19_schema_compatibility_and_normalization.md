@@ -577,6 +577,15 @@ candidate classification, and subject lifetime provenance. Receipt artifact size
 are non-negative so intentionally empty stderr remains covered by the coordinator's
 pre/post-release mutation checks rather than being omitted.
 
+The Slurm receipt adapter collects new `scontrol --json` live-job and live-step
+snapshots only after the production gate publishes readiness. It normalizes both
+through the admitted Slurm semantics, requires the exact cluster, job, explicit
+step, running state, and single-node placement named by the ready subject, and
+hashes the configured `scontrol` executable before and after observation. Raw
+stdout, intentionally empty stderr, sidecars, normalized records, the active
+observation, and admitted controls are all immutable receipt artifacts. Historical
+qualification or terminal accounting cannot substitute for this pre-release fact.
+
 The native `ambit-production-gate-v01` is the only implemented consumer of this
 release contract. It hashes its own executable and the opened SIF, derives the same
 canonical argv and process-lifetime digests as the Python codecs, publishes
