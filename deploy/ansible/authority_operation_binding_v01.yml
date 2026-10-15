@@ -1,0 +1,211 @@
+---
+- name: Bind normalized production operations to corroborated task identities
+  hosts: "{{ ambit_authority_binding_hosts | default('white-lion-node1') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_authority_binding_repo_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_authority_binding_python: /usr/bin/python3.10
+    ambit_authority_binding_normalizer: >-
+      {{ ambit_authority_binding_repo_root }}/src/ambit/production_operation_normalizer.py
+    ambit_authority_binding_binder: >-
+      {{ ambit_authority_binding_repo_root }}/src/ambit/authority_operation_binding.py
+    ambit_authority_binding_operations: >-
+      {{ ambit_authority_binding_normalization_root }}/operations.jsonl
+    ambit_authority_binding_projection: >-
+      {{ ambit_authority_binding_normalization_root }}/source/task-process-projection.json
+    ambit_authority_binding_normalization_manifest: >-
+      {{ ambit_authority_binding_normalization_root }}/SHA256SUMS
+    ambit_authority_binding_partial: >-
+      {{ ambit_authority_binding_destination }}.partial
+
+  tasks:
+    - name: Require explicit authority operation binding inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_authority_binding_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_authority_binding_normalization_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_authority_binding_destination is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_authority_binding_runtime_zipapp is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_authority_binding_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_authority_binding_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_authority_binding_normalizer_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_authority_binding_binder_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_authority_binding_normalization_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_authority_binding_operations_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_authority_binding_projection_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_authority_binding_expected_count | int > 0
+          - ambit_authority_binding_expected_confirmed | int > 0
+          - ambit_authority_binding_expected_unresolved | int >= 0
+          - (ambit_authority_binding_expected_confirmed | int) + (ambit_authority_binding_expected_unresolved | int) == (ambit_authority_binding_expected_count | int)
+          - ambit_authority_binding_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_authority_binding_gid | int > 0
+        fail_msg: Authority operation binding inputs are incomplete
+
+    - name: Inspect normalized sources and exact runtime controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_authority_binding_python }}"
+          digest: "{{ ambit_authority_binding_python_sha256 }}"
+        - path: "{{ ambit_authority_binding_runtime_zipapp }}"
+          digest: "{{ ambit_authority_binding_runtime_zipapp_sha256 }}"
+        - path: "{{ ambit_authority_binding_normalizer }}"
+          digest: "{{ ambit_authority_binding_normalizer_sha256 }}"
+        - path: "{{ ambit_authority_binding_binder }}"
+          digest: "{{ ambit_authority_binding_binder_sha256 }}"
+        - path: "{{ ambit_authority_binding_normalization_manifest }}"
+          digest: "{{ ambit_authority_binding_normalization_manifest_sha256 }}"
+        - path: "{{ ambit_authority_binding_operations }}"
+          digest: "{{ ambit_authority_binding_operations_sha256 }}"
+        - path: "{{ ambit_authority_binding_projection }}"
+          digest: "{{ ambit_authority_binding_projection_sha256 }}"
+      register: ambit_authority_binding_inputs
+
+    - name: Require exact regular binding sources and controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == item.item.digest
+        fail_msg: "Authority operation binding input disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_authority_binding_inputs.results }}"
+
+    - name: Inspect authority operation binding destinations
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_authority_binding_destination }}"
+        - "{{ ambit_authority_binding_partial }}"
+      register: ambit_authority_binding_destinations
+
+    - name: Require unused authority operation binding destinations
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_authority_binding_destinations.results }}"
+
+    - name: Independently replay normalized operation sources
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_authority_binding_python }}"
+          - -m
+          - src.ambit.production_operation_normalization_package_cli
+          - verify
+          - --normalizer
+          - "{{ ambit_authority_binding_normalizer }}"
+          - "{{ ambit_authority_binding_normalization_root }}"
+      args:
+        chdir: /
+      environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_authority_binding_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_authority_binding_source_replay
+      changed_when: false
+
+    - name: Decode normalized operation source replay
+      ansible.builtin.set_fact:
+        ambit_authority_binding_source_report: >-
+          {{ ambit_authority_binding_source_replay.stdout | from_json }}
+
+    - name: Require the exact normalized source package
+      ansible.builtin.assert:
+        that:
+          - ambit_authority_binding_source_report.verification == 'pass'
+          - ambit_authority_binding_source_report.run_id == ambit_authority_binding_run_id
+          - ambit_authority_binding_source_report.operation_count | int == ambit_authority_binding_expected_count | int
+          - ambit_authority_binding_source_report.manifest_sha256 == ambit_authority_binding_normalization_manifest_sha256
+
+    - name: Materialize authority operation bindings
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_authority_binding_python }}"
+          - -m
+          - src.ambit.authority_operation_binding_package_cli
+          - create
+          - "{{ ambit_authority_binding_operations }}"
+          - "{{ ambit_authority_binding_projection }}"
+          - "{{ ambit_authority_binding_destination }}"
+          - --operations-sha256
+          - "{{ ambit_authority_binding_operations_sha256 }}"
+          - --task-projection-sha256
+          - "{{ ambit_authority_binding_projection_sha256 }}"
+          - --binder
+          - "{{ ambit_authority_binding_binder }}"
+      args:
+        chdir: /
+      environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_authority_binding_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_authority_binding_creation
+      changed_when: true
+
+    - name: Independently replay authority operation bindings
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_authority_binding_python }}"
+          - -m
+          - src.ambit.authority_operation_binding_package_cli
+          - verify
+          - "{{ ambit_authority_binding_destination }}"
+          - --binder
+          - "{{ ambit_authority_binding_binder }}"
+      args:
+        chdir: /
+      environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_authority_binding_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_authority_binding_verification
+      changed_when: false
+
+    - name: Decode authority operation binding reports
+      ansible.builtin.set_fact:
+        ambit_authority_binding_created: >-
+          {{ ambit_authority_binding_creation.stdout | from_json }}
+        ambit_authority_binding_verified: >-
+          {{ ambit_authority_binding_verification.stdout | from_json }}
+
+    - name: Require matching authority operation binding replay
+      ansible.builtin.assert:
+        that:
+          - ambit_authority_binding_created.verification == 'pass'
+          - ambit_authority_binding_verified.verification == 'pass'
+          - ambit_authority_binding_created.run_id == ambit_authority_binding_run_id
+          - ambit_authority_binding_verified.run_id == ambit_authority_binding_run_id
+          - ambit_authority_binding_created.bindings | int == ambit_authority_binding_expected_count | int
+          - ambit_authority_binding_verified.bindings | int == ambit_authority_binding_expected_count | int
+          - ambit_authority_binding_created.confirmed | int == ambit_authority_binding_expected_confirmed | int
+          - ambit_authority_binding_verified.confirmed | int == ambit_authority_binding_expected_confirmed | int
+          - ambit_authority_binding_created.unresolved | int == ambit_authority_binding_expected_unresolved | int
+          - ambit_authority_binding_verified.unresolved | int == ambit_authority_binding_expected_unresolved | int
+          - ambit_authority_binding_created.manifest_sha256 == ambit_authority_binding_verified.manifest_sha256
+
+    - name: Transfer authority operation binding package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_authority_binding_destination }}"
+        state: directory
+        owner: "{{ ambit_authority_binding_owner }}"
+        group: "{{ ambit_authority_binding_gid }}"
+        mode: "0700"
+        recurse: true
+
+    - name: Report verified authority operation bindings
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_authority_binding_source_report }}"
+          - "{{ ambit_authority_binding_created }}"
+          - "{{ ambit_authority_binding_verified }}"

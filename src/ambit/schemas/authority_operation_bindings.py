@@ -82,9 +82,9 @@ class AuthorityOperationBinding:
                 raise AuthorityOperationBindingError(
                     "confirmed task binding requires identity and independent support"
                 )
-        elif self.task_vertex_id is not None:
+        elif self.task_vertex_id is not None or self.supporting_record_ids:
             raise AuthorityOperationBindingError(
-                "unresolved task binding forbids task identity"
+                "unresolved task binding forbids task identity and support"
             )
 
 

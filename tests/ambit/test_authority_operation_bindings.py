@@ -61,6 +61,8 @@ def test_unresolved_binding_forbids_task_identity() -> None:
     assert value.task_vertex_id is None
     with pytest.raises(AuthorityOperationBindingError):
         replace(value, task_vertex_id="task-vertex:worker")
+    with pytest.raises(AuthorityOperationBindingError, match="support"):
+        replace(value, supporting_record_ids=("record-sha256:" + "f" * 64,))
 
 
 def test_binding_set_requires_unique_operation_accounting() -> None:
