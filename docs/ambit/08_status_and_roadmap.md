@@ -2269,6 +2269,19 @@ the allocation to become terminal, retain bounded accounting attempts, collect f
 accounting/final-job evidence, reconcile all four scheduler sources, and only then
 emit the Slurm terminal channel package.
 
+### 2026-10-15: post-allocation Slurm terminal observer implemented locally
+
+The trusted observer now consumes only an independently replayed handoff, copies the
+complete source chain, reconstructs and renormalizes the exact live job/step raw
+snapshots, and retains every bounded `sacct` attempt. A final accounting observation
+is selectable only when all normalized job states are in the closed terminal-state
+set. The observer then captures final `scontrol` state, reuses the existing verified
+four-source reconciliation, emits the common Slurm outcome without promoting exit
+status to task correctness, seals a complete checksum manifest, and independently
+replays the package before atomic publication. Exhaustion retains all attempts and a
+canonical failure record in the private partial directory. This is portable evidence;
+the CLI and White Lion launcher still require real-platform qualification.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

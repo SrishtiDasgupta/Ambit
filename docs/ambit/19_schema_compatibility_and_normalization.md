@@ -574,6 +574,15 @@ The observer must use the read-only handoff verifier, which reconstructs the rec
 from the ready/release/workload/receipt chain at the handoff's recorded timestamp and
 requires exact value equality; decoding a canonical handoff alone is insufficient.
 
+`ambit.production-slurm-terminal-observer/v0.1` is the distinct post-allocation
+package. It byte-preserves the complete handoff source chain and live raw snapshots,
+retains every bounded final-accounting attempt, selects only a normalized terminal
+job state, captures final controller state, and reuses the four-source Slurm
+reconciler. Its common channel outcome reflects reconciliation quality and never
+reinterprets the scheduler exit as task correctness. Package verification replays
+the handoff, every raw/normalization binding, reconciliation, outcome, and complete
+checksum manifest.
+
 Each digest in that release identifies one canonical
 `ambit.production-channel-precondition/v0.1` receipt. The receipt kind is fixed by
 channel: active event streams for process/filesystem/network, observed snapshots

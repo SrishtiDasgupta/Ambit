@@ -21,7 +21,7 @@ from .storage.json_production_channel_precondition import (
     production_channel_precondition_receipt_sha256,
 )
 from .storage.json_production_slurm_terminal import (
-    read_production_slurm_terminal_handoff,
+    decode_production_slurm_terminal_handoff,
     write_production_slurm_terminal_handoff,
 )
 from .storage.json_production_workload_barrier import (
@@ -245,7 +245,9 @@ def verify_production_slurm_terminal_handoff(
     """Independently replay and verify an existing handoff without writing."""
 
     try:
-        observed = read_production_slurm_terminal_handoff(Path(handoff_path))
+        observed = decode_production_slurm_terminal_handoff(
+            _stable(Path(handoff_path), "Slurm terminal handoff")
+        )
     except (OSError, ValueError) as exc:
         raise ProductionSlurmTerminalHandoffError(
             "Slurm terminal handoff is unavailable or invalid"

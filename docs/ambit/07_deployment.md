@@ -582,6 +582,11 @@ and compatibility manifest. An external trusted observer may consume it only aft
 its read-only replay verifier reconstructs and exactly matches the handoff and Slurm
 reports the allocation terminal; that observer must retain every accounting
 attempt, capture final accounting and final job state, and replay reconciliation.
+The local implementation is
+`src.ambit.production_slurm_terminal_observer_cli`: run it from a trusted process
+outside the allocation, pin both Slurm executable digests, and use a fresh absolute
+destination. A terminal-accounting exhaustion leaves the private `.partial` package
+and every attempt intact; it does not manufacture a terminal channel outcome.
 
 After the joint lifecycle emits its canonical v0.2 state-change stream, use
 `workflow_state_package_v01.yml` to create the production state package. The

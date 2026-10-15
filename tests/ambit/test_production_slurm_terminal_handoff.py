@@ -225,3 +225,28 @@ def test_verifier_rejects_handoff_substitution(tmp_path: Path) -> None:
             workload_observation_relative_path="terminal/workload-execution.json",
             handoff_path=destination,
         )
+
+
+def test_verifier_rejects_symlinked_handoff(tmp_path: Path) -> None:
+    _, _, _, workload, compatibility = prepared(tmp_path)
+    destination = tmp_path / "terminal" / "slurm-terminal-handoff.json"
+    actual = tmp_path / "terminal" / "actual-handoff.json"
+    materialize_production_slurm_terminal_handoff(
+        coordination_root=tmp_path,
+        compatibility_manifest_path=compatibility,
+        workload_observation_relative_path="terminal/workload-execution.json",
+        destination=actual,
+        clock=lambda: workload.observed_at_utc + timedelta(seconds=1),
+    )
+    destination.symlink_to(actual)
+
+    with pytest.raises(
+        ProductionSlurmTerminalHandoffError,
+        match="unavailable or invalid",
+    ):
+        verify_production_slurm_terminal_handoff(
+            coordination_root=tmp_path,
+            compatibility_manifest_path=compatibility,
+            workload_observation_relative_path="terminal/workload-execution.json",
+            handoff_path=destination,
+        )

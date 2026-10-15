@@ -483,8 +483,9 @@ for pre-contract development contexts.
 
 Not yet implemented or qualified:
 
-- external post-allocation Slurm capture/reconciliation and terminal finalization
-  for credential context and device/accelerator;
+- White Lion qualification of the locally implemented external post-allocation
+  Slurm capture/reconciliation, plus terminal finalization for credential context
+  and device/accelerator;
   all-seven bundle sealing, recovery, and White Lion execution
   of the complete release transaction;
 - production integration of all seven terminal plan/outcome lifecycles without the

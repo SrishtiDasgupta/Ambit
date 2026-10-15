@@ -193,6 +193,14 @@ from .production_slurm_terminal_handoff import (
     materialize_production_slurm_terminal_handoff,
     verify_production_slurm_terminal_handoff,
 )
+from .production_slurm_terminal_observer import (
+    PRODUCTION_SLURM_TERMINAL_OBSERVER_SCHEMA_V01,
+    ProductionSlurmTerminalObserverConfiguration,
+    ProductionSlurmTerminalObserverError,
+    ProductionSlurmTerminalObserverResult,
+    observe_production_slurm_terminal,
+    verify_production_slurm_terminal_observer_package,
+)
 from .credential_context_channel import (
     CREDENTIAL_CONTEXT_EVIDENCE_ARTIFACT_IDS_V01,
     CREDENTIAL_CONTEXT_PRODUCER_V01,
@@ -1821,6 +1829,12 @@ __all__ = [
     "ProductionSlurmTerminalHandoffError",
     "materialize_production_slurm_terminal_handoff",
     "verify_production_slurm_terminal_handoff",
+    "PRODUCTION_SLURM_TERMINAL_OBSERVER_SCHEMA_V01",
+    "ProductionSlurmTerminalObserverConfiguration",
+    "ProductionSlurmTerminalObserverError",
+    "ProductionSlurmTerminalObserverResult",
+    "observe_production_slurm_terminal",
+    "verify_production_slurm_terminal_observer_package",
     "DeviceCommandResult",
     "VisibleAcceleratorDevice",
     "VisibleAcceleratorInterface",

@@ -1,0 +1,112 @@
+"""Ordinary-user entry point for post-allocation production Slurm observation."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import socket
+import time
+from pathlib import Path
+from typing import Sequence
+
+from .production_slurm_terminal_observer import (
+    ProductionSlurmTerminalObserverConfiguration,
+    observe_production_slurm_terminal,
+)
+from .slurm_snapshot_capture_cli import run_subprocess_slurm_command
+
+
+def _positive(value: str) -> int:
+    try:
+        result = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("must be an integer") from exc
+    if result < 1:
+        raise argparse.ArgumentTypeError("must be positive")
+    return result
+
+
+def _nonnegative(value: str) -> float:
+    try:
+        result = float(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("must be numeric") from exc
+    if result < 0:
+        raise argparse.ArgumentTypeError("must be non-negative")
+    return result
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description=(
+            "Collect and reconcile final Slurm evidence after one production "
+            "allocation exits"
+        )
+    )
+    parser.add_argument("coordination_root", type=Path)
+    parser.add_argument("compatibility_manifest", type=Path)
+    parser.add_argument("destination", type=Path)
+    parser.add_argument("--workload-observation-relative-path", required=True)
+    parser.add_argument("--handoff-relative-path", required=True)
+    parser.add_argument("--scontrol", type=Path, required=True)
+    parser.add_argument("--scontrol-sha256", required=True)
+    parser.add_argument("--sacct", type=Path, required=True)
+    parser.add_argument("--sacct-sha256", required=True)
+    parser.add_argument("--cluster-name", required=True)
+    parser.add_argument("--slurm-version", required=True)
+    parser.add_argument("--collector-host")
+    parser.add_argument("--command-timeout-seconds", type=_positive, default=10)
+    parser.add_argument("--maximum-accounting-attempts", type=_positive, default=30)
+    parser.add_argument("--retry-interval-seconds", type=_nonnegative, default=1.0)
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    arguments = _parser().parse_args(argv)
+    if os.geteuid() == 0:
+        raise PermissionError("Slurm terminal observer must run as an ordinary user")
+    result = observe_production_slurm_terminal(
+        configuration=ProductionSlurmTerminalObserverConfiguration(
+            coordination_root=arguments.coordination_root,
+            compatibility_manifest_path=arguments.compatibility_manifest,
+            workload_observation_relative_path=(
+                arguments.workload_observation_relative_path
+            ),
+            handoff_relative_path=arguments.handoff_relative_path,
+            destination=arguments.destination,
+            scontrol_path=arguments.scontrol,
+            scontrol_sha256=arguments.scontrol_sha256,
+            sacct_path=arguments.sacct,
+            sacct_sha256=arguments.sacct_sha256,
+            cluster_name=arguments.cluster_name,
+            slurm_version=arguments.slurm_version,
+            collector_host=arguments.collector_host or socket.gethostname(),
+            command_timeout_seconds=arguments.command_timeout_seconds,
+            maximum_accounting_attempts=arguments.maximum_accounting_attempts,
+            retry_interval_seconds=arguments.retry_interval_seconds,
+        ),
+        runner=run_subprocess_slurm_command,
+        sleeper=time.sleep,
+    )
+    print(
+        json.dumps(
+            {
+                "output": str(result.directory),
+                "run_id": result.run_id,
+                "job_id": result.job_id,
+                "accounting_attempts": result.accounting_attempts,
+                "reconciliation_disposition": (
+                    result.reconciliation_disposition.value
+                ),
+                "manifest_sha256": result.manifest_sha256,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
