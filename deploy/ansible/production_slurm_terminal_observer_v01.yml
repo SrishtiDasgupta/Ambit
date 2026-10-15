@@ -59,6 +59,8 @@
           - ambit_slurm_terminal_expected_disposition in ['consistent', 'incomplete', 'conflict']
           - ambit_slurm_terminal_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
           - ambit_slurm_terminal_gid | int > 0
+          - ambit_slurm_terminal_execution_uid | int > 0
+          - ambit_slurm_terminal_execution_gid | int > 0
         fail_msg: Production Slurm terminal observer inputs are incomplete
 
     - name: Inspect terminal source and destination boundaries
@@ -80,6 +82,9 @@
           - ambit_slurm_terminal_boundaries.results[0].stat.exists | default(false)
           - ambit_slurm_terminal_boundaries.results[0].stat.isdir | default(false)
           - not (ambit_slurm_terminal_boundaries.results[0].stat.islnk | default(true))
+          - ambit_slurm_terminal_boundaries.results[0].stat.uid | default(-1) == 0
+          - ambit_slurm_terminal_boundaries.results[0].stat.gid | default(-1) == 0
+          - ambit_slurm_terminal_boundaries.results[0].stat.mode | default('') == '0700'
           - item.stat.exists | default(false)
           - item.stat.isreg | default(false)
           - not (item.stat.islnk | default(true))
@@ -130,8 +135,7 @@
           - item.stat.checksum | default('') == (ambit_slurm_terminal_control_sha256 | default({})).get(item.item.key, '')
       loop: "{{ ambit_slurm_terminal_controls.results }}"
 
-    - name: Observe and reconcile terminal Slurm evidence as the evidence owner
-      become_user: "{{ ambit_slurm_terminal_owner }}"
+    - name: Observe trusted terminal evidence with ordinary-user Slurm queries
       ansible.builtin.command:
         argv:
           - "{{ ambit_slurm_terminal_python }}"
@@ -159,6 +163,10 @@
           - "{{ ambit_slurm_terminal_slurm_version }}"
           - --collector-host
           - "{{ inventory_hostname }}"
+          - --command-uid
+          - "{{ ambit_slurm_terminal_execution_uid }}"
+          - --command-gid
+          - "{{ ambit_slurm_terminal_execution_gid }}"
           - --command-timeout-seconds
           - "{{ ambit_slurm_terminal_command_timeout_seconds }}"
           - --maximum-accounting-attempts

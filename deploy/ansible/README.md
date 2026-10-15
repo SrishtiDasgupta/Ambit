@@ -1325,6 +1325,12 @@ and cannot be reused. This playbook establishes no platform claim until its outp
 post-allocation Slurm observer package, independent replay, and preservation all
 pass.
 
+The terminal observer must not take ownership of the trusted coordination root.
+Run its playbook as root and provide the same numeric execution UID/GID used by the
+holder. The observer reads the root-owned mode-0700 source as root, but launches
+only its pinned `scontrol` and `sacct` queries under that non-root identity with no
+supplementary groups and a minimal environment.
+
 ## No-reuse rule
 
 Every attempt needs a new run ID, nonce, run directory, staging directory, evidence

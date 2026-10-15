@@ -614,7 +614,10 @@ job state, captures final controller state, and reuses the four-source Slurm
 reconciler. Its common channel outcome reflects reconciliation quality and never
 reinterprets the scheduler exit as task correctness. Package verification replays
 the handoff, every raw/normalization binding, reconciliation, outcome, and complete
-checksum manifest.
+checksum manifest. The observer process remains root so the root-owned mode-0700
+coordination source never becomes writable by the allocation owner. Only the pinned
+Slurm query subprocesses drop to the declared non-root execution UID/GID, with no
+supplementary groups and a fixed minimal environment.
 
 Each digest in that release identifies one canonical
 `ambit.production-channel-precondition/v0.1` receipt. The receipt kind is fixed by

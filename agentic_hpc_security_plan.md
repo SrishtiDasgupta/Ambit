@@ -913,7 +913,11 @@ must receive a new source-bound qualification and compatibility epoch after Whit
 Lion execution. Because the in-allocation owner cannot observe its enclosing job's
 final state, it publishes a release-bound Slurm terminal handoff rather than a false
 terminal claim. A separate trusted post-allocation observer must capture and
-reconcile final accounting and final job state. The seven-channel lifecycle remains
+reconcile final accounting and final job state. That observer retains root only to
+read the root-owned mode-0700 source chain and create the trusted derived package;
+each pinned `scontrol`/`sacct` query instead executes with an empty supplementary
+group set under the declared non-root allocation UID/GID and a fixed minimal
+environment. The seven-channel lifecycle remains
 open for that observer, credential/device terminal inclusion, the all-channel
 package seal, recovery, and White Lion qualification. No new pilot feature work is
 authorized.

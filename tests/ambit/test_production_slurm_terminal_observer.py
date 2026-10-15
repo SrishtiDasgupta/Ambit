@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 from datetime import timedelta
 from pathlib import Path
 
@@ -17,6 +18,9 @@ from src.ambit.production_slurm_terminal_observer import (
     verify_production_slurm_terminal_observer_package,
 )
 from src.ambit.production_slurm_terminal_observer_cli import main as observer_main
+from src.ambit.production_slurm_terminal_observer_cli import (
+    run_slurm_command_as_identity,
+)
 from src.ambit.schemas.slurm_reconciliation import SlurmReconciliationDisposition
 from src.ambit.slurm_snapshot_collector import SlurmCommandResult
 
@@ -247,6 +251,46 @@ def test_cli_independently_verifies_existing_package(
     assert report["verification"] == "pass"
     assert report["run_id"] == result.run_id
     assert report["manifest_sha256"] == result.manifest_sha256
+
+
+def test_root_observer_drops_only_slurm_queries_to_declared_identity(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: dict[str, object] = {}
+
+    def run(argv, **kwargs):
+        captured["argv"] = argv
+        captured.update(kwargs)
+        return subprocess.CompletedProcess(argv, 0, b"result\n", b"")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    result = run_slurm_command_as_identity(
+        ("/usr/bin/sacct", "--json", "-j", "42"),
+        10,
+        uid=39200065,
+        gid=39200065,
+    )
+
+    assert result.returncode == 0
+    assert result.stdout == b"result\n"
+    assert captured["argv"] == ("/usr/bin/sacct", "--json", "-j", "42")
+    assert captured["user"] == 39200065
+    assert captured["group"] == 39200065
+    assert captured["extra_groups"] == ()
+    assert captured["cwd"] == "/"
+    assert captured["env"] == {"LANG": "C", "PATH": "/usr/bin:/bin"}
+    assert captured["shell"] is False
+
+
+@pytest.mark.parametrize(("uid", "gid"), ((0, 39200065), (39200065, 0)))
+def test_slurm_query_identity_must_be_nonroot(uid: int, gid: int) -> None:
+    with pytest.raises(ValueError, match="identity"):
+        run_slurm_command_as_identity(
+            ("/usr/bin/sacct", "--version"),
+            10,
+            uid=uid,
+            gid=gid,
+        )
 
 
 def test_observer_rejects_slurm_executable_substitution(tmp_path: Path) -> None:

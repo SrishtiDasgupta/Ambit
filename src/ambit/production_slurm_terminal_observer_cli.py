@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import socket
+import subprocess
 import time
 from pathlib import Path
 from typing import Sequence
@@ -15,7 +16,54 @@ from .production_slurm_terminal_observer import (
     observe_production_slurm_terminal,
     verify_production_slurm_terminal_observer_package,
 )
-from .slurm_snapshot_capture_cli import run_subprocess_slurm_command
+from .slurm_snapshot_collector import (
+    SlurmCommandResult,
+    SlurmCommandTimedOut,
+)
+
+
+def run_slurm_command_as_identity(
+    argv: tuple[str, ...],
+    timeout_seconds: int,
+    *,
+    uid: int,
+    gid: int,
+) -> SlurmCommandResult:
+    """Run only one pinned Slurm query under the allocation owner's identity."""
+
+    if (
+        isinstance(uid, bool)
+        or not isinstance(uid, int)
+        or uid < 1
+        or isinstance(gid, bool)
+        or not isinstance(gid, int)
+        or gid < 1
+    ):
+        raise ValueError("Slurm query identity is invalid")
+    try:
+        completed = subprocess.run(
+            argv,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=timeout_seconds,
+            check=False,
+            shell=False,
+            cwd="/",
+            env={"LANG": "C", "PATH": "/usr/bin:/bin"},
+            user=uid,
+            group=gid,
+            extra_groups=(),
+        )
+    except subprocess.TimeoutExpired as exc:
+        stdout = exc.output if isinstance(exc.output, bytes) else b""
+        stderr = exc.stderr if isinstance(exc.stderr, bytes) else b""
+        raise SlurmCommandTimedOut(stdout, stderr) from exc
+    return SlurmCommandResult(
+        completed.returncode,
+        completed.stdout,
+        completed.stderr,
+    )
 
 
 def _positive(value: str) -> int:
@@ -59,6 +107,8 @@ def _parser() -> argparse.ArgumentParser:
     create.add_argument("--cluster-name", required=True)
     create.add_argument("--slurm-version", required=True)
     create.add_argument("--collector-host")
+    create.add_argument("--command-uid", type=_positive, required=True)
+    create.add_argument("--command-gid", type=_positive, required=True)
     create.add_argument("--command-timeout-seconds", type=_positive, default=10)
     create.add_argument(
         "--maximum-accounting-attempts", type=_positive, default=30
@@ -95,8 +145,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         )
         return 0
-    if os.geteuid() == 0:
-        raise PermissionError("Slurm terminal observer must run as an ordinary user")
+    if os.geteuid() != 0:
+        raise PermissionError("trusted Slurm terminal observer must run as root")
     result = observe_production_slurm_terminal(
         configuration=ProductionSlurmTerminalObserverConfiguration(
             coordination_root=arguments.coordination_root,
@@ -117,7 +167,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             maximum_accounting_attempts=arguments.maximum_accounting_attempts,
             retry_interval_seconds=arguments.retry_interval_seconds,
         ),
-        runner=run_subprocess_slurm_command,
+        runner=lambda argv, timeout: run_slurm_command_as_identity(
+            argv,
+            timeout,
+            uid=arguments.command_uid,
+            gid=arguments.command_gid,
+        ),
         sleeper=time.sleep,
     )
     print(

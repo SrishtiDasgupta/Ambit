@@ -113,15 +113,15 @@ compatibility package:
 | Scientific CPU/GPU tasks | Planned | None | Current CSV task is an instrumentation pilot only | Application selection, task oracle, fault and contract |
 | Current agent treatment | Historical implementation only | None in AMBIT | None | Rebuild after deterministic experiment path is reproducible |
 
-Update on 2026-10-15: the bounded loopback DNS/TCP qualification service named as
-open in the common-bundle row is now implemented and portably tested. That row's
-service terminal result is also schema-versioned, canonically encoded, and published
-create-only for independent replay. The local qualification transaction now connects
-that service to native activation, exact release, terminal collection, and
-ready/service/workload cross-checking. The row's remaining next action is to expose
-this transaction through a digest-pinned joint CLI/playbook and qualify the complete
-lifecycle and its recovery cells on White Lion;
-the service alone does not upgrade the platform claim.
+Update on 2026-10-15: the bounded loopback DNS/TCP qualification service, joint
+transaction, digest-pinned CLI/playbook, reproducible coordinator, and ordinary-user
+allocation holder are implemented and portably tested. The post-allocation observer
+now preserves the root-owned mode-0700 coordination source: the observer remains
+root for trusted reads and derived-package publication, while only the pinned
+`scontrol`/`sacct` subprocesses run under the declared non-root execution UID/GID,
+with no supplementary groups and a fixed minimal environment. White Lion execution,
+terminal observation, preservation, and recovery qualification remain mandatory;
+the portable implementation does not upgrade the platform claim.
 
 The common-bundle implementation now includes a fail-closed Linux release
 transaction above the typed adapters. It derives event-stream activations from the

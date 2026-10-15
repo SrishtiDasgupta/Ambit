@@ -32,9 +32,20 @@ def test_launcher_is_single_host_and_requires_fresh_explicit_request() -> None:
     assert any("maximum_accounting_attempts" in item for item in assertion)
     assert any("expected_disposition" in item for item in assertion)
     assert any("control_keys" in item for item in assertion)
+    assert any("execution_uid" in item for item in assertion)
+    assert any("execution_gid" in item for item in assertion)
+
+    boundary = next(
+        item
+        for item in values
+        if item["name"] == "Require real terminal sources and unused destinations"
+    )["ansible.builtin.assert"]["that"]
+    assert any("stat.uid" in item and "== 0" in item for item in boundary)
+    assert any("stat.gid" in item and "== 0" in item for item in boundary)
+    assert any("stat.mode" in item and "0700" in item for item in boundary)
 
 
-def test_launcher_pins_runtime_controls_and_runs_as_evidence_owner() -> None:
+def test_launcher_pins_runtime_controls_and_splits_trusted_and_query_privileges() -> None:
     _play, values = tasks()
     names = [item["name"] for item in values]
     assert "Require exact regular executable identities" in names
@@ -43,11 +54,13 @@ def test_launcher_pins_runtime_controls_and_runs_as_evidence_owner() -> None:
         item
         for item in values
         if item["name"]
-        == "Observe and reconcile terminal Slurm evidence as the evidence owner"
+        == "Observe trusted terminal evidence with ordinary-user Slurm queries"
     )
     argv = execute["ansible.builtin.command"]["argv"]
-    assert execute["become_user"] == "{{ ambit_slurm_terminal_owner }}"
+    assert "become_user" not in execute
     assert "create" in argv
+    assert "--command-uid" in argv
+    assert "--command-gid" in argv
     assert "--scontrol-sha256" in argv
     assert "--sacct-sha256" in argv
     assert "--maximum-accounting-attempts" in argv
