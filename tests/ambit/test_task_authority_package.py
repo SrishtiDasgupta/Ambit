@@ -2,26 +2,20 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
-from src.ambit.storage.json_task_authority import (
-    encode_authority_bindings,
-    encode_authority_observations,
-    encode_task_authority_contract,
-    decode_task_authority_report,
-)
+from src.ambit.storage.json_task_authority import decode_task_authority_report
 from src.ambit.task_authority_package import (
+    TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V03,
     TaskAuthorityPackageError,
     materialize_task_authority_package,
     verify_task_authority_package,
 )
-from src.ambit.workflow_state_package import materialize_workflow_state_package
-from tests.ambit.test_task_authority import bindings, contract, observation
-from tests.ambit.test_workflow_state_package import _source
-from tests.ambit.test_workflow_state_reconstruction import CLOCK, HOST, RUN_ID
+from tests.ambit.test_task_authority_package_nested_assembly import (
+    _inputs as _nested_inputs,
+)
 
 
 def _digest(payload: bytes) -> str:
@@ -29,66 +23,56 @@ def _digest(payload: bytes) -> str:
 
 
 def _inputs(root: Path) -> dict[str, Path]:
-    state_source, reconstructor = _source(root)
-    state_package = root / "workflow-state-source"
-    materialize_workflow_state_package(
-        source_stream=state_source,
-        expected_source_sha256=hashlib.sha256(
-            state_source.read_bytes()
-        ).hexdigest(),
-        destination=state_package,
-        run_id=RUN_ID,
-        clock_domain_id=CLOCK,
-        reconstructor_path=reconstructor,
-    )
-    contract_path = root / "task-authority-contract.json"
-    contract_path.write_bytes(encode_task_authority_contract(contract()))
-    bindings_path = root / "authority-bindings.json"
-    bindings_path.write_bytes(
-        encode_authority_bindings(replace(bindings(), run_id=RUN_ID))
-    )
-    observations_path = root / "authority-observations.jsonl"
-    observations_path.write_bytes(
-        encode_authority_observations(
-            (
-                replace(
-                    observation(),
-                    run_id=RUN_ID,
-                    source_host=HOST,
-                    clock_domain_id=CLOCK,
-                ),
-            )
-        )
-    )
-    evaluator = root / "task-authority-evaluator.py"
-    evaluator.write_bytes(
-        (
-            Path(__file__).resolve().parents[2]
-            / "src/ambit/task_authority_evaluator.py"
-        ).read_bytes()
-    )
+    inputs = _nested_inputs(root)
     return {
-        "contract": contract_path,
-        "bindings": bindings_path,
-        "observations": observations_path,
-        "state_package": state_package,
-        "reconstructor": reconstructor,
-        "evaluator": evaluator,
+        **inputs,
+        "observations": inputs["assembly"] / "authority-observations.jsonl",
+        "state_package": inputs["workflow"],
     }
+
+
+def _materialize(
+    inputs: dict[str, Path],
+    destination: Path,
+    *,
+    observations_sha256: str | None = None,
+    assembly_manifest_sha256: str | None = None,
+):
+    return materialize_task_authority_package(
+        contract_path=inputs["contract"],
+        bindings_path=inputs["bindings"],
+        observation_assembly_package=inputs["assembly"],
+        expected_observations_sha256=(
+            observations_sha256
+            or _digest(inputs["observations"].read_bytes())
+        ),
+        expected_observation_assembly_manifest_sha256=(
+            assembly_manifest_sha256
+            or _digest((inputs["assembly"] / "SHA256SUMS").read_bytes())
+        ),
+        workflow_state_package=inputs["state_package"],
+        destination=destination,
+        projector_path=inputs["projector"],
+        assembler_path=inputs["assembler"],
+        evaluator_path=inputs["evaluator"],
+        reconstructor_path=inputs["reconstructor"],
+    )
+
+
+def _verify(inputs: dict[str, Path], destination: Path):
+    return verify_task_authority_package(
+        directory=destination,
+        projector_path=inputs["projector"],
+        assembler_path=inputs["assembler"],
+        evaluator_path=inputs["evaluator"],
+        reconstructor_path=inputs["reconstructor"],
+    )
 
 
 def _create(root: Path):
     inputs = _inputs(root)
     destination = root / "task-authority-package"
-    package = materialize_task_authority_package(
-        contract_path=inputs["contract"],
-        bindings_path=inputs["bindings"],
-        observations_path=inputs["observations"],
-        workflow_state_package=inputs["state_package"],
-        destination=destination,
-        evaluator_path=inputs["evaluator"],
-        reconstructor_path=inputs["reconstructor"],
-    )
+    package = _materialize(inputs, destination)
     return package, inputs, destination
 
 
@@ -96,14 +80,10 @@ def test_materializes_and_replays_complete_source_bound_authority_package(
     tmp_path: Path,
 ) -> None:
     created, inputs, destination = _create(tmp_path)
-    replayed = verify_task_authority_package(
-        directory=destination,
-        evaluator_path=inputs["evaluator"],
-        reconstructor_path=inputs["reconstructor"],
-    )
+    replayed = _verify(inputs, destination)
 
     assert created == replayed
-    assert created.report.unsatisfied_required_rule_ids == ()
+    assert len(created.report.classifications) == 3
     assert decode_task_authority_report(
         (destination / "task-authority-report.json").read_bytes()
     ) == created.report
@@ -114,6 +94,7 @@ def test_materializes_and_replays_complete_source_bound_authority_package(
         "authority-observations.jsonl",
         "task-authority-contract.json",
         "task-authority-report.json",
+        "authority-observation-assembly",
         "workflow-state",
     }
     assert {path.name for path in (destination / "workflow-state").iterdir()} == {
@@ -125,8 +106,15 @@ def test_materializes_and_replays_complete_source_bound_authority_package(
     provenance = json.loads(
         (destination / "authority-evaluation-provenance.json").read_bytes()
     )
+    assert provenance["schema_version"] == (
+        TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V03
+    )
     assert provenance["evaluator_sha256"] == _digest(
         inputs["evaluator"].read_bytes()
+    )
+    assert (
+        provenance["observation_source_manifest_sha256"]
+        == _digest((inputs["assembly"] / "SHA256SUMS").read_bytes())
     )
     assert provenance["reconstructor_sha256"] == _digest(
         inputs["reconstructor"].read_bytes()
@@ -137,7 +125,11 @@ def test_replay_rejects_manifest_consistent_report_substitution(tmp_path: Path) 
     _, inputs, destination = _create(tmp_path)
     report = destination / "task-authority-report.json"
     report_document = json.loads(report.read_bytes())
-    report_document["unsatisfied_required_rule_ids"] = ["read-input"]
+    report_document["unsatisfied_required_rule_ids"] = (
+        []
+        if report_document["unsatisfied_required_rule_ids"]
+        else ["read-input"]
+    )
     report.write_bytes(
         (
             json.dumps(report_document, sort_keys=True, separators=(",", ":"))
@@ -157,22 +149,14 @@ def test_replay_rejects_manifest_consistent_report_substitution(tmp_path: Path) 
     )
 
     with pytest.raises(TaskAuthorityPackageError):
-        verify_task_authority_package(
-            directory=destination,
-            evaluator_path=inputs["evaluator"],
-            reconstructor_path=inputs["reconstructor"],
-        )
+        _verify(inputs, destination)
 
 
 def test_replay_rejects_changed_evaluator_or_reconstructor(tmp_path: Path) -> None:
     _, inputs, destination = _create(tmp_path)
     inputs["evaluator"].write_bytes(b"changed-evaluator\n")
     with pytest.raises(TaskAuthorityPackageError):
-        verify_task_authority_package(
-            directory=destination,
-            evaluator_path=inputs["evaluator"],
-            reconstructor_path=inputs["reconstructor"],
-        )
+        _verify(inputs, destination)
 
     inputs["evaluator"].write_bytes(
         (
@@ -182,11 +166,7 @@ def test_replay_rejects_changed_evaluator_or_reconstructor(tmp_path: Path) -> No
     )
     inputs["reconstructor"].write_bytes(b"changed-reconstructor\n")
     with pytest.raises(TaskAuthorityPackageError):
-        verify_task_authority_package(
-            directory=destination,
-            evaluator_path=inputs["evaluator"],
-            reconstructor_path=inputs["reconstructor"],
-        )
+        _verify(inputs, destination)
 
 
 def test_materializer_rejects_claimed_evaluator_that_is_not_loaded(
@@ -196,15 +176,7 @@ def test_materializer_rejects_claimed_evaluator_that_is_not_loaded(
     inputs["evaluator"].write_bytes(b"not-the-loaded-authority-evaluator\n")
 
     with pytest.raises(TaskAuthorityPackageError, match="loaded implementation"):
-        materialize_task_authority_package(
-            contract_path=inputs["contract"],
-            bindings_path=inputs["bindings"],
-            observations_path=inputs["observations"],
-            workflow_state_package=inputs["state_package"],
-            destination=tmp_path / "task-authority-package",
-            evaluator_path=inputs["evaluator"],
-            reconstructor_path=inputs["reconstructor"],
-        )
+        _materialize(inputs, tmp_path / "task-authority-package")
 
 
 def test_materializer_rejects_existing_destination_and_symlink_input(
@@ -214,101 +186,63 @@ def test_materializer_rejects_existing_destination_and_symlink_input(
     destination = tmp_path / "task-authority-package"
     destination.mkdir()
     with pytest.raises(FileExistsError):
-        materialize_task_authority_package(
-            contract_path=inputs["contract"],
-            bindings_path=inputs["bindings"],
-            observations_path=inputs["observations"],
-            workflow_state_package=inputs["state_package"],
-            destination=destination,
-            evaluator_path=inputs["evaluator"],
-            reconstructor_path=inputs["reconstructor"],
-        )
+        _materialize(inputs, destination)
 
     destination.rmdir()
     partial = destination.with_name(f"{destination.name}.partial")
     partial.mkdir()
     with pytest.raises(FileExistsError):
-        materialize_task_authority_package(
-            contract_path=inputs["contract"],
-            bindings_path=inputs["bindings"],
-            observations_path=inputs["observations"],
-            workflow_state_package=inputs["state_package"],
-            destination=destination,
-            evaluator_path=inputs["evaluator"],
-            reconstructor_path=inputs["reconstructor"],
-        )
+        _materialize(inputs, destination)
     partial.rmdir()
     linked_contract = tmp_path / "linked-contract.json"
     linked_contract.symlink_to(inputs["contract"])
+    inputs["contract"] = linked_contract
     with pytest.raises(TaskAuthorityPackageError):
-        materialize_task_authority_package(
-            contract_path=linked_contract,
-            bindings_path=inputs["bindings"],
-            observations_path=inputs["observations"],
-            workflow_state_package=inputs["state_package"],
-            destination=destination,
-            evaluator_path=inputs["evaluator"],
-            reconstructor_path=inputs["reconstructor"],
-        )
+        _materialize(inputs, destination)
 
 
 def test_replay_rejects_extra_outer_or_nested_entry(tmp_path: Path) -> None:
     _, inputs, destination = _create(tmp_path)
     (destination / "invented.json").write_text("{}\n")
     with pytest.raises(TaskAuthorityPackageError, match="file set"):
-        verify_task_authority_package(
-            directory=destination,
-            evaluator_path=inputs["evaluator"],
-            reconstructor_path=inputs["reconstructor"],
-        )
+        _verify(inputs, destination)
 
     (destination / "invented.json").unlink()
     (destination / "workflow-state" / "invented.json").write_text("{}\n")
     with pytest.raises(TaskAuthorityPackageError, match="workflow state"):
-        verify_task_authority_package(
-            directory=destination,
-            evaluator_path=inputs["evaluator"],
-            reconstructor_path=inputs["reconstructor"],
-        )
+        _verify(inputs, destination)
 
 
-def test_materializer_rejects_cross_run_observation(tmp_path: Path) -> None:
+def test_materializer_rejects_substituted_assembled_observation(tmp_path: Path) -> None:
     inputs = _inputs(tmp_path)
     payload = inputs["observations"].read_bytes().replace(
-        RUN_ID.encode(), b"run-production-999"
+        b'"succeeded":true', b'"succeeded":false', 1
     )
     inputs["observations"].write_bytes(payload)
-    with pytest.raises(TaskAuthorityPackageError, match="authority evaluation failed"):
-        materialize_task_authority_package(
-            contract_path=inputs["contract"],
-            bindings_path=inputs["bindings"],
-            observations_path=inputs["observations"],
-            workflow_state_package=inputs["state_package"],
-            destination=tmp_path / "task-authority-package",
-            evaluator_path=inputs["evaluator"],
-            reconstructor_path=inputs["reconstructor"],
-        )
+    with pytest.raises(TaskAuthorityPackageError, match="assembly"):
+        _materialize(inputs, tmp_path / "task-authority-package")
 
 
-def test_empty_observation_stream_replays_with_required_rule_unsatisfied(
+def test_materializer_rejects_observation_read_digest_disagreement(
     tmp_path: Path,
 ) -> None:
     inputs = _inputs(tmp_path)
-    inputs["observations"].write_bytes(b"")
-    destination = tmp_path / "empty-authority-package"
-    created = materialize_task_authority_package(
-        contract_path=inputs["contract"],
-        bindings_path=inputs["bindings"],
-        observations_path=inputs["observations"],
-        workflow_state_package=inputs["state_package"],
-        destination=destination,
-        evaluator_path=inputs["evaluator"],
-        reconstructor_path=inputs["reconstructor"],
-    )
-    assert created.report.classifications == ()
-    assert created.report.unsatisfied_required_rule_ids == ("read-input",)
-    assert verify_task_authority_package(
-        directory=destination,
-        evaluator_path=inputs["evaluator"],
-        reconstructor_path=inputs["reconstructor"],
-    ) == created
+
+    with pytest.raises(TaskAuthorityPackageError, match="stream digest disagrees"):
+        _materialize(
+            inputs,
+            tmp_path / "task-authority-package",
+            observations_sha256="0" * 64,
+        )
+
+
+def test_materializer_rejects_assembly_manifest_digest_disagreement(
+    tmp_path: Path,
+) -> None:
+    inputs = _inputs(tmp_path)
+    with pytest.raises(TaskAuthorityPackageError, match="manifest digest disagrees"):
+        _materialize(
+            inputs,
+            tmp_path / "task-authority-package",
+            assembly_manifest_sha256="0" * 64,
+        )

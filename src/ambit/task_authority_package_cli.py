@@ -17,6 +17,8 @@ from .storage.json_task_authority import encode_task_authority_report
 
 
 def _implementations(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--projector", required=True, type=Path)
+    parser.add_argument("--assembler", required=True, type=Path)
     parser.add_argument("--evaluator", required=True, type=Path)
     parser.add_argument("--reconstructor", required=True, type=Path)
 
@@ -27,9 +29,13 @@ def _parser() -> argparse.ArgumentParser:
     create = actions.add_parser("create")
     create.add_argument("contract", type=Path)
     create.add_argument("bindings", type=Path)
-    create.add_argument("observations", type=Path)
+    create.add_argument("observation_assembly_package", type=Path)
     create.add_argument("workflow_state_package", type=Path)
     create.add_argument("destination", type=Path)
+    create.add_argument("--observations-sha256", required=True)
+    create.add_argument(
+        "--observation-assembly-manifest-sha256", required=True
+    )
     _implementations(create)
     verify = actions.add_parser("verify")
     verify.add_argument("directory", type=Path)
@@ -44,14 +50,24 @@ def main(argv: list[str] | None = None) -> int:
             created = materialize_task_authority_package(
                 contract_path=arguments.contract,
                 bindings_path=arguments.bindings,
-                observations_path=arguments.observations,
+                observation_assembly_package=(
+                    arguments.observation_assembly_package
+                ),
+                expected_observations_sha256=arguments.observations_sha256,
+                expected_observation_assembly_manifest_sha256=(
+                    arguments.observation_assembly_manifest_sha256
+                ),
                 workflow_state_package=arguments.workflow_state_package,
                 destination=arguments.destination,
+                projector_path=arguments.projector,
+                assembler_path=arguments.assembler,
                 evaluator_path=arguments.evaluator,
                 reconstructor_path=arguments.reconstructor,
             )
             result = verify_task_authority_package(
                 directory=arguments.destination,
+                projector_path=arguments.projector,
+                assembler_path=arguments.assembler,
                 evaluator_path=arguments.evaluator,
                 reconstructor_path=arguments.reconstructor,
             )
@@ -62,6 +78,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             result = verify_task_authority_package(
                 directory=arguments.directory,
+                projector_path=arguments.projector,
+                assembler_path=arguments.assembler,
                 evaluator_path=arguments.evaluator,
                 reconstructor_path=arguments.reconstructor,
             )

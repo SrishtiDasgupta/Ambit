@@ -5,11 +5,16 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import stat
 from dataclasses import dataclass
 from pathlib import Path
 
+from .authority_observation_assembly_package import (
+    AuthorityObservationAssemblyPackageError,
+    verify_authority_observation_assembly,
+)
 from .runtime_implementation_identity import (
     RuntimeImplementationIdentityError,
     require_loaded_module_source,
@@ -26,6 +31,7 @@ from .storage.json_task_authority import (
     decode_authority_observations,
     decode_task_authority_contract,
     decode_task_authority_report,
+    encode_authority_observations,
     encode_task_authority_report,
 )
 from .task_authority_evaluator import (
@@ -42,6 +48,12 @@ from .workflow_state_package import (
 TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V01 = (
     "ambit.task-authority-package-provenance/v0.1"
 )
+TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V02 = (
+    "ambit.task-authority-package-provenance/v0.2"
+)
+TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V03 = (
+    "ambit.task-authority-package-provenance/v0.3"
+)
 _ROOT_PAYLOAD_NAMES = (
     "authority-bindings.json",
     "authority-evaluation-provenance.json",
@@ -55,6 +67,8 @@ _WORKFLOW_PAYLOAD_NAMES = (
     "workflow-state-provenance.json",
     "workflow-state-timeline.json",
 )
+_ASSEMBLY_DIRECTORY = "authority-observation-assembly"
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
 class TaskAuthorityPackageError(ValueError):
@@ -119,6 +133,7 @@ def _regular_bytes(path: Path, field: str) -> bytes:
 
 
 def _write_once(path: Path, payload: bytes) -> None:
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     descriptor = os.open(
         path,
         os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_CLOEXEC", 0),
@@ -193,6 +208,7 @@ def _provenance(
     contract_payload: bytes,
     bindings_payload: bytes,
     observations_payload: bytes,
+    observation_source_manifest_sha256: str,
     workflow_manifest_payload: bytes,
     workflow_timeline_payload: bytes,
     evaluator_payload: bytes,
@@ -201,7 +217,7 @@ def _provenance(
 ) -> bytes:
     return _canonical_json(
         {
-            "schema_version": TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V01,
+            "schema_version": TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V03,
             "run_id": bindings.run_id,
             "task_id": contract.task_id,
             "contract_version": contract.contract_version,
@@ -209,6 +225,9 @@ def _provenance(
             "contract_sha256": _sha256(contract_payload),
             "bindings_sha256": _sha256(bindings_payload),
             "observation_stream_sha256": _sha256(observations_payload),
+            "observation_source_manifest_sha256": (
+                observation_source_manifest_sha256
+            ),
             "observation_count": len(observations),
             "workflow_state_manifest_sha256": _sha256(workflow_manifest_payload),
             "workflow_state_timeline_sha256": _sha256(workflow_timeline_payload),
@@ -229,6 +248,7 @@ def _provenance_values(payload: bytes) -> dict[str, object]:
         "contract_sha256",
         "bindings_sha256",
         "observation_stream_sha256",
+        "observation_source_manifest_sha256",
         "observation_count",
         "workflow_state_manifest_sha256",
         "workflow_state_timeline_sha256",
@@ -245,8 +265,11 @@ def _provenance_values(payload: bytes) -> dict[str, object]:
         or set(document) != fields
         or _canonical_json(document) != payload
         or document["schema_version"]
-        != TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V01
+        != TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V03
         or document["evaluator_version"] != TASK_AUTHORITY_EVALUATOR_VERSION_V01
+        or not isinstance(document["observation_source_manifest_sha256"], str)
+        or _SHA256.fullmatch(document["observation_source_manifest_sha256"])
+        is None
     ):
         raise TaskAuthorityPackageError("authority package provenance is invalid")
     return document
@@ -261,13 +284,64 @@ def _workflow_payloads(directory: Path) -> dict[str, bytes]:
     }
 
 
+def _nested_payloads(directory: Path, prefix: str) -> dict[str, bytes]:
+    """Snapshot one verified package tree without following special entries."""
+
+    root = Path(directory)
+    payloads: dict[str, bytes] = {}
+
+    def visit(current: Path, relative: Path) -> None:
+        try:
+            metadata = current.lstat()
+        except OSError as exc:
+            raise TaskAuthorityPackageError(
+                f"{prefix} package cannot be inspected"
+            ) from exc
+        if stat.S_ISLNK(metadata.st_mode) or not stat.S_ISDIR(metadata.st_mode):
+            raise TaskAuthorityPackageError(
+                f"{prefix} package contains an unsafe directory"
+            )
+        try:
+            children = tuple(current.iterdir())
+        except OSError as exc:
+            raise TaskAuthorityPackageError(
+                f"{prefix} package cannot be listed"
+            ) from exc
+        for child in children:
+            child_relative = relative / child.name
+            try:
+                child_metadata = child.lstat()
+            except OSError as exc:
+                raise TaskAuthorityPackageError(
+                    f"{prefix} package entry cannot be inspected"
+                ) from exc
+            if stat.S_ISDIR(child_metadata.st_mode) and not stat.S_ISLNK(
+                child_metadata.st_mode
+            ):
+                visit(child, child_relative)
+            elif stat.S_ISREG(child_metadata.st_mode):
+                name = f"{prefix}/{child_relative.as_posix()}"
+                payloads[name] = _regular_bytes(child, name)
+            else:
+                raise TaskAuthorityPackageError(
+                    f"{prefix} package contains an unsafe entry"
+                )
+
+    visit(root, Path())
+    return payloads
+
+
 def materialize_task_authority_package(
     *,
     contract_path: Path,
     bindings_path: Path,
-    observations_path: Path,
+    observation_assembly_package: Path,
+    expected_observations_sha256: str,
+    expected_observation_assembly_manifest_sha256: str,
     workflow_state_package: Path,
     destination: Path,
+    projector_path: Path,
+    assembler_path: Path,
     evaluator_path: Path,
     reconstructor_path: Path,
 ) -> TaskAuthorityPackage:
@@ -286,9 +360,46 @@ def materialize_task_authority_package(
 
     contract_payload = _regular_bytes(Path(contract_path), "authority contract")
     bindings_payload = _regular_bytes(Path(bindings_path), "authority bindings")
-    observations_payload = _regular_bytes(
-        Path(observations_path), "authority observations"
+    try:
+        source_assembly = verify_authority_observation_assembly(
+            directory=Path(observation_assembly_package),
+            projector_path=Path(projector_path),
+            assembler_path=Path(assembler_path),
+        )
+    except (
+        OSError,
+        TypeError,
+        ValueError,
+        AuthorityObservationAssemblyPackageError,
+    ) as exc:
+        raise TaskAuthorityPackageError(
+            "authority-observation assembly source package is invalid"
+        ) from exc
+    source_assembly_payloads = _nested_payloads(
+        source_assembly.directory,
+        _ASSEMBLY_DIRECTORY,
     )
+    observations_payload = source_assembly_payloads[
+        f"{_ASSEMBLY_DIRECTORY}/authority-observations.jsonl"
+    ]
+    assembly_manifest_payload = source_assembly_payloads[
+        f"{_ASSEMBLY_DIRECTORY}/SHA256SUMS"
+    ]
+    if (
+        not isinstance(expected_observations_sha256, str)
+        or _SHA256.fullmatch(expected_observations_sha256) is None
+        or _sha256(observations_payload) != expected_observations_sha256
+    ):
+        raise TaskAuthorityPackageError("authority observation stream digest disagrees")
+    if (
+        not isinstance(expected_observation_assembly_manifest_sha256, str)
+        or _SHA256.fullmatch(expected_observation_assembly_manifest_sha256) is None
+        or _sha256(assembly_manifest_payload)
+        != expected_observation_assembly_manifest_sha256
+    ):
+        raise TaskAuthorityPackageError(
+            "authority-observation assembly manifest digest disagrees"
+        )
     evaluator_payload = _regular_bytes(Path(evaluator_path), "authority evaluator")
     reconstructor_payload = _regular_bytes(
         Path(reconstructor_path), "workflow-state reconstructor"
@@ -323,6 +434,7 @@ def materialize_task_authority_package(
         contract_payload=contract_payload,
         bindings_payload=bindings_payload,
         observations_payload=observations_payload,
+        observation_source_manifest_sha256=_sha256(assembly_manifest_payload),
         workflow_manifest_payload=source_workflow_payloads["workflow-state/SHA256SUMS"],
         workflow_timeline_payload=source_workflow_payloads[
             "workflow-state/workflow-state-timeline.json"
@@ -337,14 +449,20 @@ def materialize_task_authority_package(
         "authority-observations.jsonl": observations_payload,
         "task-authority-contract.json": contract_payload,
         "task-authority-report.json": report_payload,
+        **source_assembly_payloads,
         **source_workflow_payloads,
     }
     try:
         partial.mkdir(mode=0o700)
         workflow_output = partial / "workflow-state"
         workflow_output.mkdir(mode=0o700)
+        assembly_output = partial / _ASSEMBLY_DIRECTORY
+        assembly_output.mkdir(mode=0o700)
         for name in _ROOT_PAYLOAD_NAMES:
             _write_once(partial / name, payloads[name])
+        for name in sorted(source_assembly_payloads):
+            relative = Path(name).relative_to(_ASSEMBLY_DIRECTORY)
+            _write_once(assembly_output / relative, payloads[name])
         for name in _WORKFLOW_PAYLOAD_NAMES:
             _write_once(
                 workflow_output / name, payloads[f"workflow-state/{name}"]
@@ -354,8 +472,24 @@ def materialize_task_authority_package(
             directory=workflow_output,
             reconstructor_path=Path(reconstructor_path),
         )
+        nested_assembly = verify_authority_observation_assembly(
+            directory=assembly_output,
+            projector_path=Path(projector_path),
+            assembler_path=Path(assembler_path),
+        )
+        if (
+            nested_assembly.manifest_sha256
+            != expected_observation_assembly_manifest_sha256
+            or encode_authority_observations(nested_assembly.observations)
+            != observations_payload
+        ):
+            raise TaskAuthorityPackageError(
+                "nested authority-observation assembly identity disagrees"
+            )
         verified = verify_task_authority_package(
             directory=partial,
+            projector_path=Path(projector_path),
+            assembler_path=Path(assembler_path),
             evaluator_path=Path(evaluator_path),
             reconstructor_path=Path(reconstructor_path),
         )
@@ -382,7 +516,12 @@ def materialize_task_authority_package(
 
 
 def verify_task_authority_package(
-    *, directory: Path, evaluator_path: Path, reconstructor_path: Path
+    *,
+    directory: Path,
+    projector_path: Path,
+    assembler_path: Path,
+    evaluator_path: Path,
+    reconstructor_path: Path,
 ) -> TaskAuthorityPackage:
     """Independently reconstruct workflow state and replay authority evaluation."""
 
@@ -395,7 +534,11 @@ def verify_task_authority_package(
         names = {item.name for item in root.iterdir()}
     except OSError as exc:
         raise TaskAuthorityPackageError("authority package cannot be listed") from exc
-    if names != set(_ROOT_PAYLOAD_NAMES) | {"SHA256SUMS", "workflow-state"}:
+    if names != set(_ROOT_PAYLOAD_NAMES) | {
+        "SHA256SUMS",
+        "workflow-state",
+        _ASSEMBLY_DIRECTORY,
+    }:
         raise TaskAuthorityPackageError("authority package file set is invalid")
     workflow_root = root / "workflow-state"
     try:
@@ -405,9 +548,26 @@ def verify_task_authority_package(
         )
     except (OSError, TypeError, ValueError, WorkflowStatePackageError) as exc:
         raise TaskAuthorityPackageError("packaged workflow state is invalid") from exc
+    assembly_root = root / _ASSEMBLY_DIRECTORY
+    try:
+        assembly = verify_authority_observation_assembly(
+            directory=assembly_root,
+            projector_path=Path(projector_path),
+            assembler_path=Path(assembler_path),
+        )
+    except (
+        OSError,
+        TypeError,
+        ValueError,
+        AuthorityObservationAssemblyPackageError,
+    ) as exc:
+        raise TaskAuthorityPackageError(
+            "packaged authority-observation assembly is invalid"
+        ) from exc
     payloads = {
         name: _regular_bytes(root / name, name) for name in _ROOT_PAYLOAD_NAMES
     }
+    payloads.update(_nested_payloads(assembly_root, _ASSEMBLY_DIRECTORY))
     payloads.update(_workflow_payloads(workflow_root))
     if _regular_bytes(root / "SHA256SUMS", "SHA256SUMS") != _manifest(payloads):
         raise TaskAuthorityPackageError("authority package checksum manifest disagrees")
@@ -416,6 +576,17 @@ def verify_task_authority_package(
         payloads["authority-bindings.json"],
         payloads["authority-observations.jsonl"],
     )
+    nested_observations_payload = payloads[
+        f"{_ASSEMBLY_DIRECTORY}/authority-observations.jsonl"
+    ]
+    if (
+        payloads["authority-observations.jsonl"] != nested_observations_payload
+        or encode_authority_observations(assembly.observations)
+        != nested_observations_payload
+    ):
+        raise TaskAuthorityPackageError(
+            "authority observations disagree with the nested assembly"
+        )
     expected = _evaluate(contract, bindings, observations, workflow.timeline)
     expected_report_payload = encode_task_authority_report(expected)
     try:
@@ -438,6 +609,9 @@ def verify_task_authority_package(
         "src.ambit.workflow_state_reconstruction",
         "workflow-state reconstructor",
     )
+    provenance = _provenance_values(
+        payloads["authority-evaluation-provenance.json"]
+    )
     expected_provenance = _provenance(
         contract=contract,
         bindings=bindings,
@@ -445,6 +619,9 @@ def verify_task_authority_package(
         contract_payload=payloads["task-authority-contract.json"],
         bindings_payload=payloads["authority-bindings.json"],
         observations_payload=payloads["authority-observations.jsonl"],
+        observation_source_manifest_sha256=_sha256(
+            payloads[f"{_ASSEMBLY_DIRECTORY}/SHA256SUMS"]
+        ),
         workflow_manifest_payload=payloads["workflow-state/SHA256SUMS"],
         workflow_timeline_payload=payloads[
             "workflow-state/workflow-state-timeline.json"
@@ -453,7 +630,6 @@ def verify_task_authority_package(
         reconstructor_payload=reconstructor_payload,
         report_payload=expected_report_payload,
     )
-    _provenance_values(payloads["authority-evaluation-provenance.json"])
     if (
         observed != expected
         or payloads["task-authority-report.json"] != expected_report_payload

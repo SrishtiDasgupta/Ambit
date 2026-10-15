@@ -16,6 +16,12 @@
       {{ ambit_authority_repo_root }}/src/ambit/task_authority_evaluator.py
     ambit_authority_reconstructor: >-
       {{ ambit_authority_repo_root }}/src/ambit/workflow_state_reconstruction.py
+    ambit_authority_projector: >-
+      {{ ambit_authority_repo_root }}/src/ambit/authority_observation_projection.py
+    ambit_authority_assembler: >-
+      {{ ambit_authority_repo_root }}/src/ambit/authority_observation_assembly_package.py
+    ambit_authority_assembled_observations: >-
+      {{ ambit_authority_observation_assembly }}/authority-observations.jsonl
     ambit_authority_partial: "{{ ambit_authority_destination }}.partial"
     ambit_authority_required_control_paths:
       - "{{ ambit_authority_python }}"
@@ -23,6 +29,11 @@
       - "{{ ambit_authority_package_source }}"
       - "{{ ambit_authority_evaluator }}"
       - "{{ ambit_authority_reconstructor }}"
+      - "{{ ambit_authority_projector }}"
+      - "{{ ambit_authority_assembler }}"
+      - "{{ ambit_authority_repo_root }}/src/ambit/authority_observation_assembly_package_cli.py"
+      - "{{ ambit_authority_repo_root }}/src/ambit/authority_observation_projection_package.py"
+      - "{{ ambit_authority_repo_root }}/src/ambit/runtime_implementation_identity.py"
       - "{{ ambit_authority_repo_root }}/src/ambit/workflow_state_package.py"
       - "{{ ambit_authority_repo_root }}/src/ambit/schemas/task_authority.py"
       - "{{ ambit_authority_repo_root }}/src/ambit/schemas/workflow_state.py"
@@ -36,19 +47,24 @@
           - ansible_play_hosts_all | length == 1
           - ambit_authority_contract is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_authority_bindings is match('^/[A-Za-z0-9_./:-]+$')
-          - ambit_authority_observations is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_authority_observation_assembly is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_authority_workflow_package is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_authority_destination is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_authority_contract_sha256 is match('^[0-9a-f]{64}$')
           - ambit_authority_bindings_sha256 is match('^[0-9a-f]{64}$')
           - ambit_authority_observations_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_authority_observation_assembly_manifest_sha256 is match('^[0-9a-f]{64}$')
           - ambit_authority_workflow_manifest_sha256 is match('^[0-9a-f]{64}$')
           - ambit_authority_runtime_zipapp is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_authority_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
           - ambit_authority_evaluator_sha256 is match('^[0-9a-f]{64}$')
           - ambit_authority_reconstructor_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_authority_projector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_authority_assembler_sha256 is match('^[0-9a-f]{64}$')
           - ambit_authority_expected_run_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
           - ambit_authority_expected_task_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
+          - ambit_authority_expected_task_vertex_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
+          - ambit_authority_expected_observations | int > 0
           - ambit_authority_expected_classifications | int > 0
           - ambit_authority_expected_unsatisfied_required_rules | int >= 0
           - ambit_authority_control_sources is sequence
@@ -96,6 +112,19 @@
           - ambit_authority_workflow_root.stat.isdir
           - not ambit_authority_workflow_root.stat.islnk
 
+    - name: Inspect the authority-observation assembly package
+      ansible.builtin.stat:
+        path: "{{ ambit_authority_observation_assembly }}"
+        follow: false
+      register: ambit_authority_observation_assembly_root
+
+    - name: Require one real authority-observation assembly package
+      ansible.builtin.assert:
+        that:
+          - ambit_authority_observation_assembly_root.stat.exists
+          - ambit_authority_observation_assembly_root.stat.isdir
+          - not ambit_authority_observation_assembly_root.stat.islnk
+
     - name: Hash exact task-authority inputs and implementations
       ansible.builtin.stat:
         path: "{{ item.path }}"
@@ -104,11 +133,14 @@
       loop:
         - { path: "{{ ambit_authority_contract }}", sha256: "{{ ambit_authority_contract_sha256 }}" }
         - { path: "{{ ambit_authority_bindings }}", sha256: "{{ ambit_authority_bindings_sha256 }}" }
-        - { path: "{{ ambit_authority_observations }}", sha256: "{{ ambit_authority_observations_sha256 }}" }
+        - { path: "{{ ambit_authority_assembled_observations }}", sha256: "{{ ambit_authority_observations_sha256 }}" }
+        - { path: "{{ ambit_authority_observation_assembly }}/SHA256SUMS", sha256: "{{ ambit_authority_observation_assembly_manifest_sha256 }}" }
         - { path: "{{ ambit_authority_workflow_package }}/SHA256SUMS", sha256: "{{ ambit_authority_workflow_manifest_sha256 }}" }
         - { path: "{{ ambit_authority_runtime_zipapp }}", sha256: "{{ ambit_authority_runtime_zipapp_sha256 }}" }
         - { path: "{{ ambit_authority_evaluator }}", sha256: "{{ ambit_authority_evaluator_sha256 }}" }
         - { path: "{{ ambit_authority_reconstructor }}", sha256: "{{ ambit_authority_reconstructor_sha256 }}" }
+        - { path: "{{ ambit_authority_projector }}", sha256: "{{ ambit_authority_projector_sha256 }}" }
+        - { path: "{{ ambit_authority_assembler }}", sha256: "{{ ambit_authority_assembler_sha256 }}" }
       register: ambit_authority_primary_sources
 
     - name: Require exact regular task-authority inputs
@@ -141,6 +173,44 @@
         fail_msg: "Task-authority control disagrees: {{ item.item.path }}"
       loop: "{{ ambit_authority_controls.results }}"
 
+    - name: Independently replay the authority-observation assembly input
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_authority_python }}"
+          - -m
+          - src.ambit.authority_observation_assembly_package_cli
+          - verify
+          - "{{ ambit_authority_observation_assembly }}"
+          - --projector
+          - "{{ ambit_authority_projector }}"
+          - --assembler
+          - "{{ ambit_authority_assembler }}"
+      args:
+        chdir: /
+      environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_authority_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_authority_assembly_replay
+      changed_when: false
+
+    - name: Decode the authority-observation assembly replay
+      ansible.builtin.set_fact:
+        ambit_authority_assembly_summary: >-
+          {{ ambit_authority_assembly_replay.stdout | from_json }}
+
+    - name: Require the exact assembled authority-observation identity
+      ansible.builtin.assert:
+        that:
+          - ambit_authority_assembly_summary.verification == 'pass'
+          - ambit_authority_assembly_summary.run_id == ambit_authority_expected_run_id
+          - ambit_authority_assembly_summary.contract_task_id == ambit_authority_expected_task_id
+          - ambit_authority_assembly_summary.task_vertex_id == ambit_authority_expected_task_vertex_id
+          - ambit_authority_assembly_summary.observations == ambit_authority_expected_observations | int
+          - ambit_authority_assembly_summary.manifest_sha256 == ambit_authority_observation_assembly_manifest_sha256
+        fail_msg: Authority-observation assembly replay disagrees with evaluation request
+
     - name: Materialize the source-bound task-authority package
       ansible.builtin.command:
         argv:
@@ -150,9 +220,17 @@
           - create
           - "{{ ambit_authority_contract }}"
           - "{{ ambit_authority_bindings }}"
-          - "{{ ambit_authority_observations }}"
+          - "{{ ambit_authority_observation_assembly }}"
           - "{{ ambit_authority_workflow_package }}"
           - "{{ ambit_authority_destination }}"
+          - --observations-sha256
+          - "{{ ambit_authority_observations_sha256 }}"
+          - --observation-assembly-manifest-sha256
+          - "{{ ambit_authority_observation_assembly_manifest_sha256 }}"
+          - --projector
+          - "{{ ambit_authority_projector }}"
+          - --assembler
+          - "{{ ambit_authority_assembler }}"
           - --evaluator
           - "{{ ambit_authority_evaluator }}"
           - --reconstructor
@@ -175,6 +253,10 @@
           - src.ambit.task_authority_package_cli
           - verify
           - "{{ ambit_authority_destination }}"
+          - --projector
+          - "{{ ambit_authority_projector }}"
+          - --assembler
+          - "{{ ambit_authority_assembler }}"
           - --evaluator
           - "{{ ambit_authority_evaluator }}"
           - --reconstructor

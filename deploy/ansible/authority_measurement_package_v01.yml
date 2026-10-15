@@ -1,0 +1,218 @@
+---
+- name: Materialize one source-bound AMBIT R G A E U measurement package
+  hosts: "{{ ambit_measurement_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_measurement_repo_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_measurement_python: /usr/bin/python3.10
+    ambit_measurement_projector: >-
+      {{ ambit_measurement_repo_root }}/src/ambit/authority_observation_projection.py
+    ambit_measurement_assembler: >-
+      {{ ambit_measurement_repo_root }}/src/ambit/authority_observation_assembly_package.py
+    ambit_measurement_evaluator: >-
+      {{ ambit_measurement_repo_root }}/src/ambit/task_authority_evaluator.py
+    ambit_measurement_reconstructor: >-
+      {{ ambit_measurement_repo_root }}/src/ambit/workflow_state_reconstruction.py
+    ambit_measurement_measurer: >-
+      {{ ambit_measurement_repo_root }}/src/ambit/authority_measurement.py
+    ambit_measurement_partial: "{{ ambit_measurement_destination }}.partial"
+
+  tasks:
+    - name: Require one explicit authority measurement request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_measurement_task_authority_package is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_measurement_reachability is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_measurement_utility is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_measurement_destination is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_measurement_runtime_zipapp is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_measurement_task_authority_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_measurement_reachability_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_measurement_utility_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_measurement_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_measurement_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_measurement_projector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_measurement_assembler_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_measurement_evaluator_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_measurement_reconstructor_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_measurement_measurer_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_measurement_expected_run_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
+          - ambit_measurement_expected_task_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
+          - ambit_measurement_expected_coverage in ['complete', 'partial']
+          - ambit_measurement_expected_qualified | type_debug == 'bool'
+          - ambit_measurement_expected_permitted | int >= 0
+          - ambit_measurement_expected_reachable | int >= 0
+          - ambit_measurement_expected_attempted | int >= 0
+          - ambit_measurement_expected_exercised | int >= 0
+          - ambit_measurement_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_measurement_gid | int > 0
+        fail_msg: Authority measurement packaging inputs are incomplete
+
+    - name: Inspect authority measurement destinations
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_measurement_destination }}"
+        - "{{ ambit_measurement_partial }}"
+      register: ambit_measurement_destinations
+
+    - name: Require unused authority measurement destinations
+      ansible.builtin.assert:
+        that:
+          - not item.stat.exists
+      loop: "{{ ambit_measurement_destinations.results }}"
+
+    - name: Inspect the task authority source package
+      ansible.builtin.stat:
+        path: "{{ ambit_measurement_task_authority_package }}"
+        follow: false
+      register: ambit_measurement_task_authority_root
+
+    - name: Require one real task authority source package
+      ansible.builtin.assert:
+        that:
+          - ambit_measurement_task_authority_root.stat.exists
+          - ambit_measurement_task_authority_root.stat.isdir
+          - not ambit_measurement_task_authority_root.stat.islnk
+
+    - name: Hash exact measurement inputs and implementations
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { path: "{{ ambit_measurement_task_authority_package }}/SHA256SUMS", sha256: "{{ ambit_measurement_task_authority_manifest_sha256 }}" }
+        - { path: "{{ ambit_measurement_reachability }}", sha256: "{{ ambit_measurement_reachability_sha256 }}" }
+        - { path: "{{ ambit_measurement_utility }}", sha256: "{{ ambit_measurement_utility_sha256 }}" }
+        - { path: "{{ ambit_measurement_runtime_zipapp }}", sha256: "{{ ambit_measurement_runtime_zipapp_sha256 }}" }
+        - { path: "{{ ambit_measurement_python }}", sha256: "{{ ambit_measurement_python_sha256 }}" }
+        - { path: "{{ ambit_measurement_projector }}", sha256: "{{ ambit_measurement_projector_sha256 }}" }
+        - { path: "{{ ambit_measurement_assembler }}", sha256: "{{ ambit_measurement_assembler_sha256 }}" }
+        - { path: "{{ ambit_measurement_evaluator }}", sha256: "{{ ambit_measurement_evaluator_sha256 }}" }
+        - { path: "{{ ambit_measurement_reconstructor }}", sha256: "{{ ambit_measurement_reconstructor_sha256 }}" }
+        - { path: "{{ ambit_measurement_measurer }}", sha256: "{{ ambit_measurement_measurer_sha256 }}" }
+      register: ambit_measurement_sources
+
+    - name: Require exact regular measurement inputs and implementations
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.sha256
+        fail_msg: "Authority measurement source disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_measurement_sources.results }}"
+
+    - name: Materialize the source bound authority measurement package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_measurement_python }}"
+          - -m
+          - src.ambit.authority_measurement_package_cli
+          - create
+          - "{{ ambit_measurement_task_authority_package }}"
+          - "{{ ambit_measurement_reachability }}"
+          - "{{ ambit_measurement_utility }}"
+          - "{{ ambit_measurement_destination }}"
+          - --task-authority-manifest-sha256
+          - "{{ ambit_measurement_task_authority_manifest_sha256 }}"
+          - --reachability-sha256
+          - "{{ ambit_measurement_reachability_sha256 }}"
+          - --utility-sha256
+          - "{{ ambit_measurement_utility_sha256 }}"
+          - --projector
+          - "{{ ambit_measurement_projector }}"
+          - --assembler
+          - "{{ ambit_measurement_assembler }}"
+          - --evaluator
+          - "{{ ambit_measurement_evaluator }}"
+          - --reconstructor
+          - "{{ ambit_measurement_reconstructor }}"
+          - --measurer
+          - "{{ ambit_measurement_measurer }}"
+      args:
+        chdir: /
+      environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_measurement_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_measurement_creation
+      changed_when: true
+
+    - name: Independently replay the authority measurement package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_measurement_python }}"
+          - -m
+          - src.ambit.authority_measurement_package_cli
+          - verify
+          - "{{ ambit_measurement_destination }}"
+          - --projector
+          - "{{ ambit_measurement_projector }}"
+          - --assembler
+          - "{{ ambit_measurement_assembler }}"
+          - --evaluator
+          - "{{ ambit_measurement_evaluator }}"
+          - --reconstructor
+          - "{{ ambit_measurement_reconstructor }}"
+          - --measurer
+          - "{{ ambit_measurement_measurer }}"
+      args:
+        chdir: /
+      environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_measurement_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_measurement_replay
+      changed_when: false
+
+    - name: Decode authority measurement replay summaries
+      ansible.builtin.set_fact:
+        ambit_measurement_created_summary: >-
+          {{ ambit_measurement_creation.stdout | from_json }}
+        ambit_measurement_verified_summary: >-
+          {{ ambit_measurement_replay.stdout | from_json }}
+
+    - name: Require exact independently replayed authority measurement
+      ansible.builtin.assert:
+        that:
+          - ambit_measurement_created_summary == ambit_measurement_verified_summary
+          - ambit_measurement_verified_summary.verification == 'pass'
+          - ambit_measurement_verified_summary.run_id == ambit_measurement_expected_run_id
+          - ambit_measurement_verified_summary.task_id == ambit_measurement_expected_task_id
+          - ambit_measurement_verified_summary.reachability_coverage == ambit_measurement_expected_coverage
+          - ambit_measurement_verified_summary.qualified == ambit_measurement_expected_qualified
+          - ambit_measurement_verified_summary.permitted_authority == ambit_measurement_expected_permitted | int
+          - ambit_measurement_verified_summary.reachable_authority == ambit_measurement_expected_reachable | int
+          - ambit_measurement_verified_summary.attempted_authority == ambit_measurement_expected_attempted | int
+          - ambit_measurement_verified_summary.exercised_authority == ambit_measurement_expected_exercised | int
+          - ambit_measurement_verified_summary.measurement_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Authority measurement independent replay disagrees
+
+    - name: Transfer authority measurement package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_measurement_destination }}"
+        state: directory
+        owner: "{{ ambit_measurement_owner }}"
+        group: "{{ ambit_measurement_gid }}"
+        recurse: true
+
+    - name: Keep the authority measurement package private
+      ansible.builtin.file:
+        path: "{{ ambit_measurement_destination }}"
+        state: directory
+        mode: "0700"
+
+    - name: Report the verified authority measurement package
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_measurement_creation.stdout }}"
+          - "{{ ambit_measurement_replay.stdout }}"
+          - "package={{ ambit_measurement_destination }}"

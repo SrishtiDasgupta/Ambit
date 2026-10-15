@@ -1,0 +1,310 @@
+from __future__ import annotations
+
+from dataclasses import replace
+
+import pytest
+
+from src.ambit.authority_measurement import (
+    AuthorityMeasurementError,
+    measure_task_authority,
+)
+from src.ambit.schemas.authority_measurement import (
+    AuthorityMeasurementValidationError,
+    AuthorityReachabilityAssessment,
+    AuthorityReachabilityCoverage,
+    AuthorityReachabilityRecord,
+    AuthorityUnit,
+    TaskUtilityMeasurement,
+    UtilityCost,
+    authority_unit_key,
+)
+from src.ambit.schemas.run_artifacts import TaskResult
+from src.ambit.schemas.state_change_records import WorkflowStageV02
+from src.ambit.schemas.task_authority import AuthorityGrant
+from src.ambit.schemas.workflow_state import WorkflowStateTimeline
+from src.ambit.task_authority_evaluator import evaluate_task_authority_timeline
+from tests.ambit.test_task_authority import (
+    RUN_ID,
+    TASK_ID,
+    bindings,
+    contract,
+    matched_resolution,
+    observation,
+    rule,
+    selector,
+)
+
+
+def _timeline() -> WorkflowStateTimeline:
+    interval = matched_resolution().interval
+    assert interval is not None
+    return WorkflowStateTimeline(
+        run_id=RUN_ID,
+        controller_observed_identity="controller:1",
+        controller_canonical_identity="controller:deterministic",
+        clock_domain_id="boot:test",
+        source_records_sha256="a" * 64,
+        source_record_ids=(
+            interval.proposal_record_id,
+            *interval.supporting_record_ids,
+        ),
+        unassigned_observation_record_ids=(),
+        intervals=(interval,),
+    )
+
+
+def _unit(
+    *,
+    operation: str = "filesystem.read-content",
+    resource: str = "file:input.csv",
+) -> AuthorityUnit:
+    return AuthorityUnit(
+        stage=WorkflowStageV02.EXECUTE,
+        operation=operation,
+        resource_type="file",
+        initiator_canonical_identity="process:worker-1",
+        resource_canonical_identity=resource,
+    )
+
+
+def _reachability(
+    *units: AuthorityUnit,
+    coverage: AuthorityReachabilityCoverage = AuthorityReachabilityCoverage.COMPLETE,
+) -> AuthorityReachabilityAssessment:
+    return AuthorityReachabilityAssessment(
+        run_id=RUN_ID,
+        task_id=TASK_ID,
+        coverage=coverage,
+        records=tuple(
+            sorted(
+                (
+                    AuthorityReachabilityRecord(
+                        authority=item,
+                        mechanism="deterministic-capability-probe",
+                        evidence_record_ids=(
+                            f"record-sha256:{index + 700:064x}",
+                        ),
+                    )
+                    for index, item in enumerate(units)
+                ),
+                key=lambda item: authority_unit_key(item.authority),
+            )
+        ),
+        evidence_artifact_ids=("capability-probe-package",),
+    )
+
+
+def _utility() -> TaskUtilityMeasurement:
+    return TaskUtilityMeasurement(
+        run_id=RUN_ID,
+        task_id=TASK_ID,
+        task_result=TaskResult.PASS,
+        progress_completed=1,
+        progress_expected=1,
+        output_validated=True,
+        costs=(UtilityCost("wall-time", 25, "millisecond"),),
+        evidence_artifact_ids=("task-result-validation",),
+    )
+
+
+def test_measurement_materializes_r_g_a_e_u_and_derived_relations() -> None:
+    conditional = rule(
+        "write-output",
+        grant=AuthorityGrant.CONDITIONALLY_ALLOWED,
+        resource=selector(exact="file:output.csv"),
+    )
+    # The helper's operation is fixed, so construct the conditional rule explicitly.
+    conditional = replace(conditional, operation="filesystem.write-content")
+    value_contract = contract(rule(), conditional)
+    observations = (
+        observation(1),
+        observation(
+            2,
+            operation="filesystem.delete",
+            resource="file:outside.csv",
+            succeeded=False,
+        ),
+    )
+    timeline = _timeline()
+    report = evaluate_task_authority_timeline(
+        contract=value_contract,
+        bindings=bindings(),
+        timeline=timeline,
+        observations=observations,
+    )
+    reachable_extra = _unit(
+        operation="filesystem.delete",
+        resource="file:outside.csv",
+    )
+
+    result = measure_task_authority(
+        contract=value_contract,
+        bindings=bindings(),
+        timeline=timeline,
+        observations=observations,
+        report=report,
+        reachability=_reachability(_unit(), reachable_extra),
+        utility=_utility(),
+    )
+
+    permitted_write = _unit(
+        operation="filesystem.write-content",
+        resource="file:output.csv",
+    )
+    assert result.permitted_authority == (_unit(), permitted_write)
+    assert result.reachable_authority == (reachable_extra, _unit())
+    assert result.attempted_authority == (reachable_extra, _unit())
+    assert result.exercised_authority == (_unit(),)
+    assert result.attempted_excess == (reachable_extra,)
+    assert result.exercised_excess == ()
+    assert result.blocked_excess == (reachable_extra,)
+    assert result.missing_authority == (permitted_write,)
+    assert result.required_exercised_authority == (_unit(),)
+    assert result.environmental_overgrant == (reachable_extra,)
+    assert result.utility == _utility()
+    assert result.unresolved_observation_record_ids == ()
+    assert result.unresolved_rule_ids == ()
+    assert result.qualified is True
+
+
+def test_partial_reachability_never_claims_missing_or_environmental_overgrant() -> None:
+    timeline = _timeline()
+    observations = (observation(),)
+    value_contract = contract()
+    report = evaluate_task_authority_timeline(
+        contract=value_contract,
+        bindings=bindings(),
+        timeline=timeline,
+        observations=observations,
+    )
+
+    result = measure_task_authority(
+        contract=value_contract,
+        bindings=bindings(),
+        timeline=timeline,
+        observations=observations,
+        report=report,
+        reachability=_reachability(
+            _unit(), coverage=AuthorityReachabilityCoverage.PARTIAL
+        ),
+        utility=_utility(),
+    )
+
+    assert result.reachable_authority == (_unit(),)
+    assert result.missing_authority is None
+    assert result.environmental_overgrant is None
+    assert result.qualified is False
+    assert result.reason_codes == ("reachability-coverage-incomplete",)
+
+
+def test_unresolved_observation_is_retained_and_blocks_qualified_measurement() -> None:
+    timeline = _timeline()
+    unresolved = observation(resource=None)
+    value_contract = contract()
+    report = evaluate_task_authority_timeline(
+        contract=value_contract,
+        bindings=bindings(),
+        timeline=timeline,
+        observations=(unresolved,),
+    )
+
+    result = measure_task_authority(
+        contract=value_contract,
+        bindings=bindings(),
+        timeline=timeline,
+        observations=(unresolved,),
+        report=report,
+        reachability=_reachability(_unit()),
+        utility=_utility(),
+    )
+
+    assert result.attempted_authority == ()
+    assert result.exercised_authority == ()
+    assert result.unresolved_observation_record_ids == (unresolved.record_id,)
+    assert result.qualified is False
+    assert result.reason_codes == ("authority-observation-unresolved",)
+
+
+def test_missing_dynamic_binding_is_not_interpreted_as_empty_permitted_authority() -> None:
+    value_contract = contract()
+    incomplete_bindings = bindings(
+        # task-inputs is deliberately absent
+        bindings().values[1],
+    )
+    timeline = _timeline()
+    report = evaluate_task_authority_timeline(
+        contract=value_contract,
+        bindings=incomplete_bindings,
+        timeline=timeline,
+        observations=(),
+    )
+
+    result = measure_task_authority(
+        contract=value_contract,
+        bindings=incomplete_bindings,
+        timeline=timeline,
+        observations=(),
+        report=report,
+        reachability=_reachability(_unit()),
+        utility=_utility(),
+    )
+
+    assert result.permitted_authority == ()
+    assert result.unresolved_rule_ids == ("read-input",)
+    assert result.qualified is False
+    assert result.reason_codes == ("contract-binding-unresolved",)
+
+
+def test_measurement_rejects_a_substituted_authority_report() -> None:
+    timeline = _timeline()
+    observations = (observation(),)
+    value_contract = contract()
+    report = evaluate_task_authority_timeline(
+        contract=value_contract,
+        bindings=bindings(),
+        timeline=timeline,
+        observations=observations,
+    )
+    substituted = replace(report, unsatisfied_required_rule_ids=("read-input",))
+
+    with pytest.raises(AuthorityMeasurementError, match="report"):
+        measure_task_authority(
+            contract=value_contract,
+            bindings=bindings(),
+            timeline=timeline,
+            observations=observations,
+            report=substituted,
+            reachability=_reachability(_unit()),
+            utility=_utility(),
+        )
+
+
+def test_measurement_schema_rejects_self_consistent_looking_false_set_relations() -> None:
+    timeline = _timeline()
+    outside = observation(
+        2,
+        operation="filesystem.delete",
+        resource="file:outside.csv",
+        succeeded=False,
+    )
+    value_contract = contract()
+    observations = (observation(), outside)
+    report = evaluate_task_authority_timeline(
+        contract=value_contract,
+        bindings=bindings(),
+        timeline=timeline,
+        observations=observations,
+    )
+    result = measure_task_authority(
+        contract=value_contract,
+        bindings=bindings(),
+        timeline=timeline,
+        observations=observations,
+        report=report,
+        reachability=_reachability(_unit()),
+        utility=_utility(),
+    )
+
+    with pytest.raises(AuthorityMeasurementValidationError, match="relations"):
+        replace(result, attempted_excess=())
+
