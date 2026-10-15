@@ -408,7 +408,10 @@ Implemented:
   exposes the two kernel-assigned ports before gated launch, and fails closed on an
   unexpected query, timeout, incomplete response, or missing terminal truth. Its
   idempotent abort owns both sockets and its worker; it is not a general resolver or
-  part of the measured controller. The paired static workload has no second
+  part of the measured controller. Its exact endpoints, counts, and exchange digests
+  use canonical `ambit.production-network-qualification-service/v0.1` terminal
+  evidence with private create-only, no-follow publication. The paired static
+  workload has no second
   readiness/release protocol: after gate release it derives its own cgroup-v2 kernel
   identity, performs the exact DNS/connect/shutdown sequence, and atomically writes
   the existing canonical network workload truth.

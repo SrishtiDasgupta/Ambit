@@ -13,20 +13,19 @@ import selectors
 import socket
 import threading
 import time
-from dataclasses import dataclass
 
 from .network_channel_qualification_linux import (
     NETWORK_CHANNEL_QUALIFICATION_DNS_QUERY_V01,
     dns_response,
 )
+from .schemas.production_network_qualification_service import (
+    ProductionNetworkQualificationServiceError,
+    ProductionNetworkQualificationServiceResult,
+)
 
 
 _LOOPBACK_V4 = "127.0.0.1"
 _SELECT_INTERVAL_SECONDS = 0.05
-
-
-class ProductionNetworkQualificationServiceError(RuntimeError):
-    """Raised when the bounded qualification service cannot complete exactly."""
 
 
 def _timeout(value: object, field: str = "timeout_seconds") -> float:
@@ -38,29 +37,6 @@ def _timeout(value: object, field: str = "timeout_seconds") -> float:
     ):
         raise ProductionNetworkQualificationServiceError(f"{field} is invalid")
     return float(value)
-
-
-@dataclass(frozen=True)
-class ProductionNetworkQualificationServiceResult:
-    """Terminal truth from the qualification-only loopback service."""
-
-    dns_requests: int
-    tcp_connections: int
-    dns_query_sha256: str
-    dns_response_sha256: str
-
-    def __post_init__(self) -> None:
-        if self.dns_requests != 1 or self.tcp_connections != 1:
-            raise ProductionNetworkQualificationServiceError(
-                "qualification service terminal counts are invalid"
-            )
-        for value in (self.dns_query_sha256, self.dns_response_sha256):
-            if len(value) != 64 or any(
-                character not in "0123456789abcdef" for character in value
-            ):
-                raise ProductionNetworkQualificationServiceError(
-                    "qualification service digest is invalid"
-                )
 
 
 class ProductionNetworkQualificationService:
@@ -170,6 +146,9 @@ class ProductionNetworkQualificationService:
                             tcp_connections += 1
             if not self._stop.is_set():
                 result = ProductionNetworkQualificationServiceResult(
+                    bind_address=_LOOPBACK_V4,
+                    dns_server_port=self._dns_server_port,
+                    tcp_server_port=self._tcp_server_port,
                     dns_requests=dns_requests,
                     tcp_connections=tcp_connections,
                     dns_query_sha256=hashlib.sha256(

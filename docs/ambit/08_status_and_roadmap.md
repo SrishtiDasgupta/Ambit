@@ -2320,6 +2320,10 @@ The joint lifecycle now has a narrow owner for the two network peers required by
 deterministic qualification workload. It binds only IPv4 loopback on kernel-assigned
 ports, exposes those ports before gated launch, accepts exactly the frozen DNS query
 and one TCP connection, and returns terminal counts and query/response digests.
+That terminal truth now has the canonical
+`ambit.production-network-qualification-service/v0.1` schema and private,
+create-only, no-follow JSON storage, so replay can bind the exact loopback endpoints,
+counts, and exchange digests instead of trusting in-memory service state.
 Unexpected DNS bytes, service timeout, incomplete response, and absent terminal
 truth fail closed. Abort is idempotent and reclaims both sockets and the worker. This
 is trusted qualification infrastructure, not measured-controller behavior and not a

@@ -467,8 +467,11 @@ mechanism, not evidence that a production seven-channel bundle has yet run.
 The joint production qualification path now has a separate bounded loopback service
 owner. It publishes kernel-assigned UDP/DNS and TCP ports before the gated workload
 is launched, answers only the frozen 39-byte qualification query, accepts one TCP
-connection, and returns terminal counts plus exact query/response digests. Any
-unexpected query, timeout, partial response, or missing terminal truth fails closed.
+connection, and returns the exact bound endpoints, terminal counts, and exact
+query/response digests. Those fields are canonical
+`ambit.production-network-qualification-service/v0.1` evidence, published privately
+with create-only and no-follow semantics. Any unexpected query, timeout, partial
+response, noncanonical terminal document, or missing terminal truth fails closed.
 This service is trusted qualification infrastructure and does not add a channel,
 schema, operation, or inferred DNS semantic to the compatibility epoch.
 Its paired static workload deliberately has no internal barrier. The production gate

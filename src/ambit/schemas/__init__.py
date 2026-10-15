@@ -415,6 +415,12 @@ from .production_workload_execution import (
     ProductionWorkloadExecutionValidationError,
     ProductionWorkloadTermination,
 )
+from .production_network_qualification_service import (
+    PRODUCTION_NETWORK_QUALIFICATION_SERVICE_SCHEMA_V01,
+    ProductionNetworkQualificationServiceError,
+    ProductionNetworkQualificationServiceResult,
+    ProductionNetworkQualificationServiceValidationError,
+)
 from .production_slurm_terminal import (
     PRODUCTION_SLURM_TERMINAL_HANDOFF_SCHEMA_V01,
     ProductionSlurmTerminalHandoff,
@@ -572,6 +578,10 @@ __all__ = [
     "PRODUCTION_WORKLOAD_EXECUTION_SCHEMA_V01",
     "ProductionWorkloadExecutionObservation",
     "ProductionWorkloadExecutionValidationError",
+    "PRODUCTION_NETWORK_QUALIFICATION_SERVICE_SCHEMA_V01",
+    "ProductionNetworkQualificationServiceError",
+    "ProductionNetworkQualificationServiceResult",
+    "ProductionNetworkQualificationServiceValidationError",
     "PRODUCTION_SLURM_TERMINAL_HANDOFF_SCHEMA_V01",
     "ProductionSlurmTerminalHandoff",
     "ProductionSlurmTerminalValidationError",

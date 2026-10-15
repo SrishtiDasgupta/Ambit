@@ -74,6 +74,15 @@ from .json_production_workload_execution import (
     read_production_workload_execution_observation,
     write_production_workload_execution_observation,
 )
+from .json_production_network_qualification_service import (
+    ProductionNetworkQualificationServiceAlreadyExistsError,
+    ProductionNetworkQualificationServiceDecodeError,
+    decode_production_network_qualification_service_result,
+    encode_production_network_qualification_service_result,
+    production_network_qualification_service_result_sha256,
+    read_production_network_qualification_service_result,
+    write_production_network_qualification_service_result,
+)
 from .json_production_slurm_terminal import (
     decode_production_slurm_terminal_handoff,
     encode_production_slurm_terminal_handoff,
@@ -399,6 +408,13 @@ from .pilot_harness_outcome_store import (
 )
 
 __all__ = [
+    "ProductionNetworkQualificationServiceAlreadyExistsError",
+    "ProductionNetworkQualificationServiceDecodeError",
+    "decode_production_network_qualification_service_result",
+    "encode_production_network_qualification_service_result",
+    "production_network_qualification_service_result_sha256",
+    "read_production_network_qualification_service_result",
+    "write_production_network_qualification_service_result",
     "ProductionWorkloadExecutionAlreadyExistsError",
     "ProductionWorkloadExecutionDecodeError",
     "decode_production_workload_execution_observation",

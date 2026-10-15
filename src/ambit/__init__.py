@@ -202,6 +202,10 @@ from .production_network_qualification_service import (
     ProductionNetworkQualificationServiceResult,
     start_production_network_qualification_service,
 )
+from .schemas.production_network_qualification_service import (
+    PRODUCTION_NETWORK_QUALIFICATION_SERVICE_SCHEMA_V01,
+    ProductionNetworkQualificationServiceValidationError,
+)
 from .production_event_stream_terminal_linux import (
     ProductionEventStreamTerminalConfiguration,
     ProductionEventStreamTerminalLinuxError,
@@ -1855,6 +1859,8 @@ __all__ = [
     "ProductionNetworkQualificationService",
     "ProductionNetworkQualificationServiceError",
     "ProductionNetworkQualificationServiceResult",
+    "ProductionNetworkQualificationServiceValidationError",
+    "PRODUCTION_NETWORK_QUALIFICATION_SERVICE_SCHEMA_V01",
     "start_production_network_qualification_service",
     "ProductionEventStreamTerminalConfiguration",
     "ProductionEventStreamTerminalLinuxError",

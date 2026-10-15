@@ -6,6 +6,7 @@ import pytest
 
 from src.ambit.production_network_qualification_service import (
     ProductionNetworkQualificationServiceError,
+    ProductionNetworkQualificationServiceResult,
     start_production_network_qualification_service,
 )
 
@@ -30,6 +31,9 @@ def test_service_owns_one_exact_dns_exchange_and_tcp_accept() -> None:
 
     assert peer[0] == service.bind_address
     assert response == service.dns_response
+    assert result.bind_address == "127.0.0.1"
+    assert result.dns_server_port == service.dns_server_port
+    assert result.tcp_server_port == service.tcp_server_port
     assert result.dns_requests == 1
     assert result.tcp_connections == 1
     assert result.dns_query_sha256 == (
@@ -96,3 +100,29 @@ def test_service_rejects_invalid_timeouts(timeout: float) -> None:
         match="timeout_seconds is invalid",
     ):
         start_production_network_qualification_service(timeout_seconds=timeout)
+
+
+@pytest.mark.parametrize(
+    ("address", "dns_port", "tcp_port", "message"),
+    [
+        ("0.0.0.0", 53, 80, "bind address"),
+        ("127.0.0.1", 0, 80, "port"),
+        ("127.0.0.1", 53, 65_536, "port"),
+    ],
+)
+def test_terminal_truth_rejects_non_loopback_or_invalid_ports(
+    address: str,
+    dns_port: int,
+    tcp_port: int,
+    message: str,
+) -> None:
+    with pytest.raises(ProductionNetworkQualificationServiceError, match=message):
+        ProductionNetworkQualificationServiceResult(
+            bind_address=address,
+            dns_server_port=dns_port,
+            tcp_server_port=tcp_port,
+            dns_requests=1,
+            tcp_connections=1,
+            dns_query_sha256="a" * 64,
+            dns_response_sha256="b" * 64,
+        )
