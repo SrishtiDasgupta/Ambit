@@ -2314,6 +2314,29 @@ construction. The trusted DNS listener, full CLI/playbook, joint White Lion
 execution, and recovery qualification remain open; this checkpoint alone is not a
 platform-qualified lifecycle.
 
+### 2026-10-15: bounded production network qualification service implemented locally
+
+The joint lifecycle now has a narrow owner for the two network peers required by its
+deterministic qualification workload. It binds only IPv4 loopback on kernel-assigned
+ports, exposes those ports before gated launch, accepts exactly the frozen DNS query
+and one TCP connection, and returns terminal counts and query/response digests.
+Unexpected DNS bytes, service timeout, incomplete response, and absent terminal
+truth fail closed. Abort is idempotent and reclaims both sockets and the worker. This
+is trusted qualification infrastructure, not measured-controller behavior and not a
+general resolver. Portable tests cover clean completion, unexpected input, bounded
+timeout, repeated cleanup, and invalid configuration. Joint CLI/playbook wiring and
+White Lion qualification remain open.
+
+The paired static production workload is also implemented without the earlier
+qualification binary's private ready/release pipes. The production gate is its only
+release authority. Once executed, it derives its own cgroup-v2 kernel identity from
+the opened cgroup2 handle, records its network namespace and socket cookies, performs
+the exact DNS, TCP connect, and shutdown operations, then writes the existing
+canonical network workload truth through create-only, no-follow storage. A separate
+strict static Linux builder records source and executable digests. Source-contract
+tests pass locally; byte-reproducible Linux builds and White Lion execution remain
+required before this is a platform claim.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

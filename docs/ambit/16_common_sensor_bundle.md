@@ -403,6 +403,15 @@ Implemented:
   handles, live credential/device snapshot capture, and a fail-closed release
   transaction. Before release ownership transfers, failure aborts every still-live
   collector in reverse startup order and terminates only the owned gated child.
+- a production-qualification-only network service that owns loopback UDP and TCP
+  sockets, answers only the frozen DNS query, accepts exactly one TCP connection,
+  exposes the two kernel-assigned ports before gated launch, and fails closed on an
+  unexpected query, timeout, incomplete response, or missing terminal truth. Its
+  idempotent abort owns both sockets and its worker; it is not a general resolver or
+  part of the measured controller. The paired static workload has no second
+  readiness/release protocol: after gate release it derives its own cgroup-v2 kernel
+  identity, performs the exact DNS/connect/shutdown sequence, and atomically writes
+  the existing canonical network workload truth.
 - a typed terminal event-stream owner. It consumes only the exact released-workload
   ownership value, observes exit/timeout/wait failure without treating exit status as
   task correctness, drains network/filesystem/process sessions, writes a canonical
@@ -445,6 +454,9 @@ Main implementation:
 - [`production_seven_channel_release.py`](../../src/ambit/production_seven_channel_release.py)
 - [`production_seven_channel_lifecycle_linux.py`](../../src/ambit/production_seven_channel_lifecycle_linux.py)
 - [`production_seven_channel_activation_linux.py`](../../src/ambit/production_seven_channel_activation_linux.py)
+- [`production_network_qualification_service.py`](../../src/ambit/production_network_qualification_service.py)
+- [`production_qualification_workload_v01.c`](../../src/ambit/production_workload/production_qualification_workload_v01.c)
+- [`prepare_production_qualification_workload_v01.sh`](../../scripts/prepare_production_qualification_workload_v01.sh)
 - [`production_workload_execution.py`](../../src/ambit/schemas/production_workload_execution.py)
 - [`json_production_workload_execution.py`](../../src/ambit/storage/json_production_workload_execution.py)
 - [`production_event_stream_terminal_linux.py`](../../src/ambit/production_event_stream_terminal_linux.py)

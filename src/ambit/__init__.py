@@ -196,6 +196,12 @@ from .production_seven_channel_activation_linux import (
     activate_production_seven_channel_native_lifecycle,
     await_production_workload_ready,
 )
+from .production_network_qualification_service import (
+    ProductionNetworkQualificationService,
+    ProductionNetworkQualificationServiceError,
+    ProductionNetworkQualificationServiceResult,
+    start_production_network_qualification_service,
+)
 from .production_event_stream_terminal_linux import (
     ProductionEventStreamTerminalConfiguration,
     ProductionEventStreamTerminalLinuxError,
@@ -1846,6 +1852,10 @@ __all__ = [
     "activate_production_seven_channel_lifecycle",
     "activate_production_seven_channel_native_lifecycle",
     "await_production_workload_ready",
+    "ProductionNetworkQualificationService",
+    "ProductionNetworkQualificationServiceError",
+    "ProductionNetworkQualificationServiceResult",
+    "start_production_network_qualification_service",
     "ProductionEventStreamTerminalConfiguration",
     "ProductionEventStreamTerminalLinuxError",
     "ProductionEventStreamTerminalResult",

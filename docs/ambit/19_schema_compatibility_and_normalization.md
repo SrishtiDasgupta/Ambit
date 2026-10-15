@@ -464,6 +464,21 @@ manifests. The network bundle adapter re-verifies the six-file package before
 emitting a `network-service` `SensorChannelPlan`. This is a source-bound G8 admission
 mechanism, not evidence that a production seven-channel bundle has yet run.
 
+The joint production qualification path now has a separate bounded loopback service
+owner. It publishes kernel-assigned UDP/DNS and TCP ports before the gated workload
+is launched, answers only the frozen 39-byte qualification query, accepts one TCP
+connection, and returns terminal counts plus exact query/response digests. Any
+unexpected query, timeout, partial response, or missing terminal truth fails closed.
+This service is trusted qualification infrastructure and does not add a channel,
+schema, operation, or inferred DNS semantic to the compatibility epoch.
+Its paired static workload deliberately has no internal barrier. The production gate
+is the sole release authority; after release the workload derives its cgroup-v2 ID
+from `/proc/self/cgroup` and the opened cgroup2 file handle, observes its network
+namespace and socket cookies, performs the frozen operations, and publishes the
+existing `ambit.network-channel-qualification-workload/v0.1` truth with create-only,
+no-follow storage. Reusing that truth schema preserves the qualified independent
+network verifier rather than inventing a lifecycle-only interpretation.
+
 White Lion materialization `network-channel-binding-20261014-001` produced
 configuration, implementation, qualification-source, qualification, and validator
 artifacts with package-manifest SHA-256
