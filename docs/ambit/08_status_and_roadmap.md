@@ -2261,6 +2261,9 @@ live Slurm precondition receipt, and compatibility manifest. Materialization
 independently replays the release chain and rehashes every live Slurm receipt
 artifact. Thirteen focused handoff/terminal tests pass, including changed-artifact,
 early-time, noncanonical, overlap, and workload-observation publication failures.
+The handoff now also has a read-only replay verifier: it derives the expected record
+from the immutable source chain using the published timestamp, rejects either source
+or handoff substitution, and never rewrites the observed handoff.
 The handoff is not a Slurm channel outcome. A separate trusted observer must wait for
 the allocation to become terminal, retain bounded accounting attempts, collect final
 accounting/final-job evidence, reconcile all four scheduler sources, and only then

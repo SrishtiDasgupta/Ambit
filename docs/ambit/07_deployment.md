@@ -579,7 +579,8 @@ still contains it. Its last scheduler action is therefore publication of canonic
 `ambit.production-slurm-terminal-handoff/v0.1`. The handoff binds the exact ready
 subject, release digest, workload-observation digest, Slurm precondition receipt,
 and compatibility manifest. An external trusted observer may consume it only after
-Slurm reports the allocation terminal; that observer must retain every accounting
+its read-only replay verifier reconstructs and exactly matches the handoff and Slurm
+reports the allocation terminal; that observer must retain every accounting
 attempt, capture final accounting and final job state, and replay reconciliation.
 
 After the joint lifecycle emits its canonical v0.2 state-change stream, use

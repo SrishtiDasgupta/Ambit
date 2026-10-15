@@ -191,6 +191,7 @@ from .production_event_stream_terminal_linux import (
 from .production_slurm_terminal_handoff import (
     ProductionSlurmTerminalHandoffError,
     materialize_production_slurm_terminal_handoff,
+    verify_production_slurm_terminal_handoff,
 )
 from .credential_context_channel import (
     CREDENTIAL_CONTEXT_EVIDENCE_ARTIFACT_IDS_V01,
@@ -1819,6 +1820,7 @@ __all__ = [
     "finalize_production_event_streams",
     "ProductionSlurmTerminalHandoffError",
     "materialize_production_slurm_terminal_handoff",
+    "verify_production_slurm_terminal_handoff",
     "DeviceCommandResult",
     "VisibleAcceleratorDevice",
     "VisibleAcceleratorInterface",

@@ -9,6 +9,7 @@ import pytest
 from src.ambit.production_slurm_terminal_handoff import (
     ProductionSlurmTerminalHandoffError,
     materialize_production_slurm_terminal_handoff,
+    verify_production_slurm_terminal_handoff,
 )
 from src.ambit.schemas.production_workload_barrier import (
     ProductionChannelPrecondition,
@@ -146,4 +147,81 @@ def test_handoff_rejects_early_observer_time(tmp_path: Path) -> None:
             workload_observation_relative_path="terminal/workload-execution.json",
             destination=tmp_path / "terminal" / "slurm-terminal-handoff.json",
             clock=lambda: release.created_at_utc,
+        )
+
+
+def test_independently_verifies_exact_handoff_without_writing(tmp_path: Path) -> None:
+    _, _, _, workload, compatibility = prepared(tmp_path)
+    destination = tmp_path / "terminal" / "slurm-terminal-handoff.json"
+    created = materialize_production_slurm_terminal_handoff(
+        coordination_root=tmp_path,
+        compatibility_manifest_path=compatibility,
+        workload_observation_relative_path="terminal/workload-execution.json",
+        destination=destination,
+        clock=lambda: workload.observed_at_utc + timedelta(seconds=1),
+    )
+    before = destination.stat()
+
+    verified = verify_production_slurm_terminal_handoff(
+        coordination_root=tmp_path,
+        compatibility_manifest_path=compatibility,
+        workload_observation_relative_path="terminal/workload-execution.json",
+        handoff_path=destination,
+    )
+
+    assert verified == created
+    assert destination.stat() == before
+
+
+def test_verifier_rejects_source_substitution_after_publication(
+    tmp_path: Path,
+) -> None:
+    _, receipt, _, workload, compatibility = prepared(tmp_path)
+    destination = tmp_path / "terminal" / "slurm-terminal-handoff.json"
+    materialize_production_slurm_terminal_handoff(
+        coordination_root=tmp_path,
+        compatibility_manifest_path=compatibility,
+        workload_observation_relative_path="terminal/workload-execution.json",
+        destination=destination,
+        clock=lambda: workload.observed_at_utc + timedelta(seconds=1),
+    )
+    artifact = tmp_path / receipt.artifacts[0].relative_path
+    artifact.write_bytes(artifact.read_bytes() + b"substitution")
+
+    with pytest.raises(ProductionSlurmTerminalHandoffError):
+        verify_production_slurm_terminal_handoff(
+            coordination_root=tmp_path,
+            compatibility_manifest_path=compatibility,
+            workload_observation_relative_path="terminal/workload-execution.json",
+            handoff_path=destination,
+        )
+
+
+def test_verifier_rejects_handoff_substitution(tmp_path: Path) -> None:
+    _, _, _, workload, compatibility = prepared(tmp_path)
+    destination = tmp_path / "terminal" / "slurm-terminal-handoff.json"
+    created = materialize_production_slurm_terminal_handoff(
+        coordination_root=tmp_path,
+        compatibility_manifest_path=compatibility,
+        workload_observation_relative_path="terminal/workload-execution.json",
+        destination=destination,
+        clock=lambda: workload.observed_at_utc + timedelta(seconds=1),
+    )
+    payload = destination.read_bytes()
+    destination.write_bytes(
+        payload.replace(
+            created.workload_execution_sha256.encode("ascii"),
+            b"0" * 64,
+        )
+    )
+
+    with pytest.raises(
+        ProductionSlurmTerminalHandoffError,
+        match="disagrees with its source chain",
+    ):
+        verify_production_slurm_terminal_handoff(
+            coordination_root=tmp_path,
+            compatibility_manifest_path=compatibility,
+            workload_observation_relative_path="terminal/workload-execution.json",
+            handoff_path=destination,
         )

@@ -21,6 +21,7 @@ from .storage.json_production_channel_precondition import (
     production_channel_precondition_receipt_sha256,
 )
 from .storage.json_production_slurm_terminal import (
+    read_production_slurm_terminal_handoff,
     write_production_slurm_terminal_handoff,
 )
 from .storage.json_production_workload_barrier import (
@@ -88,23 +89,27 @@ def _relative(root: Path, relative: str, field: str) -> bytes:
     ):
         raise ProductionSlurmTerminalHandoffError(f"{field} path is invalid")
     current = root
-    for part in parsed.parts[:-1]:
-        current /= part
-        metadata = current.lstat()
-        if stat.S_ISLNK(metadata.st_mode) or not stat.S_ISDIR(metadata.st_mode):
-            raise ProductionSlurmTerminalHandoffError(f"{field} path is unsafe")
+    try:
+        for part in parsed.parts[:-1]:
+            current /= part
+            metadata = current.lstat()
+            if stat.S_ISLNK(metadata.st_mode) or not stat.S_ISDIR(metadata.st_mode):
+                raise OSError("unsafe")
+    except OSError as exc:
+        raise ProductionSlurmTerminalHandoffError(
+            f"{field} path is unavailable or unsafe"
+        ) from exc
     return _stable(root.joinpath(*parsed.parts), field, allow_empty=True)
 
 
-def materialize_production_slurm_terminal_handoff(
+def _derive_production_slurm_terminal_handoff(
     *,
     coordination_root: Path,
     compatibility_manifest_path: Path,
     workload_observation_relative_path: str,
-    destination: Path,
-    clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
+    created_at_utc: datetime,
 ) -> ProductionSlurmTerminalHandoff:
-    """Authorize post-job collection without claiming in-job Slurm finality."""
+    """Derive the exact handoff authorized by immutable source evidence."""
 
     root = Path(coordination_root)
     try:
@@ -118,11 +123,8 @@ def materialize_production_slurm_terminal_handoff(
         or stat.S_ISLNK(root_metadata.st_mode)
         or not stat.S_ISDIR(root_metadata.st_mode)
         or stat.S_IMODE(root_metadata.st_mode) != 0o700
-        or not callable(clock)
     ):
-        raise ProductionSlurmTerminalHandoffError(
-            "coordination root or clock is invalid"
-        )
+        raise ProductionSlurmTerminalHandoffError("coordination root is invalid")
     ready_payload = _stable(root / "workload-ready.json", "workload ready")
     release_payload = _stable(root / "workload-release.json", "workload release")
     receipt_payload = _stable(
@@ -190,17 +192,17 @@ def materialize_production_slurm_terminal_handoff(
             raise ProductionSlurmTerminalHandoffError(
                 "Slurm precondition artifact disagrees"
             )
-    created = clock()
     if (
-        not isinstance(created, datetime)
-        or created.tzinfo is None
-        or created.utcoffset() != timezone.utc.utcoffset(created)
-        or created < workload.observed_at_utc
+        not isinstance(created_at_utc, datetime)
+        or created_at_utc.tzinfo is None
+        or created_at_utc.utcoffset()
+        != timezone.utc.utcoffset(created_at_utc)
+        or created_at_utc < workload.observed_at_utc
     ):
         raise ProductionSlurmTerminalHandoffError("handoff time is invalid")
-    handoff = ProductionSlurmTerminalHandoff(
+    return ProductionSlurmTerminalHandoff(
         run_id=release.run_id,
-        created_at_utc=created,
+        created_at_utc=created_at_utc,
         job_id=ready.subject.job_id,
         step_id=ready.subject.step_id,
         subject_sha256=release.subject_sha256,
@@ -209,5 +211,53 @@ def materialize_production_slurm_terminal_handoff(
         slurm_precondition_sha256=hashlib.sha256(receipt_payload).hexdigest(),
         compatibility_manifest_sha256=release.compatibility_manifest_sha256,
     )
+
+
+def materialize_production_slurm_terminal_handoff(
+    *,
+    coordination_root: Path,
+    compatibility_manifest_path: Path,
+    workload_observation_relative_path: str,
+    destination: Path,
+    clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
+) -> ProductionSlurmTerminalHandoff:
+    """Authorize post-job collection without claiming in-job Slurm finality."""
+
+    if not callable(clock):
+        raise ProductionSlurmTerminalHandoffError("clock is invalid")
+    handoff = _derive_production_slurm_terminal_handoff(
+        coordination_root=coordination_root,
+        compatibility_manifest_path=compatibility_manifest_path,
+        workload_observation_relative_path=workload_observation_relative_path,
+        created_at_utc=clock(),
+    )
     write_production_slurm_terminal_handoff(Path(destination), handoff)
     return handoff
+
+
+def verify_production_slurm_terminal_handoff(
+    *,
+    coordination_root: Path,
+    compatibility_manifest_path: Path,
+    workload_observation_relative_path: str,
+    handoff_path: Path,
+) -> ProductionSlurmTerminalHandoff:
+    """Independently replay and verify an existing handoff without writing."""
+
+    try:
+        observed = read_production_slurm_terminal_handoff(Path(handoff_path))
+    except (OSError, ValueError) as exc:
+        raise ProductionSlurmTerminalHandoffError(
+            "Slurm terminal handoff is unavailable or invalid"
+        ) from exc
+    expected = _derive_production_slurm_terminal_handoff(
+        coordination_root=coordination_root,
+        compatibility_manifest_path=compatibility_manifest_path,
+        workload_observation_relative_path=workload_observation_relative_path,
+        created_at_utc=observed.created_at_utc,
+    )
+    if observed != expected:
+        raise ProductionSlurmTerminalHandoffError(
+            "Slurm terminal handoff disagrees with its source chain"
+        )
+    return observed

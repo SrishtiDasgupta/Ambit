@@ -570,6 +570,9 @@ release, workload execution observation, live Slurm precondition receipt, and
 compatibility manifest. Final accounting, final job state, retry attempts, and the
 reconciliation outcome remain absent until that observer produces them. Treating the
 handoff itself as `collected` Slurm evidence is a schema error and must fail closed.
+The observer must use the read-only handoff verifier, which reconstructs the record
+from the ready/release/workload/receipt chain at the handoff's recorded timestamp and
+requires exact value equality; decoding a canonical handoff alone is insufficient.
 
 Each digest in that release identifies one canonical
 `ambit.production-channel-precondition/v0.1` receipt. The receipt kind is fixed by
