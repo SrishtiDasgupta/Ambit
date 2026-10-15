@@ -535,6 +535,14 @@ must corroborate; it is not a substitute for Slurm, Apptainer, credential, devic
 or active-sensor evidence. No compatibility mapping from pilot barrier records is
 admitted merely because fields have similar names.
 
+`ambit.production-workload-barrier/v0.1` is the corresponding execution fence. Its
+ready record binds the subject, SIF, intended argv digest, run, and nonce. Its
+release record must bind the exact subject digest, compatibility epoch and manifest,
+SIF, canonical argv, and exactly one pre-release evidence digest for each of the
+seven channels in frozen order. These are preconditions, not terminal channel
+outcomes; final qualification must still verify every raw source and terminal
+outcome after workload completion.
+
 The platform-qualified fault subset reuses the same canonical v0.2 stream
 and v0.3 connect ABI without adding a normalization mapping. It exercises two
 terminal-quality states: deliberate ring reservation loss and a pending operation

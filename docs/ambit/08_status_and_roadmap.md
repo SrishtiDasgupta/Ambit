@@ -2065,6 +2065,14 @@ portable implementation checkpoint only: the record has not yet been emitted by 
 joint White Lion Slurm/Apptainer lifecycle, and it cannot upgrade the separate
 channel qualification packages into same-run evidence.
 
+The paired `ambit.production-workload-barrier/v0.1` contract is also implemented
+with canonical write-once storage and cross-record validation. It binds readiness
+and release by run, nonce, exact runtime-subject digest, SIF, canonical argv digest,
+compatibility epoch/manifest, and exactly seven ordered channel-precondition
+digests. The portable tests reject missing, duplicate, reordered, or substituted
+preconditions and reject ready/release interchange. The static production gate and
+joint White Lion execution remain the next platform step.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

@@ -99,6 +99,10 @@ from .production_runtime_subject_linux import (
     ProductionRuntimeSubjectLinuxError,
     observe_production_runtime_subject,
 )
+from .production_workload_barrier import (
+    ProductionWorkloadBarrierChainError,
+    validate_production_workload_release,
+)
 from .credential_context_channel import (
     CREDENTIAL_CONTEXT_EVIDENCE_ARTIFACT_IDS_V01,
     CREDENTIAL_CONTEXT_PRODUCER_V01,
@@ -1211,6 +1215,14 @@ from .schemas.production_runtime_subject import (
     ProductionRuntimeSubject,
     ProductionRuntimeSubjectValidationError,
 )
+from .schemas.production_workload_barrier import (
+    PRODUCTION_WORKLOAD_BARRIER_SCHEMA_V01,
+    ProductionChannelPrecondition,
+    ProductionWorkloadBarrierValidationError,
+    ProductionWorkloadReady,
+    ProductionWorkloadRelease,
+    derive_command_argv_sha256,
+)
 from .schemas.filesystem_operation_records import (
     FILESYSTEM_OPERATION_SCHEMA_V02,
     CanonicalFilesystemOperation,
@@ -1615,6 +1627,14 @@ __all__ = [
     "ProductionRuntimeSubjectValidationError",
     "ProductionRuntimeSubjectLinuxError",
     "observe_production_runtime_subject",
+    "PRODUCTION_WORKLOAD_BARRIER_SCHEMA_V01",
+    "ProductionChannelPrecondition",
+    "ProductionWorkloadBarrierChainError",
+    "ProductionWorkloadBarrierValidationError",
+    "ProductionWorkloadReady",
+    "ProductionWorkloadRelease",
+    "derive_command_argv_sha256",
+    "validate_production_workload_release",
     "DeviceCommandResult",
     "VisibleAcceleratorDevice",
     "VisibleAcceleratorInterface",

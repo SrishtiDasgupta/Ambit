@@ -372,7 +372,11 @@ Implemented:
   creation, then replays the package in a separate non-mutating process; and
 - the canonical `ambit.production-runtime-subject/v0.1` identity and write-once JSON
   codec used to join one live Slurm job/step and Linux process lifetime without weak
-  name, UID, path, or timestamp correlation.
+  name, UID, path, or timestamp correlation; and
+- the canonical `ambit.production-workload-barrier/v0.1` ready/release contract,
+  which refuses workload release until one digest-bound precondition exists for
+  every frozen channel and the subject, SIF, command, compatibility epoch, run, and
+  nonce all agree.
 
 Main implementation:
 
@@ -384,12 +388,15 @@ Main implementation:
 - [`production_runtime_subject.py`](../../src/ambit/schemas/production_runtime_subject.py)
 - [`json_production_runtime_subject.py`](../../src/ambit/storage/json_production_runtime_subject.py)
 - [`production_runtime_subject_linux.py`](../../src/ambit/production_runtime_subject_linux.py)
+- [`production_workload_barrier.py`](../../src/ambit/schemas/production_workload_barrier.py)
+- [`json_production_workload_barrier.py`](../../src/ambit/storage/json_production_workload_barrier.py)
 - `tests/ambit/test_sensor_bundle.py`
 - `tests/ambit/test_json_sensor_bundle.py`
 - `tests/ambit/test_production_sensor_bundle_admission.py`
 - `tests/ambit/test_production_compatibility_package.py`
 - `tests/ambit/test_json_production_runtime_subject.py`
 - `tests/ambit/test_production_runtime_subject_linux.py`
+- `tests/ambit/test_json_production_workload_barrier.py`
 
 Each channel adapter produces one plan plus the materialization source required by
 the generic compatibility-manifest boundary; none fabricates another channel. The

@@ -853,6 +853,13 @@ cross-channel join. Slurm, Apptainer, credential, device, and active-sensor evid
 must independently agree with the applicable fields of this anchor; the anchor does
 not replace any channel's raw evidence.
 
+Workload execution is then controlled by
+`ambit.production-workload-barrier/v0.1`. The ready record binds the runtime subject,
+SIF digest, intended argv digest, run, and nonce. The trusted release must bind that
+exact ready subject, compatibility epoch and manifest, exact SIF and argv, and one
+pre-release evidence digest for every frozen channel. A partial channel set, changed
+command, substituted subject, or release from another run cannot open the gate.
+
 Device applicability qualification is intentionally split by platform. White Lion
 has no scheduler-managed compute accelerators and may qualify only the CPU
 `not-applicable` cell. Its Virtio/QEMU DRM display device is infrastructure graphics,

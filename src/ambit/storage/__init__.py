@@ -44,6 +44,18 @@ from .json_production_runtime_subject import (
     read_production_runtime_subject,
     write_production_runtime_subject,
 )
+from .json_production_workload_barrier import (
+    ProductionWorkloadBarrierAlreadyExistsError,
+    ProductionWorkloadBarrierDecodeError,
+    decode_production_workload_ready,
+    decode_production_workload_release,
+    encode_production_workload_ready,
+    encode_production_workload_release,
+    read_production_workload_ready,
+    read_production_workload_release,
+    write_production_workload_ready,
+    write_production_workload_release,
+)
 from .json_filesystem_sensor_qualification import (
     FilesystemQualificationDecodeError,
     decode_filesystem_qualification_campaign_outcome,

@@ -393,6 +393,14 @@ from .production_runtime_subject import (
     ProductionRuntimeSubjectValidationError,
     derive_process_lifetime_identity as derive_production_process_lifetime_identity,
 )
+from .production_workload_barrier import (
+    PRODUCTION_WORKLOAD_BARRIER_SCHEMA_V01,
+    ProductionChannelPrecondition,
+    ProductionWorkloadBarrierValidationError,
+    ProductionWorkloadReady,
+    ProductionWorkloadRelease,
+    derive_command_argv_sha256,
+)
 from .pilot_harness import (
     PILOT_HARNESS_TRANSITION_SCHEMA_V01,
     PILOT_HARNESS_TRANSITION_SCHEMA_V02,
@@ -530,6 +538,12 @@ __all__ = [
     "ProductionRuntimeSubject",
     "ProductionRuntimeSubjectValidationError",
     "derive_production_process_lifetime_identity",
+    "PRODUCTION_WORKLOAD_BARRIER_SCHEMA_V01",
+    "ProductionChannelPrecondition",
+    "ProductionWorkloadBarrierValidationError",
+    "ProductionWorkloadReady",
+    "ProductionWorkloadRelease",
+    "derive_command_argv_sha256",
     "PILOT_HARNESS_TRANSITION_SCHEMA_V01",
     "PILOT_HARNESS_TRANSITION_SCHEMA_V02",
     "PilotHarnessPhase",
