@@ -440,9 +440,11 @@ Main implementation:
 - [`production_apptainer_launcher_linux.py`](../../src/ambit/production_apptainer_launcher_linux.py)
 - [`production_apptainer_capture_run.py`](../../src/ambit/production_apptainer_capture_run.py)
 - [`production_event_stream_activation_linux.py`](../../src/ambit/production_event_stream_activation_linux.py)
+- [`production_event_stream_runtime_linux.py`](../../src/ambit/production_event_stream_runtime_linux.py)
 - [`production_snapshot_capture_linux.py`](../../src/ambit/production_snapshot_capture_linux.py)
 - [`production_seven_channel_release.py`](../../src/ambit/production_seven_channel_release.py)
 - [`production_seven_channel_lifecycle_linux.py`](../../src/ambit/production_seven_channel_lifecycle_linux.py)
+- [`production_seven_channel_activation_linux.py`](../../src/ambit/production_seven_channel_activation_linux.py)
 - [`production_workload_execution.py`](../../src/ambit/schemas/production_workload_execution.py)
 - [`json_production_workload_execution.py`](../../src/ambit/storage/json_production_workload_execution.py)
 - [`production_event_stream_terminal_linux.py`](../../src/ambit/production_event_stream_terminal_linux.py)
@@ -496,6 +498,20 @@ Not yet implemented or qualified:
 - multi-node channel-manifest formats;
 - normalized cross-channel joins; and
 - authority measurements derived from the complete bundle.
+
+The joint launcher has one fail-closed pre-release ownership transaction. It waits
+boundedly for the production gate's canonical readiness record and binds that
+record to the requested run, nonce, cluster, SIF, and command. It then starts the
+process, filesystem, and network runtimes in that order and captures credential and
+device evidence for the same subject. Until this function returns, it owns the
+gated child and every successfully started collector. A later activation failure
+therefore unwinds only that acquired prefix in reverse order; a successful return
+transfers those exact handles to the release transaction. The portable transaction
+uses a concrete Linux constructor that derives the exact cgroup-v2 directory from
+gate readiness, reobserves the DNS subject, and constructs the frozen qualified
+runtime settings with the native backends. The DNS listener and complete trusted
+CLI/playbook remain outside this checkpoint, so it does not establish White Lion
+qualification.
 
 ## 12. Next implementation order
 

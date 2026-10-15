@@ -2287,6 +2287,33 @@ The companion preservation launcher independently replays the observer package,
 archives the exact manifest-covered tree, verifies every archived byte through the
 generic preservation envelope, and retains source and archive identities separately.
 
+### 2026-10-15: joint production activation ownership implemented locally
+
+The pre-release half of the mutating seven-channel lifecycle is now one explicit
+transaction. It launches the digest-pinned Apptainer gate, waits boundedly for the
+canonical mode-0600 readiness record while continuously checking the owned child,
+and binds that record back to the exact run, nonce, cluster, SIF, and command. It
+then activates process, filesystem, and network collectors in declared order and
+captures the credential and device snapshots for that same ready subject. Success
+returns the exact typed ownership object consumed by the existing release and
+terminal stages. Any failure unwinds only the acquired prefix in network,
+filesystem, process order and terminates the launcher-owned child, while retaining
+the original cause and naming cleanup failures. Portable tests cover success,
+partial activation, snapshot failure, cleanup continuation, readiness timeout,
+early child exit, and identity substitution.
+
+The native runtime constructor is now connected beneath that transaction. It derives
+the real cgroup-v2 directory from the ready subject, rejects a mismatched run,
+cluster, unsafe cgroup, or non-private evidence parent, and constructs the exact
+qualified process and filesystem operating points plus the three-component network
+runtime. Before network activation it reobserves the complete ready process lifetime,
+credentials, comm, network namespace, cgroup identity, boot identity, runtime
+identity, and BTF identity. Its ordinary path uses the existing shell-free Linux
+collector backends; tests inject substitutes only to inspect exact configuration
+construction. The trusted DNS listener, full CLI/playbook, joint White Lion
+execution, and recovery qualification remain open; this checkpoint alone is not a
+platform-qualified lifecycle.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

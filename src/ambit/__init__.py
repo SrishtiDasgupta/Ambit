@@ -124,6 +124,13 @@ from .production_event_stream_activation_linux import (
     ProductionEventStreamImplementationPaths,
     build_production_event_stream_activations,
 )
+from .production_event_stream_runtime_linux import (
+    ProductionEventStreamRuntimeActivator,
+    ProductionEventStreamRuntimeConfiguration,
+    ProductionEventStreamRuntimeLinuxError,
+    ProductionNetworkRuntimeInputs,
+    observe_production_network_runtime_inputs,
+)
 from .production_snapshot_precondition import (
     ProductionSnapshotPreconditionActivation,
     ProductionSnapshotPreconditionError,
@@ -181,6 +188,13 @@ from .production_seven_channel_lifecycle_linux import (
     ProductionSevenChannelLiveInputs,
     ProductionSevenChannelReleasedWorkload,
     release_production_seven_channel_workload,
+)
+from .production_seven_channel_activation_linux import (
+    ProductionSevenChannelActivationLinuxError,
+    ProductionSevenChannelActivationRequest,
+    activate_production_seven_channel_lifecycle,
+    activate_production_seven_channel_native_lifecycle,
+    await_production_workload_ready,
 )
 from .production_event_stream_terminal_linux import (
     ProductionEventStreamTerminalConfiguration,
@@ -1780,6 +1794,11 @@ __all__ = [
     "ProductionEventStreamActivations",
     "ProductionEventStreamImplementationPaths",
     "build_production_event_stream_activations",
+    "ProductionEventStreamRuntimeActivator",
+    "ProductionEventStreamRuntimeConfiguration",
+    "ProductionEventStreamRuntimeLinuxError",
+    "ProductionNetworkRuntimeInputs",
+    "observe_production_network_runtime_inputs",
     "ProductionSnapshotPreconditionActivation",
     "ProductionSnapshotPreconditionError",
     "ProductionSnapshotPreconditionVerifier",
@@ -1822,6 +1841,11 @@ __all__ = [
     "ProductionSevenChannelLiveInputs",
     "ProductionSevenChannelReleasedWorkload",
     "release_production_seven_channel_workload",
+    "ProductionSevenChannelActivationLinuxError",
+    "ProductionSevenChannelActivationRequest",
+    "activate_production_seven_channel_lifecycle",
+    "activate_production_seven_channel_native_lifecycle",
+    "await_production_workload_ready",
     "ProductionEventStreamTerminalConfiguration",
     "ProductionEventStreamTerminalLinuxError",
     "ProductionEventStreamTerminalResult",

@@ -1,0 +1,376 @@
+"""Owned pre-release activation transaction for one production lifecycle."""
+
+from __future__ import annotations
+
+import re
+import stat
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Callable
+
+from .filesystem_channel_runtime import FilesystemChannelRuntimeSession
+from .network_channel_runtime import NetworkChannelRuntimeSession
+from .process_channel_runtime import ProcessChannelRuntimeSession
+from .production_apptainer_launcher_linux import (
+    ProductionApptainerLaunch,
+    ProductionApptainerLaunchRequest,
+    ProductionLaunchedProcess,
+    launch_production_apptainer_gate,
+    terminate_production_apptainer_launch,
+)
+from .production_event_stream_activation_linux import (
+    ProductionEventStreamImplementationPaths,
+)
+from .production_event_stream_runtime_linux import (
+    ProductionEventStreamRuntimeActivator,
+    ProductionEventStreamRuntimeConfiguration,
+)
+from .production_seven_channel_lifecycle_linux import (
+    ProductionSevenChannelLiveInputs,
+)
+from .production_slurm_precondition import ProductionSlurmPreconditionActivation
+from .production_snapshot_capture_linux import (
+    ProductionSnapshotActivations,
+    ProductionSnapshotCaptureConfiguration,
+    capture_production_snapshot_activations,
+)
+from .schemas.production_workload_barrier import (
+    ProductionWorkloadReady,
+    derive_command_argv_sha256,
+)
+from .schemas.sensor_bundle import SensorChannel
+from .storage.json_production_workload_barrier import (
+    read_production_workload_ready,
+)
+
+
+_ABORT_REASON = "seven-channel-activation-failed"
+_DIGEST = re.compile(r"^[0-9a-f]{64}$")
+
+
+class ProductionSevenChannelActivationLinuxError(RuntimeError):
+    """Raised after a failed activation has attempted all owned cleanup."""
+
+
+@dataclass(frozen=True)
+class ProductionSevenChannelActivationRequest:
+    """Frozen inputs that exist before the held workload is launched."""
+
+    launch: ProductionApptainerLaunchRequest
+    snapshot: ProductionSnapshotCaptureConfiguration
+    slurm: ProductionSlurmPreconditionActivation
+    event_stream_implementation_paths: ProductionEventStreamImplementationPaths
+    verifier_implementation_sha256: tuple[tuple[SensorChannel, str], ...]
+    readiness_timeout_seconds: int
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.launch, ProductionApptainerLaunchRequest)
+            or not isinstance(
+                self.snapshot, ProductionSnapshotCaptureConfiguration
+            )
+            or not isinstance(self.slurm, ProductionSlurmPreconditionActivation)
+            or not isinstance(
+                self.event_stream_implementation_paths,
+                ProductionEventStreamImplementationPaths,
+            )
+        ):
+            raise ProductionSevenChannelActivationLinuxError(
+                "activation request is invalid"
+            )
+        if self.snapshot.coordination_root != self.launch.coordination_root:
+            raise ProductionSevenChannelActivationLinuxError(
+                "activation roots disagree"
+            )
+        pins = self.verifier_implementation_sha256
+        if (
+            not isinstance(pins, tuple)
+            or tuple(
+                item[0]
+                for item in pins
+                if isinstance(item, tuple) and len(item) == 2
+            )
+            != tuple(SensorChannel)
+            or len(pins) != len(tuple(SensorChannel))
+            or any(
+                not isinstance(item, tuple)
+                or len(item) != 2
+                or not isinstance(item[0], SensorChannel)
+                or not isinstance(item[1], str)
+                or _DIGEST.fullmatch(item[1]) is None
+                for item in pins
+            )
+        ):
+            raise ProductionSevenChannelActivationLinuxError(
+                "verifier pins are incomplete or reordered"
+            )
+        if (
+            isinstance(self.readiness_timeout_seconds, bool)
+            or not isinstance(self.readiness_timeout_seconds, int)
+            or not 1 <= self.readiness_timeout_seconds <= 3_600
+        ):
+            raise ProductionSevenChannelActivationLinuxError(
+                "readiness timeout is invalid"
+            )
+
+
+def await_production_workload_ready(
+    *,
+    launch: ProductionApptainerLaunchRequest,
+    process: ProductionLaunchedProcess,
+    timeout_seconds: int,
+    monotonic: Callable[[], float] = time.monotonic,
+    sleep: Callable[[float], None] = time.sleep,
+) -> ProductionWorkloadReady:
+    """Wait for one canonical gate record while continuously owning the child."""
+
+    if (
+        not isinstance(launch, ProductionApptainerLaunchRequest)
+        or not callable(monotonic)
+        or not callable(sleep)
+        or isinstance(timeout_seconds, bool)
+        or not isinstance(timeout_seconds, int)
+        or not 1 <= timeout_seconds <= 3_600
+    ):
+        raise ProductionSevenChannelActivationLinuxError(
+            "readiness wait inputs are invalid"
+        )
+    ready_path = launch.coordination_root / "workload-ready.json"
+    deadline = monotonic() + timeout_seconds
+    while True:
+        if process.poll() is not None:
+            raise ProductionSevenChannelActivationLinuxError(
+                "production gate exited before readiness"
+            )
+        try:
+            metadata = ready_path.lstat()
+        except FileNotFoundError:
+            if monotonic() >= deadline:
+                raise ProductionSevenChannelActivationLinuxError(
+                    "production gate readiness timed out"
+                )
+            sleep(0.01)
+            continue
+        except OSError as exc:
+            raise ProductionSevenChannelActivationLinuxError(
+                "production gate readiness is unavailable"
+            ) from exc
+        if (
+            stat.S_ISLNK(metadata.st_mode)
+            or not stat.S_ISREG(metadata.st_mode)
+            or stat.S_IMODE(metadata.st_mode) != 0o600
+            or metadata.st_size < 1
+        ):
+            raise ProductionSevenChannelActivationLinuxError(
+                "production gate readiness is unsafe"
+            )
+        try:
+            observed = read_production_workload_ready(ready_path)
+        except (OSError, TypeError, ValueError) as exc:
+            raise ProductionSevenChannelActivationLinuxError(
+                "production gate readiness is invalid"
+            ) from exc
+        if process.poll() is not None:
+            raise ProductionSevenChannelActivationLinuxError(
+                "production gate exited during readiness observation"
+            )
+        if (
+            observed.run_id != launch.run_id
+            or observed.nonce != launch.nonce
+            or observed.subject.cluster_name != launch.cluster_name
+            or observed.sif_sha256 != launch.sif_sha256
+            or observed.command_argv_sha256
+            != derive_command_argv_sha256(launch.command_argv)
+        ):
+            raise ProductionSevenChannelActivationLinuxError(
+                "production gate readiness disagrees with launch request"
+            )
+        return observed
+
+
+Launcher = Callable[[ProductionApptainerLaunchRequest], ProductionApptainerLaunch]
+ReadyWaiter = Callable[..., ProductionWorkloadReady]
+ProcessActivator = Callable[[ProductionWorkloadReady], ProcessChannelRuntimeSession]
+FilesystemActivator = Callable[
+    [ProductionWorkloadReady], FilesystemChannelRuntimeSession
+]
+NetworkActivator = Callable[[ProductionWorkloadReady], NetworkChannelRuntimeSession]
+SnapshotCapture = Callable[..., ProductionSnapshotActivations]
+RuntimeActivatorFactory = Callable[
+    [ProductionEventStreamRuntimeConfiguration],
+    ProductionEventStreamRuntimeActivator,
+]
+
+
+def _abort(
+    launch: ProductionApptainerLaunch | None,
+    sessions: list[
+        tuple[
+            str,
+            ProcessChannelRuntimeSession
+            | FilesystemChannelRuntimeSession
+            | NetworkChannelRuntimeSession,
+        ]
+    ],
+) -> tuple[str, ...]:
+    failures: list[str] = []
+    for label, session in reversed(sessions):
+        if not session.is_active:
+            continue
+        try:
+            session.abort(_ABORT_REASON)
+        except BaseException:
+            failures.append(label)
+    if launch is not None:
+        try:
+            terminate_production_apptainer_launch(launch)
+        except BaseException:
+            failures.append("apptainer")
+    return tuple(failures)
+
+
+def activate_production_seven_channel_lifecycle(
+    request: ProductionSevenChannelActivationRequest,
+    *,
+    process_activator: ProcessActivator,
+    filesystem_activator: FilesystemActivator,
+    network_activator: NetworkActivator,
+    launcher: Launcher = launch_production_apptainer_gate,
+    ready_waiter: ReadyWaiter = await_production_workload_ready,
+    snapshot_capture: SnapshotCapture = capture_production_snapshot_activations,
+) -> ProductionSevenChannelLiveInputs:
+    """Activate every pre-release lifetime or unwind the owned prefix."""
+
+    if not isinstance(request, ProductionSevenChannelActivationRequest) or any(
+        not callable(item)
+        for item in (
+            process_activator,
+            filesystem_activator,
+            network_activator,
+            launcher,
+            ready_waiter,
+            snapshot_capture,
+        )
+    ):
+        raise ProductionSevenChannelActivationLinuxError(
+            "activation transaction inputs are invalid"
+        )
+    launch: ProductionApptainerLaunch | None = None
+    sessions: list[
+        tuple[
+            str,
+            ProcessChannelRuntimeSession
+            | FilesystemChannelRuntimeSession
+            | NetworkChannelRuntimeSession,
+        ]
+    ] = []
+    try:
+        launch = launcher(request.launch)
+        if not isinstance(launch, ProductionApptainerLaunch):
+            raise ProductionSevenChannelActivationLinuxError(
+                "launcher result is invalid"
+            )
+        ready = ready_waiter(
+            launch=request.launch,
+            process=launch.process,
+            timeout_seconds=request.readiness_timeout_seconds,
+        )
+        if not isinstance(ready, ProductionWorkloadReady):
+            raise ProductionSevenChannelActivationLinuxError(
+                "readiness result is invalid"
+            )
+        process_session = process_activator(ready)
+        if not isinstance(process_session, ProcessChannelRuntimeSession):
+            raise ProductionSevenChannelActivationLinuxError(
+                "process activation result is invalid"
+            )
+        sessions.append(("process", process_session))
+        filesystem_session = filesystem_activator(ready)
+        if not isinstance(filesystem_session, FilesystemChannelRuntimeSession):
+            raise ProductionSevenChannelActivationLinuxError(
+                "filesystem activation result is invalid"
+            )
+        sessions.append(("filesystem", filesystem_session))
+        network_session = network_activator(ready)
+        if not isinstance(network_session, NetworkChannelRuntimeSession):
+            raise ProductionSevenChannelActivationLinuxError(
+                "network activation result is invalid"
+            )
+        sessions.append(("network", network_session))
+        snapshots = snapshot_capture(
+            configuration=request.snapshot,
+            ready=ready,
+        )
+        if not isinstance(snapshots, ProductionSnapshotActivations):
+            raise ProductionSevenChannelActivationLinuxError(
+                "snapshot activation result is invalid"
+            )
+        return ProductionSevenChannelLiveInputs(
+            process_session=process_session,
+            filesystem_session=filesystem_session,
+            network_session=network_session,
+            event_stream_implementation_paths=(
+                request.event_stream_implementation_paths
+            ),
+            snapshots=snapshots,
+            slurm=request.slurm,
+            apptainer_launch=launch,
+            verifier_implementation_sha256=(
+                request.verifier_implementation_sha256
+            ),
+        )
+    except BaseException as exc:
+        cleanup_failures = _abort(launch, sessions)
+        if not isinstance(exc, Exception):
+            raise
+        detail = f"seven-channel activation transaction failed: {exc}"
+        if cleanup_failures:
+            detail += f"; cleanup failures: {','.join(cleanup_failures)}"
+        raise ProductionSevenChannelActivationLinuxError(detail) from exc
+
+
+def activate_production_seven_channel_native_lifecycle(
+    request: ProductionSevenChannelActivationRequest,
+    runtime_configuration: ProductionEventStreamRuntimeConfiguration,
+    *,
+    runtime_activator_factory: RuntimeActivatorFactory = (
+        ProductionEventStreamRuntimeActivator
+    ),
+    launcher: Launcher = launch_production_apptainer_gate,
+    ready_waiter: ReadyWaiter = await_production_workload_ready,
+    snapshot_capture: SnapshotCapture = capture_production_snapshot_activations,
+) -> ProductionSevenChannelLiveInputs:
+    """Activate the transaction with the concrete native Linux runtimes."""
+
+    if (
+        not isinstance(runtime_configuration, ProductionEventStreamRuntimeConfiguration)
+        or runtime_configuration.run_id != request.launch.run_id
+        or runtime_configuration.coordination_root
+        != request.launch.coordination_root
+        or runtime_configuration.cluster_name != request.launch.cluster_name
+        or not callable(runtime_activator_factory)
+    ):
+        raise ProductionSevenChannelActivationLinuxError(
+            "native runtime activation inputs disagree"
+        )
+    try:
+        runtimes = runtime_activator_factory(runtime_configuration)
+    except Exception as exc:
+        raise ProductionSevenChannelActivationLinuxError(
+            "native runtime activator construction failed"
+        ) from exc
+    for field in ("activate_process", "activate_filesystem", "activate_network"):
+        if not callable(getattr(runtimes, field, None)):
+            raise ProductionSevenChannelActivationLinuxError(
+                "native runtime activator is incomplete"
+            )
+    return activate_production_seven_channel_lifecycle(
+        request,
+        process_activator=runtimes.activate_process,
+        filesystem_activator=runtimes.activate_filesystem,
+        network_activator=runtimes.activate_network,
+        launcher=launcher,
+        ready_waiter=ready_waiter,
+        snapshot_capture=snapshot_capture,
+    )

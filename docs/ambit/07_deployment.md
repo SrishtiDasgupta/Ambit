@@ -555,6 +555,19 @@ Apptainer child. Cleanup continues after an individual cleanup error, and the
 original failure remains the exception cause. A successful return transfers
 ownership to the terminal lifecycle and leaves workload and collectors running.
 
+The preceding activation is also an explicit ownership transaction. It launches
+the exact Apptainer gate, waits boundedly for `workload-ready.json`, rejects a gate
+that exits or publishes a run/nonce/cluster/SIF/command mismatch, starts the process,
+filesystem, and network collectors in that order, and captures credential and
+device snapshots for the ready subject. A failure aborts only the successfully
+started collector prefix in reverse order and terminates the owned gate. This local
+composition now uses a concrete Linux runtime constructor: it maps the ready
+subject's unified cgroup path beneath `/sys/fs/cgroup`, reobserves its process and
+network-namespace identity, and instantiates the frozen process, filesystem, and
+network settings with their native backends. It is not yet an operator entry point:
+use no ad hoc invocation until the trusted DNS service, digest-pinned CLI, and White
+Lion playbook described as remaining work in the readiness ledger are present.
+
 That ownership transfer is represented by one typed released-workload value; the
 terminal owner does not accept separately rediscovered sessions or a caller-supplied
 PID. It waits once for the exact launcher-owned child, records a canonical
