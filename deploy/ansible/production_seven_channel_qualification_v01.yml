@@ -11,6 +11,7 @@
     ambit_p7_scontrol: /usr/bin/scontrol
     ambit_p7_apptainer: /usr/bin/apptainer
     ambit_p7_cgroup_root: /sys/fs/cgroup
+    ambit_p7_step_holder_ready: "{{ ambit_p7_allocation_release | dirname }}/step-ready.json"
     ambit_p7_compatibility_manifest: "{{ ambit_p7_compatibility_root }}/compatibility-manifest.json"
     ambit_p7_cgroup_probe: "{{ ambit_p7_network_build_root }}/ambit-network-cgroup-id-v01"
     ambit_p7_process_collector: "{{ ambit_p7_process_build_root }}/ambit-process-collector-v01"
@@ -58,6 +59,7 @@
           - ambit_p7_trusted_root is match('^/var/lib/ambit/[A-Za-z0-9_./:-]+$')
           - ambit_p7_barrier_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
           - ambit_p7_allocation_release is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_p7_step_holder_ready is match('^/nfshome/[A-Za-z0-9_./:-]+$')
           - ambit_p7_execution_uid | int > 0
           - ambit_p7_execution_gid | int > 0
           - ambit_p7_coordinator_sha256 is match('^[0-9a-f]{64}$')
@@ -87,6 +89,29 @@
         that:
           - not item.stat.exists
       loop: "{{ ambit_p7_destinations.results }}"
+
+    - name: Wait for the ordinary-user Slurm step holder
+      ansible.builtin.wait_for:
+        path: "{{ ambit_p7_step_holder_ready }}"
+        state: present
+        timeout: 120
+
+    - name: Inspect the ordinary-user Slurm step holder
+      ansible.builtin.stat:
+        path: "{{ ambit_p7_step_holder_ready }}"
+        follow: false
+      register: ambit_p7_step_holder
+
+    - name: Require a live regular ordinary-user step holder
+      ansible.builtin.assert:
+        that:
+          - ambit_p7_step_holder.stat.exists
+          - ambit_p7_step_holder.stat.isreg
+          - not ambit_p7_step_holder.stat.islnk
+          - ambit_p7_step_holder.stat.mode == '0600'
+          - ambit_p7_step_holder.stat.uid == (ambit_p7_execution_uid | int)
+          - ambit_p7_step_holder.stat.gid == (ambit_p7_execution_gid | int)
+        fail_msg: Ordinary-user Slurm step holder is unsafe
 
     - name: Inspect exact executable and compatibility identities
       ansible.builtin.stat:
@@ -174,6 +199,10 @@
           - "{{ ambit_p7_scontrol_sha256 }}"
           - --collector-host
           - white-lion-node3
+          - --job-id
+          - "{{ ambit_p7_job_id | string }}"
+          - --step-holder-ready
+          - "{{ ambit_p7_step_holder_ready }}"
           - --execution-uid
           - "{{ ambit_p7_execution_uid | string }}"
           - --execution-gid
@@ -222,21 +251,11 @@
       loop_control:
         label: "{{ item.channel }}"
 
-    - name: Execute the trusted coordinator in one overlapping Slurm step
+    - name: Execute the trusted coordinator through the verified step bridge
       ansible.builtin.command:
         argv: >-
           {{
-            [
-              ambit_p7_srun,
-              '--jobid=' + (ambit_p7_job_id | string),
-              '--overlap',
-              '--nodes=1',
-              '--ntasks=1',
-              '--exact',
-              '--nodelist=white-lion-node3',
-              '--export=NIL',
-              ambit_p7_coordinator
-            ]
+            [ambit_p7_coordinator]
             + ambit_p7_cli_argv
           }}
       register: ambit_p7_execution

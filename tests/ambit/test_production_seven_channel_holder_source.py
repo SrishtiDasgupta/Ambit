@@ -11,13 +11,18 @@ SOURCE = (
 )
 
 
-def test_holder_is_bounded_to_one_explicit_release_file() -> None:
+def test_holder_creates_one_user_step_with_an_explicit_bridge_record() -> None:
     text = SOURCE.read_text(encoding="utf-8")
     assert text.startswith("#!/bin/sh\n")
     assert "set -eu" in text
-    assert "while [ ! -f \"$release_path\" ]" in text
-    assert "-L \"$release_path\"" in text
-    assert "stat -c '%a'" in text
-    assert '"$observed" != "$run_id"' in text
+    assert "/usr/bin/srun" in text
+    assert "--nodes=1" in text
+    assert "--ntasks=1" in text
+    assert "--exact" in text
+    assert "--overlap" in text
+    assert "/usr/bin/python3.10" in text
+    assert "src.ambit.production_slurm_step_holder_cli" in text
+    assert '"$ready_path"' in text
+    assert '"$release_path"' in text
     assert "eval " not in text
     assert "rm " not in text

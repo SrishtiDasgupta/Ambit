@@ -19,17 +19,21 @@ if [ -e "$release_path" ] || [ -L "$release_path" ]; then
     echo "allocation release already exists" >&2
     exit 65
 fi
+submission=${release_path%/*}
+ready_path=$submission/step-ready.json
+if [ -e "$ready_path" ] || [ -L "$ready_path" ]; then
+    echo "step holder readiness already exists" >&2
+    exit 65
+fi
 
-while [ ! -f "$release_path" ]; do
-    /usr/bin/sleep 0.1
-done
-if [ -L "$release_path" ] || [ "$(/usr/bin/stat -c '%a' "$release_path")" != 600 ]; then
-    echo "allocation release is unsafe" >&2
-    exit 65
-fi
-IFS= read -r observed <"$release_path"
-if [ "$observed" != "$run_id" ]; then
-    echo "allocation release disagrees" >&2
-    exit 65
-fi
-printf 'allocation-holder-release=pass run_id=%s\n' "$run_id"
+exec /usr/bin/srun \
+    --nodes=1 \
+    --ntasks=1 \
+    --exact \
+    --overlap \
+    --export=NIL \
+    /usr/bin/python3.10 \
+    -m src.ambit.production_slurm_step_holder_cli \
+    "$run_id" \
+    "$ready_path" \
+    "$release_path"

@@ -13,19 +13,18 @@ PLAYBOOK = (
 )
 
 
-def test_playbook_runs_one_pinned_root_coordinator_inside_the_allocation() -> None:
+def test_playbook_joins_one_user_held_step_before_running_root_coordinator() -> None:
     play = yaml.safe_load(PLAYBOOK.read_text(encoding="utf-8"))[0]
     tasks = {task["name"]: task for task in play["tasks"]}
-    execute = tasks["Execute the trusted coordinator in one overlapping Slurm step"]
+    assert "Wait for the ordinary-user Slurm step holder" in tasks
+    assert "Require a live regular ordinary-user step holder" in tasks
+    execute = tasks["Execute the trusted coordinator through the verified step bridge"]
     argv = execute["ansible.builtin.command"]["argv"]
 
     assert play["become"] is True
-    assert "'--jobid=' + (ambit_p7_job_id | string)" in argv
-    assert "--overlap" in argv
-    assert not any("--uid" in item for item in argv)
-    assert "--export=NIL" in argv
     assert "ambit_p7_coordinator" in argv
     assert "+ ambit_p7_cli_argv" in argv
+    assert "ambit_p7_srun" not in argv
     assert execute["failed_when"] is False
     assert "ansible.builtin.shell" not in execute
 

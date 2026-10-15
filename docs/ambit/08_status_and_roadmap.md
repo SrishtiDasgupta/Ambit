@@ -2398,6 +2398,15 @@ on the root Ansible task's inherited step identity and omits `--uid`; privilege 
 still dropped only for the Apptainer/gate child inside the coordinator. A portable
 regression test rejects reintroduction of any `--uid` argument.
 
+The follow-up run proved that merely omitting `--uid` is insufficient: Slurm also
+refuses a root-owned `srun` client access to the ordinary user's allocation. The
+launcher therefore now uses a split bridge. The ordinary-user batch holder creates
+and retains an exact step and publishes a canonical live identity. Before evidence
+creation, the root coordinator verifies that record against procfs and the host boot
+identity, joins the holder's exact cgroup through `cgroup.procs`, and reobserves its
+own membership. This preserves root-only collector authority without giving the
+measured HPC identity sudo or weakening the job/step binding.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

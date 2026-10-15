@@ -37,6 +37,10 @@ from .production_seven_channel_qualification_linux import (
     run_production_seven_channel_qualification,
 )
 from .production_slurm_precondition import ProductionSlurmPreconditionActivation
+from .production_slurm_step_bridge import (
+    ProductionSlurmStepBridgeError,
+    join_verified_production_slurm_step,
+)
 from .production_snapshot_capture_linux import (
     ProductionSnapshotCaptureConfiguration,
 )
@@ -130,6 +134,8 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--scontrol", required=True, type=Path)
     result.add_argument("--scontrol-sha256", required=True)
     result.add_argument("--collector-host", required=True)
+    result.add_argument("--job-id", required=True, type=_positive)
+    result.add_argument("--step-holder-ready", required=True, type=Path)
     result.add_argument("--execution-uid", required=True, type=_positive)
     result.add_argument("--execution-gid", required=True, type=_positive)
     result.add_argument("--cgroup-root", type=Path, default=Path("/sys/fs/cgroup"))
@@ -400,7 +406,18 @@ def _invocation(
 def main(argv: list[str] | None = None) -> int:
     arguments = parser().parse_args(argv)
     try:
-        invocation = _invocation(arguments, environment=os.environ)
+        step = join_verified_production_slurm_step(
+            arguments.step_holder_ready,
+            expected_run_id=arguments.run_id,
+            expected_job_id=arguments.job_id,
+            expected_uid=arguments.execution_uid,
+            expected_gid=arguments.execution_gid,
+            expected_node_name=arguments.collector_host,
+        )
+        invocation_environment = dict(os.environ)
+        invocation_environment["SLURM_JOB_ID"] = str(step.job_id)
+        invocation_environment["SLURM_STEP_ID"] = step.step_id
+        invocation = _invocation(arguments, environment=invocation_environment)
         _prepare_roots(
             arguments.coordination_root,
             arguments.barrier_root,
@@ -424,6 +441,7 @@ def main(argv: list[str] | None = None) -> int:
         TypeError,
         ValueError,
         RuntimeError,
+        ProductionSlurmStepBridgeError,
         ProductionSevenChannelControlsError,
         ProductionSevenChannelQualificationLinuxError,
     ) as exc:
