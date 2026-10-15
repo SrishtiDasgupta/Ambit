@@ -91,6 +91,20 @@ def test_precondition_artifacts_are_nonempty_unique_and_canonical() -> None:
         replace(artifact, relative_path="../escape.json")
 
 
+def test_precondition_artifact_may_bind_an_intentionally_empty_file() -> None:
+    artifact = replace(
+        receipt().artifacts[0],
+        size_bytes=0,
+        sha256=hashlib.sha256(b"").hexdigest(),
+    )
+
+    value = replace(receipt(), artifacts=(artifact,))
+
+    assert decode_production_channel_precondition_receipt(
+        encode_production_channel_precondition_receipt(value)
+    ) == value
+
+
 def test_precondition_decoder_rejects_noncanonical_or_unknown_fields() -> None:
     payload = encode_production_channel_precondition_receipt(receipt())
     with pytest.raises(ProductionChannelPreconditionDecodeError):

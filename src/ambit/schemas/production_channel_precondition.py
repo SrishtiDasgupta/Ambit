@@ -97,10 +97,10 @@ class ProductionChannelPreconditionArtifact:
         if (
             isinstance(self.size_bytes, bool)
             or not isinstance(self.size_bytes, int)
-            or self.size_bytes < 1
+            or self.size_bytes < 0
         ):
             raise ProductionChannelPreconditionValidationError(
-                "size_bytes must be positive"
+                "size_bytes must be non-negative"
             )
         _digest(self.sha256, "sha256")
 

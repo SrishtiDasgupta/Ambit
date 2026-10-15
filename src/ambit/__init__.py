@@ -118,6 +118,11 @@ from .production_event_stream_precondition import (
     observe_linux_cgroup_id,
     observe_linux_collector_process,
 )
+from .production_snapshot_precondition import (
+    ProductionSnapshotPreconditionActivation,
+    ProductionSnapshotPreconditionError,
+    ProductionSnapshotPreconditionVerifier,
+)
 from .credential_context_channel import (
     CREDENTIAL_CONTEXT_EVIDENCE_ARTIFACT_IDS_V01,
     CREDENTIAL_CONTEXT_PRODUCER_V01,
@@ -1675,6 +1680,9 @@ __all__ = [
     "ProductionEventStreamPreconditionVerifier",
     "observe_linux_cgroup_id",
     "observe_linux_collector_process",
+    "ProductionSnapshotPreconditionActivation",
+    "ProductionSnapshotPreconditionError",
+    "ProductionSnapshotPreconditionVerifier",
     "DeviceCommandResult",
     "VisibleAcceleratorDevice",
     "VisibleAcceleratorInterface",

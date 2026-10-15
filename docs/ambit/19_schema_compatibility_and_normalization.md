@@ -566,6 +566,17 @@ observation, runtime provenance, and admitted implementation manifest so the gen
 coordinator can rehash all three before release. This is portable implementation
 evidence until the adapters run inside the joint White Lion lifecycle.
 
+Credential-context and device/accelerator snapshot receipt adapters are also
+implemented. They independently replay the complete sealed capture package before
+release, require its run/node/process or job/cgroup facts to agree exactly with the
+ready subject, and validate both the admitted channel configuration and the exact
+implementation-manifest digest. Credential capture additionally binds the admitted
+classification-manifest digest without retaining secret values. Device capture
+rejects inconsistent allocation/visibility and binds its raw running-job response,
+candidate classification, and subject lifetime provenance. Receipt artifact sizes
+are non-negative so intentionally empty stderr remains covered by the coordinator's
+pre/post-release mutation checks rather than being omitted.
+
 The native `ambit-production-gate-v01` is the only implemented consumer of this
 release contract. It hashes its own executable and the opened SIF, derives the same
 canonical argv and process-lifetime digests as the Python codecs, publishes

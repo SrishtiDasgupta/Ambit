@@ -2114,6 +2114,21 @@ This is a portable implementation checkpoint only. Credential-context, Slurm,
 Apptainer, and device/accelerator live adapters and one complete White Lion
 Slurm/Apptainer lifecycle remain required.
 
+### 2026-10-15: credential and device live-precondition adapters implemented locally
+
+The credential-context and device/accelerator channels now have concrete snapshot
+verifiers for the same coordinator. Each adapter independently replays every member
+of its sealed live capture, binds the capture to the exact ready process or Slurm
+job/cgroup subject, and validates the configuration and implementation manifest
+admitted by the compatibility epoch. Credential evidence also binds the exact
+classification manifest while retaining no secret names or values. Device evidence
+binds the raw running-job response, subject lifetime provenance, and auditable
+device-candidate classification, and rejects inconsistent allocation/visibility.
+The common receipt artifact model now permits a zero-byte artifact so an intentionally
+empty stderr file remains covered by both coordinator rehashes. Focused portable
+tests pass for both positive paths, empty stderr, and subject substitution. Slurm
+and Apptainer are the two remaining live adapters before joint White Lion execution.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

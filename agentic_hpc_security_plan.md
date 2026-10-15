@@ -887,8 +887,16 @@ Slurm/Apptainer execution remain required. The process-lifecycle, filesystem, an
 network-service adapters are now implemented portably: they reobserve the exact
 cgroup and collector lifetimes, hash opened collector executables, validate runtime
 provenance, and require those collector digests under the implementation manifest
-admitted by the compatibility epoch. Credential-context, Slurm, Apptainer, and
-device/accelerator adapters remain, followed by the joint platform execution.
+admitted by the compatibility epoch. At that checkpoint, the four non-event-stream
+adapters and the joint platform execution still remained.
+
+The credential-context and device/accelerator adapters are now implemented
+portably as well. They replay complete sealed snapshot packages, require exact
+agreement with the same live process/job/cgroup subject, validate the admitted
+configuration and implementation manifests, reject inconsistent device
+allocation/visibility, and retain every package member—including empty stderr—for
+the coordinator's mutation recheck. Slurm and Apptainer live adapters remain before
+the joint platform execution.
 
 Device applicability qualification is intentionally split by platform. White Lion
 has no scheduler-managed compute accelerators and may qualify only the CPU
