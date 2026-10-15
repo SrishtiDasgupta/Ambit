@@ -11,6 +11,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .experiment_readiness import evaluate_experiment_readiness
+from .runtime_implementation_identity import (
+    RuntimeImplementationIdentityError,
+    require_loaded_module_source,
+)
 from .schemas.experiment_readiness import (
     ExperimentReadinessDecision,
     ExperimentReadinessInput,
@@ -51,6 +55,18 @@ class ExperimentReadinessPackage:
 
 def _sha256(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
+
+
+def _bound_evaluator(payload: bytes) -> bytes:
+    try:
+        return require_loaded_module_source(
+            module_name="src.ambit.experiment_readiness",
+            declared_payload=payload,
+        )
+    except RuntimeImplementationIdentityError as exc:
+        raise ExperimentReadinessPackageError(
+            "evaluator source disagrees with loaded implementation"
+        ) from exc
 
 
 def _regular_bytes(path: Path, field: str) -> bytes:
@@ -199,6 +215,7 @@ def materialize_experiment_readiness_package(
             "destination parent must be a real directory"
         )
     evaluator_payload = _regular_bytes(Path(evaluator_path), "evaluator")
+    _bound_evaluator(evaluator_payload)
     evidence_payloads = _source_payloads(readiness_input, artifact_sources)
     input_payload = encode_experiment_readiness_input(readiness_input)
     decision = evaluate_experiment_readiness(readiness_input)
@@ -291,6 +308,7 @@ def verify_experiment_readiness_package(
     if manifest != _manifest(payloads):
         raise ExperimentReadinessPackageError("package checksum manifest disagrees")
     evaluator_payload = _regular_bytes(Path(evaluator_path), "evaluator")
+    _bound_evaluator(evaluator_payload)
     expected_decision = evaluate_experiment_readiness(readiness_input)
     expected_decision_payload = encode_experiment_readiness_decision(
         expected_decision

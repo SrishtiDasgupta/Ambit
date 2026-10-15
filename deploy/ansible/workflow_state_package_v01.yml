@@ -35,6 +35,8 @@
           - ambit_workflow_state_run_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
           - ambit_workflow_state_clock_domain_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
           - ambit_workflow_state_source_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_workflow_state_runtime_zipapp is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_workflow_state_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
           - ambit_workflow_state_reconstructor_sha256 is match('^[0-9a-f]{64}$')
           - ambit_workflow_state_expected_intervals | int > 0
           - ambit_workflow_state_control_sources is sequence
@@ -76,6 +78,7 @@
         checksum_algorithm: sha256
       loop:
         - { path: "{{ ambit_workflow_state_source }}", sha256: "{{ ambit_workflow_state_source_sha256 }}" }
+        - { path: "{{ ambit_workflow_state_runtime_zipapp }}", sha256: "{{ ambit_workflow_state_runtime_zipapp_sha256 }}" }
         - { path: "{{ ambit_workflow_state_reconstructor }}", sha256: "{{ ambit_workflow_state_reconstructor_sha256 }}" }
       register: ambit_workflow_state_primary_sources
 
@@ -125,8 +128,11 @@
           - --reconstructor
           - "{{ ambit_workflow_state_reconstructor }}"
       args:
-        chdir: "{{ ambit_workflow_state_repo_root }}"
+        chdir: /
       environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_workflow_state_runtime_zipapp }}"
         PYTHONDONTWRITEBYTECODE: "1"
       register: ambit_workflow_state_creation
       changed_when: true
@@ -142,8 +148,11 @@
           - --reconstructor
           - "{{ ambit_workflow_state_reconstructor }}"
       args:
-        chdir: "{{ ambit_workflow_state_repo_root }}"
+        chdir: /
       environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_workflow_state_runtime_zipapp }}"
         PYTHONDONTWRITEBYTECODE: "1"
       register: ambit_workflow_state_replay
       changed_when: false

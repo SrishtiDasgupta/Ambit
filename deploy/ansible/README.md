@@ -608,6 +608,8 @@ ambit_readiness_input: /absolute/path/experiment-readiness-input.json
 ambit_readiness_input_sha256: 64_lowercase_hex
 ambit_readiness_destination: /absolute/new/experiment-readiness-package
 ambit_readiness_python_sha256: 64_lowercase_hex
+ambit_readiness_runtime_zipapp: /absolute/ambit-production-seven-channel-v01.pyz
+ambit_readiness_runtime_zipapp_sha256: 64_lowercase_hex
 ambit_readiness_evaluator_sha256: 64_lowercase_hex
 ambit_readiness_packager_sha256: 64_lowercase_hex
 ambit_readiness_cli_sha256: 64_lowercase_hex
@@ -621,7 +623,10 @@ ambit_readiness_artifacts:
 ```
 
 The artifact list must contain exactly the logical identifiers declared by the
-readiness input. Run it on one host that can read every source:
+readiness input. The launcher imports the evaluator and packager only from the
+digest-pinned production zipapp while separately requiring the declared evaluator
+source to be byte-identical to the module selected by that zipapp. Run it on one
+host that can read every source:
 
 ```bash
 AMBIT_ANSIBLE_LIMIT=white-lion-node3 \

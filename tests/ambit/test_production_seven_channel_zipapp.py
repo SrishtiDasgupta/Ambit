@@ -71,6 +71,15 @@ def test_zipapp_exposes_the_sensor_bundle_package_clis_as_pinned_modules(
         "src.ambit.production_evidence_preservation_cli": (
             b"ambit-verify-production-preservation-v01"
         ),
+        "src.ambit.workflow_state_package_cli": (
+            b"ambit-package-workflow-state-v01"
+        ),
+        "src.ambit.task_authority_package_cli": (
+            b"ambit-package-task-authority-v01"
+        ),
+        "src.ambit.experiment_readiness_package_cli": (
+            b"ambit-package-experiment-readiness-v01"
+        ),
     }
     for module, marker in expected.items():
         completed = subprocess.run(
@@ -83,3 +92,27 @@ def test_zipapp_exposes_the_sensor_bundle_package_clis_as_pinned_modules(
 
         assert completed.returncode == 0, completed.stderr.decode()
         assert marker in completed.stdout
+
+    identity_check = subprocess.run(
+        (
+            sys.executable,
+            "-c",
+            (
+                "from pathlib import Path; "
+                "from src.ambit.runtime_implementation_identity import "
+                "require_loaded_module_source; "
+                "payload=Path(__import__('sys').argv[1]).read_bytes(); "
+                "require_loaded_module_source("
+                "module_name='src.ambit.workflow_state_reconstruction', "
+                "declared_payload=payload); "
+                "print('loaded-source-match=PASS')"
+            ),
+            str(ROOT / "src/ambit/workflow_state_reconstruction.py"),
+        ),
+        cwd=tmp_path,
+        env=environment,
+        check=False,
+        capture_output=True,
+    )
+    assert identity_check.returncode == 0, identity_check.stderr.decode()
+    assert identity_check.stdout == b"loaded-source-match=PASS\n"

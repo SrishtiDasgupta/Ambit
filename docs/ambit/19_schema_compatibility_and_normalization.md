@@ -238,7 +238,10 @@ when every gate is evidence-backed and passing. The atomic readiness package tur
 the ledger into a source-verified boundary: it independently reads each regular
 non-symlink artifact, rejects a declared/observed digest mismatch, preserves the
 exact bytes, binds the evaluator implementation, publishes manifest-last, and
-recomputes the decision during replay.
+recomputes the decision during replay. Materialization and replay also require the
+declared evaluator source to equal the bytes supplied by the active Python module
+loader; a caller-controlled file can no longer name an implementation that was not
+executed.
 
 ### Workflow-state compatibility boundary
 
@@ -275,12 +278,15 @@ and recomputes provenance. Rewriting both a timeline and its checksum manifest i
 therefore rejected.
 
 Production materialization uses `workflow_state_package_v01.yml`. The launcher
-digest-gates the canonical state stream, Python runtime, package CLI, package and
-reconstructor implementations, schemas, and codecs. It refuses reused final or
-partial destinations, requires an explicit expected interval count, then invokes a
-separate `verify` process and accepts only matching canonical timeline digests. This
-is a trusted packaging boundary, not proof that a production state stream exists;
-the joint lifecycle must still emit and qualify that source on White Lion.
+digest-gates the canonical state stream, Python runtime, immutable production
+zipapp, package CLI, package and reconstructor implementations, schemas, and codecs.
+Creation and replay import only from that zipapp outside the checkout, while package
+code requires the declared reconstructor bytes to match the module selected by the
+active loader. It refuses reused final or partial destinations, requires an explicit
+expected interval count, then invokes a separate `verify` process and accepts only
+matching canonical timeline digests. This is a trusted packaging boundary, not
+proof that a production state stream exists; the joint lifecycle must still emit
+and qualify that source on White Lion.
 
 The current implementation is intentionally not a generic fourteen-operation
 normalizer. It accepts only sealed filesystem `open` observations and emits exactly
@@ -887,11 +893,13 @@ interpretation identities and must both be compatibility-bound.
 
 Production authority materialization uses `task_authority_package_v01.yml`. The
 launcher digest-gates the contract, run bindings, complete observation stream,
-nested workflow-state manifest, evaluator, reconstructor, runtime, package controls,
-schemas, and codecs. A separate `verify` process reconstructs the nested workflow
-timeline and reruns evaluation. Acceptance requires the explicit run/task identities,
-classification count, unsatisfied-required-rule count, and canonical report digest;
-packaging cannot silently promote an incomplete contract result.
+nested workflow-state manifest, evaluator, reconstructor, Python runtime, immutable
+production zipapp, package controls, schemas, and codecs. A separate `verify`
+process imports only from the zipapp, proves that both declared interpretation
+sources match the modules actually loaded, reconstructs the nested workflow
+timeline, and reruns evaluation. Acceptance requires the explicit run/task
+identities, classification count, unsatisfied-required-rule count, and canonical
+report digest; packaging cannot silently promote an incomplete contract result.
 
 Authority-observation projection is itself derived interpretation. Every observation
 therefore retains one `source_operation_record_id`; a source operation may appear at

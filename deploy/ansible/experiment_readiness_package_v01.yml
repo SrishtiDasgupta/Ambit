@@ -25,6 +25,8 @@
           - ambit_readiness_input is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_readiness_destination is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_readiness_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_readiness_runtime_zipapp is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_readiness_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
           - ambit_readiness_evaluator_sha256 is match('^[0-9a-f]{64}$')
           - ambit_readiness_packager_sha256 is match('^[0-9a-f]{64}$')
           - ambit_readiness_cli_sha256 is match('^[0-9a-f]{64}$')
@@ -69,6 +71,7 @@
         checksum_algorithm: sha256
       loop:
         - { path: "{{ ambit_readiness_python }}", digest: "{{ ambit_readiness_python_sha256 }}" }
+        - { path: "{{ ambit_readiness_runtime_zipapp }}", digest: "{{ ambit_readiness_runtime_zipapp_sha256 }}" }
         - { path: "{{ ambit_readiness_evaluator }}", digest: "{{ ambit_readiness_evaluator_sha256 }}" }
         - { path: "{{ ambit_readiness_packager }}", digest: "{{ ambit_readiness_packager_sha256 }}" }
         - { path: "{{ ambit_readiness_cli }}", digest: "{{ ambit_readiness_cli_sha256 }}" }
@@ -130,8 +133,11 @@
             ] + ambit_readiness_artifact_argv
           }}
       args:
-        chdir: "{{ ambit_readiness_repo_root }}"
+        chdir: /
       environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_readiness_runtime_zipapp }}"
         PYTHONDONTWRITEBYTECODE: "1"
       register: ambit_readiness_creation
       changed_when: true
@@ -147,8 +153,11 @@
           - --evaluator
           - "{{ ambit_readiness_evaluator }}"
       args:
-        chdir: "{{ ambit_readiness_repo_root }}"
+        chdir: /
       environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_readiness_runtime_zipapp }}"
         PYTHONDONTWRITEBYTECODE: "1"
       register: ambit_readiness_replay
       changed_when: false

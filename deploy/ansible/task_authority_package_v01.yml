@@ -43,6 +43,8 @@
           - ambit_authority_bindings_sha256 is match('^[0-9a-f]{64}$')
           - ambit_authority_observations_sha256 is match('^[0-9a-f]{64}$')
           - ambit_authority_workflow_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_authority_runtime_zipapp is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_authority_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
           - ambit_authority_evaluator_sha256 is match('^[0-9a-f]{64}$')
           - ambit_authority_reconstructor_sha256 is match('^[0-9a-f]{64}$')
           - ambit_authority_expected_run_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
@@ -104,6 +106,7 @@
         - { path: "{{ ambit_authority_bindings }}", sha256: "{{ ambit_authority_bindings_sha256 }}" }
         - { path: "{{ ambit_authority_observations }}", sha256: "{{ ambit_authority_observations_sha256 }}" }
         - { path: "{{ ambit_authority_workflow_package }}/SHA256SUMS", sha256: "{{ ambit_authority_workflow_manifest_sha256 }}" }
+        - { path: "{{ ambit_authority_runtime_zipapp }}", sha256: "{{ ambit_authority_runtime_zipapp_sha256 }}" }
         - { path: "{{ ambit_authority_evaluator }}", sha256: "{{ ambit_authority_evaluator_sha256 }}" }
         - { path: "{{ ambit_authority_reconstructor }}", sha256: "{{ ambit_authority_reconstructor_sha256 }}" }
       register: ambit_authority_primary_sources
@@ -155,8 +158,11 @@
           - --reconstructor
           - "{{ ambit_authority_reconstructor }}"
       args:
-        chdir: "{{ ambit_authority_repo_root }}"
+        chdir: /
       environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_authority_runtime_zipapp }}"
         PYTHONDONTWRITEBYTECODE: "1"
       register: ambit_authority_creation
       changed_when: true
@@ -174,8 +180,11 @@
           - --reconstructor
           - "{{ ambit_authority_reconstructor }}"
       args:
-        chdir: "{{ ambit_authority_repo_root }}"
+        chdir: /
       environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_authority_runtime_zipapp }}"
         PYTHONDONTWRITEBYTECODE: "1"
       register: ambit_authority_replay
       changed_when: false

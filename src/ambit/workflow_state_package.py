@@ -10,6 +10,10 @@ import stat
 from dataclasses import dataclass
 from pathlib import Path
 
+from .runtime_implementation_identity import (
+    RuntimeImplementationIdentityError,
+    require_loaded_module_source,
+)
 from .schemas.state_change_records import StateChangeRecord
 from .schemas.workflow_state import (
     WORKFLOW_STATE_RECONSTRUCTION_VERSION_V01,
@@ -51,6 +55,18 @@ class WorkflowStatePackage:
 
 def _sha256(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
+
+
+def _bound_reconstructor(payload: bytes) -> bytes:
+    try:
+        return require_loaded_module_source(
+            module_name="src.ambit.workflow_state_reconstruction",
+            declared_payload=payload,
+        )
+    except RuntimeImplementationIdentityError as exc:
+        raise WorkflowStatePackageError(
+            "reconstructor source disagrees with loaded implementation"
+        ) from exc
 
 
 def _regular_bytes(path: Path, field: str) -> bytes:
@@ -248,6 +264,7 @@ def materialize_workflow_state_package(
     implementation_payload = _regular_bytes(
         Path(reconstructor_path), "reconstructor implementation"
     )
+    _bound_reconstructor(implementation_payload)
     records = _state_records(source_payload, run_id)
     try:
         timeline = _reconstruct(records, clock_domain_id)
@@ -312,6 +329,7 @@ def verify_workflow_state_package(
     implementation_payload = _regular_bytes(
         Path(reconstructor_path), "reconstructor implementation"
     )
+    _bound_reconstructor(implementation_payload)
     records = _state_records(source_payload, run_id)
     try:
         observed = decode_workflow_state_timeline(

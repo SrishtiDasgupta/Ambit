@@ -52,7 +52,12 @@ def _source(root: Path) -> tuple[Path, Path]:
     source = root / "state-records.jsonl"
     write_canonical_record_stream(source, records, expected_run_id=RUN_ID)
     implementation = root / "workflow-state-reconstructor.py"
-    implementation.write_bytes(b"reconstructor-v01\n")
+    implementation.write_bytes(
+        (
+            Path(__file__).resolve().parents[2]
+            / "src/ambit/workflow_state_reconstruction.py"
+        ).read_bytes()
+    )
     return source, implementation
 
 
@@ -174,6 +179,22 @@ def test_replay_rejects_changed_reconstructor_identity(tmp_path: Path) -> None:
         )
 
 
+def test_materializer_rejects_claimed_source_that_is_not_loaded_implementation(
+    tmp_path: Path,
+) -> None:
+    source, implementation = _source(tmp_path)
+    implementation.write_bytes(b"not-the-loaded-reconstructor\n")
+
+    with pytest.raises(WorkflowStatePackageError, match="loaded implementation"):
+        materialize_workflow_state_package(
+            source_stream=source,
+            destination=tmp_path / "workflow-state",
+            run_id=RUN_ID,
+            clock_domain_id=CLOCK,
+            reconstructor_path=implementation,
+        )
+
+
 def test_materializer_rejects_noncanonical_or_symlink_source(tmp_path: Path) -> None:
     source, implementation = _source(tmp_path)
     noncanonical = tmp_path / "noncanonical.jsonl"
@@ -203,7 +224,12 @@ def test_materializer_reports_semantically_incomplete_state_source(
     tmp_path: Path,
 ) -> None:
     implementation = tmp_path / "workflow-state-reconstructor.py"
-    implementation.write_bytes(b"reconstructor-v01\n")
+    implementation.write_bytes(
+        (
+            Path(__file__).resolve().parents[2]
+            / "src/ambit/workflow_state_reconstruction.py"
+        ).read_bytes()
+    )
     source = tmp_path / "observations-only.jsonl"
     write_canonical_record_stream(
         source,

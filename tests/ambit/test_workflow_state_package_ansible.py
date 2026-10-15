@@ -22,6 +22,7 @@ def test_workflow_state_playbook_has_closed_source_and_replay_boundaries() -> No
     assert "ambit_workflow_state_control_sources" in payload
     assert "ambit_workflow_state_source_sha256" in payload
     assert "ambit_workflow_state_reconstructor_sha256" in payload
+    assert "ambit_workflow_state_runtime_zipapp_sha256" in payload
     assert "src.ambit.workflow_state_package_cli" in payload
     assert "create" in payload
     assert "verify" in payload
@@ -29,6 +30,19 @@ def test_workflow_state_playbook_has_closed_source_and_replay_boundaries() -> No
     assert "verification == 'pass'" in payload
     assert "force: true" not in payload
     assert ".partial" in payload
+    runtime_tasks = [
+        task
+        for task in document[0]["tasks"]
+        if "ansible.builtin.command" in task
+        and "src.ambit.workflow_state_package_cli"
+        in str(task["ansible.builtin.command"])
+    ]
+    assert len(runtime_tasks) == 2
+    for task in runtime_tasks:
+        assert task["args"]["chdir"] == "/"
+        assert task["environment"]["PYTHONPATH"] == (
+            "{{ ambit_workflow_state_runtime_zipapp }}"
+        )
 
 
 def test_ansible_accepts_workflow_state_playbook_syntax_when_available() -> None:

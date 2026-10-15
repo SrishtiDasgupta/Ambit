@@ -2473,6 +2473,18 @@ preservation provenance, verifies every archived byte, and publishes through a n
 staging directory. Its generic archive replay CLI is also proven available from the
 fixed coordinator zipapp without importing the checkout.
 
+### 2026-10-15: derived-decision runtime identity closed
+
+Workflow-state reconstruction, task-authority evaluation, and experiment-readiness
+packaging no longer accept a caller-selected source file as proof of code that may
+not have executed. Each package compares the declared interpreter bytes with the
+source resolved by Python's active module loader during both creation and replay.
+Their trusted launchers now digest-pin the production coordinator zipapp, execute
+from `/`, and import only through that artifact; the fixed zipapp regression also
+executes all three package CLIs outside the checkout. This is portable fail-closed
+implementation evidence. Production state emission, authority projection, and
+White Lion replay remain required before their platform-readiness gates can pass.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

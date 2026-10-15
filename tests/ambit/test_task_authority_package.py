@@ -58,7 +58,12 @@ def _inputs(root: Path) -> dict[str, Path]:
         )
     )
     evaluator = root / "task-authority-evaluator.py"
-    evaluator.write_bytes(b"task-authority-evaluator-v01\n")
+    evaluator.write_bytes(
+        (
+            Path(__file__).resolve().parents[2]
+            / "src/ambit/task_authority_evaluator.py"
+        ).read_bytes()
+    )
     return {
         "contract": contract_path,
         "bindings": bindings_path,
@@ -166,11 +171,34 @@ def test_replay_rejects_changed_evaluator_or_reconstructor(tmp_path: Path) -> No
             reconstructor_path=inputs["reconstructor"],
         )
 
-    inputs["evaluator"].write_bytes(b"task-authority-evaluator-v01\n")
+    inputs["evaluator"].write_bytes(
+        (
+            Path(__file__).resolve().parents[2]
+            / "src/ambit/task_authority_evaluator.py"
+        ).read_bytes()
+    )
     inputs["reconstructor"].write_bytes(b"changed-reconstructor\n")
     with pytest.raises(TaskAuthorityPackageError):
         verify_task_authority_package(
             directory=destination,
+            evaluator_path=inputs["evaluator"],
+            reconstructor_path=inputs["reconstructor"],
+        )
+
+
+def test_materializer_rejects_claimed_evaluator_that_is_not_loaded(
+    tmp_path: Path,
+) -> None:
+    inputs = _inputs(tmp_path)
+    inputs["evaluator"].write_bytes(b"not-the-loaded-authority-evaluator\n")
+
+    with pytest.raises(TaskAuthorityPackageError, match="loaded implementation"):
+        materialize_task_authority_package(
+            contract_path=inputs["contract"],
+            bindings_path=inputs["bindings"],
+            observations_path=inputs["observations"],
+            workflow_state_package=inputs["state_package"],
+            destination=tmp_path / "task-authority-package",
             evaluator_path=inputs["evaluator"],
             reconstructor_path=inputs["reconstructor"],
         )

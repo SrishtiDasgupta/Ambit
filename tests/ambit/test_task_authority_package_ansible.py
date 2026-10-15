@@ -26,6 +26,7 @@ def test_task_authority_playbook_has_closed_inputs_and_semantic_replay() -> None
     assert "ambit_authority_workflow_manifest_sha256" in payload
     assert "ambit_authority_evaluator_sha256" in payload
     assert "ambit_authority_reconstructor_sha256" in payload
+    assert "ambit_authority_runtime_zipapp_sha256" in payload
     assert "src.ambit.task_authority_package_cli" in payload
     assert "create" in payload
     assert "verify" in payload
@@ -34,6 +35,19 @@ def test_task_authority_playbook_has_closed_inputs_and_semantic_replay() -> None
     assert "verification == 'pass'" in payload
     assert "force: true" not in payload
     assert ".partial" in payload
+    runtime_tasks = [
+        task
+        for task in document[0]["tasks"]
+        if "ansible.builtin.command" in task
+        and "src.ambit.task_authority_package_cli"
+        in str(task["ansible.builtin.command"])
+    ]
+    assert len(runtime_tasks) == 2
+    for task in runtime_tasks:
+        assert task["args"]["chdir"] == "/"
+        assert task["environment"]["PYTHONPATH"] == (
+            "{{ ambit_authority_runtime_zipapp }}"
+        )
 
 
 def test_ansible_accepts_task_authority_playbook_syntax_when_available() -> None:

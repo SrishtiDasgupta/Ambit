@@ -56,7 +56,12 @@ def _inputs(root: Path) -> tuple[
             )
         )
     evaluator = root / "experiment_readiness.py"
-    evaluator.write_text("frozen evaluator\n", encoding="utf-8")
+    evaluator.write_bytes(
+        (
+            Path(__file__).resolve().parents[2]
+            / "src/ambit/experiment_readiness.py"
+        ).read_bytes()
+    )
     value = ExperimentReadinessInput(
         epoch_id="experiment-epoch-20261014-001",
         compatibility_epoch="compatibility-sha256:" + "b" * 64,
@@ -108,6 +113,23 @@ def test_rejects_source_digest_mismatch(tmp_path: Path) -> None:
             artifact_sources=sources,
             evaluator_path=evaluator,
             destination=tmp_path / "digest-mismatch",
+        )
+
+
+def test_rejects_claimed_evaluator_that_is_not_loaded_implementation(
+    tmp_path: Path,
+) -> None:
+    value, sources, evaluator = _inputs(tmp_path)
+    evaluator.write_bytes(b"not-the-loaded-readiness-evaluator\n")
+
+    with pytest.raises(
+        ExperimentReadinessPackageError, match="loaded implementation"
+    ):
+        materialize_experiment_readiness_package(
+            readiness_input=value,
+            artifact_sources=sources,
+            evaluator_path=evaluator,
+            destination=tmp_path / "identity-mismatch",
         )
 
 

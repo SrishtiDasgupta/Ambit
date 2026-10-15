@@ -615,18 +615,23 @@ manifest. A failed source replay must never be archived as qualified evidence.
 
 After the joint lifecycle emits its canonical v0.2 state-change stream, use
 `workflow_state_package_v01.yml` to create the production state package. The
-playbook pins the input stream and reconstructor separately, verifies every declared
-control digest, refuses destination reuse, and launches an independent replay
-process. The request must state the exact expected interval count; a matching digest
-alone cannot hide missing or extra reconstructed intervals.
+playbook pins the input stream, production runtime zipapp, and reconstructor
+separately, verifies every declared control digest, refuses destination reuse, and
+launches an independent replay process from `/`. Both processes import exclusively
+from the pinned zipapp, and package code rejects a declared reconstructor whose
+bytes differ from the source selected by the active loader. The request must state
+the exact expected interval count; a matching digest alone cannot hide missing or
+extra reconstructed intervals.
 
 After canonical authority observations and run bindings exist, use
 `task_authority_package_v01.yml`. It verifies the complete workflow-state package
-before evaluation, pins the contract, bindings, observations, evaluator, and
-reconstructor independently, and runs a second semantic replay. The request states
-the expected run ID, task ID, total classification count, and unsatisfied required
-rule count. Unexpected missing requirements therefore fail the launcher even when
-the resulting package is internally well-formed.
+before evaluation, pins the production runtime zipapp, contract, bindings,
+observations, evaluator, and reconstructor independently, and runs a second semantic
+replay from `/`. The evaluator and reconstructor identities must match the actual
+modules loaded from that zipapp. The request states the expected run ID, task ID,
+total classification count, and unsatisfied required rule count. Unexpected missing
+requirements therefore fail the launcher even when the resulting package is
+internally well-formed.
 
 Before canonical authority projection, use
 `production_operation_normalization_v01.yml` for the admitted process stream,

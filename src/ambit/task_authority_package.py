@@ -10,6 +10,10 @@ import stat
 from dataclasses import dataclass
 from pathlib import Path
 
+from .runtime_implementation_identity import (
+    RuntimeImplementationIdentityError,
+    require_loaded_module_source,
+)
 from .schemas.task_authority import (
     TASK_AUTHORITY_EVALUATOR_VERSION_V01,
     AuthorityBindings,
@@ -65,6 +69,18 @@ class TaskAuthorityPackage:
 
 def _sha256(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
+
+
+def _bound_implementation(payload: bytes, module_name: str, field: str) -> bytes:
+    try:
+        return require_loaded_module_source(
+            module_name=module_name,
+            declared_payload=payload,
+        )
+    except RuntimeImplementationIdentityError as exc:
+        raise TaskAuthorityPackageError(
+            f"{field} source disagrees with loaded implementation"
+        ) from exc
 
 
 def _regular_bytes(path: Path, field: str) -> bytes:
@@ -277,6 +293,16 @@ def materialize_task_authority_package(
     reconstructor_payload = _regular_bytes(
         Path(reconstructor_path), "workflow-state reconstructor"
     )
+    _bound_implementation(
+        evaluator_payload,
+        "src.ambit.task_authority_evaluator",
+        "authority evaluator",
+    )
+    _bound_implementation(
+        reconstructor_payload,
+        "src.ambit.workflow_state_reconstruction",
+        "workflow-state reconstructor",
+    )
     try:
         workflow = verify_workflow_state_package(
             directory=Path(workflow_state_package),
@@ -401,6 +427,16 @@ def verify_task_authority_package(
     evaluator_payload = _regular_bytes(Path(evaluator_path), "authority evaluator")
     reconstructor_payload = _regular_bytes(
         Path(reconstructor_path), "workflow-state reconstructor"
+    )
+    _bound_implementation(
+        evaluator_payload,
+        "src.ambit.task_authority_evaluator",
+        "authority evaluator",
+    )
+    _bound_implementation(
+        reconstructor_payload,
+        "src.ambit.workflow_state_reconstruction",
+        "workflow-state reconstructor",
     )
     expected_provenance = _provenance(
         contract=contract,
