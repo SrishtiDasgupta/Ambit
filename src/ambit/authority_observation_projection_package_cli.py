@@ -25,6 +25,8 @@ def _parser() -> argparse.ArgumentParser:
     create.add_argument("operation_stream", type=Path)
     create.add_argument("operation_bindings", type=Path)
     create.add_argument("destination", type=Path)
+    create.add_argument("--operation-stream-sha256", required=True)
+    create.add_argument("--operation-bindings-sha256", required=True)
     create.add_argument("--contract-task-id", required=True)
     create.add_argument("--task-vertex-id", required=True)
     create.add_argument("--projector", required=True, type=Path)
@@ -42,6 +44,12 @@ def main(argv: list[str] | None = None) -> int:
                 channel=arguments.channel,
                 operation_stream=arguments.operation_stream,
                 operation_bindings=arguments.operation_bindings,
+                expected_operation_stream_sha256=(
+                    arguments.operation_stream_sha256
+                ),
+                expected_operation_bindings_sha256=(
+                    arguments.operation_bindings_sha256
+                ),
                 destination=arguments.destination,
                 contract_task_id=arguments.contract_task_id,
                 task_vertex_id=arguments.task_vertex_id,
@@ -74,9 +82,14 @@ def main(argv: list[str] | None = None) -> int:
                 "destination": str(result.directory),
                 "channel": provenance["channel"],
                 "run_id": provenance["run_id"],
+                "contract_task_id": provenance["contract_task_id"],
+                "task_vertex_id": provenance["task_vertex_id"],
                 "observations": len(result.observations),
                 "observations_sha256": hashlib.sha256(
                     observations.read_bytes()
+                ).hexdigest(),
+                "manifest_sha256": hashlib.sha256(
+                    (result.directory / "SHA256SUMS").read_bytes()
                 ).hexdigest(),
                 "verification": "pass",
             },

@@ -82,9 +82,10 @@ def _regular_bytes(path: Path, field: str) -> bytes:
         value.st_mtime_ns,
         value.st_ctime_ns,
     )
-    if identity(before) != identity(after):
+    payload = b"".join(chunks)
+    if identity(before) != identity(after) or len(payload) != before.st_size:
         raise AuthorityObservationAssemblyPackageError(f"{field} changed while read")
-    return b"".join(chunks)
+    return payload
 
 
 def _write_once(path: Path, payload: bytes) -> None:
@@ -258,10 +259,14 @@ def _assemble(
                 f"{channel} projection replay failed"
             ) from exc
         values = _projection_metadata(channel_root, channel)
+        packaged_observations = _regular_bytes(
+            channel_root / "authority-observations.jsonl",
+            f"{channel} observations",
+        )
         if (
             values["observation_count"] != len(package.observations)
             or values["authority_observations_sha256"]
-            != _sha256((channel_root / "authority-observations.jsonl").read_bytes())
+            != _sha256(packaged_observations)
         ):
             raise AuthorityObservationAssemblyPackageError(
                 f"{channel} projection accounting disagrees"
@@ -417,7 +422,7 @@ def materialize_authority_observation_assembly(
     return AuthorityObservationAssemblyPackage(
         output,
         observations,
-        _sha256((output / "SHA256SUMS").read_bytes()),
+        _sha256(_regular_bytes(output / "SHA256SUMS", "SHA256SUMS")),
     )
 
 

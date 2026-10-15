@@ -5,12 +5,17 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import stat
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Union
 
+from .runtime_implementation_identity import (
+    RuntimeImplementationIdentityError,
+    require_loaded_module_source,
+)
 from .authority_observation_projection import (
     AuthorityObservationProjectionError,
     project_canonical_authority_observations,
@@ -64,6 +69,7 @@ _PAYLOAD_NAMES = (
     "source-bindings.json",
 )
 _CHANNELS = {"canonical", "filesystem", "network"}
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _ProjectionBindings = Union[
     AuthorityOperationBindingSet,
     FilesystemProcessBindingSet,
@@ -73,6 +79,18 @@ _ProjectionBindings = Union[
 
 class AuthorityObservationProjectionPackageError(ValueError):
     """Raised when a projection package cannot be proven exact."""
+
+
+def _bound_projector(payload: bytes) -> bytes:
+    try:
+        return require_loaded_module_source(
+            module_name="src.ambit.authority_observation_projection",
+            declared_payload=payload,
+        )
+    except RuntimeImplementationIdentityError as exc:
+        raise AuthorityObservationProjectionPackageError(
+            "projector source disagrees with loaded implementation"
+        ) from exc
 
 
 @dataclass(frozen=True)
@@ -112,9 +130,10 @@ def _regular_bytes(path: Path, field: str) -> bytes:
         value.st_mtime_ns,
         value.st_ctime_ns,
     )
-    if identity(before) != identity(after):
+    payload = b"".join(chunks)
+    if identity(before) != identity(after) or len(payload) != before.st_size:
         raise AuthorityObservationProjectionPackageError(f"{field} changed while read")
-    return b"".join(chunks)
+    return payload
 
 
 def _write_once(path: Path, payload: bytes) -> None:
@@ -344,6 +363,8 @@ def materialize_authority_observation_projection(
     channel: str,
     operation_stream: Path,
     operation_bindings: Path,
+    expected_operation_stream_sha256: str,
+    expected_operation_bindings_sha256: str,
     destination: Path,
     contract_task_id: str,
     task_vertex_id: str,
@@ -370,7 +391,25 @@ def materialize_authority_observation_projection(
         )
     operation_payload = _regular_bytes(Path(operation_stream), "operation stream")
     binding_payload = _regular_bytes(Path(operation_bindings), "operation bindings")
-    projector_payload = _regular_bytes(Path(projector_path), "projector implementation")
+    if (
+        not isinstance(expected_operation_stream_sha256, str)
+        or _SHA256.fullmatch(expected_operation_stream_sha256) is None
+        or _sha256(operation_payload) != expected_operation_stream_sha256
+    ):
+        raise AuthorityObservationProjectionPackageError(
+            "declared operation stream digest disagrees"
+        )
+    if (
+        not isinstance(expected_operation_bindings_sha256, str)
+        or _SHA256.fullmatch(expected_operation_bindings_sha256) is None
+        or _sha256(binding_payload) != expected_operation_bindings_sha256
+    ):
+        raise AuthorityObservationProjectionPackageError(
+            "declared operation bindings digest disagrees"
+        )
+    projector_payload = _bound_projector(
+        _regular_bytes(Path(projector_path), "projector implementation")
+    )
     observations, bindings = _project(
         channel=channel_value,
         operation_payload=operation_payload,
@@ -456,8 +495,8 @@ def verify_authority_observation_projection(
     provenance = _provenance_values(
         payloads["authority-observation-projection-provenance.json"]
     )
-    projector_payload = _regular_bytes(
-        Path(projector_path), "projector implementation"
+    projector_payload = _bound_projector(
+        _regular_bytes(Path(projector_path), "projector implementation")
     )
     observations, bindings = _project(
         channel=provenance["channel"],  # type: ignore[arg-type]

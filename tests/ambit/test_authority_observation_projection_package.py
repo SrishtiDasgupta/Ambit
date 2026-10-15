@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+import src.ambit.authority_observation_projection as projection_module
+
 from src.ambit.authority_observation_projection_package import (
     AuthorityObservationProjectionPackageError,
     materialize_authority_observation_projection,
@@ -79,8 +81,7 @@ def _inputs(root: Path, channel: str) -> dict[str, Path]:
     operation_path.write_bytes(operation_payload)
     binding_path = root / f"{channel}-process-bindings.json"
     binding_path.write_bytes(binding_payload)
-    projector = root / "authority-observation-projector.py"
-    projector.write_bytes(b"authority-observation-projector-v01\n")
+    projector = Path(projection_module.__file__).resolve()
     return {
         "operations": operation_path,
         "bindings": binding_path,
@@ -98,6 +99,8 @@ def test_materializes_and_replays_source_bound_projection(
         channel=channel,
         operation_stream=inputs["operations"],
         operation_bindings=inputs["bindings"],
+        expected_operation_stream_sha256=_digest(inputs["operations"].read_bytes()),
+        expected_operation_bindings_sha256=_digest(inputs["bindings"].read_bytes()),
         destination=destination,
         contract_task_id=CONTRACT_TASK_ID,
         task_vertex_id=TASK_ID,
@@ -136,6 +139,8 @@ def test_replay_rejects_manifest_consistent_observation_substitution(
         channel="filesystem",
         operation_stream=inputs["operations"],
         operation_bindings=inputs["bindings"],
+        expected_operation_stream_sha256=_digest(inputs["operations"].read_bytes()),
+        expected_operation_bindings_sha256=_digest(inputs["bindings"].read_bytes()),
         destination=destination,
         contract_task_id=CONTRACT_TASK_ID,
         task_vertex_id=TASK_ID,
@@ -170,16 +175,19 @@ def test_replay_rejects_changed_projector_identity(tmp_path: Path) -> None:
         channel="network",
         operation_stream=inputs["operations"],
         operation_bindings=inputs["bindings"],
+        expected_operation_stream_sha256=_digest(inputs["operations"].read_bytes()),
+        expected_operation_bindings_sha256=_digest(inputs["bindings"].read_bytes()),
         destination=destination,
         contract_task_id=CONTRACT_TASK_ID,
         task_vertex_id=TASK_ID,
         projector_path=inputs["projector"],
     )
-    inputs["projector"].write_bytes(b"changed\n")
+    changed_projector = tmp_path / "changed-projector.py"
+    changed_projector.write_bytes(inputs["projector"].read_bytes() + b"\n# changed\n")
     with pytest.raises(AuthorityObservationProjectionPackageError):
         verify_authority_observation_projection(
             directory=destination,
-            projector_path=inputs["projector"],
+            projector_path=changed_projector,
         )
 
 
@@ -204,7 +212,30 @@ def test_materializer_rejects_binding_source_digest_disagreement(
             channel="network",
             operation_stream=inputs["operations"],
             operation_bindings=inputs["bindings"],
+            expected_operation_stream_sha256=_digest(inputs["operations"].read_bytes()),
+            expected_operation_bindings_sha256=_digest(inputs["bindings"].read_bytes()),
             destination=tmp_path / "bad-projection",
+            contract_task_id=CONTRACT_TASK_ID,
+            task_vertex_id=TASK_ID,
+            projector_path=inputs["projector"],
+        )
+
+
+def test_materializer_rejects_launcher_digest_disagreement(tmp_path: Path) -> None:
+    inputs = _inputs(tmp_path, "canonical")
+    with pytest.raises(
+        AuthorityObservationProjectionPackageError,
+        match="declared operation bindings digest disagrees",
+    ):
+        materialize_authority_observation_projection(
+            channel="canonical",
+            operation_stream=inputs["operations"],
+            operation_bindings=inputs["bindings"],
+            expected_operation_stream_sha256=_digest(
+                inputs["operations"].read_bytes()
+            ),
+            expected_operation_bindings_sha256="0" * 64,
+            destination=tmp_path / "rejected-projection",
             contract_task_id=CONTRACT_TASK_ID,
             task_vertex_id=TASK_ID,
             projector_path=inputs["projector"],
