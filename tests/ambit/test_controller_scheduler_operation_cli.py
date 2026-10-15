@@ -12,6 +12,19 @@ from src.ambit.controller_scheduler_operation_linux import (
 from src.ambit.controller_scheduler_operation_normalizer import (
     normalize_controller_scheduler_operation,
 )
+from src.ambit.controller_scheduler_operation_recovery import (
+    ControllerSchedulerOperationRecoveryResult,
+)
+from src.ambit.schemas.controller_scheduler_operation_recovery import (
+    ControllerSchedulerOperationRecovery,
+    ControllerSchedulerOperationRecoveryDisposition,
+    ControllerSchedulerOperationRecoveryPhase,
+)
+
+
+NORMALIZER = Path(
+    "src/ambit/controller_scheduler_operation_normalizer.py"
+).resolve()
 
 
 def result(path: Path, *, exit_code: int = 0) -> ControllerSchedulerOperationResult:
@@ -143,3 +156,64 @@ def test_infrastructure_error_returns_65(
     monkeypatch.setattr(cli, "execute_controller_scheduler_operation", fail)
     assert cli.main(execute_args(tmp_path)) == 65
     assert "unsafe evidence" in capsys.readouterr().err
+
+
+def recovery_result(path: Path) -> ControllerSchedulerOperationRecoveryResult:
+    recovered = result(path)
+    return ControllerSchedulerOperationRecoveryResult(
+        destination=path,
+        recovery=ControllerSchedulerOperationRecovery(
+            run_id="production-run-001",
+            operation_id="scheduler-operation-000001",
+            source_sequence=1,
+            source_partial_manifest_sha256="a" * 64,
+            source_file_names=("request.json",),
+            phase=ControllerSchedulerOperationRecoveryPhase.REQUEST_RECORDED,
+            disposition=(
+                ControllerSchedulerOperationRecoveryDisposition.INTERRUPTED_UNKNOWN
+            ),
+            recovered_operation_record_id=recovered.operation.envelope.record_id,
+            command_completion_confirmed=False,
+            original_publication_completed=False,
+        ),
+        operation=recovered.operation,
+        manifest_sha256="e" * 64,
+    )
+
+
+def test_recover_and_verify_recovery_print_machine_readable_summary(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    expected = recovery_result(tmp_path / "recovery")
+    monkeypatch.setattr(
+        cli,
+        "recover_controller_scheduler_operation",
+        lambda **kwargs: expected,
+    )
+    assert cli.main(
+        [
+            "recover",
+            str(tmp_path / "evidence.partial"),
+            str(expected.destination),
+            "--normalizer",
+            str(NORMALIZER),
+        ]
+    ) == 0
+    output = capsys.readouterr().out
+    assert '"disposition":"interrupted-unknown"' in output
+    assert '"verification":"pass"' in output
+
+    monkeypatch.setattr(
+        cli,
+        "verify_controller_scheduler_operation_recovery",
+        lambda *args, **kwargs: expected,
+    )
+    assert cli.main(
+        [
+            "verify-recovery",
+            str(expected.destination),
+            "--normalizer",
+            str(NORMALIZER),
+        ]
+    ) == 0
+    assert '"phase":"request-recorded"' in capsys.readouterr().out

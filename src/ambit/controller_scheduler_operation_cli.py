@@ -12,6 +12,11 @@ from .controller_scheduler_operation_linux import (
     execute_controller_scheduler_operation,
     verify_controller_scheduler_operation_package,
 )
+from .controller_scheduler_operation_recovery import (
+    ControllerSchedulerOperationRecoveryError,
+    recover_controller_scheduler_operation,
+    verify_controller_scheduler_operation_recovery,
+)
 from .schemas.controller_scheduler_operation import (
     ControllerSchedulerOperationError,
     ControllerSchedulerOperationKind,
@@ -57,6 +62,13 @@ def _parser() -> argparse.ArgumentParser:
     verify = commands.add_parser("verify")
     verify.add_argument("directory", type=Path)
     verify.add_argument("--normalizer", required=True, type=Path)
+    recover = commands.add_parser("recover")
+    recover.add_argument("source_partial", type=Path)
+    recover.add_argument("destination", type=Path)
+    recover.add_argument("--normalizer", required=True, type=Path)
+    verify_recovery = commands.add_parser("verify-recovery")
+    verify_recovery.add_argument("directory", type=Path)
+    verify_recovery.add_argument("--normalizer", required=True, type=Path)
     return parser
 
 
@@ -68,6 +80,22 @@ def _summary(result: object) -> str:
             "operation_id": result.observation.operation_id,
             "operation": result.observation.operation.value,
             "outcome": result.observation.outcome.value,
+            "manifest_sha256": result.manifest_sha256,
+            "verification": "pass",
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+
+
+def _recovery_summary(result: object) -> str:
+    return json.dumps(
+        {
+            "output": str(result.destination),
+            "run_id": result.recovery.run_id,
+            "operation_id": result.recovery.operation_id,
+            "phase": result.recovery.phase.value,
+            "disposition": result.recovery.disposition.value,
             "manifest_sha256": result.manifest_sha256,
             "verification": "pass",
         },
@@ -92,6 +120,21 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(_summary(result))
             return 0
+        if arguments.action == "recover":
+            recovered = recover_controller_scheduler_operation(
+                source_partial=arguments.source_partial,
+                destination=arguments.destination,
+                normalizer_path=arguments.normalizer,
+            )
+            print(_recovery_summary(recovered))
+            return 0
+        if arguments.action == "verify-recovery":
+            recovered = verify_controller_scheduler_operation_recovery(
+                arguments.directory,
+                normalizer_path=arguments.normalizer,
+            )
+            print(_recovery_summary(recovered))
+            return 0
         command_argv = (str(arguments.command), *command_args)
         result = execute_controller_scheduler_operation(
             run_id=arguments.run_id,
@@ -114,6 +157,7 @@ def main(argv: list[str] | None = None) -> int:
     except (
         ControllerSchedulerOperationError,
         ControllerSchedulerOperationLinuxError,
+        ControllerSchedulerOperationRecoveryError,
         FileExistsError,
         OSError,
         ValueError,

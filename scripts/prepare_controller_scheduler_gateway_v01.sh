@@ -70,17 +70,20 @@ cp "$project_root/src/ambit/controller_scheduler_operation_normalizer.py" "$norm
         src/ambit/controller_scheduler_operation_cli.py \
         src/ambit/controller_scheduler_operation_linux.py \
         src/ambit/controller_scheduler_operation_normalizer.py \
+        src/ambit/controller_scheduler_operation_recovery.py \
         src/ambit/controller_scheduler_operation_zipapp.py \
         src/ambit/identifiers.py \
         src/ambit/schemas/binding_records.py \
         src/ambit/schemas/canonical_records.py \
         src/ambit/schemas/controller_scheduler_operation.py \
+        src/ambit/schemas/controller_scheduler_operation_recovery.py \
         src/ambit/schemas/operation_records.py \
         src/ambit/schemas/run_artifacts.py \
         src/ambit/schemas/runtime_relationship_records.py \
         src/ambit/schemas/sensor_health_records.py \
         src/ambit/schemas/state_change_records.py \
         src/ambit/storage/json_controller_scheduler_operation.py \
+        src/ambit/storage/json_controller_scheduler_operation_recovery.py \
         src/ambit/storage/jsonl_canonical_records.py \
         -type f -print0 | sort -z | xargs -0 sha256sum
 ) >"$source_manifest"

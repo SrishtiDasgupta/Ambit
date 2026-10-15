@@ -1,0 +1,144 @@
+---
+- name: Recover one interrupted production controller scheduler attempt
+  hosts: "{{ ambit_controller_recovery_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: false
+  strategy: linear
+
+  vars:
+    ambit_controller_recovery_python: /usr/bin/python3.10
+    ambit_controller_recovery_gateway: >-
+      {{ ambit_controller_recovery_build_root }}/ambit-controller-scheduler-operation-v01.pyz
+    ambit_controller_recovery_normalizer: >-
+      {{ ambit_controller_recovery_build_root }}/controller_scheduler_operation_normalizer.py
+    ambit_controller_recovery_source_manifest: >-
+      {{ ambit_controller_recovery_build_root }}/runtime-source-SHA256SUMS
+    ambit_controller_recovery_partial: >-
+      {{ ambit_controller_recovery_destination }}.partial
+
+  tasks:
+    - name: Require one explicit controller scheduler recovery request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_controller_recovery_source_partial is match('^/nfshome/[A-Za-z0-9_./:-]+[.]partial$')
+          - ambit_controller_recovery_destination is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_controller_recovery_build_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_controller_recovery_expected_phase in ['request-recorded', 'stdout-recorded', 'outputs-recorded', 'observation-recorded', 'operation-recorded', 'provenance-recorded', 'sealed-unpublished']
+          - ambit_controller_recovery_execution_uid | int > 0
+          - ambit_controller_recovery_execution_gid | int > 0
+          - ambit_controller_recovery_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_recovery_gateway_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_recovery_normalizer_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_recovery_source_manifest_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Controller scheduler recovery inputs are incomplete
+
+    - name: Inspect recovery source destination and retained staging paths
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_controller_recovery_source_partial }}"
+        - "{{ ambit_controller_recovery_destination }}"
+        - "{{ ambit_controller_recovery_partial }}"
+      register: ambit_controller_recovery_paths
+
+    - name: Require one real partial source and unused recovery paths
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_recovery_paths.results[0].stat.exists
+          - ambit_controller_recovery_paths.results[0].stat.isdir
+          - not ambit_controller_recovery_paths.results[0].stat.islnk
+          - ambit_controller_recovery_paths.results[0].stat.mode == '0700'
+          - ambit_controller_recovery_paths.results[0].stat.uid == (ambit_controller_recovery_execution_uid | int)
+          - ambit_controller_recovery_paths.results[0].stat.gid == (ambit_controller_recovery_execution_gid | int)
+          - not ambit_controller_recovery_paths.results[1].stat.exists
+          - not ambit_controller_recovery_paths.results[2].stat.exists
+        fail_msg: Controller scheduler recovery paths are unsafe or already used
+
+    - name: Inspect exact controller scheduler recovery runtime
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_controller_recovery_python }}"
+          digest: "{{ ambit_controller_recovery_python_sha256 }}"
+          executable: true
+        - path: "{{ ambit_controller_recovery_gateway }}"
+          digest: "{{ ambit_controller_recovery_gateway_sha256 }}"
+          executable: true
+        - path: "{{ ambit_controller_recovery_normalizer }}"
+          digest: "{{ ambit_controller_recovery_normalizer_sha256 }}"
+          executable: false
+        - path: "{{ ambit_controller_recovery_source_manifest }}"
+          digest: "{{ ambit_controller_recovery_source_manifest_sha256 }}"
+          executable: false
+      register: ambit_controller_recovery_runtime
+
+    - name: Require exact regular controller scheduler recovery runtime
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.digest
+          - not item.item.executable or item.stat.executable
+        fail_msg: "Controller scheduler recovery runtime disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_controller_recovery_runtime.results }}"
+
+    - name: Materialize recovery without modifying or resuming the source
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_controller_recovery_gateway }}"
+          - recover
+          - "{{ ambit_controller_recovery_source_partial }}"
+          - "{{ ambit_controller_recovery_destination }}"
+          - --normalizer
+          - "{{ ambit_controller_recovery_normalizer }}"
+      register: ambit_controller_recovery_creation
+      changed_when: true
+
+    - name: Independently replay the controller scheduler recovery
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_controller_recovery_gateway }}"
+          - verify-recovery
+          - "{{ ambit_controller_recovery_destination }}"
+          - --normalizer
+          - "{{ ambit_controller_recovery_normalizer }}"
+      register: ambit_controller_recovery_verification
+      changed_when: false
+
+    - name: Read the recovered scheduler disposition
+      ansible.builtin.slurp:
+        src: "{{ ambit_controller_recovery_destination }}/recovery.json"
+      register: ambit_controller_recovery_record_capture
+
+    - name: Decode controller scheduler recovery results
+      ansible.builtin.set_fact:
+        ambit_controller_recovery_created: >-
+          {{ ambit_controller_recovery_creation.stdout | from_json }}
+        ambit_controller_recovery_verified: >-
+          {{ ambit_controller_recovery_verification.stdout | from_json }}
+        ambit_controller_recovery_record: >-
+          {{ ambit_controller_recovery_record_capture.content | b64decode | from_json }}
+
+    - name: Require exact no-resume recovery semantics
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_recovery_created == ambit_controller_recovery_verified
+          - ambit_controller_recovery_verified.verification == 'pass'
+          - ambit_controller_recovery_verified.phase == ambit_controller_recovery_expected_phase
+          - ambit_controller_recovery_record.phase == ambit_controller_recovery_expected_phase
+          - ambit_controller_recovery_record.original_publication_completed == false
+          - (ambit_controller_recovery_record.disposition == 'completed-unpublished') == (ambit_controller_recovery_expected_phase == 'sealed-unpublished')
+          - ambit_controller_recovery_record.command_completion_confirmed == (ambit_controller_recovery_expected_phase == 'sealed-unpublished')
+        fail_msg: Controller scheduler recovery semantics disagree
+
+    - name: Report the retained controller scheduler recovery
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_controller_recovery_verified }}"
+          - "source_partial={{ ambit_controller_recovery_source_partial }}"
+          - "recovery={{ ambit_controller_recovery_destination }}"

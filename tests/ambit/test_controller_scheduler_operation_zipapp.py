@@ -59,14 +59,17 @@ def test_gateway_zipapp_has_exact_runtime_dependency_closure(
         "src/ambit/controller_scheduler_operation_cli.py",
         "src/ambit/controller_scheduler_operation_linux.py",
         "src/ambit/controller_scheduler_operation_normalizer.py",
+        "src/ambit/controller_scheduler_operation_recovery.py",
         "src/ambit/schemas/controller_scheduler_operation.py",
+        "src/ambit/schemas/controller_scheduler_operation_recovery.py",
         "src/ambit/storage/json_controller_scheduler_operation.py",
+        "src/ambit/storage/json_controller_scheduler_operation_recovery.py",
         "src/ambit/storage/jsonl_canonical_records.py",
     } <= members
     assert not any("pilot" in member for member in members)
 
 
-def test_gateway_zipapp_exposes_execute_and_verify(tmp_path: Path) -> None:
+def test_gateway_zipapp_exposes_execute_verify_and_recovery(tmp_path: Path) -> None:
     output = tmp_path / "gateway.pyz"
     build_controller_scheduler_operation_zipapp_v01(REPOSITORY_ROOT, output)
 
@@ -91,13 +94,30 @@ def test_gateway_zipapp_exposes_execute_and_verify(tmp_path: Path) -> None:
         text=True,
         timeout=10,
     )
+    recover = subprocess.run(
+        [sys.executable, str(output), "recover", "--help"],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    verify_recovery = subprocess.run(
+        [sys.executable, str(output), "verify-recovery", "--help"],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
 
     assert root.returncode == 0
-    assert "{execute,verify}" in root.stdout
+    assert "{execute,verify,recover,verify-recovery}" in root.stdout
     assert execute.returncode == 0
     assert "--command-sha256" in execute.stdout
     assert verify.returncode == 0
     assert "--normalizer" in verify.stdout
+    assert recover.returncode == 0
+    assert "source_partial" in recover.stdout
+    assert verify_recovery.returncode == 0
 
 
 def test_gateway_builder_refuses_replacement(tmp_path: Path) -> None:
