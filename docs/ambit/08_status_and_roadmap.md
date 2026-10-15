@@ -2454,6 +2454,25 @@ single-line diagnostic instead of hiding it behind a generic activation/release
 message. This closes the observed deployment race locally; job 14160 remains failed
 evidence and a fresh White Lion allocation is still required.
 
+### 2026-10-15: trusted standalone seven-channel packaging launcher implemented
+
+The immutable seven-channel package now has a trusted White Lion launcher boundary.
+The playbook admits only the exact trusted run root, compatibility controls,
+post-allocation Slurm observer package, and digest-pinned coordinator zipapp. It
+freezes the channel-to-source mapping, refuses an existing destination or retained
+matching staging tree, executes from `/` without importing the mutable checkout,
+and semantically replays the atomically published package in a second process. A
+zipapp regression test proves that the packaging CLI is available from the pinned
+artifact outside the repository. This is local implementation evidence only: the
+fresh joint run, terminal observer, packaging execution, and preservation must all
+pass on White Lion before the package is platform-qualified.
+
+The matching preservation launcher replays that source package before archive
+creation, binds its sealed manifest and the pinned runtime identity into canonical
+preservation provenance, verifies every archived byte, and publishes through a new
+staging directory. Its generic archive replay CLI is also proven available from the
+fixed coordinator zipapp without importing the checkout.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

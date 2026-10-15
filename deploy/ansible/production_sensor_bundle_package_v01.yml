@@ -1,0 +1,221 @@
+---
+- name: Seal and independently replay one production seven-channel bundle
+  hosts: "{{ ambit_bundle_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_bundle_python: /usr/bin/python3.10
+    ambit_bundle_plan: "{{ ambit_bundle_compatibility_root }}/sensor-bundle-plan.json"
+    ambit_bundle_compatibility_manifest: "{{ ambit_bundle_compatibility_root }}/compatibility-manifest.json"
+    ambit_bundle_workload_ready: "{{ ambit_bundle_trusted_root }}/workload-ready.json"
+    ambit_bundle_workload_release: "{{ ambit_bundle_trusted_root }}/workload-release.json"
+    ambit_bundle_destination_parent: /var/lib/ambit/production/packages
+    ambit_bundle_partial_prefix: ".{{ ambit_bundle_destination | basename }}."
+    ambit_bundle_channels:
+      - channel: process-lifecycle
+        directory: "{{ ambit_bundle_trusted_root }}/terminal/process-lifecycle"
+      - channel: filesystem
+        directory: "{{ ambit_bundle_trusted_root }}/terminal/filesystem"
+      - channel: network-service
+        directory: "{{ ambit_bundle_trusted_root }}/terminal/network-service"
+      - channel: credential-context
+        directory: "{{ ambit_bundle_trusted_root }}/live/credential-context"
+      - channel: slurm
+        directory: "{{ ambit_bundle_slurm_package }}"
+      - channel: apptainer
+        directory: "{{ ambit_bundle_trusted_root }}/terminal/apptainer"
+      - channel: device-accelerator
+        directory: "{{ ambit_bundle_trusted_root }}/live/device-accelerator"
+    ambit_bundle_runtime_environment:
+      PATH: /usr/bin:/bin
+      LANG: C
+      PYTHONPATH: "{{ ambit_bundle_runtime_zipapp }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+    ambit_bundle_create_argv: []
+
+  tasks:
+    - name: Require one explicit production bundle request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_bundle_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_bundle_trusted_root == ('/var/lib/ambit/production/evidence/' ~ ambit_bundle_run_id)
+          - ambit_bundle_destination == ('/var/lib/ambit/production/packages/' ~ ambit_bundle_run_id)
+          - ambit_bundle_compatibility_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_bundle_slurm_package is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_bundle_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_bundle_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_bundle_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_bundle_plan_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_bundle_compatibility_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_bundle_workload_ready_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_bundle_workload_release_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Production sensor bundle package inputs are incomplete
+
+    - name: Create the trusted production package parent
+      ansible.builtin.file:
+        path: "{{ ambit_bundle_destination_parent }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Inspect production package boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_bundle_destination_parent }}"
+        - "{{ ambit_bundle_destination }}"
+      register: ambit_bundle_boundaries
+
+    - name: Require a trusted parent and unused bundle destination
+      ansible.builtin.assert:
+        that:
+          - ambit_bundle_boundaries.results[0].stat.exists | default(false)
+          - ambit_bundle_boundaries.results[0].stat.isdir | default(false)
+          - not (ambit_bundle_boundaries.results[0].stat.islnk | default(true))
+          - ambit_bundle_boundaries.results[0].stat.uid | default(-1) == 0
+          - ambit_bundle_boundaries.results[0].stat.gid | default(-1) == 0
+          - ambit_bundle_boundaries.results[0].stat.mode | default('') == '0700'
+          - not (ambit_bundle_boundaries.results[1].stat.exists | default(false))
+
+    - name: Find retained bundle staging directories
+      ansible.builtin.find:
+        paths: "{{ ambit_bundle_destination_parent }}"
+        recurse: false
+        file_type: directory
+        hidden: true
+        patterns: "{{ ambit_bundle_partial_prefix }}*.partial"
+        use_regex: false
+      register: ambit_bundle_staging
+
+    - name: Refuse ambiguous retained bundle staging
+      ansible.builtin.assert:
+        that:
+          - ambit_bundle_staging.matched == 0
+        fail_msg: A retained production bundle staging directory requires diagnosis
+
+    - name: Hash exact production bundle controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_bundle_python }}"
+          digest: "{{ ambit_bundle_python_sha256 }}"
+          executable: true
+        - path: "{{ ambit_bundle_runtime_zipapp }}"
+          digest: "{{ ambit_bundle_runtime_zipapp_sha256 }}"
+          executable: true
+        - path: "{{ ambit_bundle_plan }}"
+          digest: "{{ ambit_bundle_plan_sha256 }}"
+          executable: false
+        - path: "{{ ambit_bundle_compatibility_manifest }}"
+          digest: "{{ ambit_bundle_compatibility_manifest_sha256 }}"
+          executable: false
+        - path: "{{ ambit_bundle_workload_ready }}"
+          digest: "{{ ambit_bundle_workload_ready_sha256 }}"
+          executable: false
+        - path: "{{ ambit_bundle_workload_release }}"
+          digest: "{{ ambit_bundle_workload_release_sha256 }}"
+          executable: false
+      register: ambit_bundle_controls
+
+    - name: Require exact regular production bundle controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == item.item.digest
+          - not item.item.executable or (item.stat.executable | default(false))
+        fail_msg: "Production bundle control disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_bundle_controls.results }}"
+
+    - name: Inspect exact production channel packages
+      ansible.builtin.stat:
+        path: "{{ item.directory }}"
+        follow: false
+      loop: "{{ ambit_bundle_channels }}"
+      register: ambit_bundle_channel_packages
+
+    - name: Require real production channel package directories
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isdir | default(false)
+          - not (item.stat.islnk | default(true))
+        fail_msg: "Production channel package is unavailable: {{ item.item.channel }}"
+      loop: "{{ ambit_bundle_channel_packages.results }}"
+
+    - name: Construct the immutable production bundle arguments
+      ansible.builtin.set_fact:
+        ambit_bundle_create_argv:
+          - "{{ ambit_bundle_python }}"
+          - -m
+          - src.ambit.production_sensor_bundle_package_cli
+          - create
+          - "{{ ambit_bundle_destination }}"
+          - "{{ ambit_bundle_run_id }}"
+          - --plan
+          - "{{ ambit_bundle_plan }}"
+          - --compatibility-manifest
+          - "{{ ambit_bundle_compatibility_manifest }}"
+          - --workload-ready
+          - "{{ ambit_bundle_workload_ready }}"
+          - --workload-release
+          - "{{ ambit_bundle_workload_release }}"
+
+    - name: Append the frozen channel package order
+      ansible.builtin.set_fact:
+        ambit_bundle_create_argv: >-
+          {{ ambit_bundle_create_argv
+             + ['--channel', item.channel, item.directory] }}
+      loop: "{{ ambit_bundle_channels }}"
+      loop_control:
+        label: "{{ item.channel }}"
+
+    - name: Create the immutable production sensor bundle package
+      ansible.builtin.command:
+        argv: "{{ ambit_bundle_create_argv }}"
+        chdir: /
+      environment: "{{ ambit_bundle_runtime_environment }}"
+      register: ambit_bundle_creation
+      changed_when: true
+
+    - name: Independently replay the production sensor bundle package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_bundle_python }}"
+          - -m
+          - src.ambit.production_sensor_bundle_package_cli
+          - verify
+          - "{{ ambit_bundle_destination }}"
+        chdir: /
+      environment: "{{ ambit_bundle_runtime_environment }}"
+      register: ambit_bundle_verification
+      changed_when: false
+
+    - name: Require a qualified independently replayed bundle
+      ansible.builtin.assert:
+        that:
+          - "'run_id=' ~ ambit_bundle_run_id in ambit_bundle_creation.stdout_lines"
+          - "'qualified=true' in ambit_bundle_creation.stdout_lines"
+          - "'verification=pass' in ambit_bundle_verification.stdout_lines"
+          - "'run_id=' ~ ambit_bundle_run_id in ambit_bundle_verification.stdout_lines"
+          - "'qualified=true' in ambit_bundle_verification.stdout_lines"
+          - ambit_bundle_creation.stdout_lines | select('match', '^manifest_sha256=[0-9a-f]{64}$') | list | length == 1
+          - ambit_bundle_verification.stdout_lines | select('match', '^manifest_sha256=[0-9a-f]{64}$') | list | length == 1
+          - (ambit_bundle_creation.stdout_lines | select('match', '^manifest_sha256=') | list | first) == (ambit_bundle_verification.stdout_lines | select('match', '^manifest_sha256=') | list | first)
+        fail_msg: Production sensor bundle package did not replay as qualified
+
+    - name: Report verified production sensor bundle package
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_bundle_creation.stdout_lines }}"
+          - "{{ ambit_bundle_verification.stdout_lines }}"
+          - "package={{ ambit_bundle_destination }}"

@@ -142,6 +142,14 @@ manifest; replays the staged result; and publishes only after that second pass.
 Outer-manifest resealing cannot replace a native semantic verifier. Platform status
 remains pending the fresh joint run and its post-allocation Slurm observer.
 
+Its trusted packaging playbook is now implemented locally as well. The launcher
+fixes every channel source path, requires the separate terminal Slurm observer,
+pins the coordinator zipapp and every lifecycle control by SHA-256, refuses reuse
+of a destination or matching retained staging tree, and runs both creation and
+second-process replay without importing the mutable checkout. This does not change
+the readiness label: White Lion execution, replay, and preservation are still
+required.
+
 | R/G/A/E/U measurements | Planned | Research definition only | None | Qualified bundle, graph, state, and contract inputs |
 | Scientific CPU/GPU tasks | Planned | None | Current CSV task is an instrumentation pilot only | Application selection, task oracle, fault and contract |
 | Current agent treatment | Historical implementation only | None in AMBIT | None | Rebuild after deterministic experiment path is reproducible |

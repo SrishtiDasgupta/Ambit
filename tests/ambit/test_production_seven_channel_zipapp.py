@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import subprocess
 import sys
 import zipfile
@@ -49,3 +50,36 @@ def test_seven_channel_zipapp_refuses_to_replace_output(tmp_path: Path) -> None:
 
     with pytest.raises(ProductionSevenChannelZipappBuildError, match="already exists"):
         build_production_seven_channel_zipapp_v01(ROOT, output)
+
+
+def test_zipapp_exposes_the_sensor_bundle_package_clis_as_pinned_modules(
+    tmp_path: Path,
+) -> None:
+    artifact = tmp_path / "production-runtime.pyz"
+    build_production_seven_channel_zipapp_v01(ROOT, artifact)
+    environment = {
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "LANG": "C",
+        "PYTHONPATH": str(artifact),
+        "PYTHONDONTWRITEBYTECODE": "1",
+    }
+
+    expected = {
+        "src.ambit.production_sensor_bundle_package_cli": (
+            b"seal or independently replay one seven-channel package"
+        ),
+        "src.ambit.production_evidence_preservation_cli": (
+            b"ambit-verify-production-preservation-v01"
+        ),
+    }
+    for module, marker in expected.items():
+        completed = subprocess.run(
+            (sys.executable, "-m", module, "--help"),
+            cwd=tmp_path,
+            env=environment,
+            check=False,
+            capture_output=True,
+        )
+
+        assert completed.returncode == 0, completed.stderr.decode()
+        assert marker in completed.stdout

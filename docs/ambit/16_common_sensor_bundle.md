@@ -465,6 +465,17 @@ Implemented:
   and only then publishes it atomically. Recomputing the outer checksum after
   changing a channel source cannot bypass native semantic replay.
 
+The trusted packaging launcher fixes the source mapping rather than accepting an
+operator-selected order: process, filesystem, and network come from their terminal
+packages; credential context and device applicability come from the live snapshot
+packages; Slurm comes only from the separate post-allocation terminal observer; and
+Apptainer comes from its terminal package. It requires an unused root-owned package
+destination, hashes every control and the fixed coordinator zipapp before use, runs
+from `/` with that zipapp as the sole AMBIT Python source, and replays the published
+package in a second process. This is a production packaging mechanism, not a
+platform qualification claim. White Lion qualification still requires a successful
+joint lifecycle, terminal Slurm observation, package replay, and preservation.
+
 Main implementation:
 
 - [`sensor_bundle.py`](../../src/ambit/schemas/sensor_bundle.py)
@@ -474,6 +485,8 @@ Main implementation:
 - [`production_sensor_bundle_terminal.py`](../../src/ambit/production_sensor_bundle_terminal.py)
 - [`production_sensor_bundle_package.py`](../../src/ambit/production_sensor_bundle_package.py)
 - [`production_sensor_bundle_package_cli.py`](../../src/ambit/production_sensor_bundle_package_cli.py)
+- [`production_sensor_bundle_package_v01.yml`](../../deploy/ansible/production_sensor_bundle_package_v01.yml)
+- [`production_sensor_bundle_preservation_v01.yml`](../../deploy/ansible/production_sensor_bundle_preservation_v01.yml)
 - [`production_compatibility_package_v01.yml`](../../deploy/ansible/production_compatibility_package_v01.yml)
 - [`production_runtime_subject.py`](../../src/ambit/schemas/production_runtime_subject.py)
 - [`json_production_runtime_subject.py`](../../src/ambit/storage/json_production_runtime_subject.py)
@@ -516,6 +529,10 @@ Main implementation:
 - `tests/ambit/test_json_sensor_bundle.py`
 - `tests/ambit/test_production_sensor_bundle_admission.py`
 - `tests/ambit/test_production_compatibility_package.py`
+- `tests/ambit/test_production_sensor_bundle_package.py`
+- `tests/ambit/test_production_sensor_bundle_package_cli.py`
+- `tests/ambit/test_production_sensor_bundle_package_ansible.py`
+- `tests/ambit/test_production_sensor_bundle_preservation_ansible.py`
 - `tests/ambit/test_json_production_runtime_subject.py`
 - `tests/ambit/test_production_runtime_subject_linux.py`
 - `tests/ambit/test_json_production_workload_barrier.py`

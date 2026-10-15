@@ -1331,6 +1331,28 @@ holder. The observer reads the root-owned mode-0700 source as root, but launches
 only its pinned `scontrol` and `sacct` queries under that non-root identity with no
 supplementary groups and a minimal environment.
 
+After the allocation is terminal and the external Slurm observer package has
+verified, seal the common package with
+`production_sensor_bundle_package_v01.yml`. Use the same run ID, the exact trusted
+run root, the admitted compatibility-package root, the observer's package directory,
+the pinned coordinator zipapp, and the independently measured SHA-256 identities of
+Python, the zipapp, the sensor plan, compatibility manifest, and ready/release
+records. The destination is fixed to
+`/var/lib/ambit/production/packages/<run-id>` and must not already exist. The
+playbook fixes the seven channel source paths itself and performs a second-process
+semantic replay after atomic publication. Do not run it before the observer is
+terminal, and do not substitute an in-allocation Slurm handoff for the observer
+package.
+
+Preserve a verified package with
+`production_sensor_bundle_preservation_v01.yml`. Its source is fixed to
+`/var/lib/ambit/production/packages/<run-id>`; provide a new `/nfshome/...`
+preservation root, the same pinned coordinator zipapp and digest, Python's digest,
+and the intended evidence owner/GID. The playbook semantically replays the source
+before archiving, seals the exact source manifest identity, independently verifies
+every archived byte from the pinned zipapp, and publishes only from a new staging
+directory.
+
 ## No-reuse rule
 
 Every attempt needs a new run ID, nonce, run directory, staging directory, evidence
