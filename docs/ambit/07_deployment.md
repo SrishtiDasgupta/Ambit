@@ -594,6 +594,11 @@ Slurm executable identities, and the exact control-digest mapping declared in th
 playbook. It refuses both the final and `.partial` destination before collection,
 runs creation as the evidence owner, and requires a separate replay with the same
 manifest digest before changing package metadata.
+Use `deploy/ansible/production_slurm_terminal_preservation_v01.yml` only after that
+replay succeeds. It requires a source directory whose basename is the exact run ID,
+replays the Slurm observer semantics before archiving, then verifies every archived
+byte against the immutable source manifest and a separate generic preservation
+manifest. A failed source replay must never be archived as qualified evidence.
 
 After the joint lifecycle emits its canonical v0.2 state-change stream, use
 `workflow_state_package_v01.yml` to create the production state package. The

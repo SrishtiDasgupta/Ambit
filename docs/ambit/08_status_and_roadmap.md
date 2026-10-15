@@ -2283,6 +2283,9 @@ canonical failure record in the private partial directory. The ordinary-user CLI
 and digest-pinned single-host White Lion launcher now require separate replay before
 acceptance. This remains portable evidence until the clean, delayed-accounting,
 exhaustion, substitution, and final-job-empty cells run on White Lion.
+The companion preservation launcher independently replays the observer package,
+archives the exact manifest-covered tree, verifies every archived byte through the
+generic preservation envelope, and retains source and archive identities separately.
 
 ## Design invariants
 

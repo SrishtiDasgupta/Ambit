@@ -37,6 +37,11 @@ as the evidence owner; a separate root-launched process replays the completed
 package before ownership is enforced. Use `consistent` as the expected disposition
 for clean qualification. Deliberate incomplete/conflict cells must use their exact
 expected disposition and separate fresh destinations.
+After semantic replay succeeds, preserve that exact source with
+`production_slurm_terminal_preservation_v01.yml`. The preservation launcher replays
+the observer package first, archives it without changing source bytes, verifies the
+archive against the source `SHA256SUMS`, and publishes only after the generic outer
+envelope also passes independent verification.
 
 The playbook filenames retain `v01` because the administrator deployment protocol
 is still the temporary first-pilot protocol. Their validated variables select one
