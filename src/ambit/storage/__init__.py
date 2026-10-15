@@ -44,6 +44,15 @@ from .json_production_runtime_subject import (
     read_production_runtime_subject,
     write_production_runtime_subject,
 )
+from .json_production_channel_precondition import (
+    ProductionChannelPreconditionAlreadyExistsError,
+    ProductionChannelPreconditionDecodeError,
+    decode_production_channel_precondition_receipt,
+    encode_production_channel_precondition_receipt,
+    production_channel_precondition_receipt_sha256,
+    read_production_channel_precondition_receipt,
+    write_production_channel_precondition_receipt,
+)
 from .json_production_workload_barrier import (
     ProductionWorkloadBarrierAlreadyExistsError,
     ProductionWorkloadBarrierDecodeError,
@@ -375,6 +384,13 @@ from .pilot_harness_outcome_store import (
 )
 
 __all__ = [
+    "ProductionChannelPreconditionAlreadyExistsError",
+    "ProductionChannelPreconditionDecodeError",
+    "decode_production_channel_precondition_receipt",
+    "encode_production_channel_precondition_receipt",
+    "production_channel_precondition_receipt_sha256",
+    "read_production_channel_precondition_receipt",
+    "write_production_channel_precondition_receipt",
     "CredentialContextDecodeError",
     "credential_subject_identity_sha256",
     "decode_credential_subject_identity",

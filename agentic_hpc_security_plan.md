@@ -867,6 +867,24 @@ write-once storage, and bounded waiting; it neither reads nor emits pilot protoc
 records. This implementation does not become platform-qualified until its static
 build and positive and negative release cells pass on the named cluster.
 
+White Lion builds `production-gate-wl-20261015-001` and `-002` produced the same
+static gate executable SHA-256
+`2b130e818c77e855e5193eed7312e35d69e42b02fafdee0794aa12d5c33b19f4`, and all
+nine focused source and native behavior cells passed. This qualifies the frozen
+gate binary and its local release-rejection behavior on White Lion; it does not by
+itself qualify the surrounding Slurm/Apptainer lifecycle.
+
+The trusted release coordinator uses
+`ambit.production-channel-precondition/v0.1` receipts. Each pinned channel verifier
+must bind the exact live subject and compatibility epoch to the admitted channel
+implementation, configuration, qualification evidence, verifier implementation,
+and one or more immutable live artifacts. The coordinator independently rehashes
+those artifacts, publishes all seven canonical receipts, rechecks its ready record,
+manifest, receipts, and artifacts, and only then publishes the release. A static
+channel binding or historical qualification package cannot satisfy this live
+precondition boundary. Channel-specific live verifier adapters and the joint
+Slurm/Apptainer execution remain required.
+
 Device applicability qualification is intentionally split by platform. White Lion
 has no scheduler-managed compute accelerators and may qualify only the CPU
 `not-applicable` cell. Its Virtio/QEMU DRM display device is infrastructure graphics,

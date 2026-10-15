@@ -2080,9 +2080,23 @@ the job/step/process/cgroup identity, and uses `execve` without a shell. Focused
 portable tests pass; Linux behavior tests cover exact release, changed command,
 changed subject, and missing-channel rejection. The source passed strict C11 syntax
 checking, but macOS cannot establish the static Linux build or runtime behavior.
-Therefore this remains a local implementation checkpoint: the static White Lion
-build and behavior cells, trusted release coordinator, joint execution,
-preservation, and recovery evidence remain required.
+White Lion builds `production-gate-wl-20261015-001` and `-002` then produced the
+same executable SHA-256
+`2b130e818c77e855e5193eed7312e35d69e42b02fafdee0794aa12d5c33b19f4`, and all
+nine focused source/native behavior tests passed. This closes the frozen gate binary
+and local rejection-behavior checkpoint. It does not qualify a joint
+Slurm/Apptainer lifecycle.
+
+The generic trusted release coordinator is now implemented around canonical
+`ambit.production-channel-precondition/v0.1` receipts. It requires exactly one
+digest-pinned verifier for each frozen channel, binds every receipt to the exact
+ready subject and compatibility epoch plus the admitted implementation,
+configuration, and qualification evidence, independently rehashes every named live
+artifact, publishes all seven receipts once, and rechecks inputs before publishing
+the release. Portable tests reject missing verifiers, subject/configuration
+substitution, and manifest/command substitution. The immediate remaining runtime
+work is the seven channel-specific live verifier adapters, followed by one joint
+White Lion Slurm/Apptainer execution, preservation, and recovery campaign.
 
 ## Design invariants
 

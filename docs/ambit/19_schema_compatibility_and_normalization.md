@@ -543,6 +543,18 @@ seven channels in frozen order. These are preconditions, not terminal channel
 outcomes; final qualification must still verify every raw source and terminal
 outcome after workload completion.
 
+Each digest in that release identifies one canonical
+`ambit.production-channel-precondition/v0.1` receipt. The receipt kind is fixed by
+channel: active event streams for process/filesystem/network, observed snapshots
+for credential context, observed scheduler step for Slurm, observed invocation for
+Apptainer, and observed applicability for device/accelerator. Every receipt binds
+the same runtime-subject digest and compatibility epoch to the admitted channel
+implementation, configuration, qualification evidence, a pinned verifier, and one
+or more run-relative immutable live artifacts. The coordinator rehashes those
+artifacts independently before and after receipt publication. There is deliberately
+no compatibility mapping from a static binding package or historical qualification
+artifact to a live precondition receipt.
+
 The native `ambit-production-gate-v01` is the only implemented consumer of this
 release contract. It hashes its own executable and the opened SIF, derives the same
 canonical argv and process-lifetime digests as the Python codecs, publishes
@@ -552,8 +564,12 @@ calls `execve` on the released absolute command. Its build inventory deliberatel
 imports only the frozen pilot gate's Linux identity, atomic store, and bounded wait
 sources. This is source compatibility reuse, not a mapping from pilot barrier
 records: no `ambit.pilot-barrier/*` document can satisfy the production parser.
-The executable and its rejection cells remain unqualified until built and exercised
-on White Lion.
+White Lion builds `production-gate-wl-20261015-001` and `-002` produced identical
+executables with SHA-256
+`2b130e818c77e855e5193eed7312e35d69e42b02fafdee0794aa12d5c33b19f4`; all nine
+focused source and native behavior tests passed. This qualifies the frozen gate
+binary boundary, not the still-unexecuted joint Slurm/Apptainer lifecycle or its
+seven live channel verifiers.
 
 The platform-qualified fault subset reuses the same canonical v0.2 stream
 and v0.3 connect ABI without adding a normalization mapping. It exercises two

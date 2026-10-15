@@ -382,7 +382,12 @@ Implemented:
   order in native code, rechecks its Linux process identity after release, and uses
   `execve` without shell interpretation. It reuses only the frozen pilot gate's
   low-level Linux identity, write-once file, and bounded-wait primitives; no pilot
-  record, schema, or lifecycle transition is accepted.
+  record, schema, or lifecycle transition is accepted; and
+- canonical `ambit.production-channel-precondition/v0.1` receipts plus a trusted
+  coordinator engine that pins exactly one verifier per frozen channel, binds every
+  receipt to the same live subject and compatibility epoch, independently rehashes
+  every named live artifact, and publishes the release only after all seven receipts
+  pass and are rechecked.
 
 Main implementation:
 
@@ -396,6 +401,9 @@ Main implementation:
 - [`production_runtime_subject_linux.py`](../../src/ambit/production_runtime_subject_linux.py)
 - [`production_workload_barrier.py`](../../src/ambit/schemas/production_workload_barrier.py)
 - [`json_production_workload_barrier.py`](../../src/ambit/storage/json_production_workload_barrier.py)
+- [`production_channel_precondition.py`](../../src/ambit/schemas/production_channel_precondition.py)
+- [`json_production_channel_precondition.py`](../../src/ambit/storage/json_production_channel_precondition.py)
+- [`production_workload_release_coordinator.py`](../../src/ambit/production_workload_release_coordinator.py)
 - [`gate_main_v01.c`](../../src/ambit/production_gate/gate_main_v01.c)
 - [`gate_json_v01.c`](../../src/ambit/production_gate/gate_json_v01.c)
 - [`prepare_production_gate_v01.sh`](../../scripts/prepare_production_gate_v01.sh)
@@ -406,6 +414,8 @@ Main implementation:
 - `tests/ambit/test_json_production_runtime_subject.py`
 - `tests/ambit/test_production_runtime_subject_linux.py`
 - `tests/ambit/test_json_production_workload_barrier.py`
+- `tests/ambit/test_json_production_channel_precondition.py`
+- `tests/ambit/test_production_workload_release_coordinator.py`
 - `tests/ambit/test_production_gate_source_contract.py`
 - `tests/ambit/test_production_gate_behavior.py`
 
@@ -428,8 +438,9 @@ for pre-contract development contexts.
 
 Not yet implemented:
 
-- the trusted production coordinator that independently verifies all seven live
-  preconditions and publishes the release consumed by the gate;
+- the seven channel-specific live verifier adapters consumed by the trusted
+  coordinator; its generic exact-subject, exact-epoch, artifact-rehashing and
+  write-once release engine is implemented;
 - production integration of all seven plan/outcome lifecycles without the pilot runner;
 - live emission of the production runtime-subject anchor from a Slurm/Apptainer
   lifecycle and agreement checks against all seven channel sources;

@@ -393,6 +393,14 @@ from .production_runtime_subject import (
     ProductionRuntimeSubjectValidationError,
     derive_process_lifetime_identity as derive_production_process_lifetime_identity,
 )
+from .production_channel_precondition import (
+    PRODUCTION_CHANNEL_PRECONDITION_KIND_BY_CHANNEL,
+    PRODUCTION_CHANNEL_PRECONDITION_SCHEMA_V01,
+    ProductionChannelPreconditionArtifact,
+    ProductionChannelPreconditionKind,
+    ProductionChannelPreconditionReceipt,
+    ProductionChannelPreconditionValidationError,
+)
 from .production_workload_barrier import (
     PRODUCTION_WORKLOAD_BARRIER_SCHEMA_V01,
     ProductionChannelPrecondition,
@@ -538,6 +546,12 @@ __all__ = [
     "ProductionRuntimeSubject",
     "ProductionRuntimeSubjectValidationError",
     "derive_production_process_lifetime_identity",
+    "PRODUCTION_CHANNEL_PRECONDITION_KIND_BY_CHANNEL",
+    "PRODUCTION_CHANNEL_PRECONDITION_SCHEMA_V01",
+    "ProductionChannelPreconditionArtifact",
+    "ProductionChannelPreconditionKind",
+    "ProductionChannelPreconditionReceipt",
+    "ProductionChannelPreconditionValidationError",
     "PRODUCTION_WORKLOAD_BARRIER_SCHEMA_V01",
     "ProductionChannelPrecondition",
     "ProductionWorkloadBarrierValidationError",

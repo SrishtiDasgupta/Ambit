@@ -103,6 +103,12 @@ from .production_workload_barrier import (
     ProductionWorkloadBarrierChainError,
     validate_production_workload_release,
 )
+from .production_workload_release_coordinator import (
+    ProductionChannelPreconditionVerifier,
+    ProductionPreconditionVerificationContext,
+    ProductionWorkloadReleaseCoordinatorError,
+    coordinate_production_workload_release,
+)
 from .credential_context_channel import (
     CREDENTIAL_CONTEXT_EVIDENCE_ARTIFACT_IDS_V01,
     CREDENTIAL_CONTEXT_PRODUCER_V01,
@@ -1215,6 +1221,14 @@ from .schemas.production_runtime_subject import (
     ProductionRuntimeSubject,
     ProductionRuntimeSubjectValidationError,
 )
+from .schemas.production_channel_precondition import (
+    PRODUCTION_CHANNEL_PRECONDITION_KIND_BY_CHANNEL,
+    PRODUCTION_CHANNEL_PRECONDITION_SCHEMA_V01,
+    ProductionChannelPreconditionArtifact,
+    ProductionChannelPreconditionKind,
+    ProductionChannelPreconditionReceipt,
+    ProductionChannelPreconditionValidationError,
+)
 from .schemas.production_workload_barrier import (
     PRODUCTION_WORKLOAD_BARRIER_SCHEMA_V01,
     ProductionChannelPrecondition,
@@ -1627,6 +1641,12 @@ __all__ = [
     "ProductionRuntimeSubjectValidationError",
     "ProductionRuntimeSubjectLinuxError",
     "observe_production_runtime_subject",
+    "PRODUCTION_CHANNEL_PRECONDITION_KIND_BY_CHANNEL",
+    "PRODUCTION_CHANNEL_PRECONDITION_SCHEMA_V01",
+    "ProductionChannelPreconditionArtifact",
+    "ProductionChannelPreconditionKind",
+    "ProductionChannelPreconditionReceipt",
+    "ProductionChannelPreconditionValidationError",
     "PRODUCTION_WORKLOAD_BARRIER_SCHEMA_V01",
     "ProductionChannelPrecondition",
     "ProductionWorkloadBarrierChainError",
@@ -1635,6 +1655,10 @@ __all__ = [
     "ProductionWorkloadRelease",
     "derive_command_argv_sha256",
     "validate_production_workload_release",
+    "ProductionChannelPreconditionVerifier",
+    "ProductionPreconditionVerificationContext",
+    "ProductionWorkloadReleaseCoordinatorError",
+    "coordinate_production_workload_release",
     "DeviceCommandResult",
     "VisibleAcceleratorDevice",
     "VisibleAcceleratorInterface",
