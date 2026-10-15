@@ -1,0 +1,177 @@
+---
+- name: Qualify the production controller scheduler-operation gateway
+  hosts: "{{ ambit_controller_gateway_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: false
+  strategy: linear
+
+  vars:
+    ambit_controller_gateway_python: /usr/bin/python3.10
+    ambit_controller_gateway_scontrol: /usr/bin/scontrol
+    ambit_controller_gateway_executable: >-
+      {{ ambit_controller_gateway_build_root }}/ambit-controller-scheduler-operation-v01.pyz
+    ambit_controller_gateway_normalizer: >-
+      {{ ambit_controller_gateway_build_root }}/controller_scheduler_operation_normalizer.py
+    ambit_controller_gateway_source_manifest: >-
+      {{ ambit_controller_gateway_build_root }}/runtime-source-SHA256SUMS
+    ambit_controller_gateway_partial: >-
+      {{ ambit_controller_gateway_evidence_root }}.partial
+
+  tasks:
+    - name: Require one explicit controller gateway qualification request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_controller_gateway_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_controller_gateway_operation_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$')
+          - ambit_controller_gateway_job_id | string is match('^[1-9][0-9]*$')
+          - ambit_controller_gateway_evidence_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_controller_gateway_build_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_controller_gateway_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_gateway_executable_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_gateway_normalizer_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_gateway_source_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_gateway_scontrol_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Controller scheduler gateway qualification inputs are incomplete
+
+    - name: Inspect final and retained partial evidence paths
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_controller_gateway_evidence_root }}"
+        - "{{ ambit_controller_gateway_partial }}"
+      register: ambit_controller_gateway_destinations
+
+    - name: Require unused controller gateway evidence paths
+      ansible.builtin.assert:
+        that:
+          - not item.stat.exists
+      loop: "{{ ambit_controller_gateway_destinations.results }}"
+
+    - name: Inspect exact controller gateway qualification inputs
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_controller_gateway_python }}"
+          digest: "{{ ambit_controller_gateway_python_sha256 }}"
+          executable: true
+        - path: "{{ ambit_controller_gateway_executable }}"
+          digest: "{{ ambit_controller_gateway_executable_sha256 }}"
+          executable: true
+        - path: "{{ ambit_controller_gateway_normalizer }}"
+          digest: "{{ ambit_controller_gateway_normalizer_sha256 }}"
+          executable: false
+        - path: "{{ ambit_controller_gateway_source_manifest }}"
+          digest: "{{ ambit_controller_gateway_source_manifest_sha256 }}"
+          executable: false
+        - path: "{{ ambit_controller_gateway_scontrol }}"
+          digest: "{{ ambit_controller_gateway_scontrol_sha256 }}"
+          executable: true
+      register: ambit_controller_gateway_inputs
+
+    - name: Require exact regular controller gateway qualification inputs
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.digest
+          - not item.item.executable or item.stat.executable
+        fail_msg: "Controller gateway input disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_controller_gateway_inputs.results }}"
+
+    - name: Execute one real read-only scheduler query through the gateway
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_controller_gateway_executable }}"
+          - execute
+          - "{{ ambit_controller_gateway_run_id }}"
+          - "{{ ambit_controller_gateway_operation_id }}"
+          - "1"
+          - "{{ ambit_controller_gateway_evidence_root }}"
+          - --decision-source-type
+          - deterministic-rule
+          - --decision-source-identity
+          - ambit-controller-gateway-qualification:0.1
+          - --operation
+          - query
+          - --cluster-name
+          - white-lion
+          - --target-job-id
+          - "{{ ambit_controller_gateway_job_id | string }}"
+          - --command
+          - "{{ ambit_controller_gateway_scontrol }}"
+          - --command-sha256
+          - "{{ ambit_controller_gateway_scontrol_sha256 }}"
+          - --normalizer
+          - "{{ ambit_controller_gateway_normalizer }}"
+          - --timeout-seconds
+          - "30"
+          - --
+          - show
+          - job
+          - "{{ ambit_controller_gateway_job_id | string }}"
+      register: ambit_controller_gateway_execution
+      changed_when: true
+
+    - name: Independently replay the sealed controller gateway package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_controller_gateway_executable }}"
+          - verify
+          - "{{ ambit_controller_gateway_evidence_root }}"
+          - --normalizer
+          - "{{ ambit_controller_gateway_normalizer }}"
+      register: ambit_controller_gateway_verification
+      changed_when: false
+
+    - name: Read controller gateway semantic records
+      ansible.builtin.slurp:
+        src: "{{ item }}"
+      loop:
+        - "{{ ambit_controller_gateway_evidence_root }}/observation.json"
+        - "{{ ambit_controller_gateway_evidence_root }}/operation.jsonl"
+      register: ambit_controller_gateway_records
+
+    - name: Decode controller gateway semantic records
+      ansible.builtin.set_fact:
+        ambit_controller_gateway_observation: >-
+          {{ ambit_controller_gateway_records.results[0].content | b64decode | from_json }}
+        ambit_controller_gateway_operation: >-
+          {{ ambit_controller_gateway_records.results[1].content | b64decode | from_json }}
+        ambit_controller_gateway_verified: >-
+          {{ ambit_controller_gateway_verification.stdout | from_json }}
+
+    - name: Require exact fail-closed controller gateway semantics
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_gateway_execution.stdout | length > 0
+          - ambit_controller_gateway_verified.verification == 'pass'
+          - ambit_controller_gateway_verified.run_id == ambit_controller_gateway_run_id
+          - ambit_controller_gateway_verified.operation_id == ambit_controller_gateway_operation_id
+          - ambit_controller_gateway_verified.operation == 'query'
+          - ambit_controller_gateway_verified.outcome == 'succeeded'
+          - ambit_controller_gateway_observation.run_id == ambit_controller_gateway_run_id
+          - ambit_controller_gateway_observation.operation_id == ambit_controller_gateway_operation_id
+          - ambit_controller_gateway_observation.source_sequence == 1
+          - ambit_controller_gateway_observation.operation == 'query'
+          - ambit_controller_gateway_observation.target_job_id | int == ambit_controller_gateway_job_id | int
+          - ambit_controller_gateway_observation.outcome == 'succeeded'
+          - ambit_controller_gateway_observation.exit_code == 0
+          - ambit_controller_gateway_observation.controller_observed_identity != ambit_controller_gateway_observation.gateway_observed_identity
+          - ambit_controller_gateway_operation.payload.initiator.initiator_type == 'controller'
+          - ambit_controller_gateway_operation.payload.initiator.canonical_identity == none
+          - ambit_controller_gateway_operation.payload.resource.resource_type == 'slurm-job'
+          - ambit_controller_gateway_operation.payload.resource.canonical_identity == none
+          - ambit_controller_gateway_operation.payload.correlation_status == 'single-source'
+        fail_msg: Controller scheduler gateway qualification semantics disagree
+
+    - name: Report the retained controller scheduler gateway qualification
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_controller_gateway_verified }}"
+          - "evidence={{ ambit_controller_gateway_evidence_root }}"
+          - "target_job_id={{ ambit_controller_gateway_job_id }}"
