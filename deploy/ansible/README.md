@@ -598,7 +598,9 @@ transferring ownership.
 already canonical readiness input and an exact set of immutable evidence files. It
 does not decide that missing work passed. The caller must explicitly state whether
 the expected result is `blocked` or `experiment-ready`; the playbook independently
-replays the package and rejects any disagreement before ownership transfer.
+replays the package and rejects any disagreement before ownership transfer. The
+declared readiness-input digest is passed into the CLI and compared with the bytes
+obtained by its stable read, rather than being only a pre-launch stat check.
 
 Required variables are:
 
@@ -1188,10 +1190,13 @@ executor and independent validator produce sealed results for it.
 stream plus its exact task/process projection and qualified Apptainer observation
 into canonical `process.execute` and `container.launch` records. It does not emit a
 scheduler operation: Slurm state cannot identify a submit/query actor or operation
-clock. The request supplies SHA-256 identities for all three sources, Python, and
-every fixed normalizer/package/schema/codec control, plus the exact expected
-operation count. Creation and verification run in separate processes before
-ownership transfer. Use a new absolute destination for every attempt.
+clock. The request supplies SHA-256 identities for all three sources, Python, the
+immutable production runtime zipapp, and every fixed normalizer/package/schema/codec
+control, plus the exact expected operation count. The materializer repeats all three
+source digest checks on the bytes from its own stable reads and requires the
+declared normalizer to equal the implementation loaded from the pinned zipapp.
+Creation and verification run from `/` in separate processes before ownership
+transfer. Use a new absolute destination for every attempt.
 
 The required control-digest mapping keys are `normalizer`, `package`, `cli`,
 `identifiers`, `canonical-schema`, `operation-schema`, `process-schema`,
@@ -1210,6 +1215,8 @@ ambit_operation_apptainer_observation: /absolute/apptainer-invocation.json
 ambit_operation_apptainer_observation_sha256: 64_lowercase_hex
 ambit_operation_destination: /absolute/new/production-operations
 ambit_operation_python_sha256: 64_lowercase_hex
+ambit_operation_runtime_zipapp: /absolute/ambit-production-seven-channel-v01.pyz
+ambit_operation_runtime_zipapp_sha256: 64_lowercase_hex
 ambit_operation_control_sha256: {}
 ambit_operation_expected_count: 2
 ambit_operation_owner: user_srishti
@@ -1219,6 +1226,39 @@ ambit_operation_gid: 39200065
 Run it through the trusted White Lion launcher with an explicit single-host limit.
 The input paths must belong to the same production lifecycle; historical files may
 not be mixed merely because their schemas decode.
+
+## Production authority-operation binding
+
+After the production operation-normalization package verifies, run
+`authority_operation_binding_v01.yml`. It does not accept a caller-authored binding
+set. It independently replays the complete normalization package from the pinned
+production zipapp, then derives the binding and independent support sets from the
+exact nested operation stream and task/process projection. Required variables are:
+
+```yaml
+ambit_authority_binding_hosts: white-lion-node1
+ambit_authority_binding_run_id: production-run-id
+ambit_authority_binding_normalization_root: /absolute/verified/production-operations
+ambit_authority_binding_destination: /absolute/new/authority-operation-bindings
+ambit_authority_binding_runtime_zipapp: /absolute/ambit-production-seven-channel-v01.pyz
+ambit_authority_binding_python_sha256: 64_lowercase_hex
+ambit_authority_binding_runtime_zipapp_sha256: 64_lowercase_hex
+ambit_authority_binding_normalizer_sha256: 64_lowercase_hex
+ambit_authority_binding_binder_sha256: 64_lowercase_hex
+ambit_authority_binding_normalization_manifest_sha256: 64_lowercase_hex
+ambit_authority_binding_operations_sha256: 64_lowercase_hex
+ambit_authority_binding_projection_sha256: 64_lowercase_hex
+ambit_authority_binding_expected_count: 2
+ambit_authority_binding_expected_confirmed: 2
+ambit_authority_binding_expected_unresolved: 0
+ambit_authority_binding_owner: user_srishti
+ambit_authority_binding_gid: 39200065
+```
+
+The total must equal confirmed plus unresolved. Confirmation requires exact strong
+projection support; missing or conflicting evidence remains unresolved. The
+launcher refuses reuse, performs creation and independent replay from `/`, and
+transfers ownership only after both reports and their manifest identities agree.
 
 ## Production credential-context qualification
 
@@ -1281,6 +1321,112 @@ controller identity, and target identity remain claims until separately bound to
 process/task/clock and scheduler-origin records. Platform qualification must exercise
 both `execute` and independent `verify` from the published artifact before its digest
 can enter an experiment compatibility epoch.
+
+Use `controller_scheduler_gateway_qualification_v01.yml` while the named Slurm job
+is still queryable. The play runs as the ordinary SSH identity, pins Python, the
+gateway, its copied normalizer and source manifest, and `scontrol`, then executes one
+real read-only `scontrol show job` through the gateway and independently replays the
+sealed package. It deliberately requires the resulting controller and Slurm-job
+canonical identities to remain null and the correlation to remain single-source;
+this qualifies capture mechanics without promoting the controller's claim to
+scheduler truth.
+
+```bash
+PATH="/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}" \
+AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
+/bin/bash ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/controller_scheduler_gateway_qualification_v01.yml \
+  -e ambit_controller_gateway_run_id=controller-gateway-qualification-YYYYMMDD-001 \
+  -e ambit_controller_gateway_operation_id=query-live-job-r1 \
+  -e ambit_controller_gateway_job_id=JOB_ID \
+  -e ambit_controller_gateway_evidence_root=/nfshome/RESEARCHER/ambit-private-evidence/controller-gateway-qualification-YYYYMMDD-001 \
+  -e ambit_controller_gateway_build_root=/nfshome/RESEARCHER/Ambit/Ambit/build/controller-scheduler-gateway-wl-YYYYMMDD-001 \
+  -e ambit_controller_gateway_python_sha256=64_HEX \
+  -e ambit_controller_gateway_executable_sha256=64_HEX \
+  -e ambit_controller_gateway_normalizer_sha256=64_HEX \
+  -e ambit_controller_gateway_source_manifest_sha256=64_HEX \
+  -e ambit_controller_gateway_scontrol_sha256=64_HEX
+```
+
+This query cell does not qualify submission semantics or provide the independent
+process/task/clock and scheduler-origin binding required for authority evaluation.
+Those remain separate gates.
+
+An interrupted `execute` attempt is never resumed. Recover one retained gateway
+`.partial` directory with `controller_scheduler_gateway_recovery_v01.yml`. The
+launcher runs as the ordinary SSH identity, requires the source directory to be
+mode 0700 and owned by the declared execution UID/GID, pins the same immutable
+gateway and normalizer build, copies every durable source byte into a new package,
+and independently replays the result. Prefixes that do not prove command completion
+produce an `unknown` attempted scheduler operation. Only a complete, independently
+replayable package that was sealed but not published retains its observed outcome.
+The original partial directory remains unchanged and every recovery destination is
+single-use.
+
+```bash
+PATH="/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}" \
+AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
+/bin/bash ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/controller_scheduler_gateway_recovery_v01.yml \
+  -e ambit_controller_recovery_source_partial=/nfshome/RESEARCHER/ambit-private-evidence/ATTEMPT.partial \
+  -e ambit_controller_recovery_destination=/nfshome/RESEARCHER/ambit-private-evidence/ATTEMPT-recovery \
+  -e ambit_controller_recovery_expected_phase=request-recorded \
+  -e ambit_controller_recovery_execution_uid=NUMERIC_UID \
+  -e ambit_controller_recovery_execution_gid=NUMERIC_GID \
+  -e ambit_controller_recovery_build_root=/nfshome/RESEARCHER/Ambit/Ambit/build/controller-scheduler-gateway-wl-YYYYMMDD-001 \
+  -e ambit_controller_recovery_python_sha256=64_HEX \
+  -e ambit_controller_recovery_gateway_sha256=64_HEX \
+  -e ambit_controller_recovery_normalizer_sha256=64_HEX \
+  -e ambit_controller_recovery_source_manifest_sha256=64_HEX
+```
+
+Select the expected phase from the actual retained prefix: `request-recorded`,
+`stdout-recorded`, `outputs-recorded`, `observation-recorded`,
+`operation-recorded`, `provenance-recorded`, or `sealed-unpublished`. Any missing,
+extra, reordered, symlinked, or otherwise unsafe source member fails closed.
+
+Bind a sealed gateway operation to independent controller process/task/clock and
+Slurm reconciliation evidence with
+`controller_scheduler_operation_binding_v01.yml`. The launcher requires the gateway
+root, controller projection, reconciliation root, immutable production zipapp,
+normalizer and binder, their exact SHA-256 digests, a fresh absolute destination,
+and an explicit expected status. It replays the gateway first, validates the
+reconciliation report against its result, then creates and independently replays a
+package containing the exact gateway manifest and Slurm report. A run, clock,
+process, task, cluster, or job mismatch cannot produce a confirmed binding.
+
+```bash
+PATH="/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}" \
+AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
+/bin/bash ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/controller_scheduler_operation_binding_v01.yml \
+  -e ambit_controller_scheduler_binding_run_id=RUN_ID \
+  -e ambit_controller_scheduler_binding_gateway_root=/nfshome/RESEARCHER/ambit-private-evidence/GATEWAY_RUN \
+  -e ambit_controller_scheduler_binding_controller_projection=/absolute/controller-task-process-projection.json \
+  -e ambit_controller_scheduler_binding_reconciliation_root=/absolute/slurm-reconciliation-package \
+  -e ambit_controller_scheduler_binding_destination=/nfshome/RESEARCHER/ambit-private-evidence/CONTROLLER_BINDING \
+  -e ambit_controller_scheduler_binding_runtime_zipapp=/absolute/ambit-production-seven-channel-v01.pyz \
+  -e ambit_controller_scheduler_binding_normalizer=/absolute/controller_scheduler_operation_normalizer.py \
+  -e ambit_controller_scheduler_binding_binder=/absolute/controller_scheduler_operation_binding.py \
+  -e ambit_controller_scheduler_binding_expected_status=confirmed \
+  -e ambit_controller_scheduler_binding_python_sha256=64_HEX \
+  -e ambit_controller_scheduler_binding_runtime_zipapp_sha256=64_HEX \
+  -e ambit_controller_scheduler_binding_normalizer_sha256=64_HEX \
+  -e ambit_controller_scheduler_binding_binder_sha256=64_HEX \
+  -e ambit_controller_scheduler_binding_gateway_manifest_sha256=64_HEX \
+  -e ambit_controller_scheduler_binding_observation_sha256=64_HEX \
+  -e ambit_controller_scheduler_binding_operation_sha256=64_HEX \
+  -e ambit_controller_scheduler_binding_controller_projection_sha256=64_HEX \
+  -e ambit_controller_scheduler_binding_reconciliation_sha256=64_HEX \
+  -e ambit_controller_scheduler_binding_reconciliation_report_sha256=64_HEX \
+  -e ambit_controller_scheduler_binding_owner=RESEARCHER \
+  -e ambit_controller_scheduler_binding_gid=NUMERIC_GID
+```
+
+The verified package's `operation.jsonl` and
+`authority-operation-bindings.json` are the canonical channel inputs for
+`authority_observation_projection_v01.yml`; the adjacent support set remains sealed
+for independent attribution audit.
 
 ## Joint seven-channel production qualification
 
@@ -1371,6 +1517,81 @@ and the intended evidence owner/GID. The playbook semantically replays the sourc
 before archiving, seals the exact source manifest identity, independently verifies
 every archived byte from the pinned zipapp, and publishes only from a new staging
 directory.
+
+## Production authority-observation projection and assembly
+
+Materialize each canonical, filesystem, and network projection with
+`authority_observation_projection_v01.yml`. Each request names one exact operation
+stream and binding set, their SHA-256 values, the task-contract and graph-task
+identities, the admitted production runtime zipapp, and the loaded projector source.
+The launcher checks every source, passes the two source digests into the
+materializer for same-read validation, and independently replays the sealed package
+from `/`. Use a distinct destination for each channel and attempt.
+
+After separate canonical, filesystem, and network authority projection packages
+exist, assemble them with `authority_observation_assembly_v01.yml`. Provide an
+unused destination, the SHA-256 of each projection `SHA256SUMS`, the admitted
+production runtime zipapp and digest, exact projector and assembler source digests,
+and the expected run, contract-task, task-vertex, and observation count. The
+launcher snapshots all three complete packages, independently replays them from
+`/`, and refuses cross-channel identity disagreement or duplicate record/source
+operation identities. Its `authority-observations.jsonl` is the only assembled
+stream admitted to downstream task-authority evaluation; individual projection
+streams must not be concatenated manually.
+
+`task_authority_package_v01.yml` independently replays that assembly before
+evaluation, pins both its manifest and merged-stream digests, and passes the complete
+assembly root to the materializer. The materializer snapshots the full package,
+replays every nested projection and the assembly with the pinned projector and
+assembler, rechecks both declared digests, and records the digest of the actually
+packaged assembly manifest in authority provenance. The task-authority package's
+outer manifest covers every nested assembly byte; verification repeats the assembly
+replay before evaluating the byte-identical root observation stream.
+
+Package the final `R/G/A/E/U` result with
+`authority_measurement_package_v01.yml`. The request names the complete verified
+task-authority package, canonical reachability and utility documents, a fresh
+destination, the immutable runtime zipapp, and exact projector, assembler,
+evaluator, workflow reconstructor, and measurer source identities. It must also
+state the expected run/task identities, reachability coverage, qualification
+disposition, and `R/G/A/E` cardinalities. The launcher verifies every declared
+digest, creates the package from `/`, and performs a second-process replay before
+ownership transfer:
+
+```bash
+PATH="/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}" \
+AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
+/bin/bash ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/authority_measurement_package_v01.yml \
+  -e ambit_measurement_task_authority_package=/absolute/task-authority-package \
+  -e ambit_measurement_task_authority_manifest_sha256=64_HEX \
+  -e ambit_measurement_reachability=/absolute/authority-reachability.json \
+  -e ambit_measurement_reachability_sha256=64_HEX \
+  -e ambit_measurement_utility=/absolute/task-utility.json \
+  -e ambit_measurement_utility_sha256=64_HEX \
+  -e ambit_measurement_destination=/nfshome/RESEARCHER/ambit-private-evidence/AUTHORITY_MEASUREMENT \
+  -e ambit_measurement_runtime_zipapp=/absolute/ambit-production-seven-channel-v01.pyz \
+  -e ambit_measurement_runtime_zipapp_sha256=64_HEX \
+  -e ambit_measurement_python_sha256=64_HEX \
+  -e ambit_measurement_projector_sha256=64_HEX \
+  -e ambit_measurement_assembler_sha256=64_HEX \
+  -e ambit_measurement_evaluator_sha256=64_HEX \
+  -e ambit_measurement_reconstructor_sha256=64_HEX \
+  -e ambit_measurement_measurer_sha256=64_HEX \
+  -e ambit_measurement_expected_run_id=RUN_ID \
+  -e ambit_measurement_expected_task_id=TASK_ID \
+  -e ambit_measurement_expected_coverage=complete \
+  -e ambit_measurement_expected_qualified=true \
+  -e ambit_measurement_expected_permitted=COUNT \
+  -e ambit_measurement_expected_reachable=COUNT \
+  -e ambit_measurement_expected_attempted=COUNT \
+  -e ambit_measurement_expected_exercised=COUNT \
+  -e ambit_measurement_owner=RESEARCHER \
+  -e ambit_measurement_gid=NUMERIC_GID
+```
+
+Do not claim complete `G`, or its `R-G` and `G-R` complements, from a partial
+capability campaign. A partial package is valid evidence but remains unqualified.
 
 ## No-reuse rule
 

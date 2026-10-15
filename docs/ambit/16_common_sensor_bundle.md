@@ -374,7 +374,9 @@ Implemented:
   `srun` step and publishes its live PID/start/cgroup/boot/job/step identity. The
   root coordinator independently reobserves that holder, joins the same cgroup via
   `cgroup.procs`, and corroborates its own membership before any trusted evidence is
-  created. This avoids both unsupported `srun --uid` and granting the measured HPC
+  created. A run/job mismatch reports both expected and observed identifiers while
+  still refusing the join, so a consumed holder cannot be confused with the fresh
+  qualification request. This avoids both unsupported `srun --uid` and granting the measured HPC
   identity privilege; only the measured Apptainer/gate child is dropped to the
   declared execution UID/GID; and
 - the canonical `ambit.production-runtime-subject/v0.1` identity and write-once JSON

@@ -352,6 +352,7 @@ WORKFLOW_STATE_SERVICE_EXPORTS = (
 
 TASK_AUTHORITY_SCHEMA_EXPORTS = (
     "AUTHORITY_OPERATION_BINDING_SCHEMA_V01",
+    "AUTHORITY_OPERATION_BINDING_SUPPORT_SCHEMA_V01",
     "TASK_AUTHORITY_CONTRACT_SCHEMA_V01",
     "TASK_AUTHORITY_EVALUATOR_VERSION_V01",
     "TASK_AUTHORITY_REPORT_SCHEMA_V01",
@@ -365,6 +366,9 @@ TASK_AUTHORITY_SCHEMA_EXPORTS = (
     "AuthorityOperationBindingError",
     "AuthorityOperationBindingSet",
     "AuthorityOperationBindingStatus",
+    "AuthorityOperationBindingSupport",
+    "AuthorityOperationBindingSupportError",
+    "AuthorityOperationBindingSupportSet",
     "AuthorityRule",
     "AuthoritySelector",
     "TaskAuthorityContract",
@@ -373,6 +377,7 @@ TASK_AUTHORITY_SCHEMA_EXPORTS = (
 )
 
 TASK_AUTHORITY_SERVICE_EXPORTS = (
+    "AUTHORITY_OPERATION_BINDING_PACKAGE_PROVENANCE_SCHEMA_V01",
     "AUTHORITY_OBSERVATION_ASSEMBLY_PROVENANCE_SCHEMA_V01",
     "AUTHORITY_OBSERVATION_PROJECTION_PROVENANCE_SCHEMA_V01",
     "AuthorityObservationAssemblyPackage",
@@ -380,22 +385,31 @@ TASK_AUTHORITY_SERVICE_EXPORTS = (
     "AuthorityObservationProjectionError",
     "AuthorityObservationProjectionPackage",
     "AuthorityObservationProjectionPackageError",
+    "AuthorityOperationBindingProjectionError",
+    "AuthorityOperationBindingPackage",
+    "AuthorityOperationBindingPackageError",
     "TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V01",
+    "TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V02",
+    "TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V03",
     "TaskAuthorityPackage",
     "TaskAuthorityPackageError",
     "TaskAuthorityEvaluationError",
     "decode_authority_bindings",
     "decode_authority_operation_binding_set",
+    "decode_authority_operation_binding_support_set",
     "decode_authority_observations",
     "decode_task_authority_contract",
     "decode_task_authority_report",
     "encode_authority_bindings",
     "encode_authority_operation_binding_set",
+    "encode_authority_operation_binding_support_set",
     "encode_authority_observations",
     "encode_task_authority_contract",
     "encode_task_authority_report",
     "evaluate_task_authority",
     "evaluate_task_authority_timeline",
+    "bind_authority_operations",
+    "materialize_authority_operation_binding_package",
     "materialize_task_authority_package",
     "materialize_authority_observation_assembly",
     "materialize_authority_observation_projection",
@@ -405,6 +419,77 @@ TASK_AUTHORITY_SERVICE_EXPORTS = (
     "verify_task_authority_package",
     "verify_authority_observation_assembly",
     "verify_authority_observation_projection",
+    "verify_authority_operation_binding_package",
+)
+
+AUTHORITY_MEASUREMENT_SCHEMA_EXPORTS = (
+    "AUTHORITY_REACHABILITY_SCHEMA_V01",
+    "TASK_AUTHORITY_MEASUREMENT_SCHEMA_V01",
+    "TASK_UTILITY_MEASUREMENT_SCHEMA_V01",
+    "AuthorityMeasurementValidationError",
+    "AuthorityReachabilityAssessment",
+    "AuthorityReachabilityCoverage",
+    "AuthorityReachabilityRecord",
+    "AuthorityUnit",
+    "TaskAuthorityMeasurement",
+    "TaskUtilityMeasurement",
+    "UtilityCost",
+    "authority_unit_key",
+)
+
+AUTHORITY_MEASUREMENT_SERVICE_EXPORTS = (
+    "AUTHORITY_MEASUREMENT_PACKAGE_PROVENANCE_SCHEMA_V01",
+    "AuthorityMeasurementError",
+    "AuthorityMeasurementPackage",
+    "AuthorityMeasurementPackageError",
+    "decode_authority_reachability_assessment",
+    "decode_task_authority_measurement",
+    "decode_task_utility_measurement",
+    "encode_authority_reachability_assessment",
+    "encode_task_authority_measurement",
+    "encode_task_utility_measurement",
+    "measure_task_authority",
+    "materialize_authority_measurement_package",
+    "verify_authority_measurement_package",
+)
+
+CONTROLLER_SCHEDULER_RECOVERY_SCHEMA_EXPORTS = (
+    "CONTROLLER_SCHEDULER_OPERATION_RECOVERY_SCHEMA_V01",
+    "ControllerSchedulerOperationRecovery",
+    "ControllerSchedulerOperationRecoveryDisposition",
+    "ControllerSchedulerOperationRecoveryError",
+    "ControllerSchedulerOperationRecoveryPhase",
+)
+
+CONTROLLER_SCHEDULER_RECOVERY_SERVICE_EXPORTS = (
+    "CONTROLLER_SCHEDULER_OPERATION_RECOVERY_PROVENANCE_SCHEMA_V01",
+    "ControllerSchedulerOperationRecoveryResult",
+    "decode_controller_scheduler_operation_recovery",
+    "encode_controller_scheduler_operation_recovery",
+    "recover_controller_scheduler_operation",
+    "verify_controller_scheduler_operation_recovery",
+)
+
+CONTROLLER_SCHEDULER_BINDING_SCHEMA_EXPORTS = (
+    "CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V01",
+    "ControllerSchedulerOperationBinding",
+    "ControllerSchedulerOperationBindingError",
+    "ControllerSchedulerOperationBindingStatus",
+)
+
+CONTROLLER_SCHEDULER_BINDING_SERVICE_EXPORTS = (
+    "CONTROLLER_SCHEDULER_OPERATION_BINDER_ID",
+    "CONTROLLER_SCHEDULER_OPERATION_BINDER_VERSION",
+    "ControllerSchedulerOperationBindingResult",
+    "decode_controller_scheduler_operation_binding",
+    "encode_controller_scheduler_operation_binding",
+    "bind_controller_scheduler_operation",
+    "derive_controller_scheduler_authority_bindings",
+    "CONTROLLER_SCHEDULER_OPERATION_BINDING_PACKAGE_PROVENANCE_SCHEMA_V01",
+    "ControllerSchedulerOperationBindingPackage",
+    "ControllerSchedulerOperationBindingPackageError",
+    "materialize_controller_scheduler_operation_binding_package",
+    "verify_controller_scheduler_operation_binding_package",
 )
 
 EXPERIMENT_READINESS_EXPORTS = (
@@ -688,6 +773,39 @@ def test_task_authority_schema_is_part_of_both_public_apis() -> None:
 
 def test_task_authority_services_are_part_of_ambit_public_api() -> None:
     for name in TASK_AUTHORITY_SERVICE_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_authority_measurement_is_part_of_the_public_api() -> None:
+    for name in AUTHORITY_MEASUREMENT_SCHEMA_EXPORTS:
+        assert name in schemas.__all__
+        assert name in ambit.__all__
+        assert getattr(schemas, name) is not None
+        assert getattr(ambit, name) is not None
+    for name in AUTHORITY_MEASUREMENT_SERVICE_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+
+
+def test_controller_scheduler_recovery_is_part_of_the_public_api() -> None:
+    for name in CONTROLLER_SCHEDULER_RECOVERY_SCHEMA_EXPORTS:
+        assert name in schemas.__all__
+        assert name in ambit.__all__
+        assert getattr(schemas, name) is not None
+        assert getattr(ambit, name) is not None
+
+
+def test_controller_scheduler_binding_is_part_of_the_public_api() -> None:
+    for name in CONTROLLER_SCHEDULER_BINDING_SCHEMA_EXPORTS:
+        assert name in schemas.__all__
+        assert name in ambit.__all__
+        assert getattr(schemas, name) is not None
+        assert getattr(ambit, name) is not None
+    for name in CONTROLLER_SCHEDULER_BINDING_SERVICE_EXPORTS:
+        assert name in ambit.__all__
+        assert getattr(ambit, name) is not None
+    for name in CONTROLLER_SCHEDULER_RECOVERY_SERVICE_EXPORTS:
         assert name in ambit.__all__
         assert getattr(ambit, name) is not None
 

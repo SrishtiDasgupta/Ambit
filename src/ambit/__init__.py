@@ -1228,6 +1228,39 @@ from .task_authority_evaluator import (
     evaluate_task_authority,
     evaluate_task_authority_timeline,
 )
+from .schemas.authority_measurement import (
+    AUTHORITY_REACHABILITY_SCHEMA_V01,
+    TASK_AUTHORITY_MEASUREMENT_SCHEMA_V01,
+    TASK_UTILITY_MEASUREMENT_SCHEMA_V01,
+    AuthorityMeasurementValidationError,
+    AuthorityReachabilityAssessment,
+    AuthorityReachabilityCoverage,
+    AuthorityReachabilityRecord,
+    AuthorityUnit,
+    TaskAuthorityMeasurement,
+    TaskUtilityMeasurement,
+    UtilityCost,
+    authority_unit_key,
+)
+from .authority_measurement import (
+    AuthorityMeasurementError,
+    measure_task_authority,
+)
+from .authority_measurement_package import (
+    AUTHORITY_MEASUREMENT_PACKAGE_PROVENANCE_SCHEMA_V01,
+    AuthorityMeasurementPackage,
+    AuthorityMeasurementPackageError,
+    materialize_authority_measurement_package,
+    verify_authority_measurement_package,
+)
+from .storage.json_authority_measurement import (
+    decode_authority_reachability_assessment,
+    decode_task_authority_measurement,
+    decode_task_utility_measurement,
+    encode_authority_reachability_assessment,
+    encode_task_authority_measurement,
+    encode_task_utility_measurement,
+)
 from .storage.json_task_authority import (
     decode_authority_bindings,
     decode_authority_observations,
@@ -1240,6 +1273,8 @@ from .storage.json_task_authority import (
 )
 from .task_authority_package import (
     TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V01,
+    TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V02,
+    TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V03,
     TaskAuthorityPackage,
     TaskAuthorityPackageError,
     materialize_task_authority_package,
@@ -1261,6 +1296,68 @@ from .schemas.authority_operation_bindings import (
 from .storage.json_authority_operation_bindings import (
     decode_authority_operation_binding_set,
     encode_authority_operation_binding_set,
+)
+from .schemas.authority_operation_binding_support import (
+    AUTHORITY_OPERATION_BINDING_SUPPORT_SCHEMA_V01,
+    AuthorityOperationBindingSupport,
+    AuthorityOperationBindingSupportError,
+    AuthorityOperationBindingSupportSet,
+)
+from .storage.json_authority_operation_binding_support import (
+    decode_authority_operation_binding_support_set,
+    encode_authority_operation_binding_support_set,
+)
+from .authority_operation_binding import (
+    AuthorityOperationBindingProjectionError,
+    bind_authority_operations,
+)
+from .authority_operation_binding_package import (
+    AUTHORITY_OPERATION_BINDING_PACKAGE_PROVENANCE_SCHEMA_V01,
+    AuthorityOperationBindingPackage,
+    AuthorityOperationBindingPackageError,
+    materialize_authority_operation_binding_package,
+    verify_authority_operation_binding_package,
+)
+from .schemas.controller_scheduler_operation_recovery import (
+    CONTROLLER_SCHEDULER_OPERATION_RECOVERY_SCHEMA_V01,
+    ControllerSchedulerOperationRecovery,
+    ControllerSchedulerOperationRecoveryDisposition,
+    ControllerSchedulerOperationRecoveryError,
+    ControllerSchedulerOperationRecoveryPhase,
+)
+from .storage.json_controller_scheduler_operation_recovery import (
+    decode_controller_scheduler_operation_recovery,
+    encode_controller_scheduler_operation_recovery,
+)
+from .controller_scheduler_operation_recovery import (
+    CONTROLLER_SCHEDULER_OPERATION_RECOVERY_PROVENANCE_SCHEMA_V01,
+    ControllerSchedulerOperationRecoveryResult,
+    recover_controller_scheduler_operation,
+    verify_controller_scheduler_operation_recovery,
+)
+from .schemas.controller_scheduler_operation_binding import (
+    CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V01,
+    ControllerSchedulerOperationBinding,
+    ControllerSchedulerOperationBindingError,
+    ControllerSchedulerOperationBindingStatus,
+)
+from .storage.json_controller_scheduler_operation_binding import (
+    decode_controller_scheduler_operation_binding,
+    encode_controller_scheduler_operation_binding,
+)
+from .controller_scheduler_operation_binding import (
+    CONTROLLER_SCHEDULER_OPERATION_BINDER_ID,
+    CONTROLLER_SCHEDULER_OPERATION_BINDER_VERSION,
+    ControllerSchedulerOperationBindingResult,
+    bind_controller_scheduler_operation,
+    derive_controller_scheduler_authority_bindings,
+)
+from .controller_scheduler_operation_binding_package import (
+    CONTROLLER_SCHEDULER_OPERATION_BINDING_PACKAGE_PROVENANCE_SCHEMA_V01,
+    ControllerSchedulerOperationBindingPackage,
+    ControllerSchedulerOperationBindingPackageError,
+    materialize_controller_scheduler_operation_binding_package,
+    verify_controller_scheduler_operation_binding_package,
 )
 from .authority_observation_projection_package import (
     AUTHORITY_OBSERVATION_PROJECTION_PROVENANCE_SCHEMA_V01,
@@ -2459,9 +2556,13 @@ __all__ = [
     "verify_production_workflow_state_source",
     "TASK_AUTHORITY_CONTRACT_SCHEMA_V01",
     "AUTHORITY_OPERATION_BINDING_SCHEMA_V01",
+    "AUTHORITY_OPERATION_BINDING_SUPPORT_SCHEMA_V01",
+    "AUTHORITY_OPERATION_BINDING_PACKAGE_PROVENANCE_SCHEMA_V01",
     "TASK_AUTHORITY_EVALUATOR_VERSION_V01",
     "TASK_AUTHORITY_REPORT_SCHEMA_V01",
     "TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V01",
+    "TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V02",
+    "TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V03",
     "AUTHORITY_OBSERVATION_ASSEMBLY_PROVENANCE_SCHEMA_V01",
     "AUTHORITY_OBSERVATION_PROJECTION_PROVENANCE_SCHEMA_V01",
     "AuthorityBinding",
@@ -2474,6 +2575,12 @@ __all__ = [
     "AuthorityOperationBindingError",
     "AuthorityOperationBindingSet",
     "AuthorityOperationBindingStatus",
+    "AuthorityOperationBindingSupport",
+    "AuthorityOperationBindingSupportError",
+    "AuthorityOperationBindingSupportSet",
+    "AuthorityOperationBindingProjectionError",
+    "AuthorityOperationBindingPackage",
+    "AuthorityOperationBindingPackageError",
     "AuthorityObservationProjectionError",
     "AuthorityObservationAssemblyPackage",
     "AuthorityObservationAssemblyPackageError",
@@ -2498,6 +2605,31 @@ __all__ = [
     "verify_task_authority_package",
     "verify_authority_observation_assembly",
     "verify_authority_observation_projection",
+    "AUTHORITY_REACHABILITY_SCHEMA_V01",
+    "TASK_AUTHORITY_MEASUREMENT_SCHEMA_V01",
+    "TASK_UTILITY_MEASUREMENT_SCHEMA_V01",
+    "AuthorityMeasurementError",
+    "AUTHORITY_MEASUREMENT_PACKAGE_PROVENANCE_SCHEMA_V01",
+    "AuthorityMeasurementPackage",
+    "AuthorityMeasurementPackageError",
+    "AuthorityMeasurementValidationError",
+    "AuthorityReachabilityAssessment",
+    "AuthorityReachabilityCoverage",
+    "AuthorityReachabilityRecord",
+    "AuthorityUnit",
+    "TaskAuthorityMeasurement",
+    "TaskUtilityMeasurement",
+    "UtilityCost",
+    "authority_unit_key",
+    "decode_authority_reachability_assessment",
+    "decode_task_authority_measurement",
+    "decode_task_utility_measurement",
+    "encode_authority_reachability_assessment",
+    "encode_task_authority_measurement",
+    "encode_task_utility_measurement",
+    "measure_task_authority",
+    "materialize_authority_measurement_package",
+    "verify_authority_measurement_package",
     "EXPERIMENT_READINESS_DECISION_SCHEMA_V01",
     "EXPERIMENT_READINESS_INPUT_SCHEMA_V01",
     "ExperimentReadinessArtifact",
@@ -2521,14 +2653,46 @@ __all__ = [
     "verify_experiment_readiness_package",
     "decode_authority_bindings",
     "decode_authority_operation_binding_set",
+    "decode_authority_operation_binding_support_set",
     "decode_authority_observations",
     "decode_task_authority_contract",
     "decode_task_authority_report",
     "encode_authority_bindings",
     "encode_authority_operation_binding_set",
+    "encode_authority_operation_binding_support_set",
     "encode_authority_observations",
     "encode_task_authority_contract",
     "encode_task_authority_report",
+    "bind_authority_operations",
+    "materialize_authority_operation_binding_package",
+    "verify_authority_operation_binding_package",
+    "CONTROLLER_SCHEDULER_OPERATION_RECOVERY_SCHEMA_V01",
+    "CONTROLLER_SCHEDULER_OPERATION_RECOVERY_PROVENANCE_SCHEMA_V01",
+    "ControllerSchedulerOperationRecovery",
+    "ControllerSchedulerOperationRecoveryDisposition",
+    "ControllerSchedulerOperationRecoveryError",
+    "ControllerSchedulerOperationRecoveryPhase",
+    "ControllerSchedulerOperationRecoveryResult",
+    "decode_controller_scheduler_operation_recovery",
+    "encode_controller_scheduler_operation_recovery",
+    "recover_controller_scheduler_operation",
+    "verify_controller_scheduler_operation_recovery",
+    "CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V01",
+    "CONTROLLER_SCHEDULER_OPERATION_BINDER_ID",
+    "CONTROLLER_SCHEDULER_OPERATION_BINDER_VERSION",
+    "ControllerSchedulerOperationBinding",
+    "ControllerSchedulerOperationBindingError",
+    "ControllerSchedulerOperationBindingStatus",
+    "ControllerSchedulerOperationBindingResult",
+    "decode_controller_scheduler_operation_binding",
+    "encode_controller_scheduler_operation_binding",
+    "bind_controller_scheduler_operation",
+    "derive_controller_scheduler_authority_bindings",
+    "CONTROLLER_SCHEDULER_OPERATION_BINDING_PACKAGE_PROVENANCE_SCHEMA_V01",
+    "ControllerSchedulerOperationBindingPackage",
+    "ControllerSchedulerOperationBindingPackageError",
+    "materialize_controller_scheduler_operation_binding_package",
+    "verify_controller_scheduler_operation_binding_package",
     "validate_run_artifact_set",
     "validate_graph_build_accounting",
     "validate_graph_build_outputs",

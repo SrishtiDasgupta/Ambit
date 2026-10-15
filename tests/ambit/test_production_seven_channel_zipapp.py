@@ -18,6 +18,13 @@ from src.ambit.production_seven_channel_zipapp import (
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def test_prepare_script_removes_read_only_comparison_artifact_noninteractively() -> None:
+    payload = (
+        ROOT / "scripts/prepare_production_seven_channel_v01.sh"
+    ).read_text(encoding="utf-8")
+    assert 'rm -f "$second"' in payload
+
+
 def test_seven_channel_zipapp_is_reproducible_and_complete(tmp_path: Path) -> None:
     first = tmp_path / "first.pyz"
     second = tmp_path / "second.pyz"
@@ -77,8 +84,20 @@ def test_zipapp_exposes_the_sensor_bundle_package_clis_as_pinned_modules(
         "src.ambit.production_workflow_state_source_cli": (
             b"ambit-verify-production-workflow-state-source-v01"
         ),
+        "src.ambit.production_operation_normalization_package_cli": (
+            b"ambit-normalize-production-operations-v01"
+        ),
+        "src.ambit.authority_operation_binding_package_cli": (
+            b"ambit-bind-authority-operations-v01"
+        ),
+        "src.ambit.controller_scheduler_operation_binding_package_cli": (
+            b"ambit-bind-controller-scheduler-operation-v01"
+        ),
         "src.ambit.task_authority_package_cli": (
             b"ambit-package-task-authority-v01"
+        ),
+        "src.ambit.authority_observation_projection_package_cli": (
+            b"ambit-package-authority-observations-v01"
         ),
         "src.ambit.authority_observation_assembly_package_cli": (
             b"ambit-assemble-authority-observations-v01"

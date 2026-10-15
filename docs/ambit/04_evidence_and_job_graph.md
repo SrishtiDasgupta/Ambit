@@ -699,10 +699,12 @@ closed write-once set. Provenance binds the exact evaluator implementation. Repl
 must resolve every observation against the packaged host/clock timeline and recompute
 the report; a caller-supplied state assignment or checksum-consistent report rewrite
 is never accepted. `task_authority_package.py` implements that boundary by nesting
-the complete independently replayable workflow-state package beside the canonical
-contract, run bindings, authority observations, derived report, and evaluator
-provenance. Its outer checksum manifest covers every nested source file as well as
-the nested manifest.
+both the complete independently replayable workflow-state package and the complete
+authority-observation assembly beside the canonical contract, run bindings,
+byte-identical assembled observations, derived report, and evaluator provenance.
+Its outer checksum manifest covers every nested source file and nested manifest.
+Replay reruns all three observation projections and assembly before classification;
+the root observation stream is only a checked duplicate of that derived assembly.
 
 The first production operation adapters are implemented for normalized filesystem
 and network records. They require exact one-to-one process-binding accounting and
@@ -716,7 +718,47 @@ an atomic closed package containing the exact canonical operation stream, exact
 operation-binding set, derived observation stream, projector identity, and canonical
 provenance. Its verifier replays the complete one-to-one projection and rejects
 changed implementations, source-digest disagreement, extra files, and
-manifest-consistent observation substitution.
+manifest-consistent observation substitution. The production launcher independently
+pins the operation and binding digests, and the materializer rechecks those declared
+digests against the bytes obtained by its stable reads before projection.
+
+`authority_observation_assembly_package.py` closes the production boundary between
+the three independently replayable projection packages and task-authority
+evaluation. It snapshots canonical, filesystem, and network packages byte-for-byte,
+replays all three from the pinned runtime, requires one run, contract-task, and
+task-vertex identity, and rejects duplicate observation or source-operation
+identities across channels. The merged canonical observation stream is derived,
+not accepted from a caller. The package nests every source byte and manifest and
+binds the projector and assembler implementations actually loaded by Python.
+The downstream task-authority package snapshots that entire assembly, independently
+replays it with the pinned projector and assembler, requires its nested manifest and
+merged-stream SHA-256 values to equal the launcher declarations, and records the
+digest of the actually packaged assembly manifest in evaluation provenance.
+Consequently, neither a merged stream nor a provenance-only manifest claim can be
+substituted between launcher inspection and evaluator replay.
+
+The first production measurement layer now represents the research sets directly as
+`ambit.task-authority-measurement/v0.1`. A concrete authority unit is one workflow
+stage, operation, resource type, initiator identity, and resource identity. `R` is
+expanded from the frozen contract and exact dynamic bindings; a missing binding
+retains the affected rule ID and makes the measurement unqualified. `A` and `E` are
+derived from the replayed observation stream and workflow timeline, with unresolved
+task, state, initiator, or resource identities retained by record ID rather than
+dropped. `G` is accepted only through `ambit.authority-reachability/v0.1` records
+that name a deterministic mechanism and supporting record IDs. Partial reachability
+is a demonstrated lower bound: it deliberately leaves `R-G` and `G-R` unset rather
+than treating absence of a probe observation as non-reachability. `U` is a separate
+`ambit.task-utility-measurement/v0.1` record with task result, progress, output
+validation, integer costs, and evidence references; it is never inferred from trace
+quality.
+
+The atomic `authority-measurement-package` embeds the complete replayable v0.3
+task-authority package, preserves the exact reachability and utility documents,
+records the loaded measurement implementation identity, and independently
+recomputes the canonical measurement before write-once publication. Its outer
+checksum manifest covers every nested byte. Re-sealing a substituted measurement
+or nested authority report therefore cannot convert an unsupported claim into a
+qualified result. White Lion qualification of this package remains open.
 
 The original canonical operation vocabulary for scheduler submit/query, container
 launch, and process execution now enters the same boundary through
@@ -733,7 +775,25 @@ path. Executable path bytes remain observed identity rather than content identit
 the normalizer does not promote a path to a canonical executable resource. Its
 atomic replay package preserves the process stream, task/process projection, and
 qualified invocation observation, binds the exact normalizer implementation, and
-rejects manifest-consistent derived-output substitution.
+rejects manifest-consistent derived-output substitution. Its trusted launcher runs
+from the immutable production zipapp rather than the repository tree. The
+materializer compares the declared process, projection, and optional Apptainer
+digests with the bytes from the same stable reads used for normalization and rejects
+a declared normalizer that differs from the implementation Python loaded.
+
+`authority_operation_binding.py` now derives the process/container binding set from
+that exact normalized stream and the strong task/process projection. A confirmed
+binding requires the operation's projection reference, source sequence, process
+initiator, confirmed multi-source correlation, and confirmed projection endpoint to
+agree; otherwise the operation is retained as `unresolved-task`. Every confirmed
+binding names a separately materialized content-addressed support record rather than
+using the operation as support for itself. The atomic binding package preserves the
+two source byte streams, binding set, complete support set, binder provenance, and
+checksum manifest. Its trusted launcher first independently replays the complete
+upstream normalization package from the pinned production runtime, then checks the
+operation and projection digests again during binding materialization and performs a
+second binding replay before ownership transfer. This is a production-derived
+implementation boundary, not a White Lion qualification claim.
 
 No `scheduler.submit` or `scheduler.query` operation is produced from Slurm
 reconciliation state. Job existence, placement, and terminal accounting do not
@@ -758,6 +818,15 @@ manifest-consistent operation substitution. If execution or identity stabilizati
 fails, the `.partial` request remains visible and cannot be mistaken for a sealed
 operation. Canonical controller and scheduler/job identities remain null until
 independent process and Slurm evidence confirms them.
+
+`controller_scheduler_operation_binding.py` performs that confirmation and also
+derives the standard `ambit.authority-operation-binding-set/v0.1` plus its separate
+support set. A confirmed scheduler operation names the exact controller task and
+process from the strong projection; an unresolved controller/scheduler binding
+remains `unresolved-task` with no support identity. The source-bound package seals
+these adapter outputs beside the derived scheduler operation, so the existing
+canonical authority projector consumes `scheduler.submit` and `scheduler.query`
+without a special or weaker projection path.
 
 ## Deterministic-pilot graph input
 

@@ -626,24 +626,56 @@ reconstructor whose bytes differ from the source selected by the active loader. 
 request must state the exact source-record and derived-interval counts; a matching
 digest alone cannot hide missing or extra workflow evidence.
 
-After canonical authority observations and run bindings exist, use
+Create each canonical, filesystem, and network projection package with
+`authority_observation_projection_v01.yml`. It pins the exact operation stream,
+binding set, runtime zipapp, Python runtime, and loaded projector. Operation and
+binding digests are checked both by the launcher and by the materializer during its
+stable reads, followed by independent replay from `/`.
+
+After the three projection packages exist, use
+`authority_observation_assembly_v01.yml`. The request pins all three source manifest
+digests, the production runtime zipapp, and the loaded projector and assembler
+sources. Creation snapshots and independently replays every projection, requires
+one run/task/task-vertex identity, and emits one canonical merged observation stream.
+The destination and its `.partial` sibling are one-use paths.
+
+After the assembled authority observations and run bindings exist, use
 `task_authority_package_v01.yml`. It verifies the complete workflow-state package
-before evaluation, pins the production runtime zipapp, contract, bindings,
-observations, evaluator, and reconstructor independently, and runs a second semantic
-replay from `/`. The evaluator and reconstructor identities must match the actual
-modules loaded from that zipapp. The request states the expected run ID, task ID,
-total classification count, and unsatisfied required rule count. Unexpected missing
-requirements therefore fail the launcher even when the resulting package is
-internally well-formed.
+and complete authority-observation assembly before evaluation, pins the production
+runtime zipapp, contract, bindings, assembly manifest and merged stream, projector,
+assembler, evaluator, and reconstructor independently, and runs a second semantic
+replay from `/`. All four interpretation identities must match the actual modules
+loaded from that zipapp. Materialization snapshots the complete assembly, replays its
+three nested projections, checks the root observation copy byte-for-byte, and derives
+evaluation provenance from the packaged assembly manifest. The request states the
+expected run ID, task ID, task vertex,
+observation count, total classification count, and unsatisfied required rule count.
+Unexpected missing requirements therefore fail the launcher even when the resulting
+package is internally well-formed.
 
 Before canonical authority projection, use
 `production_operation_normalization_v01.yml` for the admitted process stream,
 task/process projection, and qualified Apptainer observation. The launcher pins all
-three source digests, the Python runtime, normalizer, package/CLI, identity logic,
-schemas, and codecs; it then performs creation and a separate replay and requires an
-explicit operation count and matching manifest identity. This boundary emits
+three source digests, the Python runtime, immutable production zipapp, normalizer,
+package/CLI, identity logic, schemas, and codecs. The materializer repeats each
+source digest check during its stable read and rejects a normalizer that differs
+from the module loaded by that zipapp; it then performs creation and a separate
+replay from `/` and requires an explicit operation count and matching manifest identity. This boundary emits
 process-execute and container-launch operations only. It cannot derive scheduler
 submit/query authority from Slurm state evidence.
+
+Next use `authority_operation_binding_v01.yml` to bind every normalized
+process/container operation to the exact strong task/process projection. The request
+pins the complete normalization-package manifest, its operation stream and nested
+projection, Python, the immutable production runtime zipapp, and the loaded
+normalizer and binder sources. The launcher first independently replays the upstream
+normalization package, then creates and separately replays a new atomic binding
+package from `/`. It requires explicit total, confirmed, and unresolved counts whose
+sum is exact, refuses both the destination and its `.partial` sibling, and changes
+ownership only after replay. Feed its
+`authority-operation-bindings.json` to the canonical authority projection; retain
+`authority-operation-binding-support.json` with the package as the independent
+support source. A fresh absolute destination is mandatory for every attempt.
 
 Controller-side scheduler attempts must pass through
 `controller_scheduler_operation_cli.py` once its exact build has been admitted into
@@ -664,9 +696,62 @@ The build runs twice and requires byte-identical output before publishing the
 read-only zipapp, a read-only copy of the normalizer source used for provenance, a
 complete source manifest, and build provenance. The zipapp contains only the gateway
 and its canonical schema/codec dependency closure; it contains no pilot modules.
-The current implementation and reproducible build boundary are portable; White Lion
-execution qualification, interrupted-attempt recovery, and cross-source binding
-remain required before experiment use.
+The current implementation, reproducible build boundary, and no-resume recovery
+package are portable. The recovery path accepts only an exact durable write-prefix,
+copies the retained source without modifying it, emits an unknown attempted
+operation unless a complete sealed package independently replays, and publishes to
+a new destination. Cross-source binding is implemented by
+`controller_scheduler_operation_binding_v01.yml`: it independently replays the
+gateway package, embeds its manifest, embeds and semantically validates the Slurm
+reconciliation result/report pair, and promotes controller/job identity only when
+the exact process/task/clock and scheduler sources agree. White Lion execution
+qualification for the normal query, recovery, and binding launchers remains required
+before experiment use.
+
+The trusted platform cell is
+`deploy/ansible/controller_scheduler_gateway_qualification_v01.yml`. It runs without
+privilege escalation, accepts one still-queryable Slurm job ID, digest-pins the
+published gateway, interpreter, copied normalizer, complete source manifest, and
+`scontrol`, and performs a real read-only query followed by independent package
+replay. Its final assertions require the canonical controller and Slurm-job
+identities to remain absent and correlation to remain single-source. Passing that
+cell qualifies the gateway capture mechanism only; it cannot satisfy the separate
+controller process/task/clock or scheduler-origin binding gates.
+
+Use `deploy/ansible/controller_scheduler_gateway_recovery_v01.yml` for retained
+`.partial` attempts. Declare the exact expected durable phase and execution UID/GID.
+The ordinary-user launcher requires a private source, pins the gateway, interpreter,
+normalizer, and runtime-source manifest, independently replays the new recovery
+package, and proves that the original attempt was not published. Recovery never
+continues the command and never upgrades an incomplete prefix to a successful
+operation.
+
+Use `deploy/ansible/controller_scheduler_operation_binding_v01.yml` only with one
+gateway package, one strong controller task/process projection, and one Slurm
+reconciliation package from the same run. Every source and runtime digest is
+mandatory, every destination is single-use, and the expected result must be declared
+as `confirmed` or `unresolved`. The resulting package contains the exact gateway
+manifest and reconciliation report as well as the derived binding, and independent
+verification recomputes all semantics from those copied bytes.
+
+## Authority measurement packaging
+
+Run `deploy/ansible/authority_measurement_package_v01.yml` only after the complete
+task-authority package, reachability assessment, and task-utility measurement have
+been sealed. The launcher requires exact SHA-256 identities for all three inputs,
+the immutable production zipapp, Python, and the projector, assembler, evaluator,
+workflow reconstructor, and authority measurer selected by that runtime. It also
+requires explicit expected run/task identities, reachability coverage,
+qualification disposition, and `R/G/A/E` cardinalities.
+
+Creation embeds and semantically replays the entire upstream task-authority package,
+then a second process independently recomputes the final measurement before any
+ownership transfer. Both the destination and `.partial` sibling are single-use.
+A package with partial reachability remains valid lower-bound evidence but must be
+expected as unqualified; it cannot support missing-authority or environmental-
+overgrant complements. Passing portable tests or the launcher alone is not a
+platform qualification: the inputs must come from the successfully qualified joint
+White Lion lifecycle and its source-bound task oracle and reachability campaign.
 
 ## Deployment security checklist
 

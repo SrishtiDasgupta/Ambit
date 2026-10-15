@@ -18,10 +18,11 @@ exactly once; passing gates require cited immutable evidence, blocked gates requ
 explicit blocker codes, and unknown or unreferenced evidence identities fail
 validation. Packaging reads and hashes every regular non-symlink source, preserves
 its exact bytes, binds the evaluator implementation, publishes manifest-last, and
-recomputes the decision during replay. An epoch is `experiment-ready` only when all
-ten gates pass. This is portable implementation evidence, not an experiment-ready
-claim: the seven-channel compatibility epoch, scientific task/oracle bindings, and
-White Lion acceptance remain open.
+recomputes the decision during replay. The CLI compares the launcher-declared ledger
+digest with the bytes obtained by its stable read. An epoch is `experiment-ready`
+only when all ten gates pass. This is portable implementation evidence, not an
+experiment-ready claim: the seven-channel compatibility epoch, scientific
+task/oracle bindings, and White Lion acceptance remain open.
 
 The matching trusted-launcher playbook now pins the Python interpreter, evaluator,
 packager, CLI, canonical input, and every evidence source before materialization. It
@@ -627,7 +628,7 @@ and remaining recovery cells still precede `ExperimentEpoch`. See
 | Credential sensor | Conceptual only | No | No | Must avoid overlap inflation |
 | Device/GPU sensor | Conceptual only | No | No | GPU deployment later |
 | Workflow-state reconstruction | Portable schema, reconstructor, resolver, and atomic replay package implemented | Canonical v0.2 transitions, complete source accounting, independent cause support, legal lifecycle, exact host/clock-domain joins, write-once packaging, semantic replay | Portable tests only; no White Lion production transition stream yet | Emit and replay the joint production v0.2 stream, then compatibility-bind the implementation |
-| Task-authority contract | Portable v0.1 schema, canonical contract/binding/report codecs, and exact dynamic-binding evaluator foundation implemented | Required/conditional rules, state restrictions, exact initiator/resource selectors, required attributes, occurrence limits, missing-required accounting, and noncanonical-input rejection | Portable tests only | Add source-bound evaluation package and production contract-validation campaign |
+| Task-authority contract | Portable v0.1 schema, canonical contract/binding/report codecs, exact dynamic-binding evaluator, source-bound channel projection, and three-source observation assembly implemented | Required/conditional rules, state restrictions, exact initiator/resource selectors, required attributes, occurrence limits, missing-required accounting, nested projection replay, cross-channel identity agreement, and duplicate-source rejection | Portable tests only | Platform-qualify assembly and evaluation, then run the production contract-validation campaign |
 | Contract classification | Portable fail-closed classification foundation implemented | Required, conditionally allowed, outside-contract, and unresolved; attempted/exercised separated | Portable tests only | Adapt all production channel operations and qualify inclusion, denial, perturbation, dynamic binding, and recovery |
 | Authority measurements | Research design only | No | No | Preserve dimensions |
 | Redesigned task suite | Candidate design | No | No | Pilot before expansion |
@@ -2516,6 +2517,144 @@ The downstream trusted launcher now independently replays that complete source,
 requires its controller identity to match the pinned coordinator zipapp, and passes
 the expected canonical-stream digest into materialization for a read-time check.
 This closes the verification-to-read substitution gap before White Lion execution.
+
+### 2026-10-15: production authority-observation assembly implemented locally
+
+Canonical, filesystem, and network authority projections now enter evaluation only
+through one manifest-last assembly boundary. The assembler snapshots and nests all
+three complete projection packages, independently replays each projection, requires
+their run, contract-task, and task-vertex identities to agree, and rejects duplicate
+observation or source-operation identities across channels. It derives the merged
+canonical stream and binds both the projector and assembler modules actually loaded
+from the pinned production runtime. A trusted Ansible launcher performs creation and
+second-process replay from `/` with exact source-manifest and implementation digests.
+Each upstream projection now has the same trusted-launcher boundary: it pins the
+operation stream and binding set and repeats those digest checks inside the
+materializer's stable reads before independent replay.
+The downstream evaluator now checks the merged stream digest during its own stable
+read and carries the assembly-manifest digest in replayed evaluation provenance,
+closing the inspection-to-evaluation substitution boundary.
+This is portable implementation evidence; White Lion projection, assembly, and task-
+authority campaign qualification remain required.
+
+### 2026-10-15: Slurm holder mismatch diagnostics remain fail closed
+
+The production Slurm-step bridge still rejects a holder whose run or job identity
+differs from the qualification request before joining its cgroup. The rejection now
+records both expected and observed run/job identifiers. This makes consumed or
+mispaired White Lion attempts directly diagnosable without accepting a weaker join
+or changing the one-attempt/no-reuse lifecycle.
+
+### 2026-10-15: production operation-normalization input boundary hardened
+
+The process/Apptainer operation package now repeats the declared source digests on
+the bytes obtained by its own stable reads and requires the declared normalizer to
+equal the implementation loaded by Python. Its trusted launcher executes creation
+and independent replay from the pinned production zipapp outside the repository
+tree. This closes the launcher-inspection-to-normalization substitution window; the
+change remains portable evidence until exercised on the joint White Lion package.
+
+### 2026-10-15: production authority-operation binding boundary implemented locally
+
+The normalized process/Apptainer operation stream can now be bound to its exact
+strong task/process projection without caller-authored attribution. Confirmation
+requires the operation's projection reference, source sequence, process identity,
+confirmed multi-source status, and confirmed projection endpoint to agree; every
+other operation remains explicitly unresolved. Confirmed bindings name separately
+materialized content-addressed support records. The atomic source-bound package
+preserves both source streams, binding and support sets, provenance, and a closed
+manifest, and rejects source-digest mismatch, symlinks, reuse, wrong loaded binder,
+and manifest-consistent derived-output substitution. Its trusted launcher replays
+the upstream normalization package first and then creates and independently replays
+the binding package from the pinned production zipapp. This completes the portable
+normalization-to-binding handoff; White Lion qualification from a successful joint
+seven-channel lifecycle remains required.
+
+### 2026-10-15: controller scheduler gateway qualification launcher implemented
+
+The production controller scheduler gateway now has a trusted, ordinary-user White
+Lion qualification boundary. The launcher pins the interpreter, fixed gateway,
+copied normalizer, complete runtime source manifest, and `scontrol`; refuses final
+or retained partial path reuse; executes one real read-only live-job query; and then
+replays the sealed package independently. Its semantic gate also proves that the
+single-source controller and Slurm-job identities remain unresolved rather than
+being promoted from command intent. Portable launcher tests pass. A fresh White Lion
+execution is still required, and this cell intentionally does not replace the later
+cross-source controller/process/task/clock and scheduler-origin binding.
+
+### 2026-10-15: interrupted controller gateway attempts recover without resume
+
+The production controller scheduler gateway now has a separate fail-closed recovery
+boundary for retained `.partial` attempts. Recovery recognizes only the exact
+durable prefixes of the gateway write sequence, copies the source bytes without
+renaming, deleting, or continuing the original attempt, and seals a new replayable
+package. Any prefix short of a complete independently replayable source yields an
+`unknown` attempted scheduler operation; only `sealed-unpublished` retains the
+observed command outcome. The trusted launcher runs as the ordinary execution
+identity, requires a private source owned by the declared UID/GID, pins the immutable
+runtime, asserts the expected phase, and independently replays the result. Portable
+schema, codec, service, CLI, zipapp, launcher, tamper, and public-API tests pass.
+White Lion recovery execution remains required before this is a platform claim.
+
+### 2026-10-15: controller scheduler cross-source binding implemented locally
+
+Controller scheduler operations now have a separate source-bound binder that joins
+the gateway claim only to an exact strong controller task/process projection and an
+independently produced Slurm reconciliation. Confirmation requires one run, boot
+clock, controller PID/start-tick lifetime, confirmed process-to-task membership,
+cluster, and job. The atomic package copies the gateway manifest and the Slurm
+reconciliation report alongside their payloads, checks both internal bindings,
+replays the derived operation, derives the standard authority binding/support sets,
+and rejects manifest-consistent substitution. The scheduler operation now feeds the
+existing canonical authority projector without a special attribution path. The trusted
+launcher pins and replays every source and runtime before ownership transfer.
+Portable focused tests pass; White Lion execution remains required before this is a
+platform qualification claim.
+
+### 2026-10-15: task-authority evaluation embeds its complete assembly source
+
+Task-authority package provenance is now `v0.3`. The package no longer accepts a
+standalone merged observation pathname plus an otherwise unverifiable source-manifest
+claim. Creation accepts the complete authority-observation assembly, independently
+replays all three nested projections and the assembly with the pinned projector and
+assembler, snapshots every source byte, and requires both the assembly-manifest and
+merged-stream digests to match their launcher declarations. Its outer manifest covers
+the complete nested assembly and workflow-state packages. Verification repeats both
+semantic replays, requires the root observation stream to be byte-identical to the
+derived nested stream, derives evaluation provenance from the packaged assembly
+manifest, and then reconstructs state and reruns classification. Manifest-consistent
+substitution of a nested merged stream is rejected. Portable package, CLI, launcher,
+tamper, and public-API tests pass; White Lion projection, assembly, and evaluation
+qualification remain required.
+
+### 2026-10-15: canonical R/G/A/E/U derivation core implemented
+
+The first production authority-measurement layer now materializes the research sets
+instead of leaving them as prose definitions. Concrete authority units bind workflow
+stage, operation, resource type, initiator, and resource identity. The evaluator
+expands `R` only from exact contract selectors and dynamic bindings, derives `A` and
+`E` only from replayed observations resolved in the matching host/clock timeline,
+and accepts `G` only with deterministic-mechanism record support. Incomplete
+reachability is retained as a lower bound and cannot produce missing-authority or
+environmental-overgrant complements. Missing bindings and unresolved observations
+remain explicit and make the result unqualified. `U` remains independently evidenced
+with task result, progress, output validation, and integer costs. Canonical codecs
+reject unknown fields, noncanonical bytes, and false set relations. Focused schema,
+derivation, codec, and public-API tests pass. Compatibility admission, task-oracle
+materialization, and White Lion qualification remain required.
+
+### 2026-10-15: atomic R/G/A/E/U measurement package implemented
+
+The write-once measurement package contains the canonical reachability input,
+utility input, derived measurement, provenance, and full nested v0.3 task-authority
+package. Verification independently replays the nested workflow and observation
+assembly, recomputes task authority, binds the loaded measurement implementation,
+and then recomputes all `R/G/A/E/U` sets and relations. Manifest-consistent
+substitution tests cover both the final measurement and nested authority report,
+along with digest, implementation, path-safety, CLI, and trusted-launcher failures.
+The White Lion launcher pins exact runtime and source digests plus expected run,
+task, coverage, qualification, and set cardinalities. This is a portable
+implementation checkpoint, not yet a White Lion qualification claim.
 
 ## Design invariants
 

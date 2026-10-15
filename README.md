@@ -40,8 +40,11 @@ preservation, and source-bound admission; any GPU-visible claim requires the sep
 scheduler-managed GPU twin cluster.
 
 The portable seven-channel admission, atomic compatibility package, workflow-state
-reconstruction package, source-bound task-authority projection/evaluation packages,
-and experiment-readiness gate are implemented. A digest-gated trusted launcher now
+reconstruction package, source-bound task-authority projection and assembly,
+v0.3 evaluation packages that nest and replay every observation source, the
+canonical R/G/A/E/U set model, deterministic derivation core, and atomic
+source-bound measurement package, and the
+experiment-readiness gate are implemented. A digest-gated trusted launcher now
 requires all seven channel bindings and independently replays the compatibility
 package in a second process. White Lion package
 `production-compatibility-package-20261014-001` now admits all seven source-bound
@@ -49,6 +52,9 @@ channels into compatibility epoch `compatibility-sha256:6e0b661d…` and passed
 independent replay. This is a complete compatibility identity, not evidence that all
 seven channels ran together: the joint lifecycle, normalization/graph integration,
 contract qualification, and scientific task/oracle bindings remain open. The
+R/G/A/E/U core and package replay do not turn partial capability evidence into an unreachable claim:
+`G` is evidence-bearing, and `R-G`/`G-R` remain absent until reachability coverage is
+explicitly complete. White Lion qualification of the package remains open. The
 production release coordinator and all seven live-precondition adapters are now
 implemented locally. The trusted Linux boundary now also spawns the exact
 Apptainer/gate argv without a shell, retains the returned process handle and start
@@ -83,7 +89,16 @@ gateway now durably records command attempts before execution and seals exact co
 caller, monotonic-clock, stdout/stderr, and result evidence into replayable
 `scheduler.submit` or `scheduler.query` records. These records remain single-source
 claims until production process and scheduler evidence independently bind the actor
-and job; gateway deployment and platform qualification remain open.
+and job. A trusted ordinary-user White Lion launcher now pins the gateway and one
+real read-only `scontrol` query, independently replays the sealed result, and proves
+those canonical identities remain unresolved. A separate no-resume recovery package
+now preserves exact interrupted write-prefixes and emits an unknown attempted
+operation unless a fully sealed unpublished package independently replays. Platform
+execution of both launchers remains open. The cross-source binder is now implemented
+locally: it promotes actor/job identity only when the gateway package, controller
+task/process projection, and scheduler reconciliation/report agree, and otherwise
+retains an explicit unresolved operation. White Lion qualification of that binding
+remains open.
 
 Use [production readiness](docs/ambit/18_production_readiness.md) as the authoritative
 component ledger, [schema compatibility](docs/ambit/19_schema_compatibility_and_normalization.md)

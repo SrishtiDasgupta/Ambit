@@ -59,7 +59,7 @@ if ! cmp -s "$first" "$second"; then
     exit 1
 fi
 mv "$first" "$artifact"
-rm "$second"
+rm -f "$second"
 "$artifact" --help >/dev/null
 {
     echo "schema=ambit.production-seven-channel-build/v0.1"
