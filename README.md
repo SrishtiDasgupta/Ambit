@@ -50,8 +50,10 @@ independent replay. This is a complete compatibility identity, not evidence that
 seven channels ran together: the joint lifecycle, normalization/graph integration,
 contract qualification, and scientific task/oracle bindings remain open. The
 production release coordinator and all seven live-precondition adapters are now
-implemented locally; Slurm and Apptainer still require their composed White Lion
-execution before this becomes a platform claim. The
+implemented locally. The trusted Linux boundary now also spawns the exact
+Apptainer/gate argv without a shell, retains the returned process handle and start
+identity, and writes an exclusive launch record; the complete composed lifecycle
+still requires White Lion execution before this becomes a platform claim. The
 historical three-repeat pilot spine remains evidence only
 for `compatibility_scope=pilot-spine` and is not being extended with new pilot
 features.

@@ -139,6 +139,15 @@ from .production_apptainer_precondition import (
     ProductionApptainerRuntimeObservation,
     observe_production_apptainer_runtime,
 )
+from .production_apptainer_launcher_linux import (
+    PRODUCTION_APPTAINER_LAUNCH_SCHEMA_V01,
+    ProductionApptainerLaunch,
+    ProductionApptainerLaunchRequest,
+    ProductionApptainerLauncherLinuxError,
+    ProductionLaunchedProcess,
+    launch_production_apptainer_gate,
+    observe_process_start_ticks,
+)
 from .production_seven_channel_release import (
     ProductionSevenChannelPreconditionSet,
     ProductionSevenChannelReleaseError,
@@ -1717,6 +1726,13 @@ __all__ = [
     "ProductionApptainerProcessObservation",
     "ProductionApptainerRuntimeObservation",
     "observe_production_apptainer_runtime",
+    "PRODUCTION_APPTAINER_LAUNCH_SCHEMA_V01",
+    "ProductionApptainerLaunch",
+    "ProductionApptainerLaunchRequest",
+    "ProductionApptainerLauncherLinuxError",
+    "ProductionLaunchedProcess",
+    "launch_production_apptainer_gate",
+    "observe_process_start_ticks",
     "ProductionSevenChannelPreconditionSet",
     "ProductionSevenChannelReleaseError",
     "build_production_channel_precondition_verifiers",

@@ -587,13 +587,19 @@ observation, and admitted controls are all immutable receipt artifacts. Historic
 qualification or terminal accounting cannot substitute for this pre-release fact.
 
 The Apptainer receipt adapter is production-native and does not accept a pilot
-barrier or migrated qualification package as a live fact. The trusted launcher
-supplies the exact pre-exec Apptainer argv and launcher PID/start identity. The
+barrier or migrated qualification package as a live fact. The trusted Linux
+launcher invokes the frozen `apptainer exec` argv without a shell, retains the
+returned process handle, captures its stable PID/start identity, rehashes the
+installed runtime and SIF around spawn, and writes
+`ambit.production-apptainer-launch/v0.1` exactly once. It supplies that exact
+pre-exec argv, frozen runtime options, production-gate path/digest, and launcher
+PID/start identity to the adapter. The
 adapter rehashes the installed Apptainer executable and SIF before and after
 observation, reobserves the complete ready subject, walks a stable `/proc` ancestry
 chain to that exact launcher lifetime, and requires the gate to occupy a distinct
 mount namespace. The launch argv must bind the same coordination root, run, nonce,
-cluster, SIF and released command as workload readiness. Raw mountinfo, the launch
+cluster, SIF and released command as workload readiness, and the observed gate
+executable must equal the frozen gate path/digest. Raw mountinfo, the launch
 plan, active ancestry, and admitted controls remain immutable receipt artifacts.
 This establishes a pre-release invocation boundary; final worker execution and
 terminal channel outcome still require post-release evidence.

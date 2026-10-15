@@ -2166,6 +2166,22 @@ pins. The remaining composition work is the mutating Linux launcher that creates
 these activations, owns process handles, shuts channels down, and seals terminal
 evidence.
 
+### 2026-10-15: production Apptainer launcher identity boundary implemented locally
+
+The first mutating joint-lifecycle boundary is now explicit. The trusted Linux
+launcher validates private coordination storage, independently hashes the installed
+Apptainer executable and qualified SIF, starts the frozen `apptainer exec` plus
+production-gate argv without a shell, retains the returned process handle, and
+captures the exact `/proc` process-start identity before accepting the launch. It
+rehashes both external inputs after spawn and publishes a mode-0600 canonical launch
+record exactly once. Failure before durable identity terminates only that owned
+child. The Apptainer activation now also freezes runtime options and the expected
+production-gate path/digest, and the live verifier requires the observed gate
+executable to match both gate readiness and that admitted digest. Portable tests
+cover exact argv, digest substitution, early exit, and owned-process cleanup. This
+does not yet claim a complete lifecycle: collector startup, snapshot capture,
+seven-channel release, terminal shutdown/sealing, and White Lion recovery remain.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

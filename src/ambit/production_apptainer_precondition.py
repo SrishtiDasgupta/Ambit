@@ -149,9 +149,12 @@ class ProductionApptainerPreconditionActivation:
     apptainer_sha256: str
     sif_path: Path
     sif_sha256: str
+    gate_path: Path
+    gate_sha256: str
     launcher_pid: int
     launcher_process_start_ticks: int
     launch_argv: tuple[str, ...]
+    runtime_options: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         for field in (
@@ -171,21 +174,40 @@ class ProductionApptainerPreconditionActivation:
                 raise ProductionApptainerPreconditionError(f"{field} is invalid")
         _absolute(self.apptainer_path, "Apptainer path")
         _absolute(self.sif_path, "SIF path")
-        for field in ("apptainer_sha256", "sif_sha256"):
+        _absolute(self.gate_path, "production gate path")
+        for field in ("apptainer_sha256", "sif_sha256", "gate_sha256"):
             value = getattr(self, field)
             if not isinstance(value, str) or _DIGEST.fullmatch(value) is None:
                 raise ProductionApptainerPreconditionError(f"{field} is invalid")
         _positive(self.launcher_pid, "launcher PID")
         _positive(self.launcher_process_start_ticks, "launcher start ticks")
         if (
+            not isinstance(self.runtime_options, tuple)
+            or any(
+                not isinstance(item, str)
+                or not item
+                or "\0" in item
+                or item == "--"
+                for item in self.runtime_options
+            )
+        ):
+            raise ProductionApptainerPreconditionError(
+                "Apptainer runtime options are invalid"
+            )
+        launch_prefix = (
+            str(self.apptainer_path),
+            "exec",
+            *self.runtime_options,
+            str(self.sif_path),
+        )
+        gate_index = len(launch_prefix)
+        if (
             not isinstance(self.launch_argv, tuple)
-            or len(self.launch_argv) < 4
+            or len(self.launch_argv) <= gate_index
             or any(not isinstance(item, str) or not item for item in self.launch_argv)
-            or self.launch_argv[0] != str(self.apptainer_path)
-            or self.launch_argv[1] != "exec"
-            or self.launch_argv[2] != str(self.sif_path)
-            or not PurePosixPath(self.launch_argv[3]).is_absolute()
-            or "--" not in self.launch_argv[4:]
+            or self.launch_argv[:gate_index] != launch_prefix
+            or self.launch_argv[gate_index] != str(self.gate_path)
+            or "--" not in self.launch_argv[gate_index + 1 :]
         ):
             raise ProductionApptainerPreconditionError("launch argv is invalid")
 
@@ -672,7 +694,8 @@ class ProductionApptainerPreconditionVerifier:
             or activation.sif_sha256 != context.ready.sif_sha256
         ):
             raise ProductionApptainerPreconditionError("SIF identity disagrees")
-        separator = activation.launch_argv.index("--", 4)
+        gate_index = 3 + len(activation.runtime_options)
+        separator = activation.launch_argv.index("--", gate_index + 1)
         released_command = activation.launch_argv[separator + 1 :]
         if (
             not released_command
@@ -713,6 +736,8 @@ class ProductionApptainerPreconditionVerifier:
             gate.pid != subject.pid
             or gate.process_start_ticks != subject.process_start_ticks
             or gate.executable_sha256 != subject.executable_sha256
+            or gate.executable_sha256 != activation.gate_sha256
+            or gate.executable_target != str(activation.gate_path)
         ):
             raise ProductionApptainerPreconditionError(
                 "ready gate process identity disagrees"
@@ -769,6 +794,9 @@ class ProductionApptainerPreconditionVerifier:
                 "apptainer_sha256": activation.apptainer_sha256,
                 "sif_path": str(activation.sif_path),
                 "sif_sha256": activation.sif_sha256,
+                "gate_path": str(activation.gate_path),
+                "gate_sha256": activation.gate_sha256,
+                "runtime_options": list(activation.runtime_options),
                 "launch_argv": list(activation.launch_argv),
             }
         )
