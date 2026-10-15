@@ -457,6 +457,13 @@ Implemented:
   Re-signing an altered derived artifact into both manifests therefore cannot make
   it admissible. Materialization invokes this read-only replay after atomic
   publication rather than trusting its own in-memory result.
+- one standalone seven-channel terminal package. It copies the exact plan,
+  compatibility manifest, ready/release chain, and every native channel package
+  into a private staging tree; rejects links and non-regular entries; runs the
+  native semantic verifier before and after every copy; computes the common outcome
+  and qualification; seals every byte; independently replays the staged package;
+  and only then publishes it atomically. Recomputing the outer checksum after
+  changing a channel source cannot bypass native semantic replay.
 
 Main implementation:
 
@@ -464,6 +471,9 @@ Main implementation:
 - [`json_sensor_bundle.py`](../../src/ambit/storage/json_sensor_bundle.py)
 - [`production_sensor_bundle_admission.py`](../../src/ambit/production_sensor_bundle_admission.py)
 - [`production_compatibility_package.py`](../../src/ambit/production_compatibility_package.py)
+- [`production_sensor_bundle_terminal.py`](../../src/ambit/production_sensor_bundle_terminal.py)
+- [`production_sensor_bundle_package.py`](../../src/ambit/production_sensor_bundle_package.py)
+- [`production_sensor_bundle_package_cli.py`](../../src/ambit/production_sensor_bundle_package_cli.py)
 - [`production_compatibility_package_v01.yml`](../../deploy/ansible/production_compatibility_package_v01.yml)
 - [`production_runtime_subject.py`](../../src/ambit/schemas/production_runtime_subject.py)
 - [`json_production_runtime_subject.py`](../../src/ambit/storage/json_production_runtime_subject.py)

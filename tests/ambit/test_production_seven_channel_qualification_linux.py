@@ -224,6 +224,9 @@ def test_activation_failure_aborts_the_owned_peer_service(tmp_path: Path) -> Non
         )
 
     assert isinstance(captured.value.__cause__, RuntimeError)
+    assert str(captured.value) == (
+        "seven-channel activation or release failed: activation"
+    )
     assert service.aborted is True
 
 

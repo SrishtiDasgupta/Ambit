@@ -484,12 +484,19 @@ def launch_production_apptainer_gate(
         request.apptainer_path, "Apptainer executable", executable=True
     )
     sif_before = _stable_sha256(request.sif_path, "SIF", executable=False)
+    gate_before = _stable_sha256(
+        request.gate_path, "production gate", executable=True
+    )
     if apptainer_before != request.apptainer_sha256:
         raise ProductionApptainerLauncherLinuxError(
             "Apptainer executable digest disagrees"
         )
     if sif_before != request.sif_sha256:
         raise ProductionApptainerLauncherLinuxError("SIF digest disagrees")
+    if gate_before != request.gate_sha256:
+        raise ProductionApptainerLauncherLinuxError(
+            "production gate digest disagrees"
+        )
 
     stdout_path = request.coordination_root / "apptainer-launch.stdout"
     stderr_path = request.coordination_root / "apptainer-launch.stderr"
@@ -569,6 +576,15 @@ def launch_production_apptainer_gate(
         if _stable_sha256(request.sif_path, "SIF", executable=False) != sif_before:
             raise ProductionApptainerLauncherLinuxError(
                 "SIF changed during launch"
+            )
+        if (
+            _stable_sha256(
+                request.gate_path, "production gate", executable=True
+            )
+            != gate_before
+        ):
+            raise ProductionApptainerLauncherLinuxError(
+                "production gate changed during launch"
             )
         activation = ProductionApptainerPreconditionActivation(
             live_relative_path=request.live_relative_path,

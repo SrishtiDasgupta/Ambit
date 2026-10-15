@@ -2432,6 +2432,28 @@ and exactly one common terminal outcome per channel before issuing a bundle
 qualification. This is local fail-closed implementation evidence; a fresh White
 Lion job is required because the failed attempt correctly released its holder.
 
+The corresponding standalone package boundary is now implemented locally. It
+copies the four lifecycle controls and all seven channel packages without following
+links, verifies every source both before and after copying, emits the canonical
+bundle outcome and qualification, seals a closed checksum manifest, and replays the
+entire staged package before atomic publication. Native channel replay remains the
+semantic authority, so changing a source and recomputing the outer manifest still
+fails. Twenty-one focused terminal/package/CLI tests pass. White Lion evidence and
+an external terminal Slurm observer remain required before this package can make a
+platform claim.
+
+The first run after provisioning the trusted parent reached the owned activation
+transaction and failed closed before release. Its retained stderr proved that the
+build-tree gate pathname had disappeared before Apptainer could execute it. The
+trusted playbook now copies the already digest-verified gate into the unique per-run
+submission directory, independently verifies that private staged executable, and
+passes only that staged pathname to the coordinator. The launcher itself now hashes
+the gate before and after process creation just as it already did for Apptainer and
+the SIF. The transaction also emits the precise underlying exception as one bounded,
+single-line diagnostic instead of hiding it behind a generic activation/release
+message. This closes the observed deployment race locally; job 14160 remains failed
+evidence and a fresh White Lion allocation is still required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

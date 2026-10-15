@@ -12,6 +12,7 @@
     ambit_p7_apptainer: /usr/bin/apptainer
     ambit_p7_cgroup_root: /sys/fs/cgroup
     ambit_p7_step_holder_ready: "{{ ambit_p7_allocation_release | dirname }}/step-ready.json"
+    ambit_p7_staged_gate: "{{ ambit_p7_allocation_release | dirname }}/ambit-production-gate-v01"
     ambit_p7_compatibility_manifest: "{{ ambit_p7_compatibility_root }}/compatibility-manifest.json"
     ambit_p7_cgroup_probe: "{{ ambit_p7_network_build_root }}/ambit-network-cgroup-id-v01"
     ambit_p7_process_collector: "{{ ambit_p7_process_build_root }}/ambit-process-collector-v01"
@@ -114,6 +115,7 @@
         - "{{ ambit_p7_trusted_root }}"
         - "{{ ambit_p7_barrier_root }}"
         - "{{ ambit_p7_allocation_release }}"
+        - "{{ ambit_p7_staged_gate }}"
       register: ambit_p7_destinations
 
     - name: Require unused production lifecycle destinations
@@ -173,6 +175,35 @@
         fail_msg: "Production lifecycle identity disagrees: {{ item.item.path }}"
       loop: "{{ ambit_p7_exact_inputs.results }}"
 
+    - name: Stage the verified production gate for this run
+      ansible.builtin.copy:
+        src: "{{ ambit_p7_gate }}"
+        dest: "{{ ambit_p7_staged_gate }}"
+        remote_src: true
+        owner: root
+        group: root
+        mode: "0555"
+        force: false
+
+    - name: Inspect the staged production gate
+      ansible.builtin.stat:
+        path: "{{ ambit_p7_staged_gate }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_p7_staged_gate_identity
+
+    - name: Require the exact staged production gate
+      ansible.builtin.assert:
+        that:
+          - ambit_p7_staged_gate_identity.stat.exists
+          - ambit_p7_staged_gate_identity.stat.isreg
+          - not ambit_p7_staged_gate_identity.stat.islnk
+          - ambit_p7_staged_gate_identity.stat.uid == 0
+          - ambit_p7_staged_gate_identity.stat.gid == 0
+          - ambit_p7_staged_gate_identity.stat.mode == '0555'
+          - ambit_p7_staged_gate_identity.stat.checksum == ambit_p7_gate_sha256
+        fail_msg: Staged production gate identity disagrees
+
     - name: Inspect channel controls and native runtime artifacts
       ansible.builtin.stat:
         path: "{{ item }}"
@@ -222,7 +253,7 @@
           - --sif-sha256
           - "{{ ambit_p7_sif_sha256 }}"
           - --gate
-          - "{{ ambit_p7_gate }}"
+          - "{{ ambit_p7_staged_gate }}"
           - --gate-sha256
           - "{{ ambit_p7_gate_sha256 }}"
           - --scontrol

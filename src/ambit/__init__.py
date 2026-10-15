@@ -100,6 +100,14 @@ from .production_sensor_bundle_terminal import (
     ProductionSensorBundleTerminalError,
     assemble_production_sensor_bundle_terminal,
 )
+from .production_sensor_bundle_package import (
+    PRODUCTION_SENSOR_BUNDLE_PACKAGE_PROVENANCE_SCHEMA_V01,
+    ProductionSensorBundlePackage,
+    ProductionSensorBundlePackageError,
+    ProductionSensorBundlePackageSources,
+    materialize_production_sensor_bundle_package,
+    verify_production_sensor_bundle_package,
+)
 from .production_runtime_subject_linux import (
     ProductionRuntimeSubjectLinuxError,
     observe_production_runtime_subject,
@@ -1575,6 +1583,12 @@ __all__ = [
     "ProductionSensorBundleTerminal",
     "ProductionSensorBundleTerminalError",
     "assemble_production_sensor_bundle_terminal",
+    "PRODUCTION_SENSOR_BUNDLE_PACKAGE_PROVENANCE_SCHEMA_V01",
+    "ProductionSensorBundlePackage",
+    "ProductionSensorBundlePackageError",
+    "ProductionSensorBundlePackageSources",
+    "materialize_production_sensor_bundle_package",
+    "verify_production_sensor_bundle_package",
     "APPTAINER_CHANNEL_ADAPTER_IDENTIFIER_V01",
     "APPTAINER_CHANNEL_ADAPTER_VERSION_V01",
     "APPTAINER_CHANNEL_CAPTURE_PROVENANCE_SCHEMA_V01",

@@ -69,3 +69,37 @@ def test_playbook_freezes_all_channels_and_releases_the_holder_after_execution()
     assert "Release the ordinary-user allocation holder" in tasks
     require = tasks["Require successful joint qualification after releasing the holder"]
     assert "ambit_p7_execution.rc == 0" in require["ansible.builtin.assert"]["that"]
+
+
+def test_playbook_stages_the_verified_gate_inside_the_run_submission() -> None:
+    play = yaml.safe_load(PLAYBOOK.read_text(encoding="utf-8"))[0]
+    tasks = {task["name"]: task for task in play["tasks"]}
+
+    assert play["vars"]["ambit_p7_staged_gate"] == (
+        "{{ ambit_p7_allocation_release | dirname }}"
+        "/ambit-production-gate-v01"
+    )
+    stage = tasks["Stage the verified production gate for this run"]
+    assert stage["ansible.builtin.copy"]["src"] == "{{ ambit_p7_gate }}"
+    assert stage["ansible.builtin.copy"]["dest"] == "{{ ambit_p7_staged_gate }}"
+    assert stage["ansible.builtin.copy"]["remote_src"] is True
+    assert stage["ansible.builtin.copy"]["force"] is False
+    assert stage["ansible.builtin.copy"]["owner"] == "root"
+    assert stage["ansible.builtin.copy"]["group"] == "root"
+
+    inspect = tasks["Inspect the staged production gate"]
+    assert inspect["ansible.builtin.stat"]["checksum_algorithm"] == "sha256"
+    require = tasks["Require the exact staged production gate"]
+    assertions = require["ansible.builtin.assert"]["that"]
+    assert "ambit_p7_staged_gate_identity.stat.isreg" in assertions
+    assert "ambit_p7_staged_gate_identity.stat.uid == 0" in assertions
+    assert "ambit_p7_staged_gate_identity.stat.gid == 0" in assertions
+    assert (
+        "ambit_p7_staged_gate_identity.stat.checksum == ambit_p7_gate_sha256"
+        in assertions
+    )
+
+    construct = tasks["Construct the immutable seven-channel coordinator arguments"]
+    argv = construct["ansible.builtin.set_fact"]["ambit_p7_cli_argv"]
+    gate_index = argv.index("--gate")
+    assert argv[gate_index + 1] == "{{ ambit_p7_staged_gate }}"

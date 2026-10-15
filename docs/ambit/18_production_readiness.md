@@ -126,6 +126,22 @@ plan mappings, and cluster/node/boot identity before qualifying exactly seven
 outcomes. Neither change establishes joint White Lion qualification; a fresh job is
 required because the failed holder was released.
 
+The subsequent run reached activation and retained the exact cause: Apptainer could
+not execute a gate referenced through a vanished build-tree pathname. The trusted
+playbook now stages the digest-verified gate inside the unique per-run submission,
+rechecks its type, ownership, mode, and SHA-256, and passes only that stable path.
+The launcher independently verifies the gate digest before and after spawn, and its
+top-level transaction error retains a bounded form of the underlying cause. These
+are production-compatibility fixes, not qualification evidence; another fresh job
+must pass the full lifecycle and external terminal observer.
+
+The standalone terminal package is also implemented locally: it copies and replays
+all seven native packages, the exact plan and compatibility identity, and the
+ready/release chain; derives the common outcome and qualification; seals a closed
+manifest; replays the staged result; and publishes only after that second pass.
+Outer-manifest resealing cannot replace a native semantic verifier. Platform status
+remains pending the fresh joint run and its post-allocation Slurm observer.
+
 | R/G/A/E/U measurements | Planned | Research definition only | None | Qualified bundle, graph, state, and contract inputs |
 | Scientific CPU/GPU tasks | Planned | None | Current CSV task is an instrumentation pilot only | Application selection, task oracle, fault and contract |
 | Current agent treatment | Historical implementation only | None in AMBIT | None | Rebuild after deterministic experiment path is reproducible |

@@ -48,6 +48,7 @@ from .storage.json_production_network_qualification_service import (
 
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
 _MAX_TRUTH_BYTES = 1024 * 1024
+_MAX_FAILURE_DETAIL_CHARACTERS = 4096
 
 
 class ProductionSevenChannelQualificationLinuxError(RuntimeError):
@@ -60,6 +61,15 @@ class ProductionSevenChannelQualificationLinuxError(RuntimeError):
     ) -> None:
         super().__init__(message)
         self.result = result
+
+
+def _failure_detail(exc: Exception) -> str:
+    """Return one bounded single-line diagnostic without changing causality."""
+
+    detail = " ".join(str(exc).split()) or type(exc).__name__
+    if len(detail) > _MAX_FAILURE_DETAIL_CHARACTERS:
+        return detail[:_MAX_FAILURE_DETAIL_CHARACTERS] + "..."
+    return detail
 
 
 def _relative(value: object, field: str) -> str:
@@ -473,7 +483,8 @@ def run_production_seven_channel_qualification(
         if not isinstance(exc, Exception):
             raise
         raise ProductionSevenChannelQualificationLinuxError(
-            "seven-channel activation or release failed"
+            "seven-channel activation or release failed: "
+            f"{_failure_detail(exc)}"
         ) from exc
 
     terminal: ProductionEventStreamTerminalResult | None = None

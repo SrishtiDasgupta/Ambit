@@ -666,6 +666,13 @@ mappings, and the admitted cluster/node/boot identity before computing the commo
 outcome and qualification. A source from another run, boot, plan, or compatibility
 epoch therefore fails even if its own package manifest is internally valid.
 
+`ambit.production-sensor-bundle-package-provenance/v0.1` records the exact copied
+control digests, deterministic source-tree digest for each frozen channel, common
+outcome digest, and qualification digest. The package checksum manifest covers the
+provenance, controls, derived terminal documents, and every copied source byte. The
+verifier nevertheless treats those hashes only as transport integrity and invokes
+each native semantic replay before reconstructing the common terminal.
+
 Credential-context and device/accelerator snapshot receipt adapters are also
 implemented. They independently replay the complete sealed capture package before
 release, require its run/node/process or job/cgroup facts to agree exactly with the

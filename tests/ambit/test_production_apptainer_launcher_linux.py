@@ -60,7 +60,9 @@ def request(tmp_path: Path) -> ProductionApptainerLaunchRequest:
     apptainer.chmod(0o700)
     sif = tmp_path / "qualified.sif"
     sif.write_bytes(b"qualified image\n")
-    gate = Path("/opt/ambit/bin/ambit-production-gate-v01")
+    gate = tmp_path / "bin" / "ambit-production-gate-v01"
+    gate.write_bytes(b"production gate executable\n")
+    gate.chmod(0o700)
     return ProductionApptainerLaunchRequest(
         coordination_root=root,
         barrier_root=barrier,
@@ -72,7 +74,7 @@ def request(tmp_path: Path) -> ProductionApptainerLaunchRequest:
         sif_path=sif,
         sif_sha256=sha256(sif),
         gate_path=gate,
-        gate_sha256="2" * 64,
+        gate_sha256=sha256(gate),
         execution_uid=os.getuid(),
         execution_gid=os.getgid(),
         command_argv=COMMAND,
@@ -194,6 +196,44 @@ def test_launcher_rejects_input_digest_before_spawning(tmp_path: Path) -> None:
             process_start_observer=lambda pid: pid,
         )
     assert called is False
+
+
+def test_launcher_rejects_gate_digest_before_spawning(tmp_path: Path) -> None:
+    configured = request(tmp_path)
+    configured.gate_path.write_bytes(b"substituted gate\n")
+    called = False
+
+    def popen(argv: list[str], **kwargs: object) -> FakeProcess:
+        del argv, kwargs
+        nonlocal called
+        called = True
+        return FakeProcess()
+
+    with pytest.raises(ProductionApptainerLauncherLinuxError, match="gate"):
+        launch_production_apptainer_gate(
+            configured,
+            popen=popen,
+            process_start_observer=lambda pid: pid,
+        )
+    assert called is False
+
+
+def test_launcher_rejects_gate_changed_during_spawn(tmp_path: Path) -> None:
+    configured = request(tmp_path)
+    process = FakeProcess()
+
+    def popen(argv: list[str], **kwargs: object) -> FakeProcess:
+        del argv, kwargs
+        configured.gate_path.write_bytes(b"changed during spawn\n")
+        return process
+
+    with pytest.raises(ProductionApptainerLauncherLinuxError, match="gate"):
+        launch_production_apptainer_gate(
+            configured,
+            popen=popen,
+            process_start_observer=lambda pid: 444,
+        )
+    assert process.terminated is True
 
 
 def test_launcher_rejects_a_barrier_not_private_to_the_execution_identity(
