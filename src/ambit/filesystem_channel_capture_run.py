@@ -57,6 +57,12 @@ _SOURCE_FILES = {
     "filesystem.raw",
     "runtime-provenance.json",
 }
+_PACKAGE_FILES = _SOURCE_FILES | {
+    "filesystem-channel-outcome.json",
+    "filesystem.jsonl",
+    "finalization-report.json",
+    "native-capture-manifest.json",
+}
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _SAFE_RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _MAXIMUM_FILE_BYTES = 2 * 1024 * 1024 * 1024
@@ -196,6 +202,59 @@ def _manifest(payload: bytes) -> tuple[str, dict[str, tuple[str, int]]]:
     return value["run_id"], bindings
 
 
+def _package_manifest(
+    payload: bytes,
+) -> tuple[str, str, dict[str, tuple[str, int]]]:
+    try:
+        value = json.loads(payload)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise FilesystemChannelCaptureRunError("package manifest is invalid") from exc
+    if (
+        not isinstance(value, dict)
+        or set(value)
+        != {"schema_version", "run_id", "source_capture_manifest_sha256", "files"}
+        or value["schema_version"] != FILESYSTEM_CHANNEL_PACKAGE_MANIFEST_SCHEMA_V01
+        or not isinstance(value["run_id"], str)
+        or _SAFE_RUN_ID.fullmatch(value["run_id"]) is None
+        or not isinstance(value["source_capture_manifest_sha256"], str)
+        or _SHA256.fullmatch(value["source_capture_manifest_sha256"]) is None
+        or not isinstance(value["files"], list)
+        or _canonical(value) != payload
+    ):
+        raise FilesystemChannelCaptureRunError("package manifest is invalid")
+    bindings: dict[str, tuple[str, int]] = {}
+    for item in value["files"]:
+        if not isinstance(item, dict) or set(item) != {
+            "name",
+            "sha256",
+            "size_bytes",
+        }:
+            raise FilesystemChannelCaptureRunError(
+                "package manifest binding is invalid"
+            )
+        name, digest, size = item["name"], item["sha256"], item["size_bytes"]
+        if (
+            not isinstance(name, str)
+            or name not in _PACKAGE_FILES
+            or name in bindings
+            or not isinstance(digest, str)
+            or _SHA256.fullmatch(digest) is None
+            or isinstance(size, bool)
+            or not isinstance(size, int)
+            or size < 0
+            or size > _MAXIMUM_FILE_BYTES
+        ):
+            raise FilesystemChannelCaptureRunError(
+                "package manifest binding is invalid"
+            )
+        bindings[name] = (digest, size)
+    if set(bindings) != _PACKAGE_FILES:
+        raise FilesystemChannelCaptureRunError(
+            "package manifest file set is incomplete"
+        )
+    return value["run_id"], value["source_capture_manifest_sha256"], bindings
+
+
 def _bound(root: Path, bindings: dict[str, tuple[str, int]], name: str) -> bytes:
     payload = _read(
         root / name,
@@ -294,6 +353,106 @@ def _publish(path: Path, payload: bytes, mode: int) -> None:
         stream.write(payload)
         stream.flush()
         os.fsync(stream.fileno())
+
+
+def verify_filesystem_channel_capture(
+    package_directory: Path,
+) -> FilesystemChannelCaptureRun:
+    """Independently replay one sealed filesystem channel package."""
+
+    root = Path(package_directory)
+    if not root.is_absolute():
+        raise FilesystemChannelCaptureRunError("package path must be absolute")
+    _real_directory_chain(root, "filesystem channel package")
+    try:
+        entries = {path.name for path in root.iterdir()}
+    except OSError as exc:
+        raise FilesystemChannelCaptureRunError("package cannot be read") from exc
+    if entries != _PACKAGE_FILES | {"manifest.json"}:
+        raise FilesystemChannelCaptureRunError("package file set is invalid")
+    package_manifest_bytes = _read(root / "manifest.json", "package manifest")
+    run_id, source_manifest_sha256, bindings = _package_manifest(
+        package_manifest_bytes
+    )
+    payloads: dict[str, bytes] = {}
+    for name in sorted(_PACKAGE_FILES):
+        payload = _read(
+            root / name,
+            f"package artifact {name}",
+            allow_empty=name in {"collector.stderr", "filesystem.raw"},
+        )
+        digest, size = bindings[name]
+        if _sha256(payload) != digest or len(payload) != size:
+            raise FilesystemChannelCaptureRunError(
+                f"package artifact {name} disagrees"
+            )
+        payloads[name] = payload
+    native_manifest = payloads["native-capture-manifest.json"]
+    if _sha256(native_manifest) != source_manifest_sha256:
+        raise FilesystemChannelCaptureRunError("native capture manifest disagrees")
+    native_run_id, native_bindings = _manifest(native_manifest)
+    if native_run_id != run_id:
+        raise FilesystemChannelCaptureRunError("package run identity disagrees")
+    for name in _SOURCE_FILES:
+        digest, size = native_bindings[name]
+        if _sha256(payloads[name]) != digest or len(payloads[name]) != size:
+            raise FilesystemChannelCaptureRunError(
+                f"native capture artifact {name} disagrees"
+            )
+    try:
+        context = decode_filesystem_sensor_record(payloads["context.jsonl"])
+        if not isinstance(context, FilesystemSensorContext):
+            raise ValueError("context record")
+        _runtime_provenance(payloads["runtime-provenance.json"], run_id, context)
+        records = build_filesystem_sensor_stream_from_bytes(
+            payloads["filesystem.raw"],
+            payloads["collector-terminal.json"],
+            context,
+        )
+    except (
+        FilesystemCaptureFinalizationError,
+        FilesystemSensorRecordDecodeError,
+        ValueError,
+    ) as exc:
+        raise FilesystemChannelCaptureRunError(
+            "native capture cannot form a production filesystem channel"
+        ) from exc
+    terminal = records[-1]
+    if not isinstance(terminal, FilesystemSensorHealth):
+        raise FilesystemChannelCaptureRunError("filesystem terminal health is missing")
+    event_count = sum(isinstance(item, FilesystemOperationEvent) for item in records)
+    outcome = _outcome(terminal, event_count)
+    stream_bytes = b"".join(encode_filesystem_sensor_record(item) for item in records)
+    if payloads["filesystem.jsonl"] != stream_bytes:
+        raise FilesystemChannelCaptureRunError("derived stream disagrees")
+    outcome_bytes = encode_sensor_channel_outcome(outcome)
+    if payloads["filesystem-channel-outcome.json"] != outcome_bytes:
+        raise FilesystemChannelCaptureRunError("derived outcome disagrees")
+    report_bytes = _canonical(
+        {
+            "schema_version": FILESYSTEM_CHANNEL_FINALIZATION_REPORT_SCHEMA_V01,
+            "run_id": run_id,
+            "source_capture_manifest_sha256": source_manifest_sha256,
+            "filesystem_jsonl_sha256": _sha256(stream_bytes),
+            "channel_outcome_sha256": _sha256(outcome_bytes),
+            "event_count": event_count,
+            "lost_record_count": outcome.lost_records,
+            "disposition": outcome.disposition.value,
+            "failure_code": outcome.reason_code,
+        }
+    )
+    if payloads["finalization-report.json"] != report_bytes:
+        raise FilesystemChannelCaptureRunError(
+            "derived finalization report disagrees"
+        )
+    return FilesystemChannelCaptureRun(
+        output_directory=root,
+        run_id=run_id,
+        event_count=event_count,
+        lost_record_count=outcome.lost_records or 0,
+        disposition=outcome.disposition,
+        manifest_sha256=_sha256(package_manifest_bytes),
+    )
 
 
 def materialize_filesystem_channel_capture(
@@ -397,11 +556,4 @@ def materialize_filesystem_channel_capture(
     except BaseException:
         shutil.rmtree(partial, ignore_errors=True)
         raise
-    return FilesystemChannelCaptureRun(
-        output_directory=destination,
-        run_id=run_id,
-        event_count=event_count,
-        lost_record_count=outcome.lost_records or 0,
-        disposition=outcome.disposition,
-        manifest_sha256=_sha256(package_manifest_bytes),
-    )
+    return verify_filesystem_channel_capture(destination)

@@ -199,7 +199,21 @@ def package(tmp_path: Path) -> Path:
                 "server_port": subject.server_port,
                 "process_start_ticks": subject.process_start_ticks,
             },
-            "inputs": [],
+            "inputs": [
+                {
+                    "role": role,
+                    "path": f"/opt/ambit/{role}",
+                    "sha256": "0" * 64,
+                }
+                for role in (
+                    "socket-lifecycle-transfer-collector",
+                    "socket-lifecycle-transfer-bpf",
+                    "socket-connect-shutdown-collector",
+                    "socket-connect-shutdown-bpf",
+                    "dns-collector",
+                    "dns-bpf",
+                )
+            ],
         }
     )
     lifecycle, connect = socket_raw()

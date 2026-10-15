@@ -70,8 +70,23 @@ _SOURCE_FILES = {
     "socket-lifecycle-transfer.stderr",
     "socket-lifecycle-transfer.terminal.json",
 }
+_PACKAGE_FILES = _SOURCE_FILES | {
+    "finalization-report.json",
+    "native-capture-manifest.json",
+    "network-channel-outcome.json",
+    "network.jsonl",
+}
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_SAFE_RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _MAXIMUM_FILE_BYTES = 268_435_456
+_RUNTIME_INPUT_ROLES = (
+    "socket-lifecycle-transfer-collector",
+    "socket-lifecycle-transfer-bpf",
+    "socket-connect-shutdown-collector",
+    "socket-connect-shutdown-bpf",
+    "dns-collector",
+    "dns-bpf",
+)
 
 
 class NetworkChannelCaptureRunError(RuntimeError):
@@ -164,7 +179,7 @@ def _manifest(payload: bytes) -> tuple[str, dict[str, tuple[str, int]]]:
         or value["schema_version"]
         != NETWORK_CHANNEL_NATIVE_CAPTURE_MANIFEST_SCHEMA_V01
         or not isinstance(value["run_id"], str)
-        or not value["run_id"].strip()
+        or _SAFE_RUN_ID.fullmatch(value["run_id"]) is None
         or not isinstance(value["files"], list)
         or _canonical(value) != payload
     ):
@@ -193,6 +208,123 @@ def _manifest(payload: bytes) -> tuple[str, dict[str, tuple[str, int]]]:
     if set(bindings) != _SOURCE_FILES:
         raise NetworkChannelCaptureRunError("capture manifest file set is incomplete")
     return value["run_id"], bindings
+
+
+def _package_manifest(
+    payload: bytes,
+) -> tuple[str, str, dict[str, tuple[str, int]]]:
+    try:
+        value = json.loads(payload)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise NetworkChannelCaptureRunError("package manifest is invalid") from exc
+    if (
+        not isinstance(value, dict)
+        or set(value)
+        != {"schema_version", "run_id", "source_capture_manifest_sha256", "files"}
+        or value["schema_version"] != NETWORK_CHANNEL_PACKAGE_MANIFEST_SCHEMA_V01
+        or not isinstance(value["run_id"], str)
+        or _SAFE_RUN_ID.fullmatch(value["run_id"]) is None
+        or not isinstance(value["source_capture_manifest_sha256"], str)
+        or _SHA256.fullmatch(value["source_capture_manifest_sha256"]) is None
+        or not isinstance(value["files"], list)
+        or _canonical(value) != payload
+    ):
+        raise NetworkChannelCaptureRunError("package manifest is invalid")
+    bindings: dict[str, tuple[str, int]] = {}
+    for item in value["files"]:
+        if not isinstance(item, dict) or set(item) != {
+            "name",
+            "sha256",
+            "size_bytes",
+        }:
+            raise NetworkChannelCaptureRunError(
+                "package manifest binding is invalid"
+            )
+        name, digest, size = item["name"], item["sha256"], item["size_bytes"]
+        if (
+            not isinstance(name, str)
+            or name not in _PACKAGE_FILES
+            or name in bindings
+            or not isinstance(digest, str)
+            or _SHA256.fullmatch(digest) is None
+            or isinstance(size, bool)
+            or not isinstance(size, int)
+            or size < 0
+            or size > _MAXIMUM_FILE_BYTES
+        ):
+            raise NetworkChannelCaptureRunError(
+                "package manifest binding is invalid"
+            )
+        bindings[name] = (digest, size)
+    if set(bindings) != _PACKAGE_FILES:
+        raise NetworkChannelCaptureRunError("package manifest file set is incomplete")
+    return value["run_id"], value["source_capture_manifest_sha256"], bindings
+
+
+def _runtime_provenance(
+    payload: bytes,
+    run_id: str,
+    context: NetworkSensorContext,
+) -> None:
+    try:
+        value = json.loads(payload)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise NetworkChannelCaptureRunError("runtime provenance is invalid") from exc
+    scope = value.get("scope") if isinstance(value, dict) else None
+    subject = value.get("dns_subject") if isinstance(value, dict) else None
+    inputs = value.get("inputs") if isinstance(value, dict) else None
+    subject_fields = {
+        "pid",
+        "tgid",
+        "uid",
+        "gid",
+        "comm",
+        "network_namespace_inode",
+        "server_port",
+        "process_start_ticks",
+    }
+    if (
+        not isinstance(value, dict)
+        or set(value)
+        != {"schema_version", "run_id", "scope", "dns_subject", "inputs"}
+        or value["schema_version"]
+        != "ambit.network-channel-runtime-provenance/v0.1"
+        or value["run_id"] != run_id
+        or scope
+        != {
+            "match": context.scope_match.value,
+            "target_cgroup_id": context.target_cgroup_id,
+            "target_cgroup_path": context.target_cgroup_path,
+        }
+        or not isinstance(subject, dict)
+        or set(subject) != subject_fields
+        or any(
+            isinstance(subject[name], bool)
+            or not isinstance(subject[name], int)
+            or subject[name] < (0 if name in {"uid", "gid"} else 1)
+            for name in subject_fields - {"comm"}
+        )
+        or not isinstance(subject["comm"], str)
+        or not subject["comm"]
+        or not subject["comm"].isascii()
+        or len(subject["comm"].encode("ascii")) > 16
+        or not 1 <= subject["server_port"] <= 65_535
+        or not isinstance(inputs, list)
+        or len(inputs) != len(_RUNTIME_INPUT_ROLES)
+        or [item.get("role") for item in inputs if isinstance(item, dict)]
+        != list(_RUNTIME_INPUT_ROLES)
+        or any(
+            not isinstance(item, dict)
+            or set(item) != {"role", "path", "sha256"}
+            or not isinstance(item["path"], str)
+            or not item["path"].startswith("/")
+            or not isinstance(item["sha256"], str)
+            or _SHA256.fullmatch(item["sha256"]) is None
+            for item in inputs
+        )
+        or _canonical(value) != payload
+    ):
+        raise NetworkChannelCaptureRunError("runtime provenance is invalid")
 
 
 def _bound(
@@ -249,6 +381,106 @@ def _outcome(terminal: NetworkSensorHealth, event_count: int) -> SensorChannelOu
     )
 
 
+def verify_network_channel_capture(
+    package_directory: Path,
+) -> NetworkChannelCaptureRun:
+    """Independently replay one sealed network-service channel package."""
+
+    root = Path(package_directory)
+    if not root.is_absolute():
+        raise NetworkChannelCaptureRunError("package path must be absolute")
+    _real_directory_chain(root, "network channel package")
+    try:
+        entries = {path.name for path in root.iterdir()}
+    except OSError as exc:
+        raise NetworkChannelCaptureRunError("package cannot be read") from exc
+    if entries != _PACKAGE_FILES | {"manifest.json"}:
+        raise NetworkChannelCaptureRunError("package file set is invalid")
+    package_manifest_bytes = _read(root / "manifest.json", "package manifest")
+    run_id, source_manifest_sha256, bindings = _package_manifest(
+        package_manifest_bytes
+    )
+    payloads: dict[str, bytes] = {}
+    for name in sorted(_PACKAGE_FILES):
+        payload = _read(
+            root / name,
+            f"package artifact {name}",
+            allow_empty=name.endswith((".raw", ".stderr")),
+        )
+        digest, size = bindings[name]
+        if _sha256(payload) != digest or len(payload) != size:
+            raise NetworkChannelCaptureRunError(
+                f"package artifact {name} disagrees"
+            )
+        payloads[name] = payload
+    native_manifest = payloads["native-capture-manifest.json"]
+    if _sha256(native_manifest) != source_manifest_sha256:
+        raise NetworkChannelCaptureRunError("native capture manifest disagrees")
+    native_run_id, native_bindings = _manifest(native_manifest)
+    if native_run_id != run_id:
+        raise NetworkChannelCaptureRunError("package run identity disagrees")
+    for name in _SOURCE_FILES:
+        digest, size = native_bindings[name]
+        if _sha256(payloads[name]) != digest or len(payloads[name]) != size:
+            raise NetworkChannelCaptureRunError(
+                f"native capture artifact {name} disagrees"
+            )
+    try:
+        context = decode_network_sensor_record(payloads["context.jsonl"])
+        if not isinstance(context, NetworkSensorContext):
+            raise ValueError("context record")
+        _runtime_provenance(payloads["runtime-provenance.json"], run_id, context)
+        components = tuple(
+            NetworkChannelComponent(
+                role,
+                payloads[f"{role.value}.raw"],
+                payloads[f"{role.value}.terminal.json"],
+            )
+            for role in NetworkChannelComponentRole
+        )
+        records = build_production_network_channel_stream(context, components)
+    except (ValueError, NetworkChannelCaptureError) as exc:
+        raise NetworkChannelCaptureRunError(
+            "native capture cannot form a production network channel"
+        ) from exc
+    terminal = records[-1]
+    if not isinstance(terminal, NetworkSensorHealth):
+        raise NetworkChannelCaptureRunError("network terminal health is missing")
+    event_count = len(records) - 3
+    outcome = _outcome(terminal, event_count)
+    stream_bytes = b"".join(encode_network_sensor_record(item) for item in records)
+    if payloads["network.jsonl"] != stream_bytes:
+        raise NetworkChannelCaptureRunError("derived stream disagrees")
+    outcome_bytes = encode_sensor_channel_outcome(outcome)
+    if payloads["network-channel-outcome.json"] != outcome_bytes:
+        raise NetworkChannelCaptureRunError("derived outcome disagrees")
+    report_bytes = _canonical(
+        {
+            "schema_version": NETWORK_CHANNEL_FINALIZATION_REPORT_SCHEMA_V01,
+            "run_id": run_id,
+            "source_capture_manifest_sha256": source_manifest_sha256,
+            "network_jsonl_sha256": _sha256(stream_bytes),
+            "channel_outcome_sha256": _sha256(outcome_bytes),
+            "event_count": event_count,
+            "lost_record_count": outcome.lost_records,
+            "disposition": outcome.disposition.value,
+            "failure_code": outcome.reason_code,
+        }
+    )
+    if payloads["finalization-report.json"] != report_bytes:
+        raise NetworkChannelCaptureRunError(
+            "derived finalization report disagrees"
+        )
+    return NetworkChannelCaptureRun(
+        output_directory=root,
+        run_id=run_id,
+        event_count=event_count,
+        lost_record_count=outcome.lost_records or 0,
+        disposition=outcome.disposition,
+        manifest_sha256=_sha256(package_manifest_bytes),
+    )
+
+
 def materialize_network_channel_capture(
     native_capture_directory: Path,
     output_directory: Path,
@@ -263,6 +495,14 @@ def materialize_network_channel_capture(
         raise FileExistsError(destination)
     _real_directory_chain(source, "native capture directory")
     _real_directory_chain(destination.parent, "output parent")
+    try:
+        entries = {path.name for path in source.iterdir()}
+    except OSError as exc:
+        raise NetworkChannelCaptureRunError(
+            "native capture directory cannot be read"
+        ) from exc
+    if entries != _SOURCE_FILES | {"manifest.json"}:
+        raise NetworkChannelCaptureRunError("native capture file set is invalid")
     manifest_bytes = _read(source / "manifest.json", "capture manifest")
     run_id, bindings = _manifest(manifest_bytes)
     source_payloads = {
@@ -272,6 +512,7 @@ def materialize_network_channel_capture(
         context = decode_network_sensor_record(source_payloads["context.jsonl"])
         if not isinstance(context, NetworkSensorContext):
             raise ValueError("context record")
+        _runtime_provenance(source_payloads["runtime-provenance.json"], run_id, context)
         components = tuple(
             NetworkChannelComponent(
                 role,
@@ -339,11 +580,4 @@ def materialize_network_channel_capture(
     except BaseException:
         shutil.rmtree(partial, ignore_errors=True)
         raise
-    return NetworkChannelCaptureRun(
-        output_directory=destination,
-        run_id=run_id,
-        event_count=event_count,
-        lost_record_count=outcome.lost_records or 0,
-        disposition=outcome.disposition,
-        manifest_sha256=_sha256(package_manifest_bytes),
-    )
+    return verify_network_channel_capture(destination)

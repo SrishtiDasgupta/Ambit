@@ -2407,6 +2407,31 @@ identity, joins the holder's exact cgroup through `cgroup.procs`, and reobserves
 own membership. This preserves root-only collector authority without giving the
 measured HPC identity sudo or weakening the job/step binding.
 
+### 2026-10-15: Event-stream packages gain independent semantic replay
+
+The production process-lifecycle, filesystem, and network-service package
+materializers now finish by invoking read-only package verifiers. These verifiers
+require the exact closed member set, replay both outer and nested native manifests,
+validate runtime provenance, reconstruct canonical streams from the native evidence,
+and recompute the common outcome and finalization report. Regression tests rewrite a
+derived outcome and consistently update its outer manifest; replay still rejects the
+package. This closes a semantic substitution gap before the immutable all-seven
+bundle is sealed without expanding any platform qualification claim.
+
+### 2026-10-15: seven-channel launcher parent and terminal join hardened
+
+The next White Lion attempt reached the coordinator but failed before evidence
+creation because `/var/lib/ambit/production/evidence` had not been provisioned.
+The trusted playbook now creates and then independently checks the fixed
+root-owned, mode-0700 production/evidence parents before requiring an unused
+per-run destination. The coordinator still owns creation of the exact per-run root;
+the playbook cannot silently reuse it. A portable terminal assembler now also
+requires one valid ready/release chain, the exact compatibility manifest digest and
+epoch, the exact plan-to-channel mappings, one admitted cluster/node/boot identity,
+and exactly one common terminal outcome per channel before issuing a bundle
+qualification. This is local fail-closed implementation evidence; a fresh White
+Lion job is required because the failed attempt correctly released its holder.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

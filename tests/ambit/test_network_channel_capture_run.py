@@ -10,8 +10,12 @@ import pytest
 from src.ambit.network_channel_capture_run import (
     NetworkChannelCaptureRunError,
     materialize_network_channel_capture,
+    verify_network_channel_capture,
 )
-from src.ambit.schemas.network_sensor_records import NetworkSensorStatus
+from src.ambit.schemas.network_sensor_records import (
+    NetworkSensorScopeMatch,
+    NetworkSensorStatus,
+)
 from src.ambit.schemas.sensor_bundle import SensorTerminalDisposition
 from src.ambit.storage.json_sensor_bundle import decode_sensor_channel_outcome
 from src.ambit.storage.jsonl_network_sensor_records import (
@@ -36,7 +40,9 @@ def source_package(tmp_path: Path, run_id: str = "production-network-001") -> Pa
         context(),
         sensor_name="ambit-network-channel",
         sensor_version="1.0",
+        scope_match=NetworkSensorScopeMatch.EXACT,
         target_cgroup_id=42,
+        target_cgroup_path="/sys/fs/cgroup/ambit-production",
         started_boot_ns=1,
     )
     payloads = {
@@ -45,6 +51,39 @@ def source_package(tmp_path: Path, run_id: str = "production-network-001") -> Pa
             {
                 "schema_version": "ambit.network-channel-runtime-provenance/v0.1",
                 "run_id": run_id,
+                "scope": {
+                    "match": "exact",
+                    "target_cgroup_id": 42,
+                    "target_cgroup_path": "/sys/fs/cgroup/ambit-production",
+                },
+                "dns_subject": {
+                    "pid": 1001,
+                    "tgid": 1001,
+                    "uid": 39200065,
+                    "gid": 39200065,
+                    "comm": "dns-server",
+                    "network_namespace_inode": 4026531840,
+                    "server_port": 53000,
+                    "process_start_ticks": 12345,
+                },
+                "inputs": [
+                    {
+                        "role": role,
+                        "path": f"/opt/ambit/{role}",
+                        "sha256": str(index) * 64,
+                    }
+                    for index, role in enumerate(
+                        (
+                            "socket-lifecycle-transfer-collector",
+                            "socket-lifecycle-transfer-bpf",
+                            "socket-connect-shutdown-collector",
+                            "socket-connect-shutdown-bpf",
+                            "dns-collector",
+                            "dns-bpf",
+                        ),
+                        start=1,
+                    )
+                ],
             }
         ),
     }
@@ -158,3 +197,28 @@ def test_source_symlink_is_rejected(tmp_path: Path) -> None:
 
     with pytest.raises(NetworkChannelCaptureRunError, match="cannot read"):
         materialize_network_channel_capture(source, tmp_path / "output")
+
+
+def test_package_verifier_replays_derived_network_outcome(tmp_path: Path) -> None:
+    package = tmp_path / "package"
+    expected = materialize_network_channel_capture(source_package(tmp_path), package)
+
+    assert verify_network_channel_capture(package) == expected
+
+    outcome_path = package / "network-channel-outcome.json"
+    outcome = json.loads(outcome_path.read_bytes())
+    outcome["outcome"]["observed_records"] = 0
+    replacement = canonical(outcome)
+    outcome_path.write_bytes(replacement)
+    manifest_path = package / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    binding = next(
+        item for item in manifest["files"] if item["name"] == outcome_path.name
+    )
+    binding["sha256"] = hashlib.sha256(replacement).hexdigest()
+    binding["size_bytes"] = len(replacement)
+    manifest_path.chmod(0o600)
+    manifest_path.write_bytes(canonical(manifest))
+
+    with pytest.raises(NetworkChannelCaptureRunError, match="derived outcome"):
+        verify_network_channel_capture(package)

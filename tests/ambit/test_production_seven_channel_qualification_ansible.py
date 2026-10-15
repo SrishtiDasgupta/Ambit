@@ -29,6 +29,29 @@ def test_playbook_joins_one_user_held_step_before_running_root_coordinator() -> 
     assert "ansible.builtin.shell" not in execute
 
 
+def test_playbook_bootstraps_and_verifies_the_trusted_production_parent() -> None:
+    play = yaml.safe_load(PLAYBOOK.read_text(encoding="utf-8"))[0]
+    tasks = {task["name"]: task for task in play["tasks"]}
+
+    create = tasks["Create the trusted production evidence parents"]
+    assert create["ansible.builtin.file"]["state"] == "directory"
+    assert create["ansible.builtin.file"]["owner"] == "root"
+    assert create["ansible.builtin.file"]["group"] == "root"
+    assert create["ansible.builtin.file"]["mode"] == "0700"
+    assert create["loop"] == [
+        "/var/lib/ambit/production",
+        "/var/lib/ambit/production/evidence",
+    ]
+
+    require = tasks["Require trusted production evidence parents"]
+    assertions = require["ansible.builtin.assert"]["that"]
+    assert "item.stat.isdir" in assertions
+    assert "not item.stat.islnk" in assertions
+    assert "item.stat.uid == 0" in assertions
+    assert "item.stat.gid == 0" in assertions
+    assert "item.stat.mode == '0700'" in assertions
+
+
 def test_playbook_freezes_all_channels_and_releases_the_holder_after_execution() -> None:
     play = yaml.safe_load(PLAYBOOK.read_text(encoding="utf-8"))[0]
     channels = play["vars"]["ambit_p7_channels"]

@@ -95,6 +95,11 @@ from .production_compatibility_package import (
     materialize_production_compatibility_package,
     verify_production_compatibility_package,
 )
+from .production_sensor_bundle_terminal import (
+    ProductionSensorBundleTerminal,
+    ProductionSensorBundleTerminalError,
+    assemble_production_sensor_bundle_terminal,
+)
 from .production_runtime_subject_linux import (
     ProductionRuntimeSubjectLinuxError,
     observe_production_runtime_subject,
@@ -371,6 +376,7 @@ from .filesystem_channel_capture_run import (
     FilesystemChannelCaptureRun,
     FilesystemChannelCaptureRunError,
     materialize_filesystem_channel_capture,
+    verify_filesystem_channel_capture,
 )
 from .filesystem_channel_runtime import (
     FILESYSTEM_CHANNEL_RUNTIME_FAILURE_MANIFEST_SCHEMA_V01,
@@ -415,6 +421,7 @@ from .network_channel_capture_run import (
     NetworkChannelCaptureRun,
     NetworkChannelCaptureRunError,
     materialize_network_channel_capture,
+    verify_network_channel_capture,
 )
 from .network_channel_runtime import (
     NETWORK_CHANNEL_RUNTIME_FAILURE_MANIFEST_SCHEMA_V01,
@@ -441,6 +448,7 @@ from .process_channel_capture_run import (
     ProcessChannelCaptureRun,
     ProcessChannelCaptureRunError,
     materialize_process_channel_capture,
+    verify_process_channel_capture,
 )
 from .process_channel_runtime import (
     PROCESS_CHANNEL_RUNTIME_FAILURE_MANIFEST_SCHEMA_V01,
@@ -1564,6 +1572,9 @@ __all__ = [
     "ProductionCompatibilityPackageError",
     "materialize_production_compatibility_package",
     "verify_production_compatibility_package",
+    "ProductionSensorBundleTerminal",
+    "ProductionSensorBundleTerminalError",
+    "assemble_production_sensor_bundle_terminal",
     "APPTAINER_CHANNEL_ADAPTER_IDENTIFIER_V01",
     "APPTAINER_CHANNEL_ADAPTER_VERSION_V01",
     "APPTAINER_CHANNEL_CAPTURE_PROVENANCE_SCHEMA_V01",
@@ -1593,6 +1604,7 @@ __all__ = [
     "FilesystemChannelCaptureRun",
     "FilesystemChannelCaptureRunError",
     "materialize_filesystem_channel_capture",
+    "verify_filesystem_channel_capture",
     "FILESYSTEM_CHANNEL_RUNTIME_FAILURE_MANIFEST_SCHEMA_V01",
     "FILESYSTEM_CHANNEL_RUNTIME_FAILURE_SCHEMA_V01",
     "FILESYSTEM_CHANNEL_RUNTIME_PROVENANCE_SCHEMA_V01",
@@ -1618,6 +1630,7 @@ __all__ = [
     "NetworkChannelComponentRole",
     "build_production_network_channel_stream",
     "materialize_network_channel_capture",
+    "verify_network_channel_capture",
     "NETWORK_CHANNEL_RUNTIME_FAILURE_MANIFEST_SCHEMA_V01",
     "NETWORK_CHANNEL_RUNTIME_FAILURE_SCHEMA_V01",
     "NETWORK_CHANNEL_RUNTIME_PROVENANCE_SCHEMA_V01",
@@ -1638,6 +1651,7 @@ __all__ = [
     "ProcessChannelCaptureRun",
     "ProcessChannelCaptureRunError",
     "materialize_process_channel_capture",
+    "verify_process_channel_capture",
     "PROCESS_CHANNEL_RUNTIME_FAILURE_MANIFEST_SCHEMA_V01",
     "PROCESS_CHANNEL_RUNTIME_FAILURE_SCHEMA_V01",
     "PROCESS_CHANNEL_RUNTIME_PROVENANCE_SCHEMA_V01",

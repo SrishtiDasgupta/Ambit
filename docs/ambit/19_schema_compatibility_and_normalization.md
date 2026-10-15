@@ -651,6 +651,21 @@ corresponding runtime provenance must remain a regular file beneath the private
 coordination root. An exited collector, terminal session, role reorder, or mixed
 scope fails before receipt verification.
 
+The process-lifecycle, filesystem, and network-service capture packages now have
+read-only semantic verifiers in addition to manifest verification. Each verifier
+requires the exact closed package member set, replays the nested native manifest and
+runtime provenance, rebuilds the canonical event stream from native evidence, and
+recomputes the common channel outcome and finalization report. This closes the
+manifest-consistent substitution gap at the input to the immutable seven-channel
+bundle; matching outer digests alone are insufficient.
+
+The common terminal is not a concatenation of seven valid packages. Its assembler
+replays the strong workload ready/release binding, exact compatibility digest and
+epoch, canonical sensor-plan digest, per-channel producer/configuration/scope
+mappings, and the admitted cluster/node/boot identity before computing the common
+outcome and qualification. A source from another run, boot, plan, or compatibility
+epoch therefore fails even if its own package manifest is internally valid.
+
 Credential-context and device/accelerator snapshot receipt adapters are also
 implemented. They independently replay the complete sealed capture package before
 release, require its run/node/process or job/cgroup facts to agree exactly with the

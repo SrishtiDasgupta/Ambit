@@ -10,6 +10,7 @@ import pytest
 from src.ambit.process_channel_capture_run import (
     ProcessChannelCaptureRunError,
     materialize_process_channel_capture,
+    verify_process_channel_capture,
 )
 from src.ambit.process_channel_capture_cli import main as capture_main
 from src.ambit.schemas.process_sensor_records import ProcessSensorStatus
@@ -194,6 +195,32 @@ def test_source_symlink_is_rejected(tmp_path: Path) -> None:
 
     with pytest.raises(ProcessChannelCaptureRunError, match="cannot read"):
         materialize_process_channel_capture(source, tmp_path / "output")
+
+
+def test_package_verifier_replays_derived_process_outcome(tmp_path: Path) -> None:
+    package = tmp_path / "package"
+    expected = materialize_process_channel_capture(_source_package(tmp_path), package)
+
+    verified = verify_process_channel_capture(package)
+    assert verified == expected
+
+    outcome_path = package / "process-channel-outcome.json"
+    outcome = json.loads(outcome_path.read_bytes())
+    outcome["outcome"]["observed_records"] = 0
+    replacement = _canonical(outcome)
+    outcome_path.write_bytes(replacement)
+    manifest_path = package / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    binding = next(
+        item for item in manifest["files"] if item["name"] == outcome_path.name
+    )
+    binding["sha256"] = hashlib.sha256(replacement).hexdigest()
+    binding["size_bytes"] = len(replacement)
+    manifest_path.chmod(0o600)
+    manifest_path.write_bytes(_canonical(manifest))
+
+    with pytest.raises(ProcessChannelCaptureRunError, match="derived outcome"):
+        verify_process_channel_capture(package)
 
 
 def test_capture_cli_reports_terminal_counts(

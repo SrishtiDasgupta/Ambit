@@ -450,6 +450,13 @@ Implemented:
   workload observation and live Slurm receipt to the release and compatibility
   epoch, but deliberately leaves final accounting to an external post-job observer.
   A running allocation can never satisfy its own scheduler-terminal gate.
+- independent semantic replay for each event-stream capture package. Process,
+  filesystem, and network verification first replays the nested native manifest
+  and runtime provenance, reconstructs the canonical stream from the preserved
+  native records, and recomputes the channel outcome and finalization report.
+  Re-signing an altered derived artifact into both manifests therefore cannot make
+  it admissible. Materialization invokes this read-only replay after atomic
+  publication rather than trusting its own in-memory result.
 
 Main implementation:
 
@@ -518,6 +525,15 @@ SHA-256 `3f1cae3e964021d21130d9f79ba45eb0ec7dc4a67ec0d1f81e8f43e04d68e638`,
 and plan SHA-256 `3c18b6e3f6050d354c2b2d4ea3235fbd4407d9b266533e82a732efb21b39e43d`.
 No individual adapter or admitted plan can make an incomplete joint runtime qualify.
 
+The terminal assembler is a separate strict boundary. It validates the canonical
+workload ready/release chain, binds the release to the exact compatibility manifest
+digest and epoch, recomputes the sensor-plan digest, requires every
+producer/configuration/scope mapping to agree with the manifest, and matches the
+runtime subject to an admitted cluster/node/boot identity. Only then can seven
+independently derived channel outcomes form a common outcome and qualification.
+This prevents cross-run or cross-boot aggregation even when each source package is
+individually well formed.
+
 The compatibility CLI's `--verify-existing` mode never creates or repairs output.
 It reloads every source-bound channel package and every interpretation identity,
 then reconstructs the sealed plan and compatibility manifest. The trusted launcher
@@ -533,8 +549,8 @@ Not yet implemented or qualified:
   and device/accelerator;
   all-seven bundle sealing, recovery, and White Lion execution
   of the complete release transaction;
-- production integration of all seven terminal plan/outcome lifecycles without the
-  pilot runner;
+- standalone sealing and independent replay of all seven terminal source packages
+  without the pilot runner;
 - live end-to-end emission and terminal corroboration of the production
   runtime-subject anchor across all seven channel sources;
 - bundle-wide calibration and loss injection;

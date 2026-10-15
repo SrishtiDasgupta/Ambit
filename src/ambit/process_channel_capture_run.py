@@ -51,6 +51,11 @@ _SOURCE_FILES = {
     "process.jsonl",
     "runtime-provenance.json",
 }
+_PACKAGE_FILES = _SOURCE_FILES | {
+    "finalization-report.json",
+    "native-capture-manifest.json",
+    "process-channel-outcome.json",
+}
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _SAFE_RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _MAXIMUM_FILE_BYTES = 2 * 1024 * 1024 * 1024
@@ -202,6 +207,53 @@ def _capture_manifest(payload: bytes) -> tuple[str, dict[str, tuple[str, int]]]:
     return value["run_id"], bindings
 
 
+def _package_manifest(
+    payload: bytes,
+) -> tuple[str, str, dict[str, tuple[str, int]]]:
+    try:
+        value = json.loads(payload)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ProcessChannelCaptureRunError("package manifest is invalid") from exc
+    if (
+        not isinstance(value, dict)
+        or set(value)
+        != {"schema_version", "run_id", "source_capture_manifest_sha256", "files"}
+        or value["schema_version"] != PROCESS_CHANNEL_PACKAGE_MANIFEST_SCHEMA_V01
+        or not isinstance(value["run_id"], str)
+        or _SAFE_RUN_ID.fullmatch(value["run_id"]) is None
+        or not isinstance(value["source_capture_manifest_sha256"], str)
+        or _SHA256.fullmatch(value["source_capture_manifest_sha256"]) is None
+        or not isinstance(value["files"], list)
+        or _canonical(value) != payload
+    ):
+        raise ProcessChannelCaptureRunError("package manifest is invalid")
+    bindings: dict[str, tuple[str, int]] = {}
+    for item in value["files"]:
+        if not isinstance(item, dict) or set(item) != {
+            "name",
+            "sha256",
+            "size_bytes",
+        }:
+            raise ProcessChannelCaptureRunError("package manifest binding is invalid")
+        name, digest, size = item["name"], item["sha256"], item["size_bytes"]
+        if (
+            not isinstance(name, str)
+            or name not in _PACKAGE_FILES
+            or name in bindings
+            or not isinstance(digest, str)
+            or _SHA256.fullmatch(digest) is None
+            or isinstance(size, bool)
+            or not isinstance(size, int)
+            or size < 0
+            or size > _MAXIMUM_FILE_BYTES
+        ):
+            raise ProcessChannelCaptureRunError("package manifest binding is invalid")
+        bindings[name] = (digest, size)
+    if set(bindings) != _PACKAGE_FILES:
+        raise ProcessChannelCaptureRunError("package manifest file set is incomplete")
+    return value["run_id"], value["source_capture_manifest_sha256"], bindings
+
+
 def _bound(root: Path, bindings: dict[str, tuple[str, int]], name: str) -> bytes:
     payload = _read(root / name, name, allow_empty=name == "collector.stderr")
     digest, size = bindings[name]
@@ -280,6 +332,91 @@ def _outcome(
         observed_records=event_count,
         lost_records=lost,
         reason_code=reason,
+    )
+
+
+def verify_process_channel_capture(
+    package_directory: Path,
+) -> ProcessChannelCaptureRun:
+    """Independently replay one sealed process-lifecycle channel package."""
+
+    root = Path(package_directory)
+    if not root.is_absolute():
+        raise ProcessChannelCaptureRunError("package path must be absolute")
+    _real_directory_chain(root, "process channel package")
+    try:
+        entries = {path.name for path in root.iterdir()}
+    except OSError as exc:
+        raise ProcessChannelCaptureRunError("package cannot be read") from exc
+    if entries != _PACKAGE_FILES | {"manifest.json"}:
+        raise ProcessChannelCaptureRunError("package file set is invalid")
+    package_manifest_bytes = _read(root / "manifest.json", "package manifest")
+    run_id, source_manifest_sha256, bindings = _package_manifest(
+        package_manifest_bytes
+    )
+    payloads: dict[str, bytes] = {}
+    for name in sorted(_PACKAGE_FILES):
+        payload = _read(
+            root / name,
+            f"package artifact {name}",
+            allow_empty=name == "collector.stderr",
+        )
+        digest, size = bindings[name]
+        if _sha256(payload) != digest or len(payload) != size:
+            raise ProcessChannelCaptureRunError(
+                f"package artifact {name} disagrees"
+            )
+        payloads[name] = payload
+    native_manifest = payloads["native-capture-manifest.json"]
+    if _sha256(native_manifest) != source_manifest_sha256:
+        raise ProcessChannelCaptureRunError("native capture manifest disagrees")
+    native_run_id, native_bindings = _capture_manifest(native_manifest)
+    if native_run_id != run_id:
+        raise ProcessChannelCaptureRunError("package run identity disagrees")
+    for name in _SOURCE_FILES:
+        digest, size = native_bindings[name]
+        if _sha256(payloads[name]) != digest or len(payloads[name]) != size:
+            raise ProcessChannelCaptureRunError(
+                f"native capture artifact {name} disagrees"
+            )
+    try:
+        records = decode_process_sensor_stream(payloads["process.jsonl"])
+    except (ProcessSensorRecordDecodeError, ProcessSensorStreamValidationError) as exc:
+        raise ProcessChannelCaptureRunError("native process stream is invalid") from exc
+    context = records[0]
+    terminal = records[-1]
+    if not isinstance(context, ProcessSensorContext) or not isinstance(
+        terminal, ProcessSensorHealth
+    ):
+        raise ProcessChannelCaptureRunError("process stream boundaries are invalid")
+    _runtime_provenance(payloads["runtime-provenance.json"], run_id, context)
+    event_count = sum(isinstance(item, ProcessLifecycleEvent) for item in records)
+    outcome = _outcome(terminal, event_count)
+    outcome_bytes = encode_sensor_channel_outcome(outcome)
+    if payloads["process-channel-outcome.json"] != outcome_bytes:
+        raise ProcessChannelCaptureRunError("derived outcome disagrees")
+    report_bytes = _canonical(
+        {
+            "schema_version": PROCESS_CHANNEL_FINALIZATION_REPORT_SCHEMA_V01,
+            "run_id": run_id,
+            "source_capture_manifest_sha256": source_manifest_sha256,
+            "process_jsonl_sha256": _sha256(payloads["process.jsonl"]),
+            "channel_outcome_sha256": _sha256(outcome_bytes),
+            "event_count": event_count,
+            "lost_record_count": outcome.lost_records,
+            "disposition": outcome.disposition.value,
+            "failure_code": outcome.reason_code,
+        }
+    )
+    if payloads["finalization-report.json"] != report_bytes:
+        raise ProcessChannelCaptureRunError("derived finalization report disagrees")
+    return ProcessChannelCaptureRun(
+        output_directory=root,
+        run_id=run_id,
+        event_count=event_count,
+        lost_record_count=outcome.lost_records or 0,
+        disposition=outcome.disposition,
+        manifest_sha256=_sha256(package_manifest_bytes),
     )
 
 
@@ -372,11 +509,4 @@ def materialize_process_channel_capture(
     except BaseException:
         shutil.rmtree(partial, ignore_errors=True)
         raise
-    return ProcessChannelCaptureRun(
-        output_directory=destination,
-        run_id=run_id,
-        event_count=event_count,
-        lost_record_count=outcome.lost_records or 0,
-        disposition=outcome.disposition,
-        manifest_sha256=_sha256(package_manifest_bytes),
-    )
+    return verify_process_channel_capture(destination)

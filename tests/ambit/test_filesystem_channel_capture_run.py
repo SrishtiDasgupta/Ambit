@@ -10,6 +10,7 @@ import pytest
 from src.ambit.filesystem_channel_capture_run import (
     FilesystemChannelCaptureRunError,
     materialize_filesystem_channel_capture,
+    verify_filesystem_channel_capture,
 )
 from src.ambit.filesystem_sensor_abi import encode_filesystem_open_record
 from src.ambit.schemas.filesystem_sensor_records import (
@@ -150,3 +151,26 @@ def test_manifest_tamper_and_provenance_disagreement_fail_closed(
     (source / "manifest.json").write_bytes(_canonical(manifest))
     with pytest.raises(FilesystemChannelCaptureRunError, match="provenance"):
         materialize_filesystem_channel_capture(source, tmp_path / "package-two")
+
+
+def test_package_verifier_replays_derived_filesystem_stream(tmp_path: Path) -> None:
+    package = tmp_path / "package"
+    expected = materialize_filesystem_channel_capture(_source(tmp_path), package)
+
+    assert verify_filesystem_channel_capture(package) == expected
+
+    stream_path = package / "filesystem.jsonl"
+    replacement = stream_path.read_bytes() + stream_path.read_bytes().splitlines(True)[1]
+    stream_path.write_bytes(replacement)
+    manifest_path = package / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    binding = next(
+        item for item in manifest["files"] if item["name"] == stream_path.name
+    )
+    binding["sha256"] = hashlib.sha256(replacement).hexdigest()
+    binding["size_bytes"] = len(replacement)
+    manifest_path.chmod(0o600)
+    manifest_path.write_bytes(_canonical(manifest))
+
+    with pytest.raises(FilesystemChannelCaptureRunError, match="derived stream"):
+        verify_filesystem_channel_capture(package)
