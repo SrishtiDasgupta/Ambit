@@ -147,6 +147,32 @@
           - ambit_p7_step_holder.stat.gid == (ambit_p7_execution_gid | int)
         fail_msg: Ordinary-user Slurm step holder is unsafe
 
+    - name: Read the ordinary-user Slurm step holder
+      ansible.builtin.slurp:
+        src: "{{ ambit_p7_step_holder_ready }}"
+      register: ambit_p7_step_holder_capture
+
+    - name: Decode the ordinary-user Slurm step holder
+      ansible.builtin.set_fact:
+        ambit_p7_step_holder_record: >-
+          {{ ambit_p7_step_holder_capture.content | b64decode | from_json }}
+
+    - name: Require the requested Slurm step holder identity
+      ansible.builtin.assert:
+        that:
+          - ambit_p7_step_holder_record is mapping
+          - ambit_p7_step_holder_record.schema_version == 'ambit.production-slurm-step-holder/v0.1'
+          - ambit_p7_step_holder_record.run_id == ambit_p7_run_id
+          - ambit_p7_step_holder_record.job_id | int == ambit_p7_job_id | int
+          - ambit_p7_step_holder_record.node_name == 'white-lion-node3'
+          - ambit_p7_step_holder_record.uid | int == ambit_p7_execution_uid | int
+          - ambit_p7_step_holder_record.gid | int == ambit_p7_execution_gid | int
+        fail_msg: >-
+          Step holder identity disagrees: expected run={{ ambit_p7_run_id }}
+          job={{ ambit_p7_job_id }}; observed
+          run={{ ambit_p7_step_holder_record.run_id | default('missing') }}
+          job={{ ambit_p7_step_holder_record.job_id | default('missing') }}
+
     - name: Inspect exact executable and compatibility identities
       ansible.builtin.stat:
         path: "{{ item.path }}"

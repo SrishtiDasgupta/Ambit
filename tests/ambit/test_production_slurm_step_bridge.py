@@ -104,7 +104,14 @@ def test_step_holder_substitution_fails_before_cgroup_join(tmp_path: Path) -> No
     ready.chmod(0o600)
     system = FakeSystem(value)
 
-    with pytest.raises(ProductionSlurmStepBridgeError, match="job identity"):
+    with pytest.raises(
+        ProductionSlurmStepBridgeError,
+        match=(
+            rf"job identity disagrees: expected run_id={value.run_id} "
+            rf"job_id={value.job_id + 1}; observed run_id={value.run_id} "
+            rf"job_id={value.job_id}"
+        ),
+    ):
         join_verified_production_slurm_step(
             ready,
             expected_run_id=value.run_id,

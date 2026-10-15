@@ -469,7 +469,11 @@ def join_verified_production_slurm_step(
         _stable_ready(path, expected_uid, expected_gid)
     )
     if ready.run_id != expected_run_id or ready.job_id != expected_job_id:
-        raise ProductionSlurmStepBridgeError("step holder job identity disagrees")
+        raise ProductionSlurmStepBridgeError(
+            "step holder job identity disagrees: "
+            f"expected run_id={expected_run_id} job_id={expected_job_id}; "
+            f"observed run_id={ready.run_id} job_id={ready.job_id}"
+        )
     if ready.uid != expected_uid or ready.gid != expected_gid:
         raise ProductionSlurmStepBridgeError("step holder owner identity disagrees")
     if ready.node_name != expected_node_name:

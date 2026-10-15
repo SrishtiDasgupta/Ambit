@@ -105,3 +105,30 @@ def test_playbook_stages_the_verified_gate_inside_the_run_submission() -> None:
     assert argv[coordinator_digest_index + 1] == "{{ ambit_p7_coordinator_sha256 }}"
     gate_index = argv.index("--gate")
     assert argv[gate_index + 1] == "{{ ambit_p7_staged_gate }}"
+
+
+def test_playbook_rejects_mispaired_holder_before_staging_or_execution() -> None:
+    play = yaml.safe_load(PLAYBOOK.read_text(encoding="utf-8"))[0]
+    values = play["tasks"]
+    names = [item["name"] for item in values]
+    decode = next(
+        item
+        for item in values
+        if item["name"] == "Decode the ordinary-user Slurm step holder"
+    )["ansible.builtin.set_fact"]
+    require = next(
+        item
+        for item in values
+        if item["name"] == "Require the requested Slurm step holder identity"
+    )["ansible.builtin.assert"]
+    assert "from_json" in str(decode)
+    assert any("run_id" in value for value in require["that"])
+    assert any("job_id" in value for value in require["that"])
+    assert "expected run=" in require["fail_msg"]
+    assert "observed run=" in require["fail_msg"]
+    assert names.index(
+        "Require the requested Slurm step holder identity"
+    ) < names.index("Stage the verified production gate for this run")
+    assert names.index(
+        "Require the requested Slurm step holder identity"
+    ) < names.index("Execute the trusted coordinator through the verified step bridge")
