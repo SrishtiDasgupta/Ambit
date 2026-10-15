@@ -265,9 +265,16 @@ The mapping is deliberately asymmetric:
 | Validated task success/failure | May support the corresponding terminal workflow state |
 | Different source host or clock domain | No timestamp join; explicit mismatch |
 
-This is a portable semantic and storage boundary, not yet a platform-qualified
-production timeline. The compatibility manifest must eventually bind the exact
-reconstructor implementation used for the preserved production stream.
+The production seven-channel transaction now emits this source through a closed
+four-file source package: chronological append-only journal, record-ID-ordered
+canonical stream, source metadata, and checksum manifest. Its verifier reconstructs
+the timeline from the journal, proves that the canonical stream is exactly derived,
+binds all controller proposals to one coordinator executable digest and observed
+process lifetime, and accepts terminal success only when independently observed
+task validation corroborates it. This remains a production candidate rather than a
+platform-qualified timeline until a fresh White Lion run seals and replays the new
+source. The next compatibility epoch must bind the exact source recorder and
+reconstructor implementations used for that preserved stream.
 
 The atomic `ambit.workflow-state-package-provenance/v0.1` package carries the exact
 canonical source stream rather than a reference that may later change. Its closed
@@ -278,8 +285,12 @@ and recomputes provenance. Rewriting both a timeline and its checksum manifest i
 therefore rejected.
 
 Production materialization uses `workflow_state_package_v01.yml`. The launcher
-digest-gates the canonical state stream, Python runtime, immutable production
-zipapp, package CLI, package and reconstructor implementations, schemas, and codecs.
+first independently replays the complete production journal/source package and
+requires its recorded coordinator digest to equal the immutable runtime zipapp. It
+then digest-gates the canonical state stream, source manifest, Python runtime,
+package CLI, package and reconstructor implementations, schemas, and codecs. The
+expected source-stream digest is passed into the materializer and rechecked against
+the bytes it actually reads, closing the launcher-to-materializer substitution gap.
 Creation and replay import only from that zipapp outside the checkout, while package
 code requires the declared reconstructor bytes to match the module selected by the
 active loader. It refuses reused final or partial destinations, requires an explicit

@@ -73,6 +73,7 @@ def test_materializes_and_independently_replays_source_bound_package(
 
     created = materialize_workflow_state_package(
         source_stream=source,
+        expected_source_sha256=_digest(source.read_bytes()),
         destination=destination,
         run_id=RUN_ID,
         clock_domain_id=CLOCK,
@@ -109,6 +110,7 @@ def test_refuses_existing_final_or_partial_destination(tmp_path: Path) -> None:
     with pytest.raises(FileExistsError):
         materialize_workflow_state_package(
             source_stream=source,
+            expected_source_sha256=_digest(source.read_bytes()),
             destination=destination,
             run_id=RUN_ID,
             clock_domain_id=CLOCK,
@@ -120,6 +122,7 @@ def test_refuses_existing_final_or_partial_destination(tmp_path: Path) -> None:
     with pytest.raises(FileExistsError):
         materialize_workflow_state_package(
             source_stream=source,
+            expected_source_sha256=_digest(source.read_bytes()),
             destination=destination,
             run_id=RUN_ID,
             clock_domain_id=CLOCK,
@@ -134,6 +137,7 @@ def test_replay_rejects_manifest_consistent_timeline_substitution(
     destination = tmp_path / "workflow-state"
     materialize_workflow_state_package(
         source_stream=source,
+        expected_source_sha256=_digest(source.read_bytes()),
         destination=destination,
         run_id=RUN_ID,
         clock_domain_id=CLOCK,
@@ -165,6 +169,7 @@ def test_replay_rejects_changed_reconstructor_identity(tmp_path: Path) -> None:
     destination = tmp_path / "workflow-state"
     materialize_workflow_state_package(
         source_stream=source,
+        expected_source_sha256=_digest(source.read_bytes()),
         destination=destination,
         run_id=RUN_ID,
         clock_domain_id=CLOCK,
@@ -188,6 +193,7 @@ def test_materializer_rejects_claimed_source_that_is_not_loaded_implementation(
     with pytest.raises(WorkflowStatePackageError, match="loaded implementation"):
         materialize_workflow_state_package(
             source_stream=source,
+            expected_source_sha256=_digest(source.read_bytes()),
             destination=tmp_path / "workflow-state",
             run_id=RUN_ID,
             clock_domain_id=CLOCK,
@@ -202,6 +208,7 @@ def test_materializer_rejects_noncanonical_or_symlink_source(tmp_path: Path) -> 
     with pytest.raises(WorkflowStatePackageError):
         materialize_workflow_state_package(
             source_stream=noncanonical,
+            expected_source_sha256=_digest(noncanonical.read_bytes()),
             destination=tmp_path / "bad-package",
             run_id=RUN_ID,
             clock_domain_id=CLOCK,
@@ -213,6 +220,7 @@ def test_materializer_rejects_noncanonical_or_symlink_source(tmp_path: Path) -> 
     with pytest.raises(WorkflowStatePackageError):
         materialize_workflow_state_package(
             source_stream=link,
+            expected_source_sha256=_digest(source.read_bytes()),
             destination=tmp_path / "linked-package",
             run_id=RUN_ID,
             clock_domain_id=CLOCK,
@@ -242,6 +250,23 @@ def test_materializer_reports_semantically_incomplete_state_source(
     ):
         materialize_workflow_state_package(
             source_stream=source,
+            expected_source_sha256=_digest(source.read_bytes()),
+            destination=tmp_path / "workflow-state",
+            run_id=RUN_ID,
+            clock_domain_id=CLOCK,
+            reconstructor_path=implementation,
+        )
+
+
+def test_materializer_rejects_a_declared_source_digest_mismatch(
+    tmp_path: Path,
+) -> None:
+    source, implementation = _source(tmp_path)
+
+    with pytest.raises(WorkflowStatePackageError, match="source digest disagrees"):
+        materialize_workflow_state_package(
+            source_stream=source,
+            expected_source_sha256="f" * 64,
             destination=tmp_path / "workflow-state",
             run_id=RUN_ID,
             clock_domain_id=CLOCK,

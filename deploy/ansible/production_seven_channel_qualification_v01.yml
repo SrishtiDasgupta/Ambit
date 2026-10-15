@@ -238,6 +238,8 @@
           - "{{ ambit_p7_barrier_root }}"
           - --nonce
           - "{{ ambit_p7_nonce }}"
+          - --coordinator-sha256
+          - "{{ ambit_p7_coordinator_sha256 }}"
           - --cluster-name
           - white-lion
           - --compatibility-manifest

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import stat
 from dataclasses import dataclass
@@ -41,6 +42,7 @@ _PAYLOAD_NAMES = (
     "workflow-state-provenance.json",
     "workflow-state-timeline.json",
 )
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
 class WorkflowStatePackageError(ValueError):
@@ -243,6 +245,7 @@ def _reconstruct(
 def materialize_workflow_state_package(
     *,
     source_stream: Path,
+    expected_source_sha256: str,
     destination: Path,
     run_id: str,
     clock_domain_id: str,
@@ -260,7 +263,14 @@ def materialize_workflow_state_package(
         raise FileExistsError(partial)
     if output.parent.is_symlink() or not output.parent.is_dir():
         raise WorkflowStatePackageError("destination parent must be a real directory")
+    if (
+        not isinstance(expected_source_sha256, str)
+        or _SHA256.fullmatch(expected_source_sha256) is None
+    ):
+        raise WorkflowStatePackageError("expected source digest is invalid")
     source_payload = _regular_bytes(Path(source_stream), "state source")
+    if _sha256(source_payload) != expected_source_sha256:
+        raise WorkflowStatePackageError("state source digest disagrees")
     implementation_payload = _regular_bytes(
         Path(reconstructor_path), "reconstructor implementation"
     )

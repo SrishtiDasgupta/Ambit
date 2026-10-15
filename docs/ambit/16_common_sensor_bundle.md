@@ -434,8 +434,11 @@ Implemented:
   dynamic argv to both gate and release, carries the canonical ready subject through
   ownership transfer, seals peer terminal truth, cross-checks workload PID/TGID,
   cgroup, endpoints, and DNS byte counts, and rehashes the pinned workload after
-  execution. Failure before release aborts the peer owner; terminal failure does not
-  suppress independently recoverable peer evidence.
+  execution. A qualification success additionally requires the trusted workload
+  observation to report `exited` with exit code zero and no terminal channel failure;
+  endpoint truth or clean trace evidence alone cannot establish task success.
+  Failure before release aborts the peer owner; terminal failure does not suppress
+  independently recoverable peer evidence.
 - a typed terminal event-stream owner. It consumes only the exact released-workload
   ownership value, observes exit/timeout/wait failure without treating exit status as
   task correctness, drains network/filesystem/process sessions, writes a canonical

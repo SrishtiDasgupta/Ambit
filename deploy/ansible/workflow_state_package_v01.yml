@@ -14,12 +14,18 @@
       {{ ambit_workflow_state_repo_root }}/src/ambit/workflow_state_package.py
     ambit_workflow_state_reconstructor: >-
       {{ ambit_workflow_state_repo_root }}/src/ambit/workflow_state_reconstruction.py
+    ambit_workflow_state_source: >-
+      {{ ambit_workflow_state_source_root }}/state-records.jsonl
+    ambit_workflow_state_source_manifest: >-
+      {{ ambit_workflow_state_source_root }}/SHA256SUMS
     ambit_workflow_state_partial: "{{ ambit_workflow_state_destination }}.partial"
     ambit_workflow_state_required_control_paths:
       - "{{ ambit_workflow_state_python }}"
       - "{{ ambit_workflow_state_cli }}"
       - "{{ ambit_workflow_state_package_source }}"
       - "{{ ambit_workflow_state_reconstructor }}"
+      - "{{ ambit_workflow_state_repo_root }}/src/ambit/production_workflow_state_source.py"
+      - "{{ ambit_workflow_state_repo_root }}/src/ambit/production_workflow_state_source_cli.py"
       - "{{ ambit_workflow_state_repo_root }}/src/ambit/schemas/state_change_records.py"
       - "{{ ambit_workflow_state_repo_root }}/src/ambit/schemas/workflow_state.py"
       - "{{ ambit_workflow_state_repo_root }}/src/ambit/storage/json_workflow_state.py"
@@ -30,15 +36,19 @@
       ansible.builtin.assert:
         that:
           - ansible_play_hosts_all | length == 1
-          - ambit_workflow_state_source is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_workflow_state_source_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_workflow_state_source == (ambit_workflow_state_source_root ~ '/state-records.jsonl')
+          - ambit_workflow_state_source_manifest == (ambit_workflow_state_source_root ~ '/SHA256SUMS')
           - ambit_workflow_state_destination is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_workflow_state_run_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
           - ambit_workflow_state_clock_domain_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
           - ambit_workflow_state_source_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_workflow_state_source_manifest_sha256 is match('^[0-9a-f]{64}$')
           - ambit_workflow_state_runtime_zipapp is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_workflow_state_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
           - ambit_workflow_state_reconstructor_sha256 is match('^[0-9a-f]{64}$')
           - ambit_workflow_state_expected_intervals | int > 0
+          - ambit_workflow_state_expected_records | int > 0
           - ambit_workflow_state_control_sources is sequence
           - ambit_workflow_state_control_sources | length >= ambit_workflow_state_required_control_paths | length
           - ambit_workflow_state_control_sources | map(attribute='path') | list | unique | length == ambit_workflow_state_control_sources | length
@@ -78,6 +88,7 @@
         checksum_algorithm: sha256
       loop:
         - { path: "{{ ambit_workflow_state_source }}", sha256: "{{ ambit_workflow_state_source_sha256 }}" }
+        - { path: "{{ ambit_workflow_state_source_manifest }}", sha256: "{{ ambit_workflow_state_source_manifest_sha256 }}" }
         - { path: "{{ ambit_workflow_state_runtime_zipapp }}", sha256: "{{ ambit_workflow_state_runtime_zipapp_sha256 }}" }
         - { path: "{{ ambit_workflow_state_reconstructor }}", sha256: "{{ ambit_workflow_state_reconstructor_sha256 }}" }
       register: ambit_workflow_state_primary_sources
@@ -91,6 +102,41 @@
           - item.stat.checksum == item.item.sha256
         fail_msg: "Workflow-state source disagrees: {{ item.item.path }}"
       loop: "{{ ambit_workflow_state_primary_sources.results }}"
+
+    - name: Independently replay the complete workflow-state source
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_workflow_state_python }}"
+          - -m
+          - src.ambit.production_workflow_state_source_cli
+          - verify
+          - "{{ ambit_workflow_state_source_root }}"
+          - --coordinator-sha256
+          - "{{ ambit_workflow_state_runtime_zipapp_sha256 }}"
+      args:
+        chdir: /
+      environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_workflow_state_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_workflow_state_source_replay
+      changed_when: false
+
+    - name: Decode the workflow-state source replay
+      ansible.builtin.set_fact:
+        ambit_workflow_state_source_summary: >-
+          {{ ambit_workflow_state_source_replay.stdout | from_json }}
+
+    - name: Require the exact independently replayed workflow-state source
+      ansible.builtin.assert:
+        that:
+          - ambit_workflow_state_source_summary.verification == 'pass'
+          - ambit_workflow_state_source_summary.run_id == ambit_workflow_state_run_id
+          - ambit_workflow_state_source_summary.clock_domain_id == ambit_workflow_state_clock_domain_id
+          - ambit_workflow_state_source_summary.records == ambit_workflow_state_expected_records | int
+          - ambit_workflow_state_source_summary.manifest_sha256 == ambit_workflow_state_source_manifest_sha256
+        fail_msg: Workflow-state source replay disagrees
 
     - name: Hash workflow-state control implementations
       ansible.builtin.stat:
@@ -121,6 +167,8 @@
           - create
           - "{{ ambit_workflow_state_source }}"
           - "{{ ambit_workflow_state_destination }}"
+          - --source-sha256
+          - "{{ ambit_workflow_state_source_sha256 }}"
           - --run-id
           - "{{ ambit_workflow_state_run_id }}"
           - --clock-domain-id

@@ -33,6 +33,9 @@ def _inputs(root: Path) -> dict[str, Path]:
     state_package = root / "workflow-state-source"
     materialize_workflow_state_package(
         source_stream=state_source,
+        expected_source_sha256=hashlib.sha256(
+            state_source.read_bytes()
+        ).hexdigest(),
         destination=state_package,
         run_id=RUN_ID,
         clock_domain_id=CLOCK,

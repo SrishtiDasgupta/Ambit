@@ -10,6 +10,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Callable
 
+from .identifiers import RawEvidenceReference
 from .network_channel_qualification import (
     NetworkChannelQualificationWorkload,
     decode_network_channel_qualification_workload,
@@ -40,6 +41,21 @@ from .production_seven_channel_lifecycle_linux import (
     ProductionSevenChannelLiveInputs,
     ProductionSevenChannelReleasedWorkload,
     release_production_seven_channel_workload,
+)
+from .production_workflow_state_source import (
+    ProductionWorkflowStateSource,
+    ProductionWorkflowStateSourceConfiguration,
+    begin_production_workflow_state_source,
+)
+from .schemas.production_workload_execution import ProductionWorkloadTermination
+from .schemas.state_change_records import (
+    ProcessState,
+    SlurmJobState,
+    StateFamily,
+    StateSubjectReference,
+    StateSubjectType,
+    TaskResultState,
+    WorkflowStageV02,
 )
 from .storage.json_production_network_qualification_service import (
     write_production_network_qualification_service_result,
@@ -100,6 +116,7 @@ class ProductionSevenChannelQualificationConfiguration:
     workload_truth_relative_path: str
     service_result_relative_path: str
     service_timeout_seconds: int
+    workflow_state: ProductionWorkflowStateSourceConfiguration
 
     def __post_init__(self) -> None:
         if (
@@ -123,6 +140,11 @@ class ProductionSevenChannelQualificationConfiguration:
             or self.runtime_template.run_id != self.activation_template.launch.run_id
             or self.runtime_template.cluster_name
             != self.activation_template.launch.cluster_name
+            or not isinstance(
+                self.workflow_state, ProductionWorkflowStateSourceConfiguration
+            )
+            or self.workflow_state.destination.parent != root
+            or self.workflow_state.run_id != self.activation_template.launch.run_id
         ):
             raise ProductionSevenChannelQualificationLinuxError(
                 "qualification template identities disagree"
@@ -220,6 +242,7 @@ class ProductionSevenChannelQualificationResult:
     terminal: ProductionEventStreamTerminalResult
     service: ProductionNetworkQualificationServiceResult
     workload: NetworkChannelQualificationWorkload
+    workflow_state: ProductionWorkflowStateSource | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -230,6 +253,12 @@ class ProductionSevenChannelQualificationResult:
                 self.service, ProductionNetworkQualificationServiceResult
             )
             or not isinstance(self.workload, NetworkChannelQualificationWorkload)
+            or (
+                self.workflow_state is not None
+                and not isinstance(
+                    self.workflow_state, ProductionWorkflowStateSource
+                )
+            )
         ):
             raise TypeError("qualification result is incomplete")
 
@@ -371,6 +400,37 @@ Releaser = Callable[..., ProductionSevenChannelReleasedWorkload]
 Finalizer = Callable[..., ProductionEventStreamTerminalResult]
 
 
+def _slurm_subject(live: ProductionSevenChannelLiveInputs) -> StateSubjectReference:
+    subject = live.ready.subject
+    return StateSubjectReference(
+        StateSubjectType.SLURM_JOB,
+        f"slurm-job-observed:{subject.cluster_name}:{subject.job_id}",
+        f"slurm-job:{subject.cluster_name}:{subject.job_id}",
+    )
+
+
+def _process_subject(
+    live: ProductionSevenChannelLiveInputs,
+) -> StateSubjectReference:
+    subject = live.ready.subject
+    return StateSubjectReference(
+        StateSubjectType.PROCESS,
+        (
+            f"linux-process-observed:{subject.boot_id}:{subject.pid}:"
+            f"{subject.process_start_ticks}"
+        ),
+        None,
+    )
+
+
+def _task_subject() -> StateSubjectReference:
+    return StateSubjectReference(
+        StateSubjectType.TASK,
+        "task:production-seven-channel-qualification",
+        "task:production-seven-channel-qualification:v1",
+    )
+
+
 def run_production_seven_channel_qualification(
     configuration: ProductionSevenChannelQualificationConfiguration,
     *,
@@ -405,6 +465,7 @@ def run_production_seven_channel_qualification(
         raise ProductionSevenChannelQualificationLinuxError(
             "qualification workload digest disagrees"
         )
+    state = begin_production_workflow_state_source(configuration.workflow_state)
     truth_path = _unused_destination(
         configuration.activation_template.launch.barrier_root,
         configuration.workload_truth_relative_path,
@@ -462,6 +523,41 @@ def run_production_seven_channel_qualification(
         live = activator(activation, runtime)
         if not isinstance(live, ProductionSevenChannelLiveInputs):
             raise TypeError("activation result")
+        running = state.observe(
+            subject=_slurm_subject(live),
+            state_family=StateFamily.SLURM_JOB,
+            previous_state=None,
+            new_state=SlurmJobState.RUNNING,
+            native_state="RUNNING",
+            evidence=(
+                RawEvidenceReference(
+                    "production-slurm-active",
+                    (
+                        f"{configuration.activation_template.slurm.live_relative_path}"
+                        "/SHA256SUMS"
+                    ),
+                ),
+            ),
+        )
+        state.propose(
+            WorkflowStageV02.SUBMIT_OR_LAUNCH,
+            causes=(running,),
+        )
+        state.propose(WorkflowStageV02.MONITOR, causes=(running,))
+        started = state.observe(
+            subject=_process_subject(live),
+            state_family=StateFamily.PROCESS,
+            previous_state=None,
+            new_state=ProcessState.STARTED,
+            native_state="ready",
+            evidence=(
+                RawEvidenceReference(
+                    "production-workload-ready",
+                    "workload-ready.json",
+                ),
+            ),
+        )
+        state.propose(WorkflowStageV02.EXECUTE, causes=(started,))
         released = releaser(
             coordination_root=root,
             compatibility_manifest_path=(
@@ -590,4 +686,63 @@ def run_production_seven_channel_qualification(
         raise ProductionSevenChannelQualificationLinuxError(
             "qualification transaction produced incomplete results"
         )
-    return result
+    if (
+        result.terminal.failure_codes
+        or result.terminal.workload.termination
+        is not ProductionWorkloadTermination.EXITED
+        or result.terminal.workload.exit_code != 0
+    ):
+        raise ProductionSevenChannelQualificationLinuxError(
+            "qualification workload execution did not succeed",
+            result,
+        )
+    try:
+        exited = state.observe(
+            subject=_process_subject(live),
+            state_family=StateFamily.PROCESS,
+            previous_state=ProcessState.STARTED,
+            new_state=ProcessState.EXITED,
+            native_state="exit:0",
+            evidence=(
+                RawEvidenceReference(
+                    "production-workload-execution",
+                    configuration.terminal.workload_observation_relative_path,
+                ),
+            ),
+        )
+        state.propose(
+            WorkflowStageV02.COLLECT_AND_VALIDATE,
+            causes=(exited,),
+        )
+        task_result = state.observe(
+            subject=_task_subject(),
+            state_family=StateFamily.TASK_RESULT,
+            previous_state=None,
+            new_state=TaskResultState.VALIDATED_SUCCESS,
+            native_state="validated-success",
+            evidence=(
+                RawEvidenceReference(
+                    "production-workload-execution",
+                    configuration.terminal.workload_observation_relative_path,
+                ),
+                RawEvidenceReference(
+                    "production-network-qualification-service",
+                    configuration.service_result_relative_path,
+                ),
+                RawEvidenceReference(
+                    "production-network-qualification-workload",
+                    configuration.workload_truth_relative_path,
+                ),
+            ),
+        )
+        state.propose(
+            WorkflowStageV02.TERMINAL_SUCCESS,
+            causes=(task_result,),
+        )
+        source = state.seal()
+    except Exception as exc:
+        raise ProductionSevenChannelQualificationLinuxError(
+            "workflow-state source finalization failed",
+            result,
+        ) from exc
+    return replace(result, workflow_state=source)

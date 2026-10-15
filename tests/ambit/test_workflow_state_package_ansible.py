@@ -21,9 +21,14 @@ def test_workflow_state_playbook_has_closed_source_and_replay_boundaries() -> No
     assert "checksum_algorithm: sha256" in payload
     assert "ambit_workflow_state_control_sources" in payload
     assert "ambit_workflow_state_source_sha256" in payload
+    assert "ambit_workflow_state_source_manifest_sha256" in payload
+    assert "ambit_workflow_state_expected_records" in payload
     assert "ambit_workflow_state_reconstructor_sha256" in payload
     assert "ambit_workflow_state_runtime_zipapp_sha256" in payload
     assert "src.ambit.workflow_state_package_cli" in payload
+    assert "src.ambit.production_workflow_state_source_cli" in payload
+    assert "--coordinator-sha256" in payload
+    assert "--source-sha256" in payload
     assert "create" in payload
     assert "verify" in payload
     assert "timeline_sha256" in payload
@@ -43,6 +48,17 @@ def test_workflow_state_playbook_has_closed_source_and_replay_boundaries() -> No
         assert task["environment"]["PYTHONPATH"] == (
             "{{ ambit_workflow_state_runtime_zipapp }}"
         )
+
+    source_replay = next(
+        task
+        for task in document[0]["tasks"]
+        if task["name"]
+        == "Independently replay the complete workflow-state source"
+    )
+    assert source_replay["args"]["chdir"] == "/"
+    assert source_replay["environment"]["PYTHONPATH"] == (
+        "{{ ambit_workflow_state_runtime_zipapp }}"
+    )
 
 
 def test_ansible_accepts_workflow_state_playbook_syntax_when_available() -> None:

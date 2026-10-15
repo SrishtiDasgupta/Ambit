@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -18,6 +19,8 @@ def test_cli_materializes_then_independently_verifies_package(
             "create",
             str(source),
             str(destination),
+            "--source-sha256",
+            hashlib.sha256(source.read_bytes()).hexdigest(),
             "--run-id",
             RUN_ID,
             "--clock-domain-id",

@@ -13,7 +13,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping
 
-from .production_apptainer_launcher_linux import ProductionApptainerLaunchRequest
+from .production_apptainer_launcher_linux import (
+    ProductionApptainerLaunchRequest,
+    observe_process_start_ticks,
+)
 from .production_event_stream_activation_linux import (
     ProductionEventStreamImplementationPaths,
 )
@@ -41,9 +44,13 @@ from .production_slurm_step_bridge import (
     ProductionSlurmStepBridgeError,
     join_verified_production_slurm_step,
 )
+from .production_workflow_state_source import (
+    ProductionWorkflowStateSourceConfiguration,
+)
 from .production_snapshot_capture_linux import (
     ProductionSnapshotCaptureConfiguration,
 )
+from .schemas.operation_records import InitiatorReference, InitiatorType
 from .schemas.sensor_bundle import SensorChannel
 from .storage.json_production_workload_barrier import (
     encode_production_workload_release,
@@ -122,6 +129,7 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("coordination_root", type=Path)
     result.add_argument("barrier_root", type=Path)
     result.add_argument("--nonce", required=True)
+    result.add_argument("--coordinator-sha256", required=True)
     result.add_argument("--cluster-name", required=True)
     result.add_argument("--compatibility-manifest", required=True, type=Path)
     result.add_argument("--compatibility-manifest-sha256", required=True)
@@ -257,6 +265,8 @@ def _invocation(
     arguments: argparse.Namespace,
     *,
     environment: Mapping[str, str],
+    controller_observed_identity: str,
+    boot_id: str,
 ) -> ProductionSevenChannelQualificationInvocation:
     job_id = environment.get("SLURM_JOB_ID")
     step_id = environment.get("SLURM_STEP_ID")
@@ -268,6 +278,8 @@ def _invocation(
         or _STEP.fullmatch(step_id) is None
     ):
         raise ValueError("qualification must run inside one active Slurm step")
+    if _DIGEST.fullmatch(arguments.coordinator_sha256) is None:
+        raise ValueError("qualification coordinator digest is invalid")
     controls = _ordered_controls(arguments.channel_control)
     verifier_digests = _ordered_verifiers(arguments.verifier)
     root = arguments.coordination_root
@@ -393,6 +405,20 @@ def _invocation(
         workload_truth_relative_path="qualification/network-workload.json",
         service_result_relative_path="qualification/network-service.json",
         service_timeout_seconds=arguments.service_timeout_seconds,
+        workflow_state=ProductionWorkflowStateSourceConfiguration(
+            destination=root / "workflow-state-source",
+            run_id=arguments.run_id,
+            source_host=arguments.collector_host,
+            boot_id=boot_id,
+            controller=InitiatorReference(
+                InitiatorType.CONTROLLER,
+                controller_observed_identity,
+                (
+                    "production-seven-channel-coordinator-sha256:"
+                    f"{arguments.coordinator_sha256}"
+                ),
+            ),
+        ),
     )
     return ProductionSevenChannelQualificationInvocation(
         configuration=configuration,
@@ -417,7 +443,17 @@ def main(argv: list[str] | None = None) -> int:
         invocation_environment = dict(os.environ)
         invocation_environment["SLURM_JOB_ID"] = str(step.job_id)
         invocation_environment["SLURM_STEP_ID"] = step.step_id
-        invocation = _invocation(arguments, environment=invocation_environment)
+        controller_pid = os.getpid()
+        controller_start_ticks = observe_process_start_ticks(controller_pid)
+        invocation = _invocation(
+            arguments,
+            environment=invocation_environment,
+            controller_observed_identity=(
+                f"linux-process-observed:{step.boot_id}:{controller_pid}:"
+                f"{controller_start_ticks}"
+            ),
+            boot_id=step.boot_id,
+        )
         _prepare_roots(
             arguments.coordination_root,
             arguments.barrier_root,
@@ -450,6 +486,13 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 65
+    if result.workflow_state is None:
+        print(
+            "ambit-qualify-production-seven-channel-v01: "
+            "workflow-state source is absent",
+            file=sys.stderr,
+        )
+        return 65
     print(
         json.dumps(
             {
@@ -461,6 +504,12 @@ def main(argv: list[str] | None = None) -> int:
                 ).hexdigest(),
                 "termination": result.terminal.workload.termination.value,
                 "exit_code": result.terminal.workload.exit_code,
+                "workflow_state_source": str(result.workflow_state.directory),
+                "workflow_state_manifest_sha256": hashlib.sha256(
+                    (
+                        result.workflow_state.directory / "SHA256SUMS"
+                    ).read_bytes()
+                ).hexdigest(),
                 "verification": "pass",
             },
             sort_keys=True,

@@ -330,17 +330,24 @@ WORKFLOW_STATE_SCHEMA_EXPORTS = (
 )
 
 WORKFLOW_STATE_SERVICE_EXPORTS = (
+    "PRODUCTION_WORKFLOW_STATE_SOURCE_SCHEMA_V01",
     "WORKFLOW_STATE_PACKAGE_PROVENANCE_SCHEMA_V01",
+    "ProductionWorkflowStateRecorder",
+    "ProductionWorkflowStateSource",
+    "ProductionWorkflowStateSourceConfiguration",
+    "ProductionWorkflowStateSourceError",
     "WorkflowStateDecodeError",
     "WorkflowStatePackage",
     "WorkflowStatePackageError",
     "WorkflowStateReconstructionError",
+    "begin_production_workflow_state_source",
     "decode_workflow_state_timeline",
     "encode_workflow_state_timeline",
     "materialize_workflow_state_package",
     "reconstruct_workflow_state",
     "resolve_workflow_state",
     "verify_workflow_state_package",
+    "verify_production_workflow_state_source",
 )
 
 TASK_AUTHORITY_SCHEMA_EXPORTS = (
@@ -366,7 +373,10 @@ TASK_AUTHORITY_SCHEMA_EXPORTS = (
 )
 
 TASK_AUTHORITY_SERVICE_EXPORTS = (
+    "AUTHORITY_OBSERVATION_ASSEMBLY_PROVENANCE_SCHEMA_V01",
     "AUTHORITY_OBSERVATION_PROJECTION_PROVENANCE_SCHEMA_V01",
+    "AuthorityObservationAssemblyPackage",
+    "AuthorityObservationAssemblyPackageError",
     "AuthorityObservationProjectionError",
     "AuthorityObservationProjectionPackage",
     "AuthorityObservationProjectionPackageError",
@@ -387,11 +397,13 @@ TASK_AUTHORITY_SERVICE_EXPORTS = (
     "evaluate_task_authority",
     "evaluate_task_authority_timeline",
     "materialize_task_authority_package",
+    "materialize_authority_observation_assembly",
     "materialize_authority_observation_projection",
     "project_filesystem_authority_observations",
     "project_canonical_authority_observations",
     "project_network_authority_observations",
     "verify_task_authority_package",
+    "verify_authority_observation_assembly",
     "verify_authority_observation_projection",
 )
 

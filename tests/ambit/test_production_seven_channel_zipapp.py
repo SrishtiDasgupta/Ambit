@@ -74,8 +74,14 @@ def test_zipapp_exposes_the_sensor_bundle_package_clis_as_pinned_modules(
         "src.ambit.workflow_state_package_cli": (
             b"ambit-package-workflow-state-v01"
         ),
+        "src.ambit.production_workflow_state_source_cli": (
+            b"ambit-verify-production-workflow-state-source-v01"
+        ),
         "src.ambit.task_authority_package_cli": (
             b"ambit-package-task-authority-v01"
+        ),
+        "src.ambit.authority_observation_assembly_package_cli": (
+            b"ambit-assemble-authority-observations-v01"
         ),
         "src.ambit.experiment_readiness_package_cli": (
             b"ambit-package-experiment-readiness-v01"
@@ -116,3 +122,31 @@ def test_zipapp_exposes_the_sensor_bundle_package_clis_as_pinned_modules(
     )
     assert identity_check.returncode == 0, identity_check.stderr.decode()
     assert identity_check.stdout == b"loaded-source-match=PASS\n"
+
+    workflow_source_identity_check = subprocess.run(
+        (
+            sys.executable,
+            "-c",
+            (
+                "from pathlib import Path; "
+                "from src.ambit.runtime_implementation_identity import "
+                "require_loaded_module_source; "
+                "payload=Path(__import__('sys').argv[1]).read_bytes(); "
+                "require_loaded_module_source("
+                "module_name='src.ambit.production_workflow_state_source', "
+                "declared_payload=payload); "
+                "print('loaded-workflow-source-match=PASS')"
+            ),
+            str(ROOT / "src/ambit/production_workflow_state_source.py"),
+        ),
+        cwd=tmp_path,
+        env=environment,
+        check=False,
+        capture_output=True,
+    )
+    assert (
+        workflow_source_identity_check.returncode == 0
+    ), workflow_source_identity_check.stderr.decode()
+    assert workflow_source_identity_check.stdout == (
+        b"loaded-workflow-source-match=PASS\n"
+    )

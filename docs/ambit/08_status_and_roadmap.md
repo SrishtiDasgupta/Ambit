@@ -2485,6 +2485,38 @@ executes all three package CLIs outside the checkout. This is portable fail-clos
 implementation evidence. Production state emission, authority projection, and
 White Lion replay remain required before their platform-readiness gates can pass.
 
+### 2026-10-15: seven-channel qualification task oracle closed
+
+The joint production qualification transaction no longer permits clean service
+truth and sensor finalization to mask a failed qualification command. Success now
+also requires the trusted release-bound workload observation to be `exited` with
+exit code zero and the terminal owner to report no channel failure. A nonzero exit
+retains the terminal, service, and workload evidence on the raised qualification
+error. This rule is specific to the frozen deterministic qualification workload;
+it does not collapse general scientific task correctness into process exit status.
+The focused transaction and terminal suite passes fifteen tests locally. A fresh
+White Lion run with the updated immutable coordinator remains required.
+
+### 2026-10-15: production workflow-state source integrated locally
+
+The joint seven-channel coordinator now records its production workflow decisions
+and their independent support in one append-only source journal. The source binds
+the controller to both its observed boot/PID/start-ticks lifetime and the immutable
+coordinator digest; records the Slurm running observation, workload process start
+and exit, and validated task result separately from controller proposals; derives a
+record-ID-ordered canonical state stream; and seals metadata and checksums only after
+terminal task success. Replay reconstructs the complete six-interval qualification
+timeline and rejects sequence, clock, controller, record-ID, canonical-stream, and
+terminal-corroboration substitutions. Interrupted activation and nonzero workload
+exit retain a non-reusable `.partial` journal and cannot issue terminal success.
+The immutable zipapp and White Lion launcher now carry and digest-bind the emitter.
+This is local production-candidate evidence; a fresh White Lion run and downstream
+workflow-state package replay are still required for platform qualification.
+The downstream trusted launcher now independently replays that complete source,
+requires its controller identity to match the pinned coordinator zipapp, and passes
+the expected canonical-stream digest into materialization for a read-time check.
+This closes the verification-to-read substitution gap before White Lion execution.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

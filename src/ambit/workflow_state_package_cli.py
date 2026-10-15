@@ -22,6 +22,7 @@ def _parser() -> argparse.ArgumentParser:
     create = actions.add_parser("create")
     create.add_argument("source_stream", type=Path)
     create.add_argument("destination", type=Path)
+    create.add_argument("--source-sha256", required=True)
     create.add_argument("--run-id", required=True)
     create.add_argument("--clock-domain-id", required=True)
     create.add_argument("--reconstructor", required=True, type=Path)
@@ -37,6 +38,7 @@ def main(argv: list[str] | None = None) -> int:
         if arguments.action == "create":
             created = materialize_workflow_state_package(
                 source_stream=arguments.source_stream,
+                expected_source_sha256=arguments.source_sha256,
                 destination=arguments.destination,
                 run_id=arguments.run_id,
                 clock_domain_id=arguments.clock_domain_id,

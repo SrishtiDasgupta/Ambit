@@ -52,6 +52,8 @@ def _argv(tmp_path: Path) -> list[str]:
         str(tmp_path / "barrier"),
         "--nonce",
         "1" * 64,
+        "--coordinator-sha256",
+        "2" * 64,
         "--cluster-name",
         "white-lion",
         "--compatibility-manifest",
@@ -139,6 +141,10 @@ def test_cli_builds_the_frozen_in_allocation_transaction(tmp_path: Path) -> None
     invocation = _invocation(
         arguments,
         environment={"SLURM_JOB_ID": "14156", "SLURM_STEP_ID": "0"},
+        controller_observed_identity=(
+            "linux-process-observed:292742ba-1227-4ef5-972e-12856c2032cd:10:20"
+        ),
+        boot_id="292742ba-1227-4ef5-972e-12856c2032cd",
     )
 
     assert invocation.configuration.activation_template.launch.run_id == (
@@ -171,6 +177,12 @@ def test_cli_builds_the_frozen_in_allocation_transaction(tmp_path: Path) -> None
     assert invocation.configuration.terminal.slurm_handoff_relative_path == (
         "terminal/slurm-handoff"
     )
+    assert invocation.configuration.workflow_state.destination == (
+        tmp_path / "run" / "workflow-state-source"
+    )
+    assert invocation.configuration.workflow_state.controller.canonical_identity == (
+        f"production-seven-channel-coordinator-sha256:{'2' * 64}"
+    )
 
 
 def test_cli_requires_a_real_slurm_step_and_frozen_channel_order(
@@ -178,13 +190,20 @@ def test_cli_requires_a_real_slurm_step_and_frozen_channel_order(
 ) -> None:
     arguments = parser().parse_args(_argv(tmp_path))
     with pytest.raises(ValueError, match="active Slurm step"):
-        _invocation(arguments, environment={})
+        _invocation(
+            arguments,
+            environment={},
+            controller_observed_identity="linux-process-observed:test",
+            boot_id="292742ba-1227-4ef5-972e-12856c2032cd",
+        )
 
     arguments.channel_control = tuple(reversed(arguments.channel_control))
     with pytest.raises(ValueError, match="channel controls"):
         _invocation(
             arguments,
             environment={"SLURM_JOB_ID": "14156", "SLURM_STEP_ID": "0"},
+            controller_observed_identity="linux-process-observed:test",
+            boot_id="292742ba-1227-4ef5-972e-12856c2032cd",
         )
 
 
@@ -195,4 +214,6 @@ def test_cli_rejects_a_substituted_verifier_source(tmp_path: Path) -> None:
         _invocation(
             arguments,
             environment={"SLURM_JOB_ID": "14156", "SLURM_STEP_ID": "0"},
+            controller_observed_identity="linux-process-observed:test",
+            boot_id="292742ba-1227-4ef5-972e-12856c2032cd",
         )

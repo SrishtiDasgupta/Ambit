@@ -180,9 +180,15 @@ family. Invalid transition continuity is `conflicting`; evidence of the wrong ki
 
 Monotonic timestamps are joined only within an exact source-host and clock-domain
 identity. Resolution across another boot or host returns an explicit clock-domain
-mismatch. This portable reconstruction boundary is implemented, but no production
-platform qualification is claimed until a real production run emits and replays the
-v0.2 transition stream.
+mismatch. The production seven-channel coordinator now writes an append-only
+`workflow-state-journal.jsonl` while it advances, derives the canonically ordered
+`state-records.jsonl`, and seals both with source metadata and `SHA256SUMS` only
+after a zero-exit qualification workload and independent task validation. Controller
+proposals reference their exact journal lines; Slurm, process, and task-result
+observations reference separate lifecycle evidence. Interrupted or rejected runs
+retain only the non-reusable `.partial` source and cannot produce a terminal-success
+package. This integration is implemented locally; a fresh White Lion run must still
+emit and replay it before a platform-qualified timeline is claimed.
 
 The source-bound package is manifest-last and write-once. It preserves the exact
 canonical state stream as `state-records.jsonl`, derives

@@ -101,5 +101,7 @@ def test_playbook_stages_the_verified_gate_inside_the_run_submission() -> None:
 
     construct = tasks["Construct the immutable seven-channel coordinator arguments"]
     argv = construct["ansible.builtin.set_fact"]["ambit_p7_cli_argv"]
+    coordinator_digest_index = argv.index("--coordinator-sha256")
+    assert argv[coordinator_digest_index + 1] == "{{ ambit_p7_coordinator_sha256 }}"
     gate_index = argv.index("--gate")
     assert argv[gate_index + 1] == "{{ ambit_p7_staged_gate }}"

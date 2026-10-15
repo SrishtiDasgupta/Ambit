@@ -1330,6 +1330,20 @@ and cannot be reused. This playbook establishes no platform claim until its outp
 post-allocation Slurm observer package, independent replay, and preservation all
 pass.
 
+A successful coordinator also seals `<trusted-root>/workflow-state-source` with an
+append-only chronological journal, canonical state stream, source metadata, and
+checksum manifest. A failed or interrupted attempt retains
+`<trusted-root>/workflow-state-source.partial` and must not be resumed or relabeled.
+The coordinator executable digest is part of the controller identity recorded in
+that source. Use its `state-records.jsonl` as the pinned input to
+`workflow_state_package_v01.yml` only after the joint qualification succeeds.
+The packaging request must provide that source directory, the SHA-256 values of its
+`SHA256SUMS` and `state-records.jsonl`, the same coordinator zipapp and digest that
+the source names, and the expected ten source records and six derived intervals for
+the frozen qualification lifecycle. The launcher independently replays the complete
+source before deriving the timeline and rechecks the state-stream digest inside the
+materializer.
+
 The terminal observer must not take ownership of the trusted coordination root.
 Run its playbook as root and provide the same numeric execution UID/GID used by the
 holder. The observer reads the root-owned mode-0700 source as root, but launches

@@ -615,13 +615,16 @@ manifest. A failed source replay must never be archived as qualified evidence.
 
 After the joint lifecycle emits its canonical v0.2 state-change stream, use
 `workflow_state_package_v01.yml` to create the production state package. The
-playbook pins the input stream, production runtime zipapp, and reconstructor
-separately, verifies every declared control digest, refuses destination reuse, and
-launches an independent replay process from `/`. Both processes import exclusively
-from the pinned zipapp, and package code rejects a declared reconstructor whose
-bytes differ from the source selected by the active loader. The request must state
-the exact expected interval count; a matching digest alone cannot hide missing or
-extra reconstructed intervals.
+playbook first replays the complete sealed journal/source package, requires its
+controller identity to name the same immutable coordinator zipapp, then pins the
+input stream, source manifest, production runtime zipapp, and reconstructor
+separately. It verifies every declared control digest, passes the expected stream
+digest into materialization for a second read-time check, refuses destination reuse,
+and launches an independent replay process from `/`. All processes import
+exclusively from the pinned zipapp, and package code rejects a declared
+reconstructor whose bytes differ from the source selected by the active loader. The
+request must state the exact source-record and derived-interval counts; a matching
+digest alone cannot hide missing or extra workflow evidence.
 
 After canonical authority observations and run bindings exist, use
 `task_authority_package_v01.yml`. It verifies the complete workflow-state package
