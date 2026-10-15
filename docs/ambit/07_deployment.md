@@ -545,6 +545,16 @@ package, independently replays that package, and then reobserves the subject aga
 If device capture fails, the already sealed credential capture remains evidence;
 the launcher must fail the release rather than delete or reinterpret it.
 
+The release transaction owns the three collector sessions and exact Apptainer child
+until the generic coordinator returns an independently verified release. It derives
+event-stream activations again from those concrete handles; callers cannot
+substitute a separate set of live PIDs. Any activation, snapshot, Slurm, Apptainer,
+manifest, receipt, or publication failure aborts still-active collectors in
+network, filesystem, process order and then terminates only the launcher-owned
+Apptainer child. Cleanup continues after an individual cleanup error, and the
+original failure remains the exception cause. A successful return transfers
+ownership to the terminal lifecycle and leaves workload and collectors running.
+
 After the joint lifecycle emits its canonical v0.2 state-change stream, use
 `workflow_state_package_v01.yml` to create the production state package. The
 playbook pins the input stream and reconstructor separately, verifies every declared

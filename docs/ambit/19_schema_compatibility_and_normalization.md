@@ -593,6 +593,15 @@ live Slurm/device applicability, and reobserves the lifetime afterward. A later
 device failure does not erase a sealed credential package, and neither snapshot is
 a terminal outcome or evidence that the workload command executed.
 
+The Linux release transaction is the ownership boundary immediately above these
+adapters. It does not accept caller-selected event activation records: it derives
+them from the exact owned process, filesystem, and network sessions, combines them
+with the sealed snapshots and live Slurm/Apptainer inputs in frozen channel order,
+and invokes the generic coordinator. Until that coordinator returns, failure aborts
+all still-active collectors in reverse startup order and terminates only the owned
+Apptainer child. A successful return leaves every lifetime active for terminal
+collection; it is not itself a terminal channel outcome.
+
 The Slurm receipt adapter collects new `scontrol --json` live-job and live-step
 snapshots only after the production gate publishes readiness. It normalizes both
 through the admitted Slurm semantics, requires the exact cluster, job, explicit

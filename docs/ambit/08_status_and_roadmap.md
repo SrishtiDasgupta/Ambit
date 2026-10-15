@@ -2204,6 +2204,17 @@ name only run-relative immutable capture and admitted-control paths. These remai
 pre-release facts; the next boundary assembles all seven activations and performs
 the release with full cleanup ownership.
 
+That release ownership boundary is now implemented locally. It derives the three
+event-stream activations from the exact owned sessions at transaction time, combines
+them with both sealed snapshots and the Slurm/Apptainer activations in frozen order,
+and delegates to the generic coordinator. Success leaves all lifetimes active for
+terminal collection. Any earlier failure attempts network, filesystem, and process
+abort in reverse startup order and then terminates only the launcher-owned
+Apptainer child, without hiding the original failure if cleanup also fails. Focused
+portable tests cover success, coordinator rejection, a terminal-session rejection,
+cleanup continuation, and idempotent child termination. Terminal workload wait,
+collector finalization, bundle sealing, and White Lion recovery remain next.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

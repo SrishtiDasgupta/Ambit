@@ -57,8 +57,11 @@ turns the exact owned process/filesystem/network collector handles into the thre
 ordered event-stream activations while enforcing one run and cgroup. The same
 pre-release layer now reobserves the ready subject around atomic credential and
 device-applicability captures and independently replays both packages; the complete
-composed lifecycle still requires White Lion execution before this becomes a
-platform claim. The
+release transaction now derives event activations from those exact owned sessions,
+publishes the ordered seven-channel release once, and on any pre-release failure
+aborts every still-owned collector in reverse startup order before terminating only
+the owned gated child. Terminal shutdown/sealing and complete White Lion execution
+still remain before this becomes a platform claim. The
 historical three-repeat pilot spine remains evidence only
 for `compatibility_scope=pilot-spine` and is not being extended with new pilot
 features.

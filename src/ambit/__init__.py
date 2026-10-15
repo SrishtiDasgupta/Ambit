@@ -159,12 +159,18 @@ from .production_apptainer_launcher_linux import (
     ProductionLaunchedProcess,
     launch_production_apptainer_gate,
     observe_process_start_ticks,
+    terminate_production_apptainer_launch,
 )
 from .production_seven_channel_release import (
     ProductionSevenChannelPreconditionSet,
     ProductionSevenChannelReleaseError,
     build_production_channel_precondition_verifiers,
     coordinate_production_seven_channel_release,
+)
+from .production_seven_channel_lifecycle_linux import (
+    ProductionSevenChannelLifecycleLinuxError,
+    ProductionSevenChannelLiveInputs,
+    release_production_seven_channel_workload,
 )
 from .credential_context_channel import (
     CREDENTIAL_CONTEXT_EVIDENCE_ARTIFACT_IDS_V01,
@@ -1753,10 +1759,14 @@ __all__ = [
     "ProductionLaunchedProcess",
     "launch_production_apptainer_gate",
     "observe_process_start_ticks",
+    "terminate_production_apptainer_launch",
     "ProductionSevenChannelPreconditionSet",
     "ProductionSevenChannelReleaseError",
     "build_production_channel_precondition_verifiers",
     "coordinate_production_seven_channel_release",
+    "ProductionSevenChannelLifecycleLinuxError",
+    "ProductionSevenChannelLiveInputs",
+    "release_production_seven_channel_workload",
     "DeviceCommandResult",
     "VisibleAcceleratorDevice",
     "VisibleAcceleratorInterface",

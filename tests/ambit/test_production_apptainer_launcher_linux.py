@@ -10,6 +10,7 @@ from src.ambit.production_apptainer_launcher_linux import (
     ProductionApptainerLaunchRequest,
     ProductionApptainerLauncherLinuxError,
     launch_production_apptainer_gate,
+    terminate_production_apptainer_launch,
 )
 
 
@@ -194,3 +195,21 @@ def test_launcher_terminates_only_owned_process_when_identity_capture_fails(
     assert not configured.coordination_root.joinpath(
         "apptainer-launch.json"
     ).exists()
+
+
+def test_launcher_exposes_idempotent_owned_process_termination(
+    tmp_path: Path,
+) -> None:
+    configured = request(tmp_path)
+    process = FakeProcess()
+    launched = launch_production_apptainer_gate(
+        configured,
+        popen=lambda argv, **kwargs: process,
+        process_start_observer=lambda pid: 444,
+    )
+
+    terminate_production_apptainer_launch(launched)
+    terminate_production_apptainer_launch(launched)
+
+    assert process.terminated is True
+    assert process.killed is False

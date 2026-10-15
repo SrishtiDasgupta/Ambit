@@ -112,6 +112,16 @@ compatibility package:
 | Scientific CPU/GPU tasks | Planned | None | Current CSV task is an instrumentation pilot only | Application selection, task oracle, fault and contract |
 | Current agent treatment | Historical implementation only | None in AMBIT | None | Rebuild after deterministic experiment path is reproducible |
 
+The common-bundle implementation now includes a fail-closed Linux release
+transaction above the typed adapters. It derives event-stream activations from the
+exact owned runtime sessions at transaction time, then combines those with the two
+sealed snapshots and live Slurm/Apptainer inputs. Before the coordinator returns,
+any failure aborts still-active collectors in network, filesystem, process order and
+then terminates only the owned gated child; cleanup failures do not suppress the
+original cause. This is portable implementation evidence, not G4–G10 platform
+qualification. Terminal shutdown/sealing and complete White Lion lifecycle,
+preservation, replay, and recovery remain open.
+
 The readiness package is operated through
 `python -m src.ambit.experiment_readiness_package_cli create` and independently
 replayed with its `verify` action. `create` requires the canonical readiness input,

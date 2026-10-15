@@ -397,7 +397,12 @@ Implemented:
   independently replay every sealed capture file, require exact agreement with the
   ready process/job/cgroup identity, validate the admitted configuration and
   implementation manifests, and expose even intentionally empty package members to
-  the coordinator's mutation recheck.
+  the coordinator's mutation recheck; and
+- concrete Slurm and Apptainer live verifiers, a shell-free launcher-owned
+  Apptainer/gate lifetime, exact event-stream activation from owned Linux collector
+  handles, live credential/device snapshot capture, and a fail-closed release
+  transaction. Before release ownership transfers, failure aborts every still-live
+  collector in reverse startup order and terminates only the owned gated child.
 
 Main implementation:
 
@@ -416,6 +421,13 @@ Main implementation:
 - [`production_workload_release_coordinator.py`](../../src/ambit/production_workload_release_coordinator.py)
 - [`production_event_stream_precondition.py`](../../src/ambit/production_event_stream_precondition.py)
 - [`production_snapshot_precondition.py`](../../src/ambit/production_snapshot_precondition.py)
+- [`production_slurm_precondition.py`](../../src/ambit/production_slurm_precondition.py)
+- [`production_apptainer_precondition.py`](../../src/ambit/production_apptainer_precondition.py)
+- [`production_apptainer_launcher_linux.py`](../../src/ambit/production_apptainer_launcher_linux.py)
+- [`production_event_stream_activation_linux.py`](../../src/ambit/production_event_stream_activation_linux.py)
+- [`production_snapshot_capture_linux.py`](../../src/ambit/production_snapshot_capture_linux.py)
+- [`production_seven_channel_release.py`](../../src/ambit/production_seven_channel_release.py)
+- [`production_seven_channel_lifecycle_linux.py`](../../src/ambit/production_seven_channel_lifecycle_linux.py)
 - [`gate_main_v01.c`](../../src/ambit/production_gate/gate_main_v01.c)
 - [`gate_json_v01.c`](../../src/ambit/production_gate/gate_json_v01.c)
 - [`prepare_production_gate_v01.sh`](../../scripts/prepare_production_gate_v01.sh)
@@ -450,15 +462,14 @@ epoch as creation and requires exactly seven channels. Its contract-evaluator in
 is mandatory even though the lower-level portable model permits an absent evaluator
 for pre-contract development contexts.
 
-Not yet implemented:
+Not yet implemented or qualified:
 
-- the Slurm and Apptainer live verifier adapters consumed by the trusted coordinator.
-  The three event-stream adapters, two snapshot adapters, and generic exact-subject,
-  exact-epoch, artifact-rehashing and write-once release engine are implemented
-  portably but not yet exercised in one joint White Lion lifecycle;
-- production integration of all seven plan/outcome lifecycles without the pilot runner;
-- live emission of the production runtime-subject anchor from a Slurm/Apptainer
-  lifecycle and agreement checks against all seven channel sources;
+- terminal workload wait, all-seven channel finalization, bundle sealing, recovery,
+  and White Lion execution of the complete release transaction;
+- production integration of all seven terminal plan/outcome lifecycles without the
+  pilot runner;
+- live end-to-end emission and terminal corroboration of the production
+  runtime-subject anchor across all seven channel sources;
 - bundle-wide calibration and loss injection;
 - multi-node channel-manifest formats;
 - normalized cross-channel joins; and

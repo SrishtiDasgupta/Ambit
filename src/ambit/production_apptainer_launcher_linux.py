@@ -343,6 +343,23 @@ def _stop_owned(process: ProductionLaunchedProcess) -> None:
         process.wait(timeout=5.0)
 
 
+def terminate_production_apptainer_launch(
+    launch: ProductionApptainerLaunch,
+) -> None:
+    """Terminate only the launcher-owned child, idempotently."""
+
+    if not isinstance(launch, ProductionApptainerLaunch):
+        raise ProductionApptainerLauncherLinuxError(
+            "owned Apptainer launch is invalid"
+        )
+    try:
+        _stop_owned(launch.process)
+    except BaseException as exc:
+        raise ProductionApptainerLauncherLinuxError(
+            "owned Apptainer process could not be terminated"
+        ) from exc
+
+
 def _launch_argv(request: ProductionApptainerLaunchRequest) -> tuple[str, ...]:
     return (
         str(request.apptainer_path),
