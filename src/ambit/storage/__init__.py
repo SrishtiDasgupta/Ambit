@@ -35,6 +35,15 @@ from .json_credential_context_configuration import (
     decode_credential_classification_manifest,
     encode_credential_classification_manifest,
 )
+from .json_production_runtime_subject import (
+    ProductionRuntimeSubjectAlreadyExistsError,
+    ProductionRuntimeSubjectDecodeError,
+    decode_production_runtime_subject,
+    encode_production_runtime_subject,
+    production_runtime_subject_sha256,
+    read_production_runtime_subject,
+    write_production_runtime_subject,
+)
 from .json_filesystem_sensor_qualification import (
     FilesystemQualificationDecodeError,
     decode_filesystem_qualification_campaign_outcome,

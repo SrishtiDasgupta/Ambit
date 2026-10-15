@@ -16,6 +16,12 @@ That admitted assembly is not yet a qualified joint seven-channel run. A sealed 
 does not prove that every runtime sensor executed together, and White Lion's
 CPU-only device result does not qualify GPU visibility or use.
 
+The first live integration increment is now separately qualified and preserved:
+White Lion run `process-network-filesystem-production-qualification-20261014-002`
+captured the process, network, and filesystem channels for one controlled subject.
+The remaining lifecycle must surround that core with fresh Slurm, Apptainer,
+credential, and device observations from the same execution.
+
 ## 1. Why the bundle is fixed
 
 If each workload chooses its own sensors, two successful runs may not be comparable.
@@ -363,7 +369,10 @@ Implemented:
   and
 - a trusted production launcher that digest-gates its runtime, admission controls,
   channel adapters, normalizers, graph builder, and contract evaluator before
-  creation, then replays the package in a separate non-mutating process.
+  creation, then replays the package in a separate non-mutating process; and
+- the canonical `ambit.production-runtime-subject/v0.1` identity and write-once JSON
+  codec used to join one live Slurm job/step and Linux process lifetime without weak
+  name, UID, path, or timestamp correlation.
 
 Main implementation:
 
@@ -372,10 +381,15 @@ Main implementation:
 - [`production_sensor_bundle_admission.py`](../../src/ambit/production_sensor_bundle_admission.py)
 - [`production_compatibility_package.py`](../../src/ambit/production_compatibility_package.py)
 - [`production_compatibility_package_v01.yml`](../../deploy/ansible/production_compatibility_package_v01.yml)
+- [`production_runtime_subject.py`](../../src/ambit/schemas/production_runtime_subject.py)
+- [`json_production_runtime_subject.py`](../../src/ambit/storage/json_production_runtime_subject.py)
+- [`production_runtime_subject_linux.py`](../../src/ambit/production_runtime_subject_linux.py)
 - `tests/ambit/test_sensor_bundle.py`
 - `tests/ambit/test_json_sensor_bundle.py`
 - `tests/ambit/test_production_sensor_bundle_admission.py`
 - `tests/ambit/test_production_compatibility_package.py`
+- `tests/ambit/test_json_production_runtime_subject.py`
+- `tests/ambit/test_production_runtime_subject_linux.py`
 
 Each channel adapter produces one plan plus the materialization source required by
 the generic compatibility-manifest boundary; none fabricates another channel. The
@@ -397,8 +411,8 @@ for pre-contract development contexts.
 Not yet implemented:
 
 - production integration of all seven plan/outcome lifecycles without the pilot runner;
-- White Lion joint lifecycle integration of the admitted process, filesystem, and
-  network producers;
+- live emission of the production runtime-subject anchor from a Slurm/Apptainer
+  lifecycle and agreement checks against all seven channel sources;
 - bundle-wide calibration and loss injection;
 - multi-node channel-manifest formats;
 - normalized cross-channel joins; and

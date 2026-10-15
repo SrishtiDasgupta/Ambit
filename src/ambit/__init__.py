@@ -95,6 +95,10 @@ from .production_compatibility_package import (
     materialize_production_compatibility_package,
     verify_production_compatibility_package,
 )
+from .production_runtime_subject_linux import (
+    ProductionRuntimeSubjectLinuxError,
+    observe_production_runtime_subject,
+)
 from .credential_context_channel import (
     CREDENTIAL_CONTEXT_EVIDENCE_ARTIFACT_IDS_V01,
     CREDENTIAL_CONTEXT_PRODUCER_V01,
@@ -1202,6 +1206,11 @@ from .schemas.device_accelerator import (
     VisibleAcceleratorDevice,
     VisibleAcceleratorInterface,
 )
+from .schemas.production_runtime_subject import (
+    PRODUCTION_RUNTIME_SUBJECT_SCHEMA_V01,
+    ProductionRuntimeSubject,
+    ProductionRuntimeSubjectValidationError,
+)
 from .schemas.filesystem_operation_records import (
     FILESYSTEM_OPERATION_SCHEMA_V02,
     CanonicalFilesystemOperation,
@@ -1601,6 +1610,11 @@ __all__ = [
     "DeviceAcceleratorLinuxError",
     "DeviceAcceleratorSnapshot",
     "DeviceAcceleratorValidationError",
+    "PRODUCTION_RUNTIME_SUBJECT_SCHEMA_V01",
+    "ProductionRuntimeSubject",
+    "ProductionRuntimeSubjectValidationError",
+    "ProductionRuntimeSubjectLinuxError",
+    "observe_production_runtime_subject",
     "DeviceCommandResult",
     "VisibleAcceleratorDevice",
     "VisibleAcceleratorInterface",

@@ -526,6 +526,15 @@ archive SHA-256 is
 manifest SHA-256 is
 `991236093d2bcdf1d1a5a3a7afbead25ae4eef580432bd377560ed23363b86f6`.
 
+The production-only cross-channel join anchor is
+`ambit.production-runtime-subject/v0.1`. It is canonical, write-once, and binds the
+run, Slurm job/step, node/boot, PID/TGID/start ticks, exact cgroup path/inode,
+executable SHA-256, and the process-lifetime identity derived from boot ID, TGID,
+and start ticks. It is an asserted join contract that every applicable raw channel
+must corroborate; it is not a substitute for Slurm, Apptainer, credential, device,
+or active-sensor evidence. No compatibility mapping from pilot barrier records is
+admitted merely because fields have similar names.
+
 The platform-qualified fault subset reuses the same canonical v0.2 stream
 and v0.3 connect ABI without adding a normalization mapping. It exercises two
 terminal-quality states: deliberate ring reservation loss and a pending operation

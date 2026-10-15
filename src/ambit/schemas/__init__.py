@@ -387,6 +387,12 @@ from .pilot_barrier import (
     PilotBarrierRecord,
     PilotBarrierValidationError,
 )
+from .production_runtime_subject import (
+    PRODUCTION_RUNTIME_SUBJECT_SCHEMA_V01,
+    ProductionRuntimeSubject,
+    ProductionRuntimeSubjectValidationError,
+    derive_process_lifetime_identity as derive_production_process_lifetime_identity,
+)
 from .pilot_harness import (
     PILOT_HARNESS_TRANSITION_SCHEMA_V01,
     PILOT_HARNESS_TRANSITION_SCHEMA_V02,
@@ -520,6 +526,10 @@ __all__ = [
     "BarrierWriterRole",
     "PilotBarrierRecord",
     "PilotBarrierValidationError",
+    "PRODUCTION_RUNTIME_SUBJECT_SCHEMA_V01",
+    "ProductionRuntimeSubject",
+    "ProductionRuntimeSubjectValidationError",
+    "derive_production_process_lifetime_identity",
     "PILOT_HARNESS_TRANSITION_SCHEMA_V01",
     "PILOT_HARNESS_TRANSITION_SCHEMA_V02",
     "PilotHarnessPhase",

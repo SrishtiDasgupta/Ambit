@@ -844,6 +844,15 @@ runtime increment must place the Slurm, Apptainer, credential-context, and
 CPU-not-applicable device snapshots around that same job/invocation lifecycle; it
 must not substitute their separate qualification runs for joint runtime evidence.
 
+The next lifecycle version uses
+`ambit.production-runtime-subject/v0.1` as its production-native join anchor. The
+record binds one run, Slurm job and step, node and boot, PID/TGID/start ticks,
+measured cgroup path and inode, executable digest, and derived process-lifetime
+identity. A run ID, process name, UID, path, or timestamp alone is not an acceptable
+cross-channel join. Slurm, Apptainer, credential, device, and active-sensor evidence
+must independently agree with the applicable fields of this anchor; the anchor does
+not replace any channel's raw evidence.
+
 Device applicability qualification is intentionally split by platform. White Lion
 has no scheduler-managed compute accelerators and may qualify only the CPU
 `not-applicable` cell. Its Virtio/QEMU DRM display device is infrastructure graphics,

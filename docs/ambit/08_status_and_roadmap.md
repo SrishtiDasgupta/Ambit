@@ -2051,6 +2051,20 @@ three-channel core with credential-context and CPU-only device applicability
 snapshots. Historical qualification packages cannot stand in for those same-run
 observations.
 
+### 2026-10-15: production runtime-subject join contract implemented locally
+
+The canonical `ambit.production-runtime-subject/v0.1` record and private write-once
+codec now define the strong join required by the next runtime increment. The record
+binds one run, Slurm job/step, node/boot, PID/TGID/start ticks, exact cgroup
+path/inode, executable digest, and derived process-lifetime identity. It rejects
+cross-job steps, unsafe cgroup paths, inconsistent lifetime identities,
+noncanonical JSON, symlink-backed reads, and replacement publication. The Linux
+observer performs stable procfs reads, reads the cgroup-v2 directory inode, hashes
+the opened executable, and rechecks process start ticks after observation. This is a
+portable implementation checkpoint only: the record has not yet been emitted by a
+joint White Lion Slurm/Apptainer lifecycle, and it cannot upgrade the separate
+channel qualification packages into same-run evidence.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
