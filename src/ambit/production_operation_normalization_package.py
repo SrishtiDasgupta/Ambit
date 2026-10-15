@@ -11,6 +11,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .production_operation_normalizer import normalize_production_operations
+from .runtime_implementation_identity import (
+    RuntimeImplementationIdentityError,
+    require_loaded_module_source,
+)
 from .schemas.operation_records import OperationRecord
 from .storage.json_apptainer_invocation import (
     decode_apptainer_invocation_observation,
@@ -58,6 +62,18 @@ def _sha256(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
+def _bound_normalizer(payload: bytes) -> bytes:
+    try:
+        return require_loaded_module_source(
+            module_name="src.ambit.production_operation_normalizer",
+            declared_payload=payload,
+        )
+    except RuntimeImplementationIdentityError as exc:
+        raise ProductionOperationNormalizationPackageError(
+            "normalizer source disagrees with loaded implementation"
+        ) from exc
+
+
 def _regular_bytes(path: Path, field: str) -> bytes:
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
     try:
@@ -89,11 +105,12 @@ def _regular_bytes(path: Path, field: str) -> bytes:
         value.st_mtime_ns,
         value.st_ctime_ns,
     )
-    if identity(before) != identity(after):
+    payload = b"".join(chunks)
+    if identity(before) != identity(after) or len(payload) != before.st_size:
         raise ProductionOperationNormalizationPackageError(
             f"{field} changed while being read"
         )
-    return b"".join(chunks)
+    return payload
 
 
 def _write_once(path: Path, payload: bytes) -> None:
@@ -299,6 +316,9 @@ def materialize_production_operation_normalization_package(
     process_stream_path: Path,
     process_projection_path: Path,
     apptainer_observation_path: Path | None,
+    expected_process_stream_sha256: str,
+    expected_process_projection_sha256: str,
+    expected_apptainer_observation_sha256: str | None,
     normalizer_path: Path,
     destination: Path,
 ) -> ProductionOperationNormalizationPackage:
@@ -323,12 +343,35 @@ def materialize_production_operation_normalization_package(
     projection_payload = _regular_bytes(
         Path(process_projection_path), "process projection"
     )
+    if _sha256(process_payload) != expected_process_stream_sha256:
+        raise ProductionOperationNormalizationPackageError(
+            "process stream digest disagrees"
+        )
+    if _sha256(projection_payload) != expected_process_projection_sha256:
+        raise ProductionOperationNormalizationPackageError(
+            "process projection digest disagrees"
+        )
+    if (apptainer_observation_path is None) != (
+        expected_apptainer_observation_sha256 is None
+    ):
+        raise ProductionOperationNormalizationPackageError(
+            "Apptainer observation digest declaration disagrees"
+        )
     apptainer_payload = (
         _regular_bytes(Path(apptainer_observation_path), "Apptainer observation")
         if apptainer_observation_path is not None
         else None
     )
-    normalizer_payload = _regular_bytes(Path(normalizer_path), "normalizer")
+    if (
+        apptainer_payload is not None
+        and _sha256(apptainer_payload) != expected_apptainer_observation_sha256
+    ):
+        raise ProductionOperationNormalizationPackageError(
+            "Apptainer observation digest disagrees"
+        )
+    normalizer_payload = _bound_normalizer(
+        _regular_bytes(Path(normalizer_path), "normalizer")
+    )
     operations = _decode_sources(
         run_id=run,
         process_payload=process_payload,
@@ -425,7 +468,9 @@ def verify_production_operation_normalization_package(
         raise ProductionOperationNormalizationPackageError(
             "normalization Apptainer source presence disagrees"
         )
-    normalizer_payload = _regular_bytes(Path(normalizer_path), "normalizer")
+    normalizer_payload = _bound_normalizer(
+        _regular_bytes(Path(normalizer_path), "normalizer")
+    )
     operations = _decode_sources(
         run_id=provenance["run_id"],  # type: ignore[arg-type]
         process_payload=payloads["source/process.jsonl"],

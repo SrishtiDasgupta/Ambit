@@ -25,6 +25,7 @@ def test_launcher_is_single_host_privileged_and_fail_closed() -> None:
     assert "ansible_play_hosts_all | length == 1" in assertion
     assert any("ambit_operation_expected_count" in item for item in assertion)
     assert any("required_control_keys" in item for item in assertion)
+    assert any("ambit_operation_runtime_zipapp_sha256" in item for item in assertion)
 
 
 def test_launcher_pins_sources_controls_and_separate_replay() -> None:
@@ -42,6 +43,17 @@ def test_launcher_pins_sources_controls_and_separate_replay() -> None:
     assert "verify" in str(verify)
     assert create != verify
     assert "src.ambit.production_operation_normalization_package_cli" in str(create)
+    assert "--process-stream-sha256" in str(create)
+    assert "--process-projection-sha256" in str(create)
+    assert "--apptainer-observation-sha256" in str(create)
+    create_task = next(
+        item for item in values if item["name"] == "Materialize production operations"
+    )
+    verify_task = next(
+        item for item in values if item["name"] == "Independently replay production operations"
+    )
+    assert create_task["environment"]["PYTHONPATH"] == "{{ ambit_operation_runtime_zipapp }}"
+    assert verify_task["environment"]["PYTHONPATH"] == "{{ ambit_operation_runtime_zipapp }}"
 
 
 def test_launcher_checks_run_count_manifest_and_transfers_only_after_replay() -> None:

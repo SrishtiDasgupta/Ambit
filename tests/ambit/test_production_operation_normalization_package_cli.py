@@ -5,7 +5,7 @@ from pathlib import Path
 
 from src.ambit.production_operation_normalization_package_cli import main
 from tests.ambit.test_json_pilot_task_process_projection import value as projection
-from tests.ambit.test_production_operation_normalization_package import sources
+from tests.ambit.test_production_operation_normalization_package import digest, sources
 
 
 def test_create_and_verify_commands_report_exact_package(tmp_path: Path, capsys) -> None:
@@ -18,10 +18,16 @@ def test_create_and_verify_commands_report_exact_package(tmp_path: Path, capsys)
             projection().run_id,
             "--process-stream",
             str(process),
+            "--process-stream-sha256",
+            digest(process),
             "--process-projection",
             str(projected),
+            "--process-projection-sha256",
+            digest(projected),
             "--apptainer-observation",
             str(apptainer),
+            "--apptainer-observation-sha256",
+            digest(apptainer),
             "--normalizer",
             str(normalizer),
             str(destination),

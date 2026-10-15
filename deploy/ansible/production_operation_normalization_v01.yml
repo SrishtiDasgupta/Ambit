@@ -38,7 +38,9 @@
           - ambit_operation_process_projection is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_operation_apptainer_observation is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_operation_destination is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_operation_runtime_zipapp is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_operation_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_operation_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
           - ambit_operation_process_stream_sha256 is match('^[0-9a-f]{64}$')
           - ambit_operation_process_projection_sha256 is match('^[0-9a-f]{64}$')
           - ambit_operation_apptainer_observation_sha256 is match('^[0-9a-f]{64}$')
@@ -57,6 +59,8 @@
       loop:
         - path: "{{ ambit_operation_python }}"
           digest: "{{ ambit_operation_python_sha256 }}"
+        - path: "{{ ambit_operation_runtime_zipapp }}"
+          digest: "{{ ambit_operation_runtime_zipapp_sha256 }}"
         - path: "{{ ambit_operation_process_stream }}"
           digest: "{{ ambit_operation_process_stream_sha256 }}"
         - path: "{{ ambit_operation_process_projection }}"
@@ -119,16 +123,25 @@
           - "{{ ambit_operation_run_id }}"
           - --process-stream
           - "{{ ambit_operation_process_stream }}"
+          - --process-stream-sha256
+          - "{{ ambit_operation_process_stream_sha256 }}"
           - --process-projection
           - "{{ ambit_operation_process_projection }}"
+          - --process-projection-sha256
+          - "{{ ambit_operation_process_projection_sha256 }}"
           - --apptainer-observation
           - "{{ ambit_operation_apptainer_observation }}"
+          - --apptainer-observation-sha256
+          - "{{ ambit_operation_apptainer_observation_sha256 }}"
           - --normalizer
           - "{{ ambit_operation_normalizer }}"
           - "{{ ambit_operation_destination }}"
       args:
-        chdir: "{{ ambit_operation_repo_root }}"
+        chdir: /
       environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_operation_runtime_zipapp }}"
         PYTHONDONTWRITEBYTECODE: "1"
       register: ambit_operation_creation
       changed_when: true
@@ -144,8 +157,11 @@
           - "{{ ambit_operation_normalizer }}"
           - "{{ ambit_operation_destination }}"
       args:
-        chdir: "{{ ambit_operation_repo_root }}"
+        chdir: /
       environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_operation_runtime_zipapp }}"
         PYTHONDONTWRITEBYTECODE: "1"
       register: ambit_operation_verification
       changed_when: false

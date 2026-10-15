@@ -27,6 +27,13 @@ from tests.ambit.test_production_operation_normalizer import (
 )
 
 
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def sources(root: Path) -> tuple[Path, Path, Path, Path]:
     process = root / "process.jsonl"
     process.write_bytes(
@@ -37,7 +44,9 @@ def sources(root: Path) -> tuple[Path, Path, Path, Path]:
     apptainer = root / "apptainer-invocation.json"
     apptainer.write_bytes(encode_apptainer_invocation_observation(invocation()))
     normalizer = root / "normalizer.py"
-    normalizer.write_bytes(b"normalizer implementation\n")
+    normalizer.write_bytes(
+        (ROOT / "src/ambit/production_operation_normalizer.py").read_bytes()
+    )
     return process, projected, apptainer, normalizer
 
 
@@ -59,6 +68,9 @@ def test_materializes_and_replays_complete_source_bound_package(tmp_path: Path) 
         process_stream_path=process,
         process_projection_path=projected,
         apptainer_observation_path=apptainer,
+        expected_process_stream_sha256=digest(process),
+        expected_process_projection_sha256=digest(projected),
+        expected_apptainer_observation_sha256=digest(apptainer),
         normalizer_path=normalizer,
         destination=destination,
     )
@@ -87,6 +99,9 @@ def test_optional_apptainer_source_yields_only_process_exec(tmp_path: Path) -> N
         process_stream_path=process,
         process_projection_path=projected,
         apptainer_observation_path=None,
+        expected_process_stream_sha256=digest(process),
+        expected_process_projection_sha256=digest(projected),
+        expected_apptainer_observation_sha256=None,
         normalizer_path=normalizer,
         destination=tmp_path / "process-only",
     )
@@ -101,6 +116,9 @@ def test_manifest_consistent_operation_substitution_is_rejected(tmp_path: Path) 
         process_stream_path=process,
         process_projection_path=projected,
         apptainer_observation_path=apptainer,
+        expected_process_stream_sha256=digest(process),
+        expected_process_projection_sha256=digest(projected),
+        expected_apptainer_observation_sha256=digest(apptainer),
         normalizer_path=normalizer,
         destination=destination,
     )
@@ -133,6 +151,9 @@ def test_symlinked_source_and_reused_destination_are_rejected(tmp_path: Path) ->
             process_stream_path=process,
             process_projection_path=projected,
             apptainer_observation_path=apptainer,
+            expected_process_stream_sha256=digest(outside),
+            expected_process_projection_sha256=digest(projected),
+            expected_apptainer_observation_sha256=digest(apptainer),
             normalizer_path=normalizer,
             destination=tmp_path / "operations",
         )
@@ -147,6 +168,50 @@ def test_symlinked_source_and_reused_destination_are_rejected(tmp_path: Path) ->
             process_stream_path=process,
             process_projection_path=projected,
             apptainer_observation_path=apptainer,
+            expected_process_stream_sha256=digest(process),
+            expected_process_projection_sha256=digest(projected),
+            expected_apptainer_observation_sha256=digest(apptainer),
             normalizer_path=normalizer,
             destination=destination,
+        )
+
+
+def test_materializer_rejects_declared_source_digest_mismatch(tmp_path: Path) -> None:
+    process, projected, apptainer, normalizer = sources(tmp_path)
+
+    with pytest.raises(
+        ProductionOperationNormalizationPackageError,
+        match="process stream digest disagrees",
+    ):
+        materialize_production_operation_normalization_package(
+            run_id=projection().run_id,
+            process_stream_path=process,
+            process_projection_path=projected,
+            apptainer_observation_path=apptainer,
+            expected_process_stream_sha256="0" * 64,
+            expected_process_projection_sha256=digest(projected),
+            expected_apptainer_observation_sha256=digest(apptainer),
+            normalizer_path=normalizer,
+            destination=tmp_path / "digest-mismatch",
+        )
+
+
+def test_materializer_rejects_normalizer_not_loaded_by_python(tmp_path: Path) -> None:
+    process, projected, apptainer, normalizer = sources(tmp_path)
+    normalizer.write_text("not the loaded normalizer\n", encoding="utf-8")
+
+    with pytest.raises(
+        ProductionOperationNormalizationPackageError,
+        match="loaded implementation",
+    ):
+        materialize_production_operation_normalization_package(
+            run_id=projection().run_id,
+            process_stream_path=process,
+            process_projection_path=projected,
+            apptainer_observation_path=apptainer,
+            expected_process_stream_sha256=digest(process),
+            expected_process_projection_sha256=digest(projected),
+            expected_apptainer_observation_sha256=digest(apptainer),
+            normalizer_path=normalizer,
+            destination=tmp_path / "normalizer-mismatch",
         )

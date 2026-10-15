@@ -38,8 +38,11 @@ def _parser() -> argparse.ArgumentParser:
     create.add_argument("destination", type=Path)
     create.add_argument("--run-id", required=True)
     create.add_argument("--process-stream", required=True, type=Path)
+    create.add_argument("--process-stream-sha256", required=True)
     create.add_argument("--process-projection", required=True, type=Path)
+    create.add_argument("--process-projection-sha256", required=True)
     create.add_argument("--apptainer-observation", type=Path)
+    create.add_argument("--apptainer-observation-sha256")
     create.add_argument("--normalizer", required=True, type=Path)
     verify = commands.add_parser("verify")
     verify.add_argument("destination", type=Path)
@@ -56,6 +59,13 @@ def main(argv: list[str] | None = None) -> int:
                 process_stream_path=arguments.process_stream,
                 process_projection_path=arguments.process_projection,
                 apptainer_observation_path=arguments.apptainer_observation,
+                expected_process_stream_sha256=arguments.process_stream_sha256,
+                expected_process_projection_sha256=(
+                    arguments.process_projection_sha256
+                ),
+                expected_apptainer_observation_sha256=(
+                    arguments.apptainer_observation_sha256
+                ),
                 normalizer_path=arguments.normalizer,
                 destination=arguments.destination,
             )
