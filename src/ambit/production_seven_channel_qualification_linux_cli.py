@@ -307,6 +307,8 @@ def _invocation(
             f"SLURM_STEP_ID={step_id}",
             "--bind",
             f"{arguments.barrier_root}:{arguments.barrier_root}",
+            "--bind",
+            f"{arguments.gate}:{arguments.gate}:ro",
         ),
         live_relative_path="live/apptainer",
         configuration_relative_path="controls/apptainer/configuration.json",

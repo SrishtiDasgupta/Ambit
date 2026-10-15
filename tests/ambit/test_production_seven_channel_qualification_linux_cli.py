@@ -159,6 +159,8 @@ def test_cli_builds_the_frozen_in_allocation_transaction(tmp_path: Path) -> None
         "SLURM_STEP_ID=0",
         "--bind",
         f"{tmp_path / 'barrier'}:{tmp_path / 'barrier'}",
+        "--bind",
+        f"{tmp_path / 'artifacts' / 'gate'}:{tmp_path / 'artifacts' / 'gate'}:ro",
     )
     assert invocation.configuration.activation_template.launch.execution_uid == 39200065
     assert invocation.configuration.activation_template.launch.execution_gid == 39200065

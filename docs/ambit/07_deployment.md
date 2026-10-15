@@ -564,7 +564,9 @@ started collector prefix in reverse order and terminates the owned gate. This lo
 composition now uses a concrete Linux runtime constructor: it maps the ready
 subject's unified cgroup path beneath `/sys/fs/cgroup`, reobserves its process and
 network-namespace identity, and instantiates the frozen process, filesystem, and
-network settings with their native backends. It is not yet an operator entry point:
+network settings with their native backends. Under Apptainer containment, the exact
+staged gate is additionally bound read-only at its pinned absolute path; containment
+therefore cannot hide the executable that was verified before launch. It is not yet an operator entry point:
 use no ad hoc invocation until the trusted DNS service, digest-pinned CLI, and White
 Lion playbook described as remaining work in the readiness ledger are present.
 
