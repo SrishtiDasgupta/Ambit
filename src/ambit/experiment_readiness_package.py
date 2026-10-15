@@ -103,9 +103,10 @@ def _regular_bytes(path: Path, field: str) -> bytes:
         after.st_mtime_ns,
         after.st_ctime_ns,
     )
-    if before_identity != after_identity:
+    payload = b"".join(chunks)
+    if before_identity != after_identity or len(payload) != before.st_size:
         raise ExperimentReadinessPackageError(f"{field} changed while read")
-    return b"".join(chunks)
+    return payload
 
 
 def _write_once(path: Path, payload: bytes) -> None:

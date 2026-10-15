@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import stat
 import sys
 from pathlib import Path
@@ -21,12 +22,16 @@ from .storage.json_experiment_readiness import (
 )
 
 
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ambit-package-experiment-readiness-v01")
     actions = parser.add_subparsers(dest="action", required=True)
     create = actions.add_parser("create")
     create.add_argument("input", type=Path)
     create.add_argument("destination", type=Path)
+    create.add_argument("--input-sha256", required=True)
     create.add_argument("--evaluator", required=True, type=Path)
     create.add_argument(
         "--artifact-source",
@@ -54,6 +59,7 @@ def _regular_bytes(path: Path) -> bytes:
         after = os.fstat(descriptor)
     finally:
         os.close(descriptor)
+    payload = b"".join(chunks)
     if (
         before.st_dev,
         before.st_ino,
@@ -66,18 +72,25 @@ def _regular_bytes(path: Path) -> bytes:
         after.st_size,
         after.st_mtime_ns,
         after.st_ctime_ns,
-    ):
+    ) or len(payload) != before.st_size:
         raise ValueError("readiness input changed while read")
-    return b"".join(chunks)
+    return payload
 
 
 def main(argv: list[str] | None = None) -> int:
     arguments = _parser().parse_args(argv)
     try:
         if arguments.action == "create":
-            readiness_input = decode_experiment_readiness_input(
-                _regular_bytes(arguments.input)
-            )
+            input_payload = _regular_bytes(arguments.input)
+            if (
+                _SHA256.fullmatch(arguments.input_sha256) is None
+                or hashlib.sha256(input_payload).hexdigest()
+                != arguments.input_sha256
+            ):
+                raise ExperimentReadinessPackageError(
+                    "readiness input digest disagrees"
+                )
+            readiness_input = decode_experiment_readiness_input(input_payload)
             sources = tuple(
                 ExperimentReadinessArtifactSource(identifier, Path(path))
                 for identifier, path in arguments.artifact_source

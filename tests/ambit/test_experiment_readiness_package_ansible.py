@@ -21,6 +21,8 @@ def test_readiness_playbook_has_closed_source_and_decision_boundaries() -> None:
     assert "checksum_algorithm: sha256" in payload
     assert "ambit_readiness_expected_disposition" in payload
     assert "ambit_readiness_runtime_zipapp_sha256" in payload
+    assert "ambit_readiness_input_sha256" in payload
+    assert "--input-sha256" in payload
     assert "src.ambit.experiment_readiness_package_cli" in payload
     assert "--artifact-source" in payload
     assert "experiment-readiness-decision.json" in payload
