@@ -900,7 +900,8 @@ the joint platform execution.
 
 All seven live adapters, their typed release composition, and the first terminal
 ownership boundary are now implemented portably. Release success transfers the
-exact launcher-owned child and process/filesystem/network sessions rather than
+exact canonical gate-ready subject, launcher-owned child, and
+process/filesystem/network sessions rather than
 rediscovered identifiers. The terminal owner binds one canonical workload execution
 observation to the exact release digest, distinguishes exit, timeout, and wait
 failure without declaring task correctness, drains all three event streams, and
@@ -916,6 +917,16 @@ reconcile final accounting and final job state. The seven-channel lifecycle rema
 open for that observer, credential/device terminal inclusion, the all-channel
 package seal, recovery, and White Lion qualification. No new pilot feature work is
 authorized.
+
+The production qualification transaction now also owns the bounded loopback DNS/TCP
+peer service around that lifecycle. It injects only the service's kernel-assigned
+ports into the frozen gate command and native network runtime, uses the same exact
+argv for release, runs terminal collection before disposing of peer ownership, and
+publishes canonical peer terminal truth. It independently requires the workload
+truth PID, TGID, cgroup, ports, and byte counts to agree with the retained gate-ready
+subject and peer result, and rehashes the workload before and after execution. This
+is portable transaction wiring only; a digest-pinned CLI/playbook, complete package
+seal, recovery campaign, and White Lion execution remain mandatory.
 
 Device applicability qualification is intentionally split by platform. White Lion
 has no scheduler-managed compute accelerators and may qualify only the CPU

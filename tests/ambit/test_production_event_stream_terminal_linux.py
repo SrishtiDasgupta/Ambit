@@ -54,7 +54,10 @@ from src.ambit.storage.json_production_workload_execution import (
 )
 
 from .test_production_seven_channel_release import configuration as release_configuration
-from .test_json_production_workload_barrier import release as workload_release
+from .test_json_production_workload_barrier import (
+    ready as workload_ready,
+    release as workload_release,
+)
 
 
 RUN_ID = "production-lifecycle-20261015-001"
@@ -194,6 +197,7 @@ def ownership(
         "network", order, tmp_path / "native-network"
     )
     live = ProductionSevenChannelLiveInputs(
+        ready=workload_ready(),
         process_session=process_session,
         filesystem_session=filesystem_session,
         network_session=network_session,

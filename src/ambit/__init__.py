@@ -202,6 +202,12 @@ from .production_network_qualification_service import (
     ProductionNetworkQualificationServiceResult,
     start_production_network_qualification_service,
 )
+from .production_seven_channel_qualification_linux import (
+    ProductionSevenChannelQualificationConfiguration,
+    ProductionSevenChannelQualificationLinuxError,
+    ProductionSevenChannelQualificationResult,
+    run_production_seven_channel_qualification,
+)
 from .schemas.production_network_qualification_service import (
     PRODUCTION_NETWORK_QUALIFICATION_SERVICE_SCHEMA_V01,
     ProductionNetworkQualificationServiceValidationError,
@@ -1862,6 +1868,10 @@ __all__ = [
     "ProductionNetworkQualificationServiceValidationError",
     "PRODUCTION_NETWORK_QUALIFICATION_SERVICE_SCHEMA_V01",
     "start_production_network_qualification_service",
+    "ProductionSevenChannelQualificationConfiguration",
+    "ProductionSevenChannelQualificationLinuxError",
+    "ProductionSevenChannelQualificationResult",
+    "run_production_seven_channel_qualification",
     "ProductionEventStreamTerminalConfiguration",
     "ProductionEventStreamTerminalLinuxError",
     "ProductionEventStreamTerminalResult",

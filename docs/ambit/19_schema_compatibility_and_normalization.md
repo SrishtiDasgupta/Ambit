@@ -481,6 +481,12 @@ namespace and socket cookies, performs the frozen operations, and publishes the
 existing `ambit.network-channel-qualification-workload/v0.1` truth with create-only,
 no-follow storage. Reusing that truth schema preserves the qualified independent
 network verifier rather than inventing a lifecycle-only interpretation.
+The production qualification transaction binds the dynamic service endpoints to the
+gate argv, network runtime, release argv, canonical service result, and canonical
+workload truth. It retains the exact ready subject through terminal ownership and
+requires PID, TGID, cgroup, ports, and DNS byte counts to agree before accepting the
+transaction. These qualification-only records do not add a sensor channel or
+operation family to the compatibility epoch.
 
 White Lion materialization `network-channel-binding-20261014-001` produced
 configuration, implementation, qualification-source, qualification, and validator

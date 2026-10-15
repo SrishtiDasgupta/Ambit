@@ -26,6 +26,10 @@ from src.ambit.schemas.production_workload_barrier import (
 from src.ambit.schemas.sensor_bundle import SensorChannel
 
 from .test_production_seven_channel_release import configuration
+from .test_json_production_workload_barrier import (
+    ready as barrier_ready,
+    release as barrier_release,
+)
 
 
 class FakeProcess:
@@ -98,6 +102,7 @@ def inputs(tmp_path: Path) -> tuple[ProductionSevenChannelLiveInputs, list[str],
     )
     return (
         ProductionSevenChannelLiveInputs(
+            ready=barrier_ready(),
             process_session=FakeProcessSession("process", order),
             filesystem_session=FakeFilesystemSession("filesystem", order),
             network_session=FakeNetworkSession("network", order),
@@ -127,7 +132,7 @@ def test_success_publishes_exact_seven_channel_set_without_cleanup(
     tmp_path: Path,
 ) -> None:
     live, order, process = inputs(tmp_path)
-    sentinel = object.__new__(ProductionWorkloadRelease)
+    sentinel = barrier_release()
     captured: dict[str, object] = {}
     configured = configuration(tmp_path)
     event_streams = ProductionEventStreamActivations(
@@ -144,7 +149,7 @@ def test_success_publishes_exact_seven_channel_set_without_cleanup(
         coordination_root=tmp_path / "coordination",
         compatibility_manifest_path=tmp_path / "compatibility.json",
         expected_compatibility_manifest_sha256="f" * 64,
-        command_argv=("/opt/ambit/workload",),
+        command_argv=sentinel.command_argv,
         live=live,
         coordinator=coordinate,
         event_activation_builder=lambda **kwargs: event_streams,

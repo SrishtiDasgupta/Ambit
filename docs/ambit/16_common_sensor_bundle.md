@@ -415,6 +415,13 @@ Implemented:
   readiness/release protocol: after gate release it derives its own cgroup-v2 kernel
   identity, performs the exact DNS/connect/shutdown sequence, and atomically writes
   the existing canonical network workload truth.
+- a production qualification transaction that owns those peer sockets around the
+  existing native activation, release, and terminal stages. It supplies one exact
+  dynamic argv to both gate and release, carries the canonical ready subject through
+  ownership transfer, seals peer terminal truth, cross-checks workload PID/TGID,
+  cgroup, endpoints, and DNS byte counts, and rehashes the pinned workload after
+  execution. Failure before release aborts the peer owner; terminal failure does not
+  suppress independently recoverable peer evidence.
 - a typed terminal event-stream owner. It consumes only the exact released-workload
   ownership value, observes exit/timeout/wait failure without treating exit status as
   task correctness, drains network/filesystem/process sessions, writes a canonical

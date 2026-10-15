@@ -1,0 +1,356 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from src.ambit.production_event_stream_runtime_linux import (
+    ProductionEventStreamRuntimeConfiguration,
+)
+from src.ambit.production_event_stream_terminal_linux import (
+    ProductionEventStreamTerminalConfiguration,
+    ProductionEventStreamTerminalLinuxError,
+    ProductionEventStreamTerminalResult,
+)
+from src.ambit.production_network_qualification_service import (
+    ProductionNetworkQualificationServiceResult,
+)
+from src.ambit.network_channel_qualification_linux import (
+    NETWORK_CHANNEL_QUALIFICATION_DNS_QUERY_V01,
+    dns_response,
+)
+from src.ambit.production_seven_channel_lifecycle_linux import (
+    ProductionSevenChannelLiveInputs,
+    ProductionSevenChannelReleasedWorkload,
+)
+from src.ambit.production_seven_channel_qualification_linux import (
+    ProductionSevenChannelQualificationConfiguration,
+    ProductionSevenChannelQualificationLinuxError,
+    run_production_seven_channel_qualification,
+)
+from src.ambit.storage.json_production_network_qualification_service import (
+    read_production_network_qualification_service_result,
+)
+
+from .test_production_event_stream_terminal_linux import terminal_configuration
+from .test_production_seven_channel_activation_linux import request, ready
+
+
+def runtime_configuration(tmp_path: Path) -> ProductionEventStreamRuntimeConfiguration:
+    return ProductionEventStreamRuntimeConfiguration(
+        run_id=ready().run_id,
+        coordination_root=tmp_path,
+        cluster_name="white-lion",
+        cgroup_root=tmp_path / "cgroup",
+        cgroup_probe=tmp_path / "cgroup-probe",
+        runtime_identity=Path("/usr/bin/python3"),
+        process_collector=tmp_path / "process-collector",
+        process_bpf=tmp_path / "process.bpf.o",
+        filesystem_collector=tmp_path / "filesystem-collector",
+        filesystem_bpf=tmp_path / "filesystem.bpf.o",
+        network_lifecycle_collector=tmp_path / "network-lifecycle-collector",
+        network_lifecycle_bpf=tmp_path / "network-lifecycle.bpf.o",
+        network_connect_collector=tmp_path / "network-connect-collector",
+        network_connect_bpf=tmp_path / "network-connect.bpf.o",
+        network_dns_collector=tmp_path / "network-dns-collector",
+        network_dns_bpf=tmp_path / "network-dns.bpf.o",
+        dns_server_port=1,
+        process_output_relative_path="runtime/process",
+        filesystem_output_relative_path="runtime/filesystem",
+        network_output_relative_path="runtime/network",
+        readiness_timeout_seconds=10,
+        stop_timeout_seconds=10,
+    )
+
+
+def configuration(tmp_path: Path) -> ProductionSevenChannelQualificationConfiguration:
+    workload = tmp_path / "ambit-production-qualification-workload-v01"
+    workload.write_bytes(b"qualified-workload")
+    workload.chmod(0o555)
+    configured = request(tmp_path)
+    configured = replace(
+        configured,
+        launch=replace(configured.launch, command_argv=(str(workload),)),
+    )
+    terminal = replace(
+        terminal_configuration(tmp_path),
+        coordination_root=tmp_path,
+    )
+    return ProductionSevenChannelQualificationConfiguration(
+        activation_template=configured,
+        runtime_template=runtime_configuration(tmp_path),
+        terminal=terminal,
+        expected_compatibility_manifest_sha256="f" * 64,
+        workload_path=workload,
+        workload_sha256=hashlib.sha256(b"qualified-workload").hexdigest(),
+        workload_truth_relative_path="qualification/network-workload.json",
+        service_result_relative_path="qualification/network-service.json",
+        service_timeout_seconds=30,
+    )
+
+
+def truth_payload(dns_port: int, tcp_port: int) -> bytes:
+    subject = ready().subject
+    return (
+        json.dumps(
+            {
+                "schema_version": "ambit.network-channel-qualification-workload/v0.1",
+                "cgroup_id": subject.cgroup_id,
+                "dns_bytes_received": 55,
+                "dns_bytes_sent": 39,
+                "dns_port": dns_port,
+                "dns_socket_cookie": 1001,
+                "network_namespace_inode": 4026531840,
+                "pid": subject.pid,
+                "tcp_port": tcp_port,
+                "tcp_socket_cookie": 1002,
+                "tgid": subject.tgid,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        + "\n"
+    ).encode()
+
+
+class Service:
+    bind_address = "127.0.0.1"
+    dns_server_port = 53001
+    tcp_server_port = 43001
+
+    def __init__(self) -> None:
+        self.aborted = False
+        self.finished = False
+
+    def abort(self) -> None:
+        self.aborted = True
+
+    def finish(self, *, timeout_seconds: int) -> ProductionNetworkQualificationServiceResult:
+        assert timeout_seconds == 30
+        self.finished = True
+        return ProductionNetworkQualificationServiceResult(
+            bind_address=self.bind_address,
+            dns_server_port=self.dns_server_port,
+            tcp_server_port=self.tcp_server_port,
+            dns_requests=1,
+            tcp_connections=1,
+            dns_query_sha256=hashlib.sha256(
+                NETWORK_CHANNEL_QUALIFICATION_DNS_QUERY_V01
+            ).hexdigest(),
+            dns_response_sha256=hashlib.sha256(
+                dns_response(NETWORK_CHANNEL_QUALIFICATION_DNS_QUERY_V01)
+            ).hexdigest(),
+        )
+
+
+def owned_ready(expected_type: type) -> object:
+    value = object.__new__(expected_type)
+    object.__setattr__(value, "ready", ready())
+    return value
+
+
+def test_transaction_wires_dynamic_ports_and_seals_service_truth(tmp_path: Path) -> None:
+    configured = configuration(tmp_path)
+    service = Service()
+    captured: dict[str, object] = {}
+    live = owned_ready(ProductionSevenChannelLiveInputs)
+    released = object.__new__(ProductionSevenChannelReleasedWorkload)
+    terminal = object.__new__(ProductionEventStreamTerminalResult)
+
+    def activate(activation, runtime):
+        captured["activation"] = activation
+        captured["runtime"] = runtime
+        return live
+
+    def release(**kwargs):
+        captured["release"] = kwargs
+        return released
+
+    def finalize(**kwargs):
+        captured["terminal"] = kwargs
+        truth = tmp_path / configured.workload_truth_relative_path
+        truth.write_bytes(truth_payload(service.dns_server_port, service.tcp_server_port))
+        return terminal
+
+    result = run_production_seven_channel_qualification(
+        configured,
+        service_starter=lambda **kwargs: service,
+        activator=activate,
+        releaser=release,
+        finalizer=finalize,
+    )
+
+    command = captured["activation"].launch.command_argv
+    assert command == (
+        str(configured.workload_path),
+        str(service.dns_server_port),
+        str(service.tcp_server_port),
+        str(tmp_path / configured.workload_truth_relative_path),
+    )
+    assert captured["runtime"].dns_server_port == service.dns_server_port
+    assert captured["release"]["command_argv"] == command
+    assert result.live is live
+    assert result.released is released
+    assert result.terminal is terminal
+    assert result.service == read_production_network_qualification_service_result(
+        tmp_path / configured.service_result_relative_path
+    )
+    assert result.workload.dns_port == service.dns_server_port
+    assert service.finished is True
+    assert service.aborted is False
+
+
+def test_activation_failure_aborts_the_owned_peer_service(tmp_path: Path) -> None:
+    configured = configuration(tmp_path)
+    service = Service()
+
+    with pytest.raises(
+        ProductionSevenChannelQualificationLinuxError,
+        match="activation or release failed",
+    ) as captured:
+        run_production_seven_channel_qualification(
+            configured,
+            service_starter=lambda **kwargs: service,
+            activator=lambda *args: (_ for _ in ()).throw(RuntimeError("activation")),
+        )
+
+    assert isinstance(captured.value.__cause__, RuntimeError)
+    assert service.aborted is True
+
+
+def test_terminal_failure_still_finishes_and_publishes_service_truth(
+    tmp_path: Path,
+) -> None:
+    configured = configuration(tmp_path)
+    service = Service()
+    live = owned_ready(ProductionSevenChannelLiveInputs)
+    released = object.__new__(ProductionSevenChannelReleasedWorkload)
+    terminal = object.__new__(ProductionEventStreamTerminalResult)
+
+    def finalize(**kwargs):
+        del kwargs
+        truth = tmp_path / configured.workload_truth_relative_path
+        truth.write_bytes(truth_payload(service.dns_server_port, service.tcp_server_port))
+        raise ProductionEventStreamTerminalLinuxError("terminal", terminal)
+
+    with pytest.raises(
+        ProductionSevenChannelQualificationLinuxError,
+        match="terminal qualification failed",
+    ) as captured:
+        run_production_seven_channel_qualification(
+            configured,
+            service_starter=lambda **kwargs: service,
+            activator=lambda *args: live,
+            releaser=lambda **kwargs: released,
+            finalizer=finalize,
+        )
+
+    assert captured.value.result is not None
+    assert captured.value.result.terminal is terminal
+    assert captured.value.result.service is not None
+    assert service.finished is True
+
+
+def test_workload_truth_must_match_service_ports_and_ready_subject(tmp_path: Path) -> None:
+    configured = configuration(tmp_path)
+    service = Service()
+    live = owned_ready(ProductionSevenChannelLiveInputs)
+    released = object.__new__(ProductionSevenChannelReleasedWorkload)
+    terminal = object.__new__(ProductionEventStreamTerminalResult)
+
+    def finalize(**kwargs):
+        del kwargs
+        truth = tmp_path / configured.workload_truth_relative_path
+        truth.write_bytes(truth_payload(service.dns_server_port + 1, service.tcp_server_port))
+        return terminal
+
+    with pytest.raises(
+        ProductionSevenChannelQualificationLinuxError,
+        match="workload truth disagrees",
+    ):
+        run_production_seven_channel_qualification(
+            configured,
+            service_starter=lambda **kwargs: service,
+            activator=lambda *args: live,
+            releaser=lambda **kwargs: released,
+            finalizer=finalize,
+        )
+
+
+def test_service_terminal_digest_substitution_fails_closed(tmp_path: Path) -> None:
+    configured = configuration(tmp_path)
+
+    class ChangedService(Service):
+        def finish(self, *, timeout_seconds: int) -> ProductionNetworkQualificationServiceResult:
+            value = super().finish(timeout_seconds=timeout_seconds)
+            return replace(value, dns_query_sha256="f" * 64)
+
+    service = ChangedService()
+    live = owned_ready(ProductionSevenChannelLiveInputs)
+    released = object.__new__(ProductionSevenChannelReleasedWorkload)
+    terminal = object.__new__(ProductionEventStreamTerminalResult)
+
+    def finalize(**kwargs):
+        del kwargs
+        truth = tmp_path / configured.workload_truth_relative_path
+        truth.write_bytes(truth_payload(service.dns_server_port, service.tcp_server_port))
+        return terminal
+
+    with pytest.raises(
+        ProductionSevenChannelQualificationLinuxError,
+        match="terminal qualification failed: service",
+    ):
+        run_production_seven_channel_qualification(
+            configured,
+            service_starter=lambda **kwargs: service,
+            activator=lambda *args: live,
+            releaser=lambda **kwargs: released,
+            finalizer=finalize,
+        )
+
+    assert service.aborted is True
+
+
+def test_configuration_rejects_overlapping_qualification_evidence(
+    tmp_path: Path,
+) -> None:
+    configured = configuration(tmp_path)
+
+    with pytest.raises(
+        ProductionSevenChannelQualificationLinuxError,
+        match="destinations overlap",
+    ):
+        replace(
+            configured,
+            service_result_relative_path=(
+                configured.terminal.network_capture_relative_path
+            ),
+        )
+
+
+def test_transaction_rejects_a_writable_workload_before_service_start(
+    tmp_path: Path,
+) -> None:
+    configured = configuration(tmp_path)
+    configured.workload_path.chmod(0o755)
+    started = False
+
+    def start(**kwargs):
+        del kwargs
+        nonlocal started
+        started = True
+        return Service()
+
+    with pytest.raises(
+        ProductionSevenChannelQualificationLinuxError,
+        match="unavailable or unsafe",
+    ):
+        run_production_seven_channel_qualification(
+            configured,
+            service_starter=start,
+        )
+
+    assert started is False

@@ -280,6 +280,7 @@ def test_activation_builds_one_live_ownership_set_in_start_order(tmp_path: Path)
 
     assert started == ["process", "filesystem", "network"]
     assert order == []
+    assert live.ready == ready()
     assert live.process_session is process_session
     assert live.filesystem_session is filesystem_session
     assert live.network_session is network_session

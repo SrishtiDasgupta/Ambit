@@ -2341,6 +2341,22 @@ strict static Linux builder records source and executable digests. Source-contra
 tests pass locally; byte-reproducible Linux builds and White Lion execution remain
 required before this is a platform claim.
 
+### 2026-10-15: joint production qualification transaction wired locally
+
+The bounded peer service is now owned by the same transaction as the native
+seven-channel activation, exact release, and terminal collection. Kernel-assigned
+DNS and TCP ports are injected into both the sole gate command and the network
+runtime; release receives that identical argv. The transferred ownership retains
+the complete canonical gate-ready record, and release is revalidated against it
+before ownership can reach the terminal stage. After terminal collection, the
+transaction seals canonical peer-service truth and independently requires the
+workload PID, TGID, cgroup, ports, and DNS byte counts to agree with the ready subject
+and peer result. It also pins and rehashes the workload before and after execution.
+Activation or release failure aborts the peer service; terminal failure still
+attempts peer finalization and publication. Portable positive and failure-path tests
+pass. The digest-pinned CLI/playbook, all-channel package seal, recovery cells, and
+White Lion run remain open, so this does not yet establish platform qualification.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

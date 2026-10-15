@@ -116,9 +116,11 @@ compatibility package:
 Update on 2026-10-15: the bounded loopback DNS/TCP qualification service named as
 open in the common-bundle row is now implemented and portably tested. That row's
 service terminal result is also schema-versioned, canonically encoded, and published
-create-only for independent replay. The row's
-remaining next action is to connect the service to the digest-pinned joint
-CLI/playbook and qualify the complete lifecycle and its recovery cells on White Lion;
+create-only for independent replay. The local qualification transaction now connects
+that service to native activation, exact release, terminal collection, and
+ready/service/workload cross-checking. The row's remaining next action is to expose
+this transaction through a digest-pinned joint CLI/playbook and qualify the complete
+lifecycle and its recovery cells on White Lion;
 the service alone does not upgrade the platform claim.
 
 The common-bundle implementation now includes a fail-closed Linux release

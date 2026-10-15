@@ -307,6 +307,7 @@ def activate_production_seven_channel_lifecycle(
                 "snapshot activation result is invalid"
             )
         return ProductionSevenChannelLiveInputs(
+            ready=ready,
             process_session=process_session,
             filesystem_session=filesystem_session,
             network_session=network_session,

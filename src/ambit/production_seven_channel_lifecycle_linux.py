@@ -22,9 +22,13 @@ from .production_seven_channel_release import (
     ProductionSevenChannelPreconditionSet,
     coordinate_production_seven_channel_release,
 )
+from .production_workload_barrier import validate_production_workload_release
 from .production_slurm_precondition import ProductionSlurmPreconditionActivation
 from .production_snapshot_capture_linux import ProductionSnapshotActivations
-from .schemas.production_workload_barrier import ProductionWorkloadRelease
+from .schemas.production_workload_barrier import (
+    ProductionWorkloadReady,
+    ProductionWorkloadRelease,
+)
 from .schemas.sensor_bundle import SensorChannel
 
 
@@ -39,6 +43,7 @@ class ProductionSevenChannelLifecycleLinuxError(RuntimeError):
 class ProductionSevenChannelLiveInputs:
     """All launcher-owned lifetimes and completed pre-release observations."""
 
+    ready: ProductionWorkloadReady
     process_session: ProcessChannelRuntimeSession
     filesystem_session: FilesystemChannelRuntimeSession
     network_session: NetworkChannelRuntimeSession
@@ -50,7 +55,8 @@ class ProductionSevenChannelLiveInputs:
 
     def __post_init__(self) -> None:
         if (
-            not isinstance(self.process_session, ProcessChannelRuntimeSession)
+            not isinstance(self.ready, ProductionWorkloadReady)
+            or not isinstance(self.process_session, ProcessChannelRuntimeSession)
             or not isinstance(
                 self.filesystem_session, FilesystemChannelRuntimeSession
             )
@@ -199,6 +205,7 @@ def release_production_seven_channel_workload(
             raise ProductionSevenChannelLifecycleLinuxError(
                 "release coordinator result is invalid"
             )
+        validate_production_workload_release(live.ready, released)
         return ProductionSevenChannelReleasedWorkload(
             release=released,
             live=live,
