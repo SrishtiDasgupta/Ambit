@@ -54,6 +54,7 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     assert "OP_SEND_V03" in source
     assert "OP_RECEIVE_V03" in source
     lifecycle = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
+    assert "ambit_netop3_lifecycle_connected" in lifecycle
     assert "output->bytes_transferred" in lifecycle
     assert "output->has_bytes_transferred" in lifecycle
     collector = (SENSOR / "network_connect_qualification_collector_v01.c").read_text()
@@ -64,6 +65,15 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     assert "rejected record abi=" in collector
     assert "local={family=%u,kind=%u,port=%u,length=%u}" in collector
     assert "remote={family=%u,kind=%u,port=%u,length=%u}" in collector
+
+
+def test_receive_without_peer_buffer_uses_connected_endpoint_or_drops_record() -> None:
+    source = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
+    assert "pending->operation == OP_RECEIVE_V03" in source
+    assert "bpf_map_lookup_elem(" in source
+    assert "&ambit_netop3_lifecycle_connected, &key" in source
+    assert "__builtin_memcpy(&pending->remote, connected, sizeof(*connected))" in source
+    assert "count->pending_misses++;" in source
 
 
 def test_transfer_workload_records_bind_send_receive_truth() -> None:

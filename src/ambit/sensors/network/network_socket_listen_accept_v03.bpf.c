@@ -296,8 +296,21 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
             goto cleanup;
         }
         if (pending->peer_address == 0U) {
-            pending->remote.family = AF_UNIX_V03;
-            pending->remote.kind = AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03;
+            struct socket_key_v03 key = {
+                .tgid = pending->tgid,
+                .fd = pending->socket_fd,
+            };
+            struct endpoint_v03 *connected = bpf_map_lookup_elem(
+                &ambit_netop3_lifecycle_connected, &key);
+
+            /* recvfrom(NULL, NULL) on a connected socket has no user peer
+             * buffer.  Reuse the endpoint captured at connect rather than
+             * fabricating an unrelated unnamed Unix endpoint. */
+            if (pending->operation != OP_RECEIVE_V03 || connected == 0) {
+                count->pending_misses++;
+                goto cleanup;
+            }
+            __builtin_memcpy(&pending->remote, connected, sizeof(*connected));
         } else if (bpf_probe_read_user(&peer_size, sizeof(peer_size),
                 (const void *)pending->peer_length) != 0) {
             count->pending_misses++;
