@@ -19,6 +19,9 @@ from src.ambit.production_event_stream_activation_linux import (
     ProductionEventStreamImplementationPaths,
     build_production_event_stream_activations,
 )
+from src.ambit.production_event_stream_precondition import (
+    ProductionEventStreamPreconditionError,
+)
 from src.ambit.schemas.sensor_bundle import SensorChannel
 
 
@@ -200,6 +203,28 @@ def test_rejects_exited_or_terminal_session(tmp_path: Path) -> None:
             network_session=network,
             implementation_paths=controls(),
             process_observer=observer,
+        )
+
+
+def test_preserves_the_host_identity_observation_failure(tmp_path: Path) -> None:
+    root, process, filesystem, network = sessions(tmp_path)
+
+    def unavailable(_: int) -> tuple[int, str]:
+        raise ProductionEventStreamPreconditionError(
+            "collector executable is unavailable"
+        )
+
+    with pytest.raises(
+        ProductionEventStreamActivationLinuxError,
+        match="collector identity is unavailable: collector executable is unavailable",
+    ):
+        build_production_event_stream_activations(
+            coordination_root=root,
+            process_session=process,
+            filesystem_session=filesystem,
+            network_session=network,
+            implementation_paths=controls(),
+            process_observer=unavailable,
         )
 
     process.handle.process.returncode = None

@@ -18,6 +18,7 @@ from .process_channel_runtime_linux import ProcessChannelLinuxCollectorHandle
 from .production_event_stream_precondition import (
     ProductionEventStreamActivation,
     ProductionEventStreamCollector,
+    ProductionEventStreamPreconditionError,
     observe_linux_collector_process,
 )
 from .schemas.sensor_bundle import SensorChannel
@@ -173,6 +174,10 @@ def _identity(
         start_ticks, executable_sha256 = observer(pid)
     except ProductionEventStreamActivationLinuxError:
         raise
+    except ProductionEventStreamPreconditionError as exc:
+        raise ProductionEventStreamActivationLinuxError(
+            f"{role} collector identity is unavailable: {exc}"
+        ) from exc
     except Exception as exc:
         raise ProductionEventStreamActivationLinuxError(
             f"{role} collector identity is unavailable"
