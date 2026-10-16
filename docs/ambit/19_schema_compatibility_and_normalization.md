@@ -741,7 +741,7 @@ PID/start identity to the adapter. The
 adapter rehashes the installed Apptainer executable and SIF before and after
 observation, reobserves the complete ready subject, walks a stable `/proc` ancestry
 chain to that exact launcher lifetime, and requires the gate to occupy a distinct
-mount namespace. The launch argv must bind the same coordination root, run, nonce,
+mount namespace. The launch argv must bind the frozen exchange/barrier root, run, nonce,
 cluster, SIF and released command as workload readiness, and the observed gate
 executable must equal the frozen gate path/digest. Raw mountinfo, the launch
 plan, active ancestry, and admitted controls remain immutable receipt artifacts.

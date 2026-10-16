@@ -596,6 +596,7 @@ def launch_production_apptainer_gate(
             apptainer_sha256=request.apptainer_sha256,
             sif_path=request.sif_path,
             sif_sha256=request.sif_sha256,
+            barrier_root=request.barrier_root,
             gate_path=request.gate_path,
             gate_sha256=request.gate_sha256,
             launcher_pid=process.pid,

@@ -149,6 +149,7 @@ class ProductionApptainerPreconditionActivation:
     apptainer_sha256: str
     sif_path: Path
     sif_sha256: str
+    barrier_root: Path
     gate_path: Path
     gate_sha256: str
     launcher_pid: int
@@ -174,6 +175,7 @@ class ProductionApptainerPreconditionActivation:
                 raise ProductionApptainerPreconditionError(f"{field} is invalid")
         _absolute(self.apptainer_path, "Apptainer path")
         _absolute(self.sif_path, "SIF path")
+        _absolute(self.barrier_root, "barrier root")
         _absolute(self.gate_path, "production gate path")
         for field in ("apptainer_sha256", "sif_sha256", "gate_sha256"):
             value = getattr(self, field)
@@ -702,7 +704,7 @@ class ProductionApptainerPreconditionVerifier:
             or derive_command_argv_sha256(released_command)
             != context.ready.command_argv_sha256
             or _launch_option(activation.launch_argv, "--coordination-root")
-            != str(context.coordination_root)
+            != str(activation.barrier_root)
             or _launch_option(activation.launch_argv, "--run-id")
             != context.ready.run_id
             or _launch_option(activation.launch_argv, "--nonce")

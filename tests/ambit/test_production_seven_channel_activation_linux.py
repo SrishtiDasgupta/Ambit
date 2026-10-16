@@ -248,6 +248,7 @@ def launched(
             apptainer_sha256=configured.apptainer_sha256,
             sif_path=configured.sif_path,
             sif_sha256=configured.sif_sha256,
+            barrier_root=configured.barrier_root,
             gate_path=configured.gate_path,
             gate_sha256=configured.gate_sha256,
             launcher_pid=process.pid,

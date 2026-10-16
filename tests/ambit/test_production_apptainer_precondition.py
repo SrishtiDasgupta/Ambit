@@ -95,6 +95,8 @@ def arrange(tmp_path: Path, observed: ProductionApptainerRuntimeObservation):
     binary.chmod(0o700)
     sif = tmp_path / "image.sif"
     sif.write_bytes(b"test-sif-image\n")
+    barrier = tmp_path / "barrier"
+    barrier.mkdir()
     compatibility = manifest()
     compatibility = replace(
         compatibility,
@@ -127,6 +129,7 @@ def arrange(tmp_path: Path, observed: ProductionApptainerRuntimeObservation):
         apptainer_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
         sif_path=sif,
         sif_sha256=hashlib.sha256(sif.read_bytes()).hexdigest(),
+        barrier_root=barrier,
         gate_path=Path("/opt/ambit/bin/ambit-production-gate-v01"),
         gate_sha256=ready().subject.executable_sha256,
         launcher_pid=700,
@@ -140,7 +143,7 @@ def arrange(tmp_path: Path, observed: ProductionApptainerRuntimeObservation):
             str(sif),
             "/opt/ambit/bin/ambit-production-gate-v01",
             "--coordination-root",
-            str(tmp_path),
+            str(barrier),
             "--run-id",
             context_ready.run_id,
             "--nonce",

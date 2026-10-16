@@ -79,6 +79,7 @@ def configuration(tmp_path: Path) -> ProductionSevenChannelPreconditionSet:
             apptainer_sha256="c" * 64,
             sif_path=sif,
             sif_sha256="d" * 64,
+            barrier_root=tmp_path / "barrier",
             gate_path=Path("/opt/ambit/bin/ambit-production-gate-v01"),
             gate_sha256="e" * 64,
             launcher_pid=30,
