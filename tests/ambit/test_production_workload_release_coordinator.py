@@ -383,6 +383,46 @@ def test_coordinator_independently_rehashes_live_artifacts(tmp_path: Path) -> No
     assert not (root / "preconditions").exists()
 
 
+def test_coordinator_preserves_a_safe_verifier_failure_detail(tmp_path: Path) -> None:
+    root, barrier, compatibility, digest = prepare(tmp_path)
+    channel_verifiers = list(verifiers())
+
+    class FailingVerifier(Verifier):
+        def verify(
+            self, context: ProductionPreconditionVerificationContext
+        ) -> ProductionChannelPreconditionReceipt:
+            raise ValueError("gate mount namespace is invalid")
+
+    channel_verifiers[5] = FailingVerifier(
+        SensorChannel.APPTAINER,
+        "6" * 64,
+    )
+    pinned = tuple(channel_verifiers)
+
+    with pytest.raises(
+        ProductionWorkloadReleaseCoordinatorError,
+        match=(
+            "apptainer precondition verification failed: "
+            "gate mount namespace is invalid"
+        ),
+    ):
+        coordinate_production_workload_release(
+            coordination_root=root,
+            barrier_root=barrier,
+            compatibility_manifest_path=compatibility,
+            expected_compatibility_manifest_sha256=digest,
+            command_argv=COMMAND,
+            verifiers=pinned,
+            expected_verifier_implementation_sha256=tuple(
+                (item.channel, item.implementation_sha256) for item in pinned
+            ),
+            clock=lambda: NOW,
+        )
+
+    assert not (root / "workload-release.json").exists()
+    assert not (root / "preconditions").exists()
+
+
 def test_coordinator_rehashes_intentionally_empty_live_artifact(tmp_path: Path) -> None:
     root, barrier, compatibility, digest = prepare(tmp_path)
     channel_verifiers = verifiers(

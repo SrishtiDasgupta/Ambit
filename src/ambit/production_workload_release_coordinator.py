@@ -44,11 +44,21 @@ from .storage.json_production_workload_barrier import (
 
 
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
+_SAFE_FAILURE_DETAIL = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._:-]{0,255}$")
 _MAX_DOCUMENT_BYTES = 16 * 1024 * 1024
 
 
 class ProductionWorkloadReleaseCoordinatorError(ValueError):
     """Raised when all seven trusted release preconditions do not hold."""
+
+
+def _verifier_failure(channel: SensorChannel, exc: Exception) -> str:
+    """Return a bounded diagnostic without relaying arbitrary exception data."""
+
+    detail = str(exc).strip()
+    if _SAFE_FAILURE_DETAIL.fullmatch(detail) is None:
+        return f"{channel.value} precondition verification failed"
+    return f"{channel.value} precondition verification failed: {detail}"
 
 
 @dataclass(frozen=True)
@@ -492,7 +502,7 @@ def coordinate_production_workload_release(
             receipt = verifier.verify(context)
         except Exception as exc:
             raise ProductionWorkloadReleaseCoordinatorError(
-                f"{channel.value} precondition verification failed"
+                _verifier_failure(channel, exc)
             ) from exc
         if not _receipt_agrees(receipt, channel, context, pins[channel]):
             raise ProductionWorkloadReleaseCoordinatorError(

@@ -383,6 +383,9 @@ Implemented:
   no-follow descriptor. Because procfs may correctly declare zero size for that
   virtual file, this check requires stable regular-file metadata and non-empty
   bytes rather than using its declared size as a payload length; and
+- release verification reports a bounded safe verifier predicate on rejection,
+  while refusing to relay arbitrary exception payloads into evidence or operator
+  output; and
 - the canonical `ambit.production-runtime-subject/v0.1` identity and write-once JSON
   codec used to join one live Slurm job/step and Linux process lifetime without weak
   name, UID, path, or timestamp correlation; and
