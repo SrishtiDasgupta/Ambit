@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import sys
 from dataclasses import replace
 from pathlib import Path
 
@@ -12,6 +14,7 @@ from src.ambit.production_event_stream_precondition import (
     ProductionEventStreamCollector,
     ProductionEventStreamPreconditionError,
     ProductionEventStreamPreconditionVerifier,
+    observe_linux_collector_process,
 )
 from src.ambit.production_workload_release_coordinator import (
     ProductionPreconditionVerificationContext,
@@ -31,6 +34,14 @@ from tests.ambit.test_production_workload_release_coordinator import (
     manifest,
     ready,
 )
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="requires Linux procfs")
+def test_observes_live_collector_when_proc_stat_declares_zero_size() -> None:
+    start_ticks, executable_sha256 = observe_linux_collector_process(os.getpid())
+
+    assert start_ticks > 0
+    assert len(executable_sha256) == 64
 
 
 def canonical(value: object) -> bytes:

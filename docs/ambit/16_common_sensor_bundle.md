@@ -379,6 +379,10 @@ Implemented:
   qualification request. This avoids both unsupported `srun --uid` and granting the measured HPC
   identity privilege; only the measured Apptainer/gate child is dropped to the
   declared execution UID/GID; and
+- collector lifetime verification reads `/proc/<pid>/stat` through a stable
+  no-follow descriptor. Because procfs may correctly declare zero size for that
+  virtual file, this check requires stable regular-file metadata and non-empty
+  bytes rather than using its declared size as a payload length; and
 - the canonical `ambit.production-runtime-subject/v0.1` identity and write-once JSON
   codec used to join one live Slurm job/step and Linux process lifetime without weak
   name, UID, path, or timestamp correlation; and

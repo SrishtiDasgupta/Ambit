@@ -162,13 +162,18 @@ ProcessObserver = Callable[[int], tuple[int, str]]
 CgroupObserver = Callable[[Path], int]
 
 
-def _stable_bytes(path: Path, label: str) -> bytes:
+def _stable_bytes(
+    path: Path,
+    label: str,
+    *,
+    permit_virtual_size: bool = False,
+) -> bytes:
     try:
         before = path.lstat()
         if (
             stat.S_ISLNK(before.st_mode)
             or not stat.S_ISREG(before.st_mode)
-            or before.st_size < 1
+            or (not permit_virtual_size and before.st_size < 1)
             or before.st_size > _MAX_FILE_BYTES
         ):
             raise OSError("unsafe")
@@ -201,7 +206,11 @@ def _stable_bytes(path: Path, label: str) -> bytes:
         after.st_mtime_ns,
         after.st_ctime_ns,
     )
-    if before_identity != after_identity or len(payload) != before.st_size:
+    if (
+        before_identity != after_identity
+        or (not permit_virtual_size and len(payload) != before.st_size)
+        or (permit_virtual_size and not payload)
+    ):
         raise ProductionEventStreamPreconditionError(f"{label} changed while read")
     return payload
 
@@ -225,7 +234,14 @@ def _relative_file(root: Path, relative_path: str) -> Path:
 
 
 def _process_start_ticks(proc_root: Path, pid: int) -> int:
-    payload = _stable_bytes(proc_root / str(pid) / "stat", "collector stat")
+    # procfs virtual files can declare size zero despite readable contents.  The
+    # stable descriptor, non-empty payload, and repeated start-tick observation
+    # still reject disappearance, replacement, and PID reuse.
+    payload = _stable_bytes(
+        proc_root / str(pid) / "stat",
+        "collector stat",
+        permit_virtual_size=True,
+    )
     try:
         text = payload.decode("ascii")
         fields = text[text.rindex(") ") + 2 :].split()
