@@ -161,6 +161,10 @@ def test_cli_builds_the_frozen_in_allocation_transaction(tmp_path: Path) -> None
         f"{tmp_path / 'barrier'}:{tmp_path / 'barrier'}",
         "--bind",
         f"{tmp_path / 'artifacts' / 'gate'}:{tmp_path / 'artifacts' / 'gate'}:ro",
+        "--bind",
+        f"{tmp_path / 'artifacts' / 'image.sif'}:{tmp_path / 'artifacts' / 'image.sif'}:ro",
+        "--bind",
+        f"{tmp_path / 'artifacts' / 'workload'}:{tmp_path / 'artifacts' / 'workload'}:ro",
     )
     assert invocation.configuration.activation_template.launch.execution_uid == 39200065
     assert invocation.configuration.activation_template.launch.execution_gid == 39200065
