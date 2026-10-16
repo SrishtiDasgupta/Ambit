@@ -152,6 +152,7 @@ def test_cli_builds_the_frozen_in_allocation_transaction(tmp_path: Path) -> None
     )
     assert invocation.configuration.activation_template.launch.runtime_options == (
         "--containall",
+        "--no-pid",
         "--cleanenv",
         "--env",
         "SLURM_JOB_ID=14156",

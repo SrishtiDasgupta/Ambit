@@ -300,6 +300,7 @@ def _invocation(
         command_argv=(str(arguments.workload),),
         runtime_options=(
             "--containall",
+            "--no-pid",
             "--cleanenv",
             "--env",
             f"SLURM_JOB_ID={job_id}",
