@@ -61,6 +61,9 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     assert "record->operation == 6U" in collector
     assert "record->transport_protocol == 17U" in collector
     assert "record->transport_protocol == 2U" in collector
+    assert "rejected record abi=" in collector
+    assert "local={family=%u,kind=%u,port=%u,length=%u}" in collector
+    assert "remote={family=%u,kind=%u,port=%u,length=%u}" in collector
 
 
 def test_transfer_workload_records_bind_send_receive_truth() -> None:

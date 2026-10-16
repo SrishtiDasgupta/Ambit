@@ -382,6 +382,51 @@ static int valid_record(
 #endif
 }
 
+static void report_rejected_record(
+    const struct AMBIT_COLLECTOR_RECORD *record,
+    size_t size
+)
+{
+#if defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03) \
+    || defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03) \
+    || defined(AMBIT_NETWORK_SOCKET_TRANSFER_COLLECTOR_V03) \
+    || defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03) \
+    || defined(AMBIT_NETWORK_SOCKET_CONNECT_STRESS_COLLECTOR_V03) \
+    || defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
+    if (record == NULL || size != sizeof(*record)) {
+        (void)fprintf(stderr,
+            AMBIT_COLLECTOR_NAME ": rejected record size=%zu expected=%zu\\n",
+            size, sizeof(*record));
+        return;
+    }
+    (void)fprintf(stderr,
+        AMBIT_COLLECTOR_NAME ": rejected record abi=%u type=%u declared_size=%u"
+        " operation=%u transport=%u result_errno=%u bytes=%u"
+        " local={family=%u,kind=%u,port=%u,length=%u}"
+        " remote={family=%u,kind=%u,port=%u,length=%u}\\n",
+        (unsigned int)record->abi_version,
+        (unsigned int)record->record_type,
+        (unsigned int)record->record_size,
+        (unsigned int)record->operation,
+        (unsigned int)record->transport_protocol,
+        (unsigned int)record->result_errno,
+        (unsigned int)record->has_bytes_transferred,
+        (unsigned int)record->local_address_family,
+        (unsigned int)record->local_endpoint_kind,
+        (unsigned int)record->local_port,
+        (unsigned int)record->local_address_length,
+        (unsigned int)record->remote_address_family,
+        (unsigned int)record->remote_endpoint_kind,
+        (unsigned int)record->remote_port,
+        (unsigned int)record->remote_address_length);
+#else
+    (void)record;
+    (void)fprintf(stderr,
+        AMBIT_COLLECTOR_NAME ": rejected record size=%zu expected=%zu\\n",
+        size, sizeof(*record));
+#endif
+}
+
 static int receive_record(void *opaque, void *data, size_t size)
 {
     struct output_state *output = opaque;
@@ -389,6 +434,7 @@ static int receive_record(void *opaque, void *data, size_t size)
 
     if (!valid_record(record, size)) {
         output->abi_records_rejected++;
+        report_rejected_record(record, size);
         return -1;
     }
     if (write_all(output->descriptor, record, size) != 0) {
