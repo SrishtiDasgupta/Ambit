@@ -67,13 +67,18 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     assert "remote={family=%u,kind=%u,port=%u,length=%u}" in collector
 
 
-def test_receive_without_peer_buffer_uses_connected_endpoint_or_drops_record() -> None:
-    source = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
-    assert "pending->operation == OP_RECEIVE_V03" in source
-    assert "bpf_map_lookup_elem(" in source
-    assert "&ambit_netop3_lifecycle_connected, &key" in source
-    assert "__builtin_memcpy(&pending->remote, connected, sizeof(*connected))" in source
-    assert "count->pending_misses++;" in source
+def test_peerless_connected_transfers_reuse_connected_endpoint_or_drop_record() -> None:
+    receive_source = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
+    send_source = (SENSOR / "network_socket_transfer_v03.bpf.c").read_text()
+    for source, operation in (
+        (receive_source, "pending->operation == OP_RECEIVE_V03"),
+        (send_source, "operation == OP_SEND_V03"),
+    ):
+        assert operation in source
+        assert "bpf_map_lookup_elem(" in source
+        assert "&ambit_netop3_lifecycle_connected, &key" in source
+        assert "__builtin_memcpy(&pending->remote, connected, sizeof(*connected))" in source
+        assert "count->pending_misses++;" in source
 
 
 def test_transfer_workload_records_bind_send_receive_truth() -> None:

@@ -25,8 +25,21 @@ static __always_inline int begin_transfer(
     identity(pending, operation, (ambit_netop3_i32)context->args[0]);
     if (operation == OP_SEND_V03) {
         if (context->args[4] == 0U) {
-            pending->remote.family = AF_UNIX_V03;
-            pending->remote.kind = AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03;
+            struct socket_key_v03 key = {
+                .tgid = pending->tgid,
+                .fd = pending->socket_fd,
+            };
+            struct endpoint_v03 *connected = bpf_map_lookup_elem(
+                &ambit_netop3_lifecycle_connected, &key);
+
+            /* sendto(NULL, 0) on a connected socket has no user peer
+             * buffer. Reuse the endpoint captured at connect rather than
+             * fabricating an unrelated unnamed Unix endpoint. */
+            if (connected == 0) {
+                count->pending_misses++;
+                return 0;
+            }
+            __builtin_memcpy(&pending->remote, connected, sizeof(*connected));
         } else if (endpoint_from_user(&pending->remote,
                 (const void *)context->args[4],
                 (ambit_netop3_u32)context->args[5]) != 0) {
