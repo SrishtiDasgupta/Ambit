@@ -567,10 +567,10 @@ network-namespace identity, and instantiates the frozen process, filesystem, and
 network settings with their native backends. Under Apptainer containment, the exact
 staged gate, SIF, and measured workload are additionally bound read-only at their
 pinned absolute paths; containment therefore cannot hide an input the gate must
-verify before readiness or execute after release. The launch explicitly disables
-Apptainer's private PID namespace so the ready subject names a host-visible process
-that the trusted collectors can reobserve; filesystem, IPC, and environment
-containment remain in force. It is not yet an operator entry point:
+verify before readiness or execute after release. The launch uses filesystem
+containment plus a clean environment, but does not enter a private PID namespace:
+the ready subject must name a host-visible process that trusted collectors can
+reobserve. It is not yet an operator entry point:
 use no ad hoc invocation until the trusted DNS service, digest-pinned CLI, and White
 Lion playbook described as remaining work in the readiness ledger are present.
 

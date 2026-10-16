@@ -299,8 +299,7 @@ def _invocation(
         execution_gid=arguments.execution_gid,
         command_argv=(str(arguments.workload),),
         runtime_options=(
-            "--containall",
-            "--no-pid",
+            "--contain",
             "--cleanenv",
             "--env",
             f"SLURM_JOB_ID={job_id}",
