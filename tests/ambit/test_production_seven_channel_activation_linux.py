@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+import src.ambit.production_seven_channel_activation_linux as activation_linux
 from src.ambit.filesystem_channel_runtime import FilesystemChannelRuntimeSession
 from src.ambit.network_channel_runtime import NetworkChannelRuntimeSession
 from src.ambit.process_channel_runtime import ProcessChannelRuntimeSession
@@ -434,6 +435,44 @@ def test_ready_wait_retains_an_exact_trusted_copy(tmp_path: Path) -> None:
     ).read_bytes() == (
         configured.barrier_root / "workload-ready.json"
     ).read_bytes()
+
+
+def test_ready_wait_retries_one_transient_decode_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A post-publication filesystem observation must not release the child."""
+
+    tmp_path.chmod(0o700)
+    configured = launch_request(tmp_path)
+    expected = ready()
+    write_production_workload_ready(
+        configured.barrier_root / "workload-ready.json",
+        expected,
+    )
+    decode = activation_linux.decode_production_workload_ready
+    attempts = 0
+
+    def transient_decode(payload: bytes) -> ProductionWorkloadReady:
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            raise ValueError("transient filesystem observation")
+        return decode(payload)
+
+    monkeypatch.setattr(
+        activation_linux, "decode_production_workload_ready", transient_decode
+    )
+
+    assert (
+        await_production_workload_ready(
+            launch=configured,
+            process=FakeProcess(),
+            timeout_seconds=1,
+            sleep=lambda _: None,
+        )
+        == expected
+    )
+    assert attempts == 2
 
 
 def test_native_entrypoint_wires_concrete_runtime_activator(tmp_path: Path) -> None:

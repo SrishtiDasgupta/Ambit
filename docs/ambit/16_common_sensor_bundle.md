@@ -597,9 +597,12 @@ Not yet implemented or qualified:
 - normalized cross-channel joins; and
 - authority measurements derived from the complete bundle.
 
-The joint launcher has one fail-closed pre-release ownership transaction. It waits
-boundedly for the production gate's canonical readiness record and binds that
-record to the requested run, nonce, cluster, SIF, and command. It then starts the
+The joint launcher has one fail-closed pre-release ownership transaction. The gate
+publishes its canonical readiness record atomically. The launcher waits boundedly
+for that record and retries only transient read/decode/identity instability within
+the same deadline; an unsafe record, a binding mismatch, or an expired deadline
+still fails closed without release. It binds the accepted record to the requested
+run, nonce, cluster, SIF, and command. It then starts the
 process, filesystem, and network runtimes in that order and captures credential and
 device evidence for the same subject. Until this function returns, it owns the
 gated child and every successfully started collector. A later activation failure

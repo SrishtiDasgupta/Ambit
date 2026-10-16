@@ -223,9 +223,16 @@ def await_production_workload_ready(
                 raise OSError("changed")
             observed = decode_production_workload_ready(payload)
         except (OSError, TypeError, ValueError) as exc:
-            raise ProductionSevenChannelActivationLinuxError(
-                "production gate readiness is invalid"
-            ) from exc
+            # The gate publishes atomically, but a distributed filesystem may
+            # briefly return inconsistent metadata or bytes immediately after
+            # publication. Do not release on that observation: retain the
+            # child and retry only within the existing bounded readiness wait.
+            if monotonic() >= deadline:
+                raise ProductionSevenChannelActivationLinuxError(
+                    "production gate readiness is invalid"
+                ) from exc
+            sleep(0.01)
+            continue
         finally:
             if descriptor >= 0:
                 os.close(descriptor)
