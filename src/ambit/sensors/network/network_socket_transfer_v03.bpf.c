@@ -39,6 +39,7 @@ static __always_inline int begin_transfer(
             if (connected == 0) {
                 count->pending_misses++;
                 count->peer_resolution_misses++;
+                count->peer_connected_state_misses++;
                 return 0;
             }
             __builtin_memcpy(&pending->remote, connected, sizeof(*connected));

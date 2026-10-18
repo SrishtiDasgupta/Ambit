@@ -501,6 +501,15 @@ static int aggregate_counters(
         result->entry_capture_failures += per_cpu[index].entry_capture_failures;
         result->join_misses += per_cpu[index].join_misses;
         result->peer_resolution_misses += per_cpu[index].peer_resolution_misses;
+        result->detail_missing_socket += per_cpu[index].detail_missing_socket;
+        result->detail_missing_cookie += per_cpu[index].detail_missing_cookie;
+        result->detail_missing_namespace += per_cpu[index].detail_missing_namespace;
+        result->detail_unsupported_family += per_cpu[index].detail_unsupported_family;
+        result->detail_unsupported_socket_type += per_cpu[index].detail_unsupported_socket_type;
+        result->detail_map_update_failures += per_cpu[index].detail_map_update_failures;
+        result->peer_connected_state_misses += per_cpu[index].peer_connected_state_misses;
+        result->peer_user_read_failures += per_cpu[index].peer_user_read_failures;
+        result->peer_endpoint_parse_failures += per_cpu[index].peer_endpoint_parse_failures;
 #endif
     }
     free(per_cpu);
@@ -790,12 +799,25 @@ cleanup:
     if (!clean) {
         (void)fprintf(stderr,
             "%s: loss-detail detail_capture_failures=%llu entry_capture_failures=%llu "
-            "join_misses=%llu peer_resolution_misses=%llu\n",
+            "join_misses=%llu peer_resolution_misses=%llu detail_missing_socket=%llu "
+            "detail_missing_cookie=%llu detail_missing_namespace=%llu "
+            "detail_unsupported_family=%llu detail_unsupported_socket_type=%llu "
+            "detail_map_update_failures=%llu peer_connected_state_misses=%llu "
+            "peer_user_read_failures=%llu peer_endpoint_parse_failures=%llu\n",
             AMBIT_COLLECTOR_NAME,
             (unsigned long long)counts.detail_capture_failures,
             (unsigned long long)counts.entry_capture_failures,
             (unsigned long long)counts.join_misses,
-            (unsigned long long)counts.peer_resolution_misses);
+            (unsigned long long)counts.peer_resolution_misses,
+            (unsigned long long)counts.detail_missing_socket,
+            (unsigned long long)counts.detail_missing_cookie,
+            (unsigned long long)counts.detail_missing_namespace,
+            (unsigned long long)counts.detail_unsupported_family,
+            (unsigned long long)counts.detail_unsupported_socket_type,
+            (unsigned long long)counts.detail_map_update_failures,
+            (unsigned long long)counts.peer_connected_state_misses,
+            (unsigned long long)counts.peer_user_read_failures,
+            (unsigned long long)counts.peer_endpoint_parse_failures);
     }
 #endif
     if (write_terminal(terminal_path, runtime_status, &counts, &output, received, clean) == 0

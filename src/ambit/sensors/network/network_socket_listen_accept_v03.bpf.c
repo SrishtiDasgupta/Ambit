@@ -253,21 +253,51 @@ static __always_inline int remember_detail(struct socket *socket)
     struct detail_v03 detail = {};
     struct ambit_network_socket_operation_counters_v03 *count = counts();
     const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
-    if (count == 0 || socket == 0 || socket->sk == 0)
+    ambit_netop3_u16 family;
+
+    if (count == 0)
         return 0;
-    detail.socket_cookie = bpf_get_socket_cookie(socket->sk);
-    detail.network_namespace_inode = socket->sk->__sk_common.skc_net.net->ns.inum;
-    if (socket->type == SOCK_STREAM_V03)
-        detail.transport = socket->sk->__sk_common.skc_family == AF_UNIX_V03
-            ? UNIX_STREAM_V03 : TCP_V03;
-    else if (socket->type == SOCK_DGRAM_V03)
-        detail.transport = socket->sk->__sk_common.skc_family == AF_UNIX_V03
-            ? UNIX_DGRAM_V03 : UDP_V03;
-    if (detail.socket_cookie == 0U || detail.network_namespace_inode == 0U
-        || detail.transport == 0U
-        || bpf_map_update_elem(&ambit_netop3_lifecycle_details, &tid, &detail, BPF_ANY) != 0) {
+    if (socket == 0 || socket->sk == 0) {
         count->pending_update_failures++;
         count->detail_capture_failures++;
+        count->detail_missing_socket++;
+        return 0;
+    }
+    detail.socket_cookie = bpf_get_socket_cookie(socket->sk);
+    detail.network_namespace_inode = socket->sk->__sk_common.skc_net.net->ns.inum;
+    family = socket->sk->__sk_common.skc_family;
+    if (detail.socket_cookie == 0U) {
+        count->pending_update_failures++;
+        count->detail_capture_failures++;
+        count->detail_missing_cookie++;
+        return 0;
+    }
+    if (detail.network_namespace_inode == 0U) {
+        count->pending_update_failures++;
+        count->detail_capture_failures++;
+        count->detail_missing_namespace++;
+        return 0;
+    }
+    if (family != AF_UNIX_V03 && family != AF_INET_V03 && family != AF_INET6_V03) {
+        count->pending_update_failures++;
+        count->detail_capture_failures++;
+        count->detail_unsupported_family++;
+        return 0;
+    }
+    if (socket->type == SOCK_STREAM_V03)
+        detail.transport = family == AF_UNIX_V03 ? UNIX_STREAM_V03 : TCP_V03;
+    else if (socket->type == SOCK_DGRAM_V03)
+        detail.transport = family == AF_UNIX_V03 ? UNIX_DGRAM_V03 : UDP_V03;
+    else {
+        count->pending_update_failures++;
+        count->detail_capture_failures++;
+        count->detail_unsupported_socket_type++;
+        return 0;
+    }
+    if (bpf_map_update_elem(&ambit_netop3_lifecycle_details, &tid, &detail, BPF_ANY) != 0) {
+        count->pending_update_failures++;
+        count->detail_capture_failures++;
+        count->detail_map_update_failures++;
     }
     return 0;
 }
@@ -313,6 +343,7 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
             if (pending->operation != OP_RECEIVE_V03 || connected == 0) {
                 count->pending_misses++;
                 count->peer_resolution_misses++;
+                count->peer_connected_state_misses++;
                 goto cleanup;
             }
             __builtin_memcpy(&pending->remote, connected, sizeof(*connected));
@@ -320,6 +351,7 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
                 (const void *)pending->peer_length) != 0) {
             count->pending_misses++;
             count->peer_resolution_misses++;
+            count->peer_user_read_failures++;
             goto cleanup;
         } else if (pending->operation == OP_RECEIVE_V03 && peer_size <= 2U) {
             pending->remote.family = AF_UNIX_V03;
@@ -328,6 +360,7 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
                 (const void *)pending->peer_address, peer_size) != 0) {
             count->pending_misses++;
             count->peer_resolution_misses++;
+            count->peer_endpoint_parse_failures++;
             goto cleanup;
         }
         if (pending->operation == OP_ACCEPT_V03) {

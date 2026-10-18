@@ -47,6 +47,15 @@ struct ambit_network_socket_operation_counters_v03 {
     ambit_netop3_u64 entry_capture_failures;
     ambit_netop3_u64 join_misses;
     ambit_netop3_u64 peer_resolution_misses;
+    ambit_netop3_u64 detail_missing_socket;
+    ambit_netop3_u64 detail_missing_cookie;
+    ambit_netop3_u64 detail_missing_namespace;
+    ambit_netop3_u64 detail_unsupported_family;
+    ambit_netop3_u64 detail_unsupported_socket_type;
+    ambit_netop3_u64 detail_map_update_failures;
+    ambit_netop3_u64 peer_connected_state_misses;
+    ambit_netop3_u64 peer_user_read_failures;
+    ambit_netop3_u64 peer_endpoint_parse_failures;
 };
 
 struct ambit_network_socket_operation_record_v03 {
