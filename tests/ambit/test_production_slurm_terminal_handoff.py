@@ -161,6 +161,17 @@ def test_independently_verifies_exact_handoff_without_writing(tmp_path: Path) ->
         clock=lambda: workload.observed_at_utc + timedelta(seconds=1),
     )
     before = destination.stat()
+    before_immutable_metadata = (
+        before.st_mode,
+        before.st_ino,
+        before.st_dev,
+        before.st_nlink,
+        before.st_uid,
+        before.st_gid,
+        before.st_size,
+        before.st_mtime_ns,
+        before.st_ctime_ns,
+    )
 
     verified = verify_production_slurm_terminal_handoff(
         coordination_root=tmp_path,
@@ -170,7 +181,21 @@ def test_independently_verifies_exact_handoff_without_writing(tmp_path: Path) ->
     )
 
     assert verified == created
-    assert destination.stat() == before
+    after = destination.stat()
+    # Reading an otherwise immutable handoff can update atime on some CI
+    # filesystems.  Verification must not alter content or publication
+    # metadata, but atime is not evidence of a write.
+    assert (
+        after.st_mode,
+        after.st_ino,
+        after.st_dev,
+        after.st_nlink,
+        after.st_uid,
+        after.st_gid,
+        after.st_size,
+        after.st_mtime_ns,
+        after.st_ctime_ns,
+    ) == before_immutable_metadata
 
 
 def test_verifier_rejects_source_substitution_after_publication(
