@@ -133,6 +133,15 @@ struct {
     __type(value, struct ambit_network_socket_operation_counters_v03);
 } ambit_netop3_lifecycle_counts SEC(".maps");
 
+/* Retain a bounded, per-family loss ledger.  Unsupported families remain
+ * fail-closed; this map only identifies what must be modelled next. */
+struct {
+    __uint(type, BPF_MAP_TYPE_PERCPU_HASH);
+    __uint(max_entries, 16);
+    __type(key, ambit_netop3_u16);
+    __type(value, ambit_netop3_u64);
+} ambit_netop3_lifecycle_unsupported_families SEC(".maps");
+
 struct {
     __uint(type, BPF_MAP_TYPE_RINGBUF);
     __uint(max_entries, AMBIT_NETOP3_RING_BYTES);
@@ -142,6 +151,21 @@ static __always_inline struct ambit_network_socket_operation_counters_v03 *count
 {
     const ambit_netop3_u32 key = 0U;
     return bpf_map_lookup_elem(&ambit_netop3_lifecycle_counts, &key);
+}
+
+static __always_inline void note_unsupported_family(ambit_netop3_u16 family)
+{
+    ambit_netop3_u64 *observed = bpf_map_lookup_elem(
+        &ambit_netop3_lifecycle_unsupported_families, &family);
+
+    if (observed != 0) {
+        (*observed)++;
+    } else {
+        const ambit_netop3_u64 initial = 1U;
+
+        (void)bpf_map_update_elem(&ambit_netop3_lifecycle_unsupported_families,
+            &family, &initial, BPF_NOEXIST);
+    }
 }
 
 static __always_inline int matched(void)
@@ -282,6 +306,7 @@ static __always_inline int remember_detail(struct socket *socket)
         count->pending_update_failures++;
         count->detail_capture_failures++;
         count->detail_unsupported_family++;
+        note_unsupported_family(family);
         return 0;
     }
     if (socket->type == SOCK_STREAM_V03)

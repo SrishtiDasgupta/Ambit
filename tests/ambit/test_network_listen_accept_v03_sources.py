@@ -60,6 +60,8 @@ def test_listen_accept_bpf_owns_complete_join_and_loss_accounting() -> None:
     assert "struct pending_v03 pending = {}" not in source
     assert "pending = &scratch->pending" in source
     assert "bpf_get_socket_cookie" in source
+    assert "ambit_netop3_lifecycle_unsupported_families" in source
+    assert "note_unsupported_family(family)" in source
 
 
 def test_listen_accept_workload_records_three_operation_truths() -> None:

@@ -69,6 +69,7 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     assert "entry_capture_failures" in collector
     assert "detail_unsupported_family" in collector
     assert "peer_connected_state_misses" in collector
+    assert "unsupported-family family=%u count=%llu" in collector
 
 
 def test_peerless_connected_transfers_reuse_connected_endpoint_or_drop_record() -> None:

@@ -31,6 +31,7 @@ typedef ambit_netop3_u64 ambit_collector_u64;
 #endif
 #define AMBIT_COLLECTOR_ATTACH_ALL 1
 #define AMBIT_COLLECTOR_HAS_V03_LOSS_DETAILS 1
+#define AMBIT_COLLECTOR_HAS_V03_UNSUPPORTED_FAMILY_MAP 1
 #elif defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03)
 #include "network_socket_operation_abi_v03.h"
 typedef ambit_netop3_u8 ambit_collector_u8;
@@ -544,6 +545,43 @@ static int clean_result(
         && output->write_failures == 0U;
 }
 
+#if defined(AMBIT_COLLECTOR_HAS_V03_UNSUPPORTED_FAMILY_MAP)
+static void report_unsupported_families(int descriptor)
+{
+    ambit_collector_u16 current;
+    ambit_collector_u16 next;
+    ambit_collector_u64 *per_cpu;
+    int have_current = 0;
+    int possible_cpus;
+
+    if (descriptor < 0)
+        return;
+    possible_cpus = libbpf_num_possible_cpus();
+    if (possible_cpus <= 0)
+        return;
+    per_cpu = calloc((size_t)possible_cpus, sizeof(*per_cpu));
+    if (per_cpu == NULL)
+        return;
+    while (bpf_map_get_next_key(descriptor,
+            have_current ? &current : NULL, &next) == 0) {
+        ambit_collector_u64 total = 0U;
+        int index;
+
+        if (bpf_map_lookup_elem(descriptor, &next, per_cpu) == 0) {
+            for (index = 0; index < possible_cpus; ++index)
+                total += per_cpu[index];
+            (void)fprintf(stderr,
+                "%s: unsupported-family family=%u count=%llu\n",
+                AMBIT_COLLECTOR_NAME, (unsigned int)next,
+                (unsigned long long)total);
+        }
+        current = next;
+        have_current = 1;
+    }
+    free(per_cpu);
+}
+#endif
+
 static int write_terminal(
     const char *path,
     int runtime_status,
@@ -629,6 +667,9 @@ int main(int argc, char **argv)
     int config_fd;
     int counters_fd;
     int events_fd;
+#if defined(AMBIT_COLLECTOR_HAS_V03_UNSUPPORTED_FAMILY_MAP)
+    int unsupported_families_fd = -1;
+#endif
     int ready_fd;
     int runtime_status = 0;
     int clean;
@@ -684,6 +725,10 @@ int main(int argc, char **argv)
     config_fd = map_fd(object, AMBIT_CONFIG_MAP);
     counters_fd = map_fd(object, AMBIT_COUNTS_MAP);
     events_fd = map_fd(object, AMBIT_EVENTS_MAP);
+#if defined(AMBIT_COLLECTOR_HAS_V03_UNSUPPORTED_FAMILY_MAP)
+    unsupported_families_fd = map_fd(object,
+        "ambit_netop3_lifecycle_unsupported_families");
+#endif
     config.abi_version = AMBIT_COLLECTOR_ABI;
     config.target_cgroup_id = target_cgroup_id;
 #if defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
@@ -818,6 +863,9 @@ cleanup:
             (unsigned long long)counts.peer_connected_state_misses,
             (unsigned long long)counts.peer_user_read_failures,
             (unsigned long long)counts.peer_endpoint_parse_failures);
+#if defined(AMBIT_COLLECTOR_HAS_V03_UNSUPPORTED_FAMILY_MAP)
+        report_unsupported_families(unsupported_families_fd);
+#endif
     }
 #endif
     if (write_terminal(terminal_path, runtime_status, &counts, &output, received, clean) == 0
