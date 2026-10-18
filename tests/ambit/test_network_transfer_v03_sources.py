@@ -81,6 +81,13 @@ def test_peerless_connected_transfers_reuse_connected_endpoint_or_drop_record() 
         assert "count->pending_misses++;" in source
 
 
+def test_accept_preserves_peer_endpoint_for_later_server_transfers() -> None:
+    source = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
+    assert "struct socket_key_v03 accepted_key" in source
+    assert ".fd = (ambit_netop3_i32)context->ret" in source
+    assert "&accepted_key, &pending->remote, BPF_ANY" in source
+
+
 def test_transfer_workload_records_bind_send_receive_truth() -> None:
     source = (SENSOR / "network_qualification_transfer_workload_v03.c").read_text()
     assert "bind(" in source

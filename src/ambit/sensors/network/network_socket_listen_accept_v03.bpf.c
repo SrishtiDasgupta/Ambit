@@ -323,8 +323,20 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
             count->pending_misses++;
             goto cleanup;
         }
-        if (pending->operation == OP_ACCEPT_V03)
+        if (pending->operation == OP_ACCEPT_V03) {
+            struct socket_key_v03 accepted_key = {
+                .tgid = pending->tgid,
+                .fd = (ambit_netop3_i32)context->ret,
+            };
             pending->socket_fd = (ambit_netop3_i32)context->ret;
+            /* An accepted TCP socket is connected even though this process
+             * did not issue connect(2).  Preserve its peer endpoint so later
+             * sendto(NULL, 0) and recvfrom(NULL, NULL) are attributed to the
+             * real client rather than treated as incomplete. */
+            if (bpf_map_update_elem(&ambit_netop3_lifecycle_connected,
+                    &accepted_key, &pending->remote, BPF_ANY) != 0)
+                count->pending_update_failures++;
+        }
     }
     output = bpf_ringbuf_reserve(&ambit_netop3_lifecycle_events, sizeof(*output), 0U);
     if (output == 0) {
