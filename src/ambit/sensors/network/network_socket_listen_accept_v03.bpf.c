@@ -265,8 +265,10 @@ static __always_inline int remember_detail(struct socket *socket)
             ? UNIX_DGRAM_V03 : UDP_V03;
     if (detail.socket_cookie == 0U || detail.network_namespace_inode == 0U
         || detail.transport == 0U
-        || bpf_map_update_elem(&ambit_netop3_lifecycle_details, &tid, &detail, BPF_ANY) != 0)
+        || bpf_map_update_elem(&ambit_netop3_lifecycle_details, &tid, &detail, BPF_ANY) != 0) {
         count->pending_update_failures++;
+        count->detail_capture_failures++;
+    }
     return 0;
 }
 
@@ -283,6 +285,7 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
     detail = bpf_map_lookup_elem(&ambit_netop3_lifecycle_details, &tid);
     if (pending == 0 || detail == 0) {
         count->pending_misses++;
+        count->join_misses++;
         goto cleanup;
     }
     count->exits_observed++;
@@ -293,6 +296,7 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
             || (pending->operation == OP_ACCEPT_V03
                 && (pending->peer_address == 0U || pending->peer_length == 0U))) {
             count->pending_misses++;
+            count->peer_resolution_misses++;
             goto cleanup;
         }
         if (pending->peer_address == 0U) {
@@ -308,12 +312,14 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
              * fabricating an unrelated unnamed Unix endpoint. */
             if (pending->operation != OP_RECEIVE_V03 || connected == 0) {
                 count->pending_misses++;
+                count->peer_resolution_misses++;
                 goto cleanup;
             }
             __builtin_memcpy(&pending->remote, connected, sizeof(*connected));
         } else if (bpf_probe_read_user(&peer_size, sizeof(peer_size),
                 (const void *)pending->peer_length) != 0) {
             count->pending_misses++;
+            count->peer_resolution_misses++;
             goto cleanup;
         } else if (pending->operation == OP_RECEIVE_V03 && peer_size <= 2U) {
             pending->remote.family = AF_UNIX_V03;
@@ -321,6 +327,7 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
         } else if (endpoint_from_user(&pending->remote,
                 (const void *)pending->peer_address, peer_size) != 0) {
             count->pending_misses++;
+            count->peer_resolution_misses++;
             goto cleanup;
         }
         if (pending->operation == OP_ACCEPT_V03) {

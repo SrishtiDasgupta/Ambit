@@ -30,6 +30,7 @@ typedef ambit_netop3_u64 ambit_collector_u64;
 #define AMBIT_COLLECTOR_NAME "ambit-network-listen-accept-collector-v03"
 #endif
 #define AMBIT_COLLECTOR_ATTACH_ALL 1
+#define AMBIT_COLLECTOR_HAS_V03_LOSS_DETAILS 1
 #elif defined(AMBIT_NETWORK_SOCKET_COLLECTOR_V03)
 #include "network_socket_operation_abi_v03.h"
 typedef ambit_netop3_u8 ambit_collector_u8;
@@ -50,6 +51,7 @@ typedef ambit_netop3_u64 ambit_collector_u64;
 #define AMBIT_ENTRY_TRACEPOINT "sys_enter_bind"
 #define AMBIT_EXIT_TRACEPOINT "sys_exit_bind"
 #define AMBIT_COLLECTOR_NAME "ambit-network-socket-collector-v03"
+#define AMBIT_COLLECTOR_HAS_V03_LOSS_DETAILS 1
 #elif defined(AMBIT_NETWORK_CONNECT_COLLECTOR_V02)
 #include "connect_qualification_abi_v02.h"
 typedef ambit_netq2_u8 ambit_collector_u8;
@@ -494,6 +496,12 @@ static int aggregate_counters(
         result->ring_reservation_failures += per_cpu[index].ring_reservation_failures;
         result->pending_misses += per_cpu[index].pending_misses;
         result->pending_update_failures += per_cpu[index].pending_update_failures;
+#if defined(AMBIT_COLLECTOR_HAS_V03_LOSS_DETAILS)
+        result->detail_capture_failures += per_cpu[index].detail_capture_failures;
+        result->entry_capture_failures += per_cpu[index].entry_capture_failures;
+        result->join_misses += per_cpu[index].join_misses;
+        result->peer_resolution_misses += per_cpu[index].peer_resolution_misses;
+#endif
     }
     free(per_cpu);
     return 0;
@@ -778,6 +786,18 @@ cleanup:
     if (fsync(output.descriptor) != 0 || close(output.descriptor) != 0)
         output.write_failures++;
     clean = clean_result(runtime_status, &counts, &output, received);
+#if defined(AMBIT_COLLECTOR_HAS_V03_LOSS_DETAILS)
+    if (!clean) {
+        (void)fprintf(stderr,
+            "%s: loss-detail detail_capture_failures=%llu entry_capture_failures=%llu "
+            "join_misses=%llu peer_resolution_misses=%llu\n",
+            AMBIT_COLLECTOR_NAME,
+            (unsigned long long)counts.detail_capture_failures,
+            (unsigned long long)counts.entry_capture_failures,
+            (unsigned long long)counts.join_misses,
+            (unsigned long long)counts.peer_resolution_misses);
+    }
+#endif
     if (write_terminal(terminal_path, runtime_status, &counts, &output, received, clean) == 0
         && clean)
         status = 0;

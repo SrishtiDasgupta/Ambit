@@ -18,6 +18,7 @@ static __always_inline int begin_transfer(
     scratch = bpf_map_lookup_elem(&ambit_netop3_lifecycle_scratch, &zero);
     if (scratch == 0) {
         count->pending_update_failures++;
+        count->entry_capture_failures++;
         return 0;
     }
     pending = &scratch->pending;
@@ -37,6 +38,7 @@ static __always_inline int begin_transfer(
              * fabricating an unrelated unnamed Unix endpoint. */
             if (connected == 0) {
                 count->pending_misses++;
+                count->peer_resolution_misses++;
                 return 0;
             }
             __builtin_memcpy(&pending->remote, connected, sizeof(*connected));
@@ -44,6 +46,7 @@ static __always_inline int begin_transfer(
                 (const void *)context->args[4],
                 (ambit_netop3_u32)context->args[5]) != 0) {
             count->pending_update_failures++;
+            count->entry_capture_failures++;
             return 0;
         }
     } else {
@@ -51,13 +54,16 @@ static __always_inline int begin_transfer(
         pending->peer_length = context->args[5];
         if ((pending->peer_address == 0U) != (pending->peer_length == 0U)) {
             count->pending_update_failures++;
+            count->entry_capture_failures++;
             return 0;
         }
     }
     if (pending->socket_fd < 0 || pending->comm_length == 0U
         || bpf_map_update_elem(&ambit_netop3_lifecycle_pending, &tid, pending,
-            BPF_ANY) != 0)
+            BPF_ANY) != 0) {
         count->pending_update_failures++;
+        count->entry_capture_failures++;
+    }
     return 0;
 }
 

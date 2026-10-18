@@ -49,6 +49,7 @@ def test_listen_accept_bpf_owns_complete_join_and_loss_accounting() -> None:
     for counter in (
         "entries_observed", "exits_observed", "ring_events_submitted",
         "ring_reservation_failures", "pending_misses", "pending_update_failures",
+        "detail_capture_failures", "join_misses", "peer_resolution_misses",
     ):
         assert counter in source
     assert "ambit_netop3_lifecycle_bound" in source

@@ -38,6 +38,8 @@ int on_enter_connect_v03(struct trace_event_raw_sys_enter *context)
         || bpf_map_update_elem(&ambit_netop3_lifecycle_pending, &tid,
             pending, BPF_ANY) != 0)
         count->pending_update_failures++;
+    if (pending == 0 || pending->socket_fd < 0 || pending->comm_length == 0U)
+        count->entry_capture_failures++;
     return 0;
 }
 
@@ -75,6 +77,7 @@ int on_enter_shutdown_v03(struct trace_event_raw_sys_enter *context)
         (ambit_netop3_i32)context->args[0]);
     if (pending == 0) {
         count->pending_update_failures++;
+        count->entry_capture_failures++;
         return 0;
     }
     key.tgid = pending->tgid;
@@ -82,13 +85,16 @@ int on_enter_shutdown_v03(struct trace_event_raw_sys_enter *context)
     remote = bpf_map_lookup_elem(&ambit_netop3_lifecycle_connected, &key);
     if (remote == 0) {
         count->pending_misses++;
+        count->peer_resolution_misses++;
         return 0;
     }
     __builtin_memcpy(&pending->remote, remote, sizeof(pending->remote));
     if (pending->socket_fd < 0 || pending->comm_length == 0U
         || bpf_map_update_elem(&ambit_netop3_lifecycle_pending, &tid,
-            pending, BPF_ANY) != 0)
+            pending, BPF_ANY) != 0) {
         count->pending_update_failures++;
+        count->entry_capture_failures++;
+    }
     return 0;
 }
 

@@ -42,6 +42,11 @@ struct ambit_network_socket_operation_counters_v03 {
     ambit_netop3_u64 ring_reservation_failures;
     ambit_netop3_u64 pending_misses;
     ambit_netop3_u64 pending_update_failures;
+    /* Diagnostic subdivisions.  They never relax the aggregate loss gates. */
+    ambit_netop3_u64 detail_capture_failures;
+    ambit_netop3_u64 entry_capture_failures;
+    ambit_netop3_u64 join_misses;
+    ambit_netop3_u64 peer_resolution_misses;
 };
 
 struct ambit_network_socket_operation_record_v03 {
