@@ -60,8 +60,20 @@ int on_enter_shutdown_v03(struct trace_event_raw_sys_enter *context)
         count->entry_capture_failures++;
         return 0;
     }
-    /* Do not require a prior in-scope connect: inherited AF_UNIX descriptors
-     * are resolved at security_socket_shutdown from their kernel peer. */
+    {
+        struct socket_key_v03 key = {
+            .tgid = pending->tgid,
+            .fd = pending->socket_fd,
+        };
+        struct endpoint_v03 *connected = bpf_map_lookup_elem(
+            &ambit_netop3_lifecycle_connected, &key);
+
+        /* Reuse a verified in-scope connect endpoint when present. Do not
+         * require a prior in-scope connect: an inherited AF_UNIX descriptor
+         * is resolved at security_socket_shutdown from its kernel peer. */
+        if (connected != 0)
+            __builtin_memcpy(&pending->remote, connected, sizeof(*connected));
+    }
     if (pending->socket_fd < 0 || pending->comm_length == 0U
         || bpf_map_update_elem(&ambit_netop3_lifecycle_pending, &tid,
             pending, BPF_ANY) != 0) {

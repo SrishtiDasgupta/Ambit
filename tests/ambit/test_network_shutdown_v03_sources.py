@@ -49,6 +49,10 @@ def test_shutdown_bpf_owns_only_connect_and_shutdown_join() -> None:
     assert "ambit_netop3_lifecycle_connected" in shared_lifecycle
     assert "OP_CONNECT_V03" in source
     assert "OP_SHUTDOWN_V03" in source
+    assert "bpf_map_lookup_elem(" in source
+    assert "&ambit_netop3_lifecycle_connected, &key" in source
+    assert "if (connected != 0)" in source
+    assert "prior in-scope connect" in source
 
 
 def test_shutdown_workload_records_connect_and_shutdown_truth() -> None:

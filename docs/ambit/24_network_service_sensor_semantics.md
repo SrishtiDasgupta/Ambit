@@ -729,6 +729,11 @@ security_socket_shutdown -> same socket identity -------+--> shutdown event
 sys_exit_shutdown -------> exact outcome ----------------+
 ```
 
+Shutdown first reuses a verified in-scope `connect(2)` endpoint when one is
+available. Its absence is not itself a loss: this preserves the separate
+kernel-peer fallback for an inherited AF_UNIX descriptor, whose creator was
+outside the measured cgroup.
+
 The static workload creates the loopback server inside the measured cgroup, but the
 shutdown object contains no bind, listen, or accept programs. Therefore setup cannot
 inflate the required two-event truth. The validator requires one successful connect
