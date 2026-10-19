@@ -140,6 +140,7 @@ def test_inherited_unix_peers_are_derived_at_the_socket_security_hook() -> None:
     assert "struct unix_address" in lifecycle
     assert "bpf_probe_read_kernel(&peer, sizeof(peer), &unix_socket->peer)" in lifecycle
     assert "bpf_probe_read_kernel(&address, sizeof(address), &unix_peer->addr)" in lifecycle
+    assert "bpf_probe_read_kernel(&size, sizeof(size), &address->len)" in lifecycle
     assert "Inherited descriptors can predate cgroup admission" in lifecycle
     assert "pending->operation == OP_SHUTDOWN_V03" in lifecycle
     assert "Do not require a prior in-scope connect" in shutdown

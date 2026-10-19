@@ -328,8 +328,10 @@ static __always_inline int endpoint_from_kernel_unix_peer(
         endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03;
         return 0;
     }
-    size = (ambit_netop3_u32)address->len;
-    if (size < 2U)
+    /* Helper-loaded pointers are scalar values to the verifier.  Every
+     * Unix-only field read below must therefore use a probe helper too. */
+    if (bpf_probe_read_kernel(&size, sizeof(size), &address->len) != 0
+        || size < 2U)
         return -1;
     scratch = bpf_map_lookup_elem(&ambit_netop3_lifecycle_scratch, &key);
     if (scratch == 0)
