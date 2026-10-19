@@ -31,6 +31,7 @@ def test_socket_executor_accepts_shutdown_profile(tmp_path: Path) -> None:
 
 def test_shutdown_bpf_owns_only_connect_and_shutdown_join() -> None:
     source = (SENSOR / "network_socket_shutdown_v03.bpf.c").read_text()
+    shared_lifecycle = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
     for section in (
         "sys_enter_connect",
         "security_socket_connect",
@@ -41,7 +42,11 @@ def test_shutdown_bpf_owns_only_connect_and_shutdown_join() -> None:
     ):
         assert section in source
     assert "AMBIT_NETOP3_EXCLUDE_SERVER_HOOKS" in source
-    assert "ambit_netop3_lifecycle_connected" in source
+    # The shutdown translation unit obtains the shared socket-state maps by
+    # including the lifecycle implementation; it must not duplicate a map
+    # declaration in its thin connect/shutdown wrapper.
+    assert '#include "network_socket_listen_accept_v03.bpf.c"' in source
+    assert "ambit_netop3_lifecycle_connected" in shared_lifecycle
     assert "OP_CONNECT_V03" in source
     assert "OP_SHUTDOWN_V03" in source
 
