@@ -171,6 +171,10 @@ def test_connect_entry_failures_are_charged_only_after_socket_verification() -> 
     assert "endpoint_from_user(&pending->remote" in shutdown
     assert "candidate entry failure" in shutdown
     assert "endpoint_from_kernel_address" in lifecycle
+    assert (
+        "bpf_probe_read_kernel(scratch->raw, sizeof(scratch->raw), address)"
+        in lifecycle
+    )
     assert "pending->entry_capture_failed = 0U;" in shutdown
     assert "address supplied by the LSM hook" in shutdown
 

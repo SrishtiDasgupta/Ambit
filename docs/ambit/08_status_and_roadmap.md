@@ -2771,6 +2771,15 @@ changes are not platform-qualified until a fresh reproducible build and the full
 clean/lifecycle preservation, binding, compatibility, and loss-free joint sequence
 pass on White Lion.
 
+The first follow-up build reached White Lion as failed clean run
+`network-channel-production-qualification-20261019-012`. Its connect/shutdown
+object failed readiness because Linux 5.15 would not accept the signed LSM address
+length as the variable size of `bpf_probe_read_kernel`. The recovery helper now
+copies the fixed 110-byte sockaddr scratch maximum from the kernel-owned hook
+argument and retains the separately range-checked logical length for endpoint
+decoding. This is a verifier-compatibility correction, not evidence that the
+producer has passed the platform gate.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

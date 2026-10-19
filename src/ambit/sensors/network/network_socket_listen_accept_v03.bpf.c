@@ -314,7 +314,7 @@ static __always_inline int endpoint_from_kernel_address(
 
     scratch = bpf_map_lookup_elem(&ambit_netop3_lifecycle_scratch, &key);
     if (scratch == 0 || address == 0 || size < 2U || size > sizeof(scratch->raw)
-        || bpf_probe_read_kernel(scratch->raw, size, address) != 0)
+        || bpf_probe_read_kernel(scratch->raw, sizeof(scratch->raw), address) != 0)
         return -1;
     __builtin_memcpy(&family, scratch->raw, sizeof(family));
     endpoint->family = family;

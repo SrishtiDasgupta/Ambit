@@ -432,7 +432,12 @@ continues to increment loss accounting and emits no record. The same run exposed
 seven verified connect candidates whose syscall-entry address read failed; the LSM
 hook now retries its kernel-resident `sockaddr`, preserving the same endpoint
 encoding and charging loss if that recovery fails. No earlier compatibility epoch
-is reinterpreted. Fresh White Lion qualification and a new binding/epoch are
+is reinterpreted. Candidate build run
+`network-channel-production-qualification-20261019-012` showed that White Lion's
+Linux 5.15 verifier rejects the signed LSM length as a variable kernel-read size.
+The retry therefore reads the fixed 110-byte ABI scratch maximum from the
+kernel-owned sockaddr storage after validating the logical length, and decodes only
+that validated length. Fresh White Lion qualification and a new binding/epoch are
 required.
 
 The producer correlation implementation also covers `sendmsg` and `recvmsg` in

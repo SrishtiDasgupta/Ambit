@@ -153,6 +153,12 @@ endpoint only for `receive`. Connect/accept/send/shutdown remain fail-closed. Th
 connect hook now retries the exact LSM-supplied kernel `sockaddr` and clears the
 deferred entry failure only after canonical decoding succeeds. These are local
 corrections pending a fresh reproducible build and complete White Lion sequence.
+The first candidate build was retained as failed run
+`network-channel-production-qualification-20261019-012`: Linux 5.15 rejected a
+variable helper-read size derived from the signed LSM length. The recovery now
+copies the ABI's fixed 110-byte bounded kernel scratch region and uses the separately
+range-checked logical length only for decoding; this verifier-specific correction
+also awaits a fresh build and qualification.
 
 The controller scheduler cross-source binder is now implemented locally. It embeds
 and replays the gateway manifest and Slurm reconciliation report and confirms an
