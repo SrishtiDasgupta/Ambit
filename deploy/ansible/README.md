@@ -1090,6 +1090,31 @@ against the embedded source `SHA256SUMS`. Run the same
 source basename must be the run ID, and both the preservation final and partial
 paths must be unused.
 
+### Short phase launcher and immutable run profile
+
+Do not reconstruct these long invocations from shell history. Record the exact
+digest-pinned paths, run IDs, evidence roots, and ownership values in a regular,
+non-symlink YAML extra-vars profile for that phase. Invoke one declared phase through
+`run_network_channel_phase_v01.sh`:
+
+```bash
+deploy/ansible/run_network_channel_phase_v01.sh \
+  preserve-clean /absolute/path/to/network-channel-run.yml
+```
+
+The closed phase set is `clean`, `preserve-clean`, `lifecycle`,
+`preserve-lifecycle`, `bind`, and `compatibility`. The dispatcher selects only the corresponding
+trusted playbook and passes the profile as Ansible extra variables; it does not
+derive or relax any identity. The selected playbook remains responsible for exact
+digest checks, unused-destination checks, and atomic publication. Preserve the
+profile with the operator's run records, but do not edit it after any phase has
+published evidence.
+
+The compatibility phase may take an immutable base profile followed by a second,
+immutable override profile. This avoids duplicating the seven-channel control
+inventory while making each newly admitted binding, run ID, destination, timestamp,
+and source commit explicit.
+
 ## Production process-channel recovery and requalification
 
 `process_channel_evidence_import_v01.yml` restores the accepted local Phase-B
@@ -1459,6 +1484,30 @@ job_id=$(/usr/bin/sbatch --parsable --export=NIL --nodes=1 --ntasks=1 \
   ./deploy/ansible/production_seven_channel_holder_v01.sh "$release" "$run_id")
 printf 'job_id=%s\n' "$job_id"
 ```
+
+For ordinary execution, prefer the short holder launcher instead of reproducing
+that `sbatch` command. Run it from the checked-out repository on the White Lion
+login node; it derives the per-attempt submission and release paths from the run ID,
+requires both to be unused, and prints the resulting job identity:
+
+```bash
+./deploy/ansible/run_production_seven_channel_holder_v01.sh \
+  production-seven-channel-qualification-YYYYMMDD-001
+```
+
+Put the pinned qualification values in one immutable YAML profile (and, when the
+holder identity becomes available, a second immutable override profile). From the
+trusted Mac checkout, invoke the qualification with:
+
+```bash
+./deploy/ansible/run_production_seven_channel_qualification_v01.sh \
+  /absolute/p7-static.yml /absolute/p7-holder-identity.yml
+```
+
+The launchers do not synthesize identities or bypass any playbook checks: the
+profile still pins the run, holder job and nonce, seven bindings, build artifacts,
+compatibility manifest, and all digests. This keeps the operator command short
+without weakening the admitted-input boundary.
 
 Wait until that job is `RUNNING`, then invoke
 `production_seven_channel_qualification_v01.yml` from the trusted Mac launcher with
