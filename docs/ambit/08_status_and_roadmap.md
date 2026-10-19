@@ -2698,6 +2698,21 @@ implementation evidence only. A fresh reproducible build, clean/lifecycle networ
 qualification, preservation/binding, compatibility epoch, and loss-free joint run
 remain required before any platform qualification claim.
 
+### 2026-10-19: AF_UNIX socketpair correlation gap corrected locally
+
+The subsequent retained joint run
+`production-seven-channel-qualification-20261019-004` had no unsupported-family,
+detail-capture, entry-capture, or map-update failures, but it retained 27 transfer
+and seven shutdown peer-resolution losses. The ledger identified connected
+unnamed Unix `socketpair(2)` descriptors, which do not issue `connect(2)` and thus
+were absent from each object's verified-connected map. The producer now admits
+socketpair state only after the LSM hook verifies two `AF_UNIX` sockets and after
+syscall exit reads both installed descriptors. Failed receives reuse that verified
+state only; unverified peers remain explicit loss. This is local implementation
+evidence, not a White Lion qualification claim. A fresh build, clean and lifecycle
+network qualification, preservation/binding, compatibility admission, and a
+loss-free seven-channel run remain required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

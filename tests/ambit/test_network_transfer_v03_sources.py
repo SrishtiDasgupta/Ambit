@@ -42,6 +42,7 @@ def test_socket_executor_accepts_transfer_profiles(
 
 def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     source = (SENSOR / "network_socket_transfer_v03.bpf.c").read_text()
+    lifecycle = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
     for section in (
         "sys_enter_sendto",
         "sys_enter_connect",
@@ -62,11 +63,19 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     assert "on_enter_connect_for_transfer_v03" in source
     assert "ambit_netop3_transfer_connect_pending" in source
     assert "ambit_netop3_transfer_connect_verified" in source
+    assert "ambit_netop3_lifecycle_socketpair_pending" in lifecycle
+    assert "ambit_netop3_lifecycle_socketpair_verified" in lifecycle
+    assert "AF_UNIX_V03" in lifecycle
     assert "without emitting duplicate connect" in source
     assert "OP_RECEIVE_V03" in source
     assert "message_name_from_user" in source
     assert "receive_message" in source
-    lifecycle = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
+    for section in (
+        "sys_enter_socketpair",
+        "security_socket_socketpair",
+        "sys_exit_socketpair",
+    ):
+        assert section in lifecycle
     assert "ambit_netop3_lifecycle_connected" in lifecycle
     assert "output->bytes_transferred" in lifecycle
     assert "output->has_bytes_transferred" in lifecycle
@@ -110,6 +119,16 @@ def test_peerless_connected_transfers_reuse_connected_endpoint_or_drop_record() 
         assert "&ambit_netop3_lifecycle_connected, &key" in source
         assert "__builtin_memcpy(&pending->remote, connected, sizeof(*connected))" in source
         assert "count->pending_misses++;" in source
+
+
+def test_socketpair_and_failed_receive_reuse_verified_unix_peer_state() -> None:
+    lifecycle = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
+    assert "on_enter_socketpair_v03" in lifecycle
+    assert "on_security_socketpair_v03" in lifecycle
+    assert "on_exit_socketpair_v03" in lifecycle
+    assert "socketpair is represented only after the LSM hook" in lifecycle
+    assert "pending->operation == OP_RECEIVE_V03 && context->ret < 0" in lifecycle
+    assert "failed receive has no trustworthy user peer buffer" in lifecycle
 
 
 def test_accept_preserves_peer_endpoint_for_later_server_transfers() -> None:

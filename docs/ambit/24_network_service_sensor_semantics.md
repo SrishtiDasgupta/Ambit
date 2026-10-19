@@ -703,6 +703,15 @@ terminal result incomplete. The transfer object also retains verified successful
 `connect(2)` endpoint state in its own map set—not as duplicate transfer output—so
 subsequent peerless transfer calls resolve to the actual connected endpoint.
 
+An `AF_UNIX` `socketpair(2)` is connected without a `connect(2)` syscall. The
+producer therefore retains peerless transfer and shutdown state only after the LSM
+socketpair hook has verified two Unix sockets and syscall exit has supplied both
+installed descriptors. Both descriptors are bound to the canonical unnamed-Unix
+endpoint form. A failed receive has no trustworthy user peer buffer; it is emitted
+only when this verified connected state supplies its peer. Other socketpair
+families, unresolved peers, and all capture failures remain explicit loss rather
+than inferred coverage.
+
 The shutdown tranche deliberately uses a narrower eBPF object than the server and
 transfer tranches:
 

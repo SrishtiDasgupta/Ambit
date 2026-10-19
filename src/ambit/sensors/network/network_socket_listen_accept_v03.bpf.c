@@ -83,6 +83,10 @@ struct sockaddr_scratch_v03 {
     struct pending_v03 pending;
 };
 
+struct socketpair_pending_v03 {
+    ambit_netop3_u64 descriptors_address;
+};
+
 /* The first 16 bytes of the Linux userspace msghdr ABI on the supported
  * 64-bit White Lion platform.  Only its peer-address fields are read. */
 struct user_msghdr_name_v03 {
@@ -134,6 +138,23 @@ struct {
     __type(key, struct socket_key_v03);
     __type(value, struct endpoint_v03);
 } ambit_netop3_lifecycle_connected SEC(".maps");
+
+/* socketpair(2) creates an already-connected pair without calling
+ * connect(2).  Keep a short-lived, hook-verified descriptor pointer until
+ * syscall exit can safely read the two installed descriptors. */
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 4096);
+    __type(key, ambit_netop3_u32);
+    __type(value, struct socketpair_pending_v03);
+} ambit_netop3_lifecycle_socketpair_pending SEC(".maps");
+
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 4096);
+    __type(key, ambit_netop3_u32);
+    __type(value, ambit_netop3_u8);
+} ambit_netop3_lifecycle_socketpair_verified SEC(".maps");
 
 struct {
     __uint(type, BPF_MAP_TYPE_PERCPU_ARRAY);
@@ -455,14 +476,32 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
     if (pending->operation == OP_ACCEPT_V03
         || pending->operation == OP_RECEIVE_V03) {
         ambit_netop3_u32 peer_size = 0U;
-        if (context->ret < 0
-            || (pending->operation == OP_ACCEPT_V03
-                && (pending->peer_address == 0U || pending->peer_length == 0U))) {
+        if (pending->operation == OP_ACCEPT_V03
+            && (context->ret < 0 || pending->peer_address == 0U
+                || pending->peer_length == 0U)) {
             count->pending_misses++;
             count->peer_resolution_misses++;
             goto cleanup;
         }
-        if (pending->peer_address == 0U) {
+        if (pending->operation == OP_RECEIVE_V03 && context->ret < 0) {
+            struct socket_key_v03 key = {
+                .tgid = pending->tgid,
+                .fd = pending->socket_fd,
+            };
+            struct endpoint_v03 *connected = bpf_map_lookup_elem(
+                &ambit_netop3_lifecycle_connected, &key);
+
+            /* A failed receive has no trustworthy user peer buffer.  It is
+             * nevertheless an observed operation when verified connected
+             * state supplies its endpoint (including AF_UNIX socketpair). */
+            if (connected == 0) {
+                count->pending_misses++;
+                count->peer_resolution_misses++;
+                count->peer_connected_state_misses++;
+                goto cleanup;
+            }
+            __builtin_memcpy(&pending->remote, connected, sizeof(*connected));
+        } else if (pending->peer_address == 0U) {
             struct socket_key_v03 key = {
                 .tgid = pending->tgid,
                 .fd = pending->socket_fd,
@@ -603,6 +642,90 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
 cleanup:
     (void)bpf_map_delete_elem(&ambit_netop3_lifecycle_pending, &tid);
     (void)bpf_map_delete_elem(&ambit_netop3_lifecycle_details, &tid);
+    return 0;
+}
+
+SEC("tracepoint/syscalls/sys_enter_socketpair")
+int on_enter_socketpair_v03(struct trace_event_raw_sys_enter *context)
+{
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    struct socketpair_pending_v03 pending = {
+        .descriptors_address = context->args[3],
+    };
+
+    if (!matched() || pending.descriptors_address == 0U)
+        return 0;
+    if (bpf_map_update_elem(&ambit_netop3_lifecycle_socketpair_pending, &tid,
+            &pending, BPF_ANY) != 0) {
+        struct ambit_network_socket_operation_counters_v03 *count = counts();
+        if (count != 0)
+            count->pending_update_failures++;
+    }
+    return 0;
+}
+
+SEC("fentry/security_socket_socketpair")
+int BPF_PROG(on_security_socketpair_v03, struct socket *first,
+    struct socket *second)
+{
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    const ambit_netop3_u8 verified = 1U;
+    struct socketpair_pending_v03 *pending;
+
+    if (!matched() || first == 0 || second == 0 || first->sk == 0 || second->sk == 0)
+        return 0;
+    pending = bpf_map_lookup_elem(&ambit_netop3_lifecycle_socketpair_pending, &tid);
+    if (pending == 0 || first->sk->__sk_common.skc_family != AF_UNIX_V03
+        || second->sk->__sk_common.skc_family != AF_UNIX_V03)
+        return 0;
+    /* socketpair is represented only after the LSM hook has verified two
+     * AF_UNIX sockets; other families remain unrepresented and fail closed. */
+    (void)bpf_map_update_elem(&ambit_netop3_lifecycle_socketpair_verified, &tid,
+        &verified, BPF_ANY);
+    return 0;
+}
+
+SEC("tracepoint/syscalls/sys_exit_socketpair")
+int on_exit_socketpair_v03(struct trace_event_raw_sys_exit *context)
+{
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    struct socketpair_pending_v03 *pending;
+    ambit_netop3_u8 *verified;
+    ambit_netop3_i32 descriptors[2] = {};
+    struct endpoint_v03 peer = {
+        .family = AF_UNIX_V03,
+        .kind = AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03,
+    };
+    struct ambit_network_socket_operation_counters_v03 *count;
+
+    if (!matched())
+        return 0;
+    pending = bpf_map_lookup_elem(&ambit_netop3_lifecycle_socketpair_pending, &tid);
+    verified = bpf_map_lookup_elem(&ambit_netop3_lifecycle_socketpair_verified, &tid);
+    count = counts();
+    if (context->ret == 0 && pending != 0 && verified != 0
+        && bpf_probe_read_user(descriptors, sizeof(descriptors),
+            (const void *)pending->descriptors_address) == 0
+        && descriptors[0] >= 0 && descriptors[1] >= 0) {
+        struct socket_key_v03 first = {
+            .tgid = (ambit_netop3_u32)(bpf_get_current_pid_tgid() >> 32),
+            .fd = descriptors[0],
+        };
+        struct socket_key_v03 second = {
+            .tgid = first.tgid,
+            .fd = descriptors[1],
+        };
+
+        if (bpf_map_update_elem(&ambit_netop3_lifecycle_connected, &first,
+                &peer, BPF_ANY) != 0
+            || bpf_map_update_elem(&ambit_netop3_lifecycle_connected, &second,
+                &peer, BPF_ANY) != 0) {
+            if (count != 0)
+                count->pending_update_failures++;
+        }
+    }
+    (void)bpf_map_delete_elem(&ambit_netop3_lifecycle_socketpair_pending, &tid);
+    (void)bpf_map_delete_elem(&ambit_netop3_lifecycle_socketpair_verified, &tid);
     return 0;
 }
 
