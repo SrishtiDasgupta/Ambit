@@ -2668,6 +2668,17 @@ cover the new representation and malformed shapes. This is not a qualification
 claim: a dedicated Netlink calibration, evidence preservation, source binding, and
 a loss-free joint seven-channel run remain required.
 
+### 2026-10-19: message-style transfer joins implemented locally
+
+The next retained joint run no longer reported unsupported Netlink families, but it
+showed that the generic transfer producer joined only `sendto`/`recvfrom` while the
+scoped workload also exercised `sendmsg`/`recvmsg`. The producer now correlates all
+four syscall forms, reads `recvmsg`'s returned peer length from the user `msghdr`,
+and rejects a changed peer-buffer pointer. Security-hook detail is associated only
+with an existing pending transfer. This is not a qualification claim: a fresh
+platform build, deterministic calibration, preservation, binding, and loss-free
+joint run are still required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

@@ -406,6 +406,12 @@ network binding: the retained joint run exposed 35 unsupported `AF_NETLINK`
 operations, so a new Netlink calibration, preservation package, binding, and
 loss-free joint lifecycle are required before compatibility admission.
 
+The producer correlation implementation also covers `sendmsg` and `recvmsg` in
+addition to `sendto` and `recvfrom`; `recvmsg` peer metadata is accepted only when
+the exit-time `msghdr` still names the entry-time peer buffer. This changes neither
+the fixed v0.3 record layout nor the previously admitted network binding. It awaits
+a fresh real-platform qualification package.
+
 The network input now also has a locally implemented Apptainer-isolated namespace
 candidate. It retains the same v0.3 connect record and canonical target schema, but
 adds digest-bound runtime/image provenance and topology evidence proving distinct

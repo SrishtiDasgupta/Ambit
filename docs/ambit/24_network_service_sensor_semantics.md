@@ -676,8 +676,11 @@ passed with `SHA256SUMS.root` digest
 This result qualifies only these three deterministic server-lifecycle cells.
 
 The next local tranche uses the same ABI for completed datagram transfers. One eBPF
-object joins `sendto` and `recvfrom` entry, socket-security enrichment, and exit
-observations while retaining bind coverage for the receiver endpoint. Successful
+object joins `sendto`/`sendmsg` and `recvfrom`/`recvmsg` entry, socket-security
+enrichment, and exit observations while retaining bind coverage for the receiver
+endpoint. `recvmsg` re-reads the user `msghdr` at exit to obtain the kernel-written
+peer length and rejects a changed peer-buffer pointer; a peerless receive may reuse
+only a previously observed connected endpoint. Successful
 send and receive records carry the exact kernel return byte count; a zero count is
 represented separately from a missing byte count. Five release-gated workloads
 cover IPv4/UDP, IPv6/UDP, and pathname, abstract, and unnamed Unix datagrams. Every

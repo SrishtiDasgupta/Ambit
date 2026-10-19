@@ -45,6 +45,9 @@ struct pending_v03 {
     ambit_netop3_u64 cgroup_id;
     ambit_netop3_u64 peer_address;
     ambit_netop3_u64 peer_length;
+    /* Nonzero only for recvmsg(2), whose result updates msg_namelen in the
+     * user msghdr rather than a separate socklen_t pointer. */
+    ambit_netop3_u64 peer_message;
     ambit_netop3_u32 entry_cpu;
     ambit_netop3_u32 pid;
     ambit_netop3_u32 tgid;
@@ -78,6 +81,14 @@ struct bound_v03 {
 struct sockaddr_scratch_v03 {
     ambit_netop3_u8 raw[110];
     struct pending_v03 pending;
+};
+
+/* The first 16 bytes of the Linux userspace msghdr ABI on the supported
+ * 64-bit White Lion platform.  Only its peer-address fields are read. */
+struct user_msghdr_name_v03 {
+    ambit_netop3_u64 name;
+    ambit_netop3_u32 name_length;
+    ambit_netop3_u32 reserved;
 };
 
 struct {
@@ -266,6 +277,21 @@ static __always_inline int endpoint_from_user(
     return 0;
 }
 
+static __always_inline int message_name_from_user(const void *message,
+    ambit_netop3_u64 *name, ambit_netop3_u32 *name_length)
+{
+    struct user_msghdr_name_v03 header = {};
+
+    if (message == 0
+        || bpf_probe_read_user(&header, sizeof(header), message) != 0)
+        return -1;
+    if ((header.name == 0U) != (header.name_length == 0U))
+        return -1;
+    *name = header.name;
+    *name_length = header.name_length;
+    return 0;
+}
+
 static __always_inline int decorate_netlink_endpoint(
     struct endpoint_v03 *endpoint, const struct detail_v03 *detail)
 {
@@ -315,9 +341,16 @@ static __always_inline int remember_detail(struct socket *socket)
     struct detail_v03 detail = {};
     struct ambit_network_socket_operation_counters_v03 *count = counts();
     const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    struct pending_v03 *pending;
     ambit_netop3_u16 family;
 
     if (count == 0)
+        return 0;
+    /* The security hooks also run for syscall forms that this object does not
+     * own.  Never let those hooks create a detail record that could be joined
+     * to a later, unrelated transfer on the same thread. */
+    pending = bpf_map_lookup_elem(&ambit_netop3_lifecycle_pending, &tid);
+    if (pending == 0)
         return 0;
     if (socket == 0 || socket->sk == 0) {
         count->pending_update_failures++;
@@ -423,6 +456,30 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
                 goto cleanup;
             }
             __builtin_memcpy(&pending->remote, connected, sizeof(*connected));
+        } else if (pending->peer_message != 0U) {
+            ambit_netop3_u64 peer_address;
+
+            /* recvmsg(2) reports the received peer length by updating the
+             * userspace msghdr.  Re-read it at exit and reject a changed
+             * name pointer rather than attributing a raced user buffer. */
+            if (message_name_from_user((const void *)pending->peer_message,
+                    &peer_address, &peer_size) != 0
+                || peer_address != pending->peer_address) {
+                count->pending_misses++;
+                count->peer_resolution_misses++;
+                count->peer_user_read_failures++;
+                goto cleanup;
+            }
+            if (peer_size <= 2U) {
+                pending->remote.family = AF_UNIX_V03;
+                pending->remote.kind = AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03;
+            } else if (endpoint_from_user(&pending->remote,
+                    (const void *)pending->peer_address, peer_size) != 0) {
+                count->pending_misses++;
+                count->peer_resolution_misses++;
+                count->peer_endpoint_parse_failures++;
+                goto cleanup;
+            }
         } else if (bpf_probe_read_user(&peer_size, sizeof(peer_size),
                 (const void *)pending->peer_length) != 0) {
             count->pending_misses++;

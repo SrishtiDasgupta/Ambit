@@ -117,6 +117,14 @@ Netlink raw/datagram endpoint support is now implemented locally, but neither it
 the joint network lifecycle is platform-qualified until a dedicated calibration and
 loss-free joint run are preserved, replayed, and compatibility-bound.
 
+**2026-10-19 message-syscall correlation gap.** The subsequent retained joint run
+showed zero unsupported-family loss but incomplete generic-transfer accounting: the
+producer had paired only `sendto`/`recvfrom`, whereas scoped Netlink activity also
+uses `sendmsg`/`recvmsg`. It now correlates both syscall forms and reads the
+kernel-updated `recvmsg` peer length at exit, rejecting ambiguous user-buffer races.
+This is local implementation work only. A fresh platform calibration and loss-free
+joint lifecycle remain required before the channel or compatibility epoch is updated.
+
 The controller scheduler cross-source binder is now implemented locally. It embeds
 and replays the gateway manifest and Slurm reconciliation report and confirms an
 actor/job relationship only after exact process/task/clock, cluster, and job

@@ -44,15 +44,21 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     source = (SENSOR / "network_socket_transfer_v03.bpf.c").read_text()
     for section in (
         "sys_enter_sendto",
+        "sys_enter_sendmsg",
         "security_socket_sendmsg",
         "sys_exit_sendto",
+        "sys_exit_sendmsg",
         "sys_enter_recvfrom",
+        "sys_enter_recvmsg",
         "security_socket_recvmsg",
         "sys_exit_recvfrom",
+        "sys_exit_recvmsg",
     ):
         assert section in source
     assert "OP_SEND_V03" in source
     assert "OP_RECEIVE_V03" in source
+    assert "message_name_from_user" in source
+    assert "receive_message" in source
     lifecycle = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
     assert "ambit_netop3_lifecycle_connected" in lifecycle
     assert "output->bytes_transferred" in lifecycle
@@ -75,6 +81,9 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     assert "decorate_netlink_endpoint" in lifecycle
     assert "socket->sk->sk_protocol" in lifecycle
     assert "skc_protocol" not in lifecycle
+    assert "struct user_msghdr_name_v03" in lifecycle
+    assert "pending->peer_message" in lifecycle
+    assert "Never let those hooks create a detail record" in lifecycle
     assert "family == 16U" in collector
     assert "transport == 3U || transport == 4U" in collector
 

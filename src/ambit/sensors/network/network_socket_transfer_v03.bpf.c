@@ -1,7 +1,9 @@
 #include "network_socket_listen_accept_v03.bpf.c"
 
 static __always_inline int begin_transfer(
-    struct trace_event_raw_sys_enter *context, ambit_netop3_u16 operation)
+    struct trace_event_raw_sys_enter *context, ambit_netop3_u16 operation,
+    ambit_netop3_u64 peer_address, ambit_netop3_u64 peer_length,
+    const void *message, int receive_message)
 {
     const ambit_netop3_u32 zero = 0U;
     const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
@@ -15,6 +17,16 @@ static __always_inline int begin_transfer(
     if (count == 0)
         return 0;
     count->entries_observed++;
+    if (message != 0) {
+        ambit_netop3_u32 message_length;
+
+        if (message_name_from_user(message, &peer_address, &message_length) != 0) {
+            count->pending_update_failures++;
+            count->entry_capture_failures++;
+            return 0;
+        }
+        peer_length = message_length;
+    }
     scratch = bpf_map_lookup_elem(&ambit_netop3_lifecycle_scratch, &zero);
     if (scratch == 0) {
         count->pending_update_failures++;
@@ -25,7 +37,7 @@ static __always_inline int begin_transfer(
     __builtin_memset(pending, 0, sizeof(*pending));
     identity(pending, operation, (ambit_netop3_i32)context->args[0]);
     if (operation == OP_SEND_V03) {
-        if (context->args[4] == 0U) {
+        if (peer_address == 0U) {
             struct socket_key_v03 key = {
                 .tgid = pending->tgid,
                 .fd = pending->socket_fd,
@@ -44,15 +56,15 @@ static __always_inline int begin_transfer(
             }
             __builtin_memcpy(&pending->remote, connected, sizeof(*connected));
         } else if (endpoint_from_user(&pending->remote,
-                (const void *)context->args[4],
-                (ambit_netop3_u32)context->args[5]) != 0) {
+                (const void *)peer_address, (ambit_netop3_u32)peer_length) != 0) {
             count->pending_update_failures++;
             count->entry_capture_failures++;
             return 0;
         }
     } else {
-        pending->peer_address = context->args[4];
-        pending->peer_length = context->args[5];
+        pending->peer_address = peer_address;
+        pending->peer_length = peer_length;
+        pending->peer_message = receive_message != 0 ? (ambit_netop3_u64)message : 0U;
         if ((pending->peer_address == 0U) != (pending->peer_length == 0U)) {
             count->pending_update_failures++;
             count->entry_capture_failures++;
@@ -71,7 +83,15 @@ static __always_inline int begin_transfer(
 SEC("tracepoint/syscalls/sys_enter_sendto")
 int on_enter_sendto_v03(struct trace_event_raw_sys_enter *context)
 {
-    return begin_transfer(context, OP_SEND_V03);
+    return begin_transfer(context, OP_SEND_V03, context->args[4], context->args[5],
+        0, 0);
+}
+
+SEC("tracepoint/syscalls/sys_enter_sendmsg")
+int on_enter_sendmsg_v03(struct trace_event_raw_sys_enter *context)
+{
+    return begin_transfer(context, OP_SEND_V03, 0U, 0U,
+        (const void *)context->args[1], 0);
 }
 
 SEC("fentry/security_socket_sendmsg")
@@ -89,10 +109,24 @@ int on_exit_sendto_v03(struct trace_event_raw_sys_exit *context)
     return matched() ? emit(context) : 0;
 }
 
+SEC("tracepoint/syscalls/sys_exit_sendmsg")
+int on_exit_sendmsg_v03(struct trace_event_raw_sys_exit *context)
+{
+    return matched() ? emit(context) : 0;
+}
+
 SEC("tracepoint/syscalls/sys_enter_recvfrom")
 int on_enter_recvfrom_v03(struct trace_event_raw_sys_enter *context)
 {
-    return begin_transfer(context, OP_RECEIVE_V03);
+    return begin_transfer(context, OP_RECEIVE_V03, context->args[4], context->args[5],
+        0, 0);
+}
+
+SEC("tracepoint/syscalls/sys_enter_recvmsg")
+int on_enter_recvmsg_v03(struct trace_event_raw_sys_enter *context)
+{
+    return begin_transfer(context, OP_RECEIVE_V03, 0U, 0U,
+        (const void *)context->args[1], 1);
 }
 
 SEC("fentry/security_socket_recvmsg")
@@ -107,6 +141,12 @@ int BPF_PROG(on_security_recvmsg_v03, struct socket *socket,
 
 SEC("tracepoint/syscalls/sys_exit_recvfrom")
 int on_exit_recvfrom_v03(struct trace_event_raw_sys_exit *context)
+{
+    return matched() ? emit(context) : 0;
+}
+
+SEC("tracepoint/syscalls/sys_exit_recvmsg")
+int on_exit_recvmsg_v03(struct trace_event_raw_sys_exit *context)
 {
     return matched() ? emit(context) : 0;
 }
