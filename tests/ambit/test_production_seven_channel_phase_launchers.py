@@ -13,7 +13,9 @@ QUALIFICATION = ROOT / "deploy" / "ansible" / "run_production_seven_channel_qual
 def test_seven_channel_holder_launcher_is_explicit_and_non_reusable() -> None:
     payload = HOLDER.read_text(encoding="utf-8")
 
-    assert '[[ "$#" -ne 1 ]]' in payload
+    assert '[[ "$#" -ne 2 ]]' in payload
+    assert "WHITE_LION_EVIDENCE_OWNER" in payload
+    assert 'submission="/nfshome/$evidence_owner/ambit-private-evidence/${run_id}-submission"' in payload
     assert "--export=NIL" in payload
     assert "--chdir=\"$repo_root\"" in payload
     assert "submission directory already exists" in payload

@@ -1487,12 +1487,14 @@ printf 'job_id=%s\n' "$job_id"
 
 For ordinary execution, prefer the short holder launcher instead of reproducing
 that `sbatch` command. Run it from the checked-out repository on the White Lion
-login node; it derives the per-attempt submission and release paths from the run ID,
-requires both to be unused, and prints the resulting job identity:
+login node; supply the explicit White Lion NFS evidence owner rather than deriving
+it from the invoking workstation login. The launcher derives the per-attempt
+submission and release paths from that owner and run ID, requires both to be unused,
+and prints the resulting job identity:
 
 ```bash
 ./deploy/ansible/run_production_seven_channel_holder_v01.sh \
-  production-seven-channel-qualification-YYYYMMDD-001
+  production-seven-channel-qualification-YYYYMMDD-001 RESEARCHER
 ```
 
 Put the pinned qualification values in one immutable YAML profile (and, when the
