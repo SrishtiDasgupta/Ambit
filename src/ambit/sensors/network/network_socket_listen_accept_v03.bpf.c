@@ -313,11 +313,16 @@ static __always_inline int endpoint_from_kernel_unix_peer(
     if (socket == 0 || socket->__sk_common.skc_family != AF_UNIX_V03)
         return -1;
     unix_socket = (struct unix_sock *)socket;
-    peer = unix_socket->peer;
-    if (peer == 0)
+    /* A cast does not change the verifier's PTR_TO_BTF_ID type: the peer
+     * value originates as struct sock *.  Read both Unix-only pointers with
+     * the kernel helper so the 5.15 verifier does not reject unix_sock.addr
+     * as an out-of-bounds struct-sock access. */
+    if (bpf_probe_read_kernel(&peer, sizeof(peer), &unix_socket->peer) != 0
+        || peer == 0)
         return -1;
     unix_peer = (struct unix_sock *)peer;
-    address = unix_peer->addr;
+    if (bpf_probe_read_kernel(&address, sizeof(address), &unix_peer->addr) != 0)
+        return -1;
     endpoint->family = AF_UNIX_V03;
     if (address == 0) {
         endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03;
