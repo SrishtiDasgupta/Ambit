@@ -1,0 +1,40 @@
+from __future__ import annotations
+
+import stat
+import subprocess
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+HOLDER = ROOT / "deploy" / "ansible" / "run_production_seven_channel_holder_v01.sh"
+QUALIFICATION = ROOT / "deploy" / "ansible" / "run_production_seven_channel_qualification_v01.sh"
+
+
+def test_seven_channel_holder_launcher_is_explicit_and_non_reusable() -> None:
+    payload = HOLDER.read_text(encoding="utf-8")
+
+    assert '[[ "$#" -ne 1 ]]' in payload
+    assert "--export=NIL" in payload
+    assert "--chdir=\"$repo_root\"" in payload
+    assert "submission directory already exists" in payload
+    assert "production_seven_channel_holder_v01.sh" in payload
+    assert stat.S_IMODE(HOLDER.stat().st_mode) == 0o755
+
+
+def test_seven_channel_qualification_launcher_requires_regular_profiles() -> None:
+    payload = QUALIFICATION.read_text(encoding="utf-8")
+
+    assert '[[ "$#" -lt 1 ]]' in payload
+    assert "regular non-symlink file" in payload
+    assert "production_seven_channel_qualification_v01.yml" in payload
+    assert '"$script_dir/run_white_lion_ansible.sh"' in payload
+    assert stat.S_IMODE(QUALIFICATION.stat().st_mode) == 0o755
+
+
+def test_seven_channel_launchers_reject_missing_arguments_before_external_work() -> None:
+    for launcher in (HOLDER, QUALIFICATION):
+        completed = subprocess.run(
+            [str(launcher)], check=False, capture_output=True, text=True
+        )
+        assert completed.returncode == 2
+        assert "usage:" in completed.stderr
