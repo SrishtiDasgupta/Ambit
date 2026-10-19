@@ -349,7 +349,7 @@ static __always_inline int remember_detail(struct socket *socket)
         return 0;
     }
     if (family == AF_NETLINK_V03) {
-        detail.netlink_protocol = socket->sk->__sk_common.skc_protocol;
+        detail.netlink_protocol = socket->sk->sk_protocol;
         if (socket->type == SOCK_RAW_V03)
             detail.transport = NETLINK_RAW_V03;
         else if (socket->type == SOCK_DGRAM_V03)

@@ -73,6 +73,8 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     assert "family == AF_NETLINK_V03" in lifecycle
     assert "NETLINK_RAW_V03" in lifecycle
     assert "decorate_netlink_endpoint" in lifecycle
+    assert "socket->sk->sk_protocol" in lifecycle
+    assert "skc_protocol" not in lifecycle
     assert "family == 16U" in collector
     assert "transport == 3U || transport == 4U" in collector
 
