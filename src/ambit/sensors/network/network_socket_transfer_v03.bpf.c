@@ -65,13 +65,8 @@ static __always_inline int begin_transfer(
             /* sendto(NULL, 0) on a connected socket has no user peer
              * buffer. Reuse the endpoint captured at connect rather than
              * fabricating an unrelated unnamed Unix endpoint. */
-            if (connected == 0) {
-                count->pending_misses++;
-                count->peer_resolution_misses++;
-                count->peer_connected_state_misses++;
-                return 0;
-            }
-            __builtin_memcpy(&pending->remote, connected, sizeof(*connected));
+            if (connected != 0)
+                __builtin_memcpy(&pending->remote, connected, sizeof(*connected));
         } else if (endpoint_from_user(&pending->remote,
                 (const void *)peer_address, (ambit_netop3_u32)peer_length) != 0) {
             count->pending_update_failures++;

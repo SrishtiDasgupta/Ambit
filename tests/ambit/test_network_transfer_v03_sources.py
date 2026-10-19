@@ -118,7 +118,8 @@ def test_peerless_connected_transfers_reuse_connected_endpoint_or_drop_record() 
         assert "bpf_map_lookup_elem(" in source
         assert "&ambit_netop3_lifecycle_connected, &key" in source
         assert "__builtin_memcpy(&pending->remote, connected, sizeof(*connected))" in source
-        assert "count->pending_misses++;" in source
+    assert "count->pending_misses++;" in receive_source
+    assert "if (connected != 0)" in send_source
 
 
 def test_socketpair_and_failed_receive_reuse_verified_unix_peer_state() -> None:
@@ -129,6 +130,17 @@ def test_socketpair_and_failed_receive_reuse_verified_unix_peer_state() -> None:
     assert "socketpair is represented only after the LSM hook" in lifecycle
     assert "pending->operation == OP_RECEIVE_V03 && context->ret < 0" in lifecycle
     assert "failed receive has no trustworthy user peer buffer" in lifecycle
+
+
+def test_inherited_unix_peers_are_derived_at_the_socket_security_hook() -> None:
+    lifecycle = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
+    shutdown = (SENSOR / "network_socket_shutdown_v03.bpf.c").read_text()
+    assert "endpoint_from_kernel_unix_peer" in lifecycle
+    assert "struct unix_sock" in lifecycle
+    assert "struct unix_address" in lifecycle
+    assert "Inherited descriptors can predate cgroup admission" in lifecycle
+    assert "pending->operation == OP_SHUTDOWN_V03" in lifecycle
+    assert "Do not require a prior in-scope connect" in shutdown
 
 
 def test_accept_preserves_peer_endpoint_for_later_server_transfers() -> None:

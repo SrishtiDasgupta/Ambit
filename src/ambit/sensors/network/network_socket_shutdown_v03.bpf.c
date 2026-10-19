@@ -46,8 +46,6 @@ int on_enter_shutdown_v03(struct trace_event_raw_sys_enter *context)
 {
     const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
     struct ambit_network_socket_operation_counters_v03 *count;
-    struct socket_key_v03 key;
-    struct endpoint_v03 *remote;
     struct pending_v03 *pending;
 
     if (!matched())
@@ -62,16 +60,8 @@ int on_enter_shutdown_v03(struct trace_event_raw_sys_enter *context)
         count->entry_capture_failures++;
         return 0;
     }
-    key.tgid = pending->tgid;
-    key.fd = pending->socket_fd;
-    remote = bpf_map_lookup_elem(&ambit_netop3_lifecycle_connected, &key);
-    if (remote == 0) {
-        count->pending_misses++;
-        count->peer_resolution_misses++;
-        count->peer_connected_state_misses++;
-        return 0;
-    }
-    __builtin_memcpy(&pending->remote, remote, sizeof(pending->remote));
+    /* Do not require a prior in-scope connect: inherited AF_UNIX descriptors
+     * are resolved at security_socket_shutdown from their kernel peer. */
     if (pending->socket_fd < 0 || pending->comm_length == 0U
         || bpf_map_update_elem(&ambit_netop3_lifecycle_pending, &tid,
             pending, BPF_ANY) != 0) {

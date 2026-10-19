@@ -298,6 +298,64 @@ static __always_inline int endpoint_from_user(
     return 0;
 }
 
+static __always_inline int endpoint_from_kernel_unix_peer(
+    struct endpoint_v03 *endpoint, struct sock *socket)
+{
+    const ambit_netop3_u32 key = 0U;
+    struct sockaddr_scratch_v03 *scratch;
+    struct unix_sock *unix_socket;
+    struct unix_sock *unix_peer;
+    struct sock *peer;
+    struct unix_address *address;
+    ambit_netop3_u32 size;
+    long result;
+
+    if (socket == 0 || socket->__sk_common.skc_family != AF_UNIX_V03)
+        return -1;
+    unix_socket = (struct unix_sock *)socket;
+    peer = unix_socket->peer;
+    if (peer == 0)
+        return -1;
+    unix_peer = (struct unix_sock *)peer;
+    address = unix_peer->addr;
+    endpoint->family = AF_UNIX_V03;
+    if (address == 0) {
+        endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03;
+        return 0;
+    }
+    size = (ambit_netop3_u32)address->len;
+    if (size < 2U)
+        return -1;
+    scratch = bpf_map_lookup_elem(&ambit_netop3_lifecycle_scratch, &key);
+    if (scratch == 0)
+        return -1;
+    if (size > sizeof(scratch->raw))
+        size = sizeof(scratch->raw);
+    if (bpf_probe_read_kernel(scratch->raw, size, &address->name) != 0)
+        return -1;
+    if (scratch->raw[2] == 0U) {
+        endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_ABSTRACT_V03;
+        endpoint->length = size - 2U;
+        if (endpoint->length > sizeof(endpoint->address)) {
+            endpoint->length = sizeof(endpoint->address);
+            endpoint->kind |= AMBIT_NETWORK_SOCKET_ENDPOINT_TRUNCATED_V03;
+        }
+        __builtin_memcpy(endpoint->address, scratch->raw + 2,
+            sizeof(endpoint->address));
+        return 0;
+    }
+    endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_PATHNAME_V03;
+    result = bpf_probe_read_kernel_str(endpoint->address, sizeof(endpoint->address),
+        (const char *)&address->name + 2);
+    if (result <= 1)
+        return -1;
+    endpoint->length = result > sizeof(endpoint->address)
+        ? sizeof(endpoint->address) : (ambit_netop3_u16)result - 1U;
+    if (result > sizeof(endpoint->address))
+        endpoint->kind |= AMBIT_NETWORK_SOCKET_ENDPOINT_TRUNCATED_V03;
+    return 0;
+}
+
 static __always_inline int message_name_from_user(const void *message,
     ambit_netop3_u64 *name, ambit_netop3_u32 *name_length)
 {
@@ -440,6 +498,15 @@ static __always_inline int remember_detail(struct socket *socket)
         count->detail_unsupported_socket_type++;
         return 0;
     }
+    if ((pending->operation == OP_SEND_V03 || pending->operation == OP_SHUTDOWN_V03)
+        && pending->remote.family == 0U) {
+        /* Inherited descriptors can predate cgroup admission. Resolve an
+         * AF_UNIX peer from the kernel at this in-scope security hook. */
+        (void)endpoint_from_kernel_unix_peer(&pending->remote, socket->sk);
+    }
+    if (pending->operation == OP_RECEIVE_V03 && pending->peer_address == 0U
+        && pending->remote.family == 0U)
+        (void)endpoint_from_kernel_unix_peer(&pending->remote, socket->sk);
     if (bpf_map_update_elem(&ambit_netop3_lifecycle_details, &tid, &detail, BPF_ANY) != 0) {
         count->pending_update_failures++;
         count->detail_capture_failures++;
@@ -483,7 +550,8 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
             count->peer_resolution_misses++;
             goto cleanup;
         }
-        if (pending->operation == OP_RECEIVE_V03 && context->ret < 0) {
+        if (pending->operation == OP_RECEIVE_V03 && context->ret < 0
+            && pending->remote.family == 0U) {
             struct socket_key_v03 key = {
                 .tgid = pending->tgid,
                 .fd = pending->socket_fd,
@@ -501,7 +569,7 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
                 goto cleanup;
             }
             __builtin_memcpy(&pending->remote, connected, sizeof(*connected));
-        } else if (pending->peer_address == 0U) {
+        } else if (pending->peer_address == 0U && pending->remote.family == 0U) {
             struct socket_key_v03 key = {
                 .tgid = pending->tgid,
                 .fd = pending->socket_fd,
@@ -573,6 +641,13 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
                     &accepted_key, &pending->remote, BPF_ANY) != 0)
                 count->pending_update_failures++;
         }
+    }
+    if ((pending->operation == OP_SEND_V03 || pending->operation == OP_SHUTDOWN_V03)
+        && pending->remote.family == 0U) {
+        count->pending_misses++;
+        count->peer_resolution_misses++;
+        count->peer_connected_state_misses++;
+        goto cleanup;
     }
     if (decorate_netlink_endpoint(&pending->local, detail) != 0
         || decorate_netlink_endpoint(&pending->remote, detail) != 0) {

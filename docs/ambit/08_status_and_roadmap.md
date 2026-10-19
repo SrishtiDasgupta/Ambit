@@ -2713,6 +2713,19 @@ evidence, not a White Lion qualification claim. A fresh build, clean and lifecyc
 network qualification, preservation/binding, compatibility admission, and a
 loss-free seven-channel run remain required.
 
+### 2026-10-19: inherited AF_UNIX peer resolution corrected locally
+
+The next retained joint run showed that the relevant socketpairs were created by
+the launcher before the measured workload entered the scoped cgroup. Their creation
+was therefore correctly absent from the sensor stream, and the socketpair state map
+could not resolve later in-scope transfers or shutdowns. The producer now resolves
+an inherited `AF_UNIX` peer at the in-scope socket-security hook from the kernel
+socket's peer and Unix address, preserving pathname, abstract, and unnamed forms.
+No out-of-scope creation is claimed. Unresolvable peers remain explicit terminal
+loss. This is local implementation evidence only; fresh platform build,
+qualification, preservation/binding, compatibility admission, and a loss-free
+joint run remain required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
