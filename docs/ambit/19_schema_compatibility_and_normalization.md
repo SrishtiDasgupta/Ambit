@@ -398,6 +398,14 @@ initiator is weak.
 | Apptainer | snapshot sequence | qualified v0.2 invocation evidence plus canonical v0.2/v0.3 task/process projection; migration capture `apptainer-channel-capture-20261014-001` and binding `apptainer-channel-binding-20261014-001` passed on `white-lion-node1`, binding the exact migration, schema, codecs, and projection validator | pilot-independent invocation observation and container-boundary facts plus common channel outcome | White Lion migration maps one replayed qualified invocation to `collected` with one observed record and zero loss; source-bound admission independently loads into the common plan with implementation digest `4f21379b…`; joint-lifecycle execution remains required |
 | device-accelerator | snapshot sequence for v0.1 applicability | canonical applicability snapshot, exact Slurm running-job JSON source, GRES/TRES GPU allocation parser, live Linux device-candidate classification, atomic package, and independent replay. Capture provenance v0.2 binds driver/PCI-backed candidate evidence and excludes the exact Virtio/QEMU display identity without erasing it; sealed provenance v0.1 remains replayable. White Lion job `14155` and run `device-accelerator-cpu-qualification-20261014-003` passed the CPU-only capture, qualification, preservation, and binding path. | allocation and classified compute visibility facts; use remains a separate future event claim | White Lion CPU absence is admitted as evidence-backed `not-applicable` by `device-accelerator-channel-binding-20261014-001`; allocation plus visibility maps to required/collected applicability evidence; disagreement and incomplete DRM identity fail closed; GPU qualification is required on the separate scheduler-managed twin cluster |
 
+**AF_NETLINK compatibility checkpoint (2026-10-19).** The generic v0.3 socket ABI
+now represents Linux Netlink raw and datagram endpoints as the canonical ten-byte
+network-byte-order `(protocol, port ID, multicast-groups)` tuple. This is an
+implementation and codec compatibility extension, not an admission of the earlier
+network binding: the retained joint run exposed 35 unsupported `AF_NETLINK`
+operations, so a new Netlink calibration, preservation package, binding, and
+loss-free joint lifecycle are required before compatibility admission.
+
 The network input now also has a locally implemented Apptainer-isolated namespace
 candidate. It retains the same v0.3 connect record and canonical target schema, but
 adds digest-bound runtime/image provenance and topology evidence proving distinct

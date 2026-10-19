@@ -43,6 +43,8 @@ _TRANSPORTS = {
     NetworkTransport.UDP: 17,
     NetworkTransport.UNIX_STREAM: 1,
     NetworkTransport.UNIX_DATAGRAM: 2,
+    NetworkTransport.NETLINK_RAW: 3,
+    NetworkTransport.NETLINK_DATAGRAM: 4,
 }
 _TRANSPORTS_BY_ID = {value: key for key, value in _TRANSPORTS.items()}
 _TRUNCATED = 0x8000
@@ -195,6 +197,12 @@ def _encode_endpoint(
         return 2, 1 | flag, endpoint.port or 0, ipaddress.IPv4Address(endpoint.address.decode("ascii")).packed
     if endpoint.family is NetworkAddressFamily.IPV6:
         return 10, 1 | flag, endpoint.port or 0, ipaddress.IPv6Address(endpoint.address.decode("ascii")).packed
+    if endpoint.family is NetworkAddressFamily.NETLINK:
+        kinds = {
+            NetworkTransport.NETLINK_RAW: 5,
+            NetworkTransport.NETLINK_DATAGRAM: 6,
+        }
+        return 16, kinds[endpoint.transport] | flag, 0, endpoint.address
     kinds = {
         NetworkUnixAddressType.PATHNAME: 2,
         NetworkUnixAddressType.ABSTRACT: 3,
@@ -219,6 +227,20 @@ def _decode_endpoint(
         return NetworkSocketEndpoint(NetworkAddressFamily.IPV4, transport, str(ipaddress.IPv4Address(address)).encode("ascii"), port, None, truncated)
     if family == 10 and kind == 1 and len(address) == 16:
         return NetworkSocketEndpoint(NetworkAddressFamily.IPV6, transport, str(ipaddress.IPv6Address(address)).encode("ascii"), port, None, truncated)
+    netlink_kinds = {
+        5: NetworkTransport.NETLINK_RAW,
+        6: NetworkTransport.NETLINK_DATAGRAM,
+    }
+    if (
+        family == 16
+        and kind in netlink_kinds
+        and transport is netlink_kinds[kind]
+        and port == 0
+        and len(address) == 10
+    ):
+        return NetworkSocketEndpoint(
+            NetworkAddressFamily.NETLINK, transport, address, None, None, truncated
+        )
     unix_kinds = {2: NetworkUnixAddressType.PATHNAME, 3: NetworkUnixAddressType.ABSTRACT, 4: NetworkUnixAddressType.UNNAMED}
     if family == 1 and kind in unix_kinds and port == 0:
         return NetworkSocketEndpoint(NetworkAddressFamily.UNIX, transport, address, None, unix_kinds[kind], truncated)

@@ -2656,6 +2656,18 @@ The White Lion launcher pins exact runtime and source digests plus expected run,
 task, coverage, qualification, and set cardinalities. This is a portable
 implementation checkpoint, not yet a White Lion qualification claim.
 
+### 2026-10-19: AF_NETLINK joint-lifecycle completeness gap represented locally
+
+The retained seven-channel White Lion run
+`production-seven-channel-qualification-20261019-001` exposed 35 scoped
+`AF_NETLINK` operations that the generic v0.3 transfer collector rejected as an
+unsupported family. The endpoint schema, binary codec, eBPF producer, and strict
+collector now represent raw and datagram Netlink sockets using the canonical
+network-byte-order `(protocol, port ID, multicast-groups)` tuple. Portable tests
+cover the new representation and malformed shapes. This is not a qualification
+claim: a dedicated Netlink calibration, evidence preservation, source binding, and
+a loss-free joint seven-channel run remain required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

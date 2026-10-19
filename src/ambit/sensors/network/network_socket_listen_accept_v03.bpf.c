@@ -10,12 +10,16 @@
 #define AF_UNIX_V03 1U
 #define AF_INET_V03 2U
 #define AF_INET6_V03 10U
+#define AF_NETLINK_V03 16U
 #define SOCK_STREAM_V03 1U
 #define SOCK_DGRAM_V03 2U
+#define SOCK_RAW_V03 3U
 #define TCP_V03 6U
 #define UDP_V03 17U
 #define UNIX_STREAM_V03 1U
 #define UNIX_DGRAM_V03 2U
+#define NETLINK_RAW_V03 3U
+#define NETLINK_DGRAM_V03 4U
 #define OP_BIND_V03 1U
 #define OP_LISTEN_V03 2U
 #define OP_CONNECT_V03 3U
@@ -58,6 +62,7 @@ struct detail_v03 {
     ambit_netop3_u64 network_namespace_inode;
     ambit_netop3_u64 socket_cookie;
     ambit_netop3_u16 transport;
+    ambit_netop3_u16 netlink_protocol;
 };
 
 struct socket_key_v03 {
@@ -219,6 +224,19 @@ static __always_inline int endpoint_from_user(
         __builtin_memcpy(endpoint->address, scratch->raw + 8, 16U);
         return 0;
     }
+    if (family == AF_NETLINK_V03 && size >= 12U) {
+        ambit_netop3_u32 port_id;
+        ambit_netop3_u32 groups;
+
+        __builtin_memcpy(&port_id, scratch->raw + 4, sizeof(port_id));
+        __builtin_memcpy(&groups, scratch->raw + 8, sizeof(groups));
+        endpoint->length = 10U;
+        port_id = bpf_htonl(port_id);
+        groups = bpf_htonl(groups);
+        __builtin_memcpy(endpoint->address + 2, &port_id, sizeof(port_id));
+        __builtin_memcpy(endpoint->address + 6, &groups, sizeof(groups));
+        return 0;
+    }
     if (family != AF_UNIX_V03)
         return -1;
     if (size == 2U) {
@@ -245,6 +263,26 @@ static __always_inline int endpoint_from_user(
         ? sizeof(endpoint->address) : (ambit_netop3_u16)result - 1U;
     if (result > sizeof(endpoint->address))
         endpoint->kind |= AMBIT_NETWORK_SOCKET_ENDPOINT_TRUNCATED_V03;
+    return 0;
+}
+
+static __always_inline int decorate_netlink_endpoint(
+    struct endpoint_v03 *endpoint, const struct detail_v03 *detail)
+{
+    ambit_netop3_u16 protocol;
+
+    if (endpoint->family != AF_NETLINK_V03)
+        return 0;
+    if (detail->transport == NETLINK_RAW_V03)
+        endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_NETLINK_RAW_V03;
+    else if (detail->transport == NETLINK_DGRAM_V03)
+        endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_NETLINK_DATAGRAM_V03;
+    else
+        return -1;
+    if (endpoint->length != 10U)
+        return -1;
+    protocol = bpf_htons(detail->netlink_protocol);
+    __builtin_memcpy(endpoint->address, &protocol, sizeof(protocol));
     return 0;
 }
 
@@ -302,14 +340,27 @@ static __always_inline int remember_detail(struct socket *socket)
         count->detail_missing_namespace++;
         return 0;
     }
-    if (family != AF_UNIX_V03 && family != AF_INET_V03 && family != AF_INET6_V03) {
+    if (family != AF_UNIX_V03 && family != AF_INET_V03 && family != AF_INET6_V03
+        && family != AF_NETLINK_V03) {
         count->pending_update_failures++;
         count->detail_capture_failures++;
         count->detail_unsupported_family++;
         note_unsupported_family(family);
         return 0;
     }
-    if (socket->type == SOCK_STREAM_V03)
+    if (family == AF_NETLINK_V03) {
+        detail.netlink_protocol = socket->sk->__sk_common.skc_protocol;
+        if (socket->type == SOCK_RAW_V03)
+            detail.transport = NETLINK_RAW_V03;
+        else if (socket->type == SOCK_DGRAM_V03)
+            detail.transport = NETLINK_DGRAM_V03;
+        else {
+            count->pending_update_failures++;
+            count->detail_capture_failures++;
+            count->detail_unsupported_socket_type++;
+            return 0;
+        }
+    } else if (socket->type == SOCK_STREAM_V03)
         detail.transport = family == AF_UNIX_V03 ? UNIX_STREAM_V03 : TCP_V03;
     else if (socket->type == SOCK_DGRAM_V03)
         detail.transport = family == AF_UNIX_V03 ? UNIX_DGRAM_V03 : UDP_V03;
@@ -402,6 +453,13 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
                     &accepted_key, &pending->remote, BPF_ANY) != 0)
                 count->pending_update_failures++;
         }
+    }
+    if (decorate_netlink_endpoint(&pending->local, detail) != 0
+        || decorate_netlink_endpoint(&pending->remote, detail) != 0) {
+        count->pending_misses++;
+        count->peer_resolution_misses++;
+        count->peer_endpoint_parse_failures++;
+        goto cleanup;
     }
     output = bpf_ringbuf_reserve(&ambit_netop3_lifecycle_events, sizeof(*output), 0U);
     if (output == 0) {

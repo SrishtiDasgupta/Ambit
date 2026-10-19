@@ -128,6 +128,35 @@ def test_v03_preserves_all_unix_endpoint_forms() -> None:
         ) == value
 
 
+@pytest.mark.parametrize(
+    "transport",
+    (NetworkTransport.NETLINK_RAW, NetworkTransport.NETLINK_DATAGRAM),
+)
+def test_v03_round_trips_canonical_netlink_endpoint(
+    transport: NetworkTransport,
+) -> None:
+    # NETLINK_ROUTE, port ID 42, multicast groups mask 4, all big-endian.
+    endpoint = NetworkSocketEndpoint(
+        NetworkAddressFamily.NETLINK,
+        transport,
+        b"\x00\x00\x00\x00\x00*\x00\x00\x00\x04",
+        None,
+        None,
+        False,
+    )
+    value = record(
+        operation=NetworkOperation.SEND,
+        transport=transport,
+        local_endpoint=None,
+        remote_endpoint=endpoint,
+        bytes_transferred=1,
+    )
+
+    payload = encode_network_socket_operation_record_v03(value)
+
+    assert decode_network_socket_operation_record_v03(payload) == value
+
+
 def test_v03_rejects_noncanonical_padding_and_invalid_operation_shape() -> None:
     payload = bytearray(encode_network_socket_operation_record_v03(record()))
     payload[-1] = 1

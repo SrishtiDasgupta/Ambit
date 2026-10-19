@@ -49,6 +49,7 @@ class NetworkAddressFamily(str, enum.Enum):
     IPV4 = "ipv4"
     IPV6 = "ipv6"
     UNIX = "unix"
+    NETLINK = "netlink"
 
 
 class NetworkTransport(str, enum.Enum):
@@ -56,6 +57,8 @@ class NetworkTransport(str, enum.Enum):
     UDP = "udp"
     UNIX_STREAM = "unix-stream"
     UNIX_DATAGRAM = "unix-datagram"
+    NETLINK_RAW = "netlink-raw"
+    NETLINK_DATAGRAM = "netlink-datagram"
 
 
 class NetworkUnixAddressType(str, enum.Enum):
@@ -327,6 +330,30 @@ class NetworkSocketEndpoint:
             if self.truncated:
                 raise NetworkSensorRecordValidationError(
                     "canonical IP address cannot be truncated"
+                )
+            return
+        if self.family is NetworkAddressFamily.NETLINK:
+            if self.transport not in (
+                NetworkTransport.NETLINK_RAW,
+                NetworkTransport.NETLINK_DATAGRAM,
+            ):
+                raise NetworkSensorRecordValidationError(
+                    "Netlink family requires Netlink transport"
+                )
+            if self.port is not None or self.unix_address_type is not None:
+                raise NetworkSensorRecordValidationError(
+                    "Netlink endpoint cannot have a port or Unix address type"
+                )
+            # Canonical bytes are network-byte-order u16 protocol, u32 port ID,
+            # then u32 multicast-groups mask from sockaddr_nl.
+            _bytes(self.address, "address", 10)
+            if len(self.address) != 10:
+                raise NetworkSensorRecordValidationError(
+                    "Netlink endpoint address must be 10 bytes"
+                )
+            if self.truncated:
+                raise NetworkSensorRecordValidationError(
+                    "Netlink endpoint cannot be truncated"
                 )
             return
         if self.transport not in (

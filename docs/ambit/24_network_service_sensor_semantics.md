@@ -100,10 +100,18 @@ applicable, Unix address type where applicable, and an explicit truncation flag.
 | IPv4 | TCP or UDP | Canonical ASCII address | Required, 0–65535 |
 | IPv6 | TCP or UDP | Canonical compressed ASCII address | Required, 0–65535 |
 | Unix | stream or datagram | Opaque pathname, abstract, or unnamed bytes | Forbidden |
+| Netlink | raw or datagram | Canonical network-byte-order `(protocol, port ID, multicast-groups)` tuple | Forbidden |
 
 Unix pathname addresses must be absolute. Abstract addresses retain the leading
 zero byte. Unnamed addresses retain an empty byte sequence. Names and Unix addresses
 are byte-safe; they are not silently decoded as UTF-8.
+
+Netlink is a distinct Linux kernel/userspace address family, not an IP transport.
+The fixed 352-byte v0.3 record ABI encodes its endpoint address as a ten-byte,
+network-byte-order tuple: two-byte protocol, four-byte port ID, and four-byte
+multicast-group mask. Raw and datagram Netlink sockets remain distinct transports.
+This representation is implemented and portable-codec tested, but is not platform
+qualified until a dedicated Netlink calibration and a loss-free joint run pass.
 
 This raw identity deliberately excludes:
 
@@ -631,6 +639,12 @@ The first producer uses `sys_enter_bind`, `security_socket_bind`, and
 `sys_exit_bind`; it observes only the exact configured cgroup and emits one joined
 record for every admitted completed bind. The strict collector rejects malformed
 headers, padding, endpoint shapes, operation shapes, and accounting disagreement.
+
+The v0.3 strict collector recognizes only canonical Netlink raw/datagram endpoint
+tuples; it neither treats them as IP nor silently drops them. The first joint
+seven-channel White Lion run that exposed this boundary retained 35 scoped
+`AF_NETLINK` operations as unsupported-family loss. That retained run is
+non-qualifying evidence; it does not establish Netlink coverage.
 
 Three release-gated workloads and an independent executor cover IPv4/TCP,
 IPv6/TCP, and pathname Unix-stream bind. Each records socket cookie, network

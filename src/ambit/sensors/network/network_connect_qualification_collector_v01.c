@@ -249,6 +249,12 @@ static int valid_v03_endpoint(
         && length == (family == 2U ? 4U : 16U)
         && any_nonzero(address, length))
         return zero_tail(address, length, AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03);
+    if (family == 16U
+        && (transport == 3U || transport == 4U)
+        && ((transport == 3U && kind == 5U)
+            || (transport == 4U && kind == 6U))
+        && (kind_and_flags & 0x8000U) == 0U && port == 0U && length == 10U)
+        return zero_tail(address, length, AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03);
     if (family != 1U || (transport != 1U && transport != 2U) || port != 0U)
         return 0;
     if (kind == 4U && (kind_and_flags & 0x8000U) == 0U && length == 0U)
@@ -298,7 +304,9 @@ static int valid_record(
         && (record->transport_protocol == 6U
             || record->transport_protocol == 17U
             || record->transport_protocol == 1U
-            || record->transport_protocol == 2U)
+            || record->transport_protocol == 2U
+            || record->transport_protocol == 3U
+            || record->transport_protocol == 4U)
         && ((record->operation != 2U && record->operation != 3U
                 && record->operation != 4U && record->operation != 7U)
             || record->transport_protocol == 6U

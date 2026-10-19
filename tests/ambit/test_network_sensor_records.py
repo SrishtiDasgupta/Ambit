@@ -157,6 +157,24 @@ def test_unix_endpoint_preserves_opaque_abstract_name() -> None:
         replace(endpoint, address=b"ambit-control")
 
 
+def test_netlink_endpoint_preserves_protocol_port_id_and_group_mask() -> None:
+    endpoint = NetworkSocketEndpoint(
+        family=NetworkAddressFamily.NETLINK,
+        transport=NetworkTransport.NETLINK_RAW,
+        # NETLINK_ROUTE, port ID 42, groups mask 4; all values are big-endian.
+        address=b"\x00\x00\x00\x00\x00*\x00\x00\x00\x04",
+        port=None,
+        unix_address_type=None,
+        truncated=False,
+    )
+
+    assert endpoint.address[2:6] == (42).to_bytes(4, "big")
+    with pytest.raises(NetworkSensorRecordValidationError, match="10 bytes"):
+        replace(endpoint, address=endpoint.address[:-1])
+    with pytest.raises(NetworkSensorRecordValidationError, match="Netlink transport"):
+        replace(endpoint, transport=NetworkTransport.TCP)
+
+
 def test_connect_keeps_attempt_outcome_separate_from_endpoint() -> None:
     event = connect_event()
     assert event.operation is NetworkOperation.CONNECT

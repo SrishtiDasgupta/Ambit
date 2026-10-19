@@ -70,6 +70,11 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     assert "detail_unsupported_family" in collector
     assert "peer_connected_state_misses" in collector
     assert "unsupported-family family=%u count=%llu" in collector
+    assert "family == AF_NETLINK_V03" in lifecycle
+    assert "NETLINK_RAW_V03" in lifecycle
+    assert "decorate_netlink_endpoint" in lifecycle
+    assert "family == 16U" in collector
+    assert "transport == 3U || transport == 4U" in collector
 
 
 def test_peerless_connected_transfers_reuse_connected_endpoint_or_drop_record() -> None:
