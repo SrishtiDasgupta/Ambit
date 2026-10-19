@@ -2679,6 +2679,11 @@ with an existing pending transfer. This is not a qualification claim: a fresh
 platform build, deterministic calibration, preservation, binding, and loss-free
 joint run are still required.
 
+The message-style hooks raised the combined lifecycle object's attachment count
+from sixteen to twenty. The collector now has an explicit bounded 32-link owner
+array; the prior 16-link bound stopped activation before readiness and was retained
+as non-qualifying evidence. Exceeding the new bound still fails closed.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

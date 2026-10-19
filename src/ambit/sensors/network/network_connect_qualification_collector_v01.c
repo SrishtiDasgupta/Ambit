@@ -651,7 +651,10 @@ int main(int argc, char **argv)
     struct output_state output = {0};
     struct bpf_object *object = NULL;
 #if defined(AMBIT_COLLECTOR_ATTACH_ALL)
-    struct bpf_link *links[16] = {0};
+    /* The lifecycle/transfer object owns bind, listen, accept, transfer, and
+     * message-style transfer hooks.  Keep this bound explicit and above its
+     * 20 current programs; exceeding it still fails closed. */
+    struct bpf_link *links[32] = {0};
     size_t link_count = 0U;
     struct bpf_program *program;
 #else

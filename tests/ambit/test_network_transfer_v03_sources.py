@@ -86,6 +86,7 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     assert "Never let those hooks create a detail record" in lifecycle
     assert "family == 16U" in collector
     assert "transport == 3U || transport == 4U" in collector
+    assert "struct bpf_link *links[32]" in collector
 
 
 def test_peerless_connected_transfers_reuse_connected_endpoint_or_drop_record() -> None:
