@@ -125,6 +125,19 @@ kernel-updated `recvmsg` peer length at exit, rejecting ambiguous user-buffer ra
 This is local implementation work only. A fresh platform calibration and loss-free
 joint lifecycle remain required before the channel or compatibility epoch is updated.
 
+**2026-10-19 inherited connected-peer boundary.** Retained run
+`production-seven-channel-qualification-20261019-006` completed the workload with
+clean process, filesystem, and DNS terminals, but the network terminal retained 41
+transfer peer-resolution losses and seven shutdown candidate joins. The local
+producer correction recovers IPv4, IPv6, Unix, and Netlink peers only from explicit
+kernel connected state and excludes syscall exits never verified by a socket hook.
+Connect-entry argument failures are deferred until that hook verifies the candidate,
+so non-socket candidates do not create `pending_update_failures` either.
+Userspace peer-read failures fall back only to a peer already verified at that
+hook. Real unresolved peers remain loss. Focused portable regressions pass; a fresh
+reproducible build and the full network qualification, preservation, binding,
+compatibility, and seven-channel sequence remain open.
+
 The controller scheduler cross-source binder is now implemented locally. It embeds
 and replays the gateway manifest and Slurm reconciliation report and confirms an
 actor/job relationship only after exact process/task/clock, cluster, and job

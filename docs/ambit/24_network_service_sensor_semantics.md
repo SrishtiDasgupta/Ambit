@@ -715,6 +715,17 @@ trustworthy user peer buffer; it is emitted only when verified connected state o
 the in-scope kernel peer supplies it. Other socketpair families, unresolved peers,
 and all capture failures remain explicit loss rather than inferred coverage.
 
+The same inherited-descriptor rule now covers connected IPv4, IPv6, and Netlink
+sockets. The in-scope socket-security hook may recover an IP destination only when
+the kernel socket state is connected; Netlink recovery additionally requires the
+kernel `NETLINK_CONNECTED` state and reads the destination port ID and group from
+the Netlink socket, converting the kernel's one-based group index back to the
+canonical `sockaddr_nl` multicast mask. An explicit returned userspace peer remains
+authoritative. If reading that peer fails, the operation is retained only when the hook already
+captured a verified connected kernel peer. An unconnected or otherwise unresolved
+peer remains terminal loss. This is implemented behavior awaiting a fresh White
+Lion build and qualification; it does not retroactively qualify retained failures.
+
 The shutdown tranche deliberately uses a narrower eBPF object than the server and
 transfer tranches:
 
@@ -733,6 +744,15 @@ Shutdown first reuses a verified in-scope `connect(2)` endpoint when one is
 available. Its absence is not itself a loss: this preserves the separate
 kernel-peer fallback for an inherited AF_UNIX descriptor, whose creator was
 outside the measured cgroup.
+
+The shared exit join also distinguishes a candidate syscall from an observed
+socket operation. A missing pending entry is join loss only when socket-hook detail
+proves the operation reached the owned socket boundary. An exit with neither that
+detail nor a pending join is discarded as an unverified candidate; genuine detail,
+map, peer, and ring failures continue to fail closed. Connect-entry argument
+capture failures are likewise retained as pending candidate state and charged only
+if `security_socket_connect` verifies the socket operation. A candidate that never
+reaches that hook contributes neither an operation nor loss.
 
 The static workload creates the loopback server inside the measured cgroup, but the
 shutdown object contains no bind, listen, or accept programs. Therefore setup cannot

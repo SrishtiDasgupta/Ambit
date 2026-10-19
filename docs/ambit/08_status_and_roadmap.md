@@ -2726,6 +2726,30 @@ loss. This is local implementation evidence only; fresh platform build,
 qualification, preservation/binding, compatibility admission, and a loss-free
 joint run remain required.
 
+### 2026-10-19: inherited connected-peer and candidate accounting corrected locally
+
+Retained seven-channel run
+`production-seven-channel-qualification-20261019-006` completed its workload and
+produced clean process, filesystem, and DNS evidence, but correctly failed the
+network terminal. The transfer producer observed 89 hook-verified operations and
+retained 41 peer-resolution losses: 27 missing connected-state joins and 14 failed
+userspace peer reads. The connect/shutdown producer emitted all 34 hook-verified
+operations but also misclassified seven syscall exits that had never reached a
+socket hook as join loss.
+
+The producer now derives inherited connected peers at the in-scope security hook
+for IPv4, IPv6, Unix, and Netlink. IP and Netlink fallback require explicit kernel
+connected state; Netlink preserves the frozen protocol/port-ID/group tuple. A
+failed userspace peer read may reuse only an already verified kernel endpoint.
+Exit accounting now records a missing-pending join only when surviving socket-hook
+detail proves the operation. Connect argument-capture failures are held as candidate
+state and become loss only when the socket hook verifies the operation; candidates
+that never reach it no longer inflate `pending_update_failures`. Unresolved peers
+and real capture failures remain loss. Focused portable regressions pass. This is
+not a platform qualification claim; a fresh reproducible build and the full
+clean/lifecycle preservation, binding, compatibility, and joint-run sequence remain
+required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

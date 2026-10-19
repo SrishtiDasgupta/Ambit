@@ -14,15 +14,24 @@ int on_enter_connect_v03(struct trace_event_raw_sys_enter *context)
     if (count == 0)
         return 0;
     pending = new_pending(OP_CONNECT_V03, (ambit_netop3_i32)context->args[0]);
-    if (pending == 0 || pending->socket_fd < 0 || pending->comm_length == 0U
+    if (pending == 0) {
+        count->pending_update_failures++;
+        count->entry_capture_failures++;
+        return 0;
+    }
+    if (pending->socket_fd < 0 || pending->comm_length == 0U
         || endpoint_from_user(&pending->remote,
             (const void *)context->args[1],
-            (ambit_netop3_u32)context->args[2]) != 0
-        || bpf_map_update_elem(&ambit_netop3_lifecycle_pending, &tid,
-            pending, BPF_ANY) != 0)
+            (ambit_netop3_u32)context->args[2]) != 0)
+        pending->entry_capture_failed = 1U;
+    /* Preserve a candidate entry failure without charging loss yet.  The
+     * security hook performs that accounting only after proving that the
+     * syscall addressed a socket. */
+    if (bpf_map_update_elem(&ambit_netop3_lifecycle_pending, &tid,
+            pending, BPF_ANY) != 0) {
         count->pending_update_failures++;
-    if (pending == 0 || pending->socket_fd < 0 || pending->comm_length == 0U)
         count->entry_capture_failures++;
+    }
     return 0;
 }
 

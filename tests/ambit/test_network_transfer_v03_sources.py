@@ -101,7 +101,7 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     assert "pending->peer_message" in lifecycle
     assert "Never let those hooks create a detail record" in lifecycle
     assert "Count it after the LSM hook" in lifecycle
-    assert "if (detail == 0)" in lifecycle
+    assert "if (pending == 0 || detail == 0)" in lifecycle
     assert "family == 16U" in collector
     assert "transport == 3U || transport == 4U" in collector
     assert "struct bpf_link *links[32]" in collector
@@ -132,18 +132,43 @@ def test_socketpair_and_failed_receive_reuse_verified_unix_peer_state() -> None:
     assert "failed receive has no trustworthy user peer buffer" in lifecycle
 
 
-def test_inherited_unix_peers_are_derived_at_the_socket_security_hook() -> None:
+def test_inherited_connected_peers_are_derived_at_the_socket_security_hook() -> None:
     lifecycle = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
     shutdown = (SENSOR / "network_socket_shutdown_v03.bpf.c").read_text()
-    assert "endpoint_from_kernel_unix_peer" in lifecycle
+    assert "endpoint_from_kernel_connected_peer" in lifecycle
+    assert "endpoint_from_kernel_inet_peer" in lifecycle
+    assert "endpoint_from_kernel_netlink_peer" in lifecycle
     assert "struct unix_sock" in lifecycle
     assert "struct unix_address" in lifecycle
+    assert "struct netlink_sock" in lifecycle
     assert "bpf_probe_read_kernel(&peer, sizeof(peer), &unix_socket->peer)" in lifecycle
     assert "bpf_probe_read_kernel(&address, sizeof(address), &unix_peer->addr)" in lifecycle
     assert "bpf_probe_read_kernel(&size, sizeof(size), &address->len)" in lifecycle
+    assert "NETLINK_CONNECTED_V03" in lifecycle
+    assert "&netlink_socket->dst_portid" in lifecycle
+    assert "&netlink_socket->dst_group" in lifecycle
+    assert "group_index > 32U" in lifecycle
+    assert "1U << (group_index - 1U)" in lifecycle
     assert "Inherited descriptors can predate cgroup admission" in lifecycle
     assert "pending->operation == OP_SHUTDOWN_V03" in lifecycle
+    assert "pending->remote.family == 0U" in lifecycle
     assert "prior in-scope connect" in shutdown
+
+
+def test_unverified_syscall_candidates_do_not_create_join_loss() -> None:
+    lifecycle = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
+    assert "if (pending == 0 && detail != 0)" in lifecycle
+    assert "A syscall exit without socket-hook detail is not an observed operation" in lifecycle
+
+
+def test_connect_entry_failures_are_charged_only_after_socket_verification() -> None:
+    lifecycle = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
+    shutdown = (SENSOR / "network_socket_shutdown_v03.bpf.c").read_text()
+    assert "ambit_netop3_u8 entry_capture_failed;" in lifecycle
+    assert "if (pending->entry_capture_failed != 0U)" in lifecycle
+    assert "pending->entry_capture_failed = 1U;" in shutdown
+    assert "endpoint_from_user(&pending->remote" in shutdown
+    assert "candidate entry failure" in shutdown
 
 
 def test_accept_preserves_peer_endpoint_for_later_server_transfers() -> None:

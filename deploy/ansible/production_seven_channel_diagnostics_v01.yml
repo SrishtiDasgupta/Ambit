@@ -1,0 +1,67 @@
+---
+- name: Inspect retained seven-channel qualification diagnostics
+  hosts: all
+  gather_facts: false
+  become: true
+  vars:
+    ambit_p7_diagnostic_root: >-
+      /var/lib/ambit/production/evidence/{{ ambit_p7_diagnostic_run_id }}
+  tasks:
+    - name: Require exactly one trusted target
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_p7_diagnostic_run_id is match('^production-seven-channel-qualification-[0-9]{8}-[0-9]{3}$')
+        fail_msg: Refusing an ambiguous seven-channel diagnostic request
+
+    - name: Require retained trusted evidence
+      ansible.builtin.stat:
+        path: "{{ ambit_p7_diagnostic_root }}"
+      register: ambit_p7_diagnostic_root_stat
+
+    - name: Require a retained trusted evidence directory
+      ansible.builtin.assert:
+        that:
+          - ambit_p7_diagnostic_root_stat.stat.isdir | default(false)
+        fail_msg: >-
+          Retained evidence is absent at {{ ambit_p7_diagnostic_root }}
+
+    - name: List retained trusted evidence files
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/find
+          - "{{ ambit_p7_diagnostic_root }}"
+          - -type
+          - f
+      changed_when: false
+      register: ambit_p7_diagnostic_files
+
+    - name: Read terminal and failure diagnostics
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/cat
+          - "{{ item }}"
+      loop: >-
+        {{ ambit_p7_diagnostic_files.stdout_lines
+           | select('search', '(terminal.*\.json|failure.*\.json|\.stderr)$')
+           | list }}
+      loop_control:
+        label: "{{ item }}"
+      changed_when: false
+      register: ambit_p7_diagnostic_contents
+
+    - name: Require retained terminal or failure diagnostics
+      ansible.builtin.assert:
+        that:
+          - ambit_p7_diagnostic_contents.results | length > 0
+        fail_msg: >-
+          No terminal, failure, or collector-stderr diagnostics were retained
+          beneath {{ ambit_p7_diagnostic_root }}
+
+    - name: Report terminal and failure diagnostics
+      ansible.builtin.debug:
+        msg: >-
+          {{ item.item }} rc={{ item.rc }} stdout={{ item.stdout }} stderr={{ item.stderr }}
+      loop: "{{ ambit_p7_diagnostic_contents.results }}"
+      loop_control:
+        label: "{{ item.item }}"

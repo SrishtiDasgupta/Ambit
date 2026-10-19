@@ -406,6 +406,20 @@ network binding: the retained joint run exposed 35 unsupported `AF_NETLINK`
 operations, so a new Netlink calibration, preservation package, binding, and
 loss-free joint lifecycle are required before compatibility admission.
 
+**Inherited connected-peer checkpoint (2026-10-19).** Retained joint run
+`production-seven-channel-qualification-20261019-006` showed zero unsupported
+families and zero socket-detail failures, but retained 41 transfer peer-resolution
+misses and seven false shutdown candidate joins. The producer now recovers only
+kernel-verified connected IPv4, IPv6, Unix, and Netlink peers at the in-scope
+security hook. Netlink identity uses its frozen `(protocol, port ID,
+multicast-groups)` representation. Userspace peer-read failure may fall back only
+to that pre-existing verified kernel endpoint. Candidate exits without socket-hook
+detail no longer enter observed-operation loss accounting, and candidate connect
+argument failures are charged only after the hook verifies a socket operation.
+This changes producer correlation, not the v0.3 binary or canonical schema. A fresh
+native build, qualification, preservation, binding, compatibility package, and
+loss-free seven-channel run are required before admission.
+
 The producer correlation implementation also covers `sendmsg` and `recvmsg` in
 addition to `sendto` and `recvfrom`; `recvmsg` peer metadata is accepted only when
 the exit-time `msghdr` still names the entry-time peer buffer. This changes neither

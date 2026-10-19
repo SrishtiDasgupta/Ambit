@@ -1511,6 +1511,19 @@ profile still pins the run, holder job and nonce, seven bindings, build artifact
 compatibility manifest, and all digests. This keeps the operator command short
 without weakening the admitted-input boundary.
 
+If the coordinator fails after the holder is released, do not inspect
+`/var/lib/ambit` from the login node: that trusted evidence is local to the
+allocated compute node. From the trusted Mac checkout, use the diagnostic
+launcher with the failed run ID and the same one-node limit. It reads only the
+retained terminal, failure, and collector-stderr records through the trusted
+Ansible connection:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
+./deploy/ansible/run_production_seven_channel_diagnostics_v01.sh \
+  production-seven-channel-qualification-YYYYMMDD-001
+```
+
 Wait until that job is `RUNNING`, then invoke
 `production_seven_channel_qualification_v01.yml` from the trusted Mac launcher with
 an explicit `white-lion-node3` limit. Supply the exact job/run/nonce, a new local
