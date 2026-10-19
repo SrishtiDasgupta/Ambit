@@ -1,22 +1,6 @@
 #define AMBIT_NETOP3_EXCLUDE_SERVER_HOOKS 1
 #include "network_socket_listen_accept_v03.bpf.c"
 
-static __always_inline struct pending_v03 *new_pending(
-    ambit_netop3_u16 operation, ambit_netop3_i32 fd)
-{
-    const ambit_netop3_u32 zero = 0U;
-    struct sockaddr_scratch_v03 *scratch =
-        bpf_map_lookup_elem(&ambit_netop3_lifecycle_scratch, &zero);
-    struct pending_v03 *pending;
-
-    if (scratch == 0)
-        return 0;
-    pending = &scratch->pending;
-    __builtin_memset(pending, 0, sizeof(*pending));
-    identity(pending, operation, fd);
-    return pending;
-}
-
 SEC("tracepoint/syscalls/sys_enter_connect")
 int on_enter_connect_v03(struct trace_event_raw_sys_enter *context)
 {
@@ -29,7 +13,6 @@ int on_enter_connect_v03(struct trace_event_raw_sys_enter *context)
     count = counts();
     if (count == 0)
         return 0;
-    count->entries_observed++;
     pending = new_pending(OP_CONNECT_V03, (ambit_netop3_i32)context->args[0]);
     if (pending == 0 || pending->socket_fd < 0 || pending->comm_length == 0U
         || endpoint_from_user(&pending->remote,
@@ -72,7 +55,6 @@ int on_enter_shutdown_v03(struct trace_event_raw_sys_enter *context)
     count = counts();
     if (count == 0)
         return 0;
-    count->entries_observed++;
     pending = new_pending(OP_SHUTDOWN_V03,
         (ambit_netop3_i32)context->args[0]);
     if (pending == 0) {

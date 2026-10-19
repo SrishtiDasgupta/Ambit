@@ -44,6 +44,9 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     source = (SENSOR / "network_socket_transfer_v03.bpf.c").read_text()
     for section in (
         "sys_enter_sendto",
+        "sys_enter_connect",
+        "security_socket_connect",
+        "sys_exit_connect",
         "sys_enter_sendmsg",
         "security_socket_sendmsg",
         "sys_exit_sendto",
@@ -56,6 +59,10 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     ):
         assert section in source
     assert "OP_SEND_V03" in source
+    assert "on_enter_connect_for_transfer_v03" in source
+    assert "ambit_netop3_transfer_connect_pending" in source
+    assert "ambit_netop3_transfer_connect_verified" in source
+    assert "without emitting duplicate connect" in source
     assert "OP_RECEIVE_V03" in source
     assert "message_name_from_user" in source
     assert "receive_message" in source
@@ -84,6 +91,8 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     assert "struct user_msghdr_name_v03" in lifecycle
     assert "pending->peer_message" in lifecycle
     assert "Never let those hooks create a detail record" in lifecycle
+    assert "Count it after the LSM hook" in lifecycle
+    assert "if (detail == 0)" in lifecycle
     assert "family == 16U" in collector
     assert "transport == 3U || transport == 4U" in collector
     assert "struct bpf_link *links[32]" in collector

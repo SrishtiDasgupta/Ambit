@@ -1,5 +1,23 @@
 #include "network_socket_listen_accept_v03.bpf.c"
 
+/* This object has its own maps; the connect/shutdown collector cannot supply
+ * connected-peer state to it.  These two maps retain only enough verified
+ * connect state to resolve later peerless transfer calls.  Connect itself is
+ * not emitted by this transfer-only collector. */
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 4096);
+    __type(key, ambit_netop3_u32);
+    __type(value, struct pending_v03);
+} ambit_netop3_transfer_connect_pending SEC(".maps");
+
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 4096);
+    __type(key, ambit_netop3_u32);
+    __type(value, ambit_netop3_u8);
+} ambit_netop3_transfer_connect_verified SEC(".maps");
+
 static __always_inline int begin_transfer(
     struct trace_event_raw_sys_enter *context, ambit_netop3_u16 operation,
     ambit_netop3_u64 peer_address, ambit_netop3_u64 peer_length,
@@ -16,7 +34,6 @@ static __always_inline int begin_transfer(
     count = counts();
     if (count == 0)
         return 0;
-    count->entries_observed++;
     if (message != 0) {
         ambit_netop3_u32 message_length;
 
@@ -77,6 +94,72 @@ static __always_inline int begin_transfer(
         count->pending_update_failures++;
         count->entry_capture_failures++;
     }
+    return 0;
+}
+
+/* The transfer object owns a separate map set from the connect/shutdown
+ * object.  Remember successful connects here so peerless transfer syscalls
+ * can be tied to their real endpoint without emitting duplicate connect
+ * records in this transfer-only stream. */
+SEC("tracepoint/syscalls/sys_enter_connect")
+int on_enter_connect_for_transfer_v03(struct trace_event_raw_sys_enter *context)
+{
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    struct pending_v03 *pending;
+
+    if (!matched())
+        return 0;
+    pending = new_pending(OP_CONNECT_V03, (ambit_netop3_i32)context->args[0]);
+    if (pending == 0 || pending->socket_fd < 0 || pending->comm_length == 0U
+        || endpoint_from_user(&pending->remote, (const void *)context->args[1],
+            (ambit_netop3_u32)context->args[2]) != 0
+        || bpf_map_update_elem(&ambit_netop3_transfer_connect_pending, &tid,
+            pending, BPF_ANY) != 0)
+        return 0;
+    return 0;
+}
+
+SEC("fentry/security_socket_connect")
+int BPF_PROG(on_security_connect_for_transfer_v03, struct socket *socket,
+    struct sockaddr *address, int length)
+{
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    struct pending_v03 *pending;
+    const ambit_netop3_u8 verified = 1U;
+
+    (void)address;
+    (void)length;
+    if (!matched() || socket == 0 || socket->sk == 0)
+        return 0;
+    pending = bpf_map_lookup_elem(&ambit_netop3_transfer_connect_pending, &tid);
+    if (pending != 0)
+        (void)bpf_map_update_elem(&ambit_netop3_transfer_connect_verified,
+            &tid, &verified, BPF_ANY);
+    return 0;
+}
+
+SEC("tracepoint/syscalls/sys_exit_connect")
+int on_exit_connect_for_transfer_v03(struct trace_event_raw_sys_exit *context)
+{
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    struct pending_v03 *pending;
+    ambit_netop3_u8 *verified;
+
+    if (!matched())
+        return 0;
+    pending = bpf_map_lookup_elem(&ambit_netop3_transfer_connect_pending, &tid);
+    verified = bpf_map_lookup_elem(&ambit_netop3_transfer_connect_verified, &tid);
+    if (pending != 0 && verified != 0 && context->ret == 0) {
+        struct socket_key_v03 key = {
+            .tgid = pending->tgid,
+            .fd = pending->socket_fd,
+        };
+
+        (void)bpf_map_update_elem(&ambit_netop3_lifecycle_connected, &key,
+            &pending->remote, BPF_ANY);
+    }
+    (void)bpf_map_delete_elem(&ambit_netop3_transfer_connect_pending, &tid);
+    (void)bpf_map_delete_elem(&ambit_netop3_transfer_connect_verified, &tid);
     return 0;
 }
 

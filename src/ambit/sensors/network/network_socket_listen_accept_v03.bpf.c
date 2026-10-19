@@ -336,6 +336,22 @@ static __always_inline void identity(
     }
 }
 
+static __always_inline struct pending_v03 *new_pending(
+    ambit_netop3_u16 operation, ambit_netop3_i32 fd)
+{
+    const ambit_netop3_u32 zero = 0U;
+    struct sockaddr_scratch_v03 *scratch =
+        bpf_map_lookup_elem(&ambit_netop3_lifecycle_scratch, &zero);
+    struct pending_v03 *pending;
+
+    if (scratch == 0)
+        return 0;
+    pending = &scratch->pending;
+    __builtin_memset(pending, 0, sizeof(*pending));
+    identity(pending, operation, fd);
+    return pending;
+}
+
 static __always_inline int remember_detail(struct socket *socket)
 {
     struct detail_v03 detail = {};
@@ -407,6 +423,12 @@ static __always_inline int remember_detail(struct socket *socket)
         count->pending_update_failures++;
         count->detail_capture_failures++;
         count->detail_map_update_failures++;
+    } else {
+        /* A syscall entry is only a candidate.  Count it after the LSM hook
+         * has proved that it addressed a socket; sendto(2)/recvfrom(2) may
+         * otherwise be invoked on an ordinary descriptor and never reach a
+         * socket hook. */
+        count->entries_observed++;
     }
     return 0;
 }
@@ -422,11 +444,13 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
         return 0;
     pending = bpf_map_lookup_elem(&ambit_netop3_lifecycle_pending, &tid);
     detail = bpf_map_lookup_elem(&ambit_netop3_lifecycle_details, &tid);
-    if (pending == 0 || detail == 0) {
+    if (pending == 0) {
         count->pending_misses++;
         count->join_misses++;
         goto cleanup;
     }
+    if (detail == 0)
+        goto cleanup;
     count->exits_observed++;
     if (pending->operation == OP_ACCEPT_V03
         || pending->operation == OP_RECEIVE_V03) {
@@ -592,7 +616,7 @@ int on_enter_bind_v03(struct trace_event_raw_sys_enter *context)
     struct ambit_network_socket_operation_counters_v03 *count;
     const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
     if (!matched()) return 0;
-    count = counts(); if (count == 0) return 0; count->entries_observed++;
+    count = counts(); if (count == 0) return 0;
     scratch = bpf_map_lookup_elem(&ambit_netop3_lifecycle_scratch, &zero);
     if (scratch == 0) { count->pending_update_failures++; return 0; }
     pending = &scratch->pending;
@@ -625,7 +649,7 @@ int on_enter_listen_v03(struct trace_event_raw_sys_enter *context)
     struct ambit_network_socket_operation_counters_v03 *count;
     const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
     if (!matched()) return 0;
-    count = counts(); if (count == 0) return 0; count->entries_observed++;
+    count = counts(); if (count == 0) return 0;
     scratch = bpf_map_lookup_elem(&ambit_netop3_lifecycle_scratch, &zero);
     if (scratch == 0) { count->pending_update_failures++; return 0; }
     pending = &scratch->pending;
@@ -657,7 +681,7 @@ int on_enter_accept4_v03(struct trace_event_raw_sys_enter *context)
     struct ambit_network_socket_operation_counters_v03 *count;
     const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
     if (!matched()) return 0;
-    count = counts(); if (count == 0) return 0; count->entries_observed++;
+    count = counts(); if (count == 0) return 0;
     scratch = bpf_map_lookup_elem(&ambit_netop3_lifecycle_scratch, &zero);
     if (scratch == 0) { count->pending_update_failures++; return 0; }
     pending = &scratch->pending;

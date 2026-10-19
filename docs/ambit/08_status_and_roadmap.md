@@ -2684,6 +2684,20 @@ from sixteen to twenty. The collector now has an explicit bounded 32-link owner
 array; the prior 16-link bound stopped activation before readiness and was retained
 as non-qualifying evidence. Exceeding the new bound still fails closed.
 
+### 2026-10-19: joint transfer candidate accounting corrected locally
+
+Run `production-seven-channel-qualification-20261019-003` retained a second,
+more precise loss ledger: no socket detail capture failed, but nine transfer and
+seven connect/shutdown syscall candidates never reached a socket-security hook, and
+32 peerless transfers lacked state because the transfer object has independent BPF
+maps. Candidate syscalls are now counted only after a socket hook verifies them;
+real socket capture failures remain explicit terminal failures. The transfer object
+also maintains its own verified successful-connect state solely to resolve later
+peerless transfers, without emitting duplicate connect records. This is local
+implementation evidence only. A fresh reproducible build, clean/lifecycle network
+qualification, preservation/binding, compatibility epoch, and loss-free joint run
+remain required before any platform qualification claim.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

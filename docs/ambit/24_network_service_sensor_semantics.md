@@ -694,6 +694,15 @@ failures. Recursive checksum verification passed with `SHA256SUMS.root` digest
 `08e0770ea19d4a09950c979868145e232c89c24dd40c60d961b760282c155498`.
 This qualifies only these five deterministic datagram-transfer cells.
 
+A syscall entry is only a candidate operation. The producer increments its terminal
+entry accounting only after the corresponding socket-security hook has proved that
+the descriptor is a socket. This prevents a `send*` or `recv*` invocation on an
+ordinary descriptor from being misreported as missing network evidence. A real
+socket detail failure still increments the explicit failure ledger and makes the
+terminal result incomplete. The transfer object also retains verified successful
+`connect(2)` endpoint state in its own map set—not as duplicate transfer output—so
+subsequent peerless transfer calls resolve to the actual connected endpoint.
+
 The shutdown tranche deliberately uses a narrower eBPF object than the server and
 transfer tranches:
 
