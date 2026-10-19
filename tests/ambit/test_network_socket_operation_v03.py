@@ -109,6 +109,40 @@ def test_v03_round_trips_transfer_bytes_and_permission_denial() -> None:
     assert event.errno == 1
 
 
+def test_v03_receive_may_preserve_an_explicitly_absent_peer() -> None:
+    received = record(
+        operation=NetworkOperation.RECEIVE,
+        remote_endpoint=None,
+        bytes_transferred=17,
+    )
+
+    decoded = decode_network_socket_operation_record_v03(
+        encode_network_socket_operation_record_v03(received)
+    )
+
+    assert decoded == received
+    assert decoded.remote_endpoint is None
+
+
+@pytest.mark.parametrize(
+    "operation",
+    (
+        NetworkOperation.CONNECT,
+        NetworkOperation.ACCEPT,
+        NetworkOperation.SEND,
+        NetworkOperation.SHUTDOWN,
+    ),
+)
+def test_v03_non_receive_peer_operations_still_require_remote_endpoint(
+    operation: NetworkOperation,
+) -> None:
+    with pytest.raises(
+        NetworkSocketOperationV03ValidationError,
+        match="remote endpoint",
+    ):
+        record(operation=operation, remote_endpoint=None)
+
+
 def test_v03_preserves_all_unix_endpoint_forms() -> None:
     forms = (
         NetworkSocketEndpoint(NetworkAddressFamily.UNIX, NetworkTransport.UNIX_DATAGRAM, b"/tmp/a", None, NetworkUnixAddressType.PATHNAME, False),

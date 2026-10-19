@@ -420,6 +420,21 @@ This changes producer correlation, not the v0.3 binary or canonical schema. A fr
 native build, qualification, preservation, binding, compatibility package, and
 loss-free seven-channel run are required before admission.
 
+**Peer-optional receive checkpoint (2026-10-19).** Retained joint run
+`production-seven-channel-qualification-20261019-007` proved that remote-endpoint
+absence is valid for two receive cases: an unsuccessful receive has no returned
+source peer, and a caller may deliberately omit the source-address buffer. The
+fixed v0.3 binary already encodes that fact as a zero remote-endpoint tuple. Raw
+v0.3, semantic v0.2, canonical operation v0.2, and graph validation now preserve
+that tuple only for `receive`; all other peer-bearing operations still require a
+remote endpoint. A missing peer caused by a requested-buffer read/parse failure
+continues to increment loss accounting and emits no record. The same run exposed
+seven verified connect candidates whose syscall-entry address read failed; the LSM
+hook now retries its kernel-resident `sockaddr`, preserving the same endpoint
+encoding and charging loss if that recovery fails. No earlier compatibility epoch
+is reinterpreted. Fresh White Lion qualification and a new binding/epoch are
+required.
+
 The producer correlation implementation also covers `sendmsg` and `recvmsg` in
 addition to `sendto` and `recvfrom`; `recvmsg` peer metadata is accepted only when
 the exit-time `msghdr` still names the entry-time peer buffer. This changes neither

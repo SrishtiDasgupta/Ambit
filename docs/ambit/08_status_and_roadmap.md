@@ -2750,6 +2750,27 @@ not a platform qualification claim; a fresh reproducible build and the full
 clean/lifecycle preservation, binding, compatibility, and joint-run sequence remain
 required.
 
+### 2026-10-19: peer-optional receives and connect hook recovery corrected locally
+
+The newly admitted network build passed clean and lifecycle qualification,
+preservation, source binding, and compatibility materialization, but retained joint
+run `production-seven-channel-qualification-20261019-007` still failed closed. It
+reduced transfer loss from 41 to 10 and eliminated false shutdown joins. The ten
+remaining transfer misses were receives for which no connected peer and no returned
+source-address buffer existed. Those operations are complete observations with an
+explicitly absent remote endpoint, not incomplete captures. Raw, semantic,
+canonical, and graph validation now permit that absence only for `receive`; a
+requested peer buffer that cannot be read or parsed remains measured loss.
+
+The same run retained seven hook-verified connect attempts whose syscall-entry
+userspace address capture failed. `security_socket_connect` already receives the
+kernel-copied address, so the producer now decodes that address at the hook and
+clears the deferred entry failure only on success. Connect, accept, send, and
+shutdown still require remote endpoints. Focused portable regressions pass. These
+changes are not platform-qualified until a fresh reproducible build and the full
+clean/lifecycle preservation, binding, compatibility, and loss-free joint sequence
+pass on White Lion.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

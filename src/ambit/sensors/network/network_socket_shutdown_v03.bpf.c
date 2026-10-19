@@ -39,9 +39,22 @@ SEC("fentry/security_socket_connect")
 int BPF_PROG(on_security_connect_v03, struct socket *socket,
     struct sockaddr *address, int length)
 {
-    (void)address;
-    (void)length;
-    return matched() ? remember_detail(socket) : 0;
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    struct pending_v03 *pending;
+
+    if (!matched())
+        return 0;
+    pending = bpf_map_lookup_elem(&ambit_netop3_lifecycle_pending, &tid);
+    if (pending != 0 && pending->operation == OP_CONNECT_V03
+        && pending->entry_capture_failed != 0U && length > 0
+        && endpoint_from_kernel_address(&pending->remote, address,
+            (ambit_netop3_u32)length) == 0) {
+        /* The address supplied by the LSM hook is kernel memory and remains
+         * authoritative when the syscall-entry userspace read crossed an
+         * inaccessible boundary. */
+        pending->entry_capture_failed = 0U;
+    }
+    return remember_detail(socket);
 }
 
 SEC("tracepoint/syscalls/sys_exit_connect")

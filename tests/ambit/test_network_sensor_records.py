@@ -207,6 +207,24 @@ def test_send_and_receive_require_success_byte_count_only() -> None:
     assert failed.errno == 32
 
 
+def test_receive_preserves_absent_peer_without_weakening_other_operations() -> None:
+    receive = replace(
+        connect_event(),
+        operation=NetworkOperation.RECEIVE,
+        remote_endpoint=None,
+        bytes_transferred=12,
+    )
+    assert receive.remote_endpoint is None
+
+    with pytest.raises(NetworkSensorRecordValidationError, match="remote endpoint"):
+        replace(
+            connect_event(),
+            operation=NetworkOperation.SEND,
+            remote_endpoint=None,
+            bytes_transferred=12,
+        )
+
+
 def test_dns_resolution_is_not_a_connection_or_service_claim() -> None:
     event = NetworkNameResolutionEvent(
         common=common(),

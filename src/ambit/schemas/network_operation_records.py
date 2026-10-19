@@ -266,7 +266,10 @@ class NetworkSocketOperationRecord:
                 raise NetworkOperationRecordValidationError(
                     "bind/listen requires only a local endpoint"
                 )
-        elif self.remote_endpoint is None:
+        elif (
+            self.operation is not CanonicalNetworkOperation.RECEIVE
+            and self.remote_endpoint is None
+        ):
             raise NetworkOperationRecordValidationError(
                 "socket operation requires a remote endpoint"
             )

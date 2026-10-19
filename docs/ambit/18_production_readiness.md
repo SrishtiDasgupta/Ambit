@@ -138,6 +138,22 @@ hook. Real unresolved peers remain loss. Focused portable regressions pass; a fr
 reproducible build and the full network qualification, preservation, binding,
 compatibility, and seven-channel sequence remain open.
 
+**2026-10-19 peer-optional receive and connect-address recovery boundary.** Fresh
+network run `network-channel-production-qualification-20261019-011`, its clean and
+lifecycle preservation packages, binding `network-channel-binding-20261019-011`,
+and compatibility package `production-compatibility-package-20261019-007` all
+passed. Retained joint run `production-seven-channel-qualification-20261019-007`
+then reduced transfer peer-resolution misses from 41 to 10 and removed shutdown
+join misses, while exposing seven verified connect candidates whose syscall-entry
+userspace address read failed. The remaining ten receives either failed before a
+source peer existed or deliberately supplied no source-address buffer; absence of
+a remote endpoint is therefore evidence about those receive attempts, not record
+loss. The raw, semantic, canonical, and graph validators now admit an absent remote
+endpoint only for `receive`. Connect/accept/send/shutdown remain fail-closed. The
+connect hook now retries the exact LSM-supplied kernel `sockaddr` and clears the
+deferred entry failure only after canonical decoding succeeds. These are local
+corrections pending a fresh reproducible build and complete White Lion sequence.
+
 The controller scheduler cross-source binder is now implemented locally. It embeds
 and replays the gateway manifest and Slurm reconciliation report and confirms an
 actor/job relationship only after exact process/task/clock, cluster, and job

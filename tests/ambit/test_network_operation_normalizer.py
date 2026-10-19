@@ -98,6 +98,24 @@ def test_normalizer_preserves_socket_attempt_identity_and_endpoints() -> None:
     assert result.initiator.process_join_key.endswith(":1001")
 
 
+def test_normalizer_preserves_receive_with_explicitly_absent_peer() -> None:
+    event = NetworkSocketEvent(
+        _common(1), 7, 99, NetworkOperation.RECEIVE,
+        NetworkOperationOutcome.SUCCEEDED, 0,
+        None, None, 12, "security_socket_recvmsg+sys_exit_recvfrom",
+    )
+
+    records = normalize_network_operations(
+        run_id="run-001", artifact_id="network-jsonl",
+        records=(_context(), _started(), event, _health(1)),
+    )
+
+    result = records[0]
+    assert isinstance(result, NetworkSocketOperationRecord)
+    assert result.operation is CanonicalNetworkOperation.RECEIVE
+    assert result.remote_endpoint is None
+
+
 def test_normalizer_preserves_dns_outcome_answers_and_truncation() -> None:
     event = NetworkNameResolutionEvent(
         _common(1), b"service.ambit.test", NetworkOperationOutcome.SUCCEEDED, 0,

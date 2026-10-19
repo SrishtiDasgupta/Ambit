@@ -370,7 +370,10 @@ class NetworkOperationAssertion:
                     raise NetworkOperationGraphValidationError(
                         "bind/listen endpoint topology is invalid"
                     )
-            elif self.remote_endpoint_vertex_id is None:
+            elif (
+                self.operation is not CanonicalNetworkOperation.RECEIVE
+                and self.remote_endpoint_vertex_id is None
+            ):
                 raise NetworkOperationGraphValidationError(
                     "socket operation remote endpoint is missing"
                 )

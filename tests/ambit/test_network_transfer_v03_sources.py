@@ -107,7 +107,7 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     assert "struct bpf_link *links[32]" in collector
 
 
-def test_peerless_connected_transfers_reuse_connected_endpoint_or_drop_record() -> None:
+def test_peerless_transfers_reuse_connected_endpoint_or_preserve_absence() -> None:
     receive_source = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
     send_source = (SENSOR / "network_socket_transfer_v03.bpf.c").read_text()
     for source, operation in (
@@ -117,8 +117,9 @@ def test_peerless_connected_transfers_reuse_connected_endpoint_or_drop_record() 
         assert operation in source
         assert "bpf_map_lookup_elem(" in source
         assert "&ambit_netop3_lifecycle_connected, &key" in source
-        assert "__builtin_memcpy(&pending->remote, connected, sizeof(*connected))" in source
-    assert "count->pending_misses++;" in receive_source
+        assert "__builtin_memcpy(&pending->remote, connected" in source
+    assert "A receive can be complete without a remote endpoint" in receive_source
+    assert "pending->operation != OP_RECEIVE_V03 || connected == 0" not in receive_source
     assert "if (connected != 0)" in send_source
 
 
@@ -169,6 +170,9 @@ def test_connect_entry_failures_are_charged_only_after_socket_verification() -> 
     assert "pending->entry_capture_failed = 1U;" in shutdown
     assert "endpoint_from_user(&pending->remote" in shutdown
     assert "candidate entry failure" in shutdown
+    assert "endpoint_from_kernel_address" in lifecycle
+    assert "pending->entry_capture_failed = 0U;" in shutdown
+    assert "address supplied by the LSM hook" in shutdown
 
 
 def test_accept_preserves_peer_endpoint_for_later_server_transfers() -> None:

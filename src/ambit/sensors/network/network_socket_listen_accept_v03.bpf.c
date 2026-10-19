@@ -303,6 +303,81 @@ static __always_inline int endpoint_from_user(
     return 0;
 }
 
+static __always_inline int endpoint_from_kernel_address(
+    struct endpoint_v03 *endpoint, const struct sockaddr *address,
+    ambit_netop3_u32 size)
+{
+    const ambit_netop3_u32 key = 0U;
+    struct sockaddr_scratch_v03 *scratch;
+    ambit_netop3_u16 family;
+    long result;
+
+    scratch = bpf_map_lookup_elem(&ambit_netop3_lifecycle_scratch, &key);
+    if (scratch == 0 || address == 0 || size < 2U || size > sizeof(scratch->raw)
+        || bpf_probe_read_kernel(scratch->raw, size, address) != 0)
+        return -1;
+    __builtin_memcpy(&family, scratch->raw, sizeof(family));
+    endpoint->family = family;
+    if (family == AF_INET_V03 && size >= 16U) {
+        ambit_netop3_u16 port;
+        __builtin_memcpy(&port, scratch->raw + 2, sizeof(port));
+        endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_IP_V03;
+        endpoint->port = bpf_ntohs(port);
+        endpoint->length = 4U;
+        __builtin_memcpy(endpoint->address, scratch->raw + 4, 4U);
+        return 0;
+    }
+    if (family == AF_INET6_V03 && size >= 28U) {
+        ambit_netop3_u16 port;
+        __builtin_memcpy(&port, scratch->raw + 2, sizeof(port));
+        endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_IP_V03;
+        endpoint->port = bpf_ntohs(port);
+        endpoint->length = 16U;
+        __builtin_memcpy(endpoint->address, scratch->raw + 8, 16U);
+        return 0;
+    }
+    if (family == AF_NETLINK_V03 && size >= 12U) {
+        ambit_netop3_u32 port_id;
+        ambit_netop3_u32 groups;
+
+        __builtin_memcpy(&port_id, scratch->raw + 4, sizeof(port_id));
+        __builtin_memcpy(&groups, scratch->raw + 8, sizeof(groups));
+        endpoint->length = 10U;
+        port_id = bpf_htonl(port_id);
+        groups = bpf_htonl(groups);
+        __builtin_memcpy(endpoint->address + 2, &port_id, sizeof(port_id));
+        __builtin_memcpy(endpoint->address + 6, &groups, sizeof(groups));
+        return 0;
+    }
+    if (family != AF_UNIX_V03)
+        return -1;
+    if (size == 2U) {
+        endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03;
+        return 0;
+    }
+    if (scratch->raw[2] == 0U) {
+        endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_ABSTRACT_V03;
+        endpoint->length = size - 2U;
+        if (endpoint->length > sizeof(endpoint->address)) {
+            endpoint->length = sizeof(endpoint->address);
+            endpoint->kind |= AMBIT_NETWORK_SOCKET_ENDPOINT_TRUNCATED_V03;
+        }
+        __builtin_memcpy(endpoint->address, scratch->raw + 2,
+            sizeof(endpoint->address));
+        return 0;
+    }
+    endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_PATHNAME_V03;
+    result = bpf_probe_read_kernel_str(endpoint->address,
+        sizeof(endpoint->address), (const char *)address + 2);
+    if (result <= 1)
+        return -1;
+    endpoint->length = result > sizeof(endpoint->address)
+        ? sizeof(endpoint->address) : (ambit_netop3_u16)result - 1U;
+    if (result > sizeof(endpoint->address))
+        endpoint->kind |= AMBIT_NETWORK_SOCKET_ENDPOINT_TRUNCATED_V03;
+    return 0;
+}
+
 static __always_inline int endpoint_from_kernel_unix_peer(
     struct endpoint_v03 *endpoint, struct sock *socket)
 {
@@ -657,17 +732,12 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
                 struct endpoint_v03 *connected = bpf_map_lookup_elem(
                     &ambit_netop3_lifecycle_connected, &key);
 
-                /* A failed receive has no trustworthy user peer buffer.  It
-                 * is nevertheless an observed operation when verified
-                 * connected state supplies its endpoint. */
-                if (connected == 0) {
-                    count->pending_misses++;
-                    count->peer_resolution_misses++;
-                    count->peer_connected_state_misses++;
-                    goto cleanup;
-                }
-                __builtin_memcpy(&pending->remote, connected,
-                    sizeof(*connected));
+                /* A failed receive has no trustworthy user peer buffer.
+                 * Preserve verified connected state when available; its
+                 * absence is part of the operation evidence, not loss. */
+                if (connected != 0)
+                    __builtin_memcpy(&pending->remote, connected,
+                        sizeof(*connected));
             }
         } else if (pending->peer_address == 0U && pending->remote.family == 0U) {
             struct socket_key_v03 key = {
@@ -680,13 +750,17 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
             /* recvfrom(NULL, NULL) on a connected socket has no user peer
              * buffer.  Reuse the endpoint captured at connect rather than
              * fabricating an unrelated unnamed Unix endpoint. */
-            if (pending->operation != OP_RECEIVE_V03 || connected == 0) {
+            if (pending->operation != OP_RECEIVE_V03) {
                 count->pending_misses++;
                 count->peer_resolution_misses++;
                 count->peer_connected_state_misses++;
                 goto cleanup;
             }
-            __builtin_memcpy(&pending->remote, connected, sizeof(*connected));
+            /* A receive can be complete without a remote endpoint when the
+             * caller deliberately omitted its source-address buffer. */
+            if (connected != 0)
+                __builtin_memcpy(&pending->remote, connected,
+                    sizeof(*connected));
         } else if (pending->peer_message != 0U) {
             ambit_netop3_u64 peer_address;
 

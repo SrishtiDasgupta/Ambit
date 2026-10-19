@@ -482,7 +482,6 @@ class NetworkSocketEvent:
             NetworkOperation.CONNECT,
             NetworkOperation.ACCEPT,
             NetworkOperation.SEND,
-            NetworkOperation.RECEIVE,
             NetworkOperation.SHUTDOWN,
         ):
             if self.remote_endpoint is None:

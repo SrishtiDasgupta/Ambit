@@ -17,8 +17,10 @@ from src.ambit.schemas.network_process_bindings import NetworkProcessBindingStat
 from src.ambit.schemas.network_sensor_records import (
     NetworkAddressFamily,
     NetworkNameResolutionEvent,
+    NetworkOperation,
     NetworkOperationOutcome,
     NetworkResolvedAddress,
+    NetworkSocketEvent,
 )
 from src.ambit.storage.json_network_operation_graph import (
     NetworkOperationGraphDecodeError,
@@ -73,6 +75,35 @@ def test_socket_projection_retains_assertion_socket_and_endpoint_support() -> No
         assertion.operation_record_id in item.supporting_operation_record_ids
         for item in result.resources
     )
+
+
+def test_receive_projection_preserves_explicitly_absent_remote_endpoint() -> None:
+    baseline = operations()
+    binding_run = bind(baseline).run_id
+    context = replace(_context(), boot_id=baseline[0].initiator.boot_id)
+    event = NetworkSocketEvent(
+        _common(1), 7, 99, NetworkOperation.RECEIVE,
+        NetworkOperationOutcome.SUCCEEDED, 0,
+        None, None, 12, "security_socket_recvmsg+sys_exit_recvfrom",
+    )
+    operation_stream = normalize_network_operations(
+        run_id=binding_run,
+        artifact_id="network-stream-sha256:" + "a" * 64,
+        records=(context, _started(), event, _health(1)),
+    )
+    binding_set = bind(operation_stream)
+
+    result = project_network_operation_graph(
+        operations=operation_stream,
+        bindings=binding_set,
+        source_binding_set_sha256="e" * 64,
+    )
+
+    assertion = result.assertions[0]
+    assert assertion.remote_endpoint_vertex_id is None
+    assert [item.kind for item in result.resources] == [
+        NetworkGraphResourceKind.SOCKET
+    ]
 
 
 def test_resolution_projection_retains_query_answer_order_and_truncation() -> None:
