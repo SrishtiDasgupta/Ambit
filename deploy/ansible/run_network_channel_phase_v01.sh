@@ -10,6 +10,13 @@ if [[ "$#" -lt 2 ]]; then
     exit 2
 fi
 
+ansible_limit="${AMBIT_ANSIBLE_LIMIT:-white-lion-node3}"
+if [[ "$ansible_limit" != "white-lion-node3" ]]; then
+    echo "network-channel phases require AMBIT_ANSIBLE_LIMIT=white-lion-node3" >&2
+    exit 2
+fi
+export AMBIT_ANSIBLE_LIMIT="$ansible_limit"
+
 phase="$1"
 shift
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"

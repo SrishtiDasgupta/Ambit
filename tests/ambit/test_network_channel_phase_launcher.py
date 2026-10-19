@@ -22,6 +22,8 @@ def test_network_channel_phase_launcher_has_a_closed_phase_set() -> None:
         assert phase in payload
         assert playbook in payload
     assert '[[ "$#" -lt 2 ]]' in payload
+    assert 'ansible_limit="${AMBIT_ANSIBLE_LIMIT:-white-lion-node3}"' in payload
+    assert "network-channel phases require AMBIT_ANSIBLE_LIMIT=white-lion-node3" in payload
     assert "regular non-symlink file" in payload
     assert '"$script_dir/run_white_lion_ansible.sh" "$playbook" "${extra_vars[@]}"' in payload
     assert stat.S_IMODE(LAUNCHER.stat().st_mode) == 0o755
@@ -37,3 +39,16 @@ def test_network_channel_phase_launcher_rejects_unknown_phase_before_ansible() -
 
     assert completed.returncode == 2
     assert "unknown network-channel phase" in completed.stderr
+
+
+def test_network_channel_phase_launcher_rejects_a_non_single_host_limit() -> None:
+    completed = subprocess.run(
+        [str(LAUNCHER), "clean", "/does/not/matter.yml"],
+        check=False,
+        capture_output=True,
+        text=True,
+        env={"AMBIT_ANSIBLE_LIMIT": "compute:!white-lion-node-small"},
+    )
+
+    assert completed.returncode == 2
+    assert "require AMBIT_ANSIBLE_LIMIT=white-lion-node3" in completed.stderr
