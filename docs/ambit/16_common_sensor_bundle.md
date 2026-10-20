@@ -503,6 +503,15 @@ compatibility package `production-compatibility-package-20261020-011`; delayed o
 exhausted accounting, substitution, and recovery remain distinct qualification
 cells.
 
+The common package deliberately preserves terminal channel sources; it does not
+pretend that the process/task projection or invocation observation is raw channel
+evidence. The downstream production runtime-identity package therefore replays and
+snapshots the same bundle's process-lifecycle and Apptainer channel directories,
+anchors the gate lifetime from the workload barrier, and derives those two artifacts
+under a separate implementation identity. This boundary is implemented locally and
+requires White Lion qualification before its outputs may enter operation
+normalization.
+
 Main implementation:
 
 - [`sensor_bundle.py`](../../src/ambit/schemas/sensor_bundle.py)
@@ -514,6 +523,9 @@ Main implementation:
 - [`production_sensor_bundle_package_cli.py`](../../src/ambit/production_sensor_bundle_package_cli.py)
 - [`production_sensor_bundle_package_v01.yml`](../../deploy/ansible/production_sensor_bundle_package_v01.yml)
 - [`production_sensor_bundle_preservation_v01.yml`](../../deploy/ansible/production_sensor_bundle_preservation_v01.yml)
+- [`production_runtime_identity.py`](../../src/ambit/production_runtime_identity.py)
+- [`production_runtime_identity_package.py`](../../src/ambit/production_runtime_identity_package.py)
+- [`production_runtime_identity_v01.yml`](../../deploy/ansible/production_runtime_identity_v01.yml)
 - [`production_compatibility_package_v01.yml`](../../deploy/ansible/production_compatibility_package_v01.yml)
 - [`production_runtime_subject.py`](../../src/ambit/schemas/production_runtime_subject.py)
 - [`json_production_runtime_subject.py`](../../src/ambit/storage/json_production_runtime_subject.py)
@@ -604,18 +616,13 @@ for pre-contract development contexts.
 
 Not yet implemented or qualified:
 
-- White Lion qualification of the locally implemented external post-allocation
-  Slurm capture/reconciliation, plus terminal finalization for credential context
-  and device/accelerator;
-  all-seven bundle sealing, recovery, and White Lion execution
-  of the complete release transaction;
-- standalone sealing and independent replay of all seven terminal source packages
-  without the pilot runner;
-- live end-to-end emission and terminal corroboration of the production
-  runtime-subject anchor across all seven channel sources;
+- delayed/exhausted Slurm accounting, substitution, and recovery cells for the
+  otherwise qualified clean seven-channel packaging path;
+- White Lion qualification and preservation of the production runtime-identity
+  derivation from the clean common package;
 - bundle-wide calibration and loss injection;
 - multi-node channel-manifest formats;
-- normalized cross-channel joins; and
+- downstream operation normalization, binding, graph, and contract replay; and
 - authority measurements derived from the complete bundle.
 
 The joint launcher has one fail-closed pre-release ownership transaction. The gate

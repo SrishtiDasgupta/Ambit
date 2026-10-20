@@ -649,6 +649,18 @@ reconstructor whose bytes differ from the source selected by the active loader. 
 request must state the exact source-record and derived-interval counts; a matching
 digest alone cannot hide missing or extra workflow evidence.
 
+After the common seven-channel package has independently replayed, use
+`production_runtime_identity_v01.yml` to derive the strong task/process projection
+and production Apptainer invocation observation required by operation
+normalization. The two source directories must be the `process-lifecycle` and
+`apptainer` channel directories from that same common package. Pin both channel
+`manifest.json` digests, Python, the immutable runtime zipapp, every control named
+by the playbook, and the expected number of process exec observations. The launcher
+snapshots both complete channel packages, verifies them independently, requires one
+confirmed released-command exec by the verified gate lifetime, and emits
+`task-process-projection.json` plus `apptainer-invocation.json`. Creation and replay
+run separately from `/`; use a new absolute destination for every attempt.
+
 Create each canonical, filesystem, and network projection package with
 `authority_observation_projection_v01.yml`. It pins the exact operation stream,
 binding set, runtime zipapp, Python runtime, and loaded projector. Operation and

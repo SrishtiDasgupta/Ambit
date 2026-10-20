@@ -2,6 +2,7 @@
 
 from .apptainer_invocation import (
     APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V01,
+    APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V02,
     ApptainerInvocationObservation,
     ApptainerInvocationObservationError,
     ApptainerProcessIdentityStrength,
@@ -469,6 +470,7 @@ from .pilot_harness import (
 
 __all__ = [
     "APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V01",
+    "APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V02",
     "ApptainerInvocationObservation",
     "ApptainerInvocationObservationError",
     "ApptainerProcessIdentityStrength",

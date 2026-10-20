@@ -1238,6 +1238,42 @@ executor and independent validator produce sealed results for it.
 
 ## Production process and Apptainer operation normalization
 
+The operation normalizer's two derived identity inputs are produced from a verified
+same-run common bundle by `production_runtime_identity_v01.yml`. Do not copy a pilot
+projection or author an invocation observation. The launcher independently replays
+the complete process-lifecycle and Apptainer channel packages, snapshots every
+source byte, binds the loaded derivation implementation, and requires exactly one
+confirmed gate-to-released-workload exec. It publishes a v0.2 invocation observation
+because v0.1 remains restricted to the historical pilot source.
+
+Required variables are:
+
+```yaml
+ambit_runtime_identity_hosts: white-lion-node3
+ambit_runtime_identity_run_id: production-run-id
+ambit_runtime_identity_process_channel: /absolute/common-package/channels/process-lifecycle
+ambit_runtime_identity_process_manifest_sha256: 64_lowercase_hex
+ambit_runtime_identity_apptainer_channel: /absolute/common-package/channels/apptainer
+ambit_runtime_identity_apptainer_manifest_sha256: 64_lowercase_hex
+ambit_runtime_identity_destination: /absolute/new/runtime-identity-package
+ambit_runtime_identity_python_sha256: 64_lowercase_hex
+ambit_runtime_identity_runtime_zipapp: /absolute/ambit-production-seven-channel-v01.pyz
+ambit_runtime_identity_runtime_zipapp_sha256: 64_lowercase_hex
+ambit_runtime_identity_control_sha256: {}
+ambit_runtime_identity_expected_exec_count: positive_integer
+ambit_runtime_identity_owner: user_srishti
+ambit_runtime_identity_gid: 39200065
+```
+
+The exact control keys are `derivation`, `package`, `cli`,
+`implementation-identity`, `process-capture`, `apptainer-capture`,
+`apptainer-precondition`, `workload-barrier`, `scope-projection`,
+`ancestry-projection`, `task-process-projection`,
+`process-schema`, `runtime-subject-schema`, `workload-schema`,
+`apptainer-schema`, `process-codec`, `workload-codec`, `ancestry-codec`,
+`projection-codec`, and `apptainer-codec`. Creation and independent replay import
+only from the pinned zipapp and run before ownership transfer.
+
 `production_operation_normalization_v01.yml` converts one admitted clean process
 stream plus its exact task/process projection and qualified Apptainer observation
 into canonical `process.execute` and `container.launch` records. It does not emit a

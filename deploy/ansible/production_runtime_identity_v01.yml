@@ -1,0 +1,215 @@
+---
+- name: Derive same-run production task process and Apptainer identities
+  hosts: "{{ ambit_runtime_identity_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_runtime_identity_repo_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_runtime_identity_python: /usr/bin/python3.10
+    ambit_runtime_identity_derivation: >-
+      {{ ambit_runtime_identity_repo_root }}/src/ambit/production_runtime_identity.py
+    ambit_runtime_identity_control_paths:
+      derivation: "{{ ambit_runtime_identity_derivation }}"
+      package: "{{ ambit_runtime_identity_repo_root }}/src/ambit/production_runtime_identity_package.py"
+      cli: "{{ ambit_runtime_identity_repo_root }}/src/ambit/production_runtime_identity_package_cli.py"
+      implementation-identity: "{{ ambit_runtime_identity_repo_root }}/src/ambit/runtime_implementation_identity.py"
+      process-capture: "{{ ambit_runtime_identity_repo_root }}/src/ambit/process_channel_capture_run.py"
+      apptainer-capture: "{{ ambit_runtime_identity_repo_root }}/src/ambit/production_apptainer_capture_run.py"
+      apptainer-precondition: "{{ ambit_runtime_identity_repo_root }}/src/ambit/production_apptainer_precondition.py"
+      workload-barrier: "{{ ambit_runtime_identity_repo_root }}/src/ambit/production_workload_barrier.py"
+      scope-projection: "{{ ambit_runtime_identity_repo_root }}/src/ambit/pilot_process_scope_normalizer.py"
+      ancestry-projection: "{{ ambit_runtime_identity_repo_root }}/src/ambit/pilot_task_ancestry_normalizer.py"
+      task-process-projection: "{{ ambit_runtime_identity_repo_root }}/src/ambit/pilot_task_process_projection.py"
+      process-schema: "{{ ambit_runtime_identity_repo_root }}/src/ambit/schemas/process_sensor_records.py"
+      runtime-subject-schema: "{{ ambit_runtime_identity_repo_root }}/src/ambit/schemas/production_runtime_subject.py"
+      workload-schema: "{{ ambit_runtime_identity_repo_root }}/src/ambit/schemas/production_workload_barrier.py"
+      apptainer-schema: "{{ ambit_runtime_identity_repo_root }}/src/ambit/schemas/apptainer_invocation.py"
+      process-codec: "{{ ambit_runtime_identity_repo_root }}/src/ambit/storage/jsonl_process_sensor_records.py"
+      workload-codec: "{{ ambit_runtime_identity_repo_root }}/src/ambit/storage/json_production_workload_barrier.py"
+      ancestry-codec: "{{ ambit_runtime_identity_repo_root }}/src/ambit/storage/json_pilot_task_ancestry.py"
+      projection-codec: "{{ ambit_runtime_identity_repo_root }}/src/ambit/storage/json_pilot_task_process_projection.py"
+      apptainer-codec: "{{ ambit_runtime_identity_repo_root }}/src/ambit/storage/json_apptainer_invocation.py"
+    ambit_runtime_identity_required_control_keys: >-
+      {{ ambit_runtime_identity_control_paths.keys() | list | sort }}
+    ambit_runtime_identity_partial: "{{ ambit_runtime_identity_destination }}.partial"
+
+  tasks:
+    - name: Require explicit production runtime identity inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_runtime_identity_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_runtime_identity_process_channel is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_runtime_identity_apptainer_channel is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_runtime_identity_destination is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_runtime_identity_runtime_zipapp is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_runtime_identity_process_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_runtime_identity_apptainer_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_runtime_identity_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_runtime_identity_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - (ambit_runtime_identity_control_sha256 | default({})) is mapping
+          - ((ambit_runtime_identity_control_sha256 | default({})).keys() | list | sort) == (ambit_runtime_identity_required_control_keys | sort)
+          - ((ambit_runtime_identity_control_sha256 | default({})).values() | select('match', '^[0-9a-f]{64}$') | list | length) == (ambit_runtime_identity_required_control_keys | length)
+          - ambit_runtime_identity_expected_exec_count | int > 0
+          - ambit_runtime_identity_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_runtime_identity_gid | int > 0
+
+    - name: Inspect runtime identity source directories
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_runtime_identity_process_channel }}"
+        - "{{ ambit_runtime_identity_apptainer_channel }}"
+      register: ambit_runtime_identity_source_directories
+
+    - name: Require real runtime identity source directories
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isdir | default(false)
+          - not (item.stat.islnk | default(true))
+      loop: "{{ ambit_runtime_identity_source_directories.results }}"
+
+    - name: Inspect runtime identity sources and runtime
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_runtime_identity_python }}"
+          digest: "{{ ambit_runtime_identity_python_sha256 }}"
+        - path: "{{ ambit_runtime_identity_runtime_zipapp }}"
+          digest: "{{ ambit_runtime_identity_runtime_zipapp_sha256 }}"
+        - path: "{{ ambit_runtime_identity_process_channel }}/manifest.json"
+          digest: "{{ ambit_runtime_identity_process_manifest_sha256 }}"
+        - path: "{{ ambit_runtime_identity_apptainer_channel }}/manifest.json"
+          digest: "{{ ambit_runtime_identity_apptainer_manifest_sha256 }}"
+      register: ambit_runtime_identity_sources
+
+    - name: Require exact regular runtime identity sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == item.item.digest
+      loop: "{{ ambit_runtime_identity_sources.results }}"
+
+    - name: Inspect runtime identity controls
+      ansible.builtin.stat:
+        path: "{{ item.value }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_runtime_identity_control_paths | dict2items }}"
+      register: ambit_runtime_identity_controls
+
+    - name: Require exact regular runtime identity controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == (ambit_runtime_identity_control_sha256 | default({})).get(item.item.key, '')
+      loop: "{{ ambit_runtime_identity_controls.results }}"
+
+    - name: Inspect runtime identity destinations
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_runtime_identity_destination }}"
+        - "{{ ambit_runtime_identity_partial }}"
+      register: ambit_runtime_identity_destinations
+
+    - name: Require unused runtime identity destinations
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_runtime_identity_destinations.results }}"
+
+    - name: Materialize production runtime identity
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_runtime_identity_python }}"
+          - -m
+          - src.ambit.production_runtime_identity_package_cli
+          - create
+          - "{{ ambit_runtime_identity_destination }}"
+          - --process-channel
+          - "{{ ambit_runtime_identity_process_channel }}"
+          - --process-manifest-sha256
+          - "{{ ambit_runtime_identity_process_manifest_sha256 }}"
+          - --apptainer-channel
+          - "{{ ambit_runtime_identity_apptainer_channel }}"
+          - --apptainer-manifest-sha256
+          - "{{ ambit_runtime_identity_apptainer_manifest_sha256 }}"
+          - --derivation
+          - "{{ ambit_runtime_identity_derivation }}"
+      args:
+        chdir: /
+      environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_runtime_identity_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_runtime_identity_creation
+      changed_when: true
+
+    - name: Independently replay production runtime identity
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_runtime_identity_python }}"
+          - -m
+          - src.ambit.production_runtime_identity_package_cli
+          - verify
+          - "{{ ambit_runtime_identity_destination }}"
+          - --derivation
+          - "{{ ambit_runtime_identity_derivation }}"
+      args:
+        chdir: /
+      environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_runtime_identity_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_runtime_identity_verification
+      changed_when: false
+
+    - name: Decode production runtime identity reports
+      ansible.builtin.set_fact:
+        ambit_runtime_identity_created: "{{ ambit_runtime_identity_creation.stdout | from_json }}"
+        ambit_runtime_identity_verified: "{{ ambit_runtime_identity_verification.stdout | from_json }}"
+
+    - name: Require matching runtime identity replay
+      ansible.builtin.assert:
+        that:
+          - ambit_runtime_identity_created.verification == 'pass'
+          - ambit_runtime_identity_verified.verification == 'pass'
+          - ambit_runtime_identity_created.run_id == ambit_runtime_identity_run_id
+          - ambit_runtime_identity_verified.run_id == ambit_runtime_identity_run_id
+          - ambit_runtime_identity_created.exec_observations | int == ambit_runtime_identity_expected_exec_count | int
+          - ambit_runtime_identity_verified.exec_observations | int == ambit_runtime_identity_expected_exec_count | int
+          - ambit_runtime_identity_created.invocations | int == 1
+          - ambit_runtime_identity_verified.invocations | int == 1
+          - ambit_runtime_identity_created.manifest_sha256 == ambit_runtime_identity_verified.manifest_sha256
+
+    - name: Transfer runtime identity package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_runtime_identity_destination }}"
+        state: directory
+        owner: "{{ ambit_runtime_identity_owner }}"
+        group: "{{ ambit_runtime_identity_gid }}"
+        mode: "0700"
+        recurse: true
+
+    - name: Report verified production runtime identity
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_runtime_identity_created }}"
+          - "{{ ambit_runtime_identity_verified }}"
+          - "package={{ ambit_runtime_identity_destination }}"

@@ -84,6 +84,9 @@ def test_zipapp_exposes_the_sensor_bundle_package_clis_as_pinned_modules(
         "src.ambit.production_workflow_state_source_cli": (
             b"ambit-verify-production-workflow-state-source-v01"
         ),
+        "src.ambit.production_runtime_identity_package_cli": (
+            b"ambit-derive-production-runtime-identity-v01"
+        ),
         "src.ambit.production_operation_normalization_package_cli": (
             b"ambit-normalize-production-operations-v01"
         ),

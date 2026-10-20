@@ -11,13 +11,19 @@ from pathlib import PurePosixPath
 APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V01 = (
     "ambit.apptainer-invocation-observation/v0.1"
 )
+APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V02 = (
+    "ambit.apptainer-invocation-observation/v0.2"
+)
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _INVOCATION = re.compile(r"^apptainer-invocation-sha256:[0-9a-f]{64}$")
 _PROCESS = re.compile(
     r"^linux-process:[^:]+:[1-9][0-9]*:(?:start:[1-9][0-9]*|fork:[1-9][0-9]*)$"
 )
-_SOURCE_EVIDENCE_SCHEMAS = {
+_SOURCE_EVIDENCE_SCHEMAS_V01 = {
     "ambit.pilot-harness-invocation-evidence/v0.1",
+}
+_SOURCE_EVIDENCE_SCHEMAS_V02 = _SOURCE_EVIDENCE_SCHEMAS_V01 | {
+    "ambit.production-apptainer-capture-manifest/v0.1",
 }
 _SOURCE_PROJECTION_SCHEMAS = {
     "ambit.pilot-task-process-projection/v0.2",
@@ -88,7 +94,10 @@ class ApptainerInvocationObservation:
     schema_version: str = APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V01
 
     def __post_init__(self) -> None:
-        if self.schema_version != APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V01:
+        if self.schema_version not in {
+            APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V01,
+            APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V02,
+        }:
             raise ApptainerInvocationObservationError("unsupported schema")
         for field in (
             "run_id",
@@ -159,7 +168,12 @@ class ApptainerInvocationObservation:
             raise ApptainerInvocationObservationError(
                 "observed-birth worker binding is inconsistent"
             )
-        if self.source_evidence_schema not in _SOURCE_EVIDENCE_SCHEMAS:
+        admitted_source_schemas = (
+            _SOURCE_EVIDENCE_SCHEMAS_V01
+            if self.schema_version == APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V01
+            else _SOURCE_EVIDENCE_SCHEMAS_V02
+        )
+        if self.source_evidence_schema not in admitted_source_schemas:
             raise ApptainerInvocationObservationError(
                 "source_evidence_schema is not admitted"
             )

@@ -2939,6 +2939,26 @@ admitted epoch. Negative delayed/exhausted-accounting, substitution, and recover
 cells remain separate gates and this result is not by itself an experiment-ready
 decision.
 
+### 2026-10-20: clean workflow timeline qualified; runtime identity gap implemented locally
+
+The sealed workflow-state source from joint run
+`production-seven-channel-qualification-20261020-011` independently produced
+`production-workflow-state-package-20261020-011`. Both creation and replay passed
+with ten source records, six derived intervals, and timeline SHA-256
+`aab46a4da982975062e20d13b633486efbed35e031c0494b39e524e1877b70e8`.
+
+Inspection of the independently preserved 107-file common bundle then established
+that it contains the exact process stream and production-native Apptainer capture,
+but no derived task/process projection or invocation observation. A new source-bound
+runtime-identity package is implemented locally to close that boundary without
+borrowing pilot evidence. It replays and snapshots both same-run channel packages,
+anchors the production gate lifetime, reconstructs task/process ancestry, requires
+one confirmed released-command exec, and emits replayable projection and invocation
+artifacts. The production source is admitted only by the new
+`ambit.apptainer-invocation-observation/v0.2`; v0.1 remains immutable and pilot-only.
+Portable tests and White Lion execution are still required before this new boundary
+is platform-qualified or used by downstream operation normalization.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

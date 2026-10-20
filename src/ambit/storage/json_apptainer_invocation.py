@@ -8,6 +8,7 @@ from pathlib import Path
 
 from ..schemas.apptainer_invocation import (
     APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V01,
+    APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V02,
     ApptainerInvocationObservation,
     ApptainerInvocationObservationError,
     ApptainerProcessIdentityStrength,
@@ -98,7 +99,10 @@ def decode_apptainer_invocation_observation(
         value = json.loads(payload)
         if not isinstance(value, dict) or set(value) != _FIELDS:
             raise ValueError("fields")
-        if value["schema_version"] != APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V01:
+        if value["schema_version"] not in {
+            APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V01,
+            APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V02,
+        }:
             raise ValueError("schema")
         result = ApptainerInvocationObservation(
             run_id=value["run_id"],
