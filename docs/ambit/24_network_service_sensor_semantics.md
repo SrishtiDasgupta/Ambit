@@ -766,7 +766,10 @@ short sockaddr at a readable-memory boundary is not rejected by an unconditional
 110-byte probe. Separately, the strict userspace v0.3 collector accepts an
 all-zero remote endpoint only for `receive`, matching the frozen peer-optional
 semantic rule; the exception is not available to connect, accept, send, or
-shutdown.
+shutdown. If both entry decoding and hook recovery reject a verified connect's
+address family, that exact family is added to the existing bounded unsupported-family
+ledger. The operation remains terminal loss; the diagnostic does not silently
+reinterpret it as a peerless connect.
 
 The static workload creates the loopback server inside the measured cgroup, but the
 shutdown object contains no bind, listen, or accept programs. Therefore setup cannot

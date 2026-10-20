@@ -191,6 +191,9 @@ def test_connect_entry_failures_are_charged_only_after_socket_verification() -> 
     assert "bpf_probe_read_user(scratch->raw, sizeof(scratch->raw), address)" not in lifecycle
     assert "pending->entry_capture_failed = 0U;" in shutdown
     assert "address supplied by the LSM hook" in shutdown
+    assert "verified connect used an unsupported" in shutdown
+    assert "address family.  This diagnostic never clears the loss gate." in shutdown
+    assert "note_unsupported_family(family);" in shutdown
 
 
 def test_accept_preserves_peer_endpoint_for_later_server_transfers() -> None:

@@ -462,6 +462,13 @@ reads, including bounded one-byte Unix abstract-name reads. Earlier evidence and
 compatibility epochs are not reinterpreted; another full real-platform sequence is
 required.
 
+Retained joint rerun `production-seven-channel-qualification-20261020-003`
+confirmed 89 clean lifecycle-transfer records but preserved seven connect entry
+failures. The producer now reports the exact unsupported sockaddr family encountered
+at a hook-verified connect through the existing bounded family ledger. This is
+diagnostic accounting only: it does not admit an absent endpoint, change operation
+semantics, or reinterpret any compatibility epoch.
+
 The producer correlation implementation also covers `sendmsg` and `recvmsg` in
 addition to `sendto` and `recvfrom`; `recvmsg` peer metadata is accepted only when
 the exit-time `msghdr` still names the entry-time peer buffer. This changes neither

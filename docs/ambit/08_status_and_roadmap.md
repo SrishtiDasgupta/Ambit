@@ -2834,6 +2834,17 @@ IPv4, IPv6, Netlink, or bounded Unix extent. A source regression forbids the for
 maximum-size user probe. The change remains local until a fresh reproducible build
 and complete loss-free White Lion sequence pass.
 
+### 2026-10-20: verified-connect family diagnosis retained locally
+
+Retained joint rerun `production-seven-channel-qualification-20261020-003` made the
+lifecycle-transfer terminal clean at 89 records, proving the family-sized userspace
+reads recovered seven previously absent transfer observations. Connect/shutdown
+nevertheless retained seven verified connect entry failures. Rather than weakening
+the connect endpoint invariant, the security hook now records an unsupported
+sockaddr family in the existing bounded family ledger when canonical endpoint
+recovery fails. The loss remains terminal. A diagnostic real-platform rerun must
+identify the family before AMBIT changes its endpoint or operation vocabulary.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
