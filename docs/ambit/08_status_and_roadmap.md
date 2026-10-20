@@ -3005,17 +3005,27 @@ closed from stronger evidence.
 
 ### 2026-10-20: verified-scope root lifetime correction implemented locally
 
-The 378 retained resource-binding gaps are not random loss. All name three
-pre-attach process roots: controller TGID `443611` and Apptainer ancestry TGIDs
-`443613` and `443641`. The existing runtime projection marked their cgroup scope as
-verified but correctly withheld strong identity because their fork births predated
-sensor attachment. The sealed workflow-state source independently records the
-controller as boot/PID/start-ticks identity, while the receipt-bound active
-Apptainer observation records exact start ticks for every gate-to-launcher ancestry
-process. Runtime-identity provenance v0.2 now snapshots and replays the workflow
-source, validates the full active ancestry chain, and supplies those anchors only
-for process leaders directly observed in the same process stream and cgroup. It does
-not promote a root from cgroup membership, UID, name, path, or time proximity.
+The 378 retained resource-binding gaps are not random loss. Of those, 360 name two
+pre-attach roots already present in the projection: controller TGID `443611` owns
+354 filesystem and four network operations, and Apptainer ancestry TGID `443641`
+owns two filesystem operations. A third weak Apptainer ancestry root, TGID `443613`,
+owns no reported unresolved resource operation. The existing runtime projection
+marked their cgroup scope as verified but correctly withheld strong identity because
+their fork births predated sensor attachment. The sealed workflow-state source
+independently records the controller as boot/PID/start-ticks identity, while the
+receipt-bound active Apptainer observation records exact start ticks for every
+gate-to-launcher ancestry process. Runtime-identity provenance v0.2 now snapshots
+and replays the workflow source, validates the full active ancestry chain, and
+supplies those anchors only for process leaders directly observed in the same
+process stream and cgroup. It does not promote a root from cgroup membership, UID,
+name, path, or time proximity.
+
+The remaining 18 filesystem operations name TGID `443217`, which is absent from the
+process projection rather than present with a weak root. This correction must leave
+those joins unresolved unless a separately sealed exact lifetime source can support
+that process; it does not synthesize a process vertex from filesystem TGID or timing
+alone. Expected corrected counts are therefore 917 confirmed and 18 unresolved for
+filesystem, and 131 confirmed and zero unresolved for network.
 Regression coverage includes exact promotion of controller/launcher roots and
 checksum-consistent workflow-source substitution rejection. Portable tests,
 reproducible build, White Lion v0.2 derivation/preservation, and regenerated
