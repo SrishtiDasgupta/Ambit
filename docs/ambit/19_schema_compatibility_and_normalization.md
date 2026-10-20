@@ -498,11 +498,13 @@ doubles preserve that API boundary. No artifact, schema, normalization mapping, 
 prior compatibility epoch is reinterpreted; a fresh joint run is required.
 
 The generic preservation envelope does not own a channel producer's manifest
-ordering. It now preserves and verifies source manifests in their producer-defined
-order while continuing to require safe unique paths, exact archive coverage, and
+ordering or its choice between `./path` and canonical unprefixed `path` entries. It
+preserves and verifies source manifests in their producer-defined order and accepts
+either path spelling when it is used consistently throughout one source manifest,
+while continuing to require safe unique paths, exact archive coverage, and
 byte-identical checksums. The preservation envelope's own manifest remains
-lexically ordered. This changes no source schema or normalization mapping and never
-reseals existing evidence.
+lexically ordered and requires `./path`. This changes no source schema or
+normalization mapping and never reseals existing evidence.
 
 Fresh compatibility epoch `production-compatibility-package-20261020-011` admits
 the production-native Apptainer terminal identifiers. White Lion joint run

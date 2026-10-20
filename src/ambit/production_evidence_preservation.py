@@ -95,6 +95,7 @@ def _bindings(
     label: str,
     *,
     require_sorted: bool = True,
+    allow_unprefixed: bool = False,
 ) -> dict[str, str]:
     try:
         lines = payload.decode("ascii").splitlines()
@@ -103,12 +104,18 @@ def _bindings(
             f"{label} checksum manifest is invalid"
         ) from exc
     result: dict[str, str] = {}
+    path_styles: set[str] = set()
     for line in lines:
-        if len(line) < 68 or line[64:68] != "  ./":
+        if len(line) >= 68 and line[64:68] == "  ./":
+            digest, name = line[:64], line[68:]
+            path_styles.add("dot-relative")
+        elif allow_unprefixed and len(line) >= 67 and line[64:66] == "  ":
+            digest, name = line[:64], line[66:]
+            path_styles.add("relative")
+        else:
             raise ProductionEvidencePreservationError(
                 f"{label} checksum manifest is invalid"
             )
-        digest, name = line[:64], line[68:]
         path = PurePosixPath(name)
         if (
             _SHA256.fullmatch(digest) is None
@@ -121,7 +128,11 @@ def _bindings(
                 f"{label} checksum manifest is invalid"
             )
         result[name] = digest
-    if not result or (require_sorted and list(result) != sorted(result)):
+    if (
+        not result
+        or len(path_styles) != 1
+        or (require_sorted and list(result) != sorted(result))
+    ):
         raise ProductionEvidencePreservationError(
             f"{label} checksum manifest is invalid"
         )
@@ -255,7 +266,12 @@ def _archive(path: Path, run_id: str, source_manifest_sha256: str) -> int:
                     raise ProductionEvidencePreservationError(
                         "archived source manifest identity disagrees"
                     )
-                bindings = _bindings(payload, "source", require_sorted=False)
+                bindings = _bindings(
+                    payload,
+                    "source",
+                    require_sorted=False,
+                    allow_unprefixed=True,
+                )
                 regular = {
                     name.removeprefix(f"{run_id}/")
                     for name, member in indexed.items()

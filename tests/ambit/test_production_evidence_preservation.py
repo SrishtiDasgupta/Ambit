@@ -23,11 +23,17 @@ def _canonical(value: object) -> bytes:
     return (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
-def _seal_source(source: Path, manifest_name: str = "SHA256SUMS") -> None:
+def _seal_source(
+    source: Path,
+    manifest_name: str = "SHA256SUMS",
+    *,
+    relative_prefix: str = "./",
+) -> None:
     files = sorted(path for path in source.rglob("*") if path.is_file())
     (source / manifest_name).write_text(
         "".join(
-            f"{hashlib.sha256(path.read_bytes()).hexdigest()}  ./{path.relative_to(source)}\n"
+            f"{hashlib.sha256(path.read_bytes()).hexdigest()}  "
+            f"{relative_prefix}{path.relative_to(source)}\n"
             for path in files
         ),
         encoding="ascii",
@@ -41,6 +47,7 @@ def _package(
     uncovered: bool = False,
     source_manifest_name: str = "SHA256SUMS",
     reverse_source_manifest: bool = False,
+    source_relative_prefix: str = "./",
 ) -> Path:
     source = root.parent / RUN_ID
     source.mkdir()
@@ -48,7 +55,11 @@ def _package(
     nested = source / "process-channel"
     nested.mkdir()
     (nested / "process.jsonl").write_bytes(b"evidence\n")
-    _seal_source(source, source_manifest_name)
+    _seal_source(
+        source,
+        source_manifest_name,
+        relative_prefix=source_relative_prefix,
+    )
     if reverse_source_manifest:
         manifest = source / source_manifest_name
         manifest.write_text(
@@ -131,6 +142,21 @@ def test_generic_preservation_accepts_producer_owned_source_manifest_order(
         _package(
             tmp_path / "preservation",
             reverse_source_manifest=True,
+        ),
+        KIND,
+        RUN_ID,
+    )
+
+    assert result.archived_files == 2
+
+
+def test_generic_preservation_accepts_canonical_unprefixed_source_paths(
+    tmp_path: Path,
+) -> None:
+    result = verify_production_evidence_preservation(
+        _package(
+            tmp_path / "preservation",
+            source_relative_prefix="",
         ),
         KIND,
         RUN_ID,

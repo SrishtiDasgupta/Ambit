@@ -2963,7 +2963,13 @@ observations, one production invocation, and manifest `871b885b…`. A dedicated
 trusted preservation launcher now replays that package before archiving, binds its
 source manifest and derivation implementation, canonicalizes only the archive root
 to the production run ID, and applies the generic byte-for-byte archive verifier.
-Preservation remains the next platform gate before operation normalization.
+The first preservation attempt is retained as a failed `.partial`: it exposed that
+the generic verifier accepted only legacy `./path` source-manifest entries while
+the runtime-identity package correctly emits canonical unprefixed paths. Portable
+compatibility now accepts either uniform producer-owned spelling for archived
+source manifests while leaving the preservation envelope's own `./path` grammar
+strict. Rebuild and a fresh preservation destination remain the next platform gate
+before operation normalization.
 
 ## Design invariants
 
