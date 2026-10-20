@@ -40,6 +40,7 @@ def _package(
     unsafe_link: bool = False,
     uncovered: bool = False,
     source_manifest_name: str = "SHA256SUMS",
+    reverse_source_manifest: bool = False,
 ) -> Path:
     source = root.parent / RUN_ID
     source.mkdir()
@@ -48,6 +49,13 @@ def _package(
     nested.mkdir()
     (nested / "process.jsonl").write_bytes(b"evidence\n")
     _seal_source(source, source_manifest_name)
+    if reverse_source_manifest:
+        manifest = source / source_manifest_name
+        manifest.write_text(
+            "\n".join(reversed(manifest.read_text(encoding="ascii").splitlines()))
+            + "\n",
+            encoding="ascii",
+        )
     root.mkdir()
     archive_path = root / f"{RUN_ID}.tar.gz"
     with tarfile.open(archive_path, "w:gz") as archive:
@@ -114,6 +122,34 @@ def test_generic_preservation_accepts_legacy_root_source_manifest(
     )
 
     assert result.archived_files == 2
+
+
+def test_generic_preservation_accepts_producer_owned_source_manifest_order(
+    tmp_path: Path,
+) -> None:
+    result = verify_production_evidence_preservation(
+        _package(
+            tmp_path / "preservation",
+            reverse_source_manifest=True,
+        ),
+        KIND,
+        RUN_ID,
+    )
+
+    assert result.archived_files == 2
+
+
+def test_generic_preservation_requires_sorted_outer_manifest(tmp_path: Path) -> None:
+    root = _package(tmp_path / "preservation")
+    manifest = root / "SHA256SUMS"
+    manifest.write_text(
+        "\n".join(reversed(manifest.read_text(encoding="ascii").splitlines()))
+        + "\n",
+        encoding="ascii",
+    )
+
+    with pytest.raises(ProductionEvidencePreservationError, match="manifest"):
+        verify_production_evidence_preservation(root, KIND, RUN_ID)
 
 
 def test_generic_preservation_rejects_outer_tampering(tmp_path: Path) -> None:

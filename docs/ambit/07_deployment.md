@@ -632,6 +632,9 @@ replay succeeds. It requires a source directory whose basename is the exact run 
 replays the Slurm observer semantics before archiving, then verifies every archived
 byte against the immutable source manifest and a separate generic preservation
 manifest. A failed source replay must never be archived as qualified evidence.
+The generic envelope requires its own checksum manifest to be lexically ordered,
+but it preserves the source producer's manifest order verbatim. Source ordering is
+not rewritten or treated as a second cross-producer canonicalization boundary.
 
 After the joint lifecycle emits its canonical v0.2 state-change stream, use
 `workflow_state_package_v01.yml` to create the production state package. The

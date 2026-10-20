@@ -579,6 +579,12 @@ independently derived channel outcomes form a common outcome and qualification.
 This prevents cross-run or cross-boot aggregation even when each source package is
 individually well formed.
 
+Generic preservation verifies source-manifest syntax, unique safe relative names,
+complete archive coverage, and every bound digest without imposing a new ordering
+on the source producer's immutable manifest. Its own two-entry preservation
+manifest remains lexically ordered. Preservation therefore binds source bytes
+without silently rewriting or re-canonicalizing a channel package.
+
 The compatibility CLI's `--verify-existing` mode never creates or repairs output.
 It reloads every source-bound channel package and every interpretation identity,
 then reconstructs the sealed plan and compatibility manifest. The trusted launcher

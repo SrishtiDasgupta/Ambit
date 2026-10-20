@@ -2891,6 +2891,15 @@ coordinator writes `terminal/slurm-handoff`. The launcher now names that canonic
 source. The successful joint run still requires external Slurm replay, common-bundle
 sealing, and preservation before it closes the production gate.
 
+The corrected external observer then passed in one accounting attempt with a
+consistent reconciliation and independent replay. Its first preservation attempt
+retained a `.partial` package because the generic verifier imposed its envelope
+ordering on the producer-owned source manifest. Preservation now accepts the
+source's deterministic native ordering while retaining strict syntax, unique safe
+paths, complete archive coverage, and exact checksums; the outer preservation
+manifest remains ordered. Neither the verified source nor the failed `.partial`
+package is modified or reused.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

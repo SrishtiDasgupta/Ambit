@@ -242,6 +242,15 @@ preflight requested the stale portable fixture path
 `terminal/slurm-handoff`. The launcher default now matches the production writer;
 external observation, common-bundle sealing, and preservation remain required.
 
+After the corrected launcher produced and replayed a consistent one-attempt Slurm
+terminal package, its first preservation attempt retained a `.partial` envelope:
+the generic verifier incorrectly required the immutable source manifest to use the
+envelope's lexical ordering, while the source producer deterministically orders
+path components. Generic preservation now accepts producer-owned source order while
+still requiring strict syntax, unique safe names, exact archive coverage, and every
+digest; its own preservation manifest remains ordered. The original source and
+failed `.partial` are not rewritten or reused.
+
 The controller scheduler cross-source binder is now implemented locally. It embeds
 and replays the gateway manifest and Slurm reconciliation report and confirms an
 actor/job relationship only after exact process/task/clock, cluster, and job

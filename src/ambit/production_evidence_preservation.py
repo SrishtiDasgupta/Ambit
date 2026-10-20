@@ -90,7 +90,12 @@ def _digest(path: Path) -> str:
     return hashlib.sha256(_read(path)).hexdigest()
 
 
-def _bindings(payload: bytes, label: str) -> dict[str, str]:
+def _bindings(
+    payload: bytes,
+    label: str,
+    *,
+    require_sorted: bool = True,
+) -> dict[str, str]:
     try:
         lines = payload.decode("ascii").splitlines()
     except UnicodeDecodeError as exc:
@@ -116,7 +121,7 @@ def _bindings(payload: bytes, label: str) -> dict[str, str]:
                 f"{label} checksum manifest is invalid"
             )
         result[name] = digest
-    if not result or list(result) != sorted(result):
+    if not result or (require_sorted and list(result) != sorted(result)):
         raise ProductionEvidencePreservationError(
             f"{label} checksum manifest is invalid"
         )
@@ -250,7 +255,7 @@ def _archive(path: Path, run_id: str, source_manifest_sha256: str) -> int:
                     raise ProductionEvidencePreservationError(
                         "archived source manifest identity disagrees"
                     )
-                bindings = _bindings(payload, "source")
+                bindings = _bindings(payload, "source", require_sorted=False)
                 regular = {
                     name.removeprefix(f"{run_id}/")
                     for name, member in indexed.items()

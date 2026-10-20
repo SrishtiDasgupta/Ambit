@@ -497,6 +497,13 @@ owner now supplies the four existing fields by name, and keyword-only regression
 doubles preserve that API boundary. No artifact, schema, normalization mapping, or
 prior compatibility epoch is reinterpreted; a fresh joint run is required.
 
+The generic preservation envelope does not own a channel producer's manifest
+ordering. It now preserves and verifies source manifests in their producer-defined
+order while continuing to require safe unique paths, exact archive coverage, and
+byte-identical checksums. The preservation envelope's own manifest remains
+lexically ordered. This changes no source schema or normalization mapping and never
+reseals existing evidence.
+
 The producer correlation implementation also covers `sendmsg` and `recvmsg` in
 addition to `sendto` and `recvfrom`; `recvmsg` peer metadata is accepted only when
 the exit-time `msghdr` still names the entry-time peer buffer. This changes neither
