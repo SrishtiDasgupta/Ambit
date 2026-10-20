@@ -641,6 +641,33 @@ A verified `blocked` package is the correct result while production gates remain
 open. Never change `ambit_readiness_expected_disposition` merely to make the
 playbook pass.
 
+## Compute-node BTF header preparation
+
+`prepare_white_lion_vmlinux_header_v01.yml` generates the login-host build header
+from the live BTF of exactly `white-lion-node3`. The playbook uses the pinned
+compute-node `bpftool`, writes first to a root-private temporary file, requires the
+operator-supplied SHA-256, and only then publishes the regular, read-only file at
+`/nfshome/user_srishti/Ambit/Ambit/build/vmlinux.h`. It refuses an existing final
+path and never replaces it.
+
+Run the short launcher from the Mac after independently recovering the expected
+header digest from an admitted build provenance record:
+
+```bash
+deploy/ansible/run_prepare_white_lion_vmlinux_header_v01.sh \
+  EXPECTED_64_LOWERCASE_SHA256
+```
+
+The launcher fixes the Ansible limit to `white-lion-node3`; the login node does not
+need `bpftool`. After `verification=pass`, export the shared path on the login host:
+
+```bash
+export AMBIT_VMLINUX_H=/nfshome/user_srishti/Ambit/Ambit/build/vmlinux.h
+```
+
+The digest gate deliberately prevents silently accepting a changed compute kernel,
+BTF image, or `bpftool` rendering as the previously admitted build input.
+
 ## Network capability probe
 
 `network_capability_probe_v01.yml` runs on exactly one compute node and must be

@@ -51,6 +51,17 @@ The current calibration process is:
 7. stop and unload; and
 8. confirm no calibration cgroup, map, or program remains.
 
+The first step is implemented by
+[`run_prepare_white_lion_vmlinux_header_v01.sh`](../../deploy/ansible/run_prepare_white_lion_vmlinux_header_v01.sh).
+It invokes a root Ansible play on exactly `white-lion-node3`, where the pinned
+`/usr/lib/linux-tools-5.15.0-194/bpftool` can read the live
+`/sys/kernel/btf/vmlinux`. Publication to the shared NFS build path occurs only when
+the generated nonempty header matches the operator-supplied digest. The playbook
+refuses an existing destination, publishes a regular non-symlink file owned by the
+build user with mode `0444`, verifies the final bytes, and removes its root-private
+temporary file. This avoids depending on `bpftool` being installed on the login
+host or preserving terminal-local shell state.
+
 ### Reproducible local FlexCluster invocation
 
 White Lion administration uses FlexCluster's dynamic inventory from the local Mac.

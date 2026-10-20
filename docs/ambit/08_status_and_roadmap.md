@@ -2780,6 +2780,18 @@ argument and retains the separately range-checked logical length for endpoint
 decoding. This is a verifier-compatibility correction, not evidence that the
 producer has passed the platform gate.
 
+### 2026-10-20: compute-node BTF header preparation automated locally
+
+The verifier follow-up exposed an operational dependency on an interactive-shell
+`AMBIT_VMLINUX_H` value and a login-host `build/vmlinux.h` that was no longer
+present. The login node has the live kernel BTF but no `bpftool`; redirecting a
+failed command also left a zero-byte file at the expected build path. A narrow
+Ansible preparation boundary now runs the pinned tool on exactly
+`white-lion-node3`, verifies the generated header against an independently supplied
+SHA-256 before publication, refuses replacement, and publishes only a read-only
+regular NFS file owned by the build user. This is reproducible build-input plumbing,
+not a new platform qualification claim.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
