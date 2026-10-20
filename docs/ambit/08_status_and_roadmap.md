@@ -2984,6 +2984,19 @@ zero unresolved, and manifest `5c6ffa41…`. Filesystem/network joint-run
 normalization and binding and a frozen production contract-task identity remain
 required before the three-channel authority projection can be assembled.
 
+### 2026-10-20: production resource-operation package implemented locally
+
+The filesystem and network authority handoff now has one explicit two-branch,
+source-bound package. It retains the selected common-bundle channel stream and
+manifest, the same-run process stream and manifest, and the runtime-identity task
+projection and checksum manifest. It binds the loaded channel normalizer and
+process binder, emits exactly one binding per normalized operation, retains
+unresolved or ambiguous joins, and replays all derived bytes before atomic
+publication. Semantic tests cover both branches, checksum-consistent derived
+substitution, and cross-run manifest rejection. This is local implementation only;
+portable verification and White Lion qualification against run `-011` remain
+required before authority projection or evaluation.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

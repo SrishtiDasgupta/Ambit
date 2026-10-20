@@ -1375,6 +1375,49 @@ container launch. For clean joint run
 `production-seven-channel-qualification-20261020-011`, that boundary is eleven
 operations: ten `process.execute` and one `container.launch`.
 
+## Production filesystem and network operation packages
+
+`production_resource_operation_package_v01.yml` closes the equivalent handoff for
+one `filesystem` or `network-service` channel. It accepts only the exact stream and
+package manifest from the verified common sensor bundle, the exact process stream
+and manifest from that same bundle, and the task/process projection plus checksum
+manifest from the verified runtime-identity package. The materializer verifies each
+manifest-to-artifact binding, requires one run identity, binds the normalizer and
+binder implementations actually loaded from the pinned zipapp, accounts for every
+operation, and independently replays the derived operation and process-binding
+files before ownership transfer.
+
+Use a fresh destination for each channel and attempt. Required variables are:
+
+```yaml
+ambit_resource_operation_hosts: white-lion-node3
+ambit_resource_operation_channel: filesystem  # or network-service
+ambit_resource_operation_run_id: production-run-id
+ambit_resource_operation_bundle_root: /absolute/verified/common-sensor-bundle
+ambit_resource_operation_runtime_identity_root: /absolute/verified/runtime-identity-package
+ambit_resource_operation_destination: /absolute/new/resource-operation-package
+ambit_resource_operation_runtime_zipapp: /absolute/ambit-production-seven-channel-v01.pyz
+ambit_resource_operation_python_sha256: 64_lowercase_hex
+ambit_resource_operation_runtime_zipapp_sha256: 64_lowercase_hex
+ambit_resource_operation_channel_manifest_sha256: 64_lowercase_hex
+ambit_resource_operation_process_manifest_sha256: 64_lowercase_hex
+ambit_resource_operation_runtime_manifest_sha256: 64_lowercase_hex
+ambit_resource_operation_normalizer_sha256: 64_lowercase_hex
+ambit_resource_operation_binder_sha256: 64_lowercase_hex
+ambit_resource_operation_package_sha256: 64_lowercase_hex
+ambit_resource_operation_cli_sha256: 64_lowercase_hex
+ambit_resource_operation_expected_operations: exact_complete_stream_count
+ambit_resource_operation_expected_bindings: exact_complete_stream_count
+ambit_resource_operation_expected_confirmed: exact_confirmed_or_process_only_count
+ambit_resource_operation_expected_unresolved: exact_unresolved_or_ambiguous_count
+ambit_resource_operation_owner: user_srishti
+ambit_resource_operation_gid: 39200065
+```
+
+The launcher deliberately requires the caller to state the complete counts; it does
+not silently require zero unresolved bindings. A later authority gate may require
+zero, but this package preserves ambiguity instead of erasing it.
+
 ## Production credential-context qualification
 
 `credential_context_qualification_v01.yml` qualifies the value-free environment

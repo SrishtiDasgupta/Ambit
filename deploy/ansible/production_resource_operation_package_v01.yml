@@ -1,0 +1,203 @@
+---
+- name: Materialize production filesystem or network operations and process bindings
+  hosts: "{{ ambit_resource_operation_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_resource_operation_repo_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_resource_operation_python: /usr/bin/python3.10
+    ambit_resource_operation_channel_directory: >-
+      {{ ambit_resource_operation_bundle_root }}/channels/{{ ambit_resource_operation_channel }}
+    ambit_resource_operation_channel_stream: >-
+      {{ ambit_resource_operation_channel_directory }}/{{ 'filesystem.jsonl' if ambit_resource_operation_channel == 'filesystem' else 'network.jsonl' }}
+    ambit_resource_operation_channel_manifest: >-
+      {{ ambit_resource_operation_channel_directory }}/manifest.json
+    ambit_resource_operation_process_stream: >-
+      {{ ambit_resource_operation_bundle_root }}/channels/process-lifecycle/process.jsonl
+    ambit_resource_operation_process_manifest: >-
+      {{ ambit_resource_operation_bundle_root }}/channels/process-lifecycle/manifest.json
+    ambit_resource_operation_projection: >-
+      {{ ambit_resource_operation_runtime_identity_root }}/task-process-projection.json
+    ambit_resource_operation_runtime_manifest: >-
+      {{ ambit_resource_operation_runtime_identity_root }}/SHA256SUMS
+    ambit_resource_operation_normalizer: >-
+      {{ ambit_resource_operation_repo_root }}/src/ambit/{{ 'filesystem_operation_normalizer.py' if ambit_resource_operation_channel == 'filesystem' else 'network_operation_normalizer.py' }}
+    ambit_resource_operation_binder: >-
+      {{ ambit_resource_operation_repo_root }}/src/ambit/{{ 'filesystem_process_binding.py' if ambit_resource_operation_channel == 'filesystem' else 'network_process_binding.py' }}
+    ambit_resource_operation_package_control: >-
+      {{ ambit_resource_operation_repo_root }}/src/ambit/production_resource_operation_package.py
+    ambit_resource_operation_cli_control: >-
+      {{ ambit_resource_operation_repo_root }}/src/ambit/production_resource_operation_package_cli.py
+    ambit_resource_operation_partial: "{{ ambit_resource_operation_destination }}.partial"
+
+  tasks:
+    - name: Require explicit production resource operation inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_resource_operation_channel in ['filesystem', 'network-service']
+          - ambit_resource_operation_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_resource_operation_bundle_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_resource_operation_runtime_identity_root is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_resource_operation_destination is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_resource_operation_runtime_zipapp is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_resource_operation_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_resource_operation_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_resource_operation_channel_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_resource_operation_process_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_resource_operation_runtime_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_resource_operation_normalizer_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_resource_operation_binder_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_resource_operation_package_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_resource_operation_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_resource_operation_expected_operations | int > 0
+          - ambit_resource_operation_expected_bindings | int == ambit_resource_operation_expected_operations | int
+          - ambit_resource_operation_expected_confirmed | int >= 0
+          - ambit_resource_operation_expected_unresolved | int >= 0
+          - (ambit_resource_operation_expected_confirmed | int) + (ambit_resource_operation_expected_unresolved | int) == (ambit_resource_operation_expected_bindings | int)
+          - ambit_resource_operation_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_resource_operation_gid | int > 0
+        fail_msg: Production resource operation inputs are incomplete
+
+    - name: Inspect exact production resource sources and controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - {path: "{{ ambit_resource_operation_python }}", digest: "{{ ambit_resource_operation_python_sha256 }}"}
+        - {path: "{{ ambit_resource_operation_runtime_zipapp }}", digest: "{{ ambit_resource_operation_runtime_zipapp_sha256 }}"}
+        - {path: "{{ ambit_resource_operation_channel_manifest }}", digest: "{{ ambit_resource_operation_channel_manifest_sha256 }}"}
+        - {path: "{{ ambit_resource_operation_process_manifest }}", digest: "{{ ambit_resource_operation_process_manifest_sha256 }}"}
+        - {path: "{{ ambit_resource_operation_runtime_manifest }}", digest: "{{ ambit_resource_operation_runtime_manifest_sha256 }}"}
+        - {path: "{{ ambit_resource_operation_normalizer }}", digest: "{{ ambit_resource_operation_normalizer_sha256 }}"}
+        - {path: "{{ ambit_resource_operation_binder }}", digest: "{{ ambit_resource_operation_binder_sha256 }}"}
+        - {path: "{{ ambit_resource_operation_package_control }}", digest: "{{ ambit_resource_operation_package_sha256 }}"}
+        - {path: "{{ ambit_resource_operation_cli_control }}", digest: "{{ ambit_resource_operation_cli_sha256 }}"}
+      register: ambit_resource_operation_inputs
+
+    - name: Require exact regular production resource sources and controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == item.item.digest
+        fail_msg: "Production resource operation input disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_resource_operation_inputs.results }}"
+
+    - name: Inspect unused production resource operation destinations
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_resource_operation_destination }}"
+        - "{{ ambit_resource_operation_partial }}"
+      register: ambit_resource_operation_destinations
+
+    - name: Require unused production resource operation destinations
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_resource_operation_destinations.results }}"
+
+    - name: Materialize production resource operations and bindings
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_resource_operation_python }}"
+          - -m
+          - src.ambit.production_resource_operation_package_cli
+          - create
+          - "{{ ambit_resource_operation_channel }}"
+          - "{{ ambit_resource_operation_run_id }}"
+          - "{{ ambit_resource_operation_destination }}"
+          - --channel-stream
+          - "{{ ambit_resource_operation_channel_stream }}"
+          - --channel-manifest
+          - "{{ ambit_resource_operation_channel_manifest }}"
+          - --channel-manifest-sha256
+          - "{{ ambit_resource_operation_channel_manifest_sha256 }}"
+          - --process-stream
+          - "{{ ambit_resource_operation_process_stream }}"
+          - --process-manifest
+          - "{{ ambit_resource_operation_process_manifest }}"
+          - --process-manifest-sha256
+          - "{{ ambit_resource_operation_process_manifest_sha256 }}"
+          - --task-projection
+          - "{{ ambit_resource_operation_projection }}"
+          - --runtime-identity-manifest
+          - "{{ ambit_resource_operation_runtime_manifest }}"
+          - --runtime-identity-manifest-sha256
+          - "{{ ambit_resource_operation_runtime_manifest_sha256 }}"
+          - --normalizer
+          - "{{ ambit_resource_operation_normalizer }}"
+          - --binder
+          - "{{ ambit_resource_operation_binder }}"
+      args:
+        chdir: /
+      environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_resource_operation_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_resource_operation_creation
+      changed_when: true
+
+    - name: Independently replay production resource operations and bindings
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_resource_operation_python }}"
+          - -m
+          - src.ambit.production_resource_operation_package_cli
+          - verify
+          - "{{ ambit_resource_operation_destination }}"
+          - --normalizer
+          - "{{ ambit_resource_operation_normalizer }}"
+          - --binder
+          - "{{ ambit_resource_operation_binder }}"
+      args:
+        chdir: /
+      environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_resource_operation_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_resource_operation_verification
+      changed_when: false
+
+    - name: Decode production resource operation reports
+      ansible.builtin.set_fact:
+        ambit_resource_operation_created: "{{ ambit_resource_operation_creation.stdout | from_json }}"
+        ambit_resource_operation_verified: "{{ ambit_resource_operation_verification.stdout | from_json }}"
+
+    - name: Require exact production resource operation replay
+      ansible.builtin.assert:
+        that:
+          - ambit_resource_operation_created.verification == 'pass'
+          - ambit_resource_operation_verified.verification == 'pass'
+          - ambit_resource_operation_created.run_id == ambit_resource_operation_run_id
+          - ambit_resource_operation_verified.run_id == ambit_resource_operation_run_id
+          - ambit_resource_operation_created.channel == ambit_resource_operation_channel
+          - ambit_resource_operation_created.operation_count | int == ambit_resource_operation_expected_operations | int
+          - ambit_resource_operation_created.binding_count | int == ambit_resource_operation_expected_bindings | int
+          - ambit_resource_operation_created.confirmed_process_count | int == ambit_resource_operation_expected_confirmed | int
+          - ambit_resource_operation_created.unresolved_process_count | int == ambit_resource_operation_expected_unresolved | int
+          - ambit_resource_operation_created.manifest_sha256 == ambit_resource_operation_verified.manifest_sha256
+
+    - name: Transfer production resource operation package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_resource_operation_destination }}"
+        state: directory
+        owner: "{{ ambit_resource_operation_owner }}"
+        group: "{{ ambit_resource_operation_gid }}"
+        mode: "0700"
+        recurse: true
+
+    - name: Report verified production resource operations and bindings
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_resource_operation_created }}"
+          - "{{ ambit_resource_operation_verified }}"

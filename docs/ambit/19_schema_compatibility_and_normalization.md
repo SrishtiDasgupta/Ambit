@@ -1046,6 +1046,17 @@ sequenceDiagram
 No later layer repairs or suppresses malformed raw evidence. Rejection or uncertainty
 is propagated explicitly.
 
+Production filesystem/network normalization and process binding use
+`ambit.production-resource-operation-provenance/v0.1`. One package has an explicit
+`filesystem` or `network-service` discriminator and retains the exact channel
+stream/package manifest, process stream/package manifest, and task/process
+projection/runtime-identity checksum manifest. Creation and replay require those
+manifests to bind the selected bytes and require one run identity. The package
+recomputes every operation and every binding with the declared normalizer and binder
+only after proving that those source files equal the implementations loaded from the
+pinned runtime. Confirmed-process and unresolved/ambiguous counts remain separate;
+publication does not upgrade a process-only join or discard an unresolved one.
+
 The authority result is published through
 `ambit.task-authority-package-provenance/v0.3`. Versions `v0.1` and `v0.2` are the
 historical pre-assembly and digest-only assembly forms and are not accepted as the
