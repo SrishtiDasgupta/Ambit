@@ -184,6 +184,11 @@ def test_connect_entry_failures_are_charged_only_after_socket_verification() -> 
     assert "bpf_probe_read_kernel(scratch->raw, 28U, address)" in lifecycle
     assert "bpf_probe_read_kernel(scratch->raw, 12U, address)" in lifecycle
     assert "bpf_probe_read_kernel(scratch->raw, sizeof(scratch->raw), address)" not in lifecycle
+    assert "bpf_probe_read_user(&family, sizeof(family), address)" in lifecycle
+    assert "bpf_probe_read_user(scratch->raw, 16U, address)" in lifecycle
+    assert "bpf_probe_read_user(scratch->raw, 28U, address)" in lifecycle
+    assert "bpf_probe_read_user(scratch->raw, 12U, address)" in lifecycle
+    assert "bpf_probe_read_user(scratch->raw, sizeof(scratch->raw), address)" not in lifecycle
     assert "pending->entry_capture_failed = 0U;" in shutdown
     assert "address supplied by the LSM hook" in shutdown
 

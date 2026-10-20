@@ -450,6 +450,18 @@ for the remote endpoint only when the operation is `receive`. Connect, accept,
 send, and shutdown remain unchanged and require their remote endpoint. No ABI or
 schema version changes; fresh platform evidence is still required.
 
+The replacement network sequence through binding
+`network-channel-binding-20261020-002` and compatibility package
+`production-compatibility-package-20261020-002` passed. In retained joint run
+`production-seven-channel-qualification-20261020-002`, lifecycle-transfer then
+closed cleanly at 82 records with no rejection or loss, while connect/shutdown
+retained seven entry-capture failures. The remaining mismatch was not a schema
+change: the userspace sockaddr decoder still probed the 110-byte maximum even for a
+shorter valid address. It now mirrors the kernel decoder's family-first, exact-size
+reads, including bounded one-byte Unix abstract-name reads. Earlier evidence and
+compatibility epochs are not reinterpreted; another full real-platform sequence is
+required.
+
 The producer correlation implementation also covers `sendmsg` and `recvmsg` in
 addition to `sendto` and `recvfrom`; `recvmsg` peer metadata is accepted only when
 the exit-time `msghdr` still names the entry-time peer buffer. This changes neither

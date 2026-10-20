@@ -174,6 +174,18 @@ exception only to operation `receive`; all other peer-bearing operations remain
 fail-closed. These final corrections are local and require a fresh complete White
 Lion sequence.
 
+That fresh network sequence passed through clean and lifecycle qualification,
+preservation, binding `network-channel-binding-20261020-002`, and compatibility
+package `production-compatibility-package-20261020-002`. Retained joint run
+`production-seven-channel-qualification-20261020-002` made lifecycle-transfer
+clean with 82 submitted, received, and written records and zero loss. Its remaining
+failure was isolated to seven connect entry candidates: the userspace entry decoder
+still requested the full 110-byte scratch extent for each shorter sockaddr, while
+the corrected kernel-hook decoder was already bounded by family. The userspace
+decoder now reads the two-byte family and only the exact IPv4, IPv6, Netlink, or
+bounded Unix extent. This correction is local; a new reproducible build and complete
+White Lion sequence remain required before a loss-free joint claim.
+
 The controller scheduler cross-source binder is now implemented locally. It embeds
 and replays the gateway manifest and Slurm reconciliation report and confirms an
 actor/job relationship only after exact process/task/clock, cluster, and job

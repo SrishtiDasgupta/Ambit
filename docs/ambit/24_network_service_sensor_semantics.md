@@ -760,7 +760,10 @@ size or a maximum-size over-read. It first reads the two-byte family, then the e
 fixed IPv4, IPv6, or Netlink extent. Unix abstract names are copied through bounded
 single-byte reads and pathname names through the bounded string helper. A decoded
 endpoint clears the deferred entry failure; an unsupported or unreadable endpoint
-remains explicit loss. Separately, the strict userspace v0.3 collector accepts an
+remains explicit loss. The syscall-entry userspace decoder follows the same bounded
+rule: it reads the family first and then only the exact family extent, so a valid
+short sockaddr at a readable-memory boundary is not rejected by an unconditional
+110-byte probe. Separately, the strict userspace v0.3 collector accepts an
 all-zero remote endpoint only for `receive`, matching the frozen peer-optional
 semantic rule; the exception is not available to connect, accept, send, or
 shutdown.

@@ -2818,6 +2818,22 @@ changes neither the v0.3 binary layout nor the canonical schema. Focused portabl
 regressions pass; the change remains unqualified until a fresh complete White Lion
 sequence and loss-free seven-channel run pass.
 
+### 2026-10-20: userspace sockaddr entry reads bounded locally
+
+The replacement clean/lifecycle qualification, both preservation packages,
+network binding `network-channel-binding-20261020-002`, and compatibility package
+`production-compatibility-package-20261020-002` passed. Retained joint run
+`production-seven-channel-qualification-20261020-002` proved the prior receive fix:
+the lifecycle-transfer terminal was clean with 82 kernel, ring, userspace, and
+written records and no rejected ABI record. The sole remaining network failure was
+seven connect entry-capture failures. The syscall-entry decoder was still probing
+the full 110-byte scratch capacity for shorter valid user sockaddrs, so a readable
+address near a memory boundary could be rejected even though its declared family
+extent was available. The decoder now reads the family first and only the exact
+IPv4, IPv6, Netlink, or bounded Unix extent. A source regression forbids the former
+maximum-size user probe. The change remains local until a fresh reproducible build
+and complete loss-free White Lion sequence pass.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
