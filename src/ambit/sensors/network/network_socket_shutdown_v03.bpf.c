@@ -62,6 +62,7 @@ int BPF_PROG(on_security_connect_v03, struct socket *socket,
          * This diagnostic never clears the loss gate. */
         if (bpf_probe_read_kernel(&family, sizeof(family), address) == 0) {
             note_connect_recovery_family(family);
+            note_connect_recovery_length((ambit_netop3_u32)length);
             if (family != AF_UNIX_V03 && family != AF_INET_V03
                 && family != AF_INET6_V03 && family != AF_NETLINK_V03)
                 note_unsupported_family(family);

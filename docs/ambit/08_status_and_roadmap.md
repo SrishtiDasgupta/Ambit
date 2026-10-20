@@ -2846,6 +2846,14 @@ fails; genuinely unsupported values also enter the existing unsupported-family
 ledger. The loss remains terminal. A diagnostic real-platform rerun must identify
 the family before AMBIT changes its endpoint or operation vocabulary.
 
+Retained diagnostic run `production-seven-channel-qualification-20261020-005`
+reported family 2 (`AF_INET`) for all seven failures. That excludes the unsupported
+family hypothesis but does not distinguish an insufficient or oversized logical
+length from a failed fixed 16-byte body read. The bounded recovery ledger now also
+reports the exact hook length while preserving the same terminal loss. A fresh
+diagnostic build and rerun must resolve that remaining ambiguity before changing
+decoder behavior.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

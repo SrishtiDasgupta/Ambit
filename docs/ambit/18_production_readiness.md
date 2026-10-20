@@ -196,6 +196,16 @@ existing ledger, without clearing or reclassifying the loss. A diagnostic rebuil
 and rerun must establish the exact native family before any schema or
 operation-vocabulary change is considered.
 
+The subsequent sequence through network binding
+`network-channel-binding-20261020-005`, compatibility package
+`production-compatibility-package-20261020-005`, and retained joint run
+`production-seven-channel-qualification-20261020-005` identified all seven
+recovery failures as `AF_INET`. Family alone does not prove which remaining
+decoder condition failed, so the producer now retains the exact hook address
+length in a separate bounded diagnostic ledger. This instrumentation does not
+clear loss or change endpoint semantics; another diagnostic platform run is
+required before a decoder correction is admitted.
+
 The controller scheduler cross-source binder is now implemented locally. It embeds
 and replays the gateway manifest and Slurm reconciliation report and confirms an
 actor/job relationship only after exact process/task/clock, cluster, and job

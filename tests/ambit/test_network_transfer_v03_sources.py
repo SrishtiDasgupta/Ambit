@@ -198,7 +198,18 @@ def test_connect_entry_failures_are_charged_only_after_socket_verification() -> 
     assert "verified connect endpoint recovery" in shutdown
     assert "This diagnostic never clears the loss gate." in shutdown
     assert "note_connect_recovery_family(family);" in shutdown
+    assert "note_connect_recovery_length((ambit_netop3_u32)length);" in shutdown
     assert "note_unsupported_family(family);" in shutdown
+    assert "ambit_netop3_lifecycle_connect_recovery_lengths" in lifecycle
+
+
+def test_connect_recovery_diagnostics_report_family_and_length() -> None:
+    collector = (SENSOR / "network_connect_qualification_collector_v01.c").read_text()
+    assert '"ambit_netop3_lifecycle_connect_recovery_families"' in collector
+    assert '"ambit_netop3_lifecycle_connect_recovery_lengths"' in collector
+    assert '"connect-recovery-family"' in collector
+    assert '"connect-recovery-length"' in collector
+    assert '"%s: %s length=%u count=%llu\\n"' in collector
 
 
 def test_accept_preserves_peer_endpoint_for_later_server_transfers() -> None:

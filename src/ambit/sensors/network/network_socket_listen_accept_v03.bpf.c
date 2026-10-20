@@ -193,6 +193,16 @@ struct {
     __type(value, ambit_netop3_u64);
 } ambit_netop3_lifecycle_connect_recovery_families SEC(".maps");
 
+/* Family alone cannot distinguish a short address, an oversized logical
+ * sockaddr_storage length, or a failed fixed-width body read.  Retain the
+ * exact hook length separately without weakening endpoint validation. */
+struct {
+    __uint(type, BPF_MAP_TYPE_PERCPU_HASH);
+    __uint(max_entries, 32);
+    __type(key, ambit_netop3_u32);
+    __type(value, ambit_netop3_u64);
+} ambit_netop3_lifecycle_connect_recovery_lengths SEC(".maps");
+
 struct {
     __uint(type, BPF_MAP_TYPE_RINGBUF);
     __uint(max_entries, AMBIT_NETOP3_RING_BYTES);
@@ -232,6 +242,22 @@ static __always_inline void note_connect_recovery_family(ambit_netop3_u16 family
         (void)bpf_map_update_elem(
             &ambit_netop3_lifecycle_connect_recovery_families,
             &family, &initial, BPF_NOEXIST);
+    }
+}
+
+static __always_inline void note_connect_recovery_length(ambit_netop3_u32 length)
+{
+    ambit_netop3_u64 *observed = bpf_map_lookup_elem(
+        &ambit_netop3_lifecycle_connect_recovery_lengths, &length);
+
+    if (observed != 0) {
+        (*observed)++;
+    } else {
+        const ambit_netop3_u64 initial = 1U;
+
+        (void)bpf_map_update_elem(
+            &ambit_netop3_lifecycle_connect_recovery_lengths,
+            &length, &initial, BPF_NOEXIST);
     }
 }
 

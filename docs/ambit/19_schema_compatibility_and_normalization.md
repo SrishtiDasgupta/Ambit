@@ -470,6 +470,13 @@ genuinely unsupported values also remain in the existing unsupported-family ledg
 This is diagnostic accounting only: it does not admit an absent endpoint, change
 operation semantics, or reinterpret any compatibility epoch.
 
+Retained diagnostic run `production-seven-channel-qualification-20261020-005`
+reported `AF_INET` for all seven recovery failures. Because family does not
+distinguish a short length, an oversized logical length, or a failed fixed-width
+body read, the producer now also reports the exact hook length through a separate
+bounded per-length ledger. This remains diagnostic stderr only: it changes no
+binary ABI, raw schema, canonical mapping, or prior compatibility epoch.
+
 The producer correlation implementation also covers `sendmsg` and `recvmsg` in
 addition to `sendto` and `recvfrom`; `recvmsg` peer metadata is accepted only when
 the exit-time `msghdr` still names the entry-time peer buffer. This changes neither

@@ -769,8 +769,10 @@ semantic rule; the exception is not available to connect, accept, send, or
 shutdown. If both entry decoding and hook recovery reject a verified connect, its
 exact sockaddr family is added to a separate bounded connect-recovery ledger;
 genuinely unsupported families also enter the existing unsupported-family ledger.
-The operation remains terminal loss, and neither diagnostic silently reinterprets
-it as a peerless connect.
+The exact hook address length is retained in a second bounded recovery ledger so a
+short or oversized logical length can be distinguished from a fixed-width body-read
+failure. The operation remains terminal loss, and neither diagnostic silently
+reinterprets it as a peerless connect.
 
 The static workload creates the loopback server inside the measured cgroup, but the
 shutdown object contains no bind, listen, or accept programs. Therefore setup cannot

@@ -588,6 +588,41 @@ static void report_family_counts(int descriptor, const char *label)
     }
     free(per_cpu);
 }
+
+static void report_length_counts(int descriptor, const char *label)
+{
+    ambit_collector_u32 current;
+    ambit_collector_u32 next;
+    ambit_collector_u64 *per_cpu;
+    int have_current = 0;
+    int possible_cpus;
+
+    if (descriptor < 0)
+        return;
+    possible_cpus = libbpf_num_possible_cpus();
+    if (possible_cpus <= 0)
+        return;
+    per_cpu = calloc((size_t)possible_cpus, sizeof(*per_cpu));
+    if (per_cpu == NULL)
+        return;
+    while (bpf_map_get_next_key(descriptor,
+            have_current ? &current : NULL, &next) == 0) {
+        ambit_collector_u64 total = 0U;
+        int index;
+
+        if (bpf_map_lookup_elem(descriptor, &next, per_cpu) == 0) {
+            for (index = 0; index < possible_cpus; ++index)
+                total += per_cpu[index];
+            (void)fprintf(stderr,
+                "%s: %s length=%u count=%llu\n",
+                AMBIT_COLLECTOR_NAME, label, (unsigned int)next,
+                (unsigned long long)total);
+        }
+        current = next;
+        have_current = 1;
+    }
+    free(per_cpu);
+}
 #endif
 
 static int write_terminal(
@@ -681,6 +716,7 @@ int main(int argc, char **argv)
 #if defined(AMBIT_COLLECTOR_HAS_V03_UNSUPPORTED_FAMILY_MAP)
     int unsupported_families_fd = -1;
     int connect_recovery_families_fd = -1;
+    int connect_recovery_lengths_fd = -1;
 #endif
     int ready_fd;
     int runtime_status = 0;
@@ -742,6 +778,8 @@ int main(int argc, char **argv)
         "ambit_netop3_lifecycle_unsupported_families");
     connect_recovery_families_fd = map_fd(object,
         "ambit_netop3_lifecycle_connect_recovery_families");
+    connect_recovery_lengths_fd = map_fd(object,
+        "ambit_netop3_lifecycle_connect_recovery_lengths");
 #endif
     config.abi_version = AMBIT_COLLECTOR_ABI;
     config.target_cgroup_id = target_cgroup_id;
@@ -881,6 +919,8 @@ cleanup:
         report_family_counts(unsupported_families_fd, "unsupported-family");
         report_family_counts(connect_recovery_families_fd,
             "connect-recovery-family");
+        report_length_counts(connect_recovery_lengths_fd,
+            "connect-recovery-length");
 #endif
     }
 #endif
