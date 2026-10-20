@@ -1328,7 +1328,7 @@ ambit_operation_python_sha256: 64_lowercase_hex
 ambit_operation_runtime_zipapp: /absolute/ambit-production-seven-channel-v01.pyz
 ambit_operation_runtime_zipapp_sha256: 64_lowercase_hex
 ambit_operation_control_sha256: {}
-ambit_operation_expected_count: 2
+ambit_operation_expected_count: exact_complete_stream_count
 ambit_operation_owner: user_srishti
 ambit_operation_gid: 39200065
 ```
@@ -1358,8 +1358,8 @@ ambit_authority_binding_binder_sha256: 64_lowercase_hex
 ambit_authority_binding_normalization_manifest_sha256: 64_lowercase_hex
 ambit_authority_binding_operations_sha256: 64_lowercase_hex
 ambit_authority_binding_projection_sha256: 64_lowercase_hex
-ambit_authority_binding_expected_count: 2
-ambit_authority_binding_expected_confirmed: 2
+ambit_authority_binding_expected_count: exact_complete_stream_count
+ambit_authority_binding_expected_confirmed: exact_confirmed_count
 ambit_authority_binding_expected_unresolved: 0
 ambit_authority_binding_owner: user_srishti
 ambit_authority_binding_gid: 39200065
@@ -1369,6 +1369,11 @@ The total must equal confirmed plus unresolved. Confirmation requires exact stro
 projection support; missing or conflicting evidence remains unresolved. The
 launcher refuses reuse, performs creation and independent replay from `/`, and
 transfers ownership only after both reports and their manifest identities agree.
+The expected count must cover the complete normalized stream, including trusted
+collector and workload execs rather than only the released workload exec and
+container launch. For clean joint run
+`production-seven-channel-qualification-20261020-011`, that boundary is eleven
+operations: ten `process.execute` and one `container.launch`.
 
 ## Production credential-context qualification
 

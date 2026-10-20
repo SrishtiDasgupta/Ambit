@@ -1173,6 +1173,20 @@ the package's v0.1 provenance shape. It explicitly records
 `scheduler_operations_derived=false`: Slurm state reconciliation cannot prove a
 controller submit/query attempt, actor, or host clock.
 
+White Lion run `production-seven-channel-qualification-20261020-011` exercises
+that handoff with ten complete projected exec observations and one production
+Apptainer invocation. Normalization package
+`production-operation-normalization-20261020-011-002` emits ten
+`process.execute` records and one `container.launch` and independently replays with
+manifest `36b0be2b…`. Binding package
+`authority-operation-binding-20261020-011` accounts for all eleven records as
+confirmed-task with zero unresolved and independently replays with manifest
+`5c6ffa41…`. The earlier normalization package with the same semantic manifest is
+retained as a launcher assertion failure because its caller declared an incomplete
+expected count of two. These results do not admit filesystem/network joint-run
+operations or invent a production contract-task identity; both remain prerequisites
+for authority-observation assembly.
+
 Controller-origin evidence is instead represented by
 `ambit.controller-scheduler-operation/v0.1`. Its request is durably written before a
 shell-free Slurm command and includes the exact command identity and arguments,

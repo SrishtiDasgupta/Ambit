@@ -2971,6 +2971,19 @@ source manifests while leaving the preservation envelope's own `./path` grammar
 strict. Rebuild and a fresh preservation destination remain the next platform gate
 before operation normalization.
 
+The rebuilt runtime `1a0dbc7a…` then preserved the runtime-identity package in
+attempt `-002`: all 23 archived files verified, with archive SHA-256 `281b5ee4…`
+and preservation-manifest SHA-256 `413db152…`. Production operation normalization
+first replayed successfully but exposed an incorrect launcher expectation of two
+operations; the complete projection contains ten trusted in-scope execs plus one
+container launch. That published but assertion-failed package remains retained.
+Fresh normalization `production-operation-normalization-20261020-011-002` passed
+creation and replay with eleven operations and manifest `36b0be2b…`. Downstream
+binding `authority-operation-binding-20261020-011` passed with eleven confirmed,
+zero unresolved, and manifest `5c6ffa41…`. Filesystem/network joint-run
+normalization and binding and a frozen production contract-task identity remain
+required before the three-channel authority projection can be assembled.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
