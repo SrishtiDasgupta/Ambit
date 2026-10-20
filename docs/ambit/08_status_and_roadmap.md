@@ -2854,6 +2854,14 @@ reports the exact hook length while preserving the same terminal loss. A fresh
 diagnostic build and rerun must resolve that remaining ambiguity before changing
 decoder behavior.
 
+Retained diagnostic run `production-seven-channel-qualification-20261020-006`
+resolved the ambiguity: all seven failures were `AF_INET` with hook length 128.
+The shared decoder applied its 110-byte Unix scratch-capacity ceiling before the
+fixed 16-byte IPv4 branch. The ceiling now applies only after dispatch reaches the
+variable-length Unix branch. IPv4, IPv6, and Netlink retain their minimum lengths
+and exact fixed reads while accepting a larger logical sockaddr length. This local
+correction requires a fresh reproducible build and complete White Lion sequence.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

@@ -290,7 +290,7 @@ static __always_inline int endpoint_from_user(
     int index;
 
     scratch = bpf_map_lookup_elem(&ambit_netop3_lifecycle_scratch, &key);
-    if (scratch == 0 || address == 0 || size < 2U || size > sizeof(scratch->raw)
+    if (scratch == 0 || address == 0 || size < 2U
         || bpf_probe_read_user(&family, sizeof(family), address) != 0)
         return -1;
     __builtin_memset(endpoint, 0, sizeof(*endpoint));
@@ -333,6 +333,8 @@ static __always_inline int endpoint_from_user(
         return 0;
     }
     if (family != AF_UNIX_V03)
+        return -1;
+    if (size > sizeof(scratch->raw))
         return -1;
     if (size == 2U) {
         endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03;
@@ -380,7 +382,7 @@ static __always_inline int endpoint_from_kernel_address(
     int index;
 
     scratch = bpf_map_lookup_elem(&ambit_netop3_lifecycle_scratch, &key);
-    if (scratch == 0 || address == 0 || size < 2U || size > sizeof(scratch->raw)
+    if (scratch == 0 || address == 0 || size < 2U
         || bpf_probe_read_kernel(&family, sizeof(family), address) != 0)
         return -1;
     __builtin_memset(endpoint, 0, sizeof(*endpoint));
@@ -423,6 +425,8 @@ static __always_inline int endpoint_from_kernel_address(
         return 0;
     }
     if (family != AF_UNIX_V03)
+        return -1;
+    if (size > sizeof(scratch->raw))
         return -1;
     if (size == 2U) {
         endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03;

@@ -206,6 +206,14 @@ length in a separate bounded diagnostic ledger. This instrumentation does not
 clear loss or change endpoint semantics; another diagnostic platform run is
 required before a decoder correction is admitted.
 
+Retained diagnostic run `production-seven-channel-qualification-20261020-006`
+then reported the exact pair `AF_INET`, length 128 for all seven failures. The
+decoder's global 110-byte scratch ceiling was therefore rejecting a larger logical
+sockaddr before its fixed 16-byte IPv4 read. That ceiling is now Unix-only;
+fixed-width IPv4, IPv6, and Netlink paths still enforce their minimum sizes and
+read exactly 16, 28, and 12 bytes. This correction is local pending another full
+White Lion qualification sequence and a loss-free joint terminal.
+
 The controller scheduler cross-source binder is now implemented locally. It embeds
 and replays the gateway manifest and Slurm reconciliation report and confirms an
 actor/job relationship only after exact process/task/clock, cluster, and job

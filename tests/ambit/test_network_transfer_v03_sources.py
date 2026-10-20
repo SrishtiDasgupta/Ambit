@@ -212,6 +212,25 @@ def test_connect_recovery_diagnostics_report_family_and_length() -> None:
     assert '"%s: %s length=%u count=%llu\\n"' in collector
 
 
+def test_fixed_width_sockaddr_decoders_accept_larger_logical_lengths() -> None:
+    lifecycle = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
+    user_decoder = lifecycle.split(
+        "static __always_inline int endpoint_from_user(", 1
+    )[1].split("static __always_inline int endpoint_from_kernel_address(", 1)[0]
+    kernel_decoder = lifecycle.split(
+        "static __always_inline int endpoint_from_kernel_address(", 1
+    )[1].split("static __always_inline int endpoint_from_kernel_unix_peer(", 1)[0]
+
+    for decoder in (user_decoder, kernel_decoder):
+        initial_guard = decoder.split("__builtin_memset(endpoint", 1)[0]
+        unix_branch = decoder.split("if (family != AF_UNIX_V03)", 1)[1]
+        assert "size > sizeof(scratch->raw)" not in initial_guard
+        assert "size > sizeof(scratch->raw)" in unix_branch
+        assert "family == AF_INET_V03 && size >= 16U" in decoder
+        assert "family == AF_INET6_V03 && size >= 28U" in decoder
+        assert "family == AF_NETLINK_V03 && size >= 12U" in decoder
+
+
 def test_accept_preserves_peer_endpoint_for_later_server_transfers() -> None:
     source = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
     assert "struct socket_key_v03 accepted_key" in source

@@ -763,7 +763,10 @@ endpoint clears the deferred entry failure; an unsupported or unreadable endpoin
 remains explicit loss. The syscall-entry userspace decoder follows the same bounded
 rule: it reads the family first and then only the exact family extent, so a valid
 short sockaddr at a readable-memory boundary is not rejected by an unconditional
-110-byte probe. Separately, the strict userspace v0.3 collector accepts an
+110-byte probe. Fixed-width IPv4, IPv6, and Netlink decoding also accepts a larger
+logical length because it still reads only the required 16, 28, or 12 bytes; the
+scratch-capacity upper bound applies only to variable-length Unix addresses.
+Separately, the strict userspace v0.3 collector accepts an
 all-zero remote endpoint only for `receive`, matching the frozen peer-optional
 semantic rule; the exception is not available to connect, accept, send, or
 shutdown. If both entry decoding and hook recovery reject a verified connect, its

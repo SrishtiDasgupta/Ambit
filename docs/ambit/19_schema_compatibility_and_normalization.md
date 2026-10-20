@@ -477,6 +477,13 @@ body read, the producer now also reports the exact hook length through a separat
 bounded per-length ledger. This remains diagnostic stderr only: it changes no
 binary ABI, raw schema, canonical mapping, or prior compatibility epoch.
 
+Retained follow-up `production-seven-channel-qualification-20261020-006` reported
+length 128 with `AF_INET` for every failure. The implementation now applies its
+110-byte scratch-capacity maximum only to variable-length Unix addresses. The
+fixed-width IPv4, IPv6, and Netlink branches accept larger logical lengths while
+continuing to copy only their exact frozen extents. No ABI or schema version
+changes, and earlier evidence remains bound to its original implementation.
+
 The producer correlation implementation also covers `sendmsg` and `recvmsg` in
 addition to `sendto` and `recvfrom`; `recvmsg` peer metadata is accepted only when
 the exit-time `msghdr` still names the entry-time peer buffer. This changes neither
