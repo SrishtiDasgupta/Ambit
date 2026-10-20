@@ -754,6 +754,17 @@ capture failures are likewise retained as pending candidate state and charged on
 if `security_socket_connect` verifies the socket operation. A candidate that never
 reaches that hook contributes neither an operation nor loss.
 
+When syscall-entry userspace address capture fails but the connect hook verifies
+the operation, recovery reads the kernel-owned address without a variable helper
+size or a maximum-size over-read. It first reads the two-byte family, then the exact
+fixed IPv4, IPv6, or Netlink extent. Unix abstract names are copied through bounded
+single-byte reads and pathname names through the bounded string helper. A decoded
+endpoint clears the deferred entry failure; an unsupported or unreadable endpoint
+remains explicit loss. Separately, the strict userspace v0.3 collector accepts an
+all-zero remote endpoint only for `receive`, matching the frozen peer-optional
+semantic rule; the exception is not available to connect, accept, send, or
+shutdown.
+
 The static workload creates the loopback server inside the measured cgroup, but the
 shutdown object contains no bind, listen, or accept programs. Therefore setup cannot
 inflate the required two-event truth. The validator requires one successful connect

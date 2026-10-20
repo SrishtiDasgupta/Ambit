@@ -2798,6 +2798,26 @@ group, so the diagnostic playbook correctly rejected an otherwise valid request 
 ambiguous before reading retained evidence. The playbook's one-host assertion
 remains an independent fail-closed check.
 
+### 2026-10-20: joint receive validation and bounded sockaddr recovery corrected locally
+
+The corrected network build passed reproducibility, clean qualification
+`network-channel-production-qualification-20261020-001`, clean preservation, the
+four-cell lifecycle campaign and preservation, source binding, and a fresh
+seven-channel compatibility package. Retained joint run
+`production-seven-channel-qualification-20261020-001` failed closed with two exact
+signals. Transfer capture submitted seven loss-free kernel records, but userspace
+rejected one operation-6 record whose local and remote endpoint tuples were both
+absent. Connect/shutdown retained seven entry-capture failures because recovery
+still attempted an unconditional 110-byte kernel read.
+
+The strict C validator now permits an absent remote endpoint only for `receive`,
+matching the already-frozen raw, semantic, canonical, and graph rule. Kernel hook
+recovery now reads the two-byte family first, uses exact fixed family extents, and
+copies variable Unix abstract bytes through bounded fixed-size helper calls. This
+changes neither the v0.3 binary layout nor the canonical schema. Focused portable
+regressions pass; the change remains unqualified until a fresh complete White Lion
+sequence and loss-free seven-channel run pass.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

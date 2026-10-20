@@ -327,7 +327,7 @@ static int valid_record(
                 && valid_v03_endpoint(record->remote_address_family,
                     record->remote_endpoint_kind, record->remote_port,
                     record->remote_address_length, record->remote_address,
-                    record->transport_protocol, 0)))
+                    record->transport_protocol, record->operation == 6U)))
         && (((record->operation == 5U || record->operation == 6U)
                 && record->result_errno == 0U)
             ? record->has_bytes_transferred == 1U

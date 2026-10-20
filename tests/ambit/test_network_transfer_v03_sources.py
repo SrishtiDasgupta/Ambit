@@ -110,6 +110,9 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
 def test_peerless_transfers_reuse_connected_endpoint_or_preserve_absence() -> None:
     receive_source = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
     send_source = (SENSOR / "network_socket_transfer_v03.bpf.c").read_text()
+    collector_source = (
+        SENSOR / "network_connect_qualification_collector_v01.c"
+    ).read_text()
     for source, operation in (
         (receive_source, "pending->operation == OP_RECEIVE_V03"),
         (send_source, "operation == OP_SEND_V03"),
@@ -121,6 +124,11 @@ def test_peerless_transfers_reuse_connected_endpoint_or_preserve_absence() -> No
     assert "A receive can be complete without a remote endpoint" in receive_source
     assert "pending->operation != OP_RECEIVE_V03 || connected == 0" not in receive_source
     assert "if (connected != 0)" in send_source
+    assert "record->operation == 6U" in collector_source
+    assert (
+        "record->transport_protocol, record->operation == 6U"
+        in collector_source
+    )
 
 
 def test_socketpair_and_failed_receive_reuse_verified_unix_peer_state() -> None:
@@ -171,10 +179,11 @@ def test_connect_entry_failures_are_charged_only_after_socket_verification() -> 
     assert "endpoint_from_user(&pending->remote" in shutdown
     assert "candidate entry failure" in shutdown
     assert "endpoint_from_kernel_address" in lifecycle
-    assert (
-        "bpf_probe_read_kernel(scratch->raw, sizeof(scratch->raw), address)"
-        in lifecycle
-    )
+    assert "bpf_probe_read_kernel(&family, sizeof(family), address)" in lifecycle
+    assert "bpf_probe_read_kernel(scratch->raw, 16U, address)" in lifecycle
+    assert "bpf_probe_read_kernel(scratch->raw, 28U, address)" in lifecycle
+    assert "bpf_probe_read_kernel(scratch->raw, 12U, address)" in lifecycle
+    assert "bpf_probe_read_kernel(scratch->raw, sizeof(scratch->raw), address)" not in lifecycle
     assert "pending->entry_capture_failed = 0U;" in shutdown
     assert "address supplied by the LSM hook" in shutdown
 

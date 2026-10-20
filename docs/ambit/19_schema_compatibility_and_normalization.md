@@ -435,10 +435,20 @@ encoding and charging loss if that recovery fails. No earlier compatibility epoc
 is reinterpreted. Candidate build run
 `network-channel-production-qualification-20261019-012` showed that White Lion's
 Linux 5.15 verifier rejects the signed LSM length as a variable kernel-read size.
-The retry therefore reads the fixed 110-byte ABI scratch maximum from the
-kernel-owned sockaddr storage after validating the logical length, and decodes only
-that validated length. Fresh White Lion qualification and a new binding/epoch are
-required.
+The retry therefore starts with a fixed two-byte family read and uses fixed exact
+reads for IPv4, IPv6, and Netlink. Unix abstract names use bounded one-byte reads,
+while pathname Unix uses the bounded string helper. The separately checked logical
+length still controls decoding. This preserves the v0.3 layout without assuming
+that 110 readable bytes follow every kernel sockaddr pointer.
+
+Fresh clean run `network-channel-production-qualification-20261020-001`, lifecycle
+qualification, preservation, binding, and compatibility all passed, but retained
+joint run `production-seven-channel-qualification-20261020-001` showed that the C
+collector still required a remote endpoint for operation 6 even though the raw and
+derived schema path permitted its absence. The collector now passes `allow_absent`
+for the remote endpoint only when the operation is `receive`. Connect, accept,
+send, and shutdown remain unchanged and require their remote endpoint. No ABI or
+schema version changes; fresh platform evidence is still required.
 
 The producer correlation implementation also covers `sendmsg` and `recvmsg` in
 addition to `sendto` and `recvfrom`; `recvmsg` peer metadata is accepted only when

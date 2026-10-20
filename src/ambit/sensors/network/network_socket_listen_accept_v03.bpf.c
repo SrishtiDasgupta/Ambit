@@ -311,15 +311,18 @@ static __always_inline int endpoint_from_kernel_address(
     struct sockaddr_scratch_v03 *scratch;
     ambit_netop3_u16 family;
     long result;
+    int index;
 
     scratch = bpf_map_lookup_elem(&ambit_netop3_lifecycle_scratch, &key);
     if (scratch == 0 || address == 0 || size < 2U || size > sizeof(scratch->raw)
-        || bpf_probe_read_kernel(scratch->raw, sizeof(scratch->raw), address) != 0)
+        || bpf_probe_read_kernel(&family, sizeof(family), address) != 0)
         return -1;
-    __builtin_memcpy(&family, scratch->raw, sizeof(family));
+    __builtin_memset(endpoint, 0, sizeof(*endpoint));
     endpoint->family = family;
     if (family == AF_INET_V03 && size >= 16U) {
         ambit_netop3_u16 port;
+        if (bpf_probe_read_kernel(scratch->raw, 16U, address) != 0)
+            return -1;
         __builtin_memcpy(&port, scratch->raw + 2, sizeof(port));
         endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_IP_V03;
         endpoint->port = bpf_ntohs(port);
@@ -329,6 +332,8 @@ static __always_inline int endpoint_from_kernel_address(
     }
     if (family == AF_INET6_V03 && size >= 28U) {
         ambit_netop3_u16 port;
+        if (bpf_probe_read_kernel(scratch->raw, 28U, address) != 0)
+            return -1;
         __builtin_memcpy(&port, scratch->raw + 2, sizeof(port));
         endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_IP_V03;
         endpoint->port = bpf_ntohs(port);
@@ -340,6 +345,8 @@ static __always_inline int endpoint_from_kernel_address(
         ambit_netop3_u32 port_id;
         ambit_netop3_u32 groups;
 
+        if (bpf_probe_read_kernel(scratch->raw, 12U, address) != 0)
+            return -1;
         __builtin_memcpy(&port_id, scratch->raw + 4, sizeof(port_id));
         __builtin_memcpy(&groups, scratch->raw + 8, sizeof(groups));
         endpoint->length = 10U;
@@ -355,6 +362,9 @@ static __always_inline int endpoint_from_kernel_address(
         endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03;
         return 0;
     }
+    if (bpf_probe_read_kernel(scratch->raw + 2, 1U,
+            (const char *)address + 2) != 0)
+        return -1;
     if (scratch->raw[2] == 0U) {
         endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_ABSTRACT_V03;
         endpoint->length = size - 2U;
@@ -362,8 +372,13 @@ static __always_inline int endpoint_from_kernel_address(
             endpoint->length = sizeof(endpoint->address);
             endpoint->kind |= AMBIT_NETWORK_SOCKET_ENDPOINT_TRUNCATED_V03;
         }
-        __builtin_memcpy(endpoint->address, scratch->raw + 2,
-            sizeof(endpoint->address));
+#pragma unroll
+        for (index = 0; index < AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03; index++) {
+            if ((ambit_netop3_u16)index < endpoint->length
+                && bpf_probe_read_kernel(&endpoint->address[index], 1U,
+                    (const char *)address + 2 + index) != 0)
+                return -1;
+        }
         return 0;
     }
     endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_PATHNAME_V03;

@@ -156,9 +156,23 @@ corrections pending a fresh reproducible build and complete White Lion sequence.
 The first candidate build was retained as failed run
 `network-channel-production-qualification-20261019-012`: Linux 5.15 rejected a
 variable helper-read size derived from the signed LSM length. The recovery now
-copies the ABI's fixed 110-byte bounded kernel scratch region and uses the separately
-range-checked logical length only for decoding; this verifier-specific correction
-also awaits a fresh build and qualification.
+reads the address family with a fixed two-byte helper call and then reads only the
+fixed family-specific IPv4, IPv6, or Netlink sockaddr extent. Unix abstract bytes
+are copied one bounded byte at a time; pathname Unix continues to use the bounded
+string helper. This avoids both the verifier-rejected variable size and an
+unconditional 110-byte over-read across valid kernel storage.
+
+The replacement build passed clean qualification
+`network-channel-production-qualification-20261020-001`, its four-cell lifecycle
+campaign and both preservation gates, binding, and compatibility materialization.
+Retained joint run `production-seven-channel-qualification-20261020-001` then
+exposed two remaining implementation disagreements: the C collector rejected one
+otherwise complete peer-optional receive even though downstream schemas already
+admitted it, and seven hook-verified connect candidates still failed the
+unconditional maximum-size kernel read. The collector now applies the absent-remote
+exception only to operation `receive`; all other peer-bearing operations remain
+fail-closed. These final corrections are local and require a fresh complete White
+Lion sequence.
 
 The controller scheduler cross-source binder is now implemented locally. It embeds
 and replays the gateway manifest and Slurm reconciliation report and confirms an
