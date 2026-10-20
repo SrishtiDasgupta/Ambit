@@ -624,6 +624,9 @@ Slurm executable identities, and the exact control-digest mapping declared in th
 playbook. It refuses both the final and `.partial` destination before collection,
 runs creation as the evidence owner, and requires a separate replay with the same
 manifest digest before changing package metadata.
+Its default handoff source is the production coordinator's canonical
+`terminal/slurm-handoff` path. The launcher must not substitute the older portable
+test fixture name `terminal/slurm-terminal-handoff.json`.
 Use `deploy/ansible/production_slurm_terminal_preservation_v01.yml` only after that
 replay succeeds. It requires a source directory whose basename is the exact run ID,
 replays the Slurm observer semantics before archiving, then verifies every archived

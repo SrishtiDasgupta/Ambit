@@ -11,7 +11,7 @@
     ambit_slurm_terminal_scontrol: /usr/bin/scontrol
     ambit_slurm_terminal_sacct: /usr/bin/sacct
     ambit_slurm_terminal_workload_relative: terminal/workload-execution.json
-    ambit_slurm_terminal_handoff_relative: terminal/slurm-terminal-handoff.json
+    ambit_slurm_terminal_handoff_relative: terminal/slurm-handoff
     ambit_slurm_terminal_partial: "{{ ambit_slurm_terminal_destination }}.partial"
     ambit_slurm_terminal_control_paths:
       observer: "{{ ambit_slurm_terminal_repository_root }}/src/ambit/production_slurm_terminal_observer.py"

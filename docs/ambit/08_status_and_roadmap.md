@@ -2883,6 +2883,14 @@ keyword-only contract. The failed run remains retained and does not qualify the
 change; a fresh compatibility package, coordinator build, and joint run are still
 required.
 
+Joint run `production-seven-channel-qualification-20261020-009` then passed with
+workload exit zero and a sealed workflow-state source. External Slurm observer
+preflight safely stopped before mutation because its playbook default named the
+older portable fixture `terminal/slurm-terminal-handoff.json`, while the production
+coordinator writes `terminal/slurm-handoff`. The launcher now names that canonical
+source. The successful joint run still requires external Slurm replay, common-bundle
+sealing, and preservation before it closes the production gate.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

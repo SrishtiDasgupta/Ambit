@@ -234,6 +234,14 @@ the terminal-owner regression doubles are themselves keyword-only. This is a loc
 orchestration correction; run `-008` remains failed evidence and a fresh
 compatibility package, coordinator build, holder, and joint run are required.
 
+Joint run `production-seven-channel-qualification-20261020-009` subsequently
+passed the in-allocation qualification and sealed its workflow-state source. The
+first external Slurm observer attempt made no evidence changes because launcher
+preflight requested the stale portable fixture path
+`terminal/slurm-terminal-handoff.json` rather than the coordinator's canonical
+`terminal/slurm-handoff`. The launcher default now matches the production writer;
+external observation, common-bundle sealing, and preservation remain required.
+
 The controller scheduler cross-source binder is now implemented locally. It embeds
 and replays the gateway manifest and Slurm reconciliation report and confirms an
 actor/job relationship only after exact process/task/clock, cluster, and job

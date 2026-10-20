@@ -21,6 +21,9 @@ def tasks():
 def test_launcher_is_single_host_and_requires_fresh_explicit_request() -> None:
     play, values = tasks()
     assert play["become"] is True
+    assert play["vars"]["ambit_slurm_terminal_handoff_relative"] == (
+        "terminal/slurm-handoff"
+    )
     assertion = next(
         item
         for item in values
