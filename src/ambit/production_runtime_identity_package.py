@@ -19,6 +19,10 @@ from .production_apptainer_capture_run import (
     verify_production_apptainer_capture,
 )
 from .production_runtime_identity import derive_production_runtime_identity
+from .production_workflow_state_source import (
+    ProductionWorkflowStateSourceError,
+    verify_production_workflow_state_source,
+)
 from .runtime_implementation_identity import (
     RuntimeImplementationIdentityError,
     require_loaded_module_source,
@@ -43,8 +47,8 @@ from .storage.jsonl_process_sensor_records import (
 )
 
 
-PRODUCTION_RUNTIME_IDENTITY_PROVENANCE_SCHEMA_V01 = (
-    "ambit.production-runtime-identity-provenance/v0.1"
+PRODUCTION_RUNTIME_IDENTITY_PROVENANCE_SCHEMA_V02 = (
+    "ambit.production-runtime-identity-provenance/v0.2"
 )
 _MAX_FILE_BYTES = 2 * 1024 * 1024 * 1024
 _OUTPUT_FILES = {
@@ -262,13 +266,15 @@ def _apptainer_artifact(
 def _derive(
     process_root: Path,
     apptainer_root: Path,
+    workflow_root: Path,
 ) -> tuple[PilotTaskProcessProjection, ApptainerInvocationObservation, dict[str, str]]:
     try:
         process = verify_process_channel_capture(process_root)
         apptainer = verify_production_apptainer_capture(apptainer_root)
-        if process.run_id != apptainer.run_id:
+        workflow = verify_production_workflow_state_source(workflow_root)
+        if process.run_id != apptainer.run_id or process.run_id != workflow.run_id:
             raise ProductionRuntimeIdentityPackageError(
-                "process and Apptainer run identities disagree"
+                "runtime identity source run identities disagree"
             )
         process_payload = _regular_bytes(
             process_root / "process.jsonl", "process stream"
@@ -289,6 +295,10 @@ def _derive(
         )
         ready = decode_production_workload_ready(ready_payload)
         release = decode_production_workload_release(release_payload)
+        if workflow.source_host != ready.subject.node_name:
+            raise ProductionRuntimeIdentityPackageError(
+                "workflow-state and runtime node identities disagree"
+            )
         active_payload, active_path = _apptainer_artifact(
             apptainer_root, "/active-observation.json"
         )
@@ -304,6 +314,8 @@ def _derive(
             active_observation=_json(active_payload, "active Apptainer observation"),
             launch_plan=_json(launch_payload, "Apptainer launch plan"),
             apptainer_manifest_sha256=apptainer.manifest_sha256,
+            workflow_clock_domain_id=workflow.clock_domain_id,
+            controller_observed_identity=workflow.controller.observed_identity,
         )
     except ProductionRuntimeIdentityPackageError:
         raise
@@ -313,6 +325,7 @@ def _derive(
         ValueError,
         ProcessChannelCaptureRunError,
         ProductionApptainerCaptureRunError,
+        ProductionWorkflowStateSourceError,
     ) as exc:
         raise ProductionRuntimeIdentityPackageError(
             "production runtime identity source replay failed"
@@ -327,6 +340,9 @@ def _derive(
         "active_observation_sha256": _sha256(active_payload),
         "launch_plan_package_path": launch_path,
         "launch_plan_sha256": _sha256(launch_payload),
+        "workflow_state_manifest_sha256": _sha256(
+            _regular_bytes(workflow_root / "SHA256SUMS", "workflow-state manifest")
+        ),
     }
 
 
@@ -340,7 +356,7 @@ def _provenance(
 ) -> bytes:
     return _canonical(
         {
-            "schema_version": PRODUCTION_RUNTIME_IDENTITY_PROVENANCE_SCHEMA_V01,
+            "schema_version": PRODUCTION_RUNTIME_IDENTITY_PROVENANCE_SCHEMA_V02,
             "run_id": run_id,
             **source,
             "derivation_sha256": _sha256(derivation_payload),
@@ -354,12 +370,14 @@ def materialize_production_runtime_identity_package(
     *,
     process_channel: Path,
     apptainer_channel: Path,
+    workflow_state_source: Path,
     expected_process_manifest_sha256: str,
     expected_apptainer_manifest_sha256: str,
+    expected_workflow_state_manifest_sha256: str,
     derivation_path: Path,
     destination: Path,
 ) -> ProductionRuntimeIdentityPackage:
-    """Snapshot two same-run channels, derive identities, replay, and publish."""
+    """Snapshot same-run channels and workflow state, derive, replay, and publish."""
 
     output = Path(destination)
     partial = output.with_name(f"{output.name}.partial")
@@ -376,9 +394,13 @@ def materialize_production_runtime_identity_package(
         apptainer_result = verify_production_apptainer_capture(
             Path(apptainer_channel)
         )
+        workflow_result = verify_production_workflow_state_source(
+            Path(workflow_state_source)
+        )
     except (
         ProcessChannelCaptureRunError,
         ProductionApptainerCaptureRunError,
+        ProductionWorkflowStateSourceError,
     ) as exc:
         raise ProductionRuntimeIdentityPackageError(
             "production runtime identity source package is invalid"
@@ -391,12 +413,26 @@ def materialize_production_runtime_identity_package(
         raise ProductionRuntimeIdentityPackageError(
             "Apptainer channel manifest digest disagrees"
         )
+    workflow_manifest_sha256 = _sha256(
+        _regular_bytes(
+            Path(workflow_state_source) / "SHA256SUMS", "workflow-state manifest"
+        )
+    )
+    if workflow_manifest_sha256 != expected_workflow_state_manifest_sha256:
+        raise ProductionRuntimeIdentityPackageError(
+            "workflow-state source manifest digest disagrees"
+        )
+    if workflow_result.run_id != process_result.run_id:
+        raise ProductionRuntimeIdentityPackageError(
+            "workflow-state source run identity disagrees"
+        )
     derivation_payload = _bound_derivation(
         _regular_bytes(Path(derivation_path), "derivation implementation")
     )
     payloads = {
         **_tree_payloads(Path(process_channel), "process-channel"),
         **_tree_payloads(Path(apptainer_channel), "apptainer-channel"),
+        **_tree_payloads(Path(workflow_state_source), "workflow-state"),
     }
     try:
         partial.mkdir(mode=0o700)
@@ -405,6 +441,7 @@ def materialize_production_runtime_identity_package(
         projection, invocation, source = _derive(
             partial / "source/process-channel",
             partial / "source/apptainer-channel",
+            partial / "source/workflow-state",
         )
         projection_payload = encode_pilot_task_process_projection(projection)
         invocation_payload = encode_apptainer_invocation_observation(invocation)
@@ -492,6 +529,7 @@ def verify_production_runtime_identity_package(
         or any(
             not name.startswith("source/process-channel/")
             and not name.startswith("source/apptainer-channel/")
+            and not name.startswith("source/workflow-state/")
             for name in source_names
         )
     ):
@@ -504,6 +542,7 @@ def verify_production_runtime_identity_package(
     projection, invocation, source = _derive(
         root / "source/process-channel",
         root / "source/apptainer-channel",
+        root / "source/workflow-state",
     )
     projection_payload = encode_pilot_task_process_projection(projection)
     invocation_payload = encode_apptainer_invocation_observation(invocation)

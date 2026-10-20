@@ -41,6 +41,8 @@ def _parser() -> argparse.ArgumentParser:
     create.add_argument("--process-manifest-sha256", required=True)
     create.add_argument("--apptainer-channel", required=True, type=Path)
     create.add_argument("--apptainer-manifest-sha256", required=True)
+    create.add_argument("--workflow-state-source", required=True, type=Path)
+    create.add_argument("--workflow-state-manifest-sha256", required=True)
     create.add_argument("--derivation", required=True, type=Path)
     verify = commands.add_parser("verify")
     verify.add_argument("destination", type=Path)
@@ -55,11 +57,15 @@ def main(argv: list[str] | None = None) -> int:
             result = materialize_production_runtime_identity_package(
                 process_channel=arguments.process_channel,
                 apptainer_channel=arguments.apptainer_channel,
+                workflow_state_source=arguments.workflow_state_source,
                 expected_process_manifest_sha256=(
                     arguments.process_manifest_sha256
                 ),
                 expected_apptainer_manifest_sha256=(
                     arguments.apptainer_manifest_sha256
+                ),
+                expected_workflow_state_manifest_sha256=(
+                    arguments.workflow_state_manifest_sha256
                 ),
                 derivation_path=arguments.derivation,
                 destination=arguments.destination,

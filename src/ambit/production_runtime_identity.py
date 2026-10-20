@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from collections import Counter
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
@@ -60,6 +61,13 @@ from .storage.jsonl_process_sensor_records import (
 
 class ProductionRuntimeIdentityError(ValueError):
     """Raised when same-run evidence cannot support strong runtime identities."""
+
+
+_OBSERVED_PROCESS_IDENTITY = re.compile(
+    r"^linux-process-observed:"
+    r"(?P<boot>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}):"
+    r"(?P<pid>[1-9][0-9]*):(?P<start>[1-9][0-9]*)$"
+)
 
 
 @dataclass(frozen=True)
@@ -122,6 +130,8 @@ def derive_production_runtime_identity(
     active_observation: Mapping[str, object],
     launch_plan: Mapping[str, object],
     apptainer_manifest_sha256: str,
+    workflow_clock_domain_id: str,
+    controller_observed_identity: str,
 ) -> ProductionRuntimeIdentityDerivation:
     """Project one verified gate lifetime and its same-run process stream."""
 
@@ -194,6 +204,92 @@ def derive_production_runtime_identity(
     events = tuple(
         item for item in stream if isinstance(item, ProcessLifecycleEvent)
     )
+    observed_leaders = {
+        item.common.tgid
+        for item in events
+        if item.common.pid == item.common.tgid
+        and item.common.cgroup_id == subject.cgroup_id
+    }
+    anchors = [
+        VerifiedProcessAnchor(
+            pid=subject.tgid,
+            process_start_ticks=subject.process_start_ticks,
+            cgroup_id=subject.cgroup_id,
+            anchor_role="production-runtime-subject",
+        )
+    ]
+    if workflow_clock_domain_id != f"boot:{subject.boot_id}":
+        raise ProductionRuntimeIdentityError(
+            "workflow-state and runtime boot identities disagree"
+        )
+    if not isinstance(controller_observed_identity, str):
+        raise ProductionRuntimeIdentityError("controller process identity is invalid")
+    controller_match = _OBSERVED_PROCESS_IDENTITY.fullmatch(
+        controller_observed_identity
+    )
+    if (
+        controller_match is None
+        or controller_match.group("boot") != subject.boot_id
+    ):
+        raise ProductionRuntimeIdentityError("controller process identity is invalid")
+    controller_pid = int(controller_match.group("pid"))
+    if controller_pid in observed_leaders:
+        anchors.append(
+            VerifiedProcessAnchor(
+                pid=controller_pid,
+                process_start_ticks=int(controller_match.group("start")),
+                cgroup_id=subject.cgroup_id,
+                anchor_role="production-workflow-controller",
+            )
+        )
+
+    expected_process_fields = {
+        "pid",
+        "parent_pid",
+        "process_start_ticks",
+        "executable_sha256",
+        "executable_target",
+    }
+    previous_pid: int | None = None
+    for index, item in enumerate(processes):
+        process = _mapping(item, "active Apptainer process")
+        pid = process.get("pid")
+        parent_pid = process.get("parent_pid")
+        start_ticks = process.get("process_start_ticks")
+        if (
+            set(process) != expected_process_fields
+            or isinstance(pid, bool)
+            or not isinstance(pid, int)
+            or pid < 1
+            or isinstance(parent_pid, bool)
+            or not isinstance(parent_pid, int)
+            or parent_pid < 1
+            or isinstance(start_ticks, bool)
+            or not isinstance(start_ticks, int)
+            or start_ticks < 1
+            or (index > 0 and previous_pid != pid)
+        ):
+            raise ProductionRuntimeIdentityError(
+                "active Apptainer process ancestry is invalid"
+            )
+        previous_pid = parent_pid
+        if pid in observed_leaders:
+            anchors.append(
+                VerifiedProcessAnchor(
+                    pid=pid,
+                    process_start_ticks=start_ticks,
+                    cgroup_id=subject.cgroup_id,
+                    anchor_role="production-apptainer-active-process",
+                )
+            )
+    if (
+        processes[-1].get("pid") != launch.get("launcher_pid")
+        or processes[-1].get("process_start_ticks")
+        != launch.get("launcher_process_start_ticks")
+    ):
+        raise ProductionRuntimeIdentityError(
+            "active Apptainer launcher lifetime disagrees"
+        )
     attributed = tuple(
         ProcessScopeEventAttribution(
             source_sequence=item.common.sequence,
@@ -231,14 +327,7 @@ def derive_production_runtime_identity(
             boot_id=subject.boot_id,
             records=stream,
             scope_normalization=scope,
-            verified_anchors=(
-                VerifiedProcessAnchor(
-                    pid=subject.tgid,
-                    process_start_ticks=subject.process_start_ticks,
-                    cgroup_id=subject.cgroup_id,
-                    anchor_role="production-runtime-subject",
-                ),
-            ),
+            verified_anchors=tuple(anchors),
         )
         ancestry_digest = hashlib.sha256(
             encode_pilot_task_ancestry(ancestry)

@@ -16,6 +16,8 @@ def test_runtime_identity_launcher_pins_sources_runtime_and_controls() -> None:
     assert "white-lion-node3" in play["hosts"]
     assert "ambit_runtime_identity_process_manifest_sha256" in source
     assert "ambit_runtime_identity_apptainer_manifest_sha256" in source
+    assert "ambit_runtime_identity_workflow_state_manifest_sha256" in source
+    assert "ambit_runtime_identity_workflow_state_source" in source
     assert "ambit_runtime_identity_run_id" in source
     assert "ambit_runtime_identity_runtime_zipapp_sha256" in source
     assert "ambit_runtime_identity_control_sha256" in source

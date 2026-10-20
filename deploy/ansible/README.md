@@ -1242,9 +1242,13 @@ The operation normalizer's two derived identity inputs are produced from a verif
 same-run common bundle by `production_runtime_identity_v01.yml`. Do not copy a pilot
 projection or author an invocation observation. The launcher independently replays
 the complete process-lifecycle and Apptainer channel packages, snapshots every
-source byte, binds the loaded derivation implementation, and requires exactly one
-confirmed gate-to-released-workload exec. It publishes a v0.2 invocation observation
-because v0.1 remains restricted to the historical pilot source.
+source byte, independently replays the sealed workflow-state source, binds the
+loaded derivation implementation, and requires exactly one confirmed
+gate-to-released-workload exec. Exact process start anchors come only from the
+workload subject, the validated Apptainer gate-to-launcher ancestry, and the
+workflow source's boot-bound controller identity. Merely appearing in the verified
+cgroup never makes a process identity strong. It publishes a v0.2 invocation
+observation because v0.1 remains restricted to the historical pilot source.
 
 Required variables are:
 
@@ -1255,6 +1259,8 @@ ambit_runtime_identity_process_channel: /absolute/common-package/channels/proces
 ambit_runtime_identity_process_manifest_sha256: 64_lowercase_hex
 ambit_runtime_identity_apptainer_channel: /absolute/common-package/channels/apptainer
 ambit_runtime_identity_apptainer_manifest_sha256: 64_lowercase_hex
+ambit_runtime_identity_workflow_state_source: /absolute/trusted-run/workflow-state-source
+ambit_runtime_identity_workflow_state_manifest_sha256: 64_lowercase_hex
 ambit_runtime_identity_destination: /absolute/new/runtime-identity-package
 ambit_runtime_identity_python_sha256: 64_lowercase_hex
 ambit_runtime_identity_runtime_zipapp: /absolute/ambit-production-seven-channel-v01.pyz
@@ -1267,7 +1273,7 @@ ambit_runtime_identity_gid: 39200065
 
 The exact control keys are `derivation`, `package`, `cli`,
 `implementation-identity`, `process-capture`, `apptainer-capture`,
-`apptainer-precondition`, `workload-barrier`, `scope-projection`,
+`apptainer-precondition`, `workflow-state-source`, `workload-barrier`, `scope-projection`,
 `ancestry-projection`, `task-process-projection`,
 `process-schema`, `runtime-subject-schema`, `workload-schema`,
 `apptainer-schema`, `process-codec`, `workload-codec`, `ancestry-codec`,

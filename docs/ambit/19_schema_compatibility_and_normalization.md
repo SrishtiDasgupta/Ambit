@@ -742,11 +742,17 @@ semantics differ, so admission of this production source requires a new
 compatibility epoch after platform qualification.
 
 Production task/process identity is derived only after the process-lifecycle and
-Apptainer terminal packages from the same common bundle both replay. The atomic
+Apptainer terminal packages from the same common bundle both replay. The original
 `ambit.production-runtime-identity-provenance/v0.1` package snapshots both complete
-channel packages, reconstructs task/process ancestry from the clean process stream,
-and anchors the production gate lifetime to the independently verified boot ID,
-TGID, start ticks, and cgroup in `workload-ready.json`. Exactly one confirmed,
+channel packages and anchors only the production gate lifetime. Its White Lion
+output therefore retains pre-attach verified-scope roots as weak identities.
+`ambit.production-runtime-identity-provenance/v0.2` additionally snapshots and
+replays the sealed workflow-state source. It anchors the gate from
+`workload-ready.json`, each process in the receipt-bound Apptainer active ancestry
+from its exact observed start ticks, and the controller from the workflow source's
+boot-bound observed identity, but only when that PID is also an observed leader in
+the exact process stream and cgroup. Verified scope alone never supplies a lifetime
+anchor. Exactly one confirmed,
 untruncated exec by that gate must match the first released workload argv element.
 The package emits the resulting `ambit.pilot-task-process-projection/v0.2` plus one
 `ambit.apptainer-invocation-observation/v0.2`, then recomputes both during replay.
@@ -757,8 +763,8 @@ extension that also admits
 `ambit.production-apptainer-capture-manifest/v0.1`; a production source encoded as
 v0.1 is rejected. The reuse of the pilot-independent projection vocabulary does not
 turn pilot evidence into production evidence. Provenance retains the exact source
-channel manifests, workload barrier records, active observation, launch plan, and
-derivation implementation identity.
+channel and workflow manifests, workload barrier records, active observation,
+launch plan, and derivation implementation identity.
 
 The Apptainer source-bound qualification binding continues to prove the admitted
 producer through its pilot-migration evidence, but the common production plan must
@@ -1056,6 +1062,14 @@ recomputes every operation and every binding with the declared normalizer and bi
 only after proving that those source files equal the implementations loaded from the
 pinned runtime. Confirmed-process and unresolved/ambiguous counts remain separate;
 publication does not upgrade a process-only join or discard an unresolved one.
+White Lion packages for joint run
+`production-seven-channel-qualification-20261020-011` exercised that boundary with
+the reproducible `d5a8dbb3…` runtime. Filesystem creation and independent replay
+accounted for 935 operations and bindings (561 process-confirmed, 374 unresolved)
+under package manifest `e7972d71…`; network creation and replay accounted for 131
+operations and bindings (127 process-confirmed, four unresolved) under manifest
+`2deb7561…`. These are qualified derivation and uncertainty-preservation results,
+not evidence that the unresolved operations belong to a contract task.
 
 The authority result is published through
 `ambit.task-authority-package-provenance/v0.3`. Versions `v0.1` and `v0.2` are the

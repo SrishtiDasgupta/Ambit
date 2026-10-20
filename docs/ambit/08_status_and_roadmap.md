@@ -2984,7 +2984,7 @@ zero unresolved, and manifest `5c6ffa41…`. Filesystem/network joint-run
 normalization and binding and a frozen production contract-task identity remain
 required before the three-channel authority projection can be assembled.
 
-### 2026-10-20: production resource-operation package implemented locally
+### 2026-10-20: production resource-operation packages qualified with explicit gaps
 
 The filesystem and network authority handoff now has one explicit two-branch,
 source-bound package. It retains the selected common-bundle channel stream and
@@ -2993,9 +2993,33 @@ projection and checksum manifest. It binds the loaded channel normalizer and
 process binder, emits exactly one binding per normalized operation, retains
 unresolved or ambiguous joins, and replays all derived bytes before atomic
 publication. Semantic tests cover both branches, checksum-consistent derived
-substitution, and cross-run manifest rejection. This is local implementation only;
-portable verification and White Lion qualification against run `-011` remain
-required before authority projection or evaluation.
+substitution, and cross-run manifest rejection. The production zipapp was rebuilt
+twice with identical SHA-256 `d5a8dbb3…`. White Lion creation and independent
+replay then accounted for all 935 filesystem operations and bindings under manifest
+`e7972d71…`, with 561 process-confirmed and 374 unresolved, and all 131 network
+operations and bindings under manifest `2deb7561…`, with 127 process-confirmed and
+four unresolved. Both totals equal their clean terminal event counts. This qualifies
+the derivation boundary and its fail-closed uncertainty accounting; it does not
+qualify authority projection until the 378 unresolved process joins are explained or
+closed from stronger evidence.
+
+### 2026-10-20: verified-scope root lifetime correction implemented locally
+
+The 378 retained resource-binding gaps are not random loss. All name three
+pre-attach process roots: controller TGID `443611` and Apptainer ancestry TGIDs
+`443613` and `443641`. The existing runtime projection marked their cgroup scope as
+verified but correctly withheld strong identity because their fork births predated
+sensor attachment. The sealed workflow-state source independently records the
+controller as boot/PID/start-ticks identity, while the receipt-bound active
+Apptainer observation records exact start ticks for every gate-to-launcher ancestry
+process. Runtime-identity provenance v0.2 now snapshots and replays the workflow
+source, validates the full active ancestry chain, and supplies those anchors only
+for process leaders directly observed in the same process stream and cgroup. It does
+not promote a root from cgroup membership, UID, name, path, or time proximity.
+Regression coverage includes exact promotion of controller/launcher roots and
+checksum-consistent workflow-source substitution rejection. Portable tests,
+reproducible build, White Lion v0.2 derivation/preservation, and regenerated
+filesystem/network binding counts remain pending.
 
 ## Design invariants
 

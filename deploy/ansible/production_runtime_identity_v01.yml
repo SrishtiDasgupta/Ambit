@@ -18,6 +18,7 @@
       process-capture: "{{ ambit_runtime_identity_repo_root }}/src/ambit/process_channel_capture_run.py"
       apptainer-capture: "{{ ambit_runtime_identity_repo_root }}/src/ambit/production_apptainer_capture_run.py"
       apptainer-precondition: "{{ ambit_runtime_identity_repo_root }}/src/ambit/production_apptainer_precondition.py"
+      workflow-state-source: "{{ ambit_runtime_identity_repo_root }}/src/ambit/production_workflow_state_source.py"
       workload-barrier: "{{ ambit_runtime_identity_repo_root }}/src/ambit/production_workload_barrier.py"
       scope-projection: "{{ ambit_runtime_identity_repo_root }}/src/ambit/pilot_process_scope_normalizer.py"
       ancestry-projection: "{{ ambit_runtime_identity_repo_root }}/src/ambit/pilot_task_ancestry_normalizer.py"
@@ -43,10 +44,12 @@
           - ambit_runtime_identity_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
           - ambit_runtime_identity_process_channel is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_runtime_identity_apptainer_channel is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_runtime_identity_workflow_state_source is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_runtime_identity_destination is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_runtime_identity_runtime_zipapp is match('^/[A-Za-z0-9_./:-]+$')
           - ambit_runtime_identity_process_manifest_sha256 is match('^[0-9a-f]{64}$')
           - ambit_runtime_identity_apptainer_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_runtime_identity_workflow_state_manifest_sha256 is match('^[0-9a-f]{64}$')
           - ambit_runtime_identity_python_sha256 is match('^[0-9a-f]{64}$')
           - ambit_runtime_identity_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
           - (ambit_runtime_identity_control_sha256 | default({})) is mapping
@@ -63,6 +66,7 @@
       loop:
         - "{{ ambit_runtime_identity_process_channel }}"
         - "{{ ambit_runtime_identity_apptainer_channel }}"
+        - "{{ ambit_runtime_identity_workflow_state_source }}"
       register: ambit_runtime_identity_source_directories
 
     - name: Require real runtime identity source directories
@@ -87,6 +91,8 @@
           digest: "{{ ambit_runtime_identity_process_manifest_sha256 }}"
         - path: "{{ ambit_runtime_identity_apptainer_channel }}/manifest.json"
           digest: "{{ ambit_runtime_identity_apptainer_manifest_sha256 }}"
+        - path: "{{ ambit_runtime_identity_workflow_state_source }}/SHA256SUMS"
+          digest: "{{ ambit_runtime_identity_workflow_state_manifest_sha256 }}"
       register: ambit_runtime_identity_sources
 
     - name: Require exact regular runtime identity sources
@@ -148,6 +154,10 @@
           - "{{ ambit_runtime_identity_apptainer_channel }}"
           - --apptainer-manifest-sha256
           - "{{ ambit_runtime_identity_apptainer_manifest_sha256 }}"
+          - --workflow-state-source
+          - "{{ ambit_runtime_identity_workflow_state_source }}"
+          - --workflow-state-manifest-sha256
+          - "{{ ambit_runtime_identity_workflow_state_manifest_sha256 }}"
           - --derivation
           - "{{ ambit_runtime_identity_derivation }}"
       args:
