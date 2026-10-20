@@ -2956,8 +2956,14 @@ anchors the production gate lifetime, reconstructs task/process ancestry, requir
 one confirmed released-command exec, and emits replayable projection and invocation
 artifacts. The production source is admitted only by the new
 `ambit.apptainer-invocation-observation/v0.2`; v0.1 remains immutable and pilot-only.
-Portable tests and White Lion execution are still required before this new boundary
-is platform-qualified or used by downstream operation normalization.
+Portable tests and White Lion execution then passed. Reproducible runtime zipapp
+`a25599a6…` independently derived and replayed package
+`production-runtime-identity-package-20261020-011` with ten projected exec
+observations, one production invocation, and manifest `871b885b…`. A dedicated
+trusted preservation launcher now replays that package before archiving, binds its
+source manifest and derivation implementation, canonicalizes only the archive root
+to the production run ID, and applies the generic byte-for-byte archive verifier.
+Preservation remains the next platform gate before operation normalization.
 
 ## Design invariants
 

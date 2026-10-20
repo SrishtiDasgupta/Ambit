@@ -661,6 +661,13 @@ confirmed released-command exec by the verified gate lifetime, and emits
 `task-process-projection.json` plus `apptainer-invocation.json`. Creation and replay
 run separately from `/`; use a new absolute destination for every attempt.
 
+Before normalization, preserve the verified identity package with
+`production_runtime_identity_preservation_v01.yml`. It repeats semantic replay from
+the same digest-pinned runtime, requires the exact derivation and source-manifest
+digests, archives the unchanged source bytes under the canonical production run ID,
+and uses the generic preservation verifier to rehash every archived member. The
+source, preservation destination, and `.partial` destination are all one-use paths.
+
 Create each canonical, filesystem, and network projection package with
 `authority_observation_projection_v01.yml`. It pins the exact operation stream,
 binding set, runtime zipapp, Python runtime, and loaded projector. Operation and

@@ -1274,6 +1274,28 @@ The exact control keys are `derivation`, `package`, `cli`,
 `projection-codec`, and `apptainer-codec`. Creation and independent replay import
 only from the pinned zipapp and run before ownership transfer.
 
+Preserve a passed runtime-identity package with
+`production_runtime_identity_preservation_v01.yml` before using its derived files.
+The launcher semantically replays the source from the pinned zipapp, pins the
+derivation implementation and source manifest, archives without changing any
+source file, and independently verifies every archived byte. The archive root is
+canonicalized to the production run ID so a descriptive source-directory name does
+not weaken the generic preservation verifier. Required variables are:
+
+```yaml
+ambit_runtime_identity_preservation_hosts: white-lion-node3
+ambit_runtime_identity_preservation_run_id: production-run-id
+ambit_runtime_identity_preservation_source_root: /absolute/runtime-identity-package
+ambit_runtime_identity_preservation_source_manifest_sha256: 64_lowercase_hex
+ambit_runtime_identity_preservation_root: /absolute/new/preservation-package
+ambit_runtime_identity_preservation_python_sha256: 64_lowercase_hex
+ambit_runtime_identity_preservation_runtime_zipapp: /absolute/ambit-production-seven-channel-v01.pyz
+ambit_runtime_identity_preservation_runtime_zipapp_sha256: 64_lowercase_hex
+ambit_runtime_identity_preservation_derivation_sha256: 64_lowercase_hex
+ambit_runtime_identity_preservation_owner: user_srishti
+ambit_runtime_identity_preservation_gid: 39200065
+```
+
 `production_operation_normalization_v01.yml` converts one admitted clean process
 stream plus its exact task/process projection and qualified Apptainer observation
 into canonical `process.execute` and `container.launch` records. It does not emit a
