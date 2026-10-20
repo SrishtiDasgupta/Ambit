@@ -43,6 +43,9 @@ def test_seven_channel_diagnostics_launcher_requires_one_valid_run_id() -> None:
     assert "production-seven-channel-qualification" in payload
     assert "production_seven_channel_diagnostics_v01.yml" in payload
     assert '"$script_dir/run_white_lion_ansible.sh"' in payload
+    assert 'ansible_limit="${AMBIT_ANSIBLE_LIMIT:-white-lion-node3}"' in payload
+    assert '[[ "$ansible_limit" != "white-lion-node3" ]]' in payload
+    assert 'export AMBIT_ANSIBLE_LIMIT="$ansible_limit"' in payload
     assert stat.S_IMODE(DIAGNOSTICS.stat().st_mode) == 0o755
     assert "terminal.*\\.json" in playbook
     assert "No terminal, failure, or collector-stderr diagnostics" in playbook

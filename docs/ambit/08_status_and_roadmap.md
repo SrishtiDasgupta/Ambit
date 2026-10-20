@@ -2792,6 +2792,12 @@ SHA-256 before publication, refuses replacement, and publishes only a read-only
 regular NFS file owned by the build user. This is reproducible build-input plumbing,
 not a new platform qualification claim.
 
+The bounded seven-channel diagnostics launcher now also fixes its Ansible limit to
+exactly `white-lion-node3`. Previously its default inherited the general compute
+group, so the diagnostic playbook correctly rejected an otherwise valid request as
+ambiguous before reading retained evidence. The playbook's one-host assertion
+remains an independent fail-closed check.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
