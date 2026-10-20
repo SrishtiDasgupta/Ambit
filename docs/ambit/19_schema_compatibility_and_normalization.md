@@ -727,6 +727,14 @@ renaming with the pilot-derived Apptainer capture: their source artifacts and
 semantics differ, so admission of this production source requires a new
 compatibility epoch after platform qualification.
 
+The Apptainer source-bound qualification binding continues to prove the admitted
+producer through its pilot-migration evidence, but the common production plan must
+declare the artifacts that its terminal source will actually emit. The adapter now
+uses the production-native release, precondition, ancestry, mount, launch, workload,
+provenance, and terminal-outcome identifiers. It does not relabel migration
+artifacts as production evidence. Any earlier compatibility package retains its old
+plan and cannot be combined with the new terminal accounting.
+
 `ambit.production-slurm-terminal-handoff/v0.1` is not a terminal scheduler
 snapshot. It is the immutable authorization for a distinct trusted observer to run
 after the allocation exits. It binds the job/step and subject to the exact workload

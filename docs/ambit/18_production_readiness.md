@@ -251,6 +251,17 @@ still requiring strict syntax, unique safe names, exact archive coverage, and ev
 digest; its own preservation manifest remains ordered. The original source and
 failed `.partial` are not rewritten or reused.
 
+The second preservation attempt passed for all 40 Slurm observer artifacts. Common
+bundle assembly for run `production-seven-channel-qualification-20261020-009` then
+failed closed before publication because its admitted plan still declared the
+pilot-migration Apptainer artifact set while the production-native terminal emitted
+its distinct release/receipt/ancestry/mount/launch/workload evidence set. The
+Apptainer compatibility adapter now declares the production-native terminal IDs in
+the common plan without relabeling the older qualification source. Because ready
+and release bind the plan through the compatibility epoch, run `-009` and its
+retained bundle staging cannot be repaired; a fresh compatibility package and joint
+run are required.
+
 The controller scheduler cross-source binder is now implemented locally. It embeds
 and replays the gateway manifest and Slurm reconciliation report and confirms an
 actor/job relationship only after exact process/task/clock, cluster, and job

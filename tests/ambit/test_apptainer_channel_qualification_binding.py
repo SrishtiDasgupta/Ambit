@@ -19,6 +19,9 @@ from src.ambit.apptainer_channel_bundle_adapter import (
     load_qualified_apptainer_channel,
 )
 from src.ambit.apptainer_channel_bundle_adapter_cli import main as verify_main
+from src.ambit.production_apptainer_capture_run import (
+    PRODUCTION_APPTAINER_EVIDENCE_ARTIFACT_IDS_V01,
+)
 from src.ambit.apptainer_channel_qualification_binding_cli import main
 from src.ambit.schemas.sensor_bundle import SensorChannel
 from tests.ambit.test_apptainer_channel_capture_run import _sources
@@ -72,6 +75,10 @@ def test_materializes_and_loads_source_bound_apptainer_channel(tmp_path: Path) -
     assert source["capture_manifest_sha256"] == result.capture.manifest_sha256
     qualified = load_qualified_apptainer_channel(binding_root=destination)
     assert qualified.plan.channel is SensorChannel.APPTAINER
+    assert (
+        qualified.plan.evidence_artifact_ids
+        == PRODUCTION_APPTAINER_EVIDENCE_ARTIFACT_IDS_V01
+    )
     assert qualified.qualification_run_id == result.binding.qualification_run_id
 
 

@@ -10,9 +10,6 @@ import stat
 from dataclasses import dataclass
 from pathlib import Path
 
-from .apptainer_channel_capture_run import (
-    APPTAINER_CHANNEL_EVIDENCE_ARTIFACT_IDS_V01,
-)
 from .apptainer_channel_qualification_binding import (
     APPTAINER_CHANNEL_IMPLEMENTATION_SCHEMA_V01,
     APPTAINER_CHANNEL_PRODUCER_V01,
@@ -21,6 +18,9 @@ from .apptainer_channel_qualification_binding import (
     APPTAINER_CHANNEL_VALIDATOR_SCHEMA_V01,
     APPTAINER_CHANNEL_VALIDATOR_V01,
     apptainer_channel_configuration_v01,
+)
+from .production_apptainer_capture_run import (
+    PRODUCTION_APPTAINER_EVIDENCE_ARTIFACT_IDS_V01,
 )
 from .compatibility_manifest_materializer import (
     ChannelMaterializationSource,
@@ -301,7 +301,7 @@ def load_qualified_apptainer_channel(
             scope=binding.scope,
             collection_mode=SensorCollectionMode.SNAPSHOT_SEQUENCE,
             applicability=SensorApplicability.ALWAYS,
-            evidence_artifact_ids=APPTAINER_CHANNEL_EVIDENCE_ARTIFACT_IDS_V01,
+            evidence_artifact_ids=PRODUCTION_APPTAINER_EVIDENCE_ARTIFACT_IDS_V01,
         ),
         materialization_source=ChannelMaterializationSource(
             channel=SensorChannel.APPTAINER,

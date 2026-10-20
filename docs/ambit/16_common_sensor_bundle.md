@@ -464,6 +464,9 @@ Implemented:
   mount namespace, launch plan, and every receipt-declared artifact. Independent
   replay rejects file substitution, unsafe entries, identity disagreement, or a
   command/SIF/release mismatch. Pilot-migration artifact identifiers are not reused.
+  The admitted common plan therefore declares this production-native artifact set,
+  even though its source-bound qualification binding retains the earlier migration
+  evidence that established the channel implementation;
 - a canonical Slurm terminal handoff. The in-allocation owner binds its exact
   workload observation and live Slurm receipt to the release and compatibility
   epoch, but deliberately leaves final accounting to an external post-job observer.

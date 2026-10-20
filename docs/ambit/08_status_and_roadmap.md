@@ -2900,6 +2900,15 @@ paths, complete archive coverage, and exact checksums; the outer preservation
 manifest remains ordered. Neither the verified source nor the failed `.partial`
 package is modified or reused.
 
+The fresh Slurm preservation then passed with all 40 archived source files. Common
+bundle assembly for `production-seven-channel-qualification-20261020-009` exposed
+the next immutable-plan mismatch: the compatibility adapter declared the older
+pilot-migration Apptainer artifacts, while the production terminal correctly
+reported its distinct release, receipt, ancestry, mount, launch, workload,
+provenance, and outcome artifacts. The adapter now declares the production-native
+set. Run `-009`, its compatibility epoch, and its retained bundle staging remain
+unchanged; validation requires a fresh compatibility package and joint run.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
