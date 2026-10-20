@@ -484,6 +484,12 @@ fixed-width IPv4, IPv6, and Netlink branches accept larger logical lengths while
 continuing to copy only their exact frozen extents. No ABI or schema version
 changes, and earlier evidence remains bound to its original implementation.
 
+Retained joint run `production-seven-channel-qualification-20261020-007` produced
+a clean, sealed 131-record network package and a zero-exit workload, then failed in
+a later terminal materializer. Terminal error propagation now adds only bounded
+trusted-launcher stderr detail; the stable failure-code tuple, raw evidence,
+channel packages, schemas, and existing compatibility epochs are unchanged.
+
 The producer correlation implementation also covers `sendmsg` and `recvmsg` in
 addition to `sendto` and `recvfrom`; `recvmsg` peer metadata is accepted only when
 the exit-time `msghdr` still names the entry-time peer buffer. This changes neither

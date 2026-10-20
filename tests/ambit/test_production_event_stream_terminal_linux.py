@@ -458,6 +458,9 @@ def test_materialization_failure_is_trace_failure_and_other_channels_continue(
     assert captured.value.result.failure_codes == (
         "filesystem-channel-materialization-failed",
     )
+    assert "filesystem-channel-materialization-failed=bad evidence" in str(
+        captured.value
+    )
     assert order == ["network", "filesystem", "process"]
     assert [item[0] for item in calls] == [
         "network",

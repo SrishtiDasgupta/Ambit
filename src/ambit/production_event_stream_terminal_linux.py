@@ -51,6 +51,9 @@ from .storage.json_production_workload_execution import (
 )
 
 
+_MAX_FAILURE_DETAIL_CHARACTERS = 512
+
+
 class ProductionEventStreamTerminalLinuxError(RuntimeError):
     """Raised after every possible terminal artifact has been retained."""
 
@@ -61,6 +64,15 @@ class ProductionEventStreamTerminalLinuxError(RuntimeError):
     ) -> None:
         super().__init__(message)
         self.result = result
+
+
+def _failure_detail(exc: Exception) -> str:
+    """Return one bounded line suitable for trusted-launcher stderr."""
+
+    detail = " ".join(str(exc).split()) or type(exc).__name__
+    if len(detail) > _MAX_FAILURE_DETAIL_CHARACTERS:
+        return detail[:_MAX_FAILURE_DETAIL_CHARACTERS] + "..."
+    return detail
 
 
 def _relative(value: object, field: str) -> str:
@@ -309,6 +321,7 @@ def finalize_production_event_streams(
         encode_production_workload_release(released.release)
     ).hexdigest()
     failures: list[str] = []
+    failure_details: list[str] = []
     try:
         exit_code = live.apptainer_launch.process.wait(
             timeout=configuration.workload_timeout_seconds
@@ -335,8 +348,10 @@ def finalize_production_event_streams(
     for label, session in sessions:
         try:
             native[label] = session.stop()
-        except Exception:
-            failures.append(f"{label}-collector-finalization-failed")
+        except Exception as exc:
+            code = f"{label}-collector-finalization-failed"
+            failures.append(code)
+            failure_details.append(f"{code}={_failure_detail(exc)}")
 
     workload = ProductionWorkloadExecutionObservation(
         run_id=released.release.run_id,
@@ -350,8 +365,10 @@ def finalize_production_event_streams(
         write_production_workload_execution_observation(
             destinations["workload"], workload
         )
-    except Exception:
-        failures.append("workload-observation-publication-failed")
+    except Exception as exc:
+        code = "workload-observation-publication-failed"
+        failures.append(code)
+        failure_details.append(f"{code}={_failure_detail(exc)}")
 
     capture: dict[str, object] = {}
     materializers: tuple[tuple[str, Callable[[Path, Path], object], type], ...] = (
@@ -378,8 +395,10 @@ def finalize_production_event_streams(
             ):
                 raise ValueError("capture result disagrees")
             capture[label] = value
-        except Exception:
-            failures.append(f"{label}-channel-materialization-failed")
+        except Exception as exc:
+            code = f"{label}-channel-materialization-failed"
+            failures.append(code)
+            failure_details.append(f"{code}={_failure_detail(exc)}")
 
     try:
         apptainer = apptainer_materializer(
@@ -396,8 +415,10 @@ def finalize_production_event_streams(
         ):
             raise ValueError("Apptainer capture result disagrees")
         capture["apptainer"] = apptainer
-    except Exception:
-        failures.append("apptainer-channel-materialization-failed")
+    except Exception as exc:
+        code = "apptainer-channel-materialization-failed"
+        failures.append(code)
+        failure_details.append(f"{code}={_failure_detail(exc)}")
 
     try:
         slurm_handoff = slurm_handoff_materializer(
@@ -414,8 +435,10 @@ def finalize_production_event_streams(
         ):
             raise ValueError("Slurm terminal handoff disagrees")
         capture["slurm-handoff"] = slurm_handoff
-    except Exception:
-        failures.append("slurm-terminal-handoff-publication-failed")
+    except Exception as exc:
+        code = "slurm-terminal-handoff-publication-failed"
+        failures.append(code)
+        failure_details.append(f"{code}={_failure_detail(exc)}")
 
     result = ProductionEventStreamTerminalResult(
         workload=workload,
@@ -427,8 +450,10 @@ def finalize_production_event_streams(
         failure_codes=tuple(sorted(set(failures))),
     )
     if result.failure_codes:
+        suffix = "; ".join(sorted(failure_details))
         raise ProductionEventStreamTerminalLinuxError(
-            "one or more terminal event-stream operations failed",
+            "one or more terminal event-stream operations failed"
+            + (f": {suffix}" if suffix else ""),
             result,
         )
     return result

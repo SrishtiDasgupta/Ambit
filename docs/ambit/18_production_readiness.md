@@ -214,6 +214,18 @@ fixed-width IPv4, IPv6, and Netlink paths still enforce their minimum sizes and
 read exactly 16, 28, and 12 bytes. This correction is local pending another full
 White Lion qualification sequence and a loss-free joint terminal.
 
+The replacement sequence through network binding
+`network-channel-binding-20261020-007` and compatibility package
+`production-compatibility-package-20261020-007` passed. Retained joint run
+`production-seven-channel-qualification-20261020-007` then sealed a clean
+131-record network package: connect/shutdown 41, lifecycle-transfer 89, DNS one,
+with zero loss, while the workload exited zero. The remaining terminal failure is
+outside network materialization. Because the terminal owner previously reduced the
+underlying materializer exception to a generic label, it now emits bounded
+single-line cause details on trusted-launcher stderr without changing failure-code
+or evidence schemas. A coordinator rerun must identify the remaining materializer
+before the joint gate can pass.
+
 The controller scheduler cross-source binder is now implemented locally. It embeds
 and replays the gateway manifest and Slurm reconciliation report and confirms an
 actor/job relationship only after exact process/task/clock, cluster, and job

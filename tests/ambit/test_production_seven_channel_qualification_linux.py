@@ -309,6 +309,7 @@ def test_terminal_failure_still_finishes_and_publishes_service_truth(
     assert captured.value.result is not None
     assert captured.value.result.terminal is terminal
     assert captured.value.result.service is not None
+    assert str(captured.value) == "terminal qualification failed: terminal=terminal"
     assert service.finished is True
 
 

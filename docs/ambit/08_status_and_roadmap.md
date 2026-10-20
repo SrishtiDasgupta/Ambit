@@ -2862,6 +2862,18 @@ variable-length Unix branch. IPv4, IPv6, and Netlink retain their minimum length
 and exact fixed reads while accepting a larger logical sockaddr length. This local
 correction requires a fresh reproducible build and complete White Lion sequence.
 
+That sequence passed clean and lifecycle qualification, both preservation gates,
+network binding `network-channel-binding-20261020-007`, and compatibility package
+`production-compatibility-package-20261020-007`. Retained joint run
+`production-seven-channel-qualification-20261020-007` proved the network correction:
+connect/shutdown was clean at 41 records, lifecycle-transfer was clean at 89, DNS
+was clean at one, and the sealed network package contained 131 records with zero
+loss. Workload execution also exited zero. A later terminal materializer still
+failed, but its exception text was collapsed into the generic `terminal` label.
+Terminal finalization and the outer coordinator now propagate whitespace-normalized,
+512-character-bounded cause text through trusted-launcher stderr while preserving
+the existing failure-code tuple and retained evidence semantics.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

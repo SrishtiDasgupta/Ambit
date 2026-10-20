@@ -452,7 +452,10 @@ Implemented:
   ownership value, observes exit/timeout/wait failure without treating exit status as
   task correctness, drains network/filesystem/process sessions, writes a canonical
   release-digest-bound workload observation, and attempts every independently
-  recoverable capture even when another terminal action fails; and
+  recoverable capture even when another terminal action fails. Failure codes remain
+  stable machine-readable values; trusted-launcher stderr additionally carries a
+  whitespace-normalized, length-bounded cause for each failed terminal action so a
+  retained platform failure can be diagnosed without weakening that action; and
 - a production-native Apptainer terminal package. It preserves the exact release,
   workload observation, compatibility manifest, invocation receipt, live ancestry,
   mount namespace, launch plan, and every receipt-declared artifact. Independent

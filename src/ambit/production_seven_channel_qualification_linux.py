@@ -679,7 +679,15 @@ def run_production_seven_channel_qualification(
         if workload_failure is not None and terminal_failure is None and service_failure is None:
             message = str(workload_failure)
         else:
-            message = "terminal qualification failed: " + ",".join(failures)
+            message = "terminal qualification failed: " + "; ".join(
+                f"{label}={_failure_detail(failure)}"
+                for label, failure in (
+                    ("terminal", terminal_failure),
+                    ("service", service_failure),
+                    ("workload", workload_failure),
+                )
+                if failure is not None
+            )
         cause = terminal_failure or service_failure or workload_failure
         raise ProductionSevenChannelQualificationLinuxError(message, result) from cause
     if result is None:
