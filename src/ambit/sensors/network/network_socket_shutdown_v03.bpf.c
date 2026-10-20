@@ -57,12 +57,15 @@ int BPF_PROG(on_security_connect_v03, struct socket *socket,
         && pending->entry_capture_failed != 0U && address != 0 && length >= 2) {
         ambit_netop3_u16 family;
 
-        /* Retain the exact family when a verified connect used an unsupported
-         * address family.  This diagnostic never clears the loss gate. */
-        if (bpf_probe_read_kernel(&family, sizeof(family), address) == 0
-            && family != AF_UNIX_V03 && family != AF_INET_V03
-            && family != AF_INET6_V03 && family != AF_NETLINK_V03)
-            note_unsupported_family(family);
+        /* Retain the exact family when verified connect endpoint recovery
+         * failed. Unsupported families also enter their dedicated ledger.
+         * This diagnostic never clears the loss gate. */
+        if (bpf_probe_read_kernel(&family, sizeof(family), address) == 0) {
+            note_connect_recovery_family(family);
+            if (family != AF_UNIX_V03 && family != AF_INET_V03
+                && family != AF_INET6_V03 && family != AF_NETLINK_V03)
+                note_unsupported_family(family);
+        }
     }
     return remember_detail(socket);
 }

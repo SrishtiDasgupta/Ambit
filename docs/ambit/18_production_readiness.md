@@ -190,10 +190,11 @@ Retained rerun `production-seven-channel-qualification-20261020-003` increased t
 clean lifecycle-transfer stream from 82 to 89 records, confirming that bounded user
 reads recovered seven transfer operations, but connect/shutdown still retained the
 same seven verified connect entry failures. Missing connect endpoints remain
-fail-closed. The verified connect hook now records an otherwise unsupported sockaddr
-family in the existing bounded family ledger, without clearing or reclassifying the
-loss. A diagnostic rebuild and rerun must establish the exact native family before
-any schema or operation-vocabulary change is considered.
+fail-closed. The verified connect hook now records the sockaddr family in a separate
+bounded recovery-failure ledger and retains genuinely unsupported families in their
+existing ledger, without clearing or reclassifying the loss. A diagnostic rebuild
+and rerun must establish the exact native family before any schema or
+operation-vocabulary change is considered.
 
 The controller scheduler cross-source binder is now implemented locally. It embeds
 and replays the gateway manifest and Slurm reconciliation report and confirms an

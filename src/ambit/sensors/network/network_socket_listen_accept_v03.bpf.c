@@ -184,6 +184,15 @@ struct {
     __type(value, ambit_netop3_u64);
 } ambit_netop3_lifecycle_unsupported_families SEC(".maps");
 
+/* Keep supported sockaddr families whose canonical connect recovery failed
+ * separate from genuinely unsupported socket families. */
+struct {
+    __uint(type, BPF_MAP_TYPE_PERCPU_HASH);
+    __uint(max_entries, 16);
+    __type(key, ambit_netop3_u16);
+    __type(value, ambit_netop3_u64);
+} ambit_netop3_lifecycle_connect_recovery_families SEC(".maps");
+
 struct {
     __uint(type, BPF_MAP_TYPE_RINGBUF);
     __uint(max_entries, AMBIT_NETOP3_RING_BYTES);
@@ -206,6 +215,22 @@ static __always_inline void note_unsupported_family(ambit_netop3_u16 family)
         const ambit_netop3_u64 initial = 1U;
 
         (void)bpf_map_update_elem(&ambit_netop3_lifecycle_unsupported_families,
+            &family, &initial, BPF_NOEXIST);
+    }
+}
+
+static __always_inline void note_connect_recovery_family(ambit_netop3_u16 family)
+{
+    ambit_netop3_u64 *observed = bpf_map_lookup_elem(
+        &ambit_netop3_lifecycle_connect_recovery_families, &family);
+
+    if (observed != 0) {
+        (*observed)++;
+    } else {
+        const ambit_netop3_u64 initial = 1U;
+
+        (void)bpf_map_update_elem(
+            &ambit_netop3_lifecycle_connect_recovery_families,
             &family, &initial, BPF_NOEXIST);
     }
 }

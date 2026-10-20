@@ -554,7 +554,7 @@ static int clean_result(
 }
 
 #if defined(AMBIT_COLLECTOR_HAS_V03_UNSUPPORTED_FAMILY_MAP)
-static void report_unsupported_families(int descriptor)
+static void report_family_counts(int descriptor, const char *label)
 {
     ambit_collector_u16 current;
     ambit_collector_u16 next;
@@ -579,8 +579,8 @@ static void report_unsupported_families(int descriptor)
             for (index = 0; index < possible_cpus; ++index)
                 total += per_cpu[index];
             (void)fprintf(stderr,
-                "%s: unsupported-family family=%u count=%llu\n",
-                AMBIT_COLLECTOR_NAME, (unsigned int)next,
+                "%s: %s family=%u count=%llu\n",
+                AMBIT_COLLECTOR_NAME, label, (unsigned int)next,
                 (unsigned long long)total);
         }
         current = next;
@@ -680,6 +680,7 @@ int main(int argc, char **argv)
     int events_fd;
 #if defined(AMBIT_COLLECTOR_HAS_V03_UNSUPPORTED_FAMILY_MAP)
     int unsupported_families_fd = -1;
+    int connect_recovery_families_fd = -1;
 #endif
     int ready_fd;
     int runtime_status = 0;
@@ -739,6 +740,8 @@ int main(int argc, char **argv)
 #if defined(AMBIT_COLLECTOR_HAS_V03_UNSUPPORTED_FAMILY_MAP)
     unsupported_families_fd = map_fd(object,
         "ambit_netop3_lifecycle_unsupported_families");
+    connect_recovery_families_fd = map_fd(object,
+        "ambit_netop3_lifecycle_connect_recovery_families");
 #endif
     config.abi_version = AMBIT_COLLECTOR_ABI;
     config.target_cgroup_id = target_cgroup_id;
@@ -875,7 +878,9 @@ cleanup:
             (unsigned long long)counts.peer_user_read_failures,
             (unsigned long long)counts.peer_endpoint_parse_failures);
 #if defined(AMBIT_COLLECTOR_HAS_V03_UNSUPPORTED_FAMILY_MAP)
-        report_unsupported_families(unsupported_families_fd);
+        report_family_counts(unsupported_families_fd, "unsupported-family");
+        report_family_counts(connect_recovery_families_fd,
+            "connect-recovery-family");
 #endif
     }
 #endif

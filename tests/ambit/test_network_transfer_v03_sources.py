@@ -91,7 +91,11 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     assert "entry_capture_failures" in collector
     assert "detail_unsupported_family" in collector
     assert "peer_connected_state_misses" in collector
-    assert "unsupported-family family=%u count=%llu" in collector
+    assert (
+        'report_family_counts(unsupported_families_fd, "unsupported-family")'
+        in collector
+    )
+    assert '"connect-recovery-family"' in collector
     assert "family == AF_NETLINK_V03" in lifecycle
     assert "NETLINK_RAW_V03" in lifecycle
     assert "decorate_netlink_endpoint" in lifecycle
@@ -191,8 +195,9 @@ def test_connect_entry_failures_are_charged_only_after_socket_verification() -> 
     assert "bpf_probe_read_user(scratch->raw, sizeof(scratch->raw), address)" not in lifecycle
     assert "pending->entry_capture_failed = 0U;" in shutdown
     assert "address supplied by the LSM hook" in shutdown
-    assert "verified connect used an unsupported" in shutdown
-    assert "address family.  This diagnostic never clears the loss gate." in shutdown
+    assert "verified connect endpoint recovery" in shutdown
+    assert "This diagnostic never clears the loss gate." in shutdown
+    assert "note_connect_recovery_family(family);" in shutdown
     assert "note_unsupported_family(family);" in shutdown
 
 
