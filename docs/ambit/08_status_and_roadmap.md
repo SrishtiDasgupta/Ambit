@@ -2909,6 +2909,36 @@ provenance, and outcome artifacts. The adapter now declares the production-nativ
 set. Run `-009`, its compatibility epoch, and its retained bundle staging remain
 unchanged; validation requires a fresh compatibility package and joint run.
 
+### 2026-10-20: clean seven-channel production bundle qualified and preserved
+
+Compatibility package `production-compatibility-package-20261020-011` admitted the
+production-native Apptainer artifact set with manifest SHA-256
+`99d552e8e50afed40f4f1ac69a39e950e5af5997ccb13cbc764fbc47e185aa24`.
+The replacement coordinator was byte-reproducible with zipapp SHA-256
+`4db83491138b1023a5db50e574ed433bd7a04220ceca84512dabfa0953bcaee2`.
+Joint run `production-seven-channel-qualification-20261020-011`, job `14209`, then
+exited zero and passed with release SHA-256
+`d19b59f2c1a68961b42c098c5f16c007b762524895b81b07d20ef096d228d250`
+and workflow-state manifest SHA-256
+`daa623eecc863836003025326538352ba03bb4ea83b96e96619fcd9035946566`.
+
+The external Slurm observer reached a consistent terminal reconciliation in one
+accounting attempt and independently replayed manifest
+`c8c988c0bf0238488fa6f6af8f29fd6fff94153ea329c999c08098cb376811bf`.
+Its 41-file preservation passed with archive SHA-256
+`8a913bdadeaf47110c9575dc8ac912d2c171321d33e5e1d495ad556d69f7d406`.
+The common seven-channel package then sealed and independently replayed as qualified
+with manifest SHA-256
+`36aca2fb9598584c25fa631a2f1a70eaedf932a8db41c2bdfe3126f15497a5e7`.
+Its 107-file preservation passed with archive SHA-256
+`040663151f2f13de207424960d699be8736095da3e2bd1d5b340f05a05c27108`
+and preservation-manifest SHA-256
+`2c1ba7b82786e854c2f3f28508d36f8e0cf19827ba2b2a259973148d65474aa4`.
+This closes the clean White Lion joint-lifecycle and common-bundle gate for the
+admitted epoch. Negative delayed/exhausted-accounting, substitution, and recovery
+cells remain separate gates and this result is not by itself an experiment-ready
+decision.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

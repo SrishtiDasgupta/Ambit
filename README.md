@@ -47,14 +47,20 @@ source-bound measurement package, and the
 experiment-readiness gate are implemented. A digest-gated trusted launcher now
 requires all seven channel bindings and independently replays the compatibility
 package in a second process. White Lion package
-`production-compatibility-package-20261014-001` now admits all seven source-bound
-channels into compatibility epoch `compatibility-sha256:6e0b661d…` and passed
-independent replay. This is a complete compatibility identity, not evidence that all
-seven channels ran together: the joint lifecycle, normalization/graph integration,
-contract qualification, and scientific task/oracle bindings remain open. The
+`production-compatibility-package-20261020-011` admits all seven source-bound
+channels, including the production-native Apptainer terminal artifact set, and
+passed independent replay. Joint run
+`production-seven-channel-qualification-20261020-011`/job `14209` then ran all
+seven channels together, exited zero, passed external Slurm reconciliation, and
+sealed a common package that independently replayed with `qualified=true`. Its
+107-file preservation passed with archive SHA-256 `040663151f2f13de…`. This closes
+the clean joint-lifecycle/package path for that exact compatibility epoch;
+normalization/graph integration, contract qualification, scientific task/oracle
+bindings, negative accounting/recovery cells, and the final experiment-readiness
+decision remain open. The
 R/G/A/E/U core and package replay do not turn partial capability evidence into an unreachable claim:
 `G` is evidence-bearing, and `R-G`/`G-R` remain absent until reachability coverage is
-explicitly complete. White Lion qualification of the package remains open. The
+explicitly complete. The
 production release coordinator and all seven live-precondition adapters are now
 implemented locally. The trusted Linux boundary now also spawns the exact
 Apptainer/gate argv without a shell, retains the returned process handle and start
@@ -75,9 +81,10 @@ evidence by replaying the exact release, invocation precondition, live ancestry,
 mount namespace, launch plan, admitted compatibility manifest, and workload
 observation. It also publishes a digest-bound Slurm terminal handoff for an external
 post-allocation observer; it does not falsely call a still-running allocation
-terminal. Post-job Slurm collection/reconciliation, credential context and
-device/accelerator terminal inclusion, all-seven bundle sealing, recovery, and
-complete White Lion execution still remain before this becomes a platform claim. The
+terminal. The clean White Lion path has now passed post-job Slurm
+collection/reconciliation, all-seven bundle sealing, independent replay, and
+preservation. Delayed/exhausted accounting, substitution, and recovery remain
+separate platform gates. The
 historical three-repeat pilot spine remains evidence only
 for `compatibility_scope=pilot-spine` and is not being extended with new pilot
 features.

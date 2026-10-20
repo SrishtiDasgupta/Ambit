@@ -493,9 +493,15 @@ packages; Slurm comes only from the separate post-allocation terminal observer; 
 Apptainer comes from its terminal package. It requires an unused root-owned package
 destination, hashes every control and the fixed coordinator zipapp before use, runs
 from `/` with that zipapp as the sole AMBIT Python source, and replays the published
-package in a second process. This is a production packaging mechanism, not a
-platform qualification claim. White Lion qualification still requires a successful
-joint lifecycle, terminal Slurm observation, package replay, and preservation.
+package in a second process. White Lion run
+`production-seven-channel-qualification-20261020-011` completed that clean path:
+the joint lifecycle passed, external Slurm reconciliation was consistent, the
+seven-channel package independently replayed with `qualified=true` and manifest
+SHA-256 `36aca2fb9598584c25fa631a2f1a70eaedf932a8db41c2bdfe3126f15497a5e7`,
+and its 107-file preservation passed. This qualifies the clean packaging path for
+compatibility package `production-compatibility-package-20261020-011`; delayed or
+exhausted accounting, substitution, and recovery remain distinct qualification
+cells.
 
 Main implementation:
 

@@ -504,6 +504,18 @@ byte-identical checksums. The preservation envelope's own manifest remains
 lexically ordered. This changes no source schema or normalization mapping and never
 reseals existing evidence.
 
+Fresh compatibility epoch `production-compatibility-package-20261020-011` admits
+the production-native Apptainer terminal identifiers. White Lion joint run
+`production-seven-channel-qualification-20261020-011` then passed without changing
+any channel schema or canonical mapping. Its external Slurm terminal package
+reconciled consistently, and the common package independently replayed all seven
+fixed channel sources with `qualified=true`; package manifest SHA-256 is
+`36aca2fb9598584c25fa631a2f1a70eaedf932a8db41c2bdfe3126f15497a5e7`.
+The preserved 107-file package has archive SHA-256
+`040663151f2f13de207424960d699be8736095da3e2bd1d5b340f05a05c27108`.
+This qualifies the clean assembly mapping for that exact epoch, not a new mapping
+version and not the remaining negative-accounting or recovery cases.
+
 The producer correlation implementation also covers `sendmsg` and `recvmsg` in
 addition to `sendto` and `recvfrom`; `recvmsg` peer metadata is accepted only when
 the exit-time `msghdr` still names the entry-time peer buffer. This changes neither
