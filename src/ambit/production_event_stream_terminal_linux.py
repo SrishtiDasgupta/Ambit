@@ -8,7 +8,7 @@ import subprocess
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
-from typing import Callable
+from typing import Callable, Protocol
 
 from .filesystem_channel_capture_run import (
     FilesystemChannelCaptureRun,
@@ -191,14 +191,26 @@ class ProductionEventStreamTerminalResult:
 ProcessMaterializer = Callable[[Path, Path], ProcessChannelCaptureRun]
 FilesystemMaterializer = Callable[[Path, Path], FilesystemChannelCaptureRun]
 NetworkMaterializer = Callable[[Path, Path], NetworkChannelCaptureRun]
-ApptainerMaterializer = Callable[
-    [Path, Path, str, Path],
-    ProductionApptainerCaptureRun,
-]
-SlurmHandoffMaterializer = Callable[
-    [Path, Path, str, Path],
-    ProductionSlurmTerminalHandoff,
-]
+class ApptainerMaterializer(Protocol):
+    def __call__(
+        self,
+        *,
+        coordination_root: Path,
+        compatibility_manifest_path: Path,
+        workload_observation_relative_path: str,
+        destination: Path,
+    ) -> ProductionApptainerCaptureRun: ...
+
+
+class SlurmHandoffMaterializer(Protocol):
+    def __call__(
+        self,
+        *,
+        coordination_root: Path,
+        compatibility_manifest_path: Path,
+        workload_observation_relative_path: str,
+        destination: Path,
+    ) -> ProductionSlurmTerminalHandoff: ...
 
 
 def _private_root(path: Path) -> None:
@@ -402,10 +414,12 @@ def finalize_production_event_streams(
 
     try:
         apptainer = apptainer_materializer(
-            configuration.coordination_root,
-            configuration.compatibility_manifest_path,
-            configuration.workload_observation_relative_path,
-            destinations["apptainer"],
+            coordination_root=configuration.coordination_root,
+            compatibility_manifest_path=configuration.compatibility_manifest_path,
+            workload_observation_relative_path=(
+                configuration.workload_observation_relative_path
+            ),
+            destination=destinations["apptainer"],
         )
         if (
             not isinstance(apptainer, ProductionApptainerCaptureRun)
@@ -422,10 +436,12 @@ def finalize_production_event_streams(
 
     try:
         slurm_handoff = slurm_handoff_materializer(
-            configuration.coordination_root,
-            configuration.compatibility_manifest_path,
-            configuration.workload_observation_relative_path,
-            destinations["slurm-handoff"],
+            coordination_root=configuration.coordination_root,
+            compatibility_manifest_path=configuration.compatibility_manifest_path,
+            workload_observation_relative_path=(
+                configuration.workload_observation_relative_path
+            ),
+            destination=destinations["slurm-handoff"],
         )
         if (
             not isinstance(slurm_handoff, ProductionSlurmTerminalHandoff)

@@ -2874,6 +2874,15 @@ Terminal finalization and the outer coordinator now propagate whitespace-normali
 512-character-bounded cause text through trusted-launcher stderr while preserving
 the existing failure-code tuple and retained evidence semantics.
 
+Retained rerun `production-seven-channel-qualification-20261020-008` used those
+bounded details to identify the remaining integration defect: the terminal owner
+passed four positional arguments into both the keyword-only production Apptainer
+materializer and keyword-only Slurm terminal-handoff materializer. The owner now
+names every existing input explicitly, and its regression doubles enforce the same
+keyword-only contract. The failed run remains retained and does not qualify the
+change; a fresh compatibility package, coordinator build, and joint run are still
+required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

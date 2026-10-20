@@ -253,6 +253,7 @@ def apptainer_materializer(
     calls: list[tuple[str, Path, Path]],
 ):
     def materialize(
+        *,
         coordination_root: Path,
         compatibility_manifest_path: Path,
         workload_observation_relative_path: str,
@@ -286,6 +287,7 @@ def apptainer_materializer(
 
 def slurm_handoff_materializer(calls: list[tuple[str, Path, Path]]):
     def materialize(
+        *,
         coordination_root: Path,
         compatibility_manifest_path: Path,
         workload_observation_relative_path: str,

@@ -226,6 +226,14 @@ single-line cause details on trusted-launcher stderr without changing failure-co
 or evidence schemas. A coordinator rerun must identify the remaining materializer
 before the joint gate can pass.
 
+Retained rerun `production-seven-channel-qualification-20261020-008` exercised
+that diagnostic boundary and identified two integration call errors: the terminal
+owner supplied four positional arguments to the keyword-only production Apptainer
+capture and Slurm handoff APIs. Both calls now name every argument explicitly, and
+the terminal-owner regression doubles are themselves keyword-only. This is a local
+orchestration correction; run `-008` remains failed evidence and a fresh
+compatibility package, coordinator build, holder, and joint run are required.
+
 The controller scheduler cross-source binder is now implemented locally. It embeds
 and replays the gateway manifest and Slurm reconciliation report and confirms an
 actor/job relationship only after exact process/task/clock, cluster, and job

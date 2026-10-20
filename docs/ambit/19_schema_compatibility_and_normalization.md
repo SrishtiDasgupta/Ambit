@@ -490,6 +490,13 @@ a later terminal materializer. Terminal error propagation now adds only bounded
 trusted-launcher stderr detail; the stable failure-code tuple, raw evidence,
 channel packages, schemas, and existing compatibility epochs are unchanged.
 
+Retained rerun `production-seven-channel-qualification-20261020-008` then exposed
+the exact non-schema failure: the terminal owner called the keyword-only production
+Apptainer materializer and Slurm terminal-handoff materializer positionally. The
+owner now supplies the four existing fields by name, and keyword-only regression
+doubles preserve that API boundary. No artifact, schema, normalization mapping, or
+prior compatibility epoch is reinterpreted; a fresh joint run is required.
+
 The producer correlation implementation also covers `sendmsg` and `recvmsg` in
 addition to `sendto` and `recvfrom`; `recvmsg` peer metadata is accepted only when
 the exit-time `msghdr` still names the entry-time peer buffer. This changes neither

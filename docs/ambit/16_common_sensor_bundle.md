@@ -455,7 +455,10 @@ Implemented:
   recoverable capture even when another terminal action fails. Failure codes remain
   stable machine-readable values; trusted-launcher stderr additionally carries a
   whitespace-normalized, length-bounded cause for each failed terminal action so a
-  retained platform failure can be diagnosed without weakening that action; and
+  retained platform failure can be diagnosed without weakening that action. The
+  Apptainer and Slurm terminal materializers expose keyword-only production APIs;
+  the owner invokes those boundaries with explicit field names so argument order
+  cannot silently redefine their evidence inputs; and
 - a production-native Apptainer terminal package. It preserves the exact release,
   workload observation, compatibility manifest, invocation receipt, live ancestry,
   mount namespace, launch plan, and every receipt-declared artifact. Independent
