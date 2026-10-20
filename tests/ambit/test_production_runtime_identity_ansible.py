@@ -36,3 +36,29 @@ def test_runtime_identity_launcher_creates_then_independently_replays() -> None:
     )
     assert "Require matching runtime identity replay" in names
     assert "Require unused runtime identity destinations" in names
+
+
+def test_runtime_identity_ownership_transfer_preserves_sealed_modes_and_replays_as_owner() -> None:
+    plays = yaml.safe_load(PLAYBOOK.read_text(encoding="utf-8"))
+    tasks = plays[0]["tasks"]
+    names = [item["name"] for item in tasks]
+    transfer = next(
+        item
+        for item in tasks
+        if item["name"] == "Transfer runtime identity package ownership"
+    )
+    owner_replay = next(
+        item
+        for item in tasks
+        if item["name"] == "Replay published runtime identity as evidence owner"
+    )
+
+    assert "mode" not in transfer["ansible.builtin.file"]
+    assert transfer["ansible.builtin.file"]["recurse"] is True
+    assert owner_replay["become_user"] == "{{ ambit_runtime_identity_owner }}"
+    assert names.index("Transfer runtime identity package ownership") < names.index(
+        "Replay published runtime identity as evidence owner"
+    )
+    assert names.index("Replay published runtime identity as evidence owner") < names.index(
+        "Report verified production runtime identity"
+    )

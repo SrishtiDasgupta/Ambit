@@ -214,12 +214,47 @@
         state: directory
         owner: "{{ ambit_runtime_identity_owner }}"
         group: "{{ ambit_runtime_identity_gid }}"
-        mode: "0700"
         recurse: true
+
+    - name: Replay published runtime identity as evidence owner
+      become_user: "{{ ambit_runtime_identity_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_runtime_identity_python }}"
+          - -m
+          - src.ambit.production_runtime_identity_package_cli
+          - verify
+          - "{{ ambit_runtime_identity_destination }}"
+          - --derivation
+          - "{{ ambit_runtime_identity_derivation }}"
+      args:
+        chdir: /
+      environment:
+        LANG: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_runtime_identity_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: ambit_runtime_identity_owner_verification
+      changed_when: false
+
+    - name: Decode evidence-owner runtime identity replay
+      ansible.builtin.set_fact:
+        ambit_runtime_identity_owner_verified: >-
+          {{ ambit_runtime_identity_owner_verification.stdout | from_json }}
+
+    - name: Require evidence-owner runtime identity replay
+      ansible.builtin.assert:
+        that:
+          - ambit_runtime_identity_owner_verified.verification == 'pass'
+          - ambit_runtime_identity_owner_verified.run_id == ambit_runtime_identity_run_id
+          - ambit_runtime_identity_owner_verified.exec_observations | int == ambit_runtime_identity_expected_exec_count | int
+          - ambit_runtime_identity_owner_verified.invocations | int == 1
+          - ambit_runtime_identity_owner_verified.manifest_sha256 == ambit_runtime_identity_created.manifest_sha256
 
     - name: Report verified production runtime identity
       ansible.builtin.debug:
         msg:
           - "{{ ambit_runtime_identity_created }}"
           - "{{ ambit_runtime_identity_verified }}"
+          - "{{ ambit_runtime_identity_owner_verified }}"
           - "package={{ ambit_runtime_identity_destination }}"

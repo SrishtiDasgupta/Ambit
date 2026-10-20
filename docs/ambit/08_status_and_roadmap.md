@@ -3027,9 +3027,22 @@ that process; it does not synthesize a process vertex from filesystem TGID or ti
 alone. Expected corrected counts are therefore 917 confirmed and 18 unresolved for
 filesystem, and 131 confirmed and zero unresolved for network.
 Regression coverage includes exact promotion of controller/launcher roots and
-checksum-consistent workflow-source substitution rejection. Portable tests,
-reproducible build, White Lion v0.2 derivation/preservation, and regenerated
-filesystem/network binding counts remain pending.
+checksum-consistent workflow-source substitution rejection. The preceding portable
+suite passed and runtime zipapp `20f8bfe7…` was reproduced byte-identically. A
+fresh White Lion v0.2 derivation/preservation and regenerated filesystem/network
+binding counts remain pending.
+
+The first v0.2 publication attempt, retained as
+`production-runtime-identity-package-20261020-011-002`, passed creation-time replay
+but exposed a trusted-launcher mode bug: recursive ownership transfer applied mode
+`0700` to every package entry, including the embedded workflow source's required
+mode-`0600` files. Post-publication replay therefore failed closed on
+`workflow-state-journal.jsonl`. The launcher now transfers owner/group without
+changing producer-selected modes and performs a final semantic replay as the
+evidence owner. Regression coverage requires both properties. Attempt `-002`
+remains unchanged; the new launcher regression must pass before using a fresh
+destination. The runtime implementation did not change, so the already reproducible
+`20f8bfe7…` zipapp remains the pinned runtime for that retry.
 
 ## Design invariants
 

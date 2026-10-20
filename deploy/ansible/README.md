@@ -260,35 +260,37 @@ The new node-local evidence root is fixed at:
 
 ## Required order
 
-Run Ansible from the FlexCluster environment on the Mac. `INVENTORY`, `VARS`, and
-`PLAYBOOK_ROOT` below are shell variables for readability.
+Run every White Lion playbook through `run_white_lion_ansible.sh` from the local
+Mac. Do not invoke `ansible-playbook` directly: an activated executable alone does
+not bind the FlexCluster `cluster.yml`, `ansible.cfg`, inventory interpreter, and
+controller temporary directory. The wrapper establishes and validates that entire
+environment on each invocation. `VARS` and `PLAYBOOK_ROOT` below are shell
+variables for readability.
 
 ```bash
-INVENTORY=/Users/di54nuv/CodeBase/flexcluster/ansible/inventory/inventory.py
 VARS=/absolute/private/path/RUN_ID-ansible-vars.yml
 PLAYBOOK_ROOT=/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible
+AMBIT_ANSIBLE=/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/run_white_lion_ansible.sh
 ```
 
 First syntax-check all five playbooks:
 
 ```bash
-ansible-playbook --syntax-check "$PLAYBOOK_ROOT/pilot_harness_preflight_v01.yml"
-ansible-playbook --syntax-check "$PLAYBOOK_ROOT/pilot_harness_activate_v01.yml"
-ansible-playbook --syntax-check "$PLAYBOOK_ROOT/pilot_harness_wait_v01.yml"
-ansible-playbook --syntax-check "$PLAYBOOK_ROOT/pilot_harness_recovery_wait_v01.yml"
-ansible-playbook --syntax-check "$PLAYBOOK_ROOT/pilot_harness_harvest_v01.yml"
+"$AMBIT_ANSIBLE" "$PLAYBOOK_ROOT/pilot_harness_preflight_v01.yml" --syntax-check
+"$AMBIT_ANSIBLE" "$PLAYBOOK_ROOT/pilot_harness_activate_v01.yml" --syntax-check
+"$AMBIT_ANSIBLE" "$PLAYBOOK_ROOT/pilot_harness_wait_v01.yml" --syntax-check
+"$AMBIT_ANSIBLE" "$PLAYBOOK_ROOT/pilot_harness_recovery_wait_v01.yml" --syntax-check
+"$AMBIT_ANSIBLE" "$PLAYBOOK_ROOT/pilot_harness_harvest_v01.yml" --syntax-check
 ```
 
 Then run preflight and activation over exactly the eligible nodes:
 
 ```bash
-ansible-playbook -i "$INVENTORY" -e @"$VARS" \
-  --limit 'compute:!white-lion-node-small' \
-  "$PLAYBOOK_ROOT/pilot_harness_preflight_v01.yml"
+"$AMBIT_ANSIBLE" "$PLAYBOOK_ROOT/pilot_harness_preflight_v01.yml" \
+  -e @"$VARS"
 
-ansible-playbook -i "$INVENTORY" -e @"$VARS" \
-  --limit 'compute:!white-lion-node-small' \
-  "$PLAYBOOK_ROOT/pilot_harness_activate_v01.yml"
+"$AMBIT_ANSIBLE" "$PLAYBOOK_ROOT/pilot_harness_activate_v01.yml" \
+  -e @"$VARS"
 ```
 
 Activation must finish with the message that all coordinators are ready. Only then,
@@ -306,10 +308,9 @@ terminal state:
 ```bash
 job_id=REPLACE_WITH_THE_NUMERIC_JOB_ID
 
-ansible-playbook -i "$INVENTORY" -e @"$VARS" \
-  -e ambit_pilot_job_id="$job_id" \
-  --limit 'compute:!white-lion-node-small' \
-  "$PLAYBOOK_ROOT/pilot_harness_wait_v01.yml"
+"$AMBIT_ANSIBLE" "$PLAYBOOK_ROOT/pilot_harness_wait_v01.yml" \
+  -e @"$VARS" \
+  -e ambit_pilot_job_id="$job_id"
 ```
 
 If the wait playbook fails, do not treat the run as successful and do not continue
@@ -322,11 +323,10 @@ harvest:
 ```bash
 controller_destination=/Users/di54nuv/AmbitEvidence/RUN_ID/node-evidence
 
-ansible-playbook -i "$INVENTORY" -e @"$VARS" \
+"$AMBIT_ANSIBLE" "$PLAYBOOK_ROOT/pilot_harness_harvest_v01.yml" \
+  -e @"$VARS" \
   -e ambit_pilot_job_id="$job_id" \
-  -e ambit_pilot_controller_destination="$controller_destination" \
-  --limit 'compute:!white-lion-node-small' \
-  "$PLAYBOOK_ROOT/pilot_harness_harvest_v01.yml"
+  -e ambit_pilot_controller_destination="$controller_destination"
 ```
 
 The harvester accepts terminal failures so they can be preserved for diagnosis, but
@@ -378,10 +378,9 @@ success wait:
 ```bash
 job_id=REPLACE_WITH_THE_NUMERIC_JOB_ID
 
-ansible-playbook -i "$INVENTORY" -e @"$VARS" \
-  -e ambit_pilot_job_id="$job_id" \
-  --limit 'compute:!white-lion-node-small' \
-  "$PLAYBOOK_ROOT/pilot_harness_recovery_wait_v01.yml"
+"$AMBIT_ANSIBLE" "$PLAYBOOK_ROOT/pilot_harness_recovery_wait_v01.yml" \
+  -e @"$VARS" \
+  -e ambit_pilot_job_id="$job_id"
 ```
 
 The recovery wait succeeds only if exactly one node records `invocation-rejected`
@@ -1278,7 +1277,10 @@ The exact control keys are `derivation`, `package`, `cli`,
 `process-schema`, `runtime-subject-schema`, `workload-schema`,
 `apptainer-schema`, `process-codec`, `workload-codec`, `ancestry-codec`,
 `projection-codec`, and `apptainer-codec`. Creation and independent replay import
-only from the pinned zipapp and run before ownership transfer.
+only from the pinned zipapp. Ownership transfer changes only owner and group; it
+must preserve the producer's `0700` directory and `0600` file modes. The launcher
+then performs another semantic replay as the evidence owner so a package cannot be
+reported after publication has made its embedded sealed sources unverifiable.
 
 Preserve a passed runtime-identity package with
 `production_runtime_identity_preservation_v01.yml` before using its derived files.

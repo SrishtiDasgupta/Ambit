@@ -83,3 +83,28 @@ python -m pytest -q tests/ambit
 Portable tests do not establish Linux/eBPF, Slurm, Apptainer, or cluster readiness.
 Those claims require the documented White Lion build and qualification procedure.
 
+## White Lion Ansible invocation
+
+Run every AMBIT White Lion playbook from the local Mac through
+`deploy/ansible/run_white_lion_ansible.sh`. Do not invoke `ansible-playbook`
+directly. The wrapper selects FlexCluster's virtual environment and fixed
+`cluster.yml`, `ansible.cfg`, and dynamic inventory, validates that inventory, and
+sets a private controller temporary directory. It is independent of the caller's
+working directory and terminal activation state.
+
+For a playbook that must run only on `white-lion-node3`, use:
+
+```bash
+cd /Users/di54nuv/CodeBase/Container_Vulner
+AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/PLAYBOOK.yml \
+  [ANSIBLE_ARGUMENT ...]
+```
+
+The wrapper's default limit is the 16-node pilot compute set. Therefore a
+single-node production, qualification, preservation, packaging, or diagnostic
+playbook must always set `AMBIT_ANSIBLE_LIMIT=white-lion-node3` explicitly. Do not
+reconstruct the FlexCluster environment ad hoc after context loss; consult this
+section and `docs/ambit/07_deployment.md`.
+

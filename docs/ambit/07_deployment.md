@@ -659,7 +659,11 @@ by the playbook, and the expected number of process exec observations. The launc
 snapshots both complete channel packages, verifies them independently, requires one
 confirmed released-command exec by the verified gate lifetime, and emits
 `task-process-projection.json` plus `apptainer-invocation.json`. Creation and replay
-run separately from `/`; use a new absolute destination for every attempt.
+run separately from `/`; use a new absolute destination for every attempt. Final
+ownership transfer preserves all producer-selected modes instead of recursively
+applying a directory mode to files, and a third replay runs as the evidence owner
+after that transfer. This makes post-publication readability and the embedded
+workflow source's required mode-0600 files part of launcher acceptance.
 
 Before normalization, preserve the verified identity package with
 `production_runtime_identity_preservation_v01.yml`. It repeats semantic replay from

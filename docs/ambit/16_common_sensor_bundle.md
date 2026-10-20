@@ -507,10 +507,12 @@ The common package deliberately preserves terminal channel sources; it does not
 pretend that the process/task projection or invocation observation is raw channel
 evidence. The downstream production runtime-identity package therefore replays and
 snapshots the same bundle's process-lifecycle and Apptainer channel directories,
-anchors the gate lifetime from the workload barrier, and derives those two artifacts
-under a separate implementation identity. This boundary is implemented locally and
-requires White Lion qualification before its outputs may enter operation
-normalization.
+replays the sealed workflow-state source, anchors the gate lifetime from the
+workload barrier, and derives those two artifacts under a separate implementation
+identity. Its trusted launcher preserves source file modes during ownership transfer
+and replays the published package as the evidence owner. This boundary is
+implemented locally and requires White Lion qualification before its outputs may
+enter operation normalization.
 
 Main implementation:
 
