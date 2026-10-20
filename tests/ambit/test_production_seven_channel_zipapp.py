@@ -93,6 +93,9 @@ def test_zipapp_exposes_the_sensor_bundle_package_clis_as_pinned_modules(
         "src.ambit.authority_operation_binding_package_cli": (
             b"ambit-bind-authority-operations-v01"
         ),
+        "src.ambit.production_resource_operation_package_cli": (
+            b"ambit-production-resource-operation-v01"
+        ),
         "src.ambit.controller_scheduler_operation_binding_package_cli": (
             b"ambit-bind-controller-scheduler-operation-v01"
         ),
