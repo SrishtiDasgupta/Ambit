@@ -88,6 +88,40 @@ class ProductionSlurmStepHolder:
             )
 
 
+@dataclass(frozen=True)
+class ProductionSlurmStepCoordinatorLease:
+    """Exact controller identity before and after joining a cancellable step."""
+
+    holder: ProductionSlurmStepHolder
+    controller_pid: int
+    controller_uid: int
+    controller_gid: int
+    controller_process_start_ticks: int
+    source_cgroup_path: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.holder, ProductionSlurmStepHolder):
+            raise ProductionSlurmStepBridgeError("coordinator lease is invalid")
+        for name in ("controller_pid", "controller_process_start_ticks"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ProductionSlurmStepBridgeError(
+                    "coordinator lease is invalid"
+                )
+        for name in ("controller_uid", "controller_gid"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ProductionSlurmStepBridgeError(
+                    "coordinator lease is invalid"
+                )
+        if (
+            not isinstance(self.source_cgroup_path, str)
+            or _CGROUP.fullmatch(self.source_cgroup_path) is None
+            or self.source_cgroup_path == self.holder.cgroup_path
+        ):
+            raise ProductionSlurmStepBridgeError("coordinator lease is invalid")
+
+
 def _canonical(value: object) -> bytes:
     return (
         json.dumps(
@@ -494,3 +528,78 @@ def join_verified_production_slurm_step(
             "coordinator cgroup join could not be corroborated"
         )
     return ready
+
+
+def join_verified_production_slurm_step_for_cancellation(
+    ready_path: Path,
+    *,
+    expected_run_id: str,
+    expected_job_id: int,
+    expected_uid: int,
+    expected_gid: int,
+    expected_node_name: str,
+    system: ProductionSlurmStepBridgeSystem | None = None,
+    require_root: bool = True,
+) -> ProductionSlurmStepCoordinatorLease:
+    """Join a cancellable step while retaining the exact controller cgroup."""
+
+    backend = system or LinuxProductionSlurmStepBridgeSystem()
+    controller_pid = backend.current_pid()
+    uid, gid, start_ticks, source_cgroup = backend.process_identity(controller_pid)
+    holder = join_verified_production_slurm_step(
+        ready_path,
+        expected_run_id=expected_run_id,
+        expected_job_id=expected_job_id,
+        expected_uid=expected_uid,
+        expected_gid=expected_gid,
+        expected_node_name=expected_node_name,
+        system=backend,
+        require_root=require_root,
+    )
+    return ProductionSlurmStepCoordinatorLease(
+        holder=holder,
+        controller_pid=controller_pid,
+        controller_uid=uid,
+        controller_gid=gid,
+        controller_process_start_ticks=start_ticks,
+        source_cgroup_path=source_cgroup,
+    )
+
+
+def leave_verified_production_slurm_step(
+    lease: ProductionSlurmStepCoordinatorLease,
+    *,
+    system: ProductionSlurmStepBridgeSystem | None = None,
+    require_root: bool = True,
+) -> ProductionSlurmStepCoordinatorLease:
+    """Return the same coordinator to its exact pre-join cgroup."""
+
+    if not isinstance(lease, ProductionSlurmStepCoordinatorLease):
+        raise ProductionSlurmStepBridgeError("coordinator lease is invalid")
+    if require_root and os.geteuid() != 0:
+        raise ProductionSlurmStepBridgeError("coordinator must run as root")
+    backend = system or LinuxProductionSlurmStepBridgeSystem()
+    expected_joined = (
+        lease.controller_uid,
+        lease.controller_gid,
+        lease.controller_process_start_ticks,
+        lease.holder.cgroup_path,
+    )
+    if backend.current_pid() != lease.controller_pid:
+        raise ProductionSlurmStepBridgeError("coordinator lifetime disagrees")
+    if backend.process_identity(lease.controller_pid) != expected_joined:
+        raise ProductionSlurmStepBridgeError(
+            "coordinator left the verified step unexpectedly"
+        )
+    backend.join_cgroup(lease.source_cgroup_path, lease.controller_pid)
+    expected_returned = (
+        lease.controller_uid,
+        lease.controller_gid,
+        lease.controller_process_start_ticks,
+        lease.source_cgroup_path,
+    )
+    if backend.process_identity(lease.controller_pid) != expected_returned:
+        raise ProductionSlurmStepBridgeError(
+            "coordinator cgroup return could not be corroborated"
+        )
+    return lease

@@ -68,6 +68,15 @@ semantic claim before accepting the sole native-platform
 `cancelled-before-release` result. `SHA256SUMS` is published last and is transport
 integrity, not raw scheduler evidence.
 
+The N05 source also requires canonical
+`ambit.production-negative-cancellation-controller-transition/v0.1`. It binds the
+controller boot ID, PID, process-start ticks, exact pre-join cgroup, verified Slurm
+step cgroup, and cancellation-time cgroup. The pre-join and cancellation paths must
+match and must differ from the target step cgroup. This record is written after
+owned-lifetime cleanup and before `scancel`; independent source replay validates it
+against the workload subject. The enclosing source-tree digest binds its bytes even
+though the v0.1 cancellation receipt itself is unchanged.
+
 `ambit.production-negative-slurm-fixture/v0.1` is qualification provenance, not a
 Slurm observation. It names the exact N01--N04 cell and qualification-fixture source
 class and binds the fixture generator plus original `scontrol` and `sacct` bytes.

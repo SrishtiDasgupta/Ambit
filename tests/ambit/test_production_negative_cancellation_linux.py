@@ -8,6 +8,7 @@ import pytest
 
 from src.ambit.production_negative_cancellation_linux import (
     ProductionNegativeCancellationConfiguration,
+    ProductionNegativeCancellationControllerTransition,
     ProductionNegativeCancellationLinuxError,
     execute_production_negative_cancellation,
 )
@@ -95,6 +96,21 @@ def _accounting(staging: Path, live) -> Path:
     return path
 
 
+def _transition(live) -> ProductionNegativeCancellationControllerTransition:
+    subject = live.ready.subject
+    return ProductionNegativeCancellationControllerTransition(
+        run_id=live.ready.run_id,
+        job_id=subject.job_id,
+        step_id=subject.step_id,
+        boot_id=subject.boot_id,
+        controller_pid=999,
+        controller_process_start_ticks=777,
+        source_cgroup_path="/system.slice/sshd.service",
+        joined_cgroup_path=subject.cgroup_path,
+        cancellation_cgroup_path="/system.slice/sshd.service",
+    )
+
+
 def test_cancels_only_owned_job_after_retaining_cleanup(tmp_path: Path) -> None:
     live, order, process = inputs(tmp_path / "live")
     configuration = _configuration(tmp_path, live.apptainer_launch.barrier_root)
@@ -106,6 +122,9 @@ def test_cancels_only_owned_job_after_retaining_cleanup(tmp_path: Path) -> None:
         assert configuration.destination.with_name(
             "n05-source.partial"
         ).joinpath("cleanup.json").is_file()
+        assert configuration.destination.with_name(
+            "n05-source.partial"
+        ).joinpath("controller-cgroup-transition.json").is_file()
         observed.append(argv)
         return SlurmCommandResult(0, b"", b"")
 
@@ -116,6 +135,7 @@ def test_cancels_only_owned_job_after_retaining_cleanup(tmp_path: Path) -> None:
         terminal_accounting_observer=lambda staging, job_id: _accounting(
             staging, live
         ),
+        controller_transition=lambda: _transition(live),
     )
 
     assert observed == [
@@ -159,6 +179,7 @@ def test_existing_release_refuses_cleanup_and_cancellation(tmp_path: Path) -> No
             terminal_accounting_observer=lambda staging, job_id: _accounting(
                 staging, live
             ),
+            controller_transition=lambda: _transition(live),
         )
 
     assert called is False
@@ -184,10 +205,12 @@ def test_failed_scancel_retains_cleanup_and_command_partial(tmp_path: Path) -> N
             terminal_accounting_observer=lambda staging, job_id: _accounting(
                 staging, live
             ),
+            controller_transition=lambda: _transition(live),
         )
 
     partial = configuration.destination.with_name("n05-source.partial")
     assert partial.joinpath("cleanup.json").is_file()
+    assert partial.joinpath("controller-cgroup-transition.json").is_file()
     assert partial.joinpath("workload-ready.json").is_file()
     assert partial.joinpath("scancel.bin").is_file()
     assert partial.joinpath("scancel.json").is_file()

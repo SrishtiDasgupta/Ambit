@@ -3397,6 +3397,23 @@ pins the runtime and all control implementations, requires the holder-release fi
 to remain absent, and replays the package as root and evidence owner. White Lion
 qualification and preservation remain open.
 
+### 2026-10-21: First native N05 attempt exposed self-cancellation boundary
+
+Attempt `production-negative-cancellation-qualification-20261021-001` reached the
+native cancellation action but the coordinator exited as `rc=-9`. The verified step
+bridge had intentionally moved the coordinator into job `14210`'s task cgroup, so
+the exact-job `scancel 14210` correctly killed the process that still needed to
+retain command output, observe terminal accounting, and publish the N05 package.
+The failed attempt remains retained and is not a qualification result.
+
+The correction adds a cancellation-specific step lease. It records the controller's
+boot/PID/start identity and exact cgroup before joining the verified step, stops all
+owned pre-release lifetimes, moves that same process back to the original cgroup,
+and corroborates the return before invoking `scancel`. The transaction durably
+writes a canonical controller-cgroup transition before cancellation, and independent
+source replay rejects a missing, mismatched, or still-in-job transition. Portable
+tests and a fresh White Lion attempt remain required before updating N05 status.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

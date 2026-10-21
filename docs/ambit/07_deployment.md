@@ -352,6 +352,15 @@ Any chosen Slurm mechanism must guarantee:
    distinguishable; and
 8. the user cannot impersonate the trusted lifecycle trigger.
 
+For N05 pre-release cancellation, the trusted coordinator temporarily joins the
+verified holder step so activation and descendants inherit the measured cgroup. It
+must not invoke `scancel` from that cgroup. After stopping its owned collectors and
+Apptainer gate, it returns the same PID/start-time identity to the exact cgroup
+observed before the join, corroborates the move through `/proc/<pid>/cgroup`, writes
+the canonical transition record, and only then cancels the exact job. A killed
+coordinator, a changed lifetime, a different return cgroup, or a missing transition
+record leaves the attempt unqualified.
+
 The exact hook remains an open decision. Candidates may include a site service,
 Slurm prolog/epilog integration, or a supported plugin. Selection must be driven by
 the guarantees above rather than convenience alone.

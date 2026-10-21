@@ -6,8 +6,9 @@ import hashlib
 import json
 import os
 import stat
+import uuid
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Callable
 
 from .production_seven_channel_lifecycle_linux import (
@@ -35,6 +36,9 @@ PRODUCTION_NEGATIVE_CANCELLATION_CLEANUP_SCHEMA_V01 = (
 PRODUCTION_NEGATIVE_CANCELLATION_COMMAND_SCHEMA_V01 = (
     "ambit.production-negative-cancellation-command/v0.1"
 )
+PRODUCTION_NEGATIVE_CANCELLATION_CONTROLLER_TRANSITION_SCHEMA_V01 = (
+    "ambit.production-negative-cancellation-controller-transition/v0.1"
+)
 _MAX_FILE_BYTES = 1024 * 1024 * 1024
 
 
@@ -58,7 +62,77 @@ class ProductionNegativeCancellationResult:
     evidence: ProductionNegativeCancellationEvidence
 
 
+@dataclass(frozen=True)
+class ProductionNegativeCancellationControllerTransition:
+    """Verified controller escape from the job cgroup before cancellation."""
+
+    run_id: str
+    job_id: int
+    step_id: str
+    boot_id: str
+    controller_pid: int
+    controller_process_start_ticks: int
+    source_cgroup_path: str
+    joined_cgroup_path: str
+    cancellation_cgroup_path: str
+
+    def __post_init__(self) -> None:
+        for name in ("controller_pid", "controller_process_start_ticks"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ProductionNegativeCancellationLinuxError(
+                    "controller transition is invalid"
+                )
+        if (
+            not isinstance(self.run_id, str)
+            or not self.run_id
+            or not isinstance(self.job_id, int)
+            or isinstance(self.job_id, bool)
+            or self.job_id < 1
+            or not isinstance(self.step_id, str)
+            or not self.step_id
+        ):
+            raise ProductionNegativeCancellationLinuxError(
+                "controller transition is invalid"
+            )
+        try:
+            parsed_boot_id = uuid.UUID(self.boot_id)
+        except (TypeError, ValueError) as exc:
+            raise ProductionNegativeCancellationLinuxError(
+                "controller transition is invalid"
+            ) from exc
+        if str(parsed_boot_id) != self.boot_id:
+            raise ProductionNegativeCancellationLinuxError(
+                "controller transition is invalid"
+            )
+        for name in (
+            "source_cgroup_path",
+            "joined_cgroup_path",
+            "cancellation_cgroup_path",
+        ):
+            value = getattr(self, name)
+            if (
+                not isinstance(value, str)
+                or not PurePosixPath(value).is_absolute()
+                or PurePosixPath(value).as_posix() != value
+                or ".." in PurePosixPath(value).parts
+            ):
+                raise ProductionNegativeCancellationLinuxError(
+                    "controller transition is invalid"
+                )
+        if (
+            self.source_cgroup_path != self.cancellation_cgroup_path
+            or self.source_cgroup_path == self.joined_cgroup_path
+        ):
+            raise ProductionNegativeCancellationLinuxError(
+                "controller transition is invalid"
+            )
+
+
 TerminalAccountingObserver = Callable[[Path, int], Path]
+ControllerTransition = Callable[
+    [], ProductionNegativeCancellationControllerTransition
+]
 
 
 def _sha256(payload: bytes) -> str:
@@ -183,6 +257,7 @@ def execute_production_negative_cancellation(
     live: ProductionSevenChannelLiveInputs,
     runner: SlurmCommandRunner,
     terminal_accounting_observer: TerminalAccountingObserver,
+    controller_transition: ControllerTransition,
 ) -> ProductionNegativeCancellationResult:
     """Stop owned lifetimes, cancel only their job, and retain exact proof."""
 
@@ -191,6 +266,7 @@ def execute_production_negative_cancellation(
         not isinstance(live, ProductionSevenChannelLiveInputs)
         or not callable(runner)
         or not callable(terminal_accounting_observer)
+        or not callable(controller_transition)
     ):
         raise ProductionNegativeCancellationLinuxError(
             "cancellation transaction inputs are invalid"
@@ -252,6 +328,42 @@ def execute_production_negative_cancellation(
         }
     )
     _write_once(staging / "cleanup.json", cleanup_payload)
+
+    transition = controller_transition()
+    if (
+        not isinstance(
+            transition, ProductionNegativeCancellationControllerTransition
+        )
+        or transition.run_id != live.ready.run_id
+        or transition.job_id != live.ready.subject.job_id
+        or transition.step_id != live.ready.subject.step_id
+        or transition.boot_id != live.ready.subject.boot_id
+        or transition.joined_cgroup_path != live.ready.subject.cgroup_path
+    ):
+        raise ProductionNegativeCancellationLinuxError(
+            "controller transition disagrees"
+        )
+    _write_once(
+        staging / "controller-cgroup-transition.json",
+        _canonical(
+            {
+                "schema_version": (
+                    PRODUCTION_NEGATIVE_CANCELLATION_CONTROLLER_TRANSITION_SCHEMA_V01
+                ),
+                "run_id": transition.run_id,
+                "job_id": transition.job_id,
+                "step_id": transition.step_id,
+                "boot_id": transition.boot_id,
+                "controller_pid": transition.controller_pid,
+                "controller_process_start_ticks": (
+                    transition.controller_process_start_ticks
+                ),
+                "source_cgroup_path": transition.source_cgroup_path,
+                "joined_cgroup_path": transition.joined_cgroup_path,
+                "cancellation_cgroup_path": transition.cancellation_cgroup_path,
+            }
+        ),
+    )
 
     argv = (str(configuration.scancel_path), str(live.ready.subject.job_id))
     command = runner(argv, configuration.command_timeout_seconds)

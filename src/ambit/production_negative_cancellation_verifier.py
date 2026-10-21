@@ -7,11 +7,12 @@ import json
 import os
 import stat
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from .production_negative_cancellation_linux import (
     PRODUCTION_NEGATIVE_CANCELLATION_CLEANUP_SCHEMA_V01,
     PRODUCTION_NEGATIVE_CANCELLATION_COMMAND_SCHEMA_V01,
+    PRODUCTION_NEGATIVE_CANCELLATION_CONTROLLER_TRANSITION_SCHEMA_V01,
 )
 from .schemas.production_negative_cancellation import (
     ProductionNegativeCancellationEvidence,
@@ -33,6 +34,7 @@ from .storage.json_slurm_snapshot import read_slurm_snapshot_result
 
 _ROOT_NAMES = {
     "cleanup.json",
+    "controller-cgroup-transition.json",
     "negative-cell-evidence.json",
     "scancel.bin",
     "scancel.json",
@@ -111,6 +113,17 @@ def _canonical(value: object) -> bytes:
         )
         + "\n"
     ).encode("utf-8")
+
+
+def _cgroup(value: object) -> bool:
+    if not isinstance(value, str):
+        return False
+    path = PurePosixPath(value)
+    return (
+        path.is_absolute()
+        and path.as_posix() == value
+        and ".." not in path.parts
+    )
 
 
 def _document(path: Path, fields: set[str], field: str) -> dict[str, object]:
@@ -228,6 +241,52 @@ def verify_production_negative_cancellation_source(
     }:
         raise ProductionNegativeCancellationVerifierError(
             "cleanup record disagrees"
+        )
+    transition = _document(
+        root / "controller-cgroup-transition.json",
+        {
+            "schema_version",
+            "run_id",
+            "job_id",
+            "step_id",
+            "boot_id",
+            "controller_pid",
+            "controller_process_start_ticks",
+            "source_cgroup_path",
+            "joined_cgroup_path",
+            "cancellation_cgroup_path",
+        },
+        "controller cgroup transition",
+    )
+    if (
+        transition.get("schema_version")
+        != PRODUCTION_NEGATIVE_CANCELLATION_CONTROLLER_TRANSITION_SCHEMA_V01
+        or transition.get("run_id") != evidence.run_id
+        or transition.get("job_id") != evidence.job_id
+        or transition.get("step_id") != evidence.step_id
+        or transition.get("boot_id") != ready.subject.boot_id
+        or not isinstance(transition.get("controller_pid"), int)
+        or isinstance(transition.get("controller_pid"), bool)
+        or transition["controller_pid"] < 1
+        or not isinstance(
+            transition.get("controller_process_start_ticks"), int
+        )
+        or isinstance(
+            transition.get("controller_process_start_ticks"), bool
+        )
+        or transition["controller_process_start_ticks"] < 1
+        or transition.get("joined_cgroup_path")
+        != ready.subject.cgroup_path
+        or not _cgroup(transition.get("source_cgroup_path"))
+        or not _cgroup(transition.get("joined_cgroup_path"))
+        or not _cgroup(transition.get("cancellation_cgroup_path"))
+        or transition.get("source_cgroup_path")
+        != transition.get("cancellation_cgroup_path")
+        or transition.get("source_cgroup_path")
+        == transition.get("joined_cgroup_path")
+    ):
+        raise ProductionNegativeCancellationVerifierError(
+            "controller cgroup transition disagrees"
         )
     stdout = _regular(root / "scancel.stdout", "scancel stdout", allow_empty=True)
     stderr = _regular(root / "scancel.stderr", "scancel stderr", allow_empty=True)

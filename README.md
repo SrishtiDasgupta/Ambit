@@ -79,9 +79,12 @@ campaign `production-negative-sensor-bundle-qualification-20261021-003` qualifie
 both production-bound cells with root and evidence-owner replay, and both receipts
 were independently preserved and replayed. N08 is likewise qualified and preserved.
 N05 now has a native transaction, independent source replay, manifest-last package,
-CLIs, and trusted launcher, but still requires White Lion qualification and
-preservation. N06--N07, exact-ten-cell campaign aggregation, and readiness binding
-remain.
+CLIs, and trusted launcher. Its first White Lion attempt failed closed because the
+coordinator cancelled the Slurm cgroup it had joined. The corrected boundary returns
+the same verified controller lifetime to its exact pre-join cgroup before `scancel`
+and makes that transition mandatory replay evidence. Fresh N05 qualification and
+preservation still remain. N06--N07, exact-ten-cell campaign aggregation, and
+readiness binding remain.
 The
 R/G/A/E/U core and package replay do not turn partial capability evidence into an unreachable claim:
 `G` is evidence-bearing, and `R-G`/`G-R` remain absent until reachability coverage is

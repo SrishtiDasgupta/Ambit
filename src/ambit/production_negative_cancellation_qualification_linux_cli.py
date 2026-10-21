@@ -18,6 +18,7 @@ from .production_negative_cancellation_accounting import (
 )
 from .production_negative_cancellation_linux import (
     ProductionNegativeCancellationConfiguration,
+    ProductionNegativeCancellationControllerTransition,
     execute_production_negative_cancellation,
 )
 from .production_negative_cancellation_package import (
@@ -44,8 +45,10 @@ from .production_seven_channel_qualification_linux_cli import (
     parser as seven_channel_parser,
 )
 from .production_slurm_step_bridge import (
+    LinuxProductionSlurmStepBridgeSystem,
     ProductionSlurmStepBridgeError,
-    join_verified_production_slurm_step,
+    join_verified_production_slurm_step_for_cancellation,
+    leave_verified_production_slurm_step,
 )
 from .slurm_snapshot_collector import (
     SlurmCommandResult,
@@ -138,19 +141,30 @@ def main(argv: list[str] | None = None) -> int:
             arguments.cancellation_verifier_sha256,
             "N05 verifier",
         )
-        step = join_verified_production_slurm_step(
+        bridge_system = LinuxProductionSlurmStepBridgeSystem()
+        coordinator_lease = join_verified_production_slurm_step_for_cancellation(
             arguments.step_holder_ready,
             expected_run_id=arguments.run_id,
             expected_job_id=arguments.job_id,
             expected_uid=arguments.execution_uid,
             expected_gid=arguments.execution_gid,
             expected_node_name=arguments.collector_host,
+            system=bridge_system,
         )
+        step = coordinator_lease.holder
         environment = dict(os.environ)
         environment["SLURM_JOB_ID"] = str(step.job_id)
         environment["SLURM_STEP_ID"] = step.step_id
         controller_pid = os.getpid()
         controller_start_ticks = observe_process_start_ticks(controller_pid)
+        if (
+            controller_pid != coordinator_lease.controller_pid
+            or controller_start_ticks
+            != coordinator_lease.controller_process_start_ticks
+        ):
+            raise ProductionSlurmStepBridgeError(
+                "coordinator lifetime changed after step join"
+            )
         invocation = _invocation(
             arguments,
             environment=environment,
@@ -189,6 +203,28 @@ def main(argv: list[str] | None = None) -> int:
             maximum_attempts=arguments.accounting_attempts,
             retry_interval_seconds=arguments.accounting_retry_seconds,
         )
+
+        def leave_job_before_cancellation() -> (
+            ProductionNegativeCancellationControllerTransition
+        ):
+            leave_verified_production_slurm_step(
+                coordinator_lease,
+                system=bridge_system,
+            )
+            return ProductionNegativeCancellationControllerTransition(
+                run_id=live.ready.run_id,
+                job_id=live.ready.subject.job_id,
+                step_id=live.ready.subject.step_id,
+                boot_id=step.boot_id,
+                controller_pid=coordinator_lease.controller_pid,
+                controller_process_start_ticks=(
+                    coordinator_lease.controller_process_start_ticks
+                ),
+                source_cgroup_path=coordinator_lease.source_cgroup_path,
+                joined_cgroup_path=step.cgroup_path,
+                cancellation_cgroup_path=coordinator_lease.source_cgroup_path,
+            )
+
         execute_production_negative_cancellation(
             configuration=ProductionNegativeCancellationConfiguration(
                 coordination_root=arguments.coordination_root,
@@ -209,6 +245,7 @@ def main(argv: list[str] | None = None) -> int:
                     sleeper=time.sleep,
                 )
             ),
+            controller_transition=leave_job_before_cancellation,
         )
         created = materialize_production_negative_cancellation_package(
             cancellation_source=arguments.cancellation_source,

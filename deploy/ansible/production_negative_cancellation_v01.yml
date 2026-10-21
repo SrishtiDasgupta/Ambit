@@ -111,7 +111,7 @@
           - ambit_n05_package_cli_sha256 is match('^[0-9a-f]{64}$')
           - ambit_n05_qualification_cli_sha256 is match('^[0-9a-f]{64}$')
           - ambit_n05_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
-      fail_msg: Production N05 qualification inputs are incomplete
+        fail_msg: Production N05 qualification inputs are incomplete
 
     - name: Create trusted N05 evidence parents
       ansible.builtin.file:

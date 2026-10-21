@@ -19,6 +19,11 @@ def test_n05_launcher_is_single_node_exact_job_and_pre_release() -> None:
     play = _play()
     source = PLAYBOOK.read_text(encoding="utf-8")
     names = [task["name"] for task in play["tasks"]]
+    input_task = next(
+        task
+        for task in play["tasks"]
+        if task["name"] == "Require one explicit N05 allocation request"
+    )
 
     assert play["become"] is True
     assert "white-lion-node3" in play["hosts"]
@@ -33,6 +38,10 @@ def test_n05_launcher_is_single_node_exact_job_and_pre_release() -> None:
     assert "Execute native N05 cancellation and package replay" in names
     assert "Verify allocation release remained absent" in names
     assert "Release the ordinary-user allocation holder" not in names
+    assert input_task["ansible.builtin.assert"]["fail_msg"] == (
+        "Production N05 qualification inputs are incomplete"
+    )
+    assert "fail_msg" not in input_task
 
 
 def test_n05_launcher_replays_as_root_and_evidence_owner_without_cleanup() -> None:

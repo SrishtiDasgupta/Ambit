@@ -34,7 +34,7 @@ Those claims require native Slurm observations.
 | N02 exhausted terminal accounting | Every bounded accounting attempt is nonterminal | No terminal package or channel outcome; `.partial/failure.json` names `terminal-accounting-not-observed` and exact attempt count | Every raw and normalized attempt plus failure record | Observer exhaustion and no-false-success semantics |
 | N03 verified-empty final job | Terminal `sacct` evidence is consistent and final `scontrol show job` is empty | Reconciliation remains `consistent`; verified absence is preserved rather than invented as a job record | Empty raw snapshot, rejected normalization report with `snapshot-not-matched`, no normalized observation, reconciliation support | Final-controller disappearance semantics; native retention only without a proxy |
 | N04 terminal source substitution | A pinned command, handoff, compatibility manifest, or cited source changes between stable reads or before publication | Creation fails closed; no final package; changed source is identified only by bounded reason code | Unchanged source evidence plus private failed destination when created | TOCTOU and implementation/source pinning |
-| N05 pre-release cancellation | The owned allocation is cancelled before workload release | No release exists; only the submitted job is cancelled; collectors are stopped in reverse ownership order; partial evidence is retained | Submission identity, cancellation result, activation/cleanup evidence, no release | Owned-resource cancellation and pre-release cleanup |
+| N05 pre-release cancellation | The owned allocation is cancelled before workload release | No release exists; only the submitted job is cancelled; collectors are stopped in reverse ownership order; the trusted coordinator returns to its exact pre-join cgroup before `scancel`; partial evidence is retained | Submission identity, cancellation result, activation/cleanup evidence, verified controller-cgroup transition, no release | Owned-resource cancellation and pre-release cleanup |
 | N06 workload timeout | The exact released child exceeds the frozen terminal deadline | Only that child is terminated; execution records `timeout`; all recoverable channel finalizers run; task correctness remains separate | Workload execution, collector terminals, available channel packages, failure aggregation | Post-release timeout and bounded cleanup |
 | N07 collector terminal failure | One owned event-stream collector fails shutdown or emits an invalid terminal token while other sources are recoverable | Overall trace is not qualified; all independent finalizers still run; no false clean outcome | Failing collector diagnostic plus every recoverable terminal artifact | Failure aggregation and loss accounting |
 | N08 interrupted publication and restart | Process stops after a declared durable milestone but before final publication | Read-only recovery classifies exact phase; original partial is unchanged; no resume mutates it; redispatch requires a fresh destination | Original partial tree, recovery report, optional separately published recovery package | Restart/no-resume policy and durable-milestone classification |
@@ -183,7 +183,13 @@ receipt validation. The native source transaction now verifies both canonical
 workload-ready copies, refuses any existing release before mutation, durably records
 cleanup before invoking exact-job cancellation, retains exact command bytes, accepts
 only source-bound normalized final accounting, rechecks release absence, and leaves
-an immutable `.partial` after any post-cleanup failure. N05 remains unqualified until
+an immutable `.partial` after any post-cleanup failure. The coordinator must not
+issue `scancel` while it remains in the target step cgroup: it records its exact
+pre-join process lifetime and cgroup, joins the verified step for activation, stops
+all owned lifetimes, returns that same lifetime to the original cgroup, corroborates
+the transition through procfs, and only then cancels the job. Independent replay
+requires the canonical transition record and rejects a coordinator still inside the
+cancelled cgroup. N05 remains unqualified until
 its source package, launcher, replay, White Lion execution, and preservation pass.
 The terminal-accounting adapter is now implemented: it runs bounded canonical
 final-accounting snapshots, normalizes and retains every attempt, retries nonterminal

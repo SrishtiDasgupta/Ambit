@@ -22,6 +22,7 @@ from src.ambit.slurm_snapshot_collector import SlurmCommandResult
 from .test_production_negative_cancellation_linux import (
     _configuration,
     _prepare_ready,
+    _transition,
 )
 from .test_production_seven_channel_lifecycle_linux import inputs
 
@@ -102,6 +103,7 @@ def _source(tmp_path: Path):
                 sleeper=lambda interval: None,
             )
         ),
+        controller_transition=lambda: _transition(live),
     )
 
 
@@ -123,5 +125,24 @@ def test_replay_rejects_changed_command_bytes(tmp_path: Path) -> None:
     with pytest.raises(
         ProductionNegativeCancellationVerifierError,
         match="scancel record disagrees",
+    ):
+        verify_production_negative_cancellation_source(source.directory)
+
+
+def test_replay_rejects_controller_still_inside_cancelled_job(
+    tmp_path: Path,
+) -> None:
+    source = _source(tmp_path)
+    path = source.directory / "controller-cgroup-transition.json"
+    document = json.loads(path.read_bytes())
+    document["cancellation_cgroup_path"] = document["joined_cgroup_path"]
+    path.write_text(
+        json.dumps(document, separators=(",", ":"), sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(
+        ProductionNegativeCancellationVerifierError,
+        match="controller cgroup transition disagrees",
     ):
         verify_production_negative_cancellation_source(source.directory)
