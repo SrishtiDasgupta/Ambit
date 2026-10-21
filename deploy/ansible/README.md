@@ -1426,6 +1426,37 @@ The launcher deliberately requires the caller to state the complete counts; it d
 not silently require zero unresolved bindings. A later authority gate may require
 zero, but this package preserves ambiguity instead of erasing it.
 
+Preserve each published resource-operation package with
+`production_resource_operation_preservation_v01.yml`. The request selects the
+`filesystem` or `network-service` branch, pins the source checksum manifest,
+Python, immutable production zipapp, and exact normalizer and binder, and repeats
+semantic replay with the expected operation, binding, confirmed, and unresolved
+counts before archiving. The generic preservation verifier then checks every
+archived byte against the unchanged source manifest. Source and preservation paths
+are one-use; a filesystem and network package require separate preservation roots.
+
+Required variables are:
+
+```yaml
+ambit_resource_preservation_hosts: white-lion-node3
+ambit_resource_preservation_channel: filesystem  # or network-service
+ambit_resource_preservation_run_id: production-run-id
+ambit_resource_preservation_source_root: /absolute/resource-operation-package
+ambit_resource_preservation_root: /absolute/new/preservation-package
+ambit_resource_preservation_runtime_zipapp: /absolute/ambit-production-seven-channel-v01.pyz
+ambit_resource_preservation_python_sha256: 64_lowercase_hex
+ambit_resource_preservation_runtime_zipapp_sha256: 64_lowercase_hex
+ambit_resource_preservation_normalizer_sha256: 64_lowercase_hex
+ambit_resource_preservation_binder_sha256: 64_lowercase_hex
+ambit_resource_preservation_source_manifest_sha256: 64_lowercase_hex
+ambit_resource_preservation_expected_operations: exact_complete_stream_count
+ambit_resource_preservation_expected_bindings: exact_complete_stream_count
+ambit_resource_preservation_expected_confirmed: exact_confirmed_count
+ambit_resource_preservation_expected_unresolved: exact_unresolved_count
+ambit_resource_preservation_owner: user_srishti
+ambit_resource_preservation_gid: 39200065
+```
+
 ## Production credential-context qualification
 
 `credential_context_qualification_v01.yml` qualifies the value-free environment

@@ -672,6 +672,15 @@ digests, archives the unchanged source bytes under the canonical production run 
 and uses the generic preservation verifier to rehash every archived member. The
 source, preservation destination, and `.partial` destination are all one-use paths.
 
+After filesystem and network normalization and binding, preserve each verified
+resource package separately with
+`production_resource_operation_preservation_v01.yml`. The launcher selects the
+matching normalizer and binder from the requested channel, digest-gates them and the
+production zipapp, repeats semantic replay with exact complete/confirmed/unresolved
+counts, then archives the source without rewriting it. The generic preservation
+verifier independently checks every member against the embedded source manifest.
+Use a fresh preservation root for each channel and attempt.
+
 Create each canonical, filesystem, and network projection package with
 `authority_observation_projection_v01.yml`. It pins the exact operation stream,
 binding set, runtime zipapp, Python runtime, and loaded projector. Operation and

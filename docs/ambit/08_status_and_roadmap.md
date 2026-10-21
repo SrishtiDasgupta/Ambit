@@ -3042,6 +3042,14 @@ zero unresolved, and manifest `d5e4e977…`. The v0.2 identity correction and bo
 resource-package regenerations are therefore complete; contract-task freezing,
 three-channel assembly, preservation, and compatibility admission remain.
 
+A dedicated resource-operation preservation launcher is now implemented locally.
+It rejects ambiguous channels and reused destinations, pins the exact source
+manifest, Python, runtime zipapp, normalizer, and binder, repeats package replay
+with caller-declared complete/confirmed/unresolved counts, archives without source
+rewrites, and invokes the generic byte-complete preservation verifier before atomic
+publication. Portable structural and optional Ansible syntax coverage accompany the
+launcher. White Lion execution for both new resource packages remains pending.
+
 The first v0.2 publication attempt, retained as
 `production-runtime-identity-package-20261020-011-002`, passed creation-time replay
 but exposed a trusted-launcher mode bug: recursive ownership transfer applied mode
