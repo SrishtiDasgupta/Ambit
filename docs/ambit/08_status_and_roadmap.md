@@ -3061,6 +3061,15 @@ Its archive SHA-256 is `71ef0ccb…` and preservation-manifest SHA-256 is
 `af3b6e42…`. Both v0.2 resource-operation inputs are now preserved; no remaining
 weak root is silently promoted.
 
+Before authority projection, the run's engineering identity is frozen from sources
+that predate projection: canonical coordinator task
+`task:production-seven-channel-qualification:v1` and independently replayed runtime
+task vertex
+`linux-task:292742ba-1227-4ef5-972e-12856c2032cd:443628:start:165086191`. This
+pairing permits a fail-closed test of the three-channel projection and assembly
+boundary without pretending that an observed qualification workload is a
+preregistered scientific authority contract.
+
 The first v0.2 publication attempt, retained as
 `production-runtime-identity-package-20261020-011-002`, passed creation-time replay
 but exposed a trusted-launcher mode bug: recursive ownership transfer applied mode

@@ -737,6 +737,21 @@ digest of the actually packaged assembly manifest in evaluation provenance.
 Consequently, neither a merged stream nor a provenance-only manifest claim can be
 substituted between launcher inspection and evaluator replay.
 
+For engineering run `production-seven-channel-qualification-20261020-011`, the
+projection identity is frozen before authority-observation materialization as:
+
+- contract-task identity `task:production-seven-channel-qualification:v1`, taken
+  from the coordinator's pre-execution canonical task subject; and
+- runtime task vertex
+  `linux-task:292742ba-1227-4ef5-972e-12856c2032cd:443628:start:165086191`, taken
+  from the independently replayed v0.2 runtime-identity projection.
+
+This pairing is limited to qualification of the projection and assembly mechanics.
+It does not manufacture a scientific task-authority contract after observing the
+run, and it cannot support experiment authority claims. Operations whose confirmed
+task vertex differs from the frozen workload vertex, or whose task identity remains
+unresolved, retain a null contract-task attribution.
+
 The first production measurement layer now represents the research sets directly as
 `ambit.task-authority-measurement/v0.1`. A concrete authority unit is one workflow
 stage, operation, resource type, initiator identity, and resource identity. `R` is

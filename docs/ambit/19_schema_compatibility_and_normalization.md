@@ -1091,6 +1091,16 @@ The network preservation archived nine files under archive SHA-256 `71ef0ccb…`
 preservation-manifest SHA-256 `af3b6e42…`. Preservation changes neither the
 915/20 filesystem classification nor the 131/0 network classification.
 
+The engineering authority-projection identity for this run is fixed independently
+of the observed operation mix: canonical task
+`task:production-seven-channel-qualification:v1` comes from the coordinator's
+pre-execution state subject, while runtime task vertex
+`linux-task:292742ba-1227-4ef5-972e-12856c2032cd:443628:start:165086191` comes from
+the v0.2 runtime-identity replay. Projection may label an operation with the
+contract-task identity only when its binding names that exact task vertex. This
+narrow identity qualifies projection/assembly mechanics; it is not a scientific
+task-authority contract and must not be reused as one.
+
 The authority result is published through
 `ambit.task-authority-package-provenance/v0.3`. Versions `v0.1` and `v0.2` are the
 historical pre-assembly and digest-only assembly forms and are not accepted as the
