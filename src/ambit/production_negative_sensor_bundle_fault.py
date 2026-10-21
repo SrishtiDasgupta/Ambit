@@ -194,11 +194,14 @@ def _receipt_manifest(payloads: dict[str, bytes]) -> bytes:
 
 
 def _sensor_bundle_manifest(root: Path) -> bytes:
-    _, payloads = _tree(root, "faulted sensor bundle")
-    payloads.pop("SHA256SUMS", None)
-    return "".join(
-        f"{_sha256(payloads[name])}  ./{name}\n" for name in sorted(payloads)
-    ).encode("ascii")
+    try:
+        return sensor_bundle_module.compute_production_sensor_bundle_manifest(
+            root
+        )
+    except ProductionSensorBundlePackageError as exc:
+        raise ProductionNegativeSensorBundleFaultError(
+            "faulted sensor-bundle manifest cannot be computed"
+        ) from exc
 
 
 def _write_once(path: Path, payload: bytes) -> None:

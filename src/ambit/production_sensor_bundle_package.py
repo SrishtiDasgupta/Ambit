@@ -272,6 +272,15 @@ def _manifest(root: Path) -> bytes:
     return "".join(lines).encode("ascii")
 
 
+def compute_production_sensor_bundle_manifest(directory: Path) -> bytes:
+    """Compute the canonical outer manifest for a real bundle directory."""
+
+    root = Path(directory)
+    if not root.is_absolute() or root.is_symlink() or not root.is_dir():
+        raise ProductionSensorBundlePackageError("bundle package is unsafe")
+    return _manifest(root)
+
+
 def _verify_channel_source(
     channel: SensorChannel, root: Path
 ) -> tuple[str, SensorChannelOutcome]:

@@ -175,7 +175,9 @@ def test_faults_only_disposable_copy_and_reseals_it(
     ).read_bytes() == original_release
     faulted = destination / "faulted-package"
     assert not (faulted / "controls" / "workload-release.json").exists()
-    assert (faulted / "SHA256SUMS").read_bytes() == bundle_module._manifest(
+    assert (
+        faulted / "SHA256SUMS"
+    ).read_bytes() == bundle_module.compute_production_sensor_bundle_manifest(
         faulted
     )
 
