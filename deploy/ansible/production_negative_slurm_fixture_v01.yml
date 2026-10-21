@@ -144,7 +144,7 @@
           - --workload-observation-relative-path
           - terminal/workload-execution.json
           - --handoff-relative-path
-          - terminal/slurm-terminal-handoff.json
+          - terminal/slurm-handoff
           - --scontrol
           - "{{ ambit_negative_slurm_fixture_scontrol }}"
           - --scontrol-sha256

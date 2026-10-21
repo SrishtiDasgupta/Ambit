@@ -23,7 +23,7 @@ def test_fixture_launcher_is_single_node_source_bound_and_fail_closed() -> None:
     assert "ambit_negative_slurm_fixture_sacct_sha256" in source
     assert "src.ambit.production_negative_slurm_fixture_cli" in source
     assert "terminal/workload-execution.json" in source
-    assert "terminal/slurm-terminal-handoff.json" in source
+    assert "terminal/slurm-handoff" in source
     assert "state: absent" not in source
     assert "/usr/bin/rm" not in source
 
