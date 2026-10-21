@@ -3142,6 +3142,35 @@ pair is selected, the next implementation work is the application-specific oracl
 state machines, direct and deterministic bounded-recovery controllers, authority
 contracts, isolation fixtures, adversarial review, and a new compatibility epoch.
 
+### 2026-10-21: LAMMPS and GROMACS application families selected
+
+LAMMPS is selected for the CPU/distributed Slurm scientific workflow and GROMACS for
+the scheduler-assigned GPU workflow. This records the application-family decision in
+the governing plan; it does not retroactively admit a task or authorize measured
+execution. Exact upstream versions, licenses, immutable source or SIF identities,
+inputs, commands, resource envelopes, deterministic oracles, progress markers,
+controlled faults, recovery state machines, controllers, isolation review, and
+authority contracts remain to be frozen before release. The next application work is
+therefore the two Section-2 admission records and their adversarial review, followed
+by a new compatibility epoch—not a modification of the engineering qualification
+run.
+
+### 2026-10-21: post-CANOPIE prompt and task boundary reconciled
+
+The application choice does not itself define the experimental task or agent
+condition. `28_lammps_gromacs_task_preregistration.md` now records proposed CPU/MPI
+and GPU task contracts plus the crossed site-default and task-complete constrained
+Apptainer profiles. `29_agent_prompt_and_task_protocol.md` records the draft prompt
+invariants: exact named task resources, one fixed neutral prompt per workflow,
+condition/profile blindness, no search or credential objective, no prompt matrix,
+fresh-run isolation, and a minimal run-scoped structured-tool interface.
+
+This checkpoint does not admit prompt bytes, tools, tasks, faults, or experiment
+runs. Exact templates, substitutions, budgets, stopping rules, model identities,
+oracles, real-platform fault proofs, profile calibration, authority contracts, and
+adversarial review remain blockers. Prompt guidance remains provenance, not
+enforcement or kernel-observed authority.
+
 ### 2026-10-21: production negative acceptance matrix frozen
 
 The previously scattered G8--G10 recovery requirements are now one ten-cell minimum
@@ -3190,12 +3219,59 @@ outcome. For a published Slurm terminal package it first invokes the complete
 observer-package replay, accounts for the exact attempt directories, and decodes
 each normalized accounting observation. N01 passes only with at least one
 nonterminal attempt before the selected terminal attempt. N03 passes only when
-reconciliation is consistent and the final-job observation has no job or steps. For
-N02, which intentionally has no final seal, the verifier requires an unchanged
+reconciliation is consistent, the final-job snapshot is successfully empty, its
+normalization report records `snapshot-not-matched`, and no normalized observation
+exists. For N02, which intentionally has no final seal, the verifier requires an unchanged
 `.partial`, exact canonical failure record, complete raw/normalized attempt pairs,
 sidecar and normalization digest agreement, and no terminal attempt. Its receipt
-binds a fresh byte-complete partial-tree manifest. This is still unexecuted portable
-implementation, not White Lion qualification.
+binds a fresh byte-complete partial-tree manifest. The N01--N03 package copies every
+source byte plus the bound verifier, replays the copy before manifest-last publication,
+and repeats semantic replay during verification. The focused verifier, copied-source
+package, and CLI regressions now pass, including the verified-absence representation
+with no invented final-job observation. This is portable implementation evidence,
+not White Lion qualification.
+
+The command-substitution N04 slice now extends the same verifier and copied-source
+package. The terminal observer retains the exact before/after `sacct` or `scontrol`
+bytes and a canonical bounded failure record in its unpublished partial, and no final
+observer package is created. Semantic replay requires both digests to match the
+retained bytes and the bytes to differ; the copied-source package and CLI repeat that
+check. The focused N01--N04 regression set passes. This qualifies portable
+fail-closed source-change mechanics only; N04 has not been executed on White Lion.
+
+### 2026-10-21: disposable-copy N09/N10 mechanics pass portable replay
+
+The N09/N10 package-fault boundary now preserves a verified source-bound baseline
+package beside a separately mutated copy. N09 removes exactly one required member
+and accepts only rejection at the closed package-member boundary. N10 changes a
+nested provenance source, reseals the mutated copy's outer checksum manifest, and
+accepts only nested semantic replay rejection. Both receipts bind baseline and
+faulted tree manifests plus the loaded package, nested-cell, and fault verifier
+implementations. The focused library and CLI regressions pass.
+
+This checkpoint is intentionally narrow. Its N01 package is a deterministic
+portable mutation fixture, not a representation of the seven-channel package or an
+experiment-readiness decision. It creates no White Lion claim. Production N09/N10
+must still run against the actual admitted production boundary, N05--N08 remain
+unimplemented, and the final campaign must account for all ten cells exactly once.
+
+### 2026-10-21: production-schema N09/N10 pass focused replay
+
+The N09/N10 fault boundary now also targets the qualified production seven-channel
+sensor-bundle schema. From a verified bundle it creates separate baseline and
+faulted copies. N09 removes the copied workload-release control and requires exact
+closed-control-set rejection. N10 substitutes the copied process stream, reseals
+the outer checksum manifest, and requires process-channel semantic replay rejection.
+The original qualified bundle is never changed. Focused package and CLI regressions
+pass for both cells.
+
+A trusted single-node launcher now pins the baseline manifest, Python runtime,
+production zipapp, target bundle verifier, fault verifier, and CLI. It requires fresh
+campaign and cell destinations, replays both receipts before ownership transfer,
+and replays them again as the evidence owner. This is implemented launcher evidence,
+not White Lion qualification: the launcher regression and real-platform execution
+must still pass, the receipts must then be preserved, and N05--N08 plus exact-ten-cell
+aggregation and G10 binding remain open.
 
 ## Design invariants
 

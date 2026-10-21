@@ -82,6 +82,36 @@ only for a separately designed run whose frozen eligible-node list matches it.
 This arrangement is appropriate for development and calibration. It is not the final
 experiment deployment.
 
+### Production-bound N09/N10 launcher
+
+`production_negative_sensor_bundle_fault_v01.yml` is the trusted single-node path
+for the two disposable-copy package faults. It accepts one already-qualified
+seven-channel package under `/var/lib/ambit/production/packages`, pins that package's
+`SHA256SUMS`, Python, the production zipapp, and all three relevant source controls,
+then creates exactly `n09-missing-evidence` and
+`n10-manifest-consistent-substitution`. It independently replays both receipts as
+root, transfers the sealed campaign tree without changing file modes, and replays
+both again as the evidence owner.
+
+The campaign destination and both final and `.partial` cell paths must be unused.
+Nothing is removed on failure: a retained campaign root or partial cell is diagnostic
+evidence and a retry uses a fresh campaign ID. Run the playbook only through the
+repository wrapper and explicitly limit it to node 3:
+
+```bash
+cd /Users/di54nuv/CodeBase/Container_Vulner
+AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/production_negative_sensor_bundle_fault_v01.yml \
+  --extra-vars @/absolute/path/to/frozen-n09-n10-vars.yml
+```
+
+The variables file must bind the campaign and source run IDs, exact baseline and
+fresh destination paths, evidence owner and GID, runtime zipapp, and SHA-256 values
+required by the playbook. A successful invocation qualifies only these two copied
+package-fault cells. It does not qualify N01--N08, aggregate the ten-cell campaign,
+or satisfy G10 by itself.
+
 ## Standalone collector executable contract
 
 Before Slurm integration, the tested collector core is exposed through one narrow

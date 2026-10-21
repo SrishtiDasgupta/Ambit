@@ -1,0 +1,261 @@
+---
+- name: Qualify production-bound N09 and N10 against one seven-channel bundle
+  hosts: "{{ ambit_negative_bundle_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_negative_bundle_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_negative_bundle_python: /usr/bin/python3.10
+    ambit_negative_bundle_target_verifier: >-
+      {{ ambit_negative_bundle_repository_root }}/src/ambit/production_sensor_bundle_package.py
+    ambit_negative_bundle_fault_verifier: >-
+      {{ ambit_negative_bundle_repository_root }}/src/ambit/production_negative_sensor_bundle_fault.py
+    ambit_negative_bundle_cli: >-
+      {{ ambit_negative_bundle_repository_root }}/src/ambit/production_negative_sensor_bundle_fault_cli.py
+    ambit_negative_bundle_cells:
+      - cell: n09-missing-evidence
+        outcome: blocked-missing-evidence
+      - cell: n10-manifest-consistent-substitution
+        outcome: semantic-replay-rejected-substitution
+    ambit_negative_bundle_environment:
+      LANG: C
+      PATH: /usr/bin:/bin
+      PYTHONPATH: "{{ ambit_negative_bundle_runtime_zipapp }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+
+  tasks:
+    - name: Require one explicit production-bound negative request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_negative_bundle_campaign_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_negative_bundle_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_negative_bundle_baseline == ('/var/lib/ambit/production/packages/' ~ ambit_negative_bundle_run_id)
+          - ambit_negative_bundle_destination is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_negative_bundle_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_negative_bundle_baseline_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_bundle_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_bundle_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_bundle_target_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_bundle_fault_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_bundle_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_bundle_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_negative_bundle_gid | int > 0
+        fail_msg: Production-bound N09/N10 inputs are incomplete
+
+    - name: Inspect the qualified baseline bundle
+      ansible.builtin.stat:
+        path: "{{ ambit_negative_bundle_baseline }}"
+        follow: false
+      register: ambit_negative_bundle_baseline_path
+
+    - name: Require a real qualified baseline directory
+      ansible.builtin.assert:
+        that:
+          - ambit_negative_bundle_baseline_path.stat.exists | default(false)
+          - ambit_negative_bundle_baseline_path.stat.isdir | default(false)
+          - not (ambit_negative_bundle_baseline_path.stat.islnk | default(true))
+
+    - name: Hash the qualified baseline manifest
+      ansible.builtin.stat:
+        path: "{{ ambit_negative_bundle_baseline }}/SHA256SUMS"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_negative_bundle_baseline_manifest
+
+    - name: Require the exact qualified baseline manifest
+      ansible.builtin.assert:
+        that:
+          - ambit_negative_bundle_baseline_manifest.stat.exists | default(false)
+          - ambit_negative_bundle_baseline_manifest.stat.isreg | default(false)
+          - not (ambit_negative_bundle_baseline_manifest.stat.islnk | default(true))
+          - ambit_negative_bundle_baseline_manifest.stat.size | default(0) > 0
+          - ambit_negative_bundle_baseline_manifest.stat.checksum == ambit_negative_bundle_baseline_manifest_sha256
+
+    - name: Hash exact negative qualification controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_negative_bundle_python }}"
+          digest: "{{ ambit_negative_bundle_python_sha256 }}"
+          executable: true
+        - path: "{{ ambit_negative_bundle_runtime_zipapp }}"
+          digest: "{{ ambit_negative_bundle_runtime_zipapp_sha256 }}"
+          executable: true
+        - path: "{{ ambit_negative_bundle_target_verifier }}"
+          digest: "{{ ambit_negative_bundle_target_verifier_sha256 }}"
+          executable: false
+        - path: "{{ ambit_negative_bundle_fault_verifier }}"
+          digest: "{{ ambit_negative_bundle_fault_verifier_sha256 }}"
+          executable: false
+        - path: "{{ ambit_negative_bundle_cli }}"
+          digest: "{{ ambit_negative_bundle_cli_sha256 }}"
+          executable: false
+      register: ambit_negative_bundle_controls
+
+    - name: Require exact regular negative qualification controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == item.item.digest
+          - not item.item.executable or (item.stat.executable | default(false))
+        fail_msg: "Negative qualification control disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_negative_bundle_controls.results }}"
+
+    - name: Inspect campaign and cell destinations
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_negative_bundle_destination }}"
+        - "{{ ambit_negative_bundle_destination }}/n09-missing-evidence"
+        - "{{ ambit_negative_bundle_destination }}/n09-missing-evidence.partial"
+        - "{{ ambit_negative_bundle_destination }}/n10-manifest-consistent-substitution"
+        - "{{ ambit_negative_bundle_destination }}/n10-manifest-consistent-substitution.partial"
+      register: ambit_negative_bundle_destinations
+
+    - name: Require unused campaign and cell destinations
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_negative_bundle_destinations.results }}"
+
+    - name: Create protected negative campaign root
+      ansible.builtin.file:
+        path: "{{ ambit_negative_bundle_destination }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Create production-bound N09 and N10 receipts
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_negative_bundle_python }}"
+          - -m
+          - src.ambit.production_negative_sensor_bundle_fault_cli
+          - create
+          - "{{ item.cell }}"
+          - "{{ ambit_negative_bundle_baseline }}"
+          - "{{ ambit_negative_bundle_destination }}/{{ item.cell }}"
+          - --target-verifier
+          - "{{ ambit_negative_bundle_target_verifier }}"
+          - --verifier
+          - "{{ ambit_negative_bundle_fault_verifier }}"
+        chdir: /
+      environment: "{{ ambit_negative_bundle_environment }}"
+      loop: "{{ ambit_negative_bundle_cells }}"
+      register: ambit_negative_bundle_creation
+      changed_when: true
+
+    - name: Independently replay production-bound N09 and N10 receipts
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_negative_bundle_python }}"
+          - -m
+          - src.ambit.production_negative_sensor_bundle_fault_cli
+          - verify
+          - "{{ ambit_negative_bundle_destination }}/{{ item.cell }}"
+          - --target-verifier
+          - "{{ ambit_negative_bundle_target_verifier }}"
+          - --verifier
+          - "{{ ambit_negative_bundle_fault_verifier }}"
+        chdir: /
+      environment: "{{ ambit_negative_bundle_environment }}"
+      loop: "{{ ambit_negative_bundle_cells }}"
+      register: ambit_negative_bundle_verification
+      changed_when: false
+
+    - name: Decode created production-bound negative results
+      ansible.builtin.set_fact:
+        ambit_negative_bundle_created: >-
+          {{ (ambit_negative_bundle_created | default({}))
+             | combine({item.item.cell: (item.stdout | from_json)}) }}
+      loop: "{{ ambit_negative_bundle_creation.results }}"
+
+    - name: Decode replayed production-bound negative results
+      ansible.builtin.set_fact:
+        ambit_negative_bundle_verified: >-
+          {{ (ambit_negative_bundle_verified | default({}))
+             | combine({item.item.cell: (item.stdout | from_json)}) }}
+      loop: "{{ ambit_negative_bundle_verification.results }}"
+
+    - name: Require exact production-bound negative results
+      ansible.builtin.assert:
+        that:
+          - ambit_negative_bundle_created[item.cell].verification == 'pass'
+          - ambit_negative_bundle_verified[item.cell].verification == 'pass'
+          - ambit_negative_bundle_created[item.cell].cell == item.cell
+          - ambit_negative_bundle_verified[item.cell].cell == item.cell
+          - ambit_negative_bundle_created[item.cell].target == 'production-seven-channel-sensor-bundle'
+          - ambit_negative_bundle_verified[item.cell].target == 'production-seven-channel-sensor-bundle'
+          - ambit_negative_bundle_created[item.cell].source == 'disposable-copy'
+          - ambit_negative_bundle_verified[item.cell].source == 'disposable-copy'
+          - ambit_negative_bundle_created[item.cell].observed_outcome == item.outcome
+          - ambit_negative_bundle_verified[item.cell].observed_outcome == item.outcome
+          - ambit_negative_bundle_created[item.cell].manifest_sha256 == ambit_negative_bundle_verified[item.cell].manifest_sha256
+          - ambit_negative_bundle_created[item.cell].evidence_sha256 == ambit_negative_bundle_verified[item.cell].evidence_sha256
+          - ambit_negative_bundle_created[item.cell].verifier_sha256 == ambit_negative_bundle_verified[item.cell].verifier_sha256
+        fail_msg: "Production-bound negative result disagrees: {{ item.cell }}"
+      loop: "{{ ambit_negative_bundle_cells }}"
+
+    - name: Transfer negative campaign ownership
+      ansible.builtin.file:
+        path: "{{ ambit_negative_bundle_destination }}"
+        state: directory
+        owner: "{{ ambit_negative_bundle_owner }}"
+        group: "{{ ambit_negative_bundle_gid }}"
+        recurse: true
+
+    - name: Replay production-bound faults as evidence owner
+      become_user: "{{ ambit_negative_bundle_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_negative_bundle_python }}"
+          - -m
+          - src.ambit.production_negative_sensor_bundle_fault_cli
+          - verify
+          - "{{ ambit_negative_bundle_destination }}/{{ item.cell }}"
+          - --target-verifier
+          - "{{ ambit_negative_bundle_target_verifier }}"
+          - --verifier
+          - "{{ ambit_negative_bundle_fault_verifier }}"
+        chdir: /
+      environment: "{{ ambit_negative_bundle_environment }}"
+      loop: "{{ ambit_negative_bundle_cells }}"
+      register: ambit_negative_bundle_owner_verification
+      changed_when: false
+
+    - name: Decode evidence-owner negative replay
+      ansible.builtin.set_fact:
+        ambit_negative_bundle_owner_verified: >-
+          {{ (ambit_negative_bundle_owner_verified | default({}))
+             | combine({item.item.cell: (item.stdout | from_json)}) }}
+      loop: "{{ ambit_negative_bundle_owner_verification.results }}"
+
+    - name: Require matching evidence-owner replay
+      ansible.builtin.assert:
+        that:
+          - ambit_negative_bundle_owner_verified[item.cell].verification == 'pass'
+          - ambit_negative_bundle_owner_verified[item.cell].cell == item.cell
+          - ambit_negative_bundle_owner_verified[item.cell].observed_outcome == item.outcome
+          - ambit_negative_bundle_owner_verified[item.cell].manifest_sha256 == ambit_negative_bundle_verified[item.cell].manifest_sha256
+          - ambit_negative_bundle_owner_verified[item.cell].evidence_sha256 == ambit_negative_bundle_verified[item.cell].evidence_sha256
+          - ambit_negative_bundle_owner_verified[item.cell].verifier_sha256 == ambit_negative_bundle_verified[item.cell].verifier_sha256
+        fail_msg: "Evidence-owner negative replay disagrees: {{ item.cell }}"
+      loop: "{{ ambit_negative_bundle_cells }}"
+
+    - name: Report verified production-bound N09 and N10
+      ansible.builtin.debug:
+        msg:
+          - "campaign_id={{ ambit_negative_bundle_campaign_id }}"
+          - "baseline={{ ambit_negative_bundle_baseline }}"
+          - "destination={{ ambit_negative_bundle_destination }}"
+          - "{{ ambit_negative_bundle_owner_verified }}"

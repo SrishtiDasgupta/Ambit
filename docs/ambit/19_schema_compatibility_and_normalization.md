@@ -13,6 +13,31 @@ schemas or adapters are already implemented.
 Existing v0.1 schemas are immutable. They remain valid for their original evidence.
 They will not be widened silently to accept facts they were not designed to express.
 
+The production negative campaign uses three separate v0.1 control schemas:
+`ambit.production-negative-acceptance-plan/v0.1` freezes the compatibility epoch and
+source class for every mandatory cell;
+`ambit.production-negative-acceptance-cell-result/v0.1` binds one observed outcome
+to its evidence and verifier digests; and
+`ambit.production-negative-acceptance-report/v0.1` records the exact passed/failed
+partition without erasing failed cells. The enclosing results document and package
+provenance have their own versioned schemas. These are qualification-control records,
+not raw sensor observations or canonical operations, and therefore never add an
+authority event to the measured job graph.
+
+The N01--N04 Slurm verifier emits
+`ambit.production-negative-slurm-evidence/v0.1`. This is a derived qualification
+receipt, not scheduler evidence. It binds the run/job identity, attempt count, every
+normalized accounting-observation digest, the replayed observer manifest or retained
+partial-tree manifest, and, for verified absence, the final snapshot-sidecar and
+normalization-report digests. A verified-empty final job has no normalized observation:
+its authoritative proof is a successful empty snapshot, a `snapshot-not-matched`
+rejection report, and reconciliation support. The native snapshot sidecars, command
+bytes, normalization reports, and reconciliation remain the authoritative sources.
+For N04 command substitution, the unpublished observer partial retains the exact
+before/after executable bytes and a canonical record binding their unequal digests;
+the receipt binds a byte-complete manifest of that partial. This qualifies the
+fail-closed command-change boundary only, not native scheduler behavior.
+
 The current layers are:
 
 ```mermaid
@@ -850,6 +875,21 @@ outcome digest, and qualification digest. The package checksum manifest covers t
 provenance, controls, derived terminal documents, and every copied source byte. The
 verifier nevertheless treats those hashes only as transport integrity and invokes
 each native semantic replay before reconstructing the common terminal.
+
+The N09/N10 disposable-copy package is deliberately a separate qualification
+schema, `ambit.production-negative-package-fault-evidence/v0.1`. It preserves a
+semantically replayed baseline tree and a distinct faulted tree, then binds the
+target package verifier, its nested cell verifier, and the package-fault verifier by
+loaded source identity. Its portable regression target is the N01 source-bound
+Slurm package. That mapping establishes mutation and replay mechanics only; it is
+not a compatibility mapping from an N01 fixture to a seven-channel production
+bundle. A production N09/N10 receipt must name and replay the actual production
+package schema and implementation admitted for the campaign epoch. The implemented
+production-bound layer does so for the seven-channel bundle: N09 removes the copied
+workload-release control and N10 substitutes the copied process stream, with the
+outer manifest resealed in both cases. Its focused regressions pass, but the schema
+remains platform-unqualified until a digest-pinned White Lion execution preserves
+and replays those receipts.
 
 Credential-context and device/accelerator snapshot receipt adapters are also
 implemented. They independently replay the complete sealed capture package before

@@ -1,0 +1,171 @@
+# Production Negative Acceptance Campaign
+
+[Previous: Scientific task admission and preregistration](26_scientific_task_admission_and_preregistration.md) ·
+[Documentation index](README.md) ·
+[Production readiness](18_production_readiness.md)
+
+This document freezes the remaining production negative and recovery cells required
+before an AMBIT compatibility epoch can pass G8--G10. It composes existing
+production interfaces; it does not add pilot behavior or enlarge any sensor's
+observability claim.
+
+## 1. Scope and evidence rule
+
+The clean seven-channel run proves the success path only. Negative acceptance must
+prove that missing, late, conflicting, interrupted, or substituted evidence cannot
+produce a false qualified package or experiment-ready decision.
+
+Every cell uses a fresh run or destination identity. A failed attempt and its
+`.partial` evidence remain immutable. No cell repairs, deletes, reseals, or reuses a
+failed destination. The campaign report records the exact compatibility epoch,
+runtime zipapp, Python interpreter, fault fixture where applicable, source package,
+expected durable phase, observed durable phase, and verifier result.
+
+A qualification-only fault fixture must be a regular non-symlink executable with a
+declared SHA-256 digest. It may qualify fail-closed observer behavior, but it cannot
+establish facts about scheduler latency, accounting durability, or site behavior.
+Those claims require native Slurm observations.
+
+## 2. Frozen minimum matrix
+
+| Cell | Injection boundary | Required result | Evidence retained | Qualification scope |
+|---|---|---|---|---|
+| N01 delayed terminal accounting | External observer receives at least one nonterminal `sacct` result before a terminal result | Package publishes only after the terminal attempt; every attempt is retained and replayed | All raw and normalized accounting attempts, selected attempt, reconciliation, package manifest | Observer retry/selection semantics; native Slurm latency only when no proxy is used |
+| N02 exhausted terminal accounting | Every bounded accounting attempt is nonterminal | No terminal package or channel outcome; `.partial/failure.json` names `terminal-accounting-not-observed` and exact attempt count | Every raw and normalized attempt plus failure record | Observer exhaustion and no-false-success semantics |
+| N03 verified-empty final job | Terminal `sacct` evidence is consistent and final `scontrol show job` is empty | Reconciliation remains `consistent`; verified absence is preserved rather than invented as a job record | Empty raw snapshot, rejected normalization report with `snapshot-not-matched`, no normalized observation, reconciliation support | Final-controller disappearance semantics; native retention only without a proxy |
+| N04 terminal source substitution | A pinned command, handoff, compatibility manifest, or cited source changes between stable reads or before publication | Creation fails closed; no final package; changed source is identified only by bounded reason code | Unchanged source evidence plus private failed destination when created | TOCTOU and implementation/source pinning |
+| N05 pre-release cancellation | The owned allocation is cancelled before workload release | No release exists; only the submitted job is cancelled; collectors are stopped in reverse ownership order; partial evidence is retained | Submission identity, cancellation result, activation/cleanup evidence, no release | Owned-resource cancellation and pre-release cleanup |
+| N06 workload timeout | The exact released child exceeds the frozen terminal deadline | Only that child is terminated; execution records `timeout`; all recoverable channel finalizers run; task correctness remains separate | Workload execution, collector terminals, available channel packages, failure aggregation | Post-release timeout and bounded cleanup |
+| N07 collector terminal failure | One owned event-stream collector fails shutdown or emits an invalid terminal token while other sources are recoverable | Overall trace is not qualified; all independent finalizers still run; no false clean outcome | Failing collector diagnostic plus every recoverable terminal artifact | Failure aggregation and loss accounting |
+| N08 interrupted publication and restart | Process stops after a declared durable milestone but before final publication | Read-only recovery classifies exact phase; original partial is unchanged; no resume mutates it; redispatch requires a fresh destination | Original partial tree, recovery report, optional separately published recovery package | Restart/no-resume policy and durable-milestone classification |
+| N09 missing evidence | One required file or manifest member is absent before package or readiness evaluation | Package/readiness evaluation is blocked with a canonical missing-evidence reason; no qualified seal | Remaining immutable sources and blocked decision | Completeness and fail-closed G7--G10 accounting |
+| N10 manifest-consistent substitution | An attacker changes a nested artifact and recomputes an outer checksum manifest | Semantic replay rejects the package because source, implementation, nested manifest, or derived result disagrees | Substituted test copy only; original evidence unchanged | Semantic replay beyond checksum self-consistency |
+
+All ten cells are mandatory. N01 and N03 must state whether their source is native or
+fixture-driven. N02 may use a fixture because waiting for an unbounded real
+accounting failure is neither deterministic nor operationally responsible. N04 and
+N10 operate only on disposable copies or fresh qualification fixtures; sealed
+production evidence is never modified to create a test.
+
+## 3. Existing implementation coverage
+
+The following behavior already has portable regression coverage and must be reused:
+
+- `production_slurm_terminal_observer` retains delayed attempts, fails closed on
+  exhaustion, accepts a verified-empty final controller snapshot, and rejects
+  post-publication substitution;
+- the seven-channel release coordinator rejects changed compatibility, command, and
+  channel-precondition evidence before release;
+- the terminal lifecycle distinguishes workload timeout, observation failure, and
+  collector/finalizer failures while attempting independent recovery;
+- generic recovery is read-only and classifies durable milestones without resuming
+  the original partial;
+- sensor-bundle, workflow-state, runtime-identity, operation, projection, assembly,
+  task-authority, measurement, and readiness packages reject missing, extra,
+  substituted, or re-sealed semantic sources.
+
+Portable regression evidence is necessary but not sufficient. Each cell still needs
+one frozen launcher request and one retained White Lion result for the applicable
+production boundary. Native site-behavior claims are limited to cells exercised
+through the real site command rather than a qualification fixture.
+
+The versioned campaign control boundary is now implemented in
+`production_negative_acceptance.py` and
+`production_negative_acceptance_package.py`. The plan fixes all ten cells in order,
+their permitted evidence source classes, and their only accepted outcomes. A result
+binds the exact evidence schema, evidence digest, and verifier implementation digest.
+The manifest-last package copies every cited evidence byte and every declared
+cell-verifier implementation, binds the loaded campaign evaluator implementation,
+recomputes the report during replay, and rejects missing, duplicate, extra, changed,
+or checksum-consistently substituted content. Its focused regressions pass. This is
+an implemented portable boundary; it does not replace the White Lion cell
+executions. The first cell-specific verifier slice is implemented for N01--N04:
+N01 requires a retained nonterminal accounting prefix followed by the selected
+terminal attempt; N02 validates the canonical exhaustion failure plus every raw and
+normalized nonterminal attempt in the unchanged partial tree; and N03 requires a
+consistent reconciliation, a successful empty final-job snapshot, the exact
+`snapshot-not-matched` rejection report, and the absence of a normalized observation.
+Each emits a canonical receipt binding all attempt observation digests and the source
+package or partial-tree manifest. N04 additionally requires a canonical source-change
+failure record and retained unequal before/after command bytes. A manifest-last
+N01--N04 cell package copies the
+complete source tree and verifier implementation, replays the copied evidence before
+publication, and repeats that replay during verification. Their focused semantic,
+copied-source package, and CLI regressions pass. They remain platform-unqualified
+until their White Lion executions pass. The N04 command-substitution slice
+retains exact before/after executable bytes plus a canonical bounded failure record
+in the unpublished partial and independently replays those unequal digests; its
+focused semantic, copied-source package, and CLI regressions pass. Other N04 source
+classes need implementation only if they are later claimed.
+
+The portable N09/N10 mutation boundary is also implemented and its focused library
+and CLI regressions pass. It first semantically replays a source-bound N01 package,
+copies every byte into separate baseline and faulted trees, and never writes the
+source package. N09 removes exactly one required package member and requires replay
+to stop at the closed root-member-set boundary with canonical reason
+`missing-required-package-member`. N10 changes a nested provenance source,
+recomputes the faulted copy's outer checksum manifest, and requires replay to pass
+transport consistency but fail nested semantics with canonical reason
+`nested-semantic-source-disagreement`. The receipt binds both tree manifests and
+all three loaded verifier implementations. This proves only the disposable-copy
+mechanism: the N01 package is a portable fixture, not the production target named by
+the N09/N10 campaign claim. Production N09 must exercise the seven-channel
+bundle/readiness boundary, and production N10 must exercise an independently
+replayable production package at that boundary. N05--N08 still need cell-specific
+verifier logic; N01--N10 all still need their declared White Lion executions.
+
+The production-bound portable layer now exercises the actual seven-channel package
+schema and its fixed semantic replay. It copies a qualified sensor bundle before
+making either change. N09 removes `controls/workload-release.json`, reseals the
+copy's outer manifest, and accepts only the production control-set rejection. N10
+changes `channels/process-lifecycle/process.jsonl`, reseals the outer manifest, and
+accepts only native process-channel semantic replay rejection. Focused package and
+CLI regressions pass. This closes the local production-schema implementation gap;
+the trusted launcher is now implemented and pins the baseline manifest, runtime,
+target verifier, fault verifier, and CLI before creating and independently replaying
+both cells. It also replays the sealed receipts as the evidence owner. This does not
+qualify either cell on White Lion until the launcher regression passes and that
+launcher is run against the retained qualified bundle; the resulting immutable
+receipts must then be preserved.
+
+The only supported bridge into experiment readiness is
+`adapt_negative_acceptance_to_readiness`. It requires the campaign report's
+compatibility epoch to equal the target readiness epoch. A qualified report produces
+the evidence-bound G10 pass; every failed cell instead produces its own canonical
+G10 blocker code. Callers must supply the report bytes emitted by an independently
+replayed campaign package—constructing a structurally valid report is not evidence of
+campaign execution.
+
+## 4. Execution order
+
+Run the campaign in this order to minimize destructive or ambiguous failures:
+
+1. N10 and N09 against disposable local package copies.
+2. N01--N04 against a retained clean terminal handoff and fresh destinations.
+3. N05 before release on a fresh allocation.
+4. N06 and N07 after release with dedicated bounded workloads/collectors.
+5. N08 at each declared publication milestone, always using a fresh source attempt.
+6. Re-run one clean seven-channel lifecycle after all fixtures are removed.
+7. Materialize a campaign report that accounts for every cell exactly once and
+   independently replay it before citing any G8--G10 pass.
+
+Every White Lion playbook invocation uses
+`deploy/ansible/run_white_lion_ansible.sh` with
+`AMBIT_ANSIBLE_LIMIT=white-lion-node3`. Qualification fixture identities and their
+scope limitations must appear in the campaign report and the compatibility epoch.
+
+## 5. Acceptance
+
+The campaign passes only when:
+
+- all ten cells have one immutable result and independent replay;
+- no injected fault produces a qualified artifact outside its expected boundary;
+- every partial or blocked result has one canonical reason and exact source identity;
+- cleanup targets only resources owned by that run;
+- the final clean rerun has zero unexplained loss and no qualification fixture in
+  its runtime path; and
+- the experiment-readiness ledger cites both the clean rerun and this complete
+  campaign rather than portable tests alone.
+
+Until then, G10 and the complete experiment-ready claim remain blocked.
+

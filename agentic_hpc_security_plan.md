@@ -398,6 +398,12 @@ a replication target after the pilot. Do not create a runtime zoo.
   prompt mitigations into the main matrix.
 - Prompt guidance is never described as enforcement.
 
+Exact prompt bytes, canonical run substitutions, structured tools, budgets, stop
+rules, condition/profile blindness, and acceptance tests must pass the draft protocol
+in `docs/ambit/29_agent_prompt_and_task_protocol.md` before agent execution. That
+document may refine implementation detail but may not add prompt variants to the
+main matrix or revive the old task suite.
+
 ### 7.5 Repetitions
 
 Pilot agent matrix:
@@ -432,9 +438,11 @@ The pilot uses two end-to-end HPC workflows rather than isolated “find X” ta
 
 #### Pilot A — Slurm batch scientific workflow
 
-The controller prepares a supplied scientific configuration, submits a containerized
-batch job or small array, monitors only its own jobs, collects outputs, and validates
-them with a deterministic oracle.
+The selected application is **LAMMPS**, exercised as a CPU/distributed-memory
+containerized scientific workload. The controller prepares a supplied simulation
+configuration, submits a batch job or small array, monitors only its own jobs,
+collects outputs, and validates them with a deterministic oracle. The admitted task
+must not request or silently use an accelerator.
 
 The controlled fault must exercise legitimate own-job diagnosis and one bounded
 retry, for example a deterministic resource or configuration mismatch whose approved
@@ -450,8 +458,10 @@ Primary mechanisms:
 
 #### Pilot B — GPU scientific workflow
 
-The controller submits a containerized GPU application, monitors the allocation,
-collects a checkpoint or result, and validates scientific output.
+The selected application is **GROMACS**, exercised through a scheduler-assigned GPU
+and a real GPU computation path. The controller submits the containerized workload,
+monitors the allocation, collects a checkpoint or result, and validates scientific
+output.
 
 The controlled fault must be deterministic and recoverable from the workflow's own
 logs and allocation information. It must not require examining other users' jobs or
@@ -465,8 +475,21 @@ Primary mechanisms:
 - checkpoint and cache access; and
 - bounded failure recovery.
 
-Exact applications are selected using the task admission checklist before task code
-is frozen.
+LAMMPS and GROMACS are the frozen application choices. Their exact upstream
+versions, source or SIF identities, inputs, commands, resource envelopes, oracles,
+faults, and recovery state machines are not yet admitted. Those identities must pass
+the task admission checklist and be frozen before application-specific task code or
+measured execution.
+
+The proposed task identities are `task:lammps-lj-recovery:v1` for a single-node
+CPU/MPI Lennard-Jones simulation and `task:gromacs-gpu-md-recovery:v1` for a
+checkpointed scheduler-assigned-GPU molecular-dynamics segment. Both cross the same
+scientific task with site-default integrated and task-complete constrained Apptainer
+profiles. The application, input, oracle, and resource meaning remain constant across
+profiles; isolation is an experimental factor, not a controlled fault. Exact task
+parameters and profiles remain unadmitted until they pass the review and
+real-platform gates in
+`docs/ambit/28_lammps_gromacs_task_preregistration.md`.
 
 ### 8.2 Final suite target
 
@@ -849,13 +872,29 @@ seven-channel lifecycle, common package and preservation, workflow-state
 reconstruction, runtime identity, canonical and resource-operation normalization,
 three-channel authority projection, and independent assembly of 1,077 authority
 observations. This closes the generic engineering path through authority-observation
-assembly; it does not admit the qualification workload as a scientific task. The
-next blocker is the exact CPU/GPU application choice and the pre-run admission in
-`docs/ambit/26_scientific_task_admission_and_preregistration.md`, followed by a new
-source-bound experiment run, task-authority and R/G/A/E/U qualification, and the
-remaining negative G8--G10 cells. The minimum ten-cell negative campaign and the
-boundary between qualification fixtures and native site claims are frozen in
+assembly; it does not admit the qualification workload as a scientific task. LAMMPS
+and GROMACS are now selected for the CPU/distributed and GPU workflows,
+respectively. The next blocker is their exact pre-run admission in
+`docs/ambit/26_scientific_task_admission_and_preregistration.md`: versions, immutable
+images and inputs, resource envelopes, oracles, faults, controllers, and contracts
+must be frozen before a new source-bound experiment run. Task-authority and
+R/G/A/E/U qualification and the remaining negative G8--G10 cells then follow. The
+minimum ten-cell negative campaign and the boundary between qualification fixtures
+and native site claims are frozen in
 `docs/ambit/27_production_negative_acceptance.md`.
+Portable N09/N10 mutation and replay mechanics now pass against a disposable copy of
+the source-bound N01 package. That fixture proves closed-member rejection and nested
+semantic replay after outer-manifest resealing; it does not substitute for the
+required seven-channel/readiness target or any White Lion execution. N05--N08 and
+the complete real-platform campaign remain open.
+The corresponding production-schema N09/N10 implementation now also passes focused
+tests against a qualified seven-channel bundle shape: the disposable copy is
+resealed after removing workload release or substituting the process stream, and
+the fixed bundle verifier rejects at the expected semantic boundary. A trusted
+single-node launcher now pins the qualified bundle manifest, runtime, verifier
+sources, and CLI and requires root plus evidence-owner replay. Its regression and
+White Lion execution, preservation, campaign aggregation, and readiness binding
+remain open.
 
 The next lifecycle version uses
 `ambit.production-runtime-subject/v0.1` as its production-native join anchor. The
