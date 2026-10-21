@@ -1084,6 +1084,13 @@ manifest `d5e4e977…`. These packages preserve rather than erase the remaining
 filesystem uncertainty and form the current resource-operation inputs for the
 production authority assembly.
 
+Both current resource-operation inputs also passed semantic pre-archive replay and
+generic byte-complete preservation. The filesystem preservation archived nine files
+under archive SHA-256 `29ecb33c…` and preservation-manifest SHA-256 `9615e1f3…`.
+The network preservation archived nine files under archive SHA-256 `71ef0ccb…` and
+preservation-manifest SHA-256 `af3b6e42…`. Preservation changes neither the
+915/20 filesystem classification nor the 131/0 network classification.
+
 The authority result is published through
 `ambit.task-authority-package-provenance/v0.3`. Versions `v0.1` and `v0.2` are the
 historical pre-assembly and digest-only assembly forms and are not accepted as the

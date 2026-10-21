@@ -3050,6 +3050,17 @@ rewrites, and invokes the generic byte-complete preservation verifier before ato
 publication. Portable structural and optional Ansible syntax coverage accompany the
 launcher. White Lion execution for both new resource packages remains pending.
 
+The filesystem preservation cell subsequently passed for
+`production-filesystem-operation-package-20261020-011-003`. It semantically
+replayed the exact 935/915/20 package, archived nine source files without rewrite,
+and independently verified every archived byte. Archive SHA-256 is `29ecb33c…` and
+preservation-manifest SHA-256 is `9615e1f3…`. The network preservation cell also
+passed for `production-network-operation-package-20261020-011-002`: it replayed the
+exact 131/131/0 package, archived nine files, and passed byte-complete verification.
+Its archive SHA-256 is `71ef0ccb…` and preservation-manifest SHA-256 is
+`af3b6e42…`. Both v0.2 resource-operation inputs are now preserved; no remaining
+weak root is silently promoted.
+
 The first v0.2 publication attempt, retained as
 `production-runtime-identity-package-20261020-011-002`, passed creation-time replay
 but exposed a trusted-launcher mode bug: recursive ownership transfer applied mode
