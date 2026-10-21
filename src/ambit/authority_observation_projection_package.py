@@ -419,6 +419,7 @@ def materialize_authority_observation_projection(
     )
     binding_schema_version, binding_source_digests = _binding_metadata(bindings)
     observation_payload = encode_authority_observations(observations)
+    observations = decode_authority_observations(observation_payload)
     provenance_payload = _provenance(
         channel=channel_value,
         run_id=bindings.run_id,
@@ -507,6 +508,7 @@ def verify_authority_observation_projection(
     )
     binding_schema_version, binding_source_digests = _binding_metadata(bindings)
     expected_observations = encode_authority_observations(observations)
+    canonical_observations = decode_authority_observations(expected_observations)
     expected_provenance = _provenance(
         channel=provenance["channel"],  # type: ignore[arg-type]
         run_id=bindings.run_id,
@@ -529,7 +531,7 @@ def verify_authority_observation_projection(
             "packaged authority observations are invalid"
         ) from exc
     if (
-        observed != observations
+        observed != canonical_observations
         or payloads["authority-observations.jsonl"] != expected_observations
         or payloads["authority-observation-projection-provenance.json"]
         != expected_provenance

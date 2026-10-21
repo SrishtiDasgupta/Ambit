@@ -721,6 +721,11 @@ changed implementations, source-digest disagreement, extra files, and
 manifest-consistent observation substitution. The production launcher independently
 pins the operation and binding digests, and the materializer rechecks those declared
 digests against the bytes obtained by its stable reads before projection.
+Projection packages define their in-memory observation tuple in the same
+`record_id` order used by the canonical JSONL codec. Create-time and independent
+replay both round-trip projected values through that codec before equality checks;
+source-operation order therefore cannot cause a valid package to disagree with its
+canonical serialization, while byte or semantic substitutions still fail closed.
 
 `authority_observation_assembly_package.py` closes the production boundary between
 the three independently replayable projection packages and task-authority

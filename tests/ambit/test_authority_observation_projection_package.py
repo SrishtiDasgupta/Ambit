@@ -29,6 +29,7 @@ from src.ambit.storage.jsonl_filesystem_operations import (
 from src.ambit.storage.jsonl_network_operations import encode_network_operation_record
 from src.ambit.storage.jsonl_canonical_records import encode_canonical_record
 from tests.ambit.test_authority_operation_bindings import (
+    binding as authority_binding,
     binding_set as authority_binding_set,
 )
 from tests.ambit.test_filesystem_process_binding import (
@@ -127,6 +128,74 @@ def test_materializes_and_replays_source_bound_projection(
     assert provenance["channel"] == channel
     assert provenance["projector_sha256"] == _digest(
         inputs["projector"].read_bytes()
+    )
+
+
+def test_canonical_projection_replay_uses_canonical_observation_order(
+    tmp_path: Path,
+) -> None:
+    first = canonical_operation()
+    second = replace(
+        first,
+        envelope=replace(
+            first.envelope,
+            record_id="record-sha256:" + "0" * 64,
+            source_sequence=8,
+            observed_monotonic_time_ns=101,
+        ),
+    )
+    operations = (first, second)
+    binding_values = (
+        authority_binding(),
+        authority_binding(
+            operation_record_id=second.envelope.record_id,
+            operation_source_sequence=8,
+            operation_monotonic_time_ns=101,
+        ),
+    )
+    projected = projection_module.project_canonical_authority_observations(
+        operations=operations,
+        bindings=authority_binding_set(*binding_values),
+        contract_task_id=CONTRACT_TASK_ID,
+        task_vertex_id=TASK_ID,
+    )
+    if tuple(item.record_id for item in projected) == tuple(
+        sorted(item.record_id for item in projected)
+    ):
+        operations = tuple(reversed(operations))
+        binding_values = tuple(reversed(binding_values))
+    operation_payload = b"".join(
+        encode_canonical_record(item) for item in operations
+    )
+    bindings = replace(
+        authority_binding_set(*binding_values),
+        source_operation_stream_sha256=_digest(operation_payload),
+    )
+    operation_path = tmp_path / "canonical-operations.jsonl"
+    binding_path = tmp_path / "canonical-operation-bindings.json"
+    operation_path.write_bytes(operation_payload)
+    binding_path.write_bytes(encode_authority_operation_binding_set(bindings))
+    destination = tmp_path / "canonical-authority-projection"
+
+    created = materialize_authority_observation_projection(
+        channel="canonical",
+        operation_stream=operation_path,
+        operation_bindings=binding_path,
+        expected_operation_stream_sha256=_digest(operation_payload),
+        expected_operation_bindings_sha256=_digest(binding_path.read_bytes()),
+        destination=destination,
+        contract_task_id=CONTRACT_TASK_ID,
+        task_vertex_id=TASK_ID,
+        projector_path=Path(projection_module.__file__).resolve(),
+    )
+    replayed = verify_authority_observation_projection(
+        directory=destination,
+        projector_path=Path(projection_module.__file__).resolve(),
+    )
+
+    assert created == replayed
+    assert tuple(item.record_id for item in created.observations) == tuple(
+        sorted(item.record_id for item in created.observations)
     )
 
 

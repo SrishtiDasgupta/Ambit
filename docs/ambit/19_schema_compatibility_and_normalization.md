@@ -1101,6 +1101,15 @@ contract-task identity only when its binding names that exact task vertex. This
 narrow identity qualifies projection/assembly mechanics; it is not a scientific
 task-authority contract and must not be reused as one.
 
+Authority-observation projection packages use canonical `record_id` ordering for
+both serialized observations and the package's returned in-memory observation
+tuple. A retained first canonical projection attempt exposed that comparing a
+source-ordered projector result directly with the canonically ordered decoded
+stream rejected valid multi-record inputs. Creation and replay now canonicalize
+through the frozen observation codec before equality checks; input digests,
+binding accounting, implementation identity, and substitution rejection are
+unchanged.
+
 The authority result is published through
 `ambit.task-authority-package-provenance/v0.3`. Versions `v0.1` and `v0.2` are the
 historical pre-assembly and digest-only assembly forms and are not accepted as the

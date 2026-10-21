@@ -3070,6 +3070,17 @@ pairing permits a fail-closed test of the three-channel projection and assembly
 boundary without pretending that an observed qualification workload is a
 preregistered scientific authority contract.
 
+The first canonical authority-projection materialization then failed closed before
+publication. The projector returns observations in source-operation order, while
+the frozen JSONL codec serializes and decodes them in canonical `record_id` order;
+the package verifier incorrectly compared those differently ordered tuples. A
+regression now forces a multi-record source whose projector order differs from its
+canonical order. Materialization and replay canonicalize projected values through
+the same codec before equality checks, without weakening any digest, binding,
+implementation-identity, accounting, or substitution check. The failed destination
+is not reused; portable verification and a newly pinned runtime must precede a
+fresh White Lion projection attempt.
+
 The first v0.2 publication attempt, retained as
 `production-runtime-identity-package-20261020-011-002`, passed creation-time replay
 but exposed a trusted-launcher mode bug: recursive ownership transfer applied mode
