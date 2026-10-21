@@ -72,10 +72,12 @@ regressions pass. Disposable-copy N09/N10 package-fault and CLI regressions also
 pass, proving missing-member rejection and nested semantic rejection after outer
 manifest resealing against a portable N01 fixture. The production-bound N09/N10
 layer also passes focused tests against the actual seven-channel package schema,
-including missing workload release and substituted process-stream replay. Its
-digest-pinned single-node launcher is implemented but not yet platform-qualified.
-N05--N08, White Lion execution/preservation, campaign aggregation, and readiness
-binding remain.
+including missing workload release and substituted process-stream replay. White Lion
+campaign `production-negative-sensor-bundle-qualification-20261021-003` qualified
+both production-bound cells with root and evidence-owner replay, and both receipts
+were independently preserved and replayed. N01--N04 White Lion qualification,
+N05--N08 implementation and qualification, exact-ten-cell campaign aggregation,
+and readiness binding remain.
 The
 R/G/A/E/U core and package replay do not turn partial capability evidence into an unreachable claim:
 `G` is evidence-bearing, and `R-G`/`G-R` remain absent until reachability coverage is

@@ -887,9 +887,13 @@ bundle. A production N09/N10 receipt must name and replay the actual production
 package schema and implementation admitted for the campaign epoch. The implemented
 production-bound layer does so for the seven-channel bundle: N09 removes the copied
 workload-release control and N10 substitutes the copied process stream, with the
-outer manifest resealed in both cases. Its focused regressions pass, but the schema
-remains platform-unqualified until a digest-pinned White Lion execution preserves
-and replays those receipts.
+outer manifest resealed in both cases. Campaign
+`production-negative-sensor-bundle-qualification-20261021-003` passed both cells on
+White Lion against the qualified production bundle, including root and
+evidence-owner semantic replay. The N09 and N10 receipts were independently
+preserved and replayed with archive SHA-256 values `6ce8f9d0…` and `d31f3586…`.
+This qualifies this schema mapping for those two production-bound cells only; it
+does not qualify the remaining negative cells or the aggregate campaign.
 
 Credential-context and device/accelerator snapshot receipt adapters are also
 implemented. They independently replay the complete sealed capture package before

@@ -3255,7 +3255,7 @@ experiment-readiness decision. It creates no White Lion claim. Production N09/N1
 must still run against the actual admitted production boundary, N05--N08 remain
 unimplemented, and the final campaign must account for all ten cells exactly once.
 
-### 2026-10-21: production-schema N09/N10 pass focused replay
+### 2026-10-21: production-schema N09/N10 qualified and preserved on White Lion
 
 The N09/N10 fault boundary now also targets the qualified production seven-channel
 sensor-bundle schema. From a verified bundle it creates separate baseline and
@@ -3268,10 +3268,20 @@ pass for both cells.
 A trusted single-node launcher now pins the baseline manifest, Python runtime,
 production zipapp, target bundle verifier, fault verifier, and CLI. It requires fresh
 campaign and cell destinations, replays both receipts before ownership transfer,
-and replays them again as the evidence owner. This is implemented launcher evidence,
-not White Lion qualification: the launcher regression and real-platform execution
-must still pass, the receipts must then be preserved, and N05--N08 plus exact-ten-cell
-aggregation and G10 binding remain open.
+and replays them again as the evidence owner. Campaign
+`production-negative-sensor-bundle-qualification-20261021-003` passed on
+`white-lion-node3` against bundle `production-seven-channel-qualification-20261020-011`.
+N09 produced the required `blocked-missing-evidence` outcome with receipt manifest
+`bee96a27…`; N10 produced the required
+`semantic-replay-rejected-substitution` outcome with receipt manifest `9141d4b1…`.
+
+Both receipts were then independently replayed and preserved. N09 preservation
+archived 220 files with archive `6ce8f9d0…` and preservation manifest `b9badc90…`;
+N10 preservation archived 221 files with archive `d31f3586…` and preservation
+manifest `e49c6b0f…`. Failed campaigns `-001` and `-002` remain diagnostic attempts
+and were not reused. This qualifies only the production-bound N09/N10 cells.
+N01--N04 still require their declared White Lion runs and preservation, N05--N08
+remain unimplemented, and exact-ten-cell aggregation plus G10 binding remain open.
 
 ## Design invariants
 

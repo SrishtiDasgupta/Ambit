@@ -112,6 +112,31 @@ required by the playbook. A successful invocation qualifies only these two copie
 package-fault cells. It does not qualify N01--N08, aggregate the ten-cell campaign,
 or satisfy G10 by itself.
 
+White Lion campaign
+`production-negative-sensor-bundle-qualification-20261021-003` passed both cells
+against qualified bundle `production-seven-channel-qualification-20261020-011`.
+N09 produced `blocked-missing-evidence` with receipt manifest
+`bee96a2766699f1592ce990e495453c23d628b7b5c8807d9505b4a2654c19c36`;
+N10 produced `semantic-replay-rejected-substitution` with receipt manifest
+`9141d4b177d644015d03806678caa4cac268363ac59130b9e41c5c71f483a883`.
+Both passed root and evidence-owner replay.
+
+Preserve each cell separately with
+`production_negative_sensor_bundle_preservation_v01.yml`, again through the
+repository wrapper and with `AMBIT_ANSIBLE_LIMIT=white-lion-node3`. The playbook
+semantically replays the receipt before archiving, preserves every byte, runs the
+generic archive verifier, transfers ownership, and repeats replay as the evidence
+owner. The qualified N09 preservation archived 220 files with archive SHA-256
+`6ce8f9d0deafb76c24add06e9ad2d1f2e9e5c499231755502002a84c9cbf25f0`
+and preservation manifest
+`b9badc908d84cd25771144e988d387988c755cbfec95a0c6d4335debdd2ae252`.
+The qualified N10 preservation archived 221 files with archive SHA-256
+`d31f3586c4f2ff2edfb36d2b2a3d363af10b82b87461df5110cdac0f518f0fb2`
+and preservation manifest
+`e49c6b0f93fcf6e6a8c3ab34844e841190901530056eb12ded26fb9251474e35`.
+Every retry requires a fresh destination; earlier failed campaign destinations are
+diagnostic evidence and are not reused.
+
 ## Standalone collector executable contract
 
 Before Slurm integration, the tested collector core is exposed through one narrow

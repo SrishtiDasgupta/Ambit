@@ -109,10 +109,10 @@ transport consistency but fail nested semantics with canonical reason
 `nested-semantic-source-disagreement`. The receipt binds both tree manifests and
 all three loaded verifier implementations. This proves only the disposable-copy
 mechanism: the N01 package is a portable fixture, not the production target named by
-the N09/N10 campaign claim. Production N09 must exercise the seven-channel
-bundle/readiness boundary, and production N10 must exercise an independently
-replayable production package at that boundary. N05--N08 still need cell-specific
-verifier logic; N01--N10 all still need their declared White Lion executions.
+the N09/N10 campaign claim. The corresponding production cells therefore use the
+seven-channel bundle/readiness boundary and an independently replayable production
+package, as recorded below. N05--N08 still need cell-specific verifier logic;
+N01--N04 still need their declared White Lion executions.
 
 The production-bound portable layer now exercises the actual seven-channel package
 schema and its fixed semantic replay. It copies a qualified sensor bundle before
@@ -123,10 +123,21 @@ accepts only native process-channel semantic replay rejection. Focused package a
 CLI regressions pass. This closes the local production-schema implementation gap;
 the trusted launcher is now implemented and pins the baseline manifest, runtime,
 target verifier, fault verifier, and CLI before creating and independently replaying
-both cells. It also replays the sealed receipts as the evidence owner. This does not
-qualify either cell on White Lion until the launcher regression passes and that
-launcher is run against the retained qualified bundle; the resulting immutable
-receipts must then be preserved.
+both cells. It also replays the sealed receipts as the evidence owner.
+
+White Lion campaign `production-negative-sensor-bundle-qualification-20261021-003`
+qualified both cells against retained bundle
+`production-seven-channel-qualification-20261020-011`:
+
+| Cell | Required and observed outcome | Receipt manifest | Preserved archive | Preservation manifest |
+|---|---|---|---|---|
+| N09 | `blocked-missing-evidence` | `bee96a2766699f1592ce990e495453c23d628b7b5c8807d9505b4a2654c19c36` | `6ce8f9d0deafb76c24add06e9ad2d1f2e9e5c499231755502002a84c9cbf25f0` | `b9badc908d84cd25771144e988d387988c755cbfec95a0c6d4335debdd2ae252` |
+| N10 | `semantic-replay-rejected-substitution` | `9141d4b177d644015d03806678caa4cac268363ac59130b9e41c5c71f483a883` | `d31f3586c4f2ff2edfb36d2b2a3d363af10b82b87461df5110cdac0f518f0fb2` | `e49c6b0f93fcf6e6a8c3ab34844e841190901530056eb12ded26fb9251474e35` |
+
+The N09 and N10 preservations archived 220 and 221 files respectively and passed
+semantic replay, generic archive verification, and evidence-owner replay. This is
+cell evidence, not a complete campaign: N01--N08 and exact-ten-cell aggregation
+remain required before the G10 adapter may produce a pass.
 
 The only supported bridge into experiment readiness is
 `adapt_negative_acceptance_to_readiness`. It requires the campaign report's

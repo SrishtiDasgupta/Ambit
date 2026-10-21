@@ -892,9 +892,12 @@ tests against a qualified seven-channel bundle shape: the disposable copy is
 resealed after removing workload release or substituting the process stream, and
 the fixed bundle verifier rejects at the expected semantic boundary. A trusted
 single-node launcher now pins the qualified bundle manifest, runtime, verifier
-sources, and CLI and requires root plus evidence-owner replay. Its regression and
-White Lion execution, preservation, campaign aggregation, and readiness binding
-remain open.
+sources, and CLI and requires root plus evidence-owner replay. White Lion campaign
+`production-negative-sensor-bundle-qualification-20261021-003` qualified both
+production-bound cells, and their independently replayed preservation archives bind
+all 220 N09 and 221 N10 files. N01--N04 White Lion execution and preservation,
+N05--N08 implementation and qualification, exact-ten-cell campaign aggregation,
+and readiness binding remain open.
 
 The next lifecycle version uses
 `ambit.production-runtime-subject/v0.1` as its production-native join anchor. The
