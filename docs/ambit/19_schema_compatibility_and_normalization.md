@@ -1071,6 +1071,19 @@ operations and bindings (127 process-confirmed, four unresolved) under manifest
 `2deb7561…`. These are qualified derivation and uncertainty-preservation results,
 not evidence that the unresolved operations belong to a contract task.
 
+The same run's v0.2 runtime-identity replay subsequently admitted the sealed
+workflow-controller lifetime and reduced the filesystem result to 915 confirmed and
+20 unresolved. Of the remainder, 18 operations name a TGID absent from the process
+projection and two name an Apptainer `squashfuse_ll` root observed only at exit and
+absent from the sealed gate-to-launcher ancestry. Those 20 remain unresolved by
+design. Package `production-filesystem-operation-package-20261020-011-003` passed
+creation and independent replay with those exact counts and manifest `7f6e7946…`.
+Package `production-network-operation-package-20261020-011-002` likewise passed
+creation and independent replay with 131 confirmed bindings, zero unresolved, and
+manifest `d5e4e977…`. These packages preserve rather than erase the remaining
+filesystem uncertainty and form the current resource-operation inputs for the
+production authority assembly.
+
 The authority result is published through
 `ambit.task-authority-package-provenance/v0.3`. Versions `v0.1` and `v0.2` are the
 historical pre-assembly and digest-only assembly forms and are not accepted as the

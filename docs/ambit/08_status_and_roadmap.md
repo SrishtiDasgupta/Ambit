@@ -3003,34 +3003,44 @@ the derivation boundary and its fail-closed uncertainty accounting; it does not
 qualify authority projection until the 378 unresolved process joins are explained or
 closed from stronger evidence.
 
-### 2026-10-20: verified-scope root lifetime correction implemented locally
+### 2026-10-20: verified-scope root lifetime correction qualified
 
-The 378 retained resource-binding gaps are not random loss. Of those, 360 name two
-pre-attach roots already present in the projection: controller TGID `443611` owns
-354 filesystem and four network operations, and Apptainer ancestry TGID `443641`
-owns two filesystem operations. A third weak Apptainer ancestry root, TGID `443613`,
-owns no reported unresolved resource operation. The existing runtime projection
-marked their cgroup scope as verified but correctly withheld strong identity because
-their fork births predated sensor attachment. The sealed workflow-state source
-independently records the controller as boot/PID/start-ticks identity, while the
-receipt-bound active Apptainer observation records exact start ticks for every
-gate-to-launcher ancestry process. Runtime-identity provenance v0.2 now snapshots
-and replays the workflow source, validates the full active ancestry chain, and
-supplies those anchors only for process leaders directly observed in the same
-process stream and cgroup. It does not promote a root from cgroup membership, UID,
-name, path, or time proximity.
+The 378 retained resource-binding gaps are not random loss. Controller TGID
+`443611` owns 354 filesystem and four network operations. The sealed workflow-state
+source independently records that controller as a boot/PID/start-ticks identity, so
+runtime-identity provenance v0.2 can safely promote it after confirming the leader
+in the same cgroup process stream. The receipt-bound active Apptainer observation
+also records the exact gate-to-launcher chain: gate TGID `443628` and launcher TGID
+`443613`. Runtime-identity provenance v0.2 snapshots and replays that workflow
+source, validates the full active ancestry chain, and supplies exact anchors only
+for those independently supported leaders. It does not promote a root from cgroup
+membership, UID, name, path, or time proximity.
 
-The remaining 18 filesystem operations name TGID `443217`, which is absent from the
-process projection rather than present with a weak root. This correction must leave
-those joins unresolved unless a separately sealed exact lifetime source can support
-that process; it does not synthesize a process vertex from filesystem TGID or timing
-alone. Expected corrected counts are therefore 917 confirmed and 18 unresolved for
+The remaining unresolved set is 20 filesystem operations. Eighteen name TGID
+`443217`, which is absent from the process projection. Two name TGID `443641`, an
+Apptainer `squashfuse_ll` helper that is present as a verified-scope weak root, but
+whose process evidence contains only two thread exits and its leader exit. It is not
+in the sealed gate-to-launcher active ancestry. Neither group has a sealed birth or
+exact-start anchor, so both must remain unresolved; synthesizing identity from the
+filesystem TGID, command name, path, or timing would violate the identity boundary.
+Evidence-backed corrected counts are therefore 915 confirmed and 20 unresolved for
 filesystem, and 131 confirmed and zero unresolved for network.
-Regression coverage includes exact promotion of controller/launcher roots and
-checksum-consistent workflow-source substitution rejection. The preceding portable
-suite passed and runtime zipapp `20f8bfe7…` was reproduced byte-identically. A
-fresh White Lion v0.2 derivation/preservation and regenerated filesystem/network
-binding counts remain pending.
+Regression coverage includes exact promotion of controller/active-ancestry roots,
+retention of an observed but unanchored same-cgroup leader, and checksum-consistent
+workflow-source substitution rejection. The portable suite passed and runtime
+zipapp `20f8bfe7…` was reproduced byte-identically. Fresh White Lion package
+`production-runtime-identity-package-20261020-011-003` passed three replays with
+manifest `e7f51c42…`; its 27-file preservation passed with archive `78d124b2…` and
+preservation manifest `ee640576…`. The first filesystem regeneration replayed to
+935 complete bindings, 915 confirmed and 20 unresolved, before the stale 917/18
+launcher assertion failed; that attempt remains retained. Fresh package
+`production-filesystem-operation-package-20261020-011-003` then passed creation and
+independent replay with the exact 915/20 assertion and manifest `7f6e7946…`.
+Network package `production-network-operation-package-20261020-011-002` passed
+creation and independent replay with 131 complete bindings, all process-confirmed,
+zero unresolved, and manifest `d5e4e977…`. The v0.2 identity correction and both
+resource-package regenerations are therefore complete; contract-task freezing,
+three-channel assembly, preservation, and compatibility admission remain.
 
 The first v0.2 publication attempt, retained as
 `production-runtime-identity-package-20261020-011-002`, passed creation-time replay
