@@ -67,8 +67,9 @@ and model identities are not yet frozen or authorized for agent execution.
 Task-authority and R/G/A/E/U qualification, negative recovery cells, and the final
 experiment-readiness decision remain open. The exact N01--N10 negative campaign
 schema, fail-closed evaluator, canonical storage, source-bound package, and
-digest-pinned CLI are implemented locally. N01--N04 focused semantic/package/CLI
-regressions pass. Disposable-copy N09/N10 package-fault and CLI regressions also
+digest-pinned CLI are implemented locally. N01--N04 focused source-fixture,
+semantic, package, CLI, and trusted-launcher regressions pass; their White Lion run
+is still pending. Disposable-copy N09/N10 package-fault and CLI regressions also
 pass, proving missing-member rejection and nested semantic rejection after outer
 manifest resealing against a portable N01 fixture. The production-bound N09/N10
 layer also passes focused tests against the actual seven-channel package schema,

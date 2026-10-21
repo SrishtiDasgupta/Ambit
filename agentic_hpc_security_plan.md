@@ -895,7 +895,10 @@ single-node launcher now pins the qualified bundle manifest, runtime, verifier
 sources, and CLI and requires root plus evidence-owner replay. White Lion campaign
 `production-negative-sensor-bundle-qualification-20261021-003` qualified both
 production-bound cells, and their independently replayed preservation archives bind
-all 220 N09 and 221 N10 files. N01--N04 White Lion execution and preservation,
+all 220 N09 and 221 N10 files. The N01--N04 source-fixture, semantic-package,
+root-only CLI, and single-node launcher boundaries now pass focused portable tests;
+the fixtures seal their generator and original Slurm command bytes and retain the
+real coordination chain. N01--N04 White Lion execution and preservation,
 N05--N08 implementation and qualification, exact-ten-cell campaign aggregation,
 and readiness binding remain open.
 

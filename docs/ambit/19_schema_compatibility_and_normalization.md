@@ -38,6 +38,14 @@ before/after executable bytes and a canonical record binding their unequal diges
 the receipt binds a byte-complete manifest of that partial. This qualifies the
 fail-closed command-change boundary only, not native scheduler behavior.
 
+`ambit.production-negative-slurm-fixture/v0.1` is qualification provenance, not a
+Slurm observation. It names the exact N01--N04 cell and qualification-fixture source
+class and binds the fixture generator plus original `scontrol` and `sacct` bytes.
+Those four files are supplementary members of the observer source or partial tree
+and therefore participate in its byte-complete manifest. They do not replace the
+copied coordination chain, raw command results, normalization reports, or
+reconciliation evidence, and they cannot establish native accounting latency.
+
 The current layers are:
 
 ```mermaid

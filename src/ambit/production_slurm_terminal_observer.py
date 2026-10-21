@@ -80,6 +80,7 @@ class ProductionSlurmTerminalObserverConfiguration:
     command_timeout_seconds: int = 10
     maximum_accounting_attempts: int = 30
     retry_interval_seconds: float = 1.0
+    supplementary_artifacts: tuple[tuple[str, bytes], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -334,6 +335,25 @@ def _validate_configuration(
     _relative(value.workload_observation_relative_path, "workload path")
     _relative(value.handoff_relative_path, "handoff path")
     if (
+        not isinstance(value.supplementary_artifacts, tuple)
+        or any(
+            not isinstance(item, tuple)
+            or len(item) != 2
+            or not isinstance(item[0], str)
+            or not item[0].startswith("qualification/")
+            or _relative(item[0], "supplementary artifact").as_posix()
+            != item[0]
+            or not isinstance(item[1], bytes)
+            or not 1 <= len(item[1]) <= _MAX_FILE_BYTES
+            for item in value.supplementary_artifacts
+        )
+        or len({item[0] for item in value.supplementary_artifacts})
+        != len(value.supplementary_artifacts)
+    ):
+        raise ProductionSlurmTerminalObserverError(
+            "supplementary artifacts are invalid"
+        )
+    if (
         not isinstance(value.cluster_name, str)
         or not value.cluster_name
         or "/" in value.cluster_name
@@ -395,6 +415,8 @@ def observe_production_slurm_terminal(
     )
     staging.mkdir(mode=0o700)
     _copy_source_chain(configuration=configuration, staging=staging)
+    for relative, payload in configuration.supplementary_artifacts:
+        _write_once(staging / relative, payload)
     copied_root = staging / "source" / "coordination"
     copied_handoff = verify_production_slurm_terminal_handoff(
         coordination_root=copied_root,

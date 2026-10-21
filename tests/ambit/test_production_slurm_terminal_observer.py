@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import subprocess
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 
@@ -163,6 +164,33 @@ def test_observer_retains_attempts_and_replays_terminal_package(
         "final-accounting-000001",
         "final-accounting-000002",
     )
+    assert verify_production_slurm_terminal_observer_package(
+        result.directory
+    ) == result
+
+
+def test_observer_seals_declared_supplementary_qualification_artifacts(
+    tmp_path: Path,
+) -> None:
+    context, config = configuration(tmp_path)
+    config = replace(
+        config,
+        supplementary_artifacts=(
+            ("qualification/fixture-generator.py", b"generator\n"),
+            ("qualification/provenance.json", b"{}\n"),
+        ),
+    )
+
+    result = observe_production_slurm_terminal(
+        configuration=config,
+        runner=Runner(context.ready.subject.job_id, ("COMPLETED",)),
+        clock=Clock(),
+        sleeper=lambda _: None,
+    )
+
+    assert result.directory.joinpath(
+        "qualification", "fixture-generator.py"
+    ).read_bytes() == b"generator\n"
     assert verify_production_slurm_terminal_observer_package(
         result.directory
     ) == result

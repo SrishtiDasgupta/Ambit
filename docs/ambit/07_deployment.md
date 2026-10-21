@@ -137,6 +137,38 @@ and preservation manifest
 Every retry requires a fresh destination; earlier failed campaign destinations are
 diagnostic evidence and are not reused.
 
+### Production-bound N01--N04 fixture launcher
+
+`production_negative_slurm_fixture_v01.yml` is the trusted single-node source
+generator for the four Slurm terminal cells. It starts from one retained clean
+coordination root and compatibility manifest, runs the real pinned `sacct` binary as
+the declared allocation UID/GID, and confines each deterministic transformation to
+a fresh fixture. N01 forces a nonterminal first attempt, N02 forces bounded
+exhaustion, N03 supplies a successful empty final-job response, and N04 mutates only
+a temporary command copy after collection. The exact generator and original Slurm
+command bytes are sealed into each source tree. Final trees are used for N01/N03;
+retained `.partial` trees are the expected evidence for N02/N04.
+
+The playbook pins Python, the production zipapp, generator, CLI, verifier,
+`scontrol`, and `sacct`, requires a root-private unused campaign destination, creates
+all four cells in frozen order, and independently replays them. It reports the
+source roots, anchor hashes, and semantic evidence hashes consumed by
+`production_negative_slurm_cells_v01.yml`. Run it only through the repository
+wrapper and explicitly limit it to node 3:
+
+```bash
+cd /Users/di54nuv/CodeBase/Container_Vulner
+AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/production_negative_slurm_fixture_v01.yml \
+  --extra-vars @/absolute/path/to/frozen-n01-n04-fixture-vars.yml
+```
+
+Fixture success qualifies the deterministic observer boundary, not native Slurm
+latency or retention. The resulting four packages must still pass root and evidence
+owner replay and be preserved individually. Failed campaign roots are retained and
+a retry always uses a fresh campaign ID.
+
 ## Standalone collector executable contract
 
 Before Slurm integration, the tested collector core is exposed through one narrow

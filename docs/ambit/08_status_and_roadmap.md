@@ -3283,6 +3283,27 @@ and were not reused. This qualifies only the production-bound N09/N10 cells.
 N01--N04 still require their declared White Lion runs and preservation, N05--N08
 remain unimplemented, and exact-ten-cell aggregation plus G10 binding remain open.
 
+### 2026-10-21: source-bound N01--N04 fixture launcher implemented
+
+The four Slurm terminal cells now have a production-bound source generator rather
+than relying on test-only constructors. It reuses one retained real coordination
+chain and runs the pinned real `sacct` command under the declared allocation
+identity. Its transformations are cell-bounded: one delayed state for N01, bounded
+nonterminal attempts for N02, a successful empty final-job response for N03, and a
+temporary copied-command substitution for N04. The observer now accepts explicitly
+declared supplementary qualification artifacts and seals the exact generator,
+original `scontrol` and `sacct` bytes, and canonical fixture provenance into the
+published or retained partial tree.
+
+A root-only CLI creates and independently replays each fixture. The single-node
+Ansible launcher pins Python, the production zipapp, all fixture/verifier sources,
+and both Slurm commands; requires unused root-private destinations; runs the four
+cells in frozen order; and reports source anchor and evidence hashes for the existing
+cell-package launcher. Focused observer, fixture, CLI, package, and launcher tests
+pass. This is an implementation checkpoint only. Reproducible Linux build, White
+Lion execution, source-bound package replay, and individual preservation remain
+required before N01--N04 are platform-qualified.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

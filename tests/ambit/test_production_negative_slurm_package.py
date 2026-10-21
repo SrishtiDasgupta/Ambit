@@ -10,6 +10,7 @@ from src.ambit.production_negative_slurm_package import (
     ProductionNegativeSlurmPackageError,
     materialize_production_negative_slurm_package,
     verify_production_negative_slurm_package,
+    verify_production_negative_slurm_source,
 )
 from src.ambit.production_slurm_terminal_observer import (
     ProductionSlurmTerminalObserverError,
@@ -133,6 +134,23 @@ def test_replay_rejects_copied_source_tampering(tmp_path: Path) -> None:
             directory=destination,
             verifier_path=verifier,
         )
+
+
+def test_declared_source_can_be_replayed_before_packaging(tmp_path: Path) -> None:
+    cell = NegativeAcceptanceCell.VERIFIED_EMPTY_FINAL_JOB
+    source = _source(tmp_path / "source-run", cell)
+    verifier = Path(verifier_module.__file__).resolve()
+
+    verified = verify_production_negative_slurm_source(
+        cell=cell,
+        slurm_source=source,
+        source=NegativeAcceptanceSource.QUALIFICATION_FIXTURE,
+        verifier_path=verifier,
+    )
+
+    assert verified.result.cell is cell
+    assert verified.result.source is NegativeAcceptanceSource.QUALIFICATION_FIXTURE
+    assert verified.result.evidence_sha256
 
 
 def test_replay_rejects_changed_loaded_verifier(tmp_path: Path) -> None:

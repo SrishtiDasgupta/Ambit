@@ -50,6 +50,33 @@ def test_cli_creates_and_replays_delayed_accounting_package(
     assert replayed == created
 
 
+def test_cli_independently_replays_declared_source_before_packaging(
+    tmp_path: Path,
+    capsys,
+) -> None:
+    cell = NegativeAcceptanceCell.DELAYED_TERMINAL_ACCOUNTING
+    source = _source(tmp_path / "source-run", cell)
+    verifier = Path(verifier_module.__file__).resolve()
+
+    assert main(
+        [
+            "verify-source",
+            cell.value,
+            str(source),
+            "--source",
+            "qualification-fixture",
+            "--verifier",
+            str(verifier),
+        ]
+    ) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["source_root"] == str(source)
+    assert report["cell"] == cell.value
+    assert report["source"] == "qualification-fixture"
+    assert report["observed_outcome"] == "published-after-terminal-retry"
+    assert report["verification"] == "pass"
+
+
 def test_cli_creates_and_replays_source_substitution_partial(
     tmp_path: Path,
     capsys,

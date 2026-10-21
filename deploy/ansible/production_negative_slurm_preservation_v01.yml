@@ -1,0 +1,282 @@
+---
+- name: Preserve one verified N01 through N04 Slurm package
+  hosts: "{{ ambit_negative_slurm_preservation_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_negative_slurm_preservation_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_negative_slurm_preservation_python: /usr/bin/python3.10
+    ambit_negative_slurm_preservation_kind: production-negative-slurm
+    ambit_negative_slurm_preservation_verifier: >-
+      {{ ambit_negative_slurm_preservation_repository_root }}/src/ambit/production_negative_slurm_verifier.py
+    ambit_negative_slurm_preservation_packager: >-
+      {{ ambit_negative_slurm_preservation_repository_root }}/src/ambit/production_negative_slurm_package.py
+    ambit_negative_slurm_preservation_cli: >-
+      {{ ambit_negative_slurm_preservation_repository_root }}/src/ambit/production_negative_slurm_package_cli.py
+    ambit_negative_slurm_preservation_source_name: >-
+      {{ ambit_negative_slurm_preservation_source_root | basename }}
+    ambit_negative_slurm_preservation_partial: >-
+      {{ ambit_negative_slurm_preservation_root }}.partial
+    ambit_negative_slurm_preservation_archive: >-
+      {{ ambit_negative_slurm_preservation_partial }}/{{ ambit_negative_slurm_preservation_id }}.tar.gz
+    ambit_negative_slurm_preservation_outcomes:
+      n01-delayed-terminal-accounting: published-after-terminal-retry
+      n02-exhausted-terminal-accounting: partial-terminal-accounting-not-observed
+      n03-verified-empty-final-job: consistent-with-empty-final-job
+      n04-terminal-source-substitution: creation-rejected-source-changed
+    ambit_negative_slurm_preservation_environment:
+      LANG: C
+      PATH: /usr/bin:/bin
+      PYTHONPATH: "{{ ambit_negative_slurm_preservation_runtime_zipapp }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+
+  tasks:
+    - name: Require one explicit negative Slurm preservation request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_negative_slurm_preservation_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_negative_slurm_preservation_campaign_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_negative_slurm_preservation_cell in ambit_negative_slurm_preservation_outcomes
+          - ambit_negative_slurm_preservation_source_root == ('/nfshome/user_srishti/ambit-private-evidence/' ~ ambit_negative_slurm_preservation_campaign_id ~ '/' ~ ambit_negative_slurm_preservation_cell)
+          - ambit_negative_slurm_preservation_source_name == ambit_negative_slurm_preservation_cell
+          - ambit_negative_slurm_preservation_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_negative_slurm_preservation_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_negative_slurm_preservation_source_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_slurm_preservation_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_slurm_preservation_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_slurm_preservation_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_slurm_preservation_packager_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_slurm_preservation_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_slurm_preservation_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_negative_slurm_preservation_gid | int > 0
+        fail_msg: Negative Slurm preservation inputs are incomplete
+
+    - name: Inspect negative Slurm preservation boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_negative_slurm_preservation_source_root }}"
+        - "{{ ambit_negative_slurm_preservation_root }}"
+        - "{{ ambit_negative_slurm_preservation_partial }}"
+      register: ambit_negative_slurm_preservation_paths
+
+    - name: Require a real source and unused preservation paths
+      ansible.builtin.assert:
+        that:
+          - ambit_negative_slurm_preservation_paths.results[0].stat.exists | default(false)
+          - ambit_negative_slurm_preservation_paths.results[0].stat.isdir | default(false)
+          - not (ambit_negative_slurm_preservation_paths.results[0].stat.islnk | default(true))
+          - not (ambit_negative_slurm_preservation_paths.results[1].stat.exists | default(false))
+          - not (ambit_negative_slurm_preservation_paths.results[2].stat.exists | default(false))
+
+    - name: Hash exact negative Slurm preservation controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_negative_slurm_preservation_python }}"
+          digest: "{{ ambit_negative_slurm_preservation_python_sha256 }}"
+          executable: true
+        - path: "{{ ambit_negative_slurm_preservation_runtime_zipapp }}"
+          digest: "{{ ambit_negative_slurm_preservation_runtime_zipapp_sha256 }}"
+          executable: true
+        - path: "{{ ambit_negative_slurm_preservation_verifier }}"
+          digest: "{{ ambit_negative_slurm_preservation_verifier_sha256 }}"
+          executable: false
+        - path: "{{ ambit_negative_slurm_preservation_packager }}"
+          digest: "{{ ambit_negative_slurm_preservation_packager_sha256 }}"
+          executable: false
+        - path: "{{ ambit_negative_slurm_preservation_cli }}"
+          digest: "{{ ambit_negative_slurm_preservation_cli_sha256 }}"
+          executable: false
+      register: ambit_negative_slurm_preservation_controls
+
+    - name: Require exact regular negative Slurm preservation controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == item.item.digest
+          - not item.item.executable or (item.stat.executable | default(false))
+      loop: "{{ ambit_negative_slurm_preservation_controls.results }}"
+
+    - name: Hash immutable negative Slurm package manifest
+      ansible.builtin.stat:
+        path: "{{ ambit_negative_slurm_preservation_source_root }}/SHA256SUMS"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_negative_slurm_preservation_source_manifest
+
+    - name: Require exact negative Slurm package manifest
+      ansible.builtin.assert:
+        that:
+          - ambit_negative_slurm_preservation_source_manifest.stat.exists | default(false)
+          - ambit_negative_slurm_preservation_source_manifest.stat.isreg | default(false)
+          - not (ambit_negative_slurm_preservation_source_manifest.stat.islnk | default(true))
+          - ambit_negative_slurm_preservation_source_manifest.stat.size | default(0) > 0
+          - ambit_negative_slurm_preservation_source_manifest.stat.checksum == ambit_negative_slurm_preservation_source_manifest_sha256
+
+    - name: Semantically replay negative Slurm package before preservation
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_negative_slurm_preservation_python }}"
+          - -m
+          - src.ambit.production_negative_slurm_package_cli
+          - verify
+          - "{{ ambit_negative_slurm_preservation_source_root }}"
+          - --verifier
+          - "{{ ambit_negative_slurm_preservation_verifier }}"
+        chdir: /
+      environment: "{{ ambit_negative_slurm_preservation_environment }}"
+      register: ambit_negative_slurm_preservation_source_verification
+      changed_when: false
+
+    - name: Decode negative Slurm package replay
+      ansible.builtin.set_fact:
+        ambit_negative_slurm_preservation_replayed: >-
+          {{ ambit_negative_slurm_preservation_source_verification.stdout | from_json }}
+
+    - name: Require exact negative Slurm package replay
+      ansible.builtin.assert:
+        that:
+          - ambit_negative_slurm_preservation_replayed.verification == 'pass'
+          - ambit_negative_slurm_preservation_replayed.cell == ambit_negative_slurm_preservation_cell
+          - ambit_negative_slurm_preservation_replayed.observed_outcome == ambit_negative_slurm_preservation_outcomes[ambit_negative_slurm_preservation_cell]
+          - ambit_negative_slurm_preservation_replayed.manifest_sha256 == ambit_negative_slurm_preservation_source_manifest_sha256
+
+    - name: Create protected negative Slurm preservation staging
+      ansible.builtin.file:
+        path: "{{ ambit_negative_slurm_preservation_partial }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Archive verified negative Slurm package without rewriting it
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/tar
+          - --create
+          - --gzip
+          - --file
+          - "{{ ambit_negative_slurm_preservation_archive }}.partial"
+          - --directory
+          - "{{ ambit_negative_slurm_preservation_source_root | dirname }}"
+          - --transform
+          - "s,^{{ ambit_negative_slurm_preservation_source_name }},{{ ambit_negative_slurm_preservation_id }},"
+          - "{{ ambit_negative_slurm_preservation_source_name }}"
+      changed_when: true
+
+    - name: Publish complete negative Slurm archive inside staging
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_negative_slurm_preservation_archive }}.partial"
+          - "{{ ambit_negative_slurm_preservation_archive }}"
+      changed_when: true
+
+    - name: Hash negative Slurm preservation archive
+      ansible.builtin.stat:
+        path: "{{ ambit_negative_slurm_preservation_archive }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_negative_slurm_preservation_archive_identity
+
+    - name: Require a regular nonempty negative Slurm archive
+      ansible.builtin.assert:
+        that:
+          - ambit_negative_slurm_preservation_archive_identity.stat.exists | default(false)
+          - ambit_negative_slurm_preservation_archive_identity.stat.isreg | default(false)
+          - not (ambit_negative_slurm_preservation_archive_identity.stat.islnk | default(true))
+          - ambit_negative_slurm_preservation_archive_identity.stat.size | default(0) > 0
+
+    - name: Record canonical negative Slurm preservation provenance
+      ansible.builtin.copy:
+        dest: "{{ ambit_negative_slurm_preservation_partial }}/provenance.json"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+        content: |
+          {"archive_sha256":"{{ ambit_negative_slurm_preservation_archive_identity.stat.checksum }}","evidence_kind":"{{ ambit_negative_slurm_preservation_kind }}","node_name":"{{ inventory_hostname }}","python_sha256":"{{ ambit_negative_slurm_preservation_python_sha256 }}","run_id":"{{ ambit_negative_slurm_preservation_id }}","schema_version":"ambit.production-evidence-preservation/v0.1","source_manifest_sha256":"{{ ambit_negative_slurm_preservation_source_manifest.stat.checksum }}","verifier_sha256":"{{ ambit_negative_slurm_preservation_runtime_zipapp_sha256 }}"}
+
+    - name: Seal negative Slurm preservation
+      ansible.builtin.shell: |
+        set -euo pipefail
+        cd {{ ambit_negative_slurm_preservation_partial | quote }}
+        sha256sum \
+          {{ ('./' ~ ambit_negative_slurm_preservation_id ~ '.tar.gz') | quote }} \
+          ./provenance.json | sort -k2 > SHA256SUMS.partial
+        chmod 0400 SHA256SUMS.partial
+        mv SHA256SUMS.partial SHA256SUMS
+        sha256sum -c SHA256SUMS
+        tar -tzf {{ (ambit_negative_slurm_preservation_id ~ '.tar.gz') | quote }} >/dev/null
+        chmod 0400 {{ (ambit_negative_slurm_preservation_id ~ '.tar.gz') | quote }}
+      args:
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Independently verify every archived negative Slurm byte
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_negative_slurm_preservation_python }}"
+          - -m
+          - src.ambit.production_evidence_preservation_cli
+          - "{{ ambit_negative_slurm_preservation_partial }}"
+          - "{{ ambit_negative_slurm_preservation_kind }}"
+          - "{{ ambit_negative_slurm_preservation_id }}"
+        chdir: /
+      environment: "{{ ambit_negative_slurm_preservation_environment }}"
+      register: ambit_negative_slurm_preservation_verification
+      changed_when: false
+
+    - name: Transfer verified negative Slurm preservation ownership
+      ansible.builtin.file:
+        path: "{{ ambit_negative_slurm_preservation_partial }}"
+        state: directory
+        owner: "{{ ambit_negative_slurm_preservation_owner }}"
+        group: "{{ ambit_negative_slurm_preservation_gid }}"
+        recurse: true
+
+    - name: Atomically publish negative Slurm preservation
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_negative_slurm_preservation_partial }}"
+          - "{{ ambit_negative_slurm_preservation_root }}"
+      changed_when: true
+
+    - name: Replay published negative Slurm preservation as evidence owner
+      become_user: "{{ ambit_negative_slurm_preservation_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_negative_slurm_preservation_python }}"
+          - -m
+          - src.ambit.production_evidence_preservation_cli
+          - "{{ ambit_negative_slurm_preservation_root }}"
+          - "{{ ambit_negative_slurm_preservation_kind }}"
+          - "{{ ambit_negative_slurm_preservation_id }}"
+        chdir: /
+      environment: "{{ ambit_negative_slurm_preservation_environment }}"
+      register: ambit_negative_slurm_preservation_owner_verification
+      changed_when: false
+
+    - name: Require matching evidence-owner negative Slurm replay
+      ansible.builtin.assert:
+        that:
+          - ambit_negative_slurm_preservation_owner_verification.stdout_lines == ambit_negative_slurm_preservation_verification.stdout_lines
+
+    - name: Report verified negative Slurm preservation
+      ansible.builtin.debug:
+        msg:
+          - "source={{ ambit_negative_slurm_preservation_source_root }}"
+          - "preservation={{ ambit_negative_slurm_preservation_root }}"
+          - "archive={{ ambit_negative_slurm_preservation_root }}/{{ ambit_negative_slurm_preservation_id }}.tar.gz"
+          - "{{ ambit_negative_slurm_preservation_owner_verification.stdout_lines }}"

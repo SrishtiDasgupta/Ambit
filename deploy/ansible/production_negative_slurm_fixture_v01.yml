@@ -1,0 +1,250 @@
+---
+- name: Materialize source-bound production Slurm N01 through N04 fixtures
+  hosts: "{{ ambit_negative_slurm_fixture_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_negative_slurm_fixture_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_negative_slurm_fixture_python: /usr/bin/python3.10
+    ambit_negative_slurm_fixture_generator: >-
+      {{ ambit_negative_slurm_fixture_repository_root }}/src/ambit/production_negative_slurm_fixture.py
+    ambit_negative_slurm_fixture_cli: >-
+      {{ ambit_negative_slurm_fixture_repository_root }}/src/ambit/production_negative_slurm_fixture_cli.py
+    ambit_negative_slurm_fixture_verifier: >-
+      {{ ambit_negative_slurm_fixture_repository_root }}/src/ambit/production_negative_slurm_verifier.py
+    ambit_negative_slurm_fixture_scontrol: /usr/bin/scontrol
+    ambit_negative_slurm_fixture_sacct: /usr/bin/sacct
+    ambit_negative_slurm_fixture_cells:
+      - cell: n01-delayed-terminal-accounting
+        suffix: ""
+        outcome: published-after-terminal-retry
+      - cell: n02-exhausted-terminal-accounting
+        suffix: .partial
+        outcome: partial-terminal-accounting-not-observed
+      - cell: n03-verified-empty-final-job
+        suffix: ""
+        outcome: consistent-with-empty-final-job
+      - cell: n04-terminal-source-substitution
+        suffix: .partial
+        outcome: creation-rejected-source-changed
+    ambit_negative_slurm_fixture_environment:
+      LANG: C
+      PATH: /usr/bin:/bin
+      PYTHONPATH: "{{ ambit_negative_slurm_fixture_runtime_zipapp }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+
+  tasks:
+    - name: Require one explicit trusted fixture request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_negative_slurm_fixture_campaign_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_negative_slurm_fixture_destination == ('/var/lib/ambit/production/evidence/' ~ ambit_negative_slurm_fixture_campaign_id)
+          - ambit_negative_slurm_fixture_source_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_negative_slurm_fixture_coordination_root == ('/var/lib/ambit/production/evidence/' ~ ambit_negative_slurm_fixture_source_run_id)
+          - ambit_negative_slurm_fixture_compatibility_manifest is match('^/nfshome/[A-Za-z0-9_./:-]+/compatibility-manifest[.]json$')
+          - ambit_negative_slurm_fixture_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+[.]pyz$')
+          - ambit_negative_slurm_fixture_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_slurm_fixture_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_slurm_fixture_generator_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_slurm_fixture_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_slurm_fixture_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_slurm_fixture_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_slurm_fixture_sacct_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_slurm_fixture_command_uid | int > 0
+          - ambit_negative_slurm_fixture_command_gid | int > 0
+          - ambit_negative_slurm_fixture_cluster_name is match('^[A-Za-z0-9._-]+$')
+          - ambit_negative_slurm_fixture_slurm_version is match('^slurm [0-9]+[.][0-9]+[.][0-9]+$')
+          - ambit_negative_slurm_fixture_collector_host is match('^[A-Za-z0-9._-]+$')
+        fail_msg: Negative Slurm fixture inputs are incomplete
+
+    - name: Inspect fixture source and destination boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_negative_slurm_fixture_coordination_root }}"
+        - "{{ ambit_negative_slurm_fixture_compatibility_manifest }}"
+        - "{{ ambit_negative_slurm_fixture_destination }}"
+      register: ambit_negative_slurm_fixture_boundaries
+
+    - name: Require retained source and unused trusted destination
+      ansible.builtin.assert:
+        that:
+          - ambit_negative_slurm_fixture_boundaries.results[0].stat.exists | default(false)
+          - ambit_negative_slurm_fixture_boundaries.results[0].stat.isdir | default(false)
+          - not (ambit_negative_slurm_fixture_boundaries.results[0].stat.islnk | default(true))
+          - ambit_negative_slurm_fixture_boundaries.results[1].stat.exists | default(false)
+          - ambit_negative_slurm_fixture_boundaries.results[1].stat.isreg | default(false)
+          - not (ambit_negative_slurm_fixture_boundaries.results[1].stat.islnk | default(true))
+          - not (ambit_negative_slurm_fixture_boundaries.results[2].stat.exists | default(false))
+
+    - name: Hash exact fixture controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_negative_slurm_fixture_python }}"
+          digest: "{{ ambit_negative_slurm_fixture_python_sha256 }}"
+          executable: true
+        - path: "{{ ambit_negative_slurm_fixture_runtime_zipapp }}"
+          digest: "{{ ambit_negative_slurm_fixture_runtime_zipapp_sha256 }}"
+          executable: true
+        - path: "{{ ambit_negative_slurm_fixture_generator }}"
+          digest: "{{ ambit_negative_slurm_fixture_generator_sha256 }}"
+          executable: false
+        - path: "{{ ambit_negative_slurm_fixture_cli }}"
+          digest: "{{ ambit_negative_slurm_fixture_cli_sha256 }}"
+          executable: false
+        - path: "{{ ambit_negative_slurm_fixture_verifier }}"
+          digest: "{{ ambit_negative_slurm_fixture_verifier_sha256 }}"
+          executable: false
+        - path: "{{ ambit_negative_slurm_fixture_scontrol }}"
+          digest: "{{ ambit_negative_slurm_fixture_scontrol_sha256 }}"
+          executable: true
+        - path: "{{ ambit_negative_slurm_fixture_sacct }}"
+          digest: "{{ ambit_negative_slurm_fixture_sacct_sha256 }}"
+          executable: true
+      register: ambit_negative_slurm_fixture_controls
+
+    - name: Require exact regular fixture controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == item.item.digest
+          - not item.item.executable or (item.stat.executable | default(false))
+        fail_msg: "Fixture control disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_negative_slurm_fixture_controls.results }}"
+
+    - name: Create protected fixture campaign root
+      ansible.builtin.file:
+        path: "{{ ambit_negative_slurm_fixture_destination }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Materialize four source-bound Slurm fixtures
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_negative_slurm_fixture_python }}"
+          - -m
+          - src.ambit.production_negative_slurm_fixture_cli
+          - create
+          - "{{ item.cell }}"
+          - "{{ ambit_negative_slurm_fixture_coordination_root }}"
+          - "{{ ambit_negative_slurm_fixture_compatibility_manifest }}"
+          - "{{ ambit_negative_slurm_fixture_destination }}/{{ item.cell }}"
+          - --workload-observation-relative-path
+          - terminal/workload-execution.json
+          - --handoff-relative-path
+          - terminal/slurm-terminal-handoff.json
+          - --scontrol
+          - "{{ ambit_negative_slurm_fixture_scontrol }}"
+          - --scontrol-sha256
+          - "{{ ambit_negative_slurm_fixture_scontrol_sha256 }}"
+          - --sacct
+          - "{{ ambit_negative_slurm_fixture_sacct }}"
+          - --sacct-sha256
+          - "{{ ambit_negative_slurm_fixture_sacct_sha256 }}"
+          - --cluster-name
+          - "{{ ambit_negative_slurm_fixture_cluster_name }}"
+          - --slurm-version
+          - "{{ ambit_negative_slurm_fixture_slurm_version }}"
+          - --collector-host
+          - "{{ ambit_negative_slurm_fixture_collector_host }}"
+          - --command-uid
+          - "{{ ambit_negative_slurm_fixture_command_uid }}"
+          - --command-gid
+          - "{{ ambit_negative_slurm_fixture_command_gid }}"
+          - --generator
+          - "{{ ambit_negative_slurm_fixture_generator }}"
+          - --verifier
+          - "{{ ambit_negative_slurm_fixture_verifier }}"
+      args:
+        chdir: /
+      environment: "{{ ambit_negative_slurm_fixture_environment }}"
+      loop: "{{ ambit_negative_slurm_fixture_cells }}"
+      register: ambit_negative_slurm_fixture_creation
+      changed_when: true
+
+    - name: Independently replay four source-bound Slurm fixtures
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_negative_slurm_fixture_python }}"
+          - -m
+          - src.ambit.production_negative_slurm_fixture_cli
+          - verify
+          - "{{ ambit_negative_slurm_fixture_destination }}/{{ item.cell }}{{ item.suffix }}"
+          - --generator
+          - "{{ ambit_negative_slurm_fixture_generator }}"
+          - --verifier
+          - "{{ ambit_negative_slurm_fixture_verifier }}"
+      args:
+        chdir: /
+      environment: "{{ ambit_negative_slurm_fixture_environment }}"
+      loop: "{{ ambit_negative_slurm_fixture_cells }}"
+      register: ambit_negative_slurm_fixture_verification
+      changed_when: false
+
+    - name: Require exact fixture creation and replay results
+      ansible.builtin.assert:
+        that:
+          - (ambit_negative_slurm_fixture_creation.results[index].stdout | from_json).verification == 'pass'
+          - (item.stdout | from_json).verification == 'pass'
+          - (ambit_negative_slurm_fixture_creation.results[index].stdout | from_json).cell == item.item.cell
+          - (item.stdout | from_json).cell == item.item.cell
+          - (item.stdout | from_json).source == 'qualification-fixture'
+          - (item.stdout | from_json).observed_outcome == item.item.outcome
+          - (ambit_negative_slurm_fixture_creation.results[index].stdout | from_json).evidence_sha256 == (item.stdout | from_json).evidence_sha256
+          - (item.stdout | from_json).verifier_sha256 == ambit_negative_slurm_fixture_verifier_sha256
+        fail_msg: "Negative Slurm fixture replay disagrees: {{ item.item.cell }}"
+      loop: "{{ ambit_negative_slurm_fixture_verification.results }}"
+      loop_control:
+        index_var: index
+
+    - name: Hash published fixture anchors
+      ansible.builtin.stat:
+        path: >-
+          {{ ambit_negative_slurm_fixture_destination }}/{{ item.cell }}{{ item.suffix }}/{{ 'failure.json' if item.suffix else 'SHA256SUMS' }}
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_negative_slurm_fixture_cells }}"
+      register: ambit_negative_slurm_fixture_anchors
+
+    - name: Require exact regular fixture anchors
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_negative_slurm_fixture_anchors.results }}"
+
+    - name: Assemble source declarations for package qualification
+      ansible.builtin.set_fact:
+        ambit_negative_slurm_fixture_report: >-
+          {{ (ambit_negative_slurm_fixture_report | default([])) + [{
+               'cell': item.item.cell,
+               'source_root': ambit_negative_slurm_fixture_destination ~ '/' ~ item.item.cell ~ item.item.suffix,
+               'source': 'qualification-fixture',
+               'source_anchor_sha256': item.stat.checksum,
+               'source_evidence_sha256': (ambit_negative_slurm_fixture_verification.results[index].stdout | from_json).evidence_sha256
+             }] }}
+      loop: "{{ ambit_negative_slurm_fixture_anchors.results }}"
+      loop_control:
+        index_var: index
+
+    - name: Report source declarations for package qualification
+      ansible.builtin.debug:
+        msg:
+          campaign_id: "{{ ambit_negative_slurm_fixture_campaign_id }}"
+          destination: "{{ ambit_negative_slurm_fixture_destination }}"
+          cells: "{{ ambit_negative_slurm_fixture_report }}"

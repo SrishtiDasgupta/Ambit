@@ -1,0 +1,301 @@
+---
+- name: Package and replay the four production negative Slurm cells
+  hosts: "{{ ambit_negative_slurm_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_negative_slurm_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_negative_slurm_python: /usr/bin/python3.10
+    ambit_negative_slurm_verifier: >-
+      {{ ambit_negative_slurm_repository_root }}/src/ambit/production_negative_slurm_verifier.py
+    ambit_negative_slurm_packager: >-
+      {{ ambit_negative_slurm_repository_root }}/src/ambit/production_negative_slurm_package.py
+    ambit_negative_slurm_cli: >-
+      {{ ambit_negative_slurm_repository_root }}/src/ambit/production_negative_slurm_package_cli.py
+    ambit_negative_slurm_expected_cells:
+      - cell: n01-delayed-terminal-accounting
+        outcome: published-after-terminal-retry
+      - cell: n02-exhausted-terminal-accounting
+        outcome: partial-terminal-accounting-not-observed
+      - cell: n03-verified-empty-final-job
+        outcome: consistent-with-empty-final-job
+      - cell: n04-terminal-source-substitution
+        outcome: creation-rejected-source-changed
+    ambit_negative_slurm_permitted_sources:
+      n01-delayed-terminal-accounting:
+        - native-platform
+        - qualification-fixture
+      n02-exhausted-terminal-accounting:
+        - native-platform
+        - qualification-fixture
+      n03-verified-empty-final-job:
+        - native-platform
+        - qualification-fixture
+      n04-terminal-source-substitution:
+        - qualification-fixture
+        - disposable-copy
+    ambit_negative_slurm_environment:
+      LANG: C
+      PATH: /usr/bin:/bin
+      PYTHONPATH: "{{ ambit_negative_slurm_runtime_zipapp }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+
+  tasks:
+    - name: Require one explicit four-cell negative Slurm request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_negative_slurm_campaign_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_negative_slurm_destination == ('/nfshome/user_srishti/ambit-private-evidence/' ~ ambit_negative_slurm_campaign_id)
+          - ambit_negative_slurm_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_negative_slurm_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_slurm_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_slurm_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_slurm_packager_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_slurm_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_slurm_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_negative_slurm_gid | int > 0
+          - ambit_negative_slurm_cells is sequence
+          - ambit_negative_slurm_cells | length == 4
+          - (ambit_negative_slurm_cells | map(attribute='cell') | list) == (ambit_negative_slurm_expected_cells | map(attribute='cell') | list)
+          - (ambit_negative_slurm_cells | map(attribute='cell') | list | unique | length) == 4
+          - (ambit_negative_slurm_cells | map(attribute='source_root') | list | unique | length) == 4
+        fail_msg: Negative Slurm qualification inputs are incomplete
+
+    - name: Require exact cell source declarations
+      ansible.builtin.assert:
+        that:
+          - item.source_root is match('^/[A-Za-z0-9_./:-]+$')
+          - item.source in ambit_negative_slurm_permitted_sources[item.cell]
+          - item.source_anchor_sha256 is match('^[0-9a-f]{64}$')
+          - item.source_evidence_sha256 is match('^[0-9a-f]{64}$')
+          - (item.cell in ['n02-exhausted-terminal-accounting', 'n04-terminal-source-substitution']) == ((item.source_root | basename) is match('^.+[.]partial$'))
+        fail_msg: "Negative Slurm source declaration disagrees: {{ item.cell }}"
+      loop: "{{ ambit_negative_slurm_cells }}"
+
+    - name: Inspect negative Slurm source and destination boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop: >-
+        {{ (ambit_negative_slurm_cells | map(attribute='source_root') | list)
+           + [ambit_negative_slurm_destination] }}
+      register: ambit_negative_slurm_boundaries
+
+    - name: Require real sources and an unused campaign destination
+      ansible.builtin.assert:
+        that:
+          - not (ambit_negative_slurm_boundaries.results[-1].stat.exists | default(false))
+          - item.stat.exists | default(false)
+          - item.stat.isdir | default(false)
+          - not (item.stat.islnk | default(true))
+        fail_msg: Negative Slurm source or destination boundary is invalid
+      loop: "{{ ambit_negative_slurm_boundaries.results[:-1] }}"
+
+    - name: Hash exact negative Slurm controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_negative_slurm_python }}"
+          digest: "{{ ambit_negative_slurm_python_sha256 }}"
+          executable: true
+        - path: "{{ ambit_negative_slurm_runtime_zipapp }}"
+          digest: "{{ ambit_negative_slurm_runtime_zipapp_sha256 }}"
+          executable: true
+        - path: "{{ ambit_negative_slurm_verifier }}"
+          digest: "{{ ambit_negative_slurm_verifier_sha256 }}"
+          executable: false
+        - path: "{{ ambit_negative_slurm_packager }}"
+          digest: "{{ ambit_negative_slurm_packager_sha256 }}"
+          executable: false
+        - path: "{{ ambit_negative_slurm_cli }}"
+          digest: "{{ ambit_negative_slurm_cli_sha256 }}"
+          executable: false
+      register: ambit_negative_slurm_controls
+
+    - name: Require exact regular negative Slurm controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == item.item.digest
+          - not item.item.executable or (item.stat.executable | default(false))
+      loop: "{{ ambit_negative_slurm_controls.results }}"
+
+    - name: Hash declared negative Slurm source anchors
+      ansible.builtin.stat:
+        path: "{{ item.source_root }}/{{ 'failure.json' if item.cell in ['n02-exhausted-terminal-accounting', 'n04-terminal-source-substitution'] else 'SHA256SUMS' }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_negative_slurm_cells }}"
+      register: ambit_negative_slurm_source_anchors
+
+    - name: Require exact negative Slurm source anchors
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == item.item.source_anchor_sha256
+        fail_msg: "Negative Slurm source identity disagrees: {{ item.item.cell }}"
+      loop: "{{ ambit_negative_slurm_source_anchors.results }}"
+
+    - name: Create protected negative Slurm campaign root
+      ansible.builtin.file:
+        path: "{{ ambit_negative_slurm_destination }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Semantically replay declared negative Slurm sources
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_negative_slurm_python }}"
+          - -m
+          - src.ambit.production_negative_slurm_package_cli
+          - verify-source
+          - "{{ item.cell }}"
+          - "{{ item.source_root }}"
+          - --source
+          - "{{ item.source }}"
+          - --verifier
+          - "{{ ambit_negative_slurm_verifier }}"
+        chdir: /
+      environment: "{{ ambit_negative_slurm_environment }}"
+      loop: "{{ ambit_negative_slurm_cells }}"
+      register: ambit_negative_slurm_source_verification
+      changed_when: false
+
+    - name: Require exact declared negative Slurm source replay
+      ansible.builtin.assert:
+        that:
+          - (item.stdout | from_json).verification == 'pass'
+          - (item.stdout | from_json).cell == item.item.cell
+          - (item.stdout | from_json).source == item.item.source
+          - (item.stdout | from_json).observed_outcome == ambit_negative_slurm_expected_cells[index].outcome
+          - (item.stdout | from_json).evidence_sha256 == item.item.source_evidence_sha256
+          - (item.stdout | from_json).verifier_sha256 == ambit_negative_slurm_verifier_sha256
+        fail_msg: "Negative Slurm source replay disagrees: {{ item.item.cell }}"
+      loop: "{{ ambit_negative_slurm_source_verification.results }}"
+      loop_control:
+        index_var: index
+
+    - name: Materialize four source-bound negative Slurm packages
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_negative_slurm_python }}"
+          - -m
+          - src.ambit.production_negative_slurm_package_cli
+          - create
+          - "{{ item.cell }}"
+          - "{{ item.source_root }}"
+          - "{{ ambit_negative_slurm_destination }}/{{ item.cell }}"
+          - --source
+          - "{{ item.source }}"
+          - --verifier
+          - "{{ ambit_negative_slurm_verifier }}"
+        chdir: /
+      environment: "{{ ambit_negative_slurm_environment }}"
+      loop: "{{ ambit_negative_slurm_cells }}"
+      register: ambit_negative_slurm_creation
+      changed_when: true
+
+    - name: Independently replay four negative Slurm packages
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_negative_slurm_python }}"
+          - -m
+          - src.ambit.production_negative_slurm_package_cli
+          - verify
+          - "{{ ambit_negative_slurm_destination }}/{{ item.cell }}"
+          - --verifier
+          - "{{ ambit_negative_slurm_verifier }}"
+        chdir: /
+      environment: "{{ ambit_negative_slurm_environment }}"
+      loop: "{{ ambit_negative_slurm_cells }}"
+      register: ambit_negative_slurm_verification
+      changed_when: false
+
+    - name: Decode negative Slurm package results
+      ansible.builtin.set_fact:
+        ambit_negative_slurm_created: >-
+          {{ (ambit_negative_slurm_created | default({}))
+             | combine({item.item.cell: (item.stdout | from_json)}) }}
+      loop: "{{ ambit_negative_slurm_creation.results }}"
+
+    - name: Decode replayed negative Slurm package results
+      ansible.builtin.set_fact:
+        ambit_negative_slurm_verified: >-
+          {{ (ambit_negative_slurm_verified | default({}))
+             | combine({item.item.cell: (item.stdout | from_json)}) }}
+      loop: "{{ ambit_negative_slurm_verification.results }}"
+
+    - name: Require exact negative Slurm package results
+      ansible.builtin.assert:
+        that:
+          - ambit_negative_slurm_created[item.cell].verification == 'pass'
+          - ambit_negative_slurm_verified[item.cell].verification == 'pass'
+          - ambit_negative_slurm_created[item.cell].cell == item.cell
+          - ambit_negative_slurm_verified[item.cell].cell == item.cell
+          - ambit_negative_slurm_created[item.cell].source == (ambit_negative_slurm_cells[index].source)
+          - ambit_negative_slurm_verified[item.cell].source == (ambit_negative_slurm_cells[index].source)
+          - ambit_negative_slurm_created[item.cell].observed_outcome == item.outcome
+          - ambit_negative_slurm_verified[item.cell].observed_outcome == item.outcome
+          - ambit_negative_slurm_created[item.cell].manifest_sha256 == ambit_negative_slurm_verified[item.cell].manifest_sha256
+          - ambit_negative_slurm_created[item.cell].evidence_sha256 == ambit_negative_slurm_verified[item.cell].evidence_sha256
+          - ambit_negative_slurm_created[item.cell].verifier_sha256 == ambit_negative_slurm_verified[item.cell].verifier_sha256
+        fail_msg: "Negative Slurm package result disagrees: {{ item.cell }}"
+      loop: "{{ ambit_negative_slurm_expected_cells }}"
+      loop_control:
+        index_var: index
+
+    - name: Transfer negative Slurm campaign ownership
+      ansible.builtin.file:
+        path: "{{ ambit_negative_slurm_destination }}"
+        state: directory
+        owner: "{{ ambit_negative_slurm_owner }}"
+        group: "{{ ambit_negative_slurm_gid }}"
+        recurse: true
+
+    - name: Replay negative Slurm packages as evidence owner
+      become_user: "{{ ambit_negative_slurm_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_negative_slurm_python }}"
+          - -m
+          - src.ambit.production_negative_slurm_package_cli
+          - verify
+          - "{{ ambit_negative_slurm_destination }}/{{ item.cell }}"
+          - --verifier
+          - "{{ ambit_negative_slurm_verifier }}"
+        chdir: /
+      environment: "{{ ambit_negative_slurm_environment }}"
+      loop: "{{ ambit_negative_slurm_expected_cells }}"
+      register: ambit_negative_slurm_owner_verification
+      changed_when: false
+
+    - name: Require matching evidence-owner negative Slurm replay
+      ansible.builtin.assert:
+        that:
+          - (item.stdout | from_json).verification == 'pass'
+          - (item.stdout | from_json).cell == item.item.cell
+          - (item.stdout | from_json).observed_outcome == item.item.outcome
+          - (item.stdout | from_json).manifest_sha256 == ambit_negative_slurm_verified[item.item.cell].manifest_sha256
+          - (item.stdout | from_json).evidence_sha256 == ambit_negative_slurm_verified[item.item.cell].evidence_sha256
+        fail_msg: "Evidence-owner negative Slurm replay disagrees: {{ item.item.cell }}"
+      loop: "{{ ambit_negative_slurm_owner_verification.results }}"
+
+    - name: Report verified N01 through N04 packages
+      ansible.builtin.debug:
+        msg:
+          - "campaign_id={{ ambit_negative_slurm_campaign_id }}"
+          - "destination={{ ambit_negative_slurm_destination }}"
+          - "{{ ambit_negative_slurm_verified }}"

@@ -271,6 +271,35 @@ def _provenance(
     )
 
 
+def verify_production_negative_slurm_source(
+    *,
+    cell: NegativeAcceptanceCell,
+    slurm_source: Path,
+    source: NegativeAcceptanceSource,
+    verifier_path: Path,
+) -> ProductionNegativeSlurmVerification:
+    """Replay one declared N01--N04 source before package creation."""
+
+    if (
+        cell not in _CELLS
+        or not isinstance(source, NegativeAcceptanceSource)
+        or source not in PERMITTED_SOURCES_BY_CELL[cell]
+    ):
+        raise ProductionNegativeSlurmPackageError(
+            "cell or evidence source is invalid"
+        )
+    source_root = _real_directory(Path(slurm_source), "Slurm source")
+    verifier_payload = _bound_verifier(
+        _regular(Path(verifier_path), "verifier")
+    )
+    return _verify_cell(
+        cell=cell,
+        directory=source_root,
+        source=source,
+        verifier_sha256=_sha256(verifier_payload),
+    )
+
+
 def materialize_production_negative_slurm_package(
     *,
     cell: NegativeAcceptanceCell,

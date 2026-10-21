@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .production_negative_slurm_package import (
     materialize_production_negative_slurm_package,
+    verify_production_negative_slurm_source,
     verify_production_negative_slurm_package,
 )
 from .schemas.production_negative_acceptance import (
@@ -44,6 +45,15 @@ def _parser() -> argparse.ArgumentParser:
         required=True,
     )
     create.add_argument("--verifier", type=Path, required=True)
+    source = actions.add_parser("verify-source")
+    source.add_argument("cell", choices=_CELL_CHOICES)
+    source.add_argument("slurm_source", type=Path)
+    source.add_argument(
+        "--source",
+        choices=tuple(item.value for item in NegativeAcceptanceSource),
+        required=True,
+    )
+    source.add_argument("--verifier", type=Path, required=True)
     verify = actions.add_parser("verify")
     verify.add_argument("directory", type=Path)
     verify.add_argument("--verifier", type=Path, required=True)
@@ -67,6 +77,31 @@ def main(argv: list[str] | None = None) -> int:
             )
             if created.verification != result.verification:
                 raise ValueError("created and replayed cell results disagree")
+        elif arguments.action == "verify-source":
+            verification = verify_production_negative_slurm_source(
+                cell=NegativeAcceptanceCell(arguments.cell),
+                slurm_source=arguments.slurm_source,
+                source=NegativeAcceptanceSource(arguments.source),
+                verifier_path=arguments.verifier,
+            )
+            observed = verification.result
+            print(
+                json.dumps(
+                    {
+                        "source_root": str(arguments.slurm_source),
+                        "cell": observed.cell.value,
+                        "source": observed.source.value,
+                        "observed_outcome": observed.observed_outcome.value,
+                        "disposition": observed.disposition.value,
+                        "evidence_sha256": observed.evidence_sha256,
+                        "verifier_sha256": observed.verifier_sha256,
+                        "verification": "pass",
+                    },
+                    separators=(",", ":"),
+                    sort_keys=True,
+                )
+            )
+            return 0
         else:
             result = verify_production_negative_slurm_package(
                 directory=arguments.directory,

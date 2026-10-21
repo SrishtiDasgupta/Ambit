@@ -98,6 +98,20 @@ in the unpublished partial and independently replays those unequal digests; its
 focused semantic, copied-source package, and CLI regressions pass. Other N04 source
 classes need implementation only if they are later claimed.
 
+The source-fixture boundary for those four cells is now implemented separately from
+the cell package. It starts from one retained real coordination chain and performs
+the real `sacct` query as the declared allocation identity. N01 changes only the
+first returned accounting state to nonterminal; N02 changes every bounded attempt
+to nonterminal; N03 supplies the declared successful empty final-job response; and
+N04 changes only a temporary copied command after collection. The observer seals
+the exact fixture generator, original `scontrol` and `sacct` bytes, and canonical
+fixture provenance inside the final or retained partial source tree. Replay checks
+those bytes against the loaded generator before applying the cell verifier. The
+root-only CLI and single-node Ansible launcher pin the runtime and every source
+control, require unused destinations, and emit the exact source declarations needed
+by the package launcher. Focused tests pass; no White Lion claim is made until that
+launcher and subsequent package/preservation steps pass there.
+
 The portable N09/N10 mutation boundary is also implemented and its focused library
 and CLI regressions pass. It first semantically replays a source-bound N01 package,
 copies every byte into separate baseline and faulted trees, and never writes the
