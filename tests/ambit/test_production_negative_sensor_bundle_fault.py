@@ -233,3 +233,47 @@ def test_refuses_existing_final_or_partial_destination(
             verifier_path=verifier,
             destination=destination,
         )
+
+
+def test_retains_partial_and_reports_unexpected_production_boundary(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    baseline = _baseline(tmp_path, monkeypatch)
+    target_verifier, verifier = _paths()
+    destination = tmp_path / "n09"
+    original_verify = bundle_module.verify_production_sensor_bundle_package
+
+    def reject_faulted(directory: Path):
+        if not (directory / "controls" / "workload-release.json").exists():
+            raise ProductionSensorBundlePackageError(
+                "production boundary changed"
+            )
+        return original_verify(directory)
+
+    monkeypatch.setattr(
+        bundle_module,
+        "verify_production_sensor_bundle_package",
+        reject_faulted,
+    )
+
+    with pytest.raises(
+        ProductionNegativeSensorBundleFaultError,
+        match=(
+            "sensor bundle failed at an unexpected boundary: "
+            "production boundary changed"
+        ),
+    ):
+        materialize_production_negative_sensor_bundle_fault(
+            cell=NegativeAcceptanceCell.MISSING_EVIDENCE,
+            baseline_package=baseline,
+            target_verifier_path=target_verifier,
+            verifier_path=verifier,
+            destination=destination,
+        )
+
+    partial = destination.with_name(destination.name + ".partial")
+    assert partial.is_dir()
+    assert (partial / "baseline-package").is_dir()
+    assert (partial / "faulted-package").is_dir()
+    assert not destination.exists()

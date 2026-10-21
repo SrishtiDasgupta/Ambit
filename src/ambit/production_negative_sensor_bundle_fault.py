@@ -356,7 +356,8 @@ def _require_rejected(
     except ProductionSensorBundlePackageError as exc:
         if str(exc) != expected_error:
             raise ProductionNegativeSensorBundleFaultError(
-                "sensor bundle failed at an unexpected boundary"
+                "sensor bundle failed at an unexpected boundary: "
+                f"{exc}"
             ) from exc
         return reason_code
     raise ProductionNegativeSensorBundleFaultError(
@@ -592,7 +593,8 @@ def materialize_production_negative_sensor_bundle_fault(
         finally:
             os.close(descriptor)
     except BaseException:
-        shutil.rmtree(partial, ignore_errors=True)
+        # The unpublished tree is diagnostic evidence. A retry must use a
+        # fresh destination rather than silently erasing the failed attempt.
         raise
     return ProductionNegativeSensorBundleFault(output, verification)
 
