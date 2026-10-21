@@ -3081,6 +3081,20 @@ implementation-identity, accounting, or substitution check. The failed destinati
 is not reused; portable verification and a newly pinned runtime must precede a
 fresh White Lion projection attempt.
 
+Runtime `3e75bc00…` subsequently passed canonical projection creation/replay with 11
+observations and filesystem projection creation/replay with 935 observations. The
+network projection then failed closed before publication because a schema-valid
+`network.receive` operation carried neither an observed remote nor local endpoint.
+The network schema and normalizer deliberately preserve that capture state, but the
+projector incorrectly required an endpoint. A regression-backed correction retains
+such an operation with resource type `network-socket` and its already-derived exact
+socket identity. It does not infer a peer endpoint. Portable verification and a
+fresh runtime build are required before retrying at new destinations. Because the
+projector source identity changes, the prior canonical and filesystem packages
+remain valid evidence for their old projector but cannot be combined with the
+corrected network package. All three projections must be rematerialized under the
+same new projector identity before assembly.
+
 The first v0.2 publication attempt, retained as
 `production-runtime-identity-package-20261020-011-002`, passed creation-time replay
 but exposed a trusted-launcher mode bug: recursive ownership transfer applied mode

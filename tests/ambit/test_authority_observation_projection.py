@@ -18,6 +18,7 @@ from src.ambit.schemas.filesystem_process_bindings import (
     FilesystemProcessBindingStatus,
 )
 from src.ambit.schemas.network_process_bindings import NetworkProcessBindingStatus
+from src.ambit.schemas.network_operation_records import CanonicalNetworkOperation
 from src.ambit.schemas.operation_records import OperationOutcome
 from tests.ambit.test_authority_operation_bindings import (
     PROJECTION_DIGEST,
@@ -95,6 +96,30 @@ def test_projects_every_exact_network_operation_with_typed_resource() -> None:
     )
     assert projected.operation == "network.connect"
     assert projected.resource_type == "network-endpoint"
+
+
+def test_projects_receive_without_observed_endpoint_to_exact_socket() -> None:
+    operation = replace(
+        network_operations()[0],
+        operation=CanonicalNetworkOperation.RECEIVE,
+        local_endpoint=None,
+        remote_endpoint=None,
+        bytes_transferred=12,
+    )
+    operations = (operation,)
+
+    result = project_network_authority_observations(
+        operations=operations,
+        bindings=bind_network(operations),
+        contract_task_id=CONTRACT_TASK_ID,
+        task_vertex_id=TASK_ID,
+    )
+
+    assert len(result) == 1
+    assert result[0].operation == "network.receive"
+    assert result[0].resource_type == "network-socket"
+    assert result[0].resource_canonical_identity == operation.socket_identity
+    assert ("bytes-transferred", "12") in result[0].attributes
 
 
 def test_unresolved_network_binding_retains_operation_as_unresolved() -> None:

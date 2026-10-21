@@ -361,8 +361,6 @@ def _network_resource(
     if not isinstance(operation, NetworkSocketOperationRecord):
         raise AuthorityObservationProjectionError("network operation type is invalid")
     endpoint = operation.remote_endpoint or operation.local_endpoint
-    if endpoint is None:
-        raise AuthorityObservationProjectionError("network operation lacks a resource")
     attributes = {
         ("native-errno", str(operation.native_errno)),
         ("socket-identity", operation.socket_identity),
@@ -372,6 +370,12 @@ def _network_resource(
     if operation.local_endpoint is not None:
         attributes.add(
             ("local-endpoint", operation.local_endpoint.observed_identity)
+        )
+    if endpoint is None:
+        return (
+            "network-socket",
+            operation.socket_identity,
+            tuple(sorted(attributes)),
         )
     return "network-endpoint", endpoint.observed_identity, tuple(sorted(attributes))
 

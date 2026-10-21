@@ -726,6 +726,11 @@ Projection packages define their in-memory observation tuple in the same
 replay both round-trip projected values through that codec before equality checks;
 source-operation order therefore cannot cause a valid package to disagree with its
 canonical serialization, while byte or semantic substitutions still fail closed.
+For network socket operations, the resource is the observed remote endpoint when
+available, otherwise the observed local endpoint. A valid receive with neither
+endpoint observed is retained against its derived `linux-socket-sha256` identity as
+resource type `network-socket`; the projection does not invent a peer endpoint or
+discard the operation.
 
 `authority_observation_assembly_package.py` closes the production boundary between
 the three independently replayable projection packages and task-authority

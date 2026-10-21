@@ -1110,6 +1110,13 @@ through the frozen observation codec before equality checks; input digests,
 binding accounting, implementation identity, and substitution rejection are
 unchanged.
 
+Network receive normalization explicitly permits an absent peer and local endpoint
+when the sensor observed the socket operation but could not resolve an endpoint.
+Authority projection uses the derived socket identity and `network-socket` resource
+type for that representable case. Endpoint-backed operations retain
+`network-endpoint`. This fallback preserves complete operation accounting without
+claiming an endpoint that was not observed.
+
 The authority result is published through
 `ambit.task-authority-package-provenance/v0.3`. Versions `v0.1` and `v0.2` are the
 historical pre-assembly and digest-only assembly forms and are not accepted as the
