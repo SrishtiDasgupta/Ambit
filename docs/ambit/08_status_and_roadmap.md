@@ -3414,6 +3414,22 @@ writes a canonical controller-cgroup transition before cancellation, and indepen
 source replay rejects a missing, mismatched, or still-in-job transition. Portable
 tests and a fresh White Lion attempt remain required before updating N05 status.
 
+### 2026-10-21: Corrected N05 native qualification passed
+
+Fresh attempt `production-negative-cancellation-qualification-20261021-002`, job
+`14211`, passed after the controller-cgroup correction. The holder release remained
+absent, owned lifetimes stopped, the coordinator returned to its exact pre-join
+cgroup, `scancel` targeted only job `14211`, and terminal accounting selected
+`CANCELLED` after one attempt. Root and evidence-owner package replay agreed on
+native outcome `cancelled-before-release`, evidence digest `2f46ff44…`, and manifest
+`cb588a6f…`. This qualifies N05 execution but not preservation.
+
+A dedicated N05 preservation launcher now pins the source manifest, evidence,
+runtime, and verifier; performs semantic replay before copying; archives without
+rewriting the source; seals without shell interpretation; verifies every archived
+byte; publishes atomically; and replays as the evidence owner. Portable launcher
+tests and the White Lion preservation run remain open.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

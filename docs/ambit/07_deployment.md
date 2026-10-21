@@ -361,6 +361,14 @@ the canonical transition record, and only then cancels the exact job. A killed
 coordinator, a changed lifetime, a different return cgroup, or a missing transition
 record leaves the attempt unqualified.
 
+After N05 package replay passes, preserve it with
+`production_negative_cancellation_preservation_v01.yml` through
+`run_white_lion_ansible.sh` and an explicit `AMBIT_ANSIBLE_LIMIT=white-lion-node3`.
+The preservation request pins the package manifest and N05 evidence digest, replays
+the semantic package before archiving, writes the outer checksum manifest without a
+shell, verifies every archived byte, atomically publishes, and replays as the
+evidence owner. Final and `.partial` preservation destinations must both be unused.
+
 The exact hook remains an open decision. Candidates may include a site service,
 Slurm prolog/epilog integration, or a supported plugin. Selection must be driven by
 the guarantees above rather than convenience alone.

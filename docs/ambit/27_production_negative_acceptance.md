@@ -210,8 +210,13 @@ owned lifetimes, cancels only the verified job, observes bounded terminal
 accounting, and packages the result. The single-node trusted launcher pins the
 runtime, Slurm commands, compatibility inputs, native collectors, verifier, and both
 CLIs; it requires the holder-release file to remain absent and replays the package
-as root and as its evidence owner. These paths remain represented until a fresh
-White Lion run and preservation pass.
+as root and as its evidence owner. Corrected White Lion attempt
+`production-negative-cancellation-qualification-20261021-002`, job `14211`, passed
+with one terminal-accounting attempt, native outcome `cancelled-before-release`,
+evidence digest `2f46ff44…`, and package manifest `cb588a6f…`. The dedicated
+preservation launcher semantically replays that package before archive creation and
+then requires generic byte replay plus evidence-owner replay. N05 remains
+incompletely preserved until that launcher passes on White Lion.
 
 N08 is qualified independently against the production seven-channel bundle
 publication boundary. Campaign

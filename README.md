@@ -83,8 +83,10 @@ CLIs, and trusted launcher. Its first White Lion attempt failed closed because t
 coordinator cancelled the Slurm cgroup it had joined. The corrected boundary returns
 the same verified controller lifetime to its exact pre-join cgroup before `scancel`
 and makes that transition mandatory replay evidence. Fresh N05 qualification and
-preservation still remain. N06--N07, exact-ten-cell campaign aggregation, and
-readiness binding remain.
+preservation still remain. The dedicated N05 preservation launcher now replays the
+qualified package before archiving, verifies every archived byte, publishes
+atomically, and replays as the evidence owner. N06--N07, exact-ten-cell campaign
+aggregation, and readiness binding remain.
 The
 R/G/A/E/U core and package replay do not turn partial capability evidence into an unreachable claim:
 `G` is evidence-bearing, and `R-G`/`G-R` remain absent until reachability coverage is
