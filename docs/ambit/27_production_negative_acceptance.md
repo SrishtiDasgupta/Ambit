@@ -215,8 +215,11 @@ as root and as its evidence owner. Corrected White Lion attempt
 with one terminal-accounting attempt, native outcome `cancelled-before-release`,
 evidence digest `2f46ff44…`, and package manifest `cb588a6f…`. The dedicated
 preservation launcher semantically replays that package before archive creation and
-then requires generic byte replay plus evidence-owner replay. N05 remains
-incompletely preserved until that launcher passes on White Lion.
+then requires generic byte replay plus evidence-owner replay. Preservation
+`production-negative-cancellation-n05-preservation-20261021-002` passed with 17
+archived files, archive SHA-256 `8c519d49…`, and preservation manifest
+`24b5ab14…`. N05 is individually qualified and preserved; this does not substitute
+for N06, N07, or exact-ten-cell aggregation.
 
 N08 is qualified independently against the production seven-channel bundle
 publication boundary. Campaign

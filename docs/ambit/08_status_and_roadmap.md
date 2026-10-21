@@ -3430,6 +3430,15 @@ rewriting the source; seals without shell interpretation; verifies every archive
 byte; publishes atomically; and replays as the evidence owner. Portable launcher
 tests and the White Lion preservation run remain open.
 
+### 2026-10-21: N05 preservation passed
+
+Preservation `production-negative-cancellation-n05-preservation-20261021-002`
+semantically replayed the qualified N05 package before copying, archived 17 files
+without rewriting the source, verified every archived byte, published atomically,
+and replayed as the evidence owner. Archive SHA-256 is `8c519d49…`; preservation
+manifest SHA-256 is `24b5ab14…`. N05 is now individually qualified and preserved.
+The mandatory negative matrix remains incomplete because N06 and N07 are open.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
