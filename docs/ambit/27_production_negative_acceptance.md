@@ -193,6 +193,19 @@ implemented. This is not a platform qualification claim until a fresh reproducib
 runtime, the required final clean lifecycle, White Lion exact-ten execution, and
 preservation all pass.
 
+The first White Lion assembly attempts also exercised the heterogeneous receipt
+boundary rather than producing a campaign. Attempt `-001` correctly rejected the
+older N09/N10 receipts because their preserved sensor-bundle verifier differed from
+the current N08 target implementation. N09/N10 were therefore requalified and
+preserved against the final clean bundle without altering the old evidence. Attempt
+`-002` then exposed a local assembler routing defect: N06 and N07 intentionally seal
+their canonical evidence below `source/timeout-evidence.json` and
+`source/collector-failure-evidence.json`, while the assembler assumed every family
+used root `negative-cell-evidence.json`. The assembler now selects the frozen
+family-specific evidence path and retains digest comparison against the replayed
+cell result. Focused regression coverage uses the heterogeneous production layout;
+a fresh build and White Lion exact-ten attempt remain required.
+
 The production-bound portable layer now exercises the actual seven-channel package
 schema and its fixed semantic replay. It copies a qualified sensor bundle before
 making either change. N09 removes `controls/workload-release.json`, reseals the

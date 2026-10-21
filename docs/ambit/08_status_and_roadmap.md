@@ -3527,6 +3527,22 @@ implementation checkpoint only. A fresh reproducible build, the final fixture-fr
 clean lifecycle required by the frozen order, exact-ten White Lion execution,
 preservation, and G10 binding remain open.
 
+### 2026-10-22: exact-ten heterogeneous evidence routing corrected
+
+The final fixture-free seven-channel lifecycle, external Slurm reconciliation, and
+107-file bundle preservation passed for run
+`production-seven-channel-qualification-20261022-001`/job `14214`. Exact-ten attempt
+`-001` then correctly rejected N09/N10 receipts tied to an older sensor-bundle
+verifier. Both cells were requalified and preserved against the final clean bundle.
+Attempt `-002` progressed through all ten semantic source replays but failed during
+campaign packaging because the assembler assumed the common root evidence filename
+for N06 and N07. Those native packages intentionally place their canonical evidence
+at `source/timeout-evidence.json` and
+`source/collector-failure-evidence.json`. The assembler now routes those two frozen
+layouts explicitly while retaining exact digest checks; tests now exercise the
+heterogeneous paths. Rebuild, White Lion exact-ten execution, preservation, and G10
+binding remain open.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

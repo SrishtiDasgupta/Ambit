@@ -64,9 +64,20 @@ def _inputs(
         package.mkdir()
         evidence = f'{{"cell":"{cell.value}","index":{index}}}\n'.encode()
         verifier = f'# verifier for {cell.value}\n'.encode()
-        (package / "negative-cell-evidence.json").write_bytes(evidence)
+        evidence_path = package / {
+            NegativeAcceptanceCell.WORKLOAD_TIMEOUT: (
+                "source/timeout-evidence.json"
+            ),
+            NegativeAcceptanceCell.COLLECTOR_TERMINAL_FAILURE: (
+                "source/collector-failure-evidence.json"
+            ),
+        }.get(cell, "negative-cell-evidence.json")
+        evidence_path.parent.mkdir(parents=True, exist_ok=True)
+        evidence_path.write_bytes(evidence)
         (package / "verifier.py").write_bytes(verifier)
-        manifest = f"{_sha256(evidence)}  negative-cell-evidence.json\n".encode()
+        manifest = (
+            f"{_sha256(evidence)}  {evidence_path.relative_to(package)}\n"
+        ).encode()
         (package / "SHA256SUMS").write_bytes(manifest)
         results[cell] = NegativeAcceptanceCellResult(
             cell=cell,
@@ -194,6 +205,16 @@ def test_replays_every_cell_package_before_exact_ten_publication(
     assert created == replayed
     assert replayed.report.qualified is True
     assert replayed.report.result_count == 10
+    assert (
+        destination / "evidence/n06-workload-timeout.evidence"
+    ).read_bytes() == (
+        sources[5].directory / "source/timeout-evidence.json"
+    ).read_bytes()
+    assert (
+        destination / "evidence/n07-collector-terminal-failure.evidence"
+    ).read_bytes() == (
+        sources[6].directory / "source/collector-failure-evidence.json"
+    ).read_bytes()
 
 
 def test_rejects_package_result_for_a_different_cell(

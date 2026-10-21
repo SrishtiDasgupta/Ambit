@@ -33,6 +33,15 @@ declared compatibility manifest. Consequently, a syntactically valid hand-built
 results document or a transport-consistent source package cannot bypass the
 cell-specific semantic replay boundary.
 
+Campaign packaging preserves the evidence bytes identified by each replayed cell
+result, but package families need not use one physical filename. N01--N05 and
+N08--N10 expose root `negative-cell-evidence.json`; N06 owns
+`source/timeout-evidence.json`; and N07 owns
+`source/collector-failure-evidence.json`. The exact-ten assembler maps those frozen
+family layouts explicitly, then requires the selected bytes to match the result's
+`evidence_sha256`. This is a packaging-location mapping only and does not normalize,
+rename, or reinterpret the source receipt.
+
 The N01--N04 Slurm verifier emits
 `ambit.production-negative-slurm-evidence/v0.1`. This is a derived qualification
 receipt, not scheduler evidence. It binds the run/job identity, attempt count, every

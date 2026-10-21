@@ -70,6 +70,14 @@ class NegativeAcceptanceReplayImplementations:
 
 _SLURM_CELLS = frozenset(tuple(NegativeAcceptanceCell)[:4])
 _SENSOR_BUNDLE_CELLS = frozenset(tuple(NegativeAcceptanceCell)[8:])
+_EVIDENCE_RELATIVE_PATHS = {
+    NegativeAcceptanceCell.WORKLOAD_TIMEOUT: Path(
+        "source/timeout-evidence.json"
+    ),
+    NegativeAcceptanceCell.COLLECTOR_TERMINAL_FAILURE: Path(
+        "source/collector-failure-evidence.json"
+    ),
+}
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -125,6 +133,14 @@ def _require_sources(
         raise ProductionNegativeAcceptanceAssemblyError(
             "package sources must exactly match the frozen cells in order"
         )
+
+
+def _evidence_path(source: NegativeAcceptancePackageSource) -> Path:
+    relative = _EVIDENCE_RELATIVE_PATHS.get(
+        source.cell,
+        Path("negative-cell-evidence.json"),
+    )
+    return Path(source.directory) / relative
 
 
 def _replay_source(
@@ -232,7 +248,7 @@ def assemble_production_negative_acceptance_package(
     evidence_sources = tuple(
         NegativeAcceptanceEvidenceSource(
             source.cell,
-            Path(source.directory) / "negative-cell-evidence.json",
+            _evidence_path(source),
         )
         for source in package_sources
     )
