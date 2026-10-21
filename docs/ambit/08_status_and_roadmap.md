@@ -3509,6 +3509,24 @@ individually qualified and preserved. All ten mandatory cells have individual
 qualified packages, but they must still be assembled and replayed exactly once under
 the frozen compatibility epoch before G10 can pass.
 
+### 2026-10-22: exact-ten negative campaign assembly implemented
+
+The production campaign no longer depends on a manually composed results document.
+The new assembler requires ten package declarations in frozen N01--N10 order,
+semantically replays each source through its owning package verifier, checks the
+replayed cell and source class against the immutable plan, and takes evidence and
+verifier bytes only from the verified package. The existing campaign packager then
+publishes one manifest-last report and independently recomputes its exact ten-cell
+partition.
+
+The single-node White Lion launcher pins all ten source manifests, the compatibility
+manifest, runtime, evaluator, assembler, packager, and family verifier identities;
+it replays the result as root and evidence owner and accepts only ten passes and zero
+failures. Focused semantic and launcher regressions are ready. This is an
+implementation checkpoint only. A fresh reproducible build, the final fixture-free
+clean lifecycle required by the frozen order, exact-ten White Lion execution,
+preservation, and G10 binding remain open.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

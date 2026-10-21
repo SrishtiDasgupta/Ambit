@@ -178,6 +178,21 @@ preservation passed with archive `b2b17075…` and manifest `7afb2802…`. All t
 are now individually qualified and preserved; exact-ten-cell aggregation remains
 open and no G10 pass is claimed.
 
+The exact-ten assembly boundary is now implemented without a hand-authored results
+file. It accepts the ten source packages only in frozen N01--N10 order, semantically
+replays each package through its cell-specific loaded verifier, requires the replayed
+cell and source class to agree with the frozen plan, and obtains evidence and
+verifier bytes only from that verified package. It then invokes the existing atomic
+campaign packager, which requires every result exactly once and independently
+recomputes the report. The single-node trusted launcher pins every source-package
+manifest, the compatibility manifest, production zipapp, Python interpreter,
+campaign evaluator, assembler, packager, and all family verifiers. It creates the
+canonical plan from the declared compatibility-manifest digest and replays the final
+package as root and evidence owner. Focused semantic and launcher regressions are
+implemented. This is not a platform qualification claim until a fresh reproducible
+runtime, the required final clean lifecycle, White Lion exact-ten execution, and
+preservation all pass.
+
 The production-bound portable layer now exercises the actual seven-channel package
 schema and its fixed semantic replay. It copies a qualified sensor bundle before
 making either change. N09 removes `controls/workload-release.json`, reseals the

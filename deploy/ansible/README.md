@@ -591,6 +591,43 @@ The playbook hashes the exact adapter, reconciliation schemas and codec, and com
 outcome schema and codec. It independently loads the six-file result before
 transferring ownership.
 
+## Exact-ten production negative acceptance
+
+`production_negative_acceptance_assembly_v01.yml` consumes the ten already
+qualified cell packages in frozen N01--N10 order. It hashes every source manifest,
+constructs a canonical plan bound to the declared compatibility-manifest digest,
+semantically replays each package through its owning verifier, and publishes only a
+ten-pass aggregate. It then replays the aggregate as root and evidence owner. The
+playbook never accepts a caller-authored results document.
+
+Required variables include the Python and production-zipapp identities, campaign ID
+and UTC creation time, compatibility manifest and digest, fresh destination, owner
+and group, the declared hashes for the evaluator/assembler/package sources and all
+family verifiers, plus this exact ordered source list:
+
+```yaml
+ambit_negative_acceptance_source_packages:
+  - {cell: n01-delayed-terminal-accounting, path: /nfshome/.../n01-delayed-terminal-accounting, manifest_sha256: 64_lowercase_hex}
+  - {cell: n02-exhausted-terminal-accounting, path: /nfshome/.../n02-exhausted-terminal-accounting, manifest_sha256: 64_lowercase_hex}
+  - {cell: n03-verified-empty-final-job, path: /nfshome/.../n03-verified-empty-final-job, manifest_sha256: 64_lowercase_hex}
+  - {cell: n04-terminal-source-substitution, path: /nfshome/.../n04-terminal-source-substitution, manifest_sha256: 64_lowercase_hex}
+  - {cell: n05-pre-release-cancellation, path: /nfshome/.../n05, manifest_sha256: 64_lowercase_hex}
+  - {cell: n06-workload-timeout, path: /nfshome/.../n06, manifest_sha256: 64_lowercase_hex}
+  - {cell: n07-collector-terminal-failure, path: /nfshome/.../n07, manifest_sha256: 64_lowercase_hex}
+  - {cell: n08-interrupted-publication, path: /nfshome/.../n08, manifest_sha256: 64_lowercase_hex}
+  - {cell: n09-missing-evidence, path: /nfshome/.../n09-missing-evidence, manifest_sha256: 64_lowercase_hex}
+  - {cell: n10-manifest-consistent-substitution, path: /nfshome/.../n10-manifest-consistent-substitution, manifest_sha256: 64_lowercase_hex}
+```
+
+Run it only through the repository wrapper:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
+./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/production_negative_acceptance_assembly_v01.yml \
+  -e @/private/path/negative-acceptance-vars.yml
+```
+
 ## Experiment-readiness package
 
 `experiment_readiness_package_v01.yml` materializes one G1–G10 decision from an

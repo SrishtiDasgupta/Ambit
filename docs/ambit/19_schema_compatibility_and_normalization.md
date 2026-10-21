@@ -24,6 +24,15 @@ provenance have their own versioned schemas. These are qualification-control rec
 not raw sensor observations or canonical operations, and therefore never add an
 authority event to the measured job graph.
 
+The production exact-ten assembler does not introduce a fourth campaign schema or
+reinterpret a cell receipt. It semantically replays the package family that owns
+each cell, requires exactly one replayed result in frozen N01--N10 order, and passes
+those typed results plus their exact packaged evidence/verifier bytes to the existing
+campaign package. The compatibility epoch remains the SHA-256 identity of the
+declared compatibility manifest. Consequently, a syntactically valid hand-built
+results document or a transport-consistent source package cannot bypass the
+cell-specific semantic replay boundary.
+
 The N01--N04 Slurm verifier emits
 `ambit.production-negative-slurm-evidence/v0.1`. This is a derived qualification
 receipt, not scheduler evidence. It binds the run/job identity, attempt count, every
