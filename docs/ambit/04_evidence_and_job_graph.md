@@ -762,6 +762,16 @@ run, and it cannot support experiment authority claims. Operations whose confirm
 task vertex differs from the frozen workload vertex, or whose task identity remains
 unresolved, retain a null contract-task attribution.
 
+That engineering boundary is qualified on White Lion under one implementation
+epoch: runtime `4176537f…`, projector `3fad5869…`, and assembler `67a85cc6…`.
+Canonical, filesystem, and network projections independently replayed 11, 935, and
+131 observations with manifests `485880fc…`, `3d2861f8…`, and `e9c0c576…`.
+Assembly `production-authority-observation-assembly-20261020-011-001` replayed the
+complete 1,077-observation union with manifest `30b70ea1…`, merged-stream digest
+`884c75f9…`, and provenance digest `e0fae042…`. This establishes the mechanics and
+source accounting described above; it does not convert the qualification workload
+into a preregistered scientific authority contract.
+
 The first production measurement layer now represents the research sets directly as
 `ambit.task-authority-measurement/v0.1`. A concrete authority unit is one workflow
 stage, operation, resource type, initiator identity, and resource identity. `R` is

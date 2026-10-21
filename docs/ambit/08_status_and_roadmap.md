@@ -3095,6 +3095,19 @@ remain valid evidence for their old projector but cannot be combined with the
 corrected network package. All three projections must be rematerialized under the
 same new projector identity before assembly.
 
+Reproducible runtime `4176537f…` and corrected projector `3fad5869…` then passed a
+single common White Lion projection epoch at fresh `-003` destinations. Canonical,
+filesystem, and network creation plus independent replay produced 11, 935, and 131
+observations with manifests `485880fc…`, `3d2861f8…`, and `e9c0c576…`; their stream
+digests are `eb59e5d9…`, `0940c775…`, and `e1e1bfbd…`. Assembler `67a85cc6…`
+independently replayed all three complete packages into assembly
+`production-authority-observation-assembly-20261020-011-001`. Its 1,077-record
+stream has digest `884c75f9…`; assembly manifest is `30b70ea1…` and provenance is
+`e0fae042…`. The engineering projection and assembly mechanics are therefore
+qualified for this run. No scientific task-authority result is claimed: the
+qualification identity does not replace a contract and oracle preregistered before
+an experiment run.
+
 The first v0.2 publication attempt, retained as
 `production-runtime-identity-package-20261020-011-002`, passed creation-time replay
 but exposed a trusted-launcher mode bug: recursive ownership transfer applied mode

@@ -1117,6 +1117,14 @@ type for that representable case. Endpoint-backed operations retain
 `network-endpoint`. This fallback preserves complete operation accounting without
 claiming an endpoint that was not observed.
 
+The corrected common projector `3fad5869…` was loaded from reproducible runtime
+`4176537f…` for all three White Lion projections. Their exact manifest identities
+are `485880fc…` for 11 canonical observations, `3d2861f8…` for 935 filesystem
+observations, and `e9c0c576…` for 131 network observations. Assembler `67a85cc6…`
+independently replayed those complete packages into 1,077 observations. Assembly
+manifest `30b70ea1…` binds merged stream `884c75f9…` and provenance `e0fae042…`.
+No projection from a preceding projector epoch is admitted to this assembly.
+
 The authority result is published through
 `ambit.task-authority-package-provenance/v0.3`. Versions `v0.1` and `v0.2` are the
 historical pre-assembly and digest-only assembly forms and are not accepted as the
