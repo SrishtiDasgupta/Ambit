@@ -280,6 +280,39 @@ def _copy_live_snapshot(staging: Path, name: str) -> Path:
     return destination
 
 
+def _reject_changed_terminal_source(
+    *,
+    staging: Path,
+    handoff: ProductionSlurmTerminalHandoff,
+    source: str,
+    before: bytes,
+    after: bytes,
+) -> None:
+    if source not in {"sacct", "scontrol"} or before == after:
+        raise ProductionSlurmTerminalObserverError(
+            "terminal source-change evidence is invalid"
+        )
+    _write_once(staging / "failure-source-before.bin", before)
+    _write_once(staging / "failure-source-after.bin", after)
+    _write_once(
+        staging / "failure.json",
+        _canonical(
+            {
+                "schema_version": PRODUCTION_SLURM_TERMINAL_OBSERVER_SCHEMA_V01,
+                "run_id": handoff.run_id,
+                "job_id": handoff.job_id,
+                "failure": "terminal-source-changed",
+                "source": source,
+                "expected_sha256": _sha256(before),
+                "observed_sha256": _sha256(after),
+            }
+        ),
+    )
+    raise ProductionSlurmTerminalObserverError(
+        f"{source} executable changed during observation"
+    )
+
+
 def _terminal_accounting(normalized: Path) -> bool:
     try:
         observation = read_slurm_normalized_snapshot(normalized / "observation.json")
@@ -485,11 +518,23 @@ def observe_production_slurm_terminal(
     )
     verified = verify_slurm_reconciliation(reconciliation)
     adapt_slurm_reconciliation(reconciliation, staging / "channel-outcome.json")
-    if _stable(configuration.scontrol_path, "scontrol") != scontrol_before or _stable(
-        configuration.sacct_path, "sacct"
-    ) != sacct_before:
-        raise ProductionSlurmTerminalObserverError(
-            "Slurm executable changed during observation"
+    scontrol_after = _stable(configuration.scontrol_path, "scontrol")
+    if scontrol_after != scontrol_before:
+        _reject_changed_terminal_source(
+            staging=staging,
+            handoff=handoff,
+            source="scontrol",
+            before=scontrol_before,
+            after=scontrol_after,
+        )
+    sacct_after = _stable(configuration.sacct_path, "sacct")
+    if sacct_after != sacct_before:
+        _reject_changed_terminal_source(
+            staging=staging,
+            handoff=handoff,
+            source="sacct",
+            before=sacct_before,
+            after=sacct_after,
         )
     provenance = {
         "schema_version": PRODUCTION_SLURM_TERMINAL_OBSERVER_SCHEMA_V01,

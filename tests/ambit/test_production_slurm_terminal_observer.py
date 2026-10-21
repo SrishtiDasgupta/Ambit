@@ -295,6 +295,7 @@ def test_slurm_query_identity_must_be_nonroot(uid: int, gid: int) -> None:
 
 def test_observer_rejects_slurm_executable_substitution(tmp_path: Path) -> None:
     context, config = configuration(tmp_path)
+    expected = config.sacct_path.read_bytes()
 
     with pytest.raises(
         ProductionSlurmTerminalObserverError,
@@ -312,3 +313,16 @@ def test_observer_rejects_slurm_executable_substitution(tmp_path: Path) -> None:
         )
 
     assert not config.destination.exists()
+    partial = config.destination.with_name(config.destination.name + ".partial")
+    failure = json.loads((partial / "failure.json").read_bytes())
+    assert failure == {
+        "schema_version": "ambit.production-slurm-terminal-observer/v0.1",
+        "run_id": context.ready.run_id,
+        "job_id": context.ready.subject.job_id,
+        "failure": "terminal-source-changed",
+        "source": "sacct",
+        "expected_sha256": hashlib.sha256(expected).hexdigest(),
+        "observed_sha256": hashlib.sha256(b"substituted\n").hexdigest(),
+    }
+    assert (partial / "failure-source-before.bin").read_bytes() == expected
+    assert (partial / "failure-source-after.bin").read_bytes() == b"substituted\n"
