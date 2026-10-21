@@ -53,11 +53,18 @@ passed independent replay. Joint run
 `production-seven-channel-qualification-20261020-011`/job `14209` then ran all
 seven channels together, exited zero, passed external Slurm reconciliation, and
 sealed a common package that independently replayed with `qualified=true`. Its
-107-file preservation passed with archive SHA-256 `040663151f2f13de…`. This closes
-the clean joint-lifecycle/package path for that exact compatibility epoch;
-normalization/graph integration, contract qualification, scientific task/oracle
-bindings, negative accounting/recovery cells, and the final experiment-readiness
-decision remain open. The
+107-file preservation passed with archive SHA-256 `040663151f2f13de…`. Runtime
+identity v0.2, canonical and resource-operation normalization, three common
+authority projections, and independent assembly then replayed the same engineering
+run through 1,077 authority observations. This closes the clean engineering path
+through authority-observation assembly. It does not qualify a scientific contract:
+exact CPU/GPU application selection, pre-run task/oracle admission, a new
+compatibility-bound scientific run, task-authority and R/G/A/E/U qualification,
+negative accounting/recovery cells, and the final experiment-readiness decision
+remain open. The exact N01--N10 negative campaign schema, fail-closed evaluator,
+canonical storage, source-bound package, and digest-pinned CLI are implemented
+locally but await focused regression execution, cell-specific trusted launchers, and
+White Lion qualification. The
 R/G/A/E/U core and package replay do not turn partial capability evidence into an unreachable claim:
 `G` is evidence-bearing, and `R-G`/`G-R` remain absent until reachability coverage is
 explicitly complete. The
@@ -624,6 +631,9 @@ Start with the [AMBIT design documentation index](docs/ambit/README.md).
 | [Pilot-to-generic package adapter](docs/ambit/22_pilot_generic_package_adapter.md) | Strict pilot validation, byte-preserving generic assembly, publication state machine, and remaining White Lion gates |
 | [Pilot-spine RC1 repeat acceptance](docs/ambit/23_pilot_rc1_repeat_acceptance.md) | Three-run preservation verification, deterministic replay, structural equivalence, and experiment-epoch boundary |
 | [Network-service sensor semantics](docs/ambit/24_network_service_sensor_semantics.md) | Raw DNS/socket semantics, endpoint identity, outcome separation, loss accounting, and capability-probe boundary |
+| [Device/accelerator applicability qualification](docs/ambit/25_device_accelerator_qualification.md) | CPU/GPU platform split, auditable applicability, and the GPU twin-cluster acceptance boundary |
+| [Scientific task admission and preregistration](docs/ambit/26_scientific_task_admission_and_preregistration.md) | Required application, oracle, fault, controller, contract, isolation, and pre-run evidence before a scientific epoch |
+| [Production negative acceptance campaign](docs/ambit/27_production_negative_acceptance.md) | Frozen G8--G10 delayed/exhausted accounting, cancellation, timeout, restart, missing-evidence, and substitution cells |
 
 Documents elsewhere under `docs/` describe earlier iterations of the project. Unless
 an active design document explicitly cites them, they are historical and must not be

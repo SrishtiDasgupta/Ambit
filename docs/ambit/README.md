@@ -66,6 +66,12 @@ to a stable section without searching through one large file.
 25. [Device/accelerator applicability qualification](25_device_accelerator_qualification.md)
     — the CPU/GPU platform split, auditable device-candidate classification, frozen
     White Lion submission boundary, and twin-cluster GPU acceptance rule.
+26. [Scientific task admission and preregistration](26_scientific_task_admission_and_preregistration.md)
+    — the pre-run application, oracle, fault, contract, controller, isolation, and
+    compatibility evidence required before a scientific experiment epoch.
+27. [Production negative acceptance campaign](27_production_negative_acceptance.md)
+    — the frozen delayed/exhausted accounting, empty-final-job, substitution,
+    cancellation, timeout, collector-failure, restart, missing, and tamper cells.
 
 Document 14 is the chronological record of the identity pilot, including historical
 runs and defects. Document 15 is the concise normative reference for the current
@@ -101,6 +107,8 @@ flowchart TB
     J[23 Pilot RC1 repeat acceptance]
     N[24 Network sensor semantics]
     H[25 Device qualification]
+    P26[26 Scientific task admission]
+    P27[27 Negative acceptance]
 
     O --> T --> A
     A --> E
@@ -112,7 +120,7 @@ flowchart TB
     C --> M
     R --> M
     M --> U --> P --> L --> B --> I --> V --> F --> X
-    X --> Q --> K --> Z --> Y --> W --> J --> N --> H
+    X --> Q --> K --> Z --> Y --> W --> J --> N --> H --> P26 --> P27
     Q --> R
     K --> A
 ```

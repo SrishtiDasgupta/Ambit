@@ -3120,6 +3120,83 @@ remains unchanged; the new launcher regression must pass before using a fresh
 destination. The runtime implementation did not change, so the already reproducible
 `20f8bfe7…` zipapp remains the pinned runtime for that retry.
 
+### 2026-10-21: scientific task admission boundary frozen
+
+The clean engineering path now terminates in an independently replayed
+1,077-observation authority assembly, but the qualification workload has no standing
+as a scientific application or post hoc authority contract. The next boundary is
+therefore task admission, not another qualification-workload rerun.
+
+`26_scientific_task_admission_and_preregistration.md` freezes the required review
+record and pre-run sequence without adding a pilot-only schema. It reuses the
+existing `ambit.run-plan/v0.1`, task-authority contract, compatibility manifest,
+workflow-state, task-authority, and R/G/A/E/U package boundaries. The task-specific
+oracle specification and its inputs must be frozen by the run plan; the plan,
+contract, oracle, controller, profile, fault, inputs, and implementation identities
+must all predate workload release. Oracle output remains post-run evidence and
+cannot substitute for that pre-run specification.
+
+No CPU or GPU application is admitted by this checkpoint. Exact application
+selection remains a scientific-design decision under the governing plan. Once that
+pair is selected, the next implementation work is the application-specific oracle,
+state machines, direct and deterministic bounded-recovery controllers, authority
+contracts, isolation fixtures, adversarial review, and a new compatibility epoch.
+
+### 2026-10-21: production negative acceptance matrix frozen
+
+The previously scattered G8--G10 recovery requirements are now one ten-cell minimum
+campaign in `27_production_negative_acceptance.md`. It covers delayed and exhausted
+terminal accounting, verified-empty final-job evidence, source substitution,
+pre-release cancellation, post-release timeout, collector terminal failure,
+interrupted publication/no-resume recovery, missing evidence, and
+manifest-consistent semantic substitution. Each cell declares its expected durable
+phase and no-false-success result.
+
+The design explicitly separates qualification fixtures from native site facts. A
+pinned accounting fixture may deterministically qualify retry or exhaustion logic,
+but cannot establish White Lion accounting latency or retention. Sealed evidence is
+never modified to create substitution tests; those cells operate on disposable
+copies or fresh qualification fixtures. A final fixture-free clean rerun is required
+before the campaign can support G10.
+
+### 2026-10-21: negative campaign control package implemented
+
+The frozen N01--N10 matrix now has a versioned fail-closed control model and an
+atomic source-bound package. The plan admits every cell exactly once in frozen order
+and restricts which cells may use native platform evidence, qualification fixtures,
+or disposable copies. Results bind the fixed expected outcome, evidence schema and
+digest, verifier digest, and explicit passed or failed disposition. Evaluation
+retains the exact passed/failed partition; it cannot turn an absent cell into a pass.
+
+Canonical JSON codecs reject unknown fields and noncanonical bytes. Package creation
+copies all ten cited evidence payloads and declared verifier implementations, binds
+the loaded evaluator source, writes the checksum manifest last, and publishes by
+rename. Verification re-hashes every byte and recomputes the report and provenance,
+so resealing an altered report is not sufficient. A CLI provides digest-pinned
+creation and independent replay. This is
+portable implementation progress only: its focused regression suite has not yet
+been executed, no cell-specific White Lion launcher exists yet, and none of N01--N10
+is newly platform-qualified by this checkpoint.
+
+The campaign report also has a typed G10 adapter. It rejects compatibility-epoch
+mismatch, hashes the canonical report bytes as the readiness artifact, and maps a
+qualified report to the G10 pass. A nonqualified report remains evidence but emits
+one canonical blocker per failed cell. This closes the in-memory semantic bridge;
+the complete evidence path still requires independent campaign-package replay and
+the source-verifying readiness package.
+
+The first semantic cell verifier now covers N01--N03 without trusting a declared
+outcome. For a published Slurm terminal package it first invokes the complete
+observer-package replay, accounts for the exact attempt directories, and decodes
+each normalized accounting observation. N01 passes only with at least one
+nonterminal attempt before the selected terminal attempt. N03 passes only when
+reconciliation is consistent and the final-job observation has no job or steps. For
+N02, which intentionally has no final seal, the verifier requires an unchanged
+`.partial`, exact canonical failure record, complete raw/normalized attempt pairs,
+sidecar and normalization digest agreement, and no terminal attempt. Its receipt
+binds a fresh byte-complete partial-tree manifest. This is still unexecuted portable
+implementation, not White Lion qualification.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

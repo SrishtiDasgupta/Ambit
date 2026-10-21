@@ -844,6 +844,19 @@ runtime increment must place the Slurm, Apptainer, credential-context, and
 CPU-not-applicable device snapshots around that same job/invocation lifecycle; it
 must not substitute their separate qualification runs for joint runtime evidence.
 
+As of 2026-10-21, the declared engineering workload has also completed the clean
+seven-channel lifecycle, common package and preservation, workflow-state
+reconstruction, runtime identity, canonical and resource-operation normalization,
+three-channel authority projection, and independent assembly of 1,077 authority
+observations. This closes the generic engineering path through authority-observation
+assembly; it does not admit the qualification workload as a scientific task. The
+next blocker is the exact CPU/GPU application choice and the pre-run admission in
+`docs/ambit/26_scientific_task_admission_and_preregistration.md`, followed by a new
+source-bound experiment run, task-authority and R/G/A/E/U qualification, and the
+remaining negative G8--G10 cells. The minimum ten-cell negative campaign and the
+boundary between qualification fixtures and native site claims are frozen in
+`docs/ambit/27_production_negative_acceptance.md`.
+
 The next lifecycle version uses
 `ambit.production-runtime-subject/v0.1` as its production-native join anchor. The
 record binds one run, Slurm job and step, node and boot, PID/TGID/start ticks,
