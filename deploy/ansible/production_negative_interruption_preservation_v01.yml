@@ -1,0 +1,276 @@
+---
+- name: Preserve one production N08 interruption package
+  hosts: "{{ ambit_n08_preservation_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_n08_preservation_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_n08_preservation_python: /usr/bin/python3.10
+    ambit_n08_preservation_kind: production-negative-interruption
+    ambit_n08_preservation_target_verifier: >-
+      {{ ambit_n08_preservation_repository_root }}/src/ambit/production_sensor_bundle_package.py
+    ambit_n08_preservation_package_verifier: >-
+      {{ ambit_n08_preservation_repository_root }}/src/ambit/production_negative_interruption_package.py
+    ambit_n08_preservation_source_name: >-
+      {{ ambit_n08_preservation_source_root | basename }}
+    ambit_n08_preservation_partial: "{{ ambit_n08_preservation_root }}.partial"
+    ambit_n08_preservation_archive: >-
+      {{ ambit_n08_preservation_partial }}/{{ ambit_n08_preservation_id }}.tar.gz
+    ambit_n08_preservation_milestones:
+      - controls-copied
+      - channels-copied
+      - terminal-published
+      - manifest-published
+    ambit_n08_preservation_environment:
+      LANG: C
+      PATH: /usr/bin:/bin
+      PYTHONPATH: "{{ ambit_n08_preservation_runtime_zipapp }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+
+  tasks:
+    - name: Require one explicit N08 preservation request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_n08_preservation_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_n08_preservation_source_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_n08_preservation_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_n08_preservation_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+[.]pyz$')
+          - ambit_n08_preservation_source_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n08_preservation_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n08_preservation_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n08_preservation_target_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n08_preservation_package_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n08_preservation_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_n08_preservation_gid | int > 0
+        fail_msg: N08 preservation inputs are incomplete
+
+    - name: Inspect N08 source and preservation boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_n08_preservation_source_root }}"
+        - "{{ ambit_n08_preservation_root }}"
+        - "{{ ambit_n08_preservation_partial }}"
+      register: ambit_n08_preservation_paths
+
+    - name: Require unused N08 preservation paths
+      ansible.builtin.assert:
+        that:
+          - ambit_n08_preservation_paths.results[0].stat.exists | default(false)
+          - ambit_n08_preservation_paths.results[0].stat.isdir | default(false)
+          - not (ambit_n08_preservation_paths.results[0].stat.islnk | default(true))
+          - not (ambit_n08_preservation_paths.results[1].stat.exists | default(false))
+          - not (ambit_n08_preservation_paths.results[2].stat.exists | default(false))
+
+    - name: Hash exact N08 preservation controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_n08_preservation_python }}"
+          digest: "{{ ambit_n08_preservation_python_sha256 }}"
+          executable: true
+        - path: "{{ ambit_n08_preservation_runtime_zipapp }}"
+          digest: "{{ ambit_n08_preservation_runtime_zipapp_sha256 }}"
+          executable: true
+        - path: "{{ ambit_n08_preservation_target_verifier }}"
+          digest: "{{ ambit_n08_preservation_target_verifier_sha256 }}"
+          executable: false
+        - path: "{{ ambit_n08_preservation_package_verifier }}"
+          digest: "{{ ambit_n08_preservation_package_verifier_sha256 }}"
+          executable: false
+      register: ambit_n08_preservation_controls
+
+    - name: Require exact regular N08 preservation controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == item.item.digest
+          - not item.item.executable or (item.stat.executable | default(false))
+      loop: "{{ ambit_n08_preservation_controls.results }}"
+
+    - name: Hash the immutable N08 manifest
+      ansible.builtin.stat:
+        path: "{{ ambit_n08_preservation_source_root }}/SHA256SUMS"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_n08_preservation_source_manifest
+
+    - name: Require the exact N08 source manifest
+      ansible.builtin.assert:
+        that:
+          - ambit_n08_preservation_source_manifest.stat.exists | default(false)
+          - ambit_n08_preservation_source_manifest.stat.isreg | default(false)
+          - not (ambit_n08_preservation_source_manifest.stat.islnk | default(true))
+          - ambit_n08_preservation_source_manifest.stat.size | default(0) > 0
+          - ambit_n08_preservation_source_manifest.stat.checksum == ambit_n08_preservation_source_manifest_sha256
+
+    - name: Semantically replay N08 before preservation
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_n08_preservation_python }}"
+          - -m
+          - src.ambit.production_negative_interruption_package_cli
+          - verify
+          - "{{ ambit_n08_preservation_source_root }}"
+          - --target-verifier
+          - "{{ ambit_n08_preservation_target_verifier }}"
+          - --verifier
+          - "{{ ambit_n08_preservation_package_verifier }}"
+        chdir: /
+      environment: "{{ ambit_n08_preservation_environment }}"
+      register: ambit_n08_preservation_source_verification
+      changed_when: false
+
+    - name: Decode N08 semantic replay
+      ansible.builtin.set_fact:
+        ambit_n08_preservation_replayed: >-
+          {{ ambit_n08_preservation_source_verification.stdout | from_json }}
+
+    - name: Require exact N08 semantic replay
+      ansible.builtin.assert:
+        that:
+          - ambit_n08_preservation_replayed.verification == 'pass'
+          - ambit_n08_preservation_replayed.cell == 'n08-interrupted-publication'
+          - ambit_n08_preservation_replayed.source == 'native-platform'
+          - ambit_n08_preservation_replayed.observed_outcome == 'partial-classified-no-resume'
+          - ambit_n08_preservation_replayed.milestones == ambit_n08_preservation_milestones
+          - ambit_n08_preservation_replayed.manifest_sha256 == ambit_n08_preservation_source_manifest_sha256
+
+    - name: Create protected N08 preservation staging
+      ansible.builtin.file:
+        path: "{{ ambit_n08_preservation_partial }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Archive verified N08 without rewriting it
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/tar
+          - --create
+          - --gzip
+          - --file
+          - "{{ ambit_n08_preservation_archive }}.partial"
+          - --directory
+          - "{{ ambit_n08_preservation_source_root | dirname }}"
+          - --transform
+          - "s,^{{ ambit_n08_preservation_source_name }},{{ ambit_n08_preservation_id }},"
+          - "{{ ambit_n08_preservation_source_name }}"
+      changed_when: true
+
+    - name: Publish complete N08 archive inside staging
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_n08_preservation_archive }}.partial"
+          - "{{ ambit_n08_preservation_archive }}"
+      changed_when: true
+
+    - name: Hash N08 preservation archive
+      ansible.builtin.stat:
+        path: "{{ ambit_n08_preservation_archive }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_n08_preservation_archive_identity
+
+    - name: Require a regular nonempty N08 archive
+      ansible.builtin.assert:
+        that:
+          - ambit_n08_preservation_archive_identity.stat.exists | default(false)
+          - ambit_n08_preservation_archive_identity.stat.isreg | default(false)
+          - not (ambit_n08_preservation_archive_identity.stat.islnk | default(true))
+          - ambit_n08_preservation_archive_identity.stat.size | default(0) > 0
+
+    - name: Record canonical N08 preservation provenance
+      ansible.builtin.copy:
+        dest: "{{ ambit_n08_preservation_partial }}/provenance.json"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+        content: |
+          {"archive_sha256":"{{ ambit_n08_preservation_archive_identity.stat.checksum }}","evidence_kind":"{{ ambit_n08_preservation_kind }}","node_name":"{{ inventory_hostname }}","python_sha256":"{{ ambit_n08_preservation_python_sha256 }}","run_id":"{{ ambit_n08_preservation_id }}","schema_version":"ambit.production-evidence-preservation/v0.1","source_manifest_sha256":"{{ ambit_n08_preservation_source_manifest.stat.checksum }}","verifier_sha256":"{{ ambit_n08_preservation_runtime_zipapp_sha256 }}"}
+
+    - name: Seal N08 preservation
+      ansible.builtin.shell: |
+        set -euo pipefail
+        cd {{ ambit_n08_preservation_partial | quote }}
+        sha256sum \
+          {{ ('./' ~ ambit_n08_preservation_id ~ '.tar.gz') | quote }} \
+          ./provenance.json | sort -k2 > SHA256SUMS.partial
+        chmod 0400 SHA256SUMS.partial
+        mv SHA256SUMS.partial SHA256SUMS
+        sha256sum -c SHA256SUMS
+        tar -tzf {{ (ambit_n08_preservation_id ~ '.tar.gz') | quote }} >/dev/null
+        chmod 0400 {{ (ambit_n08_preservation_id ~ '.tar.gz') | quote }}
+      args:
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Independently verify every archived N08 byte
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_n08_preservation_python }}"
+          - -m
+          - src.ambit.production_evidence_preservation_cli
+          - "{{ ambit_n08_preservation_partial }}"
+          - "{{ ambit_n08_preservation_kind }}"
+          - "{{ ambit_n08_preservation_id }}"
+        chdir: /
+      environment: "{{ ambit_n08_preservation_environment }}"
+      register: ambit_n08_preservation_verification
+      changed_when: false
+
+    - name: Transfer verified N08 preservation ownership
+      ansible.builtin.file:
+        path: "{{ ambit_n08_preservation_partial }}"
+        state: directory
+        owner: "{{ ambit_n08_preservation_owner }}"
+        group: "{{ ambit_n08_preservation_gid }}"
+        recurse: true
+
+    - name: Atomically publish N08 preservation
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_n08_preservation_partial }}"
+          - "{{ ambit_n08_preservation_root }}"
+      changed_when: true
+
+    - name: Replay published N08 preservation as evidence owner
+      become_user: "{{ ambit_n08_preservation_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_n08_preservation_python }}"
+          - -m
+          - src.ambit.production_evidence_preservation_cli
+          - "{{ ambit_n08_preservation_root }}"
+          - "{{ ambit_n08_preservation_kind }}"
+          - "{{ ambit_n08_preservation_id }}"
+        chdir: /
+      environment: "{{ ambit_n08_preservation_environment }}"
+      register: ambit_n08_preservation_owner_verification
+      changed_when: false
+
+    - name: Require matching evidence-owner N08 preservation replay
+      ansible.builtin.assert:
+        that:
+          - ambit_n08_preservation_owner_verification.stdout_lines == ambit_n08_preservation_verification.stdout_lines
+
+    - name: Report verified N08 preservation
+      ansible.builtin.debug:
+        msg:
+          - "source={{ ambit_n08_preservation_source_root }}"
+          - "preservation={{ ambit_n08_preservation_root }}"
+          - "archive={{ ambit_n08_preservation_root }}/{{ ambit_n08_preservation_id }}.tar.gz"
+          - "{{ ambit_n08_preservation_owner_verification.stdout_lines }}"
