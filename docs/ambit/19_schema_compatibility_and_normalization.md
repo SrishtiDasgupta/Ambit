@@ -59,7 +59,9 @@ before final receipt publication and consumes a normalized final-accounting
 observation without reinterpreting raw Slurm JSON. The concrete accounting adapter
 retains raw and normalized attempts and accepts only exact-identity final accounting
 with native state `CANCELLED`; rejected and nonterminal attempts remain visible. The
-replay package remains to be implemented.
+source verifier independently checks the closed raw/normalized attempt sequence and
+all sidecar, command-byte, report, and selected-observation digests. The enclosing
+manifest-last replay package remains to be implemented.
 
 `ambit.production-negative-slurm-fixture/v0.1` is qualification provenance, not a
 Slurm observation. It names the exact N01--N04 cell and qualification-fixture source

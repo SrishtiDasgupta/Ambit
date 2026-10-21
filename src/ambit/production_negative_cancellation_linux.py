@@ -233,6 +233,8 @@ def execute_production_negative_cancellation(
         f"{configuration.destination.name}.partial"
     )
     staging.mkdir(mode=0o700)
+    _write_once(staging / "workload-ready.json", ready_payload)
+    _write_once(staging / "scancel.bin", scancel_before)
     cleanup = abort_production_seven_channel_pre_release(live)
     cleanup_payload = _canonical(
         {

@@ -123,6 +123,10 @@ def test_cancels_only_owned_job_after_retaining_cleanup(tmp_path: Path) -> None:
     ]
     assert result.evidence.terminal_native_states == ("CANCELLED",)
     assert result.evidence.failed_owners == ()
+    assert hashlib.sha256(
+        result.directory.joinpath("workload-ready.json").read_bytes()
+    ).hexdigest() == result.evidence.workload_ready_sha256
+    assert result.directory.joinpath("scancel.bin").read_bytes() == b"scancel-v1\n"
     assert order == ["network", "filesystem", "process"]
     assert process.terminated is True
     assert result.directory.is_dir()
@@ -184,6 +188,8 @@ def test_failed_scancel_retains_cleanup_and_command_partial(tmp_path: Path) -> N
 
     partial = configuration.destination.with_name("n05-source.partial")
     assert partial.joinpath("cleanup.json").is_file()
+    assert partial.joinpath("workload-ready.json").is_file()
+    assert partial.joinpath("scancel.bin").is_file()
     assert partial.joinpath("scancel.json").is_file()
     assert not configuration.destination.exists()
     assert order == ["network", "filesystem", "process"]

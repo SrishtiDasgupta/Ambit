@@ -3379,6 +3379,13 @@ the digest-pinned executable before and after observation. Exhaustion fails clos
 without deleting attempts. Replay packaging, launcher integration, White Lion
 qualification, and preservation remain open.
 
+Independent N05 source replay now treats the retained transaction as a closed tree.
+It verifies copied readiness and `scancel` bytes, canonical cleanup and command
+records, contiguous raw/normalized accounting attempts, their byte and report
+bindings, exact run/cluster/job identity, and one final selected `CANCELLED`
+observation. Changed command bytes and extra or missing attempt members fail closed.
+The enclosing manifest-last cell package and platform launcher remain open.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

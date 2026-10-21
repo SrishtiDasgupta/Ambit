@@ -189,7 +189,11 @@ The terminal-accounting adapter is now implemented: it runs bounded canonical
 final-accounting snapshots, normalizes and retains every attempt, retries nonterminal
 or rejected observations, accepts only the exact run, cluster, job, source kind, and
 state `CANCELLED`, and rejects a changed `sacct` implementation. Portable retry and
-exhaustion regressions do not establish a platform claim.
+exhaustion regressions do not establish a platform claim. Independent source replay
+now verifies the copied workload-ready and `scancel` bytes, cleanup and command
+records, closed attempt sequence, every raw sidecar/stdout/stderr binding, every
+normalization report, and the unique final `CANCELLED` observation. The enclosing
+manifest-last cell package remains open.
 
 N08 is qualified independently against the production seven-channel bundle
 publication boundary. Campaign
