@@ -142,7 +142,7 @@ all three loaded verifier implementations. This proves only the disposable-copy
 mechanism: the N01 package is a portable fixture, not the production target named by
 the N09/N10 campaign claim. The corresponding production cells therefore use the
 seven-channel bundle/readiness boundary and an independently replayable production
-package, as recorded below. N05--N07 still need cell-specific verifier logic;
+package, as recorded below. N06--N07 still need cell-specific verifier logic;
 N01--N04 are qualified and preserved at their declared fixture boundary.
 
 The production-bound portable layer now exercises the actual seven-channel package
@@ -193,7 +193,19 @@ exhaustion regressions do not establish a platform claim. Independent source rep
 now verifies the copied workload-ready and `scancel` bytes, cleanup and command
 records, closed attempt sequence, every raw sidecar/stdout/stderr binding, every
 normalization report, and the unique final `CANCELLED` observation. The enclosing
-manifest-last cell package remains open.
+cell package copies the complete source tree, binds the loaded source verifier,
+derives the sole native-platform `cancelled-before-release` result, replays the
+copied source, and publishes its checksum manifest last. Changed copied evidence,
+changed verifier bytes, and reused final or partial destinations fail closed. The
+package CLI now creates and independently replays the
+source-bound package. A separate authority-bearing in-allocation CLI reuses the
+frozen seven-channel activation contract, performs no workload release, stops the
+owned lifetimes, cancels only the verified job, observes bounded terminal
+accounting, and packages the result. The single-node trusted launcher pins the
+runtime, Slurm commands, compatibility inputs, native collectors, verifier, and both
+CLIs; it requires the holder-release file to remain absent and replays the package
+as root and as its evidence owner. These paths remain represented until a fresh
+White Lion run and preservation pass.
 
 N08 is qualified independently against the production seven-channel bundle
 publication boundary. Campaign

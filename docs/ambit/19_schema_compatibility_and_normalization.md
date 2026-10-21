@@ -61,7 +61,12 @@ retains raw and normalized attempts and accepts only exact-identity final accoun
 with native state `CANCELLED`; rejected and nonterminal attempts remain visible. The
 source verifier independently checks the closed raw/normalized attempt sequence and
 all sidecar, command-byte, report, and selected-observation digests. The enclosing
-manifest-last replay package remains to be implemented.
+`ambit.production-negative-cancellation-package-provenance/v0.1` record binds the
+run/job/step, source tree, accounting-attempt count, source receipt, derived N05
+result, and loaded verifier. Package replay rechecks every copied source byte and
+semantic claim before accepting the sole native-platform
+`cancelled-before-release` result. `SHA256SUMS` is published last and is transport
+integrity, not raw scheduler evidence.
 
 `ambit.production-negative-slurm-fixture/v0.1` is qualification provenance, not a
 Slurm observation. It names the exact N01--N04 cell and qualification-fixture source

@@ -1,0 +1,466 @@
+---
+- name: Qualify native N05 cancellation before workload release
+  hosts: "{{ ambit_n05_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_n05_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_n05_python: /usr/bin/python3.10
+    ambit_n05_scontrol: /usr/bin/scontrol
+    ambit_n05_scancel: /usr/bin/scancel
+    ambit_n05_sacct: /usr/bin/sacct
+    ambit_n05_apptainer: /usr/bin/apptainer
+    ambit_n05_cgroup_root: /sys/fs/cgroup
+    ambit_n05_step_holder_ready: >-
+      {{ ambit_n05_allocation_release | dirname }}/step-ready.json
+    ambit_n05_staged_gate: >-
+      {{ ambit_n05_allocation_release | dirname }}/ambit-production-gate-v01
+    ambit_n05_compatibility_manifest: >-
+      {{ ambit_n05_compatibility_root }}/compatibility-manifest.json
+    ambit_n05_source: >-
+      {{ ambit_n05_trusted_root }}/negative-cancellation-source
+    ambit_n05_verifier: >-
+      {{ ambit_n05_repository_root }}/src/ambit/production_negative_cancellation_verifier.py
+    ambit_n05_package_cli: >-
+      {{ ambit_n05_repository_root }}/src/ambit/production_negative_cancellation_package_cli.py
+    ambit_n05_qualification_cli: >-
+      {{ ambit_n05_repository_root }}/src/ambit/production_negative_cancellation_qualification_linux_cli.py
+    ambit_n05_cgroup_probe: >-
+      {{ ambit_n05_network_build_root }}/ambit-network-cgroup-id-v01
+    ambit_n05_process_collector: >-
+      {{ ambit_n05_process_build_root }}/ambit-process-collector-v01
+    ambit_n05_process_bpf: >-
+      {{ ambit_n05_process_build_root }}/process_lifecycle_v01.bpf.o
+    ambit_n05_filesystem_collector: >-
+      {{ ambit_n05_filesystem_build_root }}/ambit-filesystem-collector-v01
+    ambit_n05_filesystem_bpf: >-
+      {{ ambit_n05_filesystem_build_root }}/filesystem_open_v01.bpf.o
+    ambit_n05_network_lifecycle_collector: >-
+      {{ ambit_n05_network_build_root }}/ambit-network-lifecycle-transfer-collector-v01
+    ambit_n05_network_lifecycle_bpf: >-
+      {{ ambit_n05_network_build_root }}/network_socket_transfer_v03.bpf.o
+    ambit_n05_network_connect_collector: >-
+      {{ ambit_n05_network_build_root }}/ambit-network-connect-shutdown-collector-v01
+    ambit_n05_network_connect_bpf: >-
+      {{ ambit_n05_network_build_root }}/network_socket_shutdown_v03.bpf.o
+    ambit_n05_network_dns_collector: >-
+      {{ ambit_n05_network_build_root }}/ambit-network-dns-collector-v01
+    ambit_n05_network_dns_bpf: >-
+      {{ ambit_n05_network_build_root }}/network_dns_calibration_v01.bpf.o
+    ambit_n05_channels:
+      - channel: process-lifecycle
+        configuration: "{{ ambit_n05_process_binding }}/process-channel-configuration.json"
+        implementation: "{{ ambit_n05_process_binding }}/process-channel-implementation.json"
+      - channel: filesystem
+        configuration: "{{ ambit_n05_filesystem_binding }}/filesystem-channel-configuration.json"
+        implementation: "{{ ambit_n05_filesystem_binding }}/filesystem-channel-implementation.json"
+      - channel: network-service
+        configuration: "{{ ambit_n05_network_binding }}/network-channel-configuration.json"
+        implementation: "{{ ambit_n05_network_binding }}/network-channel-implementation.json"
+      - channel: credential-context
+        configuration: "{{ ambit_n05_credential_binding }}/credential-channel-configuration.json"
+        implementation: "{{ ambit_n05_credential_binding }}/credential-channel-implementation.json"
+      - channel: slurm
+        configuration: "{{ ambit_n05_slurm_binding }}/slurm-channel-configuration.json"
+        implementation: "{{ ambit_n05_slurm_binding }}/slurm-channel-implementation.json"
+      - channel: apptainer
+        configuration: "{{ ambit_n05_apptainer_binding }}/apptainer-channel-configuration.json"
+        implementation: "{{ ambit_n05_apptainer_binding }}/apptainer-channel-implementation.json"
+      - channel: device-accelerator
+        configuration: "{{ ambit_n05_device_binding }}/device-channel-configuration.json"
+        implementation: "{{ ambit_n05_device_binding }}/device-channel-implementation.json"
+    ambit_n05_environment:
+      LANG: C
+      PATH: /usr/bin:/bin
+      PYTHONPATH: "{{ ambit_n05_runtime_zipapp }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+    ambit_n05_cli_argv: []
+
+  tasks:
+    - name: Require one explicit N05 allocation request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_n05_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_n05_job_id | string is match('^[1-9][0-9]*$')
+          - ambit_n05_nonce is match('^[0-9a-f]{64}$')
+          - ambit_n05_trusted_root is match('^/var/lib/ambit/production/evidence/[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_n05_barrier_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_n05_allocation_release is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_n05_package_destination is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_n05_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+[.]pyz$')
+          - ambit_n05_execution_uid | int > 0
+          - ambit_n05_execution_gid | int > 0
+          - ambit_n05_slurm_version is match('^slurm [0-9]+[.][0-9]+[.][0-9]+$')
+          - ambit_n05_accounting_attempts | int > 0
+          - ambit_n05_accounting_retry_seconds | float >= 0
+          - ambit_n05_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n05_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n05_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n05_scancel_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n05_sacct_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n05_apptainer_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n05_sif_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n05_gate_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n05_cgroup_probe_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n05_workload_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n05_compatibility_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n05_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n05_package_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n05_qualification_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n05_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+      fail_msg: Production N05 qualification inputs are incomplete
+
+    - name: Create trusted N05 evidence parents
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+      loop:
+        - /var/lib/ambit/production
+        - /var/lib/ambit/production/evidence
+
+    - name: Inspect unused N05 boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_n05_trusted_root }}"
+        - "{{ ambit_n05_barrier_root }}"
+        - "{{ ambit_n05_allocation_release }}"
+        - "{{ ambit_n05_staged_gate }}"
+        - "{{ ambit_n05_package_destination }}"
+        - "{{ ambit_n05_package_destination }}.partial"
+      register: ambit_n05_boundaries
+
+    - name: Require unused N05 boundaries
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_n05_boundaries.results }}"
+
+    - name: Wait for the ordinary-user N05 step holder
+      ansible.builtin.wait_for:
+        path: "{{ ambit_n05_step_holder_ready }}"
+        state: present
+        timeout: 120
+
+    - name: Inspect the ordinary-user N05 step holder
+      ansible.builtin.stat:
+        path: "{{ ambit_n05_step_holder_ready }}"
+        follow: false
+      register: ambit_n05_step_holder
+
+    - name: Require a live regular N05 step holder
+      ansible.builtin.assert:
+        that:
+          - ambit_n05_step_holder.stat.exists | default(false)
+          - ambit_n05_step_holder.stat.isreg | default(false)
+          - not (ambit_n05_step_holder.stat.islnk | default(true))
+          - ambit_n05_step_holder.stat.mode == '0600'
+          - ambit_n05_step_holder.stat.uid == (ambit_n05_execution_uid | int)
+          - ambit_n05_step_holder.stat.gid == (ambit_n05_execution_gid | int)
+
+    - name: Read the ordinary-user N05 step holder
+      ansible.builtin.slurp:
+        src: "{{ ambit_n05_step_holder_ready }}"
+      register: ambit_n05_step_holder_capture
+
+    - name: Decode the ordinary-user N05 step holder
+      ansible.builtin.set_fact:
+        ambit_n05_step_holder_record: >-
+          {{ ambit_n05_step_holder_capture.content | b64decode | from_json }}
+
+    - name: Require the requested N05 step holder identity
+      ansible.builtin.assert:
+        that:
+          - ambit_n05_step_holder_record.schema_version == 'ambit.production-slurm-step-holder/v0.1'
+          - ambit_n05_step_holder_record.run_id == ambit_n05_run_id
+          - ambit_n05_step_holder_record.job_id | int == ambit_n05_job_id | int
+          - ambit_n05_step_holder_record.node_name == 'white-lion-node3'
+          - ambit_n05_step_holder_record.uid | int == ambit_n05_execution_uid | int
+          - ambit_n05_step_holder_record.gid | int == ambit_n05_execution_gid | int
+
+    - name: Hash exact N05 controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { path: "{{ ambit_n05_python }}", digest: "{{ ambit_n05_python_sha256 }}", executable: true }
+        - { path: "{{ ambit_n05_runtime_zipapp }}", digest: "{{ ambit_n05_runtime_zipapp_sha256 }}", executable: true }
+        - { path: "{{ ambit_n05_scontrol }}", digest: "{{ ambit_n05_scontrol_sha256 }}", executable: true }
+        - { path: "{{ ambit_n05_scancel }}", digest: "{{ ambit_n05_scancel_sha256 }}", executable: true }
+        - { path: "{{ ambit_n05_sacct }}", digest: "{{ ambit_n05_sacct_sha256 }}", executable: true }
+        - { path: "{{ ambit_n05_apptainer }}", digest: "{{ ambit_n05_apptainer_sha256 }}", executable: true }
+        - { path: "{{ ambit_n05_sif }}", digest: "{{ ambit_n05_sif_sha256 }}", executable: false }
+        - { path: "{{ ambit_n05_gate }}", digest: "{{ ambit_n05_gate_sha256 }}", executable: true }
+        - { path: "{{ ambit_n05_cgroup_probe }}", digest: "{{ ambit_n05_cgroup_probe_sha256 }}", executable: true }
+        - { path: "{{ ambit_n05_workload }}", digest: "{{ ambit_n05_workload_sha256 }}", executable: true }
+        - { path: "{{ ambit_n05_compatibility_manifest }}", digest: "{{ ambit_n05_compatibility_manifest_sha256 }}", executable: false }
+        - { path: "{{ ambit_n05_verifier }}", digest: "{{ ambit_n05_verifier_sha256 }}", executable: false }
+        - { path: "{{ ambit_n05_package_cli }}", digest: "{{ ambit_n05_package_cli_sha256 }}", executable: false }
+        - { path: "{{ ambit_n05_qualification_cli }}", digest: "{{ ambit_n05_qualification_cli_sha256 }}", executable: false }
+      register: ambit_n05_controls
+
+    - name: Require exact regular N05 controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == item.item.digest
+          - not item.item.executable or (item.stat.executable | default(false))
+        fail_msg: "N05 control disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_n05_controls.results }}"
+
+    - name: Stage the verified N05 production gate
+      ansible.builtin.copy:
+        src: "{{ ambit_n05_gate }}"
+        dest: "{{ ambit_n05_staged_gate }}"
+        remote_src: true
+        owner: root
+        group: root
+        mode: "0555"
+        force: false
+
+    - name: Inspect N05 channel controls and native artifacts
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop: >-
+        {{ (ambit_n05_channels | map(attribute='configuration') | list)
+           + (ambit_n05_channels | map(attribute='implementation') | list)
+           + [
+             ambit_n05_credential_classification,
+             ambit_n05_process_collector, ambit_n05_process_bpf,
+             ambit_n05_filesystem_collector, ambit_n05_filesystem_bpf,
+             ambit_n05_network_lifecycle_collector, ambit_n05_network_lifecycle_bpf,
+             ambit_n05_network_connect_collector, ambit_n05_network_connect_bpf,
+             ambit_n05_network_dns_collector, ambit_n05_network_dns_bpf
+           ] }}
+      register: ambit_n05_runtime_inputs
+
+    - name: Require real regular N05 runtime inputs
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+      loop: "{{ ambit_n05_runtime_inputs.results }}"
+
+    - name: Construct immutable N05 coordinator arguments
+      ansible.builtin.set_fact:
+        ambit_n05_cli_argv:
+          - "{{ ambit_n05_run_id }}"
+          - "{{ ambit_n05_trusted_root }}"
+          - "{{ ambit_n05_barrier_root }}"
+          - --nonce
+          - "{{ ambit_n05_nonce }}"
+          - --coordinator-sha256
+          - "{{ ambit_n05_runtime_zipapp_sha256 }}"
+          - --cluster-name
+          - white-lion
+          - --compatibility-manifest
+          - "{{ ambit_n05_compatibility_manifest }}"
+          - --compatibility-manifest-sha256
+          - "{{ ambit_n05_compatibility_manifest_sha256 }}"
+          - --apptainer
+          - "{{ ambit_n05_apptainer }}"
+          - --apptainer-sha256
+          - "{{ ambit_n05_apptainer_sha256 }}"
+          - --sif
+          - "{{ ambit_n05_sif }}"
+          - --sif-sha256
+          - "{{ ambit_n05_sif_sha256 }}"
+          - --gate
+          - "{{ ambit_n05_staged_gate }}"
+          - --gate-sha256
+          - "{{ ambit_n05_gate_sha256 }}"
+          - --scontrol
+          - "{{ ambit_n05_scontrol }}"
+          - --scontrol-sha256
+          - "{{ ambit_n05_scontrol_sha256 }}"
+          - --collector-host
+          - white-lion-node3
+          - --job-id
+          - "{{ ambit_n05_job_id | string }}"
+          - --step-holder-ready
+          - "{{ ambit_n05_step_holder_ready }}"
+          - --execution-uid
+          - "{{ ambit_n05_execution_uid | string }}"
+          - --execution-gid
+          - "{{ ambit_n05_execution_gid | string }}"
+          - --cgroup-root
+          - "{{ ambit_n05_cgroup_root }}"
+          - --cgroup-probe
+          - "{{ ambit_n05_cgroup_probe }}"
+          - --runtime-identity
+          - "{{ ambit_n05_python }}"
+          - --process-collector
+          - "{{ ambit_n05_process_collector }}"
+          - --process-bpf
+          - "{{ ambit_n05_process_bpf }}"
+          - --filesystem-collector
+          - "{{ ambit_n05_filesystem_collector }}"
+          - --filesystem-bpf
+          - "{{ ambit_n05_filesystem_bpf }}"
+          - --network-lifecycle-collector
+          - "{{ ambit_n05_network_lifecycle_collector }}"
+          - --network-lifecycle-bpf
+          - "{{ ambit_n05_network_lifecycle_bpf }}"
+          - --network-connect-collector
+          - "{{ ambit_n05_network_connect_collector }}"
+          - --network-connect-bpf
+          - "{{ ambit_n05_network_connect_bpf }}"
+          - --network-dns-collector
+          - "{{ ambit_n05_network_dns_collector }}"
+          - --network-dns-bpf
+          - "{{ ambit_n05_network_dns_bpf }}"
+          - --workload
+          - "{{ ambit_n05_workload }}"
+          - --workload-sha256
+          - "{{ ambit_n05_workload_sha256 }}"
+          - --credential-classification
+          - "{{ ambit_n05_credential_classification }}"
+          - --scancel
+          - "{{ ambit_n05_scancel }}"
+          - --scancel-sha256
+          - "{{ ambit_n05_scancel_sha256 }}"
+          - --sacct
+          - "{{ ambit_n05_sacct }}"
+          - --sacct-sha256
+          - "{{ ambit_n05_sacct_sha256 }}"
+          - --slurm-version
+          - "{{ ambit_n05_slurm_version }}"
+          - --cancellation-source
+          - "{{ ambit_n05_source }}"
+          - --package-destination
+          - "{{ ambit_n05_package_destination }}"
+          - --cancellation-verifier
+          - "{{ ambit_n05_verifier }}"
+          - --cancellation-verifier-sha256
+          - "{{ ambit_n05_verifier_sha256 }}"
+          - --accounting-attempts
+          - "{{ ambit_n05_accounting_attempts | string }}"
+          - --accounting-retry-seconds
+          - "{{ ambit_n05_accounting_retry_seconds | string }}"
+
+    - name: Append frozen N05 channel controls and verifier pins
+      ansible.builtin.set_fact:
+        ambit_n05_cli_argv: >-
+          {{ ambit_n05_cli_argv
+             + ['--channel-control', item.channel, item.configuration, item.implementation,
+                '--verifier', item.channel, ambit_n05_runtime_zipapp,
+                ambit_n05_runtime_zipapp_sha256] }}
+      loop: "{{ ambit_n05_channels }}"
+      loop_control:
+        label: "{{ item.channel }}"
+
+    - name: Execute native N05 cancellation and package replay
+      ansible.builtin.command:
+        argv: >-
+          {{ [ambit_n05_python,
+              '-m',
+              'src.ambit.production_negative_cancellation_qualification_linux_cli']
+             + ambit_n05_cli_argv }}
+        chdir: /
+      environment: "{{ ambit_n05_environment }}"
+      register: ambit_n05_execution
+      changed_when: true
+      failed_when: false
+
+    - name: Require successful native N05 qualification
+      ansible.builtin.assert:
+        that:
+          - ambit_n05_execution.rc == 0
+          - ambit_n05_execution.stdout | length > 0
+        fail_msg: >-
+          N05 coordinator failed rc={{ ambit_n05_execution.rc }}
+          stderr={{ ambit_n05_execution.stderr }}
+
+    - name: Verify allocation release remained absent
+      ansible.builtin.stat:
+        path: "{{ ambit_n05_allocation_release }}"
+        follow: false
+      register: ambit_n05_release_after
+
+    - name: Require cancellation without holder release
+      ansible.builtin.assert:
+        that:
+          - not (ambit_n05_release_after.stat.exists | default(false))
+
+    - name: Replay N05 package as root
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_n05_python }}"
+          - -m
+          - src.ambit.production_negative_cancellation_package_cli
+          - verify
+          - "{{ ambit_n05_package_destination }}"
+          - --verifier
+          - "{{ ambit_n05_verifier }}"
+        chdir: /
+      environment: "{{ ambit_n05_environment }}"
+      register: ambit_n05_root_replay
+      changed_when: false
+
+    - name: Transfer N05 package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_n05_package_destination }}"
+        state: directory
+        owner: "{{ ambit_n05_owner }}"
+        group: "{{ ambit_n05_execution_gid }}"
+        recurse: true
+
+    - name: Replay N05 package as evidence owner
+      become_user: "{{ ambit_n05_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_n05_python }}"
+          - -m
+          - src.ambit.production_negative_cancellation_package_cli
+          - verify
+          - "{{ ambit_n05_package_destination }}"
+          - --verifier
+          - "{{ ambit_n05_verifier }}"
+        chdir: /
+      environment: "{{ ambit_n05_environment }}"
+      register: ambit_n05_owner_replay
+      changed_when: false
+
+    - name: Decode N05 reports
+      ansible.builtin.set_fact:
+        ambit_n05_created: "{{ ambit_n05_execution.stdout | from_json }}"
+        ambit_n05_root_verified: "{{ ambit_n05_root_replay.stdout | from_json }}"
+        ambit_n05_owner_verified: "{{ ambit_n05_owner_replay.stdout | from_json }}"
+
+    - name: Require matching root and evidence-owner N05 replay
+      ansible.builtin.assert:
+        that:
+          - ambit_n05_created.verification == 'pass'
+          - ambit_n05_root_verified.verification == 'pass'
+          - ambit_n05_owner_verified.verification == 'pass'
+          - ambit_n05_created.cell == 'n05-pre-release-cancellation'
+          - ambit_n05_created.source == 'native-platform'
+          - ambit_n05_created.observed_outcome == 'cancelled-before-release'
+          - ambit_n05_created.job_id | int == ambit_n05_job_id | int
+          - ambit_n05_created.manifest_sha256 == ambit_n05_root_verified.manifest_sha256
+          - ambit_n05_created.manifest_sha256 == ambit_n05_owner_verified.manifest_sha256
+          - ambit_n05_created.evidence_sha256 == ambit_n05_root_verified.evidence_sha256
+          - ambit_n05_created.evidence_sha256 == ambit_n05_owner_verified.evidence_sha256
+          - ambit_n05_created.verifier_sha256 == ambit_n05_root_verified.verifier_sha256
+          - ambit_n05_created.verifier_sha256 == ambit_n05_owner_verified.verifier_sha256
+        fail_msg: N05 replay disagrees
+
+    - name: Report retained native N05 qualification
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_n05_created }}"
+          - "source={{ ambit_n05_source }}"
+          - "package={{ ambit_n05_package_destination }}"

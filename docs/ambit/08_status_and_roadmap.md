@@ -3384,7 +3384,18 @@ It verifies copied readiness and `scancel` bytes, canonical cleanup and command
 records, contiguous raw/normalized accounting attempts, their byte and report
 bindings, exact run/cluster/job identity, and one final selected `CANCELLED`
 observation. Changed command bytes and extra or missing attempt members fail closed.
-The enclosing manifest-last cell package and platform launcher remain open.
+The enclosing manifest-last N05 cell package is now implemented. It copies the
+closed transaction source, binds the loaded source verifier, derives exactly one
+native-platform `cancelled-before-release` result, replays the copy before atomic
+publication, and writes `SHA256SUMS` last. Portable regressions reject copied-source
+tampering, substituted verifier bytes, and reused final or partial destinations.
+The portable package CLI and authority-bearing in-allocation CLI are now separate.
+The latter reuses the frozen seven-channel activation contract but never releases
+the workload gate; it invokes the exact-job cancellation transaction and bounded
+terminal-accounting observer before packaging. The single-node White Lion launcher
+pins the runtime and all control implementations, requires the holder-release file
+to remain absent, and replays the package as root and evidence owner. White Lion
+qualification and preservation remain open.
 
 ## Design invariants
 

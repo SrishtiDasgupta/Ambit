@@ -68,17 +68,20 @@ Task-authority and R/G/A/E/U qualification, negative recovery cells, and the fin
 experiment-readiness decision remain open. The exact N01--N10 negative campaign
 schema, fail-closed evaluator, canonical storage, source-bound package, and
 digest-pinned CLI are implemented locally. N01--N04 focused source-fixture,
-semantic, package, CLI, and trusted-launcher regressions pass; their White Lion run
-is still pending. Disposable-copy N09/N10 package-fault and CLI regressions also
+semantic, package, CLI, and trusted-launcher regressions pass, and their declared
+fixture-bounded White Lion packages and individual preservations now replay cleanly.
+Disposable-copy N09/N10 package-fault and CLI regressions also
 pass, proving missing-member rejection and nested semantic rejection after outer
 manifest resealing against a portable N01 fixture. The production-bound N09/N10
 layer also passes focused tests against the actual seven-channel package schema,
 including missing workload release and substituted process-stream replay. White Lion
 campaign `production-negative-sensor-bundle-qualification-20261021-003` qualified
 both production-bound cells with root and evidence-owner replay, and both receipts
-were independently preserved and replayed. N01--N04 White Lion qualification,
-N05--N08 implementation and qualification, exact-ten-cell campaign aggregation,
-and readiness binding remain.
+were independently preserved and replayed. N08 is likewise qualified and preserved.
+N05 now has a native transaction, independent source replay, manifest-last package,
+CLIs, and trusted launcher, but still requires White Lion qualification and
+preservation. N06--N07, exact-ten-cell campaign aggregation, and readiness binding
+remain.
 The
 R/G/A/E/U core and package replay do not turn partial capability evidence into an unreachable claim:
 `G` is evidence-bearing, and `R-G`/`G-R` remain absent until reachability coverage is
