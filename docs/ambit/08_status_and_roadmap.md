@@ -3304,6 +3304,45 @@ pass. This is an implementation checkpoint only. Reproducible Linux build, White
 Lion execution, source-bound package replay, and individual preservation remain
 required before N01--N04 are platform-qualified.
 
+### 2026-10-21: N01--N04 qualified and preserved on White Lion
+
+Reproducible production runtime `1cd19df3…` carried the source-bound fixture path to
+`white-lion-node3`. Fixture campaign
+`production-negative-slurm-fixture-qualification-20261021-004` produced the required
+N01 delayed-accounting package, N02 exhaustion partial, N03 verified-empty-final-job
+package, and N04 source-change partial from the retained run-011 coordination chain.
+Every source replay passed with the declared qualification-fixture limitation.
+
+Package campaign `production-negative-slurm-qualification-20261021-001` then passed
+root and evidence-owner replay. Its N01--N04 manifests are `d888920c…`,
+`ab8e36a0…`, `b4850f54…`, and `ac819c76…`. Four independent preservations replayed
+54, 46, 49, and 50 archived files, with archive hashes `4274e707…`, `dd189924…`,
+`05f90835…`, and `cf310a35…` and preservation manifests `0d04d405…`, `fa82898f…`,
+`49d5e88c…`, and `df92f167…`. Preflight/failed fixture campaigns `-001` through
+`-003` remain retained and were not reused. Six of ten mandatory cells are now
+platform-qualified when combined with preserved N09/N10. N05--N08, exact-ten-cell
+aggregation, the final fixture-free clean rerun, and G10 binding remain open.
+
+### 2026-10-21: N08 interruption qualified and preserved on White Lion
+
+The production sensor-bundle publisher now exposes four durable milestones without
+changing its ordinary interface. A qualification-only fail-stop terminates a fresh
+publisher process after each milestone. The read-only inspector semantically
+classifies retained partials, and the source-bound N08 package requires all four in
+frozen order, proves their bytes survived copying, records distinct unused fresh
+redispatch destinations, and accepts only `partial-classified-no-resume`. It never
+resumes or rewrites an interrupted source.
+
+Campaign `production-negative-interruption-qualification-20261021-002` passed on
+`white-lion-node3` at `controls-copied`, `channels-copied`, `terminal-published`,
+and `manifest-published`. Root and evidence-owner replay agreed on receipt manifest
+`405129fe…` and evidence digest `8c50bd3f…`. Its independent preservation archived
+328 files and passed with archive `44980fd7…` and preservation manifest
+`1de8d32c…`. Failed campaign `-001` remains retained and was not reused. Seven of
+ten mandatory cells are now individually qualified and preserved. N05--N07,
+exact-ten-cell aggregation, a final fixture-free clean lifecycle, and G10 binding
+remain open.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

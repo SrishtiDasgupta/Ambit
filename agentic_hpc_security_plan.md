@@ -885,8 +885,9 @@ and native site claims are frozen in
 Portable N09/N10 mutation and replay mechanics now pass against a disposable copy of
 the source-bound N01 package. That fixture proves closed-member rejection and nested
 semantic replay after outer-manifest resealing; it does not substitute for the
-required seven-channel/readiness target or any White Lion execution. N05--N08 and
-the complete real-platform campaign remain open.
+required seven-channel/readiness target or any White Lion execution. N05--N07 and
+the complete real-platform campaign remain open; N08 is now qualified separately
+at every declared durable publication milestone.
 The corresponding production-schema N09/N10 implementation now also passes focused
 tests against a qualified seven-channel bundle shape: the disposable copy is
 resealed after removing workload release or substituting the process stream, and
@@ -898,8 +899,14 @@ production-bound cells, and their independently replayed preservation archives b
 all 220 N09 and 221 N10 files. The N01--N04 source-fixture, semantic-package,
 root-only CLI, and single-node launcher boundaries now pass focused portable tests;
 the fixtures seal their generator and original Slurm command bytes and retain the
-real coordination chain. N01--N04 White Lion execution and preservation,
-N05--N08 implementation and qualification, exact-ten-cell campaign aggregation,
+real coordination chain. Fixture campaign
+`production-negative-slurm-fixture-qualification-20261021-004`, source-bound package
+campaign `production-negative-slurm-qualification-20261021-001`, and all four
+individual preservations passed on White Lion. N08 campaign
+`production-negative-interruption-qualification-20261021-002` subsequently passed
+all four durable publication milestones with immutable no-resume classification;
+its 328-file preservation also passed. N05--N07 implementation and qualification,
+exact-ten-cell campaign aggregation,
 and readiness binding remain open.
 
 The next lifecycle version uses

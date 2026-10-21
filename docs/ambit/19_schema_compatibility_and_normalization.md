@@ -38,6 +38,15 @@ before/after executable bytes and a canonical record binding their unequal diges
 the receipt binds a byte-complete manifest of that partial. This qualifies the
 fail-closed command-change boundary only, not native scheduler behavior.
 
+N08 uses two derived qualification schemas. The canonical
+`ambit.production-negative-interruption-evidence/v0.1` receipt binds one run, the
+four frozen publication milestones, every retained partial-tree digest and file
+count, and distinct unused intended and redispatch destinations. The enclosing
+`ambit.production-negative-interruption-provenance/v0.1` record binds that receipt,
+the cell result, the sensor-bundle verifier, and the N08 verifier. Neither schema is
+raw sensor evidence. Replay reclassifies every copied partial semantically and
+accepts only `partial-classified-no-resume`; it never resumes or rewrites a source.
+
 `ambit.production-negative-slurm-fixture/v0.1` is qualification provenance, not a
 Slurm observation. It names the exact N01--N04 cell and qualification-fixture source
 class and binds the fixture generator plus original `scontrol` and `sacct` bytes.

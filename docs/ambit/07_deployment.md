@@ -137,6 +137,23 @@ and preservation manifest
 Every retry requires a fresh destination; earlier failed campaign destinations are
 diagnostic evidence and are not reused.
 
+### Production N08 interruption qualification
+
+`production_negative_interruption_v01.yml` exercises the real sensor-bundle
+publication boundary on `white-lion-node3`. It starts four fresh attempts, invokes
+the qualification-only fail-stop at each frozen durable milestone, requires exit
+code 75 and exactly one retained partial per attempt, and never resumes a partial.
+It then seals all four trees into one source-bound N08 package and replays it as
+root and as the evidence owner. Both intended and redispatch destinations must be
+unused. Run it only through `run_white_lion_ansible.sh` with an explicit node-3
+limit and immutable extra variables.
+
+Campaign `production-negative-interruption-qualification-20261021-002` passed all
+four milestones with receipt manifest `405129fe…`. Preserve that package with
+`production_negative_interruption_preservation_v01.yml`; the qualified preservation
+archived 328 files with archive `44980fd7…` and manifest `1de8d32c…`. Campaign
+`-001` is a retained failed attempt and must not be reused.
+
 ### Production-bound N01--N04 fixture launcher
 
 `production_negative_slurm_fixture_v01.yml` is the trusted single-node source
@@ -168,6 +185,14 @@ Fixture success qualifies the deterministic observer boundary, not native Slurm
 latency or retention. The resulting four packages must still pass root and evidence
 owner replay and be preserved individually. Failed campaign roots are retained and
 a retry always uses a fresh campaign ID.
+
+This path passed on `white-lion-node3`. Fixture campaign
+`production-negative-slurm-fixture-qualification-20261021-004` produced all four
+expected source trees. Package campaign
+`production-negative-slurm-qualification-20261021-001` then passed root and
+evidence-owner replay. Individual N01--N04 preservations archived 54, 46, 49, and 50
+files; their archive SHA-256 values are `4274e707…`, `dd189924…`, `05f90835…`, and
+`cf310a35…`. This qualifies only the declared deterministic fixture boundaries.
 
 ## Standalone collector executable contract
 

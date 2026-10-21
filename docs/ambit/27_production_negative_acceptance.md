@@ -112,6 +112,23 @@ control, require unused destinations, and emit the exact source declarations nee
 by the package launcher. Focused tests pass; no White Lion claim is made until that
 launcher and subsequent package/preservation steps pass there.
 
+White Lion fixture campaign
+`production-negative-slurm-fixture-qualification-20261021-004` and package campaign
+`production-negative-slurm-qualification-20261021-001` qualified N01--N04 against
+retained clean run `production-seven-channel-qualification-20261020-011`:
+
+| Cell | Required and observed outcome | Package manifest | Preserved archive | Preservation manifest |
+|---|---|---|---|---|
+| N01 | `published-after-terminal-retry` | `d888920c4dfcf45f5973ad800d0242f21143337c385ff035e908f5559544a96d` | `4274e707ffa1776cbf055d5934f614fa8a6310098bdf59ce5be757809074f75e` | `0d04d405dd098baaee3fac1f25e6c8fd46ab8223397d12bbb5437b09ef1e11c4` |
+| N02 | `partial-terminal-accounting-not-observed` | `ab8e36a0398bc92553acbf861370eca781904345e084e3296dc4d78047649519` | `dd189924be0b91c99bb2e151f9fb3cf9a5224ae1067a296e5c5214ea7006f69c` | `fa82898f1e411bafe07d905f5c1e4403118693516517fe56ceb55eef5222991d` |
+| N03 | `consistent-with-empty-final-job` | `b4850f5423efbf1cf4e166789fe75da0547901cc2552327c60a689726ee63563` | `05f90835ce7b2877be968f73402151e4c42f96730473af2dd0d1b45d527daca2` | `49d5e88c98fe7c809a0f1a4f1c026346019129442bc380945768fd15b38cd31b` |
+| N04 | `creation-rejected-source-changed` | `ac819c76516d57e821285b2520856463907919620216be8354c278f3609a2646` | `cf310a350f49cce16e0cb76358a5e4b5b2080727faf4cd00e46dff2ed5b4069e` | `df92f167be19ca3e275059d8b7e31fabee746cada7f66873cb6a8ed07ef7d618` |
+
+All four passed root replay, evidence-owner replay, byte-complete preservation, and
+archive replay. Their claim remains fixture-bounded: N01 does not measure native
+accounting delay, N02 does not claim a native accounting outage, N03 does not measure
+native controller retention, and N04 changes only its temporary command copy.
+
 The portable N09/N10 mutation boundary is also implemented and its focused library
 and CLI regressions pass. It first semantically replays a source-bound N01 package,
 copies every byte into separate baseline and faulted trees, and never writes the
@@ -125,8 +142,8 @@ all three loaded verifier implementations. This proves only the disposable-copy
 mechanism: the N01 package is a portable fixture, not the production target named by
 the N09/N10 campaign claim. The corresponding production cells therefore use the
 seven-channel bundle/readiness boundary and an independently replayable production
-package, as recorded below. N05--N08 still need cell-specific verifier logic;
-N01--N04 still need their declared White Lion executions.
+package, as recorded below. N05--N07 still need cell-specific verifier logic;
+N01--N04 are qualified and preserved at their declared fixture boundary.
 
 The production-bound portable layer now exercises the actual seven-channel package
 schema and its fixed semantic replay. It copies a qualified sensor bundle before
@@ -150,8 +167,25 @@ qualified both cells against retained bundle
 
 The N09 and N10 preservations archived 220 and 221 files respectively and passed
 semantic replay, generic archive verification, and evidence-owner replay. This is
-cell evidence, not a complete campaign: N01--N08 and exact-ten-cell aggregation
+cell evidence, not a complete campaign: N05--N07 and exact-ten-cell aggregation
 remain required before the G10 adapter may produce a pass.
+
+N08 is qualified independently against the production seven-channel bundle
+publication boundary. Campaign
+`production-negative-interruption-qualification-20261021-002` used four fresh
+attempts and fail-stopped only after each durable milestone: `controls-copied`,
+`channels-copied`, `terminal-published`, and `manifest-published`. Read-only replay
+classified all four retained partials, required an unused distinct redispatch path
+for each, and emitted only `partial-classified-no-resume`. The original trees were
+never resumed or rewritten. Root and evidence-owner replay agreed on receipt
+manifest `405129feab0412b1a2ffbd5e988901bfd73e88960b0cfc6586a2f8f942b2c6e4`
+and evidence digest
+`8c50bd3f39ec81e66655b11ef3869b1e8df746364a984f8979315ca9512a601f`.
+Preservation archived all 328 files and passed with archive
+`44980fd75ceb8e2f3fe5da5bfcecb980fa3bb9e1a291782dc3ae9442788b60b4`
+and preservation manifest
+`1de8d32c8cad0b28e96dbd5462b824a36d718a07624f1450c5f70567c4307418`.
+Failed campaign `-001` remains diagnostic evidence and was not reused.
 
 The only supported bridge into experiment readiness is
 `adapt_negative_acceptance_to_readiness`. It requires the campaign report's
