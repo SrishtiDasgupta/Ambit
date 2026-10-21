@@ -3354,6 +3354,23 @@ and continued cleanup after one owner fails. This is implementation progress onl
 the source schema, exact owned-job `scancel`, release-absence proof, package replay,
 White Lion qualification, and preservation remain open.
 
+The next N05 slice freezes canonical receipt schema
+`ambit.production-negative-cancellation-evidence/v0.1`. A receipt is valid only when
+cleanup has no failed owner, trusted and barrier releases are both absent, the exact
+digest-bound command is `scancel <owned-job-id>` with exit zero, and normalized
+terminal accounting is exactly `CANCELLED`. The canonical codec rejects changed
+field sets and noncanonical JSON. This still makes no White Lion claim; command
+execution, source packaging, independent replay, and preservation remain open.
+
+The native N05 transaction is now implemented behind an injected terminal-accounting
+observer. It validates the two exact workload-ready copies and absence of both
+release files before cleanup, fsyncs the cleanup record before running only
+`scancel <owned-job-id>`, retains stdout/stderr and command metadata, rejects a
+changed executable, consumes normalized final accounting, and rechecks release
+absence before publication. Any failure after staging begins leaves a fresh partial
+source. The production accounting adapter, replay package, launcher, White Lion
+qualification, and preservation remain open.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

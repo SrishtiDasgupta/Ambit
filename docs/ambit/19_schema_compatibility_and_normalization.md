@@ -47,12 +47,17 @@ the cell result, the sensor-bundle verifier, and the N08 verifier. Neither schem
 raw sensor evidence. Replay reclassifies every copied partial semantically and
 accepts only `partial-classified-no-resume`; it never resumes or rewrites a source.
 
-The N05 pre-release cleanup result is currently an in-memory typed ownership
-receipt, not raw evidence and not yet a versioned package schema. Its fixed order is
-network, filesystem, process, then Apptainer; stopped, already-inactive, and failed
-owners remain distinct. A later N05 source schema must bind this result to the exact
-owned Slurm job cancellation and independent workload-release absence proof before
-the campaign can claim `cancelled-before-release`.
+The N05 pre-release cleanup result is an in-memory typed ownership result. Its fixed
+order is network, filesystem, process, then Apptainer; stopped, already-inactive, and
+failed owners remain distinct. Canonical derived receipt schema
+`ambit.production-negative-cancellation-evidence/v0.1` binds that result to the exact
+run/job/step identity, workload-ready digest, independently hashed `scancel` binary
+and exact argv/result bytes, both workload-release absence assertions, and normalized
+terminal accounting digest/state. It is qualification evidence, not a raw scheduler
+observation. The native transaction writes separate cleanup and command records
+before final receipt publication and consumes a normalized final-accounting
+observation without reinterpreting raw Slurm JSON. The concrete accounting adapter
+and replay package remain to be implemented.
 
 `ambit.production-negative-slurm-fixture/v0.1` is qualification provenance, not a
 Slurm observation. It names the exact N01--N04 cell and qualification-fixture source
