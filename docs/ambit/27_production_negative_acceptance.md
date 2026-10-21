@@ -184,8 +184,12 @@ workload-ready copies, refuses any existing release before mutation, durably rec
 cleanup before invoking exact-job cancellation, retains exact command bytes, accepts
 only source-bound normalized final accounting, rechecks release absence, and leaves
 an immutable `.partial` after any post-cleanup failure. N05 remains unqualified until
-its terminal-accounting adapter, source package, launcher, replay, White Lion
-execution, and preservation pass.
+its source package, launcher, replay, White Lion execution, and preservation pass.
+The terminal-accounting adapter is now implemented: it runs bounded canonical
+final-accounting snapshots, normalizes and retains every attempt, retries nonterminal
+or rejected observations, accepts only the exact run, cluster, job, source kind, and
+state `CANCELLED`, and rejects a changed `sacct` implementation. Portable retry and
+exhaustion regressions do not establish a platform claim.
 
 N08 is qualified independently against the production seven-channel bundle
 publication boundary. Campaign

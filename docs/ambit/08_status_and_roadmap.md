@@ -3368,7 +3368,15 @@ release files before cleanup, fsyncs the cleanup record before running only
 `scancel <owned-job-id>`, retains stdout/stderr and command metadata, rejects a
 changed executable, consumes normalized final accounting, and rechecks release
 absence before publication. Any failure after staging begins leaves a fresh partial
-source. The production accounting adapter, replay package, launcher, White Lion
+source. The replay package, launcher, White Lion qualification, and preservation
+remain open.
+
+The N05 accounting adapter now performs bounded immutable `sacct --json` final-job
+accounting attempts through the existing snapshot collector and normalizer. It
+retains every raw and normalized attempt, retries rejected or nonterminal states,
+accepts only exact run/cluster/job identity with native state `CANCELLED`, and checks
+the digest-pinned executable before and after observation. Exhaustion fails closed
+without deleting attempts. Replay packaging, launcher integration, White Lion
 qualification, and preservation remain open.
 
 ## Design invariants
