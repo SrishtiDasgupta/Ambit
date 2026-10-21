@@ -393,6 +393,26 @@ package manifest is `44c7b7ea…`. Preservation
 `production-negative-timeout-n06-preservation-20261021-001` archived 55 files and
 passed with archive `57139af3…` and preservation manifest `ad608d5d…`.
 
+For N07 collector terminal failure, use
+`production_negative_collector_failure_v01.yml` through
+`run_white_lion_ansible.sh` with explicit
+`AMBIT_ANSIBLE_LIMIT=white-lion-node3`. The request reuses the ordinary
+`ambit_p7_*` lifecycle inputs and adds an unused `ambit_n07_package_destination`,
+the evidence owner, and exact SHA-256 identities for the N07 verifier, package
+CLI, qualification CLI, and fault injector. The launcher records the owned
+socket-lifecycle collector PID/start identity and then sends that exact process
+`SIGKILL`. The unchanged terminal owner must retain the native network failure
+package, reject the overall trace, and still finalize process, filesystem,
+Apptainer, Slurm handoff, and workload execution. Never reuse a clean-run trusted
+root, barrier, holder, or package destination.
+
+After N07 qualification, preserve it with
+`production_negative_collector_failure_preservation_v01.yml`. Pin the N07 package
+manifest and evidence digest, Python and runtime zipapp identities, and the N07
+verifier. The preservation playbook semantically replays the source package before
+archiving, verifies every archived byte, publishes atomically, and replays as the
+evidence owner.
+
 The exact hook remains an open decision. Candidates may include a site service,
 Slurm prolog/epilog integration, or a supported plugin. Selection must be driven by
 the guarantees above rather than convenience alone.

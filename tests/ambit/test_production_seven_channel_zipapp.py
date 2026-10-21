@@ -87,6 +87,12 @@ def test_zipapp_exposes_the_sensor_bundle_package_clis_as_pinned_modules(
         "src.ambit.production_negative_timeout_qualification_linux_cli": (
             b"ambit-qualify-production-negative-timeout-v01"
         ),
+        "src.ambit.production_negative_collector_failure_package_cli": (
+            b"ambit-package-production-negative-collector-failure-v01"
+        ),
+        "src.ambit.production_negative_collector_failure_qualification_linux_cli": (
+            b"ambit-qualify-production-negative-collector-failure-v01"
+        ),
         "src.ambit.production_evidence_preservation_cli": (
             b"ambit-verify-production-preservation-v01"
         ),

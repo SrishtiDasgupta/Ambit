@@ -142,7 +142,8 @@ all three loaded verifier implementations. This proves only the disposable-copy
 mechanism: the N01 package is a portable fixture, not the production target named by
 the N09/N10 campaign claim. The corresponding production cells therefore use the
 seven-channel bundle/readiness boundary and an independently replayable production
-package, as recorded below. N07 still needs cell-specific verifier logic;
+package, as recorded below. N07 now has cell-specific native fault injection,
+semantic verifier logic, and preservation, but still needs its White Lion run;
 N01--N04 are qualified and preserved at their declared fixture boundary.
 
 The N06 implementation now freezes a workload completion mode rather than treating
@@ -166,7 +167,8 @@ package manifest `44c7b7ea…`. Preservation
 `production-negative-timeout-n06-preservation-20261021-001` archived 55 files and
 passed semantic, byte-complete, and evidence-owner replay with archive
 `57139af3…` and preservation manifest `ad608d5d…`. N06 is individually qualified
-and preserved; N07 and exact-ten-cell aggregation remain open.
+and preserved. N07 is implemented but not yet platform-qualified; N07 qualification,
+preservation, and exact-ten-cell aggregation remain open.
 
 The production-bound portable layer now exercises the actual seven-channel package
 schema and its fixed semantic replay. It copies a qualified sensor bundle before

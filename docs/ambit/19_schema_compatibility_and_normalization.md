@@ -91,6 +91,20 @@ the N06 receipt. White Lion run
 preservation independently replayed these exact schemas; this qualifies N06 only,
 not N07 or the aggregate negative campaign.
 
+N07 adds a pre-fault controller record
+`ambit.production-negative-collector-failure-injection/v0.1`, which binds the
+exact owned network collector role, PID, independently observed process-start
+ticks, and injected signal before the process is killed. The derived
+`ambit.production-negative-collector-failure-evidence/v0.1` receipt binds that
+record to the native network runtime-failure manifest, the failed terminal code,
+the clean workload/release/Slurm chain, and every independently replayed
+recoverable finalizer. The enclosing
+`ambit.production-negative-collector-failure-package-provenance/v0.1` binds the
+copied source tree and loaded verifier. These are qualification-control records,
+not raw sensor events. A passing N07 package therefore proves a fail-closed trace
+and independent finalization; it never converts the deliberately incomplete
+network channel into a clean channel result.
+
 `ambit.production-negative-slurm-fixture/v0.1` is qualification provenance, not a
 Slurm observation. It names the exact N01--N04 cell and qualification-fixture source
 class and binds the fixture generator plus original `scontrol` and `sacct` bytes.

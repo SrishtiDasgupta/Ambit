@@ -1,0 +1,178 @@
+---
+- name: Validate one native N07 collector-terminal-failure request
+  hosts: "{{ ambit_n07_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_n07_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_n07_verifier: >-
+      {{ ambit_n07_repository_root }}/src/ambit/production_negative_collector_failure_package.py
+    ambit_n07_package_cli: >-
+      {{ ambit_n07_repository_root }}/src/ambit/production_negative_collector_failure_package_cli.py
+    ambit_n07_qualification_cli: >-
+      {{ ambit_n07_repository_root }}/src/ambit/production_negative_collector_failure_qualification_linux_cli.py
+
+  tasks:
+    - name: Require one explicit N07 request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_n07_package_destination is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_n07_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n07_package_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n07_qualification_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n07_fault_injector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n07_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_p7_execution_gid | int > 0
+        fail_msg: Production N07 qualification inputs are incomplete
+
+    - name: Inspect unused N07 package boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_n07_package_destination }}"
+        - "{{ ambit_n07_package_destination }}.partial"
+      register: ambit_n07_boundaries
+
+    - name: Require unused N07 package boundaries
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_n07_boundaries.results }}"
+
+    - name: Hash exact N07 controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_n07_verifier }}"
+          digest: "{{ ambit_n07_verifier_sha256 }}"
+        - path: "{{ ambit_n07_package_cli }}"
+          digest: "{{ ambit_n07_package_cli_sha256 }}"
+        - path: "{{ ambit_n07_qualification_cli }}"
+          digest: "{{ ambit_n07_qualification_cli_sha256 }}"
+        - path: "{{ ambit_n07_repository_root }}/src/ambit/production_negative_collector_failure_linux.py"
+          digest: "{{ ambit_n07_fault_injector_sha256 }}"
+      register: ambit_n07_controls
+
+    - name: Require exact regular N07 controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == item.item.digest
+        fail_msg: "N07 control disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_n07_controls.results }}"
+
+- import_playbook: production_seven_channel_qualification_v01.yml
+  vars:
+    ambit_n07_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_n07_verifier: >-
+      {{ ambit_n07_repository_root }}/src/ambit/production_negative_collector_failure_package.py
+    ambit_p7_execution_prefix:
+      - "{{ ambit_p7_python }}"
+      - -m
+      - src.ambit.production_negative_collector_failure_qualification_linux_cli
+    ambit_p7_extension_cli_argv:
+      - --package-destination
+      - "{{ ambit_n07_package_destination }}"
+      - --collector-failure-verifier
+      - "{{ ambit_n07_verifier }}"
+      - --collector-failure-verifier-sha256
+      - "{{ ambit_n07_verifier_sha256 }}"
+    ambit_p7_execution_environment:
+      LANG: C
+      PATH: /usr/bin:/bin
+      PYTHONPATH: "{{ ambit_p7_coordinator }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+
+- name: Replay and retain one native N07 package
+  hosts: "{{ ambit_n07_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_n07_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_n07_python: /usr/bin/python3.10
+    ambit_n07_verifier: >-
+      {{ ambit_n07_repository_root }}/src/ambit/production_negative_collector_failure_package.py
+    ambit_n07_environment:
+      LANG: C
+      PATH: /usr/bin:/bin
+      PYTHONPATH: "{{ ambit_p7_coordinator }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+
+  tasks:
+    - name: Replay N07 package as root
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_n07_python }}"
+          - -m
+          - src.ambit.production_negative_collector_failure_package_cli
+          - verify
+          - "{{ ambit_n07_package_destination }}"
+          - --verifier
+          - "{{ ambit_n07_verifier }}"
+        chdir: /
+      environment: "{{ ambit_n07_environment }}"
+      register: ambit_n07_root_replay
+      changed_when: false
+
+    - name: Transfer N07 package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_n07_package_destination }}"
+        state: directory
+        owner: "{{ ambit_n07_owner }}"
+        group: "{{ ambit_p7_execution_gid }}"
+        recurse: true
+
+    - name: Replay N07 package as evidence owner
+      become_user: "{{ ambit_n07_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_n07_python }}"
+          - -m
+          - src.ambit.production_negative_collector_failure_package_cli
+          - verify
+          - "{{ ambit_n07_package_destination }}"
+          - --verifier
+          - "{{ ambit_n07_verifier }}"
+        chdir: /
+      environment: "{{ ambit_n07_environment }}"
+      register: ambit_n07_owner_replay
+      changed_when: false
+
+    - name: Decode N07 reports
+      ansible.builtin.set_fact:
+        ambit_n07_created: "{{ ambit_p7_execution.stdout | from_json }}"
+        ambit_n07_root_verified: "{{ ambit_n07_root_replay.stdout | from_json }}"
+        ambit_n07_owner_verified: "{{ ambit_n07_owner_replay.stdout | from_json }}"
+
+    - name: Require matching root and evidence-owner N07 replay
+      ansible.builtin.assert:
+        that:
+          - ambit_n07_created.verification == 'pass'
+          - ambit_n07_root_verified.verification == 'pass'
+          - ambit_n07_owner_verified.verification == 'pass'
+          - ambit_n07_created.cell == 'n07-collector-terminal-failure'
+          - ambit_n07_created.source == 'native-platform'
+          - ambit_n07_created.observed_outcome == 'trace-unqualified-independent-finalization'
+          - ambit_n07_created.failed_role == 'socket-lifecycle-transfer'
+          - ambit_n07_created.manifest_sha256 == ambit_n07_root_verified.manifest_sha256
+          - ambit_n07_created.manifest_sha256 == ambit_n07_owner_verified.manifest_sha256
+          - ambit_n07_created.evidence_sha256 == ambit_n07_root_verified.evidence_sha256
+          - ambit_n07_created.evidence_sha256 == ambit_n07_owner_verified.evidence_sha256
+        fail_msg: N07 replay disagrees
+
+    - name: Report retained native N07 qualification
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_n07_created }}"
+          - "package={{ ambit_n07_package_destination }}"

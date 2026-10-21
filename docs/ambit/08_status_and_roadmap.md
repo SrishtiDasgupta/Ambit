@@ -3473,6 +3473,21 @@ manifest SHA-256 is `ad608d5d…`. N06 is now individually qualified and preserv
 Only N07 remains before exact-ten-cell aggregation, a final clean lifecycle, and
 the G10 decision can proceed.
 
+### 2026-10-21: N07 collector-terminal-failure implementation is ready for platform qualification
+
+N07 now injects one exact native failure by recording the owned network
+socket-lifecycle collector PID, process-start ticks, role, and `SIGKILL` before
+terminating that subprocess. The unchanged seven-channel terminal owner must retain
+the network runtime-failure package with `collector-exit-invalid`, classify the
+overall trace as unqualified, and continue independent filesystem, process,
+Apptainer, Slurm-handoff, and workload finalization. The manifest-last package
+replays the release/terminal chain, every recoverable channel, the complete failing
+collector manifest, the injection record, and the loaded verifier as root and
+evidence owner. Dedicated semantic and byte-complete preservation is implemented.
+Focused portable regressions pass. A fresh White Lion N07 qualification and
+preservation remain required; this implementation checkpoint does not yet close
+N07 or G10.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
