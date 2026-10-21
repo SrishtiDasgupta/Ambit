@@ -386,6 +386,13 @@ and N06 verifier. The preservation playbook requires unused final and `.partial`
 destinations, semantically replays N06 before archiving, verifies the archive, and
 replays the published preservation as the evidence owner.
 
+Qualified N06 run `production-negative-timeout-qualification-20261021-001`, job
+`14212`, used a seven-second deadline and produced native outcome
+`timeout-with-recoverable-finalization`. Its evidence digest is `7d07ceb7…` and
+package manifest is `44c7b7ea…`. Preservation
+`production-negative-timeout-n06-preservation-20261021-001` archived 55 files and
+passed with archive `57139af3…` and preservation manifest `ad608d5d…`.
+
 The exact hook remains an open decision. Candidates may include a site service,
 Slurm prolog/epilog integration, or a supported plugin. Selection must be driven by
 the guarantees above rather than convenience alone.

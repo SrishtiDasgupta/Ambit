@@ -158,8 +158,15 @@ the loaded verifier and rejects source or verifier substitution. The single-node
 launcher reuses the exact seven-channel lifecycle through a narrow argv/environment
 extension, then replays the result as root and evidence owner. A separate
 preservation launcher performs semantic replay before byte-complete archival. These
-are implementation claims only until a fresh White Lion N06 run and preservation
-pass.
+mechanics passed fresh White Lion qualification
+`production-negative-timeout-qualification-20261021-001`, job `14212`, with the
+frozen seven-second deadline. Root and evidence-owner replay agreed on native
+outcome `timeout-with-recoverable-finalization`, evidence digest `7d07ceb7…`, and
+package manifest `44c7b7ea…`. Preservation
+`production-negative-timeout-n06-preservation-20261021-001` archived 55 files and
+passed semantic, byte-complete, and evidence-owner replay with archive
+`57139af3…` and preservation manifest `ad608d5d…`. N06 is individually qualified
+and preserved; N07 and exact-ten-cell aggregation remain open.
 
 The production-bound portable layer now exercises the actual seven-channel package
 schema and its fixed semantic replay. It copies a qualified sensor bundle before
@@ -183,7 +190,7 @@ qualified both cells against retained bundle
 
 The N09 and N10 preservations archived 220 and 221 files respectively and passed
 semantic replay, generic archive verification, and evidence-owner replay. This is
-cell evidence, not a complete campaign: N05--N07 and exact-ten-cell aggregation
+cell evidence, not a complete campaign: N07 and exact-ten-cell aggregation
 remain required before the G10 adapter may produce a pass.
 
 The N05 implementation exposes pre-release ownership cleanup as a typed transaction.

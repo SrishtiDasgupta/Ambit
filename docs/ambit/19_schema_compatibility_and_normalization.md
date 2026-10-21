@@ -86,7 +86,10 @@ was not evaluated because the workload intentionally exceeded its terminal deadl
 tree and loaded N06 verifier. Neither document is raw sensor evidence. Replay still
 uses the native process, filesystem, network, and Apptainer package verifiers and
 requires collected zero-loss terminal evidence rather than inferring recovery from
-the N06 receipt.
+the N06 receipt. White Lion run
+`production-negative-timeout-qualification-20261021-001` and its 55-file
+preservation independently replayed these exact schemas; this qualifies N06 only,
+not N07 or the aggregate negative campaign.
 
 `ambit.production-negative-slurm-fixture/v0.1` is qualification provenance, not a
 Slurm observation. It names the exact N01--N04 cell and qualification-fixture source

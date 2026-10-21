@@ -3454,6 +3454,25 @@ the package as root and evidence owner. Dedicated semantic and byte-complete
 preservation is also implemented. Portable regressions and a fresh White Lion N06
 qualification/preservation remain required; N06 is not yet platform-qualified.
 
+### 2026-10-21: N06 workload timeout qualified and preserved on White Lion
+
+Fresh run `production-negative-timeout-qualification-20261021-001`, job `14212`,
+used the reproducible coordinator `d1102347…`, reproducible held workload
+`bf186301…`, and a frozen seven-second terminal deadline. The exact released child
+was terminated as `TIMED_OUT`; recoverable process, filesystem, network, Apptainer,
+and Slurm-handoff finalization passed with no terminal failure code. Root and
+evidence-owner semantic replay agreed on native outcome
+`timeout-with-recoverable-finalization`, evidence digest `7d07ceb7…`, verifier
+`11cddd85…`, and package manifest `44c7b7ea…`.
+
+Preservation `production-negative-timeout-n06-preservation-20261021-001`
+semantically replayed the package before copying, archived 55 files without
+rewriting the source, verified every archived byte, published atomically, and
+replayed as the evidence owner. Archive SHA-256 is `57139af3…`; preservation
+manifest SHA-256 is `ad608d5d…`. N06 is now individually qualified and preserved.
+Only N07 remains before exact-ten-cell aggregation, a final clean lifecycle, and
+the G10 decision can proceed.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
