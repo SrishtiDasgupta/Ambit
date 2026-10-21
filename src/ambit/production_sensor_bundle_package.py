@@ -12,6 +12,7 @@ import uuid
 from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
+from typing import Callable
 
 from .credential_context_capture_run import verify_credential_context_capture
 from .device_accelerator_capture_run import verify_device_accelerator_capture
@@ -51,6 +52,12 @@ from .storage.json_sensor_bundle import (
 
 PRODUCTION_SENSOR_BUNDLE_PACKAGE_PROVENANCE_SCHEMA_V01 = (
     "ambit.production-sensor-bundle-package-provenance/v0.1"
+)
+PRODUCTION_SENSOR_BUNDLE_PUBLICATION_MILESTONES_V01 = (
+    "controls-copied",
+    "channels-copied",
+    "terminal-published",
+    "manifest-published",
 )
 _RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -125,6 +132,17 @@ class ProductionSensorBundlePackage:
     run_id: str
     terminal: ProductionSensorBundleTerminal
     manifest_sha256: str
+
+
+@dataclass(frozen=True)
+class ProductionSensorBundlePublicationInspection:
+    directory: Path
+    run_id: str
+    milestone: str
+    tree_sha256: str
+
+
+PublicationMilestoneObserver = Callable[[str, Path], None]
 
 
 def _sha256(payload: bytes) -> str:
@@ -322,6 +340,62 @@ def _verify_channel_source(
     return run_id, outcome
 
 
+def _sync_directory(path: Path) -> None:
+    descriptor = os.open(
+        path,
+        os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_CLOEXEC", 0),
+    )
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def _sync_tree(root: Path) -> None:
+    directories = [root]
+    for path in sorted(root.rglob("*")):
+        metadata = path.lstat()
+        if stat.S_ISLNK(metadata.st_mode):
+            raise ProductionSensorBundlePackageError(
+                "staging tree contains a symlink"
+            )
+        if stat.S_ISDIR(metadata.st_mode):
+            directories.append(path)
+        elif stat.S_ISREG(metadata.st_mode):
+            descriptor = os.open(
+                path,
+                os.O_RDONLY
+                | getattr(os, "O_NOFOLLOW", 0)
+                | getattr(os, "O_CLOEXEC", 0),
+            )
+            try:
+                os.fsync(descriptor)
+            finally:
+                os.close(descriptor)
+        else:
+            raise ProductionSensorBundlePackageError(
+                "staging tree contains an unsafe entry"
+            )
+    for directory in sorted(
+        directories, key=lambda item: len(item.parts), reverse=True
+    ):
+        _sync_directory(directory)
+
+
+def _milestone(
+    staging: Path,
+    name: str,
+    observer: PublicationMilestoneObserver | None,
+) -> None:
+    if name not in PRODUCTION_SENSOR_BUNDLE_PUBLICATION_MILESTONES_V01:
+        raise ProductionSensorBundlePackageError(
+            "publication milestone is invalid"
+        )
+    _sync_tree(staging)
+    if observer is not None:
+        observer(name, staging)
+
+
 def _controls(root: Path):
     controls = root / "controls"
     try:
@@ -403,19 +477,9 @@ def _mapping(payload: bytes, field: str) -> dict[str, object]:
     return value
 
 
-def verify_production_sensor_bundle_package(
-    directory: Path,
-) -> ProductionSensorBundlePackage:
-    """Independently replay every copied source and the common terminal."""
-
-    root = Path(directory)
-    if not root.is_absolute() or root.is_symlink() or not root.is_dir():
-        raise ProductionSensorBundlePackageError("bundle package is unsafe")
-    if {item.name for item in root.iterdir()} != _TOP_LEVEL_NAMES:
-        raise ProductionSensorBundlePackageError("bundle package set disagrees")
-    manifest_payload = _read(root / "SHA256SUMS", "package manifest")
-    if manifest_payload != _manifest(root):
-        raise ProductionSensorBundlePackageError("package manifest disagrees")
+def _replay_terminal_content(
+    root: Path,
+) -> tuple[str, ProductionSensorBundleTerminal]:
     (
         plan,
         compatibility,
@@ -475,6 +539,84 @@ def verify_production_sensor_bundle_package(
     }
     if provenance != expected_provenance:
         raise ProductionSensorBundlePackageError("package provenance disagrees")
+    return run_id, terminal
+
+
+def inspect_production_sensor_bundle_publication(
+    directory: Path,
+) -> ProductionSensorBundlePublicationInspection:
+    """Classify one retained staging tree without changing any source byte."""
+
+    root = Path(directory)
+    if (
+        not root.is_absolute()
+        or root.is_symlink()
+        or not root.is_dir()
+        or not root.name.endswith(".partial")
+    ):
+        raise ProductionSensorBundlePackageError(
+            "bundle publication staging tree is unsafe"
+        )
+    names = {item.name for item in root.iterdir()}
+    base = {"controls", "channels"}
+    terminal_names = base | {
+        "bundle-outcome.json",
+        "bundle-qualification.json",
+        "package-provenance.json",
+    }
+    controls = _controls(root)
+    run_id = controls[2].run_id
+    if names == base:
+        channel_names = {item.name for item in (root / "channels").iterdir()}
+        if not channel_names:
+            milestone = "controls-copied"
+        elif channel_names == {channel.value for channel in SensorChannel}:
+            _channel_rows_and_outcomes(root, run_id)
+            milestone = "channels-copied"
+        else:
+            raise ProductionSensorBundlePackageError(
+                "bundle publication milestone is inconsistent"
+            )
+    elif names == terminal_names:
+        replayed_run_id, _ = _replay_terminal_content(root)
+        if replayed_run_id != run_id:
+            raise ProductionSensorBundlePackageError(
+                "bundle publication run identity disagrees"
+            )
+        milestone = "terminal-published"
+    elif names == _TOP_LEVEL_NAMES:
+        verified = verify_production_sensor_bundle_package(root)
+        if verified.run_id != run_id:
+            raise ProductionSensorBundlePackageError(
+                "bundle publication run identity disagrees"
+            )
+        milestone = "manifest-published"
+    else:
+        raise ProductionSensorBundlePackageError(
+            "bundle publication milestone is inconsistent"
+        )
+    return ProductionSensorBundlePublicationInspection(
+        directory=root,
+        run_id=run_id,
+        milestone=milestone,
+        tree_sha256=_sha256(_tree_manifest(root)),
+    )
+
+
+def verify_production_sensor_bundle_package(
+    directory: Path,
+) -> ProductionSensorBundlePackage:
+    """Independently replay every copied source and the common terminal."""
+
+    root = Path(directory)
+    if not root.is_absolute() or root.is_symlink() or not root.is_dir():
+        raise ProductionSensorBundlePackageError("bundle package is unsafe")
+    if {item.name for item in root.iterdir()} != _TOP_LEVEL_NAMES:
+        raise ProductionSensorBundlePackageError("bundle package set disagrees")
+    manifest_payload = _read(root / "SHA256SUMS", "package manifest")
+    if manifest_payload != _manifest(root):
+        raise ProductionSensorBundlePackageError("package manifest disagrees")
+    run_id, terminal = _replay_terminal_content(root)
     return ProductionSensorBundlePackage(
         directory=root,
         run_id=run_id,
@@ -489,6 +631,7 @@ def materialize_production_sensor_bundle_package(
     run_id: str,
     sources: ProductionSensorBundlePackageSources,
     finished_at_utc: datetime,
+    milestone_observer: PublicationMilestoneObserver | None = None,
 ) -> ProductionSensorBundlePackage:
     """Copy, seal, replay, and atomically publish all seven source packages."""
 
@@ -499,6 +642,10 @@ def materialize_production_sensor_bundle_package(
         or not isinstance(run_id, str)
         or _RUN_ID.fullmatch(run_id) is None
         or not isinstance(sources, ProductionSensorBundlePackageSources)
+        or (
+            milestone_observer is not None
+            and not callable(milestone_observer)
+        )
         or output.exists()
         or output.is_symlink()
         or not output.parent.is_dir()
@@ -521,9 +668,11 @@ def materialize_production_sensor_bundle_package(
         }
         for name, source in sorted(control_sources.items()):
             _publish(controls / name, _read(source, name))
+        _milestone(staging, "controls-copied", milestone_observer)
         for channel, source in sources.channel_directories:
             _verify_channel_source(channel, source)
             _copy_tree(source, channels / channel.value)
+        _milestone(staging, "channels-copied", milestone_observer)
         (
             plan,
             compatibility,
@@ -575,9 +724,12 @@ def materialize_production_sensor_bundle_package(
                 }
             ),
         )
+        _milestone(staging, "terminal-published", milestone_observer)
         _publish(staging / "SHA256SUMS", _manifest(staging))
+        _milestone(staging, "manifest-published", milestone_observer)
         verified = verify_production_sensor_bundle_package(staging)
         os.rename(staging, output)
+        _sync_directory(output.parent)
         return replace(verified, directory=output)
     except BaseException:
         shutil.rmtree(staging, ignore_errors=True)

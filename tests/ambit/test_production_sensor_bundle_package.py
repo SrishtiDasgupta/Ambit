@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import shutil
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -8,9 +9,11 @@ import pytest
 
 import src.ambit.production_sensor_bundle_package as package_module
 from src.ambit.production_sensor_bundle_package import (
+    PRODUCTION_SENSOR_BUNDLE_PUBLICATION_MILESTONES_V01,
     ProductionSensorBundlePackageError,
     ProductionSensorBundlePackageSources,
     materialize_production_sensor_bundle_package,
+    inspect_production_sensor_bundle_publication,
     verify_production_sensor_bundle_package,
 )
 from src.ambit.schemas.sensor_bundle import SensorChannel
@@ -104,6 +107,128 @@ def test_package_copies_replays_and_qualifies_all_seven_sources(
         channel.value for channel in SensorChannel
     }
     assert not tuple(destination.parent.glob(f".{destination.name}.*.partial"))
+
+
+def test_package_reports_every_durable_publication_milestone_in_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        package_module, "_verify_channel_source", _fake_channel_verifier
+    )
+    destination = tmp_path / "production-bundle"
+    observed: list[tuple[str, Path]] = []
+
+    materialize_production_sensor_bundle_package(
+        destination=destination,
+        run_id=RUN_ID,
+        sources=_sources(tmp_path),
+        finished_at_utc=NOW,
+        milestone_observer=lambda milestone, staging: observed.append(
+            (milestone, staging)
+        ),
+    )
+
+    assert tuple(item[0] for item in observed) == (
+        PRODUCTION_SENSOR_BUNDLE_PUBLICATION_MILESTONES_V01
+    )
+    assert len({item[1] for item in observed}) == 1
+    staging = observed[0][1]
+    assert staging.parent == destination.parent
+    assert staging.name.startswith(f".{destination.name}.")
+    assert staging.name.endswith(".partial")
+
+
+def test_milestone_observer_failure_retains_no_false_final_package(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        package_module, "_verify_channel_source", _fake_channel_verifier
+    )
+    destination = tmp_path / "production-bundle"
+
+    def interrupt(milestone: str, staging: Path) -> None:
+        del staging
+        if milestone == "channels-copied":
+            raise RuntimeError("qualification interruption")
+
+    with pytest.raises(RuntimeError, match="qualification interruption"):
+        materialize_production_sensor_bundle_package(
+            destination=destination,
+            run_id=RUN_ID,
+            sources=_sources(tmp_path),
+            finished_at_utc=NOW,
+            milestone_observer=interrupt,
+        )
+
+    assert not destination.exists()
+    assert not tuple(destination.parent.glob(f".{destination.name}.*.partial"))
+
+
+@pytest.mark.parametrize(
+    "milestone", PRODUCTION_SENSOR_BUNDLE_PUBLICATION_MILESTONES_V01
+)
+def test_read_only_publication_inspection_classifies_exact_durable_milestone(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    milestone: str,
+) -> None:
+    monkeypatch.setattr(
+        package_module, "_verify_channel_source", _fake_channel_verifier
+    )
+    complete = tmp_path / "complete"
+    materialize_production_sensor_bundle_package(
+        destination=complete,
+        run_id=RUN_ID,
+        sources=_sources(tmp_path),
+        finished_at_utc=NOW,
+    )
+    partial = tmp_path / f".{milestone}.source.partial"
+    shutil.copytree(complete, partial)
+    if milestone != "manifest-published":
+        (partial / "SHA256SUMS").unlink()
+    if milestone in {"controls-copied", "channels-copied"}:
+        for name in (
+            "bundle-outcome.json",
+            "bundle-qualification.json",
+            "package-provenance.json",
+        ):
+            (partial / name).unlink()
+    if milestone == "controls-copied":
+        shutil.rmtree(partial / "channels")
+        (partial / "channels").mkdir(mode=0o700)
+    before = package_module._tree_manifest(partial)
+
+    inspected = inspect_production_sensor_bundle_publication(partial)
+
+    assert inspected.milestone == milestone
+    assert inspected.run_id == RUN_ID
+    assert inspected.tree_sha256 == hashlib.sha256(before).hexdigest()
+    assert package_module._tree_manifest(partial) == before
+
+
+def test_publication_inspection_rejects_mixed_milestone_tree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        package_module, "_verify_channel_source", _fake_channel_verifier
+    )
+    complete = tmp_path / "complete"
+    materialize_production_sensor_bundle_package(
+        destination=complete,
+        run_id=RUN_ID,
+        sources=_sources(tmp_path),
+        finished_at_utc=NOW,
+    )
+    partial = tmp_path / ".mixed.source.partial"
+    shutil.copytree(complete, partial)
+    (partial / "SHA256SUMS").unlink()
+    (partial / "bundle-qualification.json").unlink()
+
+    with pytest.raises(
+        ProductionSensorBundlePackageError,
+        match="publication milestone",
+    ):
+        inspect_production_sensor_bundle_publication(partial)
 
 
 def test_package_rejects_semantic_substitution_even_with_resealed_outer_manifest(

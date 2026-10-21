@@ -75,6 +75,12 @@ def test_zipapp_exposes_the_sensor_bundle_package_clis_as_pinned_modules(
         "src.ambit.production_sensor_bundle_package_cli": (
             b"seal or independently replay one seven-channel package"
         ),
+        "src.ambit.production_negative_sensor_bundle_interruption_cli": (
+            b"qualification-only fail-stop at one durable sensor-bundle milestone"
+        ),
+        "src.ambit.production_negative_interruption_package_cli": (
+            b"ambit-verify-production-negative-interruption-v01"
+        ),
         "src.ambit.production_evidence_preservation_cli": (
             b"ambit-verify-production-preservation-v01"
         ),

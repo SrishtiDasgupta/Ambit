@@ -1,0 +1,328 @@
+---
+- name: Qualify production N08 interruption at every durable bundle milestone
+  hosts: "{{ ambit_n08_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_n08_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_n08_python: /usr/bin/python3.10
+    ambit_n08_target_verifier: >-
+      {{ ambit_n08_repository_root }}/src/ambit/production_sensor_bundle_package.py
+    ambit_n08_interruption: >-
+      {{ ambit_n08_repository_root }}/src/ambit/production_negative_sensor_bundle_interruption.py
+    ambit_n08_interruption_cli: >-
+      {{ ambit_n08_repository_root }}/src/ambit/production_negative_sensor_bundle_interruption_cli.py
+    ambit_n08_package_verifier: >-
+      {{ ambit_n08_repository_root }}/src/ambit/production_negative_interruption_package.py
+    ambit_n08_package_cli: >-
+      {{ ambit_n08_repository_root }}/src/ambit/production_negative_interruption_package_cli.py
+    ambit_n08_trusted_parent: /var/lib/ambit/production/evidence
+    ambit_n08_milestones:
+      - controls-copied
+      - channels-copied
+      - terminal-published
+      - manifest-published
+    ambit_n08_channels:
+      - process-lifecycle
+      - filesystem
+      - network-service
+      - credential-context
+      - slurm
+      - apptainer
+      - device-accelerator
+    ambit_n08_environment:
+      LANG: C
+      PATH: /usr/bin:/bin
+      PYTHONPATH: "{{ ambit_n08_runtime_zipapp }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+    ambit_n08_source_argv: []
+
+  tasks:
+    - name: Require one explicit N08 qualification request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_n08_campaign_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_n08_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_n08_baseline == ('/var/lib/ambit/production/packages/' ~ ambit_n08_run_id)
+          - ambit_n08_campaign_root == (ambit_n08_trusted_parent ~ '/' ~ ambit_n08_campaign_id)
+          - ambit_n08_destination is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_n08_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+[.]pyz$')
+          - ambit_n08_baseline_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n08_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n08_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n08_target_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n08_interruption_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n08_interruption_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n08_package_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n08_package_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n08_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_n08_gid | int > 0
+        fail_msg: Production N08 qualification inputs are incomplete
+
+    - name: Inspect N08 source and destination boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_n08_baseline }}"
+        - "{{ ambit_n08_campaign_root }}"
+        - "{{ ambit_n08_destination }}"
+        - "{{ ambit_n08_destination }}.partial"
+        - "{{ ambit_n08_campaign_root }}/controls-copied-intended"
+        - "{{ ambit_n08_campaign_root }}/controls-copied-redispatch"
+        - "{{ ambit_n08_campaign_root }}/channels-copied-intended"
+        - "{{ ambit_n08_campaign_root }}/channels-copied-redispatch"
+        - "{{ ambit_n08_campaign_root }}/terminal-published-intended"
+        - "{{ ambit_n08_campaign_root }}/terminal-published-redispatch"
+        - "{{ ambit_n08_campaign_root }}/manifest-published-intended"
+        - "{{ ambit_n08_campaign_root }}/manifest-published-redispatch"
+      register: ambit_n08_boundaries
+
+    - name: Require unused N08 boundaries
+      ansible.builtin.assert:
+        that:
+          - ambit_n08_boundaries.results[0].stat.exists | default(false)
+          - ambit_n08_boundaries.results[0].stat.isdir | default(false)
+          - not (ambit_n08_boundaries.results[0].stat.islnk | default(true))
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_n08_boundaries.results[1:] }}"
+
+    - name: Hash the exact baseline manifest
+      ansible.builtin.stat:
+        path: "{{ ambit_n08_baseline }}/SHA256SUMS"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_n08_baseline_manifest
+
+    - name: Require the exact baseline manifest
+      ansible.builtin.assert:
+        that:
+          - ambit_n08_baseline_manifest.stat.exists | default(false)
+          - ambit_n08_baseline_manifest.stat.isreg | default(false)
+          - not (ambit_n08_baseline_manifest.stat.islnk | default(true))
+          - ambit_n08_baseline_manifest.stat.checksum == ambit_n08_baseline_manifest_sha256
+
+    - name: Hash exact N08 controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_n08_python }}"
+          digest: "{{ ambit_n08_python_sha256 }}"
+          executable: true
+        - path: "{{ ambit_n08_runtime_zipapp }}"
+          digest: "{{ ambit_n08_runtime_zipapp_sha256 }}"
+          executable: true
+        - path: "{{ ambit_n08_target_verifier }}"
+          digest: "{{ ambit_n08_target_verifier_sha256 }}"
+          executable: false
+        - path: "{{ ambit_n08_interruption }}"
+          digest: "{{ ambit_n08_interruption_sha256 }}"
+          executable: false
+        - path: "{{ ambit_n08_interruption_cli }}"
+          digest: "{{ ambit_n08_interruption_cli_sha256 }}"
+          executable: false
+        - path: "{{ ambit_n08_package_verifier }}"
+          digest: "{{ ambit_n08_package_verifier_sha256 }}"
+          executable: false
+        - path: "{{ ambit_n08_package_cli }}"
+          digest: "{{ ambit_n08_package_cli_sha256 }}"
+          executable: false
+      register: ambit_n08_controls
+
+    - name: Require exact regular N08 controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == item.item.digest
+          - not item.item.executable or (item.stat.executable | default(false))
+        fail_msg: "N08 control disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_n08_controls.results }}"
+
+    - name: Create protected N08 campaign root
+      ansible.builtin.file:
+        path: "{{ ambit_n08_campaign_root }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Construct immutable N08 source arguments
+      ansible.builtin.set_fact:
+        ambit_n08_source_argv:
+          - --plan
+          - "{{ ambit_n08_baseline }}/controls/sensor-bundle-plan.json"
+          - --compatibility-manifest
+          - "{{ ambit_n08_baseline }}/controls/compatibility-manifest.json"
+          - --workload-ready
+          - "{{ ambit_n08_baseline }}/controls/workload-ready.json"
+          - --workload-release
+          - "{{ ambit_n08_baseline }}/controls/workload-release.json"
+
+    - name: Append the frozen N08 channel order
+      ansible.builtin.set_fact:
+        ambit_n08_source_argv: >-
+          {{ ambit_n08_source_argv
+             + ['--channel', item, ambit_n08_baseline ~ '/channels/' ~ item] }}
+      loop: "{{ ambit_n08_channels }}"
+
+    - name: Interrupt publication at each durable milestone
+      ansible.builtin.command:
+        argv: >-
+          {{ [ambit_n08_python,
+              '-m',
+              'src.ambit.production_negative_sensor_bundle_interruption_cli',
+              item,
+              ambit_n08_campaign_root ~ '/' ~ item ~ '-intended',
+              ambit_n08_run_id]
+             + ambit_n08_source_argv }}
+        chdir: /
+      environment: "{{ ambit_n08_environment }}"
+      loop: "{{ ambit_n08_milestones }}"
+      register: ambit_n08_interruptions
+      changed_when: true
+      failed_when: ambit_n08_interruptions.rc != 75
+
+    - name: Find retained N08 publication partials
+      ansible.builtin.find:
+        paths: "{{ ambit_n08_campaign_root }}"
+        recurse: false
+        file_type: directory
+        hidden: true
+        patterns: ".{{ item }}-intended.*.partial"
+        use_regex: false
+      loop: "{{ ambit_n08_milestones }}"
+      register: ambit_n08_partials
+
+    - name: Require one retained partial for each milestone
+      ansible.builtin.assert:
+        that:
+          - item.matched == 1
+          - item.files | length == 1
+          - item.files[0].isdir | default(false)
+        fail_msg: "N08 retained partial disagrees: {{ item.item }}"
+      loop: "{{ ambit_n08_partials.results }}"
+
+    - name: Create the immutable four-milestone N08 package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_n08_python }}"
+          - -m
+          - src.ambit.production_negative_interruption_package_cli
+          - create
+          - "{{ ambit_n08_destination }}"
+          - --controls-copied-partial
+          - "{{ ambit_n08_partials.results[0].files[0].path }}"
+          - --controls-copied-intended
+          - "{{ ambit_n08_campaign_root }}/controls-copied-intended"
+          - --controls-copied-redispatch
+          - "{{ ambit_n08_campaign_root }}/controls-copied-redispatch"
+          - --channels-copied-partial
+          - "{{ ambit_n08_partials.results[1].files[0].path }}"
+          - --channels-copied-intended
+          - "{{ ambit_n08_campaign_root }}/channels-copied-intended"
+          - --channels-copied-redispatch
+          - "{{ ambit_n08_campaign_root }}/channels-copied-redispatch"
+          - --terminal-published-partial
+          - "{{ ambit_n08_partials.results[2].files[0].path }}"
+          - --terminal-published-intended
+          - "{{ ambit_n08_campaign_root }}/terminal-published-intended"
+          - --terminal-published-redispatch
+          - "{{ ambit_n08_campaign_root }}/terminal-published-redispatch"
+          - --manifest-published-partial
+          - "{{ ambit_n08_partials.results[3].files[0].path }}"
+          - --manifest-published-intended
+          - "{{ ambit_n08_campaign_root }}/manifest-published-intended"
+          - --manifest-published-redispatch
+          - "{{ ambit_n08_campaign_root }}/manifest-published-redispatch"
+          - --target-verifier
+          - "{{ ambit_n08_target_verifier }}"
+          - --verifier
+          - "{{ ambit_n08_package_verifier }}"
+        chdir: /
+      environment: "{{ ambit_n08_environment }}"
+      register: ambit_n08_creation
+      changed_when: true
+
+    - name: Independently replay the N08 package as root
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_n08_python }}"
+          - -m
+          - src.ambit.production_negative_interruption_package_cli
+          - verify
+          - "{{ ambit_n08_destination }}"
+          - --target-verifier
+          - "{{ ambit_n08_target_verifier }}"
+          - --verifier
+          - "{{ ambit_n08_package_verifier }}"
+        chdir: /
+      environment: "{{ ambit_n08_environment }}"
+      register: ambit_n08_root_replay
+      changed_when: false
+
+    - name: Transfer N08 package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_n08_destination }}"
+        state: directory
+        owner: "{{ ambit_n08_owner }}"
+        group: "{{ ambit_n08_gid }}"
+        recurse: true
+
+    - name: Replay N08 as the evidence owner
+      become_user: "{{ ambit_n08_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_n08_python }}"
+          - -m
+          - src.ambit.production_negative_interruption_package_cli
+          - verify
+          - "{{ ambit_n08_destination }}"
+          - --target-verifier
+          - "{{ ambit_n08_target_verifier }}"
+          - --verifier
+          - "{{ ambit_n08_package_verifier }}"
+        chdir: /
+      environment: "{{ ambit_n08_environment }}"
+      register: ambit_n08_owner_replay
+      changed_when: false
+
+    - name: Decode N08 reports
+      ansible.builtin.set_fact:
+        ambit_n08_created: "{{ ambit_n08_creation.stdout | from_json }}"
+        ambit_n08_root_verified: "{{ ambit_n08_root_replay.stdout | from_json }}"
+        ambit_n08_owner_verified: "{{ ambit_n08_owner_replay.stdout | from_json }}"
+
+    - name: Require matching root and evidence-owner N08 replay
+      ansible.builtin.assert:
+        that:
+          - ambit_n08_created.verification == 'pass'
+          - ambit_n08_root_verified.verification == 'pass'
+          - ambit_n08_owner_verified.verification == 'pass'
+          - ambit_n08_created.cell == 'n08-interrupted-publication'
+          - ambit_n08_created.source == 'native-platform'
+          - ambit_n08_created.observed_outcome == 'partial-classified-no-resume'
+          - ambit_n08_created.milestones == ambit_n08_milestones
+          - ambit_n08_created.manifest_sha256 == ambit_n08_root_verified.manifest_sha256
+          - ambit_n08_created.manifest_sha256 == ambit_n08_owner_verified.manifest_sha256
+          - ambit_n08_created.evidence_sha256 == ambit_n08_root_verified.evidence_sha256
+          - ambit_n08_created.evidence_sha256 == ambit_n08_owner_verified.evidence_sha256
+          - ambit_n08_created.verifier_sha256 == ambit_n08_root_verified.verifier_sha256
+          - ambit_n08_created.verifier_sha256 == ambit_n08_owner_verified.verifier_sha256
+        fail_msg: N08 replay disagrees
+
+    - name: Report verified production N08
+      ansible.builtin.debug:
+        msg:
+          - "campaign_id={{ ambit_n08_campaign_id }}"
+          - "baseline={{ ambit_n08_baseline }}"
+          - "retained_partials={{ ambit_n08_partials.results | map(attribute='files') | list }}"
+          - "{{ ambit_n08_owner_verified }}"
+          - "package={{ ambit_n08_destination }}"
