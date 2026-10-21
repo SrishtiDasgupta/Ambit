@@ -3343,6 +3343,17 @@ ten mandatory cells are now individually qualified and preserved. N05--N07,
 exact-ten-cell aggregation, a final fixture-free clean lifecycle, and G10 binding
 remain open.
 
+### 2026-10-21: N05 pre-release ownership cleanup boundary started
+
+The N05 implementation now has one public typed transaction for stopping every
+lifetime still owned before workload release. It fixes and records reverse cleanup
+order as network, filesystem, process, then Apptainer, distinguishes already
+inactive owners from successful stops and failures, and keeps scheduler cancellation
+outside this primitive. Focused lifecycle regressions cover complete ordered cleanup
+and continued cleanup after one owner fails. This is implementation progress only:
+the source schema, exact owned-job `scancel`, release-absence proof, package replay,
+White Lion qualification, and preservation remain open.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

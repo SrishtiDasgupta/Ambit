@@ -47,6 +47,13 @@ the cell result, the sensor-bundle verifier, and the N08 verifier. Neither schem
 raw sensor evidence. Replay reclassifies every copied partial semantically and
 accepts only `partial-classified-no-resume`; it never resumes or rewrites a source.
 
+The N05 pre-release cleanup result is currently an in-memory typed ownership
+receipt, not raw evidence and not yet a versioned package schema. Its fixed order is
+network, filesystem, process, then Apptainer; stopped, already-inactive, and failed
+owners remain distinct. A later N05 source schema must bind this result to the exact
+owned Slurm job cancellation and independent workload-release absence proof before
+the campaign can claim `cancelled-before-release`.
+
 `ambit.production-negative-slurm-fixture/v0.1` is qualification provenance, not a
 Slurm observation. It names the exact N01--N04 cell and qualification-fixture source
 class and binds the fixture generator plus original `scontrol` and `sacct` bytes.

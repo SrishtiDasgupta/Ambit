@@ -15,6 +15,7 @@ from src.ambit.production_event_stream_activation_linux import (
 from src.ambit.production_seven_channel_lifecycle_linux import (
     ProductionSevenChannelLifecycleLinuxError,
     ProductionSevenChannelLiveInputs,
+    abort_production_seven_channel_pre_release,
     release_production_seven_channel_workload,
 )
 from src.ambit.production_snapshot_capture_linux import (
@@ -72,7 +73,10 @@ class _FakeSession:
     def abort(self, reason: str) -> None:
         self.order.append(self.label)
         self.active = False
-        assert reason == "seven-channel-precondition-or-release-failed"
+        assert reason in {
+            "seven-channel-precondition-or-release-failed",
+            "seven-channel-pre-release-cancelled",
+        }
         if self.fail_abort:
             raise RuntimeError(f"{self.label} cleanup failed")
 
@@ -262,4 +266,41 @@ def test_cleanup_attempts_every_owner_and_reports_cleanup_failure(
         )
 
     assert order == ["network", "filesystem", "process"]
+    assert process.terminated is True
+
+
+def test_pre_release_cancellation_stops_every_owner_in_reverse_order(
+    tmp_path: Path,
+) -> None:
+    live, order, process = inputs(tmp_path)
+
+    result = abort_production_seven_channel_pre_release(live)
+
+    assert result.reason == "seven-channel-pre-release-cancelled"
+    assert result.owner_order == (
+        "network",
+        "filesystem",
+        "process",
+        "apptainer",
+    )
+    assert result.stopped_owners == result.owner_order
+    assert result.already_inactive_owners == ()
+    assert result.failed_owners == ()
+    assert order == ["network", "filesystem", "process"]
+    assert process.terminated is True
+
+
+def test_pre_release_cancellation_attempts_all_owners_and_retains_failures(
+    tmp_path: Path,
+) -> None:
+    live, order, process = inputs(tmp_path)
+    live.network_session.fail_abort = True
+    live.filesystem_session.active = False
+
+    result = abort_production_seven_channel_pre_release(live)
+
+    assert result.stopped_owners == ("process", "apptainer")
+    assert result.already_inactive_owners == ("filesystem",)
+    assert result.failed_owners == ("network",)
+    assert order == ["network", "process"]
     assert process.terminated is True

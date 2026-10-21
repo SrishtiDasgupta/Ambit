@@ -170,6 +170,16 @@ semantic replay, generic archive verification, and evidence-owner replay. This i
 cell evidence, not a complete campaign: N05--N07 and exact-ten-cell aggregation
 remain required before the G10 adapter may produce a pass.
 
+The first N05 implementation slice exposes pre-release ownership cleanup as a typed
+transaction. It records the fixed reverse ownership order `network`, `filesystem`,
+`process`, `apptainer` and separates stopped, already-inactive, and failed owners.
+It deliberately performs no scheduler action: the N05 launcher must retain this
+result before invoking digest-pinned `scancel` for the independently verified owned
+job ID, and must separately prove that neither trusted nor barrier
+`workload-release.json` was published. Portable lifecycle regressions cover ordered
+complete cleanup and cleanup-failure retention. N05 remains unqualified until its
+source package, launcher, replay, White Lion execution, and preservation pass.
+
 N08 is qualified independently against the production seven-channel bundle
 publication boundary. Campaign
 `production-negative-interruption-qualification-20261021-002` used four fresh

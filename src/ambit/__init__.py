@@ -210,7 +210,9 @@ from .production_seven_channel_release import (
 from .production_seven_channel_lifecycle_linux import (
     ProductionSevenChannelLifecycleLinuxError,
     ProductionSevenChannelLiveInputs,
+    ProductionSevenChannelOwnedCleanup,
     ProductionSevenChannelReleasedWorkload,
+    abort_production_seven_channel_pre_release,
     release_production_seven_channel_workload,
 )
 from .production_seven_channel_activation_linux import (
@@ -2022,7 +2024,9 @@ __all__ = [
     "coordinate_production_seven_channel_release",
     "ProductionSevenChannelLifecycleLinuxError",
     "ProductionSevenChannelLiveInputs",
+    "ProductionSevenChannelOwnedCleanup",
     "ProductionSevenChannelReleasedWorkload",
+    "abort_production_seven_channel_pre_release",
     "release_production_seven_channel_workload",
     "ProductionSevenChannelActivationLinuxError",
     "ProductionSevenChannelActivationRequest",

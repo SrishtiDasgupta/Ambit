@@ -33,10 +33,62 @@ from .schemas.sensor_bundle import SensorChannel
 
 
 _ABORT_REASON = "seven-channel-precondition-or-release-failed"
+_PRE_RELEASE_CANCELLATION_REASON = "seven-channel-pre-release-cancelled"
+_OWNED_STOP_ORDER = ("network", "filesystem", "process", "apptainer")
 
 
 class ProductionSevenChannelLifecycleLinuxError(RuntimeError):
     """Raised after a pre-release failure has triggered owned cleanup."""
+
+
+@dataclass(frozen=True)
+class ProductionSevenChannelOwnedCleanup:
+    """Exact result of stopping every lifetime still owned before release."""
+
+    reason: str
+    owner_order: tuple[str, ...]
+    stopped_owners: tuple[str, ...]
+    already_inactive_owners: tuple[str, ...]
+    failed_owners: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.reason, str)
+            or not self.reason
+            or self.owner_order != _OWNED_STOP_ORDER
+            or any(
+                not isinstance(item, str)
+                for values in (
+                    self.stopped_owners,
+                    self.already_inactive_owners,
+                    self.failed_owners,
+                )
+                for item in values
+            )
+            or any(
+                len(values) != len(set(values))
+                for values in (
+                    self.stopped_owners,
+                    self.already_inactive_owners,
+                    self.failed_owners,
+                )
+            )
+            or set(self.stopped_owners)
+            | set(self.already_inactive_owners)
+            | set(self.failed_owners)
+            != set(self.owner_order)
+            or any(
+                set(left) & set(right)
+                for left, right in (
+                    (self.stopped_owners, self.already_inactive_owners),
+                    (self.stopped_owners, self.failed_owners),
+                    (self.already_inactive_owners, self.failed_owners),
+                )
+            )
+        ):
+            raise ProductionSevenChannelLifecycleLinuxError(
+                "owned cleanup result is invalid"
+            )
 
 
 @dataclass(frozen=True)
@@ -95,7 +147,11 @@ ReleaseCoordinator = Callable[..., ProductionWorkloadRelease]
 EventActivationBuilder = Callable[..., ProductionEventStreamActivations]
 
 
-def _abort_owned(live: ProductionSevenChannelLiveInputs) -> tuple[str, ...]:
+def _stop_owned(
+    live: ProductionSevenChannelLiveInputs, reason: str
+) -> ProductionSevenChannelOwnedCleanup:
+    stopped: list[str] = []
+    inactive: list[str] = []
     failures: list[str] = []
     sessions = (
         ("network", live.network_session),
@@ -104,16 +160,55 @@ def _abort_owned(live: ProductionSevenChannelLiveInputs) -> tuple[str, ...]:
     )
     for label, session in sessions:
         if not session.is_active:
+            inactive.append(label)
             continue
         try:
-            session.abort(_ABORT_REASON)
+            session.abort(reason)
+            stopped.append(label)
         except BaseException:
             failures.append(label)
+    if live.apptainer_launch.process.poll() is not None:
+        inactive.append("apptainer")
+        return ProductionSevenChannelOwnedCleanup(
+            reason=reason,
+            owner_order=_OWNED_STOP_ORDER,
+            stopped_owners=tuple(stopped),
+            already_inactive_owners=tuple(inactive),
+            failed_owners=tuple(failures),
+        )
     try:
         terminate_production_apptainer_launch(live.apptainer_launch)
+        stopped.append("apptainer")
     except BaseException:
         failures.append("apptainer")
-    return tuple(failures)
+    return ProductionSevenChannelOwnedCleanup(
+        reason=reason,
+        owner_order=_OWNED_STOP_ORDER,
+        stopped_owners=tuple(stopped),
+        already_inactive_owners=tuple(inactive),
+        failed_owners=tuple(failures),
+    )
+
+
+def abort_production_seven_channel_pre_release(
+    live: ProductionSevenChannelLiveInputs,
+) -> ProductionSevenChannelOwnedCleanup:
+    """Stop all still-owned lifetimes without publishing workload release.
+
+    This is the N05 cancellation boundary.  It deliberately performs no Slurm
+    operation: the caller must first retain this cleanup result and then cancel
+    only the independently verified job identity.
+    """
+
+    if not isinstance(live, ProductionSevenChannelLiveInputs):
+        raise ProductionSevenChannelLifecycleLinuxError(
+            "live cancellation inputs are invalid"
+        )
+    return _stop_owned(live, _PRE_RELEASE_CANCELLATION_REASON)
+
+
+def _abort_owned(live: ProductionSevenChannelLiveInputs) -> tuple[str, ...]:
+    return _stop_owned(live, _ABORT_REASON).failed_owners
 
 
 def _require_active(live: ProductionSevenChannelLiveInputs) -> None:
