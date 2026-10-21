@@ -3439,6 +3439,21 @@ and replayed as the evidence owner. Archive SHA-256 is `8c519d49…`; preservati
 manifest SHA-256 is `24b5ab14…`. N05 is now individually qualified and preserved.
 The mandatory negative matrix remains incomplete because N06 and N07 are open.
 
+### 2026-10-21: N06 workload-timeout implementation is ready for platform qualification
+
+N06 now uses an explicit `hold-after-truth` workload mode under the existing frozen
+seven-channel lifecycle. The terminal deadline must stop only the released
+Apptainer child, while every recoverable process, filesystem, network, Apptainer,
+and Slurm-handoff finalizer remains available for independent replay. A closed
+manifest-last N06 package binds those sources, the workload bytes, timeout, and
+loaded verifier, keeps task correctness separate as
+`not-evaluated-workload-timeout`, and derives only the native outcome
+`timeout-with-recoverable-finalization`. The trusted single-node launcher extends
+the existing seven-channel command without changing its default path, then replays
+the package as root and evidence owner. Dedicated semantic and byte-complete
+preservation is also implemented. Portable regressions and a fresh White Lion N06
+qualification/preservation remain required; N06 is not yet platform-qualified.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

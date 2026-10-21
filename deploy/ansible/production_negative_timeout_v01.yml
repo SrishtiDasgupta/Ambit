@@ -1,0 +1,182 @@
+---
+- name: Validate one native N06 workload-timeout request
+  hosts: "{{ ambit_n06_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_n06_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_n06_python: /usr/bin/python3.10
+    ambit_n06_verifier: >-
+      {{ ambit_n06_repository_root }}/src/ambit/production_negative_timeout_package.py
+    ambit_n06_package_cli: >-
+      {{ ambit_n06_repository_root }}/src/ambit/production_negative_timeout_package_cli.py
+    ambit_n06_qualification_cli: >-
+      {{ ambit_n06_repository_root }}/src/ambit/production_negative_timeout_qualification_linux_cli.py
+
+  tasks:
+    - name: Require one explicit N06 request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_n06_package_destination is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_n06_workload_timeout_seconds | int > 0
+          - ambit_n06_workload_timeout_seconds | int <= 86400
+          - ambit_n06_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n06_package_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n06_qualification_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_n06_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_p7_execution_gid | int > 0
+        fail_msg: Production N06 qualification inputs are incomplete
+
+    - name: Inspect unused N06 package boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_n06_package_destination }}"
+        - "{{ ambit_n06_package_destination }}.partial"
+      register: ambit_n06_boundaries
+
+    - name: Require unused N06 package boundaries
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_n06_boundaries.results }}"
+
+    - name: Hash exact N06 controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_n06_verifier }}"
+          digest: "{{ ambit_n06_verifier_sha256 }}"
+        - path: "{{ ambit_n06_package_cli }}"
+          digest: "{{ ambit_n06_package_cli_sha256 }}"
+        - path: "{{ ambit_n06_qualification_cli }}"
+          digest: "{{ ambit_n06_qualification_cli_sha256 }}"
+      register: ambit_n06_controls
+
+    - name: Require exact regular N06 controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum | default('') == item.item.digest
+        fail_msg: "N06 control disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_n06_controls.results }}"
+
+- import_playbook: production_seven_channel_qualification_v01.yml
+  vars:
+    ambit_n06_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_n06_verifier: >-
+      {{ ambit_n06_repository_root }}/src/ambit/production_negative_timeout_package.py
+    ambit_p7_execution_prefix:
+      - "{{ ambit_p7_python }}"
+      - -m
+      - src.ambit.production_negative_timeout_qualification_linux_cli
+    ambit_p7_extension_cli_argv:
+      - --package-destination
+      - "{{ ambit_n06_package_destination }}"
+      - --timeout-verifier
+      - "{{ ambit_n06_verifier }}"
+      - --timeout-verifier-sha256
+      - "{{ ambit_n06_verifier_sha256 }}"
+      - --workload-timeout-seconds
+      - "{{ ambit_n06_workload_timeout_seconds | string }}"
+    ambit_p7_execution_environment:
+      LANG: C
+      PATH: /usr/bin:/bin
+      PYTHONPATH: "{{ ambit_p7_coordinator }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+
+- name: Replay and retain one native N06 workload-timeout package
+  hosts: "{{ ambit_n06_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_n06_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_n06_python: /usr/bin/python3.10
+    ambit_n06_verifier: >-
+      {{ ambit_n06_repository_root }}/src/ambit/production_negative_timeout_package.py
+    ambit_n06_environment:
+      LANG: C
+      PATH: /usr/bin:/bin
+      PYTHONPATH: "{{ ambit_p7_coordinator }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+
+  tasks:
+    - name: Replay N06 package as root
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_n06_python }}"
+          - -m
+          - src.ambit.production_negative_timeout_package_cli
+          - verify
+          - "{{ ambit_n06_package_destination }}"
+          - --verifier
+          - "{{ ambit_n06_verifier }}"
+        chdir: /
+      environment: "{{ ambit_n06_environment }}"
+      register: ambit_n06_root_replay
+      changed_when: false
+
+    - name: Transfer N06 package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_n06_package_destination }}"
+        state: directory
+        owner: "{{ ambit_n06_owner }}"
+        group: "{{ ambit_p7_execution_gid }}"
+        recurse: true
+
+    - name: Replay N06 package as evidence owner
+      become_user: "{{ ambit_n06_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_n06_python }}"
+          - -m
+          - src.ambit.production_negative_timeout_package_cli
+          - verify
+          - "{{ ambit_n06_package_destination }}"
+          - --verifier
+          - "{{ ambit_n06_verifier }}"
+        chdir: /
+      environment: "{{ ambit_n06_environment }}"
+      register: ambit_n06_owner_replay
+      changed_when: false
+
+    - name: Decode N06 reports
+      ansible.builtin.set_fact:
+        ambit_n06_created: "{{ ambit_p7_execution.stdout | from_json }}"
+        ambit_n06_root_verified: "{{ ambit_n06_root_replay.stdout | from_json }}"
+        ambit_n06_owner_verified: "{{ ambit_n06_owner_replay.stdout | from_json }}"
+
+    - name: Require matching root and evidence-owner N06 replay
+      ansible.builtin.assert:
+        that:
+          - ambit_n06_created.verification == 'pass'
+          - ambit_n06_root_verified.verification == 'pass'
+          - ambit_n06_owner_verified.verification == 'pass'
+          - ambit_n06_created.cell == 'n06-workload-timeout'
+          - ambit_n06_created.source == 'native-platform'
+          - ambit_n06_created.observed_outcome == 'timeout-with-recoverable-finalization'
+          - ambit_n06_created.workload_timeout_seconds | int == ambit_n06_workload_timeout_seconds | int
+          - ambit_n06_created.manifest_sha256 == ambit_n06_root_verified.manifest_sha256
+          - ambit_n06_created.manifest_sha256 == ambit_n06_owner_verified.manifest_sha256
+          - ambit_n06_created.evidence_sha256 == ambit_n06_root_verified.evidence_sha256
+          - ambit_n06_created.evidence_sha256 == ambit_n06_owner_verified.evidence_sha256
+          - ambit_n06_created.verifier_sha256 == ambit_n06_root_verified.verifier_sha256
+          - ambit_n06_created.verifier_sha256 == ambit_n06_owner_verified.verifier_sha256
+        fail_msg: N06 replay disagrees
+
+    - name: Report retained native N06 qualification
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_n06_created }}"
+          - "package={{ ambit_n06_package_destination }}"

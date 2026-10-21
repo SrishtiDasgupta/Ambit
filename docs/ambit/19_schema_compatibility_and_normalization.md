@@ -77,6 +77,17 @@ owned-lifetime cleanup and before `scancel`; independent source replay validates
 against the workload subject. The enclosing source-tree digest binds its bytes even
 though the v0.1 cancellation receipt itself is unchanged.
 
+N06 adds two derived qualification schemas. Canonical
+`ambit.production-negative-timeout-evidence/v0.1` binds the released workload and
+timeout duration to workload-ready, workload-release, timed-out execution, Slurm
+handoff, and the exact recoverable finalizer set. It records that task correctness
+was not evaluated because the workload intentionally exceeded its terminal deadline.
+`ambit.production-negative-timeout-package-provenance/v0.1` binds the copied source
+tree and loaded N06 verifier. Neither document is raw sensor evidence. Replay still
+uses the native process, filesystem, network, and Apptainer package verifiers and
+requires collected zero-loss terminal evidence rather than inferring recovery from
+the N06 receipt.
+
 `ambit.production-negative-slurm-fixture/v0.1` is qualification provenance, not a
 Slurm observation. It names the exact N01--N04 cell and qualification-fixture source
 class and binds the fixture generator plus original `scontrol` and `sacct` bytes.

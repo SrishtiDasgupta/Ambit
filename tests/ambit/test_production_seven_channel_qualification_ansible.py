@@ -22,9 +22,20 @@ def test_playbook_joins_one_user_held_step_before_running_root_coordinator() -> 
     argv = execute["ansible.builtin.command"]["argv"]
 
     assert play["become"] is True
-    assert "ambit_p7_coordinator" in argv
+    assert "ambit_p7_coordinator_argv" in argv
     assert "+ ambit_p7_cli_argv" in argv
+    assert "+ ambit_p7_additional_cli_argv" in argv
     assert "ambit_p7_srun" not in argv
+    assert execute["environment"] == "{{ ambit_p7_environment }}"
+    assert "ambit_p7_execution_prefix | default" in play["vars"][
+        "ambit_p7_coordinator_argv"
+    ]
+    assert "ambit_p7_extension_cli_argv | default" in play["vars"][
+        "ambit_p7_additional_cli_argv"
+    ]
+    assert "ambit_p7_execution_environment | default" in play["vars"][
+        "ambit_p7_environment"
+    ]
     assert execute["failed_when"] is False
     assert "ansible.builtin.shell" not in execute
 

@@ -369,6 +369,23 @@ the semantic package before archiving, writes the outer checksum manifest withou
 shell, verifies every archived byte, atomically publishes, and replays as the
 evidence owner. Final and `.partial` preservation destinations must both be unused.
 
+For N06 workload timeout, use `production_negative_timeout_v01.yml` through the
+same wrapper and explicit `AMBIT_ANSIBLE_LIMIT=white-lion-node3`. The request uses
+the ordinary seven-channel `ambit_p7_*` allocation and runtime inputs plus an unused
+`ambit_n06_package_destination`, a positive frozen
+`ambit_n06_workload_timeout_seconds`, exact hashes for the N06 verifier, package
+CLI, and qualification CLI, and the evidence owner. The playbook runs the timeout
+CLI from the pinned production zipapp, releases only the workload gate, requires
+recoverable terminal finalization, and replays the package as root and evidence
+owner. Do not reuse a clean-run trusted root, barrier, holder, or package
+destination.
+
+After qualification, use `production_negative_timeout_preservation_v01.yml`. Pin
+the N06 package manifest and evidence digest, Python and runtime zipapp identities,
+and N06 verifier. The preservation playbook requires unused final and `.partial`
+destinations, semantically replays N06 before archiving, verifies the archive, and
+replays the published preservation as the evidence owner.
+
 The exact hook remains an open decision. Candidates may include a site service,
 Slurm prolog/epilog integration, or a supported plugin. Selection must be driven by
 the guarantees above rather than convenience alone.

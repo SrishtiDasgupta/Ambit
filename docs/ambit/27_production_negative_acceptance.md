@@ -142,8 +142,24 @@ all three loaded verifier implementations. This proves only the disposable-copy
 mechanism: the N01 package is a portable fixture, not the production target named by
 the N09/N10 campaign claim. The corresponding production cells therefore use the
 seven-channel bundle/readiness boundary and an independently replayable production
-package, as recorded below. N06--N07 still need cell-specific verifier logic;
+package, as recorded below. N07 still needs cell-specific verifier logic;
 N01--N04 are qualified and preserved at their declared fixture boundary.
+
+The N06 implementation now freezes a workload completion mode rather than treating
+timeout as an accidental launcher failure. The ordinary qualification workload keeps
+its existing exit-after-truth behavior by default; the N06 launcher adds the exact
+`--hold-after-truth` argument, allowing the workload deadline to terminate only the
+released child after its deterministic truth and network activity have completed.
+The source-bound package requires a `TIMED_OUT` execution, matching release and
+Slurm-handoff digests, clean zero-loss process/filesystem/network replay, a collected
+timed-out Apptainer channel, the exact recoverable-finalizer set, and explicit
+`not-evaluated-workload-timeout` task correctness. Its manifest-last package binds
+the loaded verifier and rejects source or verifier substitution. The single-node
+launcher reuses the exact seven-channel lifecycle through a narrow argv/environment
+extension, then replays the result as root and evidence owner. A separate
+preservation launcher performs semantic replay before byte-complete archival. These
+are implementation claims only until a fresh White Lion N06 run and preservation
+pass.
 
 The production-bound portable layer now exercises the actual seven-channel package
 schema and its fixed semantic replay. It copies a qualified sensor bundle before

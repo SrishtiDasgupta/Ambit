@@ -48,6 +48,12 @@
         configuration: "{{ ambit_p7_device_binding }}/device-channel-configuration.json"
         implementation: "{{ ambit_p7_device_binding }}/device-channel-implementation.json"
     ambit_p7_cli_argv: []
+    ambit_p7_coordinator_argv: >-
+      {{ ambit_p7_execution_prefix | default([ambit_p7_coordinator]) }}
+    ambit_p7_additional_cli_argv: >-
+      {{ ambit_p7_extension_cli_argv | default([]) }}
+    ambit_p7_environment: >-
+      {{ ambit_p7_execution_environment | default({}) }}
 
   tasks:
     - name: Require one explicit seven-channel allocation request
@@ -346,9 +352,11 @@
       ansible.builtin.command:
         argv: >-
           {{
-            [ambit_p7_coordinator]
+            ambit_p7_coordinator_argv
             + ambit_p7_cli_argv
+            + ambit_p7_additional_cli_argv
           }}
+      environment: "{{ ambit_p7_environment }}"
       register: ambit_p7_execution
       changed_when: true
       failed_when: false

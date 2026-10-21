@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -165,6 +166,9 @@ def main(argv: list[str] | None = None) -> int:
         "workload_timeout_seconds": package.source.workload_timeout_seconds,
         "evidence_sha256": package.result.evidence_sha256,
         "verifier_sha256": package.result.verifier_sha256,
+        "manifest_sha256": hashlib.sha256(
+            (package.directory / "SHA256SUMS").read_bytes()
+        ).hexdigest(),
         "verification": "pass",
     }
     print(json.dumps(report, separators=(",", ":"), sort_keys=True))
