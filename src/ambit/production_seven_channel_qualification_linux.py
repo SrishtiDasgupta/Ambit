@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import enum
 import hashlib
 import os
 import re
@@ -79,6 +80,13 @@ class ProductionSevenChannelQualificationLinuxError(RuntimeError):
         self.result = result
 
 
+class ProductionWorkloadCompletionMode(str, enum.Enum):
+    """Frozen workload completion behavior used by positive and N06 runs."""
+
+    EXIT_AFTER_TRUTH = "exit-after-truth"
+    HOLD_AFTER_TRUTH = "hold-after-truth"
+
+
 def _failure_detail(exc: Exception) -> str:
     """Return one bounded single-line diagnostic without changing causality."""
 
@@ -117,6 +125,9 @@ class ProductionSevenChannelQualificationConfiguration:
     service_result_relative_path: str
     service_timeout_seconds: int
     workflow_state: ProductionWorkflowStateSourceConfiguration
+    workload_completion_mode: ProductionWorkloadCompletionMode = (
+        ProductionWorkloadCompletionMode.EXIT_AFTER_TRUTH
+    )
 
     def __post_init__(self) -> None:
         if (
@@ -132,6 +143,12 @@ class ProductionSevenChannelQualificationConfiguration:
         ):
             raise ProductionSevenChannelQualificationLinuxError(
                 "qualification templates are invalid"
+            )
+        if not isinstance(
+            self.workload_completion_mode, ProductionWorkloadCompletionMode
+        ):
+            raise ProductionSevenChannelQualificationLinuxError(
+                "qualification workload completion mode is invalid"
             )
         root = self.activation_template.launch.coordination_root
         if (
@@ -510,6 +527,11 @@ def run_production_seven_channel_qualification(
         str(dns_port),
         str(tcp_port),
         str(truth_path),
+    ) + (
+        ("--hold-after-truth",)
+        if configuration.workload_completion_mode
+        is ProductionWorkloadCompletionMode.HOLD_AFTER_TRUTH
+        else ()
     )
     activation = replace(
         configuration.activation_template,

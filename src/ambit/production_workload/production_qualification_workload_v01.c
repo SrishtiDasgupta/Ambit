@@ -228,17 +228,20 @@ int main(int argc, char **argv)
     uint16_t tcp_port;
     int dns_descriptor = -1;
     int tcp_descriptor = -1;
+    int hold_after_truth = 0;
     ssize_t received_size;
     int status = 1;
 
-    if (argc != 4 || parse_port(argv[1], &dns_port) != 0
+    if ((argc != 4 && argc != 5) || parse_port(argv[1], &dns_port) != 0
         || parse_port(argv[2], &tcp_port) != 0 || argv[3][0] != '/'
+        || (argc == 5 && strcmp(argv[4], "--hold-after-truth") != 0)
         || current_cgroup_path(cgroup_path, sizeof(cgroup_path)) != 0
         || cgroup_id_from_path(cgroup_path, &cgroup_id) != 0
         || stat("/proc/self/ns/net", &namespace_status) != 0) {
-        fputs("usage: workload DNS_PORT TCP_PORT ABSOLUTE_TRUTH\n", stderr);
+        fputs("usage: workload DNS_PORT TCP_PORT ABSOLUTE_TRUTH [--hold-after-truth]\n", stderr);
         return 64;
     }
+    hold_after_truth = argc == 5;
     dns_descriptor = socket(AF_INET, SOCK_DGRAM | SOCK_CLOEXEC, 0);
     tcp_descriptor = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
     if (dns_descriptor < 0 || tcp_descriptor < 0
@@ -276,6 +279,18 @@ int main(int argc, char **argv)
             dns_cookie, tcp_cookie) != 0)
         goto cleanup;
     status = 0;
+    if (hold_after_truth != 0) {
+        if (dns_descriptor >= 0) {
+            close(dns_descriptor);
+            dns_descriptor = -1;
+        }
+        if (tcp_descriptor >= 0) {
+            close(tcp_descriptor);
+            tcp_descriptor = -1;
+        }
+        for (;;)
+            pause();
+    }
 
 cleanup:
     if (dns_descriptor >= 0)

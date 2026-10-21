@@ -39,6 +39,7 @@ from src.ambit.schemas.operation_records import InitiatorReference, InitiatorTyp
 from src.ambit.production_seven_channel_qualification_linux import (
     ProductionSevenChannelQualificationConfiguration,
     ProductionSevenChannelQualificationLinuxError,
+    ProductionWorkloadCompletionMode,
     run_production_seven_channel_qualification,
 )
 from src.ambit.storage.json_production_network_qualification_service import (
@@ -173,15 +174,23 @@ def owned_ready(expected_type: type) -> object:
     return value
 
 
-def terminal_result(*, exit_code: int = 0) -> ProductionEventStreamTerminalResult:
+def terminal_result(
+    *,
+    exit_code: int | None = 0,
+    termination: ProductionWorkloadTermination = ProductionWorkloadTermination.EXITED,
+) -> ProductionEventStreamTerminalResult:
     return ProductionEventStreamTerminalResult(
         workload=ProductionWorkloadExecutionObservation(
             run_id=ready().run_id,
             workload_release_sha256="a" * 64,
             observed_at_utc=datetime(2026, 10, 15, tzinfo=timezone.utc),
-            termination=ProductionWorkloadTermination.EXITED,
+            termination=termination,
             exit_code=exit_code,
-            reason_code=None,
+            reason_code=(
+                "workload-timeout"
+                if termination is ProductionWorkloadTermination.TIMED_OUT
+                else None
+            ),
         ),
         process=None,
         filesystem=None,
@@ -250,6 +259,92 @@ def test_transaction_wires_dynamic_ports_and_seals_service_truth(tmp_path: Path)
     ) == result.workflow_state
     assert service.finished is True
     assert service.aborted is False
+
+
+def test_timeout_mode_is_bound_into_the_released_command(tmp_path: Path) -> None:
+    configured = replace(
+        configuration(tmp_path),
+        workload_completion_mode=ProductionWorkloadCompletionMode.HOLD_AFTER_TRUTH,
+    )
+    service = Service()
+    captured: dict[str, object] = {}
+    live = owned_ready(ProductionSevenChannelLiveInputs)
+    released = object.__new__(ProductionSevenChannelReleasedWorkload)
+    terminal = terminal_result()
+
+    def activate(activation, runtime):
+        del runtime
+        captured["activation"] = activation
+        return live
+
+    def release(**kwargs):
+        captured["release"] = kwargs
+        return released
+
+    def finalize(**kwargs):
+        del kwargs
+        truth = (
+            configured.activation_template.launch.barrier_root
+            / configured.workload_truth_relative_path
+        )
+        truth.write_bytes(truth_payload(service.dns_server_port, service.tcp_server_port))
+        return terminal
+
+    run_production_seven_channel_qualification(
+        configured,
+        service_starter=lambda **kwargs: service,
+        activator=activate,
+        releaser=release,
+        finalizer=finalize,
+    )
+
+    command = captured["activation"].launch.command_argv
+    assert command[-1] == "--hold-after-truth"
+    assert captured["release"]["command_argv"] == command
+
+
+def test_timeout_retains_recoverable_results_without_claiming_task_success(
+    tmp_path: Path,
+) -> None:
+    configured = replace(
+        configuration(tmp_path),
+        workload_completion_mode=ProductionWorkloadCompletionMode.HOLD_AFTER_TRUTH,
+    )
+    service = Service()
+    live = owned_ready(ProductionSevenChannelLiveInputs)
+    released = object.__new__(ProductionSevenChannelReleasedWorkload)
+    terminal = terminal_result(
+        exit_code=None,
+        termination=ProductionWorkloadTermination.TIMED_OUT,
+    )
+
+    def finalize(**kwargs):
+        del kwargs
+        truth = (
+            configured.activation_template.launch.barrier_root
+            / configured.workload_truth_relative_path
+        )
+        truth.write_bytes(truth_payload(service.dns_server_port, service.tcp_server_port))
+        return terminal
+
+    with pytest.raises(
+        ProductionSevenChannelQualificationLinuxError,
+        match="workload execution did not succeed",
+    ) as captured:
+        run_production_seven_channel_qualification(
+            configured,
+            service_starter=lambda **kwargs: service,
+            activator=lambda *args: live,
+            releaser=lambda **kwargs: released,
+            finalizer=finalize,
+        )
+
+    assert captured.value.result is not None
+    assert captured.value.result.terminal is terminal
+    assert captured.value.result.service is not None
+    assert captured.value.result.workload is not None
+    assert captured.value.result.workflow_state is None
+    assert service.finished is True
 
 
 def test_activation_failure_aborts_the_owned_peer_service(tmp_path: Path) -> None:

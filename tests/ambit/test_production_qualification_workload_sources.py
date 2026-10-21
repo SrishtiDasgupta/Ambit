@@ -51,6 +51,15 @@ def test_workload_freezes_the_exact_dns_and_tcp_operations() -> None:
         assert value in source
 
 
+def test_workload_has_one_exact_post_truth_timeout_mode() -> None:
+    source = SOURCE.read_text(encoding="utf-8")
+
+    assert '"--hold-after-truth"' in source
+    assert "for (;;)" in source
+    assert "pause();" in source
+    assert source.index("publish_truth(") < source.rindex("pause();")
+
+
 def test_workload_builder_is_strict_static_and_write_once() -> None:
     script = SCRIPT.read_text(encoding="utf-8")
 
