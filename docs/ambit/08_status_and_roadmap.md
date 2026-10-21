@@ -3488,6 +3488,27 @@ Focused portable regressions pass. A fresh White Lion N07 qualification and
 preservation remain required; this implementation checkpoint does not yet close
 N07 or G10.
 
+### 2026-10-22: N07 collector terminal failure qualified and preserved on White Lion
+
+Fresh run `production-negative-collector-failure-qualification-20261021-001`, job
+`14213`, used reproducible coordinator `6433ce6b…` and recorded the exact owned
+`socket-lifecycle-transfer` collector as PID `462816` before sending `SIGKILL`.
+Native terminal handling retained `collector-exit-invalid`, emitted outer failure
+`network-collector-finalization-failed`, kept the overall trace unqualified, and
+still finalized filesystem, process, Apptainer, Slurm handoff, and workload
+execution. Root and evidence-owner replay agreed on outcome
+`trace-unqualified-independent-finalization`, evidence digest `c2732b4d…`, verifier
+`c3a6834c…`, and package manifest `f4d6e4d3…`.
+
+Preservation
+`production-negative-collector-failure-n07-preservation-20261021-001`
+semantically replayed the source before copying, archived 51 files, verified every
+archived byte, published atomically, and replayed as the evidence owner. Archive
+SHA-256 is `b2b17075…`; preservation manifest SHA-256 is `7afb2802…`. N07 is now
+individually qualified and preserved. All ten mandatory cells have individual
+qualified packages, but they must still be assembled and replayed exactly once under
+the frozen compatibility epoch before G10 can pass.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

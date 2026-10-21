@@ -105,6 +105,12 @@ not raw sensor events. A passing N07 package therefore proves a fail-closed trac
 and independent finalization; it never converts the deliberately incomplete
 network channel into a clean channel result.
 
+White Lion run
+`production-negative-collector-failure-qualification-20261021-001`, job `14213`,
+and its 51-file preservation independently replayed these exact schemas. This
+qualifies N07 at the declared native collector-terminal boundary only. It does not
+by itself create the exact-ten campaign report or establish G10.
+
 `ambit.production-negative-slurm-fixture/v0.1` is qualification provenance, not a
 Slurm observation. It names the exact N01--N04 cell and qualification-fixture source
 class and binds the fixture generator plus original `scontrol` and `sacct` bytes.

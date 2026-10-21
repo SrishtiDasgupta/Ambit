@@ -413,6 +413,14 @@ verifier. The preservation playbook semantically replays the source package befo
 archiving, verifies every archived byte, publishes atomically, and replays as the
 evidence owner.
 
+Qualified N07 run
+`production-negative-collector-failure-qualification-20261021-001`, job `14213`,
+targeted the owned `socket-lifecycle-transfer` collector and produced native outcome
+`trace-unqualified-independent-finalization`. Its evidence digest is `c2732b4d…`
+and package manifest is `f4d6e4d3…`. Preservation
+`production-negative-collector-failure-n07-preservation-20261021-001` archived 51
+files and passed with archive `b2b17075…` and preservation manifest `7afb2802…`.
+
 The exact hook remains an open decision. Candidates may include a site service,
 Slurm prolog/epilog integration, or a supported plugin. Selection must be driven by
 the guarantees above rather than convenience alone.
