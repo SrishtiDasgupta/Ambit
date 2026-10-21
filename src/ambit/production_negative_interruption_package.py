@@ -152,21 +152,6 @@ def _tree(root: Path, field: str) -> tuple[tuple[str, ...], dict[str, bytes]]:
     return tuple(directories), payloads
 
 
-def _tree_digest(payloads: dict[str, bytes]) -> str:
-    return _sha256(
-        _canonical(
-            [
-                {
-                    "path": name,
-                    "sha256": _sha256(payloads[name]),
-                    "size_bytes": len(payloads[name]),
-                }
-                for name in sorted(payloads)
-            ]
-        )
-    )
-
-
 def _write_once(path: Path, payload: bytes) -> None:
     descriptor = os.open(
         path,
@@ -281,24 +266,30 @@ def _evidence(
     for row, inspection, milestone in zip(
         rows, inspections, PRODUCTION_SENSOR_BUNDLE_PUBLICATION_MILESTONES_V01
     ):
+        if not isinstance(row, dict) or set(row) != {
+            "milestone",
+            "source_tree_sha256",
+            "source_file_count",
+            "interrupted_destination",
+            "redispatch_destination",
+        }:
+            raise ProductionNegativeInterruptionPackageError(
+                f"N08 {milestone} evidence shape disagrees"
+            )
+        if row.get("milestone") != milestone or inspection.milestone != milestone:
+            raise ProductionNegativeInterruptionPackageError(
+                f"N08 {milestone} classification disagrees"
+            )
+        if row.get("source_tree_sha256") != inspection.tree_sha256:
+            raise ProductionNegativeInterruptionPackageError(
+                f"N08 {milestone} source tree digest disagrees"
+            )
         if (
-            not isinstance(row, dict)
-            or set(row)
-            != {
-                "milestone",
-                "source_tree_sha256",
-                "source_file_count",
-                "interrupted_destination",
-                "redispatch_destination",
-            }
-            or row.get("milestone") != milestone
-            or inspection.milestone != milestone
-            or row.get("source_tree_sha256") != inspection.tree_sha256
-            or not isinstance(row.get("source_file_count"), int)
+            not isinstance(row.get("source_file_count"), int)
             or row["source_file_count"] < 1
         ):
             raise ProductionNegativeInterruptionPackageError(
-                "N08 milestone evidence disagrees"
+                f"N08 {milestone} file accounting disagrees"
             )
         interrupted = Path(str(row.get("interrupted_destination")))
         redispatch = Path(str(row.get("redispatch_destination")))
@@ -466,7 +457,7 @@ def materialize_production_negative_interruption_package(
         rows.append(
             {
                 "milestone": milestone,
-                "source_tree_sha256": _tree_digest(before[1]),
+                "source_tree_sha256": inspection.tree_sha256,
                 "source_file_count": len(before[1]),
                 "interrupted_destination": str(interrupted),
                 "redispatch_destination": str(redispatch),
