@@ -1011,6 +1011,33 @@ an allocation: after the image is frozen, a separate short allocation-based prob
 must establish rank launch, CPU binding, container interoperability, and the
 candidate controlled-fault behavior before task admission.
 
+### LAMMPS MPI qualification-image build
+
+After freezing the three upstream archives at the digests declared in
+`lammps_mpi_qualification_v01.def`, build one candidate image from the local Mac:
+
+```bash
+./deploy/ansible/run_lammps_mpi_image_build_v01.sh \
+  lammps-mpi-sif-build-YYYYMMDD-001
+```
+
+The launcher fixes `white-lion-node3`, uses the canonical FlexCluster wrapper, and
+passes the local definition digest to the remote verifier. The playbook refuses any
+changed definition or source archive and refuses existing local, evidence, or
+`.partial` destinations. It builds on node-local storage, runs the definition's
+self-test, independently invokes the installed LAMMPS binary, and publishes the SIF,
+definition, platform/build provenance, and checksum manifest to one immutable
+private-evidence directory.
+
+The image contains LAMMPS `stable_30Sep2026`, MPICH `5.0.2`, and the Slurm `25.05.3`
+PMI client build, with the intended launch contract `srun --mpi=pmi2`. These upstream
+sources are digest-pinned and copied into the SIF. Ubuntu build packages are resolved
+from the configured distribution repositories and recorded in the image; therefore
+this first artifact is explicitly a **qualification candidate**, not a hermetic or
+byte-reproducible release image. Its exact SIF digest must be frozen before platform
+tests, and no experiment claim may use it until rank launch, binding, P0/P1 isolation,
+scientific oracle, and controlled-fault qualification all pass.
+
 ## Deployment security checklist
 
 - Collector configuration is not writable by the measured user.

@@ -3621,6 +3621,22 @@ evidence. The report will determine the pinned LAMMPS SIF and MPI launch model;
 allocation-based interoperability and fault-fixture qualification remain subsequent
 gates.
 
+### 2026-10-22: source-bound LAMMPS MPI candidate build implemented
+
+The first LAMMPS candidate now has a fail-closed White Lion image-build boundary.
+The definition pins LAMMPS `stable_30Sep2026`, MPICH `5.0.2`, and Slurm `25.05.3`
+source archives by SHA-256, builds container-owned MPI against the matching Slurm
+PMI2 client, builds CPU-only MPI LAMMPS, and declares `srun-pmi2` as the intended
+launch contract. The single-node launcher verifies every source and the definition,
+refuses reused final or partial paths, self-tests the built image, and publishes the
+SIF and manifest last with build and platform provenance.
+
+This is implementation only. Distribution build-package resolution is recorded but
+not yet hermetic, no SIF has yet been frozen by digest, and no allocation-based MPI,
+CPU-binding, isolation-profile, scientific-oracle, or recovery-fault claim follows
+from the portable tests. Those are the next qualification gates before task
+admission.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

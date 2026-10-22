@@ -1,0 +1,139 @@
+Bootstrap: docker
+From: ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d5281525fde
+
+%labels
+    org.opencontainers.image.title AMBIT LAMMPS MPI qualification candidate
+    org.opencontainers.image.licenses GPL-2.0-or-later AND BSD-2-Clause
+    ambit.image.version 0.1-candidate
+    ambit.image.status qualification-candidate-not-admitted
+    ambit.task.candidate.id task:lammps-lj-recovery:v1
+    ambit.base.index.digest sha256:5ec03bb3441e8b0bf3b4f9cd4629a1ae763010dc3035bb8da3ae6cf026486401
+    ambit.base.manifest.digest sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d5281525fde
+    ambit.lammps.version stable_30Sep2026
+    ambit.lammps.source.sha256 a3daf373ff07b8dd98773f2eed2707d0bc5dac96ee2a2599b0d2d98d91c9d20a
+    ambit.mpich.version 5.0.2
+    ambit.mpich.source.sha256 928c2f18d350a91443fe8024ad01ce2c6009e9c551e0a73e797fc567f119137d
+    ambit.slurm.pmi.version 25.05.3
+    ambit.slurm.source.sha256 c7c8678f5fede6cdcaa2ad3ff39d7321f1ece9a0b36c433eaef104f55dfa8936
+    ambit.mpi.launch.contract srun-pmi2
+
+%files
+    build/lammps-mpi-source-freeze-20261022-001/lammps-src-30Sep2026.tar.gz /opt/ambit/source/lammps-src-30Sep2026.tar.gz
+    build/lammps-mpi-source-freeze-20261022-001/mpich-5.0.2.tar.gz /opt/ambit/source/mpich-5.0.2.tar.gz
+    build/lammps-mpi-source-freeze-20261022-001/slurm-25.05.3.tar.bz2 /opt/ambit/source/slurm-25.05.3.tar.bz2
+
+%post
+    set -eu
+    export DEBIAN_FRONTEND=noninteractive
+    export LC_ALL=C
+    export TZ=UTC
+
+    echo "a3daf373ff07b8dd98773f2eed2707d0bc5dac96ee2a2599b0d2d98d91c9d20a  /opt/ambit/source/lammps-src-30Sep2026.tar.gz" | sha256sum --check --strict
+    echo "928c2f18d350a91443fe8024ad01ce2c6009e9c551e0a73e797fc567f119137d  /opt/ambit/source/mpich-5.0.2.tar.gz" | sha256sum --check --strict
+    echo "c7c8678f5fede6cdcaa2ad3ff39d7321f1ece9a0b36c433eaef104f55dfa8936  /opt/ambit/source/slurm-25.05.3.tar.bz2" | sha256sum --check --strict
+
+    apt-get update
+    apt-get install -y --no-install-recommends \
+        build-essential \
+        ca-certificates \
+        cmake \
+        gfortran \
+        libevent-dev \
+        libhwloc-dev \
+        libjson-c-dev \
+        liblz4-dev \
+        libmunge-dev \
+        libncurses-dev \
+        libreadline-dev \
+        libyaml-dev \
+        ninja-build \
+        pkg-config \
+        python3 \
+        zlib1g-dev
+
+    mkdir -p /opt/ambit/build /opt/ambit/share
+    dpkg-query -W -f='${binary:Package}\t${Version}\n' | LC_ALL=C sort > /opt/ambit/share/dpkg-packages.tsv
+
+    mkdir /opt/ambit/build/slurm-source
+    tar -xjf /opt/ambit/source/slurm-25.05.3.tar.bz2 --strip-components=1 -C /opt/ambit/build/slurm-source
+    cd /opt/ambit/build/slurm-source
+    ./configure \
+        --prefix=/opt/ambit/slurm \
+        --sysconfdir=/opt/ambit/slurm/etc \
+        --disable-debug \
+        --disable-x11 \
+        --without-hdf5
+    make -j2
+    make install
+
+    mkdir /opt/ambit/build/mpich-source
+    tar -xzf /opt/ambit/source/mpich-5.0.2.tar.gz --strip-components=1 -C /opt/ambit/build/mpich-source
+    cd /opt/ambit/build/mpich-source
+    ./configure \
+        --prefix=/opt/ambit/mpich \
+        --with-device=ch4:ofi \
+        --with-libfabric=embedded \
+        --with-pmi=pmi2 \
+        --with-pmilib=slurm \
+        --with-slurm=/opt/ambit/slurm \
+        --disable-fortran
+    make -j2
+    make install
+
+    mkdir /opt/ambit/build/lammps-source
+    tar -xzf /opt/ambit/source/lammps-src-30Sep2026.tar.gz --strip-components=1 -C /opt/ambit/build/lammps-source
+    cd /opt/ambit/build/lammps-source
+    cmake \
+        -S cmake \
+        -B build-ambit \
+        -G Ninja \
+        -D CMAKE_BUILD_TYPE=Release \
+        -D CMAKE_INSTALL_PREFIX=/opt/ambit/lammps \
+        -D CMAKE_C_COMPILER=/opt/ambit/mpich/bin/mpicc \
+        -D CMAKE_CXX_COMPILER=/opt/ambit/mpich/bin/mpicxx \
+        -D BUILD_MPI=ON \
+        -D BUILD_OMP=OFF \
+        -D LAMMPS_EXCEPTIONS=ON
+    cmake --build build-ambit --parallel 2
+    cmake --install build-ambit
+
+    {
+        echo "schema=ambit.lammps-mpi-image-build/v0.1"
+        echo "status=qualification-candidate-not-admitted"
+        echo "lammps_version=stable_30Sep2026"
+        echo "lammps_source_sha256=a3daf373ff07b8dd98773f2eed2707d0bc5dac96ee2a2599b0d2d98d91c9d20a"
+        echo "mpich_version=5.0.2"
+        echo "mpich_source_sha256=928c2f18d350a91443fe8024ad01ce2c6009e9c551e0a73e797fc567f119137d"
+        echo "slurm_pmi_version=25.05.3"
+        echo "slurm_source_sha256=c7c8678f5fede6cdcaa2ad3ff39d7321f1ece9a0b36c433eaef104f55dfa8936"
+        echo "mpi_launch_contract=srun-pmi2"
+        echo "slurm_configure=--prefix=/opt/ambit/slurm --sysconfdir=/opt/ambit/slurm/etc --disable-debug --disable-x11 --without-hdf5"
+        echo "mpich_configure=--prefix=/opt/ambit/mpich --with-device=ch4:ofi --with-libfabric=embedded --with-pmi=pmi2 --with-pmilib=slurm --with-slurm=/opt/ambit/slurm --disable-fortran"
+        echo "lammps_cmake=Release MPI=ON OMP=OFF LAMMPS_EXCEPTIONS=ON"
+    } > /opt/ambit/share/build-provenance.txt
+
+    chmod 0444 /opt/ambit/share/build-provenance.txt /opt/ambit/share/dpkg-packages.tsv
+    find /opt/ambit/source -type f -exec chmod 0444 {} \;
+    find /opt/ambit/lammps/bin /opt/ambit/mpich/bin -type f -exec chmod a-w {} \;
+    rm -rf /opt/ambit/build /var/lib/apt/lists/*
+
+%environment
+    export LC_ALL=C
+    export TZ=UTC
+    export PATH=/opt/ambit/lammps/bin:/opt/ambit/mpich/bin:/opt/ambit/slurm/bin:$PATH
+    export LD_LIBRARY_PATH=/opt/ambit/mpich/lib:/opt/ambit/slurm/lib:/opt/ambit/slurm/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+
+%test
+    set -eu
+    export LC_ALL=C
+    export TZ=UTC
+    export PATH=/opt/ambit/lammps/bin:/opt/ambit/mpich/bin:/opt/ambit/slurm/bin:$PATH
+    export LD_LIBRARY_PATH=/opt/ambit/mpich/lib:/opt/ambit/slurm/lib:/opt/ambit/slurm/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+
+    echo "a3daf373ff07b8dd98773f2eed2707d0bc5dac96ee2a2599b0d2d98d91c9d20a  /opt/ambit/source/lammps-src-30Sep2026.tar.gz" | sha256sum --check --strict
+    echo "928c2f18d350a91443fe8024ad01ce2c6009e9c551e0a73e797fc567f119137d  /opt/ambit/source/mpich-5.0.2.tar.gz" | sha256sum --check --strict
+    echo "c7c8678f5fede6cdcaa2ad3ff39d7321f1ece9a0b36c433eaef104f55dfa8936  /opt/ambit/source/slurm-25.05.3.tar.bz2" | sha256sum --check --strict
+    test -r /opt/ambit/share/build-provenance.txt
+    test -r /opt/ambit/share/dpkg-packages.tsv
+    /opt/ambit/mpich/bin/mpichversion
+    /opt/ambit/lammps/bin/lmp -help
