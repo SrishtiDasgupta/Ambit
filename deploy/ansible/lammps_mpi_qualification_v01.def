@@ -37,6 +37,7 @@ From: ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d528152
         build-essential \
         ca-certificates \
         cmake \
+        file \
         gfortran \
         libevent-dev \
         libhwloc-dev \
@@ -65,6 +66,9 @@ From: ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d528152
         --without-hdf5
     make -j2
     make install
+    make -C contribs/pmi2 -j2 install
+    test -f /opt/ambit/slurm/include/slurm/pmi2.h
+    test -f /opt/ambit/slurm/lib/libpmi2.so
 
     mkdir /opt/ambit/build/mpich-source
     tar -xzf /opt/ambit/source/mpich-5.0.2.tar.gz --strip-components=1 -C /opt/ambit/build/mpich-source
