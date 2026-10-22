@@ -1,0 +1,306 @@
+---
+- name: Bind one exact-ten production campaign to G10 readiness
+  hosts: "{{ ambit_g10_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_g10_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_g10_python: /usr/bin/python3.10
+    ambit_g10_evaluator: >-
+      {{ ambit_g10_repository_root }}/src/ambit/production_negative_acceptance.py
+    ambit_g10_assembler_cli: >-
+      {{ ambit_g10_repository_root }}/src/ambit/production_negative_acceptance_assembly_cli.py
+    ambit_g10_adapter: >-
+      {{ ambit_g10_repository_root }}/src/ambit/production_negative_acceptance_readiness.py
+    ambit_g10_package: >-
+      {{ ambit_g10_repository_root }}/src/ambit/production_negative_acceptance_readiness_package.py
+    ambit_g10_package_cli: >-
+      {{ ambit_g10_repository_root }}/src/ambit/production_negative_acceptance_readiness_package_cli.py
+    ambit_g10_slurm_verifier: >-
+      {{ ambit_g10_repository_root }}/src/ambit/production_negative_slurm_verifier.py
+    ambit_g10_cancellation_verifier: >-
+      {{ ambit_g10_repository_root }}/src/ambit/production_negative_cancellation_verifier.py
+    ambit_g10_timeout_verifier: >-
+      {{ ambit_g10_repository_root }}/src/ambit/production_negative_timeout_package.py
+    ambit_g10_collector_failure_verifier: >-
+      {{ ambit_g10_repository_root }}/src/ambit/production_negative_collector_failure_package.py
+    ambit_g10_interruption_target_verifier: >-
+      {{ ambit_g10_repository_root }}/src/ambit/production_sensor_bundle_package.py
+    ambit_g10_interruption_verifier: >-
+      {{ ambit_g10_repository_root }}/src/ambit/production_negative_interruption_package.py
+    ambit_g10_sensor_bundle_target_verifier: >-
+      {{ ambit_g10_repository_root }}/src/ambit/production_sensor_bundle_package.py
+    ambit_g10_sensor_bundle_fault_verifier: >-
+      {{ ambit_g10_repository_root }}/src/ambit/production_negative_sensor_bundle_fault.py
+    ambit_g10_environment:
+      LANG: C
+      PATH: /usr/bin:/bin
+      PYTHONPATH: "{{ ambit_g10_runtime_zipapp }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+    ambit_g10_cells:
+      - n01-delayed-terminal-accounting
+      - n02-exhausted-terminal-accounting
+      - n03-verified-empty-final-job
+      - n04-terminal-source-substitution
+      - n05-pre-release-cancellation
+      - n06-workload-timeout
+      - n07-collector-terminal-failure
+      - n08-interrupted-publication
+      - n09-missing-evidence
+      - n10-manifest-consistent-substitution
+    ambit_g10_source_argv: []
+
+  tasks:
+    - name: Require one explicit G10 binding request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_g10_source_package is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_g10_destination is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_g10_source_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_g10_compatibility_epoch is match('^compatibility-sha256:[0-9a-f]{64}$')
+          - ambit_g10_artifact_id == 'production-negative-acceptance'
+          - ambit_g10_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+[.]pyz$')
+          - ambit_g10_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_g10_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_g10_evaluator_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_g10_assembler_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_g10_adapter_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_g10_package_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_g10_package_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_g10_slurm_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_g10_cancellation_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_g10_timeout_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_g10_collector_failure_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_g10_interruption_target_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_g10_interruption_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_g10_sensor_bundle_target_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_g10_sensor_bundle_fault_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_g10_interruption_target_verifier_sha256 == ambit_g10_sensor_bundle_target_verifier_sha256
+          - ambit_g10_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_g10_gid | int > 0
+        fail_msg: G10 negative-acceptance binding inputs are incomplete
+
+    - name: Require exact ordered G10 source declarations
+      ansible.builtin.assert:
+        that:
+          - ambit_negative_acceptance_source_packages | length == 10
+          - ambit_negative_acceptance_source_packages | map(attribute='cell') | list == ambit_g10_cells
+          - item.path is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - item.manifest_sha256 is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_negative_acceptance_source_packages }}"
+
+    - name: Inspect G10 source and destination boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_g10_source_package }}"
+        - "{{ ambit_g10_destination }}"
+        - "{{ ambit_g10_destination }}.partial"
+      register: ambit_g10_boundaries
+
+    - name: Require unused G10 destination boundaries
+      ansible.builtin.assert:
+        that:
+          - ambit_g10_boundaries.results[0].stat.exists | default(false)
+          - ambit_g10_boundaries.results[0].stat.isdir | default(false)
+          - not (ambit_g10_boundaries.results[0].stat.islnk | default(true))
+          - not (ambit_g10_boundaries.results[1].stat.exists | default(false))
+          - not (ambit_g10_boundaries.results[2].stat.exists | default(false))
+
+    - name: Hash exact-ten source manifest
+      ansible.builtin.stat:
+        path: "{{ ambit_g10_source_package }}/SHA256SUMS"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_g10_source_manifest
+
+    - name: Require exact-ten source manifest identity
+      ansible.builtin.assert:
+        that:
+          - ambit_g10_source_manifest.stat.exists | default(false)
+          - ambit_g10_source_manifest.stat.isreg | default(false)
+          - not (ambit_g10_source_manifest.stat.islnk | default(true))
+          - ambit_g10_source_manifest.stat.checksum == ambit_g10_source_manifest_sha256
+
+    - name: Hash exact-ten cell source manifests
+      ansible.builtin.stat:
+        path: "{{ item.path }}/SHA256SUMS"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_negative_acceptance_source_packages }}"
+      register: ambit_g10_cell_manifests
+
+    - name: Require exact-ten cell source manifests
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.manifest_sha256
+      loop: "{{ ambit_g10_cell_manifests.results }}"
+
+    - name: Hash G10 controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { path: "{{ ambit_g10_python }}", digest: "{{ ambit_g10_python_sha256 }}" }
+        - { path: "{{ ambit_g10_runtime_zipapp }}", digest: "{{ ambit_g10_runtime_zipapp_sha256 }}" }
+        - { path: "{{ ambit_g10_evaluator }}", digest: "{{ ambit_g10_evaluator_sha256 }}" }
+        - { path: "{{ ambit_g10_assembler_cli }}", digest: "{{ ambit_g10_assembler_cli_sha256 }}" }
+        - { path: "{{ ambit_g10_adapter }}", digest: "{{ ambit_g10_adapter_sha256 }}" }
+        - { path: "{{ ambit_g10_package }}", digest: "{{ ambit_g10_package_sha256 }}" }
+        - { path: "{{ ambit_g10_package_cli }}", digest: "{{ ambit_g10_package_cli_sha256 }}" }
+        - { path: "{{ ambit_g10_slurm_verifier }}", digest: "{{ ambit_g10_slurm_verifier_sha256 }}" }
+        - { path: "{{ ambit_g10_cancellation_verifier }}", digest: "{{ ambit_g10_cancellation_verifier_sha256 }}" }
+        - { path: "{{ ambit_g10_timeout_verifier }}", digest: "{{ ambit_g10_timeout_verifier_sha256 }}" }
+        - { path: "{{ ambit_g10_collector_failure_verifier }}", digest: "{{ ambit_g10_collector_failure_verifier_sha256 }}" }
+        - { path: "{{ ambit_g10_interruption_target_verifier }}", digest: "{{ ambit_g10_interruption_target_verifier_sha256 }}" }
+        - { path: "{{ ambit_g10_interruption_verifier }}", digest: "{{ ambit_g10_interruption_verifier_sha256 }}" }
+        - { path: "{{ ambit_g10_sensor_bundle_fault_verifier }}", digest: "{{ ambit_g10_sensor_bundle_fault_verifier_sha256 }}" }
+      register: ambit_g10_controls
+
+    - name: Require exact G10 controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum == item.item.digest
+      loop: "{{ ambit_g10_controls.results }}"
+
+    - name: Construct exact-ten source arguments
+      ansible.builtin.set_fact:
+        ambit_g10_source_argv: >-
+          {{ ambit_g10_source_argv
+             + ['--cell-package', item.cell, item.path, item.manifest_sha256] }}
+      loop: "{{ ambit_negative_acceptance_source_packages }}"
+
+    - name: Semantically replay exact-ten source before G10 binding
+      ansible.builtin.command:
+        argv: >-
+          {{ [ambit_g10_python, '-m',
+              'src.ambit.production_negative_acceptance_assembly_cli',
+              'verify', ambit_g10_source_package,
+              '--evaluator', ambit_g10_evaluator,
+              '--slurm-verifier', ambit_g10_slurm_verifier,
+              '--cancellation-verifier', ambit_g10_cancellation_verifier,
+              '--timeout-verifier', ambit_g10_timeout_verifier,
+              '--collector-failure-verifier', ambit_g10_collector_failure_verifier,
+              '--interruption-target-verifier', ambit_g10_interruption_target_verifier,
+              '--interruption-verifier', ambit_g10_interruption_verifier,
+              '--sensor-bundle-target-verifier', ambit_g10_sensor_bundle_target_verifier,
+              '--sensor-bundle-fault-verifier', ambit_g10_sensor_bundle_fault_verifier]
+             + ambit_g10_source_argv }}
+        chdir: /
+      environment: "{{ ambit_g10_environment }}"
+      changed_when: false
+
+    - name: Create source-bound G10 readiness binding
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_g10_python }}"
+          - -m
+          - src.ambit.production_negative_acceptance_readiness_package_cli
+          - create
+          - "{{ ambit_g10_source_package }}"
+          - "{{ ambit_g10_destination }}"
+          - --source-manifest-sha256
+          - "{{ ambit_g10_source_manifest_sha256 }}"
+          - --compatibility-epoch
+          - "{{ ambit_g10_compatibility_epoch }}"
+          - --artifact-id
+          - "{{ ambit_g10_artifact_id }}"
+          - --evaluator
+          - "{{ ambit_g10_evaluator }}"
+          - --adapter
+          - "{{ ambit_g10_adapter }}"
+        chdir: /
+      environment: "{{ ambit_g10_environment }}"
+      register: ambit_g10_created_command
+      changed_when: true
+
+    - name: Replay G10 readiness binding as root
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_g10_python }}"
+          - -m
+          - src.ambit.production_negative_acceptance_readiness_package_cli
+          - verify
+          - "{{ ambit_g10_destination }}"
+          - "{{ ambit_g10_source_package }}"
+          - --source-manifest-sha256
+          - "{{ ambit_g10_source_manifest_sha256 }}"
+          - --compatibility-epoch
+          - "{{ ambit_g10_compatibility_epoch }}"
+          - --artifact-id
+          - "{{ ambit_g10_artifact_id }}"
+          - --evaluator
+          - "{{ ambit_g10_evaluator }}"
+          - --adapter
+          - "{{ ambit_g10_adapter }}"
+        chdir: /
+      environment: "{{ ambit_g10_environment }}"
+      register: ambit_g10_root_command
+      changed_when: false
+
+    - name: Transfer G10 package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_g10_destination }}"
+        state: directory
+        owner: "{{ ambit_g10_owner }}"
+        group: "{{ ambit_g10_gid }}"
+        recurse: true
+
+    - name: Replay G10 readiness binding as evidence owner
+      become_user: "{{ ambit_g10_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_g10_python }}"
+          - -m
+          - src.ambit.production_negative_acceptance_readiness_package_cli
+          - verify
+          - "{{ ambit_g10_destination }}"
+          - "{{ ambit_g10_source_package }}"
+          - --source-manifest-sha256
+          - "{{ ambit_g10_source_manifest_sha256 }}"
+          - --compatibility-epoch
+          - "{{ ambit_g10_compatibility_epoch }}"
+          - --artifact-id
+          - "{{ ambit_g10_artifact_id }}"
+          - --evaluator
+          - "{{ ambit_g10_evaluator }}"
+          - --adapter
+          - "{{ ambit_g10_adapter }}"
+        chdir: /
+      environment: "{{ ambit_g10_environment }}"
+      register: ambit_g10_owner_command
+      changed_when: false
+
+    - name: Decode G10 binding reports
+      ansible.builtin.set_fact:
+        ambit_g10_created: "{{ ambit_g10_created_command.stdout | from_json }}"
+        ambit_g10_root: "{{ ambit_g10_root_command.stdout | from_json }}"
+        ambit_g10_owner_report: "{{ ambit_g10_owner_command.stdout | from_json }}"
+
+    - name: Require matching passing G10 replay
+      ansible.builtin.assert:
+        that:
+          - ambit_g10_created == ambit_g10_root
+          - ambit_g10_created == ambit_g10_owner_report
+          - ambit_g10_created.verification == 'pass'
+          - ambit_g10_created.gate == 'g10-operations'
+          - ambit_g10_created.disposition == 'pass'
+          - ambit_g10_created.artifact_id == ambit_g10_artifact_id
+
+    - name: Report source-bound G10 readiness binding
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_g10_created }}"
+          - "package={{ ambit_g10_destination }}"

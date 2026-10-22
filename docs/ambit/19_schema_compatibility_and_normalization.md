@@ -33,6 +33,17 @@ declared compatibility manifest. Consequently, a syntactically valid hand-built
 results document or a transport-consistent source package cannot bypass the
 cell-specific semantic replay boundary.
 
+The separate
+`ambit.production-negative-acceptance-readiness-binding/v0.1` document is a narrow
+readiness fragment, not a complete readiness input. It retains the canonical
+negative-acceptance report identity, the exact source-package checksum-manifest
+identity, and the resulting typed G10 artifact and assessment. Its companion
+`ambit.production-negative-acceptance-readiness-provenance/v0.1` record binds the
+report, source manifest, binding, and loaded adapter digests. Replay verifies the
+source campaign package before recomputing the fragment. The fragment may later be
+admitted into a complete `ambit.experiment-readiness-input/v0.1` ledger, but it may
+not manufacture or stand in for G1--G9.
+
 Campaign packaging preserves the evidence bytes identified by each replayed cell
 result, but package families need not use one physical filename. N01--N05 and
 N08--N10 expose root `negative-cell-evidence.json`; N06 owns

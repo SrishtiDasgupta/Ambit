@@ -3558,6 +3558,25 @@ without rewriting source evidence, verifies every archived byte, and replays the
 published preservation as the evidence owner. Focused launcher tests, White Lion
 preservation, and G10 binding remain open.
 
+### 2026-10-22: exact-ten preservation passed and source-bound G10 binding implemented
+
+Preservation
+`production-negative-acceptance-preservation-20261022-003` semantically replayed
+the same exact ten source packages, archived 24 files, independently verified every
+archived byte, and replayed as the evidence owner. Archive SHA-256 is
+`ae3702bec695fee7675ae7107fcec112a1347e2c23c18bdfc3caeb1d2e889130`; the
+preservation manifest is
+`be6b04447bd18f300aecd8902376fe29619288ea14c0a56bae27389c7b12b00d`.
+
+The remaining G10 bridge now has a dedicated atomic package and CLI. It first
+replays the exact-ten package, requires the declared source `SHA256SUMS` digest,
+retains the canonical campaign report and source manifest, binds the loaded typed
+adapter, and emits only the G10 artifact and assessment. Its single-node White Lion
+launcher additionally replays all ten original cell packages before creation and
+replays the result as root and evidence owner. It cannot claim complete experiment
+readiness or fabricate G4--G9. Focused tests, White Lion qualification, and
+preservation of this G10 binding remain before the production-gap phase closes.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
