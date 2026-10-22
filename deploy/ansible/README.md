@@ -628,6 +628,23 @@ AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
   -e @/private/path/negative-acceptance-vars.yml
 ```
 
+After the aggregate passes, preserve it with
+`production_negative_acceptance_preservation_v01.yml`. Supply the same pinned
+runtime, family-verifier hashes, and ordered `source_packages` declarations used by
+assembly, plus the aggregate `SHA256SUMS` digest and a fresh preservation root. The
+launcher first semantically replays all ten original packages and the aggregate,
+then archives the aggregate without rewriting it, verifies every archived byte, and
+replays the published preservation as the evidence owner.
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
+./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/production_negative_acceptance_preservation_v01.yml \
+  -e @/private/path/negative-acceptance-vars.yml \
+  -e ambit_negative_acceptance_source_manifest_sha256=64_lowercase_hex \
+  -e ambit_negative_acceptance_preservation_root=/nfshome/.../preservation
+```
+
 ## Experiment-readiness package
 
 `experiment_readiness_package_v01.yml` materializes one G1–G10 decision from an

@@ -1,0 +1,350 @@
+---
+- name: Preserve one verified exact-ten production negative campaign
+  hosts: "{{ ambit_negative_acceptance_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_negative_acceptance_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_negative_acceptance_python: /usr/bin/python3.10
+    ambit_negative_acceptance_preservation_kind: production-negative-acceptance
+    ambit_negative_acceptance_evaluator: >-
+      {{ ambit_negative_acceptance_repository_root }}/src/ambit/production_negative_acceptance.py
+    ambit_negative_acceptance_assembler: >-
+      {{ ambit_negative_acceptance_repository_root }}/src/ambit/production_negative_acceptance_assembly.py
+    ambit_negative_acceptance_assembler_cli: >-
+      {{ ambit_negative_acceptance_repository_root }}/src/ambit/production_negative_acceptance_assembly_cli.py
+    ambit_negative_acceptance_package: >-
+      {{ ambit_negative_acceptance_repository_root }}/src/ambit/production_negative_acceptance_package.py
+    ambit_negative_acceptance_slurm_verifier: >-
+      {{ ambit_negative_acceptance_repository_root }}/src/ambit/production_negative_slurm_verifier.py
+    ambit_negative_acceptance_cancellation_verifier: >-
+      {{ ambit_negative_acceptance_repository_root }}/src/ambit/production_negative_cancellation_verifier.py
+    ambit_negative_acceptance_timeout_verifier: >-
+      {{ ambit_negative_acceptance_repository_root }}/src/ambit/production_negative_timeout_package.py
+    ambit_negative_acceptance_collector_failure_verifier: >-
+      {{ ambit_negative_acceptance_repository_root }}/src/ambit/production_negative_collector_failure_package.py
+    ambit_negative_acceptance_interruption_target_verifier: >-
+      {{ ambit_negative_acceptance_repository_root }}/src/ambit/production_sensor_bundle_package.py
+    ambit_negative_acceptance_interruption_verifier: >-
+      {{ ambit_negative_acceptance_repository_root }}/src/ambit/production_negative_interruption_package.py
+    ambit_negative_acceptance_sensor_bundle_target_verifier: >-
+      {{ ambit_negative_acceptance_repository_root }}/src/ambit/production_sensor_bundle_package.py
+    ambit_negative_acceptance_sensor_bundle_fault_verifier: >-
+      {{ ambit_negative_acceptance_repository_root }}/src/ambit/production_negative_sensor_bundle_fault.py
+    ambit_negative_acceptance_preservation_partial: >-
+      {{ ambit_negative_acceptance_preservation_root }}.partial
+    ambit_negative_acceptance_preservation_archive: >-
+      {{ ambit_negative_acceptance_preservation_partial }}/{{ ambit_negative_acceptance_campaign_id }}.tar.gz
+    ambit_negative_acceptance_environment:
+      LANG: C
+      PATH: /usr/bin:/bin
+      PYTHONPATH: "{{ ambit_negative_acceptance_runtime_zipapp }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+    ambit_negative_acceptance_cells:
+      - n01-delayed-terminal-accounting
+      - n02-exhausted-terminal-accounting
+      - n03-verified-empty-final-job
+      - n04-terminal-source-substitution
+      - n05-pre-release-cancellation
+      - n06-workload-timeout
+      - n07-collector-terminal-failure
+      - n08-interrupted-publication
+      - n09-missing-evidence
+      - n10-manifest-consistent-substitution
+    ambit_negative_acceptance_source_argv: []
+
+  tasks:
+    - name: Require one explicit exact-ten preservation request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ambit_negative_acceptance_campaign_id is match('^[a-z0-9][a-z0-9._-]{0,127}$')
+          - ambit_negative_acceptance_destination == ('/nfshome/user_srishti/ambit-private-evidence/' ~ ambit_negative_acceptance_campaign_id)
+          - ambit_negative_acceptance_preservation_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_negative_acceptance_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+[.]pyz$')
+          - ambit_negative_acceptance_source_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_acceptance_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_acceptance_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_acceptance_evaluator_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_acceptance_assembler_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_acceptance_assembler_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_acceptance_package_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_acceptance_slurm_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_acceptance_cancellation_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_acceptance_timeout_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_acceptance_collector_failure_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_acceptance_interruption_target_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_acceptance_interruption_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_acceptance_sensor_bundle_target_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_acceptance_sensor_bundle_fault_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_negative_acceptance_source_packages | length == 10
+          - ambit_negative_acceptance_source_packages | map(attribute='cell') | list == ambit_negative_acceptance_cells
+          - ambit_negative_acceptance_sensor_bundle_target_verifier_sha256 == ambit_negative_acceptance_interruption_target_verifier_sha256
+          - ambit_negative_acceptance_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_negative_acceptance_gid | int > 0
+        fail_msg: Exact-ten preservation inputs are incomplete
+
+    - name: Require exact ordered source package declarations
+      ansible.builtin.assert:
+        that:
+          - item.path is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - item.manifest_sha256 is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_negative_acceptance_source_packages }}"
+
+    - name: Inspect exact-ten preservation paths
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_negative_acceptance_destination }}"
+        - "{{ ambit_negative_acceptance_preservation_root }}"
+        - "{{ ambit_negative_acceptance_preservation_partial }}"
+      register: ambit_negative_acceptance_preservation_paths
+
+    - name: Require unused exact-ten preservation paths
+      ansible.builtin.assert:
+        that:
+          - ambit_negative_acceptance_preservation_paths.results[0].stat.exists | default(false)
+          - ambit_negative_acceptance_preservation_paths.results[0].stat.isdir | default(false)
+          - not (ambit_negative_acceptance_preservation_paths.results[0].stat.islnk | default(true))
+          - not (ambit_negative_acceptance_preservation_paths.results[1].stat.exists | default(false))
+          - not (ambit_negative_acceptance_preservation_paths.results[2].stat.exists | default(false))
+
+    - name: Hash exact-ten source manifest
+      ansible.builtin.stat:
+        path: "{{ ambit_negative_acceptance_destination }}/SHA256SUMS"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_negative_acceptance_source_manifest
+
+    - name: Require exact source manifest
+      ansible.builtin.assert:
+        that:
+          - ambit_negative_acceptance_source_manifest.stat.exists | default(false)
+          - ambit_negative_acceptance_source_manifest.stat.isreg | default(false)
+          - not (ambit_negative_acceptance_source_manifest.stat.islnk | default(true))
+          - ambit_negative_acceptance_source_manifest.stat.checksum == ambit_negative_acceptance_source_manifest_sha256
+
+    - name: Hash exact source package manifests
+      ansible.builtin.stat:
+        path: "{{ item.path }}/SHA256SUMS"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_negative_acceptance_source_packages }}"
+      register: ambit_negative_acceptance_source_manifests
+
+    - name: Require exact source package manifests
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.manifest_sha256
+      loop: "{{ ambit_negative_acceptance_source_manifests.results }}"
+
+    - name: Hash exact preservation controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { path: "{{ ambit_negative_acceptance_python }}", digest: "{{ ambit_negative_acceptance_python_sha256 }}" }
+        - { path: "{{ ambit_negative_acceptance_runtime_zipapp }}", digest: "{{ ambit_negative_acceptance_runtime_zipapp_sha256 }}" }
+        - { path: "{{ ambit_negative_acceptance_evaluator }}", digest: "{{ ambit_negative_acceptance_evaluator_sha256 }}" }
+        - { path: "{{ ambit_negative_acceptance_assembler }}", digest: "{{ ambit_negative_acceptance_assembler_sha256 }}" }
+        - { path: "{{ ambit_negative_acceptance_assembler_cli }}", digest: "{{ ambit_negative_acceptance_assembler_cli_sha256 }}" }
+        - { path: "{{ ambit_negative_acceptance_package }}", digest: "{{ ambit_negative_acceptance_package_sha256 }}" }
+        - { path: "{{ ambit_negative_acceptance_slurm_verifier }}", digest: "{{ ambit_negative_acceptance_slurm_verifier_sha256 }}" }
+        - { path: "{{ ambit_negative_acceptance_cancellation_verifier }}", digest: "{{ ambit_negative_acceptance_cancellation_verifier_sha256 }}" }
+        - { path: "{{ ambit_negative_acceptance_timeout_verifier }}", digest: "{{ ambit_negative_acceptance_timeout_verifier_sha256 }}" }
+        - { path: "{{ ambit_negative_acceptance_collector_failure_verifier }}", digest: "{{ ambit_negative_acceptance_collector_failure_verifier_sha256 }}" }
+        - { path: "{{ ambit_negative_acceptance_interruption_target_verifier }}", digest: "{{ ambit_negative_acceptance_interruption_target_verifier_sha256 }}" }
+        - { path: "{{ ambit_negative_acceptance_interruption_verifier }}", digest: "{{ ambit_negative_acceptance_interruption_verifier_sha256 }}" }
+        - { path: "{{ ambit_negative_acceptance_sensor_bundle_fault_verifier }}", digest: "{{ ambit_negative_acceptance_sensor_bundle_fault_verifier_sha256 }}" }
+      register: ambit_negative_acceptance_preservation_controls
+
+    - name: Require exact regular preservation controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum == item.item.digest
+      loop: "{{ ambit_negative_acceptance_preservation_controls.results }}"
+
+    - name: Construct exact-ten source arguments
+      ansible.builtin.set_fact:
+        ambit_negative_acceptance_source_argv: >-
+          {{ ambit_negative_acceptance_source_argv
+             + ['--cell-package', item.cell, item.path, item.manifest_sha256] }}
+      loop: "{{ ambit_negative_acceptance_source_packages }}"
+
+    - name: Semantically replay exact-ten source before preservation
+      ansible.builtin.command:
+        argv: >-
+          {{ [ambit_negative_acceptance_python,
+              '-m',
+              'src.ambit.production_negative_acceptance_assembly_cli',
+              'verify',
+              ambit_negative_acceptance_destination,
+              '--evaluator', ambit_negative_acceptance_evaluator,
+              '--slurm-verifier', ambit_negative_acceptance_slurm_verifier,
+              '--cancellation-verifier', ambit_negative_acceptance_cancellation_verifier,
+              '--timeout-verifier', ambit_negative_acceptance_timeout_verifier,
+              '--collector-failure-verifier', ambit_negative_acceptance_collector_failure_verifier,
+              '--interruption-target-verifier', ambit_negative_acceptance_interruption_target_verifier,
+              '--interruption-verifier', ambit_negative_acceptance_interruption_verifier,
+              '--sensor-bundle-target-verifier', ambit_negative_acceptance_sensor_bundle_target_verifier,
+              '--sensor-bundle-fault-verifier', ambit_negative_acceptance_sensor_bundle_fault_verifier]
+             + ambit_negative_acceptance_source_argv }}
+        chdir: /
+      environment: "{{ ambit_negative_acceptance_environment }}"
+      register: ambit_negative_acceptance_source_replay
+      changed_when: false
+
+    - name: Require qualified exact-ten source replay
+      ansible.builtin.set_fact:
+        ambit_negative_acceptance_source_report: >-
+          {{ ambit_negative_acceptance_source_replay.stdout | from_json }}
+
+    - name: Require exact-ten source remains qualified
+      ansible.builtin.assert:
+        that:
+          - ambit_negative_acceptance_source_report.verification == 'pass'
+          - ambit_negative_acceptance_source_report.campaign_id == ambit_negative_acceptance_campaign_id
+          - ambit_negative_acceptance_source_report.result_count | int == 10
+          - ambit_negative_acceptance_source_report.passed_cells | int == 10
+          - ambit_negative_acceptance_source_report.failed_cells | int == 0
+          - ambit_negative_acceptance_source_report.qualified | bool
+          - ambit_negative_acceptance_source_report.manifest_sha256 == ambit_negative_acceptance_source_manifest_sha256
+
+    - name: Create protected exact-ten preservation staging
+      ansible.builtin.file:
+        path: "{{ ambit_negative_acceptance_preservation_partial }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Archive verified exact-ten source without rewriting it
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/tar
+          - --create
+          - --gzip
+          - --file
+          - "{{ ambit_negative_acceptance_preservation_archive }}.partial"
+          - --directory
+          - "{{ ambit_negative_acceptance_destination | dirname }}"
+          - "{{ ambit_negative_acceptance_campaign_id }}"
+      changed_when: true
+
+    - name: Publish complete exact-ten archive inside staging
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_negative_acceptance_preservation_archive }}.partial"
+          - "{{ ambit_negative_acceptance_preservation_archive }}"
+      changed_when: true
+
+    - name: Hash exact-ten preservation archive
+      ansible.builtin.stat:
+        path: "{{ ambit_negative_acceptance_preservation_archive }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_negative_acceptance_archive_identity
+
+    - name: Require a regular nonempty exact-ten archive
+      ansible.builtin.assert:
+        that:
+          - ambit_negative_acceptance_archive_identity.stat.exists | default(false)
+          - ambit_negative_acceptance_archive_identity.stat.isreg | default(false)
+          - not (ambit_negative_acceptance_archive_identity.stat.islnk | default(true))
+          - ambit_negative_acceptance_archive_identity.stat.size | default(0) > 0
+
+    - name: Record canonical exact-ten preservation provenance
+      ansible.builtin.copy:
+        dest: "{{ ambit_negative_acceptance_preservation_partial }}/provenance.json"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+        content: |
+          {"archive_sha256":"{{ ambit_negative_acceptance_archive_identity.stat.checksum }}","evidence_kind":"{{ ambit_negative_acceptance_preservation_kind }}","node_name":"{{ inventory_hostname }}","python_sha256":"{{ ambit_negative_acceptance_python_sha256 }}","run_id":"{{ ambit_negative_acceptance_campaign_id }}","schema_version":"ambit.production-evidence-preservation/v0.1","source_manifest_sha256":"{{ ambit_negative_acceptance_source_manifest.stat.checksum }}","verifier_sha256":"{{ ambit_negative_acceptance_runtime_zipapp_sha256 }}"}
+
+    - name: Seal exact-ten preservation
+      ansible.builtin.shell: |
+        set -euo pipefail
+        cd {{ ambit_negative_acceptance_preservation_partial | quote }}
+        sha256sum \
+          {{ ('./' ~ ambit_negative_acceptance_campaign_id ~ '.tar.gz') | quote }} \
+          ./provenance.json | sort -k2 > SHA256SUMS.partial
+        chmod 0400 SHA256SUMS.partial
+        mv SHA256SUMS.partial SHA256SUMS
+        sha256sum -c SHA256SUMS
+        tar -tzf {{ (ambit_negative_acceptance_campaign_id ~ '.tar.gz') | quote }} >/dev/null
+        chmod 0400 {{ (ambit_negative_acceptance_campaign_id ~ '.tar.gz') | quote }}
+      args:
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Independently verify every archived exact-ten byte
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_negative_acceptance_python }}"
+          - -m
+          - src.ambit.production_evidence_preservation_cli
+          - "{{ ambit_negative_acceptance_preservation_partial }}"
+          - "{{ ambit_negative_acceptance_preservation_kind }}"
+          - "{{ ambit_negative_acceptance_campaign_id }}"
+        chdir: /
+      environment: "{{ ambit_negative_acceptance_environment }}"
+      register: ambit_negative_acceptance_preservation_verification
+      changed_when: false
+
+    - name: Transfer verified exact-ten preservation ownership
+      ansible.builtin.file:
+        path: "{{ ambit_negative_acceptance_preservation_partial }}"
+        state: directory
+        owner: "{{ ambit_negative_acceptance_owner }}"
+        group: "{{ ambit_negative_acceptance_gid }}"
+        recurse: true
+
+    - name: Atomically publish exact-ten preservation
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_negative_acceptance_preservation_partial }}"
+          - "{{ ambit_negative_acceptance_preservation_root }}"
+      changed_when: true
+
+    - name: Replay published exact-ten preservation as evidence owner
+      become_user: "{{ ambit_negative_acceptance_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_negative_acceptance_python }}"
+          - -m
+          - src.ambit.production_evidence_preservation_cli
+          - "{{ ambit_negative_acceptance_preservation_root }}"
+          - "{{ ambit_negative_acceptance_preservation_kind }}"
+          - "{{ ambit_negative_acceptance_campaign_id }}"
+        chdir: /
+      environment: "{{ ambit_negative_acceptance_environment }}"
+      register: ambit_negative_acceptance_preservation_owner_verification
+      changed_when: false
+
+    - name: Require matching evidence-owner preservation replay
+      ansible.builtin.assert:
+        that:
+          - ambit_negative_acceptance_preservation_owner_verification.stdout_lines == ambit_negative_acceptance_preservation_verification.stdout_lines
+
+    - name: Report verified exact-ten preservation
+      ansible.builtin.debug:
+        msg:
+          - "source={{ ambit_negative_acceptance_destination }}"
+          - "preservation={{ ambit_negative_acceptance_preservation_root }}"
+          - "archive={{ ambit_negative_acceptance_preservation_root }}/{{ ambit_negative_acceptance_campaign_id }}.tar.gz"
+          - "{{ ambit_negative_acceptance_preservation_owner_verification.stdout_lines }}"

@@ -206,6 +206,16 @@ family-specific evidence path and retains digest comparison against the replayed
 cell result. Focused regression coverage uses the heterogeneous production layout;
 a fresh build and White Lion exact-ten attempt remain required.
 
+Corrected campaign `production-negative-acceptance-qualification-20261022-003`
+subsequently replayed all ten sources and passed creation, root replay, and
+evidence-owner replay with ten passed cells, zero failed cells, and aggregate
+manifest SHA-256 `27afa6e361580f82bc7c68247cf289a99ed94ab7dfeef69ec2bc68350d4c1d51`.
+This closes the exact-ten qualification step. A dedicated preservation launcher now
+pins the same ten source manifests, runtime, evaluator, assembler, packager, and
+family verifiers; it semantically replays the aggregate before archiving, verifies
+every archived byte, and replays the published envelope as the evidence owner.
+Preservation and subsequent G10 binding remain required before claiming G10.
+
 The production-bound portable layer now exercises the actual seven-channel package
 schema and its fixed semantic replay. It copies a qualified sensor bundle before
 making either change. N09 removes `controls/workload-release.json`, reseals the

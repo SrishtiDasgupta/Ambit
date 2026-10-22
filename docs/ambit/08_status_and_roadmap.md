@@ -3543,6 +3543,21 @@ layouts explicitly while retaining exact digest checks; tests now exercise the
 heterogeneous paths. Rebuild, White Lion exact-ten execution, preservation, and G10
 binding remain open.
 
+### 2026-10-22: exact-ten campaign qualified and preservation implemented
+
+Reproducible runtime `f605fb9f…` included the heterogeneous evidence routing fix.
+Campaign `production-negative-acceptance-qualification-20261022-003` then
+semantically replayed all ten retained packages and passed creation, root replay,
+and evidence-owner replay. Its result is 10 passed, zero failed, `qualified=true`,
+with aggregate manifest `27afa6e3…` under compatibility epoch `99d552e8…`.
+
+A dedicated trusted-launcher preservation boundary is now implemented. It requires
+the same ordered ten source packages and pinned verifier family used by assembly,
+replays the aggregate semantically before copying, creates a manifest-last archive
+without rewriting source evidence, verifies every archived byte, and replays the
+published preservation as the evidence owner. Focused launcher tests, White Lion
+preservation, and G10 binding remain open.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
