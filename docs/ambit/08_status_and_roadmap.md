@@ -3577,6 +3577,21 @@ replays the result as root and evidence owner. It cannot claim complete experime
 readiness or fabricate G4--G9. Focused tests, White Lion qualification, and
 preservation of this G10 binding remain before the production-gap phase closes.
 
+### 2026-10-22: source-bound G10 binding qualified
+
+Reproducible runtime `94576637…` carried the new binding package and CLI. White
+Lion package `production-negative-acceptance-readiness-20261022-001` semantically
+replayed the ordered exact-ten sources before creation, independently replayed the
+binding as root and evidence owner, and emitted `g10-operations=pass`. The retained
+negative-acceptance artifact has SHA-256 `f4f8720e…`; the binding package manifest
+is `0d2d5bf3…`.
+
+A dedicated preservation launcher now replays that source-bound package against
+the exact aggregate manifest and loaded adapter, archives without rewriting the
+source, independently verifies every archived byte, publishes atomically, and
+replays as the evidence owner. Focused tests and its White Lion execution are the
+only remaining production-foundation work before task and prompt review begins.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
