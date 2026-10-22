@@ -1,0 +1,252 @@
+---
+- name: Characterize White Lion for the LAMMPS CPU MPI task
+  hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Require exactly one White Lion target
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'white-lion-node3'
+        fail_msg: LAMMPS platform characterization requires white-lion-node3 only
+
+    - name: Read kernel and host identity
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/uname
+          - -a
+      changed_when: false
+      register: ambit_lammps_uname
+
+    - name: Read CPU topology
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/lscpu
+          - --json
+      changed_when: false
+      register: ambit_lammps_lscpu
+
+    - name: Read host memory
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/free
+          - --bytes
+      changed_when: false
+      register: ambit_lammps_memory
+
+    - name: Read Slurm controller version
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/scontrol
+          - --version
+      changed_when: false
+      register: ambit_lammps_scontrol_version
+
+    - name: Read Slurm launch version
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/srun
+          - --version
+      changed_when: false
+      register: ambit_lammps_srun_version
+
+    - name: Read available Slurm MPI launch plugins
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/srun
+          - --mpi=list
+      changed_when: false
+      register: ambit_lammps_srun_mpi
+
+    - name: Read Slurm node configuration
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/scontrol
+          - show
+          - node
+          - "{{ inventory_hostname }}"
+          - --oneliner
+      changed_when: false
+      register: ambit_lammps_slurm_node
+
+    - name: Read Slurm configuration
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/scontrol
+          - show
+          - config
+      changed_when: false
+      register: ambit_lammps_slurm_config
+
+    - name: Read partition view for the target node
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/sinfo
+          - --Node
+          - --long
+          - --noheader
+          - --nodes
+          - "{{ inventory_hostname }}"
+      changed_when: false
+      register: ambit_lammps_sinfo
+
+    - name: Read Apptainer version
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/apptainer
+          - version
+      changed_when: false
+      register: ambit_lammps_apptainer_version
+
+    - name: Read Apptainer build configuration
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/apptainer
+          - buildcfg
+      changed_when: false
+      failed_when: false
+      register: ambit_lammps_apptainer_buildcfg
+
+    - name: Read cgroup mounts
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/findmnt
+          - --json
+          - --types
+          - cgroup,cgroup2
+      changed_when: false
+      register: ambit_lammps_cgroup_mounts
+
+    - name: Read cgroup controller availability
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/cat
+          - /proc/cgroups
+      changed_when: false
+      register: ambit_lammps_cgroup_controllers
+
+    - name: Read GNU C library identity
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/getconf
+          - GNU_LIBC_VERSION
+      changed_when: false
+      register: ambit_lammps_glibc
+
+    - name: Inspect optional host MPI launchers and compiler wrapper
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - /usr/bin/mpirun
+        - /usr/bin/mpiexec
+        - /usr/bin/mpicc
+      register: ambit_lammps_mpi_stats
+
+    - name: Read optional host MPI versions
+      ansible.builtin.command:
+        argv:
+          - "{{ item.stat.path }}"
+          - --version
+      loop: >-
+        {{ ambit_lammps_mpi_stats.results
+           | selectattr('stat.exists', 'defined')
+           | selectattr('stat.exists', 'equalto', true)
+           | selectattr('stat.isreg', 'defined')
+           | selectattr('stat.isreg', 'equalto', true)
+           | list }}
+      loop_control:
+        label: "{{ item.stat.path }}"
+      changed_when: false
+      failed_when: false
+      register: ambit_lammps_mpi_versions
+
+    - name: Digest required platform executables
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - /usr/bin/python3.10
+        - /usr/bin/scontrol
+        - /usr/bin/srun
+        - /usr/bin/sacct
+        - /usr/bin/sbatch
+        - /usr/bin/scancel
+        - /usr/bin/apptainer
+        - /usr/bin/lscpu
+        - /usr/bin/findmnt
+      register: ambit_lammps_binary_stats
+
+    - name: Require complete essential platform characterization
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_uname.rc == 0
+          - ambit_lammps_lscpu.rc == 0
+          - ambit_lammps_memory.rc == 0
+          - ambit_lammps_scontrol_version.rc == 0
+          - ambit_lammps_srun_version.rc == 0
+          - ambit_lammps_srun_mpi.rc == 0
+          - ambit_lammps_slurm_node.rc == 0
+          - ambit_lammps_slurm_config.rc == 0
+          - ambit_lammps_sinfo.rc == 0
+          - ambit_lammps_apptainer_version.rc == 0
+          - ambit_lammps_cgroup_mounts.rc == 0
+          - ambit_lammps_cgroup_controllers.rc == 0
+          - ambit_lammps_glibc.rc == 0
+          - >-
+            ambit_lammps_binary_stats.results
+            | selectattr('stat.exists', 'defined')
+            | selectattr('stat.exists', 'equalto', true)
+            | list
+            | length == ambit_lammps_binary_stats.results | length
+          - >-
+            ambit_lammps_binary_stats.results
+            | selectattr('stat.isreg', 'defined')
+            | selectattr('stat.isreg', 'equalto', true)
+            | list
+            | length == ambit_lammps_binary_stats.results | length
+          - >-
+            ambit_lammps_binary_stats.results
+            | selectattr('stat.checksum', 'defined')
+            | list
+            | length == ambit_lammps_binary_stats.results | length
+        fail_msg: Essential White Lion LAMMPS platform facts are unavailable
+
+    - name: Assemble LAMMPS platform report
+      ansible.builtin.set_fact:
+        ambit_lammps_platform_report:
+          schema_version: ambit.lammps-platform-probe/v0.1
+          target: "{{ inventory_hostname }}"
+          kernel: "{{ ambit_lammps_uname.stdout }}"
+          cpu_topology_json: "{{ ambit_lammps_lscpu.stdout }}"
+          memory: "{{ ambit_lammps_memory.stdout }}"
+          slurm:
+            scontrol_version: "{{ ambit_lammps_scontrol_version.stdout }}"
+            srun_version: "{{ ambit_lammps_srun_version.stdout }}"
+            mpi_plugins: "{{ ambit_lammps_srun_mpi.stdout }}"
+            node: "{{ ambit_lammps_slurm_node.stdout }}"
+            partitions: "{{ ambit_lammps_sinfo.stdout }}"
+            configuration: "{{ ambit_lammps_slurm_config.stdout }}"
+          apptainer:
+            version: "{{ ambit_lammps_apptainer_version.stdout }}"
+            build_configuration: "{{ ambit_lammps_apptainer_buildcfg.stdout }}"
+            build_configuration_rc: "{{ ambit_lammps_apptainer_buildcfg.rc }}"
+          runtime:
+            glibc: "{{ ambit_lammps_glibc.stdout }}"
+            cgroup_mounts_json: "{{ ambit_lammps_cgroup_mounts.stdout }}"
+            cgroup_controllers: "{{ ambit_lammps_cgroup_controllers.stdout }}"
+          host_mpi:
+            binaries: "{{ ambit_lammps_mpi_stats.results | map(attribute='stat') | list }}"
+            versions: "{{ ambit_lammps_mpi_versions.results | default([]) }}"
+          executable_identities: >-
+            {{ ambit_lammps_binary_stats.results | map(attribute='stat') | list }}
+
+    - name: Report LAMMPS platform characterization
+      ansible.builtin.debug:
+        var: ambit_lammps_platform_report
+

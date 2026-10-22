@@ -989,6 +989,28 @@ overgrant complements. Passing portable tests or the launcher alone is not a
 platform qualification: the inputs must come from the successfully qualified joint
 White Lion lifecycle and its source-bound task oracle and reachability campaign.
 
+## LAMMPS platform characterization
+
+Before selecting or building the LAMMPS CPU/MPI image, run the read-only platform
+probe from the local Mac:
+
+```bash
+./deploy/ansible/run_lammps_platform_probe_v01.sh
+```
+
+The launcher fixes the target to `white-lion-node3` and delegates exclusively to
+`run_white_lion_ansible.sh`. The playbook records CPU and memory topology, Slurm
+versions and node configuration, available `srun` MPI plugins, Apptainer build
+configuration, cgroup layout, GNU C library identity, optional host MPI identities,
+and SHA-256 identities for the platform executables needed by the later
+qualification. It does not install LAMMPS, submit a job, modify configuration, or
+create scientific evidence.
+
+This report constrains the image and MPI launch design. It does not qualify MPI in
+an allocation: after the image is frozen, a separate short allocation-based probe
+must establish rank launch, CPU binding, container interoperability, and the
+candidate controlled-fault behavior before task admission.
+
 ## Deployment security checklist
 
 - Collector configuration is not writable by the measured user.

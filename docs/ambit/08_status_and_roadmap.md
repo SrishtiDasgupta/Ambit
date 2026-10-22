@@ -3609,6 +3609,18 @@ require an admitted LAMMPS/GROMACS task, controller prompt and tool surface,
 Apptainer isolation profiles, deterministic oracle, authority contract, and
 platform qualification under a new experiment epoch.
 
+### 2026-10-22: LAMMPS platform characterization added
+
+The first scientific vertical slice now begins with a dedicated read-only White
+Lion platform probe. `lammps_platform_probe_v01.yml` retrieves CPU and memory
+topology, Slurm node/configuration and MPI-launch capabilities, Apptainer build
+configuration, cgroup layout, optional host MPI identities, and exact platform
+executable digests from `white-lion-node3`. Its launcher always uses the canonical
+FlexCluster wrapper and cannot install software, submit work, or publish scientific
+evidence. The report will determine the pinned LAMMPS SIF and MPI launch model;
+allocation-based interoperability and fault-fixture qualification remain subsequent
+gates.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
