@@ -3592,6 +3592,23 @@ source, independently verifies every archived byte, publishes atomically, and
 replays as the evidence owner. Focused tests and its White Lion execution are the
 only remaining production-foundation work before task and prompt review begins.
 
+### 2026-10-22: G10 preservation passed; production-gap phase closed
+
+Preservation
+`production-negative-acceptance-readiness-preservation-20261022-001` replayed the
+source-bound G10 package, archived four files without rewriting them, independently
+verified every archived byte, published atomically, and replayed as the evidence
+owner. Archive SHA-256 is
+`3ca24dfa76201a60e7f58d63ee4c44dfbec975d9815f129f77b203417d28c155`;
+the preservation manifest is
+`5fc0552b37455396ea7992fa468f21621269159889ac069e8726fefd40cee68b`.
+
+The frozen production negative-path foundation is therefore closed for this
+compatibility epoch. This does not make a scientific experiment ready: G4--G9 still
+require an admitted LAMMPS/GROMACS task, controller prompt and tool surface,
+Apptainer isolation profiles, deterministic oracle, authority contract, and
+platform qualification under a new experiment epoch.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
