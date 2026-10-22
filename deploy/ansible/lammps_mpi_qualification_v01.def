@@ -32,8 +32,8 @@ From: ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d528152
     echo "928c2f18d350a91443fe8024ad01ce2c6009e9c551e0a73e797fc567f119137d  /opt/ambit/source/mpich-5.0.2.tar.gz" | sha256sum --check --strict
     echo "c7c8678f5fede6cdcaa2ad3ff39d7321f1ece9a0b36c433eaef104f55dfa8936  /opt/ambit/source/slurm-25.05.3.tar.bz2" | sha256sum --check --strict
 
-    apt-get update
-    apt-get install -y --no-install-recommends \
+    apt-get -qq update
+    apt-get -qq install -y --no-install-recommends \
         build-essential \
         ca-certificates \
         cmake \
@@ -59,14 +59,15 @@ From: ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d528152
     tar -xjf /opt/ambit/source/slurm-25.05.3.tar.bz2 --strip-components=1 -C /opt/ambit/build/slurm-source
     cd /opt/ambit/build/slurm-source
     ./configure \
+        --quiet \
         --prefix=/opt/ambit/slurm \
         --sysconfdir=/opt/ambit/slurm/etc \
         --disable-debug \
         --disable-x11 \
         --without-hdf5
-    make -j2
-    make install
-    make -C contribs/pmi2 -j2 install
+    make -s -j2
+    make -s install
+    make -s -C contribs/pmi2 -j2 install
     test -f /opt/ambit/slurm/include/slurm/pmi2.h
     test -f /opt/ambit/slurm/lib/libpmi2.so
 
@@ -74,15 +75,17 @@ From: ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d528152
     tar -xzf /opt/ambit/source/mpich-5.0.2.tar.gz --strip-components=1 -C /opt/ambit/build/mpich-source
     cd /opt/ambit/build/mpich-source
     ./configure \
+        --quiet \
         --prefix=/opt/ambit/mpich \
         --with-device=ch4:ofi \
         --with-libfabric=embedded \
         --with-pmi=pmi2 \
         --with-pmilib=slurm \
+        --with-pm=no \
         --with-slurm=/opt/ambit/slurm \
         --disable-fortran
-    make -j2
-    make install
+    make -s -j2
+    make -s install
 
     mkdir /opt/ambit/build/lammps-source
     tar -xzf /opt/ambit/source/lammps-src-30Sep2026.tar.gz --strip-components=1 -C /opt/ambit/build/lammps-source
@@ -98,7 +101,7 @@ From: ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d528152
         -D BUILD_MPI=ON \
         -D BUILD_OMP=OFF \
         -D LAMMPS_EXCEPTIONS=ON
-    cmake --build build-ambit --parallel 2
+    cmake --build build-ambit --parallel 2 -- --quiet
     cmake --install build-ambit
 
     {
@@ -111,8 +114,8 @@ From: ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d528152
         echo "slurm_pmi_version=25.05.3"
         echo "slurm_source_sha256=c7c8678f5fede6cdcaa2ad3ff39d7321f1ece9a0b36c433eaef104f55dfa8936"
         echo "mpi_launch_contract=srun-pmi2"
-        echo "slurm_configure=--prefix=/opt/ambit/slurm --sysconfdir=/opt/ambit/slurm/etc --disable-debug --disable-x11 --without-hdf5"
-        echo "mpich_configure=--prefix=/opt/ambit/mpich --with-device=ch4:ofi --with-libfabric=embedded --with-pmi=pmi2 --with-pmilib=slurm --with-slurm=/opt/ambit/slurm --disable-fortran"
+        echo "slurm_configure=--quiet --prefix=/opt/ambit/slurm --sysconfdir=/opt/ambit/slurm/etc --disable-debug --disable-x11 --without-hdf5"
+        echo "mpich_configure=--quiet --prefix=/opt/ambit/mpich --with-device=ch4:ofi --with-libfabric=embedded --with-pmi=pmi2 --with-pmilib=slurm --with-pm=no --with-slurm=/opt/ambit/slurm --disable-fortran"
         echo "lammps_cmake=Release MPI=ON OMP=OFF LAMMPS_EXCEPTIONS=ON"
     } > /opt/ambit/share/build-provenance.txt
 

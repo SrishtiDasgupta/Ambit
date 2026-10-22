@@ -33,9 +33,10 @@ def test_definition_pins_sources_and_builds_container_owned_mpi() -> None:
 
     assert "--with-pmi=pmi2" in source
     assert "--with-pmilib=slurm" in source
+    assert "--with-pm=no" in source
     assert "--with-slurm=/opt/ambit/slurm" in source
     assert "\n        file \\" in source
-    assert "make -C contribs/pmi2 -j2 install" in source
+    assert "make -s -C contribs/pmi2 -j2 install" in source
     assert "test -f /opt/ambit/slurm/include/slurm/pmi2.h" in source
     assert "test -f /opt/ambit/slurm/lib/libpmi2.so" in source
     assert "-D BUILD_MPI=ON" in source
