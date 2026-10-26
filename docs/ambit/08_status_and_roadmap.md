@@ -3637,14 +3637,28 @@ CPU-binding, isolation-profile, scientific-oracle, or recovery-fault claim follo
 from the portable tests. Those are the next qualification gates before task
 admission.
 
-White Lion candidate builds `-002` through `-004` then exposed two upstream build
+White Lion candidate builds `-002` and `-003` exposed two upstream build
 boundaries before any scientific execution: Slurm's contributed PMI2 client must be
 installed explicitly, and MPICH `5.0.2` expects `PMI2_keyval_t` where Slurm `25.05.3`
 names the same spawn-info structure `PMI2U_Info`. Hydra was also disabled explicitly
 because the frozen contract uses direct `srun --mpi=pmi2` launch. The current recipe
 includes a minimal content-identified compatibility patch for the type-name boundary
-and retains that patch in image evidence. A fresh build and all runtime qualification
-gates remain open.
+and retains that patch in image evidence. Build `-004` then completed; runtime
+qualification gates remain open.
+
+### 2026-10-26: LAMMPS two-rank runtime gate implemented
+
+The frozen candidate image
+`lammps-mpi-sif-build-20261026-004` passed source-bound build, linkage, checksum
+replay, and atomic publication with SIF SHA-256
+`a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4`.
+The next gate is now implemented as a single-node White Lion playbook: it requests
+two Slurm ranks with one bound CPU each, launches the container-owned MPICH and
+LAMMPS through `srun --mpi=pmi2`, records rank/job/step/CPU observations, runs a
+32-atom zero-step Lennard-Jones smoke input, and publishes manifest-bound evidence.
+Portable tests and Ansible syntax pass; no platform runtime result is claimed until
+that playbook succeeds. Even a pass establishes interoperability only, not admission
+of `task:lammps-lj-recovery:v1`.
 
 ## Design invariants
 

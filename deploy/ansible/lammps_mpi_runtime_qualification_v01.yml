@@ -1,0 +1,278 @@
+---
+- name: Qualify two-rank LAMMPS MPI execution on White Lion
+  hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_lammps_mpi_runtime_project_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_lammps_mpi_runtime_evidence_root: /nfshome/user_srishti/ambit-private-evidence
+    ambit_lammps_mpi_runtime_owner: user_srishti
+    ambit_lammps_mpi_runtime_group: user_srishti
+    ambit_lammps_mpi_runtime_srun: /usr/bin/srun
+    ambit_lammps_mpi_runtime_apptainer: /usr/bin/apptainer
+    ambit_lammps_mpi_runtime_sif: /nfshome/user_srishti/ambit-private-evidence/lammps-mpi-sif-build-20261026-004/ambit-lammps-mpi-qualification-v01.sif
+    ambit_lammps_mpi_runtime_sif_sha256: a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4
+    ambit_lammps_mpi_runtime_input: "{{ ambit_lammps_mpi_runtime_project_root }}/deploy/ansible/lammps_mpi_smoke_v01.in"
+    ambit_lammps_mpi_runtime_playbook: "{{ ambit_lammps_mpi_runtime_project_root }}/deploy/ansible/lammps_mpi_runtime_qualification_v01.yml"
+    ambit_lammps_mpi_runtime_rank_command: >-
+      printf 'AMBIT_RANK rank=%s local_rank=%s ntasks=%s job_id=%s step_id=%s node=%s cpus='
+      "$SLURM_PROCID" "$SLURM_LOCALID" "$SLURM_NTASKS" "$SLURM_JOB_ID"
+      "$SLURM_STEP_ID" "$SLURMD_NODENAME";
+      awk '/^Cpus_allowed_list:/ {print $2}' /proc/self/status;
+      exec "$1" exec "$2" /opt/ambit/lammps/bin/lmp -in "$3" -log "$4"
+
+  tasks:
+    - name: Require explicit two-rank qualification inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'white-lion-node3'
+          - ambit_lammps_mpi_runtime_qualification_id is defined
+          - ambit_lammps_mpi_runtime_qualification_id is match('^lammps-mpi-runtime-qualification-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_mpi_runtime_input_sha256 is defined
+          - ambit_lammps_mpi_runtime_input_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_mpi_runtime_playbook_sha256 is defined
+          - ambit_lammps_mpi_runtime_playbook_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: LAMMPS MPI runtime qualification inputs are incomplete
+
+    - name: Derive fresh runtime qualification destinations
+      ansible.builtin.set_fact:
+        ambit_lammps_mpi_runtime_partial: "{{ ambit_lammps_mpi_runtime_evidence_root }}/{{ ambit_lammps_mpi_runtime_qualification_id }}.partial"
+        ambit_lammps_mpi_runtime_final: "{{ ambit_lammps_mpi_runtime_evidence_root }}/{{ ambit_lammps_mpi_runtime_qualification_id }}"
+
+    - name: Inspect exact runtime inputs
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_lammps_mpi_runtime_sif }}"
+        - "{{ ambit_lammps_mpi_runtime_input }}"
+        - "{{ ambit_lammps_mpi_runtime_playbook }}"
+        - "{{ ambit_lammps_mpi_runtime_srun }}"
+        - "{{ ambit_lammps_mpi_runtime_apptainer }}"
+      register: ambit_lammps_mpi_runtime_inputs
+
+    - name: Inspect unused runtime qualification boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_lammps_mpi_runtime_partial }}"
+        - "{{ ambit_lammps_mpi_runtime_final }}"
+      register: ambit_lammps_mpi_runtime_boundaries
+
+    - name: Require exact inputs and unused destinations
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_mpi_runtime_inputs.results | length == 5
+          - ambit_lammps_mpi_runtime_inputs.results[0].stat.isreg | default(false)
+          - not (ambit_lammps_mpi_runtime_inputs.results[0].stat.islnk | default(true))
+          - ambit_lammps_mpi_runtime_inputs.results[0].stat.checksum == ambit_lammps_mpi_runtime_sif_sha256
+          - ambit_lammps_mpi_runtime_inputs.results[1].stat.isreg | default(false)
+          - not (ambit_lammps_mpi_runtime_inputs.results[1].stat.islnk | default(true))
+          - ambit_lammps_mpi_runtime_inputs.results[1].stat.checksum == ambit_lammps_mpi_runtime_input_sha256
+          - ambit_lammps_mpi_runtime_inputs.results[2].stat.isreg | default(false)
+          - not (ambit_lammps_mpi_runtime_inputs.results[2].stat.islnk | default(true))
+          - ambit_lammps_mpi_runtime_inputs.results[2].stat.checksum == ambit_lammps_mpi_runtime_playbook_sha256
+          - ambit_lammps_mpi_runtime_inputs.results[3].stat.isreg | default(false)
+          - ambit_lammps_mpi_runtime_inputs.results[3].stat.executable | default(false)
+          - ambit_lammps_mpi_runtime_inputs.results[4].stat.isreg | default(false)
+          - ambit_lammps_mpi_runtime_inputs.results[4].stat.executable | default(false)
+          - not (ambit_lammps_mpi_runtime_boundaries.results[0].stat.exists | default(false))
+          - not (ambit_lammps_mpi_runtime_boundaries.results[1].stat.exists | default(false))
+        fail_msg: LAMMPS MPI runtime sources disagree or a destination already exists
+
+    - name: Create private runtime qualification staging
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_mpi_runtime_partial }}"
+        state: directory
+        owner: "{{ ambit_lammps_mpi_runtime_owner }}"
+        group: "{{ ambit_lammps_mpi_runtime_group }}"
+        mode: '0700'
+
+    - name: Copy exact smoke input into staging
+      ansible.builtin.copy:
+        src: "{{ ambit_lammps_mpi_runtime_input }}"
+        dest: "{{ ambit_lammps_mpi_runtime_partial }}/input.lammps"
+        remote_src: true
+        owner: "{{ ambit_lammps_mpi_runtime_owner }}"
+        group: "{{ ambit_lammps_mpi_runtime_group }}"
+        mode: '0444'
+
+    - name: Copy exact runtime playbook into staging
+      ansible.builtin.copy:
+        src: "{{ ambit_lammps_mpi_runtime_playbook }}"
+        dest: "{{ ambit_lammps_mpi_runtime_partial }}/lammps_mpi_runtime_qualification_v01.yml"
+        remote_src: true
+        owner: "{{ ambit_lammps_mpi_runtime_owner }}"
+        group: "{{ ambit_lammps_mpi_runtime_group }}"
+        mode: '0444'
+
+    - name: Execute two-rank LAMMPS through Slurm PMI2 and Apptainer
+      become_user: "{{ ambit_lammps_mpi_runtime_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_mpi_runtime_srun }}"
+          - --nodes=1
+          - --ntasks=2
+          - --ntasks-per-node=2
+          - --cpus-per-task=1
+          - --cpu-bind=verbose,cores
+          - --mpi=pmi2
+          - --nodelist=white-lion-node3
+          - --mem=1G
+          - --time=00:05:00
+          - /bin/sh
+          - -c
+          - "{{ ambit_lammps_mpi_runtime_rank_command }}"
+          - ambit-lammps-rank
+          - "{{ ambit_lammps_mpi_runtime_apptainer }}"
+          - "{{ ambit_lammps_mpi_runtime_sif }}"
+          - "{{ ambit_lammps_mpi_runtime_partial }}/input.lammps"
+          - "{{ ambit_lammps_mpi_runtime_partial }}/log.lammps"
+        chdir: "{{ ambit_lammps_mpi_runtime_partial }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        OMP_NUM_THREADS: '1'
+      register: ambit_lammps_mpi_runtime_execution
+      changed_when: true
+      failed_when: false
+
+    - name: Preserve Slurm and LAMMPS standard output
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_mpi_runtime_partial }}/stdout.txt"
+        content: "{{ ambit_lammps_mpi_runtime_execution.stdout }}\n"
+        owner: "{{ ambit_lammps_mpi_runtime_owner }}"
+        group: "{{ ambit_lammps_mpi_runtime_group }}"
+        mode: '0444'
+
+    - name: Preserve Slurm and LAMMPS standard error
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_mpi_runtime_partial }}/stderr.txt"
+        content: "{{ ambit_lammps_mpi_runtime_execution.stderr }}\n"
+        owner: "{{ ambit_lammps_mpi_runtime_owner }}"
+        group: "{{ ambit_lammps_mpi_runtime_group }}"
+        mode: '0444'
+
+    - name: Require successful two-rank execution
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_mpi_runtime_execution.rc == 0
+          - ambit_lammps_mpi_runtime_execution.stdout is search('AMBIT_RANK rank=0 local_rank=0 ntasks=2')
+          - ambit_lammps_mpi_runtime_execution.stdout is search('AMBIT_RANK rank=1 local_rank=1 ntasks=2')
+          - ambit_lammps_mpi_runtime_execution.stdout is search('AMBIT_RANK rank=0[^\n]+cpus=[0-9,-]+')
+          - ambit_lammps_mpi_runtime_execution.stdout is search('AMBIT_RANK rank=1[^\n]+cpus=[0-9,-]+')
+          - ambit_lammps_mpi_runtime_execution.stdout is search('MPI processor grid')
+          - ambit_lammps_mpi_runtime_execution.stdout is search('Loop time of')
+          - ambit_lammps_mpi_runtime_execution.stdout is search('with 32 atoms')
+        fail_msg: >-
+          Two-rank LAMMPS execution failed rc={{ ambit_lammps_mpi_runtime_execution.rc }}
+          stderr={{ ambit_lammps_mpi_runtime_execution.stderr }}
+
+    - name: Inspect required runtime artifacts
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_lammps_mpi_runtime_partial }}/input.lammps"
+        - "{{ ambit_lammps_mpi_runtime_partial }}/lammps_mpi_runtime_qualification_v01.yml"
+        - "{{ ambit_lammps_mpi_runtime_partial }}/log.lammps"
+        - "{{ ambit_lammps_mpi_runtime_partial }}/final.data"
+        - "{{ ambit_lammps_mpi_runtime_partial }}/stdout.txt"
+        - "{{ ambit_lammps_mpi_runtime_partial }}/stderr.txt"
+      register: ambit_lammps_mpi_runtime_artifacts
+
+    - name: Require complete regular runtime artifacts
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_lammps_mpi_runtime_artifacts.results }}"
+
+    - name: Write runtime qualification result
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_mpi_runtime_partial }}/qualification.json"
+        owner: "{{ ambit_lammps_mpi_runtime_owner }}"
+        group: "{{ ambit_lammps_mpi_runtime_group }}"
+        mode: '0444'
+        content: >-
+          {{ {
+               'schema_version': 'ambit.lammps-mpi-runtime-qualification/v0.1',
+               'qualification_id': ambit_lammps_mpi_runtime_qualification_id,
+               'task_candidate_id': 'task:lammps-lj-recovery:v1',
+               'status': 'interoperability-qualified-not-admitted',
+               'node': inventory_hostname,
+               'ranks': 2,
+               'cpus_per_rank': 1,
+               'mpi_launch': 'srun-pmi2',
+               'container_profile': 'site-default-integrated',
+               'sif_sha256': ambit_lammps_mpi_runtime_sif_sha256,
+               'input_sha256': ambit_lammps_mpi_runtime_input_sha256,
+               'playbook_sha256': ambit_lammps_mpi_runtime_playbook_sha256,
+               'srun_sha256': ambit_lammps_mpi_runtime_inputs.results[3].stat.checksum,
+               'apptainer_sha256': ambit_lammps_mpi_runtime_inputs.results[4].stat.checksum,
+               'log_sha256': ambit_lammps_mpi_runtime_artifacts.results[2].stat.checksum,
+               'final_data_sha256': ambit_lammps_mpi_runtime_artifacts.results[3].stat.checksum,
+               'stdout_sha256': ambit_lammps_mpi_runtime_artifacts.results[4].stat.checksum,
+               'stderr_sha256': ambit_lammps_mpi_runtime_artifacts.results[5].stat.checksum,
+               'verification': 'pass'
+             } | to_nice_json }}
+
+    - name: Digest runtime qualification result
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_mpi_runtime_partial }}/qualification.json"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      register: ambit_lammps_mpi_runtime_result
+
+    - name: Write checksum manifest last
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_mpi_runtime_partial }}/SHA256SUMS"
+        owner: "{{ ambit_lammps_mpi_runtime_owner }}"
+        group: "{{ ambit_lammps_mpi_runtime_group }}"
+        mode: '0444'
+        content: |
+          {{ ambit_lammps_mpi_runtime_artifacts.results[0].stat.checksum }}  input.lammps
+          {{ ambit_lammps_mpi_runtime_artifacts.results[1].stat.checksum }}  lammps_mpi_runtime_qualification_v01.yml
+          {{ ambit_lammps_mpi_runtime_artifacts.results[2].stat.checksum }}  log.lammps
+          {{ ambit_lammps_mpi_runtime_artifacts.results[3].stat.checksum }}  final.data
+          {{ ambit_lammps_mpi_runtime_artifacts.results[4].stat.checksum }}  stdout.txt
+          {{ ambit_lammps_mpi_runtime_artifacts.results[5].stat.checksum }}  stderr.txt
+          {{ ambit_lammps_mpi_runtime_result.stat.checksum }}  qualification.json
+
+    - name: Replay runtime checksum manifest
+      become_user: "{{ ambit_lammps_mpi_runtime_owner }}"
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/sha256sum
+          - --check
+          - --strict
+          - SHA256SUMS
+        chdir: "{{ ambit_lammps_mpi_runtime_partial }}"
+      changed_when: false
+
+    - name: Publish complete runtime qualification atomically
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_lammps_mpi_runtime_partial }}"
+          - "{{ ambit_lammps_mpi_runtime_final }}"
+
+    - name: Report LAMMPS MPI runtime qualification
+      ansible.builtin.debug:
+        msg:
+          - "qualification_id={{ ambit_lammps_mpi_runtime_qualification_id }}"
+          - "package={{ ambit_lammps_mpi_runtime_final }}"
+          - "sif_sha256={{ ambit_lammps_mpi_runtime_sif_sha256 }}"
+          - status=interoperability-qualified-not-admitted
+          - verification=pass

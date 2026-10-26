@@ -1049,6 +1049,32 @@ does not change the PMI wire protocol, Slurm library, or launch mode. The patch 
 embedded in the SIF, copied into the evidence package, and listed in its checksum
 manifest.
 
+### LAMMPS two-rank MPI runtime qualification
+
+After publishing the exact image candidate above, run its allocation-based
+interoperability gate from the local Mac:
+
+```bash
+./deploy/ansible/run_lammps_mpi_runtime_qualification_v01.sh \
+  lammps-mpi-runtime-qualification-YYYYMMDD-001
+```
+
+The launcher fixes `white-lion-node3` through the canonical FlexCluster wrapper and
+binds the exact smoke-input digest. The playbook independently verifies the frozen
+SIF digest, requests one node with exactly two ranks and one CPU per rank, selects
+`srun --mpi=pmi2 --cpu-bind=verbose,cores`, and launches the container-owned LAMMPS
+binary through Apptainer. Each rank records its Slurm rank, job/step identity, node,
+and allowed CPU list before entering the container.
+
+The immutable smoke input creates a 32-atom Lennard-Jones system and executes zero
+timesteps. This proves rank launch, PMI2/container interoperability, CPU binding,
+LAMMPS initialization, collective input processing, and final-data output without
+collecting a scientific trajectory. The playbook retains standard output/error,
+the LAMMPS log, final data, exact input, a structured result, and a manifest-last
+checksum package. A pass is only `interoperability-qualified-not-admitted`; it does
+not freeze the scientific fixture, nominal oracle, recovery fault, isolation
+profiles, or final task resource envelope.
+
 ## Deployment security checklist
 
 - Collector configuration is not writable by the measured user.
