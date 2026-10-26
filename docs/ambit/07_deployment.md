@@ -1025,9 +1025,11 @@ The launcher fixes `white-lion-node3`, uses the canonical FlexCluster wrapper, a
 passes the local definition digest to the remote verifier. The playbook refuses any
 changed definition or source archive and refuses existing local, evidence, or
 `.partial` destinations. It builds on node-local storage, runs the definition's
-self-test, independently invokes the installed LAMMPS binary, and publishes the SIF,
-definition, platform/build provenance, and checksum manifest to one immutable
-private-evidence directory.
+self-test, verifies that the installed LAMMPS executable has no unresolved shared
+libraries, and publishes the SIF, definition, platform/build provenance, and checksum
+manifest to one immutable private-evidence directory. The build self-test does not
+execute LAMMPS because this PMI2-only MPICH build requires a Slurm launch context;
+the separate allocation-based `srun --mpi=pmi2` probe owns that runtime claim.
 
 The image contains LAMMPS `stable_30Sep2026`, MPICH `5.0.2`, and the Slurm `25.05.3`
 PMI client build, with the intended launch contract `srun --mpi=pmi2`. These upstream

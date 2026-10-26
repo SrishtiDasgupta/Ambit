@@ -50,6 +50,9 @@ def test_definition_pins_sources_and_builds_container_owned_mpi() -> None:
     assert "/opt/ambit/mpich/bin/mpicxx" in source
     assert "cmake --build build-ambit --parallel 2" in source
     assert "-- --quiet" not in source
+    assert "test -x /opt/ambit/lammps/bin/lmp" in source
+    assert "ldd /opt/ambit/lammps/bin/lmp" in source
+    assert "/opt/ambit/lammps/bin/lmp -help" not in source
     assert "curl " not in source
     assert "wget " not in source
     assert "git clone" not in source
@@ -81,6 +84,9 @@ def test_build_playbook_is_single_node_fail_closed_and_manifest_last() -> None:
     assert "build" in source
     assert "inspect" in source
     assert "exec" in source
+    assert "/usr/bin/ldd" in source
+    assert "'libmpi.so' in ambit_lammps_image_lmp_linkage.stdout" in source
+    assert "'not found' not in ambit_lammps_image_lmp_linkage.stdout" in source
     assert "SHA256SUMS" in source
     assert "mv" in source
     assert "state: absent" not in source

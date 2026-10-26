@@ -149,4 +149,8 @@ From: ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d528152
     test -r /opt/ambit/share/build-provenance.txt
     test -r /opt/ambit/share/dpkg-packages.tsv
     /opt/ambit/mpich/bin/mpichversion
-    /opt/ambit/lammps/bin/lmp -help
+    test -x /opt/ambit/lammps/bin/lmp
+    if ldd /opt/ambit/lammps/bin/lmp | grep -q 'not found'; then
+        exit 1
+    fi
+    ldd /opt/ambit/lammps/bin/lmp

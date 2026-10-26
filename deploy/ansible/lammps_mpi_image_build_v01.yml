@@ -114,17 +114,17 @@
       changed_when: false
       register: ambit_lammps_image_inspect
 
-    - name: Verify installed LAMMPS in the built image
+    - name: Verify installed LAMMPS linkage in the built image
       ansible.builtin.command:
         argv:
           - /usr/bin/apptainer
           - exec
           - --cleanenv
           - "{{ ambit_lammps_image_local_partial }}/{{ ambit_lammps_image_filename }}"
+          - /usr/bin/ldd
           - /opt/ambit/lammps/bin/lmp
-          - -help
       changed_when: false
-      register: ambit_lammps_image_lmp_help
+      register: ambit_lammps_image_lmp_linkage
 
     - name: Digest the built image
       ansible.builtin.stat:
@@ -139,11 +139,12 @@
         that:
           - ambit_lammps_image_build.rc == 0
           - ambit_lammps_image_inspect.rc == 0
-          - ambit_lammps_image_lmp_help.rc == 0
+          - ambit_lammps_image_lmp_linkage.rc == 0
           - ambit_lammps_image_sif.stat.isreg | default(false)
           - not (ambit_lammps_image_sif.stat.islnk | default(false))
           - ambit_lammps_image_sif.stat.checksum is match('^[0-9a-f]{64}$')
-          - "'LAMMPS' in ambit_lammps_image_lmp_help.stdout"
+          - "'libmpi.so' in ambit_lammps_image_lmp_linkage.stdout"
+          - "'not found' not in ambit_lammps_image_lmp_linkage.stdout"
         fail_msg: LAMMPS MPI qualification image build or self-test failed
 
     - name: Seal local build staging
