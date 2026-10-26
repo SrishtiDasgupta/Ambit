@@ -233,6 +233,21 @@
         chdir: "{{ ambit_lammps_recovery_partial }}"
       changed_when: false
 
+    - name: Inspect complete sealed recovery file set
+      ansible.builtin.find:
+        paths: "{{ ambit_lammps_recovery_partial }}"
+        recurse: true
+        file_type: file
+        hidden: true
+        follow: false
+      register: ambit_lammps_recovery_sealed_files
+
+    - name: Reject undeclared recovery files
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_recovery_sealed_files.matched == 8
+        fail_msg: Recovery staging contains undeclared files
+
     - name: Publish complete recovery qualification atomically
       ansible.builtin.command:
         argv:

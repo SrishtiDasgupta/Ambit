@@ -38,6 +38,8 @@ def test_playbook_is_single_node_source_bound_and_manifest_last() -> None:
     assert "--execution-returncode" in source
     assert "--restart-validation-returncode" in source
     assert "['disposition'] == 'passed'" in source
+    assert "PYTHONDONTWRITEBYTECODE: '1'" in source
+    assert "ambit_lammps_task_fixture_sealed_files.matched == 21" in source
     assert source.index("Write checksum manifest last") < source.index(
         "Publish complete task-fixture qualification atomically"
     )

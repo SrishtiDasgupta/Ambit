@@ -196,6 +196,7 @@
         LANG: C
         LC_ALL: C
         PYTHONPATH: "{{ ambit_lammps_fault_partial }}/implementation"
+        PYTHONDONTWRITEBYTECODE: '1'
       register: ambit_lammps_fault_verification
       changed_when: true
       failed_when: false
@@ -295,6 +296,21 @@
         argv: [/usr/bin/sha256sum, --check, --strict, SHA256SUMS]
         chdir: "{{ ambit_lammps_fault_partial }}"
       changed_when: false
+
+    - name: Inspect complete sealed topology-fault file set
+      ansible.builtin.find:
+        paths: "{{ ambit_lammps_fault_partial }}"
+        recurse: true
+        file_type: file
+        hidden: true
+        follow: false
+      register: ambit_lammps_fault_sealed_files
+
+    - name: Reject undeclared topology-fault files
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_fault_sealed_files.matched == 11
+        fail_msg: Topology-fault staging contains undeclared files
 
     - name: Publish complete topology-fault qualification atomically
       ansible.builtin.command:

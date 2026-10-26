@@ -27,6 +27,8 @@ def test_playbook_is_one_rank_source_bound_and_fail_closed() -> None:
     assert "--cpu-bind=verbose,cores" in source
     assert "lammps_topology_fault_cli" in source
     assert "expected-topology-failure" in source
+    assert "PYTHONDONTWRITEBYTECODE: '1'" in source
+    assert "ambit_lammps_fault_sealed_files.matched == 11" in source
     assert "failed_when: false" in source
     assert source.index("Write checksum manifest last") < source.index(
         "Publish complete topology-fault qualification atomically"

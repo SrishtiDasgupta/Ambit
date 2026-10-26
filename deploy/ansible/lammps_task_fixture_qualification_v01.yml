@@ -269,6 +269,7 @@
         LANG: C
         LC_ALL: C
         PYTHONPATH: "{{ ambit_lammps_task_fixture_partial }}/implementation"
+        PYTHONDONTWRITEBYTECODE: '1'
       register: ambit_lammps_task_oracle
       changed_when: true
       failed_when: false
@@ -397,6 +398,21 @@
           - SHA256SUMS
         chdir: "{{ ambit_lammps_task_fixture_partial }}"
       changed_when: false
+
+    - name: Inspect complete sealed task-fixture file set
+      ansible.builtin.find:
+        paths: "{{ ambit_lammps_task_fixture_partial }}"
+        recurse: true
+        file_type: file
+        hidden: true
+        follow: false
+      register: ambit_lammps_task_fixture_sealed_files
+
+    - name: Reject undeclared task-fixture files
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_task_fixture_sealed_files.matched == 21
+        fail_msg: Task-fixture staging contains undeclared files
 
     - name: Publish complete task-fixture qualification atomically
       ansible.builtin.command:

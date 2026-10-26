@@ -31,6 +31,7 @@ def test_recovery_playbook_orders_fault_repair_and_source_bound_assembly() -> No
     assert "fixture-qualified-not-admitted" in source
     assert "recovery-qualified-not-admitted" in source
     assert "source_sequence" in source
+    assert "ambit_lammps_recovery_sealed_files.matched == 8" in source
     assert source.index("Write recovery checksum manifest last") < source.index(
         "Publish complete recovery qualification atomically"
     )
