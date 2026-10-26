@@ -105,7 +105,7 @@ From: ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d528152
         -D BUILD_MPI=ON \
         -D BUILD_OMP=OFF \
         -D LAMMPS_EXCEPTIONS=ON
-    cmake --build build-ambit --parallel 2 -- --quiet
+    cmake --build build-ambit --parallel 2
     cmake --install build-ambit
 
     {

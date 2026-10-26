@@ -48,6 +48,8 @@ def test_definition_pins_sources_and_builds_container_owned_mpi() -> None:
     assert "-D BUILD_MPI=ON" in source
     assert "-D BUILD_OMP=OFF" in source
     assert "/opt/ambit/mpich/bin/mpicxx" in source
+    assert "cmake --build build-ambit --parallel 2" in source
+    assert "-- --quiet" not in source
     assert "curl " not in source
     assert "wget " not in source
     assert "git clone" not in source
