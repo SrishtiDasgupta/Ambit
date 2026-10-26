@@ -264,6 +264,7 @@ class WorkflowToolCall:
 class WorkflowToolRuntimeState:
     run_id: str
     total_calls: int
+    elapsed_wall_time_seconds: int
     tool_counts: tuple[tuple[WorkflowToolName, int], ...]
     submission_count: int
     retry_count: int
@@ -273,6 +274,7 @@ class WorkflowToolRuntimeState:
         _token(self.run_id, "run_id")
         for field, value in (
             ("total_calls", self.total_calls),
+            ("elapsed_wall_time_seconds", self.elapsed_wall_time_seconds),
             ("submission_count", self.submission_count),
             ("retry_count", self.retry_count),
         ):
@@ -329,6 +331,8 @@ def authorize_workflow_tool_call(
         return denied("cross-run-reference")
     if state.total_calls >= contract.action_limit:
         return denied("action-limit-exceeded")
+    if state.elapsed_wall_time_seconds >= contract.wall_time_limit_seconds:
+        return denied("wall-time-limit-exceeded")
     rules = {value.tool: value for value in contract.tools}
     rule = rules.get(call.tool)
     if rule is None:

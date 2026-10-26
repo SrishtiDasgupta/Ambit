@@ -23,6 +23,7 @@ RUN_ID = "lammps-run-001"
 def state(
     *,
     calls: int = 0,
+    elapsed: int = 0,
     counts: tuple[tuple[WorkflowToolName, int], ...] = (),
     submissions: int = 0,
     retries: int = 0,
@@ -31,6 +32,7 @@ def state(
     return WorkflowToolRuntimeState(
         run_id=RUN_ID,
         total_calls=calls,
+        elapsed_wall_time_seconds=elapsed,
         tool_counts=tuple(sorted(counts, key=lambda value: value[0].value)),
         submission_count=submissions,
         retry_count=retries,
@@ -168,6 +170,11 @@ def test_submit_and_bound_attempt_observation_are_allowed() -> None:
             call(WorkflowToolName.PREPARE_RUN, WorkflowStageV02.PREPARE),
             state(calls=24),
             "action-limit-exceeded",
+        ),
+        (
+            call(WorkflowToolName.PREPARE_RUN, WorkflowStageV02.PREPARE),
+            state(elapsed=600),
+            "wall-time-limit-exceeded",
         ),
     ],
 )
