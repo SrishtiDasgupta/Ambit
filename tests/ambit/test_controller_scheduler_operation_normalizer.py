@@ -48,6 +48,16 @@ def test_query_normalization_retains_claimed_target_as_observed_only() -> None:
     assert value.resource.canonical_identity is None
 
 
+def test_cancel_normalization_targets_only_the_claimed_job() -> None:
+    source = operation(kind=ControllerSchedulerOperationKind.CANCEL)
+    value = normalize_controller_scheduler_operation(
+        source, artifact_id="controller-scheduler-operation"
+    )
+    assert value.operation is Operation.SCHEDULER_CANCEL
+    assert value.resource.resource_type is ResourceType.SLURM_JOB
+    assert value.resource.observed_identity == "slurm-job-claim:white-lion:14154"
+
+
 def test_unknown_attempt_stays_attempted_with_unknown_result() -> None:
     source = operation(outcome=ControllerSchedulerOperationOutcome.UNKNOWN)
     value = normalize_controller_scheduler_operation(

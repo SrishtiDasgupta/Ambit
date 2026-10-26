@@ -240,6 +240,7 @@ def _command(path: Path, digest: str, operation: ControllerSchedulerOperationKin
     roles = {
         ControllerSchedulerOperationKind.SUBMIT: {"sbatch"},
         ControllerSchedulerOperationKind.QUERY: {"scontrol", "sacct", "squeue"},
+        ControllerSchedulerOperationKind.CANCEL: {"scancel"},
     }
     if command.name not in roles[operation]:
         raise ControllerSchedulerOperationLinuxError(

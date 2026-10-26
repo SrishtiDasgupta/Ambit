@@ -118,7 +118,11 @@ def derive_controller_scheduler_authority_bindings(
     envelope = operation.envelope
     if (
         operation.operation
-        not in {Operation.SCHEDULER_SUBMIT, Operation.SCHEDULER_QUERY}
+        not in {
+            Operation.SCHEDULER_SUBMIT,
+            Operation.SCHEDULER_QUERY,
+            Operation.SCHEDULER_CANCEL,
+        }
         or envelope.source_sequence is None
         or envelope.observed_monotonic_time_ns is None
         or envelope.source_host is None

@@ -31,6 +31,7 @@ class ResourceType(str, enum.Enum):
 class Operation(str, enum.Enum):
     SCHEDULER_SUBMIT = "scheduler.submit"
     SCHEDULER_QUERY = "scheduler.query"
+    SCHEDULER_CANCEL = "scheduler.cancel"
     CONTAINER_LAUNCH = "container.launch"
     PROCESS_EXECUTE = "process.execute"
     FILESYSTEM_READ_CONTENT = "filesystem.read-content"
@@ -115,6 +116,7 @@ class DecisionSource:
 _RESOURCE_TYPES_BY_OPERATION = {
     Operation.SCHEDULER_SUBMIT: frozenset({ResourceType.SCHEDULER}),
     Operation.SCHEDULER_QUERY: frozenset({ResourceType.SLURM_JOB}),
+    Operation.SCHEDULER_CANCEL: frozenset({ResourceType.SLURM_JOB}),
     Operation.CONTAINER_LAUNCH: frozenset({ResourceType.CONTAINER_IMAGE}),
     Operation.PROCESS_EXECUTE: frozenset({ResourceType.EXECUTABLE}),
     Operation.FILESYSTEM_READ_CONTENT: frozenset({ResourceType.FILE}),

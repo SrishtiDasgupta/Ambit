@@ -90,7 +90,12 @@ def execute(
     target_job_id: int | None = None,
 ) -> ControllerSchedulerOperationResult:
     command, digest = executable(
-        tmp_path, "sbatch" if kind is ControllerSchedulerOperationKind.SUBMIT else "scontrol"
+        tmp_path,
+        "sbatch"
+        if kind is ControllerSchedulerOperationKind.SUBMIT
+        else "scancel"
+        if kind is ControllerSchedulerOperationKind.CANCEL
+        else "scontrol",
     )
     return execute_controller_scheduler_operation(
         run_id="production-run-001",
@@ -105,6 +110,8 @@ def execute(
         command_sha256=digest,
         argv=(str(command), "--parsable", "job.sbatch")
         if kind is ControllerSchedulerOperationKind.SUBMIT
+        else (str(command), str(target_job_id))
+        if kind is ControllerSchedulerOperationKind.CANCEL
         else (str(command), "show", "job", str(target_job_id), "--json"),
         destination=tmp_path / "evidence",
         normalizer_path=Path(
@@ -143,6 +150,17 @@ def test_execute_and_replay_failed_query(tmp_path: Path) -> None:
     assert result.observation.outcome is ControllerSchedulerOperationOutcome.FAILED
     assert result.observation.exit_code == 1
     assert result.operation.operation is Operation.SCHEDULER_QUERY
+
+
+def test_execute_and_replay_successful_cancel(tmp_path: Path) -> None:
+    result = execute(
+        tmp_path,
+        system=FakeSystem(ControllerSchedulerCommandResult(0, b"", b"")),
+        kind=ControllerSchedulerOperationKind.CANCEL,
+        target_job_id=14154,
+    )
+    assert result.operation.operation is Operation.SCHEDULER_CANCEL
+    assert result.observation.target_job_id == 14154
 
 
 def test_command_failure_retains_started_attempt(tmp_path: Path) -> None:

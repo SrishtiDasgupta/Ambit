@@ -22,7 +22,7 @@ def operation(
     *, kind: ControllerSchedulerOperationKind = ControllerSchedulerOperationKind.SUBMIT,
     outcome: ControllerSchedulerOperationOutcome = ControllerSchedulerOperationOutcome.SUCCEEDED,
 ) -> ControllerSchedulerOperation:
-    query = kind is ControllerSchedulerOperationKind.QUERY
+    query = kind is not ControllerSchedulerOperationKind.SUBMIT
     completed = outcome is not ControllerSchedulerOperationOutcome.UNKNOWN
     return ControllerSchedulerOperation(
         schema_version=CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V01,
@@ -47,7 +47,13 @@ def operation(
         operation=kind,
         scheduler_cluster="white-lion",
         target_job_id=14154 if query else None,
-        command_path="/usr/bin/sbatch" if not query else "/usr/bin/scontrol",
+        command_path=(
+            "/usr/bin/sbatch"
+            if not query
+            else "/usr/bin/scancel"
+            if kind is ControllerSchedulerOperationKind.CANCEL
+            else "/usr/bin/scontrol"
+        ),
         command_sha256="a" * 64,
         argv=(
             "/usr/bin/sbatch",
@@ -55,6 +61,8 @@ def operation(
             "/private/run/job.sbatch",
         )
         if not query
+        else ("/usr/bin/scancel", "14154")
+        if kind is ControllerSchedulerOperationKind.CANCEL
         else ("/usr/bin/scontrol", "show", "job", "14154", "--json"),
         started_monotonic_ns=1_000,
         finished_monotonic_ns=2_000 if completed else None,
@@ -116,6 +124,15 @@ def test_query_requires_target_and_forbids_submitted_job_claim() -> None:
         replace(query, target_job_id=None)
     with pytest.raises(ControllerSchedulerOperationError):
         replace(query, claimed_submitted_job_id=14155)
+
+
+def test_cancel_requires_target_and_never_claims_submission() -> None:
+    cancel = operation(kind=ControllerSchedulerOperationKind.CANCEL)
+    assert cancel.target_job_id == 14154
+    with pytest.raises(ControllerSchedulerOperationError):
+        replace(cancel, target_job_id=None)
+    with pytest.raises(ControllerSchedulerOperationError):
+        replace(cancel, claimed_submitted_job_id=14155)
 
 
 def test_decoder_rejects_unknown_fields() -> None:

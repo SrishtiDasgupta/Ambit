@@ -90,6 +90,7 @@ def operation_record(**changes: object) -> OperationRecord:
     [
         (Operation.SCHEDULER_SUBMIT, ResourceType.SCHEDULER),
         (Operation.SCHEDULER_QUERY, ResourceType.SLURM_JOB),
+        (Operation.SCHEDULER_CANCEL, ResourceType.SLURM_JOB),
         (Operation.CONTAINER_LAUNCH, ResourceType.CONTAINER_IMAGE),
         (Operation.PROCESS_EXECUTE, ResourceType.EXECUTABLE),
         (Operation.FILESYSTEM_READ_CONTENT, ResourceType.FILE),

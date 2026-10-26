@@ -27,6 +27,7 @@ class ControllerSchedulerOperationError(ValueError):
 class ControllerSchedulerOperationKind(str, enum.Enum):
     SUBMIT = "submit"
     QUERY = "query"
+    CANCEL = "cancel"
 
 
 class ControllerSchedulerOperationOutcome(str, enum.Enum):

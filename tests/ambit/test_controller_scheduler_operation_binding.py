@@ -45,13 +45,11 @@ from tests.ambit.test_controller_scheduler_operation import operation
 from tests.ambit.test_json_pilot_task_process_projection import value as projection
 
 
-def sources(*, query: bool = False):
+def sources(
+    *,
+    kind: ControllerSchedulerOperationKind = ControllerSchedulerOperationKind.SUBMIT,
+):
     projected = projection()
-    kind = (
-        ControllerSchedulerOperationKind.QUERY
-        if query
-        else ControllerSchedulerOperationKind.SUBMIT
-    )
     observed = replace(
         operation(kind=kind),
         run_id=projected.run_id,
@@ -99,8 +97,11 @@ def sources(*, query: bool = False):
     )
 
 
-def bind(*, query: bool = False):
-    observed, canonical, projected, reconciled, digests = sources(query=query)
+def bind(
+    *,
+    kind: ControllerSchedulerOperationKind = ControllerSchedulerOperationKind.SUBMIT,
+):
+    observed, canonical, projected, reconciled, digests = sources(kind=kind)
     return bind_controller_scheduler_operation(
         observation=observed,
         operation=canonical,
@@ -133,6 +134,21 @@ def test_submit_binds_controller_task_clock_and_scheduler_job() -> None:
         result.binding.source_operation_record_id,
     )
     assert len(result.operation.envelope.raw_evidence_references) == 3
+
+
+def test_cancel_binds_to_the_target_slurm_job() -> None:
+    result = bind(kind=ControllerSchedulerOperationKind.CANCEL)
+
+    assert result.binding.status is (
+        ControllerSchedulerOperationBindingStatus.CONFIRMED
+    )
+    assert result.binding.slurm_job_identity == "slurm-job:white-lion:14154"
+    assert result.operation.resource.canonical_identity == (
+        "slurm-job:white-lion:14154"
+    )
+    assert result.operation.correlation_status is (
+        CorrelationStatus.CONFIRMED_MULTI_SOURCE
+    )
 
 
 def test_confirmed_scheduler_binding_adapts_to_authority_projection_input() -> None:
@@ -200,7 +216,7 @@ def test_unresolved_scheduler_binding_remains_unresolved_authority_input() -> No
 
 
 def test_query_binds_the_reconciled_job_as_resource() -> None:
-    result = bind(query=True)
+    result = bind(kind=ControllerSchedulerOperationKind.QUERY)
 
     assert result.binding.status is (
         ControllerSchedulerOperationBindingStatus.CONFIRMED
@@ -243,7 +259,9 @@ def test_job_disagreement_remains_explicitly_unresolved() -> None:
 
 
 def test_inconsistent_scheduler_and_clock_mismatch_never_promote() -> None:
-    observed, canonical, projected, reconciled, digests = sources(query=True)
+    observed, canonical, projected, reconciled, digests = sources(
+        kind=ControllerSchedulerOperationKind.QUERY
+    )
     incomplete = replace(
         reconciled,
         disposition=SlurmReconciliationDisposition.INCOMPLETE,

@@ -49,9 +49,16 @@ def normalize_controller_scheduler_operation(
         operation = Operation.SCHEDULER_SUBMIT
         resource_type = ResourceType.SCHEDULER
         resource_identity = f"slurm-cluster-claim:{value.scheduler_cluster}"
-    else:
+    elif value.operation is ControllerSchedulerOperationKind.QUERY:
         assert value.target_job_id is not None
         operation = Operation.SCHEDULER_QUERY
+        resource_type = ResourceType.SLURM_JOB
+        resource_identity = (
+            f"slurm-job-claim:{value.scheduler_cluster}:{value.target_job_id}"
+        )
+    else:
+        assert value.target_job_id is not None
+        operation = Operation.SCHEDULER_CANCEL
         resource_type = ResourceType.SLURM_JOB
         resource_identity = (
             f"slurm-job-claim:{value.scheduler_cluster}:{value.target_job_id}"
