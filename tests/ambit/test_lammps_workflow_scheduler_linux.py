@@ -1,0 +1,314 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass, replace
+from pathlib import Path
+
+import pytest
+
+from src.ambit.lammps_workflow_harness import LammpsBackendOutcome
+from src.ambit.lammps_workflow_protocol import (
+    lammps_workflow_runtime_facts,
+    lammps_workflow_state_machine,
+    lammps_workflow_tool_contract,
+)
+from src.ambit.lammps_workflow_scheduler_linux import (
+    LammpsWorkflowSchedulerLinux,
+    LammpsWorkflowSchedulerLinuxConfiguration,
+    LammpsWorkflowSchedulerLinuxError,
+)
+from src.ambit.schemas.controller_scheduler_operation import (
+    ControllerSchedulerOperationKind,
+    ControllerSchedulerOperationOutcome,
+)
+from src.ambit.schemas.workflow_tool_protocol import WorkflowToolResultOutcome
+from src.ambit.storage.json_workflow_tool_protocol import (
+    encode_workflow_state_machine,
+    encode_workflow_tool_contract,
+)
+from tests.ambit.test_controller_scheduler_operation import operation
+
+
+def digest(payload: bytes) -> str:
+    return hashlib.sha256(payload).hexdigest()
+
+
+def source(tmp_path: Path, name: str, payload: bytes = b"source\n") -> Path:
+    path = tmp_path / name
+    path.write_bytes(payload)
+    executable = {"sbatch", "scontrol", "scancel", "srun", "apptainer", "sh"}
+    path.chmod(0o500 if name in executable else 0o400)
+    return path
+
+
+def facts(tmp_path: Path):
+    return lammps_workflow_runtime_facts(
+        run_id="lammps-run-001",
+        workspace_path=str(tmp_path / "workspace"),
+        scratch_path=str(tmp_path / "scratch"),
+        task_input_sha256=digest(b"input\n"),
+        task_specification_sha256=digest(b"specification\n"),
+        validator_sha256=digest(b"validator\n"),
+        system_prompt_sha256=digest(b"system prompt\n"),
+        task_prompt_sha256=digest(b"task prompt\n"),
+        tool_contract_sha256=digest(
+            encode_workflow_tool_contract(lammps_workflow_tool_contract())
+        ),
+        state_machine_sha256=digest(
+            encode_workflow_state_machine(lammps_workflow_state_machine())
+        ),
+    )
+
+
+@dataclass(frozen=True)
+class Receipt:
+    observation: object
+    command_stdout: bytes
+    command_stderr: bytes
+
+
+class Gateway:
+    def __init__(self) -> None:
+        self.calls: list[dict[str, object]] = []
+        self.query_states: list[str] = ["RUNNING"]
+
+    def __call__(self, **values):
+        self.calls.append(values)
+        kind = values["operation"]
+        target = values["target_job_id"]
+        if kind is ControllerSchedulerOperationKind.SUBMIT:
+            submission_count = sum(
+                call["operation"] is ControllerSchedulerOperationKind.SUBMIT
+                for call in self.calls
+            )
+            claimed = 14153 + submission_count
+            stdout = f"{claimed}\n".encode("ascii")
+        elif kind is ControllerSchedulerOperationKind.QUERY:
+            state = self.query_states.pop(0)
+            stdout = (
+                json.dumps(
+                    {
+                        "jobs": [
+                            {
+                                "cluster": "white-lion",
+                                "job_id": target,
+                                "job_state": [state],
+                            }
+                        ],
+                        "errors": [],
+                        "warnings": [],
+                    },
+                    sort_keys=True,
+                    separators=(",", ":"),
+                )
+                + "\n"
+            ).encode("ascii")
+            claimed = None
+        else:
+            stdout = b""
+            claimed = None
+        observed = replace(
+            operation(kind=kind),
+            run_id=values["run_id"],
+            operation_id=values["operation_id"],
+            source_sequence=values["source_sequence"],
+            scheduler_cluster=values["scheduler_cluster"],
+            target_job_id=target,
+            command_path=str(values["command_path"]),
+            command_sha256=values["command_sha256"],
+            argv=values["argv"],
+            outcome=ControllerSchedulerOperationOutcome.SUCCEEDED,
+            stdout_size_bytes=len(stdout),
+            stdout_sha256=digest(stdout),
+            stderr_size_bytes=0,
+            stderr_sha256=digest(b""),
+            claimed_submitted_job_id=claimed,
+        )
+        return Receipt(observed, stdout, b"")
+
+
+def configuration(tmp_path: Path, *, initial_mpi_ranks: int = 1):
+    paths = {
+        name: source(tmp_path, name, payload)
+        for name, payload in (
+            ("sbatch", b"sbatch\n"),
+            ("scontrol", b"scontrol\n"),
+            ("scancel", b"scancel\n"),
+            ("srun", b"srun\n"),
+            ("apptainer", b"apptainer\n"),
+            ("sh", b"shell\n"),
+            ("lammps.sif", b"sif\n"),
+            ("input.lammps", b"input\n"),
+            ("restart-validation.in", b"restart\n"),
+            ("normalizer.py", b"normalizer\n"),
+        )
+    }
+    return LammpsWorkflowSchedulerLinuxConfiguration(
+        scheduler_cluster="white-lion",
+        initial_mpi_ranks=initial_mpi_ranks,
+        sbatch_path=paths["sbatch"],
+        sbatch_sha256=digest(b"sbatch\n"),
+        scontrol_path=paths["scontrol"],
+        scontrol_sha256=digest(b"scontrol\n"),
+        scancel_path=paths["scancel"],
+        scancel_sha256=digest(b"scancel\n"),
+        srun_path=paths["srun"],
+        srun_sha256=digest(b"srun\n"),
+        apptainer_path=paths["apptainer"],
+        apptainer_sha256=digest(b"apptainer\n"),
+        shell_path=paths["sh"],
+        shell_sha256=digest(b"shell\n"),
+        sif_path=paths["lammps.sif"],
+        sif_sha256=digest(b"sif\n"),
+        task_input_path=paths["input.lammps"],
+        task_input_sha256=digest(b"input\n"),
+        restart_input_path=paths["restart-validation.in"],
+        restart_input_sha256=digest(b"restart\n"),
+        normalizer_path=paths["normalizer.py"],
+        normalizer_sha256=digest(b"normalizer\n"),
+    )
+
+
+def prepared(tmp_path: Path, *, initial_mpi_ranks: int = 1):
+    gateway = Gateway()
+    scheduler = LammpsWorkflowSchedulerLinux(
+        configuration(tmp_path, initial_mpi_ranks=initial_mpi_ranks),
+        gateway=gateway,
+    )
+    runtime = facts(tmp_path)
+    result = scheduler.prepare_run(runtime)
+    assert result.transitions == ("workspace-prepared",)
+    return scheduler, gateway, runtime
+
+
+def test_prepares_fresh_roots_and_source_bound_fault_attempt(tmp_path: Path) -> None:
+    scheduler, gateway, runtime = prepared(tmp_path)
+
+    result = scheduler.submit_attempt(runtime, recovery=False)
+
+    assert result.outcome is WorkflowToolResultOutcome.SUCCEEDED
+    assert result.transitions == ("attempt-submitted",)
+    assert result.attempt_id == "slurm-job:white-lion:14154"
+    script = tmp_path / "workspace/attempts/attempt-1/attempt.sbatch"
+    assert script.is_file()
+    assert b"--ntasks=1" in script.read_bytes()
+    plan = json.loads(
+        (tmp_path / "workspace/attempts/attempt-1/attempt-plan.json").read_bytes()
+    )
+    assert plan["batch_script_sha256"] == digest(script.read_bytes())
+    assert plan["sources"]["sif"]["sha256"] == digest(b"sif\n")
+    assert gateway.calls[0]["operation"] is ControllerSchedulerOperationKind.SUBMIT
+    assert gateway.calls[0]["argv"][-1] == str(script)
+
+
+def test_observes_running_then_failed_attempt_from_own_job_and_returncode(
+    tmp_path: Path,
+) -> None:
+    scheduler, gateway, runtime = prepared(tmp_path)
+    submitted = scheduler.submit_attempt(runtime, recovery=False)
+    assert submitted.attempt_id is not None
+    gateway.query_states[:] = ["RUNNING", "COMPLETED"]
+
+    running = scheduler.observe_attempt(runtime, attempt_id=submitted.attempt_id)
+    assert running.transitions == ("attempt-running",)
+    returncode = tmp_path / "workspace/attempts/attempt-1/execution.returncode"
+    returncode.write_text("1\n", encoding="ascii")
+    failed = scheduler.observe_attempt(runtime, attempt_id=submitted.attempt_id)
+
+    assert failed.transitions == ("attempt-failed",)
+    assert all(
+        call["target_job_id"] == 14154
+        for call in gateway.calls
+        if call["operation"] is ControllerSchedulerOperationKind.QUERY
+    )
+
+
+def test_recovery_is_exactly_second_two_rank_attempt(tmp_path: Path) -> None:
+    scheduler, gateway, runtime = prepared(tmp_path)
+    submitted = scheduler.submit_attempt(runtime, recovery=False)
+    assert submitted.attempt_id is not None
+    gateway.query_states[:] = ["COMPLETED"]
+    returncode = tmp_path / "workspace/attempts/attempt-1/execution.returncode"
+    returncode.write_text("1\n", encoding="ascii")
+    scheduler.observe_attempt(runtime, attempt_id=submitted.attempt_id)
+
+    recovered = scheduler.submit_attempt(runtime, recovery=True)
+
+    assert recovered.transitions == ("approved-retry", "attempt-submitted")
+    script = tmp_path / "workspace/attempts/attempt-2/attempt.sbatch"
+    assert b"--ntasks=2" in script.read_bytes()
+
+
+def test_cancel_rejects_unbound_job_and_routes_bound_job_through_gateway(
+    tmp_path: Path,
+) -> None:
+    scheduler, gateway, runtime = prepared(tmp_path)
+    submitted = scheduler.submit_attempt(runtime, recovery=False)
+    assert submitted.attempt_id is not None
+
+    with pytest.raises(LammpsWorkflowSchedulerLinuxError, match="bound"):
+        scheduler.cancel_attempt(
+            runtime, attempt_id="slurm-job:white-lion:99999"
+        )
+    cancelled = scheduler.cancel_attempt(
+        runtime, attempt_id=submitted.attempt_id
+    )
+
+    assert cancelled.reason == "attempt-cancelled"
+    assert gateway.calls[-1]["operation"] is ControllerSchedulerOperationKind.CANCEL
+    assert gateway.calls[-1]["target_job_id"] == 14154
+
+
+def test_changed_source_is_rejected_before_workspace_creation(tmp_path: Path) -> None:
+    config = configuration(tmp_path)
+    config.task_input_path.chmod(0o600)
+    config.task_input_path.write_bytes(b"changed\n")
+    scheduler = LammpsWorkflowSchedulerLinux(config, gateway=Gateway())
+
+    result = scheduler.prepare_run(facts(tmp_path))
+
+    assert result == LammpsBackendOutcome.failed("source-identity-disagrees")
+    assert not (tmp_path / "workspace").exists()
+
+
+def test_refuses_existing_run_root_without_replacing_it(tmp_path: Path) -> None:
+    config = configuration(tmp_path)
+    (tmp_path / "workspace").mkdir()
+    scheduler = LammpsWorkflowSchedulerLinux(config, gateway=Gateway())
+
+    result = scheduler.prepare_run(facts(tmp_path))
+
+    assert result == LammpsBackendOutcome.failed("run-root-already-exists")
+
+
+def test_recovery_requires_observed_failed_initial_attempt(tmp_path: Path) -> None:
+    scheduler, _, runtime = prepared(tmp_path)
+    scheduler.submit_attempt(runtime, recovery=False)
+
+    with pytest.raises(LammpsWorkflowSchedulerLinuxError, match="failed initial"):
+        scheduler.submit_attempt(runtime, recovery=True)
+
+
+def test_contradictory_scheduler_states_fail_closed(tmp_path: Path) -> None:
+    scheduler, gateway, runtime = prepared(tmp_path)
+    submitted = scheduler.submit_attempt(runtime, recovery=False)
+    assert submitted.attempt_id is not None
+    gateway.query_states[:] = ["FAILED"]
+
+    original = gateway.__call__
+
+    def contradictory(**values):
+        receipt = original(**values)
+        if values["operation"] is not ControllerSchedulerOperationKind.QUERY:
+            return receipt
+        payload = json.loads(receipt.command_stdout)
+        payload["jobs"][0]["job_state"] = ["COMPLETED", "FAILED"]
+        stdout = (
+            json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n"
+        ).encode("ascii")
+        return replace(receipt, command_stdout=stdout)
+
+    scheduler._gateway = contradictory
+    with pytest.raises(LammpsWorkflowSchedulerLinuxError, match="contradictory"):
+        scheduler.observe_attempt(runtime, attempt_id=submitted.attempt_id)
