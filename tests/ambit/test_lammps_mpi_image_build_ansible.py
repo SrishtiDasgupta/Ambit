@@ -16,7 +16,7 @@ COMPATIBILITY_PATCH = (
 LAMMPS_SHA256 = "a3daf373ff07b8dd98773f2eed2707d0bc5dac96ee2a2599b0d2d98d91c9d20a"
 MPICH_SHA256 = "928c2f18d350a91443fe8024ad01ce2c6009e9c551e0a73e797fc567f119137d"
 SLURM_SHA256 = "c7c8678f5fede6cdcaa2ad3ff39d7321f1ece9a0b36c433eaef104f55dfa8936"
-PATCH_SHA256 = "436c5043f794f8640e7cbb8812b51816ca333e9b8a0e398c5448a4dff3066a77"
+PATCH_SHA256 = "eb22359dcad5e5fb20912a60272c4465630ae3a45b154365f726636a06a02c8d"
 BASE_MANIFEST = "sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d5281525fde"
 
 
@@ -58,8 +58,8 @@ def test_mpich_compatibility_patch_is_narrow_and_content_identified() -> None:
     source = _read(COMPATIBILITY_PATCH)
 
     assert "src/util/mpir_pmi2.inc" in source
-    assert "#ifdef USE_PMI2_SLURM" in source
-    assert "typedef INFO_TYPE PMI2_keyval_t;" in source
+    assert "#if defined(MISSING_PMI2_KEYVAL_T) || defined(USE_PMI2_SLURM)" in source
+    assert "-#ifdef MISSING_PMI2_KEYVAL_T" in source
     assert "src/util/mpir_pmi.c" not in source
     assert "configure" not in source
 

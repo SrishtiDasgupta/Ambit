@@ -1,16 +1,5 @@
 --- a/src/util/mpir_pmi2.inc
 +++ b/src/util/mpir_pmi2.inc
-@@ -4,6 +4,13 @@
-  */
- 
- #ifdef ENABLE_PMI2
-+
-+/* Slurm 25.05's PMI2 API names this structure PMI2U_Info.  MPICH's
-+ * Slurm-specific INFO_TYPE already resolves to that exact structure, but
-+ * MPICH 5.0.2 still casts spawn vectors through PMI2_keyval_t. */
-+#ifdef USE_PMI2_SLURM
-+typedef INFO_TYPE PMI2_keyval_t;
-+#endif
- 
- static int pmi2_init(int *has_parent, int *rank, int *size, int *appnum)
- {
+@@ -3 +3 @@
+-#ifdef MISSING_PMI2_KEYVAL_T
++#if defined(MISSING_PMI2_KEYVAL_T) || defined(USE_PMI2_SLURM)
