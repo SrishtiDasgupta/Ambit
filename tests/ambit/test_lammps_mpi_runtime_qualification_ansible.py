@@ -25,6 +25,8 @@ def test_smoke_input_is_small_deterministic_and_zero_step() -> None:
     assert "lattice fcc 0.8442" in source
     assert "region box block 0 2 0 2 0 2" in source
     assert "velocity all create 1.44 87287 loop geom" in source
+    assert "pair_coeff 1 1 1.0 1.0 2.5" in source
+    assert "pair_coeff 1 1.0 1.0 2.5" not in source
     assert "thermo_style custom step atoms temp pe ke etotal press" in source
     assert "run 0" in source
     assert "write_data final.data" in source
