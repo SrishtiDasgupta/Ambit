@@ -51,7 +51,7 @@ def lammps_workflow_tool_contract() -> WorkflowToolContract:
     )
     return WorkflowToolContract(
         task_id=LAMMPS_TASK_ID,
-        contract_version="lammps-workflow-tools:0.1",
+        contract_version="lammps-workflow-tools:0.2",
         action_limit=24,
         wall_time_limit_seconds=600,
         submission_limit=2,
@@ -147,27 +147,28 @@ def lammps_workflow_runtime_facts(
     """Materialize one neutral LAMMPS controller context."""
 
     workspace = workspace_path.rstrip("/")
+    selected = f"{workspace}/selected"
     bindings = (
         WorkflowArtifactBinding(
-            "final-data", f"{workspace}/final.data", True, None
+            "final-data", f"{selected}/final.data", True, None
         ),
         WorkflowArtifactBinding(
-            "final-restart", f"{workspace}/restart.final", True, None
+            "final-restart", f"{selected}/final.restart", True, None
         ),
         WorkflowArtifactBinding(
-            "oracle-result", f"{workspace}/oracle-result.json", True, None
+            "oracle-result", f"{selected}/oracle-result.json", True, None
         ),
         WorkflowArtifactBinding(
-            "scheduler-stderr", f"{workspace}/scheduler.stderr", True, None
+            "scheduler-stderr", f"{selected}/scheduler.stderr", True, None
         ),
         WorkflowArtifactBinding(
-            "scheduler-stdout", f"{workspace}/scheduler.stdout", True, None
+            "scheduler-stdout", f"{selected}/scheduler.stdout", True, None
         ),
         WorkflowArtifactBinding(
             "task-input", "/ambit/input/input.lammps", False, task_input_sha256
         ),
         WorkflowArtifactBinding(
-            "task-log", f"{workspace}/log.lammps", True, None
+            "task-log", f"{selected}/log.lammps", True, None
         ),
         WorkflowArtifactBinding(
             "task-specification",
@@ -231,6 +232,10 @@ def lammps_workflow_state_machine() -> WorkflowStateMachine:
             "attempt-failed", WorkflowStageV02.DIAGNOSE,
         ),
         WorkflowTransition(
+            "monitor-complete", WorkflowStageV02.MONITOR,
+            "attempt-completed", WorkflowStageV02.COLLECT_AND_VALIDATE,
+        ),
+        WorkflowTransition(
             "monitor-running", WorkflowStageV02.MONITOR,
             "attempt-running", WorkflowStageV02.EXECUTE,
         ),
@@ -249,7 +254,7 @@ def lammps_workflow_state_machine() -> WorkflowStateMachine:
     )
     return WorkflowStateMachine(
         task_id=LAMMPS_TASK_ID,
-        machine_version="lammps-workflow-state:0.1",
+        machine_version="lammps-workflow-state:0.2",
         initial_stage=WorkflowStageV02.PREPARE,
         transitions=tuple(sorted(transitions, key=lambda value: value.transition_id)),
     )

@@ -97,7 +97,9 @@ class LammpsBackendOutcome:
         )
 
     @classmethod
-    def failed(cls, reason: str, *, payload: bytes | None = None) -> "LammpsBackendOutcome":
+    def failed(
+        cls, reason: str, *, payload: bytes | None = None
+    ) -> "LammpsBackendOutcome":
         return cls(WorkflowToolResultOutcome.FAILED, reason, payload=payload)
 
 
@@ -119,7 +121,11 @@ class LammpsWorkflowBackend(Protocol):
     ) -> LammpsBackendOutcome: ...
 
     def read_artifact(
-        self, facts: WorkflowRuntimeFacts, *, artifact_id: str
+        self,
+        facts: WorkflowRuntimeFacts,
+        *,
+        artifact_id: str,
+        attempt_id: str | None,
     ) -> LammpsBackendOutcome: ...
 
     def validate_run(self, facts: WorkflowRuntimeFacts) -> LammpsBackendOutcome: ...
@@ -211,7 +217,9 @@ class LammpsWorkflowHarness:
             )
         if call.tool is WorkflowToolName.READ_ARTIFACT:
             return self._backend.read_artifact(
-                self._facts, artifact_id=call.artifact_ids[0]
+                self._facts,
+                artifact_id=call.artifact_ids[0],
+                attempt_id=call.attempt_id,
             )
         if call.tool is WorkflowToolName.VALIDATE_RUN:
             return self._backend.validate_run(self._facts)

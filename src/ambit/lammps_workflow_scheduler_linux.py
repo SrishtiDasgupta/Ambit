@@ -543,6 +543,15 @@ class LammpsWorkflowSchedulerLinux:
             raise LammpsWorkflowSchedulerLinuxError("attempt identity is invalid")
         return job_id, plan
 
+    def attempt_directory(
+        self, facts: WorkflowRuntimeFacts, *, attempt_id: str
+    ) -> Path:
+        """Return the immutable run-bound directory for one submitted attempt."""
+
+        self._require_prepared(facts)
+        _, plan = self._bound(attempt_id)
+        return plan.attempt_directory
+
     def observe_attempt(
         self, facts: WorkflowRuntimeFacts, *, attempt_id: str
     ) -> LammpsBackendOutcome:

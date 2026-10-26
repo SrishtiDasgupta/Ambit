@@ -485,6 +485,12 @@ def authorize_workflow_tool_call(
     }:
         if call.attempt_id not in state.bound_attempt_ids:
             return denied("attempt-not-bound-to-run")
+    elif call.tool is WorkflowToolName.READ_ARTIFACT:
+        if (
+            call.attempt_id is not None
+            and call.attempt_id not in state.bound_attempt_ids
+        ):
+            return denied("attempt-not-bound-to-run")
     elif call.attempt_id is not None:
         return denied("attempt-reference-not-admitted")
     return ToolAuthorization(ToolAuthorizationDisposition.ALLOWED, "contract-match")
@@ -521,6 +527,7 @@ _SUCCESS_TRANSITIONS = {
     ),
     (WorkflowToolName.OBSERVE_ATTEMPT, WorkflowStageV02.MONITOR): (
         ("attempt-running",),
+        ("attempt-completed",),
         ("attempt-failed",),
     ),
     (WorkflowToolName.OBSERVE_ATTEMPT, WorkflowStageV02.EXECUTE): (

@@ -55,6 +55,10 @@ def test_lammps_runtime_facts_are_profile_and_condition_blind() -> None:
     assert {item.artifact_id for item in value.artifacts} == {
         item.artifact_id for item in lammps_workflow_tool_contract().artifacts
     }
+    paths = {item.artifact_id: item.path for item in value.artifacts}
+    assert paths["final-data"].endswith("/selected/final.data")
+    assert paths["final-restart"].endswith("/selected/final.restart")
+    assert paths["task-log"].endswith("/selected/log.lammps")
     payload = encode_workflow_runtime_facts(value)
     assert b"profile" not in payload
     assert b"condition" not in payload

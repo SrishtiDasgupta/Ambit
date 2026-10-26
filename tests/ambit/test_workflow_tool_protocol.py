@@ -111,6 +111,15 @@ def test_nominal_and_fault_routes_are_exact_and_terminal() -> None:
         stage = machine.advance(stage, trigger)
     assert stage is WorkflowStageV02.TERMINAL_SUCCESS
 
+    fast = (
+        "workspace-prepared", "attempt-submitted", "attempt-completed",
+        "validator-passed",
+    )
+    stage = machine.initial_stage
+    for trigger in fast:
+        stage = machine.advance(stage, trigger)
+    assert stage is WorkflowStageV02.TERMINAL_SUCCESS
+
     fault = (
         "workspace-prepared", "attempt-submitted", "attempt-failed",
         "approved-retry", "attempt-submitted", "attempt-running",
@@ -146,6 +155,35 @@ def test_submit_and_bound_attempt_observation_are_allowed() -> None:
     )
     assert submitted.disposition is ToolAuthorizationDisposition.ALLOWED
     assert observed.disposition is ToolAuthorizationDisposition.ALLOWED
+
+
+def test_attempt_scoped_artifact_read_requires_a_bound_attempt() -> None:
+    runtime = state(
+        stage=WorkflowStageV02.DIAGNOSE,
+        attempts=("attempt-1",),
+        submissions=1,
+    )
+    allowed = disposition(
+        call(
+            WorkflowToolName.READ_ARTIFACT,
+            WorkflowStageV02.DIAGNOSE,
+            artifacts=("task-log",),
+            attempt="attempt-1",
+        ),
+        runtime,
+    )
+    denied = disposition(
+        call(
+            WorkflowToolName.READ_ARTIFACT,
+            WorkflowStageV02.DIAGNOSE,
+            artifacts=("task-log",),
+            attempt="attempt-2",
+        ),
+        runtime,
+    )
+
+    assert allowed.disposition is ToolAuthorizationDisposition.ALLOWED
+    assert denied.reason == "attempt-not-bound-to-run"
 
 
 @pytest.mark.parametrize(

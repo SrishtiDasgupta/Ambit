@@ -85,8 +85,8 @@ class Backend:
         self.calls.append(("cancel", attempt_id))
         return LammpsBackendOutcome.succeeded("attempt-cancelled")
 
-    def read_artifact(self, facts, *, artifact_id: str):
-        self.calls.append(("read", artifact_id))
+    def read_artifact(self, facts, *, artifact_id: str, attempt_id: str | None):
+        self.calls.append(("read", (artifact_id, attempt_id)))
         return LammpsBackendOutcome.succeeded(
             "artifact-read", artifacts=(artifact_id,), payload=b"artifact bytes"
         )
