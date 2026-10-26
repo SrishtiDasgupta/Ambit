@@ -16,7 +16,8 @@ def test_cli_materializes_canonical_fault_result(tmp_path: Path) -> None:
     stdout.write_text(
         "AMBIT_RANK rank=0 local_rank=0 ntasks=1 job_id=1 step_id=0 node=n cpus=0\n"
         "LAMMPS (30 Sep 2026)\n"
-        "ERROR: Processor partitions do not match number of allocated processors\n",
+        "ERROR: Specified processors != physical processors (src/comm.cpp:391)\n"
+        "Last input line: processors 2 1 1\n",
         encoding="utf-8",
     )
     stderr.write_text("srun: task 0 exited with exit code 1\n", encoding="utf-8")

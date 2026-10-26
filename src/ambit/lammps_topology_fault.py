@@ -9,7 +9,8 @@ from dataclasses import dataclass
 TASK_INPUT_SHA256 = "cd9f7a92c51c54b4e40b92a808a5a3da9131aec41a179a8e25ac1051feb6232e"
 _RANK_MARKER = b"AMBIT_RANK rank=0 local_rank=0 ntasks=1"
 _LAMMPS_VERSION = b"LAMMPS (30 Sep 2026)"
-_EXPECTED_FAILURE = b"Processor partitions do not match number of allocated processors"
+_EXPECTED_FAILURE = b"ERROR: Specified processors != physical processors"
+_EXPECTED_INPUT_LINE = b"Last input line: processors 2 1 1"
 
 
 class LammpsTopologyFaultError(ValueError):
@@ -59,6 +60,8 @@ def evaluate_lammps_topology_fault(
         raise LammpsTopologyFaultError("pinned LAMMPS execution is not proven")
     if _EXPECTED_FAILURE not in combined:
         raise LammpsTopologyFaultError("expected processor-grid failure is absent")
+    if _EXPECTED_INPUT_LINE not in combined:
+        raise LammpsTopologyFaultError("failing processor directive is absent")
     if b"Loop time of" in combined:
         raise LammpsTopologyFaultError("scientific execution unexpectedly completed")
     return LammpsTopologyFaultResult(

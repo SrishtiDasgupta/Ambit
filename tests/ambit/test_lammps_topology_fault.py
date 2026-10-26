@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 INPUT = (ROOT / "deploy/ansible/lammps_lj_task_v01.in").read_bytes()
 STDOUT = b"""AMBIT_RANK rank=0 local_rank=0 ntasks=1 job_id=1 step_id=0 node=n cpus=0
 LAMMPS (30 Sep 2026)
-ERROR: Processor partitions do not match number of allocated processors
+ERROR: Specified processors != physical processors (src/comm.cpp:391)
+Last input line: processors 2 1 1
 """
 
 
@@ -37,7 +38,8 @@ def test_accepts_only_the_preregistered_topology_failure() -> None:
         (STDOUT, 0),
         (STDOUT.replace(b"ntasks=1", b"ntasks=2"), 1),
         (STDOUT.replace(b"LAMMPS (30 Sep 2026)", b"LAMMPS (other)"), 1),
-        (STDOUT.replace(b"Processor partitions", b"Another failure"), 1),
+        (STDOUT.replace(b"Specified processors", b"Another failure"), 1),
+        (STDOUT.replace(b"processors 2 1 1", b"processors 1 1 1"), 1),
         (STDOUT + b"Loop time of 1 on 1 procs\n", 1),
     ],
 )
