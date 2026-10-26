@@ -1,0 +1,234 @@
+---
+- name: Preserve one sealed LAMMPS qualification package
+  hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_lammps_preservation_owner: user_srishti
+    ambit_lammps_preservation_gid: 39200065
+    ambit_lammps_preservation_python: /usr/bin/python3.10
+    ambit_lammps_preservation_partial: "{{ ambit_lammps_preservation_root }}.partial"
+    ambit_lammps_preservation_archive: "{{ ambit_lammps_preservation_partial }}/{{ ambit_lammps_preservation_id }}.tar.gz"
+    ambit_lammps_preservation_expected_status:
+      lammps-task-fixture: fixture-qualified-not-admitted
+      lammps-topology-fault: fault-qualified-not-admitted
+      lammps-recovery: recovery-qualified-not-admitted
+    ambit_lammps_preservation_environment:
+      LANG: C
+      LC_ALL: C
+      PATH: /usr/bin:/bin
+      PYTHONPATH: "{{ ambit_lammps_preservation_runtime_zipapp }}"
+      PYTHONDONTWRITEBYTECODE: '1'
+
+  tasks:
+    - name: Require one explicit LAMMPS preservation request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'white-lion-node3'
+          - ambit_lammps_preservation_kind in ['lammps-task-fixture', 'lammps-topology-fault', 'lammps-recovery']
+          - ambit_lammps_preservation_source is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_preservation_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_preservation_id is match('^[a-z0-9][a-z0-9._-]{0,127}$')
+          - ambit_lammps_preservation_source_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_preservation_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_preservation_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+[.]pyz$')
+          - ambit_lammps_preservation_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: LAMMPS preservation inputs are incomplete
+
+    - name: Inspect LAMMPS preservation boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_lammps_preservation_source }}"
+        - "{{ ambit_lammps_preservation_root }}"
+        - "{{ ambit_lammps_preservation_partial }}"
+      register: ambit_lammps_preservation_boundaries
+
+    - name: Require one published source and unused preservation destinations
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_preservation_boundaries.results[0].stat.isdir | default(false)
+          - not (ambit_lammps_preservation_boundaries.results[0].stat.islnk | default(true))
+          - not (ambit_lammps_preservation_boundaries.results[1].stat.exists | default(false))
+          - not (ambit_lammps_preservation_boundaries.results[2].stat.exists | default(false))
+
+    - name: Inspect exact source manifest qualification and preservation runtime
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_lammps_preservation_source }}/SHA256SUMS"
+        - "{{ ambit_lammps_preservation_source }}/qualification.json"
+        - "{{ ambit_lammps_preservation_python }}"
+        - "{{ ambit_lammps_preservation_runtime_zipapp }}"
+      register: ambit_lammps_preservation_sources
+
+    - name: Require exact regular preservation sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_lammps_preservation_sources.results }}"
+
+    - name: Require exact source and runtime identities
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_preservation_sources.results[0].stat.checksum == ambit_lammps_preservation_source_manifest_sha256
+          - ambit_lammps_preservation_sources.results[2].stat.checksum == ambit_lammps_preservation_python_sha256
+          - ambit_lammps_preservation_sources.results[3].stat.checksum == ambit_lammps_preservation_runtime_zipapp_sha256
+
+    - name: Replay source checksum manifest before preservation
+      become_user: "{{ ambit_lammps_preservation_owner }}"
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, --check, --strict, SHA256SUMS]
+        chdir: "{{ ambit_lammps_preservation_source }}"
+      changed_when: false
+
+    - name: Load source qualification result
+      ansible.builtin.slurp:
+        src: "{{ ambit_lammps_preservation_source }}/qualification.json"
+      register: ambit_lammps_preservation_qualification
+
+    - name: Require matching LAMMPS evidence kind and status
+      ansible.builtin.assert:
+        that:
+          - (ambit_lammps_preservation_qualification.content | b64decode | from_json)['status'] == ambit_lammps_preservation_expected_status[ambit_lammps_preservation_kind]
+          - (ambit_lammps_preservation_qualification.content | b64decode | from_json)['verification'] == 'pass'
+
+    - name: Create protected LAMMPS preservation staging
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_preservation_partial }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+
+    - name: Archive verified LAMMPS evidence without rewriting it
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/tar
+          - --create
+          - --gzip
+          - --file
+          - "{{ ambit_lammps_preservation_archive }}.partial"
+          - --directory
+          - "{{ ambit_lammps_preservation_source | dirname }}"
+          - --transform
+          - "s,^{{ ambit_lammps_preservation_source | basename }},{{ ambit_lammps_preservation_id }},"
+          - "{{ ambit_lammps_preservation_source | basename }}"
+      changed_when: true
+
+    - name: Publish complete archive inside staging
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_lammps_preservation_archive }}.partial"
+          - "{{ ambit_lammps_preservation_archive }}"
+
+    - name: Hash preservation archive
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_preservation_archive }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_lammps_preservation_archive_identity
+
+    - name: Record canonical LAMMPS preservation provenance
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_preservation_partial }}/provenance.json"
+        owner: root
+        group: root
+        mode: '0400'
+        force: false
+        content: |
+          {"archive_sha256":"{{ ambit_lammps_preservation_archive_identity.stat.checksum }}","evidence_kind":"{{ ambit_lammps_preservation_kind }}","node_name":"{{ inventory_hostname }}","python_sha256":"{{ ambit_lammps_preservation_python_sha256 }}","run_id":"{{ ambit_lammps_preservation_id }}","schema_version":"ambit.production-evidence-preservation/v0.1","source_manifest_sha256":"{{ ambit_lammps_preservation_source_manifest_sha256 }}","verifier_sha256":"{{ ambit_lammps_preservation_runtime_zipapp_sha256 }}"}
+
+    - name: Hash preservation provenance
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_preservation_partial }}/provenance.json"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_lammps_preservation_provenance_identity
+
+    - name: Seal LAMMPS preservation
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_preservation_partial }}/SHA256SUMS"
+        owner: root
+        group: root
+        mode: '0400'
+        force: false
+        content: |
+          {{ ambit_lammps_preservation_archive_identity.stat.checksum }}  ./{{ ambit_lammps_preservation_id }}.tar.gz
+          {{ ambit_lammps_preservation_provenance_identity.stat.checksum }}  ./provenance.json
+
+    - name: Protect LAMMPS preservation archive
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_preservation_archive }}"
+        state: file
+        owner: root
+        group: root
+        mode: '0400'
+
+    - name: Independently verify every archived LAMMPS evidence byte
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_preservation_python }}"
+          - -m
+          - src.ambit.production_evidence_preservation_cli
+          - "{{ ambit_lammps_preservation_partial }}"
+          - "{{ ambit_lammps_preservation_kind }}"
+          - "{{ ambit_lammps_preservation_id }}"
+        chdir: /
+      environment: "{{ ambit_lammps_preservation_environment }}"
+      register: ambit_lammps_preservation_verification
+      changed_when: false
+
+    - name: Transfer verified preservation ownership
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_preservation_partial }}"
+        state: directory
+        owner: "{{ ambit_lammps_preservation_owner }}"
+        group: "{{ ambit_lammps_preservation_gid }}"
+        recurse: true
+
+    - name: Atomically publish LAMMPS preservation
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_lammps_preservation_partial }}"
+          - "{{ ambit_lammps_preservation_root }}"
+
+    - name: Replay published preservation as evidence owner
+      become_user: "{{ ambit_lammps_preservation_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_preservation_python }}"
+          - -m
+          - src.ambit.production_evidence_preservation_cli
+          - "{{ ambit_lammps_preservation_root }}"
+          - "{{ ambit_lammps_preservation_kind }}"
+          - "{{ ambit_lammps_preservation_id }}"
+        chdir: /
+      environment: "{{ ambit_lammps_preservation_environment }}"
+      register: ambit_lammps_preservation_owner_verification
+      changed_when: false
+
+    - name: Require matching root and evidence-owner replay
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_preservation_owner_verification.stdout_lines == ambit_lammps_preservation_verification.stdout_lines
+
+    - name: Report verified LAMMPS preservation
+      ansible.builtin.debug:
+        msg:
+          - "source={{ ambit_lammps_preservation_source }}"
+          - "preservation={{ ambit_lammps_preservation_root }}"
+          - "archive={{ ambit_lammps_preservation_root }}/{{ ambit_lammps_preservation_id }}.tar.gz"
+          - "{{ ambit_lammps_preservation_owner_verification.stdout_lines }}"
