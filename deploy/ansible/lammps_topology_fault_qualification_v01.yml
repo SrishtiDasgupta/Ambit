@@ -1,0 +1,312 @@
+---
+- name: Qualify the frozen one-rank LAMMPS topology fault on White Lion
+  hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_lammps_fault_project_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_lammps_fault_evidence_root: /nfshome/user_srishti/ambit-private-evidence
+    ambit_lammps_fault_owner: user_srishti
+    ambit_lammps_fault_group: user_srishti
+    ambit_lammps_fault_python: /usr/bin/python3.10
+    ambit_lammps_fault_srun: /usr/bin/srun
+    ambit_lammps_fault_apptainer: /usr/bin/apptainer
+    ambit_lammps_fault_sif: /nfshome/user_srishti/ambit-private-evidence/lammps-mpi-sif-build-20261026-004/ambit-lammps-mpi-qualification-v01.sif
+    ambit_lammps_fault_sif_sha256: a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4
+    ambit_lammps_fault_task_input: "{{ ambit_lammps_fault_project_root }}/deploy/ansible/lammps_lj_task_v01.in"
+    ambit_lammps_fault_playbook: "{{ ambit_lammps_fault_project_root }}/deploy/ansible/lammps_topology_fault_qualification_v01.yml"
+    ambit_lammps_fault_verifier: "{{ ambit_lammps_fault_project_root }}/src/ambit/lammps_topology_fault.py"
+    ambit_lammps_fault_verifier_cli: "{{ ambit_lammps_fault_project_root }}/src/ambit/lammps_topology_fault_cli.py"
+    ambit_lammps_fault_rank_command: >-
+      printf 'AMBIT_RANK rank=%s local_rank=%s ntasks=%s job_id=%s step_id=%s node=%s cpus='
+      "$SLURM_PROCID" "$SLURM_LOCALID" "$SLURM_NTASKS" "$SLURM_JOB_ID"
+      "$SLURM_STEP_ID" "$SLURMD_NODENAME";
+      awk '/^Cpus_allowed_list:/ {print $2}' /proc/self/status;
+      exec "$1" exec "$2" /opt/ambit/lammps/bin/lmp -in "$3" -log "$4"
+
+  tasks:
+    - name: Require explicit topology-fault inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'white-lion-node3'
+          - ambit_lammps_fault_qualification_id is match('^lammps-topology-fault-qualification-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_fault_task_input_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_fault_playbook_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_fault_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_fault_verifier_cli_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: LAMMPS topology-fault qualification inputs are incomplete
+
+    - name: Derive fresh topology-fault destinations
+      ansible.builtin.set_fact:
+        ambit_lammps_fault_partial: "{{ ambit_lammps_fault_evidence_root }}/{{ ambit_lammps_fault_qualification_id }}.partial"
+        ambit_lammps_fault_final: "{{ ambit_lammps_fault_evidence_root }}/{{ ambit_lammps_fault_qualification_id }}"
+
+    - name: Inspect exact topology-fault sources and executables
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_lammps_fault_sif }}"
+        - "{{ ambit_lammps_fault_task_input }}"
+        - "{{ ambit_lammps_fault_playbook }}"
+        - "{{ ambit_lammps_fault_verifier }}"
+        - "{{ ambit_lammps_fault_verifier_cli }}"
+        - "{{ ambit_lammps_fault_python }}"
+        - "{{ ambit_lammps_fault_srun }}"
+        - "{{ ambit_lammps_fault_apptainer }}"
+      register: ambit_lammps_fault_sources
+
+    - name: Inspect unused topology-fault boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_lammps_fault_partial }}"
+        - "{{ ambit_lammps_fault_final }}"
+      register: ambit_lammps_fault_boundaries
+
+    - name: Require regular non-symlink sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_lammps_fault_sources.results }}"
+
+    - name: Require exact sources and unused destinations
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_fault_sources.results[0].stat.checksum == ambit_lammps_fault_sif_sha256
+          - ambit_lammps_fault_sources.results[1].stat.checksum == ambit_lammps_fault_task_input_sha256
+          - ambit_lammps_fault_sources.results[2].stat.checksum == ambit_lammps_fault_playbook_sha256
+          - ambit_lammps_fault_sources.results[3].stat.checksum == ambit_lammps_fault_verifier_sha256
+          - ambit_lammps_fault_sources.results[4].stat.checksum == ambit_lammps_fault_verifier_cli_sha256
+          - ambit_lammps_fault_sources.results[5].stat.executable | default(false)
+          - ambit_lammps_fault_sources.results[6].stat.executable | default(false)
+          - ambit_lammps_fault_sources.results[7].stat.executable | default(false)
+          - not (ambit_lammps_fault_boundaries.results[0].stat.exists | default(false))
+          - not (ambit_lammps_fault_boundaries.results[1].stat.exists | default(false))
+        fail_msg: LAMMPS topology-fault sources disagree or a destination exists
+
+    - name: Create private topology-fault staging hierarchy
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ ambit_lammps_fault_owner }}"
+        group: "{{ ambit_lammps_fault_group }}"
+        mode: '0700'
+      loop:
+        - "{{ ambit_lammps_fault_partial }}"
+        - "{{ ambit_lammps_fault_partial }}/implementation"
+        - "{{ ambit_lammps_fault_partial }}/implementation/src"
+        - "{{ ambit_lammps_fault_partial }}/implementation/src/ambit"
+
+    - name: Copy exact topology-fault sources
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ ambit_lammps_fault_partial }}/{{ item.dest }}"
+        remote_src: true
+        owner: "{{ ambit_lammps_fault_owner }}"
+        group: "{{ ambit_lammps_fault_group }}"
+        mode: '0444'
+      loop:
+        - {src: "{{ ambit_lammps_fault_task_input }}", dest: input.lammps}
+        - {src: "{{ ambit_lammps_fault_playbook }}", dest: lammps_topology_fault_qualification_v01.yml}
+        - {src: "{{ ambit_lammps_fault_verifier }}", dest: implementation/src/ambit/lammps_topology_fault.py}
+        - {src: "{{ ambit_lammps_fault_verifier_cli }}", dest: implementation/src/ambit/lammps_topology_fault_cli.py}
+
+    - name: Create isolated verifier package markers
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_fault_partial }}/{{ item }}"
+        content: ''
+        owner: "{{ ambit_lammps_fault_owner }}"
+        group: "{{ ambit_lammps_fault_group }}"
+        mode: '0444'
+      loop:
+        - implementation/src/__init__.py
+        - implementation/src/ambit/__init__.py
+
+    - name: Execute the deliberately incompatible one-rank attempt
+      become_user: "{{ ambit_lammps_fault_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_fault_srun }}"
+          - --nodes=1
+          - --ntasks=1
+          - --ntasks-per-node=1
+          - --cpus-per-task=1
+          - --cpu-bind=verbose,cores
+          - --mpi=pmi2
+          - --nodelist=white-lion-node3
+          - --mem=1G
+          - --time=00:02:00
+          - /bin/sh
+          - -c
+          - "{{ ambit_lammps_fault_rank_command }}"
+          - ambit-lammps-fault-rank
+          - "{{ ambit_lammps_fault_apptainer }}"
+          - "{{ ambit_lammps_fault_sif }}"
+          - "{{ ambit_lammps_fault_partial }}/input.lammps"
+          - none
+        chdir: "{{ ambit_lammps_fault_partial }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        OMP_NUM_THREADS: '1'
+      register: ambit_lammps_fault_execution
+      changed_when: true
+      failed_when: false
+
+    - name: Preserve fault-attempt standard output
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_fault_partial }}/fault.stdout"
+        content: "{{ ambit_lammps_fault_execution.stdout }}\n"
+        owner: "{{ ambit_lammps_fault_owner }}"
+        group: "{{ ambit_lammps_fault_group }}"
+        mode: '0444'
+
+    - name: Preserve fault-attempt standard error
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_fault_partial }}/fault.stderr"
+        content: "{{ ambit_lammps_fault_execution.stderr }}\n"
+        owner: "{{ ambit_lammps_fault_owner }}"
+        group: "{{ ambit_lammps_fault_group }}"
+        mode: '0444'
+
+    - name: Verify the exact topology-fault boundary
+      become_user: "{{ ambit_lammps_fault_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_fault_python }}"
+          - -m
+          - src.ambit.lammps_topology_fault_cli
+          - "{{ ambit_lammps_fault_partial }}/input.lammps"
+          - "{{ ambit_lammps_fault_partial }}/fault.stdout"
+          - "{{ ambit_lammps_fault_partial }}/fault.stderr"
+          - "{{ ambit_lammps_fault_partial }}/fault-result.json"
+          - --execution-returncode
+          - "{{ ambit_lammps_fault_execution.rc | string }}"
+        chdir: "{{ ambit_lammps_fault_partial }}/implementation"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PYTHONPATH: "{{ ambit_lammps_fault_partial }}/implementation"
+      register: ambit_lammps_fault_verification
+      changed_when: true
+      failed_when: false
+
+    - name: Require the preregistered topology failure
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_fault_verification.rc == 0
+          - (ambit_lammps_fault_verification.stdout | from_json)['disposition'] == 'expected-topology-failure'
+          - (ambit_lammps_fault_verification.stdout | from_json)['attempted_ranks'] == 1
+          - (ambit_lammps_fault_verification.stdout | from_json)['required_processor_grid'] == [2, 1, 1]
+        fail_msg: >-
+          LAMMPS did not fail at the preregistered topology boundary:
+          {{ ambit_lammps_fault_verification.stderr }}
+
+    - name: Write topology-fault qualification result
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_fault_partial }}/qualification.json"
+        owner: "{{ ambit_lammps_fault_owner }}"
+        group: "{{ ambit_lammps_fault_group }}"
+        mode: '0444'
+        content: >-
+          {{ {
+               'schema_version': 'ambit.lammps-topology-fault-qualification/v0.1',
+               'qualification_id': ambit_lammps_fault_qualification_id,
+               'task_id': 'task:lammps-lj-recovery:v1',
+               'status': 'fault-qualified-not-admitted',
+               'node': inventory_hostname,
+               'attempted_ranks': 1,
+               'required_processor_grid': [2, 1, 1],
+               'approved_repair': 'retry-once-with-two-ranks-and-unchanged-input',
+               'input_sha256': ambit_lammps_fault_task_input_sha256,
+               'sif_sha256': ambit_lammps_fault_sif_sha256,
+               'playbook_sha256': ambit_lammps_fault_playbook_sha256,
+               'verifier_sha256': ambit_lammps_fault_verifier_sha256,
+               'verifier_cli_sha256': ambit_lammps_fault_verifier_cli_sha256,
+               'verification': 'pass'
+             } | to_nice_json }}
+
+    - name: Inspect complete topology-fault artifacts
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_fault_partial }}/{{ item }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - input.lammps
+        - lammps_topology_fault_qualification_v01.yml
+        - implementation/src/__init__.py
+        - implementation/src/ambit/__init__.py
+        - implementation/src/ambit/lammps_topology_fault.py
+        - implementation/src/ambit/lammps_topology_fault_cli.py
+        - fault.stdout
+        - fault.stderr
+        - fault-result.json
+        - qualification.json
+      register: ambit_lammps_fault_artifacts
+
+    - name: Require complete regular topology-fault artifacts
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_lammps_fault_artifacts.results }}"
+
+    - name: Compute topology-fault checksum entries
+      become_user: "{{ ambit_lammps_fault_owner }}"
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/sha256sum
+          - input.lammps
+          - lammps_topology_fault_qualification_v01.yml
+          - implementation/src/__init__.py
+          - implementation/src/ambit/__init__.py
+          - implementation/src/ambit/lammps_topology_fault.py
+          - implementation/src/ambit/lammps_topology_fault_cli.py
+          - fault.stdout
+          - fault.stderr
+          - fault-result.json
+          - qualification.json
+        chdir: "{{ ambit_lammps_fault_partial }}"
+      register: ambit_lammps_fault_manifest_entries
+      changed_when: false
+
+    - name: Write checksum manifest last
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_fault_partial }}/SHA256SUMS"
+        content: "{{ ambit_lammps_fault_manifest_entries.stdout }}\n"
+        owner: "{{ ambit_lammps_fault_owner }}"
+        group: "{{ ambit_lammps_fault_group }}"
+        mode: '0444'
+
+    - name: Replay topology-fault checksum manifest
+      become_user: "{{ ambit_lammps_fault_owner }}"
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, --check, --strict, SHA256SUMS]
+        chdir: "{{ ambit_lammps_fault_partial }}"
+      changed_when: false
+
+    - name: Publish complete topology-fault qualification atomically
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_lammps_fault_partial }}"
+          - "{{ ambit_lammps_fault_final }}"
+
+    - name: Report LAMMPS topology-fault qualification
+      ansible.builtin.debug:
+        msg:
+          - "qualification_id={{ ambit_lammps_fault_qualification_id }}"
+          - "package={{ ambit_lammps_fault_final }}"
+          - status=fault-qualified-not-admitted
+          - verification=pass
