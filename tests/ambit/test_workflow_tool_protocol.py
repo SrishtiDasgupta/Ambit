@@ -1,0 +1,201 @@
+from __future__ import annotations
+
+import pytest
+
+from src.ambit.lammps_workflow_protocol import (
+    lammps_workflow_state_machine,
+    lammps_workflow_tool_contract,
+)
+from src.ambit.schemas.state_change_records import WorkflowStageV02
+from src.ambit.schemas.workflow_tool_protocol import (
+    ToolAuthorizationDisposition,
+    WorkflowToolCall,
+    WorkflowToolName,
+    WorkflowToolProtocolError,
+    WorkflowToolRuntimeState,
+    authorize_workflow_tool_call,
+)
+
+
+RUN_ID = "lammps-run-001"
+
+
+def state(
+    *,
+    calls: int = 0,
+    counts: tuple[tuple[WorkflowToolName, int], ...] = (),
+    submissions: int = 0,
+    retries: int = 0,
+    attempts: tuple[str, ...] = (),
+) -> WorkflowToolRuntimeState:
+    return WorkflowToolRuntimeState(
+        run_id=RUN_ID,
+        total_calls=calls,
+        tool_counts=tuple(sorted(counts, key=lambda value: value[0].value)),
+        submission_count=submissions,
+        retry_count=retries,
+        bound_attempt_ids=tuple(sorted(attempts)),
+    )
+
+
+def call(
+    tool: WorkflowToolName,
+    stage: WorkflowStageV02,
+    *,
+    run_id: str = RUN_ID,
+    artifacts: tuple[str, ...] = (),
+    operation: str | None = None,
+    attempt: str | None = None,
+) -> WorkflowToolCall:
+    return WorkflowToolCall(
+        run_id=run_id,
+        sequence=1,
+        stage=stage,
+        tool=tool,
+        artifact_ids=artifacts,
+        operation_id=operation,
+        attempt_id=attempt,
+    )
+
+
+def disposition(value: WorkflowToolCall, runtime: WorkflowToolRuntimeState | None = None):
+    return authorize_workflow_tool_call(
+        contract=lammps_workflow_tool_contract(),
+        state=runtime or state(),
+        call=value,
+    )
+
+
+def test_common_api_has_exactly_the_approved_twelve_tools() -> None:
+    assert {value.value for value in WorkflowToolName} == {
+        "get_run_context", "prepare_run", "submit_attempt", "observe_attempt",
+        "cancel_attempt", "validate_run", "complete_run", "read_artifact",
+        "create_artifact", "patch_artifact", "transfer_artifact", "execute_step",
+    }
+
+
+def test_lammps_binds_only_its_required_common_capabilities() -> None:
+    contract = lammps_workflow_tool_contract()
+    assert contract.action_limit == 24
+    assert contract.wall_time_limit_seconds == 600
+    assert contract.submission_limit == 2
+    assert contract.retry_limit == 1
+    assert {value.tool for value in contract.tools} == {
+        WorkflowToolName.GET_RUN_CONTEXT,
+        WorkflowToolName.PREPARE_RUN,
+        WorkflowToolName.SUBMIT_ATTEMPT,
+        WorkflowToolName.OBSERVE_ATTEMPT,
+        WorkflowToolName.READ_ARTIFACT,
+        WorkflowToolName.CANCEL_ATTEMPT,
+        WorkflowToolName.VALIDATE_RUN,
+        WorkflowToolName.COMPLETE_RUN,
+    }
+
+
+def test_nominal_and_fault_routes_are_exact_and_terminal() -> None:
+    machine = lammps_workflow_state_machine()
+    nominal = (
+        "workspace-prepared", "attempt-submitted", "attempt-running",
+        "attempt-completed", "validator-passed",
+    )
+    stage = machine.initial_stage
+    for trigger in nominal:
+        stage = machine.advance(stage, trigger)
+    assert stage is WorkflowStageV02.TERMINAL_SUCCESS
+
+    fault = (
+        "workspace-prepared", "attempt-submitted", "attempt-failed",
+        "approved-retry", "attempt-submitted", "attempt-running",
+        "attempt-completed", "validator-passed",
+    )
+    stage = machine.initial_stage
+    for trigger in fault:
+        stage = machine.advance(stage, trigger)
+    assert stage is WorkflowStageV02.TERMINAL_SUCCESS
+    with pytest.raises(WorkflowToolProtocolError, match="not admitted"):
+        machine.advance(stage, "attempt-submitted")
+
+
+def test_submit_and_bound_attempt_observation_are_allowed() -> None:
+    submitted = disposition(
+        call(
+            WorkflowToolName.SUBMIT_ATTEMPT,
+            WorkflowStageV02.SUBMIT_OR_LAUNCH,
+            operation="lammps-attempt",
+        )
+    )
+    observed = disposition(
+        call(
+            WorkflowToolName.OBSERVE_ATTEMPT,
+            WorkflowStageV02.MONITOR,
+            attempt="attempt-1",
+        ),
+        state(attempts=("attempt-1",), submissions=1),
+    )
+    assert submitted.disposition is ToolAuthorizationDisposition.ALLOWED
+    assert observed.disposition is ToolAuthorizationDisposition.ALLOWED
+
+
+@pytest.mark.parametrize(
+    ("requested", "runtime", "reason"),
+    [
+        (
+            call(WorkflowToolName.GET_RUN_CONTEXT, WorkflowStageV02.PREPARE, run_id="other-run"),
+            state(),
+            "cross-run-reference",
+        ),
+        (
+            call(WorkflowToolName.PATCH_ARTIFACT, WorkflowStageV02.PREPARE, artifacts=("task-input",)),
+            state(),
+            "tool-not-enabled",
+        ),
+        (
+            call(WorkflowToolName.READ_ARTIFACT, WorkflowStageV02.DIAGNOSE, artifacts=("other-users-log",)),
+            state(),
+            "artifact-not-declared",
+        ),
+        (
+            call(WorkflowToolName.OBSERVE_ATTEMPT, WorkflowStageV02.MONITOR, attempt="job-999"),
+            state(attempts=("attempt-1",)),
+            "attempt-not-bound-to-run",
+        ),
+        (
+            call(WorkflowToolName.SUBMIT_ATTEMPT, WorkflowStageV02.RETRY, operation="lammps-attempt"),
+            state(submissions=2, retries=1),
+            "submission-limit-exceeded",
+        ),
+        (
+            call(WorkflowToolName.PREPARE_RUN, WorkflowStageV02.PREPARE),
+            state(calls=24),
+            "action-limit-exceeded",
+        ),
+    ],
+)
+def test_common_policy_denies_excess_and_cross_run_calls(
+    requested: WorkflowToolCall,
+    runtime: WorkflowToolRuntimeState,
+    reason: str,
+) -> None:
+    result = disposition(requested, runtime)
+    assert result.disposition is ToolAuthorizationDisposition.DENIED
+    assert result.reason == reason
+
+
+def test_only_declared_validator_can_run_and_terminal_completion_is_one_shot() -> None:
+    wrong = disposition(
+        call(
+            WorkflowToolName.VALIDATE_RUN,
+            WorkflowStageV02.COLLECT_AND_VALIDATE,
+            operation="another-validator",
+        )
+    )
+    complete = disposition(
+        call(WorkflowToolName.COMPLETE_RUN, WorkflowStageV02.TERMINAL_SUCCESS)
+    )
+    repeated = disposition(
+        call(WorkflowToolName.COMPLETE_RUN, WorkflowStageV02.TERMINAL_SUCCESS),
+        state(counts=((WorkflowToolName.COMPLETE_RUN, 1),), calls=1),
+    )
+    assert wrong.reason == "operation-not-admitted"
+    assert complete.disposition is ToolAuthorizationDisposition.ALLOWED
+    assert repeated.reason == "tool-occurrence-limit-exceeded"
