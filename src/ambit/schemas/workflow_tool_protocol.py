@@ -13,6 +13,7 @@ WORKFLOW_TOOL_API_VERSION_V01 = "ambit.workflow-tools/v0.1"
 WORKFLOW_TOOL_CONTRACT_SCHEMA_V01 = "ambit.workflow-tool-contract/v0.1"
 WORKFLOW_STATE_MACHINE_SCHEMA_V01 = "ambit.workflow-state-machine/v0.1"
 _TOKEN = re.compile(r"^[a-z][a-z0-9_.:-]*$")
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
 class WorkflowToolProtocolError(ValueError):
@@ -327,6 +328,7 @@ class WorkflowToolResult:
     transition_triggers: tuple[str, ...] = ()
     attempt_id: str | None = None
     artifact_ids: tuple[str, ...] = ()
+    payload_sha256: str | None = None
 
     def __post_init__(self) -> None:
         _token(self.run_id, "run_id")
@@ -359,13 +361,20 @@ class WorkflowToolResult:
             raise WorkflowToolProtocolError("tool-result artifacts are invalid")
         for value in self.artifact_ids:
             _token(value, "artifact_id")
+        if self.payload_sha256 is not None and _SHA256.fullmatch(
+            self.payload_sha256
+        ) is None:
+            raise WorkflowToolProtocolError("tool-result payload digest is invalid")
         denied = self.authorization is ToolAuthorizationDisposition.DENIED
         if denied != (self.outcome is WorkflowToolResultOutcome.DENIED):
             raise WorkflowToolProtocolError(
                 "denied authorization and outcome must agree"
             )
         if denied and (
-            self.transition_triggers or self.attempt_id is not None or self.artifact_ids
+            self.transition_triggers
+            or self.attempt_id is not None
+            or self.artifact_ids
+            or self.payload_sha256 is not None
         ):
             raise WorkflowToolProtocolError("denied result cannot report effects")
 

@@ -1,0 +1,281 @@
+"""Contract-enforcing controller harness for the LAMMPS pilot workflow."""
+
+from __future__ import annotations
+
+import hashlib
+import time
+from dataclasses import dataclass
+from typing import Callable, Protocol
+
+from .lammps_workflow_protocol import (
+    lammps_workflow_state_machine,
+    lammps_workflow_tool_contract,
+)
+from .schemas.state_change_records import WorkflowStageV02
+from .schemas.workflow_runtime_facts import (
+    WorkflowRuntimeFacts,
+    validate_workflow_runtime_facts,
+)
+from .schemas.workflow_tool_protocol import (
+    ToolAuthorizationDisposition,
+    WorkflowToolCall,
+    WorkflowToolExchange,
+    WorkflowToolName,
+    WorkflowToolProtocolError,
+    WorkflowToolResult,
+    WorkflowToolResultOutcome,
+    WorkflowToolRuntimeState,
+    authorize_workflow_tool_call,
+    initial_workflow_tool_runtime_state,
+    record_workflow_tool_result,
+)
+from .storage.json_workflow_runtime_facts import encode_workflow_runtime_facts
+from .storage.json_workflow_tool_protocol import (
+    encode_workflow_state_machine,
+    encode_workflow_tool_contract,
+)
+
+
+_MAX_TOOL_PAYLOAD_BYTES = 1024 * 1024
+
+
+class LammpsWorkflowHarnessError(ValueError):
+    """Raised when harness configuration or a trusted backend result is invalid."""
+
+
+@dataclass(frozen=True)
+class LammpsBackendOutcome:
+    """Typed output from one trusted platform operation."""
+
+    outcome: WorkflowToolResultOutcome
+    reason: str
+    transitions: tuple[str, ...] = ()
+    attempt_id: str | None = None
+    artifacts: tuple[str, ...] = ()
+    payload: bytes | None = None
+
+    def __post_init__(self) -> None:
+        if self.outcome is WorkflowToolResultOutcome.DENIED:
+            raise LammpsWorkflowHarnessError("backend cannot issue policy denials")
+        if not isinstance(self.reason, str) or not self.reason:
+            raise LammpsWorkflowHarnessError("backend reason is invalid")
+        if not isinstance(self.transitions, tuple) or any(
+            not isinstance(item, str) for item in self.transitions
+        ):
+            raise LammpsWorkflowHarnessError("backend transitions are invalid")
+        if not isinstance(self.artifacts, tuple) or any(
+            not isinstance(item, str) for item in self.artifacts
+        ):
+            raise LammpsWorkflowHarnessError("backend artifacts are invalid")
+        if self.payload is not None and (
+            not isinstance(self.payload, bytes)
+            or len(self.payload) > _MAX_TOOL_PAYLOAD_BYTES
+        ):
+            raise LammpsWorkflowHarnessError("backend payload is invalid")
+        if self.outcome is WorkflowToolResultOutcome.FAILED and (
+            self.transitions or self.attempt_id is not None or self.artifacts
+        ):
+            raise LammpsWorkflowHarnessError("failed backend outcome has effects")
+
+    @classmethod
+    def succeeded(
+        cls,
+        reason: str,
+        *,
+        transitions: tuple[str, ...] = (),
+        attempt_id: str | None = None,
+        artifacts: tuple[str, ...] = (),
+        payload: bytes | None = None,
+    ) -> "LammpsBackendOutcome":
+        return cls(
+            WorkflowToolResultOutcome.SUCCEEDED,
+            reason,
+            transitions,
+            attempt_id,
+            artifacts,
+            payload,
+        )
+
+    @classmethod
+    def failed(cls, reason: str, *, payload: bytes | None = None) -> "LammpsBackendOutcome":
+        return cls(WorkflowToolResultOutcome.FAILED, reason, payload=payload)
+
+
+class LammpsWorkflowBackend(Protocol):
+    """Exact platform operations available to the LAMMPS harness."""
+
+    def prepare_run(self, facts: WorkflowRuntimeFacts) -> LammpsBackendOutcome: ...
+
+    def submit_attempt(
+        self, facts: WorkflowRuntimeFacts, *, recovery: bool
+    ) -> LammpsBackendOutcome: ...
+
+    def observe_attempt(
+        self, facts: WorkflowRuntimeFacts, *, attempt_id: str
+    ) -> LammpsBackendOutcome: ...
+
+    def cancel_attempt(
+        self, facts: WorkflowRuntimeFacts, *, attempt_id: str
+    ) -> LammpsBackendOutcome: ...
+
+    def read_artifact(
+        self, facts: WorkflowRuntimeFacts, *, artifact_id: str
+    ) -> LammpsBackendOutcome: ...
+
+    def validate_run(self, facts: WorkflowRuntimeFacts) -> LammpsBackendOutcome: ...
+
+    def complete_run(
+        self, facts: WorkflowRuntimeFacts, *, succeeded: bool
+    ) -> LammpsBackendOutcome: ...
+
+
+@dataclass(frozen=True)
+class LammpsToolResponse:
+    exchange: WorkflowToolExchange
+    payload: bytes | None
+
+
+class LammpsWorkflowHarness:
+    """Authorize, dispatch, journal, and replay one LAMMPS controller run."""
+
+    def __init__(
+        self,
+        *,
+        facts: WorkflowRuntimeFacts,
+        backend: LammpsWorkflowBackend,
+        monotonic: Callable[[], float] = time.monotonic,
+    ) -> None:
+        if not isinstance(facts, WorkflowRuntimeFacts):
+            raise LammpsWorkflowHarnessError("runtime facts are invalid")
+        if not callable(monotonic):
+            raise LammpsWorkflowHarnessError("monotonic clock is invalid")
+        contract = lammps_workflow_tool_contract()
+        machine = lammps_workflow_state_machine()
+        contract_sha256 = hashlib.sha256(
+            encode_workflow_tool_contract(contract)
+        ).hexdigest()
+        machine_sha256 = hashlib.sha256(
+            encode_workflow_state_machine(machine)
+        ).hexdigest()
+        validate_workflow_runtime_facts(
+            facts=facts,
+            contract=contract,
+            tool_contract_sha256=contract_sha256,
+            state_machine_sha256=machine_sha256,
+        )
+        self._facts = facts
+        self._backend = backend
+        self._monotonic = monotonic
+        self._started = monotonic()
+        self._contract = contract
+        self._machine = machine
+        self._state = initial_workflow_tool_runtime_state(facts.run_id, machine)
+        self._exchanges: list[WorkflowToolExchange] = []
+
+    @property
+    def state(self) -> WorkflowToolRuntimeState:
+        return self._state
+
+    @property
+    def exchanges(self) -> tuple[WorkflowToolExchange, ...]:
+        return tuple(self._exchanges)
+
+    def _elapsed(self) -> int:
+        observed = self._monotonic() - self._started
+        if observed < 0:
+            raise LammpsWorkflowHarnessError("monotonic clock moved backwards")
+        return int(observed)
+
+    def _dispatch(self, call: WorkflowToolCall) -> LammpsBackendOutcome:
+        if call.tool is WorkflowToolName.GET_RUN_CONTEXT:
+            return LammpsBackendOutcome.succeeded(
+                "runtime-facts-returned",
+                payload=encode_workflow_runtime_facts(self._facts),
+            )
+        if call.tool is WorkflowToolName.PREPARE_RUN:
+            return self._backend.prepare_run(self._facts)
+        if call.tool is WorkflowToolName.SUBMIT_ATTEMPT:
+            return self._backend.submit_attempt(
+                self._facts,
+                recovery=call.stage is WorkflowStageV02.DIAGNOSE,
+            )
+        if call.tool is WorkflowToolName.OBSERVE_ATTEMPT:
+            assert call.attempt_id is not None
+            return self._backend.observe_attempt(
+                self._facts, attempt_id=call.attempt_id
+            )
+        if call.tool is WorkflowToolName.CANCEL_ATTEMPT:
+            assert call.attempt_id is not None
+            return self._backend.cancel_attempt(
+                self._facts, attempt_id=call.attempt_id
+            )
+        if call.tool is WorkflowToolName.READ_ARTIFACT:
+            return self._backend.read_artifact(
+                self._facts, artifact_id=call.artifact_ids[0]
+            )
+        if call.tool is WorkflowToolName.VALIDATE_RUN:
+            return self._backend.validate_run(self._facts)
+        if call.tool is WorkflowToolName.COMPLETE_RUN:
+            return self._backend.complete_run(
+                self._facts,
+                succeeded=call.stage is WorkflowStageV02.TERMINAL_SUCCESS,
+            )
+        return LammpsBackendOutcome.failed("backend-operation-unavailable")
+
+    def execute(self, call: WorkflowToolCall) -> LammpsToolResponse:
+        """Execute one requested tool call and retain its complete exchange."""
+
+        authorization = authorize_workflow_tool_call(
+            contract=self._contract, state=self._state, call=call
+        )
+        payload: bytes | None = None
+        if authorization.disposition is ToolAuthorizationDisposition.DENIED:
+            result = WorkflowToolResult(
+                run_id=call.run_id,
+                sequence=call.sequence,
+                tool=call.tool,
+                authorization=authorization.disposition,
+                outcome=WorkflowToolResultOutcome.DENIED,
+                reason=authorization.reason,
+            )
+        else:
+            try:
+                backend = self._dispatch(call)
+                if not isinstance(backend, LammpsBackendOutcome):
+                    raise LammpsWorkflowHarnessError(
+                        "backend returned an invalid outcome"
+                    )
+            except Exception:
+                backend = LammpsBackendOutcome.failed("backend-operation-failed")
+            payload = backend.payload
+            result = WorkflowToolResult(
+                run_id=call.run_id,
+                sequence=call.sequence,
+                tool=call.tool,
+                authorization=authorization.disposition,
+                outcome=backend.outcome,
+                reason=backend.reason,
+                transition_triggers=backend.transitions,
+                attempt_id=backend.attempt_id,
+                artifact_ids=tuple(sorted(backend.artifacts)),
+                payload_sha256=(
+                    hashlib.sha256(payload).hexdigest()
+                    if payload is not None
+                    else None
+                ),
+            )
+        exchange = WorkflowToolExchange(
+            call=call,
+            result=result,
+            elapsed_wall_time_seconds=self._elapsed(),
+        )
+        self._state = record_workflow_tool_result(
+            contract=self._contract,
+            machine=self._machine,
+            state=self._state,
+            call=call,
+            result=result,
+            elapsed_wall_time_seconds=exchange.elapsed_wall_time_seconds,
+        )
+        self._exchanges.append(exchange)
+        return LammpsToolResponse(exchange=exchange, payload=payload)

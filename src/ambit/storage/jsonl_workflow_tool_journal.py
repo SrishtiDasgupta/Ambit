@@ -50,6 +50,7 @@ def _value(exchange: WorkflowToolExchange) -> dict[str, object]:
             "attempt_id": exchange.result.attempt_id,
             "authorization": exchange.result.authorization.value,
             "outcome": exchange.result.outcome.value,
+            "payload_sha256": exchange.result.payload_sha256,
             "reason": exchange.result.reason,
             "run_id": exchange.result.run_id,
             "sequence": exchange.result.sequence,
@@ -100,7 +101,8 @@ def _decode_line(line: bytes) -> WorkflowToolExchange:
             document["result"],
             {
                 "artifact_ids", "attempt_id", "authorization", "outcome",
-                "reason", "run_id", "sequence", "tool", "transition_triggers",
+                "payload_sha256", "reason", "run_id", "sequence", "tool",
+                "transition_triggers",
             },
             "result",
         )
@@ -130,6 +132,7 @@ def _decode_line(line: bytes) -> WorkflowToolExchange:
                 artifact_ids=_strings(
                     result_value["artifact_ids"], "result artifacts"
                 ),
+                payload_sha256=result_value["payload_sha256"],
             ),
             elapsed_wall_time_seconds=document["elapsed_wall_time_seconds"],
         )
