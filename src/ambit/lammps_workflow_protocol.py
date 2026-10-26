@@ -101,7 +101,10 @@ def lammps_workflow_tool_contract() -> WorkflowToolContract:
                     ),
                     _rule(
                         WorkflowToolName.SUBMIT_ATTEMPT,
-                        (WorkflowStageV02.RETRY, WorkflowStageV02.SUBMIT_OR_LAUNCH),
+                        (
+                            WorkflowStageV02.DIAGNOSE,
+                            WorkflowStageV02.SUBMIT_OR_LAUNCH,
+                        ),
                         2,
                     ),
                     _rule(

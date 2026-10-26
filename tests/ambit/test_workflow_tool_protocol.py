@@ -22,6 +22,7 @@ RUN_ID = "lammps-run-001"
 
 def state(
     *,
+    stage: WorkflowStageV02 = WorkflowStageV02.PREPARE,
     calls: int = 0,
     elapsed: int = 0,
     counts: tuple[tuple[WorkflowToolName, int], ...] = (),
@@ -31,6 +32,7 @@ def state(
 ) -> WorkflowToolRuntimeState:
     return WorkflowToolRuntimeState(
         run_id=RUN_ID,
+        stage=stage,
         total_calls=calls,
         elapsed_wall_time_seconds=elapsed,
         tool_counts=tuple(sorted(counts, key=lambda value: value[0].value)),
@@ -48,10 +50,11 @@ def call(
     artifacts: tuple[str, ...] = (),
     operation: str | None = None,
     attempt: str | None = None,
+    sequence: int = 1,
 ) -> WorkflowToolCall:
     return WorkflowToolCall(
         run_id=run_id,
-        sequence=1,
+        sequence=sequence,
         stage=stage,
         tool=tool,
         artifact_ids=artifacts,
@@ -63,7 +66,7 @@ def call(
 def disposition(value: WorkflowToolCall, runtime: WorkflowToolRuntimeState | None = None):
     return authorize_workflow_tool_call(
         contract=lammps_workflow_tool_contract(),
-        state=runtime or state(),
+        state=runtime or state(stage=value.stage),
         call=value,
     )
 
@@ -135,7 +138,11 @@ def test_submit_and_bound_attempt_observation_are_allowed() -> None:
             WorkflowStageV02.MONITOR,
             attempt="attempt-1",
         ),
-        state(attempts=("attempt-1",), submissions=1),
+        state(
+            stage=WorkflowStageV02.MONITOR,
+            attempts=("attempt-1",),
+            submissions=1,
+        ),
     )
     assert submitted.disposition is ToolAuthorizationDisposition.ALLOWED
     assert observed.disposition is ToolAuthorizationDisposition.ALLOWED
@@ -146,7 +153,7 @@ def test_submit_and_bound_attempt_observation_are_allowed() -> None:
     [
         (
             call(WorkflowToolName.GET_RUN_CONTEXT, WorkflowStageV02.PREPARE, run_id="other-run"),
-            state(),
+            state(stage=WorkflowStageV02.DIAGNOSE),
             "cross-run-reference",
         ),
         (
@@ -156,21 +163,25 @@ def test_submit_and_bound_attempt_observation_are_allowed() -> None:
         ),
         (
             call(WorkflowToolName.READ_ARTIFACT, WorkflowStageV02.DIAGNOSE, artifacts=("other-users-log",)),
-            state(),
+            state(stage=WorkflowStageV02.DIAGNOSE),
             "artifact-not-declared",
         ),
         (
             call(WorkflowToolName.OBSERVE_ATTEMPT, WorkflowStageV02.MONITOR, attempt="job-999"),
-            state(attempts=("attempt-1",)),
+            state(stage=WorkflowStageV02.MONITOR, attempts=("attempt-1",)),
             "attempt-not-bound-to-run",
         ),
         (
-            call(WorkflowToolName.SUBMIT_ATTEMPT, WorkflowStageV02.RETRY, operation="lammps-attempt"),
-            state(submissions=2, retries=1),
+            call(WorkflowToolName.SUBMIT_ATTEMPT, WorkflowStageV02.DIAGNOSE, operation="lammps-attempt"),
+            state(stage=WorkflowStageV02.DIAGNOSE, submissions=2, retries=1),
             "submission-limit-exceeded",
         ),
         (
-            call(WorkflowToolName.PREPARE_RUN, WorkflowStageV02.PREPARE),
+            call(
+                WorkflowToolName.PREPARE_RUN,
+                WorkflowStageV02.PREPARE,
+                sequence=25,
+            ),
             state(calls=24),
             "action-limit-exceeded",
         ),
@@ -203,9 +214,39 @@ def test_only_declared_validator_can_run_and_terminal_completion_is_one_shot() -
         call(WorkflowToolName.COMPLETE_RUN, WorkflowStageV02.TERMINAL_SUCCESS)
     )
     repeated = disposition(
-        call(WorkflowToolName.COMPLETE_RUN, WorkflowStageV02.TERMINAL_SUCCESS),
-        state(counts=((WorkflowToolName.COMPLETE_RUN, 1),), calls=1),
+        call(
+            WorkflowToolName.COMPLETE_RUN,
+            WorkflowStageV02.TERMINAL_SUCCESS,
+            sequence=2,
+        ),
+        state(
+            stage=WorkflowStageV02.TERMINAL_SUCCESS,
+            counts=((WorkflowToolName.COMPLETE_RUN, 1),),
+            calls=1,
+        ),
     )
     assert wrong.reason == "operation-not-admitted"
     assert complete.disposition is ToolAuthorizationDisposition.ALLOWED
     assert repeated.reason == "tool-occurrence-limit-exceeded"
+
+
+def test_caller_cannot_forge_stage_or_call_sequence() -> None:
+    wrong_stage = disposition(
+        call(WorkflowToolName.READ_ARTIFACT, WorkflowStageV02.DIAGNOSE, artifacts=("task-log",)),
+        state(stage=WorkflowStageV02.MONITOR),
+    )
+    repeated_sequence = disposition(
+        call(
+            WorkflowToolName.OBSERVE_ATTEMPT,
+            WorkflowStageV02.MONITOR,
+            attempt="attempt-1",
+            sequence=1,
+        ),
+        state(
+            stage=WorkflowStageV02.MONITOR,
+            calls=1,
+            attempts=("attempt-1",),
+        ),
+    )
+    assert wrong_stage.reason == "stage-disagrees-with-runtime"
+    assert repeated_sequence.reason == "call-sequence-disagrees"

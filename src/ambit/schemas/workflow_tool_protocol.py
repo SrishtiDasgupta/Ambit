@@ -53,6 +53,12 @@ class ToolAuthorizationDisposition(str, enum.Enum):
     DENIED = "denied"
 
 
+class WorkflowToolResultOutcome(str, enum.Enum):
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+    DENIED = "denied"
+
+
 def _token(value: object, field: str) -> None:
     if not isinstance(value, str) or _TOKEN.fullmatch(value) is None:
         raise WorkflowToolProtocolError(f"{field} must be a canonical token")
@@ -263,6 +269,7 @@ class WorkflowToolCall:
 @dataclass(frozen=True)
 class WorkflowToolRuntimeState:
     run_id: str
+    stage: WorkflowStageV02
     total_calls: int
     elapsed_wall_time_seconds: int
     tool_counts: tuple[tuple[WorkflowToolName, int], ...]
@@ -272,6 +279,8 @@ class WorkflowToolRuntimeState:
 
     def __post_init__(self) -> None:
         _token(self.run_id, "run_id")
+        if not isinstance(self.stage, WorkflowStageV02):
+            raise WorkflowToolProtocolError("runtime stage is invalid")
         for field, value in (
             ("total_calls", self.total_calls),
             ("elapsed_wall_time_seconds", self.elapsed_wall_time_seconds),
@@ -305,6 +314,89 @@ class ToolAuthorization:
     reason: str
 
 
+@dataclass(frozen=True)
+class WorkflowToolResult:
+    """One harness-produced result paired exactly with a requested tool call."""
+
+    run_id: str
+    sequence: int
+    tool: WorkflowToolName
+    authorization: ToolAuthorizationDisposition
+    outcome: WorkflowToolResultOutcome
+    reason: str
+    transition_triggers: tuple[str, ...] = ()
+    attempt_id: str | None = None
+    artifact_ids: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        _token(self.run_id, "run_id")
+        if (
+            isinstance(self.sequence, bool)
+            or not isinstance(self.sequence, int)
+            or self.sequence < 1
+        ):
+            raise WorkflowToolProtocolError("tool-result sequence is invalid")
+        if not isinstance(self.tool, WorkflowToolName):
+            raise WorkflowToolProtocolError("tool-result name is invalid")
+        if not isinstance(self.authorization, ToolAuthorizationDisposition) or not isinstance(
+            self.outcome, WorkflowToolResultOutcome
+        ):
+            raise WorkflowToolProtocolError("tool-result disposition is invalid")
+        _token(self.reason, "tool-result reason")
+        if (
+            not isinstance(self.transition_triggers, tuple)
+            or len(set(self.transition_triggers)) != len(self.transition_triggers)
+        ):
+            raise WorkflowToolProtocolError("tool-result transitions are invalid")
+        for value in self.transition_triggers:
+            _token(value, "transition trigger")
+        if self.attempt_id is not None:
+            _token(self.attempt_id, "attempt_id")
+        if (
+            not isinstance(self.artifact_ids, tuple)
+            or self.artifact_ids != tuple(sorted(set(self.artifact_ids)))
+        ):
+            raise WorkflowToolProtocolError("tool-result artifacts are invalid")
+        for value in self.artifact_ids:
+            _token(value, "artifact_id")
+        denied = self.authorization is ToolAuthorizationDisposition.DENIED
+        if denied != (self.outcome is WorkflowToolResultOutcome.DENIED):
+            raise WorkflowToolProtocolError(
+                "denied authorization and outcome must agree"
+            )
+        if denied and (
+            self.transition_triggers or self.attempt_id is not None or self.artifact_ids
+        ):
+            raise WorkflowToolProtocolError("denied result cannot report effects")
+
+
+@dataclass(frozen=True)
+class WorkflowToolExchange:
+    """One immutable call/result pair with harness-measured elapsed time."""
+
+    call: WorkflowToolCall
+    result: WorkflowToolResult
+    elapsed_wall_time_seconds: int
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.call, WorkflowToolCall) or not isinstance(
+            self.result, WorkflowToolResult
+        ):
+            raise WorkflowToolProtocolError("tool exchange endpoints are invalid")
+        if (
+            self.call.run_id != self.result.run_id
+            or self.call.sequence != self.result.sequence
+            or self.call.tool is not self.result.tool
+        ):
+            raise WorkflowToolProtocolError("tool exchange endpoints disagree")
+        if (
+            isinstance(self.elapsed_wall_time_seconds, bool)
+            or not isinstance(self.elapsed_wall_time_seconds, int)
+            or self.elapsed_wall_time_seconds < 0
+        ):
+            raise WorkflowToolProtocolError("exchange elapsed wall time is invalid")
+
+
 _ARTIFACT_ACCESS_BY_TOOL = {
     WorkflowToolName.READ_ARTIFACT: ((ArtifactAccess.READ,), 1),
     WorkflowToolName.CREATE_ARTIFACT: ((ArtifactAccess.CREATE,), 1),
@@ -329,6 +421,10 @@ def authorize_workflow_tool_call(
 
     if state.run_id != call.run_id:
         return denied("cross-run-reference")
+    if call.sequence != state.total_calls + 1:
+        return denied("call-sequence-disagrees")
+    if call.stage is not state.stage:
+        return denied("stage-disagrees-with-runtime")
     if state.total_calls >= contract.action_limit:
         return denied("action-limit-exceeded")
     if state.elapsed_wall_time_seconds >= contract.wall_time_limit_seconds:
@@ -370,7 +466,7 @@ def authorize_workflow_tool_call(
     if call.tool is WorkflowToolName.SUBMIT_ATTEMPT:
         if state.submission_count >= contract.submission_limit:
             return denied("submission-limit-exceeded")
-        if call.stage is WorkflowStageV02.RETRY and state.retry_count >= contract.retry_limit:
+        if call.stage is WorkflowStageV02.DIAGNOSE and state.retry_count >= contract.retry_limit:
             return denied("retry-limit-exceeded")
         if call.attempt_id is not None:
             return denied("caller-cannot-bind-attempt")
@@ -383,3 +479,126 @@ def authorize_workflow_tool_call(
     elif call.attempt_id is not None:
         return denied("attempt-reference-not-admitted")
     return ToolAuthorization(ToolAuthorizationDisposition.ALLOWED, "contract-match")
+
+
+def initial_workflow_tool_runtime_state(
+    run_id: str, machine: WorkflowStateMachine
+) -> WorkflowToolRuntimeState:
+    """Create the only valid empty runtime state for a workflow machine."""
+
+    if not isinstance(machine, WorkflowStateMachine):
+        raise WorkflowToolProtocolError("state machine is invalid")
+    return WorkflowToolRuntimeState(
+        run_id=run_id,
+        stage=machine.initial_stage,
+        total_calls=0,
+        elapsed_wall_time_seconds=0,
+        tool_counts=(),
+        submission_count=0,
+        retry_count=0,
+        bound_attempt_ids=(),
+    )
+
+
+_SUCCESS_TRANSITIONS = {
+    (WorkflowToolName.PREPARE_RUN, WorkflowStageV02.PREPARE): (
+        ("workspace-prepared",),
+    ),
+    (WorkflowToolName.SUBMIT_ATTEMPT, WorkflowStageV02.SUBMIT_OR_LAUNCH): (
+        ("attempt-submitted",),
+    ),
+    (WorkflowToolName.SUBMIT_ATTEMPT, WorkflowStageV02.DIAGNOSE): (
+        ("approved-retry", "attempt-submitted"),
+    ),
+    (WorkflowToolName.OBSERVE_ATTEMPT, WorkflowStageV02.MONITOR): (
+        ("attempt-running",),
+        ("attempt-failed",),
+    ),
+    (WorkflowToolName.OBSERVE_ATTEMPT, WorkflowStageV02.EXECUTE): (
+        ("attempt-completed",),
+        ("attempt-failed",),
+    ),
+    (WorkflowToolName.VALIDATE_RUN, WorkflowStageV02.COLLECT_AND_VALIDATE): (
+        ("validator-passed",),
+        ("validator-failed",),
+    ),
+}
+
+
+def record_workflow_tool_result(
+    *,
+    contract: WorkflowToolContract,
+    machine: WorkflowStateMachine,
+    state: WorkflowToolRuntimeState,
+    call: WorkflowToolCall,
+    result: WorkflowToolResult,
+    elapsed_wall_time_seconds: int,
+) -> WorkflowToolRuntimeState:
+    """Validate one complete exchange and return its replayed runtime state."""
+
+    if machine.task_id != contract.task_id:
+        raise WorkflowToolProtocolError("state machine task disagrees with contract")
+    if (
+        result.run_id != call.run_id
+        or result.sequence != call.sequence
+        or result.tool is not call.tool
+    ):
+        raise WorkflowToolProtocolError("tool result does not match its call")
+    if (
+        isinstance(elapsed_wall_time_seconds, bool)
+        or not isinstance(elapsed_wall_time_seconds, int)
+        or elapsed_wall_time_seconds < state.elapsed_wall_time_seconds
+    ):
+        raise WorkflowToolProtocolError("elapsed wall time is invalid")
+
+    authorization = authorize_workflow_tool_call(
+        contract=contract, state=state, call=call
+    )
+    if result.authorization is not authorization.disposition:
+        raise WorkflowToolProtocolError("tool result authorization disagrees")
+    if authorization.disposition is ToolAuthorizationDisposition.DENIED:
+        if result.reason != authorization.reason:
+            raise WorkflowToolProtocolError("denial reason disagrees")
+    elif result.outcome is WorkflowToolResultOutcome.DENIED:
+        raise WorkflowToolProtocolError("allowed call cannot have denied outcome")
+
+    stage = state.stage
+    if result.outcome is WorkflowToolResultOutcome.SUCCEEDED:
+        admitted = _SUCCESS_TRANSITIONS.get((call.tool, state.stage), ((),))
+        if result.transition_triggers not in admitted:
+            raise WorkflowToolProtocolError("tool-result transition sequence is invalid")
+        for trigger in result.transition_triggers:
+            stage = machine.advance(stage, trigger)
+    elif result.transition_triggers:
+        raise WorkflowToolProtocolError("failed tool result cannot transition")
+
+    if call.tool is WorkflowToolName.SUBMIT_ATTEMPT and result.outcome is WorkflowToolResultOutcome.SUCCEEDED:
+        if result.attempt_id is None or result.attempt_id in state.bound_attempt_ids:
+            raise WorkflowToolProtocolError("submitted attempt identity is invalid")
+    elif result.attempt_id is not None:
+        raise WorkflowToolProtocolError("only submission can bind an attempt")
+
+    declared_artifacts = {item.artifact_id for item in contract.artifacts}
+    if any(value not in declared_artifacts for value in result.artifact_ids):
+        raise WorkflowToolProtocolError("tool result returned an undeclared artifact")
+
+    counts = dict(state.tool_counts)
+    counts[call.tool] = counts.get(call.tool, 0) + 1
+    submitted = (
+        call.tool is WorkflowToolName.SUBMIT_ATTEMPT
+        and result.outcome is WorkflowToolResultOutcome.SUCCEEDED
+    )
+    attempts = state.bound_attempt_ids
+    if submitted and result.attempt_id is not None:
+        attempts = tuple(sorted((*attempts, result.attempt_id)))
+    return WorkflowToolRuntimeState(
+        run_id=state.run_id,
+        stage=stage,
+        total_calls=state.total_calls + 1,
+        elapsed_wall_time_seconds=elapsed_wall_time_seconds,
+        tool_counts=tuple(sorted(counts.items(), key=lambda value: value[0].value)),
+        submission_count=state.submission_count + int(submitted),
+        retry_count=state.retry_count
+        + int(submitted and call.stage is WorkflowStageV02.DIAGNOSE),
+        bound_attempt_ids=attempts,
+    )
