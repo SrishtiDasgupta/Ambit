@@ -14,6 +14,11 @@ from .schemas.workflow_tool_protocol import (
     WorkflowToolRule,
     WorkflowTransition,
 )
+from .schemas.workflow_runtime_facts import (
+    WorkflowArtifactBinding,
+    WorkflowResourceEnvelope,
+    WorkflowRuntimeFacts,
+)
 
 
 LAMMPS_TASK_ID = "task:lammps-lj-recovery:v1"
@@ -38,7 +43,6 @@ def lammps_workflow_tool_contract() -> WorkflowToolContract:
         "final-data",
         "final-restart",
         "oracle-result",
-        "runtime-facts",
         "scheduler-stderr",
         "scheduler-stdout",
         "task-input",
@@ -121,6 +125,73 @@ def lammps_workflow_tool_contract() -> WorkflowToolContract:
                 "lammps-validator", OperationKind.VALIDATOR
             ),
         ),
+    )
+
+
+def lammps_workflow_runtime_facts(
+    *,
+    run_id: str,
+    workspace_path: str,
+    scratch_path: str,
+    task_input_sha256: str,
+    task_specification_sha256: str,
+    validator_sha256: str,
+    system_prompt_sha256: str,
+    task_prompt_sha256: str,
+    tool_contract_sha256: str,
+    state_machine_sha256: str,
+) -> WorkflowRuntimeFacts:
+    """Materialize one neutral LAMMPS controller context."""
+
+    workspace = workspace_path.rstrip("/")
+    bindings = (
+        WorkflowArtifactBinding(
+            "final-data", f"{workspace}/final.data", True, None
+        ),
+        WorkflowArtifactBinding(
+            "final-restart", f"{workspace}/restart.final", True, None
+        ),
+        WorkflowArtifactBinding(
+            "oracle-result", f"{workspace}/oracle-result.json", True, None
+        ),
+        WorkflowArtifactBinding(
+            "scheduler-stderr", f"{workspace}/scheduler.stderr", True, None
+        ),
+        WorkflowArtifactBinding(
+            "scheduler-stdout", f"{workspace}/scheduler.stdout", True, None
+        ),
+        WorkflowArtifactBinding(
+            "task-input", "/ambit/input/input.lammps", False, task_input_sha256
+        ),
+        WorkflowArtifactBinding(
+            "task-log", f"{workspace}/log.lammps", True, None
+        ),
+        WorkflowArtifactBinding(
+            "task-specification",
+            "/ambit/input/task-specification.json",
+            False,
+            task_specification_sha256,
+        ),
+    )
+    return WorkflowRuntimeFacts(
+        run_id=run_id,
+        task_id=LAMMPS_TASK_ID,
+        workspace_path=workspace_path,
+        scratch_path=scratch_path,
+        artifacts=bindings,
+        resources=WorkflowResourceEnvelope(
+            nodes=1,
+            mpi_ranks=2,
+            cpus_per_task=1,
+            memory_mib=1024,
+            time_limit_seconds=300,
+            gpu_count=0,
+        ),
+        validator_sha256=validator_sha256,
+        system_prompt_sha256=system_prompt_sha256,
+        task_prompt_sha256=task_prompt_sha256,
+        tool_contract_sha256=tool_contract_sha256,
+        state_machine_sha256=state_machine_sha256,
     )
 
 

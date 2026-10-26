@@ -92,6 +92,9 @@ def test_lammps_binds_only_its_required_common_capabilities() -> None:
         WorkflowToolName.VALIDATE_RUN,
         WorkflowToolName.COMPLETE_RUN,
     }
+    assert "runtime-facts" not in {
+        value.artifact_id for value in contract.artifacts
+    }
 
 
 def test_nominal_and_fault_routes_are_exact_and_terminal() -> None:
