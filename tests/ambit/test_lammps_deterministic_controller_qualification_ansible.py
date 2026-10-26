@@ -1,0 +1,73 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[2]
+PLAYBOOK = (
+    ROOT
+    / "deploy"
+    / "ansible"
+    / "lammps_deterministic_controller_qualification_v01.yml"
+)
+LAUNCHER = (
+    ROOT
+    / "deploy"
+    / "ansible"
+    / "run_lammps_deterministic_controller_qualification_v01.sh"
+)
+
+
+def read(path: Path) -> str:
+    assert path.is_file(), (
+        f"required controller qualification source is missing: {path}"
+    )
+    return path.read_text(encoding="utf-8")
+
+
+def test_playbook_is_single_node_source_bound_and_fail_closed() -> None:
+    source = read(PLAYBOOK)
+    playbook = yaml.safe_load(source)[0]
+
+    assert playbook["hosts"] == "white-lion-node3"
+    assert playbook["gather_facts"] is False
+    assert "ansible_play_hosts_all | length == 1" in source
+    assert "inventory_hostname == 'white-lion-node3'" in source
+    assert "initial-mpi-ranks" in source
+    assert "'2'" in source
+    assert "'1'" in source
+    assert source.count("src.ambit.lammps_deterministic_controller_cli") >= 3
+    assert "controller-succeeded" in source
+    assert "submission_count'] == 1" in source
+    assert "submission_count'] == 2" in source
+    assert "retry_count'] == 1" in source
+    assert "state: absent" not in source
+    assert "ansible.builtin.shell:" not in source
+    assert "ansible.builtin.raw:" not in source
+    assert "/usr/bin/rm" not in source
+    assert " rm " not in source
+
+
+def test_launcher_uses_canonical_wrapper_and_hashes_mutable_sources() -> None:
+    source = read(LAUNCHER)
+
+    assert 'if [[ "$#" -ne 1 ]]' in source
+    assert 'AMBIT_ANSIBLE_LIMIT="white-lion-node3"' in source
+    assert '"$script_dir/run_white_lion_ansible.sh"' in source
+    assert "ansible-playbook" not in source
+    for name in (
+        "playbook_sha256",
+        "controller_cli_sha256",
+        "controller_sha256",
+        "scheduler_sha256",
+        "backend_sha256",
+        "normalizer_sha256",
+        "validator_sha256",
+        "system_prompt_sha256",
+        "task_prompt_sha256",
+        "tool_contract_sha256",
+        "state_machine_sha256",
+    ):
+        assert name in source

@@ -1,0 +1,249 @@
+"""Production entry point for the deterministic LAMMPS controller."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import stat
+import sys
+from pathlib import Path
+
+from .lammps_deterministic_controller import (
+    LammpsDeterministicControllerResult,
+    run_lammps_deterministic_controller,
+    verify_lammps_deterministic_controller_package,
+)
+from .lammps_workflow_backend_linux import (
+    LammpsWorkflowBackendLinux,
+    LammpsWorkflowBackendLinuxConfiguration,
+)
+from .lammps_workflow_harness import LammpsWorkflowHarness
+from .lammps_workflow_protocol import (
+    lammps_workflow_runtime_facts,
+    lammps_workflow_state_machine,
+    lammps_workflow_tool_contract,
+)
+from .lammps_workflow_scheduler_linux import (
+    LammpsWorkflowSchedulerLinux,
+    LammpsWorkflowSchedulerLinuxConfiguration,
+)
+from .storage.json_workflow_tool_protocol import (
+    encode_workflow_state_machine,
+    encode_workflow_tool_contract,
+)
+
+
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_MAX_SOURCE_BYTES = 1024 * 1024 * 1024
+
+
+def _source_arguments(parser: argparse.ArgumentParser, name: str) -> None:
+    parser.add_argument(f"--{name}", required=True, type=Path)
+    parser.add_argument(f"--{name}-sha256", required=True)
+
+
+def parser() -> argparse.ArgumentParser:
+    result = argparse.ArgumentParser(
+        prog="ambit-run-lammps-deterministic-controller-v01"
+    )
+    commands = result.add_subparsers(dest="command", required=True)
+    run = commands.add_parser("run")
+    run.add_argument("run_id")
+    run.add_argument("destination", type=Path)
+    run.add_argument("workspace", type=Path)
+    run.add_argument("scratch", type=Path)
+    run.add_argument("--scheduler-cluster", required=True)
+    run.add_argument("--initial-mpi-ranks", required=True, type=int, choices=(1, 2))
+    run.add_argument("--poll-interval-seconds", type=float, default=1.0)
+    run.add_argument("--command-timeout-seconds", type=int, default=30)
+    for name in (
+        "sbatch",
+        "scontrol",
+        "scancel",
+        "srun",
+        "apptainer",
+        "shell",
+        "sif",
+        "task-input",
+        "restart-input",
+        "task-specification",
+        "validator",
+        "normalizer",
+        "system-prompt",
+        "task-prompt",
+        "tool-contract",
+        "state-machine",
+    ):
+        _source_arguments(run, name)
+    verify = commands.add_parser("verify")
+    verify.add_argument("destination", type=Path)
+    return result
+
+
+def _regular(path: Path, expected: str, field: str) -> bytes:
+    if _SHA256.fullmatch(expected) is None or not path.is_absolute():
+        raise ValueError(f"{field} source declaration is invalid")
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+    try:
+        descriptor = os.open(path, flags)
+    except OSError as exc:
+        raise ValueError(f"{field} source is unavailable or unsafe") from exc
+    try:
+        before = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or not 0 < before.st_size <= _MAX_SOURCE_BYTES
+        ):
+            raise ValueError(f"{field} source is unavailable or unsafe")
+        payload = b"".join(iter(lambda: os.read(descriptor, 1024 * 1024), b""))
+        after = os.fstat(descriptor)
+    finally:
+        os.close(descriptor)
+    identity = lambda value: (  # noqa: E731
+        value.st_dev,
+        value.st_ino,
+        value.st_size,
+        value.st_mtime_ns,
+        value.st_ctime_ns,
+    )
+    if identity(before) != identity(after) or len(payload) != before.st_size:
+        raise ValueError(f"{field} source changed while read")
+    if hashlib.sha256(payload).hexdigest() != expected:
+        raise ValueError(f"{field} source disagrees")
+    return payload
+
+
+def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
+    sources: dict[str, bytes] = {}
+    for name in (
+        "system_prompt",
+        "task_prompt",
+        "task_input",
+        "restart_input",
+        "task_specification",
+        "validator",
+        "normalizer",
+        "sbatch",
+        "scontrol",
+        "scancel",
+        "srun",
+        "apptainer",
+        "shell",
+        "sif",
+        "tool_contract",
+        "state_machine",
+    ):
+        sources[name] = _regular(
+            getattr(arguments, name),
+            getattr(arguments, f"{name}_sha256"),
+            name.replace("_", " "),
+        )
+    contract_payload = encode_workflow_tool_contract(lammps_workflow_tool_contract())
+    machine_payload = encode_workflow_state_machine(lammps_workflow_state_machine())
+    if sources["tool_contract"] != contract_payload:
+        raise ValueError("tool contract source disagrees with loaded implementation")
+    if sources["state_machine"] != machine_payload:
+        raise ValueError("state machine source disagrees with loaded implementation")
+    facts = lammps_workflow_runtime_facts(
+        run_id=arguments.run_id,
+        workspace_path=str(arguments.workspace),
+        scratch_path=str(arguments.scratch),
+        task_input_sha256=arguments.task_input_sha256,
+        task_specification_sha256=arguments.task_specification_sha256,
+        validator_sha256=arguments.validator_sha256,
+        system_prompt_sha256=arguments.system_prompt_sha256,
+        task_prompt_sha256=arguments.task_prompt_sha256,
+        tool_contract_sha256=hashlib.sha256(contract_payload).hexdigest(),
+        state_machine_sha256=hashlib.sha256(machine_payload).hexdigest(),
+    )
+    scheduler = LammpsWorkflowSchedulerLinux(
+        LammpsWorkflowSchedulerLinuxConfiguration(
+            scheduler_cluster=arguments.scheduler_cluster,
+            initial_mpi_ranks=arguments.initial_mpi_ranks,
+            sbatch_path=arguments.sbatch,
+            sbatch_sha256=arguments.sbatch_sha256,
+            scontrol_path=arguments.scontrol,
+            scontrol_sha256=arguments.scontrol_sha256,
+            scancel_path=arguments.scancel,
+            scancel_sha256=arguments.scancel_sha256,
+            srun_path=arguments.srun,
+            srun_sha256=arguments.srun_sha256,
+            apptainer_path=arguments.apptainer,
+            apptainer_sha256=arguments.apptainer_sha256,
+            shell_path=arguments.shell,
+            shell_sha256=arguments.shell_sha256,
+            sif_path=arguments.sif,
+            sif_sha256=arguments.sif_sha256,
+            task_input_path=arguments.task_input,
+            task_input_sha256=arguments.task_input_sha256,
+            restart_input_path=arguments.restart_input,
+            restart_input_sha256=arguments.restart_input_sha256,
+            normalizer_path=arguments.normalizer,
+            normalizer_sha256=arguments.normalizer_sha256,
+            command_timeout_seconds=arguments.command_timeout_seconds,
+        )
+    )
+    backend = LammpsWorkflowBackendLinux(
+        scheduler=scheduler,
+        configuration=LammpsWorkflowBackendLinuxConfiguration(
+            task_input_path=arguments.task_input,
+            task_input_sha256=arguments.task_input_sha256,
+            task_specification_path=arguments.task_specification,
+            task_specification_sha256=arguments.task_specification_sha256,
+            validator_path=arguments.validator,
+            validator_sha256=arguments.validator_sha256,
+        ),
+    )
+    harness = LammpsWorkflowHarness(facts=facts, backend=backend)
+    return run_lammps_deterministic_controller(
+        harness=harness,
+        destination=arguments.destination,
+        poll_interval_seconds=arguments.poll_interval_seconds,
+    )
+
+
+def _report(result: LammpsDeterministicControllerResult) -> dict[str, object]:
+    return {
+        "destination": str(result.destination),
+        "run_id": result.run_id,
+        "disposition": result.disposition.value,
+        "reason": result.reason,
+        "final_stage": result.final_stage.value,
+        "total_calls": result.total_calls,
+        "submission_count": result.submission_count,
+        "retry_count": result.retry_count,
+        "journal_sha256": result.journal_sha256,
+        "verification": "pass",
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    arguments = parser().parse_args(argv)
+    try:
+        if arguments.command == "run":
+            created = _run(arguments)
+            replayed = verify_lammps_deterministic_controller_package(
+                arguments.destination
+            )
+            if created != replayed:
+                raise RuntimeError("created and replayed controller packages disagree")
+            result = replayed
+        else:
+            result = verify_lammps_deterministic_controller_package(
+                arguments.destination
+            )
+    except (OSError, TypeError, ValueError, RuntimeError) as exc:
+        print(
+            f"ambit-run-lammps-deterministic-controller-v01: {exc}",
+            file=sys.stderr,
+        )
+        return 65
+    print(json.dumps(_report(result), separators=(",", ":"), sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

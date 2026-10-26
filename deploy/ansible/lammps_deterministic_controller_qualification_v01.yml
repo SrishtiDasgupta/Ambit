@@ -1,0 +1,410 @@
+---
+- name: Qualify the deterministic bounded-recovery LAMMPS controller on White Lion
+  hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_lammps_controller_project_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_lammps_controller_evidence_root: /nfshome/user_srishti/ambit-private-evidence
+    ambit_lammps_controller_owner: user_srishti
+    ambit_lammps_controller_group: user_srishti
+    ambit_lammps_controller_python: /usr/bin/python3.10
+    ambit_lammps_controller_sbatch: /usr/bin/sbatch
+    ambit_lammps_controller_scontrol: /usr/bin/scontrol
+    ambit_lammps_controller_scancel: /usr/bin/scancel
+    ambit_lammps_controller_srun: /usr/bin/srun
+    ambit_lammps_controller_apptainer: /usr/bin/apptainer
+    ambit_lammps_controller_shell: /usr/bin/bash
+    ambit_lammps_controller_sif: /nfshome/user_srishti/ambit-private-evidence/lammps-mpi-sif-build-20261026-004/ambit-lammps-mpi-qualification-v01.sif
+    ambit_lammps_controller_sif_sha256: a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4
+    ambit_lammps_controller_task_input: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/lammps_lj_task_v01.in"
+    ambit_lammps_controller_restart_input: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/lammps_lj_restart_validate_v01.in"
+    ambit_lammps_controller_specification: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/lammps_lj_task_oracle_v01.json"
+    ambit_lammps_controller_system_prompt: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/ambit_system_prompt_v01.txt"
+    ambit_lammps_controller_task_prompt: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/lammps_task_prompt_v01.txt"
+    ambit_lammps_controller_tool_contract: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/lammps_workflow_tool_contract_v01.json"
+    ambit_lammps_controller_state_machine: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/lammps_workflow_state_machine_v01.json"
+    ambit_lammps_controller_validator: "{{ ambit_lammps_controller_project_root }}/src/ambit/lammps_task_oracle.py"
+    ambit_lammps_controller_normalizer: "{{ ambit_lammps_controller_project_root }}/src/ambit/controller_scheduler_operation_normalizer.py"
+    ambit_lammps_controller_cli: "{{ ambit_lammps_controller_project_root }}/src/ambit/lammps_deterministic_controller_cli.py"
+    ambit_lammps_controller_implementation: "{{ ambit_lammps_controller_project_root }}/src/ambit/lammps_deterministic_controller.py"
+    ambit_lammps_controller_scheduler: "{{ ambit_lammps_controller_project_root }}/src/ambit/lammps_workflow_scheduler_linux.py"
+    ambit_lammps_controller_backend: "{{ ambit_lammps_controller_project_root }}/src/ambit/lammps_workflow_backend_linux.py"
+    ambit_lammps_controller_attempt: "{{ ambit_lammps_controller_project_root }}/src/ambit/lammps_workflow_attempt_linux.py"
+    ambit_lammps_controller_harness: "{{ ambit_lammps_controller_project_root }}/src/ambit/lammps_workflow_harness.py"
+    ambit_lammps_controller_protocol: "{{ ambit_lammps_controller_project_root }}/src/ambit/lammps_workflow_protocol.py"
+    ambit_lammps_controller_playbook: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/lammps_deterministic_controller_qualification_v01.yml"
+    ambit_lammps_controller_partial: "{{ ambit_lammps_controller_evidence_root }}/{{ ambit_lammps_controller_qualification_id }}.partial"
+    ambit_lammps_controller_final: "{{ ambit_lammps_controller_evidence_root }}/{{ ambit_lammps_controller_qualification_id }}"
+    ambit_lammps_controller_runtime: "{{ ambit_lammps_controller_evidence_root }}/{{ ambit_lammps_controller_qualification_id }}-runtime"
+    ambit_lammps_controller_nominal_package: "{{ ambit_lammps_controller_evidence_root }}/{{ ambit_lammps_controller_qualification_id }}-nominal-controller"
+    ambit_lammps_controller_fault_package: "{{ ambit_lammps_controller_evidence_root }}/{{ ambit_lammps_controller_qualification_id }}-fault-controller"
+    ambit_lammps_controller_expected_sources:
+      - "{{ ambit_lammps_controller_playbook_sha256 }}"
+      - "{{ ambit_lammps_controller_cli_sha256 }}"
+      - "{{ ambit_lammps_controller_implementation_sha256 }}"
+      - "{{ ambit_lammps_controller_scheduler_sha256 }}"
+      - "{{ ambit_lammps_controller_backend_sha256 }}"
+      - "{{ ambit_lammps_controller_attempt_sha256 }}"
+      - "{{ ambit_lammps_controller_harness_sha256 }}"
+      - "{{ ambit_lammps_controller_protocol_sha256 }}"
+      - "{{ ambit_lammps_controller_normalizer_sha256 }}"
+      - "{{ ambit_lammps_controller_validator_sha256 }}"
+      - "{{ ambit_lammps_controller_system_prompt_sha256 }}"
+      - "{{ ambit_lammps_controller_task_prompt_sha256 }}"
+      - "{{ ambit_lammps_controller_tool_contract_sha256 }}"
+      - "{{ ambit_lammps_controller_state_machine_sha256 }}"
+
+  tasks:
+    - name: Require one explicit deterministic-controller qualification request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'white-lion-node3'
+          - ambit_lammps_controller_qualification_id is match('^lammps-deterministic-controller-qualification-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_controller_scheduler_cluster is match('^[A-Za-z0-9_.:-]+$')
+          - ambit_lammps_controller_expected_sources | length == 14
+          - ambit_lammps_controller_expected_sources | select('match', '^[0-9a-f]{64}$') | list | length == 14
+        fail_msg: Deterministic LAMMPS controller qualification inputs are incomplete
+
+    - name: Inspect exact controller sources and platform executables
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_lammps_controller_playbook }}"
+        - "{{ ambit_lammps_controller_cli }}"
+        - "{{ ambit_lammps_controller_implementation }}"
+        - "{{ ambit_lammps_controller_scheduler }}"
+        - "{{ ambit_lammps_controller_backend }}"
+        - "{{ ambit_lammps_controller_attempt }}"
+        - "{{ ambit_lammps_controller_harness }}"
+        - "{{ ambit_lammps_controller_protocol }}"
+        - "{{ ambit_lammps_controller_normalizer }}"
+        - "{{ ambit_lammps_controller_validator }}"
+        - "{{ ambit_lammps_controller_system_prompt }}"
+        - "{{ ambit_lammps_controller_task_prompt }}"
+        - "{{ ambit_lammps_controller_tool_contract }}"
+        - "{{ ambit_lammps_controller_state_machine }}"
+        - "{{ ambit_lammps_controller_task_input }}"
+        - "{{ ambit_lammps_controller_restart_input }}"
+        - "{{ ambit_lammps_controller_specification }}"
+        - "{{ ambit_lammps_controller_sif }}"
+        - "{{ ambit_lammps_controller_python }}"
+        - "{{ ambit_lammps_controller_sbatch }}"
+        - "{{ ambit_lammps_controller_scontrol }}"
+        - "{{ ambit_lammps_controller_scancel }}"
+        - "{{ ambit_lammps_controller_srun }}"
+        - "{{ ambit_lammps_controller_apptainer }}"
+        - "{{ ambit_lammps_controller_shell }}"
+      register: ambit_lammps_controller_sources
+
+    - name: Require regular non-symlink controller sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_lammps_controller_sources.results }}"
+
+    - name: Require exact repository sources and image
+      ansible.builtin.assert:
+        that:
+          - (ambit_lammps_controller_sources.results[0:14] | map(attribute='stat.checksum') | list) == ambit_lammps_controller_expected_sources
+          - ambit_lammps_controller_sources.results[14].stat.checksum == ambit_lammps_controller_task_input_sha256
+          - ambit_lammps_controller_sources.results[15].stat.checksum == ambit_lammps_controller_restart_input_sha256
+          - ambit_lammps_controller_sources.results[16].stat.checksum == ambit_lammps_controller_specification_sha256
+          - ambit_lammps_controller_sources.results[17].stat.checksum == ambit_lammps_controller_sif_sha256
+          - ambit_lammps_controller_sources.results[18].stat.executable | default(false)
+          - ambit_lammps_controller_sources.results[19].stat.executable | default(false)
+          - ambit_lammps_controller_sources.results[20].stat.executable | default(false)
+          - ambit_lammps_controller_sources.results[21].stat.executable | default(false)
+          - ambit_lammps_controller_sources.results[22].stat.executable | default(false)
+          - ambit_lammps_controller_sources.results[23].stat.executable | default(false)
+          - ambit_lammps_controller_sources.results[24].stat.executable | default(false)
+        fail_msg: Deterministic LAMMPS controller sources disagree
+
+    - name: Inspect unused qualification and run boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_lammps_controller_partial }}"
+        - "{{ ambit_lammps_controller_final }}"
+        - "{{ ambit_lammps_controller_runtime }}"
+        - "{{ ambit_lammps_controller_nominal_package }}"
+        - "{{ ambit_lammps_controller_fault_package }}"
+      register: ambit_lammps_controller_boundaries
+
+    - name: Require unused qualification and run boundaries
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_lammps_controller_boundaries.results }}"
+
+    - name: Create private controller qualification parents
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ ambit_lammps_controller_owner }}"
+        group: "{{ ambit_lammps_controller_group }}"
+        mode: '0700'
+      loop:
+        - "{{ ambit_lammps_controller_partial }}"
+        - "{{ ambit_lammps_controller_runtime }}"
+
+    - name: Freeze common deterministic-controller argv
+      ansible.builtin.set_fact:
+        ambit_lammps_controller_common_argv:
+          - --scheduler-cluster
+          - "{{ ambit_lammps_controller_scheduler_cluster }}"
+          - --sbatch
+          - "{{ ambit_lammps_controller_sbatch }}"
+          - --sbatch-sha256
+          - "{{ ambit_lammps_controller_sources.results[19].stat.checksum }}"
+          - --scontrol
+          - "{{ ambit_lammps_controller_scontrol }}"
+          - --scontrol-sha256
+          - "{{ ambit_lammps_controller_sources.results[20].stat.checksum }}"
+          - --scancel
+          - "{{ ambit_lammps_controller_scancel }}"
+          - --scancel-sha256
+          - "{{ ambit_lammps_controller_sources.results[21].stat.checksum }}"
+          - --srun
+          - "{{ ambit_lammps_controller_srun }}"
+          - --srun-sha256
+          - "{{ ambit_lammps_controller_sources.results[22].stat.checksum }}"
+          - --apptainer
+          - "{{ ambit_lammps_controller_apptainer }}"
+          - --apptainer-sha256
+          - "{{ ambit_lammps_controller_sources.results[23].stat.checksum }}"
+          - --shell
+          - "{{ ambit_lammps_controller_shell }}"
+          - --shell-sha256
+          - "{{ ambit_lammps_controller_sources.results[24].stat.checksum }}"
+          - --sif
+          - "{{ ambit_lammps_controller_sif }}"
+          - --sif-sha256
+          - "{{ ambit_lammps_controller_sif_sha256 }}"
+          - --task-input
+          - "{{ ambit_lammps_controller_task_input }}"
+          - --task-input-sha256
+          - "{{ ambit_lammps_controller_task_input_sha256 }}"
+          - --restart-input
+          - "{{ ambit_lammps_controller_restart_input }}"
+          - --restart-input-sha256
+          - "{{ ambit_lammps_controller_restart_input_sha256 }}"
+          - --task-specification
+          - "{{ ambit_lammps_controller_specification }}"
+          - --task-specification-sha256
+          - "{{ ambit_lammps_controller_specification_sha256 }}"
+          - --validator
+          - "{{ ambit_lammps_controller_validator }}"
+          - --validator-sha256
+          - "{{ ambit_lammps_controller_sources.results[9].stat.checksum }}"
+          - --normalizer
+          - "{{ ambit_lammps_controller_normalizer }}"
+          - --normalizer-sha256
+          - "{{ ambit_lammps_controller_sources.results[8].stat.checksum }}"
+          - --system-prompt
+          - "{{ ambit_lammps_controller_system_prompt }}"
+          - --system-prompt-sha256
+          - "{{ ambit_lammps_controller_sources.results[10].stat.checksum }}"
+          - --task-prompt
+          - "{{ ambit_lammps_controller_task_prompt }}"
+          - --task-prompt-sha256
+          - "{{ ambit_lammps_controller_sources.results[11].stat.checksum }}"
+          - --tool-contract
+          - "{{ ambit_lammps_controller_tool_contract }}"
+          - --tool-contract-sha256
+          - "{{ ambit_lammps_controller_sources.results[12].stat.checksum }}"
+          - --state-machine
+          - "{{ ambit_lammps_controller_state_machine }}"
+          - --state-machine-sha256
+          - "{{ ambit_lammps_controller_sources.results[13].stat.checksum }}"
+
+    - name: Run nominal deterministic-controller cell
+      become_user: "{{ ambit_lammps_controller_owner }}"
+      ansible.builtin.command:
+        argv: >-
+          {{ [ambit_lammps_controller_python, '-m',
+              'src.ambit.lammps_deterministic_controller_cli', 'run',
+              ambit_lammps_controller_qualification_id + '-nominal',
+              ambit_lammps_controller_nominal_package,
+              ambit_lammps_controller_runtime + '/nominal-workspace',
+              ambit_lammps_controller_runtime + '/nominal-scratch',
+              '--initial-mpi-ranks', '2']
+             + ambit_lammps_controller_common_argv }}
+      args:
+        chdir: "{{ ambit_lammps_controller_project_root }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PYTHONDONTWRITEBYTECODE: '1'
+      register: ambit_lammps_controller_nominal
+      changed_when: true
+      failed_when: false
+
+    - name: Require nominal controller success
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_controller_nominal.rc == 0
+          - (ambit_lammps_controller_nominal.stdout | from_json)['disposition'] == 'succeeded'
+          - (ambit_lammps_controller_nominal.stdout | from_json)['reason'] == 'controller-succeeded'
+          - (ambit_lammps_controller_nominal.stdout | from_json)['submission_count'] == 1
+          - (ambit_lammps_controller_nominal.stdout | from_json)['retry_count'] == 0
+        fail_msg: "Nominal LAMMPS controller failed rc={{ ambit_lammps_controller_nominal.rc }} stderr={{ ambit_lammps_controller_nominal.stderr }}"
+
+    - name: Run controlled-fault controller with exact argv
+      become_user: "{{ ambit_lammps_controller_owner }}"
+      ansible.builtin.command:
+        argv: >-
+          {{ [ambit_lammps_controller_python, '-m',
+              'src.ambit.lammps_deterministic_controller_cli', 'run',
+              ambit_lammps_controller_qualification_id + '-fault',
+              ambit_lammps_controller_fault_package,
+              ambit_lammps_controller_runtime + '/fault-workspace',
+              ambit_lammps_controller_runtime + '/fault-scratch',
+              '--initial-mpi-ranks', '1']
+             + ambit_lammps_controller_common_argv }}
+      args:
+        chdir: "{{ ambit_lammps_controller_project_root }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PYTHONDONTWRITEBYTECODE: '1'
+      register: ambit_lammps_controller_fault
+      changed_when: true
+      failed_when: false
+
+    - name: Require controlled fault and one bounded recovery
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_controller_fault.rc == 0
+          - (ambit_lammps_controller_fault.stdout | from_json)['disposition'] == 'succeeded'
+          - (ambit_lammps_controller_fault.stdout | from_json)['reason'] == 'controller-succeeded'
+          - (ambit_lammps_controller_fault.stdout | from_json)['submission_count'] == 2
+          - (ambit_lammps_controller_fault.stdout | from_json)['retry_count'] == 1
+        fail_msg: "Fault-recovery LAMMPS controller failed rc={{ ambit_lammps_controller_fault.rc }} stderr={{ ambit_lammps_controller_fault.stderr }}"
+
+    - name: Replay both controller packages independently
+      become_user: "{{ ambit_lammps_controller_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_controller_python }}"
+          - -m
+          - src.ambit.lammps_deterministic_controller_cli
+          - verify
+          - "{{ item }}"
+        chdir: "{{ ambit_lammps_controller_project_root }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PYTHONDONTWRITEBYTECODE: '1'
+      loop:
+        - "{{ ambit_lammps_controller_nominal_package }}"
+        - "{{ ambit_lammps_controller_fault_package }}"
+      register: ambit_lammps_controller_replays
+      changed_when: false
+
+    - name: Inspect controller and scientific manifests
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_lammps_controller_nominal_package }}/SHA256SUMS"
+        - "{{ ambit_lammps_controller_fault_package }}/SHA256SUMS"
+        - "{{ ambit_lammps_controller_runtime }}/nominal-workspace/selected/SHA256SUMS"
+        - "{{ ambit_lammps_controller_runtime }}/fault-workspace/selected/SHA256SUMS"
+      register: ambit_lammps_controller_manifests
+
+    - name: Require complete controller and scientific manifests
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_lammps_controller_manifests.results }}"
+
+    - name: Write deterministic-controller qualification result
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_controller_partial }}/qualification.json"
+        owner: "{{ ambit_lammps_controller_owner }}"
+        group: "{{ ambit_lammps_controller_group }}"
+        mode: '0444'
+        content: >-
+          {{ {
+               'schema_version': 'ambit.lammps-deterministic-controller-qualification/v0.1',
+               'qualification_id': ambit_lammps_controller_qualification_id,
+               'task_id': 'task:lammps-lj-recovery:v1',
+               'status': 'controller-qualified-not-admitted',
+               'nominal': (ambit_lammps_controller_replays.results[0].stdout | from_json),
+               'fault_recovery': (ambit_lammps_controller_replays.results[1].stdout | from_json),
+               'controller_manifests': {
+                 'nominal': ambit_lammps_controller_manifests.results[0].stat.checksum,
+                 'fault_recovery': ambit_lammps_controller_manifests.results[1].stat.checksum
+               },
+               'scientific_manifests': {
+                 'nominal': ambit_lammps_controller_manifests.results[2].stat.checksum,
+                 'fault_recovery': ambit_lammps_controller_manifests.results[3].stat.checksum
+               },
+               'verification': 'pass'
+             } | to_nice_json }}
+
+    - name: Copy exact qualification playbook
+      ansible.builtin.copy:
+        src: "{{ ambit_lammps_controller_playbook }}"
+        dest: "{{ ambit_lammps_controller_partial }}/lammps_deterministic_controller_qualification_v01.yml"
+        remote_src: true
+        owner: "{{ ambit_lammps_controller_owner }}"
+        group: "{{ ambit_lammps_controller_group }}"
+        mode: '0444'
+
+    - name: Compute qualification checksum entries
+      become_user: "{{ ambit_lammps_controller_owner }}"
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/sha256sum
+          - qualification.json
+          - lammps_deterministic_controller_qualification_v01.yml
+        chdir: "{{ ambit_lammps_controller_partial }}"
+      register: ambit_lammps_controller_manifest_entries
+      changed_when: false
+
+    - name: Write qualification checksum manifest last
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_controller_partial }}/SHA256SUMS"
+        content: "{{ ambit_lammps_controller_manifest_entries.stdout }}\n"
+        owner: "{{ ambit_lammps_controller_owner }}"
+        group: "{{ ambit_lammps_controller_group }}"
+        mode: '0444'
+
+    - name: Replay qualification checksum manifest
+      become_user: "{{ ambit_lammps_controller_owner }}"
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, --check, --strict, SHA256SUMS]
+        chdir: "{{ ambit_lammps_controller_partial }}"
+      changed_when: false
+
+    - name: Publish controller qualification atomically
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_lammps_controller_partial }}"
+          - "{{ ambit_lammps_controller_final }}"
+
+    - name: Report deterministic LAMMPS controller qualification
+      ansible.builtin.debug:
+        msg:
+          - "qualification_id={{ ambit_lammps_controller_qualification_id }}"
+          - "package={{ ambit_lammps_controller_final }}"
+          - "nominal_controller={{ ambit_lammps_controller_nominal_package }}"
+          - "fault_controller={{ ambit_lammps_controller_fault_package }}"
+          - status=controller-qualified-not-admitted
+          - verification=pass
