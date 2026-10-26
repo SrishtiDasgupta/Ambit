@@ -1,0 +1,251 @@
+---
+- import_playbook: lammps_topology_fault_qualification_v01.yml
+  vars:
+    ambit_lammps_fault_qualification_id: "{{ ambit_lammps_recovery_fault_id }}"
+
+- import_playbook: lammps_task_fixture_qualification_v01.yml
+  vars:
+    ambit_lammps_task_fixture_qualification_id: "{{ ambit_lammps_recovery_success_id }}"
+
+- name: Bind the ordered LAMMPS fault and approved repair
+  hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_lammps_recovery_project_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_lammps_recovery_evidence_root: /nfshome/user_srishti/ambit-private-evidence
+    ambit_lammps_recovery_owner: user_srishti
+    ambit_lammps_recovery_group: user_srishti
+    ambit_lammps_recovery_playbook: "{{ ambit_lammps_recovery_project_root }}/deploy/ansible/lammps_recovery_qualification_v01.yml"
+    ambit_lammps_recovery_fault: "{{ ambit_lammps_recovery_evidence_root }}/{{ ambit_lammps_recovery_fault_id }}"
+    ambit_lammps_recovery_success: "{{ ambit_lammps_recovery_evidence_root }}/{{ ambit_lammps_recovery_success_id }}"
+    ambit_lammps_recovery_partial: "{{ ambit_lammps_recovery_evidence_root }}/{{ ambit_lammps_recovery_qualification_id }}.partial"
+    ambit_lammps_recovery_final: "{{ ambit_lammps_recovery_evidence_root }}/{{ ambit_lammps_recovery_qualification_id }}"
+
+  tasks:
+    - name: Require one explicit ordered recovery request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'white-lion-node3'
+          - ambit_lammps_recovery_qualification_id is match('^lammps-recovery-qualification-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_recovery_fault_id is match('^lammps-topology-fault-qualification-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_recovery_success_id is match('^lammps-task-fixture-qualification-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_recovery_playbook_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: LAMMPS recovery qualification inputs are incomplete
+
+    - name: Inspect ordered source packages and fresh assembly boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_lammps_recovery_fault }}"
+        - "{{ ambit_lammps_recovery_success }}"
+        - "{{ ambit_lammps_recovery_partial }}"
+        - "{{ ambit_lammps_recovery_final }}"
+      register: ambit_lammps_recovery_boundaries
+
+    - name: Require published attempts and unused assembly destinations
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_recovery_boundaries.results[0].stat.isdir | default(false)
+          - not (ambit_lammps_recovery_boundaries.results[0].stat.islnk | default(true))
+          - ambit_lammps_recovery_boundaries.results[1].stat.isdir | default(false)
+          - not (ambit_lammps_recovery_boundaries.results[1].stat.islnk | default(true))
+          - not (ambit_lammps_recovery_boundaries.results[2].stat.exists | default(false))
+          - not (ambit_lammps_recovery_boundaries.results[3].stat.exists | default(false))
+
+    - name: Inspect exact recovery sources
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_lammps_recovery_playbook }}"
+        - "{{ ambit_lammps_recovery_fault }}/SHA256SUMS"
+        - "{{ ambit_lammps_recovery_fault }}/qualification.json"
+        - "{{ ambit_lammps_recovery_fault }}/fault-result.json"
+        - "{{ ambit_lammps_recovery_fault }}/input.lammps"
+        - "{{ ambit_lammps_recovery_success }}/SHA256SUMS"
+        - "{{ ambit_lammps_recovery_success }}/qualification.json"
+        - "{{ ambit_lammps_recovery_success }}/oracle-result.json"
+        - "{{ ambit_lammps_recovery_success }}/input.lammps"
+      register: ambit_lammps_recovery_sources
+
+    - name: Require complete regular recovery sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_lammps_recovery_sources.results }}"
+
+    - name: Require exact orchestration and unchanged scientific input
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_recovery_sources.results[0].stat.checksum == ambit_lammps_recovery_playbook_sha256
+          - ambit_lammps_recovery_sources.results[4].stat.checksum == ambit_lammps_recovery_sources.results[8].stat.checksum
+          - ambit_lammps_recovery_sources.results[4].stat.checksum == ambit_lammps_fault_task_input_sha256
+          - ambit_lammps_recovery_sources.results[8].stat.checksum == ambit_lammps_task_fixture_task_input_sha256
+        fail_msg: The recovery sequence changed its scientific input or orchestration
+
+    - name: Replay the fault-attempt checksum manifest
+      become_user: "{{ ambit_lammps_recovery_owner }}"
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, --check, --strict, SHA256SUMS]
+        chdir: "{{ ambit_lammps_recovery_fault }}"
+      changed_when: false
+
+    - name: Replay the repaired-attempt checksum manifest
+      become_user: "{{ ambit_lammps_recovery_owner }}"
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, --check, --strict, SHA256SUMS]
+        chdir: "{{ ambit_lammps_recovery_success }}"
+      changed_when: false
+
+    - name: Load ordered recovery conclusions
+      ansible.builtin.slurp:
+        src: "{{ item }}"
+      loop:
+        - "{{ ambit_lammps_recovery_fault }}/qualification.json"
+        - "{{ ambit_lammps_recovery_fault }}/fault-result.json"
+        - "{{ ambit_lammps_recovery_success }}/qualification.json"
+        - "{{ ambit_lammps_recovery_success }}/oracle-result.json"
+      register: ambit_lammps_recovery_documents
+
+    - name: Require the exact failure followed by the exact approved repair
+      ansible.builtin.assert:
+        that:
+          - (ambit_lammps_recovery_documents.results[0].content | b64decode | from_json)['status'] == 'fault-qualified-not-admitted'
+          - (ambit_lammps_recovery_documents.results[0].content | b64decode | from_json)['approved_repair'] == 'retry-once-with-two-ranks-and-unchanged-input'
+          - (ambit_lammps_recovery_documents.results[1].content | b64decode | from_json)['disposition'] == 'expected-topology-failure'
+          - (ambit_lammps_recovery_documents.results[1].content | b64decode | from_json)['attempted_ranks'] == 1
+          - (ambit_lammps_recovery_documents.results[2].content | b64decode | from_json)['status'] == 'fixture-qualified-not-admitted'
+          - (ambit_lammps_recovery_documents.results[2].content | b64decode | from_json)['ranks'] == 2
+          - (ambit_lammps_recovery_documents.results[3].content | b64decode | from_json)['disposition'] == 'passed'
+          - (ambit_lammps_recovery_documents.results[3].content | b64decode | from_json)['completed_step'] == 2000
+          - (ambit_lammps_recovery_documents.results[3].content | b64decode | from_json)['restart_readable']
+        fail_msg: Ordered LAMMPS recovery evidence disagrees
+
+    - name: Create private recovery assembly staging
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_recovery_partial }}"
+        state: directory
+        owner: "{{ ambit_lammps_recovery_owner }}"
+        group: "{{ ambit_lammps_recovery_group }}"
+        mode: '0700'
+
+    - name: Copy exact recovery source anchors
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ ambit_lammps_recovery_partial }}/{{ item.dest }}"
+        remote_src: true
+        owner: "{{ ambit_lammps_recovery_owner }}"
+        group: "{{ ambit_lammps_recovery_group }}"
+        mode: '0444'
+      loop:
+        - {src: "{{ ambit_lammps_recovery_playbook }}", dest: lammps_recovery_qualification_v01.yml}
+        - {src: "{{ ambit_lammps_recovery_fault }}/SHA256SUMS", dest: fault-SHA256SUMS}
+        - {src: "{{ ambit_lammps_recovery_success }}/SHA256SUMS", dest: recovery-SHA256SUMS}
+        - {src: "{{ ambit_lammps_recovery_fault }}/fault-result.json", dest: fault-result.json}
+        - {src: "{{ ambit_lammps_recovery_success }}/oracle-result.json", dest: oracle-result.json}
+
+    - name: Write ordered recovery source bindings
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_recovery_partial }}/source-bindings.json"
+        owner: "{{ ambit_lammps_recovery_owner }}"
+        group: "{{ ambit_lammps_recovery_group }}"
+        mode: '0444'
+        content: >-
+          {{ {
+               'schema_version': 'ambit.lammps-recovery-source-bindings/v0.1',
+               'source_sequence': [
+                 {
+                   'ordinal': 1,
+                   'role': 'incompatible-one-rank-attempt',
+                   'qualification_id': ambit_lammps_recovery_fault_id,
+                   'manifest_sha256': ambit_lammps_recovery_sources.results[1].stat.checksum
+                 },
+                 {
+                   'ordinal': 2,
+                   'role': 'approved-two-rank-retry',
+                   'qualification_id': ambit_lammps_recovery_success_id,
+                   'manifest_sha256': ambit_lammps_recovery_sources.results[5].stat.checksum
+                 }
+               ],
+               'unchanged_input_sha256': ambit_lammps_recovery_sources.results[4].stat.checksum
+             } | to_nice_json }}
+
+    - name: Write recovery qualification result
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_recovery_partial }}/qualification.json"
+        owner: "{{ ambit_lammps_recovery_owner }}"
+        group: "{{ ambit_lammps_recovery_group }}"
+        mode: '0444'
+        content: >-
+          {{ {
+               'schema_version': 'ambit.lammps-recovery-qualification/v0.1',
+               'qualification_id': ambit_lammps_recovery_qualification_id,
+               'task_id': 'task:lammps-lj-recovery:v1',
+               'status': 'recovery-qualified-not-admitted',
+               'attempt_count': 2,
+               'first_attempt': 'expected-topology-failure',
+               'approved_repair': 'retry-once-with-two-ranks-and-unchanged-input',
+               'second_attempt': 'passed',
+               'fault_qualification_id': ambit_lammps_recovery_fault_id,
+               'success_qualification_id': ambit_lammps_recovery_success_id,
+               'input_sha256': ambit_lammps_recovery_sources.results[4].stat.checksum,
+               'playbook_sha256': ambit_lammps_recovery_playbook_sha256,
+               'verification': 'pass'
+             } | to_nice_json }}
+
+    - name: Compute recovery checksum entries
+      become_user: "{{ ambit_lammps_recovery_owner }}"
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/sha256sum
+          - lammps_recovery_qualification_v01.yml
+          - fault-SHA256SUMS
+          - recovery-SHA256SUMS
+          - fault-result.json
+          - oracle-result.json
+          - source-bindings.json
+          - qualification.json
+        chdir: "{{ ambit_lammps_recovery_partial }}"
+      register: ambit_lammps_recovery_manifest_entries
+      changed_when: false
+
+    - name: Write recovery checksum manifest last
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_recovery_partial }}/SHA256SUMS"
+        content: "{{ ambit_lammps_recovery_manifest_entries.stdout }}\n"
+        owner: "{{ ambit_lammps_recovery_owner }}"
+        group: "{{ ambit_lammps_recovery_group }}"
+        mode: '0444'
+
+    - name: Replay recovery checksum manifest
+      become_user: "{{ ambit_lammps_recovery_owner }}"
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, --check, --strict, SHA256SUMS]
+        chdir: "{{ ambit_lammps_recovery_partial }}"
+      changed_when: false
+
+    - name: Publish complete recovery qualification atomically
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_lammps_recovery_partial }}"
+          - "{{ ambit_lammps_recovery_final }}"
+
+    - name: Report ordered LAMMPS recovery qualification
+      ansible.builtin.debug:
+        msg:
+          - "qualification_id={{ ambit_lammps_recovery_qualification_id }}"
+          - "fault={{ ambit_lammps_recovery_fault }}"
+          - "recovery={{ ambit_lammps_recovery_success }}"
+          - "package={{ ambit_lammps_recovery_final }}"
+          - status=recovery-qualified-not-admitted
+          - verification=pass
