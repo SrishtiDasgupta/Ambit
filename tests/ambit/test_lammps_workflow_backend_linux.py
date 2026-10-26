@@ -215,12 +215,14 @@ def test_successful_completion_requires_passed_oracle_and_seals_once(
     value.observe_attempt(facts, attempt_id=ATTEMPT_ID)
     value.validate_run(facts)
 
-    result = value.complete_run(facts, succeeded=True)
+    result = value.complete_run(
+        facts, succeeded=True, recovery_rejected=False
+    )
 
     assert result.reason == "run-sealed"
     assert (tmp_path / "workspace/completion.json").is_file()
     with pytest.raises(FileExistsError):
-        value.complete_run(facts, succeeded=True)
+        value.complete_run(facts, succeeded=True, recovery_rejected=False)
 
 
 def test_completion_rejects_selected_artifact_tampering(tmp_path: Path) -> None:
@@ -232,7 +234,7 @@ def test_completion_rejects_selected_artifact_tampering(tmp_path: Path) -> None:
     (tmp_path / "workspace/selected/final.data").write_bytes(b"changed\n")
 
     with pytest.raises(LammpsWorkflowBackendLinuxError, match="manifest"):
-        value.complete_run(facts, succeeded=True)
+        value.complete_run(facts, succeeded=True, recovery_rejected=False)
 
 
 def test_terminal_failure_can_be_sealed_without_selected_outputs(
@@ -240,7 +242,9 @@ def test_terminal_failure_can_be_sealed_without_selected_outputs(
 ) -> None:
     value, _, facts = backend(tmp_path)
 
-    result = value.complete_run(facts, succeeded=False)
+    result = value.complete_run(
+        facts, succeeded=False, recovery_rejected=False
+    )
 
     assert result.reason == "run-sealed"
     assert (tmp_path / "workspace/completion.json").is_file()

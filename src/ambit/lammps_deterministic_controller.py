@@ -1,0 +1,627 @@
+"""Durable deterministic bounded-recovery controller for the LAMMPS task."""
+
+from __future__ import annotations
+
+import enum
+import hashlib
+import json
+import os
+import re
+import stat
+import time
+from dataclasses import dataclass, replace
+from pathlib import Path
+from typing import Callable
+
+from .lammps_workflow_harness import (
+    LammpsToolResponse,
+    LammpsWorkflowHarness,
+)
+from .lammps_workflow_protocol import (
+    lammps_workflow_state_machine,
+    lammps_workflow_tool_contract,
+)
+from .schemas.state_change_records import WorkflowStageV02
+from .schemas.workflow_tool_protocol import (
+    WorkflowToolCall,
+    WorkflowToolExchange,
+    WorkflowToolName,
+    WorkflowToolResultOutcome,
+)
+from .storage.json_workflow_runtime_facts import (
+    decode_workflow_runtime_facts,
+    encode_workflow_runtime_facts,
+)
+from .storage.json_workflow_tool_protocol import (
+    encode_workflow_state_machine,
+    encode_workflow_tool_contract,
+)
+from .storage.jsonl_workflow_tool_journal import (
+    decode_workflow_tool_journal,
+    encode_workflow_tool_journal,
+)
+from .workflow_tool_journal import replay_workflow_tool_journal
+
+
+LAMMPS_DETERMINISTIC_CONTROLLER_RESULT_SCHEMA_V01 = (
+    "ambit.lammps-deterministic-controller-result/v0.1"
+)
+_MAX_FILE_BYTES = 1024 * 1024 * 1024
+_TOKEN = re.compile(r"^[a-z][a-z0-9_.:-]*$")
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_PACKAGE_ENTRIES = {
+    "SHA256SUMS",
+    "controller-result.json",
+    "payloads",
+    "runtime-facts.json",
+    "state-machine.json",
+    "tool-contract.json",
+    "workflow-tool-journal.jsonl",
+}
+
+
+class LammpsDeterministicControllerError(RuntimeError):
+    """Raised when controller evidence cannot be safely created or replayed."""
+
+
+class LammpsDeterministicControllerDisposition(str, enum.Enum):
+    SUCCEEDED = "succeeded"
+    TASK_FAILED = "task-failed"
+    INCOMPLETE = "incomplete"
+
+
+@dataclass(frozen=True)
+class LammpsDeterministicControllerResult:
+    destination: Path
+    run_id: str
+    disposition: LammpsDeterministicControllerDisposition
+    reason: str
+    final_stage: WorkflowStageV02
+    total_calls: int
+    submission_count: int
+    retry_count: int
+    journal_sha256: str
+    exchanges: tuple[WorkflowToolExchange, ...]
+
+
+def _canonical(document: object) -> bytes:
+    return (
+        json.dumps(
+            document,
+            allow_nan=False,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        + "\n"
+    ).encode("utf-8")
+
+
+def _write_once(path: Path, payload: bytes, mode: int = 0o600) -> None:
+    descriptor = os.open(
+        path,
+        os.O_WRONLY
+        | os.O_CREAT
+        | os.O_EXCL
+        | getattr(os, "O_NOFOLLOW", 0)
+        | getattr(os, "O_CLOEXEC", 0),
+        mode,
+    )
+    try:
+        with os.fdopen(descriptor, "wb", closefd=False) as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+    finally:
+        os.close(descriptor)
+
+
+def _append(path: Path, payload: bytes) -> None:
+    descriptor = os.open(
+        path,
+        os.O_WRONLY
+        | os.O_APPEND
+        | getattr(os, "O_NOFOLLOW", 0)
+        | getattr(os, "O_CLOEXEC", 0),
+    )
+    try:
+        metadata = os.fstat(descriptor)
+        if not stat.S_ISREG(metadata.st_mode):
+            raise LammpsDeterministicControllerError("journal is unsafe")
+        view = memoryview(payload)
+        while view:
+            written = os.write(descriptor, view)
+            if written <= 0:
+                raise LammpsDeterministicControllerError("journal append failed")
+            view = view[written:]
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def _regular(path: Path, field: str, *, allow_empty: bool = False) -> bytes:
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+    try:
+        descriptor = os.open(path, flags)
+    except OSError as exc:
+        raise LammpsDeterministicControllerError(
+            f"{field} is unavailable or unsafe"
+        ) from exc
+    try:
+        before = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or before.st_size > _MAX_FILE_BYTES
+            or (before.st_size == 0 and not allow_empty)
+        ):
+            raise LammpsDeterministicControllerError(
+                f"{field} is unavailable or unsafe"
+            )
+        payload = b"".join(iter(lambda: os.read(descriptor, 1024 * 1024), b""))
+        after = os.fstat(descriptor)
+    finally:
+        os.close(descriptor)
+    identity = lambda value: (  # noqa: E731
+        value.st_dev,
+        value.st_ino,
+        value.st_size,
+        value.st_mtime_ns,
+        value.st_ctime_ns,
+    )
+    if identity(before) != identity(after) or len(payload) != before.st_size:
+        raise LammpsDeterministicControllerError(f"{field} changed while read")
+    return payload
+
+
+def _manifest(root: Path) -> bytes:
+    lines: list[str] = []
+    for path in sorted(root.rglob("*")):
+        relative = path.relative_to(root)
+        metadata = path.lstat()
+        if stat.S_ISLNK(metadata.st_mode):
+            raise LammpsDeterministicControllerError("package contains a symlink")
+        if stat.S_ISREG(metadata.st_mode):
+            if relative == Path("SHA256SUMS"):
+                continue
+            payload = _regular(
+                path,
+                relative.as_posix(),
+                allow_empty=relative == Path("workflow-tool-journal.jsonl"),
+            )
+            lines.append(
+                f"{hashlib.sha256(payload).hexdigest()}  {relative.as_posix()}\n"
+            )
+        elif not stat.S_ISDIR(metadata.st_mode):
+            raise LammpsDeterministicControllerError(
+                "package contains a special file"
+            )
+    return "".join(lines).encode("ascii")
+
+
+def _result_payload(
+    *,
+    run_id: str,
+    disposition: LammpsDeterministicControllerDisposition,
+    reason: str,
+    stage: WorkflowStageV02,
+    total_calls: int,
+    submission_count: int,
+    retry_count: int,
+    journal_sha256: str,
+) -> bytes:
+    return _canonical(
+        {
+            "schema_version": LAMMPS_DETERMINISTIC_CONTROLLER_RESULT_SCHEMA_V01,
+            "run_id": run_id,
+            "disposition": disposition.value,
+            "reason": reason,
+            "final_stage": stage.value,
+            "total_calls": total_calls,
+            "submission_count": submission_count,
+            "retry_count": retry_count,
+            "journal_sha256": journal_sha256,
+        }
+    )
+
+
+class _Recorder:
+    def __init__(self, harness: LammpsWorkflowHarness, root: Path) -> None:
+        self.harness = harness
+        self.root = root
+        self.journal = root / "workflow-tool-journal.jsonl"
+        self.payloads = root / "payloads"
+
+    def call(
+        self,
+        tool: WorkflowToolName,
+        *,
+        artifacts: tuple[str, ...] = (),
+        operation: str | None = None,
+        attempt: str | None = None,
+    ) -> LammpsToolResponse:
+        call = WorkflowToolCall(
+            run_id=self.harness.facts.run_id,
+            sequence=self.harness.state.total_calls + 1,
+            stage=self.harness.state.stage,
+            tool=tool,
+            artifact_ids=artifacts,
+            operation_id=operation,
+            attempt_id=attempt,
+        )
+        response = self.harness.execute(call)
+        if response.payload is not None:
+            _write_once(
+                self.payloads / f"{call.sequence:06d}.bin",
+                response.payload,
+                0o400,
+            )
+        _append(
+            self.journal,
+            encode_workflow_tool_journal((response.exchange,)),
+        )
+        return response
+
+
+def _succeeded(response: LammpsToolResponse) -> bool:
+    return response.exchange.result.outcome is WorkflowToolResultOutcome.SUCCEEDED
+
+
+def _decode_result(payload: bytes) -> dict[str, object]:
+    try:
+        document = json.loads(payload)
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise LammpsDeterministicControllerError(
+            "controller result is invalid"
+        ) from exc
+    fields = {
+        "schema_version",
+        "run_id",
+        "disposition",
+        "reason",
+        "final_stage",
+        "total_calls",
+        "submission_count",
+        "retry_count",
+        "journal_sha256",
+    }
+    if not isinstance(document, dict) or set(document) != fields:
+        raise LammpsDeterministicControllerError("controller result is invalid")
+    if _canonical(document) != payload:
+        raise LammpsDeterministicControllerError(
+            "controller result is noncanonical"
+        )
+    return document
+
+
+def verify_lammps_deterministic_controller_package(
+    directory: Path,
+) -> LammpsDeterministicControllerResult:
+    """Replay a sealed deterministic-controller evidence package."""
+
+    root = Path(directory)
+    if not root.is_absolute() or root.is_symlink() or not root.is_dir():
+        raise LammpsDeterministicControllerError("package root is invalid")
+    try:
+        entries = {item.name for item in root.iterdir()}
+    except OSError as exc:
+        raise LammpsDeterministicControllerError(
+            "package cannot be listed"
+        ) from exc
+    if entries != _PACKAGE_ENTRIES:
+        raise LammpsDeterministicControllerError("package file set is invalid")
+    manifest = _regular(root / "SHA256SUMS", "SHA256SUMS")
+    if manifest != _manifest(root):
+        raise LammpsDeterministicControllerError("package manifest disagrees")
+    contract_payload = _regular(root / "tool-contract.json", "tool contract")
+    machine_payload = _regular(root / "state-machine.json", "state machine")
+    if contract_payload != encode_workflow_tool_contract(
+        lammps_workflow_tool_contract()
+    ) or machine_payload != encode_workflow_state_machine(
+        lammps_workflow_state_machine()
+    ):
+        raise LammpsDeterministicControllerError("frozen protocol disagrees")
+    facts_payload = _regular(root / "runtime-facts.json", "runtime facts")
+    facts = decode_workflow_runtime_facts(facts_payload)
+    journal_payload = _regular(
+        root / "workflow-tool-journal.jsonl",
+        "workflow tool journal",
+        allow_empty=True,
+    )
+    exchanges = decode_workflow_tool_journal(journal_payload)
+    state = replay_workflow_tool_journal(
+        contract=lammps_workflow_tool_contract(),
+        machine=lammps_workflow_state_machine(),
+        run_id=facts.run_id,
+        exchanges=exchanges,
+    )
+    expected_payloads = {
+        f"{exchange.call.sequence:06d}.bin": exchange.result.payload_sha256
+        for exchange in exchanges
+        if exchange.result.payload_sha256 is not None
+    }
+    payload_root = root / "payloads"
+    try:
+        payload_metadata = payload_root.lstat()
+        actual_payloads = {item.name for item in payload_root.iterdir()}
+    except OSError as exc:
+        raise LammpsDeterministicControllerError(
+            "tool payload directory is invalid"
+        ) from exc
+    if (
+        stat.S_ISLNK(payload_metadata.st_mode)
+        or not stat.S_ISDIR(payload_metadata.st_mode)
+        or actual_payloads != set(expected_payloads)
+    ):
+        raise LammpsDeterministicControllerError("tool payload set disagrees")
+    for name, expected in expected_payloads.items():
+        payload = _regular(payload_root / name, name, allow_empty=True)
+        if hashlib.sha256(payload).hexdigest() != expected:
+            raise LammpsDeterministicControllerError("tool payload digest disagrees")
+    result_payload = _regular(root / "controller-result.json", "controller result")
+    document = _decode_result(result_payload)
+    try:
+        disposition = LammpsDeterministicControllerDisposition(
+            document["disposition"]
+        )
+        final_stage = WorkflowStageV02(document["final_stage"])
+    except (TypeError, ValueError) as exc:
+        raise LammpsDeterministicControllerError(
+            "controller result enum is invalid"
+        ) from exc
+    integer_fields = (
+        document["total_calls"],
+        document["submission_count"],
+        document["retry_count"],
+    )
+    if (
+        not isinstance(document["reason"], str)
+        or _TOKEN.fullmatch(document["reason"]) is None
+        or any(
+            isinstance(value, bool) or not isinstance(value, int) or value < 0
+            for value in integer_fields
+        )
+        or not isinstance(document["journal_sha256"], str)
+        or _SHA256.fullmatch(document["journal_sha256"]) is None
+    ):
+        raise LammpsDeterministicControllerError(
+            "controller result values are invalid"
+        )
+    if (
+        document["schema_version"]
+        != LAMMPS_DETERMINISTIC_CONTROLLER_RESULT_SCHEMA_V01
+        or document["run_id"] != facts.run_id
+        or document["reason"] is None
+        or document["total_calls"] != state.total_calls
+        or document["submission_count"] != state.submission_count
+        or document["retry_count"] != state.retry_count
+        or document["journal_sha256"]
+        != hashlib.sha256(journal_payload).hexdigest()
+        or final_stage is not state.stage
+    ):
+        raise LammpsDeterministicControllerError("controller result disagrees")
+    if disposition in {
+        LammpsDeterministicControllerDisposition.SUCCEEDED,
+        LammpsDeterministicControllerDisposition.TASK_FAILED,
+    } and (
+        not exchanges
+        or exchanges[-1].call.tool is not WorkflowToolName.COMPLETE_RUN
+        or exchanges[-1].result.outcome
+        is not WorkflowToolResultOutcome.SUCCEEDED
+    ):
+        raise LammpsDeterministicControllerError(
+            "terminal controller result is unsealed"
+        )
+    if (
+        disposition is LammpsDeterministicControllerDisposition.SUCCEEDED
+        and final_stage is not WorkflowStageV02.TERMINAL_SUCCESS
+    ) or (
+        disposition is LammpsDeterministicControllerDisposition.TASK_FAILED
+        and final_stage is not WorkflowStageV02.TERMINAL_FAILURE
+    ):
+        raise LammpsDeterministicControllerError(
+            "controller disposition disagrees with terminal stage"
+        )
+    return LammpsDeterministicControllerResult(
+        destination=root,
+        run_id=facts.run_id,
+        disposition=disposition,
+        reason=document["reason"],
+        final_stage=final_stage,
+        total_calls=state.total_calls,
+        submission_count=state.submission_count,
+        retry_count=state.retry_count,
+        journal_sha256=document["journal_sha256"],
+        exchanges=exchanges,
+    )
+
+
+def run_lammps_deterministic_controller(
+    *,
+    harness: LammpsWorkflowHarness,
+    destination: Path,
+    sleep: Callable[[float], None] = time.sleep,
+    poll_interval_seconds: float = 1.0,
+) -> LammpsDeterministicControllerResult:
+    """Run the frozen deterministic bounded-recovery policy and seal its journal."""
+
+    if not isinstance(harness, LammpsWorkflowHarness):
+        raise LammpsDeterministicControllerError("harness is invalid")
+    if not callable(sleep) or not isinstance(poll_interval_seconds, (int, float)):
+        raise LammpsDeterministicControllerError("poll configuration is invalid")
+    if isinstance(poll_interval_seconds, bool) or poll_interval_seconds <= 0:
+        raise LammpsDeterministicControllerError("poll interval is invalid")
+    final = Path(destination)
+    partial = final.with_name(final.name + ".partial")
+    if (
+        not final.is_absolute()
+        or not final.parent.is_dir()
+        or final.parent.is_symlink()
+    ):
+        raise LammpsDeterministicControllerError("destination parent is invalid")
+    if (
+        final.exists()
+        or final.is_symlink()
+        or partial.exists()
+        or partial.is_symlink()
+    ):
+        raise FileExistsError(final if final.exists() else partial)
+    partial.mkdir(mode=0o700)
+    (partial / "payloads").mkdir(mode=0o700)
+    _write_once(
+        partial / "runtime-facts.json",
+        encode_workflow_runtime_facts(harness.facts),
+        0o400,
+    )
+    _write_once(
+        partial / "tool-contract.json",
+        encode_workflow_tool_contract(lammps_workflow_tool_contract()),
+        0o400,
+    )
+    _write_once(
+        partial / "state-machine.json",
+        encode_workflow_state_machine(lammps_workflow_state_machine()),
+        0o400,
+    )
+    _write_once(partial / "workflow-tool-journal.jsonl", b"")
+    recorder = _Recorder(harness, partial)
+    disposition = LammpsDeterministicControllerDisposition.INCOMPLETE
+    reason = "controller-operation-failed"
+    current_attempt: str | None = None
+
+    context = recorder.call(WorkflowToolName.GET_RUN_CONTEXT)
+    if _succeeded(context):
+        prepared = recorder.call(WorkflowToolName.PREPARE_RUN)
+        if _succeeded(prepared):
+            submitted = recorder.call(
+                WorkflowToolName.SUBMIT_ATTEMPT,
+                operation="lammps-attempt",
+            )
+            if _succeeded(submitted):
+                current_attempt = submitted.exchange.result.attempt_id
+                reason = "observation-budget-exhausted"
+                while True:
+                    stage = harness.state.stage
+                    if stage in {WorkflowStageV02.MONITOR, WorkflowStageV02.EXECUTE}:
+                        observed_count = dict(harness.state.tool_counts).get(
+                            WorkflowToolName.OBSERVE_ATTEMPT, 0
+                        )
+                        if observed_count >= 10:
+                            break
+                        assert current_attempt is not None
+                        observed = recorder.call(
+                            WorkflowToolName.OBSERVE_ATTEMPT,
+                            attempt=current_attempt,
+                        )
+                        if not _succeeded(observed):
+                            sleep(float(poll_interval_seconds))
+                            continue
+                        if harness.state.stage in {
+                            WorkflowStageV02.MONITOR,
+                            WorkflowStageV02.EXECUTE,
+                        }:
+                            sleep(float(poll_interval_seconds))
+                        continue
+                    if stage is WorkflowStageV02.DIAGNOSE:
+                        if harness.state.retry_count >= 1:
+                            completed = recorder.call(WorkflowToolName.COMPLETE_RUN)
+                            if _succeeded(completed):
+                                disposition = (
+                                    LammpsDeterministicControllerDisposition.TASK_FAILED
+                                )
+                                reason = "recovery-exhausted"
+                            break
+                        assert current_attempt is not None
+                        diagnostics = (
+                            recorder.call(
+                                WorkflowToolName.READ_ARTIFACT,
+                                artifacts=("task-log",),
+                                attempt=current_attempt,
+                            ),
+                            recorder.call(
+                                WorkflowToolName.READ_ARTIFACT,
+                                artifacts=("scheduler-stderr",),
+                                attempt=current_attempt,
+                            ),
+                        )
+                        if not all(_succeeded(value) for value in diagnostics):
+                            reason = "diagnostic-evidence-unavailable"
+                            break
+                        recovered = recorder.call(
+                            WorkflowToolName.SUBMIT_ATTEMPT,
+                            operation="lammps-attempt",
+                        )
+                        if not _succeeded(recovered):
+                            reason = "recovery-submission-failed"
+                            break
+                        current_attempt = recovered.exchange.result.attempt_id
+                        continue
+                    if stage is WorkflowStageV02.COLLECT_AND_VALIDATE:
+                        validated = recorder.call(
+                            WorkflowToolName.VALIDATE_RUN,
+                            operation="lammps-validator",
+                        )
+                        if not _succeeded(validated):
+                            reason = "validation-operation-failed"
+                            break
+                        continue
+                    if stage in {
+                        WorkflowStageV02.TERMINAL_SUCCESS,
+                        WorkflowStageV02.TERMINAL_FAILURE,
+                    }:
+                        completed = recorder.call(WorkflowToolName.COMPLETE_RUN)
+                        if _succeeded(completed):
+                            if stage is WorkflowStageV02.TERMINAL_SUCCESS:
+                                disposition = (
+                                    LammpsDeterministicControllerDisposition.SUCCEEDED
+                                )
+                                reason = "controller-succeeded"
+                            else:
+                                disposition = (
+                                    LammpsDeterministicControllerDisposition.TASK_FAILED
+                                )
+                                reason = "validator-rejected-task"
+                        break
+                    reason = "unsupported-runtime-stage"
+                    break
+
+    journal_payload = _regular(
+        partial / "workflow-tool-journal.jsonl",
+        "workflow tool journal",
+        allow_empty=True,
+    )
+    exchanges = decode_workflow_tool_journal(journal_payload)
+    if exchanges != harness.exchanges:
+        raise LammpsDeterministicControllerError("durable journal disagrees")
+    replayed = replay_workflow_tool_journal(
+        contract=lammps_workflow_tool_contract(),
+        machine=lammps_workflow_state_machine(),
+        run_id=harness.facts.run_id,
+        exchanges=exchanges,
+    )
+    if replayed != harness.state:
+        raise LammpsDeterministicControllerError("journal replay disagrees")
+    result_payload = _result_payload(
+        run_id=harness.facts.run_id,
+        disposition=disposition,
+        reason=reason,
+        stage=harness.state.stage,
+        total_calls=harness.state.total_calls,
+        submission_count=harness.state.submission_count,
+        retry_count=harness.state.retry_count,
+        journal_sha256=hashlib.sha256(journal_payload).hexdigest(),
+    )
+    _write_once(partial / "controller-result.json", result_payload, 0o400)
+    _write_once(partial / "SHA256SUMS", _manifest(partial), 0o400)
+    verified = verify_lammps_deterministic_controller_package(partial)
+    directory = os.open(partial, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+    os.rename(partial, final)
+    parent = os.open(final.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(parent)
+    finally:
+        os.close(parent)
+    return replace(verified, destination=final)

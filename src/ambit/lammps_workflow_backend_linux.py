@@ -572,7 +572,11 @@ class LammpsWorkflowBackendLinux:
         )
 
     def complete_run(
-        self, facts: WorkflowRuntimeFacts, *, succeeded: bool
+        self,
+        facts: WorkflowRuntimeFacts,
+        *,
+        succeeded: bool,
+        recovery_rejected: bool,
     ) -> LammpsBackendOutcome:
         self._require_prepared(facts)
         selected = Path(facts.workspace_path) / "selected"
@@ -614,4 +618,7 @@ class LammpsWorkflowBackendLinux:
             }
         )
         _write_once(Path(facts.workspace_path) / "completion.json", completion, 0o400)
-        return LammpsBackendOutcome.succeeded("run-sealed")
+        return LammpsBackendOutcome.succeeded(
+            "run-sealed",
+            transitions=("recovery-rejected",) if recovery_rejected else (),
+        )

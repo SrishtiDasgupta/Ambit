@@ -525,12 +525,16 @@ _SUCCESS_TRANSITIONS = {
     (WorkflowToolName.SUBMIT_ATTEMPT, WorkflowStageV02.DIAGNOSE): (
         ("approved-retry", "attempt-submitted"),
     ),
+    (WorkflowToolName.COMPLETE_RUN, WorkflowStageV02.DIAGNOSE): (
+        ("recovery-rejected",),
+    ),
     (WorkflowToolName.OBSERVE_ATTEMPT, WorkflowStageV02.MONITOR): (
         ("attempt-running",),
         ("attempt-completed",),
         ("attempt-failed",),
     ),
     (WorkflowToolName.OBSERVE_ATTEMPT, WorkflowStageV02.EXECUTE): (
+        ("attempt-running",),
         ("attempt-completed",),
         ("attempt-failed",),
     ),

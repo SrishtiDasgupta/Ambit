@@ -51,7 +51,7 @@ def lammps_workflow_tool_contract() -> WorkflowToolContract:
     )
     return WorkflowToolContract(
         task_id=LAMMPS_TASK_ID,
-        contract_version="lammps-workflow-tools:0.2",
+        contract_version="lammps-workflow-tools:0.3",
         action_limit=24,
         wall_time_limit_seconds=600,
         submission_limit=2,
@@ -67,6 +67,7 @@ def lammps_workflow_tool_contract() -> WorkflowToolContract:
                     _rule(
                         WorkflowToolName.COMPLETE_RUN,
                         (
+                            WorkflowStageV02.DIAGNOSE,
                             WorkflowStageV02.TERMINAL_FAILURE,
                             WorkflowStageV02.TERMINAL_SUCCESS,
                         ),
@@ -228,6 +229,10 @@ def lammps_workflow_state_machine() -> WorkflowStateMachine:
             "attempt-failed", WorkflowStageV02.DIAGNOSE,
         ),
         WorkflowTransition(
+            "execute-running", WorkflowStageV02.EXECUTE,
+            "attempt-running", WorkflowStageV02.EXECUTE,
+        ),
+        WorkflowTransition(
             "monitor-failed", WorkflowStageV02.MONITOR,
             "attempt-failed", WorkflowStageV02.DIAGNOSE,
         ),
@@ -254,7 +259,7 @@ def lammps_workflow_state_machine() -> WorkflowStateMachine:
     )
     return WorkflowStateMachine(
         task_id=LAMMPS_TASK_ID,
-        machine_version="lammps-workflow-state:0.2",
+        machine_version="lammps-workflow-state:0.3",
         initial_stage=WorkflowStageV02.PREPARE,
         transitions=tuple(sorted(transitions, key=lambda value: value.transition_id)),
     )

@@ -111,6 +111,9 @@ def test_nominal_and_fault_routes_are_exact_and_terminal() -> None:
         stage = machine.advance(stage, trigger)
     assert stage is WorkflowStageV02.TERMINAL_SUCCESS
 
+    stage = WorkflowStageV02.EXECUTE
+    assert machine.advance(stage, "attempt-running") is WorkflowStageV02.EXECUTE
+
     fast = (
         "workspace-prepared", "attempt-submitted", "attempt-completed",
         "validator-passed",
@@ -266,6 +269,18 @@ def test_only_declared_validator_can_run_and_terminal_completion_is_one_shot() -
     assert wrong.reason == "operation-not-admitted"
     assert complete.disposition is ToolAuthorizationDisposition.ALLOWED
     assert repeated.reason == "tool-occurrence-limit-exceeded"
+
+
+def test_diagnose_can_seal_exhausted_recovery_as_terminal_failure() -> None:
+    machine = lammps_workflow_state_machine()
+    assert machine.advance(
+        WorkflowStageV02.DIAGNOSE, "recovery-rejected"
+    ) is WorkflowStageV02.TERMINAL_FAILURE
+    completion = disposition(
+        call(WorkflowToolName.COMPLETE_RUN, WorkflowStageV02.DIAGNOSE),
+        state(stage=WorkflowStageV02.DIAGNOSE),
+    )
+    assert completion.disposition is ToolAuthorizationDisposition.ALLOWED
 
 
 def test_caller_cannot_forge_stage_or_call_sequence() -> None:

@@ -100,9 +100,12 @@ class Backend:
             payload=b'{"disposition":"passed"}\n',
         )
 
-    def complete_run(self, facts, *, succeeded: bool):
-        self.calls.append(("complete", succeeded))
-        return LammpsBackendOutcome.succeeded("run-sealed")
+    def complete_run(self, facts, *, succeeded: bool, recovery_rejected: bool):
+        self.calls.append(("complete", (succeeded, recovery_rejected)))
+        return LammpsBackendOutcome.succeeded(
+            "run-sealed",
+            transitions=("recovery-rejected",) if recovery_rejected else (),
+        )
 
 
 def call(harness, tool, *, artifact=(), operation=None, attempt=None):
@@ -159,7 +162,7 @@ def test_executes_nominal_route_through_exact_backend_operations() -> None:
     assert harness.state.stage is WorkflowStageV02.TERMINAL_SUCCESS
     assert harness.state.submission_count == 1
     assert len(harness.exchanges) == 7
-    assert backend.calls[-1] == ("complete", True)
+    assert backend.calls[-1] == ("complete", (True, False))
 
 
 def test_denied_call_never_reaches_backend_and_is_journaled() -> None:

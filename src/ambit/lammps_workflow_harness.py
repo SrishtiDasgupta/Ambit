@@ -131,7 +131,11 @@ class LammpsWorkflowBackend(Protocol):
     def validate_run(self, facts: WorkflowRuntimeFacts) -> LammpsBackendOutcome: ...
 
     def complete_run(
-        self, facts: WorkflowRuntimeFacts, *, succeeded: bool
+        self,
+        facts: WorkflowRuntimeFacts,
+        *,
+        succeeded: bool,
+        recovery_rejected: bool,
     ) -> LammpsBackendOutcome: ...
 
 
@@ -183,6 +187,10 @@ class LammpsWorkflowHarness:
         return self._state
 
     @property
+    def facts(self) -> WorkflowRuntimeFacts:
+        return self._facts
+
+    @property
     def exchanges(self) -> tuple[WorkflowToolExchange, ...]:
         return tuple(self._exchanges)
 
@@ -227,6 +235,7 @@ class LammpsWorkflowHarness:
             return self._backend.complete_run(
                 self._facts,
                 succeeded=call.stage is WorkflowStageV02.TERMINAL_SUCCESS,
+                recovery_rejected=call.stage is WorkflowStageV02.DIAGNOSE,
             )
         return LammpsBackendOutcome.failed("backend-operation-unavailable")
 
