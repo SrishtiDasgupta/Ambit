@@ -1038,6 +1038,15 @@ byte-reproducible release image. Its exact SIF digest must be frozen before plat
 tests, and no experiment claim may use it until rank launch, binding, P0/P1 isolation,
 scientific oracle, and controlled-fault qualification all pass.
 
+MPICH `5.0.2` and Slurm `25.05.3` expose different names for the same PMI2 spawn
+key/value structure. The build therefore applies the narrow, separately
+content-identified `mpich_5_0_2_slurm_pmi2_keyval_compat_v01.patch` after source
+verification and before MPICH configuration. The patch aliases MPICH's existing
+Slurm-specific `INFO_TYPE` to the name used at the remaining MPICH cast sites; it
+does not change the PMI wire protocol, Slurm library, or launch mode. The patch is
+embedded in the SIF, copied into the evidence package, and listed in its checksum
+manifest.
+
 ## Deployment security checklist
 
 - Collector configuration is not writable by the measured user.

@@ -15,6 +15,7 @@
     ambit_lammps_image_lammps_sha256: a3daf373ff07b8dd98773f2eed2707d0bc5dac96ee2a2599b0d2d98d91c9d20a
     ambit_lammps_image_mpich_sha256: 928c2f18d350a91443fe8024ad01ce2c6009e9c551e0a73e797fc567f119137d
     ambit_lammps_image_slurm_sha256: c7c8678f5fede6cdcaa2ad3ff39d7321f1ece9a0b36c433eaef104f55dfa8936
+    ambit_lammps_image_mpich_patch_sha256: 436c5043f794f8640e7cbb8812b51816ca333e9b8a0e398c5448a4dff3066a77
   tasks:
     - name: Require explicit single-node build inputs
       ansible.builtin.assert:
@@ -45,6 +46,7 @@
         - "{{ ambit_lammps_image_source_root }}/lammps-src-30Sep2026.tar.gz"
         - "{{ ambit_lammps_image_source_root }}/mpich-5.0.2.tar.gz"
         - "{{ ambit_lammps_image_source_root }}/slurm-25.05.3.tar.bz2"
+        - "{{ ambit_lammps_image_project_root }}/deploy/ansible/mpich_5_0_2_slurm_pmi2_keyval_compat_v01.patch"
         - /usr/bin/apptainer
       register: ambit_lammps_image_inputs
 
@@ -62,7 +64,7 @@
     - name: Require exact sources and unused destinations
       ansible.builtin.assert:
         that:
-          - ambit_lammps_image_inputs.results | length == 5
+          - ambit_lammps_image_inputs.results | length == 6
           - ambit_lammps_image_inputs.results[0].stat.isreg | default(false)
           - not (ambit_lammps_image_inputs.results[0].stat.islnk | default(false))
           - ambit_lammps_image_inputs.results[0].stat.checksum == ambit_lammps_image_definition_sha256
@@ -71,7 +73,10 @@
           - ambit_lammps_image_inputs.results[3].stat.checksum == ambit_lammps_image_slurm_sha256
           - ambit_lammps_image_inputs.results[4].stat.isreg | default(false)
           - not (ambit_lammps_image_inputs.results[4].stat.islnk | default(false))
-          - ambit_lammps_image_inputs.results[4].stat.checksum is match('^[0-9a-f]{64}$')
+          - ambit_lammps_image_inputs.results[4].stat.checksum == ambit_lammps_image_mpich_patch_sha256
+          - ambit_lammps_image_inputs.results[5].stat.isreg | default(false)
+          - not (ambit_lammps_image_inputs.results[5].stat.islnk | default(false))
+          - ambit_lammps_image_inputs.results[5].stat.checksum is match('^[0-9a-f]{64}$')
           - not (ambit_lammps_image_boundaries.results[0].stat.exists | default(false))
           - not (ambit_lammps_image_boundaries.results[1].stat.exists | default(false))
           - not (ambit_lammps_image_boundaries.results[2].stat.exists | default(false))
@@ -174,6 +179,15 @@
         group: "{{ ambit_lammps_image_group }}"
         mode: '0444'
 
+    - name: Copy exact MPICH compatibility patch into evidence staging
+      ansible.builtin.copy:
+        src: "{{ ambit_lammps_image_project_root }}/deploy/ansible/mpich_5_0_2_slurm_pmi2_keyval_compat_v01.patch"
+        dest: "{{ ambit_lammps_image_evidence_partial }}/mpich_5_0_2_slurm_pmi2_keyval_compat_v01.patch"
+        remote_src: true
+        owner: "{{ ambit_lammps_image_owner }}"
+        group: "{{ ambit_lammps_image_group }}"
+        mode: '0444'
+
     - name: Write source and platform provenance
       ansible.builtin.copy:
         dest: "{{ ambit_lammps_image_evidence_partial }}/build-provenance.json"
@@ -189,8 +203,9 @@
                'definition_sha256': ambit_lammps_image_definition_sha256,
                'lammps_source_sha256': ambit_lammps_image_lammps_sha256,
                'mpich_source_sha256': ambit_lammps_image_mpich_sha256,
+               'mpich_slurm_pmi2_compat_patch_sha256': ambit_lammps_image_mpich_patch_sha256,
                'slurm_source_sha256': ambit_lammps_image_slurm_sha256,
-               'apptainer_sha256': ambit_lammps_image_inputs.results[4].stat.checksum,
+               'apptainer_sha256': ambit_lammps_image_inputs.results[5].stat.checksum,
                'sif_sha256': ambit_lammps_image_sif.stat.checksum,
                'mpi_launch_contract': 'srun-pmi2',
                'inspect': ambit_lammps_image_inspect.stdout | from_json
@@ -205,6 +220,7 @@
       loop:
         - "{{ ambit_lammps_image_evidence_partial }}/{{ ambit_lammps_image_filename }}"
         - "{{ ambit_lammps_image_evidence_partial }}/lammps_mpi_qualification_v01.def"
+        - "{{ ambit_lammps_image_evidence_partial }}/mpich_5_0_2_slurm_pmi2_keyval_compat_v01.patch"
         - "{{ ambit_lammps_image_evidence_partial }}/build-provenance.json"
       register: ambit_lammps_image_evidence_files
 
@@ -213,7 +229,8 @@
         that:
           - ambit_lammps_image_evidence_files.results[0].stat.checksum == ambit_lammps_image_sif.stat.checksum
           - ambit_lammps_image_evidence_files.results[1].stat.checksum == ambit_lammps_image_definition_sha256
-          - ambit_lammps_image_evidence_files.results[2].stat.checksum is match('^[0-9a-f]{64}$')
+          - ambit_lammps_image_evidence_files.results[2].stat.checksum == ambit_lammps_image_mpich_patch_sha256
+          - ambit_lammps_image_evidence_files.results[3].stat.checksum is match('^[0-9a-f]{64}$')
         fail_msg: Copied LAMMPS MPI image evidence disagrees
 
     - name: Write checksum manifest last
@@ -225,7 +242,8 @@
         content: |
           {{ ambit_lammps_image_evidence_files.results[0].stat.checksum }}  {{ ambit_lammps_image_filename }}
           {{ ambit_lammps_image_evidence_files.results[1].stat.checksum }}  lammps_mpi_qualification_v01.def
-          {{ ambit_lammps_image_evidence_files.results[2].stat.checksum }}  build-provenance.json
+          {{ ambit_lammps_image_evidence_files.results[2].stat.checksum }}  mpich_5_0_2_slurm_pmi2_keyval_compat_v01.patch
+          {{ ambit_lammps_image_evidence_files.results[3].stat.checksum }}  build-provenance.json
 
     - name: Replay checksum manifest
       ansible.builtin.command:

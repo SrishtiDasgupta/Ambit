@@ -3637,6 +3637,15 @@ CPU-binding, isolation-profile, scientific-oracle, or recovery-fault claim follo
 from the portable tests. Those are the next qualification gates before task
 admission.
 
+White Lion candidate builds `-002` through `-004` then exposed two upstream build
+boundaries before any scientific execution: Slurm's contributed PMI2 client must be
+installed explicitly, and MPICH `5.0.2` expects `PMI2_keyval_t` where Slurm `25.05.3`
+names the same spawn-info structure `PMI2U_Info`. Hydra was also disabled explicitly
+because the frozen contract uses direct `srun --mpi=pmi2` launch. The current recipe
+includes a minimal content-identified compatibility patch for the type-name boundary
+and retains that patch in image evidence. A fresh build and all runtime qualification
+gates remain open.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

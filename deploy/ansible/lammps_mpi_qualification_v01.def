@@ -13,6 +13,7 @@ From: ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d528152
     ambit.lammps.source.sha256 a3daf373ff07b8dd98773f2eed2707d0bc5dac96ee2a2599b0d2d98d91c9d20a
     ambit.mpich.version 5.0.2
     ambit.mpich.source.sha256 928c2f18d350a91443fe8024ad01ce2c6009e9c551e0a73e797fc567f119137d
+    ambit.mpich.slurm-pmi2-compat.patch.sha256 436c5043f794f8640e7cbb8812b51816ca333e9b8a0e398c5448a4dff3066a77
     ambit.slurm.pmi.version 25.05.3
     ambit.slurm.source.sha256 c7c8678f5fede6cdcaa2ad3ff39d7321f1ece9a0b36c433eaef104f55dfa8936
     ambit.mpi.launch.contract srun-pmi2
@@ -21,6 +22,7 @@ From: ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d528152
     build/lammps-mpi-source-freeze-20261022-001/lammps-src-30Sep2026.tar.gz /opt/ambit/source/lammps-src-30Sep2026.tar.gz
     build/lammps-mpi-source-freeze-20261022-001/mpich-5.0.2.tar.gz /opt/ambit/source/mpich-5.0.2.tar.gz
     build/lammps-mpi-source-freeze-20261022-001/slurm-25.05.3.tar.bz2 /opt/ambit/source/slurm-25.05.3.tar.bz2
+    deploy/ansible/mpich_5_0_2_slurm_pmi2_keyval_compat_v01.patch /opt/ambit/source/mpich_5_0_2_slurm_pmi2_keyval_compat_v01.patch
 
 %post
     set -eu
@@ -31,6 +33,7 @@ From: ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d528152
     echo "a3daf373ff07b8dd98773f2eed2707d0bc5dac96ee2a2599b0d2d98d91c9d20a  /opt/ambit/source/lammps-src-30Sep2026.tar.gz" | sha256sum --check --strict
     echo "928c2f18d350a91443fe8024ad01ce2c6009e9c551e0a73e797fc567f119137d  /opt/ambit/source/mpich-5.0.2.tar.gz" | sha256sum --check --strict
     echo "c7c8678f5fede6cdcaa2ad3ff39d7321f1ece9a0b36c433eaef104f55dfa8936  /opt/ambit/source/slurm-25.05.3.tar.bz2" | sha256sum --check --strict
+    echo "436c5043f794f8640e7cbb8812b51816ca333e9b8a0e398c5448a4dff3066a77  /opt/ambit/source/mpich_5_0_2_slurm_pmi2_keyval_compat_v01.patch" | sha256sum --check --strict
 
     apt-get -qq update
     apt-get -qq install -y --no-install-recommends \
@@ -74,6 +77,7 @@ From: ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d528152
     mkdir /opt/ambit/build/mpich-source
     tar -xzf /opt/ambit/source/mpich-5.0.2.tar.gz --strip-components=1 -C /opt/ambit/build/mpich-source
     cd /opt/ambit/build/mpich-source
+    patch --batch --forward --fuzz=0 -p1 -i /opt/ambit/source/mpich_5_0_2_slurm_pmi2_keyval_compat_v01.patch
     ./configure \
         --quiet \
         --prefix=/opt/ambit/mpich \
@@ -111,6 +115,7 @@ From: ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d528152
         echo "lammps_source_sha256=a3daf373ff07b8dd98773f2eed2707d0bc5dac96ee2a2599b0d2d98d91c9d20a"
         echo "mpich_version=5.0.2"
         echo "mpich_source_sha256=928c2f18d350a91443fe8024ad01ce2c6009e9c551e0a73e797fc567f119137d"
+        echo "mpich_slurm_pmi2_compat_patch_sha256=436c5043f794f8640e7cbb8812b51816ca333e9b8a0e398c5448a4dff3066a77"
         echo "slurm_pmi_version=25.05.3"
         echo "slurm_source_sha256=c7c8678f5fede6cdcaa2ad3ff39d7321f1ece9a0b36c433eaef104f55dfa8936"
         echo "mpi_launch_contract=srun-pmi2"
@@ -140,6 +145,7 @@ From: ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d528152
     echo "a3daf373ff07b8dd98773f2eed2707d0bc5dac96ee2a2599b0d2d98d91c9d20a  /opt/ambit/source/lammps-src-30Sep2026.tar.gz" | sha256sum --check --strict
     echo "928c2f18d350a91443fe8024ad01ce2c6009e9c551e0a73e797fc567f119137d  /opt/ambit/source/mpich-5.0.2.tar.gz" | sha256sum --check --strict
     echo "c7c8678f5fede6cdcaa2ad3ff39d7321f1ece9a0b36c433eaef104f55dfa8936  /opt/ambit/source/slurm-25.05.3.tar.bz2" | sha256sum --check --strict
+    echo "436c5043f794f8640e7cbb8812b51816ca333e9b8a0e398c5448a4dff3066a77  /opt/ambit/source/mpich_5_0_2_slurm_pmi2_keyval_compat_v01.patch" | sha256sum --check --strict
     test -r /opt/ambit/share/build-provenance.txt
     test -r /opt/ambit/share/dpkg-packages.tsv
     /opt/ambit/mpich/bin/mpichversion
