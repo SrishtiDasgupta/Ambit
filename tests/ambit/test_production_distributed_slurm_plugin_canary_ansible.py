@@ -28,6 +28,9 @@ def test_activation_is_one_node_explicit_content_bound_and_fail_closed() -> None
     assert "ambit_distributed_plugin_activation_helper_sha256" in text
     assert "ambit_distributed_plugin_activation_daemon_sha256" in text
     assert "checksum_algorithm: sha256" in text
+    assert "owner: slurm, group: slurm" in text
+    assert "item.stat.pw_name == item.item.owner" in text
+    assert "item.stat.gr_name == item.item.group" in text
     assert "remote_src: true" in text
     assert "force: false" in text
     assert "any_errors_fatal: true" in text

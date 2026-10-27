@@ -47,13 +47,13 @@
         follow: false
         checksum_algorithm: sha256
       loop:
-        - { name: plugin, path: "{{ ambit_distributed_plugin_activation_plugin }}", digest: "{{ ambit_distributed_plugin_activation_plugin_sha256 }}", mode: "0555" }
-        - { name: helper, path: "{{ ambit_distributed_plugin_activation_helper }}", digest: "{{ ambit_distributed_plugin_activation_helper_sha256 }}", mode: "0555" }
-        - { name: daemon, path: "{{ ambit_distributed_plugin_activation_daemon }}", digest: "{{ ambit_distributed_plugin_activation_daemon_sha256 }}", mode: "0555" }
-        - { name: candidate, path: "{{ ambit_distributed_plugin_activation_candidate }}", digest: "{{ (ambit_distributed_plugin_activation_line + '\n') | hash('sha256') }}", mode: "0400" }
-        - { name: slurm-conf, path: "{{ ambit_distributed_plugin_activation_slurm_conf }}", digest: "{{ ambit_distributed_plugin_activation_slurm_conf_sha256 }}", mode: "0644" }
-        - { name: systemctl, path: "{{ ambit_distributed_plugin_activation_systemctl }}", digest: "{{ ambit_distributed_plugin_activation_systemctl_sha256 }}", mode: "0755" }
-        - { name: scontrol, path: "{{ ambit_distributed_plugin_activation_scontrol }}", digest: "{{ ambit_distributed_plugin_activation_scontrol_sha256 }}", mode: "0755" }
+        - { name: plugin, path: "{{ ambit_distributed_plugin_activation_plugin }}", digest: "{{ ambit_distributed_plugin_activation_plugin_sha256 }}", mode: "0555", owner: root, group: root }
+        - { name: helper, path: "{{ ambit_distributed_plugin_activation_helper }}", digest: "{{ ambit_distributed_plugin_activation_helper_sha256 }}", mode: "0555", owner: root, group: root }
+        - { name: daemon, path: "{{ ambit_distributed_plugin_activation_daemon }}", digest: "{{ ambit_distributed_plugin_activation_daemon_sha256 }}", mode: "0555", owner: root, group: root }
+        - { name: candidate, path: "{{ ambit_distributed_plugin_activation_candidate }}", digest: "{{ (ambit_distributed_plugin_activation_line + '\n') | hash('sha256') }}", mode: "0400", owner: root, group: root }
+        - { name: slurm-conf, path: "{{ ambit_distributed_plugin_activation_slurm_conf }}", digest: "{{ ambit_distributed_plugin_activation_slurm_conf_sha256 }}", mode: "0644", owner: slurm, group: slurm }
+        - { name: systemctl, path: "{{ ambit_distributed_plugin_activation_systemctl }}", digest: "{{ ambit_distributed_plugin_activation_systemctl_sha256 }}", mode: "0755", owner: root, group: root }
+        - { name: scontrol, path: "{{ ambit_distributed_plugin_activation_scontrol }}", digest: "{{ ambit_distributed_plugin_activation_scontrol_sha256 }}", mode: "0755", owner: root, group: root }
         - { name: active-plugstack, path: "{{ ambit_distributed_plugin_activation_plugstack }}", digest: "", mode: "" }
       register: ambit_distributed_plugin_activation_inputs
 
@@ -63,8 +63,8 @@
           - item.stat.exists
           - item.stat.isreg
           - not item.stat.islnk
-          - item.stat.pw_name == 'root'
-          - item.stat.gr_name == 'root'
+          - item.stat.pw_name == item.item.owner
+          - item.stat.gr_name == item.item.group
           - item.stat.mode == item.item.mode
           - item.stat.checksum == item.item.digest
         fail_msg: "Canary activation source disagrees: {{ item.item.name }}"
