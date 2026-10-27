@@ -28,6 +28,8 @@ _FIELDS = {
     "coordination_root", "plan_sha256", "activation_implementation",
     "activation_implementation_sha256", "runtime", "implementation_paths",
     "channel_preconditions", "seal_destination", "request_timeout_seconds",
+    "service_executable", "service_executable_sha256", "systemd_run",
+    "systemd_run_sha256", "systemctl", "systemctl_sha256",
 }
 _RUNTIME_PATHS = {
     "coordination_root", "cgroup_root", "cgroup_probe", "runtime_identity",
@@ -70,7 +72,13 @@ def _document(value: ProductionDistributedNodeServiceConfiguration) -> dict:
         "runtime": runtime,
         "schema_version": value.schema_version,
         "seal_destination": str(value.seal_destination),
+        "service_executable": str(value.service_executable),
+        "service_executable_sha256": value.service_executable_sha256,
         "step_number": value.step_number,
+        "systemd_run": str(value.systemd_run),
+        "systemd_run_sha256": value.systemd_run_sha256,
+        "systemctl": str(value.systemctl),
+        "systemctl_sha256": value.systemctl_sha256,
     }
 
 
@@ -122,6 +130,12 @@ def decode_production_distributed_node_service_configuration(
             node_name=document["node_name"],
             coordination_root=Path(document["coordination_root"]),
             plan_sha256=document["plan_sha256"],
+            service_executable=Path(document["service_executable"]),
+            service_executable_sha256=document["service_executable_sha256"],
+            systemd_run=Path(document["systemd_run"]),
+            systemd_run_sha256=document["systemd_run_sha256"],
+            systemctl=Path(document["systemctl"]),
+            systemctl_sha256=document["systemctl_sha256"],
             activation_implementation=Path(
                 document["activation_implementation"]
             ),

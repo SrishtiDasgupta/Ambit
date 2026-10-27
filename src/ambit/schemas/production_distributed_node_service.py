@@ -49,6 +49,12 @@ class ProductionDistributedNodeServiceConfiguration:
     node_name: str
     coordination_root: Path
     plan_sha256: str
+    service_executable: Path
+    service_executable_sha256: str
+    systemd_run: Path
+    systemd_run_sha256: str
+    systemctl: Path
+    systemctl_sha256: str
     activation_implementation: Path
     activation_implementation_sha256: str
     runtime: ProductionEventStreamRuntimeConfiguration
@@ -73,6 +79,12 @@ class ProductionDistributedNodeServiceConfiguration:
             or _NAME.fullmatch(self.node_name) is None
             or not isinstance(self.plan_sha256, str)
             or _DIGEST.fullmatch(self.plan_sha256) is None
+            or not isinstance(self.service_executable_sha256, str)
+            or _DIGEST.fullmatch(self.service_executable_sha256) is None
+            or not isinstance(self.systemd_run_sha256, str)
+            or _DIGEST.fullmatch(self.systemd_run_sha256) is None
+            or not isinstance(self.systemctl_sha256, str)
+            or _DIGEST.fullmatch(self.systemctl_sha256) is None
             or not isinstance(self.activation_implementation_sha256, str)
             or _DIGEST.fullmatch(self.activation_implementation_sha256) is None
             or not isinstance(
@@ -109,6 +121,9 @@ class ProductionDistributedNodeServiceConfiguration:
             )
         for field in (
             "coordination_root",
+            "service_executable",
+            "systemd_run",
+            "systemctl",
             "activation_implementation",
             "seal_destination",
         ):

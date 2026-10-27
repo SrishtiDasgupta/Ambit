@@ -36,6 +36,7 @@ def test_candidate_is_outside_slurm_configuration_and_never_activated() -> None:
     assert "plugstack.conf.candidate" in text
     assert "required {{ ambit_distributed_launch_plugin }}" in text
     assert "helper={{ ambit_distributed_launch_helper }}" in text
+    assert "daemon={{ ambit_distributed_launch_daemon }}" in text
     assert "coordination-root={{ ambit_distributed_launch_coordination_root }}" in text
     for forbidden in (
         "ansible.builtin.systemd",

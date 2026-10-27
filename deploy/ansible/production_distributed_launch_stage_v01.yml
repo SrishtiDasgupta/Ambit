@@ -33,7 +33,7 @@
     ambit_distributed_launch_candidate: >-
       {{ ambit_distributed_launch_candidate_root }}/plugstack.conf.candidate
     ambit_distributed_launch_candidate_line: >-
-      required {{ ambit_distributed_launch_plugin }} helper={{ ambit_distributed_launch_helper }} coordination-root={{ ambit_distributed_launch_coordination_root }}
+      required {{ ambit_distributed_launch_plugin }} helper={{ ambit_distributed_launch_helper }} daemon={{ ambit_distributed_launch_daemon }} coordination-root={{ ambit_distributed_launch_coordination_root }}
 
   tasks:
     - name: Require explicit immutable staging inputs

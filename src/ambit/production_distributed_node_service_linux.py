@@ -31,7 +31,13 @@ class ProductionDistributedNodeServiceLinuxError(RuntimeError):
     """Raised when a root-owned node service cannot run exactly once."""
 
 
-def _stable_bytes(path: Path, trusted_uid: int, label: str) -> bytes:
+def _stable_bytes(
+    path: Path,
+    trusted_uid: int,
+    label: str,
+    *,
+    require_executable: bool = False,
+) -> bytes:
     descriptor = -1
     try:
         descriptor = os.open(
@@ -45,6 +51,8 @@ def _stable_bytes(path: Path, trusted_uid: int, label: str) -> bytes:
             or before.st_uid != trusted_uid
             or before.st_size < 1
             or before.st_size > 256 * 1024 * 1024
+            or (require_executable and not before.st_mode & stat.S_IXUSR)
+            or before.st_mode & (stat.S_IWGRP | stat.S_IWOTH)
         ):
             raise OSError("unsafe")
         payload = b"".join(iter(lambda: os.read(descriptor, 1024 * 1024), b""))
@@ -104,6 +112,37 @@ def load_production_distributed_node_service_configuration(
         raise ProductionDistributedNodeServiceLinuxError(
             "node service configuration is invalid"
         ) from exc
+
+
+def load_and_hash_production_distributed_node_service_configuration(
+    *,
+    path: Path,
+    trusted_uid: int = 0,
+) -> tuple[ProductionDistributedNodeServiceConfiguration, str]:
+    """Load canonical root-owned configuration and return its exact digest."""
+
+    if (
+        not isinstance(path, Path)
+        or not path.is_absolute()
+        or path == Path("/")
+        or ".." in path.parts
+        or isinstance(trusted_uid, bool)
+        or not isinstance(trusted_uid, int)
+        or trusted_uid < 0
+    ):
+        raise ProductionDistributedNodeServiceLinuxError(
+            "node service configuration reference is invalid"
+        )
+    payload = _stable_bytes(path, trusted_uid, "node service configuration")
+    try:
+        configuration = (
+            decode_production_distributed_node_service_configuration(payload)
+        )
+    except (TypeError, ValueError) as exc:
+        raise ProductionDistributedNodeServiceLinuxError(
+            "node service configuration is invalid"
+        ) from exc
+    return configuration, hashlib.sha256(payload).hexdigest()
 
 
 def run_production_distributed_node_service(

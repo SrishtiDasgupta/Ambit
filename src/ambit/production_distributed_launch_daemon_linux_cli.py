@@ -21,8 +21,13 @@ from .production_distributed_node_supervisor_linux import (
     request_production_distributed_node_supervisor,
 )
 from .production_distributed_node_service_linux import (
+    load_and_hash_production_distributed_node_service_configuration,
     load_production_distributed_node_service_configuration,
     run_production_distributed_node_service,
+)
+from .production_distributed_node_service_systemd_linux import (
+    finalize_production_distributed_node_systemd_service,
+    start_production_distributed_node_systemd_service,
 )
 from .production_distributed_slurm_hook_helper import (
     production_slurm_hook_spool,
@@ -143,12 +148,58 @@ def parser() -> argparse.ArgumentParser:
         "--configuration", required=True, type=_absolute_path
     )
     serve.add_argument("--configuration-sha256", required=True)
+    for action_name in (
+        "supervisor-systemd-start",
+        "supervisor-systemd-finalize",
+    ):
+        lifecycle = actions.add_parser(action_name)
+        lifecycle.add_argument(
+            "--configuration", required=True, type=_absolute_path
+        )
     return result
 
 
 def main(argv: list[str] | None = None) -> int:
     arguments = parser().parse_args(argv)
     try:
+        if arguments.action in {
+            "supervisor-systemd-start",
+            "supervisor-systemd-finalize",
+        }:
+            configuration, configuration_sha256 = (
+                load_and_hash_production_distributed_node_service_configuration(
+                    path=arguments.configuration
+                )
+            )
+            if arguments.action == "supervisor-systemd-start":
+                launch = start_production_distributed_node_systemd_service(
+                    configuration=configuration,
+                    configuration_path=arguments.configuration,
+                    configuration_sha256=configuration_sha256,
+                )
+                report = {
+                    "disposition": "node-supervisor-systemd-started",
+                    "job_id": launch.job_id,
+                    "node_name": launch.node_name,
+                    "run_id": launch.run_id,
+                    "step_id": f"{launch.job_id}.{launch.step_number}",
+                    "unit_name": launch.unit_name,
+                    "verification": "pass",
+                }
+            else:
+                terminal = finalize_production_distributed_node_systemd_service(
+                    configuration=configuration
+                )
+                report = {
+                    "disposition": "node-supervisor-systemd-finalized",
+                    "job_id": terminal.job_id,
+                    "node_name": terminal.node_name,
+                    "qualified": terminal.qualified,
+                    "run_id": terminal.run_id,
+                    "verification": "pass",
+                }
+            print(json.dumps(report, sort_keys=True, separators=(",", ":")))
+            return 0
         if arguments.action == "supervisor-serve":
             configuration = (
                 load_production_distributed_node_service_configuration(

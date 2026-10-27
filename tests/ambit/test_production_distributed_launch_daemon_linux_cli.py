@@ -139,6 +139,53 @@ def test_supervisor_serve_loads_exact_configuration_and_runs_foreground(
     assert report["qualified"] is True
 
 
+def test_systemd_lifecycle_actions_use_canonical_configuration(
+    monkeypatch, capsys,
+) -> None:
+    configuration = object()
+    observed = {}
+    monkeypatch.setattr(
+        cli,
+        "load_and_hash_production_distributed_node_service_configuration",
+        lambda **kwargs: (
+            observed.update(load=kwargs), configuration, "b" * 64
+        )[1:],
+    )
+    monkeypatch.setattr(
+        cli,
+        "start_production_distributed_node_systemd_service",
+        lambda **kwargs: (
+            observed.update(start=kwargs),
+            SimpleNamespace(
+                run_id="distributed-service-001", job_id=14300,
+                step_number=0, node_name="white-lion-node3",
+                unit_name="ambit-distributed-job-14300-step-0",
+            ),
+        )[1],
+    )
+    monkeypatch.setattr(
+        cli,
+        "finalize_production_distributed_node_systemd_service",
+        lambda **kwargs: (
+            observed.update(finalize=kwargs),
+            SimpleNamespace(
+                run_id="distributed-service-001", job_id=14300,
+                node_name="white-lion-node3", qualified=True,
+            ),
+        )[1],
+    )
+    arguments = [
+        "--configuration", "/run/ambit/job_14300/step_0/node-service.json"
+    ]
+    assert cli.main(["supervisor-systemd-start", *arguments]) == 0
+    assert observed["start"]["configuration"] is configuration
+    assert observed["start"]["configuration_sha256"] == "b" * 64
+    assert "node-supervisor-systemd-started" in capsys.readouterr().out
+    assert cli.main(["supervisor-systemd-finalize", *arguments]) == 0
+    assert observed["finalize"] == {"configuration": configuration}
+    assert "node-supervisor-systemd-finalized" in capsys.readouterr().out
+
+
 def test_coordinator_cli_preserves_explicit_node_certificate_map(
     monkeypatch, capsys,
 ) -> None:

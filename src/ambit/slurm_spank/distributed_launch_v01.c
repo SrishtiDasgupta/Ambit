@@ -20,10 +20,13 @@ const uint32_t plugin_version = SLURM_VERSION_NUMBER;
 int slurm_spank_init_failure_mode = ESPANK_JOB_FAILURE;
 
 static char helper_path[PATH_MAX];
+static char daemon_path[PATH_MAX];
 static char coordination_root[PATH_MAX];
 static int remote_configured;
 static int admission_active;
 static int task_authorized;
+
+static int item_u32(spank_t sp, spank_item_t item, uint32_t *value);
 
 enum admission_probe_result {
     ADMISSION_PROBE_ERROR = -1,
@@ -75,12 +78,14 @@ static int trusted_directory(const char *path)
 static int parse_fixed_configuration(int ac, char **av)
 {
     static const char helper_prefix[] = "helper=";
+    static const char daemon_prefix[] = "daemon=";
     static const char root_prefix[] = "coordination-root=";
     int index;
     int helper_seen = 0;
+    int daemon_seen = 0;
     int root_seen = 0;
 
-    if (ac != 2 || av == NULL)
+    if (ac != 3 || av == NULL)
         return -1;
     for (index = 0; index < ac; ++index) {
         const char *value;
@@ -95,6 +100,16 @@ static int parse_fixed_configuration(int ac, char **av)
                 return -1;
             memcpy(helper_path, value, length + 1);
             helper_seen = 1;
+        } else if (strncmp(av[index], daemon_prefix,
+                           sizeof(daemon_prefix) - 1) == 0) {
+            if (daemon_seen)
+                return -1;
+            value = av[index] + sizeof(daemon_prefix) - 1;
+            length = strlen(value);
+            if (!safe_absolute_path(value) || length >= sizeof(daemon_path))
+                return -1;
+            memcpy(daemon_path, value, length + 1);
+            daemon_seen = 1;
         } else if (strncmp(av[index], root_prefix, sizeof(root_prefix) - 1) == 0) {
             if (root_seen)
                 return -1;
@@ -108,8 +123,44 @@ static int parse_fixed_configuration(int ac, char **av)
             return -1;
         }
     }
-    if (!helper_seen || !root_seen || !trusted_path(helper_path, 1) ||
+    if (!helper_seen || !daemon_seen || !root_seen ||
+        !trusted_path(helper_path, 1) || !trusted_path(daemon_path, 1) ||
         !trusted_directory(coordination_root))
+        return -1;
+    return 0;
+}
+
+static int invoke_supervisor_lifecycle(spank_t sp, const char *action)
+{
+    uint32_t job_id;
+    uint32_t step_id;
+    pid_t child;
+    pid_t waited;
+    int status;
+    int length;
+    char configuration[PATH_MAX];
+    char *const environment[] = { NULL };
+    char *arguments[5];
+
+    if (!remote_configured || item_u32(sp, S_JOB_ID, &job_id) != 0 ||
+        item_u32(sp, S_JOB_STEPID, &step_id) != 0)
+        return -1;
+    length = snprintf(configuration, sizeof(configuration),
+                      "%s/job_%u/step_%u/node-service.json",
+                      coordination_root, job_id, step_id);
+    if (length < 1 || (size_t)length >= sizeof(configuration))
+        return -1;
+    arguments[0] = daemon_path;
+    arguments[1] = (char *)action;
+    arguments[2] = "--configuration";
+    arguments[3] = configuration;
+    arguments[4] = NULL;
+    if (posix_spawn(&child, daemon_path, NULL, NULL, arguments, environment) != 0)
+        return -1;
+    do {
+        waited = waitpid(child, &status, 0);
+    } while (waited < 0 && errno == EINTR);
+    if (waited != child || !WIFEXITED(status) || WEXITSTATUS(status) != 0)
         return -1;
     return 0;
 }
@@ -237,6 +288,27 @@ int slurm_spank_init(spank_t sp, int ac, char **av)
         return ESPANK_JOB_FAILURE;
     }
     admission_active = admission == ADMISSION_PROBE_ACTIVE;
+    if (admission_active &&
+        invoke_supervisor_lifecycle(sp, "supervisor-systemd-start") != 0) {
+        slurm_spank_log("AMBIT: cannot start the distributed node supervisor");
+        return ESPANK_JOB_FAILURE;
+    }
+    return ESPANK_SUCCESS;
+}
+
+int slurm_spank_exit(spank_t sp, int ac, char **av)
+{
+    (void)ac;
+    (void)av;
+    if (!admission_active)
+        return ESPANK_SUCCESS;
+    if (invoke_supervisor_lifecycle(
+            sp, "supervisor-systemd-finalize") != 0) {
+        slurm_spank_log("AMBIT: node supervisor finalization failed");
+        /* Preserve workload outcome. Missing terminal evidence causes the
+         * independently assembled trace qualification to fail closed. */
+        return ESPANK_SUCCESS;
+    }
     return ESPANK_SUCCESS;
 }
 

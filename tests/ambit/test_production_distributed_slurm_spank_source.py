@@ -23,6 +23,7 @@ def test_plugin_uses_only_fixed_configuration_and_scheduler_items() -> None:
     assert "S_TASK_PID" in source
     assert "coordination-root=" in source
     assert "helper=" in source
+    assert "daemon=" in source
     assert "getenv(" not in source
     assert "spank_getenv(" not in source
     assert "system(" not in source
@@ -32,6 +33,10 @@ def test_plugin_uses_only_fixed_configuration_and_scheduler_items() -> None:
     assert "ADMISSION_PROBE_INACTIVE" in source
     assert "if (!admission_active)" in source
     assert 'invoke_helper(sp, "post-fork-coordinate")' in source
+    assert 'invoke_supervisor_lifecycle(sp, "supervisor-systemd-start")' in source
+    assert 'sp, "supervisor-systemd-finalize")' in source
+    assert "slurm_spank_exit" in source
+    assert "Preserve workload outcome" in source
     assert "The required privileged pre-exec gate will deny" in source
 
 
@@ -43,6 +48,7 @@ def test_build_is_strict_reproducible_and_requires_native_spank_header() -> None
     assert "cmp -s" in script
     assert "production_distributed_slurm_hook_zipapp" in script
     assert "helper_sha256=" in script
+    assert "daemon_sha256=" in script
     assert "/usr/include" in script
     assert "slurm/spank.h" in script
 
