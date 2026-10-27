@@ -162,6 +162,7 @@ from .production_distributed_slurm_hook_helper import (
     load_production_slurm_node_launch_configuration,
     load_production_slurm_task_subject,
     production_slurm_hook_spool,
+    publish_production_slurm_allocation_authorization,
     publish_production_slurm_post_fork,
 )
 from .production_distributed_slurm_hook_coordination import (
@@ -203,6 +204,7 @@ from .production_distributed_launch_daemon_linux import (
     ProductionDistributedLaunchDaemonLinuxError,
     run_production_distributed_launch_coordinator_daemon,
     run_production_distributed_launch_node_daemon,
+    run_production_distributed_readiness_node_daemon,
 )
 from .production_distributed_launch_socket_linux import (
     ProductionDistributedLaunchSocketLinuxError,

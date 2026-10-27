@@ -17,6 +17,7 @@ from .production_distributed_launch_service import (
     ProductionDistributedLaunchCoordinatorServiceResult,
     run_production_distributed_launch_coordinator_exchange,
     run_production_distributed_launch_node_exchange,
+    run_production_distributed_readiness_node_exchange,
 )
 from .production_distributed_launch_socket_linux import (
     accept_production_distributed_launch_connections,
@@ -32,10 +33,17 @@ from .production_distributed_slurm_hook_helper import (
     await_production_slurm_post_fork_records,
     load_production_slurm_allocation_authorization,
     load_production_slurm_hook_plan,
+    publish_production_slurm_allocation_authorization,
     production_slurm_hook_spool,
 )
 from .schemas.production_distributed_launch_transport import (
     ProductionDistributedLaunchTransportSession,
+    ProductionDistributedReadinessTransportSession,
+)
+from .schemas.production_distributed_capture import (
+    ProductionDistributedLaunchAuthorization,
+    ProductionNodeCaptureFailure,
+    ProductionNodeCaptureReady,
 )
 from .schemas.production_distributed_slurm_launch import (
     ProductionSlurmNodeTaskAuthorization,
@@ -382,5 +390,120 @@ def run_production_distributed_launch_node_daemon(
             sent_at_utc=datetime.now(timezone.utc),
             deadline_monotonic=deadline,
         )
+    finally:
+        _close(connection)
+
+
+def run_production_distributed_readiness_node_daemon(
+    *,
+    coordination_root: Path,
+    job_id: int,
+    step_number: int,
+    node_name: str,
+    outcome: ProductionNodeCaptureReady | ProductionNodeCaptureFailure,
+    coordinator_address: str,
+    coordinator_port: int,
+    coordinator_server_hostname: str,
+    certificate: Path,
+    certificate_sha256: str,
+    private_key: Path,
+    private_key_sha256: str,
+    certificate_authority: Path,
+    certificate_authority_sha256: str,
+    coordinator_certificate: Path,
+    coordinator_certificate_sha256: str,
+    transport_implementation: Path,
+    transport_implementation_sha256: str,
+    timeout_seconds: float,
+    effective_uid: int | None = None,
+    trusted_uid: int = 0,
+) -> ProductionDistributedLaunchAuthorization:
+    """Report local capture activation and publish only global authorization."""
+
+    _root_boundary(effective_uid, trusted_uid)
+    deadline = _deadline(timeout_seconds)
+    spool = production_slurm_hook_spool(
+        coordination_root=coordination_root,
+        job_id=job_id,
+        step_number=step_number,
+        trusted_uid=trusted_uid,
+    )
+    plan, plan_sha256 = load_production_slurm_hook_plan(
+        spool=spool, trusted_uid=trusted_uid
+    )
+    if (
+        not isinstance(
+            outcome, (ProductionNodeCaptureReady, ProductionNodeCaptureFailure)
+        )
+        or node_name not in plan.expected_nodes
+        or outcome.run_id != plan.run_id
+        or outcome.job_id != plan.job_id
+        or outcome.node_name != node_name
+        or outcome.nonce != plan.nonce
+        or outcome.cluster_name != plan.cluster_name
+    ):
+        raise ProductionDistributedLaunchDaemonLinuxError(
+            "node readiness outcome disagrees with the frozen allocation"
+        )
+    implementation_sha256 = _trusted_file_sha256(
+        transport_implementation,
+        trusted_uid=trusted_uid,
+        expected_sha256=transport_implementation_sha256,
+    )
+    for path, digest in (
+        (certificate, certificate_sha256),
+        (private_key, private_key_sha256),
+        (certificate_authority, certificate_authority_sha256),
+        (coordinator_certificate, coordinator_certificate_sha256),
+    ):
+        _trusted_file_sha256(
+            path, trusted_uid=trusted_uid, expected_sha256=digest
+        )
+    session = ProductionDistributedReadinessTransportSession(
+        run_id=plan.run_id,
+        job_id=plan.job_id,
+        step_id=f"{job_id}.{step_number}",
+        node_name=node_name,
+        boot_id=outcome.boot_id,
+        session_nonce=secrets.token_hex(32),
+        plan_sha256=plan_sha256,
+        peer_certificate_sha256=production_certificate_der_sha256(certificate),
+        transport_implementation_sha256=implementation_sha256,
+        established_at_utc=datetime.now(timezone.utc),
+    )
+    context = production_launch_client_ssl_context(
+        certificate=certificate,
+        private_key=private_key,
+        certificate_authority=certificate_authority,
+    )
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise ProductionDistributedLaunchDaemonLinuxError(
+            "node readiness deadline expired"
+        )
+    connection = connect_production_distributed_launch_coordinator(
+        address=coordinator_address,
+        port=coordinator_port,
+        server_hostname=coordinator_server_hostname,
+        tls_context=context,
+        timeout_seconds=remaining,
+    )
+    try:
+        authorization = run_production_distributed_readiness_node_exchange(
+            connection=connection,
+            session=session,
+            expected_coordinator_certificate_sha256=(
+                production_certificate_der_sha256(coordinator_certificate)
+            ),
+            outcome=outcome,
+            sent_at_utc=datetime.now(timezone.utc),
+            deadline_monotonic=deadline,
+        )
+        publish_production_slurm_allocation_authorization(
+            spool=spool,
+            authorization=authorization,
+            trusted_uid=trusted_uid,
+        )
+        return authorization
     finally:
         _close(connection)

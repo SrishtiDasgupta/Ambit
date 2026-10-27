@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .production_distributed_launch_daemon_linux import (
     run_production_distributed_launch_node_daemon,
+    run_production_distributed_readiness_node_daemon,
 )
 from .production_distributed_node_supervisor_linux import (
     ProductionDistributedNodeActivationRequest,
@@ -69,7 +70,7 @@ def coordinate_production_slurm_post_fork(
         trusted_uid=trusted_uid,
     )
     try:
-        activate_production_distributed_node_supervisor(
+        ready = activate_production_distributed_node_supervisor(
             socket_path=spool.step / "supervisor.sock",
             activation=ProductionDistributedNodeActivationRequest(
                 job_id=job_id,
@@ -86,38 +87,45 @@ def coordinate_production_slurm_post_fork(
         raise ProductionDistributedSlurmHookCoordinationError(
             "node capture supervisor activation failed"
         ) from exc
-    return run_production_distributed_launch_node_daemon(
-        coordination_root=coordination_root,
-        job_id=job_id,
-        step_number=step_number,
-        local_task_id=local_task_id,
-        node_name=configuration.node_name,
-        coordinator_address=configuration.coordinator_address,
-        coordinator_port=configuration.coordinator_port,
-        coordinator_server_hostname=(
+    shared = {
+        "coordination_root": coordination_root,
+        "job_id": job_id,
+        "step_number": step_number,
+        "node_name": configuration.node_name,
+        "coordinator_address": configuration.coordinator_address,
+        "coordinator_port": configuration.coordinator_port,
+        "coordinator_server_hostname": (
             configuration.coordinator_server_hostname
         ),
-        certificate=Path(configuration.certificate),
-        certificate_sha256=configuration.certificate_sha256,
-        private_key=Path(configuration.private_key),
-        private_key_sha256=configuration.private_key_sha256,
-        certificate_authority=Path(configuration.certificate_authority),
-        certificate_authority_sha256=(
+        "certificate": Path(configuration.certificate),
+        "certificate_sha256": configuration.certificate_sha256,
+        "private_key": Path(configuration.private_key),
+        "private_key_sha256": configuration.private_key_sha256,
+        "certificate_authority": Path(configuration.certificate_authority),
+        "certificate_authority_sha256": (
             configuration.certificate_authority_sha256
         ),
-        coordinator_certificate=Path(
+        "coordinator_certificate": Path(
             configuration.coordinator_certificate
         ),
-        coordinator_certificate_sha256=(
+        "coordinator_certificate_sha256": (
             configuration.coordinator_certificate_sha256
         ),
-        transport_implementation=Path(
+        "transport_implementation": Path(
             configuration.transport_implementation
         ),
-        transport_implementation_sha256=(
+        "transport_implementation_sha256": (
             configuration.transport_implementation_sha256
         ),
-        timeout_seconds=configuration.timeout_seconds,
-        effective_uid=uid,
-        trusted_uid=trusted_uid,
+        "timeout_seconds": configuration.timeout_seconds,
+        "effective_uid": uid,
+        "trusted_uid": trusted_uid,
+    }
+    run_production_distributed_readiness_node_daemon(
+        **shared,
+        outcome=ready,
+    )
+    return run_production_distributed_launch_node_daemon(
+        **shared,
+        local_task_id=local_task_id,
     )

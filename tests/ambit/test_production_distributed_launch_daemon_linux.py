@@ -68,7 +68,9 @@ def _plan() -> ProductionDistributedCapturePlan:
     )
 
 
-def _spool(tmp_path: Path) -> tuple[Path, int, tuple[Path, ...]]:
+def _spool(
+    tmp_path: Path, *, include_authorization: bool = True
+) -> tuple[Path, int, tuple[Path, ...]]:
     uid = os.getuid()
     root = tmp_path / "spool"
     step = root / "job_14247/step_0"
@@ -85,9 +87,10 @@ def _spool(tmp_path: Path) -> tuple[Path, int, tuple[Path, ...]]:
         registration_set_sha256="e" * 64,
         expected_nodes=plan.expected_nodes, authorized_at_utc=NOW,
     )
-    write_production_distributed_capture_record(
-        step / "allocation-authorization.json", authorization
-    )
+    if include_authorization:
+        write_production_distributed_capture_record(
+            step / "allocation-authorization.json", authorization
+        )
     files = tuple(tmp_path / name for name in (
         "server.pem", "server.key", "ca.pem", "node.pem", "daemon.pyz"
     ))
@@ -224,6 +227,79 @@ def test_node_binds_session_to_local_evidence_and_exact_certificates(
     assert observed["exchange"]["expected_coordinator_certificate_sha256"] == (
         "3" * 64
     )
+    assert connection.closed
+
+
+def test_readiness_node_publishes_only_returned_global_authorization(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root, uid, files = _spool(tmp_path, include_authorization=False)
+    certificate, key, ca, coordinator_certificate, implementation = files
+    plan = _plan()
+    plan_sha256 = production_distributed_capture_sha256(plan)
+    ready = daemon.ProductionNodeCaptureReady(
+        run_id=plan.run_id, nonce=plan.nonce,
+        cluster_name=plan.cluster_name, job_id=plan.job_id,
+        node_name=NODE, boot_id=BOOT,
+        job_cgroup_path="/slurm/job_14247", job_cgroup_id=14247,
+        activation_implementation_sha256="4" * 64,
+        channel_precondition_sha256=tuple(
+            (channel, str(index + 1) * 64)
+            for index, channel in enumerate(SensorChannel)
+        ),
+        ready_at_utc=NOW,
+    )
+    authorization = ProductionDistributedLaunchAuthorization(
+        run_id=plan.run_id, job_id=plan.job_id,
+        plan_sha256=plan_sha256, registration_set_sha256="e" * 64,
+        expected_nodes=plan.expected_nodes, authorized_at_utc=NOW,
+    )
+    connection = Closable()
+    observed: dict[str, object] = {}
+    monkeypatch.setattr(
+        daemon, "production_certificate_der_sha256",
+        lambda path: "2" * 64 if path == certificate else "3" * 64,
+    )
+    monkeypatch.setattr(
+        daemon, "production_launch_client_ssl_context", lambda **_: object()
+    )
+    monkeypatch.setattr(
+        daemon, "connect_production_distributed_launch_coordinator",
+        lambda **kwargs: (observed.update(connect=kwargs), connection)[1],
+    )
+    monkeypatch.setattr(
+        daemon, "run_production_distributed_readiness_node_exchange",
+        lambda **kwargs: (
+            observed.update(exchange=kwargs), authorization
+        )[1],
+    )
+
+    result = daemon.run_production_distributed_readiness_node_daemon(
+        coordination_root=root, job_id=14247, step_number=0,
+        node_name=NODE, outcome=ready,
+        coordinator_address="10.0.0.1", coordinator_port=49491,
+        coordinator_server_hostname="ambit-coordinator",
+        certificate=certificate, certificate_sha256=_sha256(certificate),
+        private_key=key, private_key_sha256=_sha256(key),
+        certificate_authority=ca,
+        certificate_authority_sha256=_sha256(ca),
+        coordinator_certificate=coordinator_certificate,
+        coordinator_certificate_sha256=_sha256(coordinator_certificate),
+        transport_implementation=implementation,
+        transport_implementation_sha256=_sha256(implementation),
+        timeout_seconds=1, effective_uid=0, trusted_uid=uid,
+    )
+
+    assert result == authorization
+    assert observed["exchange"]["outcome"] == ready
+    assert observed["exchange"]["session"].boot_id == BOOT
+    assert daemon.load_production_slurm_allocation_authorization(
+        spool=daemon.production_slurm_hook_spool(
+            coordination_root=root, job_id=14247, step_number=0,
+            trusted_uid=uid,
+        ),
+        trusted_uid=uid,
+    )[0] == authorization
     assert connection.closed
 
 

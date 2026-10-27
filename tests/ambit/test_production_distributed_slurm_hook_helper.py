@@ -20,6 +20,7 @@ from src.ambit.production_distributed_slurm_hook_helper import (
     load_production_slurm_task_subject,
     probe_production_slurm_hook_admission,
     production_slurm_hook_spool,
+    publish_production_slurm_allocation_authorization,
     publish_production_slurm_post_fork,
 )
 from src.ambit.production_distributed_slurm_launch import (
@@ -47,7 +48,6 @@ from src.ambit.storage.json_production_distributed_capture import (
     encode_production_distributed_capture_record,
     production_distributed_capture_sha256,
     write_production_distributed_capture_plan,
-    write_production_distributed_capture_record,
 )
 from src.ambit.storage.json_production_distributed_network_scope import (
     decode_production_distributed_network_scope_record,
@@ -201,9 +201,20 @@ def test_publishes_and_consumes_exact_root_owned_authorization(
     allocation_sha256 = hashlib.sha256(
         encode_production_distributed_capture_record(allocation)
     ).hexdigest()
-    write_production_distributed_capture_record(
-        spool.step / "allocation-authorization.json", allocation
-    )
+    assert publish_production_slurm_allocation_authorization(
+        spool=spool,
+        authorization=allocation,
+        trusted_uid=uid,
+    ) == allocation_sha256
+    with pytest.raises(
+        ProductionDistributedSlurmHookHelperError,
+        match="could not be published",
+    ):
+        publish_production_slurm_allocation_authorization(
+            spool=spool,
+            authorization=allocation,
+            trusted_uid=uid,
+        )
     network_sha256 = hashlib.sha256(
         encode_production_distributed_network_scope_record(network)
     ).hexdigest()

@@ -39,6 +39,7 @@ from .storage.json_production_distributed_capture import (
     decode_production_distributed_capture_plan,
     encode_production_distributed_capture_record,
     production_distributed_capture_sha256,
+    write_production_distributed_capture_record,
 )
 from .storage.json_production_distributed_slurm_launch import (
     decode_production_distributed_slurm_launch_record,
@@ -306,6 +307,47 @@ def load_production_slurm_allocation_authorization(
     return authorization, hashlib.sha256(
         encode_production_distributed_capture_record(authorization)
     ).hexdigest()
+
+
+def publish_production_slurm_allocation_authorization(
+    *,
+    spool: ProductionSlurmHookSpool,
+    authorization: ProductionDistributedLaunchAuthorization,
+    trusted_uid: int = 0,
+) -> str:
+    """Publish one positive plan-bound authorization without replacement."""
+
+    if not isinstance(
+        authorization, ProductionDistributedLaunchAuthorization
+    ):
+        raise ProductionDistributedSlurmHookHelperError(
+            "allocation authorization is invalid"
+        )
+    plan, plan_sha256 = _plan(spool, trusted_uid)
+    if (
+        authorization.run_id != plan.run_id
+        or authorization.job_id != plan.job_id
+        or authorization.plan_sha256 != plan_sha256
+        or authorization.expected_nodes != plan.expected_nodes
+    ):
+        raise ProductionDistributedSlurmHookHelperError(
+            "allocation authorization disagrees with the spool plan"
+        )
+    destination = spool.step / "allocation-authorization.json"
+    try:
+        write_production_distributed_capture_record(destination, authorization)
+    except (OSError, TypeError, ValueError) as exc:
+        raise ProductionDistributedSlurmHookHelperError(
+            "allocation authorization could not be published"
+        ) from exc
+    loaded, digest = load_production_slurm_allocation_authorization(
+        spool=spool, trusted_uid=trusted_uid
+    )
+    if loaded != authorization:
+        raise ProductionDistributedSlurmHookHelperError(
+            "published allocation authorization disagrees"
+        )
+    return digest
 
 
 def load_production_slurm_node_launch_configuration(

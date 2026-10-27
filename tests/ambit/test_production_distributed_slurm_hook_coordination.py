@@ -57,7 +57,13 @@ def test_post_fork_bridge_publishes_before_exact_node_exchange(
     monkeypatch.setattr(
         coordination,
         "activate_production_distributed_node_supervisor",
-        lambda **kwargs: events.append(("activated", kwargs)),
+        lambda **kwargs: (
+            events.append(("activated", kwargs)), SimpleNamespace()
+        )[1],
+    )
+    monkeypatch.setattr(
+        coordination, "run_production_distributed_readiness_node_daemon",
+        lambda **kwargs: events.append(("readiness", kwargs)),
     )
     monkeypatch.setattr(
         coordination, "run_production_distributed_launch_node_daemon",
@@ -73,7 +79,7 @@ def test_post_fork_bridge_publishes_before_exact_node_exchange(
     )
     assert result is marker
     assert [event[0] for event in events] == [
-        "published", "activated", "coordinated"
+        "published", "activated", "readiness", "coordinated"
     ]
     activation = events[1][1]
     assert activation["socket_path"] == Path(
@@ -81,6 +87,7 @@ def test_post_fork_bridge_publishes_before_exact_node_exchange(
     )
     assert activation["activation"].local_task_id == 0
     assert activation["activation"].task_pid == 900
+    assert events[2][1]["outcome"] is not None
     assert observed["node_name"] == "white-lion-node3"
     assert observed["certificate_sha256"] == "1" * 64
     assert observed["coordinator_certificate_sha256"] == "4" * 64
