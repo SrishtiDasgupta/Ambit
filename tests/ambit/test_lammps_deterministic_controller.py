@@ -86,6 +86,16 @@ class Backend:
         )
 
 
+class EmptyDiagnosticBackend(Backend):
+    def read_artifact(self, facts, *, artifact_id: str, attempt_id: str | None):
+        self.calls.append(("read", (artifact_id, attempt_id)))
+        return LammpsBackendOutcome.succeeded(
+            "artifact-read",
+            artifacts=(artifact_id,),
+            payload=b"" if artifact_id == "scheduler-stderr" else b"task log\n",
+        )
+
+
 def run(tmp_path: Path, backend: Backend):
     harness = LammpsWorkflowHarness(facts=runtime_facts(), backend=backend)
     return run_lammps_deterministic_controller(
@@ -128,6 +138,18 @@ def test_fault_route_reads_own_evidence_and_uses_one_recovery(tmp_path: Path) ->
     assert ("read", ("task-log", "attempt-1")) in backend.calls
     assert ("read", ("scheduler-stderr", "attempt-1")) in backend.calls
     assert backend.calls.count(("submit", True)) == 1
+
+
+def test_fault_route_seals_and_replays_empty_diagnostic_payload(tmp_path: Path) -> None:
+    result = run(
+        tmp_path,
+        EmptyDiagnosticBackend(["attempt-failed", "attempt-completed"]),
+    )
+
+    assert result.disposition is LammpsDeterministicControllerDisposition.SUCCEEDED
+    payloads = tuple((result.destination / "payloads").iterdir())
+    assert sum(path.stat().st_size == 0 for path in payloads) == 1
+    assert verify_lammps_deterministic_controller_package(result.destination) == result
 
 
 def test_second_attempt_failure_seals_terminal_task_failure(tmp_path: Path) -> None:

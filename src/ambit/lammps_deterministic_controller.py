@@ -186,7 +186,10 @@ def _manifest(root: Path) -> bytes:
             payload = _regular(
                 path,
                 relative.as_posix(),
-                allow_empty=relative == Path("workflow-tool-journal.jsonl"),
+                allow_empty=(
+                    relative == Path("workflow-tool-journal.jsonl")
+                    or relative.parts[:1] == ("payloads",)
+                ),
             )
             lines.append(
                 f"{hashlib.sha256(payload).hexdigest()}  {relative.as_posix()}\n"
