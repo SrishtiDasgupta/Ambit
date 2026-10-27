@@ -1,0 +1,194 @@
+"""Root-owned foreground service for one distributed capture node."""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import stat
+from pathlib import Path
+
+from .production_distributed_node_runtime_linux import (
+    ProductionDistributedNodeRuntimeFactory,
+)
+from .production_distributed_node_sealer import ProductionDistributedNodeSealer
+from .production_distributed_node_supervisor_linux import (
+    run_production_distributed_deferred_node_supervisor,
+)
+from .production_distributed_slurm_hook_helper import (
+    load_production_slurm_hook_plan,
+    production_slurm_hook_spool,
+)
+from .schemas.production_distributed_node_service import (
+    ProductionDistributedNodeServiceConfiguration,
+)
+from .schemas.production_distributed_capture import ProductionNodeCaptureTerminal
+from .storage.json_production_distributed_node_service import (
+    decode_production_distributed_node_service_configuration,
+)
+
+
+class ProductionDistributedNodeServiceLinuxError(RuntimeError):
+    """Raised when a root-owned node service cannot run exactly once."""
+
+
+def _stable_bytes(path: Path, trusted_uid: int, label: str) -> bytes:
+    descriptor = -1
+    try:
+        descriptor = os.open(
+            path,
+            os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+            | getattr(os, "O_CLOEXEC", 0),
+        )
+        before = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or before.st_uid != trusted_uid
+            or before.st_size < 1
+            or before.st_size > 256 * 1024 * 1024
+        ):
+            raise OSError("unsafe")
+        payload = b"".join(iter(lambda: os.read(descriptor, 1024 * 1024), b""))
+        after = os.fstat(descriptor)
+    except OSError as exc:
+        raise ProductionDistributedNodeServiceLinuxError(
+            f"{label} is unavailable or unsafe"
+        ) from exc
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
+    identity = lambda value: (
+        value.st_dev, value.st_ino, value.st_mode, value.st_uid,
+        value.st_size, value.st_mtime_ns, value.st_ctime_ns,
+    )
+    if identity(before) != identity(after) or len(payload) != before.st_size:
+        raise ProductionDistributedNodeServiceLinuxError(
+            f"{label} changed while read"
+        )
+    return payload
+
+
+def load_production_distributed_node_service_configuration(
+    *,
+    path: Path,
+    expected_sha256: str,
+    trusted_uid: int = 0,
+) -> ProductionDistributedNodeServiceConfiguration:
+    """Load one exact root-owned canonical service configuration."""
+
+    if (
+        not isinstance(path, Path)
+        or not path.is_absolute()
+        or path == Path("/")
+        or ".." in path.parts
+        or not isinstance(expected_sha256, str)
+        or len(expected_sha256) != 64
+        or any(
+            character not in "0123456789abcdef"
+            for character in expected_sha256
+        )
+        or isinstance(trusted_uid, bool)
+        or not isinstance(trusted_uid, int)
+        or trusted_uid < 0
+    ):
+        raise ProductionDistributedNodeServiceLinuxError(
+            "node service configuration reference is invalid"
+        )
+    payload = _stable_bytes(path, trusted_uid, "node service configuration")
+    if hashlib.sha256(payload).hexdigest() != expected_sha256:
+        raise ProductionDistributedNodeServiceLinuxError(
+            "node service configuration digest disagrees"
+        )
+    try:
+        return decode_production_distributed_node_service_configuration(payload)
+    except (TypeError, ValueError) as exc:
+        raise ProductionDistributedNodeServiceLinuxError(
+            "node service configuration is invalid"
+        ) from exc
+
+
+def run_production_distributed_node_service(
+    *,
+    configuration: ProductionDistributedNodeServiceConfiguration,
+    effective_uid: int | None = None,
+    trusted_uid: int = 0,
+) -> ProductionNodeCaptureTerminal:
+    """Run waiting, activation, and terminal ownership in one foreground process."""
+
+    uid = os.geteuid() if effective_uid is None else effective_uid
+    if (
+        not isinstance(configuration, ProductionDistributedNodeServiceConfiguration)
+        or uid != 0
+        or trusted_uid != 0
+        or os.uname().nodename != configuration.node_name
+    ):
+        raise ProductionDistributedNodeServiceLinuxError(
+            "node service identity is invalid"
+        )
+    implementation = _stable_bytes(
+        configuration.activation_implementation,
+        trusted_uid,
+        "activation implementation",
+    )
+    if hashlib.sha256(implementation).hexdigest() != (
+        configuration.activation_implementation_sha256
+    ):
+        raise ProductionDistributedNodeServiceLinuxError(
+            "activation implementation digest disagrees"
+        )
+    spool = production_slurm_hook_spool(
+        coordination_root=configuration.coordination_root,
+        job_id=configuration.job_id,
+        step_number=configuration.step_number,
+        trusted_uid=trusted_uid,
+    )
+    plan, plan_sha256 = load_production_slurm_hook_plan(
+        spool=spool, trusted_uid=trusted_uid
+    )
+    if (
+        plan.run_id != configuration.run_id
+        or plan.job_id != configuration.job_id
+        or plan.cluster_name != configuration.runtime.cluster_name
+        or configuration.node_name not in plan.expected_nodes
+        or plan_sha256 != configuration.plan_sha256
+    ):
+        raise ProductionDistributedNodeServiceLinuxError(
+            "node service configuration disagrees with trusted plan"
+        )
+    sealer = ProductionDistributedNodeSealer(
+        run_id=configuration.run_id,
+        job_id=configuration.job_id,
+        node_name=configuration.node_name,
+        destination=configuration.seal_destination,
+        channel_preconditions=configuration.channel_preconditions,
+        trusted_uid=trusted_uid,
+    )
+    factory = ProductionDistributedNodeRuntimeFactory(
+        plan=plan,
+        spool=spool,
+        node_name=configuration.node_name,
+        runtime_configuration=configuration.runtime,
+        implementation_paths=configuration.implementation_paths,
+        channel_preconditions=configuration.channel_preconditions,
+        activation_implementation=configuration.activation_implementation,
+        registration_path=spool.step / f"capture-ready.{configuration.node_name}.json",
+        failure_path=spool.step / f"capture-failure.{configuration.node_name}.json",
+        failure_evidence_path=(
+            spool.step / f"capture-failure-evidence.{configuration.node_name}.json"
+        ),
+        sealer=sealer,
+        trusted_uid=trusted_uid,
+    )
+    return run_production_distributed_deferred_node_supervisor(
+        run_id=configuration.run_id,
+        job_id=configuration.job_id,
+        node_name=configuration.node_name,
+        activator=factory,
+        socket_path=spool.step / "supervisor.sock",
+        terminal_path=spool.step / f"capture-terminal.{configuration.node_name}.json",
+        failure_evidence_path=(
+            spool.step / f"supervisor-failure-evidence.{configuration.node_name}.json"
+        ),
+        request_timeout_seconds=configuration.request_timeout_seconds,
+        effective_uid=uid,
+        trusted_uid=trusted_uid,
+    )

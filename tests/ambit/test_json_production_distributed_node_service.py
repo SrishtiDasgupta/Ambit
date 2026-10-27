@@ -1,0 +1,112 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from src.ambit.production_event_stream_activation_linux import (
+    ProductionEventStreamImplementationPaths,
+)
+from src.ambit.production_event_stream_runtime_linux import (
+    ProductionEventStreamRuntimeConfiguration,
+)
+from src.ambit.schemas.production_distributed_node_service import (
+    ProductionDistributedNodeServiceConfiguration,
+)
+from src.ambit.schemas.sensor_bundle import SensorChannel
+from src.ambit.storage.json_production_distributed_node_service import (
+    ProductionDistributedNodeServiceDecodeError,
+    decode_production_distributed_node_service_configuration,
+    encode_production_distributed_node_service_configuration,
+    write_production_distributed_node_service_configuration,
+)
+
+
+def configuration() -> ProductionDistributedNodeServiceConfiguration:
+    runtime = ProductionEventStreamRuntimeConfiguration(
+        run_id="distributed-service-001",
+        coordination_root=Path("/var/lib/ambit/runtime/distributed-service-001"),
+        cluster_name="white-lion",
+        cgroup_root=Path("/sys/fs/cgroup"),
+        cgroup_probe=Path("/opt/ambit/cgroup-probe"),
+        runtime_identity=Path("/opt/ambit/runtime-identity.pyz"),
+        process_collector=Path("/opt/ambit/process-collector"),
+        process_bpf=Path("/opt/ambit/process.bpf.o"),
+        filesystem_collector=Path("/opt/ambit/filesystem-collector"),
+        filesystem_bpf=Path("/opt/ambit/filesystem.bpf.o"),
+        network_lifecycle_collector=Path("/opt/ambit/network-lifecycle"),
+        network_lifecycle_bpf=Path("/opt/ambit/network-lifecycle.bpf.o"),
+        network_connect_collector=Path("/opt/ambit/network-connect"),
+        network_connect_bpf=Path("/opt/ambit/network-connect.bpf.o"),
+        network_dns_collector=Path("/opt/ambit/network-dns"),
+        network_dns_bpf=Path("/opt/ambit/network-dns.bpf.o"),
+        dns_server_port=53,
+        process_output_relative_path="channels/process",
+        filesystem_output_relative_path="channels/filesystem",
+        network_output_relative_path="channels/network",
+        readiness_timeout_seconds=30,
+        stop_timeout_seconds=30,
+    )
+    return ProductionDistributedNodeServiceConfiguration(
+        run_id="distributed-service-001",
+        job_id=14300,
+        step_number=0,
+        node_name="white-lion-node3",
+        coordination_root=Path("/run/ambit/distributed"),
+        plan_sha256="a" * 64,
+        activation_implementation=Path("/opt/ambit/activation.pyz"),
+        activation_implementation_sha256="b" * 64,
+        runtime=runtime,
+        implementation_paths=ProductionEventStreamImplementationPaths(
+            "controls/process.json",
+            "controls/filesystem.json",
+            "controls/network.json",
+        ),
+        channel_preconditions=tuple(
+            (channel, Path(f"/opt/ambit/preconditions/{channel.value}.json"))
+            for channel in SensorChannel
+        ),
+        seal_destination=Path(
+            "/var/lib/ambit/evidence/distributed-service-001/node3"
+        ),
+        request_timeout_seconds=30,
+    )
+
+
+def test_round_trips_exact_canonical_service_configuration() -> None:
+    expected = configuration()
+    payload = encode_production_distributed_node_service_configuration(expected)
+
+    assert (
+        decode_production_distributed_node_service_configuration(payload)
+        == expected
+    )
+    assert payload.endswith(b"\n")
+
+
+def test_rejects_noncanonical_or_tampered_configuration() -> None:
+    payload = encode_production_distributed_node_service_configuration(
+        configuration()
+    )
+    with pytest.raises(ProductionDistributedNodeServiceDecodeError):
+        decode_production_distributed_node_service_configuration(
+            payload.replace(b'"job_id":14300', b'"job_id":0')
+        )
+    with pytest.raises(ProductionDistributedNodeServiceDecodeError):
+        decode_production_distributed_node_service_configuration(
+            payload.replace(b',"job_id":14300', b', "job_id":14300')
+        )
+
+
+def test_writer_is_write_once(tmp_path: Path) -> None:
+    destination = tmp_path / "node-service.json"
+    write_production_distributed_node_service_configuration(
+        destination, configuration()
+    )
+    assert destination.read_bytes() == (
+        encode_production_distributed_node_service_configuration(configuration())
+    )
+    with pytest.raises(FileExistsError):
+        write_production_distributed_node_service_configuration(
+            destination, configuration()
+        )

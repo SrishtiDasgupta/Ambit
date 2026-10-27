@@ -101,6 +101,44 @@ def test_supervisor_probe_and_activation_are_exact(monkeypatch, capsys) -> None:
     assert "node-supervisor-activated" in capsys.readouterr().out
 
 
+def test_supervisor_serve_loads_exact_configuration_and_runs_foreground(
+    monkeypatch, capsys,
+) -> None:
+    expected = object()
+    observed = {}
+    monkeypatch.setattr(
+        cli,
+        "load_production_distributed_node_service_configuration",
+        lambda **kwargs: (observed.update(load=kwargs), expected)[1],
+    )
+    monkeypatch.setattr(
+        cli,
+        "run_production_distributed_node_service",
+        lambda **kwargs: (
+            observed.update(run=kwargs),
+            SimpleNamespace(
+                run_id="distributed-service-001",
+                job_id=14300,
+                node_name="white-lion-node3",
+                qualified=True,
+            ),
+        )[1],
+    )
+    assert cli.main([
+        "supervisor-serve",
+        "--configuration", "/run/ambit/node-service.json",
+        "--configuration-sha256", "a" * 64,
+    ]) == 0
+    assert observed["load"] == {
+        "path": cli.Path("/run/ambit/node-service.json"),
+        "expected_sha256": "a" * 64,
+    }
+    assert observed["run"] == {"configuration": expected}
+    report = json.loads(capsys.readouterr().out)
+    assert report["disposition"] == "node-supervisor-service-finalized"
+    assert report["qualified"] is True
+
+
 def test_coordinator_cli_preserves_explicit_node_certificate_map(
     monkeypatch, capsys,
 ) -> None:

@@ -20,6 +20,10 @@ from .production_distributed_node_supervisor_linux import (
     probe_production_distributed_node_supervisor,
     request_production_distributed_node_supervisor,
 )
+from .production_distributed_node_service_linux import (
+    load_production_distributed_node_service_configuration,
+    run_production_distributed_node_service,
+)
 from .production_distributed_slurm_hook_helper import (
     production_slurm_hook_spool,
 )
@@ -134,12 +138,37 @@ def parser() -> argparse.ArgumentParser:
     activate.add_argument("--task-pid", required=True, type=int)
     activate.add_argument("--node-name", required=True)
     activate.add_argument("--timeout-seconds", type=float, default=30.0)
+    serve = actions.add_parser("supervisor-serve")
+    serve.add_argument(
+        "--configuration", required=True, type=_absolute_path
+    )
+    serve.add_argument("--configuration-sha256", required=True)
     return result
 
 
 def main(argv: list[str] | None = None) -> int:
     arguments = parser().parse_args(argv)
     try:
+        if arguments.action == "supervisor-serve":
+            configuration = (
+                load_production_distributed_node_service_configuration(
+                    path=arguments.configuration,
+                    expected_sha256=arguments.configuration_sha256,
+                )
+            )
+            terminal = run_production_distributed_node_service(
+                configuration=configuration
+            )
+            report = {
+                "disposition": "node-supervisor-service-finalized",
+                "job_id": terminal.job_id,
+                "node_name": terminal.node_name,
+                "qualified": terminal.qualified,
+                "run_id": terminal.run_id,
+                "verification": "pass",
+            }
+            print(json.dumps(report, sort_keys=True, separators=(",", ":")))
+            return 0
         if arguments.action == "supervisor-probe":
             status = probe_production_distributed_node_supervisor(
                 socket_path=arguments.socket,
