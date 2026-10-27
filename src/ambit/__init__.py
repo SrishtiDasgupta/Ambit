@@ -108,7 +108,17 @@ from .production_distributed_capture import (
 )
 from .production_distributed_capture_linux import (
     ProductionDistributedCaptureLinuxError,
+    ProductionDistributedNodeIdentity,
+    observe_production_distributed_node_identity,
     observe_production_node_capture_ready,
+)
+from .production_distributed_node_helper_linux import (
+    ProductionDistributedNodeFinalization,
+    ProductionDistributedNodeHelperLinuxError,
+    ProductionDistributedNodeLiveCapture,
+    ProductionDistributedNodeRuntime,
+    activate_production_distributed_node_capture,
+    finalize_production_distributed_node_capture,
 )
 from .production_distributed_capture_package import (
     PRODUCTION_DISTRIBUTED_CAPTURE_PACKAGE_PROVENANCE_SCHEMA_V01,

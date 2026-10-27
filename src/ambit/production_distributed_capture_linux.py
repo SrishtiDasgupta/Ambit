@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import os
 import stat
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -20,6 +21,17 @@ _MAX_INPUT_BYTES = 64 * 1024 * 1024
 
 class ProductionDistributedCaptureLinuxError(RuntimeError):
     """Raised when a node cannot prove its trusted allocation identity."""
+
+
+@dataclass(frozen=True)
+class ProductionDistributedNodeIdentity:
+    """Scheduler and kernel identity established before collector activation."""
+
+    node_name: str
+    boot_id: str
+    job_cgroup_path: Path
+    job_cgroup_id: int
+    activation_implementation_sha256: str
 
 
 def _stable_bytes(path: Path, label: str) -> bytes:
@@ -60,25 +72,18 @@ def _stable_bytes(path: Path, label: str) -> bytes:
     return payload
 
 
-def observe_production_node_capture_ready(
+def observe_production_distributed_node_identity(
     *,
     plan: ProductionDistributedCapturePlan,
     node_name: str,
     scheduler_job_id: int,
     job_cgroup_path: Path,
     activation_implementation: Path,
-    channel_preconditions: tuple[tuple[SensorChannel, Path], ...],
-    ready_at_utc: datetime,
     boot_id_path: Path = Path("/proc/sys/kernel/random/boot_id"),
     effective_uid: int | None = None,
     observed_host_name: str | None = None,
-) -> ProductionNodeCaptureReady:
-    """Bind completed channel activation to scheduler and kernel node facts.
-
-    This function does not start collectors.  Its caller must first activate and
-    semantically verify every channel, then provide the resulting immutable
-    precondition records in frozen channel order.
-    """
+) -> ProductionDistributedNodeIdentity:
+    """Verify root, host, job, cgroup, boot, and implementation before activation."""
 
     if not isinstance(plan, ProductionDistributedCapturePlan):
         raise ProductionDistributedCaptureLinuxError("plan is invalid")
@@ -129,6 +134,48 @@ def observe_production_node_capture_ready(
         raise ProductionDistributedCaptureLinuxError(
             "activation implementation path is invalid"
         )
+    try:
+        boot_id = _stable_bytes(boot_id_path, "boot identity").decode("ascii").strip()
+    except UnicodeDecodeError as exc:
+        raise ProductionDistributedCaptureLinuxError(
+            "boot identity encoding is invalid"
+        ) from exc
+    return ProductionDistributedNodeIdentity(
+        node_name=node_name,
+        boot_id=boot_id,
+        job_cgroup_path=job_cgroup_path,
+        job_cgroup_id=metadata.st_ino,
+        activation_implementation_sha256=hashlib.sha256(
+            _stable_bytes(activation_implementation, "activation implementation")
+        ).hexdigest(),
+    )
+
+
+def observe_production_node_capture_ready(
+    *,
+    plan: ProductionDistributedCapturePlan,
+    node_name: str,
+    scheduler_job_id: int,
+    job_cgroup_path: Path,
+    activation_implementation: Path,
+    channel_preconditions: tuple[tuple[SensorChannel, Path], ...],
+    ready_at_utc: datetime,
+    boot_id_path: Path = Path("/proc/sys/kernel/random/boot_id"),
+    effective_uid: int | None = None,
+    observed_host_name: str | None = None,
+) -> ProductionNodeCaptureReady:
+    """Bind completed channel activation to scheduler and kernel node facts."""
+
+    identity = observe_production_distributed_node_identity(
+        plan=plan,
+        node_name=node_name,
+        scheduler_job_id=scheduler_job_id,
+        job_cgroup_path=job_cgroup_path,
+        activation_implementation=activation_implementation,
+        boot_id_path=boot_id_path,
+        effective_uid=effective_uid,
+        observed_host_name=observed_host_name,
+    )
     if (
         not isinstance(channel_preconditions, tuple)
         or tuple(
@@ -162,24 +209,18 @@ def observe_production_node_capture_ready(
         or ready_at_utc.utcoffset() != timezone.utc.utcoffset(ready_at_utc)
     ):
         raise ProductionDistributedCaptureLinuxError("ready time must use UTC")
-    try:
-        boot_id = _stable_bytes(boot_id_path, "boot identity").decode("ascii").strip()
-    except UnicodeDecodeError as exc:
-        raise ProductionDistributedCaptureLinuxError(
-            "boot identity encoding is invalid"
-        ) from exc
     return ProductionNodeCaptureReady(
         run_id=plan.run_id,
         nonce=plan.nonce,
         cluster_name=plan.cluster_name,
         job_id=plan.job_id,
-        node_name=node_name,
-        boot_id=boot_id,
-        job_cgroup_path=job_cgroup_path.as_posix(),
-        job_cgroup_id=metadata.st_ino,
-        activation_implementation_sha256=hashlib.sha256(
-            _stable_bytes(activation_implementation, "activation implementation")
-        ).hexdigest(),
+        node_name=identity.node_name,
+        boot_id=identity.boot_id,
+        job_cgroup_path=identity.job_cgroup_path.as_posix(),
+        job_cgroup_id=identity.job_cgroup_id,
+        activation_implementation_sha256=(
+            identity.activation_implementation_sha256
+        ),
         channel_precondition_sha256=tuple(precondition_digests),
         ready_at_utc=ready_at_utc,
     )
