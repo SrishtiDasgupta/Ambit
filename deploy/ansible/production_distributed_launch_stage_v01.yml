@@ -1,0 +1,193 @@
+---
+- name: Stage disabled AMBIT distributed Slurm launch artifacts
+  hosts: "{{ ambit_distributed_launch_target_group | default('compute') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_launch_install_root: >-
+      /opt/ambit/distributed-launch/{{ ambit_distributed_launch_provenance_sha256 }}
+    ambit_distributed_launch_candidate_root: >-
+      /var/lib/ambit/deployment/distributed-launch/{{ ambit_distributed_launch_provenance_sha256 }}
+    ambit_distributed_launch_coordination_root: >-
+      /run/ambit/distributed-launch
+    ambit_distributed_launch_plugin_source: >-
+      {{ ambit_distributed_launch_build_root }}/ambit-distributed-launch-spank-v01.so
+    ambit_distributed_launch_helper_source: >-
+      {{ ambit_distributed_launch_build_root }}/ambit-slurm-launch-hook-v01.pyz
+    ambit_distributed_launch_daemon_source: >-
+      {{ ambit_distributed_launch_build_root }}/ambit-distributed-launch-daemon-v01.pyz
+    ambit_distributed_launch_provenance_source: >-
+      {{ ambit_distributed_launch_build_root }}/build-provenance.txt
+    ambit_distributed_launch_plugin: >-
+      {{ ambit_distributed_launch_install_root }}/ambit-distributed-launch-spank-v01.so
+    ambit_distributed_launch_helper: >-
+      {{ ambit_distributed_launch_install_root }}/ambit-slurm-launch-hook-v01.pyz
+    ambit_distributed_launch_daemon: >-
+      {{ ambit_distributed_launch_install_root }}/ambit-distributed-launch-daemon-v01.pyz
+    ambit_distributed_launch_provenance: >-
+      {{ ambit_distributed_launch_install_root }}/build-provenance.txt
+    ambit_distributed_launch_candidate: >-
+      {{ ambit_distributed_launch_candidate_root }}/plugstack.conf.candidate
+    ambit_distributed_launch_candidate_line: >-
+      required {{ ambit_distributed_launch_plugin }} helper={{ ambit_distributed_launch_helper }} coordination-root={{ ambit_distributed_launch_coordination_root }}
+
+  tasks:
+    - name: Require explicit immutable staging inputs
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_launch_build_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - "'..' not in ambit_distributed_launch_build_root.split('/')"
+          - ambit_distributed_launch_plugin_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_launch_helper_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_launch_daemon_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_launch_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - not (ambit_distributed_launch_activate | default(false) | bool)
+        fail_msg: >-
+          Distributed launch staging inputs are incomplete or activation was requested
+
+    - name: Hash source-bound distributed launch artifacts
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: plugin, path: "{{ ambit_distributed_launch_plugin_source }}", digest: "{{ ambit_distributed_launch_plugin_sha256 }}", mode: "0555" }
+        - { name: helper, path: "{{ ambit_distributed_launch_helper_source }}", digest: "{{ ambit_distributed_launch_helper_sha256 }}", mode: "0555" }
+        - { name: daemon, path: "{{ ambit_distributed_launch_daemon_source }}", digest: "{{ ambit_distributed_launch_daemon_sha256 }}", mode: "0555" }
+        - { name: provenance, path: "{{ ambit_distributed_launch_provenance_source }}", digest: "{{ ambit_distributed_launch_provenance_sha256 }}", mode: "0444" }
+      register: ambit_distributed_launch_sources
+
+    - name: Refuse changed or unsafe distributed launch sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Distributed launch source disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_launch_sources.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Inspect immutable staging destinations before publication
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: plugin, path: "{{ ambit_distributed_launch_plugin }}", digest: "{{ ambit_distributed_launch_plugin_sha256 }}", mode: "0555" }
+        - { name: helper, path: "{{ ambit_distributed_launch_helper }}", digest: "{{ ambit_distributed_launch_helper_sha256 }}", mode: "0555" }
+        - { name: daemon, path: "{{ ambit_distributed_launch_daemon }}", digest: "{{ ambit_distributed_launch_daemon_sha256 }}", mode: "0555" }
+        - { name: provenance, path: "{{ ambit_distributed_launch_provenance }}", digest: "{{ ambit_distributed_launch_provenance_sha256 }}", mode: "0444" }
+        - { name: candidate, path: "{{ ambit_distributed_launch_candidate }}", digest: "{{ (ambit_distributed_launch_candidate_line + '\n') | hash('sha256') }}", mode: "0400" }
+      register: ambit_distributed_launch_existing
+
+    - name: Refuse replacement of any disagreeing staged byte
+      ansible.builtin.assert:
+        that:
+          - >-
+            (not item.stat.exists) or
+            (item.stat.isreg and
+             not item.stat.islnk and
+             item.stat.pw_name == 'root' and
+             item.stat.gr_name == 'root' and
+             item.stat.mode == item.item.mode and
+             item.stat.checksum == item.item.digest)
+        fail_msg: "Existing distributed launch destination disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_launch_existing.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Create immutable release and disabled candidate directories
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: /opt/ambit, mode: "0755" }
+        - { path: /opt/ambit/distributed-launch, mode: "0755" }
+        - { path: "{{ ambit_distributed_launch_install_root }}", mode: "0755" }
+        - { path: /var/lib/ambit/deployment, mode: "0700" }
+        - { path: /var/lib/ambit/deployment/distributed-launch, mode: "0700" }
+        - { path: "{{ ambit_distributed_launch_candidate_root }}", mode: "0700" }
+        - { path: /run/ambit, mode: "0700" }
+        - { path: "{{ ambit_distributed_launch_coordination_root }}", mode: "0700" }
+
+    - name: Install source-bound artifacts without replacement
+      ansible.builtin.copy:
+        src: "{{ item.source }}"
+        dest: "{{ item.destination }}"
+        remote_src: true
+        force: false
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop:
+        - { name: plugin, source: "{{ ambit_distributed_launch_plugin_source }}", destination: "{{ ambit_distributed_launch_plugin }}", mode: "0555" }
+        - { name: helper, source: "{{ ambit_distributed_launch_helper_source }}", destination: "{{ ambit_distributed_launch_helper }}", mode: "0555" }
+        - { name: daemon, source: "{{ ambit_distributed_launch_daemon_source }}", destination: "{{ ambit_distributed_launch_daemon }}", mode: "0555" }
+        - { name: provenance, source: "{{ ambit_distributed_launch_provenance_source }}", destination: "{{ ambit_distributed_launch_provenance }}", mode: "0444" }
+
+    - name: Stage candidate plugstack line outside active Slurm configuration
+      ansible.builtin.copy:
+        content: "{{ ambit_distributed_launch_candidate_line }}\n"
+        dest: "{{ ambit_distributed_launch_candidate }}"
+        force: false
+        owner: root
+        group: root
+        mode: "0400"
+
+    - name: Hash installed distributed launch artifacts
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: plugin, path: "{{ ambit_distributed_launch_plugin }}", digest: "{{ ambit_distributed_launch_plugin_sha256 }}", mode: "0555" }
+        - { name: helper, path: "{{ ambit_distributed_launch_helper }}", digest: "{{ ambit_distributed_launch_helper_sha256 }}", mode: "0555" }
+        - { name: daemon, path: "{{ ambit_distributed_launch_daemon }}", digest: "{{ ambit_distributed_launch_daemon_sha256 }}", mode: "0555" }
+        - { name: provenance, path: "{{ ambit_distributed_launch_provenance }}", digest: "{{ ambit_distributed_launch_provenance_sha256 }}", mode: "0444" }
+      register: ambit_distributed_launch_installed
+
+    - name: Verify exact root-owned installed artifacts
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Installed distributed launch artifact disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_launch_installed.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Read the disabled candidate plugstack line
+      ansible.builtin.slurp:
+        src: "{{ ambit_distributed_launch_candidate }}"
+      register: ambit_distributed_launch_candidate_capture
+
+    - name: Verify staging remains disabled and exact
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_launch_candidate is match('^/var/lib/ambit/deployment/')
+          - not ambit_distributed_launch_candidate.startswith('/etc/slurm/')
+          - (ambit_distributed_launch_candidate_capture.content | b64decode) == ambit_distributed_launch_candidate_line + '\n'
+        fail_msg: Distributed launch candidate is not exact or safely disabled
+
+    - name: Report disabled distributed launch staging
+      ansible.builtin.debug:
+        msg:
+          - "node={{ inventory_hostname }}"
+          - "release={{ ambit_distributed_launch_install_root }}"
+          - "candidate={{ ambit_distributed_launch_candidate }}"
+          - "activation=disabled"
+          - "verification=pass"

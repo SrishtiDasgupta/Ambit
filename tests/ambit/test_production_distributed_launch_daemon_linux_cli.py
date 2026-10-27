@@ -97,3 +97,34 @@ def test_cli_maps_runtime_refusal_to_data_error(monkeypatch, capsys) -> None:
         "--coordinator-certificate-sha256", "f" * 64,
     ]) == 65
     assert "unsafe" in capsys.readouterr().err
+
+
+def test_configure_node_publishes_canonical_step_configuration(
+    monkeypatch, capsys,
+) -> None:
+    observed = {}
+    monkeypatch.setattr(cli.os, "geteuid", lambda: 0)
+    monkeypatch.setattr(
+        cli, "production_slurm_hook_spool",
+        lambda **_: SimpleNamespace(step=cli.Path("/run/ambit/job_14247/step_0")),
+    )
+    monkeypatch.setattr(
+        cli, "write_production_distributed_launch_node_configuration",
+        lambda path, value: observed.update(path=path, value=value),
+    )
+    assert cli.main([
+        "configure-node", *SHARED, "--run-id", "distributed-launch-001",
+        "--node-name", "white-lion-node3",
+        "--coordinator-address", "10.0.0.1",
+        "--coordinator-port", "49491",
+        "--coordinator-server-hostname", "ambit-coordinator",
+        "--coordinator-certificate", "/etc/ambit/coordinator.pem",
+        "--coordinator-certificate-sha256", "f" * 64,
+    ]) == 0
+    assert observed["path"] == cli.Path(
+        "/run/ambit/job_14247/step_0/node-transport.json"
+    )
+    assert observed["value"].certificate_sha256 == "b" * 64
+    report = json.loads(capsys.readouterr().out)
+    assert report["disposition"] == "node-launch-configuration-published"
+    assert len(report["configuration_sha256"]) == 64

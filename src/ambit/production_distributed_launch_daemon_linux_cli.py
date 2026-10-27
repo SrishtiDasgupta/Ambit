@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -11,6 +13,16 @@ from .production_distributed_launch_daemon_linux import (
     ProductionDistributedLaunchDaemonLinuxError,
     run_production_distributed_launch_coordinator_daemon,
     run_production_distributed_launch_node_daemon,
+)
+from .production_distributed_slurm_hook_helper import (
+    production_slurm_hook_spool,
+)
+from .schemas.production_distributed_launch_configuration import (
+    ProductionDistributedLaunchNodeConfiguration,
+)
+from .storage.json_production_distributed_launch_configuration import (
+    encode_production_distributed_launch_node_configuration,
+    write_production_distributed_launch_node_configuration,
 )
 
 
@@ -60,6 +72,17 @@ def _shared(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--timeout-seconds", required=True, type=float)
 
 
+def _node_transport(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--node-name", required=True)
+    parser.add_argument("--coordinator-address", required=True)
+    parser.add_argument("--coordinator-port", required=True, type=int)
+    parser.add_argument("--coordinator-server-hostname", required=True)
+    parser.add_argument(
+        "--coordinator-certificate", required=True, type=_absolute_path
+    )
+    parser.add_argument("--coordinator-certificate-sha256", required=True)
+
+
 def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(
         prog="ambit-distributed-launch-daemon-v01"
@@ -78,14 +101,11 @@ def parser() -> argparse.ArgumentParser:
     node = actions.add_parser("node")
     _shared(node)
     node.add_argument("--local-task-id", required=True, type=int)
-    node.add_argument("--node-name", required=True)
-    node.add_argument("--coordinator-address", required=True)
-    node.add_argument("--coordinator-port", required=True, type=int)
-    node.add_argument("--coordinator-server-hostname", required=True)
-    node.add_argument(
-        "--coordinator-certificate", required=True, type=_absolute_path
-    )
-    node.add_argument("--coordinator-certificate-sha256", required=True)
+    _node_transport(node)
+    configure = actions.add_parser("configure-node")
+    _shared(configure)
+    configure.add_argument("--run-id", required=True)
+    _node_transport(configure)
     return result
 
 
@@ -110,7 +130,67 @@ def main(argv: list[str] | None = None) -> int:
             ),
             "timeout_seconds": arguments.timeout_seconds,
         }
-        if arguments.action == "coordinator":
+        if arguments.action == "configure-node":
+            if os.geteuid() != 0 or not float(
+                arguments.timeout_seconds
+            ).is_integer():
+                raise ValueError(
+                    "node configuration requires root and integral timeout"
+                )
+            spool = production_slurm_hook_spool(
+                coordination_root=arguments.coordination_root,
+                job_id=arguments.job_id,
+                step_number=arguments.step_number,
+            )
+            configuration = ProductionDistributedLaunchNodeConfiguration(
+                run_id=arguments.run_id,
+                job_id=arguments.job_id,
+                step_number=arguments.step_number,
+                node_name=arguments.node_name,
+                coordinator_address=arguments.coordinator_address,
+                coordinator_port=arguments.coordinator_port,
+                coordinator_server_hostname=(
+                    arguments.coordinator_server_hostname
+                ),
+                certificate=str(arguments.certificate),
+                certificate_sha256=arguments.certificate_sha256,
+                private_key=str(arguments.private_key),
+                private_key_sha256=arguments.private_key_sha256,
+                certificate_authority=str(arguments.certificate_authority),
+                certificate_authority_sha256=(
+                    arguments.certificate_authority_sha256
+                ),
+                coordinator_certificate=str(
+                    arguments.coordinator_certificate
+                ),
+                coordinator_certificate_sha256=(
+                    arguments.coordinator_certificate_sha256
+                ),
+                transport_implementation=str(
+                    arguments.transport_implementation
+                ),
+                transport_implementation_sha256=(
+                    arguments.transport_implementation_sha256
+                ),
+                timeout_seconds=int(arguments.timeout_seconds),
+            )
+            payload = encode_production_distributed_launch_node_configuration(
+                configuration
+            )
+            destination = spool.step / "node-transport.json"
+            write_production_distributed_launch_node_configuration(
+                destination, configuration
+            )
+            report = {
+                "configuration_sha256": hashlib.sha256(payload).hexdigest(),
+                "destination": str(destination),
+                "disposition": "node-launch-configuration-published",
+                "job_id": arguments.job_id,
+                "node_name": arguments.node_name,
+                "step_id": f"{arguments.job_id}.{arguments.step_number}",
+                "verification": "pass",
+            }
+        elif arguments.action == "coordinator":
             result = run_production_distributed_launch_coordinator_daemon(
                 **shared,
                 bind_address=arguments.bind_address,
