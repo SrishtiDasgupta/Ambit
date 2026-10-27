@@ -142,6 +142,14 @@ from .production_distributed_slurm_launch import (
 from .production_distributed_slurm_launch_linux import (
     ProductionDistributedSlurmLaunchLinuxError,
     observe_production_slurm_task_post_fork,
+    resolve_production_slurm_task_step_cgroup,
+)
+from .production_distributed_slurm_hook_helper import (
+    ProductionDistributedSlurmHookHelperError,
+    ProductionSlurmHookSpool,
+    await_production_slurm_task_authorization,
+    production_slurm_hook_spool,
+    publish_production_slurm_post_fork,
 )
 from .schemas.production_distributed_slurm_launch import (
     PRODUCTION_DISTRIBUTED_SLURM_LAUNCH_SCHEMA_V01,

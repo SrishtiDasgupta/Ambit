@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import hashlib
+import os
+import stat
 from datetime import datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Callable
 
 from .production_distributed_network_scope_linux import (
@@ -26,6 +28,98 @@ class ProductionDistributedSlurmLaunchLinuxError(RuntimeError):
 
 
 SubjectObserver = Callable[..., ProductionRuntimeSubject]
+
+
+def resolve_production_slurm_task_step_cgroup(
+    *,
+    task_pid: int,
+    job_id: int,
+    step_id: str,
+    proc_root: Path = Path("/proc"),
+    cgroup_root: Path = Path("/sys/fs/cgroup"),
+) -> Path:
+    """Resolve one task's exact unified Slurm step cgroup without symlinks."""
+
+    if (
+        isinstance(task_pid, bool)
+        or not isinstance(task_pid, int)
+        or task_pid < 1
+        or isinstance(job_id, bool)
+        or not isinstance(job_id, int)
+        or job_id < 1
+        or not isinstance(step_id, str)
+        or step_id != f"{job_id}.{step_id.partition('.')[2]}"
+        or not step_id.partition(".")[2].isdigit()
+    ):
+        raise ProductionDistributedSlurmLaunchLinuxError(
+            "scheduler task identity is invalid"
+        )
+    source = proc_root / str(task_pid) / "cgroup"
+    descriptor = -1
+    try:
+        descriptor = os.open(
+            source,
+            os.O_RDONLY
+            | getattr(os, "O_NOFOLLOW", 0)
+            | getattr(os, "O_CLOEXEC", 0),
+        )
+        before = os.fstat(descriptor)
+        if not stat.S_ISREG(before.st_mode) or before.st_size > 64 * 1024:
+            raise OSError("unsafe")
+        payload = os.read(descriptor, 64 * 1024 + 1)
+        after = os.fstat(descriptor)
+    except OSError as exc:
+        raise ProductionDistributedSlurmLaunchLinuxError(
+            "task cgroup membership is unavailable or unsafe"
+        ) from exc
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
+    if (
+        len(payload) > 64 * 1024
+        or (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
+        != (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
+    ):
+        raise ProductionDistributedSlurmLaunchLinuxError(
+            "task cgroup membership changed while read"
+        )
+    try:
+        lines = payload.decode("ascii").strip().splitlines()
+        if len(lines) != 1:
+            raise ValueError("lines")
+        hierarchy, controllers, raw_path = lines[0].split(":", 2)
+        membership = PurePosixPath(raw_path)
+        step_number = step_id.split(".", 1)[1]
+        if (
+            hierarchy != "0"
+            or controllers
+            or not membership.is_absolute()
+            or membership.as_posix() != raw_path
+            or ".." in membership.parts
+            or membership.parts.count(f"job_{job_id}") != 1
+            or membership.parts.count(f"step_{step_number}") != 1
+        ):
+            raise ValueError("membership")
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise ProductionDistributedSlurmLaunchLinuxError(
+            "task is not in the exact Slurm step cgroup"
+        ) from exc
+    if cgroup_root.is_symlink() or not cgroup_root.is_dir():
+        raise ProductionDistributedSlurmLaunchLinuxError(
+            "cgroup root is unavailable or unsafe"
+        )
+    target = cgroup_root.joinpath(*membership.parts[1:])
+    try:
+        metadata = target.lstat()
+    except OSError as exc:
+        raise ProductionDistributedSlurmLaunchLinuxError(
+            "task step cgroup is unavailable"
+        ) from exc
+    if stat.S_ISLNK(metadata.st_mode) or not stat.S_ISDIR(metadata.st_mode):
+        raise ProductionDistributedSlurmLaunchLinuxError(
+            "task step cgroup is unsafe"
+        )
+    return target
 
 
 def observe_production_slurm_task_post_fork(

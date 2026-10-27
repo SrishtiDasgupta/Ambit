@@ -1,0 +1,230 @@
+from __future__ import annotations
+
+import hashlib
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+
+from src.ambit.production_distributed_network_scope import (
+    admit_production_distributed_network_scope,
+)
+from src.ambit.production_distributed_slurm_hook_helper import (
+    ProductionDistributedSlurmHookHelperError,
+    await_production_slurm_task_authorization,
+    production_slurm_hook_spool,
+    publish_production_slurm_post_fork,
+)
+from src.ambit.production_distributed_slurm_launch import (
+    authorize_production_distributed_slurm_tasks,
+)
+from src.ambit.production_distributed_slurm_launch_linux import (
+    ProductionDistributedSlurmLaunchLinuxError,
+    resolve_production_slurm_task_step_cgroup,
+)
+from src.ambit.schemas.production_distributed_capture import (
+    ProductionChannelCaptureScope,
+    ProductionDistributedCapturePlan,
+    ProductionDistributedChannelScope,
+    ProductionDistributedLaunchAuthorization,
+)
+from src.ambit.schemas.production_runtime_subject import (
+    ProductionRuntimeSubject,
+    derive_process_lifetime_identity,
+)
+from src.ambit.schemas.sensor_bundle import SensorChannel
+from src.ambit.storage.json_production_distributed_capture import (
+    encode_production_distributed_capture_record,
+    production_distributed_capture_sha256,
+    write_production_distributed_capture_plan,
+)
+from src.ambit.storage.json_production_distributed_network_scope import (
+    decode_production_distributed_network_scope_record,
+    encode_production_distributed_network_scope_record,
+)
+from src.ambit.storage.json_production_distributed_slurm_launch import (
+    write_production_distributed_slurm_launch_record,
+)
+
+
+NOW = datetime(2026, 10, 27, 20, 0, tzinfo=timezone.utc)
+NODE = "white-lion-node3"
+BOOT = "11111111-1111-4111-8111-111111111111"
+
+
+def _plan() -> ProductionDistributedCapturePlan:
+    scopes = (
+        ProductionChannelCaptureScope.TARGET_AND_DESCENDANTS,
+        ProductionChannelCaptureScope.TARGET_AND_DESCENDANTS,
+        ProductionChannelCaptureScope.EXACT_CGROUP,
+        ProductionChannelCaptureScope.NODE_SNAPSHOT,
+        ProductionChannelCaptureScope.ALLOCATION,
+        ProductionChannelCaptureScope.INVOCATION,
+        ProductionChannelCaptureScope.RESOURCE_CONDITIONAL,
+    )
+    return ProductionDistributedCapturePlan(
+        run_id="hook-helper-001", nonce="a" * 64,
+        cluster_name="white-lion", job_id=14242, expected_nodes=(NODE,),
+        release_sha256="b" * 64, compatibility_manifest_sha256="c" * 64,
+        sensor_bundle_plan_sha256="d" * 64,
+        channel_scopes=tuple(
+            ProductionDistributedChannelScope(channel, scope)
+            for channel, scope in zip(SensorChannel, scopes)
+        ),
+        created_at_utc=NOW,
+    )
+
+
+def _spool(tmp_path: Path) -> tuple[Path, Path, Path, int]:
+    uid = os.getuid()
+    root = tmp_path / "spool"
+    step = root / "job_14242/step_0"
+    for directory in (
+        step / "registrations", step / "forks", step / "authorizations"
+    ):
+        directory.mkdir(parents=True, exist_ok=True)
+    plan = _plan()
+    write_production_distributed_capture_plan(step / "plan.json", plan)
+    proc_root = tmp_path / "proc"
+    (proc_root / "700").mkdir(parents=True)
+    (proc_root / "700/cgroup").write_text(
+        "0::/slurm/job_14242/step_0\n", encoding="ascii"
+    )
+    cgroup_root = tmp_path / "cgroup"
+    cgroup = cgroup_root / "slurm/job_14242/step_0"
+    cgroup.mkdir(parents=True)
+    return root, proc_root, cgroup_root, uid
+
+
+def _subject(cgroup_id: int) -> ProductionRuntimeSubject:
+    return ProductionRuntimeSubject(
+        run_id="hook-helper-001", cluster_name="white-lion", job_id=14242,
+        step_id="14242.0", node_name=NODE, boot_id=BOOT, pid=700, tgid=700,
+        process_start_ticks=902, cgroup_path="/slurm/job_14242/step_0",
+        cgroup_id=cgroup_id, executable_sha256="e" * 64,
+        process_lifetime_identity=derive_process_lifetime_identity(
+            boot_id=BOOT, tgid=700, process_start_ticks=902,
+        ),
+    )
+
+
+def test_resolves_only_exact_unified_step_membership(tmp_path: Path) -> None:
+    _, proc_root, cgroup_root, _ = _spool(tmp_path)
+    result = resolve_production_slurm_task_step_cgroup(
+        task_pid=700, job_id=14242, step_id="14242.0",
+        proc_root=proc_root, cgroup_root=cgroup_root,
+    )
+    assert result == cgroup_root / "slurm/job_14242/step_0"
+    (proc_root / "700/cgroup").write_text(
+        "0::/slurm/job_14242\n", encoding="ascii"
+    )
+    with pytest.raises(
+        ProductionDistributedSlurmLaunchLinuxError,
+        match="exact Slurm step",
+    ):
+        resolve_production_slurm_task_step_cgroup(
+            task_pid=700, job_id=14242, step_id="14242.0",
+            proc_root=proc_root, cgroup_root=cgroup_root,
+        )
+
+
+def test_publishes_and_consumes_exact_root_owned_authorization(
+    tmp_path: Path,
+) -> None:
+    root, proc_root, cgroup_root, uid = _spool(tmp_path)
+    cgroup = cgroup_root / "slurm/job_14242/step_0"
+    fork = publish_production_slurm_post_fork(
+        coordination_root=root, job_id=14242, step_number=0,
+        local_task_id=0, task_pid=700, observed_at_utc=NOW,
+        effective_uid=0, trusted_uid=uid, observed_host_name=NODE,
+        proc_root=proc_root, cgroup_root=cgroup_root,
+        subject_observer=lambda **_: _subject(cgroup.stat().st_ino),
+    )
+    spool = production_slurm_hook_spool(
+        coordination_root=root, job_id=14242, step_number=0,
+        trusted_uid=uid,
+    )
+    plan = _plan()
+    plan_sha256 = production_distributed_capture_sha256(plan)
+    registration_payload = (spool.registrations / f"{NODE}.json").read_bytes()
+    registration = decode_production_distributed_network_scope_record(
+        registration_payload
+    )
+    network = admit_production_distributed_network_scope(
+        plan=plan, plan_sha256=plan_sha256, step_id="14242.0",
+        registrations=(registration,), admitted_at_utc=NOW,
+    )
+    allocation = ProductionDistributedLaunchAuthorization(
+        run_id=plan.run_id, job_id=plan.job_id, plan_sha256=plan_sha256,
+        registration_set_sha256="f" * 64, expected_nodes=plan.expected_nodes,
+        authorized_at_utc=NOW,
+    )
+    allocation_sha256 = hashlib.sha256(
+        encode_production_distributed_capture_record(allocation)
+    ).hexdigest()
+    network_sha256 = hashlib.sha256(
+        encode_production_distributed_network_scope_record(network)
+    ).hexdigest()
+    authorization = authorize_production_distributed_slurm_tasks(
+        plan=plan, plan_sha256=plan_sha256,
+        allocation_authorization=allocation,
+        allocation_authorization_sha256=allocation_sha256,
+        network_admission=network,
+        network_admission_sha256=network_sha256,
+        registrations=(registration,), task_forks=(fork,),
+        authorized_at_utc=NOW,
+    )[0]
+    write_production_distributed_slurm_launch_record(
+        spool.authorizations / f"{NODE}.0.json", authorization
+    )
+
+    consumed = await_production_slurm_task_authorization(
+        coordination_root=root, job_id=14242, step_number=0,
+        local_task_id=0, task_pid=700, timeout_seconds=0.1,
+        effective_uid=0, trusted_uid=uid, observed_host_name=NODE,
+    )
+    assert consumed == authorization
+
+
+def test_refuses_untrusted_effective_uid(tmp_path: Path) -> None:
+    root, _, _, uid = _spool(tmp_path)
+    with pytest.raises(
+        ProductionDistributedSlurmHookHelperError,
+        match="trusted root boundary",
+    ):
+        publish_production_slurm_post_fork(
+            coordination_root=root, job_id=14242, step_number=0,
+            local_task_id=0, task_pid=700, observed_at_utc=NOW,
+            effective_uid=1, trusted_uid=uid,
+        )
+
+
+def test_existing_unsafe_authorization_is_not_retried_as_absent(
+    tmp_path: Path,
+) -> None:
+    root, proc_root, cgroup_root, uid = _spool(tmp_path)
+    cgroup = cgroup_root / "slurm/job_14242/step_0"
+    publish_production_slurm_post_fork(
+        coordination_root=root, job_id=14242, step_number=0,
+        local_task_id=0, task_pid=700, observed_at_utc=NOW,
+        effective_uid=0, trusted_uid=uid, observed_host_name=NODE,
+        proc_root=proc_root, cgroup_root=cgroup_root,
+        subject_observer=lambda **_: _subject(cgroup.stat().st_ino),
+    )
+    spool = production_slurm_hook_spool(
+        coordination_root=root, job_id=14242, step_number=0,
+        trusted_uid=uid,
+    )
+    (spool.authorizations / f"{NODE}.0.json").symlink_to(
+        spool.forks / f"{NODE}.0.json"
+    )
+    with pytest.raises(
+        ProductionDistributedSlurmHookHelperError,
+        match="unavailable or unsafe",
+    ):
+        await_production_slurm_task_authorization(
+            coordination_root=root, job_id=14242, step_number=0,
+            local_task_id=0, task_pid=700, timeout_seconds=1,
+            effective_uid=0, trusted_uid=uid, observed_host_name=NODE,
+        )

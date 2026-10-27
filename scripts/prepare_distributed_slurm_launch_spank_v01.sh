@@ -19,6 +19,7 @@ case "$build_label" in
 esac
 
 cc_command="${AMBIT_CC:-cc}"
+python="${AMBIT_PYTHON:-/usr/bin/python3.10}"
 slurm_include="${AMBIT_SLURM_INCLUDE:-/usr/include}"
 source="$project_root/src/ambit/slurm_spank/distributed_launch_v01.c"
 header="$slurm_include/slurm/spank.h"
@@ -32,6 +33,10 @@ for command_name in cmp file mktemp sha256sum; do
 done
 if ! command -v "$cc_command" >/dev/null 2>&1; then
     echo "AMBIT_CC is unavailable: $cc_command" >&2
+    exit 1
+fi
+if [ ! -x "$python" ] || [ -L "$python" ]; then
+    echo "AMBIT_PYTHON must name an executable regular non-symlink file" >&2
     exit 1
 fi
 if [ ! -f "$header" ] || [ -L "$header" ]; then
@@ -50,6 +55,9 @@ first="$temporary/first.so"
 second="$temporary/second.so"
 plugin="$temporary/ambit-distributed-launch-spank-v01.so"
 provenance="$temporary/build-provenance.txt"
+helper_first="$temporary/helper-first.pyz"
+helper_second="$temporary/helper-second.pyz"
+helper="$temporary/ambit-slurm-launch-hook-v01.pyz"
 
 build_one() {
     output=$1
@@ -65,6 +73,19 @@ if ! cmp -s "$first" "$second"; then
 fi
 mv "$first" "$plugin"
 rm -f "$second"
+(cd "$project_root" && "$python" -m \
+    src.ambit.production_distributed_slurm_hook_zipapp \
+    --repository-root "$project_root" --output "$helper_first" >/dev/null)
+(cd "$project_root" && "$python" -m \
+    src.ambit.production_distributed_slurm_hook_zipapp \
+    --repository-root "$project_root" --output "$helper_second" >/dev/null)
+if ! cmp -s "$helper_first" "$helper_second"; then
+    echo "reproducible hook helper build disagrees" >&2
+    exit 1
+fi
+mv "$helper_first" "$helper"
+rm -f "$helper_second"
+"$helper" --help >/dev/null
 file "$plugin" | grep -Eq 'shared object|dynamically linked shared library' || {
     echo "SPANK artifact is not a shared library" >&2
     exit 1
@@ -75,9 +96,12 @@ file "$plugin" | grep -Eq 'shared object|dynamically linked shared library' || {
     echo "source_sha256=$(sha256sum "$source" | cut -d ' ' -f 1)"
     echo "spank_header_sha256=$(sha256sum "$header" | cut -d ' ' -f 1)"
     echo "plugin_sha256=$(sha256sum "$plugin" | cut -d ' ' -f 1)"
+    echo "helper_sha256=$(sha256sum "$helper" | cut -d ' ' -f 1)"
+    echo "python_sha256=$(sha256sum "$python" | cut -d ' ' -f 1)"
     echo "cc_version=$($cc_command --version | sed -n '1p')"
 } >"$provenance"
 chmod 0555 "$plugin"
+chmod 0555 "$helper"
 chmod 0444 "$provenance"
 mv "$temporary" "$destination"
 trap - EXIT HUP INT TERM

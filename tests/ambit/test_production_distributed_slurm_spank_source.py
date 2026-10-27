@@ -36,6 +36,8 @@ def test_build_is_strict_reproducible_and_requires_native_spank_header() -> None
     assert "-fPIC -shared" in script
     assert "--build-id=none" in script
     assert "cmp -s" in script
+    assert "production_distributed_slurm_hook_zipapp" in script
+    assert "helper_sha256=" in script
     assert "/usr/include" in script
     assert "slurm/spank.h" in script
 
