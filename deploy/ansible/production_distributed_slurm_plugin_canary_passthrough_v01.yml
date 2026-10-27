@@ -96,6 +96,22 @@
               - State=RESUME
           changed_when: true
 
+        - name: Wait for the resumed canary to become idle
+          ansible.builtin.command:
+            argv:
+              - "{{ ambit_distributed_plugin_passthrough_scontrol }}"
+              - show
+              - node
+              - "{{ inventory_hostname }}"
+              - --oneliner
+          register: ambit_distributed_plugin_passthrough_resumed_node
+          changed_when: false
+          retries: 30
+          delay: 2
+          until:
+            - ambit_distributed_plugin_passthrough_resumed_node.rc == 0
+            - ambit_distributed_plugin_passthrough_resumed_node.stdout is search('(^| )State=IDLE( |$)')
+
         - name: Execute one pinned non-admitted Slurm step
           become_user: "{{ ambit_distributed_plugin_passthrough_execution_user }}"
           ansible.builtin.command:
@@ -138,6 +154,15 @@
           register: ambit_distributed_plugin_passthrough_final_node
           changed_when: false
 
+    - name: Report pass-through execution diagnostics
+      ansible.builtin.debug:
+        msg:
+          - "execution_defined={{ ambit_distributed_plugin_passthrough_execution is defined }}"
+          - "execution_rc={{ ambit_distributed_plugin_passthrough_execution.rc | default('undefined') }}"
+          - "execution_stdout={{ ambit_distributed_plugin_passthrough_execution.stdout | default('undefined') }}"
+          - "execution_stderr={{ ambit_distributed_plugin_passthrough_execution.stderr | default('undefined') }}"
+          - "final_node={{ ambit_distributed_plugin_passthrough_final_node.stdout | default('undefined') }}"
+
     - name: Require successful non-admitted pass-through and restored drain
       ansible.builtin.assert:
         that:
@@ -147,7 +172,9 @@
           - ambit_distributed_plugin_passthrough_final_node.rc == 0
           - ambit_distributed_plugin_passthrough_final_node.stdout is search('State=[^ ]*DRAIN')
         fail_msg: >-
-          Required SPANK pass-through failed or the canary drain was not restored
+          Required SPANK pass-through failed or the canary drain was not restored;
+          rc={{ ambit_distributed_plugin_passthrough_execution.rc | default('undefined') }}
+          stderr={{ ambit_distributed_plugin_passthrough_execution.stderr | default('undefined') }}
 
     - name: Report qualified active pass-through canary
       ansible.builtin.debug:

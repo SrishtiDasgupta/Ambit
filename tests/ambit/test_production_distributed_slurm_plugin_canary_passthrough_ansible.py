@@ -39,6 +39,9 @@ def test_passthrough_temporarily_resumes_and_always_redrains_canary() -> None:
     always = text.index("always:")
     drain = text.index("State=DRAIN", always)
     assert resume < execute < always < drain
+    assert "Wait for the resumed canary to become idle" in text
+    assert "retries: 30" in text
+    assert "delay: 2" in text
     assert "State=[^ ]*DRAIN" in text
     assert "state=active-drained-canary" in text
 
@@ -53,6 +56,8 @@ def test_passthrough_executes_exact_unadmitted_workload_as_execution_user() -> N
     assert "ambit_distributed_plugin_passthrough_helper" in text
     assert "--help" in text
     assert "disposition=non-admitted-pass-through" in text
+    assert "execution_stderr=" in text
+    assert "final_node=" in text
 
 
 def test_ansible_accepts_passthrough_syntax_when_available() -> None:
