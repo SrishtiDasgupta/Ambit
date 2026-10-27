@@ -33,6 +33,7 @@ def test_activation_is_one_node_explicit_content_bound_and_fail_closed() -> None
     assert "item.stat.gr_name == item.item.group" in text
     assert "remote_src: true" in text
     assert "force: false" in text
+    assert 'mode: "0444"' in text
     assert "any_errors_fatal: true" in text
 
 
@@ -44,6 +45,8 @@ def test_activation_drains_before_publication_and_retains_drain() -> None:
     assert drain < publication < restart
     assert "State=IDLE" in text
     assert "State=[^ ]*DRAIN" in text
+    assert "Require an idle or already protected canary" in text
+    assert "when: >-" in text
     assert "state=active-drained-canary" in text
     assert "State=RESUME" not in text
 
@@ -64,6 +67,8 @@ def test_independent_rollback_refuses_disagreement_and_retains_drain() -> None:
     assert "ambit_distributed_plugin_rollback_expected_node" in text
     assert "ambit_distributed_plugin_rollback_confirm" in text
     assert "item.stat.checksum == item.item.digest" in text
+    assert 'modes: ["0400", "0444"]' in text
+    assert "item.stat.mode in item.item.modes" in text
     assert "State=[^ ]*DRAIN" in text
     assert "state: absent" in text
     assert "state=disabled-drained-canary" in text

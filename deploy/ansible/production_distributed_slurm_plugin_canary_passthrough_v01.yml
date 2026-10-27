@@ -44,7 +44,7 @@
         follow: false
         checksum_algorithm: sha256
       loop:
-        - { name: active-plugstack, path: "{{ ambit_distributed_plugin_passthrough_plugstack }}", digest: "{{ (ambit_distributed_plugin_passthrough_line + '\n') | hash('sha256') }}", mode: "0400" }
+        - { name: active-plugstack, path: "{{ ambit_distributed_plugin_passthrough_plugstack }}", digest: "{{ (ambit_distributed_plugin_passthrough_line + '\n') | hash('sha256') }}", mode: "0444" }
         - { name: plugin, path: "{{ ambit_distributed_plugin_passthrough_plugin }}", digest: "{{ ambit_distributed_plugin_passthrough_plugin_sha256 }}", mode: "0555" }
         - { name: helper, path: "{{ ambit_distributed_plugin_passthrough_helper }}", digest: "{{ ambit_distributed_plugin_passthrough_helper_sha256 }}", mode: "0555" }
         - { name: daemon, path: "{{ ambit_distributed_plugin_passthrough_daemon }}", digest: "{{ ambit_distributed_plugin_passthrough_daemon_sha256 }}", mode: "0555" }

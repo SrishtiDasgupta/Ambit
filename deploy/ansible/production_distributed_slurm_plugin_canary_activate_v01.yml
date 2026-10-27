@@ -89,12 +89,16 @@
       register: ambit_distributed_plugin_activation_initial_node
       changed_when: false
 
-    - name: Require an idle healthy canary before draining it
+    - name: Require an idle or already protected canary
       ansible.builtin.assert:
         that:
           - ambit_distributed_plugin_activation_initial_node.rc == 0
-          - ambit_distributed_plugin_activation_initial_node.stdout is search('(^| )State=IDLE( |$)')
-        fail_msg: Canary node is not idle and healthy; activation did not start
+          - >-
+            (ambit_distributed_plugin_activation_initial_node.stdout
+             is search('(^| )State=IDLE( |$)')) or
+            (ambit_distributed_plugin_activation_initial_node.stdout
+             is search('State=[^ ]*DRAIN'))
+        fail_msg: Canary node is neither idle nor already drained; activation did not start
 
     - name: Drain the canary before changing its Slurm plugin boundary
       ansible.builtin.command:
@@ -105,6 +109,9 @@
           - State=DRAIN
           - Reason=AMBIT-distributed-plugin-canary
       changed_when: true
+      when: >-
+        not (ambit_distributed_plugin_activation_initial_node.stdout
+             is search('State=[^ ]*DRAIN'))
 
     - name: Verify the canary is excluded from scheduling
       ansible.builtin.command:
@@ -134,7 +141,7 @@
             force: false
             owner: root
             group: root
-            mode: "0400"
+            mode: "0444"
 
         - name: Hash the published plugstack configuration
           ansible.builtin.stat:
@@ -150,7 +157,7 @@
               - not ambit_distributed_plugin_activation_published.stat.islnk
               - ambit_distributed_plugin_activation_published.stat.pw_name == 'root'
               - ambit_distributed_plugin_activation_published.stat.gr_name == 'root'
-              - ambit_distributed_plugin_activation_published.stat.mode == '0400'
+              - ambit_distributed_plugin_activation_published.stat.mode == '0444'
               - ambit_distributed_plugin_activation_published.stat.checksum == ((ambit_distributed_plugin_activation_line + '\n') | hash('sha256'))
             fail_msg: Published plugstack configuration disagrees
 

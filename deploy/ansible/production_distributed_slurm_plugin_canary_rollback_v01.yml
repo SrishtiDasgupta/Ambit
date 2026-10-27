@@ -40,9 +40,9 @@
         follow: false
         checksum_algorithm: sha256
       loop:
-        - { name: active-plugstack, path: "{{ ambit_distributed_plugin_rollback_plugstack }}", digest: "{{ (ambit_distributed_plugin_rollback_line + '\n') | hash('sha256') }}", mode: "0400" }
-        - { name: systemctl, path: "{{ ambit_distributed_plugin_rollback_systemctl }}", digest: "{{ ambit_distributed_plugin_rollback_systemctl_sha256 }}", mode: "0755" }
-        - { name: scontrol, path: "{{ ambit_distributed_plugin_rollback_scontrol }}", digest: "{{ ambit_distributed_plugin_rollback_scontrol_sha256 }}", mode: "0755" }
+        - { name: active-plugstack, path: "{{ ambit_distributed_plugin_rollback_plugstack }}", digest: "{{ (ambit_distributed_plugin_rollback_line + '\n') | hash('sha256') }}", modes: ["0400", "0444"] }
+        - { name: systemctl, path: "{{ ambit_distributed_plugin_rollback_systemctl }}", digest: "{{ ambit_distributed_plugin_rollback_systemctl_sha256 }}", modes: ["0755"] }
+        - { name: scontrol, path: "{{ ambit_distributed_plugin_rollback_scontrol }}", digest: "{{ ambit_distributed_plugin_rollback_scontrol_sha256 }}", modes: ["0755"] }
       register: ambit_distributed_plugin_rollback_inputs
 
     - name: Refuse rollback of any disagreeing byte
@@ -53,7 +53,7 @@
           - not item.stat.islnk
           - item.stat.pw_name == 'root'
           - item.stat.gr_name == 'root'
-          - item.stat.mode == item.item.mode
+          - item.stat.mode in item.item.modes
           - item.stat.checksum == item.item.digest
         fail_msg: "Canary rollback boundary disagrees: {{ item.item.name }}"
       loop: "{{ ambit_distributed_plugin_rollback_inputs.results }}"

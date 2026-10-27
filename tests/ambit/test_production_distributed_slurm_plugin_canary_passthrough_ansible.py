@@ -29,6 +29,7 @@ def test_passthrough_is_one_node_explicit_and_content_bound() -> None:
     assert "ambit_distributed_plugin_passthrough_scontrol_sha256" in text
     assert "ambit_distributed_plugin_passthrough_srun_sha256" in text
     assert "checksum_algorithm: sha256" in text
+    assert 'mode: "0444"' in text
     assert "item.stat.checksum == item.item.digest" in text
 
 
