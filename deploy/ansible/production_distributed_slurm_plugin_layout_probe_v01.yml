@@ -1,0 +1,100 @@
+---
+- name: Probe the active Slurm SPANK configuration boundary
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_plugin_probe_slurm_root: /etc/slurm
+
+  tasks:
+    - name: Require one explicitly selected canary node
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == ambit_distributed_plugin_probe_expected_node
+          - ambit_distributed_plugin_probe_expected_node is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+        fail_msg: >-
+          The distributed Slurm plugin layout probe requires one explicit canary node
+
+    - name: Inspect conventional Slurm and plugstack boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_distributed_plugin_probe_slurm_root }}"
+        - "{{ ambit_distributed_plugin_probe_slurm_root }}/slurm.conf"
+        - "{{ ambit_distributed_plugin_probe_slurm_root }}/plugstack.conf"
+        - "{{ ambit_distributed_plugin_probe_slurm_root }}/plugstack.conf.d"
+      register: ambit_distributed_plugin_probe_boundaries
+
+    - name: Locate existing SPANK configuration files without following links
+      ansible.builtin.find:
+        paths: "{{ ambit_distributed_plugin_probe_slurm_root }}"
+        recurse: true
+        follow: false
+        file_type: file
+        patterns:
+          - '*plugstack*'
+          - '*.conf'
+      register: ambit_distributed_plugin_probe_files
+
+    - name: Read effective Slurm configuration
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/scontrol
+          - show
+          - config
+      register: ambit_distributed_plugin_probe_scontrol
+      changed_when: false
+
+    - name: Read slurmd service definition and runtime state
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/systemctl
+          - show
+          - slurmd.service
+          - --property=ActiveState
+          - --property=SubState
+          - --property=FragmentPath
+          - --property=ExecStart
+      register: ambit_distributed_plugin_probe_slurmd
+      changed_when: false
+
+    - name: Read exact Slurm version
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/scontrol
+          - --version
+      register: ambit_distributed_plugin_probe_version
+      changed_when: false
+
+    - name: Require a healthy readable scheduler boundary
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_plugin_probe_boundaries.results[0].stat.isdir | default(false)
+          - ambit_distributed_plugin_probe_boundaries.results[1].stat.isreg | default(false)
+          - not (ambit_distributed_plugin_probe_boundaries.results[1].stat.islnk | default(false))
+          - ambit_distributed_plugin_probe_scontrol.rc == 0
+          - ambit_distributed_plugin_probe_slurmd.rc == 0
+          - "'ActiveState=active' in ambit_distributed_plugin_probe_slurmd.stdout"
+          - ambit_distributed_plugin_probe_version.stdout is match('^slurm [0-9]+[.][0-9]+[.][0-9]+$')
+        fail_msg: Slurm configuration or slurmd is unavailable
+
+    - name: Report exact read-only plugin layout evidence
+      ansible.builtin.debug:
+        msg:
+          - "node={{ inventory_hostname }}"
+          - "version={{ ambit_distributed_plugin_probe_version.stdout }}"
+          - "slurm_conf_sha256={{ ambit_distributed_plugin_probe_boundaries.results[1].stat.checksum }}"
+          - "plugstack_file_exists={{ ambit_distributed_plugin_probe_boundaries.results[2].stat.exists | default(false) }}"
+          - "plugstack_file_is_regular={{ ambit_distributed_plugin_probe_boundaries.results[2].stat.isreg | default(false) }}"
+          - "plugstack_directory_exists={{ ambit_distributed_plugin_probe_boundaries.results[3].stat.exists | default(false) }}"
+          - "plugstack_directory_is_directory={{ ambit_distributed_plugin_probe_boundaries.results[3].stat.isdir | default(false) }}"
+          - "located_files={{ ambit_distributed_plugin_probe_files.files | map(attribute='path') | sort | list }}"
+          - "effective_plugin_lines={{ ambit_distributed_plugin_probe_scontrol.stdout_lines | select('match', '^\\s*(PlugStackConfig|PluginDir|SlurmdParameters)') | list }}"
+          - "slurmd={{ ambit_distributed_plugin_probe_slurmd.stdout_lines }}"
+          - verification=pass
