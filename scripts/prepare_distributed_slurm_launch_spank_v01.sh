@@ -58,6 +58,9 @@ provenance="$temporary/build-provenance.txt"
 helper_first="$temporary/helper-first.pyz"
 helper_second="$temporary/helper-second.pyz"
 helper="$temporary/ambit-slurm-launch-hook-v01.pyz"
+daemon_first="$temporary/daemon-first.pyz"
+daemon_second="$temporary/daemon-second.pyz"
+daemon="$temporary/ambit-distributed-launch-daemon-v01.pyz"
 
 build_one() {
     output=$1
@@ -85,7 +88,24 @@ if ! cmp -s "$helper_first" "$helper_second"; then
 fi
 mv "$helper_first" "$helper"
 rm -f "$helper_second"
+(
+    cd "$project_root" && "$python" -m \
+        src.ambit.production_distributed_launch_daemon_zipapp \
+        --repository-root "$project_root" --output "$daemon_first" >/dev/null
+)
+(
+    cd "$project_root" && "$python" -m \
+        src.ambit.production_distributed_launch_daemon_zipapp \
+        --repository-root "$project_root" --output "$daemon_second" >/dev/null
+)
+if ! cmp -s "$daemon_first" "$daemon_second"; then
+    echo "reproducible launch daemon build disagrees" >&2
+    exit 1
+fi
+mv "$daemon_first" "$daemon"
+rm -f "$daemon_second"
 "$helper" --help >/dev/null
+"$daemon" --help >/dev/null
 file "$plugin" | grep -Eq 'shared object|dynamically linked shared library' || {
     echo "SPANK artifact is not a shared library" >&2
     exit 1
@@ -97,11 +117,13 @@ file "$plugin" | grep -Eq 'shared object|dynamically linked shared library' || {
     echo "spank_header_sha256=$(sha256sum "$header" | cut -d ' ' -f 1)"
     echo "plugin_sha256=$(sha256sum "$plugin" | cut -d ' ' -f 1)"
     echo "helper_sha256=$(sha256sum "$helper" | cut -d ' ' -f 1)"
+    echo "daemon_sha256=$(sha256sum "$daemon" | cut -d ' ' -f 1)"
     echo "python_sha256=$(sha256sum "$python" | cut -d ' ' -f 1)"
     echo "cc_version=$($cc_command --version | sed -n '1p')"
 } >"$provenance"
 chmod 0555 "$plugin"
 chmod 0555 "$helper"
+chmod 0555 "$daemon"
 chmod 0444 "$provenance"
 mv "$temporary" "$destination"
 trap - EXIT HUP INT TERM

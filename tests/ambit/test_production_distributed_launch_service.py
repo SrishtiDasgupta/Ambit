@@ -64,6 +64,10 @@ class BufferedAuthenticatedConnection:
         self.incoming = bytearray(incoming)
         self.sent = bytearray()
         self.certificate = certificate
+        self.timeouts = []
+
+    def settimeout(self, value: float) -> None:
+        self.timeouts.append(value)
 
     def recv(self, size: int) -> bytes:
         if not self.incoming:
@@ -146,6 +150,7 @@ def _records():
         allocation_authorization_sha256=allocation_sha256,
         step_id=session.step_id,
         expected_peer_certificate_sha256=((NODE, node_certificate_sha256),),
+        expected_transport_implementation_sha256="1" * 64,
         deadline_monotonic=100,
     )
     return coordinator, session, registration, fork
@@ -203,6 +208,7 @@ def test_coordinator_and_node_complete_one_authenticated_exchange(
         ),
         registration=registration, task_fork=fork,
         authorization_destination=destination, sent_at_utc=NOW,
+        deadline_monotonic=20.0, clock=lambda: 10.0,
     )
 
     assert bytes(client.sent) == request
@@ -230,5 +236,7 @@ def test_node_rejects_coordinator_certificate_substitution(tmp_path: Path) -> No
             task_fork=fork,
             authorization_destination=destination,
             sent_at_utc=NOW,
+            deadline_monotonic=20.0,
+            clock=lambda: 10.0,
         )
     assert not destination.exists()

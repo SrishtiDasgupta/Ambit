@@ -1,0 +1,364 @@
+"""Root-controlled runnable boundary for distributed Slurm launch admission."""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import secrets
+import stat
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .production_distributed_launch_coordinator import (
+    ProductionDistributedLaunchCoordinator,
+)
+from .production_distributed_launch_service import (
+    ProductionDistributedLaunchCoordinatorServiceResult,
+    run_production_distributed_launch_coordinator_exchange,
+    run_production_distributed_launch_node_exchange,
+)
+from .production_distributed_launch_socket_linux import (
+    accept_production_distributed_launch_connections,
+    connect_production_distributed_launch_coordinator,
+    open_production_distributed_launch_listener,
+    production_certificate_der_sha256,
+)
+from .production_distributed_launch_transport_tls import (
+    production_launch_client_ssl_context,
+    production_launch_server_ssl_context,
+)
+from .production_distributed_slurm_hook_helper import (
+    await_production_slurm_post_fork_records,
+    load_production_slurm_allocation_authorization,
+    load_production_slurm_hook_plan,
+    production_slurm_hook_spool,
+)
+from .schemas.production_distributed_launch_transport import (
+    ProductionDistributedLaunchTransportSession,
+)
+from .schemas.production_distributed_slurm_launch import (
+    ProductionSlurmNodeTaskAuthorization,
+)
+
+
+_MAX_TRUSTED_FILE_BYTES = 16 * 1024 * 1024
+
+
+class ProductionDistributedLaunchDaemonLinuxError(RuntimeError):
+    """Raised when the privileged distributed launch process cannot run safely."""
+
+
+def _digest(value: object, field: str) -> str:
+    if (
+        not isinstance(value, str)
+        or len(value) != 64
+        or any(character not in "0123456789abcdef" for character in value)
+    ):
+        raise ProductionDistributedLaunchDaemonLinuxError(
+            f"{field} must be SHA-256"
+        )
+    return value
+
+
+def _trusted_file_sha256(
+    path: Path, *, trusted_uid: int, expected_sha256: str | None = None
+) -> str:
+    if (
+        not isinstance(path, Path)
+        or not path.is_absolute()
+        or path == Path("/")
+        or ".." in path.parts
+    ):
+        raise ProductionDistributedLaunchDaemonLinuxError(
+            "trusted file path is invalid"
+        )
+    descriptor = -1
+    try:
+        descriptor = os.open(
+            path,
+            os.O_RDONLY
+            | getattr(os, "O_NOFOLLOW", 0)
+            | getattr(os, "O_CLOEXEC", 0),
+        )
+        before = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or before.st_uid != trusted_uid
+            or before.st_mode & (stat.S_IWGRP | stat.S_IWOTH)
+            or before.st_size < 1
+            or before.st_size > _MAX_TRUSTED_FILE_BYTES
+        ):
+            raise OSError("unsafe")
+        digest = hashlib.sha256()
+        total = 0
+        while True:
+            block = os.read(descriptor, 1024 * 1024)
+            if not block:
+                break
+            total += len(block)
+            digest.update(block)
+        after = os.fstat(descriptor)
+    except OSError as exc:
+        raise ProductionDistributedLaunchDaemonLinuxError(
+            f"trusted file is unavailable or unsafe: {path}"
+        ) from exc
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
+    identity = lambda item: (
+        item.st_dev, item.st_ino, item.st_mode, item.st_uid, item.st_size,
+        item.st_mtime_ns, item.st_ctime_ns,
+    )
+    if identity(before) != identity(after) or total != before.st_size:
+        raise ProductionDistributedLaunchDaemonLinuxError(
+            f"trusted file changed while read: {path}"
+        )
+    actual = digest.hexdigest()
+    if expected_sha256 is not None and actual != _digest(
+        expected_sha256, "expected file digest"
+    ):
+        raise ProductionDistributedLaunchDaemonLinuxError(
+            f"trusted file digest disagrees: {path}"
+        )
+    return actual
+
+
+def _root_boundary(effective_uid: int | None, trusted_uid: int) -> None:
+    uid = os.geteuid() if effective_uid is None else effective_uid
+    if (
+        uid != 0
+        or isinstance(trusted_uid, bool)
+        or not isinstance(trusted_uid, int)
+        or trusted_uid < 0
+    ):
+        raise ProductionDistributedLaunchDaemonLinuxError(
+            "distributed launch daemon must cross the trusted root boundary"
+        )
+
+
+def _deadline(timeout_seconds: float) -> float:
+    if (
+        not isinstance(timeout_seconds, (int, float))
+        or isinstance(timeout_seconds, bool)
+        or not 0 < timeout_seconds <= 300
+    ):
+        raise ProductionDistributedLaunchDaemonLinuxError(
+            "distributed launch deadline is invalid"
+        )
+    return time.monotonic() + float(timeout_seconds)
+
+
+def _close(value: object) -> None:
+    close = getattr(value, "close", None)
+    if callable(close):
+        close()
+
+
+def run_production_distributed_launch_coordinator_daemon(
+    *,
+    coordination_root: Path,
+    job_id: int,
+    step_number: int,
+    bind_address: str,
+    port: int,
+    certificate: Path,
+    private_key: Path,
+    certificate_authority: Path,
+    node_certificates: tuple[tuple[str, Path], ...],
+    transport_implementation: Path,
+    transport_implementation_sha256: str,
+    timeout_seconds: float,
+    effective_uid: int | None = None,
+    trusted_uid: int = 0,
+) -> ProductionDistributedLaunchCoordinatorServiceResult:
+    """Run one bounded coordinator for the exact frozen allocation step."""
+
+    _root_boundary(effective_uid, trusted_uid)
+    deadline = _deadline(timeout_seconds)
+    spool = production_slurm_hook_spool(
+        coordination_root=coordination_root,
+        job_id=job_id,
+        step_number=step_number,
+        trusted_uid=trusted_uid,
+    )
+    plan, plan_sha256 = load_production_slurm_hook_plan(
+        spool=spool, trusted_uid=trusted_uid
+    )
+    allocation, allocation_sha256 = (
+        load_production_slurm_allocation_authorization(
+            spool=spool, trusted_uid=trusted_uid
+        )
+    )
+    implementation_sha256 = _trusted_file_sha256(
+        transport_implementation,
+        trusted_uid=trusted_uid,
+        expected_sha256=transport_implementation_sha256,
+    )
+    for path in (certificate, private_key, certificate_authority):
+        _trusted_file_sha256(path, trusted_uid=trusted_uid)
+    if (
+        not isinstance(node_certificates, tuple)
+        or tuple(node for node, _ in node_certificates) != plan.expected_nodes
+    ):
+        raise ProductionDistributedLaunchDaemonLinuxError(
+            "node certificate paths must exactly cover the frozen allocation"
+        )
+    expected_certificates = []
+    for node_name, node_certificate in node_certificates:
+        _trusted_file_sha256(node_certificate, trusted_uid=trusted_uid)
+        expected_certificates.append(
+            (node_name, production_certificate_der_sha256(node_certificate))
+        )
+    context = production_launch_server_ssl_context(
+        certificate=certificate,
+        private_key=private_key,
+        certificate_authority=certificate_authority,
+    )
+    listener = open_production_distributed_launch_listener(
+        bind_address=bind_address,
+        port=port,
+        backlog=len(plan.expected_nodes),
+    )
+    connections: tuple[object, ...] = ()
+    try:
+        connections = accept_production_distributed_launch_connections(
+            listener=listener,
+            tls_context=context,
+            expected_connections=len(plan.expected_nodes),
+            deadline_monotonic=deadline,
+        )
+        if not connections:
+            raise ProductionDistributedLaunchDaemonLinuxError(
+                "no authenticated node connected before the deadline"
+            )
+        coordinator = ProductionDistributedLaunchCoordinator(
+            plan=plan,
+            plan_sha256=plan_sha256,
+            allocation_authorization=allocation,
+            allocation_authorization_sha256=allocation_sha256,
+            step_id=f"{job_id}.{step_number}",
+            expected_peer_certificate_sha256=tuple(expected_certificates),
+            expected_transport_implementation_sha256=implementation_sha256,
+            deadline_monotonic=deadline,
+        )
+        return run_production_distributed_launch_coordinator_exchange(
+            coordinator=coordinator,
+            connections=connections,
+            authorized_at_utc=datetime.now(timezone.utc),
+        )
+    finally:
+        for connection in connections:
+            _close(connection)
+        _close(listener)
+
+
+def run_production_distributed_launch_node_daemon(
+    *,
+    coordination_root: Path,
+    job_id: int,
+    step_number: int,
+    local_task_id: int,
+    node_name: str,
+    coordinator_address: str,
+    coordinator_port: int,
+    coordinator_server_hostname: str,
+    certificate: Path,
+    private_key: Path,
+    certificate_authority: Path,
+    coordinator_certificate: Path,
+    transport_implementation: Path,
+    transport_implementation_sha256: str,
+    timeout_seconds: float,
+    effective_uid: int | None = None,
+    trusted_uid: int = 0,
+) -> ProductionSlurmNodeTaskAuthorization:
+    """Submit one node's local hook evidence and publish its decision."""
+
+    _root_boundary(effective_uid, trusted_uid)
+    deadline = _deadline(timeout_seconds)
+    spool = production_slurm_hook_spool(
+        coordination_root=coordination_root,
+        job_id=job_id,
+        step_number=step_number,
+        trusted_uid=trusted_uid,
+    )
+    plan, plan_sha256 = load_production_slurm_hook_plan(
+        spool=spool, trusted_uid=trusted_uid
+    )
+    _, allocation_sha256 = load_production_slurm_allocation_authorization(
+        spool=spool, trusted_uid=trusted_uid
+    )
+    if node_name not in plan.expected_nodes:
+        raise ProductionDistributedLaunchDaemonLinuxError(
+            "node daemon is outside the frozen allocation"
+        )
+    implementation_sha256 = _trusted_file_sha256(
+        transport_implementation,
+        trusted_uid=trusted_uid,
+        expected_sha256=transport_implementation_sha256,
+    )
+    for path in (
+        certificate, private_key, certificate_authority,
+        coordinator_certificate,
+    ):
+        _trusted_file_sha256(path, trusted_uid=trusted_uid)
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise ProductionDistributedLaunchDaemonLinuxError(
+            "node coordination deadline expired before local evidence"
+        )
+    registration, fork = await_production_slurm_post_fork_records(
+        spool=spool,
+        node_name=node_name,
+        local_task_id=local_task_id,
+        timeout_seconds=remaining,
+        trusted_uid=trusted_uid,
+    )
+    session = ProductionDistributedLaunchTransportSession(
+        run_id=plan.run_id,
+        job_id=plan.job_id,
+        step_id=f"{job_id}.{step_number}",
+        node_name=node_name,
+        boot_id=fork.boot_id,
+        session_nonce=secrets.token_hex(32),
+        plan_sha256=plan_sha256,
+        allocation_authorization_sha256=allocation_sha256,
+        peer_certificate_sha256=production_certificate_der_sha256(certificate),
+        transport_implementation_sha256=implementation_sha256,
+        established_at_utc=datetime.now(timezone.utc),
+    )
+    context = production_launch_client_ssl_context(
+        certificate=certificate,
+        private_key=private_key,
+        certificate_authority=certificate_authority,
+    )
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise ProductionDistributedLaunchDaemonLinuxError(
+            "node coordination deadline expired"
+        )
+    connection = connect_production_distributed_launch_coordinator(
+        address=coordinator_address,
+        port=coordinator_port,
+        server_hostname=coordinator_server_hostname,
+        tls_context=context,
+        timeout_seconds=remaining,
+    )
+    try:
+        return run_production_distributed_launch_node_exchange(
+            connection=connection,
+            session=session,
+            expected_coordinator_certificate_sha256=(
+                production_certificate_der_sha256(coordinator_certificate)
+            ),
+            registration=registration,
+            task_fork=fork,
+            authorization_destination=(
+                spool.authorizations / f"{node_name}.{local_task_id}.json"
+            ),
+            sent_at_utc=datetime.now(timezone.utc),
+            deadline_monotonic=deadline,
+        )
+    finally:
+        _close(connection)

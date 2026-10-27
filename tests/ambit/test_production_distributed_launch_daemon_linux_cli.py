@@ -1,0 +1,93 @@
+from __future__ import annotations
+
+import json
+from types import SimpleNamespace
+
+import src.ambit.production_distributed_launch_daemon_linux_cli as cli
+
+
+SHARED = [
+    "--coordination-root", "/run/ambit",
+    "--job-id", "14247",
+    "--step-number", "0",
+    "--certificate", "/etc/ambit/local.pem",
+    "--private-key", "/etc/ambit/local.key",
+    "--certificate-authority", "/etc/ambit/ca.pem",
+    "--transport-implementation", "/opt/ambit/launch.pyz",
+    "--transport-implementation-sha256", "a" * 64,
+    "--timeout-seconds", "60",
+]
+
+
+def test_coordinator_cli_preserves_explicit_node_certificate_map(
+    monkeypatch, capsys,
+) -> None:
+    observed = {}
+    result = SimpleNamespace(
+        delivered_nodes=("white-lion-node3",),
+        authorization=SimpleNamespace(
+            network_admission=SimpleNamespace(
+                registration_set_sha256="b" * 64
+            )
+        ),
+    )
+    monkeypatch.setattr(
+        cli, "run_production_distributed_launch_coordinator_daemon",
+        lambda **kwargs: (observed.update(kwargs), result)[1],
+    )
+    assert cli.main([
+        "coordinator", *SHARED,
+        "--bind-address", "10.0.0.1", "--port", "49491",
+        "--node-certificate", "white-lion-node3=/etc/ambit/node3.pem",
+    ]) == 0
+    assert observed["node_certificates"] == (
+        ("white-lion-node3", cli.Path("/etc/ambit/node3.pem")),
+    )
+    report = json.loads(capsys.readouterr().out)
+    assert report["disposition"] == "allocation-launch-authorized"
+    assert report["delivered_nodes"] == ["white-lion-node3"]
+
+
+def test_node_cli_reports_only_the_authorized_local_task(
+    monkeypatch, capsys,
+) -> None:
+    observed = {}
+    authorization = SimpleNamespace(
+        job_id=14247, local_task_id=0, node_name="white-lion-node3",
+        step_id="14247.0", task_pid=900,
+    )
+    monkeypatch.setattr(
+        cli, "run_production_distributed_launch_node_daemon",
+        lambda **kwargs: (observed.update(kwargs), authorization)[1],
+    )
+    assert cli.main([
+        "node", *SHARED,
+        "--local-task-id", "0", "--node-name", "white-lion-node3",
+        "--coordinator-address", "10.0.0.1",
+        "--coordinator-port", "49491",
+        "--coordinator-server-hostname", "ambit-coordinator",
+        "--coordinator-certificate", "/etc/ambit/coordinator.pem",
+    ]) == 0
+    assert observed["coordinator_address"] == "10.0.0.1"
+    assert observed["node_name"] == "white-lion-node3"
+    report = json.loads(capsys.readouterr().out)
+    assert report["disposition"] == "node-launch-authorized"
+    assert report["task_pid"] == 900
+
+
+def test_cli_maps_runtime_refusal_to_data_error(monkeypatch, capsys) -> None:
+    def refuse(**_):
+        raise RuntimeError("unsafe")
+
+    monkeypatch.setattr(
+        cli, "run_production_distributed_launch_node_daemon", refuse
+    )
+    assert cli.main([
+        "node", *SHARED,
+        "--local-task-id", "0", "--node-name", "white-lion-node3",
+        "--coordinator-address", "10.0.0.1",
+        "--coordinator-port", "49491",
+        "--coordinator-server-hostname", "ambit-coordinator",
+        "--coordinator-certificate", "/etc/ambit/coordinator.pem",
+    ]) == 65
+    assert "unsafe" in capsys.readouterr().err

@@ -147,7 +147,10 @@ from .production_distributed_slurm_launch_linux import (
 from .production_distributed_slurm_hook_helper import (
     ProductionDistributedSlurmHookHelperError,
     ProductionSlurmHookSpool,
+    await_production_slurm_post_fork_records,
     await_production_slurm_task_authorization,
+    load_production_slurm_allocation_authorization,
+    load_production_slurm_hook_plan,
     production_slurm_hook_spool,
     publish_production_slurm_post_fork,
 )
@@ -169,6 +172,18 @@ from .production_distributed_launch_service import (
     ProductionDistributedLaunchServiceError,
     run_production_distributed_launch_coordinator_exchange,
     run_production_distributed_launch_node_exchange,
+)
+from .production_distributed_launch_daemon_linux import (
+    ProductionDistributedLaunchDaemonLinuxError,
+    run_production_distributed_launch_coordinator_daemon,
+    run_production_distributed_launch_node_daemon,
+)
+from .production_distributed_launch_socket_linux import (
+    ProductionDistributedLaunchSocketLinuxError,
+    accept_production_distributed_launch_connections,
+    connect_production_distributed_launch_coordinator,
+    open_production_distributed_launch_listener,
+    production_certificate_der_sha256,
 )
 from .production_distributed_launch_transport_tls import (
     ProductionDistributedLaunchTransportTLSError,

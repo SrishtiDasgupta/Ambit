@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import time
 from dataclasses import dataclass
 from datetime import datetime
@@ -68,6 +69,32 @@ class ProductionDistributedLaunchCoordinatorServiceResult:
     delivered_nodes: tuple[str, ...]
 
 
+def _enforce_deadline(
+    connection: TransportSocket,
+    deadline_monotonic: float,
+    clock: Callable[[], float],
+) -> None:
+    if (
+        not isinstance(deadline_monotonic, (int, float))
+        or isinstance(deadline_monotonic, bool)
+        or not math.isfinite(float(deadline_monotonic))
+    ):
+        raise ProductionDistributedLaunchServiceError(
+            "transport deadline is invalid"
+        )
+    remaining = float(deadline_monotonic) - clock()
+    if remaining <= 0:
+        raise ProductionDistributedLaunchServiceError(
+            "transport deadline expired"
+        )
+    try:
+        connection.settimeout(remaining)
+    except (AttributeError, OSError) as exc:
+        raise ProductionDistributedLaunchServiceError(
+            "transport cannot enforce its deadline"
+        ) from exc
+
+
 def run_production_distributed_launch_coordinator_exchange(
     *,
     coordinator: ProductionDistributedLaunchCoordinator,
@@ -91,6 +118,7 @@ def run_production_distributed_launch_coordinator_exchange(
     delivered: list[str] = []
     try:
         for connection in connections:
+            _enforce_deadline(connection, coordinator.deadline_monotonic, clock)
             session = receive_production_distributed_launch_transport_session(
                 connection
             )
@@ -110,6 +138,9 @@ def run_production_distributed_launch_coordinator_exchange(
         for node_name in coordinator.plan.expected_nodes:
             connection = by_node[node_name]
             for _ in range(2):
+                _enforce_deadline(
+                    connection, coordinator.deadline_monotonic, clock
+                )
                 envelope, payload = (
                     receive_production_distributed_launch_transport_frame(
                         connection
@@ -126,6 +157,9 @@ def run_production_distributed_launch_coordinator_exchange(
             now_monotonic=clock(),
         )
         for frame in authorization.outbound_frames:
+            _enforce_deadline(
+                by_node[frame.node_name], coordinator.deadline_monotonic, clock
+            )
             send_production_distributed_launch_transport_frame(
                 by_node[frame.node_name], frame.envelope, frame.payload
             )
@@ -169,6 +203,8 @@ def run_production_distributed_launch_node_exchange(
     task_fork: ProductionSlurmTaskForkObservation,
     authorization_destination: Path,
     sent_at_utc: datetime,
+    deadline_monotonic: float,
+    clock: Callable[[], float] = time.monotonic,
 ) -> ProductionSlurmNodeTaskAuthorization:
     """Submit local evidence and publish only a matching coordinator response."""
 
@@ -180,6 +216,7 @@ def run_production_distributed_launch_node_exchange(
             "coordinator certificate disagrees"
         )
     try:
+        _enforce_deadline(connection, deadline_monotonic, clock)
         send_production_distributed_launch_transport_session(connection, session)
         registration_payload = encode_production_distributed_network_scope_record(
             registration
@@ -198,6 +235,7 @@ def run_production_distributed_launch_node_exchange(
                 sent_at_utc=sent_at_utc,
             )
         )
+        _enforce_deadline(connection, deadline_monotonic, clock)
         send_production_distributed_launch_transport_frame(
             connection, registration_envelope, registration_payload
         )
@@ -210,9 +248,11 @@ def run_production_distributed_launch_node_exchange(
             payload=fork_payload,
             sent_at_utc=sent_at_utc,
         )
+        _enforce_deadline(connection, deadline_monotonic, clock)
         send_production_distributed_launch_transport_frame(
             connection, fork_envelope, fork_payload
         )
+        _enforce_deadline(connection, deadline_monotonic, clock)
         response_envelope, response_payload = (
             receive_production_distributed_launch_transport_frame(connection)
         )

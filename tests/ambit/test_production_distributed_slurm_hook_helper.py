@@ -12,7 +12,10 @@ from src.ambit.production_distributed_network_scope import (
 )
 from src.ambit.production_distributed_slurm_hook_helper import (
     ProductionDistributedSlurmHookHelperError,
+    await_production_slurm_post_fork_records,
     await_production_slurm_task_authorization,
+    load_production_slurm_allocation_authorization,
+    load_production_slurm_hook_plan,
     production_slurm_hook_spool,
     publish_production_slurm_post_fork,
 )
@@ -38,6 +41,7 @@ from src.ambit.storage.json_production_distributed_capture import (
     encode_production_distributed_capture_record,
     production_distributed_capture_sha256,
     write_production_distributed_capture_plan,
+    write_production_distributed_capture_record,
 )
 from src.ambit.storage.json_production_distributed_network_scope import (
     decode_production_distributed_network_scope_record,
@@ -163,6 +167,9 @@ def test_publishes_and_consumes_exact_root_owned_authorization(
     allocation_sha256 = hashlib.sha256(
         encode_production_distributed_capture_record(allocation)
     ).hexdigest()
+    write_production_distributed_capture_record(
+        spool.step / "allocation-authorization.json", allocation
+    )
     network_sha256 = hashlib.sha256(
         encode_production_distributed_network_scope_record(network)
     ).hexdigest()
@@ -185,6 +192,55 @@ def test_publishes_and_consumes_exact_root_owned_authorization(
         effective_uid=0, trusted_uid=uid, observed_host_name=NODE,
     )
     assert consumed == authorization
+    assert load_production_slurm_hook_plan(
+        spool=spool, trusted_uid=uid
+    ) == (plan, plan_sha256)
+    assert load_production_slurm_allocation_authorization(
+        spool=spool, trusted_uid=uid
+    ) == (allocation, allocation_sha256)
+    assert await_production_slurm_post_fork_records(
+        spool=spool, node_name=NODE, local_task_id=0,
+        timeout_seconds=0.1, trusted_uid=uid,
+    ) == (registration, fork)
+
+
+def test_refuses_semantically_disagreeing_post_fork_records(
+    tmp_path: Path,
+) -> None:
+    root, proc_root, cgroup_root, uid = _spool(tmp_path)
+    cgroup = cgroup_root / "slurm/job_14242/step_0"
+    publish_production_slurm_post_fork(
+        coordination_root=root, job_id=14242, step_number=0,
+        local_task_id=0, task_pid=700, observed_at_utc=NOW,
+        effective_uid=0, trusted_uid=uid, observed_host_name=NODE,
+        proc_root=proc_root, cgroup_root=cgroup_root,
+        subject_observer=lambda **_: _subject(cgroup.stat().st_ino),
+    )
+    spool = production_slurm_hook_spool(
+        coordination_root=root, job_id=14242, step_number=0,
+        trusted_uid=uid,
+    )
+    registration = decode_production_distributed_network_scope_record(
+        (spool.registrations / f"{NODE}.json").read_bytes()
+    )
+    mismatched = type(registration)(
+        **{
+            **registration.__dict__,
+            "subject_identity_sha256": "0" * 64,
+        }
+    )
+    (spool.registrations / f"{NODE}.json").unlink()
+    (spool.registrations / f"{NODE}.json").write_bytes(
+        encode_production_distributed_network_scope_record(mismatched)
+    )
+    with pytest.raises(
+        ProductionDistributedSlurmHookHelperError,
+        match="registration and task identity disagree",
+    ):
+        await_production_slurm_post_fork_records(
+            spool=spool, node_name=NODE, local_task_id=0,
+            timeout_seconds=0.1, trusted_uid=uid,
+        )
 
 
 def test_refuses_untrusted_effective_uid(tmp_path: Path) -> None:

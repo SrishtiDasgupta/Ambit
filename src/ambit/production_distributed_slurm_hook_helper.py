@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 import stat
 import time
@@ -20,6 +21,10 @@ from .production_distributed_slurm_launch_linux import (
 from .production_runtime_subject_linux import observe_production_runtime_subject
 from .schemas.production_distributed_capture import (
     ProductionDistributedCapturePlan,
+    ProductionDistributedLaunchAuthorization,
+)
+from .schemas.production_distributed_network_scope import (
+    ProductionNetworkStepRegistration,
 )
 from .schemas.production_distributed_slurm_launch import (
     ProductionSlurmNodeTaskAuthorization,
@@ -27,7 +32,9 @@ from .schemas.production_distributed_slurm_launch import (
 )
 from .schemas.production_runtime_subject import ProductionRuntimeSubject
 from .storage.json_production_distributed_capture import (
+    decode_production_distributed_capture_record,
     decode_production_distributed_capture_plan,
+    encode_production_distributed_capture_record,
     production_distributed_capture_sha256,
 )
 from .storage.json_production_distributed_slurm_launch import (
@@ -35,6 +42,7 @@ from .storage.json_production_distributed_slurm_launch import (
     write_production_distributed_slurm_launch_record,
 )
 from .storage.json_production_distributed_network_scope import (
+    decode_production_distributed_network_scope_record,
     write_production_distributed_network_scope_record,
 )
 
@@ -163,6 +171,139 @@ def _plan(spool: ProductionSlurmHookSpool, trusted_uid: int) -> tuple[
             "trusted distributed plan is invalid"
         ) from exc
     return plan, production_distributed_capture_sha256(plan)
+
+
+def load_production_slurm_hook_plan(
+    *, spool: ProductionSlurmHookSpool, trusted_uid: int = 0
+) -> tuple[ProductionDistributedCapturePlan, str]:
+    """Load the canonical frozen plan from one validated trusted spool."""
+
+    return _plan(spool, trusted_uid)
+
+
+def load_production_slurm_allocation_authorization(
+    *, spool: ProductionSlurmHookSpool, trusted_uid: int = 0
+) -> tuple[ProductionDistributedLaunchAuthorization, str]:
+    """Load the positive allocation authorization bound to the spool plan."""
+
+    payload = _trusted_bytes(
+        spool.step / "allocation-authorization.json", trusted_uid
+    )
+    try:
+        authorization = decode_production_distributed_capture_record(payload)
+    except (TypeError, ValueError) as exc:
+        raise ProductionDistributedSlurmHookHelperError(
+            "trusted allocation authorization is invalid"
+        ) from exc
+    if not isinstance(authorization, ProductionDistributedLaunchAuthorization):
+        raise ProductionDistributedSlurmHookHelperError(
+            "trusted allocation authorization has the wrong type"
+        )
+    plan, plan_sha256 = _plan(spool, trusted_uid)
+    if (
+        authorization.run_id != plan.run_id
+        or authorization.job_id != plan.job_id
+        or authorization.plan_sha256 != plan_sha256
+        or authorization.expected_nodes != plan.expected_nodes
+    ):
+        raise ProductionDistributedSlurmHookHelperError(
+            "allocation authorization disagrees with the spool plan"
+        )
+    return authorization, hashlib.sha256(
+        encode_production_distributed_capture_record(authorization)
+    ).hexdigest()
+
+
+def await_production_slurm_post_fork_records(
+    *,
+    spool: ProductionSlurmHookSpool,
+    node_name: str,
+    local_task_id: int,
+    timeout_seconds: float,
+    trusted_uid: int = 0,
+) -> tuple[ProductionNetworkStepRegistration, ProductionSlurmTaskForkObservation]:
+    """Load matching local registration and fork records before one deadline."""
+
+    if (
+        not isinstance(node_name, str)
+        or not node_name
+        or "/" in node_name
+        or isinstance(local_task_id, bool)
+        or not isinstance(local_task_id, int)
+        or local_task_id < 0
+        or not isinstance(timeout_seconds, (int, float))
+        or isinstance(timeout_seconds, bool)
+        or not 0 < timeout_seconds <= 300
+    ):
+        raise ProductionDistributedSlurmHookHelperError(
+            "post-fork wait boundary is invalid"
+        )
+    plan, _ = _plan(spool, trusted_uid)
+    if node_name not in plan.expected_nodes:
+        raise ProductionDistributedSlurmHookHelperError(
+            "post-fork node is outside the frozen allocation"
+        )
+    paths = (
+        spool.registrations / f"{node_name}.json",
+        spool.forks / f"{node_name}.{local_task_id}.json",
+    )
+    payloads: list[bytes] = []
+    deadline = time.monotonic() + timeout_seconds
+    for path in paths:
+        while True:
+            try:
+                payloads.append(_trusted_bytes(path, trusted_uid))
+                break
+            except ProductionDistributedSlurmHookHelperError:
+                try:
+                    path.lstat()
+                except FileNotFoundError:
+                    pass
+                except OSError:
+                    raise
+                else:
+                    raise
+                if time.monotonic() >= deadline:
+                    raise ProductionDistributedSlurmHookHelperError(
+                        "post-fork evidence was not published before the deadline"
+                    ) from None
+                time.sleep(min(0.05, max(0.0, deadline - time.monotonic())))
+    try:
+        registration = decode_production_distributed_network_scope_record(
+            payloads[0]
+        )
+        fork = decode_production_distributed_slurm_launch_record(payloads[1])
+    except (TypeError, ValueError) as exc:
+        raise ProductionDistributedSlurmHookHelperError(
+            "trusted post-fork evidence is invalid"
+        ) from exc
+    if not isinstance(
+        registration, ProductionNetworkStepRegistration
+    ) or not isinstance(fork, ProductionSlurmTaskForkObservation):
+        raise ProductionDistributedSlurmHookHelperError(
+            "trusted post-fork evidence has the wrong type"
+        )
+    step_id = fork.step_id
+    if (
+        registration.run_id != plan.run_id
+        or fork.run_id != plan.run_id
+        or registration.job_id != plan.job_id
+        or fork.job_id != plan.job_id
+        or registration.step_id != step_id
+        or registration.node_name != node_name
+        or fork.node_name != node_name
+        or fork.local_task_id != local_task_id
+        or registration.boot_id != fork.boot_id
+        or registration.step_cgroup_path != fork.step_cgroup_path
+        or registration.step_cgroup_id != fork.step_cgroup_id
+        or registration.local_task_count != 1
+        or registration.subject_identity_sha256
+        != fork.process_lifetime_identity_sha256
+    ):
+        raise ProductionDistributedSlurmHookHelperError(
+            "post-fork registration and task identity disagree"
+        )
+    return registration, fork
 
 
 def publish_production_slurm_post_fork(

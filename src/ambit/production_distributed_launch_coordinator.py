@@ -82,6 +82,7 @@ class ProductionDistributedLaunchCoordinator:
         allocation_authorization_sha256: str,
         step_id: str,
         expected_peer_certificate_sha256: tuple[tuple[str, str], ...],
+        expected_transport_implementation_sha256: str,
         deadline_monotonic: float,
     ) -> None:
         if (
@@ -96,6 +97,17 @@ class ProductionDistributedLaunchCoordinator:
         ):
             raise ProductionDistributedLaunchCoordinatorError(
                 "coordinator configuration is invalid"
+            )
+        if (
+            not isinstance(expected_transport_implementation_sha256, str)
+            or len(expected_transport_implementation_sha256) != 64
+            or any(
+                character not in "0123456789abcdef"
+                for character in expected_transport_implementation_sha256
+            )
+        ):
+            raise ProductionDistributedLaunchCoordinatorError(
+                "transport implementation digest is invalid"
             )
         if (
             not isinstance(expected_peer_certificate_sha256, tuple)
@@ -117,6 +129,9 @@ class ProductionDistributedLaunchCoordinator:
         self.allocation_authorization_sha256 = allocation_authorization_sha256
         self.step_id = step_id
         self.expected_certificates = dict(expected_peer_certificate_sha256)
+        self.expected_transport_implementation_sha256 = (
+            expected_transport_implementation_sha256
+        )
         self.deadline_monotonic = float(deadline_monotonic)
         self.sessions: dict[str, ProductionDistributedLaunchTransportSession] = {}
         self.next_node_sequence: dict[str, int] = {}
@@ -158,6 +173,13 @@ class ProductionDistributedLaunchCoordinator:
         if session.step_id != self.step_id:
             raise ProductionDistributedLaunchCoordinatorError(
                 "node session step disagrees"
+            )
+        if (
+            session.transport_implementation_sha256
+            != self.expected_transport_implementation_sha256
+        ):
+            raise ProductionDistributedLaunchCoordinatorError(
+                "node transport implementation disagrees"
             )
         expected = self.expected_certificates.get(session.node_name)
         if expected is None or expected != actual_peer_certificate_sha256:

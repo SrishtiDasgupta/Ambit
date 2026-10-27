@@ -94,6 +94,7 @@ def _context():
         allocation_authorization_sha256=allocation_sha256,
         step_id="14245.0",
         expected_peer_certificate_sha256=CERTIFICATES,
+        expected_transport_implementation_sha256="f" * 64,
         deadline_monotonic=100,
     )
     return coordinator, plan, plan_sha256, allocation_sha256
