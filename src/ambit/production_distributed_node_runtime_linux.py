@@ -1,0 +1,243 @@
+"""Construct one distributed node capture from trusted Slurm post-fork evidence."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
+from typing import Callable
+
+from .production_distributed_node_helper_linux import (
+    ProductionDistributedNodeFinalization,
+    ProductionDistributedNodeLiveCapture,
+    activate_production_distributed_node_capture,
+)
+from .production_distributed_node_supervisor_linux import (
+    ProductionDistributedNodeActivationRequest,
+)
+from .production_distributed_seven_channel_runtime import (
+    ProductionDistributedEventStreamResults,
+    activate_production_distributed_seven_channel_runtime,
+)
+from .production_distributed_slurm_hook_helper import (
+    ProductionSlurmHookSpool,
+    load_production_slurm_hook_plan,
+    load_production_slurm_task_subject,
+)
+from .production_event_stream_activation_linux import (
+    ProductionEventStreamImplementationPaths,
+)
+from .production_event_stream_runtime_linux import (
+    ProductionEventStreamRuntimeActivator,
+    ProductionEventStreamRuntimeConfiguration,
+)
+from .schemas.production_distributed_capture import (
+    ProductionDistributedCapturePlan,
+)
+from .schemas.sensor_bundle import SensorChannel
+
+
+class ProductionDistributedNodeRuntimeLinuxError(RuntimeError):
+    """Raised when trusted task evidence cannot activate one node runtime."""
+
+
+NodeSealer = Callable[
+    [ProductionDistributedEventStreamResults],
+    ProductionDistributedNodeFinalization,
+]
+RuntimeActivatorFactory = Callable[
+    [ProductionEventStreamRuntimeConfiguration],
+    ProductionEventStreamRuntimeActivator,
+]
+
+
+def _job_cgroup(
+    *,
+    cgroup_root: Path,
+    subject_cgroup_path: str,
+    job_id: int,
+) -> Path:
+    parts = PurePosixPath(subject_cgroup_path).parts
+    marker = f"job_{job_id}"
+    if (
+        not parts
+        or parts[0] != "/"
+        or parts.count(marker) != 1
+        or any(part in {".", ".."} for part in parts)
+    ):
+        raise ProductionDistributedNodeRuntimeLinuxError(
+            "runtime subject does not identify the frozen job cgroup"
+        )
+    index = parts.index(marker)
+    return cgroup_root.joinpath(*parts[1 : index + 1])
+
+
+@dataclass(frozen=True)
+class ProductionDistributedNodeRuntimeFactory:
+    """Source-bound callable consumed by the deferred node supervisor."""
+
+    plan: ProductionDistributedCapturePlan
+    spool: ProductionSlurmHookSpool
+    node_name: str
+    runtime_configuration: ProductionEventStreamRuntimeConfiguration
+    implementation_paths: ProductionEventStreamImplementationPaths
+    channel_preconditions: tuple[tuple[SensorChannel, Path], ...]
+    activation_implementation: Path
+    registration_path: Path
+    failure_path: Path
+    failure_evidence_path: Path
+    sealer: NodeSealer
+    trusted_uid: int = 0
+    runtime_activator_factory: RuntimeActivatorFactory = (
+        ProductionEventStreamRuntimeActivator
+    )
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.plan, ProductionDistributedCapturePlan)
+            or not isinstance(self.spool, ProductionSlurmHookSpool)
+            or self.node_name not in self.plan.expected_nodes
+            or not isinstance(
+                self.runtime_configuration,
+                ProductionEventStreamRuntimeConfiguration,
+            )
+            or self.runtime_configuration.run_id != self.plan.run_id
+            or self.runtime_configuration.cluster_name != self.plan.cluster_name
+            or not isinstance(
+                self.implementation_paths,
+                ProductionEventStreamImplementationPaths,
+            )
+            or not isinstance(self.channel_preconditions, tuple)
+            or tuple(
+                item[0]
+                for item in self.channel_preconditions
+                if isinstance(item, tuple) and len(item) == 2
+            )
+            != tuple(SensorChannel)
+            or any(
+                not isinstance(item[1], Path) or not item[1].is_absolute()
+                for item in self.channel_preconditions
+            )
+            or any(
+                not isinstance(path, Path)
+                or not path.is_absolute()
+                or path == Path("/")
+                or ".." in path.parts
+                for path in (
+                    self.activation_implementation,
+                    self.registration_path,
+                    self.failure_path,
+                    self.failure_evidence_path,
+                )
+            )
+            or not callable(self.sealer)
+            or not callable(self.runtime_activator_factory)
+            or isinstance(self.trusted_uid, bool)
+            or not isinstance(self.trusted_uid, int)
+            or self.trusted_uid < 0
+        ):
+            raise ProductionDistributedNodeRuntimeLinuxError(
+                "distributed node runtime factory is invalid"
+            )
+
+    def __call__(
+        self,
+        activation: ProductionDistributedNodeActivationRequest,
+    ) -> ProductionDistributedNodeLiveCapture:
+        step_name = self.spool.step.name
+        try:
+            if not step_name.startswith("step_"):
+                raise ValueError("prefix")
+            step_text = step_name.removeprefix("step_")
+            step_number = int(step_text)
+            if str(step_number) != step_text or step_number < 0:
+                raise ValueError("canonical")
+        except ValueError as exc:
+            raise ProductionDistributedNodeRuntimeLinuxError(
+                "trusted spool step identity is invalid"
+            ) from exc
+        if (
+            not isinstance(activation, ProductionDistributedNodeActivationRequest)
+            or activation.job_id != self.plan.job_id
+            or activation.step_number != step_number
+            or activation.local_task_id != 0
+        ):
+            raise ProductionDistributedNodeRuntimeLinuxError(
+                "distributed node activation identity disagrees"
+            )
+        spool_plan, _ = load_production_slurm_hook_plan(
+            spool=self.spool, trusted_uid=self.trusted_uid
+        )
+        if spool_plan != self.plan:
+            raise ProductionDistributedNodeRuntimeLinuxError(
+                "runtime plan disagrees with trusted spool plan"
+            )
+        subject = load_production_slurm_task_subject(
+            spool=self.spool,
+            node_name=self.node_name,
+            local_task_id=activation.local_task_id,
+            trusted_uid=self.trusted_uid,
+        )
+        if subject.pid != activation.task_pid:
+            raise ProductionDistributedNodeRuntimeLinuxError(
+                "activation PID disagrees with trusted task subject"
+            )
+        job_cgroup = _job_cgroup(
+            cgroup_root=self.runtime_configuration.cgroup_root,
+            subject_cgroup_path=subject.cgroup_path,
+            job_id=self.plan.job_id,
+        )
+        try:
+            runtimes = self.runtime_activator_factory(
+                self.runtime_configuration
+            )
+        except Exception as exc:
+            raise ProductionDistributedNodeRuntimeLinuxError(
+                "event-stream runtime construction failed"
+            ) from exc
+        for field in (
+            "activate_process_subject",
+            "activate_filesystem_subject",
+            "activate_network_subject",
+        ):
+            if not callable(getattr(runtimes, field, None)):
+                raise ProductionDistributedNodeRuntimeLinuxError(
+                    "event-stream runtime activator is incomplete"
+                )
+
+        def activate_runtime():
+            return activate_production_distributed_seven_channel_runtime(
+                coordination_root=(
+                    self.runtime_configuration.coordination_root
+                ),
+                implementation_paths=self.implementation_paths,
+                channel_preconditions=self.channel_preconditions,
+                process_activator=lambda: runtimes.activate_process_subject(
+                    subject
+                ),
+                filesystem_activator=lambda: (
+                    runtimes.activate_filesystem_subject(subject)
+                ),
+                network_activator=lambda: runtimes.activate_network_subject(
+                    subject
+                ),
+                sealer=self.sealer,
+            )
+
+        try:
+            return activate_production_distributed_node_capture(
+                plan=self.plan,
+                node_name=self.node_name,
+                scheduler_job_id=activation.job_id,
+                job_cgroup_path=job_cgroup,
+                activation_implementation=self.activation_implementation,
+                registration_path=self.registration_path,
+                failure_path=self.failure_path,
+                failure_evidence_path=self.failure_evidence_path,
+                activator=activate_runtime,
+            )
+        except Exception as exc:
+            if isinstance(exc, ProductionDistributedNodeRuntimeLinuxError):
+                raise
+            raise ProductionDistributedNodeRuntimeLinuxError(
+                "distributed node runtime activation failed"
+            ) from exc

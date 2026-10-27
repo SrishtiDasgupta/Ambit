@@ -73,7 +73,8 @@ def _spool(tmp_path: Path) -> tuple[Path, int, tuple[Path, ...]]:
     root = tmp_path / "spool"
     step = root / "job_14247/step_0"
     for directory in (
-        step / "registrations", step / "forks", step / "authorizations"
+        step / "registrations", step / "forks", step / "subjects",
+        step / "authorizations"
     ):
         directory.mkdir(parents=True, exist_ok=True)
     plan = _plan()

@@ -120,6 +120,10 @@ from .production_distributed_node_helper_linux import (
     activate_production_distributed_node_capture,
     finalize_production_distributed_node_capture,
 )
+from .production_distributed_node_runtime_linux import (
+    ProductionDistributedNodeRuntimeFactory,
+    ProductionDistributedNodeRuntimeLinuxError,
+)
 from .production_distributed_seven_channel_runtime import (
     ProductionDistributedEventStreamResults,
     ProductionDistributedSevenChannelRuntime,
@@ -152,6 +156,7 @@ from .production_distributed_slurm_hook_helper import (
     load_production_slurm_allocation_authorization,
     load_production_slurm_hook_plan,
     load_production_slurm_node_launch_configuration,
+    load_production_slurm_task_subject,
     production_slurm_hook_spool,
     publish_production_slurm_post_fork,
 )
@@ -302,6 +307,7 @@ from .production_event_stream_runtime_linux import (
     ProductionEventStreamRuntimeLinuxError,
     ProductionNetworkRuntimeInputs,
     observe_production_network_runtime_inputs,
+    observe_production_network_runtime_subject_inputs,
 )
 from .production_snapshot_precondition import (
     ProductionSnapshotPreconditionActivation,
@@ -2159,6 +2165,7 @@ __all__ = [
     "ProductionEventStreamRuntimeLinuxError",
     "ProductionNetworkRuntimeInputs",
     "observe_production_network_runtime_inputs",
+    "observe_production_network_runtime_subject_inputs",
     "ProductionSnapshotPreconditionActivation",
     "ProductionSnapshotPreconditionError",
     "ProductionSnapshotPreconditionVerifier",

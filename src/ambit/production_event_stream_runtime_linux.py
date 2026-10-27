@@ -53,6 +53,7 @@ from .schemas.network_sensor_records import (
     NetworkSensorScopeType,
 )
 from .schemas.production_workload_barrier import ProductionWorkloadReady
+from .schemas.production_runtime_subject import ProductionRuntimeSubject
 
 
 _RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
@@ -267,7 +268,30 @@ def observe_production_network_runtime_inputs(
 ) -> ProductionNetworkRuntimeInputs:
     """Reobserve the ready process and derive the qualified network inputs."""
 
-    subject = ready.subject
+    if not isinstance(ready, ProductionWorkloadReady):
+        raise ProductionEventStreamRuntimeLinuxError(
+            "network readiness is invalid"
+        )
+    return observe_production_network_runtime_subject_inputs(
+        configuration, ready.subject
+    )
+
+
+def observe_production_network_runtime_subject_inputs(
+    configuration: ProductionEventStreamRuntimeConfiguration,
+    subject: ProductionRuntimeSubject,
+) -> ProductionNetworkRuntimeInputs:
+    """Reobserve one exact Slurm task subject for network activation."""
+
+    if (
+        not isinstance(configuration, ProductionEventStreamRuntimeConfiguration)
+        or not isinstance(subject, ProductionRuntimeSubject)
+        or subject.run_id != configuration.run_id
+        or subject.cluster_name != configuration.cluster_name
+    ):
+        raise ProductionEventStreamRuntimeLinuxError(
+            "network subject disagrees with runtime configuration"
+        )
     try:
         reobserved = observe_production_runtime_subject(
             run_id=subject.run_id,
@@ -376,6 +400,10 @@ NetworkInputObserver = Callable[
     [ProductionEventStreamRuntimeConfiguration, ProductionWorkloadReady],
     ProductionNetworkRuntimeInputs,
 ]
+NetworkSubjectInputObserver = Callable[
+    [ProductionEventStreamRuntimeConfiguration, ProductionRuntimeSubject],
+    ProductionNetworkRuntimeInputs,
+]
 
 
 class ProductionEventStreamRuntimeActivator:
@@ -392,6 +420,9 @@ class ProductionEventStreamRuntimeActivator:
         filesystem_activation: FilesystemActivation = activate_filesystem_channel_runtime,
         network_activation: NetworkActivation = activate_network_channel_runtime,
         network_input_observer: NetworkInputObserver = observe_production_network_runtime_inputs,
+        network_subject_input_observer: NetworkSubjectInputObserver = (
+            observe_production_network_runtime_subject_inputs
+        ),
     ) -> None:
         if not isinstance(configuration, ProductionEventStreamRuntimeConfiguration):
             raise ProductionEventStreamRuntimeLinuxError(
@@ -404,6 +435,7 @@ class ProductionEventStreamRuntimeActivator:
                 filesystem_activation,
                 network_activation,
                 network_input_observer,
+                network_subject_input_observer,
             )
         ):
             raise ProductionEventStreamRuntimeLinuxError(
@@ -423,8 +455,11 @@ class ProductionEventStreamRuntimeActivator:
         self._filesystem_activation = filesystem_activation
         self._network_activation = network_activation
         self._network_input_observer = network_input_observer
+        self._network_subject_input_observer = network_subject_input_observer
 
-    def _scope(self, ready: ProductionWorkloadReady) -> Path:
+    def _ready_subject(
+        self, ready: ProductionWorkloadReady
+    ) -> ProductionRuntimeSubject:
         configuration = self.configuration
         if (
             not isinstance(ready, ProductionWorkloadReady)
@@ -434,6 +469,18 @@ class ProductionEventStreamRuntimeActivator:
         ):
             raise ProductionEventStreamRuntimeLinuxError(
                 "gate readiness disagrees with runtime configuration"
+            )
+        return ready.subject
+
+    def _scope_subject(self, subject: ProductionRuntimeSubject) -> Path:
+        configuration = self.configuration
+        if (
+            not isinstance(subject, ProductionRuntimeSubject)
+            or subject.run_id != configuration.run_id
+            or subject.cluster_name != configuration.cluster_name
+        ):
+            raise ProductionEventStreamRuntimeLinuxError(
+                "runtime subject disagrees with runtime configuration"
             )
         root = configuration.coordination_root
         try:
@@ -464,7 +511,7 @@ class ProductionEventStreamRuntimeActivator:
             raise ProductionEventStreamRuntimeLinuxError(
                 "cgroup root is unsafe"
             )
-        for part in PurePosixPath(ready.subject.cgroup_path).parts[1:]:
+        for part in PurePosixPath(subject.cgroup_path).parts[1:]:
             target /= part
             try:
                 metadata = target.lstat()
@@ -505,7 +552,12 @@ class ProductionEventStreamRuntimeActivator:
     def activate_process(
         self, ready: ProductionWorkloadReady
     ) -> ProcessChannelRuntimeSession:
-        target = self._scope(ready)
+        return self.activate_process_subject(self._ready_subject(ready))
+
+    def activate_process_subject(
+        self, subject: ProductionRuntimeSubject
+    ) -> ProcessChannelRuntimeSession:
+        target = self._scope_subject(subject)
         configuration = self.configuration
         return self._process_activation(
             ProcessChannelRuntimeConfiguration(
@@ -515,7 +567,7 @@ class ProductionEventStreamRuntimeActivator:
                 ),
                 cluster_name=configuration.cluster_name,
                 target_cgroup=target,
-                target_cgroup_id=ready.subject.cgroup_id,
+                target_cgroup_id=subject.cgroup_id,
                 collector=configuration.process_collector,
                 bpf_object=configuration.process_bpf,
                 ring_capacity_bytes=PROCESS_CHANNEL_RING_CAPACITY_BYTES_V01,
@@ -531,7 +583,12 @@ class ProductionEventStreamRuntimeActivator:
     def activate_filesystem(
         self, ready: ProductionWorkloadReady
     ) -> FilesystemChannelRuntimeSession:
-        target = self._scope(ready)
+        return self.activate_filesystem_subject(self._ready_subject(ready))
+
+    def activate_filesystem_subject(
+        self, subject: ProductionRuntimeSubject
+    ) -> FilesystemChannelRuntimeSession:
+        target = self._scope_subject(subject)
         configuration = self.configuration
         return self._filesystem_activation(
             FilesystemChannelRuntimeConfiguration(
@@ -541,7 +598,7 @@ class ProductionEventStreamRuntimeActivator:
                 ),
                 cluster_name=configuration.cluster_name,
                 target_cgroup=target,
-                target_cgroup_id=ready.subject.cgroup_id,
+                target_cgroup_id=subject.cgroup_id,
                 collector=configuration.filesystem_collector,
                 bpf_object=configuration.filesystem_bpf,
                 ring_capacity_bytes=FILESYSTEM_CHANNEL_RING_CAPACITY_BYTES_V01,
@@ -557,21 +614,40 @@ class ProductionEventStreamRuntimeActivator:
     def activate_network(
         self, ready: ProductionWorkloadReady
     ) -> NetworkChannelRuntimeSession:
-        target = self._scope(ready)
+        subject = self._ready_subject(ready)
+        target = self._scope_subject(subject)
         configuration = self.configuration
         inputs = self._network_input_observer(configuration, ready)
+        return self._activate_network_subject(subject, target, inputs)
+
+    def activate_network_subject(
+        self, subject: ProductionRuntimeSubject
+    ) -> NetworkChannelRuntimeSession:
+        target = self._scope_subject(subject)
+        inputs = self._network_subject_input_observer(
+            self.configuration, subject
+        )
+        return self._activate_network_subject(subject, target, inputs)
+
+    def _activate_network_subject(
+        self,
+        subject: ProductionRuntimeSubject,
+        target: Path,
+        inputs: ProductionNetworkRuntimeInputs,
+    ) -> NetworkChannelRuntimeSession:
+        configuration = self.configuration
         if (
             not isinstance(inputs, ProductionNetworkRuntimeInputs)
             or inputs.context.target_cgroup_path != str(target)
-            or inputs.context.target_cgroup_id != ready.subject.cgroup_id
-            or inputs.dns_subject.pid != ready.subject.pid
-            or inputs.dns_subject.tgid != ready.subject.tgid
+            or inputs.context.target_cgroup_id != subject.cgroup_id
+            or inputs.dns_subject.pid != subject.pid
+            or inputs.dns_subject.tgid != subject.tgid
             or inputs.dns_subject.process_start_ticks
-            != ready.subject.process_start_ticks
+            != subject.process_start_ticks
             or inputs.dns_subject.server_port != configuration.dns_server_port
         ):
             raise ProductionEventStreamRuntimeLinuxError(
-                "network runtime inputs disagree with gate readiness"
+                "network runtime inputs disagree with runtime subject"
             )
         return self._network_activation(
             NetworkChannelRuntimeConfiguration(
@@ -596,7 +672,7 @@ class ProductionEventStreamRuntimeActivator:
                 dns_subject=inputs.dns_subject,
                 readiness_timeout_seconds=configuration.readiness_timeout_seconds,
                 stop_timeout_seconds=configuration.stop_timeout_seconds,
-                target_cgroup_id=ready.subject.cgroup_id,
+                target_cgroup_id=subject.cgroup_id,
             ),
             system=self.network_system,
         )

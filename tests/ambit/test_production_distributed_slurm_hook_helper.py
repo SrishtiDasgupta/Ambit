@@ -17,6 +17,7 @@ from src.ambit.production_distributed_slurm_hook_helper import (
     load_production_slurm_allocation_authorization,
     load_production_slurm_hook_plan,
     load_production_slurm_node_launch_configuration,
+    load_production_slurm_task_subject,
     probe_production_slurm_hook_admission,
     production_slurm_hook_spool,
     publish_production_slurm_post_fork,
@@ -93,7 +94,8 @@ def _spool(tmp_path: Path) -> tuple[Path, Path, Path, int]:
     root = tmp_path / "spool"
     step = root / "job_14242/step_0"
     for directory in (
-        step / "registrations", step / "forks", step / "authorizations"
+        step / "registrations", step / "forks", step / "subjects",
+        step / "authorizations"
     ):
         directory.mkdir(parents=True, exist_ok=True)
     plan = _plan()
@@ -181,6 +183,12 @@ def test_publishes_and_consumes_exact_root_owned_authorization(
     registration = decode_production_distributed_network_scope_record(
         registration_payload
     )
+    assert load_production_slurm_task_subject(
+        spool=spool,
+        node_name=NODE,
+        local_task_id=0,
+        trusted_uid=uid,
+    ) == _subject(cgroup.stat().st_ino)
     network = admit_production_distributed_network_scope(
         plan=plan, plan_sha256=plan_sha256, step_id="14242.0",
         registrations=(registration,), admitted_at_utc=NOW,

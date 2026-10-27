@@ -141,6 +141,7 @@ def observe_production_slurm_task_post_fork(
 ) -> tuple[
     ProductionNetworkStepRegistration,
     ProductionSlurmTaskForkObservation,
+    ProductionRuntimeSubject,
 ]:
     """Bind one post-fork task lifetime to its exact Slurm step cgroup."""
 
@@ -197,7 +198,7 @@ def observe_production_slurm_task_post_fork(
         raise ProductionDistributedSlurmLaunchLinuxError(
             "network and task lifetime identity disagree"
         )
-    return registration, ProductionSlurmTaskForkObservation(
+    fork = ProductionSlurmTaskForkObservation(
         run_id=plan.run_id,
         job_id=plan.job_id,
         step_id=step_id,
@@ -211,3 +212,4 @@ def observe_production_slurm_task_post_fork(
         process_lifetime_identity_sha256=lifetime_sha256,
         observed_at_utc=observed_at_utc,
     )
+    return registration, fork, observed_subject

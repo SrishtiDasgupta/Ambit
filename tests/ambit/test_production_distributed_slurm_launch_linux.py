@@ -75,7 +75,7 @@ def test_post_fork_observation_binds_network_and_task_to_one_subject(
         calls += 1
         return _subject(step.stat().st_ino)
 
-    registration, fork = observe_production_slurm_task_post_fork(
+    registration, fork, subject = observe_production_slurm_task_post_fork(
         plan=_plan(), step_id="14241.0", node_name="white-lion-node3",
         scheduler_job_id=14241, local_task_id=0, task_pid=700,
         step_cgroup_path=step, observed_at_utc=NOW, effective_uid=0,
@@ -84,6 +84,7 @@ def test_post_fork_observation_binds_network_and_task_to_one_subject(
     )
 
     assert calls == 1
+    assert subject == _subject(step.stat().st_ino)
     assert fork.process_lifetime_identity_sha256 == registration.subject_identity_sha256
     assert fork.step_cgroup_id == registration.step_cgroup_id
 

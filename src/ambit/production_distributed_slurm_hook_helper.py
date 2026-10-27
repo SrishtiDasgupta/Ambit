@@ -51,6 +51,10 @@ from .storage.json_production_distributed_network_scope import (
 from .storage.json_production_distributed_launch_configuration import (
     decode_production_distributed_launch_node_configuration,
 )
+from .storage.json_production_runtime_subject import (
+    decode_production_runtime_subject,
+    write_production_runtime_subject,
+)
 
 
 _MAX_RECORD_BYTES = 1024 * 1024
@@ -68,6 +72,7 @@ class ProductionSlurmHookSpool:
     step: Path
     registrations: Path
     forks: Path
+    subjects: Path
     authorizations: Path
 
 
@@ -238,11 +243,12 @@ def production_slurm_hook_spool(
         step=step,
         registrations=step / "registrations",
         forks=step / "forks",
+        subjects=step / "subjects",
         authorizations=step / "authorizations",
     )
     for path in (
         result.root, result.step.parent, result.step, result.registrations,
-        result.forks, result.authorizations,
+        result.forks, result.subjects, result.authorizations,
     ):
         _trusted_directory(path, trusted_uid)
     return result
@@ -467,7 +473,7 @@ def publish_production_slurm_post_fork(
         cgroup_root=cgroup_root,
     )
     node_name = os.uname().nodename if observed_host_name is None else observed_host_name
-    registration, fork = observe_production_slurm_task_post_fork(
+    registration, fork, subject = observe_production_slurm_task_post_fork(
         plan=plan,
         step_id=step_id,
         node_name=node_name,
@@ -486,10 +492,73 @@ def publish_production_slurm_post_fork(
     write_production_distributed_network_scope_record(
         spool.registrations / f"{node_name}.json", registration
     )
+    write_production_runtime_subject(
+        spool.subjects / f"{node_name}.{local_task_id}.json", subject
+    )
     write_production_distributed_slurm_launch_record(
         spool.forks / f"{node_name}.{local_task_id}.json", fork
     )
     return fork
+
+
+def load_production_slurm_task_subject(
+    *,
+    spool: ProductionSlurmHookSpool,
+    node_name: str,
+    local_task_id: int,
+    trusted_uid: int = 0,
+) -> ProductionRuntimeSubject:
+    """Load the exact write-once runtime subject bound to a fork record."""
+
+    if (
+        not isinstance(node_name, str)
+        or not node_name
+        or "/" in node_name
+        or any(character.isspace() for character in node_name)
+        or isinstance(local_task_id, bool)
+        or not isinstance(local_task_id, int)
+        or local_task_id < 0
+    ):
+        raise ProductionDistributedSlurmHookHelperError(
+            "task subject identity is invalid"
+        )
+    try:
+        subject = decode_production_runtime_subject(
+            _trusted_bytes(
+                spool.subjects / f"{node_name}.{local_task_id}.json",
+                trusted_uid,
+            )
+        )
+        fork = decode_production_distributed_slurm_launch_record(
+            _trusted_bytes(
+                spool.forks / f"{node_name}.{local_task_id}.json",
+                trusted_uid,
+            )
+        )
+    except (TypeError, ValueError) as exc:
+        raise ProductionDistributedSlurmHookHelperError(
+            "trusted task subject is invalid"
+        ) from exc
+    plan, _ = _plan(spool, trusted_uid)
+    lifetime_sha256 = hashlib.sha256(
+        subject.process_lifetime_identity.encode("ascii")
+    ).hexdigest()
+    if (
+        not isinstance(fork, ProductionSlurmTaskForkObservation)
+        or subject.run_id != plan.run_id
+        or subject.job_id != plan.job_id
+        or subject.step_id != fork.step_id
+        or subject.node_name != node_name
+        or subject.pid != fork.task_pid
+        or subject.boot_id != fork.boot_id
+        or subject.process_start_ticks != fork.process_start_ticks
+        or subject.cgroup_id != fork.step_cgroup_id
+        or lifetime_sha256 != fork.process_lifetime_identity_sha256
+    ):
+        raise ProductionDistributedSlurmHookHelperError(
+            "task subject disagrees with trusted fork evidence"
+        )
+    return subject
 
 
 def await_production_slurm_task_authorization(

@@ -198,6 +198,54 @@ def test_runtime_activator_constructs_three_exact_ready_scope_configurations(tmp
     assert (configured.coordination_root / "runtime").stat().st_mode & 0o777 == 0o700
 
 
+def test_runtime_activator_accepts_exact_slurm_subject_without_gate_wrapper(
+    tmp_path: Path,
+) -> None:
+    configured = configuration(tmp_path)
+    observed = ready()
+    calls: list[tuple[str, object]] = []
+    sentinels = {"process": object(), "filesystem": object(), "network": object()}
+
+    activator = ProductionEventStreamRuntimeActivator(
+        configured,
+        process_system=object(),
+        filesystem_system=object(),
+        network_system=object(),
+        process_activation=lambda value, *, system: (
+            calls.append(("process", value)), sentinels["process"]
+        )[1],
+        filesystem_activation=lambda value, *, system: (
+            calls.append(("filesystem", value)), sentinels["filesystem"]
+        )[1],
+        network_activation=lambda value, *, system: (
+            calls.append(("network", value)), sentinels["network"]
+        )[1],
+        network_subject_input_observer=lambda value, subject: network_inputs(
+            value, observed
+        ),
+    )
+
+    assert (
+        activator.activate_process_subject(observed.subject)
+        is sentinels["process"]
+    )
+    assert (
+        activator.activate_filesystem_subject(observed.subject)
+        is sentinels["filesystem"]
+    )
+    assert (
+        activator.activate_network_subject(observed.subject)
+        is sentinels["network"]
+    )
+    assert [label for label, _ in calls] == [
+        "process", "filesystem", "network"
+    ]
+    assert all(
+        value.target_cgroup_id == observed.subject.cgroup_id
+        for _, value in calls
+    )
+
+
 def test_runtime_activator_rejects_ready_identity_or_unsafe_cgroup(tmp_path: Path) -> None:
     configured = configuration(tmp_path)
     activator = ProductionEventStreamRuntimeActivator(
