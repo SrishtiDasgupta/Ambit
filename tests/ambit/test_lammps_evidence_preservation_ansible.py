@@ -25,9 +25,11 @@ def test_playbook_replays_archives_and_replays_every_source_byte() -> None:
     assert "lammps-task-fixture" in source
     assert "lammps-topology-fault" in source
     assert "lammps-recovery" in source
+    assert "lammps-deterministic-controller" in source
     assert "fixture-qualified-not-admitted" in source
     assert "fault-qualified-not-admitted" in source
     assert "recovery-qualified-not-admitted" in source
+    assert "controller-qualified-not-admitted" in source
     assert "src.ambit.production_evidence_preservation_cli" in source
     assert "--check" in source
     assert "--strict" in source
@@ -47,4 +49,5 @@ def test_launcher_uses_canonical_wrapper_and_exact_source_manifest() -> None:
     assert "ansible-playbook" not in source
     assert "source_manifest_sha256" in source
     assert "runtime_zipapp_sha256" in source
+    assert "lammps-deterministic-controller-qualification" in source
     assert "ssh " not in source

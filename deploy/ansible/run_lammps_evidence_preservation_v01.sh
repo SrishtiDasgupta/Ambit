@@ -20,6 +20,9 @@ case "$kind" in
     lammps-recovery)
         source_pattern='^lammps-recovery-qualification-[0-9]{8}-[0-9]{3}$'
         ;;
+    lammps-deterministic-controller)
+        source_pattern='^lammps-deterministic-controller-qualification-[0-9]{8}-[0-9]{3}$'
+        ;;
     *)
         echo "unsupported LAMMPS evidence kind: $kind" >&2
         exit 2
