@@ -1,0 +1,120 @@
+---
+- name: Roll back the AMBIT SPANK plugin on one drained canary node
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_plugin_rollback_install_root: >-
+      /opt/ambit/distributed-launch/{{ ambit_distributed_plugin_rollback_provenance_sha256 }}
+    ambit_distributed_plugin_rollback_plugin: >-
+      {{ ambit_distributed_plugin_rollback_install_root }}/ambit-distributed-launch-spank-v01.so
+    ambit_distributed_plugin_rollback_helper: >-
+      {{ ambit_distributed_plugin_rollback_install_root }}/ambit-slurm-launch-hook-v01.pyz
+    ambit_distributed_plugin_rollback_daemon: >-
+      {{ ambit_distributed_plugin_rollback_install_root }}/ambit-distributed-launch-daemon-v01.pyz
+    ambit_distributed_plugin_rollback_plugstack: /etc/slurm/plugstack.conf
+    ambit_distributed_plugin_rollback_systemctl: /usr/bin/systemctl
+    ambit_distributed_plugin_rollback_scontrol: /usr/bin/scontrol
+    ambit_distributed_plugin_rollback_line: >-
+      required {{ ambit_distributed_plugin_rollback_plugin }} helper={{ ambit_distributed_plugin_rollback_helper }} daemon={{ ambit_distributed_plugin_rollback_daemon }} coordination-root=/run/ambit/distributed-launch
+
+  tasks:
+    - name: Require one explicit exact canary rollback
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == ambit_distributed_plugin_rollback_expected_node
+          - ambit_distributed_plugin_rollback_expected_node is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_distributed_plugin_rollback_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_rollback_systemctl_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_rollback_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_rollback_confirm | default(false) | bool
+        fail_msg: Canary rollback inputs are incomplete or rollback was not confirmed
+
+    - name: Inspect the exact active boundary and rollback tools
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: active-plugstack, path: "{{ ambit_distributed_plugin_rollback_plugstack }}", digest: "{{ (ambit_distributed_plugin_rollback_line + '\n') | hash('sha256') }}", mode: "0400" }
+        - { name: systemctl, path: "{{ ambit_distributed_plugin_rollback_systemctl }}", digest: "{{ ambit_distributed_plugin_rollback_systemctl_sha256 }}", mode: "0755" }
+        - { name: scontrol, path: "{{ ambit_distributed_plugin_rollback_scontrol }}", digest: "{{ ambit_distributed_plugin_rollback_scontrol_sha256 }}", mode: "0755" }
+      register: ambit_distributed_plugin_rollback_inputs
+
+    - name: Refuse rollback of any disagreeing byte
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Canary rollback boundary disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_plugin_rollback_inputs.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Read current canary scheduler state
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_plugin_rollback_scontrol }}"
+          - show
+          - node
+          - "{{ inventory_hostname }}"
+          - --oneliner
+      register: ambit_distributed_plugin_rollback_node
+      changed_when: false
+
+    - name: Require the canary to be drained before rollback
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_plugin_rollback_node.rc == 0
+          - ambit_distributed_plugin_rollback_node.stdout is search('State=[^ ]*DRAIN')
+        fail_msg: Refusing plugin rollback while the canary is schedulable
+
+    - name: Remove the exact active canary plugstack
+      ansible.builtin.file:
+        path: "{{ ambit_distributed_plugin_rollback_plugstack }}"
+        state: absent
+
+    - name: Restart slurmd without the canary plugin
+      ansible.builtin.systemd_service:
+        name: slurmd.service
+        state: restarted
+        daemon_reload: false
+
+    - name: Inspect the rolled-back boundary
+      ansible.builtin.stat:
+        path: "{{ ambit_distributed_plugin_rollback_plugstack }}"
+        follow: false
+      register: ambit_distributed_plugin_rollback_absent
+
+    - name: Require active slurmd after rollback
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_plugin_rollback_systemctl }}"
+          - is-active
+          - slurmd.service
+      register: ambit_distributed_plugin_rollback_slurmd
+      changed_when: false
+
+    - name: Require exact rollback while retaining the canary drain
+      ansible.builtin.assert:
+        that:
+          - not (ambit_distributed_plugin_rollback_absent.stat.exists | default(false))
+          - ambit_distributed_plugin_rollback_slurmd.rc == 0
+          - ambit_distributed_plugin_rollback_slurmd.stdout == 'active'
+        fail_msg: Canary plugin rollback did not restore the disabled boundary
+
+    - name: Report rolled-back drained canary boundary
+      ansible.builtin.debug:
+        msg:
+          - "node={{ inventory_hostname }}"
+          - state=disabled-drained-canary
+          - verification=pass

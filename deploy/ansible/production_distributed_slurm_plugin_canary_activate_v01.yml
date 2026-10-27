@@ -1,0 +1,201 @@
+---
+- name: Activate the AMBIT SPANK plugin on one drained canary node
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_plugin_activation_install_root: >-
+      /opt/ambit/distributed-launch/{{ ambit_distributed_plugin_activation_provenance_sha256 }}
+    ambit_distributed_plugin_activation_candidate: >-
+      /var/lib/ambit/deployment/distributed-launch/{{ ambit_distributed_plugin_activation_provenance_sha256 }}/plugstack.conf.candidate
+    ambit_distributed_plugin_activation_plugin: >-
+      {{ ambit_distributed_plugin_activation_install_root }}/ambit-distributed-launch-spank-v01.so
+    ambit_distributed_plugin_activation_helper: >-
+      {{ ambit_distributed_plugin_activation_install_root }}/ambit-slurm-launch-hook-v01.pyz
+    ambit_distributed_plugin_activation_daemon: >-
+      {{ ambit_distributed_plugin_activation_install_root }}/ambit-distributed-launch-daemon-v01.pyz
+    ambit_distributed_plugin_activation_plugstack: /etc/slurm/plugstack.conf
+    ambit_distributed_plugin_activation_slurm_conf: /etc/slurm/slurm.conf
+    ambit_distributed_plugin_activation_systemctl: /usr/bin/systemctl
+    ambit_distributed_plugin_activation_scontrol: /usr/bin/scontrol
+    ambit_distributed_plugin_activation_line: >-
+      required {{ ambit_distributed_plugin_activation_plugin }} helper={{ ambit_distributed_plugin_activation_helper }} daemon={{ ambit_distributed_plugin_activation_daemon }} coordination-root=/run/ambit/distributed-launch
+
+  tasks:
+    - name: Require one explicit content-bound canary activation
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == ambit_distributed_plugin_activation_expected_node
+          - ambit_distributed_plugin_activation_expected_node is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_distributed_plugin_activation_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_activation_plugin_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_activation_helper_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_activation_daemon_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_activation_slurm_conf_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_activation_systemctl_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_activation_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_activation_confirm | default(false) | bool
+        fail_msg: Canary activation inputs are incomplete or activation was not confirmed
+
+    - name: Inspect exact canary activation inputs and boundary
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: plugin, path: "{{ ambit_distributed_plugin_activation_plugin }}", digest: "{{ ambit_distributed_plugin_activation_plugin_sha256 }}", mode: "0555" }
+        - { name: helper, path: "{{ ambit_distributed_plugin_activation_helper }}", digest: "{{ ambit_distributed_plugin_activation_helper_sha256 }}", mode: "0555" }
+        - { name: daemon, path: "{{ ambit_distributed_plugin_activation_daemon }}", digest: "{{ ambit_distributed_plugin_activation_daemon_sha256 }}", mode: "0555" }
+        - { name: candidate, path: "{{ ambit_distributed_plugin_activation_candidate }}", digest: "{{ (ambit_distributed_plugin_activation_line + '\n') | hash('sha256') }}", mode: "0400" }
+        - { name: slurm-conf, path: "{{ ambit_distributed_plugin_activation_slurm_conf }}", digest: "{{ ambit_distributed_plugin_activation_slurm_conf_sha256 }}", mode: "0644" }
+        - { name: systemctl, path: "{{ ambit_distributed_plugin_activation_systemctl }}", digest: "{{ ambit_distributed_plugin_activation_systemctl_sha256 }}", mode: "0755" }
+        - { name: scontrol, path: "{{ ambit_distributed_plugin_activation_scontrol }}", digest: "{{ ambit_distributed_plugin_activation_scontrol_sha256 }}", mode: "0755" }
+        - { name: active-plugstack, path: "{{ ambit_distributed_plugin_activation_plugstack }}", digest: "", mode: "" }
+      register: ambit_distributed_plugin_activation_inputs
+
+    - name: Require exact immutable sources and an unused active boundary
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Canary activation source disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_plugin_activation_inputs.results[:7] }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Refuse replacement of an active plugstack configuration
+      ansible.builtin.assert:
+        that:
+          - not (ambit_distributed_plugin_activation_inputs.results[7].stat.exists | default(false))
+        fail_msg: Active plugstack boundary is already occupied
+
+    - name: Read current canary scheduler state
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_plugin_activation_scontrol }}"
+          - show
+          - node
+          - "{{ inventory_hostname }}"
+          - --oneliner
+      register: ambit_distributed_plugin_activation_initial_node
+      changed_when: false
+
+    - name: Require an idle healthy canary before draining it
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_plugin_activation_initial_node.rc == 0
+          - ambit_distributed_plugin_activation_initial_node.stdout is search('(^| )State=IDLE( |$)')
+        fail_msg: Canary node is not idle and healthy; activation did not start
+
+    - name: Drain the canary before changing its Slurm plugin boundary
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_plugin_activation_scontrol }}"
+          - update
+          - "NodeName={{ inventory_hostname }}"
+          - State=DRAIN
+          - Reason=AMBIT-distributed-plugin-canary
+      changed_when: true
+
+    - name: Verify the canary is excluded from scheduling
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_plugin_activation_scontrol }}"
+          - show
+          - node
+          - "{{ inventory_hostname }}"
+          - --oneliner
+      register: ambit_distributed_plugin_activation_drained_node
+      changed_when: false
+
+    - name: Require the canary to remain drained
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_plugin_activation_drained_node.rc == 0
+          - ambit_distributed_plugin_activation_drained_node.stdout is search('State=[^ ]*DRAIN')
+        fail_msg: Canary drain was not observed
+
+    - name: Publish and activate the exact canary plugstack with automatic rollback
+      block:
+        - name: Publish the exact root-owned plugstack configuration
+          ansible.builtin.copy:
+            src: "{{ ambit_distributed_plugin_activation_candidate }}"
+            dest: "{{ ambit_distributed_plugin_activation_plugstack }}"
+            remote_src: true
+            force: false
+            owner: root
+            group: root
+            mode: "0400"
+
+        - name: Hash the published plugstack configuration
+          ansible.builtin.stat:
+            path: "{{ ambit_distributed_plugin_activation_plugstack }}"
+            follow: false
+            checksum_algorithm: sha256
+          register: ambit_distributed_plugin_activation_published
+
+        - name: Require the exact published plugstack configuration
+          ansible.builtin.assert:
+            that:
+              - ambit_distributed_plugin_activation_published.stat.isreg
+              - not ambit_distributed_plugin_activation_published.stat.islnk
+              - ambit_distributed_plugin_activation_published.stat.pw_name == 'root'
+              - ambit_distributed_plugin_activation_published.stat.gr_name == 'root'
+              - ambit_distributed_plugin_activation_published.stat.mode == '0400'
+              - ambit_distributed_plugin_activation_published.stat.checksum == ((ambit_distributed_plugin_activation_line + '\n') | hash('sha256'))
+            fail_msg: Published plugstack configuration disagrees
+
+        - name: Restart slurmd to load the canary plugin
+          ansible.builtin.systemd_service:
+            name: slurmd.service
+            state: restarted
+            daemon_reload: false
+
+        - name: Require active slurmd after canary activation
+          ansible.builtin.command:
+            argv:
+              - "{{ ambit_distributed_plugin_activation_systemctl }}"
+              - is-active
+              - slurmd.service
+          register: ambit_distributed_plugin_activation_slurmd
+          changed_when: false
+
+        - name: Confirm the active canary service boundary
+          ansible.builtin.assert:
+            that:
+              - ambit_distributed_plugin_activation_slurmd.rc == 0
+              - ambit_distributed_plugin_activation_slurmd.stdout == 'active'
+            fail_msg: slurmd is not active after canary plugin activation
+      rescue:
+        - name: Remove only the newly published canary plugstack
+          ansible.builtin.file:
+            path: "{{ ambit_distributed_plugin_activation_plugstack }}"
+            state: absent
+
+        - name: Restart slurmd after automatic canary rollback
+          ansible.builtin.systemd_service:
+            name: slurmd.service
+            state: restarted
+            daemon_reload: false
+
+        - name: Stop after automatic rollback while retaining the node drain
+          ansible.builtin.fail:
+            msg: Canary activation failed and was rolled back; the node remains drained
+
+    - name: Report active drained canary boundary
+      ansible.builtin.debug:
+        msg:
+          - "node={{ inventory_hostname }}"
+          - "plugstack={{ ambit_distributed_plugin_activation_plugstack }}"
+          - "plugstack_sha256={{ ambit_distributed_plugin_activation_published.stat.checksum }}"
+          - state=active-drained-canary
+          - verification=pass
