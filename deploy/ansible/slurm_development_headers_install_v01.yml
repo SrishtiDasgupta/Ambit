@@ -1,0 +1,144 @@
+---
+- name: Export the exact FlexCluster Slurm development package
+  hosts: head
+  gather_facts: false
+  become: true
+  vars:
+    ambit_slurm_dev_version: 25.05.3
+    ambit_slurm_dev_package_name: >-
+      slurm-smd-dev_{{ ambit_slurm_dev_version }}-1_amd64.deb
+    ambit_slurm_dev_build_package: >-
+      /var/tmp/slurm-build/{{ ambit_slurm_dev_package_name }}
+    ambit_slurm_dev_controller_cache: >-
+      {{ lookup('env', 'ANSIBLE_LOCAL_TEMP') }}/{{ ambit_slurm_dev_package_name }}
+  tasks:
+    - name: Require exactly the FlexCluster Slurm build host
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == (groups['head'] | first)
+        fail_msg: >-
+          The Slurm development package must be exported from the first head host
+
+    - name: Read installed Slurm version on the build host
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/scontrol
+          - --version
+      changed_when: false
+      register: ambit_slurm_dev_build_version
+
+    - name: Inspect the exact generated development package
+      ansible.builtin.stat:
+        path: "{{ ambit_slurm_dev_build_package }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      register: ambit_slurm_dev_build_package_stat
+
+    - name: Require the exact generated development package
+      ansible.builtin.assert:
+        that:
+          - ambit_slurm_dev_build_version.stdout == 'slurm ' ~ ambit_slurm_dev_version
+          - ambit_slurm_dev_build_package_stat.stat.isreg | default(false)
+          - not (ambit_slurm_dev_build_package_stat.stat.islnk | default(false))
+          - ambit_slurm_dev_build_package_stat.stat.checksum is match('^[0-9a-f]{64}$')
+        fail_msg: >-
+          The exact FlexCluster Slurm development package is unavailable or unsafe
+
+    - name: Fetch the exact development package to the private controller cache
+      ansible.builtin.fetch:
+        src: "{{ ambit_slurm_dev_build_package }}"
+        dest: "{{ ambit_slurm_dev_controller_cache }}"
+        flat: true
+        validate_checksum: true
+
+    - name: Publish the expected development package digest for the login play
+      ansible.builtin.set_fact:
+        ambit_slurm_dev_expected_sha256: >-
+          {{ ambit_slurm_dev_build_package_stat.stat.checksum }}
+
+- name: Install the exact FlexCluster Slurm development package on the login host
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    ambit_slurm_dev_version: 25.05.3
+    ambit_slurm_dev_package_name: >-
+      slurm-smd-dev_{{ ambit_slurm_dev_version }}-1_amd64.deb
+    ambit_slurm_dev_controller_cache: >-
+      {{ lookup('env', 'ANSIBLE_LOCAL_TEMP') }}/{{ ambit_slurm_dev_package_name }}
+    ambit_slurm_dev_login_package: >-
+      /var/tmp/{{ ambit_slurm_dev_package_name }}
+  tasks:
+    - name: Require exactly the FlexCluster login host
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == (groups['login'] | first)
+          - groups['head'] | length == 1
+        fail_msg: >-
+          The Slurm development package must be installed on one login host only
+
+    - name: Copy the exact development package to the login host
+      ansible.builtin.copy:
+        src: "{{ ambit_slurm_dev_controller_cache }}"
+        dest: "{{ ambit_slurm_dev_login_package }}"
+        owner: root
+        group: root
+        mode: '0600'
+
+    - name: Verify the transferred development package digest
+      ansible.builtin.stat:
+        path: "{{ ambit_slurm_dev_login_package }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      register: ambit_slurm_dev_login_package_stat
+
+    - name: Require an unchanged development package transfer
+      ansible.builtin.assert:
+        that:
+          - ambit_slurm_dev_login_package_stat.stat.isreg | default(false)
+          - not (ambit_slurm_dev_login_package_stat.stat.islnk | default(false))
+          - ambit_slurm_dev_login_package_stat.stat.checksum == hostvars[groups['head'] | first].ambit_slurm_dev_expected_sha256
+        fail_msg: Slurm development package changed during transfer
+
+    - name: Install the exact Slurm development package
+      ansible.builtin.apt:
+        deb: "{{ ambit_slurm_dev_login_package }}"
+        state: present
+
+    - name: Read installed Slurm version on the login host
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/scontrol
+          - --version
+      changed_when: false
+      register: ambit_slurm_dev_login_version
+
+    - name: Inspect installed SPANK header
+      ansible.builtin.stat:
+        path: /usr/include/slurm/spank.h
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      register: ambit_slurm_dev_spank_header
+
+    - name: Require matching Slurm and a safe SPANK header
+      ansible.builtin.assert:
+        that:
+          - ambit_slurm_dev_login_version.stdout == 'slurm ' ~ ambit_slurm_dev_version
+          - ambit_slurm_dev_spank_header.stat.isreg | default(false)
+          - not (ambit_slurm_dev_spank_header.stat.islnk | default(false))
+          - ambit_slurm_dev_spank_header.stat.checksum is match('^[0-9a-f]{64}$')
+        fail_msg: Exact Slurm development header installation failed
+
+    - name: Report installed Slurm development interface
+      ansible.builtin.debug:
+        msg:
+          - "host={{ inventory_hostname }}"
+          - "version={{ ambit_slurm_dev_login_version.stdout }}"
+          - "package_sha256={{ ambit_slurm_dev_login_package_stat.stat.checksum }}"
+          - "spank_header=/usr/include/slurm/spank.h"
+          - "spank_header_sha256={{ ambit_slurm_dev_spank_header.stat.checksum }}"

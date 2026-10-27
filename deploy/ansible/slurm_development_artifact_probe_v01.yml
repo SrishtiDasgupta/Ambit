@@ -1,0 +1,105 @@
+---
+- name: Locate exact Slurm development artifacts retained by FlexCluster
+  hosts: all
+  gather_facts: false
+  become: true
+  vars:
+    ambit_slurm_probe_build_root: /var/tmp/slurm-build
+    ambit_slurm_probe_expected_version: 25.05.3
+  tasks:
+    - name: Require exactly the FlexCluster Slurm build host
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == (groups['head'] | first)
+        fail_msg: >-
+          The Slurm development-artifact probe must target the first FlexCluster
+          head host, {{ groups['head'] | first }}
+
+    - name: Read installed Slurm version
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/scontrol
+          - --version
+      changed_when: false
+      register: ambit_slurm_probe_version
+
+    - name: Require the expected installed Slurm version
+      ansible.builtin.assert:
+        that:
+          - ambit_slurm_probe_version.stdout == 'slurm ' ~ ambit_slurm_probe_expected_version
+        fail_msg: >-
+          Installed Slurm version disagrees with the expected FlexCluster build
+
+    - name: Inspect the retained FlexCluster Slurm build root
+      ansible.builtin.stat:
+        path: "{{ ambit_slurm_probe_build_root }}"
+        follow: false
+      register: ambit_slurm_probe_build_root_stat
+
+    - name: Require the retained FlexCluster Slurm build root
+      ansible.builtin.assert:
+        that:
+          - ambit_slurm_probe_build_root_stat.stat.isdir | default(false)
+        fail_msg: >-
+          FlexCluster Slurm build root is absent at
+          {{ ambit_slurm_probe_build_root }}
+
+    - name: Locate required Slurm headers and development packages
+      ansible.builtin.find:
+        paths:
+          - "{{ ambit_slurm_probe_build_root }}"
+        recurse: true
+        hidden: true
+        file_type: file
+        patterns:
+          - spank.h
+          - slurm.h
+          - slurm_version.h
+          - "*dev*.deb"
+      register: ambit_slurm_probe_development_artifacts
+
+    - name: Locate all generated Slurm Debian packages
+      ansible.builtin.find:
+        paths:
+          - "{{ ambit_slurm_probe_build_root }}"
+        recurse: true
+        hidden: true
+        file_type: file
+        patterns:
+          - "*.deb"
+      register: ambit_slurm_probe_debian_packages
+
+    - name: Digest located development artifacts
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop: "{{ ambit_slurm_probe_development_artifacts.files }}"
+      loop_control:
+        label: "{{ item.path }}"
+      register: ambit_slurm_probe_development_artifact_stats
+
+    - name: Report exact development artifacts
+      ansible.builtin.debug:
+        msg: >-
+          path={{ item.stat.path }}
+          size={{ item.stat.size }}
+          sha256={{ item.stat.checksum }}
+      loop: "{{ ambit_slurm_probe_development_artifact_stats.results }}"
+      loop_control:
+        label: "{{ item.stat.path }}"
+
+    - name: Report generated Debian packages
+      ansible.builtin.debug:
+        msg: "{{ ambit_slurm_probe_debian_packages.files | map(attribute='path') | sort | list }}"
+
+    - name: Summarize Slurm development-artifact probe
+      ansible.builtin.debug:
+        msg:
+          - "host={{ inventory_hostname }}"
+          - "version={{ ambit_slurm_probe_version.stdout }}"
+          - "build_root={{ ambit_slurm_probe_build_root }}"
+          - "development_artifacts={{ ambit_slurm_probe_development_artifacts.matched }}"
+          - "debian_packages={{ ambit_slurm_probe_debian_packages.matched }}"
