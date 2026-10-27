@@ -1,0 +1,86 @@
+#!/bin/sh
+set -eu
+
+umask 077
+export SOURCE_DATE_EPOCH=0
+
+script_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+project_root=$(dirname -- "$script_directory")
+if [ "$#" -gt 1 ]; then
+    echo "usage: prepare_distributed_slurm_launch_spank_v01.sh [BUILD_LABEL]" >&2
+    exit 2
+fi
+build_label="${1:-v01}"
+case "$build_label" in
+    ""|*[!A-Za-z0-9._-]*)
+        echo "BUILD_LABEL must contain only letters, digits, dot, underscore, or hyphen" >&2
+        exit 2
+        ;;
+esac
+
+cc_command="${AMBIT_CC:-cc}"
+slurm_include="${AMBIT_SLURM_INCLUDE:-/usr/include}"
+source="$project_root/src/ambit/slurm_spank/distributed_launch_v01.c"
+header="$slurm_include/slurm/spank.h"
+destination="$project_root/build/distributed-slurm-launch-spank-$build_label"
+
+for command_name in cmp file mktemp sha256sum; do
+    command -v "$command_name" >/dev/null 2>&1 || {
+        echo "required command is unavailable: $command_name" >&2
+        exit 1
+    }
+done
+if ! command -v "$cc_command" >/dev/null 2>&1; then
+    echo "AMBIT_CC is unavailable: $cc_command" >&2
+    exit 1
+fi
+if [ ! -f "$header" ] || [ -L "$header" ]; then
+    echo "Slurm SPANK header is unavailable or unsafe: $header" >&2
+    exit 1
+fi
+if [ -e "$destination" ]; then
+    echo "refusing to replace existing staging directory: $destination" >&2
+    exit 1
+fi
+
+mkdir -p "$project_root/build"
+temporary=$(mktemp -d "$project_root/build/.distributed-slurm-launch-spank.XXXXXX")
+trap 'rm -rf -- "$temporary"' EXIT HUP INT TERM
+first="$temporary/first.so"
+second="$temporary/second.so"
+plugin="$temporary/ambit-distributed-launch-spank-v01.so"
+provenance="$temporary/build-provenance.txt"
+
+build_one() {
+    output=$1
+    "$cc_command" -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+        -fPIC -shared -Wl,--build-id=none -I "$slurm_include" \
+        "$source" -o "$output"
+}
+build_one "$first"
+build_one "$second"
+if ! cmp -s "$first" "$second"; then
+    echo "reproducible SPANK build disagrees" >&2
+    exit 1
+fi
+mv "$first" "$plugin"
+rm -f "$second"
+file "$plugin" | grep -Eq 'shared object|dynamically linked shared library' || {
+    echo "SPANK artifact is not a shared library" >&2
+    exit 1
+}
+{
+    echo "schema=ambit.distributed-slurm-launch-spank-build/v0.1"
+    echo "build_label=$build_label"
+    echo "source_sha256=$(sha256sum "$source" | cut -d ' ' -f 1)"
+    echo "spank_header_sha256=$(sha256sum "$header" | cut -d ' ' -f 1)"
+    echo "plugin_sha256=$(sha256sum "$plugin" | cut -d ' ' -f 1)"
+    echo "cc_version=$($cc_command --version | sed -n '1p')"
+} >"$provenance"
+chmod 0555 "$plugin"
+chmod 0444 "$provenance"
+mv "$temporary" "$destination"
+trap - EXIT HUP INT TERM
+
+echo "prepared=$destination"
+sha256sum "$destination"/*

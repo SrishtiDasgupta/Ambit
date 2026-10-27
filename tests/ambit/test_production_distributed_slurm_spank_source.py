@@ -1,0 +1,78 @@
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / "src/ambit/slurm_spank/distributed_launch_v01.c"
+BUILD = ROOT / "scripts/prepare_distributed_slurm_launch_spank_v01.sh"
+
+
+def test_plugin_uses_only_fixed_configuration_and_scheduler_items() -> None:
+    source = SOURCE.read_text(encoding="utf-8")
+    assert "slurm_spank_task_post_fork" in source
+    assert "slurm_spank_task_init_privileged" in source
+    assert "slurm_spank_task_init" in source
+    assert "S_JOB_ID" in source
+    assert "S_JOB_STEPID" in source
+    assert "S_TASK_ID" in source
+    assert "S_TASK_PID" in source
+    assert "coordination-root=" in source
+    assert "helper=" in source
+    assert "getenv(" not in source
+    assert "spank_getenv(" not in source
+    assert "system(" not in source
+    assert "task_authorized" in source
+    assert "The required privileged pre-exec gate will deny" in source
+
+
+def test_build_is_strict_reproducible_and_requires_native_spank_header() -> None:
+    script = BUILD.read_text(encoding="utf-8")
+    assert "-std=c11 -O2 -Wall -Wextra -Werror -pedantic" in script
+    assert "-fPIC -shared" in script
+    assert "--build-id=none" in script
+    assert "cmp -s" in script
+    assert "/usr/include" in script
+    assert "slurm/spank.h" in script
+
+
+def test_plugin_compiles_with_the_declared_spank_abi(tmp_path: Path) -> None:
+    compiler = shutil.which("cc")
+    if compiler is None:
+        pytest.skip("C compiler is unavailable")
+    include = tmp_path / "include/slurm"
+    include.mkdir(parents=True)
+    (include / "spank.h").write_text(
+        """
+#ifndef TEST_SPANK_H
+#define TEST_SPANK_H
+#include <stdint.h>
+#include <sys/types.h>
+#define SLURM_VERSION_NUMBER 0x190503
+#define ESPANK_SUCCESS 0
+#define ESPANK_JOB_FAILURE 3009
+typedef void *spank_t;
+typedef int spank_err_t;
+typedef enum { S_JOB_ID, S_JOB_STEPID, S_TASK_ID, S_TASK_PID } spank_item_t;
+int spank_remote(spank_t);
+spank_err_t spank_get_item(spank_t, spank_item_t, ...);
+void slurm_spank_log(const char *, ...);
+#endif
+""".lstrip(),
+        encoding="utf-8",
+    )
+    result = subprocess.run(
+        [
+            compiler, "-std=c11", "-Wall", "-Wextra", "-Werror",
+            "-pedantic", "-fsyntax-only", "-I", str(tmp_path / "include"),
+            str(SOURCE),
+        ],
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr

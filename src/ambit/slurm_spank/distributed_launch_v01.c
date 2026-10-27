@@ -1,0 +1,224 @@
+#define _POSIX_C_SOURCE 200809L
+
+#include <slurm/spank.h>
+
+#include <errno.h>
+#include <limits.h>
+#include <spawn.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+const char plugin_name[] = "ambit distributed launch v0.1";
+const char plugin_type[] = "spank";
+const uint32_t plugin_version = SLURM_VERSION_NUMBER;
+int slurm_spank_init_failure_mode = ESPANK_JOB_FAILURE;
+
+static char helper_path[PATH_MAX];
+static char coordination_root[PATH_MAX];
+static int remote_configured;
+static int task_authorized;
+
+static int safe_absolute_path(const char *value)
+{
+    const char *cursor;
+
+    if (value == NULL || value[0] != '/' || value[1] == '\0')
+        return 0;
+    if (strlen(value) >= PATH_MAX || strstr(value, "//") != NULL)
+        return 0;
+    for (cursor = value; *cursor != '\0'; ++cursor) {
+        if ((cursor == value || cursor[-1] == '/') &&
+            cursor[0] == '.' && cursor[1] == '.' &&
+            (cursor[2] == '/' || cursor[2] == '\0'))
+            return 0;
+    }
+    return 1;
+}
+
+static int trusted_path(const char *path, int require_executable)
+{
+    struct stat metadata;
+
+    if (!safe_absolute_path(path) || lstat(path, &metadata) != 0)
+        return 0;
+    if (!S_ISREG(metadata.st_mode) || metadata.st_uid != 0 ||
+        (metadata.st_mode & (S_IWGRP | S_IWOTH)) != 0)
+        return 0;
+    if (require_executable && (metadata.st_mode & S_IXUSR) == 0)
+        return 0;
+    return 1;
+}
+
+static int trusted_directory(const char *path)
+{
+    struct stat metadata;
+
+    if (!safe_absolute_path(path) || lstat(path, &metadata) != 0)
+        return 0;
+    return S_ISDIR(metadata.st_mode) && metadata.st_uid == 0 &&
+           (metadata.st_mode & (S_IWGRP | S_IWOTH)) == 0;
+}
+
+static int parse_fixed_configuration(int ac, char **av)
+{
+    static const char helper_prefix[] = "helper=";
+    static const char root_prefix[] = "coordination-root=";
+    int index;
+    int helper_seen = 0;
+    int root_seen = 0;
+
+    if (ac != 2 || av == NULL)
+        return -1;
+    for (index = 0; index < ac; ++index) {
+        const char *value;
+        size_t length;
+
+        if (strncmp(av[index], helper_prefix, sizeof(helper_prefix) - 1) == 0) {
+            if (helper_seen)
+                return -1;
+            value = av[index] + sizeof(helper_prefix) - 1;
+            length = strlen(value);
+            if (!safe_absolute_path(value) || length >= sizeof(helper_path))
+                return -1;
+            memcpy(helper_path, value, length + 1);
+            helper_seen = 1;
+        } else if (strncmp(av[index], root_prefix, sizeof(root_prefix) - 1) == 0) {
+            if (root_seen)
+                return -1;
+            value = av[index] + sizeof(root_prefix) - 1;
+            length = strlen(value);
+            if (!safe_absolute_path(value) || length >= sizeof(coordination_root))
+                return -1;
+            memcpy(coordination_root, value, length + 1);
+            root_seen = 1;
+        } else {
+            return -1;
+        }
+    }
+    if (!helper_seen || !root_seen || !trusted_path(helper_path, 1) ||
+        !trusted_directory(coordination_root))
+        return -1;
+    return 0;
+}
+
+static int item_u32(spank_t sp, spank_item_t item, uint32_t *value)
+{
+    return spank_get_item(sp, item, value) == ESPANK_SUCCESS ? 0 : -1;
+}
+
+static int item_task(spank_t sp, int *local_task_id, pid_t *task_pid)
+{
+    if (spank_get_item(sp, S_TASK_ID, local_task_id) != ESPANK_SUCCESS ||
+        spank_get_item(sp, S_TASK_PID, task_pid) != ESPANK_SUCCESS)
+        return -1;
+    if (*local_task_id < 0 || *task_pid < 1)
+        return -1;
+    return 0;
+}
+
+static int invoke_helper(spank_t sp, const char *action)
+{
+    uint32_t job_id;
+    uint32_t step_id;
+    int local_task_id;
+    pid_t task_pid;
+    pid_t child;
+    pid_t waited;
+    int status;
+    char job_text[32];
+    char step_text[32];
+    char task_text[32];
+    char pid_text[32];
+    char *const environment[] = { NULL };
+    char *arguments[13];
+
+    if (!remote_configured || item_u32(sp, S_JOB_ID, &job_id) != 0 ||
+        item_u32(sp, S_JOB_STEPID, &step_id) != 0 ||
+        item_task(sp, &local_task_id, &task_pid) != 0)
+        return -1;
+    if (snprintf(job_text, sizeof(job_text), "%u", job_id) < 1 ||
+        snprintf(step_text, sizeof(step_text), "%u", step_id) < 1 ||
+        snprintf(task_text, sizeof(task_text), "%d", local_task_id) < 1 ||
+        snprintf(pid_text, sizeof(pid_text), "%ld", (long)task_pid) < 1)
+        return -1;
+    arguments[0] = helper_path;
+    arguments[1] = (char *)action;
+    arguments[2] = "--coordination-root";
+    arguments[3] = coordination_root;
+    arguments[4] = "--job-id";
+    arguments[5] = job_text;
+    arguments[6] = "--step-id";
+    arguments[7] = step_text;
+    arguments[8] = "--local-task-id";
+    arguments[9] = task_text;
+    arguments[10] = "--task-pid";
+    arguments[11] = pid_text;
+    arguments[12] = NULL;
+    if (posix_spawn(&child, helper_path, NULL, NULL, arguments, environment) != 0)
+        return -1;
+    do {
+        waited = waitpid(child, &status, 0);
+    } while (waited < 0 && errno == EINTR);
+    if (waited != child)
+        return -1;
+    if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
+        return -1;
+    return 0;
+}
+
+int slurm_spank_init(spank_t sp, int ac, char **av)
+{
+    if (!spank_remote(sp))
+        return ESPANK_SUCCESS;
+    if (parse_fixed_configuration(ac, av) != 0) {
+        slurm_spank_log("AMBIT: invalid root-owned distributed launch configuration");
+        return ESPANK_JOB_FAILURE;
+    }
+    remote_configured = 1;
+    return ESPANK_SUCCESS;
+}
+
+int slurm_spank_task_post_fork(spank_t sp, int ac, char **av)
+{
+    (void)ac;
+    (void)av;
+    if (invoke_helper(sp, "post-fork") != 0) {
+        slurm_spank_log("AMBIT: cannot publish trusted post-fork identity");
+        /* The required privileged pre-exec gate will deny the missing record.
+         * Returning success here avoids Slurm's node-drain policy for an sbatch
+         * post-fork callback failure while still preventing task execution. */
+        return ESPANK_SUCCESS;
+    }
+    return ESPANK_SUCCESS;
+}
+
+int slurm_spank_task_init_privileged(spank_t sp, int ac, char **av)
+{
+    (void)ac;
+    (void)av;
+    task_authorized = 0;
+    if (invoke_helper(sp, "authorize") != 0) {
+        slurm_spank_log("AMBIT: exact task launch was not authorized");
+        return ESPANK_JOB_FAILURE;
+    }
+    task_authorized = 1;
+    return ESPANK_SUCCESS;
+}
+
+int slurm_spank_task_init(spank_t sp, int ac, char **av)
+{
+    (void)sp;
+    (void)ac;
+    (void)av;
+    if (!task_authorized) {
+        slurm_spank_log("AMBIT: refusing task exec without privileged authorization");
+        return ESPANK_JOB_FAILURE;
+    }
+    return ESPANK_SUCCESS;
+}
