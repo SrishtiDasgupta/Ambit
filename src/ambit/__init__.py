@@ -124,6 +124,10 @@ from .production_distributed_node_runtime_linux import (
     ProductionDistributedNodeRuntimeFactory,
     ProductionDistributedNodeRuntimeLinuxError,
 )
+from .production_distributed_node_sealer import (
+    ProductionDistributedNodeSealer,
+    ProductionDistributedNodeSealerError,
+)
 from .production_distributed_seven_channel_runtime import (
     ProductionDistributedEventStreamResults,
     ProductionDistributedSevenChannelRuntime,
