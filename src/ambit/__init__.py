@@ -164,6 +164,12 @@ from .production_distributed_launch_coordinator import (
     ProductionDistributedLaunchCoordinatorError,
     ProductionDistributedLaunchOutboundFrame,
 )
+from .production_distributed_launch_service import (
+    ProductionDistributedLaunchCoordinatorServiceResult,
+    ProductionDistributedLaunchServiceError,
+    run_production_distributed_launch_coordinator_exchange,
+    run_production_distributed_launch_node_exchange,
+)
 from .production_distributed_launch_transport_tls import (
     ProductionDistributedLaunchTransportTLSError,
     production_launch_client_ssl_context,

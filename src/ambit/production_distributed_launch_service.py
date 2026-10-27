@@ -1,0 +1,249 @@
+"""Executable coordinator and node exchanges over authenticated TLS streams."""
+
+from __future__ import annotations
+
+import hashlib
+import time
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Callable
+
+from .production_distributed_launch_coordinator import (
+    ProductionDistributedLaunchCoordinator,
+    ProductionDistributedLaunchCoordinatorAuthorization,
+)
+from .production_distributed_launch_transport import (
+    accept_production_distributed_launch_transport_payload,
+    make_production_distributed_launch_transport_envelope,
+)
+from .production_distributed_launch_transport_tls import (
+    TransportSocket,
+    production_launch_peer_certificate_sha256,
+    receive_production_distributed_launch_transport_frame,
+    receive_production_distributed_launch_transport_session,
+    send_production_distributed_launch_transport_frame,
+    send_production_distributed_launch_transport_session,
+)
+from .production_distributed_slurm_launch import (
+    require_production_slurm_task_init_authorization,
+)
+from .schemas.production_distributed_launch_transport import (
+    ProductionDistributedLaunchTransportAbort,
+    ProductionDistributedLaunchTransportSession,
+    ProductionLaunchTransportDirection,
+    ProductionLaunchTransportMessageType,
+)
+from .schemas.production_distributed_network_scope import (
+    ProductionNetworkStepRegistration,
+)
+from .schemas.production_distributed_slurm_launch import (
+    ProductionSlurmNodeTaskAuthorization,
+    ProductionSlurmTaskForkObservation,
+)
+from .storage.json_production_distributed_network_scope import (
+    encode_production_distributed_network_scope_record,
+)
+from .storage.json_production_distributed_slurm_launch import (
+    encode_production_distributed_slurm_launch_record,
+    write_production_distributed_slurm_launch_record,
+)
+
+
+class ProductionDistributedLaunchServiceError(RuntimeError):
+    """Raised when a live coordinator or node exchange fails closed."""
+
+    def __init__(
+        self, message: str, *, delivered_nodes: tuple[str, ...] = ()
+    ) -> None:
+        super().__init__(message)
+        self.delivered_nodes = delivered_nodes
+
+
+@dataclass(frozen=True)
+class ProductionDistributedLaunchCoordinatorServiceResult:
+    """Authorized products and nodes that received their response frame."""
+
+    authorization: ProductionDistributedLaunchCoordinatorAuthorization
+    delivered_nodes: tuple[str, ...]
+
+
+def run_production_distributed_launch_coordinator_exchange(
+    *,
+    coordinator: ProductionDistributedLaunchCoordinator,
+    connections: tuple[TransportSocket, ...],
+    authorized_at_utc: datetime,
+    clock: Callable[[], float] = time.monotonic,
+) -> ProductionDistributedLaunchCoordinatorServiceResult:
+    """Collect every node submission and return one authorization per stream."""
+
+    if (
+        not isinstance(coordinator, ProductionDistributedLaunchCoordinator)
+        or not isinstance(connections, tuple)
+        or not connections
+        or len(connections) > len(coordinator.plan.expected_nodes)
+        or not callable(clock)
+    ):
+        raise ProductionDistributedLaunchServiceError(
+            "coordinator exchange inputs are invalid"
+        )
+    by_node: dict[str, TransportSocket] = {}
+    delivered: list[str] = []
+    try:
+        for connection in connections:
+            session = receive_production_distributed_launch_transport_session(
+                connection
+            )
+            certificate_sha256 = production_launch_peer_certificate_sha256(
+                connection
+            )
+            coordinator.register_session(
+                session=session,
+                actual_peer_certificate_sha256=certificate_sha256,
+                now_monotonic=clock(),
+            )
+            if session.node_name in by_node:
+                raise ProductionDistributedLaunchServiceError(
+                    "connection node is duplicated"
+                )
+            by_node[session.node_name] = connection
+        for node_name in coordinator.plan.expected_nodes:
+            connection = by_node[node_name]
+            for _ in range(2):
+                envelope, payload = (
+                    receive_production_distributed_launch_transport_frame(
+                        connection
+                    )
+                )
+                coordinator.accept_node_payload(
+                    node_name=node_name,
+                    envelope=envelope,
+                    payload=payload,
+                    now_monotonic=clock(),
+                )
+        authorization = coordinator.authorize(
+            authorized_at_utc=authorized_at_utc,
+            now_monotonic=clock(),
+        )
+        for frame in authorization.outbound_frames:
+            send_production_distributed_launch_transport_frame(
+                by_node[frame.node_name], frame.envelope, frame.payload
+            )
+            delivered.append(frame.node_name)
+    except Exception as exc:
+        if not coordinator.authorized and not coordinator.aborted:
+            detail = hashlib.sha256(
+                f"{type(exc).__name__}:{exc}".encode("utf-8")
+            ).hexdigest()
+            try:
+                aborts = coordinator.abort(
+                    reason_code="coordination-failed",
+                    detail_sha256=detail,
+                    observed_at_utc=authorized_at_utc,
+                )
+                for frame in aborts:
+                    try:
+                        send_production_distributed_launch_transport_frame(
+                            by_node[frame.node_name], frame.envelope, frame.payload
+                        )
+                    except Exception:
+                        pass
+            except Exception:
+                pass
+        raise ProductionDistributedLaunchServiceError(
+            "distributed launch coordinator exchange failed",
+            delivered_nodes=tuple(delivered),
+        ) from exc
+    return ProductionDistributedLaunchCoordinatorServiceResult(
+        authorization=authorization,
+        delivered_nodes=tuple(delivered),
+    )
+
+
+def run_production_distributed_launch_node_exchange(
+    *,
+    connection: TransportSocket,
+    session: ProductionDistributedLaunchTransportSession,
+    expected_coordinator_certificate_sha256: str,
+    registration: ProductionNetworkStepRegistration,
+    task_fork: ProductionSlurmTaskForkObservation,
+    authorization_destination: Path,
+    sent_at_utc: datetime,
+) -> ProductionSlurmNodeTaskAuthorization:
+    """Submit local evidence and publish only a matching coordinator response."""
+
+    if (
+        production_launch_peer_certificate_sha256(connection)
+        != expected_coordinator_certificate_sha256
+    ):
+        raise ProductionDistributedLaunchServiceError(
+            "coordinator certificate disagrees"
+        )
+    try:
+        send_production_distributed_launch_transport_session(connection, session)
+        registration_payload = encode_production_distributed_network_scope_record(
+            registration
+        )
+        registration_envelope = (
+            make_production_distributed_launch_transport_envelope(
+                session=session,
+                direction=(
+                    ProductionLaunchTransportDirection.NODE_TO_COORDINATOR
+                ),
+                message_type=(
+                    ProductionLaunchTransportMessageType.NETWORK_REGISTRATION
+                ),
+                sequence=1,
+                payload=registration_payload,
+                sent_at_utc=sent_at_utc,
+            )
+        )
+        send_production_distributed_launch_transport_frame(
+            connection, registration_envelope, registration_payload
+        )
+        fork_payload = encode_production_distributed_slurm_launch_record(task_fork)
+        fork_envelope = make_production_distributed_launch_transport_envelope(
+            session=session,
+            direction=ProductionLaunchTransportDirection.NODE_TO_COORDINATOR,
+            message_type=ProductionLaunchTransportMessageType.TASK_FORK,
+            sequence=2,
+            payload=fork_payload,
+            sent_at_utc=sent_at_utc,
+        )
+        send_production_distributed_launch_transport_frame(
+            connection, fork_envelope, fork_payload
+        )
+        response_envelope, response_payload = (
+            receive_production_distributed_launch_transport_frame(connection)
+        )
+        response = accept_production_distributed_launch_transport_payload(
+            session=session,
+            envelope=response_envelope,
+            payload=response_payload,
+            expected_direction=(
+                ProductionLaunchTransportDirection.COORDINATOR_TO_NODE
+            ),
+            expected_sequence=1,
+        )
+        if isinstance(response, ProductionDistributedLaunchTransportAbort):
+            raise ProductionDistributedLaunchServiceError(
+                f"coordinator aborted launch: {response.reason_code}"
+            )
+        if not isinstance(response, ProductionSlurmNodeTaskAuthorization):
+            raise ProductionDistributedLaunchServiceError(
+                "coordinator response is not a task authorization"
+            )
+        require_production_slurm_task_init_authorization(
+            authorization=response,
+            task_fork=task_fork,
+        )
+        write_production_distributed_slurm_launch_record(
+            authorization_destination, response
+        )
+    except ProductionDistributedLaunchServiceError:
+        raise
+    except Exception as exc:
+        raise ProductionDistributedLaunchServiceError(
+            "distributed launch node exchange failed"
+        ) from exc
+    return response
