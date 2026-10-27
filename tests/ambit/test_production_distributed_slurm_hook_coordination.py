@@ -117,3 +117,64 @@ def test_post_fork_bridge_refuses_node_name_substitution(
             step_number=0, local_task_id=0, task_pid=900,
             effective_uid=0,
         )
+
+
+def test_post_fork_bridge_reports_retained_activation_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    spool = SimpleNamespace(
+        step=Path("/run/ambit/job_14248/step_0")
+    )
+    failure = object()
+    observed = {}
+    monkeypatch.setattr(
+        coordination, "production_slurm_hook_spool", lambda **_: spool
+    )
+    monkeypatch.setattr(
+        coordination, "load_production_slurm_node_launch_configuration",
+        lambda **_: _configuration(),
+    )
+    monkeypatch.setattr(
+        coordination.os, "uname",
+        lambda: SimpleNamespace(nodename="white-lion-node3"),
+    )
+    monkeypatch.setattr(
+        coordination, "publish_production_slurm_post_fork", lambda **_: None
+    )
+    monkeypatch.setattr(
+        coordination, "activate_production_distributed_node_supervisor",
+        lambda **_: (_ for _ in ()).throw(
+            coordination.ProductionDistributedNodeSupervisorLinuxError(
+                "activation failed"
+            )
+        ),
+    )
+    monkeypatch.setattr(
+        coordination, "load_production_slurm_node_capture_failure",
+        lambda **_: failure,
+    )
+    monkeypatch.setattr(
+        coordination, "run_production_distributed_readiness_node_daemon",
+        lambda **kwargs: (
+            observed.update(kwargs),
+            (_ for _ in ()).throw(RuntimeError("readiness aborted")),
+        )[1],
+    )
+    monkeypatch.setattr(
+        coordination, "run_production_distributed_launch_node_daemon",
+        lambda **_: pytest.fail("launch phase must not run"),
+    )
+
+    with pytest.raises(
+        coordination.ProductionDistributedSlurmHookCoordinationError,
+        match="readiness was not authorized",
+    ):
+        coordination.coordinate_production_slurm_post_fork(
+            coordination_root=Path("/run/ambit"),
+            job_id=14248,
+            step_number=0,
+            local_task_id=0,
+            task_pid=900,
+            effective_uid=0,
+        )
+    assert observed["outcome"] is failure

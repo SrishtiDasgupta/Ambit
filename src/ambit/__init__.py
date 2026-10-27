@@ -159,6 +159,7 @@ from .production_distributed_slurm_hook_helper import (
     await_production_slurm_task_authorization,
     load_production_slurm_allocation_authorization,
     load_production_slurm_hook_plan,
+    load_production_slurm_node_capture_failure,
     load_production_slurm_node_launch_configuration,
     load_production_slurm_task_subject,
     production_slurm_hook_spool,
@@ -193,6 +194,7 @@ from .production_distributed_readiness_coordinator import (
 )
 from .production_distributed_launch_service import (
     ProductionDistributedLaunchCoordinatorServiceResult,
+    ProductionDistributedReadinessCoordinatorExchange,
     ProductionDistributedReadinessCoordinatorServiceResult,
     ProductionDistributedLaunchServiceError,
     run_production_distributed_launch_coordinator_exchange,
@@ -202,6 +204,7 @@ from .production_distributed_launch_service import (
 )
 from .production_distributed_launch_daemon_linux import (
     ProductionDistributedLaunchDaemonLinuxError,
+    ProductionDistributedTwoPhaseCoordinatorResult,
     run_production_distributed_launch_coordinator_daemon,
     run_production_distributed_launch_node_daemon,
     run_production_distributed_readiness_node_daemon,

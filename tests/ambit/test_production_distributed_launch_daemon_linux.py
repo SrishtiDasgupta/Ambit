@@ -4,6 +4,7 @@ import hashlib
 import os
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -122,11 +123,12 @@ def _records() -> tuple[
 def test_coordinator_uses_exact_plan_membership_and_closes_sockets(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    root, uid, files = _spool(tmp_path)
+    root, uid, files = _spool(tmp_path, include_authorization=False)
     certificate, key, ca, node_certificate, implementation = files
     listener = Closable()
-    connection = Closable()
-    marker = object()
+    readiness_connection = Closable()
+    launch_connection = Closable()
+    launch_authorization = object()
     observed: dict[str, object] = {}
     monkeypatch.setattr(
         daemon, "production_certificate_der_sha256", lambda _: "1" * 64
@@ -138,14 +140,53 @@ def test_coordinator_uses_exact_plan_membership_and_closes_sockets(
         daemon, "open_production_distributed_launch_listener",
         lambda **kwargs: (observed.update(listener=kwargs), listener)[1],
     )
+
+    def accept_connections(**kwargs):
+        if "readiness_accept" not in observed:
+            observed["readiness_accept"] = kwargs
+            return (readiness_connection,)
+        observed["launch_accept"] = kwargs
+        return (launch_connection,)
+
     monkeypatch.setattr(
         daemon, "accept_production_distributed_launch_connections",
-        lambda **kwargs: (connection,),
+        accept_connections,
+    )
+    allocation = ProductionDistributedLaunchAuthorization(
+        run_id=_plan().run_id, job_id=_plan().job_id,
+        plan_sha256=production_distributed_capture_sha256(_plan()),
+        registration_set_sha256="e" * 64,
+        expected_nodes=_plan().expected_nodes, authorized_at_utc=NOW,
+    )
+    class ReadinessExchange:
+        def __init__(self, **kwargs):
+            observed["readiness"] = kwargs
+            self.coordinator = kwargs["coordinator"]
+
+        def accept_connection(self, connection):
+            observed["readiness_connection"] = connection
+            self.coordinator.readiness[NODE] = object()
+
+        def complete(self, **kwargs):
+            observed["readiness_complete"] = kwargs
+            return SimpleNamespace(
+                coordination=SimpleNamespace(authorization=allocation),
+                delivered_nodes=(NODE,),
+            )
+
+    monkeypatch.setattr(
+        daemon,
+        "ProductionDistributedReadinessCoordinatorExchange",
+        ReadinessExchange,
     )
     monkeypatch.setattr(
         daemon, "run_production_distributed_launch_coordinator_exchange",
         lambda **kwargs: (
-            observed.update(coordinator=kwargs["coordinator"]), marker
+            observed.update(launch=kwargs),
+            SimpleNamespace(
+                authorization=launch_authorization,
+                delivered_nodes=(NODE,),
+            ),
         )[1],
     )
 
@@ -165,12 +206,29 @@ def test_coordinator_uses_exact_plan_membership_and_closes_sockets(
         ),
         timeout_seconds=1, effective_uid=0, trusted_uid=uid,
     )
-    assert result is marker
+    assert result.authorization is launch_authorization
+    assert result.delivered_nodes == (NODE,)
     assert observed["listener"] == {
         "bind_address": "10.0.0.3", "port": 49491, "backlog": 1
     }
-    assert observed["coordinator"].expected_certificates == {NODE: "1" * 64}
-    assert listener.closed and connection.closed
+    assert observed["readiness"]["coordinator"].expected_certificates == {
+        NODE: "1" * 64
+    }
+    assert observed["launch"]["coordinator"].expected_certificates == {
+        NODE: "1" * 64
+    }
+    assert observed["launch"]["coordinator"].allocation_authorization == (
+        allocation
+    )
+    assert daemon.load_production_slurm_allocation_authorization(
+        spool=daemon.production_slurm_hook_spool(
+            coordination_root=root, job_id=14247, step_number=0,
+            trusted_uid=uid,
+        ),
+        trusted_uid=uid,
+    )[0] == allocation
+    assert listener.closed
+    assert readiness_connection.closed and launch_connection.closed
 
 
 def test_node_binds_session_to_local_evidence_and_exact_certificates(

@@ -7,17 +7,23 @@ import os
 import secrets
 import stat
 import time
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
 from .production_distributed_launch_coordinator import (
     ProductionDistributedLaunchCoordinator,
+    ProductionDistributedLaunchCoordinatorAuthorization,
 )
 from .production_distributed_launch_service import (
-    ProductionDistributedLaunchCoordinatorServiceResult,
+    ProductionDistributedReadinessCoordinatorExchange,
+    ProductionDistributedReadinessCoordinatorServiceResult,
     run_production_distributed_launch_coordinator_exchange,
     run_production_distributed_launch_node_exchange,
     run_production_distributed_readiness_node_exchange,
+)
+from .production_distributed_readiness_coordinator import (
+    ProductionDistributedReadinessCoordinator,
 )
 from .production_distributed_launch_socket_linux import (
     accept_production_distributed_launch_connections,
@@ -55,6 +61,15 @@ _MAX_TRUSTED_FILE_BYTES = 16 * 1024 * 1024
 
 class ProductionDistributedLaunchDaemonLinuxError(RuntimeError):
     """Raised when the privileged distributed launch process cannot run safely."""
+
+
+@dataclass(frozen=True)
+class ProductionDistributedTwoPhaseCoordinatorResult:
+    """Readiness and launch decisions from one coordinator lifecycle."""
+
+    readiness: ProductionDistributedReadinessCoordinatorServiceResult
+    authorization: ProductionDistributedLaunchCoordinatorAuthorization
+    delivered_nodes: tuple[str, ...]
 
 
 def _digest(value: object, field: str) -> str:
@@ -182,8 +197,8 @@ def run_production_distributed_launch_coordinator_daemon(
     timeout_seconds: float,
     effective_uid: int | None = None,
     trusted_uid: int = 0,
-) -> ProductionDistributedLaunchCoordinatorServiceResult:
-    """Run one bounded coordinator for the exact frozen allocation step."""
+) -> ProductionDistributedTwoPhaseCoordinatorResult:
+    """Authorize readiness first, then task launch, on one trusted listener."""
 
     _root_boundary(effective_uid, trusted_uid)
     deadline = _deadline(timeout_seconds)
@@ -195,11 +210,6 @@ def run_production_distributed_launch_coordinator_daemon(
     )
     plan, plan_sha256 = load_production_slurm_hook_plan(
         spool=spool, trusted_uid=trusted_uid
-    )
-    allocation, allocation_sha256 = (
-        load_production_slurm_allocation_authorization(
-            spool=spool, trusted_uid=trusted_uid
-        )
     )
     implementation_sha256 = _trusted_file_sha256(
         transport_implementation,
@@ -242,19 +252,71 @@ def run_production_distributed_launch_coordinator_daemon(
         port=port,
         backlog=len(plan.expected_nodes),
     )
-    connections: tuple[object, ...] = ()
+    readiness_connections: tuple[object, ...] = ()
+    launch_connections: tuple[object, ...] = ()
     try:
-        connections = accept_production_distributed_launch_connections(
+        readiness_coordinator = ProductionDistributedReadinessCoordinator(
+            plan=plan,
+            plan_sha256=plan_sha256,
+            step_id=f"{job_id}.{step_number}",
+            expected_peer_certificate_sha256=tuple(expected_certificates),
+            expected_transport_implementation_sha256=implementation_sha256,
+            deadline_monotonic=deadline,
+        )
+        response_deadline = deadline + min(float(timeout_seconds), 30.0)
+        readiness_exchange = ProductionDistributedReadinessCoordinatorExchange(
+            coordinator=readiness_coordinator,
+            response_deadline_monotonic=response_deadline,
+        )
+        while (
+            len(readiness_coordinator.readiness)
+            + len(readiness_coordinator.failures)
+            < len(plan.expected_nodes)
+            and time.monotonic() < deadline
+        ):
+            accepted = accept_production_distributed_launch_connections(
+                listener=listener,
+                tls_context=context,
+                expected_connections=1,
+                deadline_monotonic=deadline,
+            )
+            if not accepted:
+                continue
+            connection = accepted[0]
+            readiness_connections += (connection,)
+            try:
+                readiness_exchange.accept_connection(connection)
+            except Exception:
+                continue
+        readiness = readiness_exchange.complete(
+            assessed_at_utc=datetime.now(timezone.utc)
+        )
+        allocation = readiness.coordination.authorization
+        if allocation is None:
+            raise ProductionDistributedLaunchDaemonLinuxError(
+                "allocation readiness was not authorized"
+            )
+        allocation_sha256 = publish_production_slurm_allocation_authorization(
+            spool=spool,
+            authorization=allocation,
+            trusted_uid=trusted_uid,
+        )
+        for connection in readiness_connections:
+            _close(connection)
+        readiness_connections = ()
+
+        launch_deadline = _deadline(timeout_seconds)
+        launch_connections = accept_production_distributed_launch_connections(
             listener=listener,
             tls_context=context,
             expected_connections=len(plan.expected_nodes),
-            deadline_monotonic=deadline,
+            deadline_monotonic=launch_deadline,
         )
-        if not connections:
+        if not launch_connections:
             raise ProductionDistributedLaunchDaemonLinuxError(
-                "no authenticated node connected before the deadline"
+                "no authenticated launch node connected before the deadline"
             )
-        coordinator = ProductionDistributedLaunchCoordinator(
+        launch_coordinator = ProductionDistributedLaunchCoordinator(
             plan=plan,
             plan_sha256=plan_sha256,
             allocation_authorization=allocation,
@@ -262,15 +324,22 @@ def run_production_distributed_launch_coordinator_daemon(
             step_id=f"{job_id}.{step_number}",
             expected_peer_certificate_sha256=tuple(expected_certificates),
             expected_transport_implementation_sha256=implementation_sha256,
-            deadline_monotonic=deadline,
+            deadline_monotonic=launch_deadline,
         )
-        return run_production_distributed_launch_coordinator_exchange(
-            coordinator=coordinator,
-            connections=connections,
+        launch = run_production_distributed_launch_coordinator_exchange(
+            coordinator=launch_coordinator,
+            connections=launch_connections,
             authorized_at_utc=datetime.now(timezone.utc),
         )
+        return ProductionDistributedTwoPhaseCoordinatorResult(
+            readiness=readiness,
+            authorization=launch.authorization,
+            delivered_nodes=launch.delivered_nodes,
+        )
     finally:
-        for connection in connections:
+        for connection in readiness_connections:
+            _close(connection)
+        for connection in launch_connections:
             _close(connection)
         _close(listener)
 
@@ -422,6 +491,7 @@ def run_production_distributed_readiness_node_daemon(
 
     _root_boundary(effective_uid, trusted_uid)
     deadline = _deadline(timeout_seconds)
+    response_deadline = deadline + min(float(timeout_seconds), 30.0)
     spool = production_slurm_hook_spool(
         coordination_root=coordination_root,
         job_id=job_id,
@@ -497,7 +567,7 @@ def run_production_distributed_readiness_node_daemon(
             ),
             outcome=outcome,
             sent_at_utc=datetime.now(timezone.utc),
-            deadline_monotonic=deadline,
+            deadline_monotonic=response_deadline,
         )
         publish_production_slurm_allocation_authorization(
             spool=spool,

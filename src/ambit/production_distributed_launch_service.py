@@ -94,6 +94,101 @@ class ProductionDistributedReadinessCoordinatorServiceResult:
     delivered_nodes: tuple[str, ...]
 
 
+class ProductionDistributedReadinessCoordinatorExchange:
+    """Incremental readiness exchange retaining authenticated node streams."""
+
+    def __init__(
+        self,
+        *,
+        coordinator: ProductionDistributedReadinessCoordinator,
+        response_deadline_monotonic: float,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        if (
+            not isinstance(
+                coordinator, ProductionDistributedReadinessCoordinator
+            )
+            or not isinstance(response_deadline_monotonic, (int, float))
+            or isinstance(response_deadline_monotonic, bool)
+            or not math.isfinite(float(response_deadline_monotonic))
+            or response_deadline_monotonic <= coordinator.deadline_monotonic
+            or not callable(clock)
+        ):
+            raise ProductionDistributedLaunchServiceError(
+                "readiness exchange inputs are invalid"
+            )
+        self.coordinator = coordinator
+        self.response_deadline_monotonic = float(
+            response_deadline_monotonic
+        )
+        self.clock = clock
+        self.connections: dict[str, TransportSocket] = {}
+        self.delivered: list[str] = []
+
+    @property
+    def connected_nodes(self) -> tuple[str, ...]:
+        return tuple(sorted(self.connections))
+
+    def accept_connection(self, connection: TransportSocket) -> str:
+        """Consume one authenticated readiness session and its one outcome."""
+
+        _enforce_deadline(
+            connection, self.coordinator.deadline_monotonic, self.clock
+        )
+        session = receive_production_distributed_readiness_transport_session(
+            connection
+        )
+        if session.node_name in self.connections:
+            raise ProductionDistributedLaunchServiceError(
+                "readiness connection node is duplicated"
+            )
+        certificate_sha256 = production_launch_peer_certificate_sha256(
+            connection
+        )
+        self.coordinator.register_session(
+            session=session,
+            actual_peer_certificate_sha256=certificate_sha256,
+            now_monotonic=self.clock(),
+        )
+        self.connections[session.node_name] = connection
+        _enforce_deadline(
+            connection, self.coordinator.deadline_monotonic, self.clock
+        )
+        envelope, payload = receive_production_distributed_launch_transport_frame(
+            connection
+        )
+        self.coordinator.accept_node_outcome(
+            node_name=session.node_name,
+            envelope=envelope,
+            payload=payload,
+            now_monotonic=self.clock(),
+        )
+        return session.node_name
+
+    def complete(
+        self, *, assessed_at_utc: datetime
+    ) -> ProductionDistributedReadinessCoordinatorServiceResult:
+        """Assess the frozen allocation and deliver its decision where possible."""
+
+        coordination = self.coordinator.complete(
+            assessed_at_utc=assessed_at_utc,
+            now_monotonic=self.clock(),
+        )
+        for frame in coordination.outbound_frames:
+            connection = self.connections[frame.node_name]
+            _enforce_deadline(
+                connection, self.response_deadline_monotonic, self.clock
+            )
+            send_production_distributed_launch_transport_frame(
+                connection, frame.envelope, frame.payload
+            )
+            self.delivered.append(frame.node_name)
+        return ProductionDistributedReadinessCoordinatorServiceResult(
+            coordination=coordination,
+            delivered_nodes=tuple(self.delivered),
+        )
+
+
 def _enforce_deadline(
     connection: TransportSocket,
     deadline_monotonic: float,
@@ -242,59 +337,20 @@ def run_production_distributed_readiness_coordinator_exchange(
         raise ProductionDistributedLaunchServiceError(
             "readiness coordinator exchange inputs are invalid"
         )
-    by_node: dict[str, TransportSocket] = {}
-    delivered: list[str] = []
+    exchange = ProductionDistributedReadinessCoordinatorExchange(
+        coordinator=coordinator,
+        response_deadline_monotonic=response_deadline_monotonic,
+        clock=clock,
+    )
     try:
         for connection in connections:
-            _enforce_deadline(connection, coordinator.deadline_monotonic, clock)
-            session = receive_production_distributed_readiness_transport_session(
-                connection
-            )
-            certificate_sha256 = production_launch_peer_certificate_sha256(
-                connection
-            )
-            coordinator.register_session(
-                session=session,
-                actual_peer_certificate_sha256=certificate_sha256,
-                now_monotonic=clock(),
-            )
-            if session.node_name in by_node:
-                raise ProductionDistributedLaunchServiceError(
-                    "readiness connection node is duplicated"
-                )
-            by_node[session.node_name] = connection
-        for node_name, connection in by_node.items():
-            _enforce_deadline(connection, coordinator.deadline_monotonic, clock)
-            envelope, payload = (
-                receive_production_distributed_launch_transport_frame(connection)
-            )
-            coordinator.accept_node_outcome(
-                node_name=node_name,
-                envelope=envelope,
-                payload=payload,
-                now_monotonic=clock(),
-            )
-        coordination = coordinator.complete(
-            assessed_at_utc=assessed_at_utc,
-            now_monotonic=clock(),
-        )
-        for frame in coordination.outbound_frames:
-            _enforce_deadline(
-                by_node[frame.node_name], response_deadline_monotonic, clock
-            )
-            send_production_distributed_launch_transport_frame(
-                by_node[frame.node_name], frame.envelope, frame.payload
-            )
-            delivered.append(frame.node_name)
+            exchange.accept_connection(connection)
+        return exchange.complete(assessed_at_utc=assessed_at_utc)
     except Exception as exc:
         raise ProductionDistributedLaunchServiceError(
             "distributed readiness coordinator exchange failed",
-            delivered_nodes=tuple(delivered),
+            delivered_nodes=tuple(exchange.delivered),
         ) from exc
-    return ProductionDistributedReadinessCoordinatorServiceResult(
-        coordination=coordination,
-        delivered_nodes=tuple(delivered),
-    )
 
 
 def run_production_distributed_readiness_node_exchange(

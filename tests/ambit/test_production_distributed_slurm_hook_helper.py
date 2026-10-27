@@ -17,6 +17,7 @@ from src.ambit.production_distributed_slurm_hook_helper import (
     load_production_slurm_allocation_authorization,
     load_production_slurm_hook_plan,
     load_production_slurm_node_launch_configuration,
+    load_production_slurm_node_capture_failure,
     load_production_slurm_task_subject,
     probe_production_slurm_hook_admission,
     production_slurm_hook_spool,
@@ -35,6 +36,7 @@ from src.ambit.schemas.production_distributed_capture import (
     ProductionDistributedCapturePlan,
     ProductionDistributedChannelScope,
     ProductionDistributedLaunchAuthorization,
+    ProductionNodeCaptureFailure,
 )
 from src.ambit.schemas.production_distributed_launch_configuration import (
     ProductionDistributedLaunchNodeConfiguration,
@@ -48,6 +50,7 @@ from src.ambit.storage.json_production_distributed_capture import (
     encode_production_distributed_capture_record,
     production_distributed_capture_sha256,
     write_production_distributed_capture_plan,
+    write_production_distributed_capture_record,
 )
 from src.ambit.storage.json_production_distributed_network_scope import (
     decode_production_distributed_network_scope_record,
@@ -247,6 +250,36 @@ def test_publishes_and_consumes_exact_root_owned_authorization(
         spool=spool, node_name=NODE, local_task_id=0,
         timeout_seconds=0.1, trusted_uid=uid,
     ) == (registration, fork)
+
+
+def test_loads_only_plan_bound_node_capture_failure(tmp_path: Path) -> None:
+    root, _, _, uid = _spool(tmp_path)
+    spool = production_slurm_hook_spool(
+        coordination_root=root,
+        job_id=14242,
+        step_number=0,
+        trusted_uid=uid,
+    )
+    plan = _plan()
+    failure = ProductionNodeCaptureFailure(
+        run_id=plan.run_id,
+        nonce=plan.nonce,
+        cluster_name=plan.cluster_name,
+        job_id=plan.job_id,
+        node_name=NODE,
+        boot_id=BOOT,
+        reason_code="node-activation-failed",
+        evidence_sha256="9" * 64,
+        failed_at_utc=NOW,
+    )
+    write_production_distributed_capture_record(
+        spool.step / f"capture-failure.{NODE}.json", failure
+    )
+    assert load_production_slurm_node_capture_failure(
+        spool=spool,
+        node_name=NODE,
+        trusted_uid=uid,
+    ) == failure
 
 
 def test_refuses_semantically_disagreeing_post_fork_records(

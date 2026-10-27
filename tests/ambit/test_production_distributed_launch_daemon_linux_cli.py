@@ -251,6 +251,9 @@ def test_coordinator_cli_preserves_explicit_node_certificate_map(
     observed = {}
     result = SimpleNamespace(
         delivered_nodes=("white-lion-node3",),
+        readiness=SimpleNamespace(
+            delivered_nodes=("white-lion-node3",),
+        ),
         authorization=SimpleNamespace(
             network_admission=SimpleNamespace(
                 registration_set_sha256="b" * 64
@@ -273,6 +276,7 @@ def test_coordinator_cli_preserves_explicit_node_certificate_map(
     report = json.loads(capsys.readouterr().out)
     assert report["disposition"] == "allocation-launch-authorized"
     assert report["delivered_nodes"] == ["white-lion-node3"]
+    assert report["readiness_delivered_nodes"] == ["white-lion-node3"]
 
 
 def test_node_cli_reports_only_the_authorized_local_task(

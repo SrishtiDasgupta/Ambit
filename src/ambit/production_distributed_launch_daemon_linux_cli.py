@@ -553,6 +553,9 @@ def main(argv: list[str] | None = None) -> int:
             report = {
                 "disposition": "allocation-launch-authorized",
                 "delivered_nodes": list(result.delivered_nodes),
+                "readiness_delivered_nodes": list(
+                    result.readiness.delivered_nodes
+                ),
                 "job_id": arguments.job_id,
                 "network_registration_set_sha256": (
                     result.authorization.network_admission.registration_set_sha256

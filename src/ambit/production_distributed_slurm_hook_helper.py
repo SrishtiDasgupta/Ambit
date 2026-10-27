@@ -22,6 +22,7 @@ from .production_runtime_subject_linux import observe_production_runtime_subject
 from .schemas.production_distributed_capture import (
     ProductionDistributedCapturePlan,
     ProductionDistributedLaunchAuthorization,
+    ProductionNodeCaptureFailure,
 )
 from .schemas.production_distributed_launch_configuration import (
     ProductionDistributedLaunchNodeConfiguration,
@@ -307,6 +308,44 @@ def load_production_slurm_allocation_authorization(
     return authorization, hashlib.sha256(
         encode_production_distributed_capture_record(authorization)
     ).hexdigest()
+
+
+def load_production_slurm_node_capture_failure(
+    *,
+    spool: ProductionSlurmHookSpool,
+    node_name: str,
+    trusted_uid: int = 0,
+) -> ProductionNodeCaptureFailure:
+    """Load one retained activation failure bound to the frozen node plan."""
+
+    plan, _ = _plan(spool, trusted_uid)
+    if node_name not in plan.expected_nodes:
+        raise ProductionDistributedSlurmHookHelperError(
+            "capture failure node is outside the frozen allocation"
+        )
+    try:
+        result = decode_production_distributed_capture_record(
+            _trusted_bytes(
+                spool.step / f"capture-failure.{node_name}.json",
+                trusted_uid,
+            )
+        )
+    except (TypeError, ValueError) as exc:
+        raise ProductionDistributedSlurmHookHelperError(
+            "trusted node capture failure is invalid"
+        ) from exc
+    if (
+        not isinstance(result, ProductionNodeCaptureFailure)
+        or result.run_id != plan.run_id
+        or result.nonce != plan.nonce
+        or result.cluster_name != plan.cluster_name
+        or result.job_id != plan.job_id
+        or result.node_name != node_name
+    ):
+        raise ProductionDistributedSlurmHookHelperError(
+            "node capture failure disagrees with the spool plan"
+        )
+    return result
 
 
 def publish_production_slurm_allocation_authorization(

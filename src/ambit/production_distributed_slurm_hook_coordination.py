@@ -17,6 +17,7 @@ from .production_distributed_node_supervisor_linux import (
 )
 from .production_distributed_slurm_hook_helper import (
     load_production_slurm_node_launch_configuration,
+    load_production_slurm_node_capture_failure,
     production_slurm_hook_spool,
     publish_production_slurm_post_fork,
 )
@@ -83,10 +84,19 @@ def coordinate_production_slurm_post_fork(
             timeout_seconds=configuration.timeout_seconds,
             trusted_uid=trusted_uid,
         )
-    except ProductionDistributedNodeSupervisorLinuxError as exc:
-        raise ProductionDistributedSlurmHookCoordinationError(
-            "node capture supervisor activation failed"
-        ) from exc
+    except ProductionDistributedNodeSupervisorLinuxError:
+        try:
+            outcome = load_production_slurm_node_capture_failure(
+                spool=spool,
+                node_name=configuration.node_name,
+                trusted_uid=trusted_uid,
+            )
+        except Exception as failure_exc:
+            raise ProductionDistributedSlurmHookCoordinationError(
+                "node capture supervisor activation failed without evidence"
+            ) from failure_exc
+    else:
+        outcome = ready
     shared = {
         "coordination_root": coordination_root,
         "job_id": job_id,
@@ -121,10 +131,15 @@ def coordinate_production_slurm_post_fork(
         "effective_uid": uid,
         "trusted_uid": trusted_uid,
     }
-    run_production_distributed_readiness_node_daemon(
-        **shared,
-        outcome=ready,
-    )
+    try:
+        run_production_distributed_readiness_node_daemon(
+            **shared,
+            outcome=outcome,
+        )
+    except Exception as exc:
+        raise ProductionDistributedSlurmHookCoordinationError(
+            "allocation readiness was not authorized"
+        ) from exc
     return run_production_distributed_launch_node_daemon(
         **shared,
         local_task_id=local_task_id,

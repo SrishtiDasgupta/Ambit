@@ -7,13 +7,17 @@ import pytest
 
 from src.ambit.production_distributed_launch_service import (
     ProductionDistributedLaunchServiceError,
+    ProductionDistributedReadinessCoordinatorExchange,
     run_production_distributed_readiness_coordinator_exchange,
     run_production_distributed_readiness_node_exchange,
 )
 from src.ambit.production_distributed_launch_transport import (
+    accept_production_distributed_readiness_transport_payload,
     make_production_distributed_readiness_transport_envelope,
 )
 from src.ambit.production_distributed_launch_transport_tls import (
+    ProductionDistributedLaunchTransportTLSError,
+    receive_production_distributed_launch_transport_frame,
     send_production_distributed_launch_transport_frame,
     send_production_distributed_readiness_transport_session,
 )
@@ -28,6 +32,7 @@ from src.ambit.schemas.production_distributed_capture import (
     ProductionNodeCaptureReady,
 )
 from src.ambit.schemas.production_distributed_launch_transport import (
+    ProductionDistributedLaunchTransportAbort,
     ProductionDistributedReadinessTransportSession,
     ProductionLaunchTransportDirection,
     ProductionLaunchTransportMessageType,
@@ -259,3 +264,49 @@ def test_explicit_node_failure_returns_authenticated_abort() -> None:
             deadline_monotonic=110,
             clock=lambda: 10,
         )
+
+
+def test_missing_outcome_receives_authenticated_abort_at_deadline() -> None:
+    coordinator, session, _ = _records()
+    request = BufferedAuthenticatedConnection(
+        certificate=COORDINATOR_CERTIFICATE
+    )
+    send_production_distributed_readiness_transport_session(request, session)
+    server = BufferedAuthenticatedConnection(
+        incoming=bytes(request.sent), certificate=NODE_CERTIFICATE
+    )
+    now = [10.0]
+    exchange = ProductionDistributedReadinessCoordinatorExchange(
+        coordinator=coordinator,
+        response_deadline_monotonic=110,
+        clock=lambda: now[0],
+    )
+    with pytest.raises(
+        ProductionDistributedLaunchTransportTLSError,
+        match="closed before",
+    ):
+        exchange.accept_connection(server)
+
+    now[0] = 100.0
+    result = exchange.complete(assessed_at_utc=NOW)
+
+    assert result.coordination.assessment.missing_nodes == (NODE,)
+    assert result.delivered_nodes == (NODE,)
+    response_envelope, response_payload = (
+        receive_production_distributed_launch_transport_frame(
+            BufferedAuthenticatedConnection(
+                incoming=bytes(server.sent),
+                certificate=COORDINATOR_CERTIFICATE,
+            )
+        )
+    )
+    decoded = accept_production_distributed_readiness_transport_payload(
+        session=session,
+        envelope=response_envelope,
+        payload=response_payload,
+        expected_direction=(
+            ProductionLaunchTransportDirection.COORDINATOR_TO_NODE
+        ),
+        expected_sequence=1,
+    )
+    assert isinstance(decoded, ProductionDistributedLaunchTransportAbort)
