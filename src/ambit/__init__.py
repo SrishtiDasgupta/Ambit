@@ -100,6 +100,29 @@ from .production_sensor_bundle_terminal import (
     ProductionSensorBundleTerminalError,
     assemble_production_sensor_bundle_terminal,
 )
+from .production_distributed_capture import (
+    ProductionDistributedCaptureError,
+    assemble_production_distributed_capture_outcome,
+    assess_production_distributed_readiness,
+    authorize_production_distributed_launch,
+)
+from .production_distributed_capture_linux import (
+    ProductionDistributedCaptureLinuxError,
+    observe_production_node_capture_ready,
+)
+from .schemas.production_distributed_capture import (
+    PRODUCTION_DISTRIBUTED_CAPTURE_SCHEMA_V01,
+    ProductionChannelCaptureScope,
+    ProductionDistributedCaptureOutcome,
+    ProductionDistributedCapturePlan,
+    ProductionDistributedCaptureValidationError,
+    ProductionDistributedChannelScope,
+    ProductionDistributedLaunchAuthorization,
+    ProductionDistributedReadiness,
+    ProductionNodeCaptureFailure,
+    ProductionNodeCaptureReady,
+    ProductionNodeCaptureTerminal,
+)
 from .production_sensor_bundle_package import (
     PRODUCTION_SENSOR_BUNDLE_PACKAGE_PROVENANCE_SCHEMA_V01,
     PRODUCTION_SENSOR_BUNDLE_PUBLICATION_MILESTONES_V01,

@@ -72,6 +72,21 @@ to a stable section without searching through one large file.
 27. [Production negative acceptance campaign](27_production_negative_acceptance.md)
     — the frozen delayed/exhausted accounting, empty-final-job, substitution,
     cancellation, timeout, collector-failure, restart, missing, and tamper cells.
+28. [LAMMPS and GROMACS task preregistration](28_lammps_gromacs_task_preregistration.md)
+    — the proposed agent-facing CPU/MPI and GPU scientific tasks, deterministic
+    oracles, bounded recovery, authority boundary, and crossed Apptainer isolation
+    profiles that must be admitted before measured execution.
+29. [Agent prompt and task protocol](29_agent_prompt_and_task_protocol.md) — the
+    post-CANOPIE prompt invariants, condition/profile blindness, structured-tool
+    boundary, controller comparability, and acceptance tests; currently a draft for
+    review rather than an admitted experiment artifact.
+30. [ISC 2027 task and measurement strategy](30_isc27_task_and_measurement_strategy.md)
+    — the governed six-task mechanism-coverage target, ISC positioning, primary
+    measurements, reviewer-threat register, and staged path from the two pilots to
+    the final evaluation.
+31. [Slurm-native distributed capture](31_slurm_native_distributed_capture.md) —
+    trusted allocation-wide activation, exact node membership, pre-exec launch
+    authorization, per-node finalization, module boundary, and equivalence gates.
 
 Document 14 is the chronological record of the identity pilot, including historical
 runs and defects. Document 15 is the concise normative reference for the current
@@ -109,6 +124,10 @@ flowchart TB
     H[25 Device qualification]
     P26[26 Scientific task admission]
     P27[27 Negative acceptance]
+    P28[28 LAMMPS/GROMACS task preregistration]
+    P29[29 Agent prompt and task protocol]
+    P30[30 ISC task and measurement strategy]
+    P31[31 Slurm-native distributed capture]
 
     O --> T --> A
     A --> E
@@ -120,7 +139,9 @@ flowchart TB
     C --> M
     R --> M
     M --> U --> P --> L --> B --> I --> V --> F --> X
-    X --> Q --> K --> Z --> Y --> W --> J --> N --> H --> P26 --> P27
+    X --> Q --> K --> Z --> Y --> W --> J --> N --> H --> P26
+    P26 --> P27
+    P26 --> P28 --> P29 --> P30 --> P31
     Q --> R
     K --> A
 ```

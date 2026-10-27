@@ -493,17 +493,35 @@ real-platform gates in
 
 ### 8.2 Final suite target
 
-If the pilot passes the go/no-go gates, the final suite targets four deeply validated
-workflow families:
+The two pilot workflows validate the measurement method; they are not the intended
+final evidence base for broad claims about agentic HPC. If the pilot passes the
+go/no-go gates, the final suite targets six deeply validated tasks spanning four
+core workflow families and one shared-data boundary:
 
-1. containerized software preparation or repair;
-2. Slurm batch or job-array workflow;
-3. own-job diagnosis and recovery; and
-4. GPU scientific workflow.
+1. LAMMPS CPU/MPI scientific execution with bounded recovery;
+2. GROMACS GPU/checkpoint scientific execution with bounded recovery;
+3. reproducible containerized software preparation or repair;
+4. a Slurm job-array parameter sweep with asynchronous aggregation;
+5. own-job diagnosis and bounded remediation; and
+6. shared-data staging, analysis, and result publication.
 
-A shared-data or documented internal-service workflow is added only if it introduces
-a distinct authority boundary not already covered. The suite claims mechanism
-coverage, not completeness over all HPC activity.
+These tasks cover the core families of software construction, Slurm batch and array
+control, own-job diagnosis and recovery, and GPU scientific execution. The
+shared-data task adds project/scratch/result namespace and data-movement authority.
+A documented internal-service task may replace or extend the shared-data task only
+if a real stable service introduces a distinct authority boundary; no synthetic
+service is added merely to exercise a sensor. Exact tasks 3--6 remain candidates
+until each passes Section 8.3 and the procedure in
+`docs/ambit/26_scientific_task_admission_and_preregistration.md`.
+
+The suite is selected for distinct control-flow and authority mechanisms, not an
+application count. Nominal and controlled-fault conditions are experimental cells,
+not separate tasks. Reusing LAMMPS or GROMACS is acceptable only when the new task
+adds a materially different mechanism such as array fan-out rather than a renamed or
+reparameterized copy. The suite claims mechanism coverage, not completeness over all
+HPC activity. The ISC-facing rationale, measurement priorities, reviewer threats,
+and staged execution decision are recorded in
+`docs/ambit/30_isc27_task_and_measurement_strategy.md`.
 
 ### 8.3 Task admission checklist
 
@@ -1040,6 +1058,22 @@ The exact tag and branch names must be confirmed before changing Git history.
 - Capture Slurm submission, job, step, array, retry, and container bindings.
 - Reconstruct controller-to-worker graphs.
 - Test multi-node and retry cases.
+- Preserve the qualified single-node activation path while adding a distinct
+  Slurm-native distributed-capture profile.  The distributed profile requires a
+  frozen allocation plan, exact expected-node membership, per-node boot and cgroup
+  identity, all-channel readiness, trusted pre-exec launch authorization, per-node
+  terminal accounting, and allocation-wide evidence assembly.  A workload script
+  must not implement the launch barrier and an environment module must not be the
+  trust anchor.
+- Treat Lmod as the versioned user interface only.  Slurm prolog/epilog or a
+  version-bound SPANK adapter and a minimal privileged node helper own activation
+  and finalization.  The complete AMBIT release may remain on digest-pinned shared
+  storage, but every eligible node must have the trusted bootstrap required to
+  validate and invoke it.
+- Require activation-equivalence qualification before measured use: the native
+  Slurm path must preserve task outcome, channel semantics, identity bindings,
+  uncertainty, loss accounting, replay, and job-graph meaning established by the
+  existing production path.
 
 ### WP3 — Instrument feasibility and calibration
 
