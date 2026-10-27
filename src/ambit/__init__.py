@@ -110,6 +110,14 @@ from .production_distributed_capture_linux import (
     ProductionDistributedCaptureLinuxError,
     observe_production_node_capture_ready,
 )
+from .production_distributed_capture_package import (
+    PRODUCTION_DISTRIBUTED_CAPTURE_PACKAGE_PROVENANCE_SCHEMA_V01,
+    ProductionDistributedCaptureImplementationSources,
+    ProductionDistributedCapturePackage,
+    ProductionDistributedCapturePackageError,
+    materialize_production_distributed_capture_package,
+    verify_production_distributed_capture_package,
+)
 from .schemas.production_distributed_capture import (
     PRODUCTION_DISTRIBUTED_CAPTURE_SCHEMA_V01,
     ProductionChannelCaptureScope,
