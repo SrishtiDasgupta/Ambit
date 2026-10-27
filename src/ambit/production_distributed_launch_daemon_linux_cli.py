@@ -15,6 +15,9 @@ from .production_distributed_launch_daemon_linux import (
     run_production_distributed_launch_node_daemon,
 )
 from .production_distributed_node_supervisor_linux import (
+    ProductionDistributedNodeActivationRequest,
+    activate_production_distributed_node_supervisor,
+    probe_production_distributed_node_supervisor,
     request_production_distributed_node_supervisor,
 )
 from .production_distributed_slurm_hook_helper import (
@@ -109,7 +112,11 @@ def parser() -> argparse.ArgumentParser:
     _shared(configure)
     configure.add_argument("--run-id", required=True)
     _node_transport(configure)
-    for action_name in ("supervisor-status", "supervisor-finalize"):
+    for action_name in (
+        "supervisor-probe",
+        "supervisor-status",
+        "supervisor-finalize",
+    ):
         supervisor = actions.add_parser(action_name)
         supervisor.add_argument(
             "--socket", required=True, type=_absolute_path
@@ -118,12 +125,64 @@ def parser() -> argparse.ArgumentParser:
         supervisor.add_argument("--job-id", required=True, type=int)
         supervisor.add_argument("--node-name", required=True)
         supervisor.add_argument("--timeout-seconds", type=float, default=30.0)
+    activate = actions.add_parser("supervisor-activate")
+    activate.add_argument("--socket", required=True, type=_absolute_path)
+    activate.add_argument("--run-id", required=True)
+    activate.add_argument("--job-id", required=True, type=int)
+    activate.add_argument("--step-number", required=True, type=int)
+    activate.add_argument("--local-task-id", required=True, type=int)
+    activate.add_argument("--task-pid", required=True, type=int)
+    activate.add_argument("--node-name", required=True)
+    activate.add_argument("--timeout-seconds", type=float, default=30.0)
     return result
 
 
 def main(argv: list[str] | None = None) -> int:
     arguments = parser().parse_args(argv)
     try:
+        if arguments.action == "supervisor-probe":
+            status = probe_production_distributed_node_supervisor(
+                socket_path=arguments.socket,
+                expected_run_id=arguments.run_id,
+                expected_job_id=arguments.job_id,
+                expected_node_name=arguments.node_name,
+                timeout_seconds=arguments.timeout_seconds,
+            )
+            report = {
+                "disposition": "node-supervisor-probed",
+                "job_id": status.job_id,
+                "node_name": status.node_name,
+                "run_id": status.run_id,
+                "state": status.state,
+                "verification": "pass",
+            }
+            print(json.dumps(report, sort_keys=True, separators=(",", ":")))
+            return 0
+        if arguments.action == "supervisor-activate":
+            ready = activate_production_distributed_node_supervisor(
+                socket_path=arguments.socket,
+                activation=ProductionDistributedNodeActivationRequest(
+                    job_id=arguments.job_id,
+                    step_number=arguments.step_number,
+                    local_task_id=arguments.local_task_id,
+                    task_pid=arguments.task_pid,
+                ),
+                expected_run_id=arguments.run_id,
+                expected_node_name=arguments.node_name,
+                timeout_seconds=arguments.timeout_seconds,
+            )
+            report = {
+                "disposition": "node-supervisor-activated",
+                "job_id": ready.job_id,
+                "local_task_id": arguments.local_task_id,
+                "node_name": ready.node_name,
+                "run_id": ready.run_id,
+                "step_id": f"{arguments.job_id}.{arguments.step_number}",
+                "task_pid": arguments.task_pid,
+                "verification": "pass",
+            }
+            print(json.dumps(report, sort_keys=True, separators=(",", ":")))
+            return 0
         if arguments.action in {"supervisor-status", "supervisor-finalize"}:
             requested_action = (
                 "status"

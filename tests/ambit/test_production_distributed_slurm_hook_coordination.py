@@ -36,7 +36,11 @@ def test_post_fork_bridge_publishes_before_exact_node_exchange(
     observed = {}
     marker = object()
     monkeypatch.setattr(
-        coordination, "production_slurm_hook_spool", lambda **_: object()
+        coordination,
+        "production_slurm_hook_spool",
+        lambda **_: SimpleNamespace(
+            step=Path("/run/ambit/job_14248/step_0")
+        ),
     )
     monkeypatch.setattr(
         coordination, "load_production_slurm_node_launch_configuration",
@@ -51,6 +55,11 @@ def test_post_fork_bridge_publishes_before_exact_node_exchange(
         lambda **kwargs: events.append(("published", kwargs)),
     )
     monkeypatch.setattr(
+        coordination,
+        "activate_production_distributed_node_supervisor",
+        lambda **kwargs: events.append(("activated", kwargs)),
+    )
+    monkeypatch.setattr(
         coordination, "run_production_distributed_launch_node_daemon",
         lambda **kwargs: (
             events.append(("coordinated", kwargs)),
@@ -63,7 +72,15 @@ def test_post_fork_bridge_publishes_before_exact_node_exchange(
         effective_uid=0,
     )
     assert result is marker
-    assert [event[0] for event in events] == ["published", "coordinated"]
+    assert [event[0] for event in events] == [
+        "published", "activated", "coordinated"
+    ]
+    activation = events[1][1]
+    assert activation["socket_path"] == Path(
+        "/run/ambit/job_14248/step_0/supervisor.sock"
+    )
+    assert activation["activation"].local_task_id == 0
+    assert activation["activation"].task_pid == 900
     assert observed["node_name"] == "white-lion-node3"
     assert observed["certificate_sha256"] == "1" * 64
     assert observed["coordinator_certificate_sha256"] == "4" * 64

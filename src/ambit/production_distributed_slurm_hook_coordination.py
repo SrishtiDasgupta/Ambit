@@ -9,6 +9,11 @@ from pathlib import Path
 from .production_distributed_launch_daemon_linux import (
     run_production_distributed_launch_node_daemon,
 )
+from .production_distributed_node_supervisor_linux import (
+    ProductionDistributedNodeActivationRequest,
+    ProductionDistributedNodeSupervisorLinuxError,
+    activate_production_distributed_node_supervisor,
+)
 from .production_distributed_slurm_hook_helper import (
     load_production_slurm_node_launch_configuration,
     production_slurm_hook_spool,
@@ -63,6 +68,24 @@ def coordinate_production_slurm_post_fork(
         effective_uid=uid,
         trusted_uid=trusted_uid,
     )
+    try:
+        activate_production_distributed_node_supervisor(
+            socket_path=spool.step / "supervisor.sock",
+            activation=ProductionDistributedNodeActivationRequest(
+                job_id=job_id,
+                step_number=step_number,
+                local_task_id=local_task_id,
+                task_pid=task_pid,
+            ),
+            expected_run_id=configuration.run_id,
+            expected_node_name=configuration.node_name,
+            timeout_seconds=configuration.timeout_seconds,
+            trusted_uid=trusted_uid,
+        )
+    except ProductionDistributedNodeSupervisorLinuxError as exc:
+        raise ProductionDistributedSlurmHookCoordinationError(
+            "node capture supervisor activation failed"
+        ) from exc
     return run_production_distributed_launch_node_daemon(
         coordination_root=coordination_root,
         job_id=job_id,

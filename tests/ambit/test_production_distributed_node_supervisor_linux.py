@@ -16,9 +16,13 @@ from src.ambit.production_distributed_node_helper_linux import (
     ProductionDistributedNodeLiveCapture,
 )
 from src.ambit.production_distributed_node_supervisor_linux import (
+    ProductionDistributedNodeActivationRequest,
     ProductionDistributedNodeSupervisorLinuxError,
+    _activation_request,
     _canonical_request,
+    _decode_status,
     request_production_distributed_node_supervisor,
+    run_production_distributed_deferred_node_supervisor,
     run_production_distributed_node_supervisor,
 )
 from src.ambit.schemas.production_distributed_capture import (
@@ -196,6 +200,91 @@ def test_supervisor_aborts_owned_runtime_for_untrusted_control(
         )
 
     assert runtime.abort_reasons == ["distributed-node-supervisor-failed"]
+
+
+def test_deferred_supervisor_waits_for_exact_post_fork_activation(
+    tmp_path: Path, control_root: Path,
+) -> None:
+    socket_path = control_root / "supervisor.sock"
+    live, runtime = _live(tmp_path)
+    activation = ProductionDistributedNodeActivationRequest(
+        job_id=JOB,
+        step_number=0,
+        local_task_id=0,
+        task_pid=900,
+    )
+    probe = _Connection(_canonical_request("probe"))
+    activate = _Connection(_activation_request(activation))
+    status = _Connection(_canonical_request("status"))
+    finalize = _Connection(_canonical_request("finalize"))
+    listener = _Listener([probe, activate, status, finalize])
+    observed = []
+
+    terminal = run_production_distributed_deferred_node_supervisor(
+        run_id=RUN,
+        job_id=JOB,
+        node_name=NODE,
+        activator=lambda value: (observed.append(value), live)[1],
+        socket_path=socket_path,
+        terminal_path=tmp_path / "terminal.json",
+        failure_evidence_path=tmp_path / "failure.json",
+        effective_uid=0,
+        trusted_uid=os.getuid(),
+        peer_uid_observer=lambda _: os.getuid(),
+        listener_factory=lambda *_: (listener, (1, 2)),
+        socket_cleaner=lambda *_: None,
+    )
+
+    waiting = _decode_status(bytes(probe.response))
+    activated = decode_production_distributed_capture_record(
+        bytes(activate.response)
+    )
+    ready = decode_production_distributed_capture_record(bytes(status.response))
+    finalized = decode_production_distributed_capture_record(
+        bytes(finalize.response)
+    )
+    assert waiting.state == "waiting"
+    assert observed == [activation]
+    assert activated == live.ready
+    assert ready == live.ready
+    assert finalized == terminal
+    assert runtime.finalize_count == 1
+    assert runtime.abort_reasons == []
+
+
+def test_deferred_supervisor_rejects_nonleader_activation(
+    tmp_path: Path, control_root: Path,
+) -> None:
+    socket_path = control_root / "supervisor.sock"
+    connection = _Connection(
+        _activation_request(
+            ProductionDistributedNodeActivationRequest(
+                job_id=JOB,
+                step_number=0,
+                local_task_id=1,
+                task_pid=901,
+            )
+        )
+    )
+    listener = _Listener([connection])
+    with pytest.raises(
+        ProductionDistributedNodeSupervisorLinuxError,
+        match="outside the frozen one-task node profile",
+    ):
+        run_production_distributed_deferred_node_supervisor(
+            run_id=RUN,
+            job_id=JOB,
+            node_name=NODE,
+            activator=lambda _: pytest.fail("activator must not run"),
+            socket_path=socket_path,
+            terminal_path=tmp_path / "terminal.json",
+            failure_evidence_path=tmp_path / "failure.json",
+            effective_uid=0,
+            trusted_uid=os.getuid(),
+            peer_uid_observer=lambda _: os.getuid(),
+            listener_factory=lambda *_: (listener, (1, 2)),
+            socket_cleaner=lambda *_: None,
+        )
 
 
 def test_request_refuses_non_socket_control_path(control_root: Path) -> None:

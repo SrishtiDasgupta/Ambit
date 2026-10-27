@@ -50,6 +50,57 @@ def test_supervisor_actions_request_exact_lifecycle(monkeypatch, capsys) -> None
     assert "node-supervisor-finalized" in capsys.readouterr().out
 
 
+def test_supervisor_probe_and_activation_are_exact(monkeypatch, capsys) -> None:
+    observed = {}
+    monkeypatch.setattr(
+        cli,
+        "probe_production_distributed_node_supervisor",
+        lambda **kwargs: (
+            observed.update(probe=kwargs),
+            SimpleNamespace(
+                run_id="distributed-launch-001",
+                job_id=14247,
+                node_name="white-lion-node3",
+                state="waiting",
+            ),
+        )[1],
+    )
+    monkeypatch.setattr(
+        cli,
+        "activate_production_distributed_node_supervisor",
+        lambda **kwargs: (
+            observed.update(activate=kwargs),
+            SimpleNamespace(
+                run_id="distributed-launch-001",
+                job_id=14247,
+                node_name="white-lion-node3",
+            ),
+        )[1],
+    )
+    shared = [
+        "--socket", "/run/ambit/distributed-launch/job_14247.sock",
+        "--run-id", "distributed-launch-001",
+        "--job-id", "14247",
+        "--node-name", "white-lion-node3",
+    ]
+    assert cli.main(["supervisor-probe", *shared]) == 0
+    probe_report = json.loads(capsys.readouterr().out)
+    assert probe_report["state"] == "waiting"
+
+    assert cli.main([
+        "supervisor-activate", *shared,
+        "--step-number", "0",
+        "--local-task-id", "0",
+        "--task-pid", "900",
+    ]) == 0
+    activation = observed["activate"]["activation"]
+    assert activation.job_id == 14247
+    assert activation.step_number == 0
+    assert activation.local_task_id == 0
+    assert activation.task_pid == 900
+    assert "node-supervisor-activated" in capsys.readouterr().out
+
+
 def test_coordinator_cli_preserves_explicit_node_certificate_map(
     monkeypatch, capsys,
 ) -> None:
