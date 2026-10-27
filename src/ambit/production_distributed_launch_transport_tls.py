@@ -11,6 +11,7 @@ from typing import Protocol
 from .schemas.production_distributed_launch_transport import (
     ProductionDistributedLaunchTransportEnvelope,
     ProductionDistributedLaunchTransportSession,
+    ProductionDistributedReadinessTransportSession,
 )
 from .storage.json_production_distributed_launch_transport import (
     ProductionDistributedLaunchTransportDecodeError,
@@ -102,9 +103,12 @@ def _receive_exact(connection: TransportSocket, size: int) -> bytes:
     return b"".join(blocks)
 
 
-def send_production_distributed_launch_transport_session(
+def _send_transport_session(
     connection: TransportSocket,
-    session: ProductionDistributedLaunchTransportSession,
+    session: (
+        ProductionDistributedLaunchTransportSession
+        | ProductionDistributedReadinessTransportSession
+    ),
 ) -> None:
     payload = encode_production_distributed_launch_transport_record(session)
     if len(payload) > _MAX_SESSION_BYTES:
@@ -119,9 +123,34 @@ def send_production_distributed_launch_transport_session(
         ) from exc
 
 
-def receive_production_distributed_launch_transport_session(
+def send_production_distributed_launch_transport_session(
     connection: TransportSocket,
-) -> ProductionDistributedLaunchTransportSession:
+    session: ProductionDistributedLaunchTransportSession,
+) -> None:
+    if not isinstance(session, ProductionDistributedLaunchTransportSession):
+        raise ProductionDistributedLaunchTransportTLSError(
+            "TLS launch session type is invalid"
+        )
+    _send_transport_session(connection, session)
+
+
+def send_production_distributed_readiness_transport_session(
+    connection: TransportSocket,
+    session: ProductionDistributedReadinessTransportSession,
+) -> None:
+    if not isinstance(session, ProductionDistributedReadinessTransportSession):
+        raise ProductionDistributedLaunchTransportTLSError(
+            "TLS readiness session type is invalid"
+        )
+    _send_transport_session(connection, session)
+
+
+def _receive_transport_session(
+    connection: TransportSocket,
+) -> (
+    ProductionDistributedLaunchTransportSession
+    | ProductionDistributedReadinessTransportSession
+):
     size = struct.unpack(">I", _receive_exact(connection, 4))[0]
     if size < 1 or size > _MAX_SESSION_BYTES:
         raise ProductionDistributedLaunchTransportTLSError(
@@ -135,9 +164,37 @@ def receive_production_distributed_launch_transport_session(
         raise ProductionDistributedLaunchTransportTLSError(
             "TLS session record is invalid"
         ) from exc
-    if not isinstance(result, ProductionDistributedLaunchTransportSession):
+    if not isinstance(
+        result,
+        (
+            ProductionDistributedLaunchTransportSession,
+            ProductionDistributedReadinessTransportSession,
+        ),
+    ):
         raise ProductionDistributedLaunchTransportTLSError(
             "TLS peer did not send a session record"
+        )
+    return result
+
+
+def receive_production_distributed_launch_transport_session(
+    connection: TransportSocket,
+) -> ProductionDistributedLaunchTransportSession:
+    result = _receive_transport_session(connection)
+    if not isinstance(result, ProductionDistributedLaunchTransportSession):
+        raise ProductionDistributedLaunchTransportTLSError(
+            "TLS peer did not send a launch session record"
+        )
+    return result
+
+
+def receive_production_distributed_readiness_transport_session(
+    connection: TransportSocket,
+) -> ProductionDistributedReadinessTransportSession:
+    result = _receive_transport_session(connection)
+    if not isinstance(result, ProductionDistributedReadinessTransportSession):
+        raise ProductionDistributedLaunchTransportTLSError(
+            "TLS peer did not send a readiness session record"
         )
     return result
 

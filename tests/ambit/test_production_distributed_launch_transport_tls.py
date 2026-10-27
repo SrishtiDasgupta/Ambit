@@ -14,11 +14,14 @@ from src.ambit.production_distributed_launch_transport_tls import (
     production_launch_peer_certificate_sha256,
     receive_production_distributed_launch_transport_frame,
     receive_production_distributed_launch_transport_session,
+    receive_production_distributed_readiness_transport_session,
     send_production_distributed_launch_transport_frame,
     send_production_distributed_launch_transport_session,
+    send_production_distributed_readiness_transport_session,
 )
 from src.ambit.schemas.production_distributed_launch_transport import (
     ProductionDistributedLaunchTransportSession,
+    ProductionDistributedReadinessTransportSession,
     ProductionLaunchTransportDirection,
     ProductionLaunchTransportMessageType,
 )
@@ -78,6 +81,18 @@ def _registration() -> ProductionNetworkStepRegistration:
     )
 
 
+def _readiness_session() -> ProductionDistributedReadinessTransportSession:
+    return ProductionDistributedReadinessTransportSession(
+        run_id="tls-transport-001", job_id=14244, step_id="14244.0",
+        node_name="white-lion-node3",
+        boot_id="11111111-1111-4111-8111-111111111111",
+        session_nonce="a" * 64, plan_sha256="b" * 64,
+        peer_certificate_sha256=hashlib.sha256(b"certificate").hexdigest(),
+        transport_implementation_sha256="d" * 64,
+        established_at_utc=NOW,
+    )
+
+
 def test_fragmented_session_and_frame_round_trip() -> None:
     session = _session()
     sender = FragmentedSocket()
@@ -98,6 +113,23 @@ def test_fragmented_session_and_frame_round_trip() -> None:
     assert receive_production_distributed_launch_transport_frame(
         FragmentedSocket(bytes(sender.sent))
     ) == (envelope, payload)
+
+
+def test_readiness_and_launch_sessions_remain_type_separated() -> None:
+    readiness = _readiness_session()
+    sender = FragmentedSocket()
+    send_production_distributed_readiness_transport_session(sender, readiness)
+    payload = bytes(sender.sent)
+    assert receive_production_distributed_readiness_transport_session(
+        FragmentedSocket(payload)
+    ) == readiness
+    with pytest.raises(
+        ProductionDistributedLaunchTransportTLSError,
+        match="launch session record",
+    ):
+        receive_production_distributed_launch_transport_session(
+            FragmentedSocket(payload)
+        )
 
 
 def test_peer_certificate_uses_exact_authenticated_der_bytes() -> None:

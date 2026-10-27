@@ -14,8 +14,14 @@ from .production_distributed_launch_coordinator import (
     ProductionDistributedLaunchCoordinator,
     ProductionDistributedLaunchCoordinatorAuthorization,
 )
+from .production_distributed_readiness_coordinator import (
+    ProductionDistributedReadinessCoordinator,
+    ProductionDistributedReadinessCoordinatorResult,
+)
 from .production_distributed_launch_transport import (
+    accept_production_distributed_readiness_transport_payload,
     accept_production_distributed_launch_transport_payload,
+    make_production_distributed_readiness_transport_envelope,
     make_production_distributed_launch_transport_envelope,
 )
 from .production_distributed_launch_transport_tls import (
@@ -23,8 +29,10 @@ from .production_distributed_launch_transport_tls import (
     production_launch_peer_certificate_sha256,
     receive_production_distributed_launch_transport_frame,
     receive_production_distributed_launch_transport_session,
+    receive_production_distributed_readiness_transport_session,
     send_production_distributed_launch_transport_frame,
     send_production_distributed_launch_transport_session,
+    send_production_distributed_readiness_transport_session,
 )
 from .production_distributed_slurm_launch import (
     require_production_slurm_task_init_authorization,
@@ -32,8 +40,17 @@ from .production_distributed_slurm_launch import (
 from .schemas.production_distributed_launch_transport import (
     ProductionDistributedLaunchTransportAbort,
     ProductionDistributedLaunchTransportSession,
+    ProductionDistributedReadinessTransportSession,
     ProductionLaunchTransportDirection,
     ProductionLaunchTransportMessageType,
+)
+from .schemas.production_distributed_capture import (
+    ProductionDistributedLaunchAuthorization,
+    ProductionNodeCaptureFailure,
+    ProductionNodeCaptureReady,
+)
+from .storage.json_production_distributed_capture import (
+    encode_production_distributed_capture_record,
 )
 from .schemas.production_distributed_network_scope import (
     ProductionNetworkStepRegistration,
@@ -66,6 +83,14 @@ class ProductionDistributedLaunchCoordinatorServiceResult:
     """Authorized products and nodes that received their response frame."""
 
     authorization: ProductionDistributedLaunchCoordinatorAuthorization
+    delivered_nodes: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class ProductionDistributedReadinessCoordinatorServiceResult:
+    """Allocation readiness decision and nodes that received it."""
+
+    coordination: ProductionDistributedReadinessCoordinatorResult
     delivered_nodes: tuple[str, ...]
 
 
@@ -192,6 +217,159 @@ def run_production_distributed_launch_coordinator_exchange(
         authorization=authorization,
         delivered_nodes=tuple(delivered),
     )
+
+
+def run_production_distributed_readiness_coordinator_exchange(
+    *,
+    coordinator: ProductionDistributedReadinessCoordinator,
+    connections: tuple[TransportSocket, ...],
+    assessed_at_utc: datetime,
+    response_deadline_monotonic: float,
+    clock: Callable[[], float] = time.monotonic,
+) -> ProductionDistributedReadinessCoordinatorServiceResult:
+    """Collect one authenticated pre-authorization outcome per connected node."""
+
+    if (
+        not isinstance(coordinator, ProductionDistributedReadinessCoordinator)
+        or not isinstance(connections, tuple)
+        or len(connections) > len(coordinator.plan.expected_nodes)
+        or not isinstance(response_deadline_monotonic, (int, float))
+        or isinstance(response_deadline_monotonic, bool)
+        or not math.isfinite(float(response_deadline_monotonic))
+        or response_deadline_monotonic <= coordinator.deadline_monotonic
+        or not callable(clock)
+    ):
+        raise ProductionDistributedLaunchServiceError(
+            "readiness coordinator exchange inputs are invalid"
+        )
+    by_node: dict[str, TransportSocket] = {}
+    delivered: list[str] = []
+    try:
+        for connection in connections:
+            _enforce_deadline(connection, coordinator.deadline_monotonic, clock)
+            session = receive_production_distributed_readiness_transport_session(
+                connection
+            )
+            certificate_sha256 = production_launch_peer_certificate_sha256(
+                connection
+            )
+            coordinator.register_session(
+                session=session,
+                actual_peer_certificate_sha256=certificate_sha256,
+                now_monotonic=clock(),
+            )
+            if session.node_name in by_node:
+                raise ProductionDistributedLaunchServiceError(
+                    "readiness connection node is duplicated"
+                )
+            by_node[session.node_name] = connection
+        for node_name, connection in by_node.items():
+            _enforce_deadline(connection, coordinator.deadline_monotonic, clock)
+            envelope, payload = (
+                receive_production_distributed_launch_transport_frame(connection)
+            )
+            coordinator.accept_node_outcome(
+                node_name=node_name,
+                envelope=envelope,
+                payload=payload,
+                now_monotonic=clock(),
+            )
+        coordination = coordinator.complete(
+            assessed_at_utc=assessed_at_utc,
+            now_monotonic=clock(),
+        )
+        for frame in coordination.outbound_frames:
+            _enforce_deadline(
+                by_node[frame.node_name], response_deadline_monotonic, clock
+            )
+            send_production_distributed_launch_transport_frame(
+                by_node[frame.node_name], frame.envelope, frame.payload
+            )
+            delivered.append(frame.node_name)
+    except Exception as exc:
+        raise ProductionDistributedLaunchServiceError(
+            "distributed readiness coordinator exchange failed",
+            delivered_nodes=tuple(delivered),
+        ) from exc
+    return ProductionDistributedReadinessCoordinatorServiceResult(
+        coordination=coordination,
+        delivered_nodes=tuple(delivered),
+    )
+
+
+def run_production_distributed_readiness_node_exchange(
+    *,
+    connection: TransportSocket,
+    session: ProductionDistributedReadinessTransportSession,
+    expected_coordinator_certificate_sha256: str,
+    outcome: ProductionNodeCaptureReady | ProductionNodeCaptureFailure,
+    sent_at_utc: datetime,
+    deadline_monotonic: float,
+    clock: Callable[[], float] = time.monotonic,
+) -> ProductionDistributedLaunchAuthorization:
+    """Submit local capture readiness and accept only allocation authorization."""
+
+    if (
+        production_launch_peer_certificate_sha256(connection)
+        != expected_coordinator_certificate_sha256
+    ):
+        raise ProductionDistributedLaunchServiceError(
+            "coordinator certificate disagrees"
+        )
+    if isinstance(outcome, ProductionNodeCaptureReady):
+        message_type = ProductionLaunchTransportMessageType.NODE_READINESS
+    elif isinstance(outcome, ProductionNodeCaptureFailure):
+        message_type = ProductionLaunchTransportMessageType.NODE_FAILURE
+    else:
+        raise ProductionDistributedLaunchServiceError(
+            "node readiness outcome is invalid"
+        )
+    try:
+        _enforce_deadline(connection, deadline_monotonic, clock)
+        send_production_distributed_readiness_transport_session(
+            connection, session
+        )
+        payload = encode_production_distributed_capture_record(outcome)
+        envelope = make_production_distributed_readiness_transport_envelope(
+            session=session,
+            direction=ProductionLaunchTransportDirection.NODE_TO_COORDINATOR,
+            message_type=message_type,
+            sequence=1,
+            payload=payload,
+            sent_at_utc=sent_at_utc,
+        )
+        _enforce_deadline(connection, deadline_monotonic, clock)
+        send_production_distributed_launch_transport_frame(
+            connection, envelope, payload
+        )
+        _enforce_deadline(connection, deadline_monotonic, clock)
+        response_envelope, response_payload = (
+            receive_production_distributed_launch_transport_frame(connection)
+        )
+        response = accept_production_distributed_readiness_transport_payload(
+            session=session,
+            envelope=response_envelope,
+            payload=response_payload,
+            expected_direction=(
+                ProductionLaunchTransportDirection.COORDINATOR_TO_NODE
+            ),
+            expected_sequence=1,
+        )
+        if isinstance(response, ProductionDistributedLaunchTransportAbort):
+            raise ProductionDistributedLaunchServiceError(
+                f"coordinator aborted readiness: {response.reason_code}"
+            )
+        if not isinstance(response, ProductionDistributedLaunchAuthorization):
+            raise ProductionDistributedLaunchServiceError(
+                "coordinator response is not an allocation authorization"
+            )
+    except ProductionDistributedLaunchServiceError:
+        raise
+    except Exception as exc:
+        raise ProductionDistributedLaunchServiceError(
+            "distributed readiness node exchange failed"
+        ) from exc
+    return response
 
 
 def run_production_distributed_launch_node_exchange(
