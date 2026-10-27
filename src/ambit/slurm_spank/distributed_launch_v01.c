@@ -188,8 +188,8 @@ int slurm_spank_task_post_fork(spank_t sp, int ac, char **av)
 {
     (void)ac;
     (void)av;
-    if (invoke_helper(sp, "post-fork") != 0) {
-        slurm_spank_log("AMBIT: cannot publish trusted post-fork identity");
+    if (invoke_helper(sp, "post-fork-coordinate") != 0) {
+        slurm_spank_log("AMBIT: cannot coordinate trusted post-fork identity");
         /* The required privileged pre-exec gate will deny the missing record.
          * Returning success here avoids Slurm's node-drain policy for an sbatch
          * post-fork callback failure while still preventing task execution. */

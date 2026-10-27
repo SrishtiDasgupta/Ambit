@@ -16,6 +16,7 @@ from src.ambit.production_distributed_slurm_hook_helper import (
     await_production_slurm_task_authorization,
     load_production_slurm_allocation_authorization,
     load_production_slurm_hook_plan,
+    load_production_slurm_node_launch_configuration,
     production_slurm_hook_spool,
     publish_production_slurm_post_fork,
 )
@@ -31,6 +32,9 @@ from src.ambit.schemas.production_distributed_capture import (
     ProductionDistributedCapturePlan,
     ProductionDistributedChannelScope,
     ProductionDistributedLaunchAuthorization,
+)
+from src.ambit.schemas.production_distributed_launch_configuration import (
+    ProductionDistributedLaunchNodeConfiguration,
 )
 from src.ambit.schemas.production_runtime_subject import (
     ProductionRuntimeSubject,
@@ -49,6 +53,9 @@ from src.ambit.storage.json_production_distributed_network_scope import (
 )
 from src.ambit.storage.json_production_distributed_slurm_launch import (
     write_production_distributed_slurm_launch_record,
+)
+from src.ambit.storage.json_production_distributed_launch_configuration import (
+    write_production_distributed_launch_node_configuration,
 )
 
 
@@ -110,6 +117,24 @@ def _subject(cgroup_id: int) -> ProductionRuntimeSubject:
         process_lifetime_identity=derive_process_lifetime_identity(
             boot_id=BOOT, tgid=700, process_start_ticks=902,
         ),
+    )
+
+
+def _node_configuration() -> ProductionDistributedLaunchNodeConfiguration:
+    return ProductionDistributedLaunchNodeConfiguration(
+        run_id="hook-helper-001", job_id=14242, step_number=0,
+        node_name=NODE, coordinator_address="10.0.0.1",
+        coordinator_port=49491,
+        coordinator_server_hostname="ambit-coordinator",
+        certificate="/etc/ambit/node.pem", certificate_sha256="1" * 64,
+        private_key="/etc/ambit/node.key", private_key_sha256="2" * 64,
+        certificate_authority="/etc/ambit/ca.pem",
+        certificate_authority_sha256="3" * 64,
+        coordinator_certificate="/etc/ambit/coordinator.pem",
+        coordinator_certificate_sha256="4" * 64,
+        transport_implementation="/opt/ambit/launch.pyz",
+        transport_implementation_sha256="5" * 64,
+        timeout_seconds=60,
     )
 
 
@@ -254,6 +279,23 @@ def test_refuses_untrusted_effective_uid(tmp_path: Path) -> None:
             local_task_id=0, task_pid=700, observed_at_utc=NOW,
             effective_uid=1, trusted_uid=uid,
         )
+
+
+def test_loads_only_node_configuration_bound_to_the_spool_plan(
+    tmp_path: Path,
+) -> None:
+    root, _, _, uid = _spool(tmp_path)
+    spool = production_slurm_hook_spool(
+        coordination_root=root, job_id=14242, step_number=0,
+        trusted_uid=uid,
+    )
+    configuration = _node_configuration()
+    write_production_distributed_launch_node_configuration(
+        spool.step / "node-transport.json", configuration
+    )
+    assert load_production_slurm_node_launch_configuration(
+        spool=spool, trusted_uid=uid
+    ) == configuration
 
 
 def test_existing_unsafe_authorization_is_not_retried_as_absent(

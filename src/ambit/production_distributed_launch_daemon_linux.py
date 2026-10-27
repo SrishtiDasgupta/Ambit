@@ -163,9 +163,12 @@ def run_production_distributed_launch_coordinator_daemon(
     bind_address: str,
     port: int,
     certificate: Path,
+    certificate_sha256: str,
     private_key: Path,
+    private_key_sha256: str,
     certificate_authority: Path,
-    node_certificates: tuple[tuple[str, Path], ...],
+    certificate_authority_sha256: str,
+    node_certificates: tuple[tuple[str, Path, str], ...],
     transport_implementation: Path,
     transport_implementation_sha256: str,
     timeout_seconds: float,
@@ -195,18 +198,29 @@ def run_production_distributed_launch_coordinator_daemon(
         trusted_uid=trusted_uid,
         expected_sha256=transport_implementation_sha256,
     )
-    for path in (certificate, private_key, certificate_authority):
-        _trusted_file_sha256(path, trusted_uid=trusted_uid)
+    for path, digest in (
+        (certificate, certificate_sha256),
+        (private_key, private_key_sha256),
+        (certificate_authority, certificate_authority_sha256),
+    ):
+        _trusted_file_sha256(
+            path, trusted_uid=trusted_uid, expected_sha256=digest
+        )
     if (
         not isinstance(node_certificates, tuple)
-        or tuple(node for node, _ in node_certificates) != plan.expected_nodes
+        or tuple(node for node, _, _ in node_certificates)
+        != plan.expected_nodes
     ):
         raise ProductionDistributedLaunchDaemonLinuxError(
             "node certificate paths must exactly cover the frozen allocation"
         )
     expected_certificates = []
-    for node_name, node_certificate in node_certificates:
-        _trusted_file_sha256(node_certificate, trusted_uid=trusted_uid)
+    for node_name, node_certificate, node_certificate_sha256 in node_certificates:
+        _trusted_file_sha256(
+            node_certificate,
+            trusted_uid=trusted_uid,
+            expected_sha256=node_certificate_sha256,
+        )
         expected_certificates.append(
             (node_name, production_certificate_der_sha256(node_certificate))
         )
@@ -264,9 +278,13 @@ def run_production_distributed_launch_node_daemon(
     coordinator_port: int,
     coordinator_server_hostname: str,
     certificate: Path,
+    certificate_sha256: str,
     private_key: Path,
+    private_key_sha256: str,
     certificate_authority: Path,
+    certificate_authority_sha256: str,
     coordinator_certificate: Path,
+    coordinator_certificate_sha256: str,
     transport_implementation: Path,
     transport_implementation_sha256: str,
     timeout_seconds: float,
@@ -298,11 +316,15 @@ def run_production_distributed_launch_node_daemon(
         trusted_uid=trusted_uid,
         expected_sha256=transport_implementation_sha256,
     )
-    for path in (
-        certificate, private_key, certificate_authority,
-        coordinator_certificate,
+    for path, digest in (
+        (certificate, certificate_sha256),
+        (private_key, private_key_sha256),
+        (certificate_authority, certificate_authority_sha256),
+        (coordinator_certificate, coordinator_certificate_sha256),
     ):
-        _trusted_file_sha256(path, trusted_uid=trusted_uid)
+        _trusted_file_sha256(
+            path, trusted_uid=trusted_uid, expected_sha256=digest
+        )
     remaining = deadline - time.monotonic()
     if remaining <= 0:
         raise ProductionDistributedLaunchDaemonLinuxError(

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import os
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,6 +31,10 @@ from src.ambit.storage.json_production_distributed_capture import (
 NOW = datetime(2026, 10, 28, 0, 0, tzinfo=timezone.utc)
 NODE = "white-lion-node3"
 BOOT = "11111111-1111-4111-8111-111111111111"
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 class Closable:
@@ -143,8 +148,13 @@ def test_coordinator_uses_exact_plan_membership_and_closes_sockets(
     result = daemon.run_production_distributed_launch_coordinator_daemon(
         coordination_root=root, job_id=14247, step_number=0,
         bind_address="10.0.0.3", port=49491, certificate=certificate,
-        private_key=key, certificate_authority=ca,
-        node_certificates=((NODE, node_certificate),),
+        certificate_sha256=_sha256(certificate),
+        private_key=key, private_key_sha256=_sha256(key),
+        certificate_authority=ca,
+        certificate_authority_sha256=_sha256(ca),
+        node_certificates=(
+            (NODE, node_certificate, _sha256(node_certificate)),
+        ),
         transport_implementation=implementation,
         transport_implementation_sha256=daemon._trusted_file_sha256(
             implementation, trusted_uid=uid
@@ -193,8 +203,12 @@ def test_node_binds_session_to_local_evidence_and_exact_certificates(
         local_task_id=0, node_name=NODE,
         coordinator_address="10.0.0.1", coordinator_port=49491,
         coordinator_server_hostname="ambit-coordinator",
-        certificate=certificate, private_key=key, certificate_authority=ca,
+        certificate=certificate, certificate_sha256=_sha256(certificate),
+        private_key=key, private_key_sha256=_sha256(key),
+        certificate_authority=ca,
+        certificate_authority_sha256=_sha256(ca),
         coordinator_certificate=coordinator_certificate,
+        coordinator_certificate_sha256=_sha256(coordinator_certificate),
         transport_implementation=implementation,
         transport_implementation_sha256=daemon._trusted_file_sha256(
             implementation, trusted_uid=uid
@@ -222,9 +236,42 @@ def test_daemons_require_the_privileged_boundary(tmp_path: Path) -> None:
         daemon.run_production_distributed_launch_coordinator_daemon(
             coordination_root=root, job_id=14247, step_number=0,
             bind_address="10.0.0.3", port=49491, certificate=certificate,
-            private_key=key, certificate_authority=ca,
-            node_certificates=((NODE, node_certificate),),
+            certificate_sha256=_sha256(certificate),
+            private_key=key, private_key_sha256=_sha256(key),
+            certificate_authority=ca,
+            certificate_authority_sha256=_sha256(ca),
+            node_certificates=(
+                (NODE, node_certificate, _sha256(node_certificate)),
+            ),
             transport_implementation=implementation,
             transport_implementation_sha256="0" * 64,
             timeout_seconds=1, effective_uid=uid + 1, trusted_uid=uid,
+        )
+
+
+def test_node_refuses_changed_preregistered_tls_material(
+    tmp_path: Path,
+) -> None:
+    root, uid, files = _spool(tmp_path)
+    certificate, key, ca, coordinator_certificate, implementation = files
+    certificate_digest = _sha256(certificate)
+    certificate.write_bytes(b"substituted-certificate")
+    with pytest.raises(
+        daemon.ProductionDistributedLaunchDaemonLinuxError,
+        match="trusted file digest disagrees",
+    ):
+        daemon.run_production_distributed_launch_node_daemon(
+            coordination_root=root, job_id=14247, step_number=0,
+            local_task_id=0, node_name=NODE,
+            coordinator_address="10.0.0.1", coordinator_port=49491,
+            coordinator_server_hostname="ambit-coordinator",
+            certificate=certificate, certificate_sha256=certificate_digest,
+            private_key=key, private_key_sha256=_sha256(key),
+            certificate_authority=ca,
+            certificate_authority_sha256=_sha256(ca),
+            coordinator_certificate=coordinator_certificate,
+            coordinator_certificate_sha256=_sha256(coordinator_certificate),
+            transport_implementation=implementation,
+            transport_implementation_sha256=_sha256(implementation),
+            timeout_seconds=1, effective_uid=0, trusted_uid=uid,
         )

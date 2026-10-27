@@ -151,8 +151,13 @@ from .production_distributed_slurm_hook_helper import (
     await_production_slurm_task_authorization,
     load_production_slurm_allocation_authorization,
     load_production_slurm_hook_plan,
+    load_production_slurm_node_launch_configuration,
     production_slurm_hook_spool,
     publish_production_slurm_post_fork,
+)
+from .production_distributed_slurm_hook_coordination import (
+    ProductionDistributedSlurmHookCoordinationError,
+    coordinate_production_slurm_post_fork,
 )
 from .production_distributed_launch_transport import (
     ProductionDistributedLaunchTransportError,
@@ -203,6 +208,11 @@ from .schemas.production_distributed_launch_transport import (
     ProductionDistributedLaunchTransportValidationError,
     ProductionLaunchTransportDirection,
     ProductionLaunchTransportMessageType,
+)
+from .schemas.production_distributed_launch_configuration import (
+    PRODUCTION_DISTRIBUTED_LAUNCH_CONFIGURATION_SCHEMA_V01,
+    ProductionDistributedLaunchConfigurationValidationError,
+    ProductionDistributedLaunchNodeConfiguration,
 )
 from .schemas.production_distributed_slurm_launch import (
     PRODUCTION_DISTRIBUTED_SLURM_LAUNCH_SCHEMA_V01,

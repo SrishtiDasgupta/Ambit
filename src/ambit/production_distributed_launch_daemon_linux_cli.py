@@ -21,17 +21,24 @@ def _absolute_path(value: str) -> Path:
     return result
 
 
-def _node_certificate(value: str) -> tuple[str, Path]:
+def _node_certificate(value: str) -> tuple[str, Path, str]:
     try:
-        node, raw_path = value.split("=", 1)
+        node, material = value.split("=", 1)
+        raw_path, digest = material.rsplit(":", 1)
         path = _absolute_path(raw_path)
     except (ValueError, argparse.ArgumentTypeError) as exc:
         raise argparse.ArgumentTypeError(
-            "node certificate must use NODE=/absolute/path"
+            "node certificate must use NODE=/absolute/path:SHA256"
         ) from exc
-    if not node or "/" in node or any(character.isspace() for character in node):
+    if (
+        not node
+        or "/" in node
+        or any(character.isspace() for character in node)
+        or len(digest) != 64
+        or any(character not in "0123456789abcdef" for character in digest)
+    ):
         raise argparse.ArgumentTypeError("node certificate name is invalid")
-    return node, path
+    return node, path, digest
 
 
 def _shared(parser: argparse.ArgumentParser) -> None:
@@ -39,10 +46,13 @@ def _shared(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--job-id", required=True, type=int)
     parser.add_argument("--step-number", required=True, type=int)
     parser.add_argument("--certificate", required=True, type=_absolute_path)
+    parser.add_argument("--certificate-sha256", required=True)
     parser.add_argument("--private-key", required=True, type=_absolute_path)
+    parser.add_argument("--private-key-sha256", required=True)
     parser.add_argument(
         "--certificate-authority", required=True, type=_absolute_path
     )
+    parser.add_argument("--certificate-authority-sha256", required=True)
     parser.add_argument(
         "--transport-implementation", required=True, type=_absolute_path
     )
@@ -75,6 +85,7 @@ def parser() -> argparse.ArgumentParser:
     node.add_argument(
         "--coordinator-certificate", required=True, type=_absolute_path
     )
+    node.add_argument("--coordinator-certificate-sha256", required=True)
     return result
 
 
@@ -86,8 +97,13 @@ def main(argv: list[str] | None = None) -> int:
             "job_id": arguments.job_id,
             "step_number": arguments.step_number,
             "certificate": arguments.certificate,
+            "certificate_sha256": arguments.certificate_sha256,
             "private_key": arguments.private_key,
+            "private_key_sha256": arguments.private_key_sha256,
             "certificate_authority": arguments.certificate_authority,
+            "certificate_authority_sha256": (
+                arguments.certificate_authority_sha256
+            ),
             "transport_implementation": arguments.transport_implementation,
             "transport_implementation_sha256": (
                 arguments.transport_implementation_sha256
@@ -122,6 +138,9 @@ def main(argv: list[str] | None = None) -> int:
                     arguments.coordinator_server_hostname
                 ),
                 coordinator_certificate=arguments.coordinator_certificate,
+                coordinator_certificate_sha256=(
+                    arguments.coordinator_certificate_sha256
+                ),
             )
             report = {
                 "disposition": "node-launch-authorized",

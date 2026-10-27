@@ -23,6 +23,9 @@ from .schemas.production_distributed_capture import (
     ProductionDistributedCapturePlan,
     ProductionDistributedLaunchAuthorization,
 )
+from .schemas.production_distributed_launch_configuration import (
+    ProductionDistributedLaunchNodeConfiguration,
+)
 from .schemas.production_distributed_network_scope import (
     ProductionNetworkStepRegistration,
 )
@@ -44,6 +47,9 @@ from .storage.json_production_distributed_slurm_launch import (
 from .storage.json_production_distributed_network_scope import (
     decode_production_distributed_network_scope_record,
     write_production_distributed_network_scope_record,
+)
+from .storage.json_production_distributed_launch_configuration import (
+    decode_production_distributed_launch_node_configuration,
 )
 
 
@@ -212,6 +218,34 @@ def load_production_slurm_allocation_authorization(
     return authorization, hashlib.sha256(
         encode_production_distributed_capture_record(authorization)
     ).hexdigest()
+
+
+def load_production_slurm_node_launch_configuration(
+    *, spool: ProductionSlurmHookSpool, trusted_uid: int = 0
+) -> ProductionDistributedLaunchNodeConfiguration:
+    """Load the exact node transport configuration bound to the spool plan."""
+
+    payload = _trusted_bytes(spool.step / "node-transport.json", trusted_uid)
+    try:
+        configuration = (
+            decode_production_distributed_launch_node_configuration(payload)
+        )
+    except (TypeError, ValueError) as exc:
+        raise ProductionDistributedSlurmHookHelperError(
+            "trusted node launch configuration is invalid"
+        ) from exc
+    plan, _ = _plan(spool, trusted_uid)
+    if (
+        configuration.run_id != plan.run_id
+        or configuration.job_id != plan.job_id
+        or configuration.node_name not in plan.expected_nodes
+        or configuration.step_number
+        != int(spool.step.name.removeprefix("step_"))
+    ):
+        raise ProductionDistributedSlurmHookHelperError(
+            "node launch configuration disagrees with the spool plan"
+        )
+    return configuration
 
 
 def await_production_slurm_post_fork_records(

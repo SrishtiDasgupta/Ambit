@@ -1,0 +1,95 @@
+from __future__ import annotations
+
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+import src.ambit.production_distributed_slurm_hook_coordination as coordination
+from src.ambit.schemas.production_distributed_launch_configuration import (
+    ProductionDistributedLaunchNodeConfiguration,
+)
+
+
+def _configuration() -> ProductionDistributedLaunchNodeConfiguration:
+    return ProductionDistributedLaunchNodeConfiguration(
+        run_id="hook-coordinate-001", job_id=14248, step_number=0,
+        node_name="white-lion-node3", coordinator_address="10.0.0.1",
+        coordinator_port=49491,
+        coordinator_server_hostname="ambit-coordinator",
+        certificate="/etc/ambit/node3.pem", certificate_sha256="1" * 64,
+        private_key="/etc/ambit/node3.key", private_key_sha256="2" * 64,
+        certificate_authority="/etc/ambit/ca.pem",
+        certificate_authority_sha256="3" * 64,
+        coordinator_certificate="/etc/ambit/coordinator.pem",
+        coordinator_certificate_sha256="4" * 64,
+        transport_implementation="/opt/ambit/launch.pyz",
+        transport_implementation_sha256="5" * 64,
+        timeout_seconds=60,
+    )
+
+
+def test_post_fork_bridge_publishes_before_exact_node_exchange(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    events = []
+    observed = {}
+    marker = object()
+    monkeypatch.setattr(
+        coordination, "production_slurm_hook_spool", lambda **_: object()
+    )
+    monkeypatch.setattr(
+        coordination, "load_production_slurm_node_launch_configuration",
+        lambda **_: _configuration(),
+    )
+    monkeypatch.setattr(
+        coordination.os, "uname",
+        lambda: SimpleNamespace(nodename="white-lion-node3"),
+    )
+    monkeypatch.setattr(
+        coordination, "publish_production_slurm_post_fork",
+        lambda **kwargs: events.append(("published", kwargs)),
+    )
+    monkeypatch.setattr(
+        coordination, "run_production_distributed_launch_node_daemon",
+        lambda **kwargs: (
+            events.append(("coordinated", kwargs)),
+            observed.update(kwargs), marker,
+        )[2],
+    )
+    result = coordination.coordinate_production_slurm_post_fork(
+        coordination_root=Path("/run/ambit"), job_id=14248,
+        step_number=0, local_task_id=0, task_pid=900,
+        effective_uid=0,
+    )
+    assert result is marker
+    assert [event[0] for event in events] == ["published", "coordinated"]
+    assert observed["node_name"] == "white-lion-node3"
+    assert observed["certificate_sha256"] == "1" * 64
+    assert observed["coordinator_certificate_sha256"] == "4" * 64
+    assert observed["transport_implementation_sha256"] == "5" * 64
+
+
+def test_post_fork_bridge_refuses_node_name_substitution(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        coordination, "production_slurm_hook_spool", lambda **_: object()
+    )
+    monkeypatch.setattr(
+        coordination, "load_production_slurm_node_launch_configuration",
+        lambda **_: _configuration(),
+    )
+    monkeypatch.setattr(
+        coordination.os, "uname",
+        lambda: SimpleNamespace(nodename="white-lion-node4"),
+    )
+    with pytest.raises(
+        coordination.ProductionDistributedSlurmHookCoordinationError,
+        match="executing host",
+    ):
+        coordination.coordinate_production_slurm_post_fork(
+            coordination_root=Path("/run/ambit"), job_id=14248,
+            step_number=0, local_task_id=0, task_pid=900,
+            effective_uid=0,
+        )

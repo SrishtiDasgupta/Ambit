@@ -11,8 +11,11 @@ SHARED = [
     "--job-id", "14247",
     "--step-number", "0",
     "--certificate", "/etc/ambit/local.pem",
+    "--certificate-sha256", "b" * 64,
     "--private-key", "/etc/ambit/local.key",
+    "--private-key-sha256", "c" * 64,
     "--certificate-authority", "/etc/ambit/ca.pem",
+    "--certificate-authority-sha256", "e" * 64,
     "--transport-implementation", "/opt/ambit/launch.pyz",
     "--transport-implementation-sha256", "a" * 64,
     "--timeout-seconds", "60",
@@ -38,10 +41,11 @@ def test_coordinator_cli_preserves_explicit_node_certificate_map(
     assert cli.main([
         "coordinator", *SHARED,
         "--bind-address", "10.0.0.1", "--port", "49491",
-        "--node-certificate", "white-lion-node3=/etc/ambit/node3.pem",
+        "--node-certificate",
+        "white-lion-node3=/etc/ambit/node3.pem:" + "d" * 64,
     ]) == 0
     assert observed["node_certificates"] == (
-        ("white-lion-node3", cli.Path("/etc/ambit/node3.pem")),
+        ("white-lion-node3", cli.Path("/etc/ambit/node3.pem"), "d" * 64),
     )
     report = json.loads(capsys.readouterr().out)
     assert report["disposition"] == "allocation-launch-authorized"
@@ -67,6 +71,7 @@ def test_node_cli_reports_only_the_authorized_local_task(
         "--coordinator-port", "49491",
         "--coordinator-server-hostname", "ambit-coordinator",
         "--coordinator-certificate", "/etc/ambit/coordinator.pem",
+        "--coordinator-certificate-sha256", "f" * 64,
     ]) == 0
     assert observed["coordinator_address"] == "10.0.0.1"
     assert observed["node_name"] == "white-lion-node3"
@@ -89,5 +94,6 @@ def test_cli_maps_runtime_refusal_to_data_error(monkeypatch, capsys) -> None:
         "--coordinator-port", "49491",
         "--coordinator-server-hostname", "ambit-coordinator",
         "--coordinator-certificate", "/etc/ambit/coordinator.pem",
+        "--coordinator-certificate-sha256", "f" * 64,
     ]) == 65
     assert "unsafe" in capsys.readouterr().err
