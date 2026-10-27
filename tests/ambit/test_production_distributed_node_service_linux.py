@@ -113,6 +113,87 @@ def test_service_binds_plan_runtime_sealer_and_supervisor(
     assert observed["supervisor"]["socket_path"] == spool.step / "supervisor.sock"
 
 
+def test_materializer_publishes_only_plan_bound_step_configuration(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    expected = configuration()
+    observed = {}
+    spool = SimpleNamespace(
+        step=Path("/run/ambit/distributed/job_14300/step_0")
+    )
+    plan = SimpleNamespace(
+        run_id=expected.run_id,
+        job_id=expected.job_id,
+        cluster_name=expected.runtime.cluster_name,
+        expected_nodes=(expected.node_name,),
+    )
+    monkeypatch.setattr(
+        service.os,
+        "uname",
+        lambda: SimpleNamespace(nodename=expected.node_name),
+    )
+    monkeypatch.setattr(
+        service, "production_slurm_hook_spool", lambda **kwargs: spool
+    )
+    monkeypatch.setattr(
+        service,
+        "load_production_slurm_hook_plan",
+        lambda **kwargs: (plan, expected.plan_sha256),
+    )
+    monkeypatch.setattr(
+        service,
+        "write_production_distributed_node_service_configuration",
+        lambda path, value: observed.update(path=path, value=value),
+    )
+
+    destination, digest = (
+        service.materialize_production_distributed_node_service_configuration(
+            configuration=expected, effective_uid=0
+        )
+    )
+    assert destination == spool.step / "node-service.json"
+    assert observed == {"path": destination, "value": expected}
+    assert digest == hashlib.sha256(
+        encode_production_distributed_node_service_configuration(expected)
+    ).hexdigest()
+
+
+def test_materializer_rejects_configuration_not_bound_to_plan(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    expected = configuration()
+    monkeypatch.setattr(
+        service.os,
+        "uname",
+        lambda: SimpleNamespace(nodename=expected.node_name),
+    )
+    monkeypatch.setattr(
+        service,
+        "production_slurm_hook_spool",
+        lambda **kwargs: SimpleNamespace(step=Path("/run/ambit/step_0")),
+    )
+    monkeypatch.setattr(
+        service,
+        "load_production_slurm_hook_plan",
+        lambda **kwargs: (
+            SimpleNamespace(
+                run_id="substituted-run",
+                job_id=expected.job_id,
+                cluster_name=expected.runtime.cluster_name,
+                expected_nodes=(expected.node_name,),
+            ),
+            expected.plan_sha256,
+        ),
+    )
+    with pytest.raises(
+        service.ProductionDistributedNodeServiceLinuxError,
+        match="disagrees with trusted plan",
+    ):
+        service.materialize_production_distributed_node_service_configuration(
+            configuration=expected, effective_uid=0
+        )
+
+
 def test_service_rejects_wrong_node_before_loading_spool(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

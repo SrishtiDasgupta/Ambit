@@ -15,20 +15,52 @@ from .production_distributed_node_supervisor_linux import (
     run_production_distributed_deferred_node_supervisor,
 )
 from .production_distributed_slurm_hook_helper import (
+    ProductionSlurmHookSpool,
     load_production_slurm_hook_plan,
     production_slurm_hook_spool,
 )
 from .schemas.production_distributed_node_service import (
     ProductionDistributedNodeServiceConfiguration,
 )
-from .schemas.production_distributed_capture import ProductionNodeCaptureTerminal
+from .schemas.production_distributed_capture import (
+    ProductionDistributedCapturePlan,
+    ProductionNodeCaptureTerminal,
+)
 from .storage.json_production_distributed_node_service import (
     decode_production_distributed_node_service_configuration,
+    encode_production_distributed_node_service_configuration,
+    write_production_distributed_node_service_configuration,
 )
 
 
 class ProductionDistributedNodeServiceLinuxError(RuntimeError):
     """Raised when a root-owned node service cannot run exactly once."""
+
+
+def _matching_plan(
+    configuration: ProductionDistributedNodeServiceConfiguration,
+    trusted_uid: int,
+) -> tuple[ProductionSlurmHookSpool, ProductionDistributedCapturePlan]:
+    spool = production_slurm_hook_spool(
+        coordination_root=configuration.coordination_root,
+        job_id=configuration.job_id,
+        step_number=configuration.step_number,
+        trusted_uid=trusted_uid,
+    )
+    plan, plan_sha256 = load_production_slurm_hook_plan(
+        spool=spool, trusted_uid=trusted_uid
+    )
+    if (
+        plan.run_id != configuration.run_id
+        or plan.job_id != configuration.job_id
+        or plan.cluster_name != configuration.runtime.cluster_name
+        or configuration.node_name not in plan.expected_nodes
+        or plan_sha256 != configuration.plan_sha256
+    ):
+        raise ProductionDistributedNodeServiceLinuxError(
+            "node service configuration disagrees with trusted plan"
+        )
+    return spool, plan
 
 
 def _stable_bytes(
@@ -145,6 +177,40 @@ def load_and_hash_production_distributed_node_service_configuration(
     return configuration, hashlib.sha256(payload).hexdigest()
 
 
+def materialize_production_distributed_node_service_configuration(
+    *,
+    configuration: ProductionDistributedNodeServiceConfiguration,
+    effective_uid: int | None = None,
+    trusted_uid: int = 0,
+) -> tuple[Path, str]:
+    """Publish one plan-bound service configuration into its trusted spool."""
+
+    uid = os.geteuid() if effective_uid is None else effective_uid
+    if (
+        not isinstance(configuration, ProductionDistributedNodeServiceConfiguration)
+        or uid != 0
+        or trusted_uid != 0
+        or os.uname().nodename != configuration.node_name
+    ):
+        raise ProductionDistributedNodeServiceLinuxError(
+            "node service materialization identity is invalid"
+        )
+    spool, _ = _matching_plan(configuration, trusted_uid)
+    destination = spool.step / "node-service.json"
+    try:
+        write_production_distributed_node_service_configuration(
+            destination, configuration
+        )
+    except (OSError, TypeError, ValueError) as exc:
+        raise ProductionDistributedNodeServiceLinuxError(
+            "node service configuration cannot be published"
+        ) from exc
+    payload = encode_production_distributed_node_service_configuration(
+        configuration
+    )
+    return destination, hashlib.sha256(payload).hexdigest()
+
+
 def run_production_distributed_node_service(
     *,
     configuration: ProductionDistributedNodeServiceConfiguration,
@@ -174,25 +240,7 @@ def run_production_distributed_node_service(
         raise ProductionDistributedNodeServiceLinuxError(
             "activation implementation digest disagrees"
         )
-    spool = production_slurm_hook_spool(
-        coordination_root=configuration.coordination_root,
-        job_id=configuration.job_id,
-        step_number=configuration.step_number,
-        trusted_uid=trusted_uid,
-    )
-    plan, plan_sha256 = load_production_slurm_hook_plan(
-        spool=spool, trusted_uid=trusted_uid
-    )
-    if (
-        plan.run_id != configuration.run_id
-        or plan.job_id != configuration.job_id
-        or plan.cluster_name != configuration.runtime.cluster_name
-        or configuration.node_name not in plan.expected_nodes
-        or plan_sha256 != configuration.plan_sha256
-    ):
-        raise ProductionDistributedNodeServiceLinuxError(
-            "node service configuration disagrees with trusted plan"
-        )
+    spool, plan = _matching_plan(configuration, trusted_uid)
     sealer = ProductionDistributedNodeSealer(
         run_id=configuration.run_id,
         job_id=configuration.job_id,

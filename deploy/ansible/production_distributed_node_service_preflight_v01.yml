@@ -1,0 +1,106 @@
+---
+- name: Preflight disabled AMBIT distributed node service on every pilot node
+  hosts: "{{ ambit_distributed_service_preflight_target_group | default('compute') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_service_preflight_install_root: >-
+      /opt/ambit/distributed-launch/{{ ambit_distributed_service_preflight_provenance_sha256 }}
+    ambit_distributed_service_preflight_daemon: >-
+      {{ ambit_distributed_service_preflight_install_root }}/ambit-distributed-launch-daemon-v01.pyz
+    ambit_distributed_service_preflight_plugin: >-
+      {{ ambit_distributed_service_preflight_install_root }}/ambit-distributed-launch-spank-v01.so
+    ambit_distributed_service_preflight_helper: >-
+      {{ ambit_distributed_service_preflight_install_root }}/ambit-slurm-launch-hook-v01.pyz
+    ambit_distributed_service_preflight_candidate: >-
+      /var/lib/ambit/deployment/distributed-launch/{{ ambit_distributed_service_preflight_provenance_sha256 }}/plugstack.conf.candidate
+    ambit_distributed_service_preflight_systemd_run: /usr/bin/systemd-run
+    ambit_distributed_service_preflight_systemctl: /usr/bin/systemctl
+    ambit_distributed_service_preflight_candidate_line: >-
+      required {{ ambit_distributed_service_preflight_plugin }} helper={{ ambit_distributed_service_preflight_helper }} daemon={{ ambit_distributed_service_preflight_daemon }} coordination-root=/run/ambit/distributed-launch
+
+  tasks:
+    - name: Require exact disabled distributed service inputs
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_service_preflight_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_service_preflight_daemon_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_service_preflight_systemd_run_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_service_preflight_systemctl_sha256 is match('^[0-9a-f]{64}$')
+          - not (ambit_distributed_service_preflight_activate | default(false) | bool)
+        fail_msg: >-
+          Distributed service preflight inputs are incomplete or activation was requested
+
+    - name: Hash exact distributed service executables and disabled candidate
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: daemon, path: "{{ ambit_distributed_service_preflight_daemon }}", digest: "{{ ambit_distributed_service_preflight_daemon_sha256 }}", mode: "0555" }
+        - { name: systemd-run, path: "{{ ambit_distributed_service_preflight_systemd_run }}", digest: "{{ ambit_distributed_service_preflight_systemd_run_sha256 }}", mode: "0755" }
+        - { name: systemctl, path: "{{ ambit_distributed_service_preflight_systemctl }}", digest: "{{ ambit_distributed_service_preflight_systemctl_sha256 }}", mode: "0755" }
+        - { name: candidate, path: "{{ ambit_distributed_service_preflight_candidate }}", digest: "", mode: "0400" }
+      register: ambit_distributed_service_preflight_sources
+
+    - name: Require root-owned immutable preflight sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.mode
+          - item.item.digest == '' or item.stat.checksum == item.item.digest
+        fail_msg: "Distributed service source disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_service_preflight_sources.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Read disabled plugstack candidate
+      ansible.builtin.slurp:
+        src: "{{ ambit_distributed_service_preflight_candidate }}"
+      register: ambit_distributed_service_preflight_candidate_content
+
+    - name: Require candidate to bind helper daemon and coordination root
+      ansible.builtin.assert:
+        that:
+          - >-
+            (ambit_distributed_service_preflight_candidate_content.content | b64decode)
+            == ambit_distributed_service_preflight_candidate_line + '\n'
+          - not ambit_distributed_service_preflight_candidate.startswith('/etc/slurm/')
+        fail_msg: Disabled plugstack candidate is incomplete or active
+
+    - name: Exercise only the configuration parser without activation
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_service_preflight_daemon }}"
+          - configure-service
+          - --help
+      register: ambit_distributed_service_preflight_help
+      changed_when: false
+
+    - name: Require complete service materialization interface
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_service_preflight_help.rc == 0
+          - "'--channel-precondition' in ambit_distributed_service_preflight_help.stdout"
+          - "'--systemd-run-sha256' in ambit_distributed_service_preflight_help.stdout"
+          - "'--systemctl-sha256' in ambit_distributed_service_preflight_help.stdout"
+          - "'--activation-implementation-sha256' in ambit_distributed_service_preflight_help.stdout"
+        fail_msg: Distributed service materialization interface is incomplete
+
+    - name: Report disabled distributed node service preflight
+      ansible.builtin.debug:
+        msg:
+          - "node={{ inventory_hostname }}"
+          - "daemon={{ ambit_distributed_service_preflight_daemon }}"
+          - "systemd_run_sha256={{ ambit_distributed_service_preflight_sources.results[1].stat.checksum }}"
+          - "systemctl_sha256={{ ambit_distributed_service_preflight_sources.results[2].stat.checksum }}"
+          - activation=disabled
+          - verification=pass

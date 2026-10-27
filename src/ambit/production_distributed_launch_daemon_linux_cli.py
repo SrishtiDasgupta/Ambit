@@ -23,6 +23,7 @@ from .production_distributed_node_supervisor_linux import (
 from .production_distributed_node_service_linux import (
     load_and_hash_production_distributed_node_service_configuration,
     load_production_distributed_node_service_configuration,
+    materialize_production_distributed_node_service_configuration,
     run_production_distributed_node_service,
 )
 from .production_distributed_node_service_systemd_linux import (
@@ -32,9 +33,19 @@ from .production_distributed_node_service_systemd_linux import (
 from .production_distributed_slurm_hook_helper import (
     production_slurm_hook_spool,
 )
+from .production_event_stream_activation_linux import (
+    ProductionEventStreamImplementationPaths,
+)
+from .production_event_stream_runtime_linux import (
+    ProductionEventStreamRuntimeConfiguration,
+)
 from .schemas.production_distributed_launch_configuration import (
     ProductionDistributedLaunchNodeConfiguration,
 )
+from .schemas.production_distributed_node_service import (
+    ProductionDistributedNodeServiceConfiguration,
+)
+from .schemas.sensor_bundle import SensorChannel
 from .storage.json_production_distributed_launch_configuration import (
     encode_production_distributed_launch_node_configuration,
     write_production_distributed_launch_node_configuration,
@@ -66,6 +77,18 @@ def _node_certificate(value: str) -> tuple[str, Path, str]:
     ):
         raise argparse.ArgumentTypeError("node certificate name is invalid")
     return node, path, digest
+
+
+def _channel_precondition(value: str) -> tuple[SensorChannel, Path]:
+    try:
+        channel_text, path_text = value.split("=", 1)
+        channel = SensorChannel(channel_text)
+        path = _absolute_path(path_text)
+    except (ValueError, argparse.ArgumentTypeError) as exc:
+        raise argparse.ArgumentTypeError(
+            "channel precondition must use CHANNEL=/absolute/path"
+        ) from exc
+    return channel, path
 
 
 def _shared(parser: argparse.ArgumentParser) -> None:
@@ -156,6 +179,70 @@ def parser() -> argparse.ArgumentParser:
         lifecycle.add_argument(
             "--configuration", required=True, type=_absolute_path
         )
+    configure_service = actions.add_parser("configure-service")
+    configure_service.add_argument("--run-id", required=True)
+    configure_service.add_argument(
+        "--coordination-root", required=True, type=_absolute_path
+    )
+    configure_service.add_argument("--job-id", required=True, type=int)
+    configure_service.add_argument("--step-number", required=True, type=int)
+    configure_service.add_argument("--node-name", required=True)
+    configure_service.add_argument("--cluster-name", required=True)
+    configure_service.add_argument("--plan-sha256", required=True)
+    for name in (
+        "service-executable", "systemd-run", "systemctl",
+        "activation-implementation", "runtime-coordination-root",
+        "cgroup-root", "cgroup-probe", "runtime-identity",
+        "process-collector", "process-bpf", "filesystem-collector",
+        "filesystem-bpf", "network-lifecycle-collector",
+        "network-lifecycle-bpf", "network-connect-collector",
+        "network-connect-bpf", "network-dns-collector",
+        "network-dns-bpf", "seal-destination",
+    ):
+        configure_service.add_argument(
+            f"--{name}", required=True, type=_absolute_path
+        )
+    for name in (
+        "service-executable", "systemd-run", "systemctl",
+        "activation-implementation",
+    ):
+        configure_service.add_argument(f"--{name}-sha256", required=True)
+    configure_service.add_argument("--dns-server-port", required=True, type=int)
+    configure_service.add_argument(
+        "--process-output-relative-path",
+        default="runtime/process-lifecycle",
+    )
+    configure_service.add_argument(
+        "--filesystem-output-relative-path", default="runtime/filesystem"
+    )
+    configure_service.add_argument(
+        "--network-output-relative-path", default="runtime/network-service"
+    )
+    configure_service.add_argument(
+        "--process-implementation-path",
+        default="controls/process-lifecycle/implementation.json",
+    )
+    configure_service.add_argument(
+        "--filesystem-implementation-path",
+        default="controls/filesystem/implementation.json",
+    )
+    configure_service.add_argument(
+        "--network-implementation-path",
+        default="controls/network-service/implementation.json",
+    )
+    configure_service.add_argument(
+        "--channel-precondition", required=True, action="append",
+        type=_channel_precondition,
+    )
+    configure_service.add_argument(
+        "--readiness-timeout-seconds", type=int, default=120
+    )
+    configure_service.add_argument(
+        "--stop-timeout-seconds", type=int, default=30
+    )
+    configure_service.add_argument(
+        "--request-timeout-seconds", type=int, default=30
+    )
     return result
 
 
@@ -198,6 +285,94 @@ def main(argv: list[str] | None = None) -> int:
                     "run_id": terminal.run_id,
                     "verification": "pass",
                 }
+            print(json.dumps(report, sort_keys=True, separators=(",", ":")))
+            return 0
+        if arguments.action == "configure-service":
+            channel_preconditions = tuple(arguments.channel_precondition)
+            if tuple(
+                channel for channel, _ in channel_preconditions
+            ) != tuple(SensorChannel):
+                raise ValueError(
+                    "channel preconditions are incomplete or reordered"
+                )
+            runtime = ProductionEventStreamRuntimeConfiguration(
+                run_id=arguments.run_id,
+                coordination_root=arguments.runtime_coordination_root,
+                cluster_name=arguments.cluster_name,
+                cgroup_root=arguments.cgroup_root,
+                cgroup_probe=arguments.cgroup_probe,
+                runtime_identity=arguments.runtime_identity,
+                process_collector=arguments.process_collector,
+                process_bpf=arguments.process_bpf,
+                filesystem_collector=arguments.filesystem_collector,
+                filesystem_bpf=arguments.filesystem_bpf,
+                network_lifecycle_collector=(
+                    arguments.network_lifecycle_collector
+                ),
+                network_lifecycle_bpf=arguments.network_lifecycle_bpf,
+                network_connect_collector=arguments.network_connect_collector,
+                network_connect_bpf=arguments.network_connect_bpf,
+                network_dns_collector=arguments.network_dns_collector,
+                network_dns_bpf=arguments.network_dns_bpf,
+                dns_server_port=arguments.dns_server_port,
+                process_output_relative_path=(
+                    arguments.process_output_relative_path
+                ),
+                filesystem_output_relative_path=(
+                    arguments.filesystem_output_relative_path
+                ),
+                network_output_relative_path=(
+                    arguments.network_output_relative_path
+                ),
+                readiness_timeout_seconds=arguments.readiness_timeout_seconds,
+                stop_timeout_seconds=arguments.stop_timeout_seconds,
+            )
+            configuration = ProductionDistributedNodeServiceConfiguration(
+                run_id=arguments.run_id,
+                job_id=arguments.job_id,
+                step_number=arguments.step_number,
+                node_name=arguments.node_name,
+                coordination_root=arguments.coordination_root,
+                plan_sha256=arguments.plan_sha256,
+                service_executable=arguments.service_executable,
+                service_executable_sha256=(
+                    arguments.service_executable_sha256
+                ),
+                systemd_run=arguments.systemd_run,
+                systemd_run_sha256=arguments.systemd_run_sha256,
+                systemctl=arguments.systemctl,
+                systemctl_sha256=arguments.systemctl_sha256,
+                activation_implementation=arguments.activation_implementation,
+                activation_implementation_sha256=(
+                    arguments.activation_implementation_sha256
+                ),
+                runtime=runtime,
+                implementation_paths=ProductionEventStreamImplementationPaths(
+                    process=arguments.process_implementation_path,
+                    filesystem=arguments.filesystem_implementation_path,
+                    network=arguments.network_implementation_path,
+                ),
+                channel_preconditions=channel_preconditions,
+                seal_destination=arguments.seal_destination,
+                request_timeout_seconds=arguments.request_timeout_seconds,
+            )
+            destination, digest = (
+                materialize_production_distributed_node_service_configuration(
+                    configuration=configuration
+                )
+            )
+            report = {
+                "configuration_sha256": digest,
+                "destination": str(destination),
+                "disposition": "node-supervisor-service-configured",
+                "job_id": configuration.job_id,
+                "node_name": configuration.node_name,
+                "run_id": configuration.run_id,
+                "step_id": (
+                    f"{configuration.job_id}.{configuration.step_number}"
+                ),
+                "verification": "pass",
+            }
             print(json.dumps(report, sort_keys=True, separators=(",", ":")))
             return 0
         if arguments.action == "supervisor-serve":

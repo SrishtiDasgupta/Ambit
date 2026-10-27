@@ -4,6 +4,7 @@ import json
 from types import SimpleNamespace
 
 import src.ambit.production_distributed_launch_daemon_linux_cli as cli
+from src.ambit.schemas.sensor_bundle import SensorChannel
 
 
 SHARED = [
@@ -184,6 +185,64 @@ def test_systemd_lifecycle_actions_use_canonical_configuration(
     assert cli.main(["supervisor-systemd-finalize", *arguments]) == 0
     assert observed["finalize"] == {"configuration": configuration}
     assert "node-supervisor-systemd-finalized" in capsys.readouterr().out
+
+
+def test_configure_service_materializes_complete_ordered_runtime(
+    monkeypatch, capsys,
+) -> None:
+    observed = {}
+    monkeypatch.setattr(
+        cli,
+        "materialize_production_distributed_node_service_configuration",
+        lambda **kwargs: (
+            observed.update(kwargs),
+            cli.Path("/run/ambit/job_14300/step_0/node-service.json"),
+            "f" * 64,
+        )[1:],
+    )
+    paths = [
+        "service-executable", "systemd-run", "systemctl",
+        "activation-implementation", "runtime-coordination-root",
+        "cgroup-root", "cgroup-probe", "runtime-identity",
+        "process-collector", "process-bpf", "filesystem-collector",
+        "filesystem-bpf", "network-lifecycle-collector",
+        "network-lifecycle-bpf", "network-connect-collector",
+        "network-connect-bpf", "network-dns-collector",
+        "network-dns-bpf", "seal-destination",
+    ]
+    arguments = [
+        "configure-service",
+        "--run-id", "distributed-service-001",
+        "--coordination-root", "/run/ambit",
+        "--job-id", "14300",
+        "--step-number", "0",
+        "--node-name", "white-lion-node3",
+        "--cluster-name", "white-lion",
+        "--plan-sha256", "a" * 64,
+        "--service-executable-sha256", "b" * 64,
+        "--systemd-run-sha256", "c" * 64,
+        "--systemctl-sha256", "d" * 64,
+        "--activation-implementation-sha256", "e" * 64,
+        "--dns-server-port", "53",
+    ]
+    for name in paths:
+        arguments.extend((f"--{name}", f"/opt/ambit/{name}"))
+    for channel in SensorChannel:
+        arguments.extend((
+            "--channel-precondition",
+            f"{channel.value}=/opt/ambit/preconditions/{channel.value}.json",
+        ))
+
+    assert cli.main(arguments) == 0
+    configuration = observed["configuration"]
+    assert configuration.run_id == "distributed-service-001"
+    assert configuration.runtime.cluster_name == "white-lion"
+    assert tuple(
+        channel for channel, _ in configuration.channel_preconditions
+    ) == tuple(SensorChannel)
+    report = json.loads(capsys.readouterr().out)
+    assert report["configuration_sha256"] == "f" * 64
+    assert report["disposition"] == "node-supervisor-service-configured"
 
 
 def test_coordinator_cli_preserves_explicit_node_certificate_map(

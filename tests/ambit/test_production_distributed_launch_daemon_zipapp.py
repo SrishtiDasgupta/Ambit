@@ -36,6 +36,7 @@ def test_launch_daemon_zipapp_is_reproducible_and_executable(
     assert "coordinator" in result.stdout
     assert "node" in result.stdout
     assert "supervisor-serve" in result.stdout
+    assert "configure-service" in result.stdout
 
 
 def test_launch_daemon_zipapp_refuses_replacement(tmp_path: Path) -> None:
