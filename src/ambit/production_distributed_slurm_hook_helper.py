@@ -71,6 +71,88 @@ class ProductionSlurmHookSpool:
     authorizations: Path
 
 
+def probe_production_slurm_hook_admission(
+    *,
+    coordination_root: Path,
+    job_id: int,
+    step_number: int,
+    effective_uid: int | None = None,
+    trusted_uid: int = 0,
+    observed_host_name: str | None = None,
+) -> bool:
+    """Return whether one exact step has a complete trusted AMBIT admission.
+
+    A wholly absent job or step is an ordinary Slurm launch and returns false.
+    Once the step directory exists, every required object must be safe and
+    semantically bound; partial or substituted state is an error so the launch
+    gate fails closed.
+    """
+
+    uid = os.geteuid() if effective_uid is None else effective_uid
+    if uid != 0:
+        raise ProductionDistributedSlurmHookHelperError(
+            "admission probe requires the trusted root boundary"
+        )
+    if (
+        not isinstance(coordination_root, Path)
+        or not coordination_root.is_absolute()
+        or coordination_root == Path("/")
+        or ".." in coordination_root.parts
+        or isinstance(job_id, bool)
+        or not isinstance(job_id, int)
+        or job_id < 1
+        or isinstance(step_number, bool)
+        or not isinstance(step_number, int)
+        or step_number < 0
+        or isinstance(trusted_uid, bool)
+        or not isinstance(trusted_uid, int)
+        or trusted_uid < 0
+    ):
+        raise ProductionDistributedSlurmHookHelperError(
+            "admission probe identity is invalid"
+        )
+    _trusted_directory(coordination_root, trusted_uid)
+    job = coordination_root / f"job_{job_id}"
+    step = job / f"step_{step_number}"
+    for candidate in (job, step):
+        try:
+            candidate.lstat()
+        except FileNotFoundError:
+            return False
+        except OSError as exc:
+            raise ProductionDistributedSlurmHookHelperError(
+                f"admission boundary is unavailable: {candidate}"
+            ) from exc
+        _trusted_directory(candidate, trusted_uid)
+    spool = production_slurm_hook_spool(
+        coordination_root=coordination_root,
+        job_id=job_id,
+        step_number=step_number,
+        trusted_uid=trusted_uid,
+    )
+    plan, _ = load_production_slurm_hook_plan(
+        spool=spool, trusted_uid=trusted_uid
+    )
+    configuration = load_production_slurm_node_launch_configuration(
+        spool=spool, trusted_uid=trusted_uid
+    )
+    host_name = (
+        os.uname().nodename
+        if observed_host_name is None
+        else observed_host_name
+    )
+    if (
+        plan.job_id != job_id
+        or host_name not in plan.expected_nodes
+        or configuration.node_name != host_name
+        or configuration.step_number != step_number
+    ):
+        raise ProductionDistributedSlurmHookHelperError(
+            "admission state disagrees with the executing Slurm step"
+        )
+    return True
+
+
 def _trusted_directory(path: Path, trusted_uid: int) -> None:
     try:
         metadata = path.lstat()

@@ -5,6 +5,30 @@ from types import SimpleNamespace
 import src.ambit.production_distributed_slurm_hook_helper_cli as cli
 
 
+def test_admission_probe_distinguishes_bypass_from_admitted(
+    monkeypatch, capsys,
+) -> None:
+    observed = {}
+    monkeypatch.setattr(
+        cli,
+        "probe_production_slurm_hook_admission",
+        lambda **kwargs: (observed.update(kwargs), False)[1],
+    )
+    arguments = [
+        "probe-admission", "--coordination-root", "/run/ambit",
+        "--job-id", "14248", "--step-id", "0",
+    ]
+    assert cli.main(arguments) == 3
+    assert observed["step_number"] == 0
+    assert '"disposition":"not-admitted"' in capsys.readouterr().out
+
+    monkeypatch.setattr(
+        cli, "probe_production_slurm_hook_admission", lambda **_: True
+    )
+    assert cli.main(arguments) == 0
+    assert '"disposition":"admitted"' in capsys.readouterr().out
+
+
 def test_post_fork_coordinate_action_reports_authorized_task(
     monkeypatch, capsys,
 ) -> None:

@@ -11,6 +11,7 @@ from pathlib import Path
 from .production_distributed_slurm_hook_helper import (
     ProductionDistributedSlurmHookHelperError,
     await_production_slurm_task_authorization,
+    probe_production_slurm_hook_admission,
     publish_production_slurm_post_fork,
 )
 from .production_distributed_slurm_hook_coordination import (
@@ -20,11 +21,16 @@ from .production_distributed_slurm_hook_coordination import (
 
 
 _AUTHORIZATION_TIMEOUT_SECONDS = 60.0
+_NOT_ADMITTED = 3
 
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ambit-slurm-launch-hook-v01")
     actions = parser.add_subparsers(dest="action", required=True)
+    admission = actions.add_parser("probe-admission")
+    admission.add_argument("--coordination-root", required=True, type=Path)
+    admission.add_argument("--job-id", required=True, type=int)
+    admission.add_argument("--step-id", required=True, type=int)
     for name in ("post-fork", "post-fork-coordinate", "authorize"):
         action = actions.add_parser(name)
         action.add_argument("--coordination-root", required=True, type=Path)
@@ -38,6 +44,25 @@ def _parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     arguments = _parser().parse_args(argv)
     try:
+        if arguments.action == "probe-admission":
+            admitted = probe_production_slurm_hook_admission(
+                coordination_root=arguments.coordination_root,
+                job_id=arguments.job_id,
+                step_number=arguments.step_id,
+            )
+            print(
+                json.dumps(
+                    {
+                        "disposition": "admitted" if admitted else "not-admitted",
+                        "job_id": arguments.job_id,
+                        "step_id": f"{arguments.job_id}.{arguments.step_id}",
+                        "verification": "pass",
+                    },
+                    separators=(",", ":"),
+                    sort_keys=True,
+                )
+            )
+            return 0 if admitted else _NOT_ADMITTED
         if arguments.action == "post-fork":
             result = publish_production_slurm_post_fork(
                 coordination_root=arguments.coordination_root,

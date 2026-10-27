@@ -17,6 +17,7 @@ from src.ambit.production_distributed_slurm_hook_helper import (
     load_production_slurm_allocation_authorization,
     load_production_slurm_hook_plan,
     load_production_slurm_node_launch_configuration,
+    probe_production_slurm_hook_admission,
     production_slurm_hook_spool,
     publish_production_slurm_post_fork,
 )
@@ -296,6 +297,86 @@ def test_loads_only_node_configuration_bound_to_the_spool_plan(
     assert load_production_slurm_node_launch_configuration(
         spool=spool, trusted_uid=uid
     ) == configuration
+
+
+def test_admission_probe_bypasses_absent_step_and_accepts_complete_step(
+    tmp_path: Path,
+) -> None:
+    uid = os.getuid()
+    absent = tmp_path / "absent"
+    absent.mkdir()
+    assert not probe_production_slurm_hook_admission(
+        coordination_root=absent,
+        job_id=14242,
+        step_number=0,
+        effective_uid=0,
+        trusted_uid=uid,
+        observed_host_name=NODE,
+    )
+
+    root, _, _, _ = _spool(tmp_path)
+    spool = production_slurm_hook_spool(
+        coordination_root=root,
+        job_id=14242,
+        step_number=0,
+        trusted_uid=uid,
+    )
+    write_production_distributed_launch_node_configuration(
+        spool.step / "node-transport.json", _node_configuration()
+    )
+    assert probe_production_slurm_hook_admission(
+        coordination_root=root,
+        job_id=14242,
+        step_number=0,
+        effective_uid=0,
+        trusted_uid=uid,
+        observed_host_name=NODE,
+    )
+
+
+def test_admission_probe_fails_closed_after_step_boundary_exists(
+    tmp_path: Path,
+) -> None:
+    root, _, _, uid = _spool(tmp_path)
+    with pytest.raises(
+        ProductionDistributedSlurmHookHelperError,
+        match="unavailable or unsafe",
+    ):
+        probe_production_slurm_hook_admission(
+            coordination_root=root,
+            job_id=14242,
+            step_number=0,
+            effective_uid=0,
+            trusted_uid=uid,
+            observed_host_name=NODE,
+        )
+
+
+def test_admission_probe_refuses_a_different_executing_node(
+    tmp_path: Path,
+) -> None:
+    root, _, _, uid = _spool(tmp_path)
+    spool = production_slurm_hook_spool(
+        coordination_root=root,
+        job_id=14242,
+        step_number=0,
+        trusted_uid=uid,
+    )
+    write_production_distributed_launch_node_configuration(
+        spool.step / "node-transport.json", _node_configuration()
+    )
+    with pytest.raises(
+        ProductionDistributedSlurmHookHelperError,
+        match="executing Slurm step",
+    ):
+        probe_production_slurm_hook_admission(
+            coordination_root=root,
+            job_id=14242,
+            step_number=0,
+            effective_uid=0,
+            trusted_uid=uid,
+            observed_host_name="white-lion-node4",
+        )
 
 
 def test_existing_unsafe_authorization_is_not_retried_as_absent(

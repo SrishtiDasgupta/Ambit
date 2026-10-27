@@ -27,6 +27,10 @@ def test_plugin_uses_only_fixed_configuration_and_scheduler_items() -> None:
     assert "spank_getenv(" not in source
     assert "system(" not in source
     assert "task_authorized" in source
+    assert "probe_admission" in source
+    assert 'arguments[1] = "probe-admission"' in source
+    assert "ADMISSION_PROBE_INACTIVE" in source
+    assert "if (!admission_active)" in source
     assert 'invoke_helper(sp, "post-fork-coordinate")' in source
     assert "The required privileged pre-exec gate will deny" in source
 

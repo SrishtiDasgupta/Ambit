@@ -22,7 +22,14 @@ int slurm_spank_init_failure_mode = ESPANK_JOB_FAILURE;
 static char helper_path[PATH_MAX];
 static char coordination_root[PATH_MAX];
 static int remote_configured;
+static int admission_active;
 static int task_authorized;
+
+enum admission_probe_result {
+    ADMISSION_PROBE_ERROR = -1,
+    ADMISSION_PROBE_INACTIVE = 0,
+    ADMISSION_PROBE_ACTIVE = 1
+};
 
 static int safe_absolute_path(const char *value)
 {
@@ -122,6 +129,47 @@ static int item_task(spank_t sp, int *local_task_id, pid_t *task_pid)
     return 0;
 }
 
+static enum admission_probe_result probe_admission(spank_t sp)
+{
+    uint32_t job_id;
+    uint32_t step_id;
+    pid_t child;
+    pid_t waited;
+    int status;
+    char job_text[32];
+    char step_text[32];
+    char *const environment[] = { NULL };
+    char *arguments[9];
+
+    if (!remote_configured || item_u32(sp, S_JOB_ID, &job_id) != 0 ||
+        item_u32(sp, S_JOB_STEPID, &step_id) != 0)
+        return ADMISSION_PROBE_ERROR;
+    if (snprintf(job_text, sizeof(job_text), "%u", job_id) < 1 ||
+        snprintf(step_text, sizeof(step_text), "%u", step_id) < 1)
+        return ADMISSION_PROBE_ERROR;
+    arguments[0] = helper_path;
+    arguments[1] = "probe-admission";
+    arguments[2] = "--coordination-root";
+    arguments[3] = coordination_root;
+    arguments[4] = "--job-id";
+    arguments[5] = job_text;
+    arguments[6] = "--step-id";
+    arguments[7] = step_text;
+    arguments[8] = NULL;
+    if (posix_spawn(&child, helper_path, NULL, NULL, arguments, environment) != 0)
+        return ADMISSION_PROBE_ERROR;
+    do {
+        waited = waitpid(child, &status, 0);
+    } while (waited < 0 && errno == EINTR);
+    if (waited != child || !WIFEXITED(status))
+        return ADMISSION_PROBE_ERROR;
+    if (WEXITSTATUS(status) == 0)
+        return ADMISSION_PROBE_ACTIVE;
+    if (WEXITSTATUS(status) == 3)
+        return ADMISSION_PROBE_INACTIVE;
+    return ADMISSION_PROBE_ERROR;
+}
+
 static int invoke_helper(spank_t sp, const char *action)
 {
     uint32_t job_id;
@@ -174,6 +222,8 @@ static int invoke_helper(spank_t sp, const char *action)
 
 int slurm_spank_init(spank_t sp, int ac, char **av)
 {
+    enum admission_probe_result admission;
+
     if (!spank_remote(sp))
         return ESPANK_SUCCESS;
     if (parse_fixed_configuration(ac, av) != 0) {
@@ -181,6 +231,12 @@ int slurm_spank_init(spank_t sp, int ac, char **av)
         return ESPANK_JOB_FAILURE;
     }
     remote_configured = 1;
+    admission = probe_admission(sp);
+    if (admission == ADMISSION_PROBE_ERROR) {
+        slurm_spank_log("AMBIT: unsafe or incomplete distributed admission state");
+        return ESPANK_JOB_FAILURE;
+    }
+    admission_active = admission == ADMISSION_PROBE_ACTIVE;
     return ESPANK_SUCCESS;
 }
 
@@ -188,6 +244,8 @@ int slurm_spank_task_post_fork(spank_t sp, int ac, char **av)
 {
     (void)ac;
     (void)av;
+    if (!admission_active)
+        return ESPANK_SUCCESS;
     if (invoke_helper(sp, "post-fork-coordinate") != 0) {
         slurm_spank_log("AMBIT: cannot coordinate trusted post-fork identity");
         /* The required privileged pre-exec gate will deny the missing record.
@@ -203,6 +261,8 @@ int slurm_spank_task_init_privileged(spank_t sp, int ac, char **av)
     (void)ac;
     (void)av;
     task_authorized = 0;
+    if (!admission_active)
+        return ESPANK_SUCCESS;
     if (invoke_helper(sp, "authorize") != 0) {
         slurm_spank_log("AMBIT: exact task launch was not authorized");
         return ESPANK_JOB_FAILURE;
@@ -216,6 +276,8 @@ int slurm_spank_task_init(spank_t sp, int ac, char **av)
     (void)sp;
     (void)ac;
     (void)av;
+    if (!admission_active)
+        return ESPANK_SUCCESS;
     if (!task_authorized) {
         slurm_spank_log("AMBIT: refusing task exec without privileged authorization");
         return ESPANK_JOB_FAILURE;
