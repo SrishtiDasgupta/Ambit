@@ -120,6 +120,12 @@ from .production_distributed_node_helper_linux import (
     activate_production_distributed_node_capture,
     finalize_production_distributed_node_capture,
 )
+from .production_distributed_seven_channel_runtime import (
+    ProductionDistributedEventStreamResults,
+    ProductionDistributedSevenChannelRuntime,
+    ProductionDistributedSevenChannelRuntimeError,
+    activate_production_distributed_seven_channel_runtime,
+)
 from .production_distributed_capture_package import (
     PRODUCTION_DISTRIBUTED_CAPTURE_PACKAGE_PROVENANCE_SCHEMA_V01,
     ProductionDistributedCaptureImplementationSources,
