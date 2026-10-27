@@ -31,6 +31,7 @@ class ProductionLaunchTransportDirection(str, enum.Enum):
 
 class ProductionLaunchTransportMessageType(str, enum.Enum):
     NODE_READINESS = "node-readiness"
+    NODE_FAILURE = "node-failure"
     ALLOCATION_AUTHORIZATION = "allocation-authorization"
     NETWORK_REGISTRATION = "network-registration"
     TASK_FORK = "task-fork"

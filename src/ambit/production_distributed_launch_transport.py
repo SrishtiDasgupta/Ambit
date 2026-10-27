@@ -9,6 +9,7 @@ from typing import Union
 from .schemas.production_distributed_capture import (
     ProductionDistributedCapturePlan,
     ProductionDistributedLaunchAuthorization,
+    ProductionNodeCaptureFailure,
     ProductionNodeCaptureReady,
 )
 from .schemas.production_distributed_launch_transport import (
@@ -58,6 +59,7 @@ TransportPayload = Union[
 
 ReadinessTransportPayload = Union[
     ProductionNodeCaptureReady,
+    ProductionNodeCaptureFailure,
     ProductionDistributedLaunchAuthorization,
     ProductionDistributedLaunchTransportAbort,
 ]
@@ -114,6 +116,7 @@ def make_production_distributed_readiness_transport_envelope(
 
     if message_type not in {
         ProductionLaunchTransportMessageType.NODE_READINESS,
+        ProductionLaunchTransportMessageType.NODE_FAILURE,
         ProductionLaunchTransportMessageType.ALLOCATION_AUTHORIZATION,
         ProductionLaunchTransportMessageType.ABORT,
     }:
@@ -176,6 +179,19 @@ def accept_production_distributed_readiness_transport_payload(
                 or result.boot_id != session.boot_id
             ):
                 raise ValueError("readiness identity")
+        elif envelope.message_type is ProductionLaunchTransportMessageType.NODE_FAILURE:
+            result = decode_production_distributed_capture_record(payload)
+            if not isinstance(result, ProductionNodeCaptureFailure):
+                raise TypeError("node failure")
+            if (
+                expected_direction
+                is not ProductionLaunchTransportDirection.NODE_TO_COORDINATOR
+                or result.run_id != session.run_id
+                or result.job_id != session.job_id
+                or result.node_name != session.node_name
+                or result.boot_id != session.boot_id
+            ):
+                raise ValueError("node failure identity")
         elif envelope.message_type is ProductionLaunchTransportMessageType.ALLOCATION_AUTHORIZATION:
             result = decode_production_distributed_capture_record(payload)
             if not isinstance(result, ProductionDistributedLaunchAuthorization):
