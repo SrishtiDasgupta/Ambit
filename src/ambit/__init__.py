@@ -134,6 +134,21 @@ from .production_distributed_network_scope_linux import (
     ProductionDistributedNetworkScopeLinuxError,
     observe_production_network_step_registration,
 )
+from .production_distributed_slurm_launch import (
+    ProductionDistributedSlurmLaunchError,
+    authorize_production_distributed_slurm_tasks,
+    require_production_slurm_task_init_authorization,
+)
+from .production_distributed_slurm_launch_linux import (
+    ProductionDistributedSlurmLaunchLinuxError,
+    observe_production_slurm_task_post_fork,
+)
+from .schemas.production_distributed_slurm_launch import (
+    PRODUCTION_DISTRIBUTED_SLURM_LAUNCH_SCHEMA_V01,
+    ProductionDistributedSlurmLaunchValidationError,
+    ProductionSlurmNodeTaskAuthorization,
+    ProductionSlurmTaskForkObservation,
+)
 from .schemas.production_distributed_network_scope import (
     PRODUCTION_DISTRIBUTED_NETWORK_SCOPE_MODE_V01,
     PRODUCTION_DISTRIBUTED_NETWORK_SCOPE_SCHEMA_V01,

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -19,11 +20,6 @@ from src.ambit.schemas.production_runtime_subject import (
     derive_process_lifetime_identity,
 )
 from src.ambit.schemas.sensor_bundle import SensorChannel
-from src.ambit.storage.json_production_runtime_subject import (
-    production_runtime_subject_sha256,
-)
-
-
 NOW = datetime(2026, 10, 27, 16, 30, tzinfo=timezone.utc)
 BOOT = "11111111-1111-4111-8111-111111111111"
 
@@ -99,9 +95,9 @@ def test_observes_one_strong_subject_in_exact_step_cgroup(tmp_path: Path) -> Non
 
     assert result.local_task_count == 1
     assert result.step_cgroup_id == step.stat().st_ino
-    assert result.subject_identity_sha256 == production_runtime_subject_sha256(
-        subject
-    )
+    assert result.subject_identity_sha256 == hashlib.sha256(
+        subject.process_lifetime_identity.encode("ascii")
+    ).hexdigest()
 
 
 def test_rejects_multiple_local_tasks_before_subject_observation(tmp_path: Path) -> None:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import stat
+import hashlib
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Callable
@@ -14,9 +15,6 @@ from .schemas.production_distributed_network_scope import (
     ProductionNetworkStepRegistration,
 )
 from .schemas.production_runtime_subject import ProductionRuntimeSubject
-from .storage.json_production_runtime_subject import (
-    production_runtime_subject_sha256,
-)
 
 
 class ProductionDistributedNetworkScopeLinuxError(RuntimeError):
@@ -142,6 +140,11 @@ def observe_production_network_step_registration(
         step_cgroup_path=step_cgroup_path.as_posix(),
         step_cgroup_id=metadata.st_ino,
         local_task_count=1,
-        subject_identity_sha256=production_runtime_subject_sha256(subject),
+        # The SPANK post-fork callback runs before execve.  Executable and comm
+        # can still change, but this boot/TGID/start identity remains stable and
+        # is independently confirmed by the process-lifecycle stream after exec.
+        subject_identity_sha256=hashlib.sha256(
+            subject.process_lifetime_identity.encode("ascii")
+        ).hexdigest(),
         registered_at_utc=registered_at_utc,
     )
