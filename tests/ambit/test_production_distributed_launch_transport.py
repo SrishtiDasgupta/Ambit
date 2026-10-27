@@ -227,6 +227,22 @@ def test_rejects_replay_digest_change_and_payload_type_substitution() -> None:
         )
 
 
+def test_authorized_launch_envelope_rejects_readiness_message_types() -> None:
+    *_, session = _context()
+    with pytest.raises(
+        ProductionDistributedLaunchTransportError,
+        match="outside authorized launch transport",
+    ):
+        make_production_distributed_launch_transport_envelope(
+            session=session,
+            direction=ProductionLaunchTransportDirection.NODE_TO_COORDINATOR,
+            message_type=ProductionLaunchTransportMessageType.NODE_READINESS,
+            sequence=1,
+            payload=b"readiness\n",
+            sent_at_utc=NOW,
+        )
+
+
 def test_frame_rejects_trailing_and_oversized_bytes() -> None:
     *_, session = _context()
     message_type, direction, payload, _ = _payloads()[0]

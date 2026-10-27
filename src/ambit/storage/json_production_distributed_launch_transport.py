@@ -11,6 +11,7 @@ from ..schemas.production_distributed_launch_transport import (
     ProductionDistributedLaunchTransportAbort,
     ProductionDistributedLaunchTransportEnvelope,
     ProductionDistributedLaunchTransportSession,
+    ProductionDistributedReadinessTransportSession,
     ProductionDistributedLaunchTransportValidationError,
     ProductionLaunchTransportDirection,
     ProductionLaunchTransportMessageType,
@@ -46,6 +47,7 @@ def _parse_time(value: object) -> datetime:
 
 def encode_production_distributed_launch_transport_record(
     value: ProductionDistributedLaunchTransportSession
+    | ProductionDistributedReadinessTransportSession
     | ProductionDistributedLaunchTransportEnvelope
     | ProductionDistributedLaunchTransportAbort,
 ) -> bytes:
@@ -67,6 +69,18 @@ def encode_production_distributed_launch_transport_record(
             "allocation_authorization_sha256": (
                 value.allocation_authorization_sha256
             ),
+            "peer_certificate_sha256": value.peer_certificate_sha256,
+            "transport_implementation_sha256": (
+                value.transport_implementation_sha256
+            ),
+            "established_at_utc": _time(value.established_at_utc),
+        }
+    elif isinstance(value, ProductionDistributedReadinessTransportSession):
+        document = common | {
+            "record_type": "readiness-transport-session",
+            "boot_id": value.boot_id,
+            "session_nonce": value.session_nonce,
+            "plan_sha256": value.plan_sha256,
             "peer_certificate_sha256": value.peer_certificate_sha256,
             "transport_implementation_sha256": (
                 value.transport_implementation_sha256
@@ -97,7 +111,7 @@ def encode_production_distributed_launch_transport_record(
 
 def decode_production_distributed_launch_transport_record(
     payload: bytes,
-) -> ProductionDistributedLaunchTransportSession | ProductionDistributedLaunchTransportEnvelope | ProductionDistributedLaunchTransportAbort:
+) -> ProductionDistributedLaunchTransportSession | ProductionDistributedReadinessTransportSession | ProductionDistributedLaunchTransportEnvelope | ProductionDistributedLaunchTransportAbort:
     """Decode only exact canonical transport metadata."""
 
     if not isinstance(payload, bytes):
@@ -122,7 +136,7 @@ def decode_production_distributed_launch_transport_record(
                 "transport_implementation_sha256", "established_at_utc",
             }:
                 raise ValueError("fields")
-            result: ProductionDistributedLaunchTransportSession | ProductionDistributedLaunchTransportEnvelope | ProductionDistributedLaunchTransportAbort = ProductionDistributedLaunchTransportSession(
+            result: ProductionDistributedLaunchTransportSession | ProductionDistributedReadinessTransportSession | ProductionDistributedLaunchTransportEnvelope | ProductionDistributedLaunchTransportAbort = ProductionDistributedLaunchTransportSession(
                 run_id=document["run_id"], job_id=document["job_id"],
                 step_id=document["step_id"], node_name=document["node_name"],
                 boot_id=document["boot_id"], session_nonce=document["session_nonce"],
@@ -130,6 +144,25 @@ def decode_production_distributed_launch_transport_record(
                 allocation_authorization_sha256=document["allocation_authorization_sha256"],
                 peer_certificate_sha256=document["peer_certificate_sha256"],
                 transport_implementation_sha256=document["transport_implementation_sha256"],
+                established_at_utc=_parse_time(document["established_at_utc"]),
+                schema_version=document["schema_version"],
+            )
+        elif kind == "readiness-transport-session":
+            if set(document) != common | {
+                "boot_id", "session_nonce", "plan_sha256",
+                "peer_certificate_sha256", "transport_implementation_sha256",
+                "established_at_utc",
+            }:
+                raise ValueError("fields")
+            result = ProductionDistributedReadinessTransportSession(
+                run_id=document["run_id"], job_id=document["job_id"],
+                step_id=document["step_id"], node_name=document["node_name"],
+                boot_id=document["boot_id"], session_nonce=document["session_nonce"],
+                plan_sha256=document["plan_sha256"],
+                peer_certificate_sha256=document["peer_certificate_sha256"],
+                transport_implementation_sha256=document[
+                    "transport_implementation_sha256"
+                ],
                 established_at_utc=_parse_time(document["established_at_utc"]),
                 schema_version=document["schema_version"],
             )

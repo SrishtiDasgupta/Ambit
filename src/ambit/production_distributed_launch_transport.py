@@ -9,11 +9,13 @@ from typing import Union
 from .schemas.production_distributed_capture import (
     ProductionDistributedCapturePlan,
     ProductionDistributedLaunchAuthorization,
+    ProductionNodeCaptureReady,
 )
 from .schemas.production_distributed_launch_transport import (
     ProductionDistributedLaunchTransportAbort,
     ProductionDistributedLaunchTransportEnvelope,
     ProductionDistributedLaunchTransportSession,
+    ProductionDistributedReadinessTransportSession,
     ProductionLaunchTransportDirection,
     ProductionLaunchTransportMessageType,
 )
@@ -25,6 +27,7 @@ from .schemas.production_distributed_slurm_launch import (
     ProductionSlurmTaskForkObservation,
 )
 from .storage.json_production_distributed_capture import (
+    decode_production_distributed_capture_record,
     encode_production_distributed_capture_record,
     production_distributed_capture_sha256,
 )
@@ -44,6 +47,8 @@ class ProductionDistributedLaunchTransportError(ValueError):
 
 
 TransportPayload = Union[
+    ProductionNodeCaptureReady,
+    ProductionDistributedLaunchAuthorization,
     ProductionNetworkStepRegistration,
     ProductionSlurmTaskForkObservation,
     ProductionSlurmNodeTaskAuthorization,
@@ -51,12 +56,159 @@ TransportPayload = Union[
 ]
 
 
+ReadinessTransportPayload = Union[
+    ProductionNodeCaptureReady,
+    ProductionDistributedLaunchAuthorization,
+    ProductionDistributedLaunchTransportAbort,
+]
+
+
 def production_distributed_launch_transport_session_sha256(
-    session: ProductionDistributedLaunchTransportSession,
+    session: (
+        ProductionDistributedLaunchTransportSession
+        | ProductionDistributedReadinessTransportSession
+    ),
 ) -> str:
     return hashlib.sha256(
         encode_production_distributed_launch_transport_record(session)
     ).hexdigest()
+
+
+def verify_production_distributed_readiness_transport_session(
+    *,
+    session: ProductionDistributedReadinessTransportSession,
+    plan: ProductionDistributedCapturePlan,
+    plan_sha256: str,
+    actual_peer_certificate_sha256: str,
+    expected_transport_implementation_sha256: str,
+) -> None:
+    """Bind one pre-authorization TLS peer to the exact frozen plan."""
+
+    if production_distributed_capture_sha256(plan) != plan_sha256:
+        raise ProductionDistributedLaunchTransportError("plan digest disagrees")
+    if (
+        session.run_id != plan.run_id
+        or session.job_id != plan.job_id
+        or session.step_id.split(".", 1)[0] != str(plan.job_id)
+        or session.node_name not in plan.expected_nodes
+        or session.plan_sha256 != plan_sha256
+        or session.peer_certificate_sha256 != actual_peer_certificate_sha256
+        or session.transport_implementation_sha256
+        != expected_transport_implementation_sha256
+    ):
+        raise ProductionDistributedLaunchTransportError(
+            "readiness transport session identity disagrees"
+        )
+
+
+def make_production_distributed_readiness_transport_envelope(
+    *,
+    session: ProductionDistributedReadinessTransportSession,
+    direction: ProductionLaunchTransportDirection,
+    message_type: ProductionLaunchTransportMessageType,
+    sequence: int,
+    payload: bytes,
+    sent_at_utc: datetime,
+) -> ProductionDistributedLaunchTransportEnvelope:
+    """Bind a readiness payload to its pre-authorization TLS session."""
+
+    if message_type not in {
+        ProductionLaunchTransportMessageType.NODE_READINESS,
+        ProductionLaunchTransportMessageType.ALLOCATION_AUTHORIZATION,
+        ProductionLaunchTransportMessageType.ABORT,
+    }:
+        raise ProductionDistributedLaunchTransportError(
+            "message type is outside readiness transport"
+        )
+    return ProductionDistributedLaunchTransportEnvelope(
+        run_id=session.run_id,
+        job_id=session.job_id,
+        step_id=session.step_id,
+        node_name=session.node_name,
+        session_sha256=production_distributed_launch_transport_session_sha256(
+            session
+        ),
+        direction=direction,
+        message_type=message_type,
+        sequence=sequence,
+        payload_sha256=hashlib.sha256(payload).hexdigest(),
+        sent_at_utc=sent_at_utc,
+    )
+
+
+def accept_production_distributed_readiness_transport_payload(
+    *,
+    session: ProductionDistributedReadinessTransportSession,
+    envelope: ProductionDistributedLaunchTransportEnvelope,
+    payload: bytes,
+    expected_direction: ProductionLaunchTransportDirection,
+    expected_sequence: int,
+) -> ReadinessTransportPayload:
+    """Accept readiness or allocation authorization without circular trust."""
+
+    if (
+        envelope.run_id != session.run_id
+        or envelope.job_id != session.job_id
+        or envelope.step_id != session.step_id
+        or envelope.node_name != session.node_name
+        or envelope.session_sha256
+        != production_distributed_launch_transport_session_sha256(session)
+        or envelope.direction is not expected_direction
+        or envelope.sequence != expected_sequence
+        or envelope.payload_sha256 != hashlib.sha256(payload).hexdigest()
+    ):
+        raise ProductionDistributedLaunchTransportError(
+            "readiness envelope identity, sequence, or digest disagrees"
+        )
+    try:
+        if envelope.message_type is ProductionLaunchTransportMessageType.NODE_READINESS:
+            result: ReadinessTransportPayload = (
+                decode_production_distributed_capture_record(payload)
+            )
+            if not isinstance(result, ProductionNodeCaptureReady):
+                raise TypeError("readiness")
+            if (
+                expected_direction
+                is not ProductionLaunchTransportDirection.NODE_TO_COORDINATOR
+                or result.run_id != session.run_id
+                or result.job_id != session.job_id
+                or result.node_name != session.node_name
+                or result.boot_id != session.boot_id
+            ):
+                raise ValueError("readiness identity")
+        elif envelope.message_type is ProductionLaunchTransportMessageType.ALLOCATION_AUTHORIZATION:
+            result = decode_production_distributed_capture_record(payload)
+            if not isinstance(result, ProductionDistributedLaunchAuthorization):
+                raise TypeError("allocation authorization")
+            if (
+                expected_direction
+                is not ProductionLaunchTransportDirection.COORDINATOR_TO_NODE
+                or result.run_id != session.run_id
+                or result.job_id != session.job_id
+                or result.plan_sha256 != session.plan_sha256
+                or session.node_name not in result.expected_nodes
+            ):
+                raise ValueError("allocation authorization identity")
+        elif envelope.message_type is ProductionLaunchTransportMessageType.ABORT:
+            from .storage.json_production_distributed_launch_transport import (
+                decode_production_distributed_launch_transport_record,
+            )
+            result = decode_production_distributed_launch_transport_record(payload)
+            if (
+                not isinstance(result, ProductionDistributedLaunchTransportAbort)
+                or result.run_id != session.run_id
+                or result.job_id != session.job_id
+                or result.step_id != session.step_id
+                or result.node_name != session.node_name
+            ):
+                raise TypeError("abort")
+        else:
+            raise TypeError("message type")
+    except (TypeError, ValueError) as exc:
+        raise ProductionDistributedLaunchTransportError(
+            "readiness payload type or encoding disagrees"
+        ) from exc
+    return result
 
 
 def verify_production_distributed_launch_transport_session(
@@ -107,6 +259,16 @@ def make_production_distributed_launch_transport_envelope(
     sent_at_utc: datetime,
 ) -> ProductionDistributedLaunchTransportEnvelope:
     """Bind one payload to its session, direction, and exact sequence."""
+
+    if message_type not in {
+        ProductionLaunchTransportMessageType.NETWORK_REGISTRATION,
+        ProductionLaunchTransportMessageType.TASK_FORK,
+        ProductionLaunchTransportMessageType.TASK_AUTHORIZATION,
+        ProductionLaunchTransportMessageType.ABORT,
+    }:
+        raise ProductionDistributedLaunchTransportError(
+            "message type is outside authorized launch transport"
+        )
 
     return ProductionDistributedLaunchTransportEnvelope(
         run_id=session.run_id,

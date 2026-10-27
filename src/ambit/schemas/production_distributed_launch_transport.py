@@ -30,6 +30,8 @@ class ProductionLaunchTransportDirection(str, enum.Enum):
 
 
 class ProductionLaunchTransportMessageType(str, enum.Enum):
+    NODE_READINESS = "node-readiness"
+    ALLOCATION_AUTHORIZATION = "allocation-authorization"
     NETWORK_REGISTRATION = "network-registration"
     TASK_FORK = "task-fork"
     TASK_AUTHORIZATION = "task-authorization"
@@ -115,6 +117,48 @@ class ProductionDistributedLaunchTransportSession:
         for field in (
             "session_nonce", "plan_sha256", "allocation_authorization_sha256",
             "peer_certificate_sha256", "transport_implementation_sha256",
+        ):
+            _digest(getattr(self, field), field)
+        _utc(self.established_at_utc, "established_at_utc")
+
+
+@dataclass(frozen=True)
+class ProductionDistributedReadinessTransportSession:
+    """One pre-authorization TLS peer bound to a frozen Slurm step."""
+
+    run_id: str
+    job_id: int
+    step_id: str
+    node_name: str
+    boot_id: str
+    session_nonce: str
+    plan_sha256: str
+    peer_certificate_sha256: str
+    transport_implementation_sha256: str
+    established_at_utc: datetime
+    schema_version: str = PRODUCTION_DISTRIBUTED_LAUNCH_TRANSPORT_SCHEMA_V01
+
+    def __post_init__(self) -> None:
+        if self.schema_version != PRODUCTION_DISTRIBUTED_LAUNCH_TRANSPORT_SCHEMA_V01:
+            raise ProductionDistributedLaunchTransportValidationError(
+                "unsupported readiness transport schema"
+            )
+        _identity(self.run_id, self.job_id, self.step_id, self.node_name)
+        try:
+            parsed = uuid.UUID(self.boot_id)
+        except (AttributeError, TypeError, ValueError) as exc:
+            raise ProductionDistributedLaunchTransportValidationError(
+                "boot_id is invalid"
+            ) from exc
+        if str(parsed) != self.boot_id:
+            raise ProductionDistributedLaunchTransportValidationError(
+                "boot_id is invalid"
+            )
+        for field in (
+            "session_nonce",
+            "plan_sha256",
+            "peer_certificate_sha256",
+            "transport_implementation_sha256",
         ):
             _digest(getattr(self, field), field)
         _utc(self.established_at_utc, "established_at_utc")
