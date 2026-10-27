@@ -22,6 +22,34 @@ SHARED = [
 ]
 
 
+def test_supervisor_actions_request_exact_lifecycle(monkeypatch, capsys) -> None:
+    observed = []
+
+    def request(**kwargs):
+        observed.append(kwargs)
+        return SimpleNamespace(
+            run_id="distributed-launch-001",
+            job_id=14247,
+            node_name="white-lion-node3",
+        )
+
+    monkeypatch.setattr(
+        cli, "request_production_distributed_node_supervisor", request
+    )
+    shared = [
+        "--socket", "/run/ambit/distributed-launch/job_14247.sock",
+        "--run-id", "distributed-launch-001",
+        "--job-id", "14247",
+        "--node-name", "white-lion-node3",
+    ]
+    assert cli.main(["supervisor-status", *shared]) == 0
+    assert observed[-1]["action"] == "status"
+    assert "node-supervisor-ready" in capsys.readouterr().out
+    assert cli.main(["supervisor-finalize", *shared]) == 0
+    assert observed[-1]["action"] == "finalize"
+    assert "node-supervisor-finalized" in capsys.readouterr().out
+
+
 def test_coordinator_cli_preserves_explicit_node_certificate_map(
     monkeypatch, capsys,
 ) -> None:

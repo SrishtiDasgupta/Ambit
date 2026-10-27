@@ -14,6 +14,9 @@ from .production_distributed_launch_daemon_linux import (
     run_production_distributed_launch_coordinator_daemon,
     run_production_distributed_launch_node_daemon,
 )
+from .production_distributed_node_supervisor_linux import (
+    request_production_distributed_node_supervisor,
+)
 from .production_distributed_slurm_hook_helper import (
     production_slurm_hook_spool,
 )
@@ -106,12 +109,48 @@ def parser() -> argparse.ArgumentParser:
     _shared(configure)
     configure.add_argument("--run-id", required=True)
     _node_transport(configure)
+    for action_name in ("supervisor-status", "supervisor-finalize"):
+        supervisor = actions.add_parser(action_name)
+        supervisor.add_argument(
+            "--socket", required=True, type=_absolute_path
+        )
+        supervisor.add_argument("--run-id", required=True)
+        supervisor.add_argument("--job-id", required=True, type=int)
+        supervisor.add_argument("--node-name", required=True)
+        supervisor.add_argument("--timeout-seconds", type=float, default=30.0)
     return result
 
 
 def main(argv: list[str] | None = None) -> int:
     arguments = parser().parse_args(argv)
     try:
+        if arguments.action in {"supervisor-status", "supervisor-finalize"}:
+            requested_action = (
+                "status"
+                if arguments.action == "supervisor-status"
+                else "finalize"
+            )
+            lifecycle = request_production_distributed_node_supervisor(
+                socket_path=arguments.socket,
+                action=requested_action,
+                expected_run_id=arguments.run_id,
+                expected_job_id=arguments.job_id,
+                expected_node_name=arguments.node_name,
+                timeout_seconds=arguments.timeout_seconds,
+            )
+            report = {
+                "disposition": (
+                    "node-supervisor-ready"
+                    if requested_action == "status"
+                    else "node-supervisor-finalized"
+                ),
+                "job_id": lifecycle.job_id,
+                "node_name": lifecycle.node_name,
+                "run_id": lifecycle.run_id,
+                "verification": "pass",
+            }
+            print(json.dumps(report, sort_keys=True, separators=(",", ":")))
+            return 0
         shared = {
             "coordination_root": arguments.coordination_root,
             "job_id": arguments.job_id,

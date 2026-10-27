@@ -1,0 +1,216 @@
+from __future__ import annotations
+
+import os
+import shutil
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+
+from src.ambit.production_distributed_capture_linux import (
+    ProductionDistributedNodeIdentity,
+)
+from src.ambit.production_distributed_node_helper_linux import (
+    ProductionDistributedNodeFinalization,
+    ProductionDistributedNodeLiveCapture,
+)
+from src.ambit.production_distributed_node_supervisor_linux import (
+    ProductionDistributedNodeSupervisorLinuxError,
+    _canonical_request,
+    request_production_distributed_node_supervisor,
+    run_production_distributed_node_supervisor,
+)
+from src.ambit.schemas.production_distributed_capture import (
+    ProductionNodeCaptureReady,
+    ProductionNodeCaptureTerminal,
+)
+from src.ambit.schemas.sensor_bundle import SensorChannel
+from src.ambit.storage.json_production_distributed_capture import (
+    decode_production_distributed_capture_record,
+)
+
+
+NOW = datetime(2026, 10, 27, 23, 0, tzinfo=timezone.utc)
+NODE = "white-lion-node3"
+RUN = "distributed-supervisor-001"
+JOB = 14260
+
+
+class _Runtime:
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self.abort_reasons: list[str] = []
+        self.finalize_count = 0
+
+    @property
+    def channel_preconditions(self):
+        return ()
+
+    def abort(self, reason: str) -> None:
+        self.abort_reasons.append(reason)
+
+    def finalize(self) -> ProductionDistributedNodeFinalization:
+        self.finalize_count += 1
+        manifest = self.root / "manifest"
+        outcome = self.root / "outcome"
+        manifest.write_bytes(b"manifest\n")
+        outcome.write_bytes(b"outcome\n")
+        return ProductionDistributedNodeFinalization(
+            manifest, outcome, True, ()
+        )
+
+
+def _live(root: Path) -> tuple[ProductionDistributedNodeLiveCapture, _Runtime]:
+    runtime = _Runtime(root)
+    identity = ProductionDistributedNodeIdentity(
+        node_name=NODE,
+        boot_id="11111111-1111-4111-8111-111111111111",
+        job_cgroup_path=Path(f"/sys/fs/cgroup/slurm/job_{JOB}"),
+        job_cgroup_id=99,
+        activation_implementation_sha256="a" * 64,
+    )
+    ready = ProductionNodeCaptureReady(
+        run_id=RUN,
+        nonce="b" * 64,
+        cluster_name="white-lion",
+        job_id=JOB,
+        node_name=NODE,
+        boot_id=identity.boot_id,
+        job_cgroup_path=str(identity.job_cgroup_path),
+        job_cgroup_id=identity.job_cgroup_id,
+        activation_implementation_sha256=(
+            identity.activation_implementation_sha256
+        ),
+        channel_precondition_sha256=tuple(
+            (channel, f"{index + 1:064x}")
+            for index, channel in enumerate(SensorChannel)
+        ),
+        ready_at_utc=NOW,
+    )
+    return ProductionDistributedNodeLiveCapture(identity, ready, runtime), runtime
+
+
+class _Connection:
+    def __init__(self, request: bytes) -> None:
+        self.request = request
+        self.response = bytearray()
+        self.timeout = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        pass
+
+    def settimeout(self, value: float) -> None:
+        self.timeout = value
+
+    def recv(self, _: int) -> bytes:
+        request, self.request = self.request, b""
+        return request
+
+    def sendall(self, payload: bytes) -> None:
+        self.response.extend(payload)
+
+
+class _Listener:
+    def __init__(self, connections: list[_Connection]) -> None:
+        self.connections = connections
+        self.closed = False
+
+    def accept(self):
+        return self.connections.pop(0), None
+
+    def close(self) -> None:
+        self.closed = True
+
+
+@pytest.fixture
+def control_root() -> Path:
+    root = Path(tempfile.mkdtemp(prefix="ambit-supervisor-", dir="/private/tmp"))
+    root.chmod(0o700)
+    try:
+        yield root
+    finally:
+        shutil.rmtree(root)
+
+
+def test_supervisor_bridges_status_and_finalization_processes(
+    tmp_path: Path, control_root: Path,
+) -> None:
+    socket_path = control_root / "supervisor.sock"
+    live, runtime = _live(tmp_path)
+    status = _Connection(_canonical_request("status"))
+    finalize = _Connection(_canonical_request("finalize"))
+    listener = _Listener([status, finalize])
+    cleaned = []
+    terminal = run_production_distributed_node_supervisor(
+        live=live,
+        socket_path=socket_path,
+        terminal_path=tmp_path / "terminal.json",
+        failure_evidence_path=tmp_path / "failure.json",
+        effective_uid=0,
+        trusted_uid=os.getuid(),
+        peer_uid_observer=lambda _: os.getuid(),
+        listener_factory=lambda *_: (listener, (1, 2)),
+        socket_cleaner=lambda *value: cleaned.append(value),
+    )
+    ready_response = decode_production_distributed_capture_record(
+        bytes(status.response)
+    )
+    terminal_response = decode_production_distributed_capture_record(
+        bytes(finalize.response)
+    )
+
+    assert ready_response == live.ready
+    assert terminal_response == terminal
+    assert terminal.qualified is True
+    assert runtime.finalize_count == 1
+    assert runtime.abort_reasons == []
+    assert listener.closed
+    assert cleaned == [(socket_path, (1, 2))]
+
+
+def test_supervisor_aborts_owned_runtime_for_untrusted_control(
+    tmp_path: Path, control_root: Path,
+) -> None:
+    socket_path = control_root / "supervisor.sock"
+    live, runtime = _live(tmp_path)
+    connection = _Connection(_canonical_request("status"))
+    listener = _Listener([connection])
+    with pytest.raises(
+        ProductionDistributedNodeSupervisorLinuxError,
+        match="peer is not trusted",
+    ):
+        run_production_distributed_node_supervisor(
+            live=live,
+            socket_path=socket_path,
+            terminal_path=tmp_path / "terminal.json",
+            failure_evidence_path=tmp_path / "failure.json",
+            effective_uid=0,
+            trusted_uid=os.getuid(),
+            peer_uid_observer=lambda _: os.getuid() + 1,
+            listener_factory=lambda *_: (listener, (1, 2)),
+            socket_cleaner=lambda *_: None,
+        )
+
+    assert runtime.abort_reasons == ["distributed-node-supervisor-failed"]
+
+
+def test_request_refuses_non_socket_control_path(control_root: Path) -> None:
+    control = control_root / "supervisor.sock"
+    control.write_bytes(b"not a socket")
+    control.chmod(0o600)
+    with pytest.raises(
+        ProductionDistributedNodeSupervisorLinuxError,
+        match="socket is unsafe",
+    ):
+        request_production_distributed_node_supervisor(
+            socket_path=control,
+            action="status",
+            expected_run_id=RUN,
+            expected_job_id=JOB,
+            expected_node_name=NODE,
+            trusted_uid=os.getuid(),
+        )
