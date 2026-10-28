@@ -1,0 +1,117 @@
+---
+- name: Return one qualified AMBIT plugin node to scheduler service
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_plugin_resume_install_root: >-
+      /opt/ambit/distributed-launch/{{ ambit_distributed_plugin_resume_provenance_sha256 }}
+    ambit_distributed_plugin_resume_plugin: >-
+      {{ ambit_distributed_plugin_resume_install_root }}/ambit-distributed-launch-spank-v01.so
+    ambit_distributed_plugin_resume_helper: >-
+      {{ ambit_distributed_plugin_resume_install_root }}/ambit-slurm-launch-hook-v01.pyz
+    ambit_distributed_plugin_resume_daemon: >-
+      {{ ambit_distributed_plugin_resume_install_root }}/ambit-distributed-launch-daemon-v01.pyz
+    ambit_distributed_plugin_resume_plugstack: /etc/slurm/plugstack.conf
+    ambit_distributed_plugin_resume_scontrol: /usr/bin/scontrol
+    ambit_distributed_plugin_resume_line: >-
+      required {{ ambit_distributed_plugin_resume_plugin }} helper={{ ambit_distributed_plugin_resume_helper }} daemon={{ ambit_distributed_plugin_resume_daemon }} coordination-root=/run/ambit/distributed-launch
+
+  tasks:
+    - name: Require one explicit qualified node release
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == ambit_distributed_plugin_resume_expected_node
+          - ambit_distributed_plugin_resume_expected_node is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_distributed_plugin_resume_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_resume_plugin_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_resume_helper_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_resume_daemon_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_resume_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_resume_approved | default(false) | bool
+        fail_msg: Qualified node release inputs are incomplete
+
+    - name: Inspect the exact active release and scheduler tool
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: active-plugstack, path: "{{ ambit_distributed_plugin_resume_plugstack }}", digest: "{{ (ambit_distributed_plugin_resume_line + '\n') | hash('sha256') }}", mode: "0444" }
+        - { name: plugin, path: "{{ ambit_distributed_plugin_resume_plugin }}", digest: "{{ ambit_distributed_plugin_resume_plugin_sha256 }}", mode: "0555" }
+        - { name: helper, path: "{{ ambit_distributed_plugin_resume_helper }}", digest: "{{ ambit_distributed_plugin_resume_helper_sha256 }}", mode: "0555" }
+        - { name: daemon, path: "{{ ambit_distributed_plugin_resume_daemon }}", digest: "{{ ambit_distributed_plugin_resume_daemon_sha256 }}", mode: "0555" }
+        - { name: scontrol, path: "{{ ambit_distributed_plugin_resume_scontrol }}", digest: "{{ ambit_distributed_plugin_resume_scontrol_sha256 }}", mode: "0755" }
+      register: ambit_distributed_plugin_resume_inputs
+
+    - name: Require exact root-owned active release bytes
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Qualified node release boundary disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_plugin_resume_inputs.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Read the protected node state
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_plugin_resume_scontrol }}"
+          - show
+          - node
+          - "{{ inventory_hostname }}"
+          - --oneliner
+      register: ambit_distributed_plugin_resume_initial_node
+      changed_when: false
+
+    - name: Require the exact AMBIT-owned protected drain
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_plugin_resume_initial_node.rc == 0
+          - ambit_distributed_plugin_resume_initial_node.stdout is search('State=[^ ]*DRAIN')
+          - "'Reason=AMBIT-distributed-plugin-cluster-pass-through' in ambit_distributed_plugin_resume_initial_node.stdout"
+        fail_msg: >-
+          Refusing to release a node not protected by the cluster pass-through drain;
+          state={{ ambit_distributed_plugin_resume_initial_node.stdout }}
+
+    - name: Resume the exact qualified node
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_plugin_resume_scontrol }}"
+          - update
+          - "NodeName={{ inventory_hostname }}"
+          - State=RESUME
+      changed_when: true
+
+    - name: Wait for scheduler service restoration
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_plugin_resume_scontrol }}"
+          - show
+          - node
+          - "{{ inventory_hostname }}"
+          - --oneliner
+      register: ambit_distributed_plugin_resume_final_node
+      changed_when: false
+      retries: 30
+      delay: 2
+      until:
+        - ambit_distributed_plugin_resume_final_node.rc == 0
+        - ambit_distributed_plugin_resume_final_node.stdout is search('(^| )State=IDLE( |$)')
+
+    - name: Report exact qualified scheduler restoration
+      ansible.builtin.debug:
+        msg:
+          - "node={{ inventory_hostname }}"
+          - "plugstack_sha256={{ ambit_distributed_plugin_resume_inputs.results[0].stat.checksum }}"
+          - state=active-idle
+          - verification=pass
