@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from datetime import datetime, timezone
 
 from src.ambit.production_distributed_capture_cli import main
@@ -12,10 +13,71 @@ from src.ambit.schemas.production_distributed_capture import (
 )
 from src.ambit.schemas.sensor_bundle import SensorChannel
 from src.ambit.storage.json_production_distributed_capture import (
+    decode_production_distributed_capture_plan,
     encode_production_distributed_capture_plan,
     write_production_distributed_capture_plan,
     write_production_distributed_capture_record,
 )
+
+
+def test_cli_materializes_exact_allocation_plan(tmp_path, capsys) -> None:
+    destination = tmp_path / "distributed-plan.json"
+    scopes = (
+        "process-lifecycle=target-and-descendants",
+        "filesystem=target-and-descendants",
+        "network-service=exact-cgroup",
+        "credential-context=node-snapshot",
+        "slurm=allocation",
+        "apptainer=invocation",
+        "device-accelerator=resource-conditional",
+    )
+    arguments = [
+        "plan", str(destination),
+        "--run-id", "distributed-lammps-001",
+        "--nonce", "a" * 64,
+        "--cluster-name", "white-lion",
+        "--job-id", "14230",
+        "--expected-node", "white-lion-node3",
+        "--release-sha256", "b" * 64,
+        "--compatibility-manifest-sha256", "c" * 64,
+        "--sensor-bundle-plan-sha256", "d" * 64,
+        "--created-at-utc", "2026-10-28T10:00:00Z",
+    ]
+    for scope in scopes:
+        arguments.extend(("--channel-scope", scope))
+
+    assert main(arguments) == 0
+    plan = decode_production_distributed_capture_plan(
+        destination.read_bytes()
+    )
+    assert plan.job_id == 14230
+    assert plan.expected_nodes == ("white-lion-node3",)
+    assert tuple(item.channel for item in plan.channel_scopes) == tuple(
+        SensorChannel
+    )
+    report = json.loads(capsys.readouterr().out)
+    assert report["plan_sha256"] == hashlib.sha256(
+        destination.read_bytes()
+    ).hexdigest()
+
+
+def test_cli_plan_refuses_incomplete_channel_scope_set(
+    tmp_path, capsys,
+) -> None:
+    assert main([
+        "plan", str(tmp_path / "plan.json"),
+        "--run-id", "distributed-lammps-001",
+        "--nonce", "a" * 64,
+        "--cluster-name", "white-lion",
+        "--job-id", "14230",
+        "--expected-node", "white-lion-node3",
+        "--release-sha256", "b" * 64,
+        "--compatibility-manifest-sha256", "c" * 64,
+        "--sensor-bundle-plan-sha256", "d" * 64,
+        "--channel-scope", "process-lifecycle=target-and-descendants",
+        "--created-at-utc", "2026-10-28T10:00:00Z",
+    ]) == 65
+    assert "channel scopes must contain every channel" in capsys.readouterr().err
 
 
 def test_cli_assesses_and_authorizes_complete_allocation(tmp_path, capsys) -> None:

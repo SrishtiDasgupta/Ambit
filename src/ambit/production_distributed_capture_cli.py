@@ -16,19 +16,52 @@ from .production_distributed_capture import (
     authorize_production_distributed_launch,
 )
 from .schemas.production_distributed_capture import (
+    ProductionChannelCaptureScope,
+    ProductionDistributedCapturePlan,
+    ProductionDistributedChannelScope,
     ProductionNodeCaptureFailure,
     ProductionNodeCaptureReady,
 )
+from .schemas.sensor_bundle import SensorChannel
 from .storage.json_production_distributed_capture import (
     decode_production_distributed_capture_plan,
     decode_production_distributed_capture_record,
+    encode_production_distributed_capture_plan,
+    write_production_distributed_capture_plan,
     write_production_distributed_capture_record,
 )
+
+
+def _channel_scope(value: str) -> ProductionDistributedChannelScope:
+    try:
+        channel_text, scope_text = value.split("=", 1)
+        return ProductionDistributedChannelScope(
+            channel=SensorChannel(channel_text),
+            scope=ProductionChannelCaptureScope(scope_text),
+        )
+    except (ValueError, TypeError) as exc:
+        raise argparse.ArgumentTypeError(
+            "channel scope must use CHANNEL=SCOPE"
+        ) from exc
 
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ambit-coordinate-distributed-capture-v01")
     actions = parser.add_subparsers(dest="action", required=True)
+    plan = actions.add_parser("plan")
+    plan.add_argument("destination", type=Path)
+    plan.add_argument("--run-id", required=True)
+    plan.add_argument("--nonce", required=True)
+    plan.add_argument("--cluster-name", required=True)
+    plan.add_argument("--job-id", required=True, type=int)
+    plan.add_argument("--expected-node", required=True, action="append")
+    plan.add_argument("--release-sha256", required=True)
+    plan.add_argument("--compatibility-manifest-sha256", required=True)
+    plan.add_argument("--sensor-bundle-plan-sha256", required=True)
+    plan.add_argument(
+        "--channel-scope", required=True, action="append", type=_channel_scope
+    )
+    plan.add_argument("--created-at-utc", required=True)
     assess = actions.add_parser("assess")
     assess.add_argument("plan", type=Path)
     assess.add_argument("destination", type=Path)
@@ -71,6 +104,44 @@ def _time(value: str) -> datetime:
 def main(argv: list[str] | None = None) -> int:
     arguments = _parser().parse_args(argv)
     try:
+        if arguments.action == "plan":
+            plan = ProductionDistributedCapturePlan(
+                run_id=arguments.run_id,
+                nonce=arguments.nonce,
+                cluster_name=arguments.cluster_name,
+                job_id=arguments.job_id,
+                expected_nodes=tuple(arguments.expected_node),
+                release_sha256=arguments.release_sha256,
+                compatibility_manifest_sha256=(
+                    arguments.compatibility_manifest_sha256
+                ),
+                sensor_bundle_plan_sha256=(
+                    arguments.sensor_bundle_plan_sha256
+                ),
+                channel_scopes=tuple(arguments.channel_scope),
+                created_at_utc=_time(arguments.created_at_utc),
+            )
+            write_production_distributed_capture_plan(
+                arguments.destination, plan
+            )
+            plan_sha256 = hashlib.sha256(
+                encode_production_distributed_capture_plan(plan)
+            ).hexdigest()
+            print(
+                json.dumps(
+                    {
+                        "destination": str(arguments.destination),
+                        "expected_nodes": list(plan.expected_nodes),
+                        "job_id": plan.job_id,
+                        "plan_sha256": plan_sha256,
+                        "run_id": plan.run_id,
+                        "verification": "pass",
+                    },
+                    separators=(",", ":"),
+                    sort_keys=True,
+                )
+            )
+            return 0
         plan_payload = _bytes(arguments.plan)
         if hashlib.sha256(plan_payload).hexdigest() != arguments.plan_sha256:
             raise ValueError("distributed capture plan digest disagrees")
