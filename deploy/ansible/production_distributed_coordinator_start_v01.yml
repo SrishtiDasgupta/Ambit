@@ -1,0 +1,294 @@
+---
+- name: Start the trusted distributed launch coordinator
+  hosts: "{{ ambit_distributed_coordinator_target_group | default('compute') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_coordinator_install_root: >-
+      /opt/ambit/distributed-launch/{{ ambit_distributed_coordinator_provenance_sha256 }}
+    ambit_distributed_coordinator_daemon: >-
+      {{ ambit_distributed_coordinator_install_root }}/ambit-distributed-launch-daemon-v01.pyz
+    ambit_distributed_coordinator_systemd_run: /usr/bin/systemd-run
+    ambit_distributed_coordinator_systemctl: /usr/bin/systemctl
+    ambit_distributed_coordinator_ss: /usr/bin/ss
+    ambit_distributed_coordinator_coordination_root: /run/ambit/distributed-launch
+    ambit_distributed_coordinator_step: >-
+      {{ ambit_distributed_coordinator_coordination_root }}/job_{{ ambit_distributed_coordinator_job_id }}/step_{{ ambit_distributed_coordinator_step_number }}
+    ambit_distributed_coordinator_pki_root: >-
+      /var/lib/ambit/deployment/distributed-pki/{{ ambit_distributed_pki_id }}
+    ambit_distributed_coordinator_trusted_nodes: >-
+      {{ ambit_distributed_coordinator_pki_root }}/trusted-nodes
+    ambit_distributed_coordinator_output: >-
+      /var/lib/ambit/production/distributed/{{ ambit_distributed_coordinator_run_id }}/coordinator
+    ambit_distributed_coordinator_stdout: >-
+      {{ ambit_distributed_coordinator_output }}/coordinator.stdout
+    ambit_distributed_coordinator_stderr: >-
+      {{ ambit_distributed_coordinator_output }}/coordinator.stderr
+    ambit_distributed_coordinator_unit: >-
+      ambit-distributed-coordinator-{{ ambit_distributed_coordinator_job_id }}-{{ ambit_distributed_coordinator_step_number }}.service
+    ambit_distributed_coordinator_argv: []
+
+  tasks:
+    - name: Require one exact coordinator and frozen allocation
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == [ambit_distributed_pki_coordinator_node]
+          - inventory_hostname == ambit_distributed_pki_coordinator_node
+          - ambit_distributed_coordinator_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_distributed_coordinator_job_id | string is match('^[1-9][0-9]*$')
+          - ambit_distributed_coordinator_step_number | string is match('^[0-9]+$')
+          - ambit_distributed_coordinator_expected_nodes | length > 0
+          - ambit_distributed_coordinator_expected_nodes | unique | sort == ambit_distributed_coordinator_expected_nodes
+          - ambit_distributed_coordinator_tasks_per_node | int == 1
+          - (ambit_distributed_pki_nodes.keys() | list | sort) == ambit_distributed_coordinator_expected_nodes
+          - ambit_distributed_coordinator_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_coordinator_daemon_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_coordinator_systemd_run_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_coordinator_systemctl_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_coordinator_ss_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_coordinator_plan_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_pki_ca_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_pki_coordinator_certificate_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_pki_coordinator_private_key_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_coordinator_bind_address is match('^[A-Za-z0-9.:-]+$')
+          - ambit_distributed_coordinator_port | int >= 1024
+          - ambit_distributed_coordinator_port | int <= 65535
+          - ambit_distributed_coordinator_timeout_seconds | int >= 30
+          - ambit_distributed_coordinator_timeout_seconds | int <= 300
+        fail_msg: Distributed coordinator inputs are incomplete
+
+    - name: Inspect pinned coordinator inputs and write-once boundaries
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: daemon, path: "{{ ambit_distributed_coordinator_daemon }}", digest: "{{ ambit_distributed_coordinator_daemon_sha256 }}", mode: "0555" }
+        - { name: systemd-run, path: "{{ ambit_distributed_coordinator_systemd_run }}", digest: "{{ ambit_distributed_coordinator_systemd_run_sha256 }}", mode: "0755" }
+        - { name: systemctl, path: "{{ ambit_distributed_coordinator_systemctl }}", digest: "{{ ambit_distributed_coordinator_systemctl_sha256 }}", mode: "0755" }
+        - { name: ss, path: "{{ ambit_distributed_coordinator_ss }}", digest: "{{ ambit_distributed_coordinator_ss_sha256 }}", mode: "0755" }
+        - { name: plan, path: "{{ ambit_distributed_coordinator_step }}/plan.json", digest: "{{ ambit_distributed_coordinator_plan_sha256 }}", mode: "0400" }
+        - { name: node-service, path: "{{ ambit_distributed_coordinator_step }}/node-service.json", digest: "", mode: "0600" }
+        - { name: node-transport, path: "{{ ambit_distributed_coordinator_step }}/node-transport.json", digest: "", mode: "0600" }
+        - { name: allocation-authorization, path: "{{ ambit_distributed_coordinator_step }}/allocation-authorization.json", digest: "", mode: "0600" }
+        - { name: output, path: "{{ ambit_distributed_coordinator_output }}", digest: "", mode: "0700" }
+      register: ambit_distributed_coordinator_inputs
+
+    - name: Require exact installed controls and committed local admission
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.mode
+          - item.item.digest == '' or item.stat.checksum == item.item.digest
+        fail_msg: "Distributed coordinator input disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_coordinator_inputs.results[:7] }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Require unused authorization and coordinator evidence destinations
+      ansible.builtin.assert:
+        that:
+          - not (ambit_distributed_coordinator_inputs.results[7].stat.exists | default(false))
+          - not (ambit_distributed_coordinator_inputs.results[8].stat.exists | default(false))
+        fail_msg: Distributed coordinator attempt was already started
+
+    - name: Inspect exact coordinator transport identity
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: certificate-authority, path: "{{ ambit_distributed_coordinator_pki_root }}/ca.crt", digest: "{{ ambit_distributed_pki_ca_sha256 }}", mode: "0444" }
+        - { name: coordinator-certificate, path: "{{ ambit_distributed_coordinator_pki_root }}/coordinator.crt", digest: "{{ ambit_distributed_pki_coordinator_certificate_sha256 }}", mode: "0444" }
+        - { name: coordinator-private-key, path: "{{ ambit_distributed_coordinator_pki_root }}/coordinator.key", digest: "{{ ambit_distributed_pki_coordinator_private_key_sha256 }}", mode: "0400" }
+      register: ambit_distributed_coordinator_identity
+
+    - name: Require exact root-owned coordinator transport identity
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Coordinator transport identity disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_coordinator_identity.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Inspect every trusted node certificate in frozen order
+      ansible.builtin.stat:
+        path: "{{ ambit_distributed_coordinator_trusted_nodes }}/{{ item }}.crt"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_distributed_coordinator_expected_nodes }}"
+      register: ambit_distributed_coordinator_node_certificates
+
+    - name: Require exact public identity for every frozen node
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == '0444'
+          - item.stat.checksum == ambit_distributed_pki_nodes[item.item].certificate_sha256
+        fail_msg: "Trusted node certificate disagrees: {{ item.item }}"
+      loop: "{{ ambit_distributed_coordinator_node_certificates.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Require an unused transient coordinator service name
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_coordinator_systemctl }}"
+          - show
+          - --property=LoadState
+          - --value
+          - "{{ ambit_distributed_coordinator_unit }}"
+      register: ambit_distributed_coordinator_existing_unit
+      changed_when: false
+      failed_when: false
+
+    - name: Refuse replacement of an existing coordinator service
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_coordinator_existing_unit.rc == 0
+          - ambit_distributed_coordinator_existing_unit.stdout | trim == 'not-found'
+        fail_msg: Distributed coordinator service name was already used
+
+    - name: Create private write-once coordinator evidence destination
+      ansible.builtin.file:
+        path: "{{ ambit_distributed_coordinator_output }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Construct exact two-phase coordinator arguments
+      ansible.builtin.set_fact:
+        ambit_distributed_coordinator_argv:
+          - coordinator
+          - --coordination-root
+          - "{{ ambit_distributed_coordinator_coordination_root }}"
+          - --job-id
+          - "{{ ambit_distributed_coordinator_job_id | string }}"
+          - --step-number
+          - "{{ ambit_distributed_coordinator_step_number | string }}"
+          - --certificate
+          - "{{ ambit_distributed_coordinator_pki_root }}/coordinator.crt"
+          - --certificate-sha256
+          - "{{ ambit_distributed_pki_coordinator_certificate_sha256 }}"
+          - --private-key
+          - "{{ ambit_distributed_coordinator_pki_root }}/coordinator.key"
+          - --private-key-sha256
+          - "{{ ambit_distributed_pki_coordinator_private_key_sha256 }}"
+          - --certificate-authority
+          - "{{ ambit_distributed_coordinator_pki_root }}/ca.crt"
+          - --certificate-authority-sha256
+          - "{{ ambit_distributed_pki_ca_sha256 }}"
+          - --transport-implementation
+          - "{{ ambit_distributed_coordinator_daemon }}"
+          - --transport-implementation-sha256
+          - "{{ ambit_distributed_coordinator_daemon_sha256 }}"
+          - --timeout-seconds
+          - "{{ ambit_distributed_coordinator_timeout_seconds | string }}"
+          - --bind-address
+          - "{{ ambit_distributed_coordinator_bind_address }}"
+          - --port
+          - "{{ ambit_distributed_coordinator_port | string }}"
+
+    - name: Append every trusted node certificate in frozen order
+      ansible.builtin.set_fact:
+        ambit_distributed_coordinator_argv: >-
+          {{ ambit_distributed_coordinator_argv
+             + ['--node-certificate',
+                item + '=' + ambit_distributed_coordinator_trusted_nodes
+                + '/' + item + '.crt:'
+                + ambit_distributed_pki_nodes[item].certificate_sha256] }}
+      loop: "{{ ambit_distributed_coordinator_expected_nodes }}"
+
+    - name: Start the bounded coordinator without releasing the workload
+      ansible.builtin.command:
+        argv: >-
+          {{ [ambit_distributed_coordinator_systemd_run,
+              '--quiet',
+              '--unit=' + ambit_distributed_coordinator_unit,
+              '--collect',
+              '--property=Type=exec',
+              '--property=User=root',
+              '--property=Group=root',
+              '--property=UMask=0077',
+              '--property=NoNewPrivileges=yes',
+              '--property=PrivateTmp=yes',
+              '--property=ProtectHome=yes',
+              '--property=ProtectSystem=strict',
+              '--property=RestrictSUIDSGID=yes',
+              '--property=LockPersonality=yes',
+              '--property=Restart=no',
+              '--property=TimeoutStopSec=15s',
+              '--property=ReadWritePaths=' + ambit_distributed_coordinator_step
+                + ' ' + ambit_distributed_coordinator_output,
+              '--property=StandardOutput=file:' + ambit_distributed_coordinator_stdout,
+              '--property=StandardError=file:' + ambit_distributed_coordinator_stderr,
+              ambit_distributed_coordinator_daemon]
+             + ambit_distributed_coordinator_argv }}
+      register: ambit_distributed_coordinator_start
+      changed_when: true
+
+    - name: Inspect the listener without consuming a TLS connection
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_coordinator_ss }}"
+          - --no-header
+          - --listening
+          - --tcp
+          - --numeric
+          - "sport = :{{ ambit_distributed_coordinator_port }}"
+      register: ambit_distributed_coordinator_listener
+      changed_when: false
+      retries: 15
+      delay: 1
+      until:
+        - ambit_distributed_coordinator_listener.rc == 0
+        - ambit_distributed_coordinator_listener.stdout | trim | length > 0
+
+    - name: Inspect active coordinator service state
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_coordinator_systemctl }}"
+          - show
+          - --property=ActiveState
+          - --property=SubState
+          - --value
+          - "{{ ambit_distributed_coordinator_unit }}"
+      register: ambit_distributed_coordinator_state
+      changed_when: false
+
+    - name: Require active listener while allocation remains held
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_coordinator_start.rc == 0
+          - ambit_distributed_coordinator_state.rc == 0
+          - ambit_distributed_coordinator_bind_address in ambit_distributed_coordinator_listener.stdout
+          - (':' + (ambit_distributed_coordinator_port | string)) in ambit_distributed_coordinator_listener.stdout
+          - "'active' in ambit_distributed_coordinator_state.stdout_lines"
+          - "'running' in ambit_distributed_coordinator_state.stdout_lines"
+        fail_msg: Distributed coordinator did not reach its bounded listening state
+
+    - name: Report active coordinator without a workload release
+      ansible.builtin.debug:
+        msg:
+          - "node={{ inventory_hostname }}"
+          - "unit={{ ambit_distributed_coordinator_unit }}"
+          - "endpoint={{ ambit_distributed_coordinator_bind_address }}:{{ ambit_distributed_coordinator_port }}"
+          - state=listener-active-allocation-held
+          - verification=pass
