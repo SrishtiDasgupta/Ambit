@@ -1,0 +1,76 @@
+---
+- name: Diagnose one terminal distributed smoke attempt without mutation
+  hosts: "{{ ambit_distributed_smoke_diagnostic_coordinator_node }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_smoke_diagnostic_output: >-
+      /var/lib/ambit/production/distributed/{{ ambit_distributed_smoke_diagnostic_run_id }}/coordinator
+    ambit_distributed_smoke_diagnostic_submission: >-
+      /nfshome/{{ ambit_distributed_smoke_diagnostic_evidence_owner }}/ambit-private-evidence/{{ ambit_distributed_smoke_diagnostic_run_id }}-submission
+    ambit_distributed_smoke_diagnostic_paths:
+      - name: coordinator-timing
+        path: "{{ ambit_distributed_smoke_diagnostic_output }}/coordinator-timing.json"
+      - name: coordinator-stdout
+        path: "{{ ambit_distributed_smoke_diagnostic_output }}/coordinator.stdout"
+      - name: coordinator-stderr
+        path: "{{ ambit_distributed_smoke_diagnostic_output }}/coordinator.stderr"
+      - name: holder-stdout
+        path: "{{ ambit_distributed_smoke_diagnostic_submission }}/slurm-{{ ambit_distributed_smoke_diagnostic_job_id }}.out"
+      - name: holder-stderr
+        path: "{{ ambit_distributed_smoke_diagnostic_submission }}/slurm-{{ ambit_distributed_smoke_diagnostic_job_id }}.err"
+
+  tasks:
+    - name: Require one exact terminal diagnostic request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == [ambit_distributed_smoke_diagnostic_coordinator_node]
+          - inventory_hostname == ambit_distributed_smoke_diagnostic_coordinator_node
+          - ambit_distributed_smoke_diagnostic_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_distributed_smoke_diagnostic_evidence_owner is match('^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$')
+          - ambit_distributed_smoke_diagnostic_job_id | string is match('^[1-9][0-9]*$')
+        fail_msg: Distributed smoke diagnostic inputs are incomplete
+
+    - name: Inspect exact terminal diagnostic records
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+      loop: "{{ ambit_distributed_smoke_diagnostic_paths }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: ambit_distributed_smoke_diagnostic_stats
+      changed_when: false
+
+    - name: Require regular non-symlink terminal diagnostic records
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+        fail_msg: "Distributed smoke diagnostic record is unavailable: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_smoke_diagnostic_stats.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Read exact terminal diagnostic records
+      ansible.builtin.slurp:
+        src: "{{ item.path }}"
+      loop: "{{ ambit_distributed_smoke_diagnostic_paths }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: ambit_distributed_smoke_diagnostic_contents
+      changed_when: false
+
+    - name: Report exact terminal diagnostic records
+      ansible.builtin.debug:
+        msg:
+          run_id: "{{ ambit_distributed_smoke_diagnostic_run_id }}"
+          job_id: "{{ ambit_distributed_smoke_diagnostic_job_id }}"
+          records: >-
+            {{ dict(ambit_distributed_smoke_diagnostic_contents.results
+                    | map(attribute='item.name')
+                    | zip(ambit_distributed_smoke_diagnostic_contents.results
+                          | map(attribute='content') | map('b64decode'))) }}
+          verification: pass
