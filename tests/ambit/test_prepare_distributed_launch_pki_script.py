@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import stat
 from pathlib import Path
 
 
@@ -9,6 +10,10 @@ SCRIPT = ROOT / "scripts/prepare_distributed_launch_pki_v01.sh"
 
 def _text() -> str:
     return SCRIPT.read_text(encoding="utf-8")
+
+
+def test_pki_builder_is_directly_executable() -> None:
+    assert stat.S_IMODE(SCRIPT.stat().st_mode) == 0o755
 
 
 def test_pki_build_is_write_once_short_lived_and_separates_private_keys() -> None:
