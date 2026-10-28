@@ -1,0 +1,201 @@
+---
+- name: Prepare write-once distributed admission on the exact allocation nodes
+  hosts: "{{ ambit_distributed_admission_target_group | default('compute') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_admission_install_root: >-
+      /opt/ambit/distributed-launch/{{ ambit_distributed_admission_provenance_sha256 }}
+    ambit_distributed_admission_daemon: >-
+      {{ ambit_distributed_admission_install_root }}/ambit-distributed-launch-daemon-v01.pyz
+    ambit_distributed_admission_coordination_root: /run/ambit/distributed-launch
+    ambit_distributed_admission_plan_root: >-
+      /var/lib/ambit/deployment/distributed-admission/{{ ambit_distributed_admission_run_id }}
+    ambit_distributed_admission_plan: >-
+      {{ ambit_distributed_admission_plan_root }}/plan.json
+    ambit_distributed_admission_step: >-
+      {{ ambit_distributed_admission_coordination_root }}/job_{{ ambit_distributed_admission_job_id }}/step_{{ ambit_distributed_admission_step_number }}
+    ambit_distributed_admission_channel_scopes:
+      - process-lifecycle=target-and-descendants
+      - filesystem=target-and-descendants
+      - network-service=exact-cgroup
+      - credential-context=node-snapshot
+      - slurm=allocation
+      - apptainer=invocation
+      - device-accelerator=resource-conditional
+    ambit_distributed_admission_plan_argv: []
+
+  tasks:
+    - name: Require an exact frozen allocation and immutable release
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_admission_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_distributed_admission_nonce is match('^[0-9a-f]{64}$')
+          - ambit_distributed_admission_cluster_name is match('^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$')
+          - ambit_distributed_admission_job_id | string is match('^[1-9][0-9]*$')
+          - ambit_distributed_admission_step_number | string is match('^[0-9]+$')
+          - ambit_distributed_admission_expected_nodes | length > 0
+          - ambit_distributed_admission_expected_nodes | unique | sort == ambit_distributed_admission_expected_nodes
+          - ansible_play_hosts_all | sort == ambit_distributed_admission_expected_nodes
+          - inventory_hostname in ambit_distributed_admission_expected_nodes
+          - ambit_distributed_admission_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_admission_daemon_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_admission_release_sha256 == ambit_distributed_admission_provenance_sha256
+          - ambit_distributed_admission_compatibility_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_admission_sensor_bundle_plan_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_admission_created_at_utc is match('^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*Z$')
+        fail_msg: Distributed admission preparation inputs are incomplete
+
+    - name: Inspect the exact daemon and unused write-once boundaries
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: daemon, path: "{{ ambit_distributed_admission_daemon }}" }
+        - { name: plan, path: "{{ ambit_distributed_admission_plan }}" }
+        - { name: step, path: "{{ ambit_distributed_admission_step }}" }
+      register: ambit_distributed_admission_boundaries
+
+    - name: Require the exact daemon and unused admission identity
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_admission_boundaries.results[0].stat.isreg | default(false)
+          - not (ambit_distributed_admission_boundaries.results[0].stat.islnk | default(true))
+          - ambit_distributed_admission_boundaries.results[0].stat.pw_name == 'root'
+          - ambit_distributed_admission_boundaries.results[0].stat.gr_name == 'root'
+          - ambit_distributed_admission_boundaries.results[0].stat.mode == '0555'
+          - ambit_distributed_admission_boundaries.results[0].stat.checksum == ambit_distributed_admission_daemon_sha256
+          - not (ambit_distributed_admission_boundaries.results[1].stat.exists | default(false))
+          - not (ambit_distributed_admission_boundaries.results[2].stat.exists | default(false))
+        fail_msg: Distributed admission release disagrees or the job-step was already used
+
+    - name: Create the root-owned plan publication directory
+      ansible.builtin.file:
+        path: "{{ ambit_distributed_admission_plan_root }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Construct immutable distributed plan arguments
+      ansible.builtin.set_fact:
+        ambit_distributed_admission_plan_argv:
+          - configure-plan
+          - "{{ ambit_distributed_admission_plan }}"
+          - --run-id
+          - "{{ ambit_distributed_admission_run_id }}"
+          - --nonce
+          - "{{ ambit_distributed_admission_nonce }}"
+          - --cluster-name
+          - "{{ ambit_distributed_admission_cluster_name }}"
+          - --job-id
+          - "{{ ambit_distributed_admission_job_id | string }}"
+          - --release-sha256
+          - "{{ ambit_distributed_admission_release_sha256 }}"
+          - --compatibility-manifest-sha256
+          - "{{ ambit_distributed_admission_compatibility_manifest_sha256 }}"
+          - --sensor-bundle-plan-sha256
+          - "{{ ambit_distributed_admission_sensor_bundle_plan_sha256 }}"
+          - --created-at-utc
+          - "{{ ambit_distributed_admission_created_at_utc }}"
+
+    - name: Append every frozen allocation node to the plan
+      ansible.builtin.set_fact:
+        ambit_distributed_admission_plan_argv: >-
+          {{ ambit_distributed_admission_plan_argv
+             + ['--expected-node', item] }}
+      loop: "{{ ambit_distributed_admission_expected_nodes }}"
+
+    - name: Append all preregistered channel scopes to the plan
+      ansible.builtin.set_fact:
+        ambit_distributed_admission_plan_argv: >-
+          {{ ambit_distributed_admission_plan_argv
+             + ['--channel-scope', item] }}
+      loop: "{{ ambit_distributed_admission_channel_scopes }}"
+
+    - name: Materialize the exact allocation plan through the pinned release
+      ansible.builtin.command:
+        argv: >-
+          {{ [ambit_distributed_admission_daemon]
+             + ambit_distributed_admission_plan_argv }}
+      register: ambit_distributed_admission_plan_result
+      changed_when: true
+
+    - name: Decode the plan publication report
+      ansible.builtin.set_fact:
+        ambit_distributed_admission_plan_report: >-
+          {{ ambit_distributed_admission_plan_result.stdout | from_json }}
+
+    - name: Require the exact frozen plan report
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_admission_plan_result.rc == 0
+          - ambit_distributed_admission_plan_report.verification == 'pass'
+          - ambit_distributed_admission_plan_report.disposition == 'distributed-plan-configured'
+          - ambit_distributed_admission_plan_report.run_id == ambit_distributed_admission_run_id
+          - ambit_distributed_admission_plan_report.job_id | int == ambit_distributed_admission_job_id | int
+          - ambit_distributed_admission_plan_report.expected_nodes == ambit_distributed_admission_expected_nodes
+          - ambit_distributed_admission_plan_report.plan_sha256 is match('^[0-9a-f]{64}$')
+
+    - name: Prepare the write-once step spool through the pinned release
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_admission_daemon }}"
+          - prepare-admission
+          - --coordination-root
+          - "{{ ambit_distributed_admission_coordination_root }}"
+          - --job-id
+          - "{{ ambit_distributed_admission_job_id | string }}"
+          - --step-number
+          - "{{ ambit_distributed_admission_step_number | string }}"
+          - --plan
+          - "{{ ambit_distributed_admission_plan }}"
+          - --plan-sha256
+          - "{{ ambit_distributed_admission_plan_report.plan_sha256 }}"
+      register: ambit_distributed_admission_spool_result
+      changed_when: true
+
+    - name: Decode the step spool report
+      ansible.builtin.set_fact:
+        ambit_distributed_admission_spool_report: >-
+          {{ ambit_distributed_admission_spool_result.stdout | from_json }}
+
+    - name: Inspect prepared plan copies and the absent commit record
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: source-plan, path: "{{ ambit_distributed_admission_plan }}" }
+        - { name: spool-plan, path: "{{ ambit_distributed_admission_step }}/plan.json" }
+        - { name: node-transport, path: "{{ ambit_distributed_admission_step }}/node-transport.json" }
+      register: ambit_distributed_admission_prepared
+
+    - name: Require prepared but not yet admitted state
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_admission_spool_result.rc == 0
+          - ambit_distributed_admission_spool_report.verification == 'pass'
+          - ambit_distributed_admission_spool_report.disposition == 'step-admission-prepared'
+          - ambit_distributed_admission_spool_report.plan_sha256 == ambit_distributed_admission_plan_report.plan_sha256
+          - ambit_distributed_admission_prepared.results[0].stat.checksum == ambit_distributed_admission_plan_report.plan_sha256
+          - ambit_distributed_admission_prepared.results[1].stat.checksum == ambit_distributed_admission_plan_report.plan_sha256
+          - ambit_distributed_admission_prepared.results[1].stat.pw_name == 'root'
+          - ambit_distributed_admission_prepared.results[1].stat.gr_name == 'root'
+          - ambit_distributed_admission_prepared.results[1].stat.mode == '0400'
+          - not (ambit_distributed_admission_prepared.results[2].stat.exists | default(false))
+        fail_msg: Distributed admission preparation did not remain fail-closed
+
+    - name: Report prepared non-admitted distributed step
+      ansible.builtin.debug:
+        msg:
+          - "node={{ inventory_hostname }}"
+          - "step_id={{ ambit_distributed_admission_job_id }}.{{ ambit_distributed_admission_step_number }}"
+          - "plan_sha256={{ ambit_distributed_admission_plan_report.plan_sha256 }}"
+          - state=prepared-not-admitted
+          - verification=pass

@@ -23,6 +23,43 @@ SHARED = [
 ]
 
 
+def test_configure_plan_cli_freezes_exact_allocation(
+    tmp_path, capsys,
+) -> None:
+    destination = tmp_path / "plan.json"
+    arguments = [
+        "configure-plan", str(destination),
+        "--run-id", "distributed-lammps-001",
+        "--nonce", "a" * 64,
+        "--cluster-name", "white-lion",
+        "--job-id", "14247",
+        "--expected-node", "white-lion-node3",
+        "--release-sha256", "b" * 64,
+        "--compatibility-manifest-sha256", "c" * 64,
+        "--sensor-bundle-plan-sha256", "d" * 64,
+        "--created-at-utc", "2026-10-28T12:00:00Z",
+    ]
+    scopes = (
+        "process-lifecycle=target-and-descendants",
+        "filesystem=target-and-descendants",
+        "network-service=exact-cgroup",
+        "credential-context=node-snapshot",
+        "slurm=allocation",
+        "apptainer=invocation",
+        "device-accelerator=resource-conditional",
+    )
+    for scope in scopes:
+        arguments.extend(("--channel-scope", scope))
+
+    assert cli.main(arguments) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["disposition"] == "distributed-plan-configured"
+    assert report["expected_nodes"] == ["white-lion-node3"]
+    assert report["plan_sha256"] == cli.hashlib.sha256(
+        destination.read_bytes()
+    ).hexdigest()
+
+
 def test_prepare_admission_cli_publishes_only_the_exact_spool(
     monkeypatch, capsys,
 ) -> None:

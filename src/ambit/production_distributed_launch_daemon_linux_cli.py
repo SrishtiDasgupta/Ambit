@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from .production_distributed_launch_daemon_linux import (
@@ -34,6 +35,11 @@ from .production_distributed_slurm_hook_helper import (
     prepare_production_slurm_hook_spool,
     production_slurm_hook_spool,
 )
+from .schemas.production_distributed_capture import (
+    ProductionChannelCaptureScope,
+    ProductionDistributedCapturePlan,
+    ProductionDistributedChannelScope,
+)
 from .production_event_stream_activation_linux import (
     ProductionEventStreamImplementationPaths,
 )
@@ -50,6 +56,10 @@ from .schemas.sensor_bundle import SensorChannel
 from .storage.json_production_distributed_launch_configuration import (
     encode_production_distributed_launch_node_configuration,
     write_production_distributed_launch_node_configuration,
+)
+from .storage.json_production_distributed_capture import (
+    encode_production_distributed_capture_plan,
+    write_production_distributed_capture_plan,
 )
 
 
@@ -92,6 +102,28 @@ def _channel_precondition(value: str) -> tuple[SensorChannel, Path]:
     return channel, path
 
 
+def _channel_scope(value: str) -> ProductionDistributedChannelScope:
+    try:
+        channel_text, scope_text = value.split("=", 1)
+        return ProductionDistributedChannelScope(
+            channel=SensorChannel(channel_text),
+            scope=ProductionChannelCaptureScope(scope_text),
+        )
+    except (ValueError, TypeError) as exc:
+        raise argparse.ArgumentTypeError(
+            "channel scope must use CHANNEL=SCOPE"
+        ) from exc
+
+
+def _utc(value: str) -> datetime:
+    if not value.endswith("Z"):
+        raise argparse.ArgumentTypeError("time must use UTC")
+    try:
+        return datetime.fromisoformat(value[:-1] + "+00:00")
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("time must use UTC") from exc
+
+
 def _shared(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--coordination-root", required=True, type=_absolute_path)
     parser.add_argument("--job-id", required=True, type=int)
@@ -127,6 +159,20 @@ def parser() -> argparse.ArgumentParser:
         prog="ambit-distributed-launch-daemon-v01"
     )
     actions = result.add_subparsers(dest="action", required=True)
+    plan = actions.add_parser("configure-plan")
+    plan.add_argument("destination", type=_absolute_path)
+    plan.add_argument("--run-id", required=True)
+    plan.add_argument("--nonce", required=True)
+    plan.add_argument("--cluster-name", required=True)
+    plan.add_argument("--job-id", required=True, type=int)
+    plan.add_argument("--expected-node", required=True, action="append")
+    plan.add_argument("--release-sha256", required=True)
+    plan.add_argument("--compatibility-manifest-sha256", required=True)
+    plan.add_argument("--sensor-bundle-plan-sha256", required=True)
+    plan.add_argument(
+        "--channel-scope", required=True, action="append", type=_channel_scope
+    )
+    plan.add_argument("--created-at-utc", required=True, type=_utc)
     prepare = actions.add_parser("prepare-admission")
     prepare.add_argument(
         "--coordination-root", required=True, type=_absolute_path
@@ -258,6 +304,45 @@ def parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     arguments = parser().parse_args(argv)
     try:
+        if arguments.action == "configure-plan":
+            plan = ProductionDistributedCapturePlan(
+                run_id=arguments.run_id,
+                nonce=arguments.nonce,
+                cluster_name=arguments.cluster_name,
+                job_id=arguments.job_id,
+                expected_nodes=tuple(arguments.expected_node),
+                release_sha256=arguments.release_sha256,
+                compatibility_manifest_sha256=(
+                    arguments.compatibility_manifest_sha256
+                ),
+                sensor_bundle_plan_sha256=(
+                    arguments.sensor_bundle_plan_sha256
+                ),
+                channel_scopes=tuple(arguments.channel_scope),
+                created_at_utc=arguments.created_at_utc,
+            )
+            write_production_distributed_capture_plan(
+                arguments.destination, plan
+            )
+            plan_sha256 = hashlib.sha256(
+                encode_production_distributed_capture_plan(plan)
+            ).hexdigest()
+            print(
+                json.dumps(
+                    {
+                        "destination": str(arguments.destination),
+                        "disposition": "distributed-plan-configured",
+                        "expected_nodes": list(plan.expected_nodes),
+                        "job_id": plan.job_id,
+                        "plan_sha256": plan_sha256,
+                        "run_id": plan.run_id,
+                        "verification": "pass",
+                    },
+                    sort_keys=True,
+                    separators=(",", ":"),
+                )
+            )
+            return 0
         if arguments.action == "prepare-admission":
             spool, plan_sha256 = prepare_production_slurm_hook_spool(
                 coordination_root=arguments.coordination_root,
