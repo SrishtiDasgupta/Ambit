@@ -1,0 +1,255 @@
+---
+- name: Promote the qualified AMBIT SPANK plugin across the compute set
+  hosts: "{{ ambit_distributed_plugin_promotion_target_group | default('compute') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  serial: 1
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_plugin_promotion_install_root: >-
+      /opt/ambit/distributed-launch/{{ ambit_distributed_plugin_promotion_provenance_sha256 }}
+    ambit_distributed_plugin_promotion_candidate: >-
+      /var/lib/ambit/deployment/distributed-launch/{{ ambit_distributed_plugin_promotion_provenance_sha256 }}/plugstack.conf.candidate
+    ambit_distributed_plugin_promotion_plugin: >-
+      {{ ambit_distributed_plugin_promotion_install_root }}/ambit-distributed-launch-spank-v01.so
+    ambit_distributed_plugin_promotion_helper: >-
+      {{ ambit_distributed_plugin_promotion_install_root }}/ambit-slurm-launch-hook-v01.pyz
+    ambit_distributed_plugin_promotion_daemon: >-
+      {{ ambit_distributed_plugin_promotion_install_root }}/ambit-distributed-launch-daemon-v01.pyz
+    ambit_distributed_plugin_promotion_plugstack: /etc/slurm/plugstack.conf
+    ambit_distributed_plugin_promotion_slurm_conf: /etc/slurm/slurm.conf
+    ambit_distributed_plugin_promotion_systemctl: /usr/bin/systemctl
+    ambit_distributed_plugin_promotion_scontrol: /usr/bin/scontrol
+    ambit_distributed_plugin_promotion_line: >-
+      required {{ ambit_distributed_plugin_promotion_plugin }} helper={{ ambit_distributed_plugin_promotion_helper }} daemon={{ ambit_distributed_plugin_promotion_daemon }} coordination-root=/run/ambit/distributed-launch
+
+  tasks:
+    - name: Require explicit exact cluster-wide promotion
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == ambit_distributed_plugin_promotion_expected_nodes
+          - ambit_distributed_plugin_promotion_expected_nodes | unique | sort == ambit_distributed_plugin_promotion_expected_nodes
+          - inventory_hostname in ambit_distributed_plugin_promotion_expected_nodes
+          - ambit_distributed_plugin_promotion_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_promotion_plugin_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_promotion_helper_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_promotion_daemon_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_promotion_slurm_conf_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_promotion_systemctl_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_promotion_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_promotion_approved | default(false) | bool
+        fail_msg: Cluster-wide SPANK promotion inputs are incomplete
+
+    - name: Inspect exact promotion sources tools and active boundary
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: plugin, path: "{{ ambit_distributed_plugin_promotion_plugin }}", digest: "{{ ambit_distributed_plugin_promotion_plugin_sha256 }}", mode: "0555", owner: root, group: root }
+        - { name: helper, path: "{{ ambit_distributed_plugin_promotion_helper }}", digest: "{{ ambit_distributed_plugin_promotion_helper_sha256 }}", mode: "0555", owner: root, group: root }
+        - { name: daemon, path: "{{ ambit_distributed_plugin_promotion_daemon }}", digest: "{{ ambit_distributed_plugin_promotion_daemon_sha256 }}", mode: "0555", owner: root, group: root }
+        - { name: candidate, path: "{{ ambit_distributed_plugin_promotion_candidate }}", digest: "{{ (ambit_distributed_plugin_promotion_line + '\n') | hash('sha256') }}", mode: "0400", owner: root, group: root }
+        - { name: slurm-conf, path: "{{ ambit_distributed_plugin_promotion_slurm_conf }}", digest: "{{ ambit_distributed_plugin_promotion_slurm_conf_sha256 }}", mode: "0644", owner: "slurm", group: "slurm" }
+        - { name: systemctl, path: "{{ ambit_distributed_plugin_promotion_systemctl }}", digest: "{{ ambit_distributed_plugin_promotion_systemctl_sha256 }}", mode: "0755", owner: root, group: root }
+        - { name: scontrol, path: "{{ ambit_distributed_plugin_promotion_scontrol }}", digest: "{{ ambit_distributed_plugin_promotion_scontrol_sha256 }}", mode: "0755", owner: root, group: root }
+        - { name: active-plugstack, path: "{{ ambit_distributed_plugin_promotion_plugstack }}", digest: "", mode: "", owner: root, group: root }
+      register: ambit_distributed_plugin_promotion_inputs
+
+    - name: Require immutable promotion sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == item.item.owner
+          - item.stat.gr_name == item.item.group
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "SPANK promotion source disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_plugin_promotion_inputs.results[:7] }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Refuse replacement of any active plugstack configuration
+      ansible.builtin.assert:
+        that:
+          - not (ambit_distributed_plugin_promotion_inputs.results[7].stat.exists | default(false))
+        fail_msg: Active plugstack boundary is already occupied
+
+    - name: Read initial scheduler state
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_plugin_promotion_scontrol }}"
+          - show
+          - node
+          - "{{ inventory_hostname }}"
+          - --oneliner
+      register: ambit_distributed_plugin_promotion_initial_node
+      changed_when: false
+
+    - name: Classify the initial drain state
+      ansible.builtin.set_fact:
+        ambit_distributed_plugin_promotion_was_drained: >-
+          {{ ambit_distributed_plugin_promotion_initial_node.stdout
+             is search('State=[^ ]*DRAIN') }}
+
+    - name: Require an idle or already drained node
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_plugin_promotion_initial_node.rc == 0
+          - >-
+            (ambit_distributed_plugin_promotion_initial_node.stdout
+             is search('(^| )State=IDLE( |$)')) or
+            ambit_distributed_plugin_promotion_was_drained
+        fail_msg: Node is allocated or unavailable; rolling promotion stopped
+
+    - name: Drain one idle node before changing its plugin boundary
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_plugin_promotion_scontrol }}"
+          - update
+          - "NodeName={{ inventory_hostname }}"
+          - State=DRAIN
+          - Reason=AMBIT-distributed-plugin-promotion
+      changed_when: true
+      when: not ambit_distributed_plugin_promotion_was_drained
+
+    - name: Verify scheduler exclusion before promotion
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_plugin_promotion_scontrol }}"
+          - show
+          - node
+          - "{{ inventory_hostname }}"
+          - --oneliner
+      register: ambit_distributed_plugin_promotion_drained
+      changed_when: false
+
+    - name: Require the node to be drained
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_plugin_promotion_drained.rc == 0
+          - ambit_distributed_plugin_promotion_drained.stdout is search('State=[^ ]*DRAIN')
+        fail_msg: Node drain was not observed before promotion
+
+    - name: Activate and verify one node with automatic rollback
+      block:
+        - name: Publish the exact readable plugstack configuration
+          ansible.builtin.copy:
+            src: "{{ ambit_distributed_plugin_promotion_candidate }}"
+            dest: "{{ ambit_distributed_plugin_promotion_plugstack }}"
+            remote_src: true
+            force: false
+            owner: root
+            group: root
+            mode: '0444'
+
+        - name: Hash the active plugstack boundary
+          ansible.builtin.stat:
+            path: "{{ ambit_distributed_plugin_promotion_plugstack }}"
+            follow: false
+            checksum_algorithm: sha256
+          register: ambit_distributed_plugin_promotion_active
+
+        - name: Require the exact active plugstack bytes
+          ansible.builtin.assert:
+            that:
+              - ambit_distributed_plugin_promotion_active.stat.isreg
+              - not ambit_distributed_plugin_promotion_active.stat.islnk
+              - ambit_distributed_plugin_promotion_active.stat.pw_name == 'root'
+              - ambit_distributed_plugin_promotion_active.stat.gr_name == 'root'
+              - ambit_distributed_plugin_promotion_active.stat.mode == '0444'
+              - ambit_distributed_plugin_promotion_active.stat.checksum == ((ambit_distributed_plugin_promotion_line + '\n') | hash('sha256'))
+            fail_msg: Active plugstack bytes disagree
+
+        - name: Restart slurmd to load the promoted plugin
+          ansible.builtin.systemd_service:
+            name: slurmd.service
+            state: restarted
+            daemon_reload: false
+
+        - name: Require active slurmd after promotion
+          ansible.builtin.command:
+            argv:
+              - "{{ ambit_distributed_plugin_promotion_systemctl }}"
+              - is-active
+              - slurmd.service
+          register: ambit_distributed_plugin_promotion_slurmd
+          changed_when: false
+
+        - name: Validate the promoted service boundary
+          ansible.builtin.assert:
+            that:
+              - ambit_distributed_plugin_promotion_slurmd.rc == 0
+              - ambit_distributed_plugin_promotion_slurmd.stdout == 'active'
+            fail_msg: slurmd is not active after SPANK promotion
+      rescue:
+        - name: Roll back only the newly published plugstack
+          ansible.builtin.file:
+            path: "{{ ambit_distributed_plugin_promotion_plugstack }}"
+            state: absent
+
+        - name: Restart slurmd after automatic rollback
+          ansible.builtin.systemd_service:
+            name: slurmd.service
+            state: restarted
+            daemon_reload: false
+
+        - name: Return an initially idle node after rollback
+          ansible.builtin.command:
+            argv:
+              - "{{ ambit_distributed_plugin_promotion_scontrol }}"
+              - update
+              - "NodeName={{ inventory_hostname }}"
+              - State=RESUME
+          changed_when: true
+          when: not ambit_distributed_plugin_promotion_was_drained
+
+        - name: Stop cluster promotion after rollback
+          ansible.builtin.fail:
+            msg: SPANK promotion failed and was rolled back on this node
+
+    - name: Return an initially idle promoted node to service
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_plugin_promotion_scontrol }}"
+          - update
+          - "NodeName={{ inventory_hostname }}"
+          - State=RESUME
+      changed_when: true
+      when: not ambit_distributed_plugin_promotion_was_drained
+
+    - name: Inspect final scheduler state
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_plugin_promotion_scontrol }}"
+          - show
+          - node
+          - "{{ inventory_hostname }}"
+          - --oneliner
+      register: ambit_distributed_plugin_promotion_final_node
+      changed_when: false
+
+    - name: Require promoted node state restoration
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_plugin_promotion_final_node.rc == 0
+          - >-
+            (ambit_distributed_plugin_promotion_was_drained and
+             (ambit_distributed_plugin_promotion_final_node.stdout
+              is search('State=[^ ]*DRAIN'))) or
+            ((not ambit_distributed_plugin_promotion_was_drained) and
+             (ambit_distributed_plugin_promotion_final_node.stdout
+              is search('(^| )State=IDLE( |$)')))
+        fail_msg: Promoted node scheduler state was not restored
+
+    - name: Report one exact promoted node
+      ansible.builtin.debug:
+        msg:
+          - "node={{ inventory_hostname }}"
+          - "plugstack_sha256={{ ambit_distributed_plugin_promotion_active.stat.checksum }}"
+          - "preserved_initial_drain={{ ambit_distributed_plugin_promotion_was_drained }}"
+          - state=active-rolling-promotion
+          - verification=pass

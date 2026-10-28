@@ -1,0 +1,63 @@
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+PLAYBOOK = (
+    ROOT
+    / "deploy/ansible/production_distributed_slurm_plugin_promote_v01.yml"
+)
+
+
+def _text() -> str:
+    return PLAYBOOK.read_text(encoding="utf-8")
+
+
+def test_promotion_is_exact_cluster_wide_and_rolling() -> None:
+    text = _text()
+    assert "default('compute')" in text
+    assert "serial: 1" in text
+    assert "any_errors_fatal: true" in text
+    assert "ansible_play_hosts_all | sort ==" in text
+    assert "ambit_distributed_plugin_promotion_expected_nodes" in text
+    assert "promotion_approved | default(false)" in text
+    assert "force: false" in text
+    assert "mode: '0444'" in text
+    assert "state=active-rolling-promotion" in text
+
+
+def test_promotion_drains_restarts_verifies_and_restores_each_node() -> None:
+    text = _text()
+    assert "State=DRAIN" in text
+    assert "State=RESUME" in text
+    assert "systemd_service" in text
+    assert "slurmd.service" in text
+    assert "is-active" in text
+    assert "preserved_initial_drain" in text
+    assert "State=[^ ]*DRAIN" in text
+    assert "(^| )State=IDLE( |$)" in text
+
+
+def test_promotion_has_per_node_rollback_without_broad_cleanup() -> None:
+    text = _text()
+    assert "rescue:" in text
+    assert "Roll back only the newly published plugstack" in text
+    assert "state: absent" in text
+    assert "rm " not in text
+    assert "shell:" not in text
+
+
+def test_ansible_accepts_promotion_syntax_when_available() -> None:
+    executable = shutil.which("ansible-playbook")
+    if executable is None:
+        pytest.skip("ansible-playbook is not installed on this development host")
+    completed = subprocess.run(
+        [executable, "--syntax-check", str(PLAYBOOK)], cwd=ROOT,
+        check=False, capture_output=True, text=True, timeout=30,
+    )
+    assert completed.returncode == 0, completed.stderr
