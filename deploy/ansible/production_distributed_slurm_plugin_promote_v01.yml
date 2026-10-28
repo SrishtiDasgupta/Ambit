@@ -29,8 +29,13 @@
     - name: Require explicit exact cluster-wide promotion
       ansible.builtin.assert:
         that:
-          - ansible_play_hosts_all | sort == ambit_distributed_plugin_promotion_expected_nodes
-          - ambit_distributed_plugin_promotion_expected_nodes | unique | sort == ambit_distributed_plugin_promotion_expected_nodes
+          - >-
+            ansible_play_hosts_all | unique | sort ==
+            ambit_distributed_plugin_promotion_expected_nodes | unique | sort
+          - >-
+            ambit_distributed_plugin_promotion_expected_nodes | unique | length ==
+            ambit_distributed_plugin_promotion_expected_nodes | length
+          - ambit_distributed_plugin_promotion_expected_nodes | length == 16
           - inventory_hostname in ambit_distributed_plugin_promotion_expected_nodes
           - ambit_distributed_plugin_promotion_provenance_sha256 is match('^[0-9a-f]{64}$')
           - ambit_distributed_plugin_promotion_plugin_sha256 is match('^[0-9a-f]{64}$')

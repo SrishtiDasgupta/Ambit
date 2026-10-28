@@ -23,7 +23,9 @@ def test_promotion_is_exact_cluster_wide_and_rolling() -> None:
     assert "default('compute')" in text
     assert "serial: 1" in text
     assert "any_errors_fatal: true" in text
-    assert "ansible_play_hosts_all | sort ==" in text
+    assert "ansible_play_hosts_all | unique | sort ==" in text
+    assert "promotion_expected_nodes | unique | sort" in text
+    assert "promotion_expected_nodes | length == 16" in text
     assert "ambit_distributed_plugin_promotion_expected_nodes" in text
     assert "promotion_approved | default(false)" in text
     assert "force: false" in text
