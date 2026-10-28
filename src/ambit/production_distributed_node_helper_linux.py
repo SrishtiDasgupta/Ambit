@@ -151,6 +151,41 @@ def _failure_payload(
     ).encode("utf-8")
 
 
+def retain_production_distributed_node_failure_evidence(
+    *,
+    destination: Path,
+    stage: str,
+    reason_code: str,
+    exc: Exception,
+    clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
+) -> None:
+    """Retain one private, write-once explanation of a node-side failure."""
+
+    if (
+        not isinstance(destination, Path)
+        or not isinstance(stage, str)
+        or not stage
+        or not stage.isascii()
+        or any(character.isspace() for character in stage)
+        or not isinstance(reason_code, str)
+        or not reason_code
+        or not reason_code.isascii()
+        or any(character.isspace() for character in reason_code)
+        or not isinstance(exc, Exception)
+        or not callable(clock)
+    ):
+        raise ProductionDistributedNodeHelperLinuxError(
+            "node failure evidence inputs are invalid"
+        )
+    payload = _failure_payload(
+        stage=stage,
+        reason_code=reason_code,
+        exc=exc,
+        observed_at_utc=clock(),
+    )
+    _write_private(destination, payload)
+
+
 def activate_production_distributed_node_capture(
     *,
     plan: ProductionDistributedCapturePlan,

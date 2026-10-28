@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import tempfile
@@ -250,6 +251,55 @@ def test_deferred_supervisor_waits_for_exact_post_fork_activation(
     assert finalized == terminal
     assert runtime.finalize_count == 1
     assert runtime.abort_reasons == []
+
+
+def test_deferred_supervisor_retains_pre_capture_activation_failure(
+    tmp_path: Path, control_root: Path,
+) -> None:
+    socket_path = control_root / "supervisor.sock"
+    failure_path = tmp_path / "supervisor-failure-evidence.json"
+    activation = ProductionDistributedNodeActivationRequest(
+        job_id=JOB,
+        step_number=0,
+        local_task_id=0,
+        task_pid=900,
+    )
+    connection = _Connection(_activation_request(activation))
+    listener = _Listener([connection])
+
+    def fail_activation(
+        _: ProductionDistributedNodeActivationRequest,
+    ) -> ProductionDistributedNodeLiveCapture:
+        raise RuntimeError("job cgroup is unavailable")
+
+    with pytest.raises(
+        ProductionDistributedNodeSupervisorLinuxError,
+        match="deferred distributed node supervisor failed",
+    ):
+        run_production_distributed_deferred_node_supervisor(
+            run_id=RUN,
+            job_id=JOB,
+            node_name=NODE,
+            activator=fail_activation,
+            socket_path=socket_path,
+            terminal_path=tmp_path / "terminal.json",
+            failure_evidence_path=failure_path,
+            effective_uid=0,
+            trusted_uid=os.getuid(),
+            peer_uid_observer=lambda _: os.getuid(),
+            listener_factory=lambda *_: (listener, (1, 2)),
+            socket_cleaner=lambda *_: None,
+        )
+
+    evidence = json.loads(failure_path.read_bytes())
+    assert evidence["schema_version"] == (
+        "ambit.production-distributed-node-failure/v0.1"
+    )
+    assert evidence["stage"] == "supervisor-activation"
+    assert evidence["reason_code"] == "supervisor-activation-failed"
+    assert evidence["exception_type"] == "RuntimeError"
+    assert evidence["detail"] == "job cgroup is unavailable"
+    assert failure_path.stat().st_mode & 0o777 == 0o600
 
 
 def test_deferred_supervisor_rejects_nonleader_activation(

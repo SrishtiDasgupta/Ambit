@@ -14,6 +14,7 @@ from typing import Callable, Protocol
 from .production_distributed_node_helper_linux import (
     ProductionDistributedNodeLiveCapture,
     finalize_production_distributed_node_capture,
+    retain_production_distributed_node_failure_evidence,
 )
 from .schemas.production_distributed_capture import (
     ProductionNodeCaptureReady,
@@ -496,7 +497,16 @@ def run_production_distributed_deferred_node_supervisor(
                         raise ProductionDistributedNodeSupervisorLinuxError(
                             "activation is outside the frozen one-task node profile"
                         )
-                    live = activator(activation)
+                    try:
+                        live = activator(activation)
+                    except Exception as exc:
+                        retain_production_distributed_node_failure_evidence(
+                            destination=failure_evidence_path,
+                            stage="supervisor-activation",
+                            reason_code="supervisor-activation-failed",
+                            exc=exc,
+                        )
+                        raise
                     if (
                         not isinstance(live, ProductionDistributedNodeLiveCapture)
                         or live.ready.run_id != run_id
