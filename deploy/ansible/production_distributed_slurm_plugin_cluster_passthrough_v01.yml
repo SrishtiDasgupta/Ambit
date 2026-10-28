@@ -1,0 +1,208 @@
+---
+- name: Qualify non-admitted pass-through across the promoted compute set
+  hosts: "{{ ambit_distributed_plugin_cluster_passthrough_target_group | default('compute') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  serial: 1
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_plugin_cluster_passthrough_install_root: >-
+      /opt/ambit/distributed-launch/{{ ambit_distributed_plugin_cluster_passthrough_provenance_sha256 }}
+    ambit_distributed_plugin_cluster_passthrough_plugin: >-
+      {{ ambit_distributed_plugin_cluster_passthrough_install_root }}/ambit-distributed-launch-spank-v01.so
+    ambit_distributed_plugin_cluster_passthrough_helper: >-
+      {{ ambit_distributed_plugin_cluster_passthrough_install_root }}/ambit-slurm-launch-hook-v01.pyz
+    ambit_distributed_plugin_cluster_passthrough_daemon: >-
+      {{ ambit_distributed_plugin_cluster_passthrough_install_root }}/ambit-distributed-launch-daemon-v01.pyz
+    ambit_distributed_plugin_cluster_passthrough_plugstack: /etc/slurm/plugstack.conf
+    ambit_distributed_plugin_cluster_passthrough_scontrol: /usr/bin/scontrol
+    ambit_distributed_plugin_cluster_passthrough_srun: /usr/bin/srun
+    ambit_distributed_plugin_cluster_passthrough_line: >-
+      required {{ ambit_distributed_plugin_cluster_passthrough_plugin }} helper={{ ambit_distributed_plugin_cluster_passthrough_helper }} daemon={{ ambit_distributed_plugin_cluster_passthrough_daemon }} coordination-root=/run/ambit/distributed-launch
+
+  tasks:
+    - name: Require one exact promoted compute set
+      ansible.builtin.assert:
+        that:
+          - >-
+            (ansible_play_hosts_all | unique | sort) ==
+            (ambit_distributed_plugin_cluster_passthrough_expected_nodes | unique | sort)
+          - >-
+            (ambit_distributed_plugin_cluster_passthrough_expected_nodes | unique | list | length) ==
+            (ambit_distributed_plugin_cluster_passthrough_expected_nodes | length)
+          - (ambit_distributed_plugin_cluster_passthrough_expected_nodes | length) == 16
+          - inventory_hostname in ambit_distributed_plugin_cluster_passthrough_expected_nodes
+          - ambit_distributed_plugin_cluster_passthrough_execution_user is match('^[A-Za-z_][A-Za-z0-9_-]{0,31}$')
+          - ambit_distributed_plugin_cluster_passthrough_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_cluster_passthrough_plugin_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_cluster_passthrough_helper_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_cluster_passthrough_daemon_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_cluster_passthrough_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_cluster_passthrough_srun_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_plugin_cluster_passthrough_approved | default(false) | bool
+        fail_msg: >-
+          Cluster pass-through inputs are incomplete;
+          actual={{ ansible_play_hosts_all | sort | to_json }}
+          expected={{ ambit_distributed_plugin_cluster_passthrough_expected_nodes | sort | to_json }}
+
+    - name: Inspect the exact promoted boundary and execution tools
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: active-plugstack, path: "{{ ambit_distributed_plugin_cluster_passthrough_plugstack }}", digest: "{{ (ambit_distributed_plugin_cluster_passthrough_line + '\n') | hash('sha256') }}", mode: "0444" }
+        - { name: plugin, path: "{{ ambit_distributed_plugin_cluster_passthrough_plugin }}", digest: "{{ ambit_distributed_plugin_cluster_passthrough_plugin_sha256 }}", mode: "0555" }
+        - { name: helper, path: "{{ ambit_distributed_plugin_cluster_passthrough_helper }}", digest: "{{ ambit_distributed_plugin_cluster_passthrough_helper_sha256 }}", mode: "0555" }
+        - { name: daemon, path: "{{ ambit_distributed_plugin_cluster_passthrough_daemon }}", digest: "{{ ambit_distributed_plugin_cluster_passthrough_daemon_sha256 }}", mode: "0555" }
+        - { name: scontrol, path: "{{ ambit_distributed_plugin_cluster_passthrough_scontrol }}", digest: "{{ ambit_distributed_plugin_cluster_passthrough_scontrol_sha256 }}", mode: "0755" }
+        - { name: srun, path: "{{ ambit_distributed_plugin_cluster_passthrough_srun }}", digest: "{{ ambit_distributed_plugin_cluster_passthrough_srun_sha256 }}", mode: "0755" }
+      register: ambit_distributed_plugin_cluster_passthrough_inputs
+
+    - name: Require exact root-owned promoted and execution bytes
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Cluster pass-through boundary disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_plugin_cluster_passthrough_inputs.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Read initial scheduler state
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_plugin_cluster_passthrough_scontrol }}"
+          - show
+          - node
+          - "{{ inventory_hostname }}"
+          - --oneliner
+      register: ambit_distributed_plugin_cluster_passthrough_initial_node
+      changed_when: false
+
+    - name: Classify the initial drain state
+      ansible.builtin.set_fact:
+        ambit_distributed_plugin_cluster_passthrough_was_drained: >-
+          {{ ambit_distributed_plugin_cluster_passthrough_initial_node.stdout
+             is search('State=[^ ]*DRAIN') }}
+
+    - name: Require an idle or intentionally drained node
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_plugin_cluster_passthrough_initial_node.rc == 0
+          - >-
+            (ambit_distributed_plugin_cluster_passthrough_initial_node.stdout
+             is search('(^| )State=IDLE( |$)')) or
+            ambit_distributed_plugin_cluster_passthrough_was_drained
+        fail_msg: Node is allocated or unavailable; cluster pass-through stopped
+
+    - name: Execute one pass-through step and restore the initial scheduler class
+      block:
+        - name: Temporarily resume an initially drained node
+          ansible.builtin.command:
+            argv:
+              - "{{ ambit_distributed_plugin_cluster_passthrough_scontrol }}"
+              - update
+              - "NodeName={{ inventory_hostname }}"
+              - State=RESUME
+          changed_when: true
+          when: ambit_distributed_plugin_cluster_passthrough_was_drained
+
+        - name: Wait for the selected node to become idle
+          ansible.builtin.command:
+            argv:
+              - "{{ ambit_distributed_plugin_cluster_passthrough_scontrol }}"
+              - show
+              - node
+              - "{{ inventory_hostname }}"
+              - --oneliner
+          register: ambit_distributed_plugin_cluster_passthrough_resumed_node
+          changed_when: false
+          retries: 30
+          delay: 2
+          until:
+            - ambit_distributed_plugin_cluster_passthrough_resumed_node.rc == 0
+            - ambit_distributed_plugin_cluster_passthrough_resumed_node.stdout is search('(^| )State=IDLE( |$)')
+
+        - name: Execute one pinned non-admitted Slurm step
+          become_user: "{{ ambit_distributed_plugin_cluster_passthrough_execution_user }}"
+          ansible.builtin.command:
+            argv:
+              - "{{ ambit_distributed_plugin_cluster_passthrough_srun }}"
+              - --nodes=1
+              - --ntasks=1
+              - --ntasks-per-node=1
+              - --cpus-per-task=1
+              - --nodelist={{ inventory_hostname }}
+              - --immediate=30
+              - --time=00:02:00
+              - "{{ ambit_distributed_plugin_cluster_passthrough_helper }}"
+              - --help
+          environment:
+            LANG: C
+            LC_ALL: C
+          register: ambit_distributed_plugin_cluster_passthrough_execution
+          changed_when: true
+          failed_when: false
+      always:
+        - name: Restore an initial drain after pass-through execution
+          ansible.builtin.command:
+            argv:
+              - "{{ ambit_distributed_plugin_cluster_passthrough_scontrol }}"
+              - update
+              - "NodeName={{ inventory_hostname }}"
+              - State=DRAIN
+              - Reason=AMBIT-distributed-plugin-cluster-pass-through
+          changed_when: true
+          when: ambit_distributed_plugin_cluster_passthrough_was_drained
+
+        - name: Read the restored scheduler state
+          ansible.builtin.command:
+            argv:
+              - "{{ ambit_distributed_plugin_cluster_passthrough_scontrol }}"
+              - show
+              - node
+              - "{{ inventory_hostname }}"
+              - --oneliner
+          register: ambit_distributed_plugin_cluster_passthrough_final_node
+          changed_when: false
+          retries: 30
+          delay: 2
+          until:
+            - ambit_distributed_plugin_cluster_passthrough_final_node.rc == 0
+            - >-
+              (ambit_distributed_plugin_cluster_passthrough_was_drained and
+               (ambit_distributed_plugin_cluster_passthrough_final_node.stdout
+                is search('State=[^ ]*DRAIN'))) or
+              ((not ambit_distributed_plugin_cluster_passthrough_was_drained) and
+               (ambit_distributed_plugin_cluster_passthrough_final_node.stdout
+                is search('(^| )State=IDLE( |$)')))
+
+    - name: Require one successful non-admitted pass-through
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_plugin_cluster_passthrough_execution is defined
+          - ambit_distributed_plugin_cluster_passthrough_execution.rc == 0
+          - ambit_distributed_plugin_cluster_passthrough_execution.stdout is search('ambit-slurm-launch-hook-v01')
+          - ambit_distributed_plugin_cluster_passthrough_final_node.rc == 0
+        fail_msg: >-
+          Non-admitted pass-through failed;
+          node={{ inventory_hostname }}
+          rc={{ ambit_distributed_plugin_cluster_passthrough_execution.rc | default('undefined') }}
+          stderr={{ ambit_distributed_plugin_cluster_passthrough_execution.stderr | default('undefined') }}
+          final={{ ambit_distributed_plugin_cluster_passthrough_final_node.stdout | default('undefined') }}
+
+    - name: Report one qualified promoted node
+      ansible.builtin.debug:
+        msg:
+          - "node={{ inventory_hostname }}"
+          - "plugstack_sha256={{ ambit_distributed_plugin_cluster_passthrough_inputs.results[0].stat.checksum }}"
+          - "preserved_initial_drain={{ ambit_distributed_plugin_cluster_passthrough_was_drained }}"
+          - disposition=non-admitted-pass-through
+          - verification=pass
