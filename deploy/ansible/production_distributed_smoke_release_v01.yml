@@ -1,0 +1,253 @@
+---
+- name: Release one admitted distributed smoke step and verify terminal timing
+  hosts: "{{ ambit_distributed_smoke_release_target_group | default('compute') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_smoke_release_install_root: >-
+      /opt/ambit/distributed-launch/{{ ambit_distributed_smoke_release_provenance_sha256 }}
+    ambit_distributed_smoke_release_daemon: >-
+      {{ ambit_distributed_smoke_release_install_root }}/ambit-distributed-launch-daemon-v01.pyz
+    ambit_distributed_smoke_release_systemctl: /usr/bin/systemctl
+    ambit_distributed_smoke_release_scontrol: /usr/bin/scontrol
+    ambit_distributed_smoke_release_submission: >-
+      /nfshome/{{ ambit_distributed_smoke_release_evidence_owner }}/ambit-private-evidence/{{ ambit_distributed_smoke_release_run_id }}-submission
+    ambit_distributed_smoke_release_holder_ready: >-
+      {{ ambit_distributed_smoke_release_submission }}/holder-ready
+    ambit_distributed_smoke_release_boundary: >-
+      {{ ambit_distributed_smoke_release_submission }}/allocation-release
+    ambit_distributed_smoke_release_coordinator_output: >-
+      /var/lib/ambit/production/distributed/{{ ambit_distributed_smoke_release_run_id }}/coordinator
+    ambit_distributed_smoke_release_timing: >-
+      {{ ambit_distributed_smoke_release_coordinator_output }}/coordinator-timing.json
+    ambit_distributed_smoke_release_unit: >-
+      ambit-distributed-coordinator-{{ ambit_distributed_smoke_release_job_id }}-{{ ambit_distributed_smoke_release_step_number }}.service
+
+  tasks:
+    - name: Require one explicit held distributed smoke allocation
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == [ambit_distributed_smoke_release_coordinator_node]
+          - inventory_hostname == ambit_distributed_smoke_release_coordinator_node
+          - ambit_distributed_smoke_release_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_distributed_smoke_release_evidence_owner is match('^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$')
+          - ambit_distributed_smoke_release_execution_user is match('^[A-Za-z_][A-Za-z0-9_-]{0,31}$')
+          - ambit_distributed_smoke_release_execution_uid | int >= 1
+          - ambit_distributed_smoke_release_execution_gid | int >= 1
+          - ambit_distributed_smoke_release_job_id | string is match('^[1-9][0-9]*$')
+          - ambit_distributed_smoke_release_step_number | int == 0
+          - ambit_distributed_smoke_release_expected_nodes | length in [1, 2, 4, 8, 16]
+          - >-
+            (ambit_distributed_smoke_release_expected_nodes | unique | list | length) ==
+            (ambit_distributed_smoke_release_expected_nodes | length)
+          - ambit_distributed_smoke_release_coordinator_node in ambit_distributed_smoke_release_expected_nodes
+          - ambit_distributed_smoke_release_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_release_daemon_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_release_systemctl_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_release_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_release_completion_timeout_seconds | int >= 1
+          - ambit_distributed_smoke_release_completion_timeout_seconds | int <= 300
+          - ambit_distributed_smoke_release_approved | default(false) | bool
+        fail_msg: Distributed smoke release inputs are incomplete
+
+    - name: Inspect exact implementation holder and unused output boundaries
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: daemon, path: "{{ ambit_distributed_smoke_release_daemon }}" }
+        - { name: systemctl, path: "{{ ambit_distributed_smoke_release_systemctl }}" }
+        - { name: scontrol, path: "{{ ambit_distributed_smoke_release_scontrol }}" }
+        - { name: holder-ready, path: "{{ ambit_distributed_smoke_release_holder_ready }}" }
+        - { name: allocation-release, path: "{{ ambit_distributed_smoke_release_boundary }}" }
+        - { name: coordinator-timing, path: "{{ ambit_distributed_smoke_release_timing }}" }
+      register: ambit_distributed_smoke_release_inputs
+
+    - name: Require exact immutable implementation and safe holder
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_smoke_release_inputs.results[0].stat.isreg | default(false)
+          - not (ambit_distributed_smoke_release_inputs.results[0].stat.islnk | default(true))
+          - ambit_distributed_smoke_release_inputs.results[0].stat.pw_name == 'root'
+          - ambit_distributed_smoke_release_inputs.results[0].stat.mode == '0555'
+          - ambit_distributed_smoke_release_inputs.results[0].stat.checksum == ambit_distributed_smoke_release_daemon_sha256
+          - ambit_distributed_smoke_release_inputs.results[1].stat.isreg | default(false)
+          - not (ambit_distributed_smoke_release_inputs.results[1].stat.islnk | default(true))
+          - ambit_distributed_smoke_release_inputs.results[1].stat.checksum == ambit_distributed_smoke_release_systemctl_sha256
+          - ambit_distributed_smoke_release_inputs.results[2].stat.isreg | default(false)
+          - not (ambit_distributed_smoke_release_inputs.results[2].stat.islnk | default(true))
+          - ambit_distributed_smoke_release_inputs.results[2].stat.checksum == ambit_distributed_smoke_release_scontrol_sha256
+          - ambit_distributed_smoke_release_inputs.results[3].stat.isreg | default(false)
+          - not (ambit_distributed_smoke_release_inputs.results[3].stat.islnk | default(true))
+          - ambit_distributed_smoke_release_inputs.results[3].stat.mode == '0600'
+          - ambit_distributed_smoke_release_inputs.results[3].stat.uid | int == ambit_distributed_smoke_release_execution_uid | int
+          - ambit_distributed_smoke_release_inputs.results[3].stat.gid | int == ambit_distributed_smoke_release_execution_gid | int
+          - not (ambit_distributed_smoke_release_inputs.results[4].stat.exists | default(false))
+          - not (ambit_distributed_smoke_release_inputs.results[5].stat.exists | default(false))
+        fail_msg: Distributed smoke implementation holder or output boundary disagrees
+
+    - name: Read the ordinary-user holder identity
+      ansible.builtin.slurp:
+        src: "{{ ambit_distributed_smoke_release_holder_ready }}"
+      register: ambit_distributed_smoke_release_holder_content
+
+    - name: Require the exact held job identity
+      ansible.builtin.assert:
+        that:
+          - >-
+            ('run_id=' + ambit_distributed_smoke_release_run_id) in
+            (ambit_distributed_smoke_release_holder_content.content | b64decode).splitlines()
+          - >-
+            ('job_id=' + (ambit_distributed_smoke_release_job_id | string)) in
+            (ambit_distributed_smoke_release_holder_content.content | b64decode).splitlines()
+          - >-
+            ('node_count=' + (ambit_distributed_smoke_release_expected_nodes | length | string)) in
+            (ambit_distributed_smoke_release_holder_content.content | b64decode).splitlines()
+        fail_msg: Ordinary-user holder identity disagrees
+
+    - name: Read the live scheduler allocation
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_smoke_release_scontrol }}"
+          - show
+          - job
+          - "{{ ambit_distributed_smoke_release_job_id | string }}"
+          - --oneliner
+      register: ambit_distributed_smoke_release_job
+      changed_when: false
+
+    - name: Extract the live scheduler host expression
+      ansible.builtin.set_fact:
+        ambit_distributed_smoke_release_nodelist_matches: >-
+          {{ ambit_distributed_smoke_release_job.stdout
+             | regex_findall('(?:^| )NodeList=([^ ]+)') }}
+
+    - name: Require one running held allocation
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_smoke_release_job.rc == 0
+          - ambit_distributed_smoke_release_job.stdout is search('(?:^| )JobId=' + (ambit_distributed_smoke_release_job_id | string) + '(?: |$)')
+          - ambit_distributed_smoke_release_job.stdout is search('(?:^| )JobState=RUNNING(?: |$)')
+          - ambit_distributed_smoke_release_nodelist_matches | length == 1
+        fail_msg: Held scheduler allocation is unavailable
+
+    - name: Expand the scheduler-owned allocation hosts
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_smoke_release_scontrol }}"
+          - show
+          - hostnames
+          - "{{ ambit_distributed_smoke_release_nodelist_matches[0] }}"
+      register: ambit_distributed_smoke_release_allocated_nodes
+      changed_when: false
+
+    - name: Require exact held allocation membership
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_smoke_release_allocated_nodes.rc == 0
+          - >-
+            (ambit_distributed_smoke_release_allocated_nodes.stdout_lines | unique | sort) ==
+            (ambit_distributed_smoke_release_expected_nodes | unique | sort)
+        fail_msg: Held allocation membership disagrees
+
+    - name: Require the active bounded coordinator
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_smoke_release_systemctl }}"
+          - is-active
+          - "{{ ambit_distributed_smoke_release_unit }}"
+      register: ambit_distributed_smoke_release_coordinator
+      changed_when: false
+
+    - name: Validate coordinator readiness before release
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_smoke_release_coordinator.rc == 0
+          - ambit_distributed_smoke_release_coordinator.stdout == 'active'
+        fail_msg: Distributed coordinator is not active before release
+
+    - name: Publish the write-once ordinary-user allocation release
+      become_user: "{{ ambit_distributed_smoke_release_execution_user }}"
+      ansible.builtin.copy:
+        content: "{{ ambit_distributed_smoke_release_run_id }}\n"
+        dest: "{{ ambit_distributed_smoke_release_boundary }}"
+        force: false
+        mode: '0600'
+
+    - name: Verify release ownership and exact content identity
+      ansible.builtin.stat:
+        path: "{{ ambit_distributed_smoke_release_boundary }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_distributed_smoke_release_published
+
+    - name: Require exact published release
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_smoke_release_published.stat.isreg | default(false)
+          - not (ambit_distributed_smoke_release_published.stat.islnk | default(true))
+          - ambit_distributed_smoke_release_published.stat.mode == '0600'
+          - ambit_distributed_smoke_release_published.stat.uid | int == ambit_distributed_smoke_release_execution_uid | int
+          - ambit_distributed_smoke_release_published.stat.gid | int == ambit_distributed_smoke_release_execution_gid | int
+          - >-
+            ambit_distributed_smoke_release_published.stat.checksum ==
+            ((ambit_distributed_smoke_release_run_id + '\n') | hash('sha256'))
+        fail_msg: Published allocation release disagrees
+
+    - name: Wait for terminal coordinator timing evidence
+      ansible.builtin.stat:
+        path: "{{ ambit_distributed_smoke_release_timing }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_distributed_smoke_release_timing_state
+      changed_when: false
+      retries: "{{ ambit_distributed_smoke_release_completion_timeout_seconds | int }}"
+      delay: 1
+      until:
+        - ambit_distributed_smoke_release_timing_state.stat.isreg | default(false)
+        - not (ambit_distributed_smoke_release_timing_state.stat.islnk | default(true))
+        - ambit_distributed_smoke_release_timing_state.stat.pw_name == 'root'
+        - ambit_distributed_smoke_release_timing_state.stat.mode == '0600'
+
+    - name: Replay the exact terminal timing record
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_smoke_release_daemon }}"
+          - verify-timing
+          - "{{ ambit_distributed_smoke_release_timing }}"
+          - --sha256
+          - "{{ ambit_distributed_smoke_release_timing_state.stat.checksum }}"
+          - --trusted-uid
+          - '0'
+      register: ambit_distributed_smoke_release_timing_verification
+      changed_when: false
+
+    - name: Decode terminal timing verification
+      ansible.builtin.set_fact:
+        ambit_distributed_smoke_release_timing_report: >-
+          {{ ambit_distributed_smoke_release_timing_verification.stdout | from_json }}
+
+    - name: Require authorized distributed smoke completion
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_smoke_release_timing_verification.rc == 0
+          - ambit_distributed_smoke_release_timing_report.run_id == ambit_distributed_smoke_release_run_id
+          - ambit_distributed_smoke_release_timing_report.job_id | int == ambit_distributed_smoke_release_job_id | int
+          - ambit_distributed_smoke_release_timing_report.step_id == ((ambit_distributed_smoke_release_job_id | string) + '.0')
+          - ambit_distributed_smoke_release_timing_report.role == 'coordinator'
+          - ambit_distributed_smoke_release_timing_report.disposition == 'authorized'
+          - ambit_distributed_smoke_release_timing_report.terminal_stage == 'launch-authorized'
+        fail_msg: Distributed smoke launch was not authorized
+
+    - name: Report authorized distributed smoke completion
+      ansible.builtin.debug:
+        msg:
+          - "run_id={{ ambit_distributed_smoke_release_run_id }}"
+          - "step_id={{ ambit_distributed_smoke_release_job_id }}.0"
+          - "timing_sha256={{ ambit_distributed_smoke_release_timing_state.stat.checksum }}"
+          - state=authorized-smoke-complete
+          - verification=pass
