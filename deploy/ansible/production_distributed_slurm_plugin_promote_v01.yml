@@ -81,11 +81,19 @@
       loop_control:
         label: "{{ item.item.name }}"
 
-    - name: Refuse replacement of any active plugstack configuration
+    - name: Refuse a conflicting active plugstack configuration
       ansible.builtin.assert:
         that:
-          - not (ambit_distributed_plugin_promotion_inputs.results[7].stat.exists | default(false))
-        fail_msg: Active plugstack boundary is already occupied
+          - >-
+            not (ambit_distributed_plugin_promotion_inputs.results[7].stat.exists | default(false)) or
+            ((ambit_distributed_plugin_promotion_inputs.results[7].stat.isreg | default(false)) and
+             not (ambit_distributed_plugin_promotion_inputs.results[7].stat.islnk | default(true)) and
+             ambit_distributed_plugin_promotion_inputs.results[7].stat.pw_name == 'root' and
+             ambit_distributed_plugin_promotion_inputs.results[7].stat.gr_name == 'root' and
+             ambit_distributed_plugin_promotion_inputs.results[7].stat.mode == '0444' and
+             ambit_distributed_plugin_promotion_inputs.results[7].stat.checksum ==
+             ((ambit_distributed_plugin_promotion_line + '\n') | hash('sha256')))
+        fail_msg: Active plugstack boundary conflicts with the exact promoted release
 
     - name: Read initial scheduler state
       ansible.builtin.command:
@@ -240,6 +248,17 @@
           - --oneliner
       register: ambit_distributed_plugin_promotion_final_node
       changed_when: false
+      retries: 30
+      delay: 2
+      until:
+        - ambit_distributed_plugin_promotion_final_node.rc == 0
+        - >-
+          (ambit_distributed_plugin_promotion_was_drained and
+           (ambit_distributed_plugin_promotion_final_node.stdout
+            is search('State=[^ ]*DRAIN'))) or
+          ((not ambit_distributed_plugin_promotion_was_drained) and
+           (ambit_distributed_plugin_promotion_final_node.stdout
+            is search('(^| )State=IDLE( |$)')))
 
     - name: Require promoted node state restoration
       ansible.builtin.assert:
@@ -252,7 +271,10 @@
             ((not ambit_distributed_plugin_promotion_was_drained) and
              (ambit_distributed_plugin_promotion_final_node.stdout
               is search('(^| )State=IDLE( |$)')))
-        fail_msg: Promoted node scheduler state was not restored
+        fail_msg: >-
+          Promoted node scheduler state was not restored;
+          initial={{ ambit_distributed_plugin_promotion_initial_node.stdout }}
+          final={{ ambit_distributed_plugin_promotion_final_node.stdout }}
 
     - name: Report one exact promoted node
       ansible.builtin.debug:

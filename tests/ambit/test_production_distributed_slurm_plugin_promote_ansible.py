@@ -44,6 +44,18 @@ def test_promotion_drains_restarts_verifies_and_restores_each_node() -> None:
     assert "preserved_initial_drain" in text
     assert "State=[^ ]*DRAIN" in text
     assert "(^| )State=IDLE( |$)" in text
+    assert "retries: 30" in text
+    assert "delay: 2" in text
+    assert "until:" in text
+
+
+def test_promotion_retry_accepts_only_the_exact_active_boundary() -> None:
+    text = _text()
+    assert "Refuse a conflicting active plugstack configuration" in text
+    assert "active-plugstack" in text
+    assert "stat.checksum == ((ambit_distributed_plugin_promotion_line + '\\n')" in text
+    assert "stat.mode == '0444'" in text
+    assert "force: false" in text
 
 
 def test_promotion_has_per_node_rollback_without_broad_cleanup() -> None:
