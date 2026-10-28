@@ -23,6 +23,41 @@ SHARED = [
 ]
 
 
+def test_prepare_admission_cli_publishes_only_the_exact_spool(
+    monkeypatch, capsys,
+) -> None:
+    observed = {}
+    monkeypatch.setattr(
+        cli,
+        "prepare_production_slurm_hook_spool",
+        lambda **kwargs: (
+            observed.update(kwargs),
+            SimpleNamespace(
+                step=cli.Path("/run/ambit/distributed-launch/job_14247/step_0")
+            ),
+            "a" * 64,
+        )[1:],
+    )
+    assert cli.main([
+        "prepare-admission",
+        "--coordination-root", "/run/ambit/distributed-launch",
+        "--job-id", "14247",
+        "--step-number", "0",
+        "--plan", "/var/lib/ambit/distributed-plan.json",
+        "--plan-sha256", "a" * 64,
+    ]) == 0
+    assert observed == {
+        "coordination_root": cli.Path("/run/ambit/distributed-launch"),
+        "job_id": 14247,
+        "step_number": 0,
+        "plan_path": cli.Path("/var/lib/ambit/distributed-plan.json"),
+        "plan_sha256": "a" * 64,
+    }
+    report = json.loads(capsys.readouterr().out)
+    assert report["disposition"] == "step-admission-prepared"
+    assert report["step_id"] == "14247.0"
+
+
 def test_supervisor_actions_request_exact_lifecycle(monkeypatch, capsys) -> None:
     observed = []
 

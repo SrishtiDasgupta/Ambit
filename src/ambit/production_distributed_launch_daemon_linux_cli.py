@@ -31,6 +31,7 @@ from .production_distributed_node_service_systemd_linux import (
     start_production_distributed_node_systemd_service,
 )
 from .production_distributed_slurm_hook_helper import (
+    prepare_production_slurm_hook_spool,
     production_slurm_hook_spool,
 )
 from .production_event_stream_activation_linux import (
@@ -126,6 +127,14 @@ def parser() -> argparse.ArgumentParser:
         prog="ambit-distributed-launch-daemon-v01"
     )
     actions = result.add_subparsers(dest="action", required=True)
+    prepare = actions.add_parser("prepare-admission")
+    prepare.add_argument(
+        "--coordination-root", required=True, type=_absolute_path
+    )
+    prepare.add_argument("--job-id", required=True, type=int)
+    prepare.add_argument("--step-number", required=True, type=int)
+    prepare.add_argument("--plan", required=True, type=_absolute_path)
+    prepare.add_argument("--plan-sha256", required=True)
     coordinator = actions.add_parser("coordinator")
     _shared(coordinator)
     coordinator.add_argument("--bind-address", required=True)
@@ -249,6 +258,31 @@ def parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     arguments = parser().parse_args(argv)
     try:
+        if arguments.action == "prepare-admission":
+            spool, plan_sha256 = prepare_production_slurm_hook_spool(
+                coordination_root=arguments.coordination_root,
+                job_id=arguments.job_id,
+                step_number=arguments.step_number,
+                plan_path=arguments.plan,
+                plan_sha256=arguments.plan_sha256,
+            )
+            print(
+                json.dumps(
+                    {
+                        "disposition": "step-admission-prepared",
+                        "job_id": arguments.job_id,
+                        "plan_sha256": plan_sha256,
+                        "spool": str(spool.step),
+                        "step_id": (
+                            f"{arguments.job_id}.{arguments.step_number}"
+                        ),
+                        "verification": "pass",
+                    },
+                    sort_keys=True,
+                    separators=(",", ":"),
+                )
+            )
+            return 0
         if arguments.action in {
             "supervisor-systemd-start",
             "supervisor-systemd-finalize",

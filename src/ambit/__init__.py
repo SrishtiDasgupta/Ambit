@@ -162,6 +162,7 @@ from .production_distributed_slurm_hook_helper import (
     load_production_slurm_node_capture_failure,
     load_production_slurm_node_launch_configuration,
     load_production_slurm_task_subject,
+    prepare_production_slurm_hook_spool,
     production_slurm_hook_spool,
     publish_production_slurm_allocation_authorization,
     publish_production_slurm_post_fork,

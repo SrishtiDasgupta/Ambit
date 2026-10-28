@@ -38,6 +38,7 @@ from .schemas.production_runtime_subject import ProductionRuntimeSubject
 from .storage.json_production_distributed_capture import (
     decode_production_distributed_capture_record,
     decode_production_distributed_capture_plan,
+    encode_production_distributed_capture_plan,
     encode_production_distributed_capture_record,
     production_distributed_capture_sha256,
     write_production_distributed_capture_record,
@@ -76,6 +77,174 @@ class ProductionSlurmHookSpool:
     forks: Path
     subjects: Path
     authorizations: Path
+
+
+def prepare_production_slurm_hook_spool(
+    *,
+    coordination_root: Path,
+    job_id: int,
+    step_number: int,
+    plan_path: Path,
+    plan_sha256: str,
+    effective_uid: int | None = None,
+    trusted_uid: int = 0,
+) -> tuple[ProductionSlurmHookSpool, str]:
+    """Create one write-once root-owned step boundary before Slurm release.
+
+    The final step directory is deliberately retained if publication fails.
+    Its incomplete state makes the SPANK admission probe fail closed and
+    prevents a later retry from silently reusing the same job-step identity.
+    Node transport configuration remains the final admission commit record.
+    """
+
+    uid = os.geteuid() if effective_uid is None else effective_uid
+    if uid != 0:
+        raise ProductionDistributedSlurmHookHelperError(
+            "spool preparation requires the trusted root boundary"
+        )
+    if (
+        not isinstance(coordination_root, Path)
+        or not coordination_root.is_absolute()
+        or coordination_root == Path("/")
+        or ".." in coordination_root.parts
+        or isinstance(job_id, bool)
+        or not isinstance(job_id, int)
+        or job_id < 1
+        or isinstance(trusted_uid, bool)
+        or not isinstance(trusted_uid, int)
+        or trusted_uid < 0
+        or not isinstance(plan_path, Path)
+        or not plan_path.is_absolute()
+        or plan_path == Path("/")
+        or ".." in plan_path.parts
+        or not isinstance(plan_sha256, str)
+        or len(plan_sha256) != 64
+        or any(character not in "0123456789abcdef" for character in plan_sha256)
+    ):
+        raise ProductionDistributedSlurmHookHelperError(
+            "spool plan source is invalid"
+        )
+    _trusted_directory(coordination_root, trusted_uid)
+    payload = _stable_source_bytes(plan_path)
+    actual_sha256 = hashlib.sha256(payload).hexdigest()
+    if actual_sha256 != plan_sha256:
+        raise ProductionDistributedSlurmHookHelperError(
+            "spool plan digest disagrees"
+        )
+    try:
+        plan = decode_production_distributed_capture_plan(payload)
+    except (TypeError, ValueError) as exc:
+        raise ProductionDistributedSlurmHookHelperError(
+            "spool plan is invalid"
+        ) from exc
+    if (
+        encode_production_distributed_capture_plan(plan) != payload
+        or plan.job_id != job_id
+    ):
+        raise ProductionDistributedSlurmHookHelperError(
+            "spool plan disagrees with the requested job"
+        )
+    if (
+        isinstance(step_number, bool)
+        or not isinstance(step_number, int)
+        or step_number < 0
+    ):
+        raise ProductionDistributedSlurmHookHelperError(
+            "spool step identity is invalid"
+        )
+    job = coordination_root / f"job_{job_id}"
+    step = job / f"step_{step_number}"
+    try:
+        os.mkdir(job, 0o700)
+    except FileExistsError:
+        _trusted_directory(job, trusted_uid)
+    try:
+        os.mkdir(step, 0o700)
+        for name in ("registrations", "forks", "subjects", "authorizations"):
+            os.mkdir(step / name, 0o700)
+        _write_trusted_record(step / "plan.json", payload, mode=0o400)
+    except OSError as exc:
+        raise ProductionDistributedSlurmHookHelperError(
+            "write-once spool publication failed"
+        ) from exc
+    spool = production_slurm_hook_spool(
+        coordination_root=coordination_root,
+        job_id=job_id,
+        step_number=step_number,
+        trusted_uid=trusted_uid,
+    )
+    loaded, loaded_sha256 = load_production_slurm_hook_plan(
+        spool=spool, trusted_uid=trusted_uid
+    )
+    if loaded != plan or loaded_sha256 != actual_sha256:
+        raise ProductionDistributedSlurmHookHelperError(
+            "published spool plan disagrees"
+        )
+    return spool, loaded_sha256
+
+
+def _stable_source_bytes(path: Path) -> bytes:
+    descriptor = -1
+    try:
+        descriptor = os.open(
+            path,
+            os.O_RDONLY
+            | getattr(os, "O_NOFOLLOW", 0)
+            | getattr(os, "O_CLOEXEC", 0),
+        )
+        before = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or before.st_size < 1
+            or before.st_size > _MAX_RECORD_BYTES
+        ):
+            raise OSError("unsafe")
+        payload = os.read(descriptor, _MAX_RECORD_BYTES + 1)
+        after = os.fstat(descriptor)
+    except OSError as exc:
+        raise ProductionDistributedSlurmHookHelperError(
+            "spool plan source is unavailable or unsafe"
+        ) from exc
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
+    identity = lambda item: (
+        item.st_dev,
+        item.st_ino,
+        item.st_mode,
+        item.st_uid,
+        item.st_size,
+        item.st_mtime_ns,
+        item.st_ctime_ns,
+    )
+    if identity(before) != identity(after) or len(payload) != before.st_size:
+        raise ProductionDistributedSlurmHookHelperError(
+            "spool plan source changed while read"
+        )
+    return payload
+
+
+def _write_trusted_record(path: Path, payload: bytes, *, mode: int) -> None:
+    descriptor = os.open(
+        path,
+        os.O_WRONLY
+        | os.O_CREAT
+        | os.O_EXCL
+        | getattr(os, "O_NOFOLLOW", 0)
+        | getattr(os, "O_CLOEXEC", 0),
+        mode,
+    )
+    try:
+        os.fchmod(descriptor, mode)
+        offset = 0
+        while offset < len(payload):
+            written = os.write(descriptor, payload[offset:])
+            if written < 1:
+                raise OSError("short write")
+            offset += written
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
 
 
 def probe_production_slurm_hook_admission(

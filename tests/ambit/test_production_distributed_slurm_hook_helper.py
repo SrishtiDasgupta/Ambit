@@ -19,6 +19,7 @@ from src.ambit.production_distributed_slurm_hook_helper import (
     load_production_slurm_node_launch_configuration,
     load_production_slurm_node_capture_failure,
     load_production_slurm_task_subject,
+    prepare_production_slurm_hook_spool,
     probe_production_slurm_hook_admission,
     production_slurm_hook_spool,
     publish_production_slurm_allocation_authorization,
@@ -47,6 +48,7 @@ from src.ambit.schemas.production_runtime_subject import (
 )
 from src.ambit.schemas.sensor_bundle import SensorChannel
 from src.ambit.storage.json_production_distributed_capture import (
+    encode_production_distributed_capture_plan,
     encode_production_distributed_capture_record,
     production_distributed_capture_sha256,
     write_production_distributed_capture_plan,
@@ -142,6 +144,88 @@ def _node_configuration() -> ProductionDistributedLaunchNodeConfiguration:
         transport_implementation_sha256="5" * 64,
         timeout_seconds=60,
     )
+
+
+def test_prepares_one_write_once_plan_bound_spool(tmp_path: Path) -> None:
+    uid = os.getuid()
+    root = tmp_path / "spool"
+    root.mkdir(mode=0o700)
+    plan = _plan()
+    source = tmp_path / "plan.json"
+    write_production_distributed_capture_plan(source, plan)
+    digest = hashlib.sha256(
+        encode_production_distributed_capture_plan(plan)
+    ).hexdigest()
+
+    spool, observed_digest = prepare_production_slurm_hook_spool(
+        coordination_root=root,
+        job_id=plan.job_id,
+        step_number=0,
+        plan_path=source,
+        plan_sha256=digest,
+        effective_uid=0,
+        trusted_uid=uid,
+    )
+
+    assert observed_digest == digest
+    assert spool.step == root / "job_14242/step_0"
+    assert (spool.step / "plan.json").read_bytes() == source.read_bytes()
+    assert (spool.step / "plan.json").stat().st_mode & 0o777 == 0o400
+    for directory in (
+        spool.registrations, spool.forks, spool.subjects,
+        spool.authorizations,
+    ):
+        assert directory.is_dir()
+        assert directory.stat().st_mode & 0o777 == 0o700
+
+    with pytest.raises(
+        ProductionDistributedSlurmHookHelperError,
+        match="write-once spool publication failed",
+    ):
+        prepare_production_slurm_hook_spool(
+            coordination_root=root,
+            job_id=plan.job_id,
+            step_number=0,
+            plan_path=source,
+            plan_sha256=digest,
+            effective_uid=0,
+            trusted_uid=uid,
+        )
+
+
+def test_spool_preparation_rejects_untrusted_or_changed_plan(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "spool"
+    root.mkdir(mode=0o700)
+    source = tmp_path / "plan.json"
+    write_production_distributed_capture_plan(source, _plan())
+    with pytest.raises(
+        ProductionDistributedSlurmHookHelperError,
+        match="trusted root boundary",
+    ):
+        prepare_production_slurm_hook_spool(
+            coordination_root=root,
+            job_id=14242,
+            step_number=0,
+            plan_path=source,
+            plan_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+            effective_uid=1000,
+            trusted_uid=os.getuid(),
+        )
+    with pytest.raises(
+        ProductionDistributedSlurmHookHelperError,
+        match="plan digest disagrees",
+    ):
+        prepare_production_slurm_hook_spool(
+            coordination_root=root,
+            job_id=14242,
+            step_number=0,
+            plan_path=source,
+            plan_sha256="f" * 64,
+            effective_uid=0,
+            trusted_uid=os.getuid(),
+        )
 
 
 def test_resolves_only_exact_unified_step_membership(tmp_path: Path) -> None:
