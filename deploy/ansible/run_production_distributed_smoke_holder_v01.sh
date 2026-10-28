@@ -26,17 +26,19 @@ case "$node_count" in
     1|2|4|8|16) ;;
     *) echo "node count must be one of 1, 2, 4, 8, or 16" >&2; exit 2 ;;
 esac
-declare -A seen_nodes=()
+seen_nodes=":"
 for node in "${nodes[@]}"; do
     if [[ ! "$node" =~ ^white-lion-node([1-9]|1[0-6])$ ]]; then
         echo "node name is invalid: $node" >&2
         exit 2
     fi
-    if [[ -n "${seen_nodes[$node]:-}" ]]; then
-        echo "duplicate node: $node" >&2
-        exit 2
-    fi
-    seen_nodes[$node]=1
+    case "$seen_nodes" in
+        *":$node:"*)
+            echo "duplicate node: $node" >&2
+            exit 2
+            ;;
+    esac
+    seen_nodes="${seen_nodes}${node}:"
 done
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"

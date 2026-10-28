@@ -18,6 +18,7 @@ def test_launcher_requests_one_exact_multi_node_allocation() -> None:
     assert "NODE_CSV" in text
     assert "white-lion-node" in text
     assert "duplicate node" in text
+    assert "declare -A" not in text
     assert "/usr/bin/sbatch" in text
     assert "--parsable" in text
     assert "--export=NIL" in text
