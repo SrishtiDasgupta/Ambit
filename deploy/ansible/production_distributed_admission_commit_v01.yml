@@ -1,0 +1,362 @@
+---
+- name: Commit a prepared distributed scheduler admission
+  hosts: "{{ ambit_distributed_commit_target_group | default('compute') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_commit_install_root: >-
+      /opt/ambit/distributed-launch/{{ ambit_distributed_commit_provenance_sha256 }}
+    ambit_distributed_commit_daemon: >-
+      {{ ambit_distributed_commit_install_root }}/ambit-distributed-launch-daemon-v01.pyz
+    ambit_distributed_commit_helper: >-
+      {{ ambit_distributed_commit_install_root }}/ambit-slurm-launch-hook-v01.pyz
+    ambit_distributed_commit_coordination_root: /run/ambit/distributed-launch
+    ambit_distributed_commit_step: >-
+      {{ ambit_distributed_commit_coordination_root }}/job_{{ ambit_distributed_commit_job_id }}/step_{{ ambit_distributed_commit_step_number }}
+    ambit_distributed_commit_runtime_root: >-
+      /run/ambit/distributed-runtime/{{ ambit_distributed_commit_run_id }}/{{ inventory_hostname }}
+    ambit_distributed_commit_seal_destination: >-
+      /var/lib/ambit/production/distributed/{{ ambit_distributed_commit_run_id }}/{{ inventory_hostname }}
+    ambit_distributed_commit_pki_root: >-
+      /var/lib/ambit/deployment/distributed-pki/{{ ambit_distributed_pki_id }}
+    ambit_distributed_commit_systemd_run: /usr/bin/systemd-run
+    ambit_distributed_commit_systemctl: /usr/bin/systemctl
+    ambit_distributed_commit_service_argv: []
+
+  tasks:
+    - name: Require exact prepared allocation and ordered channel controls
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_commit_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_distributed_commit_job_id | string is match('^[1-9][0-9]*$')
+          - ambit_distributed_commit_step_number | string is match('^[0-9]+$')
+          - ansible_play_hosts_all | sort == ambit_distributed_commit_expected_nodes
+          - ambit_distributed_commit_expected_nodes | unique | sort == ambit_distributed_commit_expected_nodes
+          - inventory_hostname in ambit_distributed_commit_expected_nodes
+          - ambit_distributed_commit_plan_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_commit_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_commit_daemon_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_commit_helper_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_commit_systemd_run_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_commit_systemctl_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_commit_cgroup_probe_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_commit_process_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_commit_process_bpf_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_commit_filesystem_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_commit_filesystem_bpf_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_commit_network_lifecycle_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_commit_network_lifecycle_bpf_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_commit_network_connect_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_commit_network_connect_bpf_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_commit_network_dns_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_commit_network_dns_bpf_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_commit_channel_preconditions | map(attribute='channel') | list == ['process-lifecycle', 'filesystem', 'network-service', 'credential-context', 'slurm', 'apptainer', 'device-accelerator']
+          - ambit_distributed_pki_coordinator_node in ambit_distributed_commit_expected_nodes
+          - (ambit_distributed_pki_nodes.keys() | list | sort) == ambit_distributed_commit_expected_nodes
+          - ambit_distributed_commit_timeout_seconds | int >= 1
+          - ambit_distributed_commit_timeout_seconds | int <= 300
+        fail_msg: Distributed admission commit inputs are incomplete
+
+    - name: Inspect pinned executables runtime inputs and prepared boundaries
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: daemon, path: "{{ ambit_distributed_commit_daemon }}", digest: "{{ ambit_distributed_commit_daemon_sha256 }}" }
+        - { name: helper, path: "{{ ambit_distributed_commit_helper }}", digest: "{{ ambit_distributed_commit_helper_sha256 }}" }
+        - { name: systemd-run, path: "{{ ambit_distributed_commit_systemd_run }}", digest: "{{ ambit_distributed_commit_systemd_run_sha256 }}" }
+        - { name: systemctl, path: "{{ ambit_distributed_commit_systemctl }}", digest: "{{ ambit_distributed_commit_systemctl_sha256 }}" }
+        - { name: cgroup-probe, path: "{{ ambit_distributed_commit_cgroup_probe }}", digest: "{{ ambit_distributed_commit_cgroup_probe_sha256 }}" }
+        - { name: process-collector, path: "{{ ambit_distributed_commit_process_collector }}", digest: "{{ ambit_distributed_commit_process_collector_sha256 }}" }
+        - { name: process-bpf, path: "{{ ambit_distributed_commit_process_bpf }}", digest: "{{ ambit_distributed_commit_process_bpf_sha256 }}" }
+        - { name: filesystem-collector, path: "{{ ambit_distributed_commit_filesystem_collector }}", digest: "{{ ambit_distributed_commit_filesystem_collector_sha256 }}" }
+        - { name: filesystem-bpf, path: "{{ ambit_distributed_commit_filesystem_bpf }}", digest: "{{ ambit_distributed_commit_filesystem_bpf_sha256 }}" }
+        - { name: network-lifecycle-collector, path: "{{ ambit_distributed_commit_network_lifecycle_collector }}", digest: "{{ ambit_distributed_commit_network_lifecycle_collector_sha256 }}" }
+        - { name: network-lifecycle-bpf, path: "{{ ambit_distributed_commit_network_lifecycle_bpf }}", digest: "{{ ambit_distributed_commit_network_lifecycle_bpf_sha256 }}" }
+        - { name: network-connect-collector, path: "{{ ambit_distributed_commit_network_connect_collector }}", digest: "{{ ambit_distributed_commit_network_connect_collector_sha256 }}" }
+        - { name: network-connect-bpf, path: "{{ ambit_distributed_commit_network_connect_bpf }}", digest: "{{ ambit_distributed_commit_network_connect_bpf_sha256 }}" }
+        - { name: network-dns-collector, path: "{{ ambit_distributed_commit_network_dns_collector }}", digest: "{{ ambit_distributed_commit_network_dns_collector_sha256 }}" }
+        - { name: network-dns-bpf, path: "{{ ambit_distributed_commit_network_dns_bpf }}", digest: "{{ ambit_distributed_commit_network_dns_bpf_sha256 }}" }
+        - { name: plan, path: "{{ ambit_distributed_commit_step }}/plan.json", digest: "{{ ambit_distributed_commit_plan_sha256 }}" }
+        - { name: node-service, path: "{{ ambit_distributed_commit_step }}/node-service.json", digest: "" }
+        - { name: node-transport, path: "{{ ambit_distributed_commit_step }}/node-transport.json", digest: "" }
+      register: ambit_distributed_commit_inputs
+
+    - name: Require exact regular controls and prepared non-admitted state
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Distributed admission input disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_commit_inputs.results[:16] }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Require unused service and transport commit records
+      ansible.builtin.assert:
+        that:
+          - not (ambit_distributed_commit_inputs.results[16].stat.exists | default(false))
+          - not (ambit_distributed_commit_inputs.results[17].stat.exists | default(false))
+        fail_msg: Distributed admission was already configured or committed
+
+    - name: Inspect all seven channel preconditions
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_distributed_commit_channel_preconditions }}"
+      register: ambit_distributed_commit_preconditions
+
+    - name: Require exact regular channel preconditions
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum == item.item.sha256
+        fail_msg: "Channel precondition disagrees: {{ item.item.channel }}"
+      loop: "{{ ambit_distributed_commit_preconditions.results }}"
+      loop_control:
+        label: "{{ item.item.channel }}"
+
+    - name: Inspect exact local transport identity
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: node-certificate, path: "{{ ambit_distributed_commit_pki_root }}/node.crt", digest: "{{ ambit_distributed_pki_nodes[inventory_hostname].certificate_sha256 }}", mode: "0444" }
+        - { name: node-private-key, path: "{{ ambit_distributed_commit_pki_root }}/node.key", digest: "{{ ambit_distributed_pki_nodes[inventory_hostname].private_key_sha256 }}", mode: "0400" }
+        - { name: certificate-authority, path: "{{ ambit_distributed_commit_pki_root }}/ca.crt", digest: "{{ ambit_distributed_pki_ca_sha256 }}", mode: "0444" }
+        - { name: coordinator-certificate, path: "{{ ambit_distributed_commit_pki_root }}/coordinator.crt", digest: "{{ ambit_distributed_pki_coordinator_certificate_sha256 }}", mode: "0444" }
+      register: ambit_distributed_commit_identity
+
+    - name: Require exact root-owned transport identity
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Transport identity disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_commit_identity.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Inspect write-once runtime and seal destinations
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_distributed_commit_runtime_root }}"
+        - "{{ ambit_distributed_commit_seal_destination }}"
+      register: ambit_distributed_commit_destinations
+
+    - name: Require unused runtime and seal destinations
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+        fail_msg: "Distributed admission destination already exists: {{ item.item }}"
+      loop: "{{ ambit_distributed_commit_destinations.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Create private runtime and node seal destinations
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+      loop:
+        - /var/lib/ambit/production
+        - /var/lib/ambit/production/distributed
+        - "/var/lib/ambit/production/distributed/{{ ambit_distributed_commit_run_id }}"
+        - "{{ ambit_distributed_commit_runtime_root }}"
+        - "{{ ambit_distributed_commit_seal_destination }}"
+
+    - name: Construct immutable node supervisor configuration arguments
+      ansible.builtin.set_fact:
+        ambit_distributed_commit_service_argv:
+          - configure-service
+          - --run-id
+          - "{{ ambit_distributed_commit_run_id }}"
+          - --coordination-root
+          - "{{ ambit_distributed_commit_coordination_root }}"
+          - --job-id
+          - "{{ ambit_distributed_commit_job_id | string }}"
+          - --step-number
+          - "{{ ambit_distributed_commit_step_number | string }}"
+          - --node-name
+          - "{{ inventory_hostname }}"
+          - --cluster-name
+          - "{{ ambit_distributed_commit_cluster_name }}"
+          - --plan-sha256
+          - "{{ ambit_distributed_commit_plan_sha256 }}"
+          - --service-executable
+          - "{{ ambit_distributed_commit_daemon }}"
+          - --service-executable-sha256
+          - "{{ ambit_distributed_commit_daemon_sha256 }}"
+          - --systemd-run
+          - "{{ ambit_distributed_commit_systemd_run }}"
+          - --systemd-run-sha256
+          - "{{ ambit_distributed_commit_systemd_run_sha256 }}"
+          - --systemctl
+          - "{{ ambit_distributed_commit_systemctl }}"
+          - --systemctl-sha256
+          - "{{ ambit_distributed_commit_systemctl_sha256 }}"
+          - --activation-implementation
+          - "{{ ambit_distributed_commit_daemon }}"
+          - --activation-implementation-sha256
+          - "{{ ambit_distributed_commit_daemon_sha256 }}"
+          - --runtime-coordination-root
+          - "{{ ambit_distributed_commit_runtime_root }}"
+          - --cgroup-root
+          - /sys/fs/cgroup
+          - --cgroup-probe
+          - "{{ ambit_distributed_commit_cgroup_probe }}"
+          - --runtime-identity
+          - "{{ ambit_distributed_commit_daemon }}"
+          - --process-collector
+          - "{{ ambit_distributed_commit_process_collector }}"
+          - --process-bpf
+          - "{{ ambit_distributed_commit_process_bpf }}"
+          - --filesystem-collector
+          - "{{ ambit_distributed_commit_filesystem_collector }}"
+          - --filesystem-bpf
+          - "{{ ambit_distributed_commit_filesystem_bpf }}"
+          - --network-lifecycle-collector
+          - "{{ ambit_distributed_commit_network_lifecycle_collector }}"
+          - --network-lifecycle-bpf
+          - "{{ ambit_distributed_commit_network_lifecycle_bpf }}"
+          - --network-connect-collector
+          - "{{ ambit_distributed_commit_network_connect_collector }}"
+          - --network-connect-bpf
+          - "{{ ambit_distributed_commit_network_connect_bpf }}"
+          - --network-dns-collector
+          - "{{ ambit_distributed_commit_network_dns_collector }}"
+          - --network-dns-bpf
+          - "{{ ambit_distributed_commit_network_dns_bpf }}"
+          - --dns-server-port
+          - "{{ ambit_distributed_commit_dns_server_port | string }}"
+          - --seal-destination
+          - "{{ ambit_distributed_commit_seal_destination }}"
+          - --request-timeout-seconds
+          - "{{ ambit_distributed_commit_timeout_seconds | string }}"
+
+    - name: Append all frozen channel preconditions
+      ansible.builtin.set_fact:
+        ambit_distributed_commit_service_argv: >-
+          {{ ambit_distributed_commit_service_argv
+             + ['--channel-precondition', item.channel + '=' + item.path] }}
+      loop: "{{ ambit_distributed_commit_channel_preconditions }}"
+
+    - name: Publish node supervisor configuration before admission commit
+      ansible.builtin.command:
+        argv: >-
+          {{ [ambit_distributed_commit_daemon]
+             + ambit_distributed_commit_service_argv }}
+      register: ambit_distributed_commit_service
+      changed_when: true
+
+    - name: Decode node supervisor configuration report
+      ansible.builtin.set_fact:
+        ambit_distributed_commit_service_report: >-
+          {{ ambit_distributed_commit_service.stdout | from_json }}
+
+    - name: Require exact node supervisor configuration
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_commit_service.rc == 0
+          - ambit_distributed_commit_service_report.verification == 'pass'
+          - ambit_distributed_commit_service_report.disposition == 'node-supervisor-service-configured'
+          - ambit_distributed_commit_service_report.node_name == inventory_hostname
+          - ambit_distributed_commit_service_report.run_id == ambit_distributed_commit_run_id
+        fail_msg: Node supervisor configuration publication failed
+
+    - name: Publish node transport as the final admission commit record
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_commit_daemon }}"
+          - configure-node
+          - --coordination-root
+          - "{{ ambit_distributed_commit_coordination_root }}"
+          - --job-id
+          - "{{ ambit_distributed_commit_job_id | string }}"
+          - --step-number
+          - "{{ ambit_distributed_commit_step_number | string }}"
+          - --certificate
+          - "{{ ambit_distributed_commit_pki_root }}/node.crt"
+          - --certificate-sha256
+          - "{{ ambit_distributed_pki_nodes[inventory_hostname].certificate_sha256 }}"
+          - --private-key
+          - "{{ ambit_distributed_commit_pki_root }}/node.key"
+          - --private-key-sha256
+          - "{{ ambit_distributed_pki_nodes[inventory_hostname].private_key_sha256 }}"
+          - --certificate-authority
+          - "{{ ambit_distributed_commit_pki_root }}/ca.crt"
+          - --certificate-authority-sha256
+          - "{{ ambit_distributed_pki_ca_sha256 }}"
+          - --transport-implementation
+          - "{{ ambit_distributed_commit_daemon }}"
+          - --transport-implementation-sha256
+          - "{{ ambit_distributed_commit_daemon_sha256 }}"
+          - --timeout-seconds
+          - "{{ ambit_distributed_commit_timeout_seconds | string }}"
+          - --run-id
+          - "{{ ambit_distributed_commit_run_id }}"
+          - --node-name
+          - "{{ inventory_hostname }}"
+          - --coordinator-address
+          - "{{ ambit_distributed_commit_coordinator_address }}"
+          - --coordinator-port
+          - "{{ ambit_distributed_commit_coordinator_port | string }}"
+          - --coordinator-server-hostname
+          - "{{ ambit_distributed_pki_coordinator_name }}"
+          - --coordinator-certificate
+          - "{{ ambit_distributed_commit_pki_root }}/coordinator.crt"
+          - --coordinator-certificate-sha256
+          - "{{ ambit_distributed_pki_coordinator_certificate_sha256 }}"
+      register: ambit_distributed_commit_transport
+      changed_when: true
+
+    - name: Probe final admitted state through the pinned SPANK helper
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_commit_helper }}"
+          - probe-admission
+          - --coordination-root
+          - "{{ ambit_distributed_commit_coordination_root }}"
+          - --job-id
+          - "{{ ambit_distributed_commit_job_id | string }}"
+          - --step-id
+          - "{{ ambit_distributed_commit_step_number | string }}"
+      register: ambit_distributed_commit_probe
+      changed_when: false
+
+    - name: Require service-first transport-last admitted state
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_commit_transport.rc == 0
+          - (ambit_distributed_commit_transport.stdout | from_json).disposition == 'node-launch-configuration-published'
+          - ambit_distributed_commit_probe.rc == 0
+          - (ambit_distributed_commit_probe.stdout | from_json).disposition == 'admitted'
+        fail_msg: Distributed admission commit did not become exact and active
+
+    - name: Report committed held distributed admission
+      ansible.builtin.debug:
+        msg:
+          - "node={{ inventory_hostname }}"
+          - "step_id={{ ambit_distributed_commit_job_id }}.{{ ambit_distributed_commit_step_number }}"
+          - state=admitted-held
+          - verification=pass
