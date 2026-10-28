@@ -1,0 +1,136 @@
+---
+- name: Diagnose exact distributed node activation failures without mutation
+  hosts: "{{ ambit_distributed_node_diagnostic_target_group | default('compute') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_node_diagnostic_coordination_root: /run/ambit/distributed-launch
+    ambit_distributed_node_diagnostic_step_root: >-
+      {{ ambit_distributed_node_diagnostic_coordination_root }}/job_{{ ambit_distributed_node_diagnostic_job_id }}/step_0
+    ambit_distributed_node_diagnostic_unit: >-
+      ambit-distributed-job-{{ ambit_distributed_node_diagnostic_job_id }}-step-0.service
+    ambit_distributed_node_diagnostic_systemctl: /usr/bin/systemctl
+    ambit_distributed_node_diagnostic_journalctl: /usr/bin/journalctl
+    ambit_distributed_node_diagnostic_paths:
+      - name: node-service
+        path: "{{ ambit_distributed_node_diagnostic_step_root }}/node-service.json"
+      - name: supervisor-socket
+        path: "{{ ambit_distributed_node_diagnostic_step_root }}/supervisor.sock"
+      - name: capture-ready
+        path: "{{ ambit_distributed_node_diagnostic_step_root }}/capture-ready.{{ inventory_hostname }}.json"
+      - name: capture-failure
+        path: "{{ ambit_distributed_node_diagnostic_step_root }}/capture-failure.{{ inventory_hostname }}.json"
+      - name: capture-failure-evidence
+        path: "{{ ambit_distributed_node_diagnostic_step_root }}/capture-failure-evidence.{{ inventory_hostname }}.json"
+      - name: supervisor-failure-evidence
+        path: "{{ ambit_distributed_node_diagnostic_step_root }}/supervisor-failure-evidence.{{ inventory_hostname }}.json"
+      - name: node-timing
+        path: "{{ ambit_distributed_node_diagnostic_step_root }}/node-timing.{{ inventory_hostname }}.json"
+
+  tasks:
+    - name: Require one exact two-node diagnostic request
+      ansible.builtin.assert:
+        that:
+          - >-
+            (ansible_play_hosts_all | sort) ==
+            (ambit_distributed_node_diagnostic_expected_nodes | sort)
+          - (ambit_distributed_node_diagnostic_expected_nodes | unique | list | length) == 2
+          - inventory_hostname in ambit_distributed_node_diagnostic_expected_nodes
+          - ambit_distributed_node_diagnostic_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_distributed_node_diagnostic_job_id | string is match('^[1-9][0-9]*$')
+          - ambit_distributed_node_diagnostic_systemctl_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_node_diagnostic_journalctl_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Distributed node failure diagnostic inputs are incomplete
+
+    - name: Inspect exact diagnostic implementations
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - name: systemctl
+          path: "{{ ambit_distributed_node_diagnostic_systemctl }}"
+          digest: "{{ ambit_distributed_node_diagnostic_systemctl_sha256 }}"
+        - name: journalctl
+          path: "{{ ambit_distributed_node_diagnostic_journalctl }}"
+          digest: "{{ ambit_distributed_node_diagnostic_journalctl_sha256 }}"
+      register: ambit_distributed_node_diagnostic_tools
+      changed_when: false
+
+    - name: Require exact root-owned diagnostic implementations
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == '0755'
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Distributed diagnostic implementation disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_node_diagnostic_tools.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Inspect exact node spool boundaries
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_distributed_node_diagnostic_paths }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: ambit_distributed_node_diagnostic_boundaries
+      changed_when: false
+
+    - name: Read retained regular node spool records
+      ansible.builtin.slurp:
+        src: "{{ item.item.path }}"
+      loop: "{{ ambit_distributed_node_diagnostic_boundaries.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      when:
+        - item.stat.isreg | default(false)
+        - not (item.stat.islnk | default(true))
+      register: ambit_distributed_node_diagnostic_records
+      changed_when: false
+
+    - name: Inspect retained transient unit properties
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_node_diagnostic_systemctl }}"
+          - show
+          - "{{ ambit_distributed_node_diagnostic_unit }}"
+          - --property=LoadState,ActiveState,SubState,Result,ExecMainCode,ExecMainStatus
+      register: ambit_distributed_node_diagnostic_unit_report
+      changed_when: false
+      failed_when: false
+
+    - name: Read the retained transient unit journal
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_node_diagnostic_journalctl }}"
+          - "--unit={{ ambit_distributed_node_diagnostic_unit }}"
+          - --no-pager
+          - --output=cat
+          - --all
+      register: ambit_distributed_node_diagnostic_journal
+      changed_when: false
+      failed_when: false
+
+    - name: Report exact node activation failure diagnostics
+      ansible.builtin.debug:
+        msg:
+          run_id: "{{ ambit_distributed_node_diagnostic_run_id }}"
+          job_id: "{{ ambit_distributed_node_diagnostic_job_id }}"
+          node: "{{ inventory_hostname }}"
+          unit: "{{ ambit_distributed_node_diagnostic_unit_report.stdout }}"
+          unit_rc: "{{ ambit_distributed_node_diagnostic_unit_report.rc }}"
+          journal: "{{ ambit_distributed_node_diagnostic_journal.stdout }}"
+          journal_stderr: "{{ ambit_distributed_node_diagnostic_journal.stderr }}"
+          journal_rc: "{{ ambit_distributed_node_diagnostic_journal.rc }}"
+          boundaries: "{{ ambit_distributed_node_diagnostic_boundaries.results }}"
+          records: "{{ ambit_distributed_node_diagnostic_records.results }}"
+          verification: pass
