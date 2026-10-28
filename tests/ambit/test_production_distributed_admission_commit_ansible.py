@@ -24,6 +24,8 @@ def test_commit_is_exact_cluster_wide_and_fail_closed() -> None:
     assert "any_errors_fatal: true" in text
     assert "ansible_play_hosts_all | sort ==" in text
     assert "ambit_distributed_commit_expected_nodes" in text
+    assert "ambit_distributed_commit_coordinator_address is match" in text
+    assert "[0-9]{1,3}[.]" in text
     assert "checksum_algorithm: sha256" in text
     assert "state: absent" not in text
     assert "rm " not in text
