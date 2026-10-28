@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 
 import pytest
 
+import src.ambit.production_distributed_capture_linux as capture_linux
 from src.ambit.production_distributed_capture_linux import (
     ProductionDistributedCaptureLinuxError,
     observe_production_node_capture_ready,
@@ -76,6 +77,65 @@ def test_observes_root_owned_node_context_after_all_preconditions(tmp_path) -> N
     assert tuple(channel for channel, _ in result.channel_precondition_sha256) == tuple(
         SensorChannel
     )
+
+
+def test_accepts_bounded_procfs_boot_identity_with_zero_reported_size(
+    tmp_path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    node = "white-lion-node3"
+    cgroup = tmp_path / "slurm" / "job_14230"
+    cgroup.mkdir(parents=True)
+    boot = tmp_path / "boot_id"
+    boot.write_text("11111111-1111-4111-8111-111111111111\n", encoding="ascii")
+    implementation = tmp_path / "activation.pyz"
+    implementation.write_bytes(b"immutable activation")
+    preconditions = []
+    for channel in SensorChannel:
+        path = tmp_path / f"{channel.value}.json"
+        path.write_bytes(channel.value.encode("ascii"))
+        preconditions.append((channel, path))
+
+    original_open = capture_linux.os.open
+    original_fstat = capture_linux.os.fstat
+    original_close = capture_linux.os.close
+    boot_descriptors: set[int] = set()
+
+    def open_file(path, flags, *args):
+        descriptor = original_open(path, flags, *args)
+        if path == boot:
+            boot_descriptors.add(descriptor)
+        return descriptor
+
+    def file_status(descriptor):
+        metadata = original_fstat(descriptor)
+        if descriptor not in boot_descriptors:
+            return metadata
+        fields = list(metadata)
+        fields[6] = 0
+        return capture_linux.os.stat_result(fields)
+
+    def close_file(descriptor):
+        boot_descriptors.discard(descriptor)
+        return original_close(descriptor)
+
+    monkeypatch.setattr(capture_linux.os, "open", open_file)
+    monkeypatch.setattr(capture_linux.os, "fstat", file_status)
+    monkeypatch.setattr(capture_linux.os, "close", close_file)
+
+    result = observe_production_node_capture_ready(
+        plan=_plan(node),
+        node_name=node,
+        scheduler_job_id=14230,
+        job_cgroup_path=cgroup,
+        activation_implementation=implementation,
+        channel_preconditions=tuple(preconditions),
+        ready_at_utc=datetime(2026, 10, 27, 12, 1, tzinfo=timezone.utc),
+        boot_id_path=boot,
+        effective_uid=0,
+        observed_host_name=node,
+    )
+
+    assert result.boot_id == "11111111-1111-4111-8111-111111111111"
 
 
 def test_refuses_non_root_wrong_host_or_incomplete_preconditions(tmp_path) -> None:

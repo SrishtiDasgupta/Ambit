@@ -34,7 +34,12 @@ class ProductionDistributedNodeIdentity:
     activation_implementation_sha256: str
 
 
-def _stable_bytes(path: Path, label: str) -> bytes:
+def _stable_bytes(
+    path: Path,
+    label: str,
+    *,
+    allow_zero_sized_virtual_file: bool = False,
+) -> bytes:
     descriptor = -1
     try:
         descriptor = os.open(
@@ -46,11 +51,27 @@ def _stable_bytes(path: Path, label: str) -> bytes:
         before = os.fstat(descriptor)
         if (
             not stat.S_ISREG(before.st_mode)
-            or before.st_size < 1
             or before.st_size > _MAX_INPUT_BYTES
+            or (
+                before.st_size < 1
+                and not allow_zero_sized_virtual_file
+            )
         ):
             raise OSError("unsafe")
-        payload = b"".join(iter(lambda: os.read(descriptor, 1024 * 1024), b""))
+        chunks = []
+        length = 0
+        while True:
+            chunk = os.read(
+                descriptor,
+                min(1024 * 1024, _MAX_INPUT_BYTES - length + 1),
+            )
+            if not chunk:
+                break
+            chunks.append(chunk)
+            length += len(chunk)
+            if length > _MAX_INPUT_BYTES:
+                raise OSError("unsafe")
+        payload = b"".join(chunks)
         after = os.fstat(descriptor)
     except OSError as exc:
         raise ProductionDistributedCaptureLinuxError(
@@ -67,7 +88,11 @@ def _stable_bytes(path: Path, label: str) -> bytes:
         item.st_mtime_ns,
         item.st_ctime_ns,
     )
-    if identity(before) != identity(after) or len(payload) != before.st_size:
+    if (
+        identity(before) != identity(after)
+        or not payload
+        or (before.st_size != 0 and len(payload) != before.st_size)
+    ):
         raise ProductionDistributedCaptureLinuxError(f"{label} changed while read")
     return payload
 
@@ -135,7 +160,11 @@ def observe_production_distributed_node_identity(
             "activation implementation path is invalid"
         )
     try:
-        boot_id = _stable_bytes(boot_id_path, "boot identity").decode("ascii").strip()
+        boot_id = _stable_bytes(
+            boot_id_path,
+            "boot identity",
+            allow_zero_sized_virtual_file=True,
+        ).decode("ascii").strip()
     except UnicodeDecodeError as exc:
         raise ProductionDistributedCaptureLinuxError(
             "boot identity encoding is invalid"
