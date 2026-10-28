@@ -1,0 +1,168 @@
+---
+- name: Assemble replayable distributed launch timeout calibration
+  hosts: "{{ ambit_distributed_calibration_target_group | default('compute') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_calibration_python: /usr/bin/python3.10
+    ambit_distributed_calibration_runtime: >-
+      /opt/ambit/distributed-launch/{{ ambit_distributed_calibration_provenance_sha256 }}/ambit-distributed-launch-daemon-v01.pyz
+    ambit_distributed_calibration_destination: >-
+      /var/lib/ambit/production/calibration/{{ ambit_distributed_calibration_id }}
+    ambit_distributed_calibration_argv: []
+
+  tasks:
+    - name: Require the preregistered White Lion calibration design
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-node3']
+          - inventory_hostname == 'white-lion-node3'
+          - ambit_distributed_calibration_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_distributed_calibration_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_calibration_runtime_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_calibration_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_calibration_expected_topologies == [1, 2, 4, 8, 16]
+          - ambit_distributed_calibration_minimum_repetitions | int >= 10
+          - ambit_distributed_calibration_samples | length >= (ambit_distributed_calibration_minimum_repetitions | int) * 5
+        fail_msg: Distributed launch calibration design is incomplete
+
+    - name: Inspect pinned analyzer runtime and Python
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: python, path: "{{ ambit_distributed_calibration_python }}", digest: "{{ ambit_distributed_calibration_python_sha256 }}" }
+        - { name: runtime, path: "{{ ambit_distributed_calibration_runtime }}", digest: "{{ ambit_distributed_calibration_runtime_sha256 }}" }
+      register: ambit_distributed_calibration_implementation
+
+    - name: Require exact analyzer implementation
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Calibration implementation disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_calibration_implementation.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Inspect every immutable coordinator timing source
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_distributed_calibration_samples }}"
+      register: ambit_distributed_calibration_source_stats
+
+    - name: Require exact root-owned timing evidence
+      ansible.builtin.assert:
+        that:
+          - (item.item.topology_nodes | int) in ambit_distributed_calibration_expected_topologies
+          - item.item.phase in ['calibration', 'validation']
+          - (item.item.repetition | int) >= 1
+          - item.item.sha256 is match('^[0-9a-f]{64}$')
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.mode == '0600'
+          - item.stat.checksum == item.item.sha256
+        fail_msg: "Calibration timing source disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_distributed_calibration_source_stats.results }}"
+      loop_control:
+        label: "{{ item.item.path }}"
+
+    - name: Inspect write-once calibration boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_distributed_calibration_destination }}"
+        - "{{ ambit_distributed_calibration_destination }}.partial"
+      register: ambit_distributed_calibration_boundaries
+
+    - name: Require unused calibration boundaries
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+        fail_msg: "Calibration destination already exists: {{ item.item }}"
+      loop: "{{ ambit_distributed_calibration_boundaries.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Create the private calibration parent
+      ansible.builtin.file:
+        path: /var/lib/ambit/production/calibration
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+
+    - name: Construct the immutable calibration command
+      ansible.builtin.set_fact:
+        ambit_distributed_calibration_argv:
+          - "{{ ambit_distributed_calibration_python }}"
+          - -m
+          - src.ambit.production_distributed_launch_calibration_cli
+          - create
+          - "{{ ambit_distributed_calibration_id }}"
+          - "{{ ambit_distributed_calibration_destination }}"
+          - --trusted-uid
+          - '0'
+          - --implementation-sha256
+          - "{{ ambit_distributed_calibration_runtime_sha256 }}"
+          - --minimum-repetitions
+          - "{{ ambit_distributed_calibration_minimum_repetitions | string }}"
+
+    - name: Append every preregistered topology
+      ansible.builtin.set_fact:
+        ambit_distributed_calibration_argv: >-
+          {{ ambit_distributed_calibration_argv
+             + ['--expected-topology', item | string] }}
+      loop: "{{ ambit_distributed_calibration_expected_topologies }}"
+
+    - name: Append every exact timing source
+      ansible.builtin.set_fact:
+        ambit_distributed_calibration_argv: >-
+          {{ ambit_distributed_calibration_argv
+             + ['--sample', item.topology_nodes | string, item.phase,
+                item.repetition | string, item.path, item.sha256] }}
+      loop: "{{ ambit_distributed_calibration_samples }}"
+      loop_control:
+        label: "{{ item.phase }}-{{ item.topology_nodes }}-{{ item.repetition }}"
+
+    - name: Materialize calibration tables recommendations and plot
+      ansible.builtin.command:
+        argv: "{{ ambit_distributed_calibration_argv }}"
+        chdir: /
+      environment:
+        PYTHONPATH: "{{ ambit_distributed_calibration_runtime }}"
+      register: ambit_distributed_calibration_create
+      changed_when: true
+
+    - name: Replay the published calibration package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_calibration_python }}"
+          - -m
+          - src.ambit.production_distributed_launch_calibration_cli
+          - verify
+          - "{{ ambit_distributed_calibration_destination }}"
+          - --trusted-uid
+          - '0'
+        chdir: /
+      environment:
+        PYTHONPATH: "{{ ambit_distributed_calibration_runtime }}"
+      register: ambit_distributed_calibration_replay
+      changed_when: false
+
+    - name: Report replayed distributed launch calibration
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_distributed_calibration_create.stdout }}"
+          - "{{ ambit_distributed_calibration_replay.stdout }}"
+          - "package={{ ambit_distributed_calibration_destination }}"

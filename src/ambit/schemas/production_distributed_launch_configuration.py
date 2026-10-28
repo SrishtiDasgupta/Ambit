@@ -11,6 +11,9 @@ from pathlib import PurePosixPath
 PRODUCTION_DISTRIBUTED_LAUNCH_CONFIGURATION_SCHEMA_V01 = (
     "ambit.production-distributed-launch-configuration/v0.1"
 )
+PRODUCTION_DISTRIBUTED_LAUNCH_CONFIGURATION_SCHEMA_V02 = (
+    "ambit.production-distributed-launch-configuration/v0.2"
+)
 
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
 _RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
@@ -68,14 +71,15 @@ class ProductionDistributedLaunchNodeConfiguration:
     coordinator_certificate_sha256: str
     transport_implementation: str
     transport_implementation_sha256: str
-    timeout_seconds: int
+    readiness_timeout_seconds: int
+    authorization_timeout_seconds: int
     schema_version: str = (
-        PRODUCTION_DISTRIBUTED_LAUNCH_CONFIGURATION_SCHEMA_V01
+        PRODUCTION_DISTRIBUTED_LAUNCH_CONFIGURATION_SCHEMA_V02
     )
 
     def __post_init__(self) -> None:
         if self.schema_version != (
-            PRODUCTION_DISTRIBUTED_LAUNCH_CONFIGURATION_SCHEMA_V01
+            PRODUCTION_DISTRIBUTED_LAUNCH_CONFIGURATION_SCHEMA_V02
         ):
             raise ProductionDistributedLaunchConfigurationValidationError(
                 "unsupported distributed launch configuration schema"
@@ -138,11 +142,15 @@ class ProductionDistributedLaunchNodeConfiguration:
             "transport_implementation_sha256",
         ):
             _digest(getattr(self, field), field)
-        if (
-            isinstance(self.timeout_seconds, bool)
-            or not isinstance(self.timeout_seconds, int)
-            or not 1 <= self.timeout_seconds <= 300
+        for field in (
+            "readiness_timeout_seconds", "authorization_timeout_seconds"
         ):
-            raise ProductionDistributedLaunchConfigurationValidationError(
-                "timeout_seconds is invalid"
-            )
+            value = getattr(self, field)
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, int)
+                or not 1 <= value <= 300
+            ):
+                raise ProductionDistributedLaunchConfigurationValidationError(
+                    f"{field} is invalid"
+                )

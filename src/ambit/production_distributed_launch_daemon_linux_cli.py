@@ -61,6 +61,9 @@ from .storage.json_production_distributed_capture import (
     encode_production_distributed_capture_plan,
     write_production_distributed_capture_plan,
 )
+from .storage.json_production_distributed_launch_timing import (
+    load_production_distributed_launch_timing,
+)
 
 
 def _absolute_path(value: str) -> Path:
@@ -140,7 +143,12 @@ def _shared(parser: argparse.ArgumentParser) -> None:
         "--transport-implementation", required=True, type=_absolute_path
     )
     parser.add_argument("--transport-implementation-sha256", required=True)
-    parser.add_argument("--timeout-seconds", required=True, type=float)
+    parser.add_argument(
+        "--readiness-timeout-seconds", required=True, type=float
+    )
+    parser.add_argument(
+        "--authorization-timeout-seconds", required=True, type=float
+    )
 
 
 def _node_transport(parser: argparse.ArgumentParser) -> None:
@@ -185,6 +193,9 @@ def parser() -> argparse.ArgumentParser:
     _shared(coordinator)
     coordinator.add_argument("--bind-address", required=True)
     coordinator.add_argument("--port", required=True, type=int)
+    coordinator.add_argument(
+        "--timing-destination", required=True, type=_absolute_path
+    )
     coordinator.add_argument(
         "--node-certificate",
         required=True,
@@ -298,13 +309,34 @@ def parser() -> argparse.ArgumentParser:
     configure_service.add_argument(
         "--request-timeout-seconds", type=int, default=30
     )
+    verify_timing = actions.add_parser("verify-timing")
+    verify_timing.add_argument("path", type=_absolute_path)
+    verify_timing.add_argument("--sha256", required=True)
+    verify_timing.add_argument("--trusted-uid", required=True, type=int)
     return result
 
 
 def main(argv: list[str] | None = None) -> int:
     arguments = parser().parse_args(argv)
     try:
-        if arguments.action == "configure-plan":
+        if arguments.action == "verify-timing":
+            timing = load_production_distributed_launch_timing(
+                arguments.path,
+                expected_sha256=arguments.sha256,
+                trusted_uid=arguments.trusted_uid,
+            )
+            report = {
+                "disposition": timing.disposition,
+                "job_id": timing.job_id,
+                "role": timing.role,
+                "run_id": timing.run_id,
+                "step_id": timing.step_id,
+                "terminal_stage": timing.terminal_stage,
+                "verification": "pass",
+            }
+            print(json.dumps(report, sort_keys=True, separators=(",", ":")))
+            return 0
+        elif arguments.action == "configure-plan":
             plan = ProductionDistributedCapturePlan(
                 run_id=arguments.run_id,
                 nonce=arguments.nonce,
@@ -600,11 +632,12 @@ def main(argv: list[str] | None = None) -> int:
             "transport_implementation_sha256": (
                 arguments.transport_implementation_sha256
             ),
-            "timeout_seconds": arguments.timeout_seconds,
         }
         if arguments.action == "configure-node":
             if os.geteuid() != 0 or not float(
-                arguments.timeout_seconds
+                arguments.authorization_timeout_seconds
+            ).is_integer() or not float(
+                arguments.readiness_timeout_seconds
             ).is_integer():
                 raise ValueError(
                     "node configuration requires root and integral timeout"
@@ -644,7 +677,12 @@ def main(argv: list[str] | None = None) -> int:
                 transport_implementation_sha256=(
                     arguments.transport_implementation_sha256
                 ),
-                timeout_seconds=int(arguments.timeout_seconds),
+                readiness_timeout_seconds=int(
+                    arguments.readiness_timeout_seconds
+                ),
+                authorization_timeout_seconds=int(
+                    arguments.authorization_timeout_seconds
+                ),
             )
             payload = encode_production_distributed_launch_node_configuration(
                 configuration
@@ -668,6 +706,13 @@ def main(argv: list[str] | None = None) -> int:
                 bind_address=arguments.bind_address,
                 port=arguments.port,
                 node_certificates=tuple(arguments.node_certificate),
+                readiness_timeout_seconds=(
+                    arguments.readiness_timeout_seconds
+                ),
+                authorization_timeout_seconds=(
+                    arguments.authorization_timeout_seconds
+                ),
+                timing_destination=arguments.timing_destination,
             )
             report = {
                 "disposition": "allocation-launch-authorized",
@@ -680,11 +725,13 @@ def main(argv: list[str] | None = None) -> int:
                     result.authorization.network_admission.registration_set_sha256
                 ),
                 "step_id": f"{arguments.job_id}.{arguments.step_number}",
+                "timing_sha256": result.timing_sha256,
                 "verification": "pass",
             }
         else:
             authorization = run_production_distributed_launch_node_daemon(
                 **shared,
+                timeout_seconds=arguments.authorization_timeout_seconds,
                 local_task_id=arguments.local_task_id,
                 node_name=arguments.node_name,
                 coordinator_address=arguments.coordinator_address,

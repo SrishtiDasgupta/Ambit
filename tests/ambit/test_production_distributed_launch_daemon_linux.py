@@ -27,6 +27,9 @@ from src.ambit.storage.json_production_distributed_capture import (
     write_production_distributed_capture_plan,
     write_production_distributed_capture_record,
 )
+from src.ambit.storage.json_production_distributed_launch_timing import (
+    load_production_distributed_launch_timing,
+)
 
 
 NOW = datetime(2026, 10, 28, 0, 0, tzinfo=timezone.utc)
@@ -134,6 +137,9 @@ def test_coordinator_uses_exact_plan_membership_and_closes_sockets(
         daemon, "production_certificate_der_sha256", lambda _: "1" * 64
     )
     monkeypatch.setattr(
+        daemon.os, "uname", lambda: SimpleNamespace(nodename=NODE)
+    )
+    monkeypatch.setattr(
         daemon, "production_launch_server_ssl_context", lambda **_: object()
     )
     monkeypatch.setattr(
@@ -204,7 +210,10 @@ def test_coordinator_uses_exact_plan_membership_and_closes_sockets(
         transport_implementation_sha256=daemon._trusted_file_sha256(
             implementation, trusted_uid=uid
         ),
-        timeout_seconds=1, effective_uid=0, trusted_uid=uid,
+        readiness_timeout_seconds=1,
+        authorization_timeout_seconds=1,
+        timing_destination=tmp_path / "coordinator-timing.json",
+        effective_uid=0, trusted_uid=uid,
     )
     assert result.authorization is launch_authorization
     assert result.delivered_nodes == (NODE,)
@@ -229,6 +238,54 @@ def test_coordinator_uses_exact_plan_membership_and_closes_sockets(
     )[0] == allocation
     assert listener.closed
     assert readiness_connection.closed and launch_connection.closed
+    assert result.timing_sha256 == _sha256(
+        tmp_path / "coordinator-timing.json"
+    )
+
+
+def test_coordinator_retains_failure_timing_before_any_node_connects(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root, uid, files = _spool(tmp_path, include_authorization=False)
+    certificate, key, ca, node_certificate, implementation = files
+    destination = tmp_path / "failed-coordinator-timing.json"
+    monkeypatch.setattr(
+        daemon, "production_certificate_der_sha256", lambda _: "1" * 64
+    )
+    monkeypatch.setattr(
+        daemon.os, "uname", lambda: SimpleNamespace(nodename=NODE)
+    )
+    monkeypatch.setattr(
+        daemon, "production_launch_server_ssl_context", lambda **_: object()
+    )
+    monkeypatch.setattr(
+        daemon, "open_production_distributed_launch_listener",
+        lambda **_: (_ for _ in ()).throw(RuntimeError("bind failed")),
+    )
+    with pytest.raises(RuntimeError, match="bind failed"):
+        daemon.run_production_distributed_launch_coordinator_daemon(
+            coordination_root=root, job_id=14247, step_number=0,
+            bind_address="10.0.0.3", port=49491,
+            certificate=certificate, certificate_sha256=_sha256(certificate),
+            private_key=key, private_key_sha256=_sha256(key),
+            certificate_authority=ca,
+            certificate_authority_sha256=_sha256(ca),
+            node_certificates=(
+                (NODE, node_certificate, _sha256(node_certificate)),
+            ),
+            transport_implementation=implementation,
+            transport_implementation_sha256=_sha256(implementation),
+            readiness_timeout_seconds=1,
+            authorization_timeout_seconds=1,
+            timing_destination=destination,
+            effective_uid=0, trusted_uid=uid,
+        )
+    timing = load_production_distributed_launch_timing(
+        destination, expected_sha256=_sha256(destination), trusted_uid=uid
+    )
+    assert timing.disposition == "failed"
+    assert timing.terminal_stage == "listener"
+    assert timing.reason_code == "listener-failed"
 
 
 def test_node_binds_session_to_local_evidence_and_exact_certificates(
@@ -380,7 +437,10 @@ def test_daemons_require_the_privileged_boundary(tmp_path: Path) -> None:
             ),
             transport_implementation=implementation,
             transport_implementation_sha256="0" * 64,
-            timeout_seconds=1, effective_uid=uid + 1, trusted_uid=uid,
+            readiness_timeout_seconds=1,
+            authorization_timeout_seconds=1,
+            timing_destination=tmp_path / "coordinator-timing.json",
+            effective_uid=uid + 1, trusted_uid=uid,
         )
 
 

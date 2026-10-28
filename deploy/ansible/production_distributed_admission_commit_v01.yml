@@ -57,8 +57,10 @@
           - ambit_distributed_commit_channel_preconditions | map(attribute='channel') | list == ['process-lifecycle', 'filesystem', 'network-service', 'credential-context', 'slurm', 'apptainer', 'device-accelerator']
           - ambit_distributed_pki_coordinator_node in ambit_distributed_commit_expected_nodes
           - (ambit_distributed_pki_nodes.keys() | list | sort) == ambit_distributed_commit_expected_nodes
-          - ambit_distributed_commit_timeout_seconds | int >= 1
-          - ambit_distributed_commit_timeout_seconds | int <= 300
+          - ambit_distributed_commit_readiness_timeout_seconds | int >= 1
+          - ambit_distributed_commit_readiness_timeout_seconds | int <= 300
+          - ambit_distributed_commit_authorization_timeout_seconds | int >= 1
+          - ambit_distributed_commit_authorization_timeout_seconds | int <= 300
         fail_msg: Distributed admission commit inputs are incomplete
 
     - name: Inspect pinned executables runtime inputs and prepared boundaries
@@ -252,7 +254,7 @@
           - --seal-destination
           - "{{ ambit_distributed_commit_seal_destination }}"
           - --request-timeout-seconds
-          - "{{ ambit_distributed_commit_timeout_seconds | string }}"
+          - "{{ ambit_distributed_commit_readiness_timeout_seconds | string }}"
 
     - name: Append all frozen channel preconditions
       ansible.builtin.set_fact:
@@ -311,8 +313,10 @@
           - "{{ ambit_distributed_commit_daemon }}"
           - --transport-implementation-sha256
           - "{{ ambit_distributed_commit_daemon_sha256 }}"
-          - --timeout-seconds
-          - "{{ ambit_distributed_commit_timeout_seconds | string }}"
+          - --readiness-timeout-seconds
+          - "{{ ambit_distributed_commit_readiness_timeout_seconds | string }}"
+          - --authorization-timeout-seconds
+          - "{{ ambit_distributed_commit_authorization_timeout_seconds | string }}"
           - --run-id
           - "{{ ambit_distributed_commit_run_id }}"
           - --node-name

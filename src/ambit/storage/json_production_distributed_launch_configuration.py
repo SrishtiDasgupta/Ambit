@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 from ..schemas.production_distributed_launch_configuration import (
-    PRODUCTION_DISTRIBUTED_LAUNCH_CONFIGURATION_SCHEMA_V01,
+    PRODUCTION_DISTRIBUTED_LAUNCH_CONFIGURATION_SCHEMA_V02,
     ProductionDistributedLaunchConfigurationValidationError,
     ProductionDistributedLaunchNodeConfiguration,
 )
@@ -24,7 +24,8 @@ _FIELDS = {
     "private_key_sha256", "certificate_authority",
     "certificate_authority_sha256", "coordinator_certificate",
     "coordinator_certificate_sha256", "transport_implementation",
-    "transport_implementation_sha256", "timeout_seconds",
+    "transport_implementation_sha256", "readiness_timeout_seconds",
+    "authorization_timeout_seconds",
 }
 
 
@@ -43,7 +44,7 @@ def encode_production_distributed_launch_node_configuration(
 def decode_production_distributed_launch_node_configuration(
     payload: bytes,
 ) -> ProductionDistributedLaunchNodeConfiguration:
-    """Decode only canonical v0.1 node configuration."""
+    """Decode only canonical v0.2 node configuration."""
 
     if not isinstance(payload, bytes):
         raise TypeError("payload must be bytes")
@@ -53,7 +54,7 @@ def decode_production_distributed_launch_node_configuration(
             not isinstance(document, dict)
             or set(document) != _FIELDS
             or document.get("schema_version")
-            != PRODUCTION_DISTRIBUTED_LAUNCH_CONFIGURATION_SCHEMA_V01
+            != PRODUCTION_DISTRIBUTED_LAUNCH_CONFIGURATION_SCHEMA_V02
         ):
             raise ValueError("fields")
         result = ProductionDistributedLaunchNodeConfiguration(**document)

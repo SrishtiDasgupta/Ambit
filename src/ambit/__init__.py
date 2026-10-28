@@ -241,6 +241,7 @@ from .schemas.production_distributed_launch_transport import (
 )
 from .schemas.production_distributed_launch_configuration import (
     PRODUCTION_DISTRIBUTED_LAUNCH_CONFIGURATION_SCHEMA_V01,
+    PRODUCTION_DISTRIBUTED_LAUNCH_CONFIGURATION_SCHEMA_V02,
     ProductionDistributedLaunchConfigurationValidationError,
     ProductionDistributedLaunchNodeConfiguration,
 )

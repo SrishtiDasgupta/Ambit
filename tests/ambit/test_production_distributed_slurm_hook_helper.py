@@ -142,7 +142,8 @@ def _node_configuration() -> ProductionDistributedLaunchNodeConfiguration:
         coordinator_certificate_sha256="4" * 64,
         transport_implementation="/opt/ambit/launch.pyz",
         transport_implementation_sha256="5" * 64,
-        timeout_seconds=60,
+        readiness_timeout_seconds=30,
+        authorization_timeout_seconds=60,
     )
 
 

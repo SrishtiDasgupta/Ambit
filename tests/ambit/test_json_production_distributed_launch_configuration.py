@@ -30,7 +30,8 @@ def _configuration() -> ProductionDistributedLaunchNodeConfiguration:
         coordinator_certificate_sha256="d" * 64,
         transport_implementation="/opt/ambit/launch.pyz",
         transport_implementation_sha256="e" * 64,
-        timeout_seconds=60,
+        readiness_timeout_seconds=30,
+        authorization_timeout_seconds=60,
     )
 
 
@@ -42,6 +43,9 @@ def test_node_configuration_round_trips_canonically(tmp_path: Path) -> None:
     assert decode_production_distributed_launch_node_configuration(
         payload
     ) == configuration
+    assert b'ambit.production-distributed-launch-configuration/v0.2' in payload
+    assert b'"readiness_timeout_seconds":30' in payload
+    assert b'"authorization_timeout_seconds":60' in payload
     destination = tmp_path / "node-transport.json"
     write_production_distributed_launch_node_configuration(
         destination, configuration

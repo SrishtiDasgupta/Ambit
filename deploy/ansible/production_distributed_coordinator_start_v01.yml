@@ -28,6 +28,8 @@
       {{ ambit_distributed_coordinator_output }}/coordinator.stdout
     ambit_distributed_coordinator_stderr: >-
       {{ ambit_distributed_coordinator_output }}/coordinator.stderr
+    ambit_distributed_coordinator_timing: >-
+      {{ ambit_distributed_coordinator_output }}/coordinator-timing.json
     ambit_distributed_coordinator_unit: >-
       ambit-distributed-coordinator-{{ ambit_distributed_coordinator_job_id }}-{{ ambit_distributed_coordinator_step_number }}.service
     ambit_distributed_coordinator_argv: []
@@ -57,8 +59,10 @@
           - ambit_distributed_coordinator_bind_address is match('^[A-Za-z0-9.:-]+$')
           - ambit_distributed_coordinator_port | int >= 1024
           - ambit_distributed_coordinator_port | int <= 65535
-          - ambit_distributed_coordinator_timeout_seconds | int >= 30
-          - ambit_distributed_coordinator_timeout_seconds | int <= 300
+          - ambit_distributed_coordinator_readiness_timeout_seconds | int >= 1
+          - ambit_distributed_coordinator_readiness_timeout_seconds | int <= 300
+          - ambit_distributed_coordinator_authorization_timeout_seconds | int >= 1
+          - ambit_distributed_coordinator_authorization_timeout_seconds | int <= 300
         fail_msg: Distributed coordinator inputs are incomplete
 
     - name: Inspect pinned coordinator inputs and write-once boundaries
@@ -199,12 +203,16 @@
           - "{{ ambit_distributed_coordinator_daemon }}"
           - --transport-implementation-sha256
           - "{{ ambit_distributed_coordinator_daemon_sha256 }}"
-          - --timeout-seconds
-          - "{{ ambit_distributed_coordinator_timeout_seconds | string }}"
+          - --readiness-timeout-seconds
+          - "{{ ambit_distributed_coordinator_readiness_timeout_seconds | string }}"
+          - --authorization-timeout-seconds
+          - "{{ ambit_distributed_coordinator_authorization_timeout_seconds | string }}"
           - --bind-address
           - "{{ ambit_distributed_coordinator_bind_address }}"
           - --port
           - "{{ ambit_distributed_coordinator_port | string }}"
+          - --timing-destination
+          - "{{ ambit_distributed_coordinator_timing }}"
 
     - name: Append every trusted node certificate in frozen order
       ansible.builtin.set_fact:

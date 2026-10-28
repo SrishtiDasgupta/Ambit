@@ -54,6 +54,13 @@ from .schemas.production_distributed_capture import (
 from .schemas.production_distributed_slurm_launch import (
     ProductionSlurmNodeTaskAuthorization,
 )
+from .schemas.production_distributed_launch_timing import (
+    ProductionDistributedLaunchTiming,
+    ProductionDistributedLaunchTimingMilestone,
+)
+from .storage.json_production_distributed_launch_timing import (
+    write_production_distributed_launch_timing,
+)
 
 
 _MAX_TRUSTED_FILE_BYTES = 16 * 1024 * 1024
@@ -70,6 +77,7 @@ class ProductionDistributedTwoPhaseCoordinatorResult:
     readiness: ProductionDistributedReadinessCoordinatorServiceResult
     authorization: ProductionDistributedLaunchCoordinatorAuthorization
     delivered_nodes: tuple[str, ...]
+    timing_sha256: str
 
 
 def _digest(value: object, field: str) -> str:
@@ -172,6 +180,19 @@ def _deadline(timeout_seconds: float) -> float:
     return time.monotonic() + float(timeout_seconds)
 
 
+def _integral_timeout_seconds(value: object, field: str) -> int:
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not float(value).is_integer()
+        or not 1 <= int(value) <= 300
+    ):
+        raise ProductionDistributedLaunchDaemonLinuxError(
+            f"{field} must be an integral number of seconds from 1 to 300"
+        )
+    return int(value)
+
+
 def _close(value: object) -> None:
     close = getattr(value, "close", None)
     if callable(close):
@@ -194,14 +215,21 @@ def run_production_distributed_launch_coordinator_daemon(
     node_certificates: tuple[tuple[str, Path, str], ...],
     transport_implementation: Path,
     transport_implementation_sha256: str,
-    timeout_seconds: float,
+    readiness_timeout_seconds: float,
+    authorization_timeout_seconds: float,
+    timing_destination: Path,
     effective_uid: int | None = None,
     trusted_uid: int = 0,
 ) -> ProductionDistributedTwoPhaseCoordinatorResult:
     """Authorize readiness first, then task launch, on one trusted listener."""
 
     _root_boundary(effective_uid, trusted_uid)
-    deadline = _deadline(timeout_seconds)
+    readiness_timeout = _integral_timeout_seconds(
+        readiness_timeout_seconds, "readiness timeout"
+    )
+    authorization_timeout = _integral_timeout_seconds(
+        authorization_timeout_seconds, "authorization timeout"
+    )
     spool = production_slurm_hook_spool(
         coordination_root=coordination_root,
         job_id=job_id,
@@ -242,19 +270,32 @@ def run_production_distributed_launch_coordinator_daemon(
         expected_certificates.append(
             (node_name, production_certificate_der_sha256(node_certificate))
         )
-    context = production_launch_server_ssl_context(
-        certificate=certificate,
-        private_key=private_key,
-        certificate_authority=certificate_authority,
-    )
-    listener = open_production_distributed_launch_listener(
-        bind_address=bind_address,
-        port=port,
-        backlog=len(plan.expected_nodes),
-    )
+    started_at_utc = datetime.now(timezone.utc)
+    started_monotonic_ns = time.monotonic_ns()
+    milestones: list[ProductionDistributedLaunchTimingMilestone] = []
+    readiness_delivered: tuple[str, ...] = ()
+    authorization_delivered: tuple[str, ...] = ()
+    stage = "listener"
+    listener: object | None = None
     readiness_connections: tuple[object, ...] = ()
     launch_connections: tuple[object, ...] = ()
     try:
+        context = production_launch_server_ssl_context(
+            certificate=certificate,
+            private_key=private_key,
+            certificate_authority=certificate_authority,
+        )
+        listener = open_production_distributed_launch_listener(
+            bind_address=bind_address,
+            port=port,
+            backlog=len(plan.expected_nodes),
+        )
+        milestones.append(ProductionDistributedLaunchTimingMilestone(
+            name="listener-ready",
+            elapsed_monotonic_ns=time.monotonic_ns() - started_monotonic_ns,
+        ))
+        stage = "readiness"
+        deadline = _deadline(readiness_timeout)
         readiness_coordinator = ProductionDistributedReadinessCoordinator(
             plan=plan,
             plan_sha256=plan_sha256,
@@ -263,7 +304,9 @@ def run_production_distributed_launch_coordinator_daemon(
             expected_transport_implementation_sha256=implementation_sha256,
             deadline_monotonic=deadline,
         )
-        response_deadline = deadline + min(float(timeout_seconds), 30.0)
+        response_deadline = deadline + min(
+            float(readiness_timeout), 30.0
+        )
         readiness_exchange = ProductionDistributedReadinessCoordinatorExchange(
             coordinator=readiness_coordinator,
             response_deadline_monotonic=response_deadline,
@@ -291,6 +334,7 @@ def run_production_distributed_launch_coordinator_daemon(
         readiness = readiness_exchange.complete(
             assessed_at_utc=datetime.now(timezone.utc)
         )
+        readiness_delivered = tuple(sorted(readiness.delivered_nodes))
         allocation = readiness.coordination.authorization
         if allocation is None:
             raise ProductionDistributedLaunchDaemonLinuxError(
@@ -301,11 +345,16 @@ def run_production_distributed_launch_coordinator_daemon(
             authorization=allocation,
             trusted_uid=trusted_uid,
         )
+        milestones.append(ProductionDistributedLaunchTimingMilestone(
+            name="readiness-authorized",
+            elapsed_monotonic_ns=time.monotonic_ns() - started_monotonic_ns,
+        ))
         for connection in readiness_connections:
             _close(connection)
         readiness_connections = ()
 
-        launch_deadline = _deadline(timeout_seconds)
+        stage = "authorization"
+        launch_deadline = _deadline(authorization_timeout)
         launch_connections = accept_production_distributed_launch_connections(
             listener=listener,
             tls_context=context,
@@ -331,17 +380,68 @@ def run_production_distributed_launch_coordinator_daemon(
             connections=launch_connections,
             authorized_at_utc=datetime.now(timezone.utc),
         )
+        authorization_delivered = tuple(sorted(launch.delivered_nodes))
+        milestones.append(ProductionDistributedLaunchTimingMilestone(
+            name="launch-authorized",
+            elapsed_monotonic_ns=time.monotonic_ns() - started_monotonic_ns,
+        ))
+        timing_sha256 = write_production_distributed_launch_timing(
+            timing_destination,
+            ProductionDistributedLaunchTiming(
+                run_id=plan.run_id,
+                job_id=plan.job_id,
+                step_id=f"{job_id}.{step_number}",
+                role="coordinator",
+                node_name=os.uname().nodename,
+                expected_nodes=plan.expected_nodes,
+                readiness_delivered_nodes=readiness_delivered,
+                authorization_delivered_nodes=authorization_delivered,
+                readiness_timeout_seconds=readiness_timeout,
+                authorization_timeout_seconds=authorization_timeout,
+                milestones=tuple(milestones),
+                disposition="authorized",
+                terminal_stage="launch-authorized",
+                reason_code=None,
+                started_at_utc=started_at_utc,
+                completed_at_utc=datetime.now(timezone.utc),
+            ),
+        )
         return ProductionDistributedTwoPhaseCoordinatorResult(
             readiness=readiness,
             authorization=launch.authorization,
             delivered_nodes=launch.delivered_nodes,
+            timing_sha256=timing_sha256,
         )
+    except Exception:
+        write_production_distributed_launch_timing(
+            timing_destination,
+            ProductionDistributedLaunchTiming(
+                run_id=plan.run_id,
+                job_id=plan.job_id,
+                step_id=f"{job_id}.{step_number}",
+                role="coordinator",
+                node_name=os.uname().nodename,
+                expected_nodes=plan.expected_nodes,
+                readiness_delivered_nodes=readiness_delivered,
+                authorization_delivered_nodes=authorization_delivered,
+                readiness_timeout_seconds=readiness_timeout,
+                authorization_timeout_seconds=authorization_timeout,
+                milestones=tuple(milestones),
+                disposition="failed",
+                terminal_stage=stage,
+                reason_code=f"{stage}-failed",
+                started_at_utc=started_at_utc,
+                completed_at_utc=datetime.now(timezone.utc),
+            ),
+        )
+        raise
     finally:
         for connection in readiness_connections:
             _close(connection)
         for connection in launch_connections:
             _close(connection)
-        _close(listener)
+        if listener is not None:
+            _close(listener)
 
 
 def run_production_distributed_launch_node_daemon(

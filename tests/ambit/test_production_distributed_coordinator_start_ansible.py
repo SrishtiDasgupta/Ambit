@@ -67,7 +67,11 @@ def test_start_is_hardened_bounded_and_retains_terminal_streams() -> None:
     assert "ansible.builtin.wait_for" not in text
     assert "Inspect the listener without consuming a TLS connection" in text
     assert "sport = :{{ ambit_distributed_coordinator_port }}" in text
-    assert "ambit_distributed_coordinator_timeout_seconds | int <= 300" in text
+    assert "ambit_distributed_coordinator_readiness_timeout_seconds | int <= 300" in text
+    assert "ambit_distributed_coordinator_authorization_timeout_seconds | int <= 300" in text
+    assert "--timing-destination" in text
+    assert "coordinator-timing.json" in text
+    assert "--authorization-timeout-seconds" in text
 
 
 def test_ansible_accepts_coordinator_start_syntax_when_available() -> None:

@@ -19,7 +19,8 @@ SHARED = [
     "--certificate-authority-sha256", "e" * 64,
     "--transport-implementation", "/opt/ambit/launch.pyz",
     "--transport-implementation-sha256", "a" * 64,
-    "--timeout-seconds", "60",
+    "--readiness-timeout-seconds", "30",
+    "--authorization-timeout-seconds", "60",
 ]
 
 
@@ -323,6 +324,7 @@ def test_coordinator_cli_preserves_explicit_node_certificate_map(
     observed = {}
     result = SimpleNamespace(
         delivered_nodes=("white-lion-node3",),
+        timing_sha256="c" * 64,
         readiness=SimpleNamespace(
             delivered_nodes=("white-lion-node3",),
         ),
@@ -339,16 +341,52 @@ def test_coordinator_cli_preserves_explicit_node_certificate_map(
     assert cli.main([
         "coordinator", *SHARED,
         "--bind-address", "10.0.0.1", "--port", "49491",
+        "--timing-destination", "/var/lib/ambit/timing.json",
         "--node-certificate",
         "white-lion-node3=/etc/ambit/node3.pem:" + "d" * 64,
     ]) == 0
     assert observed["node_certificates"] == (
         ("white-lion-node3", cli.Path("/etc/ambit/node3.pem"), "d" * 64),
     )
+    assert observed["readiness_timeout_seconds"] == 30
+    assert observed["authorization_timeout_seconds"] == 60
+    assert observed["timing_destination"] == cli.Path(
+        "/var/lib/ambit/timing.json"
+    )
     report = json.loads(capsys.readouterr().out)
     assert report["disposition"] == "allocation-launch-authorized"
     assert report["delivered_nodes"] == ["white-lion-node3"]
     assert report["readiness_delivered_nodes"] == ["white-lion-node3"]
+    assert report["timing_sha256"] == "c" * 64
+
+
+def test_verify_timing_cli_requires_exact_digest_and_owner(
+    monkeypatch, capsys,
+) -> None:
+    observed = {}
+    monkeypatch.setattr(
+        cli, "load_production_distributed_launch_timing",
+        lambda path, **kwargs: (
+            observed.update(path=path, **kwargs),
+            SimpleNamespace(
+                disposition="authorized", job_id=14247,
+                role="coordinator", run_id="distributed-launch-001",
+                step_id="14247.0", terminal_stage="launch-authorized",
+            ),
+        )[1],
+    )
+    assert cli.main([
+        "verify-timing", "/var/lib/ambit/coordinator-timing.json",
+        "--sha256", "a" * 64, "--trusted-uid", "0",
+    ]) == 0
+    assert observed == {
+        "path": cli.Path("/var/lib/ambit/coordinator-timing.json"),
+        "expected_sha256": "a" * 64,
+        "trusted_uid": 0,
+    }
+    report = json.loads(capsys.readouterr().out)
+    assert report["disposition"] == "authorized"
+    assert report["terminal_stage"] == "launch-authorized"
 
 
 def test_node_cli_reports_only_the_authorized_local_task(

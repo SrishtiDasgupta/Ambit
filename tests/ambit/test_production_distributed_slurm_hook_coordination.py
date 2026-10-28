@@ -25,7 +25,8 @@ def _configuration() -> ProductionDistributedLaunchNodeConfiguration:
         coordinator_certificate_sha256="4" * 64,
         transport_implementation="/opt/ambit/launch.pyz",
         transport_implementation_sha256="5" * 64,
-        timeout_seconds=60,
+        readiness_timeout_seconds=30,
+        authorization_timeout_seconds=60,
     )
 
 
@@ -45,6 +46,17 @@ def test_post_fork_bridge_publishes_before_exact_node_exchange(
     monkeypatch.setattr(
         coordination, "load_production_slurm_node_launch_configuration",
         lambda **_: _configuration(),
+    )
+    monkeypatch.setattr(
+        coordination, "load_production_slurm_hook_plan",
+        lambda **_: (SimpleNamespace(
+            run_id="hook-coordinate-001", job_id=14248,
+            expected_nodes=("white-lion-node3",),
+        ), "a" * 64),
+    )
+    monkeypatch.setattr(
+        coordination, "write_production_distributed_launch_timing",
+        lambda path, value: observed.update(timing=(path, value)) or "f" * 64,
     )
     monkeypatch.setattr(
         coordination.os, "uname",
@@ -92,6 +104,13 @@ def test_post_fork_bridge_publishes_before_exact_node_exchange(
     assert observed["certificate_sha256"] == "1" * 64
     assert observed["coordinator_certificate_sha256"] == "4" * 64
     assert observed["transport_implementation_sha256"] == "5" * 64
+    timing_path, timing = observed["timing"]
+    assert timing_path.name == "node-timing.white-lion-node3.json"
+    assert timing.disposition == "authorized"
+    assert timing.readiness_timeout_seconds == 30
+    assert timing.authorization_timeout_seconds == 60
+    assert 0 < activation["timeout_seconds"] <= 30
+    assert 0 < events[2][1]["timeout_seconds"] <= 30
 
 
 def test_post_fork_bridge_refuses_node_name_substitution(
@@ -133,6 +152,17 @@ def test_post_fork_bridge_reports_retained_activation_failure(
     monkeypatch.setattr(
         coordination, "load_production_slurm_node_launch_configuration",
         lambda **_: _configuration(),
+    )
+    monkeypatch.setattr(
+        coordination, "load_production_slurm_hook_plan",
+        lambda **_: (SimpleNamespace(
+            run_id="hook-coordinate-001", job_id=14248,
+            expected_nodes=("white-lion-node3",),
+        ), "a" * 64),
+    )
+    monkeypatch.setattr(
+        coordination, "write_production_distributed_launch_timing",
+        lambda path, value: observed.update(timing=(path, value)) or "f" * 64,
     )
     monkeypatch.setattr(
         coordination.os, "uname",
@@ -178,3 +208,5 @@ def test_post_fork_bridge_reports_retained_activation_failure(
             effective_uid=0,
         )
     assert observed["outcome"] is failure
+    assert observed["timing"][1].disposition == "failed"
+    assert observed["timing"][1].terminal_stage == "readiness"

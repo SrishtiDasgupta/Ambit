@@ -60,6 +60,10 @@ def test_commit_binds_all_runtime_and_transport_inputs() -> None:
         assert value in text
     assert "ambit_distributed_commit_channel_preconditions" in text
     assert "ambit_distributed_pki_nodes[inventory_hostname]" in text
+    assert "ambit_distributed_commit_readiness_timeout_seconds" in text
+    assert "ambit_distributed_commit_authorization_timeout_seconds" in text
+    assert "--readiness-timeout-seconds" in text
+    assert "--authorization-timeout-seconds" in text
     for identity in (
         "cgroup_probe",
         "process_collector",
