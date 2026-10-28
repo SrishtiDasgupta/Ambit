@@ -30,12 +30,12 @@
       ansible.builtin.assert:
         that:
           - >-
-            ansible_play_hosts_all | unique | sort ==
-            ambit_distributed_plugin_promotion_expected_nodes | unique | sort
+            (ansible_play_hosts_all | unique | sort) ==
+            (ambit_distributed_plugin_promotion_expected_nodes | unique | sort)
           - >-
-            ambit_distributed_plugin_promotion_expected_nodes | unique | length ==
-            ambit_distributed_plugin_promotion_expected_nodes | length
-          - ambit_distributed_plugin_promotion_expected_nodes | length == 16
+            (ambit_distributed_plugin_promotion_expected_nodes | unique | list | length) ==
+            (ambit_distributed_plugin_promotion_expected_nodes | length)
+          - (ambit_distributed_plugin_promotion_expected_nodes | length) == 16
           - inventory_hostname in ambit_distributed_plugin_promotion_expected_nodes
           - ambit_distributed_plugin_promotion_provenance_sha256 is match('^[0-9a-f]{64}$')
           - ambit_distributed_plugin_promotion_plugin_sha256 is match('^[0-9a-f]{64}$')
@@ -45,7 +45,11 @@
           - ambit_distributed_plugin_promotion_systemctl_sha256 is match('^[0-9a-f]{64}$')
           - ambit_distributed_plugin_promotion_scontrol_sha256 is match('^[0-9a-f]{64}$')
           - ambit_distributed_plugin_promotion_approved | default(false) | bool
-        fail_msg: Cluster-wide SPANK promotion inputs are incomplete
+        fail_msg: >-
+          Cluster-wide SPANK promotion inputs are incomplete;
+          actual={{ ansible_play_hosts_all | sort | to_json }}
+          expected={{ ambit_distributed_plugin_promotion_expected_nodes | sort | to_json }}
+          expected_type={{ ambit_distributed_plugin_promotion_expected_nodes | type_debug }}
 
     - name: Inspect exact promotion sources tools and active boundary
       ansible.builtin.stat:
