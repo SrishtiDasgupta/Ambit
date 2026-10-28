@@ -19,6 +19,8 @@
       {{ ambit_distributed_smoke_release_submission }}/holder-ready
     ambit_distributed_smoke_release_boundary: >-
       {{ ambit_distributed_smoke_release_submission }}/allocation-release
+    ambit_distributed_smoke_release_candidate: >-
+      {{ ambit_distributed_smoke_release_submission }}/allocation-release.candidate
     ambit_distributed_smoke_release_coordinator_output: >-
       /var/lib/ambit/production/distributed/{{ ambit_distributed_smoke_release_run_id }}/coordinator
     ambit_distributed_smoke_release_timing: >-
@@ -64,6 +66,7 @@
         - { name: scontrol, path: "{{ ambit_distributed_smoke_release_scontrol }}" }
         - { name: holder-ready, path: "{{ ambit_distributed_smoke_release_holder_ready }}" }
         - { name: allocation-release, path: "{{ ambit_distributed_smoke_release_boundary }}" }
+        - { name: allocation-release-candidate, path: "{{ ambit_distributed_smoke_release_candidate }}" }
         - { name: coordinator-timing, path: "{{ ambit_distributed_smoke_release_timing }}" }
       register: ambit_distributed_smoke_release_inputs
 
@@ -88,6 +91,7 @@
           - ambit_distributed_smoke_release_inputs.results[3].stat.gid | int == ambit_distributed_smoke_release_execution_gid | int
           - not (ambit_distributed_smoke_release_inputs.results[4].stat.exists | default(false))
           - not (ambit_distributed_smoke_release_inputs.results[5].stat.exists | default(false))
+          - not (ambit_distributed_smoke_release_inputs.results[6].stat.exists | default(false))
         fail_msg: Distributed smoke implementation holder or output boundary disagrees
 
     - name: Read the ordinary-user holder identity
@@ -172,32 +176,69 @@
           - ambit_distributed_smoke_release_coordinator.stdout == 'active'
         fail_msg: Distributed coordinator is not active before release
 
+    - name: Materialize the private ordinary-user release candidate
+      become_user: "{{ ambit_distributed_smoke_release_execution_user }}"
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/install
+          - --mode=0600
+          - /dev/stdin
+          - "{{ ambit_distributed_smoke_release_candidate }}"
+        stdin: "{{ ambit_distributed_smoke_release_run_id }}"
+        stdin_add_newline: true
+        creates: "{{ ambit_distributed_smoke_release_candidate }}"
+
+    - name: Verify the complete release candidate before publication
+      ansible.builtin.stat:
+        path: "{{ ambit_distributed_smoke_release_candidate }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_distributed_smoke_release_candidate_state
+
+    - name: Require exact private ordinary-user release candidate
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_smoke_release_candidate_state.stat.isreg | default(false)
+          - not (ambit_distributed_smoke_release_candidate_state.stat.islnk | default(true))
+          - ambit_distributed_smoke_release_candidate_state.stat.mode == '0600'
+          - ambit_distributed_smoke_release_candidate_state.stat.uid | int == ambit_distributed_smoke_release_execution_uid | int
+          - ambit_distributed_smoke_release_candidate_state.stat.gid | int == ambit_distributed_smoke_release_execution_gid | int
+          - >-
+            ambit_distributed_smoke_release_candidate_state.stat.checksum ==
+            ((ambit_distributed_smoke_release_run_id + '\n') | hash('sha256'))
+        fail_msg: Allocation release candidate disagrees
+
     - name: Publish the write-once ordinary-user allocation release
       become_user: "{{ ambit_distributed_smoke_release_execution_user }}"
-      ansible.builtin.copy:
-        content: "{{ ambit_distributed_smoke_release_run_id }}\n"
-        dest: "{{ ambit_distributed_smoke_release_boundary }}"
-        force: false
-        mode: '0600'
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - --no-clobber
+          - "{{ ambit_distributed_smoke_release_candidate }}"
+          - "{{ ambit_distributed_smoke_release_boundary }}"
 
     - name: Verify release ownership and exact content identity
       ansible.builtin.stat:
-        path: "{{ ambit_distributed_smoke_release_boundary }}"
+        path: "{{ item }}"
         follow: false
         checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_distributed_smoke_release_boundary }}"
+        - "{{ ambit_distributed_smoke_release_candidate }}"
       register: ambit_distributed_smoke_release_published
 
     - name: Require exact published release
       ansible.builtin.assert:
         that:
-          - ambit_distributed_smoke_release_published.stat.isreg | default(false)
-          - not (ambit_distributed_smoke_release_published.stat.islnk | default(true))
-          - ambit_distributed_smoke_release_published.stat.mode == '0600'
-          - ambit_distributed_smoke_release_published.stat.uid | int == ambit_distributed_smoke_release_execution_uid | int
-          - ambit_distributed_smoke_release_published.stat.gid | int == ambit_distributed_smoke_release_execution_gid | int
+          - ambit_distributed_smoke_release_published.results[0].stat.isreg | default(false)
+          - not (ambit_distributed_smoke_release_published.results[0].stat.islnk | default(true))
+          - ambit_distributed_smoke_release_published.results[0].stat.mode == '0600'
+          - ambit_distributed_smoke_release_published.results[0].stat.uid | int == ambit_distributed_smoke_release_execution_uid | int
+          - ambit_distributed_smoke_release_published.results[0].stat.gid | int == ambit_distributed_smoke_release_execution_gid | int
           - >-
-            ambit_distributed_smoke_release_published.stat.checksum ==
+            ambit_distributed_smoke_release_published.results[0].stat.checksum ==
             ((ambit_distributed_smoke_release_run_id + '\n') | hash('sha256'))
+          - not (ambit_distributed_smoke_release_published.results[1].stat.exists | default(false))
         fail_msg: Published allocation release disagrees
 
     - name: Wait for terminal coordinator timing evidence

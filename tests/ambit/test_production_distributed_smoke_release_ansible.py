@@ -35,8 +35,12 @@ def test_release_requires_active_coordinator_and_write_once_holder_boundary() ->
     assert "ambit-distributed-coordinator-" in text
     assert "holder-ready" in text
     assert "allocation-release" in text
-    assert "force: false" in text
+    assert "allocation-release.candidate" in text
     assert "become_user: \"{{ ambit_distributed_smoke_release_execution_user }}\"" in text
+    assert "/usr/bin/install" in text
+    assert "/usr/bin/mv" in text
+    assert "--no-clobber" in text
+    assert "stdin_add_newline: true" in text
     assert "coordinator-timing.json" in text
     assert "verify-timing" in text
     assert "disposition == 'authorized'" in text
