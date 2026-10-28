@@ -270,7 +270,10 @@ def test_deferred_supervisor_retains_pre_capture_activation_failure(
     def fail_activation(
         _: ProductionDistributedNodeActivationRequest,
     ) -> ProductionDistributedNodeLiveCapture:
-        raise RuntimeError("job cgroup is unavailable")
+        try:
+            raise OSError("job cgroup is unavailable")
+        except OSError as exc:
+            raise RuntimeError("runtime activation failed") from exc
 
     with pytest.raises(
         ProductionDistributedNodeSupervisorLinuxError,
@@ -298,7 +301,10 @@ def test_deferred_supervisor_retains_pre_capture_activation_failure(
     assert evidence["stage"] == "supervisor-activation"
     assert evidence["reason_code"] == "supervisor-activation-failed"
     assert evidence["exception_type"] == "RuntimeError"
-    assert evidence["detail"] == "job cgroup is unavailable"
+    assert evidence["detail"] == (
+        "runtime activation failed; caused by OSError: "
+        "job cgroup is unavailable"
+    )
     assert failure_path.stat().st_mode & 0o777 == 0o600
 
 

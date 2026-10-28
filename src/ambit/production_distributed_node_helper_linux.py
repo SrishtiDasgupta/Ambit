@@ -29,6 +29,8 @@ from .storage.json_production_distributed_capture import (
 
 
 _MAX_EVIDENCE_BYTES = 64 * 1024 * 1024
+_MAX_FAILURE_CAUSES = 8
+_MAX_FAILURE_DETAIL_CHARACTERS = 512
 
 
 class ProductionDistributedNodeHelperLinuxError(RuntimeError):
@@ -132,16 +134,31 @@ def _write_private(path: Path, payload: bytes) -> None:
         os.close(descriptor)
 
 
+def _failure_detail(exc: Exception) -> str:
+    parts = [" ".join(str(exc).split()) or type(exc).__name__]
+    observed = {id(exc)}
+    current = exc.__cause__
+    while (
+        isinstance(current, Exception)
+        and id(current) not in observed
+        and len(parts) < _MAX_FAILURE_CAUSES
+    ):
+        observed.add(id(current))
+        detail = " ".join(str(current).split()) or type(current).__name__
+        parts.append(f"caused by {type(current).__name__}: {detail}")
+        current = current.__cause__
+    return "; ".join(parts)[:_MAX_FAILURE_DETAIL_CHARACTERS]
+
+
 def _failure_payload(
     *, stage: str, reason_code: str, exc: Exception, observed_at_utc: datetime
 ) -> bytes:
-    detail = " ".join(str(exc).split()) or type(exc).__name__
     document = {
         "schema_version": "ambit.production-distributed-node-failure/v0.1",
         "stage": stage,
         "reason_code": reason_code,
         "exception_type": type(exc).__name__,
-        "detail": detail[:512],
+        "detail": _failure_detail(exc),
         "observed_at_utc": observed_at_utc.isoformat(
             timespec="microseconds"
         ).replace("+00:00", "Z"),
