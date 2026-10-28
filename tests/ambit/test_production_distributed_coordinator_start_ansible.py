@@ -48,6 +48,8 @@ def test_start_binds_exact_release_plan_pki_and_node_set() -> None:
         assert value in text
     assert "ambit_distributed_coordinator_expected_nodes" in text
     assert "ambit_distributed_coordinator_tasks_per_node | int == 1" in text
+    assert "ambit_distributed_coordinator_bind_address is match" in text
+    assert "ambit_distributed_coordinator_bind_address != '0.0.0.0'" in text
     assert "allocation-authorization.json" in text
     assert "not-found" in text
 

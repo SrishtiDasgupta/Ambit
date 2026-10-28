@@ -91,7 +91,7 @@
     ambit_distributed_coordinator_systemctl_sha256: "{{ ambit_distributed_smoke_systemctl_sha256 }}"
     ambit_distributed_coordinator_ss_sha256: "{{ ambit_distributed_smoke_ss_sha256 }}"
     ambit_distributed_coordinator_plan_sha256: "{{ ambit_distributed_smoke_prepared_plan_sha256 }}"
-    ambit_distributed_coordinator_bind_address: "{{ ambit_distributed_smoke_coordinator_bind_address }}"
+    ambit_distributed_coordinator_bind_address: "{{ ambit_distributed_smoke_coordinator_address }}"
     ambit_distributed_coordinator_port: "{{ ambit_distributed_smoke_coordinator_port }}"
     ambit_distributed_coordinator_readiness_timeout_seconds: "{{ ambit_distributed_smoke_readiness_timeout_seconds }}"
     ambit_distributed_coordinator_authorization_timeout_seconds: "{{ ambit_distributed_smoke_authorization_timeout_seconds }}"
