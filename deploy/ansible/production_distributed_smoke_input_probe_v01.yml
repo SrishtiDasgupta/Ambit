@@ -1,0 +1,129 @@
+---
+- name: Probe exact two-node distributed smoke inputs
+  hosts: "{{ ambit_distributed_smoke_probe_target_group | default('compute') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_smoke_probe_cgroup_probe: >-
+      {{ ambit_distributed_smoke_probe_network_build_root }}/ambit-network-cgroup-id-v01
+    ambit_distributed_smoke_probe_process_collector: >-
+      {{ ambit_distributed_smoke_probe_process_build_root }}/ambit-process-collector-v01
+    ambit_distributed_smoke_probe_process_bpf: >-
+      {{ ambit_distributed_smoke_probe_process_build_root }}/process_lifecycle_v01.bpf.o
+    ambit_distributed_smoke_probe_filesystem_collector: >-
+      {{ ambit_distributed_smoke_probe_filesystem_build_root }}/ambit-filesystem-collector-v01
+    ambit_distributed_smoke_probe_filesystem_bpf: >-
+      {{ ambit_distributed_smoke_probe_filesystem_build_root }}/filesystem_open_v01.bpf.o
+    ambit_distributed_smoke_probe_network_lifecycle_collector: >-
+      {{ ambit_distributed_smoke_probe_network_build_root }}/ambit-network-lifecycle-transfer-collector-v01
+    ambit_distributed_smoke_probe_network_lifecycle_bpf: >-
+      {{ ambit_distributed_smoke_probe_network_build_root }}/network_socket_transfer_v03.bpf.o
+    ambit_distributed_smoke_probe_network_connect_collector: >-
+      {{ ambit_distributed_smoke_probe_network_build_root }}/ambit-network-connect-shutdown-collector-v01
+    ambit_distributed_smoke_probe_network_connect_bpf: >-
+      {{ ambit_distributed_smoke_probe_network_build_root }}/network_socket_shutdown_v03.bpf.o
+    ambit_distributed_smoke_probe_network_dns_collector: >-
+      {{ ambit_distributed_smoke_probe_network_build_root }}/ambit-network-dns-collector-v01
+    ambit_distributed_smoke_probe_network_dns_bpf: >-
+      {{ ambit_distributed_smoke_probe_network_build_root }}/network_dns_calibration_v01.bpf.o
+    ambit_distributed_smoke_probe_inputs:
+      - { name: cgroup-probe, path: "{{ ambit_distributed_smoke_probe_cgroup_probe }}" }
+      - { name: process-collector, path: "{{ ambit_distributed_smoke_probe_process_collector }}" }
+      - { name: process-bpf, path: "{{ ambit_distributed_smoke_probe_process_bpf }}" }
+      - { name: filesystem-collector, path: "{{ ambit_distributed_smoke_probe_filesystem_collector }}" }
+      - { name: filesystem-bpf, path: "{{ ambit_distributed_smoke_probe_filesystem_bpf }}" }
+      - { name: network-lifecycle-collector, path: "{{ ambit_distributed_smoke_probe_network_lifecycle_collector }}" }
+      - { name: network-lifecycle-bpf, path: "{{ ambit_distributed_smoke_probe_network_lifecycle_bpf }}" }
+      - { name: network-connect-collector, path: "{{ ambit_distributed_smoke_probe_network_connect_collector }}" }
+      - { name: network-connect-bpf, path: "{{ ambit_distributed_smoke_probe_network_connect_bpf }}" }
+      - { name: network-dns-collector, path: "{{ ambit_distributed_smoke_probe_network_dns_collector }}" }
+      - { name: network-dns-bpf, path: "{{ ambit_distributed_smoke_probe_network_dns_bpf }}" }
+      - { name: process-lifecycle-precondition, path: "{{ ambit_distributed_smoke_probe_process_binding }}/process-channel-configuration.json" }
+      - { name: filesystem-precondition, path: "{{ ambit_distributed_smoke_probe_filesystem_binding }}/filesystem-channel-configuration.json" }
+      - { name: network-service-precondition, path: "{{ ambit_distributed_smoke_probe_network_binding }}/network-channel-configuration.json" }
+      - { name: credential-context-precondition, path: "{{ ambit_distributed_smoke_probe_credential_binding }}/credential-channel-configuration.json" }
+      - { name: scheduler-precondition, path: "{{ ambit_distributed_smoke_probe_slurm_binding }}/slurm-channel-configuration.json" }
+      - { name: apptainer-precondition, path: "{{ ambit_distributed_smoke_probe_apptainer_binding }}/apptainer-channel-configuration.json" }
+      - { name: device-accelerator-precondition, path: "{{ ambit_distributed_smoke_probe_device_binding }}/device-channel-configuration.json" }
+      - { name: openssl, path: /usr/bin/openssl }
+      - { name: ss, path: /usr/bin/ss }
+      - { name: systemd-run, path: /usr/bin/systemd-run }
+      - { name: systemctl, path: /usr/bin/systemctl }
+      - { name: scontrol, path: /usr/bin/scontrol }
+
+  tasks:
+    - name: Require one exact two-node probe request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 2
+          - >-
+            (ansible_play_hosts_all | unique | sort) ==
+            (ambit_distributed_smoke_probe_expected_nodes | unique | sort)
+          - ambit_distributed_smoke_probe_expected_nodes | length == 2
+          - inventory_hostname in ambit_distributed_smoke_probe_expected_nodes
+          - ambit_distributed_smoke_probe_process_build_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_distributed_smoke_probe_filesystem_build_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_distributed_smoke_probe_network_build_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_distributed_smoke_probe_process_binding is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_distributed_smoke_probe_filesystem_binding is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_distributed_smoke_probe_network_binding is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_distributed_smoke_probe_credential_binding is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_distributed_smoke_probe_slurm_binding is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_distributed_smoke_probe_apptainer_binding is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_distributed_smoke_probe_device_binding is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+        fail_msg: Distributed smoke probe inputs are incomplete
+
+    - name: Hash every exact distributed smoke input
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_distributed_smoke_probe_inputs }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: ambit_distributed_smoke_probe_stats
+      changed_when: false
+
+    - name: Require safe regular distributed smoke inputs
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+        fail_msg: "Distributed smoke input is unsafe: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_smoke_probe_stats.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Require identical input bytes on both nodes
+      ansible.builtin.assert:
+        that:
+          - >-
+            (hostvars[item].ambit_distributed_smoke_probe_stats.results
+             | map(attribute='stat.checksum') | list) ==
+            (hostvars[ambit_distributed_smoke_probe_expected_nodes[0]].ambit_distributed_smoke_probe_stats.results
+             | map(attribute='stat.checksum') | list)
+        fail_msg: "Cross-node distributed smoke input disagreement: {{ item }}"
+      loop: "{{ ambit_distributed_smoke_probe_expected_nodes }}"
+      run_once: true
+
+    - name: Report exact distributed smoke input profile
+      ansible.builtin.debug:
+        msg:
+          node: "{{ inventory_hostname }}"
+          inputs: >-
+            {{ dict(ambit_distributed_smoke_probe_stats.results
+                    | map(attribute='item.name')
+                    | zip(ambit_distributed_smoke_probe_stats.results
+                          | map(attribute='stat.checksum'))) }}
+          paths: >-
+            {{ dict(ambit_distributed_smoke_probe_stats.results
+                    | map(attribute='item.name')
+                    | zip(ambit_distributed_smoke_probe_stats.results
+                          | map(attribute='item.path'))) }}
+          status: verification=pass
