@@ -53,9 +53,20 @@ def test_promotion_retry_accepts_only_the_exact_active_boundary() -> None:
     text = _text()
     assert "Refuse a conflicting active plugstack configuration" in text
     assert "active-plugstack" in text
-    assert "stat.checksum == ((ambit_distributed_plugin_promotion_line + '\\n')" in text
+    assert "ambit_distributed_plugin_promotion_active_is_current" in text
     assert "stat.mode == '0444'" in text
     assert "force: false" in text
+
+
+def test_promotion_upgrade_requires_and_preserves_exact_previous_boundary() -> None:
+    text = _text()
+    assert "ambit_distributed_plugin_promotion_previous_plugstack_sha256" in text
+    assert "Previous active plugstack digest is incomplete" in text
+    assert "ambit_distributed_plugin_promotion_active_is_previous" in text
+    assert "Preserve exact previous plugstack bytes" in text
+    assert "Restore exact previous plugstack after failed upgrade" in text
+    assert "previous_active_plugstack" in text
+    assert "checksum_algorithm: sha256" in text
 
 
 def test_promotion_has_per_node_rollback_without_broad_cleanup() -> None:

@@ -51,6 +51,13 @@
           expected={{ ambit_distributed_plugin_promotion_expected_nodes | sort | to_json }}
           expected_type={{ ambit_distributed_plugin_promotion_expected_nodes | type_debug }}
 
+    - name: Require an exact previous active plugstack digest
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_plugin_promotion_previous_plugstack_sha256 is defined
+          - ambit_distributed_plugin_promotion_previous_plugstack_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Previous active plugstack digest is incomplete
+
     - name: Inspect exact promotion sources tools and active boundary
       ansible.builtin.stat:
         path: "{{ item.path }}"
@@ -81,6 +88,19 @@
       loop_control:
         label: "{{ item.item.name }}"
 
+    - name: Classify the exact active plugstack boundary
+      ansible.builtin.set_fact:
+        ambit_distributed_plugin_promotion_active_existed: >-
+          {{ ambit_distributed_plugin_promotion_inputs.results[7].stat.exists | default(false) }}
+        ambit_distributed_plugin_promotion_active_is_current: >-
+          {{ (ambit_distributed_plugin_promotion_inputs.results[7].stat.exists | default(false)) and
+             (ambit_distributed_plugin_promotion_inputs.results[7].stat.checksum | default('')) ==
+             ((ambit_distributed_plugin_promotion_line + '\n') | hash('sha256')) }}
+        ambit_distributed_plugin_promotion_active_is_previous: >-
+          {{ (ambit_distributed_plugin_promotion_inputs.results[7].stat.exists | default(false)) and
+             (ambit_distributed_plugin_promotion_inputs.results[7].stat.checksum | default('')) ==
+             ambit_distributed_plugin_promotion_previous_plugstack_sha256 }}
+
     - name: Refuse a conflicting active plugstack configuration
       ansible.builtin.assert:
         that:
@@ -91,9 +111,15 @@
              ambit_distributed_plugin_promotion_inputs.results[7].stat.pw_name == 'root' and
              ambit_distributed_plugin_promotion_inputs.results[7].stat.gr_name == 'root' and
              ambit_distributed_plugin_promotion_inputs.results[7].stat.mode == '0444' and
-             ambit_distributed_plugin_promotion_inputs.results[7].stat.checksum ==
-             ((ambit_distributed_plugin_promotion_line + '\n') | hash('sha256')))
+             (ambit_distributed_plugin_promotion_active_is_current | bool or
+              ambit_distributed_plugin_promotion_active_is_previous | bool))
         fail_msg: Active plugstack boundary conflicts with the exact promoted release
+
+    - name: Preserve exact previous plugstack bytes
+      ansible.builtin.slurp:
+        src: "{{ ambit_distributed_plugin_promotion_plugstack }}"
+      register: previous_active_plugstack
+      when: ambit_distributed_plugin_promotion_active_is_previous | bool
 
     - name: Read initial scheduler state
       ansible.builtin.command:
@@ -153,7 +179,7 @@
 
     - name: Activate and verify one node with automatic rollback
       block:
-        - name: Publish the exact readable plugstack configuration
+        - name: Publish the exact readable plugstack configuration initially
           ansible.builtin.copy:
             src: "{{ ambit_distributed_plugin_promotion_candidate }}"
             dest: "{{ ambit_distributed_plugin_promotion_plugstack }}"
@@ -162,6 +188,18 @@
             owner: root
             group: root
             mode: '0444'
+          when: not (ambit_distributed_plugin_promotion_active_existed | bool)
+
+        - name: Replace the exact approved previous plugstack configuration
+          ansible.builtin.copy:
+            src: "{{ ambit_distributed_plugin_promotion_candidate }}"
+            dest: "{{ ambit_distributed_plugin_promotion_plugstack }}"
+            remote_src: true
+            force: true
+            owner: root
+            group: root
+            mode: '0444'
+          when: ambit_distributed_plugin_promotion_active_is_previous | bool
 
         - name: Hash the active plugstack boundary
           ansible.builtin.stat:
@@ -203,10 +241,41 @@
               - ambit_distributed_plugin_promotion_slurmd.stdout == 'active'
             fail_msg: slurmd is not active after SPANK promotion
       rescue:
+        - name: Restore exact previous plugstack after failed upgrade
+          ansible.builtin.copy:
+            content: "{{ previous_active_plugstack.content | b64decode }}"
+            dest: "{{ ambit_distributed_plugin_promotion_plugstack }}"
+            force: true
+            owner: root
+            group: root
+            mode: '0444'
+          when: ambit_distributed_plugin_promotion_active_is_previous | bool
+
+        - name: Verify the restored previous active plugstack
+          ansible.builtin.stat:
+            path: "{{ ambit_distributed_plugin_promotion_plugstack }}"
+            follow: false
+            checksum_algorithm: sha256
+          register: ambit_distributed_plugin_promotion_restored_previous
+          when: ambit_distributed_plugin_promotion_active_is_previous | bool
+
+        - name: Require the exact restored previous active plugstack
+          ansible.builtin.assert:
+            that:
+              - ambit_distributed_plugin_promotion_restored_previous.stat.isreg
+              - not ambit_distributed_plugin_promotion_restored_previous.stat.islnk
+              - ambit_distributed_plugin_promotion_restored_previous.stat.pw_name == 'root'
+              - ambit_distributed_plugin_promotion_restored_previous.stat.gr_name == 'root'
+              - ambit_distributed_plugin_promotion_restored_previous.stat.mode == '0444'
+              - ambit_distributed_plugin_promotion_restored_previous.stat.checksum == ambit_distributed_plugin_promotion_previous_plugstack_sha256
+            fail_msg: Previous active plugstack rollback disagrees
+          when: ambit_distributed_plugin_promotion_active_is_previous | bool
+
         - name: Roll back only the newly published plugstack
           ansible.builtin.file:
             path: "{{ ambit_distributed_plugin_promotion_plugstack }}"
             state: absent
+          when: not (ambit_distributed_plugin_promotion_active_existed | bool)
 
         - name: Restart slurmd after automatic rollback
           ansible.builtin.systemd_service:
