@@ -1,0 +1,197 @@
+---
+- name: Stage campaign-scoped distributed launch identities
+  hosts: "{{ ambit_distributed_pki_target_group | default('compute') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_pki_destination: >-
+      /var/lib/ambit/deployment/distributed-pki/{{ ambit_distributed_pki_id }}
+    ambit_distributed_pki_openssl: /usr/bin/openssl
+    ambit_distributed_pki_local_certificate: >-
+      {{ ambit_distributed_pki_destination }}/node.crt
+    ambit_distributed_pki_local_private_key: >-
+      {{ ambit_distributed_pki_destination }}/node.key
+    ambit_distributed_pki_ca: >-
+      {{ ambit_distributed_pki_destination }}/ca.crt
+    ambit_distributed_pki_coordinator_certificate: >-
+      {{ ambit_distributed_pki_destination }}/coordinator.crt
+    ambit_distributed_pki_coordinator_private_key: >-
+      {{ ambit_distributed_pki_destination }}/coordinator.key
+    ambit_distributed_pki_trusted_nodes: >-
+      {{ ambit_distributed_pki_destination }}/trusted-nodes
+
+  tasks:
+    - name: Require exact campaign membership and PKI identities
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_pki_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_distributed_pki_source_root is match('^/[A-Za-z0-9_./:-]+$')
+          - "'..' not in ambit_distributed_pki_source_root.split('/')"
+          - ambit_distributed_pki_coordinator_name is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_distributed_pki_coordinator_node in ansible_play_hosts_all
+          - ansible_play_hosts_all | sort == (ambit_distributed_pki_nodes.keys() | list | sort)
+          - inventory_hostname in ambit_distributed_pki_nodes
+          - ambit_distributed_pki_ca_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_pki_coordinator_certificate_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_pki_coordinator_private_key_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_pki_nodes[inventory_hostname].certificate_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_pki_nodes[inventory_hostname].private_key_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_pki_openssl_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Distributed launch PKI staging inputs are incomplete
+
+    - name: Inspect the unused campaign destination and OpenSSL
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: destination, path: "{{ ambit_distributed_pki_destination }}" }
+        - { name: openssl, path: "{{ ambit_distributed_pki_openssl }}" }
+      register: ambit_distributed_pki_boundaries
+
+    - name: Require an unused destination and exact OpenSSL implementation
+      ansible.builtin.assert:
+        that:
+          - not (ambit_distributed_pki_boundaries.results[0].stat.exists | default(false))
+          - ambit_distributed_pki_boundaries.results[1].stat.isreg | default(false)
+          - not (ambit_distributed_pki_boundaries.results[1].stat.islnk | default(true))
+          - ambit_distributed_pki_boundaries.results[1].stat.checksum == ambit_distributed_pki_openssl_sha256
+        fail_msg: Distributed launch PKI destination or verifier disagrees
+
+    - name: Create the private node identity destination
+      ansible.builtin.file:
+        path: "{{ ambit_distributed_pki_destination }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Copy only common public trust and this node identity
+      ansible.builtin.copy:
+        src: "{{ item.source }}"
+        dest: "{{ item.destination }}"
+        force: false
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop:
+        - { name: ca, source: "{{ ambit_distributed_pki_source_root }}/ca/ca.crt", destination: "{{ ambit_distributed_pki_ca }}", mode: "0444" }
+        - { name: coordinator-certificate, source: "{{ ambit_distributed_pki_source_root }}/coordinator/coordinator.crt", destination: "{{ ambit_distributed_pki_coordinator_certificate }}", mode: "0444" }
+        - { name: node-certificate, source: "{{ ambit_distributed_pki_source_root }}/nodes/{{ inventory_hostname }}.crt", destination: "{{ ambit_distributed_pki_local_certificate }}", mode: "0444" }
+        - { name: node-private-key, source: "{{ ambit_distributed_pki_source_root }}/nodes/{{ inventory_hostname }}.key", destination: "{{ ambit_distributed_pki_local_private_key }}", mode: "0400" }
+
+    - name: Copy the coordinator private key only to its selected node
+      ansible.builtin.copy:
+        src: "{{ ambit_distributed_pki_source_root }}/coordinator/coordinator.key"
+        dest: "{{ ambit_distributed_pki_coordinator_private_key }}"
+        force: false
+        owner: root
+        group: root
+        mode: "0400"
+      when: inventory_hostname == ambit_distributed_pki_coordinator_node
+
+    - name: Create the coordinator public client trust directory
+      ansible.builtin.file:
+        path: "{{ ambit_distributed_pki_trusted_nodes }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+      when: inventory_hostname == ambit_distributed_pki_coordinator_node
+
+    - name: Copy every public node certificate only to the coordinator
+      ansible.builtin.copy:
+        src: "{{ ambit_distributed_pki_source_root }}/nodes/{{ item }}.crt"
+        dest: "{{ ambit_distributed_pki_trusted_nodes }}/{{ item }}.crt"
+        force: false
+        owner: root
+        group: root
+        mode: "0444"
+      loop: "{{ ambit_distributed_pki_nodes.keys() | list | sort }}"
+      when: inventory_hostname == ambit_distributed_pki_coordinator_node
+
+    - name: Hash installed local identity and common trust
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: ca, path: "{{ ambit_distributed_pki_ca }}", digest: "{{ ambit_distributed_pki_ca_sha256 }}", mode: "0444" }
+        - { name: coordinator-certificate, path: "{{ ambit_distributed_pki_coordinator_certificate }}", digest: "{{ ambit_distributed_pki_coordinator_certificate_sha256 }}", mode: "0444" }
+        - { name: node-certificate, path: "{{ ambit_distributed_pki_local_certificate }}", digest: "{{ ambit_distributed_pki_nodes[inventory_hostname].certificate_sha256 }}", mode: "0444" }
+        - { name: node-private-key, path: "{{ ambit_distributed_pki_local_private_key }}", digest: "{{ ambit_distributed_pki_nodes[inventory_hostname].private_key_sha256 }}", mode: "0400" }
+      register: ambit_distributed_pki_installed
+
+    - name: Require exact root-owned local identity bytes
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Distributed PKI byte disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_pki_installed.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Inspect coordinator-private-key placement
+      ansible.builtin.stat:
+        path: "{{ ambit_distributed_pki_coordinator_private_key }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_distributed_pki_coordinator_key_state
+
+    - name: Require coordinator private key isolation
+      ansible.builtin.assert:
+        that:
+          - >-
+            (inventory_hostname == ambit_distributed_pki_coordinator_node and
+             ambit_distributed_pki_coordinator_key_state.stat.isreg | default(false) and
+             ambit_distributed_pki_coordinator_key_state.stat.pw_name == 'root' and
+             ambit_distributed_pki_coordinator_key_state.stat.gr_name == 'root' and
+             ambit_distributed_pki_coordinator_key_state.stat.mode == '0400' and
+             ambit_distributed_pki_coordinator_key_state.stat.checksum == ambit_distributed_pki_coordinator_private_key_sha256) or
+            (inventory_hostname != ambit_distributed_pki_coordinator_node and
+             not (ambit_distributed_pki_coordinator_key_state.stat.exists | default(false)))
+        fail_msg: Coordinator private key escaped its selected node
+
+    - name: Verify the coordinator server certificate chain and hostname
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_pki_openssl }}"
+          - verify
+          - -purpose
+          - sslserver
+          - -verify_hostname
+          - "{{ ambit_distributed_pki_coordinator_name }}"
+          - -CAfile
+          - "{{ ambit_distributed_pki_ca }}"
+          - "{{ ambit_distributed_pki_coordinator_certificate }}"
+      changed_when: false
+
+    - name: Verify this node client certificate chain and purpose
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_pki_openssl }}"
+          - verify
+          - -purpose
+          - sslclient
+          - -CAfile
+          - "{{ ambit_distributed_pki_ca }}"
+          - "{{ ambit_distributed_pki_local_certificate }}"
+      changed_when: false
+
+    - name: Report staged node-specific distributed identity
+      ansible.builtin.debug:
+        msg:
+          - "node={{ inventory_hostname }}"
+          - "identity={{ ambit_distributed_pki_local_certificate }}"
+          - "coordinator={{ ambit_distributed_pki_coordinator_node }}"
+          - "coordinator_private_key={{ inventory_hostname == ambit_distributed_pki_coordinator_node }}"
+          - verification=pass
