@@ -23,6 +23,7 @@ from src.ambit.schemas.production_distributed_slurm_launch import (
 )
 from src.ambit.schemas.sensor_bundle import SensorChannel
 from src.ambit.storage.json_production_distributed_capture import (
+    encode_production_distributed_capture_record,
     production_distributed_capture_sha256,
     write_production_distributed_capture_plan,
     write_production_distributed_capture_record,
@@ -229,13 +230,14 @@ def test_coordinator_uses_exact_plan_membership_and_closes_sockets(
     assert observed["launch"]["coordinator"].allocation_authorization == (
         allocation
     )
-    assert daemon.load_production_slurm_allocation_authorization(
-        spool=daemon.production_slurm_hook_spool(
-            coordination_root=root, job_id=14247, step_number=0,
-            trusted_uid=uid,
-        ),
-        trusted_uid=uid,
-    )[0] == allocation
+    assert not (
+        root / "job_14247/step_0/allocation-authorization.json"
+    ).exists()
+    assert observed["launch"][
+        "coordinator"
+    ].allocation_authorization_sha256 == hashlib.sha256(
+        encode_production_distributed_capture_record(allocation)
+    ).hexdigest()
     assert listener.closed
     assert readiness_connection.closed and launch_connection.closed
     assert result.timing_sha256 == _sha256(

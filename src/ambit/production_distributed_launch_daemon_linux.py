@@ -61,6 +61,9 @@ from .schemas.production_distributed_launch_timing import (
 from .storage.json_production_distributed_launch_timing import (
     write_production_distributed_launch_timing,
 )
+from .storage.json_production_distributed_capture import (
+    encode_production_distributed_capture_record,
+)
 
 
 _MAX_TRUSTED_FILE_BYTES = 16 * 1024 * 1024
@@ -340,11 +343,13 @@ def run_production_distributed_launch_coordinator_daemon(
             raise ProductionDistributedLaunchDaemonLinuxError(
                 "allocation readiness was not authorized"
             )
-        allocation_sha256 = publish_production_slurm_allocation_authorization(
-            spool=spool,
-            authorization=allocation,
-            trusted_uid=trusted_uid,
-        )
+        # The coordinator can share a compute node with one node daemon.  Only
+        # node daemons publish the allocation decision into their local
+        # write-once spool; coordinator publication would consume node1's
+        # destination before node1 receives the authenticated response.
+        allocation_sha256 = hashlib.sha256(
+            encode_production_distributed_capture_record(allocation)
+        ).hexdigest()
         milestones.append(ProductionDistributedLaunchTimingMilestone(
             name="readiness-authorized",
             elapsed_monotonic_ns=time.monotonic_ns() - started_monotonic_ns,
