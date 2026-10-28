@@ -839,9 +839,28 @@ def await_production_slurm_task_authorization(
     plan, plan_sha256 = _plan(spool, trusted_uid)
     node_name = os.uname().nodename if observed_host_name is None else observed_host_name
     fork_path = spool.forks / f"{node_name}.{local_task_id}.json"
+    deadline = time.monotonic() + timeout_seconds
+    while True:
+        try:
+            fork_payload = _trusted_bytes(fork_path, trusted_uid)
+            break
+        except ProductionDistributedSlurmHookHelperError:
+            try:
+                fork_path.lstat()
+            except FileNotFoundError:
+                pass
+            except OSError:
+                raise
+            else:
+                raise
+            if time.monotonic() >= deadline:
+                raise ProductionDistributedSlurmHookHelperError(
+                    "task fork was not published before the deadline"
+                ) from None
+            time.sleep(min(0.05, max(0.0, deadline - time.monotonic())))
     try:
         fork = decode_production_distributed_slurm_launch_record(
-            _trusted_bytes(fork_path, trusted_uid)
+            fork_payload
         )
     except (TypeError, ValueError) as exc:
         raise ProductionDistributedSlurmHookHelperError(
@@ -860,7 +879,6 @@ def await_production_slurm_task_authorization(
             "task fork disagrees with the scheduler callback"
         )
     authorization_path = spool.authorizations / f"{node_name}.{local_task_id}.json"
-    deadline = time.monotonic() + timeout_seconds
     while True:
         try:
             payload = _trusted_bytes(authorization_path, trusted_uid)

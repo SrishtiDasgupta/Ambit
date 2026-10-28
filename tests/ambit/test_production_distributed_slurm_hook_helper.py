@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+import src.ambit.production_distributed_slurm_hook_helper as helper_module
+
 from src.ambit.production_distributed_network_scope import (
     admit_production_distributed_network_scope,
 )
@@ -251,6 +253,7 @@ def test_resolves_only_exact_unified_step_membership(tmp_path: Path) -> None:
 
 def test_publishes_and_consumes_exact_root_owned_authorization(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     root, proc_root, cgroup_root, uid = _spool(tmp_path)
     cgroup = cgroup_root / "slurm/job_14242/step_0"
@@ -318,6 +321,15 @@ def test_publishes_and_consumes_exact_root_owned_authorization(
     write_production_distributed_slurm_launch_record(
         spool.authorizations / f"{NODE}.0.json", authorization
     )
+
+    fork_path = spool.forks / f"{NODE}.0.json"
+    delayed_fork_path = spool.forks / f".{NODE}.0.delayed"
+    fork_path.rename(delayed_fork_path)
+
+    def publish_delayed_fork(_: float) -> None:
+        delayed_fork_path.rename(fork_path)
+
+    monkeypatch.setattr(helper_module.time, "sleep", publish_delayed_fork)
 
     consumed = await_production_slurm_task_authorization(
         coordination_root=root, job_id=14242, step_number=0,
