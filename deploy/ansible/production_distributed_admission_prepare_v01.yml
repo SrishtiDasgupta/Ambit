@@ -12,6 +12,7 @@
       /opt/ambit/distributed-launch/{{ ambit_distributed_admission_provenance_sha256 }}
     ambit_distributed_admission_daemon: >-
       {{ ambit_distributed_admission_install_root }}/ambit-distributed-launch-daemon-v01.pyz
+    ambit_distributed_admission_scontrol: /usr/bin/scontrol
     ambit_distributed_admission_coordination_root: /run/ambit/distributed-launch
     ambit_distributed_admission_plan_root: >-
       /var/lib/ambit/deployment/distributed-admission/{{ ambit_distributed_admission_run_id }}
@@ -39,11 +40,16 @@
           - ambit_distributed_admission_job_id | string is match('^[1-9][0-9]*$')
           - ambit_distributed_admission_step_number | string is match('^[0-9]+$')
           - ambit_distributed_admission_expected_nodes | length > 0
-          - ambit_distributed_admission_expected_nodes | unique | sort == ambit_distributed_admission_expected_nodes
-          - ansible_play_hosts_all | sort == ambit_distributed_admission_expected_nodes
+          - >-
+            (ambit_distributed_admission_expected_nodes | unique | list | length) ==
+            (ambit_distributed_admission_expected_nodes | length)
+          - >-
+            (ansible_play_hosts_all | unique | sort) ==
+            (ambit_distributed_admission_expected_nodes | unique | sort)
           - inventory_hostname in ambit_distributed_admission_expected_nodes
           - ambit_distributed_admission_provenance_sha256 is match('^[0-9a-f]{64}$')
           - ambit_distributed_admission_daemon_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_admission_scontrol_sha256 is match('^[0-9a-f]{64}$')
           - ambit_distributed_admission_release_sha256 == ambit_distributed_admission_provenance_sha256
           - ambit_distributed_admission_compatibility_manifest_sha256 is match('^[0-9a-f]{64}$')
           - ambit_distributed_admission_sensor_bundle_plan_sha256 is match('^[0-9a-f]{64}$')
@@ -57,6 +63,7 @@
         checksum_algorithm: sha256
       loop:
         - { name: daemon, path: "{{ ambit_distributed_admission_daemon }}" }
+        - { name: scontrol, path: "{{ ambit_distributed_admission_scontrol }}" }
         - { name: plan, path: "{{ ambit_distributed_admission_plan }}" }
         - { name: step, path: "{{ ambit_distributed_admission_step }}" }
       register: ambit_distributed_admission_boundaries
@@ -70,9 +77,63 @@
           - ambit_distributed_admission_boundaries.results[0].stat.gr_name == 'root'
           - ambit_distributed_admission_boundaries.results[0].stat.mode == '0555'
           - ambit_distributed_admission_boundaries.results[0].stat.checksum == ambit_distributed_admission_daemon_sha256
-          - not (ambit_distributed_admission_boundaries.results[1].stat.exists | default(false))
+          - ambit_distributed_admission_boundaries.results[1].stat.isreg | default(false)
+          - not (ambit_distributed_admission_boundaries.results[1].stat.islnk | default(true))
+          - ambit_distributed_admission_boundaries.results[1].stat.pw_name == 'root'
+          - ambit_distributed_admission_boundaries.results[1].stat.mode == '0755'
+          - ambit_distributed_admission_boundaries.results[1].stat.checksum == ambit_distributed_admission_scontrol_sha256
           - not (ambit_distributed_admission_boundaries.results[2].stat.exists | default(false))
+          - not (ambit_distributed_admission_boundaries.results[3].stat.exists | default(false))
         fail_msg: Distributed admission release disagrees or the job-step was already used
+
+    - name: Read the live scheduler allocation
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_admission_scontrol }}"
+          - show
+          - job
+          - "{{ ambit_distributed_admission_job_id | string }}"
+          - --oneliner
+      register: ambit_distributed_admission_job
+      changed_when: false
+
+    - name: Extract the live allocation host expression
+      ansible.builtin.set_fact:
+        ambit_distributed_admission_nodelist_matches: >-
+          {{ ambit_distributed_admission_job.stdout
+             | regex_findall('(?:^| )NodeList=([^ ]+)') }}
+
+    - name: Require one running allocated job identity
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_admission_job.rc == 0
+          - ambit_distributed_admission_job.stdout is search('(?:^| )JobId=' + (ambit_distributed_admission_job_id | string) + '(?: |$)')
+          - ambit_distributed_admission_job.stdout is search('(?:^| )JobState=RUNNING(?: |$)')
+          - ambit_distributed_admission_nodelist_matches | length == 1
+          - ambit_distributed_admission_nodelist_matches[0] != '(null)'
+        fail_msg: Live scheduler job is absent pending or terminal
+
+    - name: Expand the scheduler-owned allocation host expression
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_admission_scontrol }}"
+          - show
+          - hostnames
+          - "{{ ambit_distributed_admission_nodelist_matches[0] }}"
+      register: ambit_distributed_admission_allocated_nodes
+      changed_when: false
+
+    - name: Require exact live scheduler allocation membership
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_admission_allocated_nodes.rc == 0
+          - >-
+            (ambit_distributed_admission_allocated_nodes.stdout_lines | unique | sort) ==
+            (ambit_distributed_admission_expected_nodes | unique | sort)
+        fail_msg: >-
+          Live scheduler allocation disagrees;
+          allocated={{ ambit_distributed_admission_allocated_nodes.stdout_lines | sort | to_json }}
+          expected={{ ambit_distributed_admission_expected_nodes | sort | to_json }}
 
     - name: Create the root-owned plan publication directory
       ansible.builtin.file:
