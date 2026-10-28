@@ -1,0 +1,116 @@
+---
+- import_playbook: production_distributed_admission_prepare_v01.yml
+  vars:
+    ambit_distributed_admission_target_group: "{{ ambit_distributed_smoke_target_group | default('compute') }}"
+    ambit_distributed_admission_run_id: "{{ ambit_distributed_smoke_run_id }}"
+    ambit_distributed_admission_nonce: "{{ ambit_distributed_smoke_nonce }}"
+    ambit_distributed_admission_cluster_name: "{{ ambit_distributed_smoke_cluster_name }}"
+    ambit_distributed_admission_job_id: "{{ ambit_distributed_smoke_job_id }}"
+    ambit_distributed_admission_step_number: 0
+    ambit_distributed_admission_expected_nodes: "{{ ambit_distributed_smoke_expected_nodes }}"
+    ambit_distributed_admission_provenance_sha256: "{{ ambit_distributed_smoke_provenance_sha256 }}"
+    ambit_distributed_admission_daemon_sha256: "{{ ambit_distributed_smoke_daemon_sha256 }}"
+    ambit_distributed_admission_scontrol_sha256: "{{ ambit_distributed_smoke_scontrol_sha256 }}"
+    ambit_distributed_admission_release_sha256: "{{ ambit_distributed_smoke_provenance_sha256 }}"
+    ambit_distributed_admission_compatibility_manifest_sha256: "{{ ambit_distributed_smoke_compatibility_manifest_sha256 }}"
+    ambit_distributed_admission_sensor_bundle_plan_sha256: "{{ ambit_distributed_smoke_sensor_bundle_plan_sha256 }}"
+    ambit_distributed_admission_created_at_utc: "{{ ambit_distributed_smoke_created_at_utc }}"
+
+- name: Bind every node to one prepared distributed plan
+  hosts: "{{ ambit_distributed_smoke_target_group | default('compute') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  tasks:
+    - name: Require identical prepared plan identity on every node
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_admission_plan_report.plan_sha256 == hostvars[ambit_distributed_smoke_expected_nodes[0]].ambit_distributed_admission_plan_report.plan_sha256
+        fail_msg: "Cross-node prepared plan disagreement: {{ inventory_hostname }}"
+
+    - name: Freeze the common prepared plan identity
+      ansible.builtin.set_fact:
+        ambit_distributed_smoke_prepared_plan_sha256: >-
+          {{ hostvars[ambit_distributed_smoke_expected_nodes[0]].ambit_distributed_admission_plan_report.plan_sha256 }}
+
+- import_playbook: production_distributed_admission_commit_v01.yml
+  vars:
+    ambit_distributed_commit_target_group: "{{ ambit_distributed_smoke_target_group | default('compute') }}"
+    ambit_distributed_commit_run_id: "{{ ambit_distributed_smoke_run_id }}"
+    ambit_distributed_commit_job_id: "{{ ambit_distributed_smoke_job_id }}"
+    ambit_distributed_commit_step_number: 0
+    ambit_distributed_commit_expected_nodes: "{{ ambit_distributed_smoke_expected_nodes }}"
+    ambit_distributed_commit_plan_sha256: "{{ ambit_distributed_smoke_prepared_plan_sha256 }}"
+    ambit_distributed_commit_provenance_sha256: "{{ ambit_distributed_smoke_provenance_sha256 }}"
+    ambit_distributed_commit_daemon_sha256: "{{ ambit_distributed_smoke_daemon_sha256 }}"
+    ambit_distributed_commit_helper_sha256: "{{ ambit_distributed_smoke_helper_sha256 }}"
+    ambit_distributed_commit_systemd_run_sha256: "{{ ambit_distributed_smoke_systemd_run_sha256 }}"
+    ambit_distributed_commit_systemctl_sha256: "{{ ambit_distributed_smoke_systemctl_sha256 }}"
+    ambit_distributed_commit_cgroup_probe: "{{ ambit_distributed_smoke_cgroup_probe }}"
+    ambit_distributed_commit_cgroup_probe_sha256: "{{ ambit_distributed_smoke_cgroup_probe_sha256 }}"
+    ambit_distributed_commit_process_collector: "{{ ambit_distributed_smoke_process_collector }}"
+    ambit_distributed_commit_process_collector_sha256: "{{ ambit_distributed_smoke_process_collector_sha256 }}"
+    ambit_distributed_commit_process_bpf: "{{ ambit_distributed_smoke_process_bpf }}"
+    ambit_distributed_commit_process_bpf_sha256: "{{ ambit_distributed_smoke_process_bpf_sha256 }}"
+    ambit_distributed_commit_filesystem_collector: "{{ ambit_distributed_smoke_filesystem_collector }}"
+    ambit_distributed_commit_filesystem_collector_sha256: "{{ ambit_distributed_smoke_filesystem_collector_sha256 }}"
+    ambit_distributed_commit_filesystem_bpf: "{{ ambit_distributed_smoke_filesystem_bpf }}"
+    ambit_distributed_commit_filesystem_bpf_sha256: "{{ ambit_distributed_smoke_filesystem_bpf_sha256 }}"
+    ambit_distributed_commit_network_lifecycle_collector: "{{ ambit_distributed_smoke_network_lifecycle_collector }}"
+    ambit_distributed_commit_network_lifecycle_collector_sha256: "{{ ambit_distributed_smoke_network_lifecycle_collector_sha256 }}"
+    ambit_distributed_commit_network_lifecycle_bpf: "{{ ambit_distributed_smoke_network_lifecycle_bpf }}"
+    ambit_distributed_commit_network_lifecycle_bpf_sha256: "{{ ambit_distributed_smoke_network_lifecycle_bpf_sha256 }}"
+    ambit_distributed_commit_network_connect_collector: "{{ ambit_distributed_smoke_network_connect_collector }}"
+    ambit_distributed_commit_network_connect_collector_sha256: "{{ ambit_distributed_smoke_network_connect_collector_sha256 }}"
+    ambit_distributed_commit_network_connect_bpf: "{{ ambit_distributed_smoke_network_connect_bpf }}"
+    ambit_distributed_commit_network_connect_bpf_sha256: "{{ ambit_distributed_smoke_network_connect_bpf_sha256 }}"
+    ambit_distributed_commit_network_dns_collector: "{{ ambit_distributed_smoke_network_dns_collector }}"
+    ambit_distributed_commit_network_dns_collector_sha256: "{{ ambit_distributed_smoke_network_dns_collector_sha256 }}"
+    ambit_distributed_commit_network_dns_bpf: "{{ ambit_distributed_smoke_network_dns_bpf }}"
+    ambit_distributed_commit_network_dns_bpf_sha256: "{{ ambit_distributed_smoke_network_dns_bpf_sha256 }}"
+    ambit_distributed_commit_channel_preconditions: "{{ ambit_distributed_smoke_channel_preconditions }}"
+    ambit_distributed_commit_cluster_name: "{{ ambit_distributed_smoke_cluster_name }}"
+    ambit_distributed_commit_dns_server_port: "{{ ambit_distributed_smoke_dns_server_port }}"
+    ambit_distributed_commit_readiness_timeout_seconds: "{{ ambit_distributed_smoke_readiness_timeout_seconds }}"
+    ambit_distributed_commit_authorization_timeout_seconds: "{{ ambit_distributed_smoke_authorization_timeout_seconds }}"
+    ambit_distributed_commit_coordinator_address: "{{ ambit_distributed_smoke_coordinator_address }}"
+    ambit_distributed_commit_coordinator_port: "{{ ambit_distributed_smoke_coordinator_port }}"
+
+- import_playbook: production_distributed_coordinator_start_v01.yml
+  vars:
+    ambit_distributed_coordinator_target_group: "{{ ambit_distributed_pki_coordinator_node }}"
+    ambit_distributed_coordinator_run_id: "{{ ambit_distributed_smoke_run_id }}"
+    ambit_distributed_coordinator_job_id: "{{ ambit_distributed_smoke_job_id }}"
+    ambit_distributed_coordinator_step_number: 0
+    ambit_distributed_coordinator_expected_nodes: "{{ ambit_distributed_smoke_expected_nodes }}"
+    ambit_distributed_coordinator_tasks_per_node: 1
+    ambit_distributed_coordinator_provenance_sha256: "{{ ambit_distributed_smoke_provenance_sha256 }}"
+    ambit_distributed_coordinator_daemon_sha256: "{{ ambit_distributed_smoke_daemon_sha256 }}"
+    ambit_distributed_coordinator_systemd_run_sha256: "{{ ambit_distributed_smoke_systemd_run_sha256 }}"
+    ambit_distributed_coordinator_systemctl_sha256: "{{ ambit_distributed_smoke_systemctl_sha256 }}"
+    ambit_distributed_coordinator_ss_sha256: "{{ ambit_distributed_smoke_ss_sha256 }}"
+    ambit_distributed_coordinator_plan_sha256: "{{ ambit_distributed_smoke_prepared_plan_sha256 }}"
+    ambit_distributed_coordinator_bind_address: "{{ ambit_distributed_smoke_coordinator_bind_address }}"
+    ambit_distributed_coordinator_port: "{{ ambit_distributed_smoke_coordinator_port }}"
+    ambit_distributed_coordinator_readiness_timeout_seconds: "{{ ambit_distributed_smoke_readiness_timeout_seconds }}"
+    ambit_distributed_coordinator_authorization_timeout_seconds: "{{ ambit_distributed_smoke_authorization_timeout_seconds }}"
+
+- import_playbook: production_distributed_smoke_release_v01.yml
+  vars:
+    ambit_distributed_smoke_release_target_group: "{{ ambit_distributed_pki_coordinator_node }}"
+    ambit_distributed_smoke_release_coordinator_node: "{{ ambit_distributed_pki_coordinator_node }}"
+    ambit_distributed_smoke_release_run_id: "{{ ambit_distributed_smoke_run_id }}"
+    ambit_distributed_smoke_release_evidence_owner: "{{ ambit_distributed_smoke_evidence_owner }}"
+    ambit_distributed_smoke_release_execution_user: "{{ ambit_distributed_smoke_execution_user }}"
+    ambit_distributed_smoke_release_execution_uid: "{{ ambit_distributed_smoke_execution_uid }}"
+    ambit_distributed_smoke_release_execution_gid: "{{ ambit_distributed_smoke_execution_gid }}"
+    ambit_distributed_smoke_release_job_id: "{{ ambit_distributed_smoke_job_id }}"
+    ambit_distributed_smoke_release_step_number: 0
+    ambit_distributed_smoke_release_expected_nodes: "{{ ambit_distributed_smoke_expected_nodes }}"
+    ambit_distributed_smoke_release_provenance_sha256: "{{ ambit_distributed_smoke_provenance_sha256 }}"
+    ambit_distributed_smoke_release_daemon_sha256: "{{ ambit_distributed_smoke_daemon_sha256 }}"
+    ambit_distributed_smoke_release_systemctl_sha256: "{{ ambit_distributed_smoke_systemctl_sha256 }}"
+    ambit_distributed_smoke_release_scontrol_sha256: "{{ ambit_distributed_smoke_scontrol_sha256 }}"
+    ambit_distributed_smoke_release_completion_timeout_seconds: "{{ ambit_distributed_smoke_completion_timeout_seconds }}"
+    ambit_distributed_smoke_release_approved: "{{ ambit_distributed_smoke_release_confirmed }}"
