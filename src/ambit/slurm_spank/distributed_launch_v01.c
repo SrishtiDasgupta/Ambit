@@ -170,16 +170,6 @@ static int item_u32(spank_t sp, spank_item_t item, uint32_t *value)
     return spank_get_item(sp, item, value) == ESPANK_SUCCESS ? 0 : -1;
 }
 
-static int item_task(spank_t sp, int *local_task_id, pid_t *task_pid)
-{
-    if (spank_get_item(sp, S_TASK_ID, local_task_id) != ESPANK_SUCCESS ||
-        spank_get_item(sp, S_TASK_PID, task_pid) != ESPANK_SUCCESS)
-        return -1;
-    if (*local_task_id < 0 || *task_pid < 1)
-        return -1;
-    return 0;
-}
-
 static enum admission_probe_result probe_admission(spank_t sp)
 {
     uint32_t job_id;
@@ -221,7 +211,8 @@ static enum admission_probe_result probe_admission(spank_t sp)
     return ADMISSION_PROBE_ERROR;
 }
 
-static int invoke_helper(spank_t sp, const char *action)
+static int invoke_helper(spank_t sp, const char *action,
+                         int use_current_process_pid)
 {
     uint32_t job_id;
     uint32_t step_id;
@@ -239,7 +230,14 @@ static int invoke_helper(spank_t sp, const char *action)
 
     if (!remote_configured || item_u32(sp, S_JOB_ID, &job_id) != 0 ||
         item_u32(sp, S_JOB_STEPID, &step_id) != 0 ||
-        item_task(sp, &local_task_id, &task_pid) != 0)
+        spank_get_item(sp, S_TASK_ID, &local_task_id) != ESPANK_SUCCESS)
+        return -1;
+    if (use_current_process_pid) {
+        task_pid = getpid();
+    } else if (spank_get_item(sp, S_TASK_PID, &task_pid) != ESPANK_SUCCESS) {
+        return -1;
+    }
+    if (local_task_id < 0 || task_pid < 1)
         return -1;
     if (snprintf(job_text, sizeof(job_text), "%u", job_id) < 1 ||
         snprintf(step_text, sizeof(step_text), "%u", step_id) < 1 ||
@@ -318,7 +316,7 @@ int slurm_spank_task_post_fork(spank_t sp, int ac, char **av)
     (void)av;
     if (!admission_active)
         return ESPANK_SUCCESS;
-    if (invoke_helper(sp, "post-fork-coordinate") != 0) {
+    if (invoke_helper(sp, "post-fork-coordinate", 0) != 0) {
         slurm_spank_log("AMBIT: cannot coordinate trusted post-fork identity");
         /* The required privileged pre-exec gate will deny the missing record.
          * Returning success here avoids Slurm's node-drain policy for an sbatch
@@ -335,7 +333,7 @@ int slurm_spank_task_init_privileged(spank_t sp, int ac, char **av)
     task_authorized = 0;
     if (!admission_active)
         return ESPANK_SUCCESS;
-    if (invoke_helper(sp, "authorize") != 0) {
+    if (invoke_helper(sp, "authorize", 1) != 0) {
         slurm_spank_log("AMBIT: exact task launch was not authorized");
         return ESPANK_JOB_FAILURE;
     }
