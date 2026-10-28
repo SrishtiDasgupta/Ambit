@@ -107,8 +107,10 @@
       ansible.builtin.assert:
         that:
           - ambit_distributed_admission_job.rc == 0
-          - ambit_distributed_admission_job.stdout is search('(?:^| )JobId=' + (ambit_distributed_admission_job_id | string) + '(?: |$)')
-          - ambit_distributed_admission_job.stdout is search('(?:^| )JobState=RUNNING(?: |$)')
+          - >-
+            ambit_distributed_admission_job.stdout is search('(?:^| )JobId=' + (ambit_distributed_admission_job_id | string) + '(?: |$)')
+          - >-
+            ambit_distributed_admission_job.stdout is search('(?:^| )JobState=RUNNING(?: |$)')
           - ambit_distributed_admission_nodelist_matches | length == 1
           - ambit_distributed_admission_nodelist_matches[0] != '(null)'
         fail_msg: Live scheduler job is absent pending or terminal

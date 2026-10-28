@@ -22,6 +22,7 @@ def test_release_targets_one_coordinator_and_exact_live_allocation() -> None:
     assert "ambit_distributed_smoke_release_scontrol_sha256" in text
     assert "JobState=RUNNING" in text
     assert "NodeList=([^ ]+)" in text
+    assert "- >-\n            ambit_distributed_smoke_release_job.stdout is search" in text
     assert "show\n          - hostnames" in text
     assert "ambit_distributed_smoke_release_expected_nodes" in text
     assert "listener-active-allocation-held" not in text

@@ -37,6 +37,7 @@ def test_preparation_independently_binds_the_live_slurm_allocation() -> None:
     assert "show\n          - job" in text
     assert "JobState=RUNNING" in text
     assert "NodeList=([^ ]+)" in text
+    assert "- >-\n            ambit_distributed_admission_job.stdout is search" in text
     assert "show\n          - hostnames" in text
     assert "ambit_distributed_admission_allocated_nodes.stdout_lines" in text
     assert "Live scheduler allocation disagrees" in text

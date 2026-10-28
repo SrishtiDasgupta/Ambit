@@ -130,8 +130,10 @@
       ansible.builtin.assert:
         that:
           - ambit_distributed_smoke_release_job.rc == 0
-          - ambit_distributed_smoke_release_job.stdout is search('(?:^| )JobId=' + (ambit_distributed_smoke_release_job_id | string) + '(?: |$)')
-          - ambit_distributed_smoke_release_job.stdout is search('(?:^| )JobState=RUNNING(?: |$)')
+          - >-
+            ambit_distributed_smoke_release_job.stdout is search('(?:^| )JobId=' + (ambit_distributed_smoke_release_job_id | string) + '(?: |$)')
+          - >-
+            ambit_distributed_smoke_release_job.stdout is search('(?:^| )JobState=RUNNING(?: |$)')
           - ambit_distributed_smoke_release_nodelist_matches | length == 1
         fail_msg: Held scheduler allocation is unavailable
 
