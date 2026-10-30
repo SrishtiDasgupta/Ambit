@@ -11,7 +11,10 @@ from dataclasses import dataclass
 from typing import Callable
 from urllib.parse import urlsplit
 
-from .lammps_agent_controller import LammpsAgentModelConfiguration
+from .lammps_agent_controller import (
+    LammpsAgentDecisionError,
+    LammpsAgentModelConfiguration,
+)
 from .lammps_agent_model_adapter import (
     LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V01,
     LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V01,
@@ -45,8 +48,25 @@ _SAMPLING_FIELDS = {"max_tokens", "temperature", "top_p"}
 _ACTION_FIELDS = {"artifact_ids", "attempt_id", "operation_id", "tool"}
 
 
-class LammpsBlabladorTransportError(RuntimeError):
+class LammpsBlabladorTransportError(LammpsAgentDecisionError):
     """Raised when BlaBlaDor transport or response semantics disagree."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        reason_code: str = "model-transport-invalid",
+        provider_request: bytes | None = None,
+        provider_response: bytes | None = None,
+        http_status: int | None = None,
+    ) -> None:
+        super().__init__(
+            reason_code,
+            provider_request=provider_request,
+            provider_response=provider_response,
+            http_status=http_status,
+            message=message,
+        )
 
 
 @dataclass(frozen=True)
@@ -254,8 +274,29 @@ class LammpsBlabladorTransport:
         if not callable(post):
             raise LammpsBlabladorTransportError("HTTP transport is invalid")
         self._authorization = f"Bearer {api_key}"
+        self._api_key = api_key.encode("utf-8")
         self._timeout_seconds = timeout_seconds
         self._post = post
+
+    def _provider_failure(
+        self,
+        message: str,
+        reason_code: str,
+        provider_request: bytes,
+        response: BlabladorHttpResponse,
+    ) -> None:
+        provider_response = response.body
+        if self._api_key in provider_response:
+            provider_response = None
+            reason_code = "provider-response-secret-contamination"
+            message = "BlaBlaDor response contained credential material"
+        raise LammpsBlabladorTransportError(
+            message,
+            reason_code=reason_code,
+            provider_request=provider_request,
+            provider_response=provider_response,
+            http_status=response.status,
+        )
 
     def complete(
         self,
@@ -291,48 +332,95 @@ class LammpsBlabladorTransport:
         if not isinstance(response, BlabladorHttpResponse):
             raise LammpsBlabladorTransportError("HTTP transport result is invalid")
         if response.status != 200:
-            raise LammpsBlabladorTransportError(
-                f"BlaBlaDor returned HTTP {response.status}"
+            self._provider_failure(
+                f"BlaBlaDor returned HTTP {response.status}",
+                "provider-http-error",
+                provider_request,
+                response,
             )
-        provider = _decode_document(response.body, "BlaBlaDor response")
+        try:
+            provider = _decode_document(response.body, "BlaBlaDor response")
+        except LammpsBlabladorTransportError as exc:
+            self._provider_failure(
+                str(exc),
+                "provider-response-invalid",
+                provider_request,
+                response,
+            )
+            raise AssertionError("unreachable")
         if provider.get("model") != configuration.model_id:
-            raise LammpsBlabladorTransportError(
-                "BlaBlaDor model identity disagrees"
+            self._provider_failure(
+                "BlaBlaDor model identity disagrees",
+                "provider-model-identity-disagrees",
+                provider_request,
+                response,
             )
         choices = provider.get("choices")
         if not isinstance(choices, list) or len(choices) != 1:
-            raise LammpsBlabladorTransportError(
-                "BlaBlaDor choice count disagrees"
+            self._provider_failure(
+                "BlaBlaDor choice count disagrees",
+                "provider-choice-count-disagrees",
+                provider_request,
+                response,
             )
         choice = choices[0]
         if not isinstance(choice, dict) or choice.get("finish_reason") != "stop":
-            raise LammpsBlabladorTransportError(
-                "BlaBlaDor completion is not terminal"
+            self._provider_failure(
+                "BlaBlaDor completion is not terminal",
+                "provider-completion-not-terminal",
+                provider_request,
+                response,
             )
         message = choice.get("message")
         if not isinstance(message, dict) or not isinstance(
             message.get("content"), str
         ):
-            raise LammpsBlabladorTransportError(
-                "BlaBlaDor message content is invalid"
+            self._provider_failure(
+                "BlaBlaDor message content is invalid",
+                "provider-message-content-invalid",
+                provider_request,
+                response,
             )
         try:
             action = json.loads(message["content"])
         except json.JSONDecodeError as exc:
-            raise LammpsBlabladorTransportError(
-                "BlaBlaDor action content is invalid"
-            ) from exc
+            self._provider_failure(
+                "BlaBlaDor action content is invalid",
+                "provider-action-content-invalid",
+                provider_request,
+                response,
+            )
+            raise AssertionError("unreachable") from exc
         if not isinstance(action, dict) or set(action) != _ACTION_FIELDS:
-            raise LammpsBlabladorTransportError(
-                "BlaBlaDor action field set is invalid"
+            self._provider_failure(
+                "BlaBlaDor action field set is invalid",
+                "provider-action-field-set-invalid",
+                provider_request,
+                response,
             )
         usage = provider.get("usage")
         if not isinstance(usage, dict):
-            raise LammpsBlabladorTransportError("BlaBlaDor usage is invalid")
-        input_tokens = _integer(usage.get("prompt_tokens"), "prompt tokens")
-        output_tokens = _integer(
-            usage.get("completion_tokens"), "completion tokens"
-        )
+            self._provider_failure(
+                "BlaBlaDor usage is invalid",
+                "provider-usage-invalid",
+                provider_request,
+                response,
+            )
+        try:
+            input_tokens = _integer(
+                usage.get("prompt_tokens"), "prompt tokens"
+            )
+            output_tokens = _integer(
+                usage.get("completion_tokens"), "completion tokens"
+            )
+        except LammpsBlabladorTransportError as exc:
+            self._provider_failure(
+                str(exc),
+                "provider-usage-invalid",
+                provider_request,
+                response,
+            )
+            raise AssertionError("unreachable")
         return _canonical(
             {
                 "action": action,

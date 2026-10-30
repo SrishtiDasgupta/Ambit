@@ -12,6 +12,7 @@ from .lammps_agent_controller import (
     LammpsAgentAction,
     LammpsAgentControllerError,
     LammpsAgentDecision,
+    LammpsAgentDecisionError,
     LammpsAgentModelConfiguration,
     LammpsAgentObservation,
     LammpsAgentRequest,
@@ -54,8 +55,11 @@ _RESPONSE_FIELDS = {
 _ACTION_FIELDS = {"artifact_ids", "attempt_id", "operation_id", "tool"}
 
 
-class LammpsAgentModelAdapterError(ValueError):
+class LammpsAgentModelAdapterError(LammpsAgentDecisionError):
     """Raised when the provider-neutral model boundary disagrees."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__("model-adapter-invalid", message=message)
 
 
 class LammpsAgentModelTransport(Protocol):

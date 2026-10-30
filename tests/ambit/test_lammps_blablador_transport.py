@@ -150,11 +150,15 @@ def test_transport_rejects_provider_or_action_substitution(
         post=Post(BlabladorHttpResponse(status=200, body=body)),
     )
 
-    with pytest.raises(LammpsBlabladorTransportError, match=message):
+    with pytest.raises(LammpsBlabladorTransportError, match=message) as failure:
         transport.complete(
             encode_lammps_agent_model_request(model_request()),
             configuration(),
         )
+    assert failure.value.reason_code.startswith("provider-")
+    assert failure.value.provider_request is not None
+    assert failure.value.provider_response == body
+    assert failure.value.http_status == 200
 
 
 def test_transport_rejects_http_failure_without_hidden_retry() -> None:
@@ -190,3 +194,24 @@ def test_transport_requires_exact_sampling_fields_and_secret() -> None:
             encode_lammps_agent_model_request(model_request()),
             changed,
         )
+
+
+def test_failure_evidence_never_retains_echoed_api_key() -> None:
+    body = json.dumps(
+        {"error": "secret-test-key", "model": "substituted-model"},
+        separators=(",", ":"),
+    ).encode("utf-8")
+    transport = LammpsBlabladorTransport(
+        api_key="secret-test-key",
+        post=Post(BlabladorHttpResponse(status=200, body=body)),
+    )
+
+    with pytest.raises(LammpsBlabladorTransportError) as failure:
+        transport.complete(
+            encode_lammps_agent_model_request(model_request()),
+            configuration(),
+        )
+
+    assert failure.value.reason_code == "provider-response-secret-contamination"
+    assert failure.value.provider_response is None
+    assert failure.value.provider_request is not None

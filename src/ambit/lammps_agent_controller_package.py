@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import hashlib
 import json
 import os
@@ -13,6 +15,7 @@ from pathlib import Path
 from .lammps_agent_controller import (
     LammpsAgentControllerDisposition,
     LammpsAgentControllerResult,
+    LammpsAgentModelFailure,
     LammpsAgentModel,
     LammpsAgentModelConfiguration,
     run_lammps_agent_controller,
@@ -45,12 +48,16 @@ from .workflow_tool_journal import replay_workflow_tool_journal
 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V01 = (
     "ambit.lammps-agent-controller-result/v0.1"
 )
+LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V02 = (
+    "ambit.lammps-agent-controller-result/v0.2"
+)
+LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V01 = "ambit.lammps-agent-model-failure/v0.1"
 LAMMPS_AGENT_MODEL_CONFIGURATION_SCHEMA_V01 = (
     "ambit.lammps-agent-model-configuration/v0.1"
 )
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _MAX_FILE_BYTES = 128 * 1024 * 1024
-_PACKAGE_ENTRIES = {
+_PACKAGE_ENTRIES_V01 = {
     "SHA256SUMS",
     "agent-transcript.jsonl",
     "controller-result.json",
@@ -63,6 +70,7 @@ _PACKAGE_ENTRIES = {
     "tool-contract.json",
     "workflow-tool-journal.jsonl",
 }
+_PACKAGE_ENTRIES_V02 = _PACKAGE_ENTRIES_V01 | {"model-failure.json"}
 
 
 class LammpsAgentControllerPackageError(RuntimeError):
@@ -228,9 +236,9 @@ def _result_payload(
     task_prompt_sha256: str,
     tool_journal_sha256: str,
     transcript_sha256: str,
+    model_failure_sha256: str | None = None,
 ) -> bytes:
-    return _canonical(
-        {
+    document = {
             "disposition": result.disposition.value,
             "final_stage": result.final_stage.value,
             "input_tokens": result.input_tokens,
@@ -240,7 +248,11 @@ def _result_payload(
             "retry_count": result.retry_count,
             "run_id": result.run_id,
             "runtime_facts_sha256": runtime_facts_sha256,
-            "schema_version": LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V01,
+            "schema_version": (
+                LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V02
+                if model_failure_sha256 is not None
+                else LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V01
+            ),
             "submission_count": result.submission_count,
             "system_prompt_sha256": system_prompt_sha256,
             "task_prompt_sha256": task_prompt_sha256,
@@ -248,7 +260,124 @@ def _result_payload(
             "total_calls": result.total_calls,
             "transcript_sha256": transcript_sha256,
         }
+    if model_failure_sha256 is not None:
+        document["model_failure_sha256"] = model_failure_sha256
+    return _canonical(document)
+
+
+def _model_failure_payload(value: LammpsAgentModelFailure | None) -> bytes:
+    failure: dict[str, object] | None = None
+    if value is not None:
+        failure = {
+            "http_status": value.http_status,
+            "provider_request_base64": (
+                base64.b64encode(value.provider_request).decode("ascii")
+                if value.provider_request is not None
+                else None
+            ),
+            "provider_request_sha256": (
+                hashlib.sha256(value.provider_request).hexdigest()
+                if value.provider_request is not None
+                else None
+            ),
+            "provider_response_base64": (
+                base64.b64encode(value.provider_response).decode("ascii")
+                if value.provider_response is not None
+                else None
+            ),
+            "provider_response_sha256": (
+                hashlib.sha256(value.provider_response).hexdigest()
+                if value.provider_response is not None
+                else None
+            ),
+            "reason_code": value.reason_code,
+            "stage": value.stage.value,
+            "turn": value.turn,
+        }
+    return _canonical(
+        {
+            "failure": failure,
+            "schema_version": LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V01,
+        }
     )
+
+
+def _failure_bytes(value: object, digest: object, field: str) -> bytes | None:
+    if value is None and digest is None:
+        return None
+    if not isinstance(value, str) or not isinstance(digest, str):
+        raise LammpsAgentControllerPackageError(f"{field} is invalid")
+    try:
+        payload = base64.b64decode(value, validate=True)
+    except (ValueError, binascii.Error) as exc:
+        raise LammpsAgentControllerPackageError(f"{field} is invalid") from exc
+    if (
+        base64.b64encode(payload).decode("ascii") != value
+        or hashlib.sha256(payload).hexdigest() != digest
+    ):
+        raise LammpsAgentControllerPackageError(f"{field} disagrees")
+    return payload
+
+
+def _decode_model_failure(payload: bytes) -> LammpsAgentModelFailure | None:
+    try:
+        document = json.loads(payload)
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise LammpsAgentControllerPackageError(
+            "model failure evidence is invalid"
+        ) from exc
+    if (
+        not isinstance(document, dict)
+        or set(document) != {"failure", "schema_version"}
+        or document["schema_version"] != LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V01
+    ):
+        raise LammpsAgentControllerPackageError(
+            "model failure evidence field set is invalid"
+        )
+    value = document["failure"]
+    if value is None:
+        result = None
+    else:
+        fields = {
+            "http_status",
+            "provider_request_base64",
+            "provider_request_sha256",
+            "provider_response_base64",
+            "provider_response_sha256",
+            "reason_code",
+            "stage",
+            "turn",
+        }
+        if not isinstance(value, dict) or set(value) != fields:
+            raise LammpsAgentControllerPackageError(
+                "model failure field set is invalid"
+            )
+        try:
+            result = LammpsAgentModelFailure(
+                reason_code=value["reason_code"],
+                turn=value["turn"],
+                stage=WorkflowStageV02(value["stage"]),
+                provider_request=_failure_bytes(
+                    value["provider_request_base64"],
+                    value["provider_request_sha256"],
+                    "provider request failure evidence",
+                ),
+                provider_response=_failure_bytes(
+                    value["provider_response_base64"],
+                    value["provider_response_sha256"],
+                    "provider response failure evidence",
+                ),
+                http_status=value["http_status"],
+            )
+        except (TypeError, ValueError) as exc:
+            raise LammpsAgentControllerPackageError(
+                "model failure evidence is invalid"
+            ) from exc
+    if _model_failure_payload(result) != payload:
+        raise LammpsAgentControllerPackageError(
+            "model failure evidence is noncanonical"
+        )
+    return result
 
 
 def verify_lammps_agent_controller_package(
@@ -263,11 +392,24 @@ def verify_lammps_agent_controller_package(
         entries = {item.name for item in root.iterdir()}
     except OSError as exc:
         raise LammpsAgentControllerPackageError("package cannot be listed") from exc
-    if entries != _PACKAGE_ENTRIES:
+    if entries == _PACKAGE_ENTRIES_V01:
+        package_schema = LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V01
+        model_failure = None
+        model_failure_payload = None
+    elif entries == _PACKAGE_ENTRIES_V02:
+        package_schema = LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V02
+        model_failure = None
+        model_failure_payload = None
+    else:
         raise LammpsAgentControllerPackageError("package file set is invalid")
     manifest = _regular(root / "SHA256SUMS", "SHA256SUMS")
     if manifest != _manifest(root):
         raise LammpsAgentControllerPackageError("package manifest disagrees")
+    if package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V02:
+        model_failure_payload = _regular(
+            root / "model-failure.json", "model failure evidence"
+        )
+        model_failure = _decode_model_failure(model_failure_payload)
 
     contract_payload = _regular(root / "tool-contract.json", "tool contract")
     machine_payload = _regular(root / "state-machine.json", "state machine")
@@ -343,6 +485,8 @@ def verify_lammps_agent_controller_package(
         "total_calls",
         "transcript_sha256",
     }
+    if package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V02:
+        fields.add("model_failure_sha256")
     if not isinstance(document, dict) or set(document) != fields:
         raise LammpsAgentControllerPackageError(
             "controller result field set is invalid"
@@ -361,6 +505,7 @@ def verify_lammps_agent_controller_package(
             input_tokens=document["input_tokens"],
             output_tokens=document["output_tokens"],
             turns=turns,
+            model_failure=model_failure,
         )
     except (TypeError, ValueError) as exc:
         raise LammpsAgentControllerPackageError(
@@ -374,10 +519,14 @@ def verify_lammps_agent_controller_package(
         task_prompt_sha256=hashlib.sha256(task_prompt).hexdigest(),
         tool_journal_sha256=hashlib.sha256(journal_payload).hexdigest(),
         transcript_sha256=hashlib.sha256(transcript_payload).hexdigest(),
+        model_failure_sha256=(
+            hashlib.sha256(model_failure_payload).hexdigest()
+            if model_failure_payload is not None
+            else None
+        ),
     )
     if (
-        document["schema_version"]
-        != LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V01
+        document["schema_version"] != package_schema
         or result_payload != expected
         or controller.run_id != facts.run_id
         or controller.final_stage is not state.stage
@@ -388,6 +537,20 @@ def verify_lammps_agent_controller_package(
         != sum(item.decision.input_tokens for item in turns)
         or controller.output_tokens
         != sum(item.decision.output_tokens for item in turns)
+        or (
+            package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V02
+            and (
+                (controller.reason == "model-decision-unavailable")
+                != (controller.model_failure is not None)
+                or (
+                    controller.model_failure is not None
+                    and (
+                        controller.model_failure.turn != len(turns) + 1
+                        or controller.model_failure.stage is not state.stage
+                    )
+                )
+            )
+        )
     ):
         raise LammpsAgentControllerPackageError("controller result disagrees")
     if (
@@ -458,9 +621,11 @@ def run_lammps_agent_controller_package(
     model_payload = _model_configuration_payload(model_configuration)
     journal_payload = encode_workflow_tool_journal(harness.exchanges)
     transcript_payload = encode_lammps_agent_transcript(controller.turns)
+    model_failure_payload = _model_failure_payload(controller.model_failure)
     payloads = {
         "agent-transcript.jsonl": transcript_payload,
         "model-configuration.json": model_payload,
+        "model-failure.json": model_failure_payload,
         "runtime-facts.json": facts_payload,
         "sampling-parameters.json": model_configuration.sampling_parameters,
         "state-machine.json": encode_workflow_state_machine(
@@ -483,6 +648,7 @@ def run_lammps_agent_controller_package(
         task_prompt_sha256=hashlib.sha256(task_prompt).hexdigest(),
         tool_journal_sha256=hashlib.sha256(journal_payload).hexdigest(),
         transcript_sha256=hashlib.sha256(transcript_payload).hexdigest(),
+        model_failure_sha256=hashlib.sha256(model_failure_payload).hexdigest(),
     )
     _write_once(partial / "controller-result.json", result_payload)
     _write_once(partial / "SHA256SUMS", _manifest(partial))

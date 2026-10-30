@@ -9,6 +9,7 @@ from src.ambit.lammps_agent_controller import (
     LammpsAgentControllerDisposition,
     LammpsAgentControllerError,
     LammpsAgentDecision,
+    LammpsAgentDecisionError,
     LammpsAgentModelConfiguration,
     LammpsAgentRequest,
     run_lammps_agent_controller,
@@ -266,5 +267,38 @@ def test_model_failure_is_incomplete_without_fabricated_tool_call() -> None:
 
     assert result.disposition is LammpsAgentControllerDisposition.INCOMPLETE
     assert result.reason == "model-decision-unavailable"
+    assert result.model_failure is not None
+    assert result.model_failure.reason_code == "model-decision-unclassified"
+    assert result.model_failure.turn == 1
+    assert result.model_failure.provider_request is None
+    assert result.model_failure.provider_response is None
     assert result.turns == ()
     assert harness.exchanges == ()
+
+
+def test_typed_model_failure_retains_bounded_secret_free_diagnostics() -> None:
+    class BrokenModel:
+        def decide(self, request: LammpsAgentRequest) -> LammpsAgentDecision:
+            raise LammpsAgentDecisionError(
+                "provider-action-content-invalid",
+                provider_request=b'{"model":"model-a"}\n',
+                provider_response=b'{"choices":[]}\n',
+                http_status=200,
+            )
+
+    harness = LammpsWorkflowHarness(facts=runtime_facts(), backend=Backend())
+    result = run_lammps_agent_controller(
+        harness=harness,
+        model=BrokenModel(),
+        model_configuration=configuration(),
+        system_prompt=SYSTEM_PROMPT,
+        task_prompt=TASK_PROMPT,
+    )
+
+    assert result.disposition is LammpsAgentControllerDisposition.INCOMPLETE
+    assert result.model_failure is not None
+    assert result.model_failure.reason_code == "provider-action-content-invalid"
+    assert result.model_failure.stage.value == "prepare"
+    assert result.model_failure.provider_request == b'{"model":"model-a"}\n'
+    assert result.model_failure.provider_response == b'{"choices":[]}\n'
+    assert result.model_failure.http_status == 200

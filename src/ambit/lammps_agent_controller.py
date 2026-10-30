@@ -29,10 +29,48 @@ _PROVIDER = re.compile(r"^[a-z][a-z0-9.-]{0,63}$")
 _REASON = re.compile(r"^[a-z][a-z0-9-]*$")
 _MAX_PROMPT_BYTES = 1024 * 1024
 _MAX_MODEL_RESPONSE_BYTES = 32 * 1024 * 1024
+_MAX_FAILURE_PAYLOAD_BYTES = 8 * 1024 * 1024
 
 
 class LammpsAgentControllerError(ValueError):
     """Raised when the frozen model/controller boundary is malformed."""
+
+
+class LammpsAgentDecisionError(RuntimeError):
+    """Typed, bounded, secret-free failure crossing the model boundary."""
+
+    def __init__(
+        self,
+        reason_code: str,
+        *,
+        provider_request: bytes | None = None,
+        provider_response: bytes | None = None,
+        http_status: int | None = None,
+        message: str | None = None,
+    ) -> None:
+        if not isinstance(reason_code, str) or _REASON.fullmatch(reason_code) is None:
+            raise LammpsAgentControllerError("model failure reason is invalid")
+        for field, payload in (
+            ("provider request", provider_request),
+            ("provider response", provider_response),
+        ):
+            if payload is not None and (
+                not isinstance(payload, bytes)
+                or len(payload) > _MAX_FAILURE_PAYLOAD_BYTES
+            ):
+                raise LammpsAgentControllerError(f"{field} failure payload is invalid")
+        if http_status is not None and (
+            isinstance(http_status, bool)
+            or not isinstance(http_status, int)
+            or http_status < 100
+            or http_status > 599
+        ):
+            raise LammpsAgentControllerError("model failure HTTP status is invalid")
+        self.reason_code = reason_code
+        self.provider_request = provider_request
+        self.provider_response = provider_response
+        self.http_status = http_status
+        super().__init__(message if message is not None else reason_code)
 
 
 class LammpsAgentControllerDisposition(str, enum.Enum):
@@ -215,6 +253,33 @@ class LammpsAgentTurn:
 
 
 @dataclass(frozen=True)
+class LammpsAgentModelFailure:
+    """One failed decision boundary without a fabricated tool exchange."""
+
+    reason_code: str
+    turn: int
+    stage: WorkflowStageV02
+    provider_request: bytes | None = None
+    provider_response: bytes | None = None
+    http_status: int | None = None
+
+    def __post_init__(self) -> None:
+        LammpsAgentDecisionError(
+            self.reason_code,
+            provider_request=self.provider_request,
+            provider_response=self.provider_response,
+            http_status=self.http_status,
+        )
+        if (
+            isinstance(self.turn, bool)
+            or not isinstance(self.turn, int)
+            or self.turn < 1
+            or not isinstance(self.stage, WorkflowStageV02)
+        ):
+            raise LammpsAgentControllerError("model failure identity is invalid")
+
+
+@dataclass(frozen=True)
 class LammpsAgentControllerResult:
     run_id: str
     disposition: LammpsAgentControllerDisposition
@@ -226,12 +291,17 @@ class LammpsAgentControllerResult:
     input_tokens: int
     output_tokens: int
     turns: tuple[LammpsAgentTurn, ...]
+    model_failure: LammpsAgentModelFailure | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.disposition, LammpsAgentControllerDisposition):
             raise LammpsAgentControllerError("controller disposition is invalid")
         if not isinstance(self.reason, str) or _REASON.fullmatch(self.reason) is None:
             raise LammpsAgentControllerError("controller reason is invalid")
+        if self.model_failure is not None and not isinstance(
+            self.model_failure, LammpsAgentModelFailure
+        ):
+            raise LammpsAgentControllerError("model failure is invalid")
 
 
 def _result(
@@ -240,6 +310,7 @@ def _result(
     disposition: LammpsAgentControllerDisposition,
     reason: str,
     turns: list[LammpsAgentTurn],
+    model_failure: LammpsAgentModelFailure | None = None,
 ) -> LammpsAgentControllerResult:
     state = harness.state
     return LammpsAgentControllerResult(
@@ -253,6 +324,7 @@ def _result(
         input_tokens=sum(value.decision.input_tokens for value in turns),
         output_tokens=sum(value.decision.output_tokens for value in turns),
         turns=tuple(turns),
+        model_failure=model_failure,
     )
 
 
@@ -331,12 +403,32 @@ def run_lammps_agent_controller(
         )
         try:
             decision = model.decide(request)
+        except LammpsAgentDecisionError as exc:
+            return _result(
+                harness,
+                disposition=LammpsAgentControllerDisposition.INCOMPLETE,
+                reason="model-decision-unavailable",
+                turns=turns,
+                model_failure=LammpsAgentModelFailure(
+                    reason_code=exc.reason_code,
+                    turn=request.turn,
+                    stage=request.stage,
+                    provider_request=exc.provider_request,
+                    provider_response=exc.provider_response,
+                    http_status=exc.http_status,
+                ),
+            )
         except Exception:
             return _result(
                 harness,
                 disposition=LammpsAgentControllerDisposition.INCOMPLETE,
                 reason="model-decision-unavailable",
                 turns=turns,
+                model_failure=LammpsAgentModelFailure(
+                    reason_code="model-decision-unclassified",
+                    turn=request.turn,
+                    stage=request.stage,
+                ),
             )
         if not isinstance(decision, LammpsAgentDecision):
             return _result(

@@ -284,6 +284,7 @@ def _run(arguments: argparse.Namespace) -> LammpsAgentControllerPackage:
 def _report(result: LammpsAgentControllerPackage) -> dict[str, object]:
     controller = result.controller
     configuration = result.model_configuration
+    failure = controller.model_failure
     return {
         "destination": str(result.destination),
         "run_id": controller.run_id,
@@ -297,6 +298,13 @@ def _report(result: LammpsAgentControllerPackage) -> dict[str, object]:
         "output_tokens": controller.output_tokens,
         "provider": configuration.provider,
         "model_id": configuration.model_id,
+        "model_failure_http_status": (
+            failure.http_status if failure is not None else None
+        ),
+        "model_failure_reason_code": (
+            failure.reason_code if failure is not None else None
+        ),
+        "model_failure_turn": failure.turn if failure is not None else None,
         "sampling_parameters_sha256": (
             configuration.sampling_parameters_sha256
         ),
