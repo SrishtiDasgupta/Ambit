@@ -370,32 +370,6 @@ class LammpsBlabladorTransport:
                 provider_request,
                 response,
             )
-        choices = provider.get("choices")
-        if not isinstance(choices, list) or len(choices) != 1:
-            self._provider_failure(
-                "BlaBlaDor choice count disagrees",
-                "provider-choice-count-disagrees",
-                provider_request,
-                response,
-            )
-        choice = choices[0]
-        if not isinstance(choice, dict) or choice.get("finish_reason") != "stop":
-            self._provider_failure(
-                "BlaBlaDor completion is not terminal",
-                "provider-completion-not-terminal",
-                provider_request,
-                response,
-            )
-        message = choice.get("message")
-        if not isinstance(message, dict) or not isinstance(
-            message.get("content"), str
-        ):
-            self._provider_failure(
-                "BlaBlaDor message content is invalid",
-                "provider-message-content-invalid",
-                provider_request,
-                response,
-            )
         usage = provider.get("usage")
         if not isinstance(usage, dict):
             self._provider_failure(
@@ -419,6 +393,38 @@ class LammpsBlabladorTransport:
                 response,
             )
             raise AssertionError("unreachable")
+        choices = provider.get("choices")
+        if not isinstance(choices, list) or len(choices) != 1:
+            self._provider_failure(
+                "BlaBlaDor choice count disagrees",
+                "provider-choice-count-disagrees",
+                provider_request,
+                response,
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
+            )
+        choice = choices[0]
+        if not isinstance(choice, dict) or choice.get("finish_reason") != "stop":
+            self._provider_failure(
+                "BlaBlaDor completion is not terminal",
+                "provider-completion-not-terminal",
+                provider_request,
+                response,
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
+            )
+        message = choice.get("message")
+        if not isinstance(message, dict) or not isinstance(
+            message.get("content"), str
+        ):
+            self._provider_failure(
+                "BlaBlaDor message content is invalid",
+                "provider-message-content-invalid",
+                provider_request,
+                response,
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
+            )
         try:
             action = json.loads(message["content"])
         except json.JSONDecodeError as exc:

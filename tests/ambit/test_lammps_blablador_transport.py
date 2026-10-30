@@ -40,7 +40,7 @@ def model_request():
 def provider_body(
     *,
     model_id: str = MODEL_ID,
-    content: str = (
+    content: str | None = (
         '\n\n{"tool":"get_run_context","artifact_ids":[],'
         '"operation_id":null,"attempt_id":null}'
     ),
@@ -194,6 +194,24 @@ def test_invalid_action_retains_provider_reported_usage() -> None:
         )
 
     assert failure.value.reason_code == "provider-action-content-invalid"
+    assert failure.value.input_tokens == 70
+    assert failure.value.output_tokens == 40
+
+
+def test_missing_action_content_retains_provider_reported_usage() -> None:
+    body = provider_body(content=None)
+    transport = LammpsBlabladorTransport(
+        api_key="secret-test-key",
+        post=Post(BlabladorHttpResponse(status=200, body=body)),
+    )
+
+    with pytest.raises(LammpsBlabladorTransportError) as failure:
+        transport.complete(
+            encode_lammps_agent_model_request(model_request()),
+            configuration(),
+        )
+
+    assert failure.value.reason_code == "provider-message-content-invalid"
     assert failure.value.input_tokens == 70
     assert failure.value.output_tokens == 40
 
