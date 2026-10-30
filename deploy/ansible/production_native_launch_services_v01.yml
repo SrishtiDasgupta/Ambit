@@ -100,6 +100,7 @@
           User=root
           Group=root
           ExecStart={{ ambit_native_launch_executable }} coordinator --bind-address {{ ambit_native_launch_coordinator_bind_address }} --port {{ ambit_native_launch_coordinator_port }} --admission-root {{ ambit_native_launch_admission_root }} --evidence-root {{ ambit_native_launch_evidence_root }} --scontrol /usr/bin/scontrol --scontrol-sha256 {{ ambit_native_launch_scontrol_sha256 }} --certificate {{ ambit_native_launch_identity_root }}/coordinator.crt --private-key {{ ambit_native_launch_identity_root }}/coordinator.key --certificate-authority {{ ambit_native_launch_identity_root }}/ca.crt --authorization-timeout-seconds {{ ambit_native_launch_authorization_timeout_seconds }}{% for node in ambit_native_launch_nodes | dictsort %} --trusted-node-certificate {{ node.0 }}={{ node.1.certificate_der_sha256 }}{% endfor %}
+
           Restart=on-failure
           RestartSec=1
           NoNewPrivileges=true
@@ -111,13 +112,15 @@
 
           [Install]
           WantedBy=multi-user.target
+      register: ambit_native_launch_coordinator_unit_install
 
     - name: Enable and start persistent coordinator
       ansible.builtin.systemd_service:
         name: ambit-native-launch-coordinator.service
         daemon_reload: true
         enabled: true
-        state: started
+        state: >-
+          {{ 'restarted' if ambit_native_launch_coordinator_unit_install.changed else 'started' }}
       register: ambit_native_launch_coordinator_unit
 
     - name: Require active persistent coordinator
@@ -275,13 +278,15 @@
 
           [Install]
           WantedBy=multi-user.target
+      register: ambit_native_launch_node_unit_install
 
     - name: Enable and start persistent node service
       ansible.builtin.systemd_service:
         name: ambit-native-launch-node.service
         daemon_reload: true
         enabled: true
-        state: started
+        state: >-
+          {{ 'restarted' if ambit_native_launch_node_unit_install.changed else 'started' }}
       register: ambit_native_launch_node_unit
 
     - name: Inspect the resident node event socket

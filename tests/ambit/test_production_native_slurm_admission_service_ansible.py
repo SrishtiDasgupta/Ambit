@@ -22,11 +22,14 @@ def test_service_is_installed_once_on_login_not_in_measured_job() -> None:
     assert "inventory_hostname == (groups['login'] | first)" in text
     assert "ambit-native-slurm-admission.service" in text
     assert "ambit-native-slurm-admission-service-v01.pyz" in text
-    assert "state: started" in text
+    assert "else 'started'" in text
+    assert "ambit_native_admission_unit_install.changed" in text
+    assert "'restarted'" in text
     assert "enabled: true" in text
     assert "daemon_reload: true" in text
     assert "--eligible-node" in text
     assert "--scontrol-sha256" in text
+    assert "{% endfor %}\n\n          Restart=on-failure" in text
     assert "--nodelist" not in text
     assert "allocation-release" not in text
 

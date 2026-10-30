@@ -90,6 +90,10 @@ The resident node unit invokes the root-owned content-addressed native launch
 executable as its sensor-lifecycle helper. It never executes a user-owned build
 artifact from the shared filesystem; the build copy is admitted only as the source
 for installation and the installed digest is verified before the unit starts.
+Loop-generated systemd arguments also retain an explicit newline before subsequent
+unit directives, so templating cannot append service configuration to an admitted
+node identity or certificate digest. A changed unit is restarted after daemon
+reload, while an unchanged active unit is left running.
 
 ## Current compatibility constraint
 

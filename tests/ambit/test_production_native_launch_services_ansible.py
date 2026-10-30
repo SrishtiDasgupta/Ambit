@@ -16,7 +16,10 @@ def test_services_are_installed_once_on_login_and_compute_nodes() -> None:
     assert "ambit-native-launch-coordinator.service" in source
     assert "ambit-native-launch-node.service" in source
     assert "enabled: true" in source
-    assert "state: started" in source
+    assert "else 'started'" in source
+    assert "ambit_native_launch_coordinator_unit_install.changed" in source
+    assert "ambit_native_launch_node_unit_install.changed" in source
+    assert "'restarted'" in source
     assert "run_id" not in source
     assert "job_id" not in source
 
@@ -29,6 +32,7 @@ def test_services_use_pre_staged_identity_and_rank_event_socket() -> None:
     assert "--evidence-root" in source
     assert "certificate_der_sha256" in source
     assert "--trusted-node-certificate" in source
+    assert "{% endfor %}\n\n          Restart=on-failure" in source
     assert "--authorization-timeout-seconds" in source
     assert 'host: "{{ ambit_native_launch_coordinator_address }}"' in source
     assert "ambit-native-launch-service-v01.pyz" in source

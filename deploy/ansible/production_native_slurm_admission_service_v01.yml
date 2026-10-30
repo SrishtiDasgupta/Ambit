@@ -105,6 +105,7 @@
           RuntimeDirectory=ambit/admission
           RuntimeDirectoryMode=0750
           ExecStart={{ ambit_native_admission_executable }} --cluster-name {{ ambit_native_admission_cluster_name }} --socket {{ ambit_native_admission_socket }} --admission-root {{ ambit_native_admission_root }} --execution-uid {{ ambit_native_admission_execution_uid }} --execution-gid {{ ambit_native_admission_execution_gid }} --scontrol /usr/bin/scontrol --scontrol-sha256 {{ ambit_native_admission_scontrol_sha256 }}{% for node in ambit_native_admission_eligible_nodes %} --eligible-node {{ node }}{% endfor %}
+
           Restart=on-failure
           RestartSec=2
           NoNewPrivileges=true
@@ -114,13 +115,15 @@
 
           [Install]
           WantedBy=multi-user.target
+      register: ambit_native_admission_unit_install
 
     - name: Enable and start the resident admission service
       ansible.builtin.systemd:
         name: ambit-native-slurm-admission.service
         daemon_reload: true
         enabled: true
-        state: started
+        state: >-
+          {{ 'restarted' if ambit_native_admission_unit_install.changed else 'started' }}
 
     - name: Inspect installed service bytes and active state
       ansible.builtin.stat:

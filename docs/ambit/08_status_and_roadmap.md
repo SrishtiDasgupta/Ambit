@@ -3787,6 +3787,13 @@ gap: the node unit now uses the verified root-owned content-addressed native ser
 executable for lifecycle activation and refuses to start from the user-owned build
 source.
 
+The same deployment review found Jinja block trimming could concatenate the next
+systemd directive onto a loop-generated `ExecStart` argument. Both resident unit
+templates now preserve an explicit line boundary, preventing configuration text
+from entering a certificate digest or eligible-node identity. Deployment reruns
+restart only a changed unit, ensuring corrected bytes become active without
+unconditionally interrupting an unchanged resident service.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
