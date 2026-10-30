@@ -7,7 +7,9 @@ name = "ambit-hpc"
 version = "0.1.0"
 description = "Job-graph-aware measurement of task-relative authority in agent-controlled HPC workflows"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "PyYAML>=6.0",
+]
 
 [project.scripts]
 ambit-inspect-run-v01 = "src.ambit.run_recovery_cli:main"
