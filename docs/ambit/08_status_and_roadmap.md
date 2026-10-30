@@ -3794,6 +3794,12 @@ from entering a certificate digest or eligible-node identity. Deployment reruns
 restart only a changed unit, ensuring corrected bytes become active without
 unconditionally interrupting an unchanged resident service.
 
+Resident readiness now comes from a post-action unit query, avoiding false failure
+from transitional systemd module status. The admission socket parent is root-owned
+`0711` so the execution user can traverse to the group-restricted `0660` socket;
+the earlier `0750 root:root` boundary made the socket unreachable despite its own
+correct group ownership.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

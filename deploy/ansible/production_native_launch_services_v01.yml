@@ -123,11 +123,16 @@
           {{ 'restarted' if ambit_native_launch_coordinator_unit_install.changed else 'started' }}
       register: ambit_native_launch_coordinator_unit
 
+    - name: Inspect settled persistent coordinator
+      ansible.builtin.systemd_service:
+        name: ambit-native-launch-coordinator.service
+      register: ambit_native_launch_coordinator_unit_status
+
     - name: Require active persistent coordinator
       ansible.builtin.assert:
         that:
-          - ambit_native_launch_coordinator_unit.status.ActiveState == 'active'
-          - ambit_native_launch_coordinator_unit.status.SubState == 'running'
+          - ambit_native_launch_coordinator_unit_status.status.ActiveState == 'active'
+          - ambit_native_launch_coordinator_unit_status.status.SubState == 'running'
         fail_msg: Persistent native launch coordinator is not active
 
     - name: Observe the persistent coordinator listener
@@ -289,6 +294,11 @@
           {{ 'restarted' if ambit_native_launch_node_unit_install.changed else 'started' }}
       register: ambit_native_launch_node_unit
 
+    - name: Inspect settled persistent node service
+      ansible.builtin.systemd_service:
+        name: ambit-native-launch-node.service
+      register: ambit_native_launch_node_unit_status
+
     - name: Inspect the resident node event socket
       ansible.builtin.stat:
         path: /run/ambit-native-launch/service.sock
@@ -303,8 +313,8 @@
     - name: Require active node service and exact root-only socket
       ansible.builtin.assert:
         that:
-          - ambit_native_launch_node_unit.status.ActiveState == 'active'
-          - ambit_native_launch_node_unit.status.SubState == 'running'
+          - ambit_native_launch_node_unit_status.status.ActiveState == 'active'
+          - ambit_native_launch_node_unit_status.status.SubState == 'running'
           - ambit_native_launch_node_socket.stat.issock
           - ambit_native_launch_node_socket.stat.pw_name == 'root'
           - ambit_native_launch_node_socket.stat.gr_name == 'root'

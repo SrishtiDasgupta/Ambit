@@ -20,6 +20,8 @@ def test_services_are_installed_once_on_login_and_compute_nodes() -> None:
     assert "ambit_native_launch_coordinator_unit_install.changed" in source
     assert "ambit_native_launch_node_unit_install.changed" in source
     assert "'restarted'" in source
+    assert "Inspect settled persistent coordinator" in source
+    assert "Inspect settled persistent node service" in source
     assert "run_id" not in source
     assert "job_id" not in source
 

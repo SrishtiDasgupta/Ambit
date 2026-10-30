@@ -79,7 +79,7 @@ def _prepare_socket_path(path: Path) -> None:
         not stat.S_ISDIR(parent.st_mode)
         or stat.S_ISLNK(parent.st_mode)
         or parent.st_uid != 0
-        or stat.S_IMODE(parent.st_mode) != 0o750
+        or stat.S_IMODE(parent.st_mode) != 0o711
     ):
         raise ProductionNativeSlurmAdmissionError(
             "admission socket parent is unsafe"

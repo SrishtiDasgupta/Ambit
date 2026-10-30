@@ -93,7 +93,10 @@ for installation and the installed digest is verified before the unit starts.
 Loop-generated systemd arguments also retain an explicit newline before subsequent
 unit directives, so templating cannot append service configuration to an admitted
 node identity or certificate digest. A changed unit is restarted after daemon
-reload, while an unchanged active unit is left running.
+reload, while an unchanged active unit is left running. Readiness is evaluated
+from a fresh settled-unit query rather than the transitional restart result. The
+root-owned admission directory permits traversal only (`0711`), while its `0660`
+socket remains restricted to root and the configured execution group.
 
 ## Current compatibility constraint
 

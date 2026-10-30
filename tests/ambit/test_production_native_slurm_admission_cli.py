@@ -14,6 +14,7 @@ def test_service_cli_is_a_resident_peer_authenticated_unix_service() -> None:
     assert "admit_production_native_slurm_job" in source
     assert "socket.AF_UNIX" in source
     assert "os.chmod(socket_path, 0o660)" in source
+    assert "stat.S_IMODE(parent.st_mode) != 0o711" in source
     assert "signal.SIGTERM" in source
     assert "subprocess" not in source
 
