@@ -59,6 +59,7 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--initial-mpi-ranks", required=True, type=int, choices=(1, 2))
     run.add_argument("--poll-interval-seconds", type=float, default=1.0)
     run.add_argument("--command-timeout-seconds", type=int, default=30)
+    run.add_argument("--hold-submissions", action="store_true")
     for name in (
         "sbatch",
         "scontrol",
@@ -183,6 +184,7 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
             restart_input_sha256=arguments.restart_input_sha256,
             normalizer_path=arguments.normalizer,
             normalizer_sha256=arguments.normalizer_sha256,
+            hold_submissions=arguments.hold_submissions,
             command_timeout_seconds=arguments.command_timeout_seconds,
         )
     )

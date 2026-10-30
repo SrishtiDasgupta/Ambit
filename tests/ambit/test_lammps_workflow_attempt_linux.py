@@ -60,6 +60,26 @@ def test_recovery_is_exactly_the_second_two_rank_attempt() -> None:
     assert plan.mpi_ranks == 2
 
 
+def test_measured_attempt_can_be_held_before_allocation() -> None:
+    plan = build_lammps_attempt_plan(
+        run_id="lammps-run-001",
+        attempt_kind=LammpsAttemptKind.INITIAL,
+        ordinal=1,
+        mpi_ranks=2,
+        workspace=Path("/runs/lammps-run-001"),
+        sbatch=Path("/usr/bin/sbatch"),
+        srun=Path("/usr/bin/srun"),
+        apptainer=Path("/usr/bin/apptainer"),
+        shell=Path("/bin/sh"),
+        sif=Path("/inputs/lammps.sif"),
+        task_input=Path("/inputs/input.lammps"),
+        restart_input=Path("/inputs/restart-validation.in"),
+        hold_submission=True,
+    )
+
+    assert "--hold" in plan.sbatch_argv
+
+
 @pytest.mark.parametrize(
     ("kind", "ordinal", "ranks"),
     [

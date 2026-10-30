@@ -81,6 +81,7 @@ def build_lammps_attempt_plan(
     sif: Path,
     task_input: Path,
     restart_input: Path,
+    hold_submission: bool = False,
 ) -> LammpsAttemptPlan:
     """Build one immutable attempt without executing or writing anything."""
 
@@ -88,6 +89,8 @@ def build_lammps_attempt_plan(
         raise LammpsAttemptPlanError("run_id is invalid")
     if not isinstance(attempt_kind, LammpsAttemptKind):
         raise LammpsAttemptPlanError("attempt kind is invalid")
+    if not isinstance(hold_submission, bool):
+        raise LammpsAttemptPlanError("submission hold is invalid")
     if attempt_kind is LammpsAttemptKind.INITIAL:
         if ordinal != 1 or mpi_ranks not in {1, 2}:
             raise LammpsAttemptPlanError("initial attempt topology is invalid")
@@ -163,6 +166,7 @@ def build_lammps_attempt_plan(
     sbatch_argv = (
         str(sbatch),
         "--parsable",
+        *(("--hold",) if hold_submission else ()),
         f"--job-name=ambit-{run_id}-a{ordinal}",
         "--nodes=1",
         f"--ntasks={mpi_ranks}",

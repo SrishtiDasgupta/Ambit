@@ -67,6 +67,7 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--http-timeout-seconds", type=int, default=120)
     run.add_argument("--maximum-turns", type=int)
     run.add_argument("--command-timeout-seconds", type=int, default=30)
+    run.add_argument("--hold-submissions", action="store_true")
     for name in (
         "sbatch",
         "scontrol",
@@ -248,6 +249,7 @@ def _run(arguments: argparse.Namespace) -> LammpsAgentControllerPackage:
             restart_input_sha256=arguments.restart_input_sha256,
             normalizer_path=arguments.normalizer,
             normalizer_sha256=arguments.normalizer_sha256,
+            hold_submissions=arguments.hold_submissions,
             decision_source_type=DecisionSourceType.LLM_RESPONSE,
             decision_source_identity=f"blablador:{arguments.model_id}",
             command_timeout_seconds=arguments.command_timeout_seconds,

@@ -128,7 +128,9 @@ class Gateway:
         return Receipt(observed, stdout, b"")
 
 
-def configuration(tmp_path: Path, *, initial_mpi_ranks: int = 1):
+def configuration(
+    tmp_path: Path, *, initial_mpi_ranks: int = 1, hold_submissions: bool = False
+):
     paths = {
         name: source(tmp_path, name, payload)
         for name, payload in (
@@ -167,6 +169,7 @@ def configuration(tmp_path: Path, *, initial_mpi_ranks: int = 1):
         restart_input_sha256=digest(b"restart\n"),
         normalizer_path=paths["normalizer.py"],
         normalizer_sha256=digest(b"normalizer\n"),
+        hold_submissions=hold_submissions,
     )
 
 
@@ -180,6 +183,24 @@ def prepared(tmp_path: Path, *, initial_mpi_ranks: int = 1):
     result = scheduler.prepare_run(runtime)
     assert result.transitions == ("workspace-prepared",)
     return scheduler, gateway, runtime
+
+
+def test_measured_submission_is_held_for_trusted_capture(tmp_path: Path) -> None:
+    gateway = Gateway()
+    scheduler = LammpsWorkflowSchedulerLinux(
+        configuration(tmp_path, initial_mpi_ranks=2, hold_submissions=True),
+        gateway=gateway,
+    )
+    runtime = facts(tmp_path)
+    scheduler.prepare_run(runtime)
+
+    scheduler.submit_attempt(runtime, recovery=False)
+
+    assert "--hold" in gateway.calls[0]["argv"]
+    plan = json.loads(
+        (tmp_path / "workspace/attempts/attempt-1/attempt-plan.json").read_bytes()
+    )
+    assert plan["hold_submission"] is True
 
 
 def test_prepares_fresh_roots_and_source_bound_fault_attempt(tmp_path: Path) -> None:

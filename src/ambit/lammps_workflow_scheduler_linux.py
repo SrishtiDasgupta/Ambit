@@ -103,6 +103,7 @@ class LammpsWorkflowSchedulerLinuxConfiguration:
     restart_input_sha256: str
     normalizer_path: Path
     normalizer_sha256: str
+    hold_submissions: bool = False
     decision_source_type: DecisionSourceType = DecisionSourceType.DETERMINISTIC_RULE
     decision_source_identity: str = "lammps-bounded-controller:0.1"
     command_timeout_seconds: int = 30
@@ -116,6 +117,8 @@ class LammpsWorkflowSchedulerLinuxConfiguration:
             raise LammpsWorkflowSchedulerLinuxError("scheduler cluster is invalid")
         if self.initial_mpi_ranks not in {1, 2}:
             raise LammpsWorkflowSchedulerLinuxError("initial MPI rank count is invalid")
+        if not isinstance(self.hold_submissions, bool):
+            raise LammpsWorkflowSchedulerLinuxError("submission hold is invalid")
         if not isinstance(self.decision_source_type, DecisionSourceType):
             raise LammpsWorkflowSchedulerLinuxError("decision source type is invalid")
         if (
@@ -452,6 +455,7 @@ class LammpsWorkflowSchedulerLinux:
             sif=self._configuration.sif_path,
             task_input=self._configuration.task_input_path,
             restart_input=self._configuration.restart_input_path,
+            hold_submission=self._configuration.hold_submissions,
         )
         plan.attempt_directory.mkdir(mode=0o700)
         _write_once(plan.batch_script_path, plan.batch_script, 0o500)
@@ -465,6 +469,7 @@ class LammpsWorkflowSchedulerLinux:
                 "attempt_directory": str(plan.attempt_directory),
                 "batch_script_path": str(plan.batch_script_path),
                 "batch_script_sha256": hashlib.sha256(plan.batch_script).hexdigest(),
+                "hold_submission": self._configuration.hold_submissions,
                 "sbatch_argv": list(plan.sbatch_argv),
                 "sources": {
                     field: {

@@ -183,7 +183,7 @@ def test_run_rejects_a_changed_declared_sampling_source(
 def test_run_wires_agent_identity_secret_and_exact_sources(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    argv = arguments(tmp_path)
+    argv = [*arguments(tmp_path), "--hold-submissions"]
     expected = package(tmp_path / "controller-package")
     observed: dict[str, object] = {}
 
@@ -224,4 +224,5 @@ def test_run_wires_agent_identity_secret_and_exact_sources(
     assert scheduler_configuration.decision_source_identity == (
         f"blablador:{MODEL_ID}"
     )
+    assert scheduler_configuration.hold_submissions is True
 
