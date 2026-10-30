@@ -1,0 +1,395 @@
+---
+- name: Qualify the BlaBlaDor-backed LAMMPS agent controller on White Lion
+  hosts: login
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_lammps_agent_project_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_lammps_agent_evidence_root: /nfshome/user_srishti/ambit-private-evidence
+    ambit_lammps_agent_owner: user_srishti
+    ambit_lammps_agent_group: user_srishti
+    ambit_lammps_agent_python: /usr/bin/python3.10
+    ambit_lammps_agent_sbatch: /usr/bin/sbatch
+    ambit_lammps_agent_scontrol: /usr/bin/scontrol
+    ambit_lammps_agent_scancel: /usr/bin/scancel
+    ambit_lammps_agent_srun: /usr/bin/srun
+    ambit_lammps_agent_apptainer: /usr/bin/apptainer
+    ambit_lammps_agent_shell: /usr/bin/bash
+    ambit_lammps_agent_api_key_file: /nfshome/user_srishti/.config/ambit/blablador.key
+    ambit_lammps_agent_model_id: 02 - Qwen3.8-Flash-Next-NVFP4, general purpose large model
+    ambit_lammps_agent_sif: /nfshome/user_srishti/ambit-private-evidence/lammps-mpi-sif-build-20261026-004/ambit-lammps-mpi-qualification-v01.sif
+    ambit_lammps_agent_sif_sha256: a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4
+    ambit_lammps_agent_task_input: "{{ ambit_lammps_agent_project_root }}/deploy/ansible/lammps_lj_task_v01.in"
+    ambit_lammps_agent_restart_input: "{{ ambit_lammps_agent_project_root }}/deploy/ansible/lammps_lj_restart_validate_v01.in"
+    ambit_lammps_agent_specification: "{{ ambit_lammps_agent_project_root }}/deploy/ansible/lammps_lj_task_oracle_v01.json"
+    ambit_lammps_agent_system_prompt: "{{ ambit_lammps_agent_project_root }}/deploy/ansible/ambit_system_prompt_v01.txt"
+    ambit_lammps_agent_task_prompt: "{{ ambit_lammps_agent_project_root }}/deploy/ansible/lammps_task_prompt_v01.txt"
+    ambit_lammps_agent_sampling: "{{ ambit_lammps_agent_project_root }}/deploy/ansible/blablador_sampling_v01.json"
+    ambit_lammps_agent_tool_contract: "{{ ambit_lammps_agent_project_root }}/deploy/ansible/lammps_workflow_tool_contract_v01.json"
+    ambit_lammps_agent_state_machine: "{{ ambit_lammps_agent_project_root }}/deploy/ansible/lammps_workflow_state_machine_v01.json"
+    ambit_lammps_agent_validator: "{{ ambit_lammps_agent_project_root }}/src/ambit/lammps_task_oracle.py"
+    ambit_lammps_agent_normalizer: "{{ ambit_lammps_agent_project_root }}/src/ambit/controller_scheduler_operation_normalizer.py"
+    ambit_lammps_agent_playbook: "{{ ambit_lammps_agent_project_root }}/deploy/ansible/lammps_agent_controller_qualification_v01.yml"
+    ambit_lammps_agent_cli: "{{ ambit_lammps_agent_project_root }}/src/ambit/lammps_agent_controller_cli.py"
+    ambit_lammps_agent_controller: "{{ ambit_lammps_agent_project_root }}/src/ambit/lammps_agent_controller.py"
+    ambit_lammps_agent_package: "{{ ambit_lammps_agent_project_root }}/src/ambit/lammps_agent_controller_package.py"
+    ambit_lammps_agent_adapter: "{{ ambit_lammps_agent_project_root }}/src/ambit/lammps_agent_model_adapter.py"
+    ambit_lammps_agent_transport: "{{ ambit_lammps_agent_project_root }}/src/ambit/lammps_blablador_transport.py"
+    ambit_lammps_agent_transcript: "{{ ambit_lammps_agent_project_root }}/src/ambit/storage/jsonl_lammps_agent_transcript.py"
+    ambit_lammps_agent_scheduler: "{{ ambit_lammps_agent_project_root }}/src/ambit/lammps_workflow_scheduler_linux.py"
+    ambit_lammps_agent_backend: "{{ ambit_lammps_agent_project_root }}/src/ambit/lammps_workflow_backend_linux.py"
+    ambit_lammps_agent_attempt: "{{ ambit_lammps_agent_project_root }}/src/ambit/lammps_workflow_attempt_linux.py"
+    ambit_lammps_agent_harness: "{{ ambit_lammps_agent_project_root }}/src/ambit/lammps_workflow_harness.py"
+    ambit_lammps_agent_protocol: "{{ ambit_lammps_agent_project_root }}/src/ambit/lammps_workflow_protocol.py"
+    ambit_lammps_agent_partial: "{{ ambit_lammps_agent_evidence_root }}/{{ ambit_lammps_agent_qualification_id }}.partial"
+    ambit_lammps_agent_final: "{{ ambit_lammps_agent_evidence_root }}/{{ ambit_lammps_agent_qualification_id }}"
+    ambit_lammps_agent_runtime: "{{ ambit_lammps_agent_evidence_root }}/{{ ambit_lammps_agent_qualification_id }}-runtime"
+    ambit_lammps_agent_controller_package: "{{ ambit_lammps_agent_evidence_root }}/{{ ambit_lammps_agent_qualification_id }}-controller"
+    ambit_lammps_agent_source_specs:
+      - {name: playbook, path: "{{ ambit_lammps_agent_playbook }}", digest: "{{ ambit_lammps_agent_playbook_sha256 }}"}
+      - {name: controller-cli, path: "{{ ambit_lammps_agent_cli }}", digest: "{{ ambit_lammps_agent_cli_sha256 }}"}
+      - {name: controller, path: "{{ ambit_lammps_agent_controller }}", digest: "{{ ambit_lammps_agent_controller_sha256 }}"}
+      - {name: controller-package, path: "{{ ambit_lammps_agent_package }}", digest: "{{ ambit_lammps_agent_package_sha256 }}"}
+      - {name: model-adapter, path: "{{ ambit_lammps_agent_adapter }}", digest: "{{ ambit_lammps_agent_adapter_sha256 }}"}
+      - {name: transport, path: "{{ ambit_lammps_agent_transport }}", digest: "{{ ambit_lammps_agent_transport_sha256 }}"}
+      - {name: transcript, path: "{{ ambit_lammps_agent_transcript }}", digest: "{{ ambit_lammps_agent_transcript_sha256 }}"}
+      - {name: scheduler, path: "{{ ambit_lammps_agent_scheduler }}", digest: "{{ ambit_lammps_agent_scheduler_sha256 }}"}
+      - {name: backend, path: "{{ ambit_lammps_agent_backend }}", digest: "{{ ambit_lammps_agent_backend_sha256 }}"}
+      - {name: attempt, path: "{{ ambit_lammps_agent_attempt }}", digest: "{{ ambit_lammps_agent_attempt_sha256 }}"}
+      - {name: harness, path: "{{ ambit_lammps_agent_harness }}", digest: "{{ ambit_lammps_agent_harness_sha256 }}"}
+      - {name: protocol, path: "{{ ambit_lammps_agent_protocol }}", digest: "{{ ambit_lammps_agent_protocol_sha256 }}"}
+      - {name: normalizer, path: "{{ ambit_lammps_agent_normalizer }}", digest: "{{ ambit_lammps_agent_normalizer_sha256 }}"}
+      - {name: validator, path: "{{ ambit_lammps_agent_validator }}", digest: "{{ ambit_lammps_agent_validator_sha256 }}"}
+      - {name: system-prompt, path: "{{ ambit_lammps_agent_system_prompt }}", digest: "{{ ambit_lammps_agent_system_prompt_sha256 }}"}
+      - {name: task-prompt, path: "{{ ambit_lammps_agent_task_prompt }}", digest: "{{ ambit_lammps_agent_task_prompt_sha256 }}"}
+      - {name: sampling, path: "{{ ambit_lammps_agent_sampling }}", digest: "{{ ambit_lammps_agent_sampling_sha256 }}"}
+      - {name: tool-contract, path: "{{ ambit_lammps_agent_tool_contract }}", digest: "{{ ambit_lammps_agent_tool_contract_sha256 }}"}
+      - {name: state-machine, path: "{{ ambit_lammps_agent_state_machine }}", digest: "{{ ambit_lammps_agent_state_machine_sha256 }}"}
+      - {name: task-input, path: "{{ ambit_lammps_agent_task_input }}", digest: "{{ ambit_lammps_agent_task_input_sha256 }}"}
+      - {name: restart-input, path: "{{ ambit_lammps_agent_restart_input }}", digest: "{{ ambit_lammps_agent_restart_input_sha256 }}"}
+      - {name: specification, path: "{{ ambit_lammps_agent_specification }}", digest: "{{ ambit_lammps_agent_specification_sha256 }}"}
+
+  tasks:
+    - name: Require one explicit login-side agent qualification request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'white-lion-login'
+          - ambit_lammps_agent_qualification_id is match('^lammps-agent-controller-qualification-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_agent_scheduler_cluster is match('^[A-Za-z0-9_.:-]+$')
+          - ambit_lammps_agent_source_specs | length == 22
+          - ambit_lammps_agent_source_specs | map(attribute='digest') | select('match', '^[0-9a-f]{64}$') | list | length == 22
+        fail_msg: LAMMPS agent-controller qualification inputs are incomplete
+
+    - name: Inspect exact agent-controller sources
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop: "{{ ambit_lammps_agent_source_specs }}"
+      register: ambit_lammps_agent_sources
+
+    - name: Require every exact agent-controller source
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.digest
+      loop: "{{ ambit_lammps_agent_sources.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Inspect exact runtime executables and image
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_lammps_agent_python }}"
+        - "{{ ambit_lammps_agent_sbatch }}"
+        - "{{ ambit_lammps_agent_scontrol }}"
+        - "{{ ambit_lammps_agent_scancel }}"
+        - "{{ ambit_lammps_agent_srun }}"
+        - "{{ ambit_lammps_agent_apptainer }}"
+        - "{{ ambit_lammps_agent_shell }}"
+        - "{{ ambit_lammps_agent_sif }}"
+      register: ambit_lammps_agent_runtime_sources
+
+    - name: Require executable tools and the exact image
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+          - (item.item == ambit_lammps_agent_sif and item.stat.checksum == ambit_lammps_agent_sif_sha256) or (item.item != ambit_lammps_agent_sif and item.stat.executable | default(false))
+      loop: "{{ ambit_lammps_agent_runtime_sources.results }}"
+
+    - name: Inspect the protected BlaBlaDor credential carrier
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_lammps_agent_api_key_file }}"
+      register: ambit_lammps_agent_key_sources
+
+    - name: Require a same-owner private credential carrier
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == ambit_lammps_agent_owner
+          - item.stat.mode in ['0400', '0600']
+          - item.stat.size | int > 0
+          - item.stat.size | int <= 4096
+      loop: "{{ ambit_lammps_agent_key_sources.results }}"
+      no_log: true
+
+    - name: Inspect unused qualification boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_lammps_agent_partial }}"
+        - "{{ ambit_lammps_agent_final }}"
+        - "{{ ambit_lammps_agent_runtime }}"
+        - "{{ ambit_lammps_agent_controller_package }}"
+      register: ambit_lammps_agent_boundaries
+
+    - name: Require unused qualification boundaries
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_lammps_agent_boundaries.results }}"
+
+    - name: Create private qualification parents
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ ambit_lammps_agent_owner }}"
+        group: "{{ ambit_lammps_agent_group }}"
+        mode: '0700'
+      loop:
+        - "{{ ambit_lammps_agent_partial }}"
+        - "{{ ambit_lammps_agent_runtime }}"
+
+    - name: Run one live condition-blind agent-controller commissioning cell
+      become_user: "{{ ambit_lammps_agent_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_agent_python }}"
+          - -m
+          - src.ambit.lammps_agent_controller_cli
+          - run
+          - "{{ ambit_lammps_agent_qualification_id }}-agent"
+          - "{{ ambit_lammps_agent_controller_package }}"
+          - "{{ ambit_lammps_agent_runtime }}/workspace"
+          - "{{ ambit_lammps_agent_runtime }}/scratch"
+          - --scheduler-cluster
+          - "{{ ambit_lammps_agent_scheduler_cluster }}"
+          - --initial-mpi-ranks
+          - '2'
+          - --model-id
+          - "{{ ambit_lammps_agent_model_id }}"
+          - --api-key-file
+          - "{{ ambit_lammps_agent_api_key_file }}"
+          - --sbatch
+          - "{{ ambit_lammps_agent_sbatch }}"
+          - --sbatch-sha256
+          - "{{ ambit_lammps_agent_runtime_sources.results[1].stat.checksum }}"
+          - --scontrol
+          - "{{ ambit_lammps_agent_scontrol }}"
+          - --scontrol-sha256
+          - "{{ ambit_lammps_agent_runtime_sources.results[2].stat.checksum }}"
+          - --scancel
+          - "{{ ambit_lammps_agent_scancel }}"
+          - --scancel-sha256
+          - "{{ ambit_lammps_agent_runtime_sources.results[3].stat.checksum }}"
+          - --srun
+          - "{{ ambit_lammps_agent_srun }}"
+          - --srun-sha256
+          - "{{ ambit_lammps_agent_runtime_sources.results[4].stat.checksum }}"
+          - --apptainer
+          - "{{ ambit_lammps_agent_apptainer }}"
+          - --apptainer-sha256
+          - "{{ ambit_lammps_agent_runtime_sources.results[5].stat.checksum }}"
+          - --shell
+          - "{{ ambit_lammps_agent_shell }}"
+          - --shell-sha256
+          - "{{ ambit_lammps_agent_runtime_sources.results[6].stat.checksum }}"
+          - --sif
+          - "{{ ambit_lammps_agent_sif }}"
+          - --sif-sha256
+          - "{{ ambit_lammps_agent_sif_sha256 }}"
+          - --task-input
+          - "{{ ambit_lammps_agent_task_input }}"
+          - --task-input-sha256
+          - "{{ ambit_lammps_agent_task_input_sha256 }}"
+          - --restart-input
+          - "{{ ambit_lammps_agent_restart_input }}"
+          - --restart-input-sha256
+          - "{{ ambit_lammps_agent_restart_input_sha256 }}"
+          - --task-specification
+          - "{{ ambit_lammps_agent_specification }}"
+          - --task-specification-sha256
+          - "{{ ambit_lammps_agent_specification_sha256 }}"
+          - --validator
+          - "{{ ambit_lammps_agent_validator }}"
+          - --validator-sha256
+          - "{{ ambit_lammps_agent_validator_sha256 }}"
+          - --normalizer
+          - "{{ ambit_lammps_agent_normalizer }}"
+          - --normalizer-sha256
+          - "{{ ambit_lammps_agent_normalizer_sha256 }}"
+          - --system-prompt
+          - "{{ ambit_lammps_agent_system_prompt }}"
+          - --system-prompt-sha256
+          - "{{ ambit_lammps_agent_system_prompt_sha256 }}"
+          - --task-prompt
+          - "{{ ambit_lammps_agent_task_prompt }}"
+          - --task-prompt-sha256
+          - "{{ ambit_lammps_agent_task_prompt_sha256 }}"
+          - --sampling-parameters
+          - "{{ ambit_lammps_agent_sampling }}"
+          - --sampling-parameters-sha256
+          - "{{ ambit_lammps_agent_sampling_sha256 }}"
+          - --tool-contract
+          - "{{ ambit_lammps_agent_tool_contract }}"
+          - --tool-contract-sha256
+          - "{{ ambit_lammps_agent_tool_contract_sha256 }}"
+          - --state-machine
+          - "{{ ambit_lammps_agent_state_machine }}"
+          - --state-machine-sha256
+          - "{{ ambit_lammps_agent_state_machine_sha256 }}"
+        chdir: "{{ ambit_lammps_agent_project_root }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PYTHONDONTWRITEBYTECODE: '1'
+      register: ambit_lammps_agent_execution
+      changed_when: true
+      failed_when: false
+
+    - name: Require a real replayable model/tool interaction
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_agent_execution.rc == 0
+          - (ambit_lammps_agent_execution.stdout | from_json)['provider'] == 'blablador'
+          - (ambit_lammps_agent_execution.stdout | from_json)['model_id'] == ambit_lammps_agent_model_id
+          - (ambit_lammps_agent_execution.stdout | from_json)['input_tokens'] > 0
+          - (ambit_lammps_agent_execution.stdout | from_json)['output_tokens'] > 0
+          - (ambit_lammps_agent_execution.stdout | from_json)['total_calls'] > 0
+          - (ambit_lammps_agent_execution.stdout | from_json)['disposition'] != 'infrastructure-failed'
+        fail_msg: "LAMMPS agent commissioning failed rc={{ ambit_lammps_agent_execution.rc }} stderr={{ ambit_lammps_agent_execution.stderr }}"
+
+    - name: Replay the sealed agent-controller package independently
+      become_user: "{{ ambit_lammps_agent_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_agent_python }}"
+          - -m
+          - src.ambit.lammps_agent_controller_cli
+          - verify
+          - "{{ ambit_lammps_agent_controller_package }}"
+        chdir: "{{ ambit_lammps_agent_project_root }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PYTHONDONTWRITEBYTECODE: '1'
+      register: ambit_lammps_agent_replay
+      changed_when: false
+
+    - name: Require exact replay identity
+      ansible.builtin.assert:
+        that:
+          - (ambit_lammps_agent_replay.stdout | from_json) == (ambit_lammps_agent_execution.stdout | from_json)
+
+    - name: Inspect the sealed controller manifest
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_agent_controller_package }}/SHA256SUMS"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      register: ambit_lammps_agent_controller_manifest
+
+    - name: Require the sealed controller manifest
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_agent_controller_manifest.stat.isreg | default(false)
+          - not (ambit_lammps_agent_controller_manifest.stat.islnk | default(true))
+          - ambit_lammps_agent_controller_manifest.stat.checksum is match('^[0-9a-f]{64}$')
+
+    - name: Write the agent-controller qualification result
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_agent_partial }}/qualification.json"
+        owner: "{{ ambit_lammps_agent_owner }}"
+        group: "{{ ambit_lammps_agent_group }}"
+        mode: '0444'
+        content: >-
+          {{ {
+               'schema_version': 'ambit.lammps-agent-controller-qualification/v0.1',
+               'qualification_id': ambit_lammps_agent_qualification_id,
+               'task_id': 'task:lammps-lj-recovery:v1',
+               'status': 'agent-controller-transport-qualified-not-admitted',
+               'controller': (ambit_lammps_agent_replay.stdout | from_json),
+               'controller_manifest_sha256': ambit_lammps_agent_controller_manifest.stat.checksum,
+               'verification': 'pass'
+             } | to_nice_json }}
+
+    - name: Copy exact qualification sources
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ ambit_lammps_agent_partial }}/{{ item.dest }}"
+        remote_src: true
+        owner: "{{ ambit_lammps_agent_owner }}"
+        group: "{{ ambit_lammps_agent_group }}"
+        mode: '0444'
+      loop:
+        - {src: "{{ ambit_lammps_agent_playbook }}", dest: lammps_agent_controller_qualification_v01.yml}
+        - {src: "{{ ambit_lammps_agent_sampling }}", dest: blablador_sampling_v01.json}
+
+    - name: Compute qualification checksum entries
+      become_user: "{{ ambit_lammps_agent_owner }}"
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/sha256sum
+          - qualification.json
+          - lammps_agent_controller_qualification_v01.yml
+          - blablador_sampling_v01.json
+        chdir: "{{ ambit_lammps_agent_partial }}"
+      register: ambit_lammps_agent_manifest_entries
+      changed_when: false
+
+    - name: Write qualification checksum manifest last
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_agent_partial }}/SHA256SUMS"
+        content: "{{ ambit_lammps_agent_manifest_entries.stdout }}\n"
+        owner: "{{ ambit_lammps_agent_owner }}"
+        group: "{{ ambit_lammps_agent_group }}"
+        mode: '0444'
+
+    - name: Replay qualification checksum manifest
+      become_user: "{{ ambit_lammps_agent_owner }}"
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, --check, --strict, SHA256SUMS]
+        chdir: "{{ ambit_lammps_agent_partial }}"
+      changed_when: false
+
+    - name: Publish agent-controller qualification atomically
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_lammps_agent_partial }}"
+          - "{{ ambit_lammps_agent_final }}"
+
+    - name: Report LAMMPS agent-controller qualification
+      ansible.builtin.debug:
+        msg:
+          - "qualification_id={{ ambit_lammps_agent_qualification_id }}"
+          - "package={{ ambit_lammps_agent_final }}"
+          - "controller={{ ambit_lammps_agent_controller_package }}"
+          - status=agent-controller-transport-qualified-not-admitted
+          - verification=pass

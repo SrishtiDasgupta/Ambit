@@ -1,0 +1,100 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[2]
+PLAYBOOK = (
+    ROOT
+    / "deploy"
+    / "ansible"
+    / "lammps_agent_controller_qualification_v01.yml"
+)
+LAUNCHER = (
+    ROOT
+    / "deploy"
+    / "ansible"
+    / "run_lammps_agent_controller_qualification_v01.sh"
+)
+SAMPLING = ROOT / "deploy" / "ansible" / "blablador_sampling_v01.json"
+
+
+def read(path: Path) -> str:
+    assert path.is_file(), f"required agent qualification source is missing: {path}"
+    return path.read_text(encoding="utf-8")
+
+
+def test_playbook_is_login_side_source_bound_and_result_neutral() -> None:
+    source = read(PLAYBOOK)
+    playbook = yaml.safe_load(source)[0]
+
+    assert playbook["hosts"] == "login"
+    assert playbook["gather_facts"] is False
+    assert "ansible_play_hosts_all | length == 1" in source
+    assert "inventory_hostname == 'white-lion-login'" in source
+    assert "src.ambit.lammps_agent_controller_cli" in source
+    assert source.count("src.ambit.lammps_agent_controller_cli") >= 2
+    assert "api-key-file" in source
+    assert "ambit_lammps_agent_api_key_file" in source
+    assert "item.stat.pw_name == ambit_lammps_agent_owner" in source
+    assert "item.stat.mode in ['0400', '0600']" in source
+    assert "input_tokens'] > 0" in source
+    assert "output_tokens'] > 0" in source
+    assert "total_calls'] > 0" in source
+    assert "disposition'] == 'succeeded'" not in source
+    assert "state: absent" not in source
+    assert "ansible.builtin.shell:" not in source
+    assert "ansible.builtin.raw:" not in source
+    assert "/usr/bin/rm" not in source
+    assert " rm " not in source
+
+
+def test_launcher_uses_canonical_wrapper_and_never_transports_a_secret() -> None:
+    source = read(LAUNCHER)
+
+    assert 'if [[ "$#" -ne 1 ]]' in source
+    assert 'AMBIT_ANSIBLE_LIMIT="white-lion-login"' in source
+    assert '"$script_dir/run_white_lion_ansible.sh"' in source
+    assert "ansible-playbook" not in source
+    assert "api_key=" not in source
+    assert "api_key_sha256" not in source
+    for name in (
+        "playbook_sha256",
+        "controller_cli_sha256",
+        "controller_sha256",
+        "package_sha256",
+        "adapter_sha256",
+        "transport_sha256",
+        "transcript_sha256",
+        "scheduler_sha256",
+        "backend_sha256",
+        "normalizer_sha256",
+        "validator_sha256",
+        "system_prompt_sha256",
+        "task_prompt_sha256",
+        "sampling_sha256",
+        "tool_contract_sha256",
+        "state_machine_sha256",
+    ):
+        assert name in source
+
+
+def test_sampling_parameters_are_exact_canonical_json() -> None:
+    payload = read(SAMPLING)
+    document = json.loads(payload)
+
+    assert document == {
+        "max_tokens": 2048,
+        "temperature": 0.0,
+        "top_p": 1.0,
+    }
+    assert payload == json.dumps(
+        document,
+        allow_nan=False,
+        ensure_ascii=False,
+        separators=(",", ":"),
+        sort_keys=True,
+    ) + "\n"
