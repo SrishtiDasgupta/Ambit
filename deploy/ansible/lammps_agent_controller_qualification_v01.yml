@@ -17,6 +17,8 @@
     ambit_lammps_agent_srun: /usr/bin/srun
     ambit_lammps_agent_apptainer: /usr/bin/apptainer
     ambit_lammps_agent_shell: /usr/bin/bash
+    ambit_lammps_agent_sleep: /usr/bin/sleep
+    ambit_lammps_agent_capture_enabled: false
     ambit_lammps_agent_api_key_file: /nfshome/user_srishti/.config/ambit/blablador.key
     ambit_lammps_agent_model_ids:
       qwen: 02 - Qwen3.8-Flash-Next-NVFP4, general purpose large model
@@ -88,6 +90,12 @@
           - (ambit_lammps_agent_initial_mpi_ranks | string) in ['1', '2']
           - ambit_lammps_agent_source_specs | length == 22
           - ambit_lammps_agent_source_specs | map(attribute='digest') | select('match', '^[0-9a-f]{64}$') | list | length == 22
+          - >-
+            (not (ambit_lammps_agent_capture_enabled | bool)) or
+            (ambit_lammps_agent_allocation_node is match('^white-lion-node([1-9]|1[0-6])$') and
+             ambit_lammps_agent_release_root is match('^/nfshome/[^/]+/.+$') and
+             ambit_lammps_agent_release_timeout_seconds | int >= 1 and
+             ambit_lammps_agent_release_timeout_seconds | int <= 3600)
         fail_msg: LAMMPS agent-controller qualification inputs are incomplete
 
     - name: Inspect exact agent-controller sources
@@ -123,6 +131,7 @@
         - "{{ ambit_lammps_agent_srun }}"
         - "{{ ambit_lammps_agent_apptainer }}"
         - "{{ ambit_lammps_agent_shell }}"
+        - "{{ ambit_lammps_agent_sleep }}"
         - "{{ ambit_lammps_agent_sif }}"
       register: ambit_lammps_agent_runtime_sources
 
@@ -164,6 +173,7 @@
         - "{{ ambit_lammps_agent_final }}"
         - "{{ ambit_lammps_agent_runtime }}"
         - "{{ ambit_lammps_agent_controller_package }}"
+        - "{{ ambit_lammps_agent_release_root if (ambit_lammps_agent_capture_enabled | bool) else ambit_lammps_agent_final + '.capture-disabled' }}"
       register: ambit_lammps_agent_boundaries
 
     - name: Require unused qualification boundaries
@@ -183,10 +193,18 @@
         - "{{ ambit_lammps_agent_partial }}"
         - "{{ ambit_lammps_agent_runtime }}"
 
-    - name: Run one live condition-blind agent-controller commissioning cell
-      become_user: "{{ ambit_lammps_agent_owner }}"
-      ansible.builtin.command:
-        argv:
+    - name: Create the private allocation release root for measured capture
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_agent_release_root }}"
+        state: directory
+        owner: "{{ ambit_lammps_agent_owner }}"
+        group: "{{ ambit_lammps_agent_group }}"
+        mode: '0700'
+      when: ambit_lammps_agent_capture_enabled | bool
+
+    - name: Freeze one condition-blind agent-controller command
+      ansible.builtin.set_fact:
+        ambit_lammps_agent_execution_argv:
           - "{{ ambit_lammps_agent_python }}"
           - -m
           - src.ambit.lammps_agent_controller_cli
@@ -271,6 +289,22 @@
           - "{{ ambit_lammps_agent_state_machine }}"
           - --state-machine-sha256
           - "{{ ambit_lammps_agent_state_machine_sha256 }}"
+
+    - name: Bind the measured controller to its trusted allocation barrier
+      ansible.builtin.set_fact:
+        ambit_lammps_agent_execution_argv: >-
+          {{ ambit_lammps_agent_execution_argv
+             + ['--allocation-node', ambit_lammps_agent_allocation_node,
+                '--allocation-release-root', ambit_lammps_agent_release_root,
+                '--allocation-release-timeout-seconds', (ambit_lammps_agent_release_timeout_seconds | string),
+                '--sleep', ambit_lammps_agent_sleep,
+                '--sleep-sha256', ambit_lammps_agent_runtime_sources.results[7].stat.checksum] }}
+      when: ambit_lammps_agent_capture_enabled | bool
+
+    - name: Run one live condition-blind agent-controller commissioning cell
+      become_user: "{{ ambit_lammps_agent_owner }}"
+      ansible.builtin.command:
+        argv: "{{ ambit_lammps_agent_execution_argv }}"
         chdir: "{{ ambit_lammps_agent_project_root }}"
       environment:
         LANG: C

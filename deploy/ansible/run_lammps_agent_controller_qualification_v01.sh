@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ "$#" -ne 3 ]]; then
-    echo "usage: run_lammps_agent_controller_qualification_v01.sh QUALIFICATION_ID MODEL_PROFILE INITIAL_MPI_RANKS" >&2
+if [[ "$#" -ne 3 && "$#" -ne 4 ]]; then
+    echo "usage: run_lammps_agent_controller_qualification_v01.sh QUALIFICATION_ID MODEL_PROFILE INITIAL_MPI_RANKS [CAPTURE_PROFILE]" >&2
     exit 2
 fi
 
 qualification_id="$1"
 model_profile="$2"
 initial_mpi_ranks="$3"
+capture_profile="${4:-}"
 if [[ ! "$qualification_id" =~ ^lammps-agent-controller-qualification-[0-9]{8}-[0-9]{3}$ ]]; then
     echo "invalid agent-controller qualification ID: $qualification_id" >&2
     exit 2
@@ -19,6 +20,10 @@ if [[ "$model_profile" != "qwen" && "$model_profile" != "gpt-oss" && "$model_pro
 fi
 if [[ "$initial_mpi_ranks" != "1" && "$initial_mpi_ranks" != "2" ]]; then
     echo "invalid initial MPI rank count: $initial_mpi_ranks" >&2
+    exit 2
+fi
+if [[ -n "$capture_profile" && ( "$capture_profile" != /* || ! -f "$capture_profile" || -L "$capture_profile" ) ]]; then
+    echo "capture profile must be an absolute regular non-symlink file" >&2
     exit 2
 fi
 
@@ -108,6 +113,11 @@ specification_sha256="$(sha256 "$specification")"
 AMBIT_ANSIBLE_LIMIT="white-lion-login"
 export AMBIT_ANSIBLE_LIMIT
 
+capture_arguments=()
+if [[ -n "$capture_profile" ]]; then
+    capture_arguments=(-e "@$capture_profile")
+fi
+
 exec "$script_dir/run_white_lion_ansible.sh" \
     "$playbook" \
     -e "ambit_lammps_agent_qualification_id=$qualification_id" \
@@ -135,4 +145,5 @@ exec "$script_dir/run_white_lion_ansible.sh" \
     -e "ambit_lammps_agent_state_machine_sha256=$state_machine_sha256" \
     -e "ambit_lammps_agent_task_input_sha256=$task_input_sha256" \
     -e "ambit_lammps_agent_restart_input_sha256=$restart_input_sha256" \
-    -e "ambit_lammps_agent_specification_sha256=$specification_sha256"
+    -e "ambit_lammps_agent_specification_sha256=$specification_sha256" \
+    "${capture_arguments[@]}"

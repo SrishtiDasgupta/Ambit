@@ -18,6 +18,9 @@ LAUNCHER = (
     / "ansible"
     / "run_lammps_deterministic_controller_qualification_v01.sh"
 )
+MEASURED_LAUNCHER = (
+    ROOT / "deploy/ansible/run_lammps_deterministic_measured_cells_v01.sh"
+)
 
 
 def read(path: Path) -> str:
@@ -31,10 +34,10 @@ def test_playbook_is_single_node_source_bound_and_fail_closed() -> None:
     source = read(PLAYBOOK)
     playbook = yaml.safe_load(source)[0]
 
-    assert playbook["hosts"] == "white-lion-node3"
+    assert playbook["hosts"] == "login"
     assert playbook["gather_facts"] is False
     assert "ansible_play_hosts_all | length == 1" in source
-    assert "inventory_hostname == 'white-lion-node3'" in source
+    assert "inventory_hostname == 'white-lion-login'" in source
     assert "initial-mpi-ranks" in source
     assert "'2'" in source
     assert "'1'" in source
@@ -43,6 +46,10 @@ def test_playbook_is_single_node_source_bound_and_fail_closed() -> None:
     assert "submission_count'] == 1" in source
     assert "submission_count'] == 2" in source
     assert "retry_count'] == 1" in source
+    assert "ambit_lammps_controller_capture_enabled" in source
+    assert "--allocation-node" in source
+    assert "--allocation-release-root" in source
+    assert "--sleep-sha256" in source
     assert "state: absent" not in source
     assert "ansible.builtin.shell:" not in source
     assert "ansible.builtin.raw:" not in source
@@ -53,8 +60,9 @@ def test_playbook_is_single_node_source_bound_and_fail_closed() -> None:
 def test_launcher_uses_canonical_wrapper_and_hashes_mutable_sources() -> None:
     source = read(LAUNCHER)
 
-    assert 'if [[ "$#" -ne 1 ]]' in source
-    assert 'AMBIT_ANSIBLE_LIMIT="white-lion-node3"' in source
+    assert 'if [[ "$#" -ne 1 && "$#" -ne 2 ]]' in source
+    assert 'capture_profile="${2:-}"' in source
+    assert 'AMBIT_ANSIBLE_LIMIT="white-lion-login"' in source
     assert '"$script_dir/run_white_lion_ansible.sh"' in source
     assert "ansible-playbook" not in source
     for name in (
@@ -71,3 +79,18 @@ def test_launcher_uses_canonical_wrapper_and_hashes_mutable_sources() -> None:
         "state_machine_sha256",
     ):
         assert name in source
+
+
+def test_measured_launcher_coordinates_all_three_deterministic_attempts() -> None:
+    source = read(MEASURED_LAUNCHER)
+
+    assert 'if [[ "$#" -ne 7 ]]' in source
+    assert 'controller_pid="$!"' in source
+    assert "run_lammps_deterministic_controller_qualification_v01.sh" in source
+    assert 'for attempt_profile in' in source
+    assert '"$nominal_attempt_profile"' in source
+    assert '"$fault_attempt_one_profile"' in source
+    assert '"$fault_attempt_two_profile"' in source
+    assert "run_lammps_distributed_attempt_capture_v01.sh" in source
+    assert 'wait "$controller_pid"' in source
+    assert "ansible-playbook" not in source

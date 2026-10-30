@@ -19,6 +19,9 @@ LAUNCHER = (
     / "ansible"
     / "run_lammps_agent_controller_qualification_v01.sh"
 )
+MEASURED_LAUNCHER = (
+    ROOT / "deploy/ansible/run_lammps_agent_measured_cell_v01.sh"
+)
 SAMPLING = ROOT / "deploy" / "ansible" / "blablador_sampling_v01.json"
 
 
@@ -53,6 +56,11 @@ def test_playbook_is_login_side_source_bound_and_result_neutral() -> None:
     assert "01 - GPT-OSS-120b" in source
     assert "30 - Swiss AI: Apertus-v1.5-70B" in source
     assert "15 - DeepSeek-V4.1-Flash on JUWELS Booster" in source
+    assert "ambit_lammps_agent_capture_enabled" in source
+    assert "--allocation-node" in source
+    assert "--allocation-release-root" in source
+    assert "--allocation-release-timeout-seconds" in source
+    assert "--sleep-sha256" in source
     assert "state: absent" not in source
     assert "ansible.builtin.shell:" not in source
     assert "ansible.builtin.raw:" not in source
@@ -63,7 +71,8 @@ def test_playbook_is_login_side_source_bound_and_result_neutral() -> None:
 def test_launcher_uses_canonical_wrapper_and_never_transports_a_secret() -> None:
     source = read(LAUNCHER)
 
-    assert 'if [[ "$#" -ne 3 ]]' in source
+    assert 'if [[ "$#" -ne 3 && "$#" -ne 4 ]]' in source
+    assert 'capture_profile="${4:-}"' in source
     assert 'model_profile="$2"' in source
     assert 'initial_mpi_ranks="$3"' in source
     assert '"$model_profile" != "qwen"' in source
@@ -96,6 +105,20 @@ def test_launcher_uses_canonical_wrapper_and_never_transports_a_secret() -> None
         "state_machine_sha256",
     ):
         assert name in source
+
+
+def test_measured_launcher_coordinates_one_or_two_capture_attempts() -> None:
+    source = read(MEASURED_LAUNCHER)
+
+    assert 'if [[ "$#" -ne 8 ]]' in source
+    assert 'controller_pid="$!"' in source
+    assert 'attempt_two_profile="$7"' in source
+    assert '"$attempt_two_profile" != "-"' in source
+    assert '"$capture_status" -eq 0' in source
+    assert "run_lammps_agent_controller_qualification_v01.sh" in source
+    assert source.count("run_lammps_distributed_attempt_capture_v01.sh") >= 2
+    assert 'wait "$controller_pid"' in source
+    assert "ansible-playbook" not in source
 
 
 def test_sampling_parameters_are_exact_canonical_json() -> None:

@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ "$#" -ne 1 ]]; then
-    echo "usage: run_lammps_deterministic_controller_qualification_v01.sh QUALIFICATION_ID" >&2
+if [[ "$#" -ne 1 && "$#" -ne 2 ]]; then
+    echo "usage: run_lammps_deterministic_controller_qualification_v01.sh QUALIFICATION_ID [CAPTURE_PROFILE]" >&2
     exit 2
 fi
 
 qualification_id="$1"
+capture_profile="${2:-}"
 if [[ ! "$qualification_id" =~ ^lammps-deterministic-controller-qualification-[0-9]{8}-[0-9]{3}$ ]]; then
     echo "invalid deterministic-controller qualification ID: $qualification_id" >&2
+    exit 2
+fi
+if [[ -n "$capture_profile" && ( "$capture_profile" != /* || ! -f "$capture_profile" || -L "$capture_profile" ) ]]; then
+    echo "capture profile must be an absolute regular non-symlink file" >&2
     exit 2
 fi
 
@@ -80,8 +85,13 @@ task_input_sha256="$(sha256 "$task_input")"
 restart_input_sha256="$(sha256 "$restart_input")"
 specification_sha256="$(sha256 "$specification")"
 
-AMBIT_ANSIBLE_LIMIT="white-lion-node3"
+AMBIT_ANSIBLE_LIMIT="white-lion-login"
 export AMBIT_ANSIBLE_LIMIT
+
+capture_arguments=()
+if [[ -n "$capture_profile" ]]; then
+    capture_arguments=(-e "@$capture_profile")
+fi
 
 exec "$script_dir/run_white_lion_ansible.sh" \
     "$playbook" \
@@ -103,4 +113,5 @@ exec "$script_dir/run_white_lion_ansible.sh" \
     -e "ambit_lammps_controller_state_machine_sha256=$state_machine_sha256" \
     -e "ambit_lammps_controller_task_input_sha256=$task_input_sha256" \
     -e "ambit_lammps_controller_restart_input_sha256=$restart_input_sha256" \
-    -e "ambit_lammps_controller_specification_sha256=$specification_sha256"
+    -e "ambit_lammps_controller_specification_sha256=$specification_sha256" \
+    "${capture_arguments[@]}"

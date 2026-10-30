@@ -1,6 +1,6 @@
 ---
 - name: Qualify the deterministic bounded-recovery LAMMPS controller on White Lion
-  hosts: white-lion-node3
+  hosts: login
   gather_facts: false
   become: true
   strategy: linear
@@ -17,6 +17,8 @@
     ambit_lammps_controller_srun: /usr/bin/srun
     ambit_lammps_controller_apptainer: /usr/bin/apptainer
     ambit_lammps_controller_shell: /usr/bin/bash
+    ambit_lammps_controller_sleep: /usr/bin/sleep
+    ambit_lammps_controller_capture_enabled: false
     ambit_lammps_controller_sif: /nfshome/user_srishti/ambit-private-evidence/lammps-mpi-sif-build-20261026-004/ambit-lammps-mpi-qualification-v01.sif
     ambit_lammps_controller_sif_sha256: a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4
     ambit_lammps_controller_task_input: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/lammps_lj_task_v01.in"
@@ -62,11 +64,18 @@
       ansible.builtin.assert:
         that:
           - ansible_play_hosts_all | length == 1
-          - inventory_hostname == 'white-lion-node3'
+          - inventory_hostname == 'white-lion-login'
           - ambit_lammps_controller_qualification_id is match('^lammps-deterministic-controller-qualification-[0-9]{8}-[0-9]{3}$')
           - ambit_lammps_controller_scheduler_cluster is match('^[A-Za-z0-9_.:-]+$')
           - ambit_lammps_controller_expected_sources | length == 14
           - ambit_lammps_controller_expected_sources | select('match', '^[0-9a-f]{64}$') | list | length == 14
+          - >-
+            (not (ambit_lammps_controller_capture_enabled | bool)) or
+            (ambit_lammps_controller_allocation_node is match('^white-lion-node([1-9]|1[0-6])$') and
+             ambit_lammps_controller_nominal_release_root is match('^/nfshome/[^/]+/.+$') and
+             ambit_lammps_controller_fault_release_root is match('^/nfshome/[^/]+/.+$') and
+             ambit_lammps_controller_release_timeout_seconds | int >= 1 and
+             ambit_lammps_controller_release_timeout_seconds | int <= 3600)
         fail_msg: Deterministic LAMMPS controller qualification inputs are incomplete
 
     - name: Inspect exact controller sources and platform executables
@@ -101,6 +110,7 @@
         - "{{ ambit_lammps_controller_srun }}"
         - "{{ ambit_lammps_controller_apptainer }}"
         - "{{ ambit_lammps_controller_shell }}"
+        - "{{ ambit_lammps_controller_sleep }}"
       register: ambit_lammps_controller_sources
 
     - name: Require regular non-symlink controller sources
@@ -126,6 +136,7 @@
           - ambit_lammps_controller_sources.results[22].stat.executable | default(false)
           - ambit_lammps_controller_sources.results[23].stat.executable | default(false)
           - ambit_lammps_controller_sources.results[24].stat.executable | default(false)
+          - ambit_lammps_controller_sources.results[25].stat.executable | default(false)
         fail_msg: Deterministic LAMMPS controller sources disagree
 
     - name: Inspect unused qualification and run boundaries
@@ -138,6 +149,8 @@
         - "{{ ambit_lammps_controller_runtime }}"
         - "{{ ambit_lammps_controller_nominal_package }}"
         - "{{ ambit_lammps_controller_fault_package }}"
+        - "{{ ambit_lammps_controller_nominal_release_root if (ambit_lammps_controller_capture_enabled | bool) else ambit_lammps_controller_final + '.nominal-capture-disabled' }}"
+        - "{{ ambit_lammps_controller_fault_release_root if (ambit_lammps_controller_capture_enabled | bool) else ambit_lammps_controller_final + '.fault-capture-disabled' }}"
       register: ambit_lammps_controller_boundaries
 
     - name: Require unused qualification and run boundaries
@@ -156,6 +169,18 @@
       loop:
         - "{{ ambit_lammps_controller_partial }}"
         - "{{ ambit_lammps_controller_runtime }}"
+
+    - name: Create private allocation release roots for measured capture
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ ambit_lammps_controller_owner }}"
+        group: "{{ ambit_lammps_controller_group }}"
+        mode: '0700'
+      loop:
+        - "{{ ambit_lammps_controller_nominal_release_root }}"
+        - "{{ ambit_lammps_controller_fault_release_root }}"
+      when: ambit_lammps_controller_capture_enabled | bool
 
     - name: Freeze common deterministic-controller argv
       ansible.builtin.set_fact:
@@ -227,6 +252,37 @@
           - --state-machine-sha256
           - "{{ ambit_lammps_controller_sources.results[13].stat.checksum }}"
 
+    - name: Initialize condition-specific trusted capture arguments
+      ansible.builtin.set_fact:
+        ambit_lammps_controller_nominal_capture_argv: []
+        ambit_lammps_controller_fault_capture_argv: []
+
+    - name: Bind deterministic cells to their trusted allocation barriers
+      ansible.builtin.set_fact:
+        ambit_lammps_controller_nominal_capture_argv:
+          - --allocation-node
+          - "{{ ambit_lammps_controller_allocation_node }}"
+          - --allocation-release-root
+          - "{{ ambit_lammps_controller_nominal_release_root }}"
+          - --allocation-release-timeout-seconds
+          - "{{ ambit_lammps_controller_release_timeout_seconds | string }}"
+          - --sleep
+          - "{{ ambit_lammps_controller_sleep }}"
+          - --sleep-sha256
+          - "{{ ambit_lammps_controller_sources.results[25].stat.checksum }}"
+        ambit_lammps_controller_fault_capture_argv:
+          - --allocation-node
+          - "{{ ambit_lammps_controller_allocation_node }}"
+          - --allocation-release-root
+          - "{{ ambit_lammps_controller_fault_release_root }}"
+          - --allocation-release-timeout-seconds
+          - "{{ ambit_lammps_controller_release_timeout_seconds | string }}"
+          - --sleep
+          - "{{ ambit_lammps_controller_sleep }}"
+          - --sleep-sha256
+          - "{{ ambit_lammps_controller_sources.results[25].stat.checksum }}"
+      when: ambit_lammps_controller_capture_enabled | bool
+
     - name: Run nominal deterministic-controller cell
       become_user: "{{ ambit_lammps_controller_owner }}"
       ansible.builtin.command:
@@ -238,7 +294,8 @@
               ambit_lammps_controller_runtime + '/nominal-workspace',
               ambit_lammps_controller_runtime + '/nominal-scratch',
               '--initial-mpi-ranks', '2']
-             + ambit_lammps_controller_common_argv }}
+             + ambit_lammps_controller_common_argv
+             + ambit_lammps_controller_nominal_capture_argv }}
       args:
         chdir: "{{ ambit_lammps_controller_project_root }}"
       environment:
@@ -270,7 +327,8 @@
               ambit_lammps_controller_runtime + '/fault-workspace',
               ambit_lammps_controller_runtime + '/fault-scratch',
               '--initial-mpi-ranks', '1']
-             + ambit_lammps_controller_common_argv }}
+             + ambit_lammps_controller_common_argv
+             + ambit_lammps_controller_fault_capture_argv }}
       args:
         chdir: "{{ ambit_lammps_controller_project_root }}"
       environment:
