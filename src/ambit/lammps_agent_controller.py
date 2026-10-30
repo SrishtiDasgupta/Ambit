@@ -26,7 +26,6 @@ from .schemas.workflow_tool_protocol import (
 
 
 _PROVIDER = re.compile(r"^[a-z][a-z0-9.-]{0,63}$")
-_MODEL_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$")
 _REASON = re.compile(r"^[a-z][a-z0-9-]*$")
 _MAX_MODEL_PAYLOAD_BYTES = 1024 * 1024
 
@@ -83,7 +82,10 @@ class LammpsAgentModelConfiguration:
             raise LammpsAgentControllerError("model provider is invalid")
         if (
             not isinstance(self.model_id, str)
-            or _MODEL_ID.fullmatch(self.model_id) is None
+            or not self.model_id
+            or len(self.model_id) > 256
+            or self.model_id != self.model_id.strip()
+            or not self.model_id.isprintable()
         ):
             raise LammpsAgentControllerError("model identity is invalid")
         _canonical_json(self.sampling_parameters, "sampling parameters")

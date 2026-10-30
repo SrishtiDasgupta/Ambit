@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import hashlib
 
+import pytest
+
 from src.ambit.lammps_agent_controller import (
     LammpsAgentAction,
     LammpsAgentControllerDisposition,
+    LammpsAgentControllerError,
     LammpsAgentDecision,
     LammpsAgentModelConfiguration,
     LammpsAgentRequest,
@@ -47,6 +50,30 @@ def configuration() -> LammpsAgentModelConfiguration:
         model_id="model-a",
         sampling_parameters=SAMPLING,
     )
+
+
+def test_model_configuration_accepts_exact_blablador_identity() -> None:
+    value = LammpsAgentModelConfiguration(
+        provider="blablador",
+        model_id=(
+            "02 - Qwen3.8-Flash-Next-NVFP4, general purpose large model"
+        ),
+        sampling_parameters=SAMPLING,
+    )
+
+    assert value.model_id.endswith("general purpose large model")
+
+
+def test_model_configuration_rejects_control_or_padded_identity() -> None:
+    for model_id in (" model-a", "model-a ", "model-a\nsubstitution"):
+        with pytest.raises(
+            LammpsAgentControllerError, match="model identity"
+        ):
+            LammpsAgentModelConfiguration(
+                provider="blablador",
+                model_id=model_id,
+                sampling_parameters=SAMPLING,
+            )
 
 
 def action(
