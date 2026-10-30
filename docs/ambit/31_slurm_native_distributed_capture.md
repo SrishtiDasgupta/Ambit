@@ -96,7 +96,10 @@ node identity or certificate digest. A changed unit is restarted after daemon
 reload, while an unchanged active unit is left running. Readiness is evaluated
 from a fresh settled-unit query rather than the transitional restart result. The
 root-owned admission directory permits traversal only (`0711`), while its `0660`
-socket remains restricted to root and the configured execution group.
+socket remains restricted to root and the configured execution group. Deployment
+waits for that socket within a fixed 20-second readiness bound after the settled
+unit becomes active; this is an administrator-side service check, not a measured
+workload wait.
 
 ## Current compatibility constraint
 

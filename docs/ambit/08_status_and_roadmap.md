@@ -3798,7 +3798,9 @@ Resident readiness now comes from a post-action unit query, avoiding false failu
 from transitional systemd module status. The admission socket parent is root-owned
 `0711` so the execution user can traverse to the group-restricted `0660` socket;
 the earlier `0750 root:root` boundary made the socket unreachable despite its own
-correct group ownership.
+correct group ownership. The deployment gate now allows a bounded 20-second socket
+creation window after systemd activation, avoiding a false negative during the
+normal bind interval without introducing workload polling.
 
 ## Design invariants
 

@@ -135,6 +135,11 @@
         path: "{{ ambit_native_admission_socket }}"
         follow: false
       register: ambit_native_admission_socket
+      retries: 20
+      delay: 1
+      until:
+        - ambit_native_admission_socket.stat.exists | default(false)
+        - ambit_native_admission_socket.stat.issock | default(false)
 
     - name: Require active group-accessible admission boundary
       ansible.builtin.assert:

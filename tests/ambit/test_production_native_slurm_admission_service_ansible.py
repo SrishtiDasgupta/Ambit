@@ -28,6 +28,9 @@ def test_service_is_installed_once_on_login_not_in_measured_job() -> None:
     assert "RuntimeDirectoryMode=0711" in text
     assert "Inspect settled admission service" in text
     assert "ambit_native_admission_socket.stat.mode == '0660'" in text
+    assert "retries: 20" in text
+    assert "delay: 1" in text
+    assert "ambit_native_admission_socket.stat.issock | default(false)" in text
     assert "enabled: true" in text
     assert "daemon_reload: true" in text
     assert "--eligible-node" in text
