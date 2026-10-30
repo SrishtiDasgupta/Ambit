@@ -120,6 +120,10 @@ def test_transport_calls_only_frozen_endpoint_and_preserves_raw_response() -> No
         "system",
         "user",
     ]
+    system_message = outbound["messages"][0]["content"]
+    assert "artifact_ids must be empty except for read_artifact" in system_message
+    assert "operation_id must be null except for submit_attempt" in system_message
+    assert "attempt_id must be null except for" in system_message
     assert "site-default" not in payload.decode("utf-8")
     assert "constrained" not in payload.decode("utf-8")
 

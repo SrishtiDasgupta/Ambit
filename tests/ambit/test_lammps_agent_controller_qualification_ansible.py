@@ -87,7 +87,7 @@ def test_sampling_parameters_are_exact_canonical_json() -> None:
     document = json.loads(payload)
 
     assert document == {
-        "max_tokens": 2048,
+        "max_tokens": 8192,
         "temperature": 0.0,
         "top_p": 1.0,
     }

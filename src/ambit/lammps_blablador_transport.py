@@ -216,7 +216,13 @@ def _provider_request(
         + "\n\nSelect exactly one next action. Respond with only one JSON object "
         + "having exactly these fields: tool, artifact_ids, operation_id, "
         + "attempt_id. artifact_ids must be a JSON array; operation_id and "
-        + "attempt_id must be a string or null. Do not use Markdown fences."
+        + "attempt_id must be a string or null. artifact_ids must be empty "
+        + "except for read_artifact. operation_id must be null except for "
+        + "submit_attempt (lammps-attempt) or validate_run "
+        + "(lammps-validator). attempt_id must be null except for "
+        + "observe_attempt, cancel_attempt, or read_artifact, where it must "
+        + "name an attempt returned by a successful tool result. Do not use "
+        + "Markdown fences."
     )
     user_message = (
         task
