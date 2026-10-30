@@ -21,6 +21,7 @@
     ambit_lammps_agent_model_ids:
       qwen: 02 - Qwen3.8-Flash-Next-NVFP4, general purpose large model
       gpt-oss: 01 - GPT-OSS-120b - an open model released by OpenAI in August 2025
+      apertus: '30 - Swiss AI: Apertus-v1.5-70B'
     ambit_lammps_agent_model_id: "{{ ambit_lammps_agent_model_ids[ambit_lammps_agent_model_profile] }}"
     ambit_lammps_agent_sif: /nfshome/user_srishti/ambit-private-evidence/lammps-mpi-sif-build-20261026-004/ambit-lammps-mpi-qualification-v01.sif
     ambit_lammps_agent_sif_sha256: a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4
@@ -82,7 +83,7 @@
           - inventory_hostname == 'white-lion-login'
           - ambit_lammps_agent_qualification_id is match('^lammps-agent-controller-qualification-[0-9]{8}-[0-9]{3}$')
           - ambit_lammps_agent_scheduler_cluster is match('^[A-Za-z0-9_.:-]+$')
-          - ambit_lammps_agent_model_profile in ['qwen', 'gpt-oss']
+          - ambit_lammps_agent_model_profile in ['qwen', 'gpt-oss', 'apertus']
           - (ambit_lammps_agent_initial_mpi_ranks | string) in ['1', '2']
           - ambit_lammps_agent_source_specs | length == 22
           - ambit_lammps_agent_source_specs | map(attribute='digest') | select('match', '^[0-9a-f]{64}$') | list | length == 22
