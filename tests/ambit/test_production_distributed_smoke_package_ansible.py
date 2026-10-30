@@ -34,12 +34,19 @@ def test_package_collects_exact_two_node_write_once_sources() -> None:
         assert value in text
     assert "ansible.builtin.slurp" in text
     assert "observed_authorization.plan_sha256" in text
-    assert re.search(
-        r'name: node-timing\n\s+path:.*\n\s+mode: "0600"', text
-    )
-    assert re.search(
-        r'name: task-authorization\n\s+path:.*\n\s+mode: "0600"', text
-    )
+    assert re.search(r'name: plan\n\s+path:.*\n\s+mode: "0400"', text)
+    for record in (
+        "capture-ready",
+        "allocation-authorization",
+        "registration",
+        "fork",
+        "subject",
+        "task-authorization",
+        "node-timing",
+    ):
+        assert re.search(
+            rf'name: {record}\n\s+path:.*\n\s+mode: "0600"', text
+        )
     assert "changed_when: false" in text
     assert "state: absent" not in text
     assert "rm " not in text

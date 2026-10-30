@@ -15,19 +15,19 @@
         mode: "0400"
       - name: capture-ready
         path: "{{ ambit_distributed_smoke_package_step_root }}/capture-ready.{{ inventory_hostname }}.json"
-        mode: "0400"
+        mode: "0600"
       - name: allocation-authorization
         path: "{{ ambit_distributed_smoke_package_step_root }}/allocation-authorization.json"
-        mode: "0400"
+        mode: "0600"
       - name: registration
         path: "{{ ambit_distributed_smoke_package_step_root }}/registrations/{{ inventory_hostname }}.json"
-        mode: "0400"
+        mode: "0600"
       - name: fork
         path: "{{ ambit_distributed_smoke_package_step_root }}/forks/{{ inventory_hostname }}.0.json"
-        mode: "0400"
+        mode: "0600"
       - name: subject
         path: "{{ ambit_distributed_smoke_package_step_root }}/subjects/{{ inventory_hostname }}.0.json"
-        mode: "0400"
+        mode: "0600"
       - name: task-authorization
         path: "{{ ambit_distributed_smoke_package_step_root }}/authorizations/{{ inventory_hostname }}.0.json"
         mode: "0600"
