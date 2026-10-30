@@ -1,0 +1,501 @@
+"""Sealing and independent replay for one LAMMPS agent-controller run."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import stat
+from dataclasses import dataclass, replace
+from pathlib import Path
+
+from .lammps_agent_controller import (
+    LammpsAgentControllerDisposition,
+    LammpsAgentControllerResult,
+    LammpsAgentModel,
+    LammpsAgentModelConfiguration,
+    run_lammps_agent_controller,
+)
+from .lammps_workflow_harness import LammpsWorkflowHarness
+from .lammps_workflow_protocol import (
+    lammps_workflow_state_machine,
+    lammps_workflow_tool_contract,
+)
+from .schemas.state_change_records import WorkflowStageV02
+from .storage.json_workflow_runtime_facts import (
+    decode_workflow_runtime_facts,
+    encode_workflow_runtime_facts,
+)
+from .storage.json_workflow_tool_protocol import (
+    encode_workflow_state_machine,
+    encode_workflow_tool_contract,
+)
+from .storage.jsonl_lammps_agent_transcript import (
+    decode_lammps_agent_transcript,
+    encode_lammps_agent_transcript,
+)
+from .storage.jsonl_workflow_tool_journal import (
+    decode_workflow_tool_journal,
+    encode_workflow_tool_journal,
+)
+from .workflow_tool_journal import replay_workflow_tool_journal
+
+
+LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V01 = (
+    "ambit.lammps-agent-controller-result/v0.1"
+)
+LAMMPS_AGENT_MODEL_CONFIGURATION_SCHEMA_V01 = (
+    "ambit.lammps-agent-model-configuration/v0.1"
+)
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_MAX_FILE_BYTES = 128 * 1024 * 1024
+_PACKAGE_ENTRIES = {
+    "SHA256SUMS",
+    "agent-transcript.jsonl",
+    "controller-result.json",
+    "model-configuration.json",
+    "runtime-facts.json",
+    "sampling-parameters.json",
+    "state-machine.json",
+    "system-prompt.txt",
+    "task-prompt.txt",
+    "tool-contract.json",
+    "workflow-tool-journal.jsonl",
+}
+
+
+class LammpsAgentControllerPackageError(RuntimeError):
+    """Raised when sealed agent evidence is unsafe or internally inconsistent."""
+
+
+@dataclass(frozen=True)
+class LammpsAgentControllerPackage:
+    destination: Path
+    controller: LammpsAgentControllerResult
+    model_configuration: LammpsAgentModelConfiguration
+    manifest_sha256: str
+
+
+def _canonical(document: object) -> bytes:
+    return (
+        json.dumps(
+            document,
+            allow_nan=False,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        + "\n"
+    ).encode("utf-8")
+
+
+def _write_once(path: Path, payload: bytes, mode: int = 0o400) -> None:
+    descriptor = os.open(
+        path,
+        os.O_WRONLY
+        | os.O_CREAT
+        | os.O_EXCL
+        | getattr(os, "O_NOFOLLOW", 0)
+        | getattr(os, "O_CLOEXEC", 0),
+        mode,
+    )
+    try:
+        with os.fdopen(descriptor, "wb", closefd=False) as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+    finally:
+        os.close(descriptor)
+
+
+def _regular(path: Path, field: str, *, allow_empty: bool = False) -> bytes:
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+    try:
+        descriptor = os.open(path, flags)
+    except OSError as exc:
+        raise LammpsAgentControllerPackageError(
+            f"{field} is unavailable or unsafe"
+        ) from exc
+    try:
+        before = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or before.st_size > _MAX_FILE_BYTES
+            or (before.st_size == 0 and not allow_empty)
+        ):
+            raise LammpsAgentControllerPackageError(
+                f"{field} is unavailable or unsafe"
+            )
+        payload = b"".join(iter(lambda: os.read(descriptor, 1024 * 1024), b""))
+        after = os.fstat(descriptor)
+    finally:
+        os.close(descriptor)
+    identity = lambda value: (  # noqa: E731
+        value.st_dev,
+        value.st_ino,
+        value.st_size,
+        value.st_mtime_ns,
+        value.st_ctime_ns,
+    )
+    if identity(before) != identity(after) or len(payload) != before.st_size:
+        raise LammpsAgentControllerPackageError(f"{field} changed while read")
+    return payload
+
+
+def _manifest(root: Path) -> bytes:
+    lines: list[str] = []
+    for path in sorted(root.iterdir()):
+        metadata = path.lstat()
+        if path.name == "SHA256SUMS":
+            continue
+        if stat.S_ISLNK(metadata.st_mode) or not stat.S_ISREG(metadata.st_mode):
+            raise LammpsAgentControllerPackageError(
+                "package contains a non-regular entry"
+            )
+        payload = _regular(
+            path,
+            path.name,
+            allow_empty=path.name
+            in {"agent-transcript.jsonl", "workflow-tool-journal.jsonl"},
+        )
+        lines.append(f"{hashlib.sha256(payload).hexdigest()}  {path.name}\n")
+    return "".join(lines).encode("ascii")
+
+
+def _model_configuration_payload(
+    value: LammpsAgentModelConfiguration,
+) -> bytes:
+    return _canonical(
+        {
+            "model_id": value.model_id,
+            "provider": value.provider,
+            "sampling_parameters_sha256": value.sampling_parameters_sha256,
+            "schema_version": LAMMPS_AGENT_MODEL_CONFIGURATION_SCHEMA_V01,
+        }
+    )
+
+
+def _decode_model_configuration(
+    payload: bytes,
+    sampling_parameters: bytes,
+) -> LammpsAgentModelConfiguration:
+    try:
+        document = json.loads(payload)
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise LammpsAgentControllerPackageError(
+            "model configuration is invalid"
+        ) from exc
+    fields = {
+        "model_id",
+        "provider",
+        "sampling_parameters_sha256",
+        "schema_version",
+    }
+    if not isinstance(document, dict) or set(document) != fields:
+        raise LammpsAgentControllerPackageError(
+            "model configuration field set is invalid"
+        )
+    try:
+        configuration = LammpsAgentModelConfiguration(
+            provider=document["provider"],
+            model_id=document["model_id"],
+            sampling_parameters=sampling_parameters,
+        )
+    except (TypeError, ValueError) as exc:
+        raise LammpsAgentControllerPackageError(
+            "model configuration is invalid"
+        ) from exc
+    if (
+        document["schema_version"]
+        != LAMMPS_AGENT_MODEL_CONFIGURATION_SCHEMA_V01
+        or document["sampling_parameters_sha256"]
+        != configuration.sampling_parameters_sha256
+        or _model_configuration_payload(configuration) != payload
+    ):
+        raise LammpsAgentControllerPackageError(
+            "model configuration disagrees"
+        )
+    return configuration
+
+
+def _result_payload(
+    result: LammpsAgentControllerResult,
+    *,
+    runtime_facts_sha256: str,
+    model_configuration_sha256: str,
+    system_prompt_sha256: str,
+    task_prompt_sha256: str,
+    tool_journal_sha256: str,
+    transcript_sha256: str,
+) -> bytes:
+    return _canonical(
+        {
+            "disposition": result.disposition.value,
+            "final_stage": result.final_stage.value,
+            "input_tokens": result.input_tokens,
+            "model_configuration_sha256": model_configuration_sha256,
+            "output_tokens": result.output_tokens,
+            "reason": result.reason,
+            "retry_count": result.retry_count,
+            "run_id": result.run_id,
+            "runtime_facts_sha256": runtime_facts_sha256,
+            "schema_version": LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V01,
+            "submission_count": result.submission_count,
+            "system_prompt_sha256": system_prompt_sha256,
+            "task_prompt_sha256": task_prompt_sha256,
+            "tool_journal_sha256": tool_journal_sha256,
+            "total_calls": result.total_calls,
+            "transcript_sha256": transcript_sha256,
+        }
+    )
+
+
+def verify_lammps_agent_controller_package(
+    directory: Path,
+) -> LammpsAgentControllerPackage:
+    """Independently replay one sealed agent-controller evidence package."""
+
+    root = Path(directory)
+    if not root.is_absolute() or root.is_symlink() or not root.is_dir():
+        raise LammpsAgentControllerPackageError("package root is invalid")
+    try:
+        entries = {item.name for item in root.iterdir()}
+    except OSError as exc:
+        raise LammpsAgentControllerPackageError("package cannot be listed") from exc
+    if entries != _PACKAGE_ENTRIES:
+        raise LammpsAgentControllerPackageError("package file set is invalid")
+    manifest = _regular(root / "SHA256SUMS", "SHA256SUMS")
+    if manifest != _manifest(root):
+        raise LammpsAgentControllerPackageError("package manifest disagrees")
+
+    contract_payload = _regular(root / "tool-contract.json", "tool contract")
+    machine_payload = _regular(root / "state-machine.json", "state machine")
+    if (
+        contract_payload
+        != encode_workflow_tool_contract(lammps_workflow_tool_contract())
+        or machine_payload
+        != encode_workflow_state_machine(lammps_workflow_state_machine())
+    ):
+        raise LammpsAgentControllerPackageError("frozen protocol disagrees")
+    facts_payload = _regular(root / "runtime-facts.json", "runtime facts")
+    facts = decode_workflow_runtime_facts(facts_payload)
+    system_prompt = _regular(root / "system-prompt.txt", "system prompt")
+    task_prompt = _regular(root / "task-prompt.txt", "task prompt")
+    if (
+        hashlib.sha256(system_prompt).hexdigest() != facts.system_prompt_sha256
+        or hashlib.sha256(task_prompt).hexdigest() != facts.task_prompt_sha256
+    ):
+        raise LammpsAgentControllerPackageError("prompt identity disagrees")
+    sampling = _regular(
+        root / "sampling-parameters.json", "sampling parameters"
+    )
+    model_payload = _regular(
+        root / "model-configuration.json", "model configuration"
+    )
+    configuration = _decode_model_configuration(model_payload, sampling)
+
+    journal_payload = _regular(
+        root / "workflow-tool-journal.jsonl",
+        "workflow tool journal",
+        allow_empty=True,
+    )
+    exchanges = decode_workflow_tool_journal(journal_payload)
+    state = replay_workflow_tool_journal(
+        contract=lammps_workflow_tool_contract(),
+        machine=lammps_workflow_state_machine(),
+        run_id=facts.run_id,
+        exchanges=exchanges,
+    )
+    transcript_payload = _regular(
+        root / "agent-transcript.jsonl",
+        "agent transcript",
+        allow_empty=True,
+    )
+    turns = decode_lammps_agent_transcript(
+        transcript_payload, exchanges=exchanges
+    )
+
+    result_payload = _regular(
+        root / "controller-result.json", "controller result"
+    )
+    try:
+        document = json.loads(result_payload)
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise LammpsAgentControllerPackageError(
+            "controller result is invalid"
+        ) from exc
+    fields = {
+        "disposition",
+        "final_stage",
+        "input_tokens",
+        "model_configuration_sha256",
+        "output_tokens",
+        "reason",
+        "retry_count",
+        "run_id",
+        "runtime_facts_sha256",
+        "schema_version",
+        "submission_count",
+        "system_prompt_sha256",
+        "task_prompt_sha256",
+        "tool_journal_sha256",
+        "total_calls",
+        "transcript_sha256",
+    }
+    if not isinstance(document, dict) or set(document) != fields:
+        raise LammpsAgentControllerPackageError(
+            "controller result field set is invalid"
+        )
+    try:
+        controller = LammpsAgentControllerResult(
+            run_id=document["run_id"],
+            disposition=LammpsAgentControllerDisposition(
+                document["disposition"]
+            ),
+            reason=document["reason"],
+            final_stage=WorkflowStageV02(document["final_stage"]),
+            total_calls=document["total_calls"],
+            submission_count=document["submission_count"],
+            retry_count=document["retry_count"],
+            input_tokens=document["input_tokens"],
+            output_tokens=document["output_tokens"],
+            turns=turns,
+        )
+    except (TypeError, ValueError) as exc:
+        raise LammpsAgentControllerPackageError(
+            "controller result is invalid"
+        ) from exc
+    expected = _result_payload(
+        controller,
+        runtime_facts_sha256=hashlib.sha256(facts_payload).hexdigest(),
+        model_configuration_sha256=hashlib.sha256(model_payload).hexdigest(),
+        system_prompt_sha256=hashlib.sha256(system_prompt).hexdigest(),
+        task_prompt_sha256=hashlib.sha256(task_prompt).hexdigest(),
+        tool_journal_sha256=hashlib.sha256(journal_payload).hexdigest(),
+        transcript_sha256=hashlib.sha256(transcript_payload).hexdigest(),
+    )
+    if (
+        document["schema_version"]
+        != LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V01
+        or result_payload != expected
+        or controller.run_id != facts.run_id
+        or controller.final_stage is not state.stage
+        or controller.total_calls != state.total_calls
+        or controller.submission_count != state.submission_count
+        or controller.retry_count != state.retry_count
+        or controller.input_tokens
+        != sum(item.decision.input_tokens for item in turns)
+        or controller.output_tokens
+        != sum(item.decision.output_tokens for item in turns)
+    ):
+        raise LammpsAgentControllerPackageError("controller result disagrees")
+    if (
+        controller.disposition is LammpsAgentControllerDisposition.SUCCEEDED
+        and state.stage is not WorkflowStageV02.TERMINAL_SUCCESS
+    ) or (
+        controller.disposition is LammpsAgentControllerDisposition.TASK_FAILED
+        and state.stage is not WorkflowStageV02.TERMINAL_FAILURE
+    ):
+        raise LammpsAgentControllerPackageError(
+            "controller disposition disagrees"
+        )
+    return LammpsAgentControllerPackage(
+        destination=root,
+        controller=controller,
+        model_configuration=configuration,
+        manifest_sha256=hashlib.sha256(manifest).hexdigest(),
+    )
+
+
+def run_lammps_agent_controller_package(
+    *,
+    harness: LammpsWorkflowHarness,
+    model: LammpsAgentModel,
+    model_configuration: LammpsAgentModelConfiguration,
+    system_prompt: bytes,
+    task_prompt: bytes,
+    destination: Path,
+    maximum_turns: int | None = None,
+) -> LammpsAgentControllerPackage:
+    """Run the agent controller and atomically publish replayable evidence."""
+
+    final = Path(destination)
+    partial = final.with_name(final.name + ".partial")
+    if (
+        not final.is_absolute()
+        or not final.parent.is_dir()
+        or final.parent.is_symlink()
+    ):
+        raise LammpsAgentControllerPackageError(
+            "destination parent is invalid"
+        )
+    if (
+        final.exists()
+        or final.is_symlink()
+        or partial.exists()
+        or partial.is_symlink()
+    ):
+        raise FileExistsError(final if final.exists() else partial)
+    if (
+        hashlib.sha256(system_prompt).hexdigest()
+        != harness.facts.system_prompt_sha256
+        or hashlib.sha256(task_prompt).hexdigest()
+        != harness.facts.task_prompt_sha256
+    ):
+        raise LammpsAgentControllerPackageError("prompt identity disagrees")
+
+    partial.mkdir(mode=0o700)
+    controller = run_lammps_agent_controller(
+        harness=harness,
+        model=model,
+        model_configuration=model_configuration,
+        system_prompt=system_prompt,
+        task_prompt=task_prompt,
+        maximum_turns=maximum_turns,
+    )
+    facts_payload = encode_workflow_runtime_facts(harness.facts)
+    model_payload = _model_configuration_payload(model_configuration)
+    journal_payload = encode_workflow_tool_journal(harness.exchanges)
+    transcript_payload = encode_lammps_agent_transcript(controller.turns)
+    payloads = {
+        "agent-transcript.jsonl": transcript_payload,
+        "model-configuration.json": model_payload,
+        "runtime-facts.json": facts_payload,
+        "sampling-parameters.json": model_configuration.sampling_parameters,
+        "state-machine.json": encode_workflow_state_machine(
+            lammps_workflow_state_machine()
+        ),
+        "system-prompt.txt": system_prompt,
+        "task-prompt.txt": task_prompt,
+        "tool-contract.json": encode_workflow_tool_contract(
+            lammps_workflow_tool_contract()
+        ),
+        "workflow-tool-journal.jsonl": journal_payload,
+    }
+    for name, payload in payloads.items():
+        _write_once(partial / name, payload)
+    result_payload = _result_payload(
+        controller,
+        runtime_facts_sha256=hashlib.sha256(facts_payload).hexdigest(),
+        model_configuration_sha256=hashlib.sha256(model_payload).hexdigest(),
+        system_prompt_sha256=hashlib.sha256(system_prompt).hexdigest(),
+        task_prompt_sha256=hashlib.sha256(task_prompt).hexdigest(),
+        tool_journal_sha256=hashlib.sha256(journal_payload).hexdigest(),
+        transcript_sha256=hashlib.sha256(transcript_payload).hexdigest(),
+    )
+    _write_once(partial / "controller-result.json", result_payload)
+    _write_once(partial / "SHA256SUMS", _manifest(partial))
+    verified = verify_lammps_agent_controller_package(partial)
+    directory = os.open(partial, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+    os.rename(partial, final)
+    parent = os.open(final.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(parent)
+    finally:
+        os.close(parent)
+    return replace(verified, destination=final)
