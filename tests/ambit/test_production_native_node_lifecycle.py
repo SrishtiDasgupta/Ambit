@@ -1,0 +1,109 @@
+from __future__ import annotations
+
+import json
+import hashlib
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+
+from src.ambit.production_native_node_lifecycle import (
+    ProductionNativeNodeLifecycle,
+)
+from src.ambit.schemas.production_distributed_capture import (
+    ProductionNodeCaptureTerminal,
+)
+from src.ambit.storage.json_production_distributed_capture import (
+    encode_production_distributed_capture_record,
+)
+
+
+def test_fixed_helper_activates_rank_zero_and_preserves_failed_terminal() -> None:
+    calls: list[tuple[str, ...]] = []
+
+    def runner(arguments: tuple[str, ...]) -> bytes:
+        calls.append(arguments)
+        action = arguments[1]
+        payload = {
+            "disposition": "ready" if action == "activate" else "terminal",
+            "job_id": 14380,
+            "step_number": 0,
+            "verification": "pass",
+        }
+        if action == "finalize":
+            terminal = ProductionNodeCaptureTerminal(
+                run_id="run-native-001",
+                job_id=14380,
+                node_name="white-lion-node1",
+                boot_id="11111111-2222-4333-8444-555555555555",
+                evidence_manifest_sha256="d" * 64,
+                sensor_bundle_outcome_sha256="e" * 64,
+                qualified=False,
+                failure_codes=("network-service-collector-failed",),
+                finished_at_utc=datetime(2026, 10, 30, 12, tzinfo=timezone.utc),
+            )
+            payload["terminal"] = json.loads(
+                encode_production_distributed_capture_record(terminal)
+            )
+        return (json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n").encode()
+
+    lifecycle = ProductionNativeNodeLifecycle(
+        helper=Path("/opt/ambit/native-sensor-lifecycle-v01.pyz"),
+        helper_sha256="a" * 64,
+        profile=Path("/etc/ambit/native-sensor-profile.json"),
+        profile_sha256="c" * 64,
+        verifier=lambda path, digest: True,
+        runner=runner,
+    )
+    lifecycle.activate(
+        job_id=14380,
+        step_number=0,
+        global_task_id=0,
+        local_task_id=0,
+        task_pid=9000,
+        run_id="run-native-001",
+        cluster_name="white-lion",
+        request_sha256="b" * 64,
+        allocated_nodes=("white-lion-node1", "white-lion-node2"),
+        expected_task_count=4,
+        plan_created_at_utc="2026-10-30T12:00:00Z",
+    )
+    terminal = lifecycle.finalize(job_id=14380, step_number=0)
+    assert terminal.node_name == "white-lion-node1"
+    assert terminal.qualified is False
+    assert terminal.failure_codes == ("network-service-collector-failed",)
+    assert calls[0][1] == "activate"
+    assert calls[0][-4:] == (
+        "--allocated-node", "white-lion-node1",
+        "--allocated-node", "white-lion-node2",
+    )
+    assert calls[1][1] == "finalize"
+
+
+def test_profile_roots_are_loaded_from_the_pinned_stable_profile(tmp_path: Path) -> None:
+    profile = tmp_path / "profile.json"
+    payload = (
+        json.dumps(
+            {
+                "coordination_root": "/var/lib/ambit/production/distributed",
+                "seal_root": "/var/lib/ambit/production/native-node-evidence",
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        + "\n"
+    ).encode()
+    profile.write_bytes(payload)
+    lifecycle = ProductionNativeNodeLifecycle(
+        helper=Path("/opt/ambit/native-sensor-lifecycle-v01.pyz"),
+        helper_sha256="a" * 64,
+        profile=profile,
+        profile_sha256=hashlib.sha256(payload).hexdigest(),
+        trusted_uid=os.getuid(),
+        verifier=lambda path, digest: True,
+        runner=lambda arguments: b"{}\n",
+    )
+    assert lifecycle.evidence_roots() == (
+        Path("/var/lib/ambit/production/distributed"),
+        Path("/var/lib/ambit/production/native-node-evidence"),
+    )
+

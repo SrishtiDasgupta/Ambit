@@ -1,0 +1,145 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from src.ambit.production_native_slurm_admission_linux import (
+    ProductionNativeSlurmAdmissionLinuxSystem,
+)
+from src.ambit.production_native_slurm_admission import (
+    ProductionNativeSlurmAdmissionRequest,
+    encode_production_native_slurm_admission_request,
+)
+
+
+class Runner:
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, ...]] = []
+
+    def __call__(self, arguments: tuple[str, ...]) -> bytes:
+        self.calls.append(arguments)
+        if "show" in arguments:
+            return (json.dumps({"jobs": [{"job_id": 14154}]}) + "\n").encode()
+        return b""
+
+
+def test_linux_system_uses_only_pinned_scontrol_for_inspect_and_release() -> None:
+    runner = Runner()
+    system = ProductionNativeSlurmAdmissionLinuxSystem(
+        scontrol=Path("/usr/bin/scontrol"),
+        scontrol_sha256="a" * 64,
+        runner=runner,
+        verifier=lambda path, digest: (
+            path == Path("/usr/bin/scontrol") and digest == "a" * 64
+        ),
+    )
+
+    assert json.loads(system.inspect_job(14154))["jobs"][0]["job_id"] == 14154
+    system.mark_job_admitted(
+        14154,
+        "ambit-admission-v01:" + "b" * 64 + ":lammps-run-14154",
+    )
+    system.release_job(14154)
+
+    assert runner.calls == [
+        ("/usr/bin/scontrol", "show", "job", "14154", "--json"),
+        (
+            "/usr/bin/scontrol",
+            "update",
+            "JobId=14154",
+            "AdminComment=ambit-admission-v01:" + "b" * 64 + ":lammps-run-14154",
+        ),
+        ("/usr/bin/scontrol", "release", "14154"),
+    ]
+
+
+def test_linux_system_rejects_shell_or_relative_scontrol() -> None:
+    import pytest
+
+    with pytest.raises(Exception, match="scontrol"):
+        ProductionNativeSlurmAdmissionLinuxSystem(
+            scontrol=Path("scontrol"),
+            scontrol_sha256="a" * 64,
+        )
+
+
+def test_observes_exact_scheduler_selected_running_allocation() -> None:
+    request = ProductionNativeSlurmAdmissionRequest(
+        run_id="lammps-run-14154",
+        plan_created_at_utc="2026-10-30T12:00:00Z",
+        cluster_name="white-lion",
+        job_id=14154,
+        step_number=0,
+        attempt_ordinal=1,
+        attempt_plan_sha256="c" * 64,
+        nodes=4,
+        mpi_ranks=8,
+        cpus_per_task=1,
+        memory_mib=4096,
+        time_limit_seconds=300,
+    )
+    import hashlib
+
+    marker = (
+        "ambit-admission-v01:"
+        + hashlib.sha256(
+            encode_production_native_slurm_admission_request(request)
+        ).hexdigest()
+        + ":"
+        + request.run_id
+    )
+    job = {
+        "errors": [],
+        "warnings": [],
+        "jobs": [{
+            "cluster": "white-lion",
+            "job_id": 14154,
+            "job_state": ["RUNNING"],
+            "admin_comment": marker,
+            "nodes": "white-lion-node[1-4]",
+            "node_count": 4,
+            "tasks": 8,
+            "cpus_per_task": 1,
+        }],
+    }
+
+    def runner(arguments: tuple[str, ...]) -> bytes:
+        if arguments[1:3] == ("show", "job"):
+            return (json.dumps(job) + "\n").encode()
+        assert arguments[1:3] == ("show", "hostnames")
+        return b"white-lion-node1\nwhite-lion-node2\nwhite-lion-node3\nwhite-lion-node4\n"
+
+    system = ProductionNativeSlurmAdmissionLinuxSystem(
+        scontrol=Path("/usr/bin/scontrol"),
+        scontrol_sha256="a" * 64,
+        runner=runner,
+        verifier=lambda path, digest: True,
+    )
+
+    assert system.allocated_nodes(request, marker) == tuple(
+        f"white-lion-node{index}" for index in range(1, 5)
+    )
+
+
+def test_reconciles_marked_held_and_released_scheduler_states() -> None:
+    state = ["PENDING"]
+    reason = ["JobHeldUser"]
+    marker = "ambit-admission-v01:" + "b" * 64 + ":lammps-run-14154"
+
+    def runner(arguments: tuple[str, ...]) -> bytes:
+        return (json.dumps({"errors": [], "warnings": [], "jobs": [{
+            "job_id": 14154,
+            "job_state": state,
+            "state_reason": reason[0],
+            "admin_comment": marker,
+        }]}) + "\n").encode()
+
+    system = ProductionNativeSlurmAdmissionLinuxSystem(
+        scontrol=Path("/usr/bin/scontrol"),
+        scontrol_sha256="a" * 64,
+        runner=runner,
+        verifier=lambda path, digest: True,
+    )
+    assert system.reconcile_job(14154, marker) == "held-marked"
+    reason[0] = "Resources"
+    assert system.reconcile_job(14154, marker) == "released"

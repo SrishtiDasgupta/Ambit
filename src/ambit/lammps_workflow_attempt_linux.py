@@ -10,7 +10,6 @@ from pathlib import Path, PurePosixPath
 
 
 _RUN_ID = re.compile(r"^[a-z][a-z0-9_.:-]*$")
-_NODE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 
 
 class LammpsAttemptPlanError(ValueError):
@@ -41,11 +40,11 @@ class LammpsAttemptPlan:
     run_id: str
     attempt_kind: LammpsAttemptKind
     ordinal: int
+    nodes: int
     mpi_ranks: int
+    ranks_per_node: int
     attempt_directory: Path
     batch_script_path: Path
-    allocation_release_path: Path | None
-    allocation_node: str | None
     batch_script: bytes
     sbatch_argv: tuple[str, ...]
 
@@ -54,19 +53,22 @@ class LammpsAttemptPlan:
             raise LammpsAttemptPlanError("run_id is invalid")
         if not isinstance(self.attempt_kind, LammpsAttemptKind):
             raise LammpsAttemptPlanError("attempt kind is invalid")
-        if self.ordinal not in {1, 2} or self.mpi_ranks not in {1, 2}:
+        if (
+            self.ordinal not in {1, 2}
+            or isinstance(self.nodes, bool)
+            or not isinstance(self.nodes, int)
+            or self.nodes < 1
+            or isinstance(self.mpi_ranks, bool)
+            or not isinstance(self.mpi_ranks, int)
+            or self.mpi_ranks < self.nodes
+            or self.mpi_ranks % self.nodes != 0
+            or self.ranks_per_node != self.mpi_ranks // self.nodes
+        ):
             raise LammpsAttemptPlanError("attempt ordinal or rank count is invalid")
         _absolute(self.attempt_directory, "attempt directory")
         _absolute(self.batch_script_path, "batch script")
         if self.batch_script_path != self.attempt_directory / "attempt.sbatch":
             raise LammpsAttemptPlanError("batch script escapes attempt directory")
-        if self.allocation_release_path is not None:
-            _absolute(self.allocation_release_path, "allocation release")
-        if self.allocation_node is not None and (
-            not isinstance(self.allocation_node, str)
-            or _NODE_NAME.fullmatch(self.allocation_node) is None
-        ):
-            raise LammpsAttemptPlanError("allocation node is invalid")
         if not isinstance(self.batch_script, bytes) or not self.batch_script.endswith(b"\n"):
             raise LammpsAttemptPlanError("batch script bytes are invalid")
         if (
@@ -82,6 +84,7 @@ def build_lammps_attempt_plan(
     run_id: str,
     attempt_kind: LammpsAttemptKind,
     ordinal: int,
+    nodes: int,
     mpi_ranks: int,
     workspace: Path,
     sbatch: Path,
@@ -91,11 +94,6 @@ def build_lammps_attempt_plan(
     sif: Path,
     task_input: Path,
     restart_input: Path,
-    hold_submission: bool = False,
-    allocation_release: Path | None = None,
-    sleep: Path | None = None,
-    allocation_release_timeout_seconds: int = 300,
-    allocation_node: str | None = None,
 ) -> LammpsAttemptPlan:
     """Build one immutable attempt without executing or writing anything."""
 
@@ -103,37 +101,21 @@ def build_lammps_attempt_plan(
         raise LammpsAttemptPlanError("run_id is invalid")
     if not isinstance(attempt_kind, LammpsAttemptKind):
         raise LammpsAttemptPlanError("attempt kind is invalid")
-    if not isinstance(hold_submission, bool):
-        raise LammpsAttemptPlanError("submission hold is invalid")
-    if allocation_node is not None and (
-        not isinstance(allocation_node, str)
-        or _NODE_NAME.fullmatch(allocation_node) is None
-    ):
-        raise LammpsAttemptPlanError("allocation node is invalid")
-    if hold_submission and allocation_release is not None:
-        raise LammpsAttemptPlanError(
-            "submission hold and allocation release are mutually exclusive"
-        )
-    if allocation_release is None:
-        if sleep is not None:
-            raise LammpsAttemptPlanError("allocation release sleep is unexpected")
-    else:
-        allocation_release = _absolute(allocation_release, "allocation release")
-        if sleep is None:
-            raise LammpsAttemptPlanError("allocation release sleep is missing")
-        sleep = _absolute(sleep, "sleep")
     if (
-        isinstance(allocation_release_timeout_seconds, bool)
-        or not isinstance(allocation_release_timeout_seconds, int)
-        or allocation_release_timeout_seconds < 1
-        or allocation_release_timeout_seconds > 3600
+        isinstance(nodes, bool)
+        or not isinstance(nodes, int)
+        or nodes < 1
+        or isinstance(mpi_ranks, bool)
+        or not isinstance(mpi_ranks, int)
+        or mpi_ranks < nodes
+        or mpi_ranks % nodes != 0
     ):
-        raise LammpsAttemptPlanError("allocation release timeout is invalid")
+        raise LammpsAttemptPlanError("requested topology is invalid")
     if attempt_kind is LammpsAttemptKind.INITIAL:
-        if ordinal != 1 or mpi_ranks not in {1, 2}:
+        if ordinal != 1:
             raise LammpsAttemptPlanError("initial attempt topology is invalid")
-    elif ordinal != 2 or mpi_ranks != 2:
-        raise LammpsAttemptPlanError("recovery attempt must be ordinal two with two ranks")
+    elif ordinal != 2:
+        raise LammpsAttemptPlanError("recovery attempt must be ordinal two")
 
     workspace = _absolute(workspace, "workspace")
     sbatch = _absolute(sbatch, "sbatch")
@@ -145,12 +127,13 @@ def build_lammps_attempt_plan(
     restart_input = _absolute(restart_input, "restart input")
     attempt = workspace / "attempts" / f"attempt-{ordinal}"
     script_path = attempt / "attempt.sbatch"
+    ranks_per_node = mpi_ranks // nodes
 
     common = (
         str(srun),
-        "--nodes=1",
+        f"--nodes={nodes}",
         f"--ntasks={mpi_ranks}",
-        f"--ntasks-per-node={mpi_ranks}",
+        f"--ntasks-per-node={ranks_per_node}",
         "--cpus-per-task=1",
         "--cpu-bind=cores",
         "--mpi=pmi2",
@@ -181,24 +164,9 @@ def build_lammps_attempt_plan(
         "-log",
         "/ambit/output/restart-validation.log",
     )
-    release_lines: tuple[str, ...] = ()
-    if allocation_release is not None:
-        assert sleep is not None
-        release_lines = (
-            "release_wait_seconds=0",
-            f"while [ ! -f {shlex.quote(str(allocation_release))} ]; do",
-            f"  if [ \"$release_wait_seconds\" -ge {allocation_release_timeout_seconds} ]; then",
-            "    echo 'allocation release timed out' >&2",
-            "    exit 75",
-            "  fi",
-            f"  {shlex.quote(str(sleep))} 1",
-            "  release_wait_seconds=$((release_wait_seconds + 1))",
-            "done",
-        )
     lines = (
         f"#!{shell}",
         "set -u",
-        *release_lines,
         f"cd {shlex.quote(str(attempt))}",
         "set +e",
         f"{_quote(execution)} > task.stdout 2> task.stderr",
@@ -219,12 +187,11 @@ def build_lammps_attempt_plan(
     sbatch_argv = (
         str(sbatch),
         "--parsable",
-        *(("--hold",) if hold_submission else ()),
+        "--hold",
         f"--job-name=ambit-{run_id}-a{ordinal}",
-        "--nodes=1",
-        *((f"--nodelist={allocation_node}",) if allocation_node is not None else ()),
+        f"--nodes={nodes}",
         f"--ntasks={mpi_ranks}",
-        f"--ntasks-per-node={mpi_ranks}",
+        f"--ntasks-per-node={ranks_per_node}",
         "--cpus-per-task=1",
         "--mem=1024M",
         "--time=00:05:00",
@@ -237,11 +204,11 @@ def build_lammps_attempt_plan(
         run_id=run_id,
         attempt_kind=attempt_kind,
         ordinal=ordinal,
+        nodes=nodes,
         mpi_ranks=mpi_ranks,
+        ranks_per_node=ranks_per_node,
         attempt_directory=attempt,
         batch_script_path=script_path,
-        allocation_release_path=allocation_release,
-        allocation_node=allocation_node,
         batch_script=batch_script,
         sbatch_argv=sbatch_argv,
     )

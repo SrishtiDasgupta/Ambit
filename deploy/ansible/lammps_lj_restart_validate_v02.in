@@ -1,0 +1,9 @@
+units lj
+atom_style atomic
+boundary p p p
+processors 4 2 1
+
+read_restart final.restart
+thermo 1
+thermo_style custom step atoms temp pe ke etotal press
+run 0

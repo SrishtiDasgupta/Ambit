@@ -1,0 +1,156 @@
+---
+- name: Install the resident native Slurm admission service
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_native_admission_install_root: >-
+      /opt/ambit/native-admission/{{ ambit_native_admission_provenance_sha256 }}
+    ambit_native_admission_source: >-
+      {{ ambit_native_admission_build_root }}/ambit-native-slurm-admission-service-v01.pyz
+    ambit_native_admission_executable: >-
+      {{ ambit_native_admission_install_root }}/ambit-native-slurm-admission-service-v01.pyz
+    ambit_native_admission_unit: /etc/systemd/system/ambit-native-slurm-admission.service
+    ambit_native_admission_root: /var/lib/ambit/native-admission
+    ambit_native_admission_socket_root: /run/ambit/admission
+    ambit_native_admission_socket: /run/ambit/admission/service.sock
+
+  tasks:
+    - name: Require one explicit cluster-wide resident-service deployment
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == (groups['login'] | first)
+          - ambit_native_admission_cluster_name is match('^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$')
+          - ambit_native_admission_build_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - "'..' not in ambit_native_admission_build_root.split('/')"
+          - ambit_native_admission_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_admission_executable_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_admission_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_admission_execution_uid | int > 0
+          - ambit_native_admission_execution_gid | int > 0
+          - ambit_native_admission_eligible_nodes | length >= 2
+          - >-
+            (ambit_native_admission_eligible_nodes | unique | list | length) ==
+            (ambit_native_admission_eligible_nodes | length)
+        fail_msg: Native Slurm admission deployment inputs are incomplete
+
+    - name: Inspect the exact admission executable and scheduler client
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: executable, path: "{{ ambit_native_admission_source }}", digest: "{{ ambit_native_admission_executable_sha256 }}", mode: "0555" }
+        - { name: scontrol, path: /usr/bin/scontrol, digest: "{{ ambit_native_admission_scontrol_sha256 }}", mode: "0755" }
+      register: ambit_native_admission_sources
+
+    - name: Require exact safe native admission sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+          - item.stat.pw_name == 'root' or item.item.name == 'executable'
+          - not item.stat.wgrp
+          - not item.stat.woth
+        fail_msg: "Native admission source disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_native_admission_sources.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Create immutable release and service state directories
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: /opt/ambit, mode: "0755" }
+        - { path: /opt/ambit/native-admission, mode: "0755" }
+        - { path: "{{ ambit_native_admission_install_root }}", mode: "0755" }
+        - { path: "{{ ambit_native_admission_root }}", mode: "0700" }
+
+    - name: Install the content-addressed admission executable
+      ansible.builtin.copy:
+        src: "{{ ambit_native_admission_source }}"
+        dest: "{{ ambit_native_admission_executable }}"
+        remote_src: true
+        force: false
+        owner: root
+        group: root
+        mode: "0555"
+
+    - name: Install the exact resident admission unit
+      ansible.builtin.copy:
+        dest: "{{ ambit_native_admission_unit }}"
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=AMBIT native Slurm admission service
+          After=slurmctld.service network.target
+
+          [Service]
+          Type=simple
+          User=root
+          Group=root
+          RuntimeDirectory=ambit/admission
+          RuntimeDirectoryMode=0750
+          ExecStart={{ ambit_native_admission_executable }} --cluster-name {{ ambit_native_admission_cluster_name }} --socket {{ ambit_native_admission_socket }} --admission-root {{ ambit_native_admission_root }} --execution-uid {{ ambit_native_admission_execution_uid }} --execution-gid {{ ambit_native_admission_execution_gid }} --scontrol /usr/bin/scontrol --scontrol-sha256 {{ ambit_native_admission_scontrol_sha256 }}{% for node in ambit_native_admission_eligible_nodes %} --eligible-node {{ node }}{% endfor %}
+          Restart=on-failure
+          RestartSec=2
+          NoNewPrivileges=true
+          PrivateTmp=true
+          ProtectSystem=strict
+          ReadWritePaths={{ ambit_native_admission_root }} {{ ambit_native_admission_socket_root }}
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Enable and start the resident admission service
+      ansible.builtin.systemd:
+        name: ambit-native-slurm-admission.service
+        daemon_reload: true
+        enabled: true
+        state: started
+
+    - name: Inspect installed service bytes and active state
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: executable, path: "{{ ambit_native_admission_executable }}", digest: "{{ ambit_native_admission_executable_sha256 }}", mode: "0555" }
+        - { name: unit, path: "{{ ambit_native_admission_unit }}", digest: "", mode: "0644" }
+      register: ambit_native_admission_installed
+
+    - name: Require immutable root-owned service deployment
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.mode
+          - item.item.digest == '' or item.stat.checksum == item.item.digest
+        fail_msg: "Installed admission boundary disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_native_admission_installed.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Report resident scheduler-native admission readiness
+      ansible.builtin.debug:
+        msg:
+          - "service=ambit-native-slurm-admission.service"
+          - "socket={{ ambit_native_admission_socket }}"
+          - "placement=scheduler-selected"
+          - "eligible_nodes={{ ambit_native_admission_eligible_nodes | length }}"
+          - "verification=pass"

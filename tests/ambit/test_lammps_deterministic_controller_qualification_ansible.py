@@ -39,17 +39,21 @@ def test_playbook_is_single_node_source_bound_and_fail_closed() -> None:
     assert "ansible_play_hosts_all | length == 1" in source
     assert "inventory_hostname == 'white-lion-login'" in source
     assert "initial-mpi-ranks" in source
-    assert "'2'" in source
-    assert "'1'" in source
+    assert "'--initial-nodes', (ambit_lammps_controller_nodes | string)" in source
+    assert "'--initial-mpi-ranks', (ambit_lammps_controller_nodes | string)" in source
+    assert "'--initial-nodes', '1'" not in source
+    assert "'--initial-mpi-ranks', '1'" not in source
     assert source.count("src.ambit.lammps_deterministic_controller_cli") >= 3
     assert "controller-succeeded" in source
     assert "submission_count'] == 1" in source
     assert "submission_count'] == 2" in source
     assert "retry_count'] == 1" in source
-    assert "ambit_lammps_controller_capture_enabled" in source
-    assert "--allocation-node" in source
-    assert "--allocation-release-root" in source
-    assert "--sleep-sha256" in source
+    assert "ambit_lammps_controller_nodes" in source
+    assert "ambit_lammps_controller_mpi_ranks" in source
+    assert "--admission-socket" in source
+    assert "--allocation-node" not in source
+    assert "--allocation-release-root" not in source
+    assert "--sleep-sha256" not in source
     assert "state: absent" not in source
     assert "ansible.builtin.shell:" not in source
     assert "ansible.builtin.raw:" not in source
@@ -81,16 +85,13 @@ def test_launcher_uses_canonical_wrapper_and_hashes_mutable_sources() -> None:
         assert name in source
 
 
-def test_measured_launcher_coordinates_all_three_deterministic_attempts() -> None:
+def test_measured_launcher_uses_the_resident_native_capture_path() -> None:
     source = read(MEASURED_LAUNCHER)
 
-    assert 'if [[ "$#" -ne 7 ]]' in source
-    assert 'controller_pid="$!"' in source
+    assert 'if [[ "$#" -ne 2 ]]' in source
+    assert 'controller_profile="$2"' in source
     assert "run_lammps_deterministic_controller_qualification_v01.sh" in source
-    assert 'for attempt_profile in' in source
-    assert '"$nominal_attempt_profile"' in source
-    assert '"$fault_attempt_one_profile"' in source
-    assert '"$fault_attempt_two_profile"' in source
-    assert "run_lammps_distributed_attempt_capture_v01.sh" in source
-    assert 'wait "$controller_pid"' in source
+    assert "run_lammps_distributed_attempt_capture_v01.sh" not in source
+    assert "expected_node" not in source
+    assert "attempt_profile" not in source
     assert "ansible-playbook" not in source

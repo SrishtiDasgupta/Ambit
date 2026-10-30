@@ -21,7 +21,7 @@ esac
 cc_command="${AMBIT_CC:-cc}"
 python="${AMBIT_PYTHON:-/usr/bin/python3.10}"
 slurm_include="${AMBIT_SLURM_INCLUDE:-/usr/include}"
-source="$project_root/src/ambit/slurm_spank/distributed_launch_v01.c"
+source="$project_root/src/ambit/slurm_spank/distributed_launch_v02.c"
 header="$slurm_include/slurm/spank.h"
 destination="$project_root/build/distributed-slurm-launch-spank-$build_label"
 
@@ -53,14 +53,17 @@ temporary=$(mktemp -d "$project_root/build/.distributed-slurm-launch-spank.XXXXX
 trap 'rm -rf -- "$temporary"' EXIT HUP INT TERM
 first="$temporary/first.so"
 second="$temporary/second.so"
-plugin="$temporary/ambit-distributed-launch-spank-v01.so"
+plugin="$temporary/ambit-distributed-launch-spank-v02.so"
 provenance="$temporary/build-provenance.txt"
 helper_first="$temporary/helper-first.pyz"
 helper_second="$temporary/helper-second.pyz"
-helper="$temporary/ambit-slurm-launch-hook-v01.pyz"
-daemon_first="$temporary/daemon-first.pyz"
-daemon_second="$temporary/daemon-second.pyz"
-daemon="$temporary/ambit-distributed-launch-daemon-v01.pyz"
+helper="$temporary/ambit-slurm-launch-hook-v02.pyz"
+admission_first="$temporary/admission-first.pyz"
+admission_second="$temporary/admission-second.pyz"
+admission="$temporary/ambit-native-slurm-admission-service-v01.pyz"
+native_launch_first="$temporary/native-launch-first.pyz"
+native_launch_second="$temporary/native-launch-second.pyz"
+native_launch="$temporary/ambit-native-launch-service-v01.pyz"
 
 build_one() {
     output=$1
@@ -88,42 +91,53 @@ if ! cmp -s "$helper_first" "$helper_second"; then
 fi
 mv "$helper_first" "$helper"
 rm -f "$helper_second"
-(
-    cd "$project_root" && "$python" -m \
-        src.ambit.production_distributed_launch_daemon_zipapp \
-        --repository-root "$project_root" --output "$daemon_first" >/dev/null
-)
-(
-    cd "$project_root" && "$python" -m \
-        src.ambit.production_distributed_launch_daemon_zipapp \
-        --repository-root "$project_root" --output "$daemon_second" >/dev/null
-)
-if ! cmp -s "$daemon_first" "$daemon_second"; then
-    echo "reproducible launch daemon build disagrees" >&2
+(cd "$project_root" && "$python" -m \
+    src.ambit.production_native_slurm_admission_zipapp \
+    --repository-root "$project_root" --output "$admission_first" >/dev/null)
+(cd "$project_root" && "$python" -m \
+    src.ambit.production_native_slurm_admission_zipapp \
+    --repository-root "$project_root" --output "$admission_second" >/dev/null)
+if ! cmp -s "$admission_first" "$admission_second"; then
+    echo "reproducible admission service build disagrees" >&2
     exit 1
 fi
-mv "$daemon_first" "$daemon"
-rm -f "$daemon_second"
+mv "$admission_first" "$admission"
+rm -f "$admission_second"
+(cd "$project_root" && "$python" -m \
+    src.ambit.production_native_launch_service_zipapp \
+    --repository-root "$project_root" --output "$native_launch_first" >/dev/null)
+(cd "$project_root" && "$python" -m \
+    src.ambit.production_native_launch_service_zipapp \
+    --repository-root "$project_root" --output "$native_launch_second" >/dev/null)
+if ! cmp -s "$native_launch_first" "$native_launch_second"; then
+    echo "reproducible native launch service build disagrees" >&2
+    exit 1
+fi
+mv "$native_launch_first" "$native_launch"
+rm -f "$native_launch_second"
 "$helper" --help >/dev/null
-"$daemon" --help >/dev/null
+"$admission" --help >/dev/null
+"$native_launch" --help >/dev/null
 file "$plugin" | grep -Eq 'shared object|dynamically linked shared library' || {
     echo "SPANK artifact is not a shared library" >&2
     exit 1
 }
 {
-    echo "schema=ambit.distributed-slurm-launch-spank-build/v0.1"
+    echo "schema=ambit.distributed-slurm-launch-spank-build/v0.2"
     echo "build_label=$build_label"
     echo "source_sha256=$(sha256sum "$source" | cut -d ' ' -f 1)"
     echo "spank_header_sha256=$(sha256sum "$header" | cut -d ' ' -f 1)"
     echo "plugin_sha256=$(sha256sum "$plugin" | cut -d ' ' -f 1)"
     echo "helper_sha256=$(sha256sum "$helper" | cut -d ' ' -f 1)"
-    echo "daemon_sha256=$(sha256sum "$daemon" | cut -d ' ' -f 1)"
+    echo "admission_sha256=$(sha256sum "$admission" | cut -d ' ' -f 1)"
+    echo "native_launch_sha256=$(sha256sum "$native_launch" | cut -d ' ' -f 1)"
     echo "python_sha256=$(sha256sum "$python" | cut -d ' ' -f 1)"
     echo "cc_version=$($cc_command --version | sed -n '1p')"
 } >"$provenance"
 chmod 0555 "$plugin"
 chmod 0555 "$helper"
-chmod 0555 "$daemon"
+chmod 0555 "$admission"
+chmod 0555 "$native_launch"
 chmod 0444 "$provenance"
 mv "$temporary" "$destination"
 trap - EXIT HUP INT TERM

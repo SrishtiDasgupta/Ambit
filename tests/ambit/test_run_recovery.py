@@ -73,7 +73,7 @@ def test_partial_file_never_gets_silently_deleted_or_ignored(tmp_path: Path) -> 
     result = inspect_run_recovery(tmp_path)
 
     assert result.phase is RecoveryPhase.INTERRUPTED
-    assert result.next_action is RecoveryAction.PRESERVE_AND_RESUME
+    assert result.next_action is RecoveryAction.PRESERVE_AND_REDISPATCH
     assert result.partial_paths == (".collector.partial",)
 
 

@@ -269,8 +269,11 @@ overwrites a milestone, or guesses that an interrupted stage completed.
 ```
 
 The safe actions for `INTERRUPTED` and `INCONSISTENT` are deliberately not automatic
-cleanup. Partial evidence must first be preserved; inconsistent evidence requires
-operator investigation. Inspect a directory with:
+cleanup. Partial evidence must first be preserved, and an interrupted attempt may
+only be redispatched to a fresh destination; it is never resumed or mutated in
+place. Inconsistent evidence requires operator investigation. The historical
+`preserve-and-resume` enum spelling remains decodable for existing v0.1 records,
+but new inspections emit `preserve-and-redispatch`. Inspect a directory with:
 
 ```bash
 ambit-inspect-run-v01 /absolute/path/to/run
@@ -359,6 +362,8 @@ explicit manual or controlled-runner gates.
 - A digest or size disagreement produces a rejected report.
 - A malformed required control artifact prevents a trustworthy report and exits 64.
 - Any `*.partial` file remains visible and forces the interrupted state.
+- An interrupted tree is preserved unchanged; retry uses a fresh run and
+  destination rather than resuming the original partial.
 - A later verifier version creates a new report identity; it does not rewrite an old
   report.
 - Verification establishes byte integrity and declared consistency. It does not by

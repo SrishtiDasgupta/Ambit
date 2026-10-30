@@ -49,8 +49,8 @@ def facts():
 def test_lammps_runtime_facts_are_profile_and_condition_blind() -> None:
     value = facts()
 
-    assert value.resources.nodes == 1
-    assert value.resources.mpi_ranks == 2
+    assert value.resources.nodes == 4
+    assert value.resources.mpi_ranks == 8
     assert value.resources.gpu_count == 0
     assert {item.artifact_id for item in value.artifacts} == {
         item.artifact_id for item in lammps_workflow_tool_contract().artifacts

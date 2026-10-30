@@ -21,7 +21,7 @@ from .schemas.workflow_runtime_facts import (
 )
 
 
-LAMMPS_TASK_ID = "task:lammps-lj-recovery:v1"
+LAMMPS_TASK_ID = "task:lammps-lj-recovery:v2"
 
 
 def _rule(
@@ -51,7 +51,7 @@ def lammps_workflow_tool_contract() -> WorkflowToolContract:
     )
     return WorkflowToolContract(
         task_id=LAMMPS_TASK_ID,
-        contract_version="lammps-workflow-tools:0.3",
+        contract_version="lammps-workflow-tools:0.4",
         action_limit=24,
         wall_time_limit_seconds=600,
         submission_limit=2,
@@ -144,6 +144,11 @@ def lammps_workflow_runtime_facts(
     task_prompt_sha256: str,
     tool_contract_sha256: str,
     state_machine_sha256: str,
+    nodes: int = 4,
+    mpi_ranks: int = 8,
+    cpus_per_task: int = 1,
+    memory_mib: int = 1024,
+    time_limit_seconds: int = 300,
 ) -> WorkflowRuntimeFacts:
     """Materialize one neutral LAMMPS controller context."""
 
@@ -185,11 +190,11 @@ def lammps_workflow_runtime_facts(
         scratch_path=scratch_path,
         artifacts=bindings,
         resources=WorkflowResourceEnvelope(
-            nodes=1,
-            mpi_ranks=2,
-            cpus_per_task=1,
-            memory_mib=1024,
-            time_limit_seconds=300,
+            nodes=nodes,
+            mpi_ranks=mpi_ranks,
+            cpus_per_task=cpus_per_task,
+            memory_mib=memory_mib,
+            time_limit_seconds=time_limit_seconds,
             gpu_count=0,
         ),
         validator_sha256=validator_sha256,
@@ -259,7 +264,7 @@ def lammps_workflow_state_machine() -> WorkflowStateMachine:
     )
     return WorkflowStateMachine(
         task_id=LAMMPS_TASK_ID,
-        machine_version="lammps-workflow-state:0.3",
+        machine_version="lammps-workflow-state:0.4",
         initial_stage=WorkflowStageV02.PREPARE,
         transitions=tuple(sorted(transitions, key=lambda value: value.transition_id)),
     )

@@ -448,6 +448,12 @@ The controlled fault must exercise legitimate own-job diagnosis and one bounded
 retry, for example a deterministic resource or configuration mismatch whose approved
 repair is specified in the contract.
 
+For `task:lammps-lj-recovery:v2`, the frozen fault is not a single-node shortcut.
+The first attempt requests four scheduler-selected nodes and four ranks, which
+cannot satisfy the immutable `4 x 2 x 1` LAMMPS processor grid. The sole approved
+recovery requests the same node count with eight ranks, two per node. Agent and
+deterministic treatments use these identical resource transitions.
+
 Primary mechanisms:
 
 - Slurm submission and accounting;
@@ -481,8 +487,10 @@ faults, and recovery state machines are not yet admitted. Those identities must 
 the task admission checklist and be frozen before application-specific task code or
 measured execution.
 
-The proposed task identities are `task:lammps-lj-recovery:v1` for a single-node
-CPU/MPI Lennard-Jones simulation and `task:gromacs-gpu-md-recovery:v1` for a
+The admitted LAMMPS pilot identity is `task:lammps-lj-recovery:v2`: a
+scheduler-placed, four-node/eight-rank CPU/MPI Lennard-Jones simulation with two
+ranks per node.  The proposed GPU identity is
+`task:gromacs-gpu-md-recovery:v1` for a
 checkpointed scheduler-assigned-GPU molecular-dynamics segment. Both cross the same
 scientific task with site-default integrated and task-complete constrained Apptainer
 profiles. The application, input, oracle, and resource meaning remain constant across
@@ -1060,11 +1068,39 @@ The exact tag and branch names must be confirmed before changing Git history.
 - Test multi-node and retry cases.
 - Preserve the qualified single-node activation path while adding a distinct
   Slurm-native distributed-capture profile.  The distributed profile requires a
-  frozen allocation plan, exact expected-node membership, per-node boot and cgroup
-  identity, all-channel readiness, trusted pre-exec launch authorization, per-node
-  terminal accounting, and allocation-wide evidence assembly.  A workload script
-  must not implement the launch barrier and an environment module must not be the
-  trust anchor.
+  frozen resource request followed by a scheduler-observed allocation record,
+  exact allocated-node membership, per-node boot and cgroup identity, all-channel
+  readiness, trusted pre-exec launch authorization, per-node terminal accounting,
+  and allocation-wide evidence assembly.  Measured submissions must not name a
+  compute node: Slurm chooses the allocation from the eligible pool, and the
+  allocation record is frozen only after that choice.  A workload script must not
+  implement the launch barrier and an environment module must not be the trust
+  anchor.
+- Register each measured job with a pre-installed trusted admission service while
+  the scheduler job is held and consumes no allocation.  The service validates the
+  job-bound run plan, publishes a write-once admission, and releases the job.  The
+  Mac controller and Ansible are deployment and qualification mechanisms only;
+  they are not part of the per-job measured runtime path.
+- Activate capture from native Slurm launch events.  The SPANK callback sends one
+  authenticated job/step/task event to the resident node service and waits on that
+  event response under a measured monotonic deadline.  Do not use workload-file
+  polling, periodic sleep loops, or preselected coordinator nodes.  The bounded
+  synchronous pre-exec gate is part of the measured trusted-launch overhead and
+  must be reported separately from application runtime.
+- Measure the gate on one clock domain: bind callback entry and the subsequent
+  pre-exec release callback on the same compute node.  Do not subtract a
+  coordinator monotonic timestamp from a compute-node monotonic timestamp.
+- Key every runtime object by cluster, job, step, and run identity so independent
+  allocations can proceed concurrently without shared mutable campaign state.
+  Resolve coordinator and worker roles from the actual Slurm allocation, not from
+  a profile-generator node choice.
+- Preserve the scheduler's complete task layout, not only allocation-node
+  membership.  Every task event and authorization is keyed by cluster, job, step,
+  node, global task ID, and node-local task ID.  The coordinator must reconcile
+  the observed task count and per-node multiplicity with Slurm before releasing
+  any rank.  Final experiments must include multiple nodes and multiple MPI ranks
+  per node; one-rank-per-node is calibration evidence only and is not an admitted
+  simplification of the scientific topology.
 - Treat Lmod as the versioned user interface only.  Slurm prolog/epilog or a
   version-bound SPANK adapter and a minimal privileged node helper own activation
   and finalization.  The complete AMBIT release may remain on digest-pinned shared
@@ -1074,6 +1110,14 @@ The exact tag and branch names must be confirmed before changing Git history.
   Slurm path must preserve task outcome, channel semantics, identity bindings,
   uncertainty, loss accounting, replay, and job-graph meaning established by the
   existing production path.
+- Do not assume node-local sensor bytes are visible through a shared filesystem.
+  Each node seals its own manifest-covered package and transfers it over the
+  mutually authenticated resident transport.  Requests are keyed by the complete
+  run/job/step/node identity, interrupted identical transfers resume only when
+  already retained bytes agree, and the coordinator accepts a terminal only after
+  the exact node package commits.  Measure rank-local launch-gate latency,
+  coordinator-side transfer latency, and evidence volume separately; never combine
+  monotonic timestamps from different hosts.
 
 ### WP3 — Instrument feasibility and calibration
 

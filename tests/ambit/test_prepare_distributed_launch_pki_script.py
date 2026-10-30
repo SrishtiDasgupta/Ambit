@@ -33,7 +33,9 @@ def test_pki_build_is_write_once_short_lived_and_separates_private_keys() -> Non
     assert '"$temporary"/nodes/*.key' in text
     assert "ambit_distributed_pki_nodes:" in text
     assert "certificate_sha256:" in text
+    assert "certificate_der_sha256:" in text
     assert "private_key_sha256:" in text
+    assert "ambit_cluster_identity_nodes:" in text
 
 
 def test_pki_build_emits_a_complete_content_manifest() -> None:

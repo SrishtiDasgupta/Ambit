@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .production_distributed_capture import (
     assess_production_distributed_readiness,
+    assemble_production_distributed_capture_outcome,
     authorize_production_distributed_launch,
 )
 from .runtime_implementation_identity import (
@@ -21,10 +22,12 @@ from .runtime_implementation_identity import (
 )
 from .schemas.production_distributed_capture import (
     ProductionDistributedCapturePlan,
+    ProductionDistributedCaptureOutcome,
     ProductionDistributedLaunchAuthorization,
     ProductionDistributedReadiness,
     ProductionNodeCaptureFailure,
     ProductionNodeCaptureReady,
+    ProductionNodeCaptureTerminal,
 )
 from .storage.json_production_distributed_capture import (
     decode_production_distributed_capture_plan,
@@ -36,6 +39,9 @@ from .storage.json_production_distributed_capture import (
 
 PRODUCTION_DISTRIBUTED_CAPTURE_PACKAGE_PROVENANCE_SCHEMA_V01 = (
     "ambit.production-distributed-capture-package-provenance/v0.1"
+)
+PRODUCTION_DISTRIBUTED_CAPTURE_PACKAGE_PROVENANCE_SCHEMA_V02 = (
+    "ambit.production-distributed-capture-package-provenance/v0.2"
 )
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
 _IMPLEMENTATION_MODULES = {
@@ -81,6 +87,7 @@ class ProductionDistributedCapturePackage:
     plan: ProductionDistributedCapturePlan
     readiness: ProductionDistributedReadiness
     authorization: ProductionDistributedLaunchAuthorization | None
+    outcome: ProductionDistributedCaptureOutcome | None
 
 
 def _sha256(payload: bytes) -> str:
@@ -214,22 +221,28 @@ def verify_production_distributed_capture_package(
         provenance = json.loads(provenance_payload)
         if _canonical(provenance) != provenance_payload:
             raise ValueError("canonical")
-        if set(provenance) != {
-            "schema_version",
-            "registrations",
-            "failures",
-            "authorized",
-        }:
+        version = provenance.get("schema_version")
+        expected_fields = {
+            "schema_version", "registrations", "failures", "authorized"
+        }
+        terminal = version == PRODUCTION_DISTRIBUTED_CAPTURE_PACKAGE_PROVENANCE_SCHEMA_V02
+        if terminal:
+            expected_fields |= {"terminals", "finished_at_utc"}
+        if set(provenance) != expected_fields:
             raise ValueError("fields")
         registrations = tuple(provenance["registrations"])
         failures = tuple(provenance["failures"])
         authorized = provenance["authorized"]
+        terminals = tuple(provenance.get("terminals", ()))
         if (
-            provenance["schema_version"]
-            != PRODUCTION_DISTRIBUTED_CAPTURE_PACKAGE_PROVENANCE_SCHEMA_V01
+            version not in {
+                PRODUCTION_DISTRIBUTED_CAPTURE_PACKAGE_PROVENANCE_SCHEMA_V01,
+                PRODUCTION_DISTRIBUTED_CAPTURE_PACKAGE_PROVENANCE_SCHEMA_V02,
+            }
             or not isinstance(authorized, bool)
             or tuple(sorted(set(registrations))) != registrations
             or tuple(sorted(set(failures))) != failures
+            or tuple(sorted(set(terminals))) != terminals
         ):
             raise ValueError("provenance")
     except (KeyError, TypeError, ValueError, UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -238,10 +251,13 @@ def verify_production_distributed_capture_package(
         "plan.json", "readiness.json", "provenance.json",
         *(f"registrations/{name}.json" for name in registrations),
         *(f"failures/{name}.json" for name in failures),
+        *(f"terminals/{name}.json" for name in terminals),
         *(f"implementation/{role}.py" for role in _IMPLEMENTATION_MODULES),
     }
     if authorized:
         names.add("launch-authorization.json")
+    if terminal:
+        names.add("distributed-capture-outcome.json")
     if set(manifest) != names:
         raise ProductionDistributedCapturePackageError("checksum manifest coverage disagrees")
     payloads = {name: _regular_bytes(directory / name, name) for name in names}
@@ -291,7 +307,56 @@ def verify_production_distributed_capture_package(
             raise ProductionDistributedCapturePackageError("recomputed authorization disagrees")
     elif recomputed.authorized:
         raise ProductionDistributedCapturePackageError("authorization was omitted for a ready allocation")
-    return ProductionDistributedCapturePackage(directory, plan, recomputed, authorization)
+    outcome = None
+    if terminal:
+        if authorization is None:
+            raise ProductionDistributedCapturePackageError(
+                "terminal package lacks launch authorization"
+            )
+        terminal_records = tuple(
+            decode_production_distributed_capture_record(
+                payloads[f"terminals/{name}.json"]
+            )
+            for name in terminals
+        )
+        if not all(
+            isinstance(item, ProductionNodeCaptureTerminal)
+            for item in terminal_records
+        ):
+            raise ProductionDistributedCapturePackageError(
+                "packaged terminal record type disagrees"
+            )
+        observed_outcome = decode_production_distributed_capture_record(
+            payloads["distributed-capture-outcome.json"]
+        )
+        if not isinstance(observed_outcome, ProductionDistributedCaptureOutcome):
+            raise ProductionDistributedCapturePackageError(
+                "packaged outcome has the wrong type"
+            )
+        outcome = assemble_production_distributed_capture_outcome(
+            plan=plan,
+            authorization=authorization,
+            authorization_sha256=_sha256(
+                payloads["launch-authorization.json"]
+            ),
+            terminals=terminal_records,
+            finished_at_utc=observed_outcome.finished_at_utc,
+        )
+        if encode_production_distributed_capture_record(outcome) != payloads[
+            "distributed-capture-outcome.json"
+        ]:
+            raise ProductionDistributedCapturePackageError(
+                "recomputed distributed outcome disagrees"
+            )
+        if provenance["finished_at_utc"] != outcome.finished_at_utc.isoformat(
+            timespec="microseconds"
+        ).replace("+00:00", "Z"):
+            raise ProductionDistributedCapturePackageError(
+                "terminal provenance time disagrees"
+            )
+    return ProductionDistributedCapturePackage(
+        directory, plan, recomputed, authorization, outcome
+    )
 
 
 def materialize_production_distributed_capture_package(
@@ -300,9 +365,11 @@ def materialize_production_distributed_capture_package(
     expected_plan_sha256: str,
     registration_paths: tuple[Path, ...],
     failure_paths: tuple[Path, ...],
+    terminal_paths: tuple[Path, ...] = (),
     observed_authorization_path: Path | None = None,
     implementations: ProductionDistributedCaptureImplementationSources,
     assessed_at_utc: datetime,
+    finished_at_utc: datetime | None = None,
     destination: Path,
 ) -> ProductionDistributedCapturePackage:
     """Publish only after source-bound replay succeeds in staging."""
@@ -320,6 +387,9 @@ def materialize_production_distributed_capture_package(
     failure_sources = _record_sources(failure_paths, ProductionNodeCaptureFailure, "failure")
     ready_records = tuple(item[0] for item in ready_sources)
     failed_records = tuple(item[0] for item in failure_sources)
+    terminal_sources = _record_sources(
+        terminal_paths, ProductionNodeCaptureTerminal, "terminal"
+    )
     readiness = assess_production_distributed_readiness(
         plan=plan, plan_sha256=expected_plan_sha256,
         registrations=ready_records, failures=failed_records,
@@ -362,12 +432,53 @@ def materialize_production_distributed_capture_package(
         payloads[f"implementation/{role}.py"] = payload
     if authorization is not None:
         payloads["launch-authorization.json"] = encode_production_distributed_capture_record(authorization)
+    terminal_names = tuple(
+        sorted(item[0].node_name for item in terminal_sources)
+    )
+    if len(set(terminal_names)) != len(terminal_names):
+        raise ProductionDistributedCapturePackageError(
+            "terminal node source is duplicated"
+        )
+    for record, payload in terminal_sources:
+        payloads[f"terminals/{record.node_name}.json"] = payload
+    outcome = None
+    if terminal_sources:
+        if authorization is None or finished_at_utc is None:
+            raise ProductionDistributedCapturePackageError(
+                "terminal package requires authorization and finish time"
+            )
+        outcome = assemble_production_distributed_capture_outcome(
+            plan=plan,
+            authorization=authorization,
+            authorization_sha256=_sha256(
+                payloads["launch-authorization.json"]
+            ),
+            terminals=tuple(item[0] for item in terminal_sources),
+            finished_at_utc=finished_at_utc,
+        )
+        payloads["distributed-capture-outcome.json"] = (
+            encode_production_distributed_capture_record(outcome)
+        )
     payloads["provenance.json"] = _canonical(
         {
-            "schema_version": PRODUCTION_DISTRIBUTED_CAPTURE_PACKAGE_PROVENANCE_SCHEMA_V01,
+            "schema_version": (
+                PRODUCTION_DISTRIBUTED_CAPTURE_PACKAGE_PROVENANCE_SCHEMA_V02
+                if terminal_sources
+                else PRODUCTION_DISTRIBUTED_CAPTURE_PACKAGE_PROVENANCE_SCHEMA_V01
+            ),
             "registrations": list(registration_names),
             "failures": list(failure_names),
             "authorized": authorization is not None,
+            **(
+                {
+                    "terminals": list(terminal_names),
+                    "finished_at_utc": outcome.finished_at_utc.isoformat(
+                        timespec="microseconds"
+                    ).replace("+00:00", "Z"),
+                }
+                if outcome is not None
+                else {}
+            ),
         }
     )
     staging.mkdir(mode=0o700)
@@ -375,6 +486,8 @@ def materialize_production_distributed_capture_package(
         (staging / "registrations").mkdir(mode=0o700)
         (staging / "failures").mkdir(mode=0o700)
         (staging / "implementation").mkdir(mode=0o700)
+        if terminal_sources:
+            (staging / "terminals").mkdir(mode=0o700)
         for name, payload in payloads.items():
             _write(staging / name, payload)
         _write(staging / "SHA256SUMS", _manifest(payloads))

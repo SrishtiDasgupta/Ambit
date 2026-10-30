@@ -11,14 +11,15 @@ def test_cli_exposes_agent_and_deterministic_profile_generation() -> None:
     text = CLI.read_text(encoding="utf-8")
 
     assert 'choices=("agent", "deterministic")' in text
-    assert '"--smoke-profile"' in text
-    assert '"--pki-profile"' in text
-    assert '"--pki-id"' in text
-    assert '"--expected-node"' in text
+    assert '"--deployment-profile"' in text
+    assert '"--smoke-profile"' not in text
+    assert '"--pki-profile"' not in text
+    assert '"--pki-id"' not in text
+    assert '"--expected-node"' not in text
     assert '"--gateway-sha256"' in text
     assert '"--normalizer-sha256"' in text
-    assert '"--coordinator-address"' in text
-    assert '"--coordinator-port"' in text
+    assert '"--nodes"' in text
+    assert '"--mpi-ranks"' in text
     assert '"--initial-mpi-ranks"' in text
     assert "prepare_lammps_measurement_profiles" in text
 

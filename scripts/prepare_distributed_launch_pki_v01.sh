@@ -169,18 +169,43 @@ digest() {
     fi
 }
 
+certificate_der_digest() {
+    certificate=$1
+    der="$temporary/certificate.der"
+    "$openssl_command" x509 -in "$certificate" -outform DER -out "$der"
+    result=$(digest "$der")
+    rm -f "$der"
+    printf '%s\n' "$result"
+}
+
 variables="$temporary/pki-variables.yml"
+identity_id=$(basename -- "$output")
 {
     echo "---"
     echo "ambit_distributed_pki_source_root: '$output'"
     echo "ambit_distributed_pki_coordinator_name: '$coordinator'"
     echo "ambit_distributed_pki_ca_sha256: '$(digest "$temporary/ca/ca.crt")'"
     echo "ambit_distributed_pki_coordinator_certificate_sha256: '$(digest "$temporary/coordinator/coordinator.crt")'"
+    echo "ambit_distributed_pki_coordinator_certificate_der_sha256: '$(certificate_der_digest "$temporary/coordinator/coordinator.crt")'"
     echo "ambit_distributed_pki_coordinator_private_key_sha256: '$(digest "$temporary/coordinator/coordinator.key")'"
     echo "ambit_distributed_pki_nodes:"
     for node in $nodes; do
         echo "  $node:"
         echo "    certificate_sha256: '$(digest "$temporary/nodes/$node.crt")'"
+        echo "    certificate_der_sha256: '$(certificate_der_digest "$temporary/nodes/$node.crt")'"
+        echo "    private_key_sha256: '$(digest "$temporary/nodes/$node.key")'"
+    done
+    echo "ambit_cluster_identity_id: '$identity_id'"
+    echo "ambit_cluster_identity_source_root: '$output'"
+    echo "ambit_cluster_identity_ca_sha256: '$(digest "$temporary/ca/ca.crt")'"
+    echo "ambit_cluster_identity_coordinator_certificate_sha256: '$(digest "$temporary/coordinator/coordinator.crt")'"
+    echo "ambit_cluster_identity_coordinator_certificate_der_sha256: '$(certificate_der_digest "$temporary/coordinator/coordinator.crt")'"
+    echo "ambit_cluster_identity_coordinator_private_key_sha256: '$(digest "$temporary/coordinator/coordinator.key")'"
+    echo "ambit_cluster_identity_nodes:"
+    for node in $nodes; do
+        echo "  $node:"
+        echo "    certificate_sha256: '$(digest "$temporary/nodes/$node.crt")'"
+        echo "    certificate_der_sha256: '$(certificate_der_digest "$temporary/nodes/$node.crt")'"
         echo "    private_key_sha256: '$(digest "$temporary/nodes/$node.key")'"
     done
 } >"$variables"
@@ -188,7 +213,7 @@ chmod 0400 "$variables"
 
 provenance="$temporary/pki-provenance.txt"
 {
-    echo "schema=ambit.distributed-launch-pki/v0.1"
+    echo "schema=ambit.distributed-launch-pki/v0.2"
     echo "coordinator_name=$coordinator"
     echo "validity_days=$validity_days"
     echo "nodes=$(printf '%s' "$nodes" | sed 's/^ //')"

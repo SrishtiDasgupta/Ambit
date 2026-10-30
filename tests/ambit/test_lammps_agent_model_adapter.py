@@ -106,7 +106,7 @@ def test_request_is_canonical_complete_and_condition_blind() -> None:
     assert document["runtime_facts"]["run_id"] == "lammps-run-001"
     assert document["runtime_state"]["stage"] == "prepare"
     assert document["tool_contract"]["task_id"] == (
-        "task:lammps-lj-recovery:v1"
+        "task:lammps-lj-recovery:v2"
     )
     assert document["state_machine"]["initial_stage"] == "prepare"
     assert document["observations"] == []

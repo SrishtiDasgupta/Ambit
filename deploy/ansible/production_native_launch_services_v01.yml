@@ -1,0 +1,294 @@
+---
+- name: Install the persistent native launch coordinator
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_native_launch_source: >-
+      {{ ambit_native_launch_build_root }}/ambit-native-launch-service-v01.pyz
+    ambit_native_launch_install_root: >-
+      /opt/ambit/native-launch/{{ ambit_native_launch_provenance_sha256 }}
+    ambit_native_launch_executable: >-
+      {{ ambit_native_launch_install_root }}/ambit-native-launch-service-v01.pyz
+    ambit_native_launch_identity_root: >-
+      /var/lib/ambit/identity/{{ ambit_native_launch_identity_id }}
+    ambit_native_launch_admission_root: /var/lib/ambit/native-admission
+    ambit_native_launch_evidence_root: /var/lib/ambit/native-launch-evidence
+
+  tasks:
+    - name: Require exact persistent coordinator deployment inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == (groups['login'] | first)
+          - ambit_native_launch_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_launch_executable_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_launch_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_launch_identity_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_native_launch_coordinator_port | int >= 1024
+          - ambit_native_launch_coordinator_port | int <= 65535
+          - ambit_native_launch_authorization_timeout_seconds | int >= 1
+          - ambit_native_launch_authorization_timeout_seconds | int <= 300
+          - ambit_native_launch_coordinator_bind_address is match('^[0-9A-Fa-f:.]+$')
+          - ambit_native_launch_coordinator_address is match('^[0-9A-Fa-f:.]+$')
+          - ambit_native_launch_nodes | length >= 2
+          - ambit_native_launch_coordinator_certificate_der_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_launch_nodes | dict2items | map(attribute='value.certificate_der_sha256') | select('match', '^[0-9a-f]{64}$') | list | length == ambit_native_launch_nodes | length
+        fail_msg: Native launch coordinator deployment inputs are incomplete
+
+    - name: Inspect coordinator executable identity and scheduler client
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { path: "{{ ambit_native_launch_source }}", digest: "{{ ambit_native_launch_executable_sha256 }}", mode: "0555" }
+        - { path: /usr/bin/scontrol, digest: "{{ ambit_native_launch_scontrol_sha256 }}", mode: "0755" }
+        - { path: "{{ ambit_native_launch_identity_root }}/ca.crt", digest: "{{ ambit_native_launch_ca_sha256 }}", mode: "0444" }
+        - { path: "{{ ambit_native_launch_identity_root }}/coordinator.crt", digest: "{{ ambit_native_launch_coordinator_certificate_sha256 }}", mode: "0444" }
+        - { path: "{{ ambit_native_launch_identity_root }}/coordinator.key", digest: "{{ ambit_native_launch_coordinator_private_key_sha256 }}", mode: "0400" }
+      register: ambit_native_launch_coordinator_sources
+
+    - name: Require exact coordinator sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Native launch coordinator source disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_native_launch_coordinator_sources.results }}"
+
+    - name: Create content-addressed native launch installation
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: /opt/ambit/native-launch, mode: "0755" }
+        - { path: "{{ ambit_native_launch_install_root }}", mode: "0755" }
+        - { path: "{{ ambit_native_launch_evidence_root }}", mode: "0700" }
+
+    - name: Install immutable native launch service executable
+      ansible.builtin.copy:
+        src: "{{ ambit_native_launch_source }}"
+        dest: "{{ ambit_native_launch_executable }}"
+        remote_src: true
+        force: false
+        owner: root
+        group: root
+        mode: "0555"
+
+    - name: Install persistent coordinator unit
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/ambit-native-launch-coordinator.service
+        owner: root
+        group: root
+        mode: "0444"
+        content: |
+          [Unit]
+          Description=AMBIT persistent native launch coordinator
+          After=network-online.target
+
+          [Service]
+          Type=simple
+          User=root
+          Group=root
+          ExecStart={{ ambit_native_launch_executable }} coordinator --bind-address {{ ambit_native_launch_coordinator_bind_address }} --port {{ ambit_native_launch_coordinator_port }} --admission-root {{ ambit_native_launch_admission_root }} --evidence-root {{ ambit_native_launch_evidence_root }} --scontrol /usr/bin/scontrol --scontrol-sha256 {{ ambit_native_launch_scontrol_sha256 }} --certificate {{ ambit_native_launch_identity_root }}/coordinator.crt --private-key {{ ambit_native_launch_identity_root }}/coordinator.key --certificate-authority {{ ambit_native_launch_identity_root }}/ca.crt --authorization-timeout-seconds {{ ambit_native_launch_authorization_timeout_seconds }}{% for node in ambit_native_launch_nodes | dictsort %} --trusted-node-certificate {{ node.0 }}={{ node.1.certificate_der_sha256 }}{% endfor %}
+          Restart=on-failure
+          RestartSec=1
+          NoNewPrivileges=true
+          PrivateTmp=true
+          ProtectSystem=strict
+          ProtectHome=true
+          ReadOnlyPaths={{ ambit_native_launch_identity_root }} {{ ambit_native_launch_install_root }}
+          ReadWritePaths={{ ambit_native_launch_admission_root }} {{ ambit_native_launch_evidence_root }}
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Enable and start persistent coordinator
+      ansible.builtin.systemd_service:
+        name: ambit-native-launch-coordinator.service
+        daemon_reload: true
+        enabled: true
+        state: started
+      register: ambit_native_launch_coordinator_unit
+
+    - name: Require active persistent coordinator
+      ansible.builtin.assert:
+        that:
+          - ambit_native_launch_coordinator_unit.status.ActiveState == 'active'
+          - ambit_native_launch_coordinator_unit.status.SubState == 'running'
+        fail_msg: Persistent native launch coordinator is not active
+
+    - name: Observe the persistent coordinator listener
+      ansible.builtin.wait_for:
+        host: "{{ ambit_native_launch_coordinator_address }}"
+        port: "{{ ambit_native_launch_coordinator_port }}"
+        state: started
+        timeout: 10
+      changed_when: false
+
+- name: Install the persistent native launch node service
+  hosts: "{{ ambit_native_launch_compute_group | default('compute') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: free
+  any_errors_fatal: true
+
+  vars:
+    ambit_native_launch_source: >-
+      {{ ambit_native_launch_build_root }}/ambit-native-launch-service-v01.pyz
+    ambit_native_launch_install_root: >-
+      /opt/ambit/native-launch/{{ ambit_native_launch_provenance_sha256 }}
+    ambit_native_launch_executable: >-
+      {{ ambit_native_launch_install_root }}/ambit-native-launch-service-v01.pyz
+    ambit_native_launch_identity_root: >-
+      /var/lib/ambit/identity/{{ ambit_native_launch_identity_id }}
+
+  tasks:
+    - name: Require complete scheduler-eligible compute deployment
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == (ambit_native_launch_nodes.keys() | list | sort)
+          - inventory_hostname in ambit_native_launch_nodes
+          - ambit_native_launch_executable_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_launch_coordinator_certificate_der_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_launch_node_timeout_seconds | int >= 1
+          - ambit_native_launch_node_timeout_seconds | int <= 300
+          - ambit_native_launch_sensor_lifecycle_helper_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_launch_sensor_lifecycle_profile_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Native launch node deployment inputs are incomplete
+
+    - name: Inspect node service sources and persistent identity
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { path: "{{ ambit_native_launch_source }}", digest: "{{ ambit_native_launch_executable_sha256 }}", mode: "0555" }
+        - { path: "{{ ambit_native_launch_identity_root }}/ca.crt", digest: "{{ ambit_native_launch_ca_sha256 }}", mode: "0444" }
+        - { path: "{{ ambit_native_launch_identity_root }}/coordinator.crt", digest: "{{ ambit_native_launch_coordinator_certificate_sha256 }}", mode: "0444" }
+        - { path: "{{ ambit_native_launch_identity_root }}/node.crt", digest: "{{ ambit_native_launch_nodes[inventory_hostname].certificate_sha256 }}", mode: "0444" }
+        - { path: "{{ ambit_native_launch_identity_root }}/node.key", digest: "{{ ambit_native_launch_nodes[inventory_hostname].private_key_sha256 }}", mode: "0400" }
+        - { path: "{{ ambit_native_launch_sensor_lifecycle_helper }}", digest: "{{ ambit_native_launch_sensor_lifecycle_helper_sha256 }}", mode: "0555" }
+        - { path: "{{ ambit_native_launch_sensor_lifecycle_profile }}", digest: "{{ ambit_native_launch_sensor_lifecycle_profile_sha256 }}", mode: "0400" }
+      register: ambit_native_launch_node_sources
+
+    - name: Require exact node service sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Native launch node source disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_native_launch_node_sources.results }}"
+
+    - name: Create content-addressed node service installation
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      loop:
+        - /opt/ambit/native-launch
+        - "{{ ambit_native_launch_install_root }}"
+
+    - name: Install immutable node service executable
+      ansible.builtin.copy:
+        src: "{{ ambit_native_launch_source }}"
+        dest: "{{ ambit_native_launch_executable }}"
+        remote_src: true
+        force: false
+        owner: root
+        group: root
+        mode: "0555"
+
+    - name: Create private native sensor lifecycle roots
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+      loop:
+        - /var/lib/ambit/production/distributed
+        - /var/lib/ambit/production/native-node-runtime
+        - /var/lib/ambit/production/native-node-evidence
+
+    - name: Install persistent node service unit
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/ambit-native-launch-node.service
+        owner: root
+        group: root
+        mode: "0444"
+        content: |
+          [Unit]
+          Description=AMBIT persistent native launch node service
+          After=network-online.target slurmd.service
+
+          [Service]
+          Type=simple
+          User=root
+          Group=root
+          RuntimeDirectory=ambit-native-launch
+          RuntimeDirectoryMode=0700
+          ExecStart={{ ambit_native_launch_executable }} node --socket /run/ambit-native-launch/service.sock --coordinator-address {{ ambit_native_launch_coordinator_address }} --coordinator-port {{ ambit_native_launch_coordinator_port }} --coordinator-server-hostname {{ ambit_native_launch_coordinator_server_hostname }} --coordinator-certificate-sha256 {{ ambit_native_launch_coordinator_certificate_der_sha256 }} --certificate {{ ambit_native_launch_identity_root }}/node.crt --private-key {{ ambit_native_launch_identity_root }}/node.key --certificate-authority {{ ambit_native_launch_identity_root }}/ca.crt --timeout-seconds {{ ambit_native_launch_node_timeout_seconds }} --sensor-lifecycle-helper {{ ambit_native_launch_sensor_lifecycle_helper }} --sensor-lifecycle-helper-sha256 {{ ambit_native_launch_sensor_lifecycle_helper_sha256 }} --sensor-lifecycle-profile {{ ambit_native_launch_sensor_lifecycle_profile }} --sensor-lifecycle-profile-sha256 {{ ambit_native_launch_sensor_lifecycle_profile_sha256 }}
+          Restart=on-failure
+          RestartSec=1
+          NoNewPrivileges=true
+          PrivateTmp=true
+          ProtectSystem=strict
+          ProtectHome=true
+          ReadOnlyPaths={{ ambit_native_launch_identity_root }} {{ ambit_native_launch_install_root }} {{ ambit_native_launch_sensor_lifecycle_helper }} {{ ambit_native_launch_sensor_lifecycle_profile }}
+          ReadWritePaths=/run/ambit-native-launch /var/lib/ambit/production/distributed /var/lib/ambit/production/native-node-runtime /var/lib/ambit/production/native-node-evidence
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Enable and start persistent node service
+      ansible.builtin.systemd_service:
+        name: ambit-native-launch-node.service
+        daemon_reload: true
+        enabled: true
+        state: started
+      register: ambit_native_launch_node_unit
+
+    - name: Inspect the resident node event socket
+      ansible.builtin.stat:
+        path: /run/ambit-native-launch/service.sock
+        follow: false
+      register: ambit_native_launch_node_socket
+      retries: 20
+      delay: 1
+      until:
+        - ambit_native_launch_node_socket.stat.exists | default(false)
+        - ambit_native_launch_node_socket.stat.issock | default(false)
+
+    - name: Require active node service and exact root-only socket
+      ansible.builtin.assert:
+        that:
+          - ambit_native_launch_node_unit.status.ActiveState == 'active'
+          - ambit_native_launch_node_unit.status.SubState == 'running'
+          - ambit_native_launch_node_socket.stat.issock
+          - ambit_native_launch_node_socket.stat.pw_name == 'root'
+          - ambit_native_launch_node_socket.stat.gr_name == 'root'
+          - ambit_native_launch_node_socket.stat.mode == '0600'
+        fail_msg: Persistent native launch node service is not active
+
+    - name: Report persistent node service deployment
+      ansible.builtin.debug:
+        msg:
+          - "node={{ inventory_hostname }}"
+          - "event_socket=/run/ambit-native-launch/service.sock"
+          - "lifecycle=persistent-not-run-scoped"
+          - "verification=pass"

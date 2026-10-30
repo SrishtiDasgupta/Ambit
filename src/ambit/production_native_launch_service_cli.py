@@ -1,0 +1,696 @@
+"""Resident node and coordinator services for scheduler-native launch events."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import signal
+import socket
+import ssl
+import stat
+import struct
+import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from .production_distributed_launch_transport_tls import (
+    production_launch_client_ssl_context,
+    production_launch_peer_certificate_sha256,
+    production_launch_server_ssl_context,
+)
+from .production_native_launch_admission_resolver import (
+    ProductionNativeLaunchAdmissionResolver,
+)
+from .production_native_launch_client import (
+    ProductionNativeLaunchClientError,
+    ProductionNativeLaunchClientRequest,
+    decode_production_native_launch_client_request,
+    encode_production_native_launch_client_request,
+)
+from .production_native_launch_coordinator import (
+    ProductionNativeLaunchCoordinator,
+    ProductionNativeLaunchCoordinatorError,
+)
+from .production_native_launch_coordinator_service import (
+    ProductionNativeLaunchCoordinatorServiceError,
+    handle_production_native_launch_coordinator_request,
+)
+from .production_native_launch_evidence import (
+    ProductionNativeLaunchEvidenceError,
+    ProductionNativeLaunchEvidenceStore,
+)
+from .production_native_launch_qualification import (
+    ProductionNativeLaunchQualificationError,
+    verify_production_native_launch_qualification,
+)
+from .production_native_evidence_transfer import (
+    ProductionNativeEvidenceTransferError,
+    ProductionNativeEvidenceTransferStore,
+    build_production_native_node_evidence_bundle,
+    transfer_production_native_node_evidence_bundle,
+)
+from .production_native_slurm_admission import ProductionNativeSlurmAdmissionError
+from .production_native_slurm_admission_linux import (
+    ProductionNativeSlurmAdmissionLinuxSystem,
+)
+from .production_native_node_lifecycle import (
+    ProductionNativeNodeLifecycle,
+    ProductionNativeNodeLifecycleError,
+)
+from .schemas.production_distributed_capture import ProductionNodeCaptureTerminal
+
+
+_MAX_MESSAGE_BYTES = 64 * 1024
+
+
+class ProductionNativeLaunchServiceError(RuntimeError):
+    """Raised when a resident launch service boundary is unsafe."""
+
+
+def _receive_line(connection: socket.socket) -> bytes:
+    payload = bytearray()
+    while True:
+        chunk = connection.recv(4096)
+        if not chunk:
+            break
+        payload.extend(chunk)
+        if len(payload) > _MAX_MESSAGE_BYTES:
+            raise ProductionNativeLaunchServiceError("request exceeds its bound")
+        if payload.endswith(b"\n"):
+            break
+    if not payload.endswith(b"\n"):
+        raise ProductionNativeLaunchServiceError("request is incomplete")
+    return bytes(payload)
+
+
+def _peer_uid(connection: socket.socket) -> int:
+    credentials = connection.getsockopt(
+        socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i")
+    )
+    _pid, uid, _gid = struct.unpack("3i", credentials)
+    return uid
+
+
+def _safe_socket_cleanup(path: Path, trusted_uid: int) -> None:
+    try:
+        metadata = path.lstat()
+    except FileNotFoundError:
+        return
+    if not stat.S_ISSOCK(metadata.st_mode) or metadata.st_uid != trusted_uid:
+        raise ProductionNativeLaunchServiceError(
+            "event socket changed identity before cleanup"
+        )
+    path.unlink()
+
+
+def _prepare_socket_path(path: Path, trusted_uid: int) -> None:
+    """Remove only a stale socket below an exact trusted private directory."""
+
+    try:
+        parent = path.parent.lstat()
+    except OSError as exc:
+        raise ProductionNativeLaunchServiceError(
+            "event socket parent is unavailable"
+        ) from exc
+    if (
+        not stat.S_ISDIR(parent.st_mode)
+        or stat.S_ISLNK(parent.st_mode)
+        or parent.st_uid != trusted_uid
+        or stat.S_IMODE(parent.st_mode) != 0o700
+    ):
+        raise ProductionNativeLaunchServiceError("event socket parent is unsafe")
+    _safe_socket_cleanup(path, trusted_uid)
+
+
+def _certificate_map(values: list[str]) -> dict[str, str]:
+    result: dict[str, str] = {}
+    for value in values:
+        node, separator, digest = value.partition("=")
+        if (
+            separator != "="
+            or not node
+            or node in result
+            or len(digest) != 64
+            or any(character not in "0123456789abcdef" for character in digest)
+        ):
+            raise ProductionNativeLaunchServiceError(
+                "trusted node certificate mapping is invalid"
+            )
+        result[node] = digest
+    if len(result) < 2:
+        raise ProductionNativeLaunchServiceError(
+            "trusted node certificate set is incomplete"
+        )
+    return result
+
+
+def _coordinator_connection(
+    connection: ssl.SSLSocket,
+    *,
+    coordinator: ProductionNativeLaunchCoordinator,
+    transfer_store: ProductionNativeEvidenceTransferStore,
+    certificates: dict[str, str],
+    authorization_timeout_seconds: int,
+) -> None:
+    digest = production_launch_peer_certificate_sha256(connection)
+    nodes = tuple(node for node, expected in certificates.items() if expected == digest)
+    if len(nodes) != 1:
+        raise ProductionNativeLaunchServiceError(
+            "TLS peer is not one exact trusted compute node"
+        )
+    payload = _receive_line(connection)
+    try:
+        request = json.loads(payload)
+    except (TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise ProductionNativeLaunchServiceError(
+            "coordinator request is invalid"
+        ) from exc
+    if isinstance(request, dict) and request.get("action") in {
+        "begin", "chunk", "commit"
+    }:
+        response = transfer_store.accept(payload, expected_node=nodes[0])
+    else:
+        if isinstance(request, dict) and request.get("action") == "finalize":
+            terminal = request.get("terminal")
+            step_number = request.get("step_number")
+            if not isinstance(terminal, dict):
+                raise ProductionNativeLaunchServiceError(
+                    "terminal request lacks transferred evidence"
+                )
+            transfer_store.verify_terminal(
+                terminal=terminal,
+                step_number=step_number,  # type: ignore[arg-type]
+            )
+        response = handle_production_native_launch_coordinator_request(
+            coordinator=coordinator,
+            peer_node=nodes[0],
+            payload=payload,
+            authorization_timeout_seconds=authorization_timeout_seconds,
+        )
+    connection.sendall(response)
+
+
+def serve_coordinator(arguments: argparse.Namespace) -> None:
+    if os.geteuid() != 0:
+        raise ProductionNativeLaunchServiceError("coordinator requires root")
+    system = ProductionNativeSlurmAdmissionLinuxSystem(
+        scontrol=arguments.scontrol,
+        scontrol_sha256=arguments.scontrol_sha256,
+    )
+    resolver = ProductionNativeLaunchAdmissionResolver(
+        admission_root=arguments.admission_root,
+        trusted_uid=0,
+        system=system,
+    )
+    evidence = ProductionNativeLaunchEvidenceStore(
+        root=arguments.evidence_root, trusted_uid=0
+    )
+    transfer_store = ProductionNativeEvidenceTransferStore(
+        root=arguments.evidence_root, trusted_uid=0
+    )
+    coordinator = ProductionNativeLaunchCoordinator(resolver, evidence=evidence)
+    certificates = _certificate_map(arguments.trusted_node_certificate)
+    context = production_launch_server_ssl_context(
+        certificate=arguments.certificate,
+        private_key=arguments.private_key,
+        certificate_authority=arguments.certificate_authority,
+    )
+    listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    listener.bind((arguments.bind_address, arguments.port))
+    listener.listen(128)
+    stopping = False
+
+    def stop(_signum: int, _frame: object) -> None:
+        nonlocal stopping
+        stopping = True
+        listener.close()
+
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    try:
+        with ThreadPoolExecutor(max_workers=256) as workers:
+            while not stopping:
+                try:
+                    raw, _address = listener.accept()
+                except OSError:
+                    if stopping:
+                        break
+                    raise
+                try:
+                    connection = context.wrap_socket(raw, server_side=True)
+                except (OSError, ssl.SSLError):
+                    raw.close()
+                    continue
+
+                def handle(peer: ssl.SSLSocket = connection) -> None:
+                    with peer:
+                        try:
+                            _coordinator_connection(
+                                peer,
+                                coordinator=coordinator,
+                                transfer_store=transfer_store,
+                                certificates=certificates,
+                                authorization_timeout_seconds=(
+                                    arguments.authorization_timeout_seconds
+                                ),
+                            )
+                        except Exception as exc:
+                            print(
+                                f"ambit-native-launch-coordinator-v01: {exc}",
+                                file=sys.stderr,
+                                flush=True,
+                            )
+
+                workers.submit(handle)
+    finally:
+        listener.close()
+
+
+def _forward_to_coordinator(
+    payload: bytes, arguments: argparse.Namespace, context: ssl.SSLContext
+) -> bytes:
+    raw = socket.create_connection(
+        (arguments.coordinator_address, arguments.coordinator_port),
+        timeout=float(arguments.timeout_seconds),
+    )
+    with context.wrap_socket(
+        raw, server_hostname=arguments.coordinator_server_hostname
+    ) as connection:
+        if (
+            production_launch_peer_certificate_sha256(connection)
+            != arguments.coordinator_certificate_sha256
+        ):
+            raise ProductionNativeLaunchServiceError(
+                "coordinator certificate digest disagrees"
+            )
+        connection.settimeout(float(arguments.timeout_seconds))
+        connection.sendall(payload)
+        return _receive_line(connection)
+
+
+def _local_response(disposition: str) -> bytes:
+    return (
+        '{"disposition":"' + disposition + '","verification":"pass"}\n'
+    ).encode("ascii")
+
+
+def _coordinator_disposition(payload: bytes, expected: str) -> None:
+    try:
+        document = json.loads(payload)
+    except (TypeError, ValueError) as exc:
+        raise ProductionNativeLaunchServiceError(
+            "coordinator response is invalid"
+        ) from exc
+    if document != {"disposition": expected, "verification": "pass"}:
+        raise ProductionNativeLaunchServiceError(
+            "coordinator response disagrees"
+        )
+
+
+def _admission_document(
+    payload: bytes, *, job_id: int, step_number: int
+) -> dict[str, object] | None:
+    try:
+        document = json.loads(payload)
+    except (TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise ProductionNativeLaunchServiceError(
+            "coordinator admission response is invalid"
+        ) from exc
+    if document == {"disposition": "not-admitted", "verification": "pass"}:
+        return None
+    nodes = document.get("allocated_nodes") if isinstance(document, dict) else None
+    count = document.get("expected_task_count") if isinstance(document, dict) else None
+    if (
+        not isinstance(document, dict)
+        or document.get("disposition") != "admitted"
+        or document.get("verification") != "pass"
+        or document.get("job_id") != job_id
+        or document.get("step_number") != step_number
+        or not isinstance(document.get("run_id"), str)
+        or not isinstance(document.get("cluster_name"), str)
+        or not isinstance(document.get("request_sha256"), str)
+        or not isinstance(document.get("plan_created_at_utc"), str)
+        or not document["plan_created_at_utc"].endswith("Z")
+        or len(document["request_sha256"]) != 64
+        or not isinstance(nodes, list)
+        or len(nodes) < 2
+        or nodes != sorted(set(nodes))
+        or not all(isinstance(node, str) and node for node in nodes)
+        or isinstance(count, bool)
+        or not isinstance(count, int)
+        or count < len(nodes)
+        or count % len(nodes) != 0
+    ):
+        raise ProductionNativeLaunchServiceError(
+            "coordinator admission response is invalid"
+        )
+    return document
+
+
+def _node_request(
+    payload: bytes,
+    *,
+    arguments: argparse.Namespace,
+    context: ssl.SSLContext,
+    lifecycle: ProductionNativeNodeLifecycle,
+    admissions: dict[tuple[int, int], dict[str, object]],
+    admissions_lock: threading.Condition,
+    activations: dict[tuple[int, int], str],
+    terminals: dict[tuple[int, int], ProductionNodeCaptureTerminal] | None = None,
+) -> bytes:
+    if terminals is None:
+        terminals = {}
+    request = decode_production_native_launch_client_request(payload)
+    key = (request.job_id, request.step_number)
+    if request.action == "probe":
+        response = _forward_to_coordinator(payload, arguments, context)
+        document = _admission_document(
+            response, job_id=request.job_id, step_number=request.step_number
+        )
+        if document is None:
+            return response
+        with admissions_lock:
+            prior = admissions.get(key)
+            if prior is not None and prior != document:
+                raise ProductionNativeLaunchServiceError(
+                    "coordinator admission identity changed"
+                )
+            admissions[key] = document
+        return _local_response("admitted")
+    if request.action == "register" and request.local_task_id == 0:
+        with admissions_lock:
+            admission = admissions.get(key)
+            if admission is None:
+                raise ProductionNativeLaunchServiceError(
+                    "rank registration lacks an admitted allocation"
+                )
+            while activations.get(key) == "activating":
+                if not admissions_lock.wait(float(arguments.timeout_seconds)):
+                    raise ProductionNativeLaunchServiceError(
+                        "sensor activation did not complete before the deadline"
+                    )
+            state = activations.get(key)
+            if state == "failed":
+                raise ProductionNativeLaunchServiceError(
+                    "sensor activation previously failed"
+                )
+            activate = state is None
+            if activate:
+                activations[key] = "activating"
+        if activate:
+            try:
+                lifecycle.activate(
+                    job_id=request.job_id,
+                    step_number=request.step_number,
+                    global_task_id=request.global_task_id,  # type: ignore[arg-type]
+                    local_task_id=request.local_task_id,
+                    task_pid=request.task_pid,  # type: ignore[arg-type]
+                    run_id=admission["run_id"],  # type: ignore[arg-type]
+                    cluster_name=admission["cluster_name"],  # type: ignore[arg-type]
+                    request_sha256=admission["request_sha256"],  # type: ignore[arg-type]
+                    allocated_nodes=tuple(admission["allocated_nodes"]),  # type: ignore[arg-type]
+                    expected_task_count=admission["expected_task_count"],  # type: ignore[arg-type]
+                    plan_created_at_utc=admission["plan_created_at_utc"],  # type: ignore[arg-type]
+                )
+                ready = ProductionNativeLaunchClientRequest(
+                    action="ready",
+                    job_id=request.job_id,
+                    step_number=request.step_number,
+                )
+                response = _forward_to_coordinator(
+                    encode_production_native_launch_client_request(ready),
+                    arguments,
+                    context,
+                )
+                _coordinator_disposition(response, "ready")
+            except Exception:
+                with admissions_lock:
+                    activations[key] = "failed"
+                    admissions_lock.notify_all()
+                raise
+            with admissions_lock:
+                activations[key] = "ready"
+                admissions_lock.notify_all()
+    if request.action == "finalize":
+        with admissions_lock:
+            while activations.get(key) == "finalizing":
+                if not admissions_lock.wait(float(arguments.timeout_seconds)):
+                    raise ProductionNativeLaunchServiceError(
+                        "sensor finalization did not complete before the deadline"
+                    )
+            state = activations.get(key)
+            if state in {"terminal-qualified", "terminal-unqualified"}:
+                return _local_response("finalized")
+            if state == "activating":
+                raise ProductionNativeLaunchServiceError(
+                    "sensor finalization raced activation"
+                )
+            activations[key] = "finalizing"
+        terminal_record = terminals.get(key)
+        if terminal_record is None:
+            try:
+                try:
+                    terminal_record = lifecycle.load_terminal(
+                        job_id=request.job_id, step_number=request.step_number
+                    )
+                except ProductionNativeNodeLifecycleError:
+                    terminal_record = lifecycle.finalize(
+                        job_id=request.job_id, step_number=request.step_number
+                    )
+                terminals[key] = terminal_record
+            except Exception as exc:
+                with admissions_lock:
+                    activations[key] = "terminal-failed"
+                    admissions_lock.notify_all()
+                raise ProductionNativeLaunchServiceError(
+                    "sensor finalization failed before terminal evidence was retained"
+                ) from exc
+        try:
+            coordination_root, seal_root = lifecycle.evidence_roots()
+            bundle = build_production_native_node_evidence_bundle(
+                terminal_path=(
+                    coordination_root
+                    / f"job_{request.job_id}"
+                    / f"step_{request.step_number}"
+                    / f"capture-terminal.{terminal_record.node_name}.json"
+                ),
+                seal_root=(
+                    seal_root
+                    / f"job_{request.job_id}"
+                    / terminal_record.node_name
+                ),
+                step_number=request.step_number,
+                trusted_uid=0,
+            )
+            transfer_production_native_node_evidence_bundle(
+                bundle=bundle,
+                send=lambda value: _forward_to_coordinator(
+                    value, arguments, context
+                ),
+            )
+        except Exception as exc:
+            with admissions_lock:
+                activations[key] = "terminal-pending-transfer"
+                admissions_lock.notify_all()
+            raise ProductionNativeLaunchServiceError(
+                "node evidence transfer preparation failed"
+            ) from exc
+        terminal_request = ProductionNativeLaunchClientRequest(
+            action="finalize",
+            job_id=request.job_id,
+            step_number=request.step_number,
+            terminal=terminal_record,
+        )
+        response = _forward_to_coordinator(
+            encode_production_native_launch_client_request(terminal_request),
+            arguments,
+            context,
+        )
+        _coordinator_disposition(response, "terminal-retained")
+        with admissions_lock:
+            activations[key] = (
+                "terminal-qualified"
+                if terminal_record.qualified
+                else "terminal-unqualified"
+            )
+            admissions_lock.notify_all()
+        return _local_response("finalized")
+    return _forward_to_coordinator(payload, arguments, context)
+
+
+def serve_node(arguments: argparse.Namespace) -> None:
+    if os.geteuid() != 0:
+        raise ProductionNativeLaunchServiceError("node service requires root")
+    socket_path = arguments.socket
+    if (
+        not socket_path.is_absolute()
+        or socket_path == Path("/")
+        or ".." in socket_path.parts
+    ):
+        raise ProductionNativeLaunchServiceError(
+            "node event socket is unavailable or unsafe"
+        )
+    _prepare_socket_path(socket_path, 0)
+    context = production_launch_client_ssl_context(
+        certificate=arguments.certificate,
+        private_key=arguments.private_key,
+        certificate_authority=arguments.certificate_authority,
+    )
+    lifecycle = ProductionNativeNodeLifecycle(
+        helper=arguments.sensor_lifecycle_helper,
+        helper_sha256=arguments.sensor_lifecycle_helper_sha256,
+        profile=arguments.sensor_lifecycle_profile,
+        profile_sha256=arguments.sensor_lifecycle_profile_sha256,
+    )
+    admissions: dict[tuple[int, int], dict[str, object]] = {}
+    admissions_lock = threading.Condition()
+    activations: dict[tuple[int, int], str] = {}
+    terminals: dict[tuple[int, int], ProductionNodeCaptureTerminal] = {}
+    listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    stopping = False
+
+    def stop(_signum: int, _frame: object) -> None:
+        nonlocal stopping
+        stopping = True
+        listener.close()
+
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    try:
+        listener.bind(str(socket_path))
+        os.chown(socket_path, 0, 0)
+        os.chmod(socket_path, 0o600)
+        listener.listen(128)
+        with ThreadPoolExecutor(max_workers=256) as workers:
+            while not stopping:
+                try:
+                    connection, _address = listener.accept()
+                except OSError:
+                    if stopping:
+                        break
+                    raise
+
+                def handle(peer: socket.socket = connection) -> None:
+                    with peer:
+                        try:
+                            if _peer_uid(peer) != 0:
+                                raise ProductionNativeLaunchServiceError(
+                                    "node event peer is not root"
+                                )
+                            response = _node_request(
+                                _receive_line(peer),
+                                arguments=arguments,
+                                context=context,
+                                lifecycle=lifecycle,
+                                admissions=admissions,
+                                admissions_lock=admissions_lock,
+                                activations=activations,
+                                terminals=terminals,
+                            )
+                            peer.sendall(response)
+                        except Exception as exc:
+                            print(
+                                f"ambit-native-launch-node-v01: {exc}",
+                                file=sys.stderr,
+                                flush=True,
+                            )
+
+                workers.submit(handle)
+    finally:
+        listener.close()
+        _safe_socket_cleanup(socket_path, 0)
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="ambit-native-launch-service-v01")
+    commands = parser.add_subparsers(dest="role", required=True)
+    coordinator = commands.add_parser("coordinator")
+    coordinator.add_argument("--bind-address", required=True)
+    coordinator.add_argument("--port", required=True, type=int)
+    coordinator.add_argument("--admission-root", required=True, type=Path)
+    coordinator.add_argument("--evidence-root", required=True, type=Path)
+    coordinator.add_argument("--scontrol", required=True, type=Path)
+    coordinator.add_argument("--scontrol-sha256", required=True)
+    coordinator.add_argument("--certificate", required=True, type=Path)
+    coordinator.add_argument("--private-key", required=True, type=Path)
+    coordinator.add_argument("--certificate-authority", required=True, type=Path)
+    coordinator.add_argument(
+        "--trusted-node-certificate", required=True, action="append"
+    )
+    coordinator.add_argument(
+        "--authorization-timeout-seconds", default=60, type=int
+    )
+    node = commands.add_parser("node")
+    node.add_argument("--socket", required=True, type=Path)
+    node.add_argument("--coordinator-address", required=True)
+    node.add_argument("--coordinator-port", required=True, type=int)
+    node.add_argument("--coordinator-server-hostname", required=True)
+    node.add_argument("--coordinator-certificate-sha256", required=True)
+    node.add_argument("--certificate", required=True, type=Path)
+    node.add_argument("--private-key", required=True, type=Path)
+    node.add_argument("--certificate-authority", required=True, type=Path)
+    node.add_argument("--timeout-seconds", default=65, type=int)
+    node.add_argument(
+        "--sensor-lifecycle-helper", required=True, type=Path
+    )
+    node.add_argument("--sensor-lifecycle-helper-sha256", required=True)
+    node.add_argument("--sensor-lifecycle-profile", required=True, type=Path)
+    node.add_argument("--sensor-lifecycle-profile-sha256", required=True)
+    verify = commands.add_parser("verify-allocation")
+    verify.add_argument("--evidence-root", required=True, type=Path)
+    verify.add_argument("--job-id", required=True, type=int)
+    verify.add_argument("--step-number", required=True, type=int)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    values = list(sys.argv[1:] if argv is None else argv)
+    if values and values[0] in {"activate", "finalize"}:
+        from .production_native_sensor_lifecycle_cli import main as lifecycle_main
+
+        return lifecycle_main(values)
+    if values and values[0] == "supervisor-serve":
+        from .production_distributed_launch_daemon_linux_cli import (
+            main as supervisor_main,
+        )
+
+        return supervisor_main(values)
+    arguments = _parser().parse_args(values)
+    try:
+        if arguments.role == "coordinator":
+            serve_coordinator(arguments)
+        elif arguments.role == "node":
+            serve_node(arguments)
+        else:
+            sys.stdout.buffer.write(
+                verify_production_native_launch_qualification(
+                    evidence_root=arguments.evidence_root,
+                    job_id=arguments.job_id,
+                    step_number=arguments.step_number,
+                )
+            )
+    except (
+        OSError,
+        ValueError,
+        ssl.SSLError,
+        ProductionNativeLaunchClientError,
+        ProductionNativeLaunchCoordinatorError,
+        ProductionNativeLaunchCoordinatorServiceError,
+        ProductionNativeSlurmAdmissionError,
+        ProductionNativeLaunchServiceError,
+        ProductionNativeLaunchEvidenceError,
+        ProductionNativeEvidenceTransferError,
+        ProductionNativeNodeLifecycleError,
+        ProductionNativeLaunchQualificationError,
+    ) as exc:
+        print(f"ambit-native-launch-service-v01: {exc}", file=sys.stderr)
+        return 65
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -12,6 +12,7 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
 const char plugin_name[] = "ambit distributed launch v0.1";
@@ -226,7 +227,9 @@ static int invoke_helper(spank_t sp, const char *action,
     char task_text[32];
     char pid_text[32];
     char *const environment[] = { NULL };
-    char *arguments[13];
+    struct timespec callback_time;
+    char callback_text[32];
+    char *arguments[15];
 
     if (!remote_configured || item_u32(sp, S_JOB_ID, &job_id) != 0 ||
         item_u32(sp, S_JOB_STEPID, &step_id) != 0 ||
@@ -239,10 +242,14 @@ static int invoke_helper(spank_t sp, const char *action,
     }
     if (local_task_id < 0 || task_pid < 1)
         return -1;
-    if (snprintf(job_text, sizeof(job_text), "%u", job_id) < 1 ||
+    if (clock_gettime(CLOCK_MONOTONIC, &callback_time) != 0 ||
+        snprintf(job_text, sizeof(job_text), "%u", job_id) < 1 ||
         snprintf(step_text, sizeof(step_text), "%u", step_id) < 1 ||
         snprintf(task_text, sizeof(task_text), "%d", local_task_id) < 1 ||
-        snprintf(pid_text, sizeof(pid_text), "%ld", (long)task_pid) < 1)
+        snprintf(pid_text, sizeof(pid_text), "%ld", (long)task_pid) < 1 ||
+        snprintf(callback_text, sizeof(callback_text), "%lld",
+                 (long long)callback_time.tv_sec * 1000000000LL +
+                 (long long)callback_time.tv_nsec) < 1)
         return -1;
     arguments[0] = helper_path;
     arguments[1] = (char *)action;
@@ -256,7 +263,9 @@ static int invoke_helper(spank_t sp, const char *action,
     arguments[9] = task_text;
     arguments[10] = "--task-pid";
     arguments[11] = pid_text;
-    arguments[12] = NULL;
+    arguments[12] = "--callback-monotonic-ns";
+    arguments[13] = callback_text;
+    arguments[14] = NULL;
     if (posix_spawn(&child, helper_path, NULL, NULL, arguments, environment) != 0)
         return -1;
     do {

@@ -1,0 +1,61 @@
+---
+- name: Observe the real Slurm JSON admission and allocation fields
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  tasks:
+    - name: Require one explicit observation request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == (groups['login'] | first)
+          - ambit_native_slurm_probe_job_id | string is match('^[1-9][0-9]*$')
+          - ambit_native_slurm_probe_scontrol_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Native Slurm JSON probe inputs are incomplete
+
+    - name: Inspect the pinned scheduler client
+      ansible.builtin.stat:
+        path: /usr/bin/scontrol
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_native_slurm_probe_scontrol
+
+    - name: Require exact root-owned scheduler client
+      ansible.builtin.assert:
+        that:
+          - ambit_native_slurm_probe_scontrol.stat.isreg
+          - not ambit_native_slurm_probe_scontrol.stat.islnk
+          - ambit_native_slurm_probe_scontrol.stat.pw_name == 'root'
+          - ambit_native_slurm_probe_scontrol.stat.mode == '0755'
+          - ambit_native_slurm_probe_scontrol.stat.checksum == ambit_native_slurm_probe_scontrol_sha256
+        fail_msg: Pinned scheduler client disagrees
+
+    - name: Read the unmodified scheduler JSON record
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/scontrol
+          - show
+          - job
+          - "{{ ambit_native_slurm_probe_job_id }}"
+          - --json
+      register: ambit_native_slurm_probe_result
+      changed_when: false
+
+    - name: Require one JSON scheduler observation
+      ansible.builtin.assert:
+        that:
+          - ambit_native_slurm_probe_result.rc == 0
+          - ambit_native_slurm_probe_result.stderr == ''
+          - (ambit_native_slurm_probe_result.stdout | from_json).jobs | length == 1
+          - (ambit_native_slurm_probe_result.stdout | from_json).errors == []
+        fail_msg: Real Slurm JSON observation failed
+
+    - name: Report the exact scheduler observation
+      ansible.builtin.debug:
+        msg:
+          - "job_id={{ ambit_native_slurm_probe_job_id }}"
+          - "scheduler_json={{ ambit_native_slurm_probe_result.stdout }}"
+          - verification=observation-only

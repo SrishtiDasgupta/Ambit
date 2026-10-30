@@ -16,6 +16,7 @@ def test_builds_exact_source_bound_two_rank_attempt() -> None:
         run_id="lammps-run-001",
         attempt_kind=LammpsAttemptKind.INITIAL,
         ordinal=1,
+        nodes=1,
         mpi_ranks=2,
         workspace=Path("/runs/lammps-run-001"),
         sbatch=Path("/usr/bin/sbatch"),
@@ -31,6 +32,8 @@ def test_builds_exact_source_bound_two_rank_attempt() -> None:
     assert plan.batch_script_path == plan.attempt_directory / "attempt.sbatch"
     assert plan.sbatch_argv[0] == "/usr/bin/sbatch"
     assert "--ntasks=2" in plan.sbatch_argv
+    assert "--hold" in plan.sbatch_argv
+    assert not any(value.startswith("--nodelist=") for value in plan.sbatch_argv)
     assert plan.sbatch_argv[-1] == str(plan.batch_script_path)
     assert b"--mpi=pmi2" in plan.batch_script
     assert b"--ntasks=2" in plan.batch_script
@@ -45,6 +48,7 @@ def test_recovery_is_exactly_the_second_two_rank_attempt() -> None:
         run_id="lammps-run-001",
         attempt_kind=LammpsAttemptKind.RECOVERY,
         ordinal=2,
+        nodes=1,
         mpi_ranks=2,
         workspace=Path("/runs/lammps-run-001"),
         sbatch=Path("/usr/bin/sbatch"),
@@ -60,12 +64,13 @@ def test_recovery_is_exactly_the_second_two_rank_attempt() -> None:
     assert plan.mpi_ranks == 2
 
 
-def test_measured_attempt_can_be_held_before_allocation() -> None:
+def test_multi_node_attempt_leaves_placement_to_slurm() -> None:
     plan = build_lammps_attempt_plan(
         run_id="lammps-run-001",
         attempt_kind=LammpsAttemptKind.INITIAL,
         ordinal=1,
-        mpi_ranks=2,
+        nodes=4,
+        mpi_ranks=8,
         workspace=Path("/runs/lammps-run-001"),
         sbatch=Path("/usr/bin/sbatch"),
         srun=Path("/usr/bin/srun"),
@@ -74,81 +79,15 @@ def test_measured_attempt_can_be_held_before_allocation() -> None:
         sif=Path("/inputs/lammps.sif"),
         task_input=Path("/inputs/input.lammps"),
         restart_input=Path("/inputs/restart-validation.in"),
-        hold_submission=True,
     )
 
     assert "--hold" in plan.sbatch_argv
-
-
-def test_measured_attempt_waits_at_exact_allocation_release() -> None:
-    plan = build_lammps_attempt_plan(
-        run_id="lammps-run-001",
-        attempt_kind=LammpsAttemptKind.INITIAL,
-        ordinal=1,
-        mpi_ranks=2,
-        workspace=Path("/runs/lammps-run-001"),
-        sbatch=Path("/usr/bin/sbatch"),
-        srun=Path("/usr/bin/srun"),
-        apptainer=Path("/usr/bin/apptainer"),
-        shell=Path("/bin/sh"),
-        sif=Path("/inputs/lammps.sif"),
-        task_input=Path("/inputs/input.lammps"),
-        restart_input=Path("/inputs/restart-validation.in"),
-        allocation_release=Path("/trusted/lammps-run-001/attempt-1.release"),
-        sleep=Path("/usr/bin/sleep"),
-        allocation_release_timeout_seconds=300,
-        allocation_node="white-lion-node3",
-    )
-
-    assert plan.allocation_release_path == Path(
-        "/trusted/lammps-run-001/attempt-1.release"
-    )
-    assert b"/usr/bin/sleep 1" in plan.batch_script
-    assert b"allocation release timed out" in plan.batch_script
-    assert "--nodelist=white-lion-node3" in plan.sbatch_argv
-    assert plan.batch_script.index(b"attempt-1.release") < plan.batch_script.index(
-        b"/usr/bin/srun"
-    )
-
-
-def test_measured_attempt_rejects_hold_with_allocation_release() -> None:
-    with pytest.raises(LammpsAttemptPlanError, match="mutually exclusive"):
-        build_lammps_attempt_plan(
-            run_id="lammps-run-001",
-            attempt_kind=LammpsAttemptKind.INITIAL,
-            ordinal=1,
-            mpi_ranks=2,
-            workspace=Path("/runs/lammps-run-001"),
-            sbatch=Path("/usr/bin/sbatch"),
-            srun=Path("/usr/bin/srun"),
-            apptainer=Path("/usr/bin/apptainer"),
-            shell=Path("/bin/sh"),
-            sif=Path("/inputs/lammps.sif"),
-            task_input=Path("/inputs/input.lammps"),
-            restart_input=Path("/inputs/restart-validation.in"),
-            hold_submission=True,
-            allocation_release=Path("/trusted/lammps-run-001/attempt-1.release"),
-            sleep=Path("/usr/bin/sleep"),
-        )
-
-
-def test_measured_attempt_rejects_invalid_allocation_node() -> None:
-    with pytest.raises(LammpsAttemptPlanError, match="allocation node"):
-        build_lammps_attempt_plan(
-            run_id="lammps-run-001",
-            attempt_kind=LammpsAttemptKind.INITIAL,
-            ordinal=1,
-            mpi_ranks=2,
-            workspace=Path("/runs/lammps-run-001"),
-            sbatch=Path("/usr/bin/sbatch"),
-            srun=Path("/usr/bin/srun"),
-            apptainer=Path("/usr/bin/apptainer"),
-            shell=Path("/bin/sh"),
-            sif=Path("/inputs/lammps.sif"),
-            task_input=Path("/inputs/input.lammps"),
-            restart_input=Path("/inputs/restart-validation.in"),
-            allocation_node="white lion node3",
-        )
+    assert "--nodes=4" in plan.sbatch_argv
+    assert "--ntasks=8" in plan.sbatch_argv
+    assert "--ntasks-per-node=2" in plan.sbatch_argv
+    assert b"sleep" not in plan.batch_script
+    assert b"release" not in plan.batch_script
+    assert not any(value.startswith("--nodelist=") for value in plan.sbatch_argv)
 
 
 @pytest.mark.parametrize(
@@ -156,7 +95,6 @@ def test_measured_attempt_rejects_invalid_allocation_node() -> None:
     [
         (LammpsAttemptKind.INITIAL, 2, 2),
         (LammpsAttemptKind.RECOVERY, 1, 2),
-        (LammpsAttemptKind.RECOVERY, 2, 1),
     ],
 )
 def test_rejects_attempt_role_or_topology_disagreement(kind, ordinal, ranks) -> None:
@@ -165,6 +103,7 @@ def test_rejects_attempt_role_or_topology_disagreement(kind, ordinal, ranks) -> 
             run_id="lammps-run-001",
             attempt_kind=kind,
             ordinal=ordinal,
+            nodes=1,
             mpi_ranks=ranks,
             workspace=Path("/runs/lammps-run-001"),
             sbatch=Path("/usr/bin/sbatch"),
@@ -183,8 +122,28 @@ def test_rejects_noncanonical_or_cross_workspace_paths() -> None:
             run_id="lammps-run-001",
             attempt_kind=LammpsAttemptKind.INITIAL,
             ordinal=1,
+            nodes=1,
             mpi_ranks=2,
             workspace=Path("/runs/lammps-run-001/../other"),
+            sbatch=Path("/usr/bin/sbatch"),
+            srun=Path("/usr/bin/srun"),
+            apptainer=Path("/usr/bin/apptainer"),
+            shell=Path("/bin/sh"),
+            sif=Path("/inputs/lammps.sif"),
+            task_input=Path("/inputs/input.lammps"),
+            restart_input=Path("/inputs/restart-validation.in"),
+        )
+
+
+def test_rejects_nonintegral_multi_node_topology() -> None:
+    with pytest.raises(LammpsAttemptPlanError, match="topology"):
+        build_lammps_attempt_plan(
+            run_id="lammps-run-001",
+            attempt_kind=LammpsAttemptKind.INITIAL,
+            ordinal=1,
+            nodes=3,
+            mpi_ranks=8,
+            workspace=Path("/runs/lammps-run-001"),
             sbatch=Path("/usr/bin/sbatch"),
             srun=Path("/usr/bin/srun"),
             apptainer=Path("/usr/bin/apptainer"),

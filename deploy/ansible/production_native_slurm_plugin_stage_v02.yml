@@ -1,0 +1,133 @@
+---
+- name: Stage the disabled scheduler-native rank-aware SPANK release
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+  any_errors_fatal: true
+
+  vars:
+    ambit_native_plugin_install_root: >-
+      /opt/ambit/distributed-launch/{{ ambit_native_plugin_provenance_sha256 }}
+    ambit_native_plugin_candidate_root: >-
+      /var/lib/ambit/deployment/distributed-launch/{{ ambit_native_plugin_provenance_sha256 }}
+    ambit_native_plugin_candidate: >-
+      {{ ambit_native_plugin_candidate_root }}/plugstack.conf.candidate
+    ambit_native_plugin_source: >-
+      {{ ambit_native_plugin_build_root }}/ambit-distributed-launch-spank-v02.so
+    ambit_native_plugin_helper_source: >-
+      {{ ambit_native_plugin_build_root }}/ambit-slurm-launch-hook-v02.pyz
+    ambit_native_plugin_provenance_source: >-
+      {{ ambit_native_plugin_build_root }}/build-provenance.txt
+    ambit_native_plugin_destination: >-
+      {{ ambit_native_plugin_install_root }}/ambit-distributed-launch-spank-v02.so
+    ambit_native_plugin_helper_destination: >-
+      {{ ambit_native_plugin_install_root }}/ambit-slurm-launch-hook-v02.pyz
+    ambit_native_plugin_provenance_destination: >-
+      {{ ambit_native_plugin_install_root }}/build-provenance.txt
+    ambit_native_plugin_line: >-
+      required {{ ambit_native_plugin_destination }} helper={{ ambit_native_plugin_helper_destination }} event-socket=/run/ambit-native-launch/service.sock
+
+  tasks:
+    - name: Require the exact complete compute set and immutable release
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == (ambit_native_plugin_expected_nodes | sort)
+          - ambit_native_plugin_expected_nodes | unique | length == ambit_native_plugin_expected_nodes | length
+          - ambit_native_plugin_expected_nodes | length >= 4
+          - ambit_native_plugin_plugin_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_plugin_helper_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_plugin_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - not (ambit_native_plugin_activate | default(false) | bool)
+        fail_msg: Scheduler-native SPANK staging inputs are incomplete
+
+    - name: Inspect exact v2 release sources
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: plugin, path: "{{ ambit_native_plugin_source }}", digest: "{{ ambit_native_plugin_plugin_sha256 }}", mode: "0555" }
+        - { name: helper, path: "{{ ambit_native_plugin_helper_source }}", digest: "{{ ambit_native_plugin_helper_sha256 }}", mode: "0555" }
+        - { name: provenance, path: "{{ ambit_native_plugin_provenance_source }}", digest: "{{ ambit_native_plugin_provenance_sha256 }}", mode: "0444" }
+      register: ambit_native_plugin_sources
+
+    - name: Require exact regular source bytes
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Scheduler-native source disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_native_plugin_sources.results }}"
+
+    - name: Create immutable release and disabled candidate directories
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: /opt/ambit/distributed-launch, mode: "0755" }
+        - { path: "{{ ambit_native_plugin_install_root }}", mode: "0755" }
+        - { path: /var/lib/ambit/deployment/distributed-launch, mode: "0700" }
+        - { path: "{{ ambit_native_plugin_candidate_root }}", mode: "0700" }
+
+    - name: Install exact v2 release without replacement
+      ansible.builtin.copy:
+        src: "{{ item.source }}"
+        dest: "{{ item.destination }}"
+        remote_src: true
+        force: false
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop:
+        - { source: "{{ ambit_native_plugin_source }}", destination: "{{ ambit_native_plugin_destination }}", mode: "0555" }
+        - { source: "{{ ambit_native_plugin_helper_source }}", destination: "{{ ambit_native_plugin_helper_destination }}", mode: "0555" }
+        - { source: "{{ ambit_native_plugin_provenance_source }}", destination: "{{ ambit_native_plugin_provenance_destination }}", mode: "0444" }
+
+    - name: Stage the disabled exact plugstack candidate
+      ansible.builtin.copy:
+        content: "{{ ambit_native_plugin_line }}\n"
+        dest: "{{ ambit_native_plugin_candidate }}"
+        force: false
+        owner: root
+        group: root
+        mode: "0400"
+
+    - name: Hash every staged v2 byte
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: plugin, path: "{{ ambit_native_plugin_destination }}", digest: "{{ ambit_native_plugin_plugin_sha256 }}", mode: "0555" }
+        - { name: helper, path: "{{ ambit_native_plugin_helper_destination }}", digest: "{{ ambit_native_plugin_helper_sha256 }}", mode: "0555" }
+        - { name: provenance, path: "{{ ambit_native_plugin_provenance_destination }}", digest: "{{ ambit_native_plugin_provenance_sha256 }}", mode: "0444" }
+        - { name: candidate, path: "{{ ambit_native_plugin_candidate }}", digest: "{{ (ambit_native_plugin_line + '\n') | hash('sha256') }}", mode: "0400" }
+      register: ambit_native_plugin_installed
+
+    - name: Require exact root-owned staged bytes
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Staged scheduler-native byte disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_native_plugin_installed.results }}"
+
+    - name: Report disabled scheduler-native staging
+      ansible.builtin.debug:
+        msg:
+          - "node={{ inventory_hostname }}"
+          - "release={{ ambit_native_plugin_install_root }}"
+          - "candidate={{ ambit_native_plugin_candidate }}"
+          - activation=disabled
+          - verification=pass

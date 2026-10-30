@@ -72,6 +72,7 @@ def test_starts_one_hardened_transient_service_and_waits_for_socket(
         configuration_sha256="e" * 64,
         effective_uid=0,
         command_runner=run,
+        event_waiter=lambda **kwargs: True,
     )
 
     assert result.unit_name == "ambit-distributed-job-14300-step-0"
@@ -141,7 +142,7 @@ def test_start_fails_closed_when_authenticated_socket_never_appears(
             effective_uid=0,
             command_runner=lambda *args, **kwargs: SimpleNamespace(returncode=0),
             clock=lambda: next(ticks),
-            sleeper=lambda _: None,
+            event_waiter=lambda **_: False,
         )
 
 

@@ -3660,6 +3660,128 @@ Portable tests and Ansible syntax pass; no platform runtime result is claimed un
 that playbook succeeds. Even a pass establishes interoperability only, not admission
 of `task:lammps-lj-recovery:v1`.
 
+### 2026-10-26: ISC task and measurement strategy governed
+
+The ISC-facing evaluation target now distinguishes the two-task scientific pilot
+from the intended final evidence base. LAMMPS CPU/MPI and GROMACS GPU remain the
+sequential pilot vertical slices. If their scientific go/no-go gates pass, the final
+target is six behaviorally distinct tasks covering the pilots, reproducible software
+preparation or repair, Slurm job-array fan-out and aggregation, own-job diagnosis and
+bounded remediation, and shared-data staging, analysis, and publication. Nominal and
+fault conditions do not count as separate tasks, and application renaming does not
+establish coverage.
+
+`30_isc27_task_and_measurement_strategy.md` records the associated ISC positioning,
+typed R/G/A/E/U outcomes, job-graph amplification and repeated-run envelope views,
+utility and overhead requirements, reviewer-threat register, and staged execution
+decision. T3--T6 remain unadmitted candidates. Work continues with the complete
+LAMMPS vertical slice before suite expansion.
+
+### 2026-10-27: Slurm-native distributed capture protocol implemented
+
+The first portable increment of the production activation adapter is implemented
+without replacing the qualified manual lifecycle.  The new v0.1 contract freezes
+the allocation node set and exact release, compatibility, and sensor identities;
+records per-node boot/cgroup and all-channel readiness or explicit failure; permits
+a positive launch artifact only for the complete expected node set; and retains
+missing and failed nodes during terminal assembly.  All records have canonical,
+write-once JSON storage and portable semantic tests.
+
+This is a protocol checkpoint, not a platform claim.  The root-owned node helper,
+Slurm prolog/SPANK adapter, allocation package, Lmod interface, network distributed
+scope, activation-equivalence qualification, and multi-node White Lion run remain
+open.  The final workload will not contain the manual release wait.
+
+The subsequent source-bound package copies the exact plan, node registrations or
+failures, readiness result, positive authorization when present, and the loaded
+schema/codec/coordinator/packager sources.  Replay verifies the closed checksum
+manifest and recomputes readiness and authorization from the preserved node records;
+re-sealing a substituted registration does not preserve the derived result.  The CLI
+supports independent creation and verification processes.  This remains portable
+evidence only and does not change the open White Lion adapter gates.
+
+### 2026-10-30: scheduler-native LAMMPS redesign implemented portably
+
+The measured LAMMPS controller no longer selects a compute host or embeds an
+allocation-release polling loop. It freezes a multi-node resource request, submits
+the job held, and requests exact admission from a resident peer-authenticated Unix
+service. The service verifies the held Slurm request, seals job-scoped evidence,
+stamps a digest-bound administrator marker, and releases without a node-list
+override. Exact retries are idempotent and concurrent job identities use disjoint
+boundaries. The former Mac-side per-attempt Ansible capture launcher was removed
+from this measurement path.
+
+This checkpoint is portable implementation only. The real Slurm JSON mapping,
+resident SPANK activation from scheduler state, persistent authenticated
+allocation coordinator, pre-staged cluster identity, launch-gate timing, and
+multi-node/concurrent White Lion qualifications remain open and are tracked in
+`31_slurm_native_distributed_capture.md`.
+
+### 2026-10-30: multi-rank production boundary corrected
+
+The proposed single-rank-per-node final boundary was rejected.  The LAMMPS task is
+now `task:lammps-lj-recovery:v2`, fixed at four scheduler-selected nodes and eight
+MPI ranks with two ranks per node.  The resident SPANK v0.2 path captures both Slurm
+global and node-local task IDs, reconciles the complete rank layout, and cannot
+authorize until every allocated node separately reports sensor readiness.  Exact
+callback retries are idempotent; conflicting rank identities fail closed.
+
+The new transport is persistent and mutually authenticated, supports disjoint
+concurrent job/step/run identities, and uses a Unix/TLS event response rather than
+workload polling.  Admission recovery now reconciles the exact scheduler marker
+after an interruption between release and receipt sealing.  A v2 immutable plugin
+stage and bounded rolling-promotion path are separate from the historical v1
+release.  Portable implementation is not platform qualification: the real Slurm
+JSON mapping, concrete sensor-lifecycle adapter, durable terminal package, timing,
+loss, overhead, concurrent-job, and four-node/eight-rank White Lion gates remain
+open.
+
+### 2026-10-30: concrete native lifecycle and valid rank-local timing implemented
+
+The resident node service now derives the actual scheduler allocation from the
+sealed admission, constructs one identical capture plan on every selected node,
+starts the existing seven-channel supervisor, and reports readiness only after
+activation succeeds. Finalization retains qualified and unqualified node outcomes
+separately. The coordinator durably replays rank registrations, node readiness,
+authorizations, same-node release observations, and terminals across restart; exact
+completed allocations are evicted from memory only after durable terminals exist.
+
+The admission request and record advance to v0.2 to bind one shared plan-creation
+timestamp. Launch-gate duration is no longer derived from incomparable monotonic
+clocks on the login and compute hosts. SPANK v0.2 instead records registration and
+authorization-return timestamps on the same compute-node clock for every global and
+local rank. The admitted experimental topology remains four scheduler-selected
+nodes and eight ranks, with no runtime Ansible or workload polling. This checkpoint
+is portable implementation only; activation equivalence, terminal assembly, failure
+cells, concurrency, overhead, loss, and evidence-volume qualification on White Lion
+remain open.
+
+The controlled-fault cells now preserve the same scheduler-selected four-node
+shape in both treatments. Their first attempt uses four ranks, one on each node,
+only to trigger the immutable `4 x 2 x 1` LAMMPS processor-grid failure; the single
+permitted recovery uses eight ranks, two per node. The deterministic baseline no
+longer falls back to a one-node/one-rank fault path.
+
+### 2026-10-30: exact node evidence transfer and allocation replay implemented
+
+The resident node service now retains the complete canonical terminal, transfers
+the plan, readiness, terminal, node seal, precondition receipts, and every
+stream-manifest-covered byte over the existing mutually authenticated connection,
+and forwards the terminal only after transfer commit. The coordinator binds every
+request to the peer certificate and complete run/job/step/node identity, publishes
+only digest-replayed node packages, and independently refuses a terminal without
+its exact committed package. Interrupted identical transfers resume without
+rewriting retained bytes or committed evidence.
+
+Transfer receipts preserve coordinator-clock duration, file count, and byte volume.
+The read-only allocation verifier replays the launch report and all node packages,
+requires at least four scheduler-selected nodes with at least two ranks per node,
+and reports launch-gate and transfer overhead separately. This is portable
+implementation only. The new immutable release still requires local regressions,
+White Lion rebuild/deployment, a real scheduler-selected qualification, negative
+and concurrency cells, and downstream complete-graph assembly before experiment
+admission.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

@@ -23,6 +23,7 @@ from src.ambit.schemas.production_distributed_capture import (
     ProductionDistributedCapturePlan,
     ProductionDistributedChannelScope,
     ProductionNodeCaptureReady,
+    ProductionNodeCaptureTerminal,
 )
 from src.ambit.schemas.sensor_bundle import SensorChannel
 from src.ambit.storage.json_production_distributed_capture import (
@@ -139,6 +140,44 @@ def test_materializes_and_replays_complete_source_bound_package(tmp_path) -> Non
             "--packager-sha256", implementations.packager_sha256,
         ]
     ) == 0
+
+
+def test_terminal_package_replays_allocation_outcome(tmp_path: Path) -> None:
+    plan, registrations = _sources(tmp_path)
+    decoded = decode_production_distributed_capture_plan(plan.read_bytes())
+    terminals = []
+    for index, node in enumerate(decoded.expected_nodes, start=1):
+        value = ProductionNodeCaptureTerminal(
+            run_id=decoded.run_id,
+            job_id=decoded.job_id,
+            node_name=node,
+            boot_id=f"{index}{index}{index}{index}{index}{index}{index}{index}-{index}{index}{index}{index}-4{index}{index}{index}-8{index}{index}{index}-{index}{index}{index}{index}{index}{index}{index}{index}{index}{index}{index}{index}",
+            evidence_manifest_sha256=str(index) * 64,
+            sensor_bundle_outcome_sha256=str(index + 2) * 64,
+            qualified=True,
+            failure_codes=(),
+            finished_at_utc=datetime(2026, 10, 27, 12, 2, tzinfo=timezone.utc),
+        )
+        path = tmp_path / f"terminal-{node}.json"
+        write_production_distributed_capture_record(path, value)
+        terminals.append(path)
+    result = materialize_production_distributed_capture_package(
+        plan_path=plan,
+        expected_plan_sha256=hashlib.sha256(plan.read_bytes()).hexdigest(),
+        registration_paths=registrations,
+        failure_paths=(),
+        terminal_paths=tuple(terminals),
+        implementations=_implementations(),
+        assessed_at_utc=datetime(2026, 10, 27, 12, 1, tzinfo=timezone.utc),
+        finished_at_utc=datetime(2026, 10, 27, 12, 3, tzinfo=timezone.utc),
+        destination=tmp_path / "terminal-package",
+    )
+    assert result.outcome is not None
+    assert result.outcome.qualified is True
+    assert (result.directory / "distributed-capture-outcome.json").is_file()
+    assert tuple(path.name for path in sorted((result.directory / "terminals").iterdir())) == (
+        "white-lion-node1.json", "white-lion-node3.json"
+    )
 
 
 def test_materialization_rejects_observed_authorization_substitution(

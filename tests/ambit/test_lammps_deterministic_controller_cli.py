@@ -41,8 +41,16 @@ def arguments(tmp_path: Path) -> list[str]:
         str(tmp_path / "scratch"),
         "--scheduler-cluster",
         "white-lion",
+        "--nodes",
+        "4",
+        "--mpi-ranks",
+        "8",
+        "--initial-nodes",
+        "4",
         "--initial-mpi-ranks",
-        "2",
+        "8",
+        "--admission-socket",
+        "/run/ambit/admission/service.sock",
     ]
     for option, name in (
         ("sbatch", "sbatch"),
@@ -138,18 +146,7 @@ def test_run_rejects_a_changed_declared_source(
 def test_run_wires_exact_sources_into_the_production_harness(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    sleep_path, sleep_sha256 = source(tmp_path, "sleep", b"sleep\n")
-    argv = [
-        *arguments(tmp_path),
-        "--allocation-release-root",
-        "/trusted/lammps-controller-qualification-001",
-        "--allocation-node",
-        "white-lion-node3",
-        "--sleep",
-        sleep_path,
-        "--sleep-sha256",
-        sleep_sha256,
-    ]
+    argv = arguments(tmp_path)
     for option, payload in (
         (
             "tool-contract",
@@ -178,12 +175,11 @@ def test_run_wires_exact_sources_into_the_production_harness(
     assert observed["destination"] == expected.destination
     harness = observed["harness"]
     assert harness.facts.run_id == expected.run_id
-    assert harness.facts.resources.mpi_ranks == 2
-    assert harness._backend._scheduler._configuration.hold_submissions is False
-    assert harness._backend._scheduler._configuration.allocation_release_root == Path(
-        "/trusted/lammps-controller-qualification-001"
-    )
-    assert (
-        harness._backend._scheduler._configuration.allocation_node
-        == "white-lion-node3"
+    assert harness.facts.resources.nodes == 4
+    assert harness.facts.resources.mpi_ranks == 8
+    configuration = harness._backend._scheduler._configuration
+    assert configuration.initial_nodes == 4
+    assert configuration.initial_mpi_ranks == 8
+    assert configuration.admission_socket_path == Path(
+        "/run/ambit/admission/service.sock"
     )

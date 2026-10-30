@@ -1439,3 +1439,94 @@ projector to preserve the same task-attribution rules used by process/container
 operations. A sealed gateway package is replayable; `.partial` request evidence
 remains explicitly incomplete.
 
+## Slurm-native distributed capture v0.1
+
+The scheduler-native admission increment adds three control-plane schemas without
+changing raw sensor or canonical operation schemas:
+
+- `ambit.production-native-slurm-admission-request/v0.2` binds one held job to the
+  run, attempt-plan digest, shared plan-creation timestamp, and requested nodes,
+  ranks, CPUs, memory, and time;
+- `ambit.production-native-slurm-admission-record/v0.2` is sealed by the trusted
+  service before it stamps the scheduler marker and releases the job; and
+- `ambit.production-native-slurm-admission-receipt/v0.1` is sealed after release and
+  permits an exact idempotent retry without a second scheduler mutation.
+
+The request records a resource count, never node names. The eventual capture plan's
+`expected_nodes` means the scheduler-observed allocation after dispatch, not a
+controller-selected placement request. A record without its post-release receipt is
+reconciled only against the exact scheduler marker and held/released state; an
+incomplete or conflicting chain fails closed. These schemas are
+control evidence; they do not themselves create an authority operation or establish
+that collectors ran.
+
+`ambit.production-native-slurm-task-layout/v0.1` records the complete ordered global
+task set and each task's authenticated compute-node and node-local task ID.
+`ambit.production-native-launch-client-request/v0.3` distinguishes registration,
+authorization, same-node authorization-return events, a local finalize trigger,
+and forwarding of the complete canonical node terminal. It no longer reduces the
+terminal to a Boolean and does not overload one timestamp field.
+`ambit.production-native-launch-event/v0.1` binds the privileged callback PID and
+monotonic callback time to that identity, while
+`ambit.production-native-launch-authorization/v0.2` binds a positive decision, its
+coordinator monotonic timestamp, and the exact event digest.  Coordinator and
+compute-node monotonic clocks are not compared.  Instead,
+`ambit.production-native-launch-release/v0.1` records authorization return inside
+the privileged rank-local SPANK callback. Subtracting the earlier post-fork
+registration timestamp for that same rank on that same compute node yields the
+measured gate duration without wall-clock synchronization. A layout is authorization-eligible only after all global ranks,
+the uniform local-rank set on every scheduler-selected node, and independent sensor
+readiness from every node agree.  Rank layout and node readiness are deliberately
+separate facts.
+
+`ambit.production-distributed-capture/v0.1` adds an allocation-wide lifecycle
+above, rather than inside, the existing native channel packages.  Its frozen plan
+binds the run nonce, cluster and Slurm job, exact expected-node set, AMBIT release,
+compatibility manifest, sensor-bundle plan, and the concrete scope admitted for
+every channel.  Node readiness binds a canonical boot UUID and job-cgroup path and
+ID to the exact activation implementation and one precondition digest for every
+sensor channel.
+
+Readiness partitions every expected node into ready, failed, or missing.  Only an
+exact complete ready set can produce a positive launch-authorization artifact;
+absence of that artifact never authorizes execution.  Terminal assembly similarly
+partitions the allocation into terminal and missing nodes and retains unqualified
+node terminals separately.  Canonical JSON replay rejects unknown fields,
+noncanonical bytes, reordered membership, and replaced files.
+
+`ambit.production-native-node-evidence-transfer/v0.1` binds the node, run, job,
+step, relative file names, sizes, and digests for the exact plan, readiness,
+terminal, node seal, precondition receipts, and stream-manifest-covered channel
+bytes. The mutually authenticated coordinator accepts only the node named by the
+peer certificate, requires contiguous bounded chunks, and publishes the node
+package only after complete digest replay. The transfer is a transport envelope;
+it does not alter the enclosed raw evidence.
+`ambit.production-native-node-evidence-transfer-receipt/v0.1` separately records
+the coordinator-clock start and completion, duration, file count, and byte volume.
+It is coordinator evidence rather than a member of the node-authored transfer
+manifest. Exact resume reuses the original start and refuses any disagreeing byte.
+
+`ambit.production-distributed-capture-package-provenance/v0.2` extends the v0.1
+readiness/authorization package with the exact node terminals and a replay-derived
+`distributed-capture-outcome.json`. Verification recomputes terminal, missing, and
+failed node sets. A launch-authorized report cannot make an incomplete or lossy
+capture qualified.
+
+`ambit.production-native-launch-report/v0.1` is a replay-derived control report. It
+keeps complete rank authorization, same-node gate timing, and capture qualification
+as separate fields and lists missing rank authorizations, releases, readiness, and
+terminals explicitly. It does not replace the later sensor-evidence package or task
+result.
+
+`ambit.production-native-launch-qualification/v0.1` is a read-only platform-gate
+report. It requires the replayed launch report to have no missing ranks, releases,
+ready nodes, or terminals; independently replays every committed node package; and
+reports same-node launch-gate duration plus coordinator-side transfer duration and
+evidence volume. Its implementation alone is not a platform qualification.
+
+This schema does not upgrade any collector's observable scope.  In particular, the
+production network runtime remains exact-cgroup scoped while process and filesystem
+admit target-and-descendants.  Distributed capture must record that difference and
+cannot claim job-root multi-step network coverage until a compatible implementation
+is separately calibrated and admitted.
+

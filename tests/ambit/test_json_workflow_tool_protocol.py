@@ -12,8 +12,8 @@ from src.ambit.lammps_workflow_protocol import (
 
 
 ROOT = Path(__file__).resolve().parents[2]
-CONTRACT_SOURCE = ROOT / "deploy/ansible/lammps_workflow_tool_contract_v01.json"
-STATE_MACHINE_SOURCE = ROOT / "deploy/ansible/lammps_workflow_state_machine_v01.json"
+CONTRACT_SOURCE = ROOT / "deploy/ansible/lammps_workflow_tool_contract_v02.json"
+STATE_MACHINE_SOURCE = ROOT / "deploy/ansible/lammps_workflow_state_machine_v02.json"
 from src.ambit.storage.json_workflow_tool_protocol import (
     WorkflowToolProtocolDecodeError,
     decode_workflow_state_machine,

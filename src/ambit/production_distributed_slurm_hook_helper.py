@@ -19,6 +19,9 @@ from .production_distributed_slurm_launch_linux import (
     resolve_production_slurm_task_step_cgroup,
 )
 from .production_runtime_subject_linux import observe_production_runtime_subject
+from .production_fs_event_linux import (
+    wait_for_production_path_event,
+)
 from .schemas.production_distributed_capture import (
     ProductionDistributedCapturePlan,
     ProductionDistributedLaunchAuthorization,
@@ -160,7 +163,13 @@ def prepare_production_slurm_hook_spool(
         _trusted_directory(job, trusted_uid)
     try:
         os.mkdir(step, 0o700)
-        for name in ("registrations", "forks", "subjects", "authorizations"):
+        for name in (
+            "registrations",
+            "forks",
+            "subjects",
+            "authorizations",
+            "launch-gate-timings",
+        ):
             os.mkdir(step / name, 0o700)
         _write_trusted_record(step / "plan.json", payload, mode=0o400)
     except OSError as exc:
@@ -420,6 +429,7 @@ def production_slurm_hook_spool(
     for path in (
         result.root, result.step.parent, result.step, result.registrations,
         result.forks, result.subjects, result.authorizations,
+        result.step / "launch-gate-timings",
     ):
         _trusted_directory(path, trusted_uid)
     return result
@@ -593,6 +603,7 @@ def await_production_slurm_post_fork_records(
     local_task_id: int,
     timeout_seconds: float,
     trusted_uid: int = 0,
+    event_waiter: Callable[..., bool] = wait_for_production_path_event,
 ) -> tuple[ProductionNetworkStepRegistration, ProductionSlurmTaskForkObservation]:
     """Load matching local registration and fork records before one deadline."""
 
@@ -635,11 +646,13 @@ def await_production_slurm_post_fork_records(
                     raise
                 else:
                     raise
-                if time.monotonic() >= deadline:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0 or not event_waiter(
+                    target=path, timeout_seconds=remaining
+                ):
                     raise ProductionDistributedSlurmHookHelperError(
                         "post-fork evidence was not published before the deadline"
                     ) from None
-                time.sleep(min(0.05, max(0.0, deadline - time.monotonic())))
     try:
         registration = decode_production_distributed_network_scope_record(
             payloads[0]
@@ -822,6 +835,7 @@ def await_production_slurm_task_authorization(
     effective_uid: int | None = None,
     trusted_uid: int = 0,
     observed_host_name: str | None = None,
+    event_waiter: Callable[..., bool] = wait_for_production_path_event,
 ) -> ProductionSlurmNodeTaskAuthorization:
     """Consume only a matching write-once coordinator authorization."""
 
@@ -853,11 +867,13 @@ def await_production_slurm_task_authorization(
                 raise
             else:
                 raise
-            if time.monotonic() >= deadline:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 or not event_waiter(
+                target=fork_path, timeout_seconds=remaining
+            ):
                 raise ProductionDistributedSlurmHookHelperError(
                     "task fork was not published before the deadline"
                 ) from None
-            time.sleep(min(0.05, max(0.0, deadline - time.monotonic())))
     try:
         fork = decode_production_distributed_slurm_launch_record(
             fork_payload
@@ -892,11 +908,13 @@ def await_production_slurm_task_authorization(
                 raise
             else:
                 raise
-            if time.monotonic() >= deadline:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 or not event_waiter(
+                target=authorization_path, timeout_seconds=remaining
+            ):
                 raise ProductionDistributedSlurmHookHelperError(
                     "task authorization was not published before the deadline"
                 ) from None
-            time.sleep(min(0.05, max(0.0, deadline - time.monotonic())))
     try:
         authorization = decode_production_distributed_slurm_launch_record(payload)
     except (TypeError, ValueError) as exc:

@@ -19,6 +19,7 @@ from .production_distributed_node_supervisor_linux import (
     probe_production_distributed_node_supervisor,
     request_production_distributed_node_supervisor,
 )
+from .production_fs_event_linux import wait_for_production_path_event
 from .schemas.production_distributed_capture import (
     ProductionNodeCaptureTerminal,
 )
@@ -44,7 +45,6 @@ class ProductionDistributedNodeSystemdLaunch:
 
 CommandRunner = Callable[..., subprocess.CompletedProcess[str]]
 Clock = Callable[[], float]
-Sleeper = Callable[[float], None]
 
 
 def _unit(configuration: ProductionDistributedNodeServiceConfiguration) -> str:
@@ -110,7 +110,7 @@ def start_production_distributed_node_systemd_service(
     effective_uid: int | None = None,
     command_runner: CommandRunner = subprocess.run,
     clock: Clock = time.monotonic,
-    sleeper: Sleeper = time.sleep,
+    event_waiter: Callable[..., bool] = wait_for_production_path_event,
 ) -> ProductionDistributedNodeSystemdLaunch:
     """Start one transient service and wait only for its authenticated socket."""
 
@@ -128,7 +128,7 @@ def start_production_distributed_node_systemd_service(
         )
         or not callable(command_runner)
         or not callable(clock)
-        or not callable(sleeper)
+        or not callable(event_waiter)
     ):
         raise ProductionDistributedNodeServiceSystemdLinuxError(
             "node systemd service inputs are invalid"
@@ -191,36 +191,38 @@ def start_production_distributed_node_systemd_service(
         / f"step_{configuration.step_number}"
         / "supervisor.sock"
     )
-    deadline = clock() + configuration.request_timeout_seconds
-    while True:
-        try:
-            status = probe_production_distributed_node_supervisor(
-                socket_path=socket_path,
-                expected_run_id=configuration.run_id,
-                expected_job_id=configuration.job_id,
-                expected_node_name=configuration.node_name,
-                timeout_seconds=1.0,
-            )
-            if status.state != "waiting":
-                raise ProductionDistributedNodeServiceSystemdLinuxError(
-                    "new node supervisor is not waiting"
-                )
-            return ProductionDistributedNodeSystemdLaunch(
-                unit_name=unit_name,
-                run_id=configuration.run_id,
-                job_id=configuration.job_id,
-                step_number=configuration.step_number,
-                node_name=configuration.node_name,
-            )
-        except ProductionDistributedNodeSupervisorLinuxError as exc:
-            if clock() >= deadline:
-                _stop_unready_service(
-                    configuration, unit_name, command_runner
-                )
-                raise ProductionDistributedNodeServiceSystemdLinuxError(
-                    "node supervisor did not become ready"
-                ) from exc
-            sleeper(0.05)
+    if not event_waiter(
+        target=socket_path,
+        timeout_seconds=configuration.request_timeout_seconds,
+    ):
+        _stop_unready_service(configuration, unit_name, command_runner)
+        raise ProductionDistributedNodeServiceSystemdLinuxError(
+            "node supervisor did not become ready"
+        )
+    try:
+        status = probe_production_distributed_node_supervisor(
+            socket_path=socket_path,
+            expected_run_id=configuration.run_id,
+            expected_job_id=configuration.job_id,
+            expected_node_name=configuration.node_name,
+            timeout_seconds=configuration.request_timeout_seconds,
+        )
+    except ProductionDistributedNodeSupervisorLinuxError as exc:
+        _stop_unready_service(configuration, unit_name, command_runner)
+        raise ProductionDistributedNodeServiceSystemdLinuxError(
+            "node supervisor did not become ready"
+        ) from exc
+    if status.state != "waiting":
+        raise ProductionDistributedNodeServiceSystemdLinuxError(
+            "new node supervisor is not waiting"
+        )
+    return ProductionDistributedNodeSystemdLaunch(
+        unit_name=unit_name,
+        run_id=configuration.run_id,
+        job_id=configuration.job_id,
+        step_number=configuration.step_number,
+        node_name=configuration.node_name,
+    )
 
 
 def finalize_production_distributed_node_systemd_service(

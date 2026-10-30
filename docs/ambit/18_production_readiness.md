@@ -335,8 +335,9 @@ the readiness label: White Lion execution, replay, and preservation are still
 required.
 
 | R/G/A/E/U measurements | Portable deterministic core and atomic source-bound package implemented; White Lion qualification pending | G1–G3 for the schema, canonical codec, set derivation, uncertainty, relation invariants, nested v0.3 authority replay, write-once publication, and immutable-runtime launcher | Concrete state/operation/resource/initiator/resource authority units; `R` from exact contract bindings, evidence-backed `G`, replayed `A`/`E`, and separately evidenced `U`. The package embeds and replays the complete task-authority package, digest-binds reachability and utility, binds the loaded measurer implementation, recomputes the result, and rejects re-sealed nested or result substitution. Partial reachability cannot produce `R-G` or `G-R`; missing bindings and unresolved observations prevent a qualified result. | Complete the successful joint lifecycle, supply source-bound reachability and task-oracle evidence, then run and preserve the measurement package on White Lion |
-| Scientific CPU/GPU tasks | LAMMPS and GROMACS selected; task and isolation records proposed; exact admission pending | G1 design procedure only | LAMMPS is selected for the CPU/distributed Slurm workflow and GROMACS for the scheduler-assigned GPU workflow. Current CSV and seven-channel qualification tasks remain instrumentation workloads only. `26_scientific_task_admission_and_preregistration.md` freezes the admission procedure; `28_lammps_gromacs_task_preregistration.md` proposes the concrete workflows and crossed Apptainer profiles. No version, image, input, oracle, fault, profile, prompt, tool surface, or contract is yet admitted. | Adversarially review the proposed tasks, then freeze exact versions, images, inputs, resource envelopes, oracles, progress markers, faults, controllers, profiles, and authority contracts before application-specific measured execution |
+| Scientific task suite | LAMMPS and GROMACS pilots selected; six-task final mechanism-coverage target governed; exact task admissions pending | G1 design procedure only | LAMMPS is the CPU/distributed Slurm pilot and GROMACS is the scheduler-assigned GPU pilot. `30_isc27_task_and_measurement_strategy.md` records the conditional final target: the two pilots plus software preparation/repair, a Slurm job-array sweep, own-job diagnosis/remediation, and shared-data staging/analysis. T3--T6 remain candidates and no task count establishes readiness. Current CSV and seven-channel qualification tasks remain instrumentation workloads only. | Finish and review the complete LAMMPS vertical slice; apply the scientific go/no-go gates; then admit GROMACS and any additional task individually through exact inputs, resource envelopes, oracles, progress markers, faults, controllers, profiles, prompts, tool surfaces, and authority contracts |
 | Current agent treatment | Post-CANOPIE prompt invariants proposed; exact agent treatment not admitted | None in AMBIT | `29_agent_prompt_and_task_protocol.md` excludes prompt matrices, hidden-resource search, prior-run leakage, profile/fault disclosure, and prompt-as-enforcement. Exact prompt bytes, canonical substitutions, structured tools, budgets, stop rules, model identities, and sampling parameters remain blocked. | Review and freeze the prompt/tool protocol only after deterministic task, oracle, fault, and profile fixtures pass |
+| Slurm-native distributed capture | Portable scheduler-selected, persistent-service, multi-rank path implemented; White Lion qualification pending | Portable G1–G3 semantics and source-bound terminal replay only | Held-job admission does not choose nodes; resident SPANK/node/coordinator services isolate concurrent job-step-run identities and gate by event response. The exact canonical node terminal is retained, and every plan, readiness, terminal, precondition, and stream-manifest-covered byte is transferred in bounded mutually authenticated messages before terminal acceptance. Transfer chunks use complete run/job/step/node routing, resume only when retained bytes agree, and never rewrite a committed package. The coordinator rejects a terminal until its exact package commits. Distributed package v0.2 replays node terminals into separate terminal/missing/failed accounting and never substitutes launch success for trace quality. A read-only verifier recomputes complete launch/capture status and reports rank-local gate latency, coordinator-side transfer latency, and evidence files/bytes. | Run local regressions, rebuild and roll out the immutable release, then qualify nominal, recovery, missing-node, collector-failure, cancellation, concurrent jobs, activation equivalence, overhead, loss, volume, and downstream complete-graph assembly on White Lion |
 
 Update on 2026-10-15: the bounded loopback DNS/TCP qualification service, joint
 transaction, digest-pinned CLI/playbook, reproducible coordinator, and ordinary-user
@@ -548,6 +549,24 @@ The following do not block RC1 or the core paper:
 Deferral prevents site engineering from displacing measurement validity. The run-
 scoped administrator harness remains acceptable only while its limitations are stated
 and its complete lifecycle is independently verified.
+
+These deferrals apply to the earlier pilot RC1 boundary. They do not authorize the
+new multi-node LAMMPS experiment to use controller-selected nodes, workload release
+polling, or per-job Ansible orchestration. For that experiment, the resident native
+admission/SPANK path in `31_slurm_native_distributed_capture.md` is a new open gate.
+Its admission contracts, crash-reconcilable resident admission service, persistent
+mutually authenticated coordinator/node transport, rank-granular event barrier,
+concrete seven-channel lifecycle bridge, durable rank-local gate timing, and
+four-node/eight-rank task contract are implemented portably. Slurm JSON field
+mapping, activation equivalence, durable terminal packaging, and multi-node White
+Lion qualification remain open. No
+experiment-ready or platform-qualified claim follows from the portable code.
+
+The portable controlled-fault configuration now keeps four scheduler-selected
+nodes for both treatments: four ranks for the intentionally incompatible first
+attempt and eight ranks for the sole approved recovery. This removes the former
+single-node deterministic-fault shortcut, but it does not establish real-platform
+fault repeatability or recovery qualification.
 
 ## 8. Change-control rule
 

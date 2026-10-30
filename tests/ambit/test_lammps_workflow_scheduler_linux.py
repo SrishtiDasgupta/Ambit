@@ -18,6 +18,10 @@ from src.ambit.lammps_workflow_scheduler_linux import (
     LammpsWorkflowSchedulerLinuxConfiguration,
     LammpsWorkflowSchedulerLinuxError,
 )
+from src.ambit.production_native_slurm_admission import (
+    ProductionNativeSlurmAdmissionReceipt,
+    encode_production_native_slurm_admission_request,
+)
 from src.ambit.schemas.controller_scheduler_operation import (
     ControllerSchedulerOperationKind,
     ControllerSchedulerOperationOutcome,
@@ -50,7 +54,7 @@ def source(tmp_path: Path, name: str, payload: bytes = b"source\n") -> Path:
     return path
 
 
-def facts(tmp_path: Path):
+def facts(tmp_path: Path, *, nodes: int = 1, mpi_ranks: int = 2):
     return lammps_workflow_runtime_facts(
         run_id="lammps-run-001",
         workspace_path=str(tmp_path / "workspace"),
@@ -66,6 +70,9 @@ def facts(tmp_path: Path):
         state_machine_sha256=digest(
             encode_workflow_state_machine(lammps_workflow_state_machine())
         ),
+        nodes=nodes,
+        mpi_ranks=mpi_ranks,
+        memory_mib=1024 * nodes,
     )
 
 
@@ -136,13 +143,40 @@ class Gateway:
         return Receipt(observed, stdout, b"")
 
 
+class AdmissionGateway:
+    def __init__(self) -> None:
+        self.requests = []
+
+    def __call__(self, *, socket_path, request, timeout_seconds):
+        self.requests.append((socket_path, request, timeout_seconds))
+        return ProductionNativeSlurmAdmissionReceipt(
+            disposition="admitted-and-released",
+            run_id=request.run_id,
+            cluster_name=request.cluster_name,
+            job_id=request.job_id,
+            step_number=request.step_number,
+            request_sha256=digest(
+                encode_production_native_slurm_admission_request(request)
+            ),
+            admission_sha256="f" * 64,
+        )
+
+
+class DisagreeingAdmissionGateway(AdmissionGateway):
+    def __call__(self, *, socket_path, request, timeout_seconds):
+        receipt = super().__call__(
+            socket_path=socket_path,
+            request=request,
+            timeout_seconds=timeout_seconds,
+        )
+        return replace(receipt, admission_sha256="e" * 64, job_id=request.job_id + 1)
+
+
 def configuration(
     tmp_path: Path,
     *,
     initial_mpi_ranks: int = 1,
-    hold_submissions: bool = False,
-    allocation_release_root: Path | None = None,
-    allocation_node: str | None = None,
+    initial_nodes: int = 1,
 ):
     paths = {
         name: source(tmp_path, name, payload)
@@ -153,7 +187,6 @@ def configuration(
             ("srun", b"srun\n"),
             ("apptainer", b"apptainer\n"),
             ("sh", b"shell\n"),
-            ("sleep", b"sleep\n"),
             ("lammps.sif", b"sif\n"),
             ("input.lammps", b"input\n"),
             ("restart-validation.in", b"restart\n"),
@@ -162,7 +195,10 @@ def configuration(
     }
     return LammpsWorkflowSchedulerLinuxConfiguration(
         scheduler_cluster="white-lion",
+        initial_nodes=initial_nodes,
         initial_mpi_ranks=initial_mpi_ranks,
+        admission_socket_path=Path("/run/ambit/admission/service.sock"),
+        admission_timeout_seconds=15,
         sbatch_path=paths["sbatch"],
         sbatch_sha256=digest(b"sbatch\n"),
         scontrol_path=paths["scontrol"],
@@ -183,31 +219,30 @@ def configuration(
         restart_input_sha256=digest(b"restart\n"),
         normalizer_path=paths["normalizer.py"],
         normalizer_sha256=digest(b"normalizer\n"),
-        hold_submissions=hold_submissions,
-        allocation_release_root=allocation_release_root,
-        allocation_node=allocation_node,
-        sleep_path=paths["sleep"] if allocation_release_root is not None else None,
-        sleep_sha256=digest(b"sleep\n") if allocation_release_root is not None else None,
     )
 
 
 def prepared(tmp_path: Path, *, initial_mpi_ranks: int = 1):
     gateway = Gateway()
+    admission = AdmissionGateway()
     scheduler = LammpsWorkflowSchedulerLinux(
         configuration(tmp_path, initial_mpi_ranks=initial_mpi_ranks),
         gateway=gateway,
+        admission_gateway=admission,
     )
     runtime = facts(tmp_path)
     result = scheduler.prepare_run(runtime)
     assert result.transitions == ("workspace-prepared",)
-    return scheduler, gateway, runtime
+    return scheduler, gateway, admission, runtime
 
 
-def test_measured_submission_is_held_for_trusted_capture(tmp_path: Path) -> None:
+def test_measured_submission_is_held_then_admitted_and_released(tmp_path: Path) -> None:
     gateway = Gateway()
+    admission = AdmissionGateway()
     scheduler = LammpsWorkflowSchedulerLinux(
-        configuration(tmp_path, initial_mpi_ranks=2, hold_submissions=True),
+        configuration(tmp_path, initial_mpi_ranks=2),
         gateway=gateway,
+        admission_gateway=admission,
     )
     runtime = facts(tmp_path)
     scheduler.prepare_run(runtime)
@@ -218,22 +253,41 @@ def test_measured_submission_is_held_for_trusted_capture(tmp_path: Path) -> None
     plan = json.loads(
         (tmp_path / "workspace/attempts/attempt-1/attempt-plan.json").read_bytes()
     )
-    assert plan["hold_submission"] is True
+    assert plan["submission_state"] == "held-pending-trusted-admission"
+    assert plan["placement_policy"] == "scheduler-selected"
+    admission_record = json.loads(
+        (tmp_path / "workspace/attempts/attempt-1/admission-receipt.json").read_bytes()
+    )
+    assert admission_record["admission_sha256"] == "f" * 64
+    assert admission.requests[0][1].job_id == 14154
 
 
-def test_measured_submission_binds_attempt_specific_release(tmp_path: Path) -> None:
+def test_disagreeing_admission_receipt_cancels_held_job(tmp_path: Path) -> None:
     gateway = Gateway()
-    release_root = Path("/trusted/lammps-run-001")
     scheduler = LammpsWorkflowSchedulerLinux(
-        configuration(
-            tmp_path,
-            initial_mpi_ranks=2,
-            allocation_release_root=release_root,
-            allocation_node="white-lion-node3",
-        ),
+        configuration(tmp_path, initial_mpi_ranks=2),
         gateway=gateway,
+        admission_gateway=DisagreeingAdmissionGateway(),
     )
     runtime = facts(tmp_path)
+    scheduler.prepare_run(runtime)
+
+    outcome = scheduler.submit_attempt(runtime, recovery=False)
+
+    assert outcome.reason == "trusted-admission-receipt-disagrees"
+    assert gateway.calls[-1]["operation"] is ControllerSchedulerOperationKind.CANCEL
+    assert gateway.calls[-1]["argv"][-1] == "14154"
+
+
+def test_multi_node_submission_does_not_name_compute_nodes(tmp_path: Path) -> None:
+    gateway = Gateway()
+    admission = AdmissionGateway()
+    scheduler = LammpsWorkflowSchedulerLinux(
+        configuration(tmp_path, initial_nodes=4, initial_mpi_ranks=8),
+        gateway=gateway,
+        admission_gateway=admission,
+    )
+    runtime = facts(tmp_path, nodes=4, mpi_ranks=8)
     scheduler.prepare_run(runtime)
 
     scheduler.submit_attempt(runtime, recovery=False)
@@ -241,34 +295,14 @@ def test_measured_submission_binds_attempt_specific_release(tmp_path: Path) -> N
     plan = json.loads(
         (tmp_path / "workspace/attempts/attempt-1/attempt-plan.json").read_bytes()
     )
-    assert plan["allocation_release_path"] == str(
-        release_root / "attempt-1.release"
-    )
-    assert plan["allocation_node"] == "white-lion-node3"
-    assert "--nodelist=white-lion-node3" in plan["sbatch_argv"]
-    assert plan["sources"]["sleep"] == {
-        "path": str(tmp_path / "sleep"),
-        "sha256": digest(b"sleep\n"),
-    }
-
-
-def test_measured_submission_rejects_hold_with_allocation_release(
-    tmp_path: Path,
-) -> None:
-    with pytest.raises(
-        LammpsWorkflowSchedulerLinuxError,
-        match="mutually exclusive",
-    ):
-        configuration(
-            tmp_path,
-            initial_mpi_ranks=2,
-            hold_submissions=True,
-            allocation_release_root=Path("/trusted/lammps-run-001"),
-        )
+    assert plan["nodes"] == 4
+    assert plan["mpi_ranks"] == 8
+    assert not any(value.startswith("--nodelist=") for value in plan["sbatch_argv"])
+    assert admission.requests[0][1].nodes == 4
 
 
 def test_prepares_fresh_roots_and_source_bound_fault_attempt(tmp_path: Path) -> None:
-    scheduler, gateway, runtime = prepared(tmp_path)
+    scheduler, gateway, _, runtime = prepared(tmp_path)
 
     result = scheduler.submit_attempt(runtime, recovery=False)
 
@@ -290,7 +324,7 @@ def test_prepares_fresh_roots_and_source_bound_fault_attempt(tmp_path: Path) -> 
 def test_observes_running_then_failed_attempt_from_own_job_and_returncode(
     tmp_path: Path,
 ) -> None:
-    scheduler, gateway, runtime = prepared(tmp_path)
+    scheduler, gateway, _, runtime = prepared(tmp_path)
     submitted = scheduler.submit_attempt(runtime, recovery=False)
     assert submitted.attempt_id is not None
     gateway.query_states[:] = ["RUNNING", "COMPLETED"]
@@ -310,7 +344,7 @@ def test_observes_running_then_failed_attempt_from_own_job_and_returncode(
 
 
 def test_recovery_is_exactly_second_two_rank_attempt(tmp_path: Path) -> None:
-    scheduler, gateway, runtime = prepared(tmp_path)
+    scheduler, gateway, _, runtime = prepared(tmp_path)
     submitted = scheduler.submit_attempt(runtime, recovery=False)
     assert submitted.attempt_id is not None
     gateway.query_states[:] = ["COMPLETED"]
@@ -328,7 +362,7 @@ def test_recovery_is_exactly_second_two_rank_attempt(tmp_path: Path) -> None:
 def test_cancel_rejects_unbound_job_and_routes_bound_job_through_gateway(
     tmp_path: Path,
 ) -> None:
-    scheduler, gateway, runtime = prepared(tmp_path)
+    scheduler, gateway, _, runtime = prepared(tmp_path)
     submitted = scheduler.submit_attempt(runtime, recovery=False)
     assert submitted.attempt_id is not None
 
@@ -368,7 +402,7 @@ def test_refuses_existing_run_root_without_replacing_it(tmp_path: Path) -> None:
 
 
 def test_recovery_requires_observed_failed_initial_attempt(tmp_path: Path) -> None:
-    scheduler, _, runtime = prepared(tmp_path)
+    scheduler, _, _, runtime = prepared(tmp_path)
     scheduler.submit_attempt(runtime, recovery=False)
 
     with pytest.raises(LammpsWorkflowSchedulerLinuxError, match="failed initial"):
@@ -376,7 +410,7 @@ def test_recovery_requires_observed_failed_initial_attempt(tmp_path: Path) -> No
 
 
 def test_contradictory_scheduler_states_fail_closed(tmp_path: Path) -> None:
-    scheduler, gateway, runtime = prepared(tmp_path)
+    scheduler, gateway, _, runtime = prepared(tmp_path)
     submitted = scheduler.submit_attempt(runtime, recovery=False)
     assert submitted.attempt_id is not None
     gateway.query_states[:] = ["FAILED"]

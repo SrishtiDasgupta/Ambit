@@ -26,8 +26,10 @@ def _parser() -> argparse.ArgumentParser:
     create.add_argument("destination", type=Path)
     create.add_argument("--registration", action="append", default=[], type=Path)
     create.add_argument("--failure", action="append", default=[], type=Path)
+    create.add_argument("--terminal", action="append", default=[], type=Path)
     create.add_argument("--observed-authorization", required=True, type=Path)
     create.add_argument("--assessed-at-utc", required=True)
+    create.add_argument("--finished-at-utc")
     verify = actions.add_parser("verify")
     verify.add_argument("directory", type=Path)
     for action in (create, verify):
@@ -67,9 +69,15 @@ def main(argv: list[str] | None = None) -> int:
                 expected_plan_sha256=arguments.plan_sha256,
                 registration_paths=tuple(arguments.registration),
                 failure_paths=tuple(arguments.failure),
+                terminal_paths=tuple(arguments.terminal),
                 observed_authorization_path=arguments.observed_authorization,
                 implementations=implementations,
                 assessed_at_utc=_time(arguments.assessed_at_utc),
+                finished_at_utc=(
+                    _time(arguments.finished_at_utc)
+                    if arguments.finished_at_utc is not None
+                    else None
+                ),
                 destination=arguments.destination,
             )
         else:
@@ -90,6 +98,11 @@ def main(argv: list[str] | None = None) -> int:
                     (package.directory / "SHA256SUMS").read_bytes()
                 ).hexdigest(),
                 "run_id": package.plan.run_id,
+                "qualified": (
+                    package.outcome.qualified
+                    if package.outcome is not None
+                    else None
+                ),
                 "verification": "pass",
             },
             separators=(",", ":"),

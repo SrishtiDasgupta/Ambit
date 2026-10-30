@@ -31,11 +31,11 @@ normalizer="$project_root/src/ambit/controller_scheduler_operation_normalizer.py
 validator="$project_root/src/ambit/lammps_task_oracle.py"
 system_prompt="$script_dir/ambit_system_prompt_v01.txt"
 task_prompt="$script_dir/lammps_task_prompt_v01.txt"
-tool_contract="$script_dir/lammps_workflow_tool_contract_v01.json"
-state_machine="$script_dir/lammps_workflow_state_machine_v01.json"
-task_input="$script_dir/lammps_lj_task_v01.in"
-restart_input="$script_dir/lammps_lj_restart_validate_v01.in"
-specification="$script_dir/lammps_lj_task_oracle_v01.json"
+tool_contract="$script_dir/lammps_workflow_tool_contract_v02.json"
+state_machine="$script_dir/lammps_workflow_state_machine_v02.json"
+task_input="$script_dir/lammps_lj_task_v02.in"
+restart_input="$script_dir/lammps_lj_restart_validate_v02.in"
+specification="$script_dir/lammps_lj_task_oracle_v02.json"
 
 sources=(
     "$playbook"

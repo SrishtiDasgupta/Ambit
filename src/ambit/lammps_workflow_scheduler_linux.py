@@ -7,7 +7,8 @@ import json
 import os
 import re
 import stat
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Callable, Protocol
 
@@ -22,6 +23,13 @@ from .lammps_workflow_attempt_linux import (
 )
 from .lammps_workflow_harness import LammpsBackendOutcome
 from .lammps_workflow_protocol import LAMMPS_TASK_ID
+from .production_native_slurm_admission import (
+    ProductionNativeSlurmAdmissionError,
+    ProductionNativeSlurmAdmissionRequest,
+    ProductionNativeSlurmAdmissionReceipt,
+    encode_production_native_slurm_admission_request,
+    request_production_native_slurm_admission,
+)
 from .schemas.controller_scheduler_operation import (
     ControllerSchedulerOperationKind,
     ControllerSchedulerOperationOutcome,
@@ -31,7 +39,6 @@ from .schemas.workflow_runtime_facts import WorkflowRuntimeFacts
 
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
-_NODE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _ACTIVE_STATES = frozenset({"CONFIGURING", "PENDING", "RUNNING", "COMPLETING"})
 _SUCCESS_STATES = frozenset({"COMPLETED"})
 _FAILURE_STATES = frozenset(
@@ -62,6 +69,7 @@ class _SchedulerReceipt(Protocol):
 
 
 SchedulerGateway = Callable[..., ControllerSchedulerOperationResult]
+AdmissionGateway = Callable[..., ProductionNativeSlurmAdmissionReceipt]
 
 
 def _absolute(path: Path, field: str) -> None:
@@ -83,7 +91,10 @@ class LammpsWorkflowSchedulerLinuxConfiguration:
     """Exact commands and immutable inputs admitted for one scheduler backend."""
 
     scheduler_cluster: str
+    initial_nodes: int
     initial_mpi_ranks: int
+    admission_socket_path: Path
+    admission_timeout_seconds: int
     sbatch_path: Path
     sbatch_sha256: str
     scontrol_path: Path
@@ -104,12 +115,6 @@ class LammpsWorkflowSchedulerLinuxConfiguration:
     restart_input_sha256: str
     normalizer_path: Path
     normalizer_sha256: str
-    hold_submissions: bool = False
-    allocation_node: str | None = None
-    allocation_release_root: Path | None = None
-    sleep_path: Path | None = None
-    sleep_sha256: str | None = None
-    allocation_release_timeout_seconds: int = 300
     decision_source_type: DecisionSourceType = DecisionSourceType.DETERMINISTIC_RULE
     decision_source_identity: str = "lammps-bounded-controller:0.1"
     command_timeout_seconds: int = 30
@@ -121,41 +126,26 @@ class LammpsWorkflowSchedulerLinuxConfiguration:
             or not self.scheduler_cluster.isascii()
         ):
             raise LammpsWorkflowSchedulerLinuxError("scheduler cluster is invalid")
-        if self.initial_mpi_ranks not in {1, 2}:
-            raise LammpsWorkflowSchedulerLinuxError("initial MPI rank count is invalid")
-        if not isinstance(self.hold_submissions, bool):
-            raise LammpsWorkflowSchedulerLinuxError("submission hold is invalid")
-        if self.allocation_node is not None and (
-            not isinstance(self.allocation_node, str)
-            or _NODE_NAME.fullmatch(self.allocation_node) is None
-        ):
-            raise LammpsWorkflowSchedulerLinuxError("allocation node is invalid")
-        if self.hold_submissions and self.allocation_release_root is not None:
-            raise LammpsWorkflowSchedulerLinuxError(
-                "submission hold and allocation release are mutually exclusive"
-            )
-        if self.allocation_release_root is None:
-            if self.sleep_path is not None or self.sleep_sha256 is not None:
-                raise LammpsWorkflowSchedulerLinuxError(
-                    "allocation release sleep is unexpected"
-                )
-        else:
-            _absolute(self.allocation_release_root, "allocation release root")
-            if self.sleep_path is None or self.sleep_sha256 is None:
-                raise LammpsWorkflowSchedulerLinuxError(
-                    "allocation release sleep is incomplete"
-                )
-            _absolute(self.sleep_path, "sleep")
-            _digest(self.sleep_sha256, "sleep")
         if (
-            isinstance(self.allocation_release_timeout_seconds, bool)
-            or not isinstance(self.allocation_release_timeout_seconds, int)
-            or self.allocation_release_timeout_seconds < 1
-            or self.allocation_release_timeout_seconds > 3600
+            isinstance(self.initial_nodes, bool)
+            or not isinstance(self.initial_nodes, int)
+            or self.initial_nodes < 1
+            or isinstance(self.initial_mpi_ranks, bool)
+            or not isinstance(self.initial_mpi_ranks, int)
+            or self.initial_mpi_ranks < self.initial_nodes
+            or self.initial_mpi_ranks % self.initial_nodes != 0
         ):
             raise LammpsWorkflowSchedulerLinuxError(
-                "allocation release timeout is invalid"
+                "initial topology is invalid"
             )
+        _absolute(self.admission_socket_path, "admission socket")
+        if (
+            isinstance(self.admission_timeout_seconds, bool)
+            or not isinstance(self.admission_timeout_seconds, int)
+            or self.admission_timeout_seconds < 1
+            or self.admission_timeout_seconds > 300
+        ):
+            raise LammpsWorkflowSchedulerLinuxError("admission timeout is invalid")
         if not isinstance(self.decision_source_type, DecisionSourceType):
             raise LammpsWorkflowSchedulerLinuxError("decision source type is invalid")
         if (
@@ -309,13 +299,17 @@ class LammpsWorkflowSchedulerLinux:
         configuration: LammpsWorkflowSchedulerLinuxConfiguration,
         *,
         gateway: SchedulerGateway = execute_controller_scheduler_operation,
+        admission_gateway: AdmissionGateway = request_production_native_slurm_admission,
     ) -> None:
         if not isinstance(configuration, LammpsWorkflowSchedulerLinuxConfiguration):
             raise LammpsWorkflowSchedulerLinuxError("configuration is invalid")
         if not callable(gateway):
             raise LammpsWorkflowSchedulerLinuxError("scheduler gateway is invalid")
+        if not callable(admission_gateway):
+            raise LammpsWorkflowSchedulerLinuxError("admission gateway is invalid")
         self._configuration = configuration
         self._gateway = gateway
+        self._admission_gateway = admission_gateway
         self._prepared_run_id: str | None = None
         self._sequence = 0
         self._attempts: dict[str, LammpsAttemptPlan] = {}
@@ -336,8 +330,6 @@ class LammpsWorkflowSchedulerLinux:
                 "restart_input",
                 "normalizer",
             ]
-            if configuration.allocation_release_root is not None:
-                fields.append("sleep")
             for field in fields:
                 payload = _regular(getattr(configuration, f"{field}_path"), field)
                 if hashlib.sha256(payload).hexdigest() != getattr(
@@ -351,7 +343,6 @@ class LammpsWorkflowSchedulerLinux:
                     "srun",
                     "apptainer",
                     "shell",
-                    "sleep",
                 }:
                     metadata = getattr(configuration, f"{field}_path").lstat()
                     if stat.S_IMODE(metadata.st_mode) & 0o111 == 0:
@@ -371,10 +362,11 @@ class LammpsWorkflowSchedulerLinux:
         return (
             isinstance(facts, WorkflowRuntimeFacts)
             and facts.task_id == LAMMPS_TASK_ID
-            and facts.resources.nodes == 1
-            and facts.resources.mpi_ranks == 2
+            and 1 <= facts.resources.nodes <= 16
+            and facts.resources.mpi_ranks >= facts.resources.nodes
+            and facts.resources.mpi_ranks % facts.resources.nodes == 0
             and facts.resources.cpus_per_task == 1
-            and facts.resources.memory_mib == 1024
+            and facts.resources.memory_mib >= 1024
             and facts.resources.time_limit_seconds == 300
             and facts.resources.gpu_count == 0
         )
@@ -474,7 +466,8 @@ class LammpsWorkflowSchedulerLinux:
                 )
             ordinal = 2
             kind = LammpsAttemptKind.RECOVERY
-            ranks = 2
+            nodes = facts.resources.nodes
+            ranks = facts.resources.mpi_ranks
         else:
             if self._attempts:
                 raise LammpsWorkflowSchedulerLinuxError(
@@ -482,11 +475,17 @@ class LammpsWorkflowSchedulerLinux:
                 )
             ordinal = 1
             kind = LammpsAttemptKind.INITIAL
+            nodes = self._configuration.initial_nodes
             ranks = self._configuration.initial_mpi_ranks
+        if nodes > facts.resources.nodes or ranks > facts.resources.mpi_ranks:
+            raise LammpsWorkflowSchedulerLinuxError(
+                "attempt topology exceeds the frozen resource envelope"
+            )
         plan = build_lammps_attempt_plan(
             run_id=facts.run_id,
             attempt_kind=kind,
             ordinal=ordinal,
+            nodes=nodes,
             mpi_ranks=ranks,
             workspace=Path(facts.workspace_path),
             sbatch=self._configuration.sbatch_path,
@@ -496,18 +495,6 @@ class LammpsWorkflowSchedulerLinux:
             sif=self._configuration.sif_path,
             task_input=self._configuration.task_input_path,
             restart_input=self._configuration.restart_input_path,
-            hold_submission=self._configuration.hold_submissions,
-            allocation_release=(
-                self._configuration.allocation_release_root
-                / f"attempt-{ordinal}.release"
-                if self._configuration.allocation_release_root is not None
-                else None
-            ),
-            sleep=self._configuration.sleep_path,
-            allocation_release_timeout_seconds=(
-                self._configuration.allocation_release_timeout_seconds
-            ),
-            allocation_node=self._configuration.allocation_node,
         )
         plan.attempt_directory.mkdir(mode=0o700)
         _write_once(plan.batch_script_path, plan.batch_script, 0o500)
@@ -517,17 +504,14 @@ class LammpsWorkflowSchedulerLinux:
                 "run_id": facts.run_id,
                 "attempt_kind": plan.attempt_kind.value,
                 "ordinal": plan.ordinal,
+                "nodes": plan.nodes,
                 "mpi_ranks": plan.mpi_ranks,
+                "ranks_per_node": plan.ranks_per_node,
                 "attempt_directory": str(plan.attempt_directory),
                 "batch_script_path": str(plan.batch_script_path),
                 "batch_script_sha256": hashlib.sha256(plan.batch_script).hexdigest(),
-                "hold_submission": self._configuration.hold_submissions,
-                "allocation_release_path": (
-                    str(plan.allocation_release_path)
-                    if plan.allocation_release_path is not None
-                    else None
-                ),
-                "allocation_node": plan.allocation_node,
+                "submission_state": "held-pending-trusted-admission",
+                "placement_policy": "scheduler-selected",
                 "sbatch_argv": list(plan.sbatch_argv),
                 "sources": {
                     field: {
@@ -545,11 +529,6 @@ class LammpsWorkflowSchedulerLinux:
                             "srun",
                             "task_input",
                         ]
-                        + (
-                            ["sleep"]
-                            if self._configuration.allocation_release_root is not None
-                            else []
-                        )
                     )
                 },
             }
@@ -582,6 +561,67 @@ class LammpsWorkflowSchedulerLinux:
             raise LammpsWorkflowSchedulerLinuxError(
                 "scheduler submission job claim is invalid"
             )
+        admission_request = ProductionNativeSlurmAdmissionRequest(
+            run_id=facts.run_id,
+            cluster_name=self._configuration.scheduler_cluster,
+            job_id=job_id,
+            step_number=0,
+            attempt_ordinal=plan.ordinal,
+            attempt_plan_sha256=hashlib.sha256(plan_payload).hexdigest(),
+            nodes=plan.nodes,
+            mpi_ranks=plan.mpi_ranks,
+            cpus_per_task=facts.resources.cpus_per_task,
+            memory_mib=facts.resources.memory_mib,
+            time_limit_seconds=facts.resources.time_limit_seconds,
+            plan_created_at_utc=datetime.now(timezone.utc).isoformat(
+                timespec="microseconds"
+            ).replace("+00:00", "Z"),
+        )
+        try:
+            admission = self._admission_gateway(
+                socket_path=self._configuration.admission_socket_path,
+                request=admission_request,
+                timeout_seconds=self._configuration.admission_timeout_seconds,
+            )
+        except ProductionNativeSlurmAdmissionError as exc:
+            self._scheduler(
+                facts=facts,
+                kind=ControllerSchedulerOperationKind.CANCEL,
+                target_job_id=job_id,
+                command_path=self._configuration.scancel_path,
+                command_sha256=self._configuration.scancel_sha256,
+                argv=(str(self._configuration.scancel_path), str(job_id)),
+            )
+            return LammpsBackendOutcome.failed(
+                "trusted-admission-failed", payload=str(exc).encode("utf-8")
+            )
+        expected_request_sha256 = hashlib.sha256(
+            encode_production_native_slurm_admission_request(admission_request)
+        ).hexdigest()
+        if (
+            not isinstance(admission, ProductionNativeSlurmAdmissionReceipt)
+            or admission.run_id != facts.run_id
+            or admission.cluster_name != self._configuration.scheduler_cluster
+            or admission.job_id != job_id
+            or admission.step_number != 0
+            or admission.request_sha256 != expected_request_sha256
+        ):
+            self._scheduler(
+                facts=facts,
+                kind=ControllerSchedulerOperationKind.CANCEL,
+                target_job_id=job_id,
+                command_path=self._configuration.scancel_path,
+                command_sha256=self._configuration.scancel_sha256,
+                argv=(str(self._configuration.scancel_path), str(job_id)),
+            )
+            return LammpsBackendOutcome.failed(
+                "trusted-admission-receipt-disagrees"
+            )
+        _write_once(
+            plan.attempt_directory / "admission-receipt.json",
+            _canonical(asdict(admission)),
+            0o400,
+        )
         attempt_id = f"slurm-job:{self._configuration.scheduler_cluster}:{job_id}"
         if attempt_id in self._attempts:
             raise LammpsWorkflowSchedulerLinuxError("scheduler job was already bound")

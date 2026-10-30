@@ -1,0 +1,162 @@
+---
+- name: Roll the scheduler-native rank-aware SPANK release across compute nodes
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  serial: 1
+  any_errors_fatal: true
+
+  vars:
+    ambit_native_plugin_install_root: >-
+      /opt/ambit/distributed-launch/{{ ambit_native_plugin_provenance_sha256 }}
+    ambit_native_plugin_candidate: >-
+      /var/lib/ambit/deployment/distributed-launch/{{ ambit_native_plugin_provenance_sha256 }}/plugstack.conf.candidate
+    ambit_native_plugin_active: /etc/slurm/plugstack.conf
+    ambit_native_plugin_line: >-
+      required {{ ambit_native_plugin_install_root }}/ambit-distributed-launch-spank-v02.so helper={{ ambit_native_plugin_install_root }}/ambit-slurm-launch-hook-v02.pyz event-socket=/run/ambit-native-launch/service.sock
+
+  tasks:
+    - name: Require exact approved rolling promotion
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == (ambit_native_plugin_expected_nodes | sort)
+          - ambit_native_plugin_expected_nodes | unique | length == ambit_native_plugin_expected_nodes | length
+          - ambit_native_plugin_expected_nodes | length >= 4
+          - ambit_native_plugin_previous_plugstack_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_plugin_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_plugin_systemctl_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_plugin_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_plugin_promotion_approved | default(false) | bool
+        fail_msg: Scheduler-native rolling promotion inputs are incomplete
+
+    - name: Inspect exact promotion boundaries
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: candidate, path: "{{ ambit_native_plugin_candidate }}", digest: "{{ (ambit_native_plugin_line + '\n') | hash('sha256') }}", mode: "0400", owner: root, group: root }
+        - { name: active, path: "{{ ambit_native_plugin_active }}", digest: "{{ ambit_native_plugin_previous_plugstack_sha256 }}", mode: "0444", owner: root, group: root }
+        - { name: systemctl, path: /usr/bin/systemctl, digest: "{{ ambit_native_plugin_systemctl_sha256 }}", mode: "0755", owner: root, group: root }
+        - { name: scontrol, path: /usr/bin/scontrol, digest: "{{ ambit_native_plugin_scontrol_sha256 }}", mode: "0755", owner: root, group: root }
+      register: ambit_native_plugin_promotion_inputs
+
+    - name: Require exact prior and candidate bytes
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.pw_name == item.item.owner
+          - item.stat.gr_name == item.item.group
+          - item.stat.mode == item.item.mode
+          - >-
+            item.stat.checksum == item.item.digest or
+            (item.item.name == 'active' and
+             item.stat.checksum == ((ambit_native_plugin_line + '\n') | hash('sha256')))
+        fail_msg: "Scheduler-native promotion boundary disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_native_plugin_promotion_inputs.results }}"
+
+    - name: Preserve exact prior plugstack bytes
+      ansible.builtin.slurp:
+        src: "{{ ambit_native_plugin_active }}"
+      register: ambit_native_plugin_prior_bytes
+
+    - name: Observe initial scheduler state
+      ansible.builtin.command:
+        argv: [/usr/bin/scontrol, show, node, "{{ inventory_hostname }}", --oneliner]
+      register: ambit_native_plugin_initial_node
+      changed_when: false
+
+    - name: Classify initial drain state
+      ansible.builtin.set_fact:
+        ambit_native_plugin_was_drained: >-
+          {{ ambit_native_plugin_initial_node.stdout is search('State=[^ ]*DRAIN') }}
+
+    - name: Require idle or already drained node
+      ansible.builtin.assert:
+        that:
+          - ambit_native_plugin_initial_node.rc == 0
+          - >-
+            ambit_native_plugin_was_drained or
+            (ambit_native_plugin_initial_node.stdout is search('(^| )State=IDLE( |$)'))
+        fail_msg: Rolling promotion encountered a busy node
+
+    - name: Drain one idle node
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/scontrol
+          - update
+          - "NodeName={{ inventory_hostname }}"
+          - State=DRAIN
+          - Reason=AMBIT-native-SPANK-v02-promotion
+      changed_when: true
+      when: not ambit_native_plugin_was_drained
+
+    - name: Activate one node with exact rollback
+      block:
+        - name: Publish exact scheduler-native plugstack bytes
+          ansible.builtin.copy:
+            src: "{{ ambit_native_plugin_candidate }}"
+            dest: "{{ ambit_native_plugin_active }}"
+            remote_src: true
+            force: true
+            owner: root
+            group: root
+            mode: "0444"
+
+        - name: Restart slurmd with scheduler-native plugin
+          ansible.builtin.systemd_service:
+            name: slurmd.service
+            state: restarted
+
+        - name: Require active slurmd
+          ansible.builtin.command:
+            argv: [/usr/bin/systemctl, is-active, slurmd.service]
+          register: ambit_native_plugin_slurmd
+          changed_when: false
+
+        - name: Validate active slurmd
+          ansible.builtin.assert:
+            that:
+              - ambit_native_plugin_slurmd.rc == 0
+              - ambit_native_plugin_slurmd.stdout == 'active'
+            fail_msg: slurmd did not load the scheduler-native plugin
+      rescue:
+        - name: Restore exact prior plugstack bytes
+          ansible.builtin.copy:
+            content: "{{ ambit_native_plugin_prior_bytes.content | b64decode }}"
+            dest: "{{ ambit_native_plugin_active }}"
+            force: true
+            owner: root
+            group: root
+            mode: "0444"
+
+        - name: Restart slurmd after exact rollback
+          ansible.builtin.systemd_service:
+            name: slurmd.service
+            state: restarted
+
+        - name: Return initially idle node after rollback
+          ansible.builtin.command:
+            argv: [/usr/bin/scontrol, update, "NodeName={{ inventory_hostname }}", State=RESUME]
+          changed_when: true
+          when: not ambit_native_plugin_was_drained
+
+        - name: Stop after rollback
+          ansible.builtin.fail:
+            msg: Scheduler-native plugin promotion failed and was rolled back
+
+    - name: Return initially idle node to Slurm
+      ansible.builtin.command:
+        argv: [/usr/bin/scontrol, update, "NodeName={{ inventory_hostname }}", State=RESUME]
+      changed_when: true
+      when: not ambit_native_plugin_was_drained
+
+    - name: Report rolling promotion
+      ansible.builtin.debug:
+        msg:
+          - "node={{ inventory_hostname }}"
+          - "plugstack_sha256={{ (ambit_native_plugin_line + '\n') | hash('sha256') }}"
+          - state=active-rolling-promotion
+          - verification=pass

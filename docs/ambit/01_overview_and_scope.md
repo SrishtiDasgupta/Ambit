@@ -140,9 +140,12 @@ retain tails and outliers rather than rely only on averages. Task result, trace
 quality, duration, action count, recovery behavior, model, runtime profile, and host
 placement remain separate explanatory variables.
 
-The final task suite, contract schema, metrics, model block, and repetition count are
-not frozen. Their current status is tracked in the
-[implementation roadmap](08_status_and_roadmap.md).
+The two pilot application families, contract schema, and multidimensional measurement
+model are selected. Exact LAMMPS/GROMACS task instances, prompts, tools, model
+identities, and final repetition count are not frozen. Their current status is tracked
+in the [implementation roadmap](08_status_and_roadmap.md), the
+[scientific task admission procedure](26_scientific_task_admission_and_preregistration.md),
+and the [agent prompt and task protocol](29_agent_prompt_and_task_protocol.md).
 
 ## Current vertical slice
 

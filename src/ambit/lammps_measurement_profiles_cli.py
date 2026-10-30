@@ -22,17 +22,14 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("qualification_id")
     parser.add_argument("destination", type=Path)
     parser.add_argument("--evidence-root", required=True, type=Path)
-    parser.add_argument("--expected-node", required=True)
-    parser.add_argument("--smoke-profile", required=True, type=Path)
-    parser.add_argument("--pki-profile", required=True, type=Path)
-    parser.add_argument("--pki-id", required=True)
+    parser.add_argument("--deployment-profile", required=True, type=Path)
     parser.add_argument("--gateway", required=True, type=Path)
     parser.add_argument("--gateway-sha256", required=True)
     parser.add_argument("--normalizer", required=True, type=Path)
     parser.add_argument("--normalizer-sha256", required=True)
-    parser.add_argument("--coordinator-address", required=True)
-    parser.add_argument("--coordinator-port", required=True, type=int)
-    parser.add_argument("--initial-mpi-ranks", type=int, choices=(1, 2))
+    parser.add_argument("--nodes", required=True, type=int)
+    parser.add_argument("--mpi-ranks", required=True, type=int)
+    parser.add_argument("--initial-mpi-ranks", type=int)
     return parser
 
 
@@ -44,16 +41,13 @@ def main(argv: list[str] | None = None) -> int:
             qualification_id=arguments.qualification_id,
             destination=arguments.destination,
             evidence_root=arguments.evidence_root,
-            expected_node=arguments.expected_node,
-            smoke_profile_path=arguments.smoke_profile,
-            pki_profile_path=arguments.pki_profile,
-            pki_id=arguments.pki_id,
+            deployment_profile_path=arguments.deployment_profile,
             gateway_path=arguments.gateway,
             gateway_sha256=arguments.gateway_sha256,
             normalizer_path=arguments.normalizer,
             normalizer_sha256=arguments.normalizer_sha256,
-            coordinator_address=arguments.coordinator_address,
-            coordinator_port=arguments.coordinator_port,
+            nodes=arguments.nodes,
+            mpi_ranks=arguments.mpi_ranks,
             initial_mpi_ranks=arguments.initial_mpi_ranks,
         )
     except (FileExistsError, LammpsMeasurementProfileError, OSError) as exc:

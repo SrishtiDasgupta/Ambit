@@ -1,0 +1,78 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from src.ambit.production_native_sensor_lifecycle_cli import (
+    ProductionNativeSensorLifecycleError,
+    _profile,
+)
+
+
+def document() -> dict[str, object]:
+    paths = {
+        name: f"/opt/ambit/native-sensors/release/{name}"
+        for name in (
+            "supervisor_executable", "systemd_run", "systemctl",
+            "activation_implementation", "cgroup_probe", "runtime_identity",
+            "process_collector", "process_bpf", "filesystem_collector",
+            "filesystem_bpf", "network_lifecycle_collector",
+            "network_lifecycle_bpf", "network_connect_collector",
+            "network_connect_bpf", "network_dns_collector", "network_dns_bpf",
+        )
+    }
+    return {
+        "schema_version": "ambit.production-native-sensor-profile/v0.1",
+        "compatibility_manifest_sha256": "a" * 64,
+        "sensor_bundle_plan_sha256": "b" * 64,
+        "coordination_root": "/var/lib/ambit/production/distributed",
+        "runtime_root": "/var/lib/ambit/production/native-node-runtime",
+        "seal_root": "/var/lib/ambit/production/native-node-evidence",
+        **paths,
+        "supervisor_executable_sha256": "c" * 64,
+        "systemd_run_sha256": "d" * 64,
+        "systemctl_sha256": "e" * 64,
+        "activation_implementation_sha256": "f" * 64,
+        "dns_server_port": 53,
+        "implementation_paths": {
+            "process": "implementation/process.json",
+            "filesystem": "implementation/filesystem.json",
+            "network": "implementation/network.json",
+        },
+        "channel_preconditions": [
+            {"channel": channel, "path": f"/opt/ambit/preconditions/{channel}.json"}
+            for channel in (
+                "process-lifecycle", "filesystem", "network-service",
+                "credential-context", "slurm", "apptainer",
+                "device-accelerator",
+            )
+        ],
+        "readiness_timeout_seconds": 30,
+        "stop_timeout_seconds": 30,
+    }
+
+
+def write(path: Path, value: dict[str, object]) -> str:
+    payload = (
+        json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n"
+    ).encode()
+    path.write_bytes(payload)
+    return hashlib.sha256(payload).hexdigest()
+
+
+def test_profile_requires_exact_canonical_source(tmp_path: Path) -> None:
+    path = tmp_path / "profile.json"
+    digest = write(path, document())
+    assert _profile(path, digest, trusted_uid=path.stat().st_uid)[
+        "dns_server_port"
+    ] == 53
+
+    changed = document()
+    changed["unbound"] = True
+    other = tmp_path / "other.json"
+    other_digest = write(other, changed)
+    with pytest.raises(ProductionNativeSensorLifecycleError):
+        _profile(other, other_digest, trusted_uid=other.stat().st_uid)

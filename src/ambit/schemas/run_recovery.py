@@ -32,7 +32,10 @@ class RecoveryAction(str, enum.Enum):
     COLLECT = "collect"
     FINALIZE_OUTCOME = "finalize-outcome"
     VERIFY = "verify"
+    # Retained for decoding historical v0.1 records only. New inspections must
+    # never direct a caller to mutate an interrupted evidence tree in place.
     PRESERVE_AND_RESUME = "preserve-and-resume"
+    PRESERVE_AND_REDISPATCH = "preserve-and-redispatch"
     INVESTIGATE = "investigate"
     NONE = "none"
 

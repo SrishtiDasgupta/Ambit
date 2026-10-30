@@ -1,0 +1,207 @@
+---
+- name: Stage persistent node identities for scheduler-selected allocations
+  hosts: "{{ ambit_cluster_identity_compute_group | default('compute') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+  any_errors_fatal: true
+
+  vars:
+    ambit_cluster_identity_destination: >-
+      /var/lib/ambit/identity/{{ ambit_cluster_identity_id }}
+
+  tasks:
+    - name: Require exact persistent compute identity inputs
+      ansible.builtin.assert:
+        that:
+          - ambit_cluster_identity_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ansible_play_hosts_all | sort == (ambit_cluster_identity_nodes.keys() | list | sort)
+          - inventory_hostname in ambit_cluster_identity_nodes
+          - ambit_cluster_identity_ca_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_cluster_identity_coordinator_certificate_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_cluster_identity_nodes[inventory_hostname].certificate_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_cluster_identity_nodes[inventory_hostname].certificate_der_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_cluster_identity_nodes[inventory_hostname].private_key_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Persistent compute identity inputs are incomplete
+
+    - name: Require an unused node identity boundary
+      ansible.builtin.stat:
+        path: "{{ ambit_cluster_identity_destination }}"
+        follow: false
+      register: ambit_cluster_identity_compute_boundary
+
+    - name: Refuse identity replacement
+      ansible.builtin.assert:
+        that:
+          - not (ambit_cluster_identity_compute_boundary.stat.exists | default(false))
+        fail_msg: Persistent node identity boundary already exists
+
+    - name: Create private persistent node identity directory
+      ansible.builtin.file:
+        path: "{{ ambit_cluster_identity_destination }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Install public trust and only this node private identity
+      ansible.builtin.copy:
+        src: "{{ item.source }}"
+        dest: "{{ ambit_cluster_identity_destination }}/{{ item.destination }}"
+        force: false
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop:
+        - { source: "{{ ambit_cluster_identity_source_root }}/ca/ca.crt", destination: ca.crt, mode: "0444" }
+        - { source: "{{ ambit_cluster_identity_source_root }}/coordinator/coordinator.crt", destination: coordinator.crt, mode: "0444" }
+        - { source: "{{ ambit_cluster_identity_source_root }}/nodes/{{ inventory_hostname }}.crt", destination: node.crt, mode: "0444" }
+        - { source: "{{ ambit_cluster_identity_source_root }}/nodes/{{ inventory_hostname }}.key", destination: node.key, mode: "0400" }
+
+    - name: Hash persistent node identity bytes
+      ansible.builtin.stat:
+        path: "{{ ambit_cluster_identity_destination }}/{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { path: ca.crt, digest: "{{ ambit_cluster_identity_ca_sha256 }}", mode: "0444" }
+        - { path: coordinator.crt, digest: "{{ ambit_cluster_identity_coordinator_certificate_sha256 }}", mode: "0444" }
+        - { path: node.crt, digest: "{{ ambit_cluster_identity_nodes[inventory_hostname].certificate_sha256 }}", mode: "0444" }
+        - { path: node.key, digest: "{{ ambit_cluster_identity_nodes[inventory_hostname].private_key_sha256 }}", mode: "0400" }
+      register: ambit_cluster_identity_compute_files
+
+    - name: Require exact root-owned persistent node identity
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Persistent node identity disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_cluster_identity_compute_files.results }}"
+
+- name: Stage persistent coordinator identity for concurrent allocations
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_cluster_identity_destination: >-
+      /var/lib/ambit/identity/{{ ambit_cluster_identity_id }}
+
+  tasks:
+    - name: Require exactly one resident coordinator host
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == (groups['login'] | first)
+          - ambit_cluster_identity_coordinator_private_key_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_cluster_identity_coordinator_certificate_der_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Persistent coordinator identity inputs are incomplete
+
+    - name: Require an unused coordinator identity boundary
+      ansible.builtin.stat:
+        path: "{{ ambit_cluster_identity_destination }}"
+        follow: false
+      register: ambit_cluster_identity_coordinator_boundary
+
+    - name: Refuse coordinator identity replacement
+      ansible.builtin.assert:
+        that:
+          - not (ambit_cluster_identity_coordinator_boundary.stat.exists | default(false))
+        fail_msg: Persistent coordinator identity boundary already exists
+
+    - name: Create private persistent coordinator identity directory
+      ansible.builtin.file:
+        path: "{{ ambit_cluster_identity_destination }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Install persistent coordinator trust and private identity
+      ansible.builtin.copy:
+        src: "{{ item.source }}"
+        dest: "{{ ambit_cluster_identity_destination }}/{{ item.destination }}"
+        force: false
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop:
+        - { source: "{{ ambit_cluster_identity_source_root }}/ca/ca.crt", destination: ca.crt, mode: "0444" }
+        - { source: "{{ ambit_cluster_identity_source_root }}/coordinator/coordinator.crt", destination: coordinator.crt, mode: "0444" }
+        - { source: "{{ ambit_cluster_identity_source_root }}/coordinator/coordinator.key", destination: coordinator.key, mode: "0400" }
+
+    - name: Create public node trust directory
+      ansible.builtin.file:
+        path: "{{ ambit_cluster_identity_destination }}/trusted-nodes"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Install every public node certificate without private keys
+      ansible.builtin.copy:
+        src: "{{ ambit_cluster_identity_source_root }}/nodes/{{ item }}.crt"
+        dest: "{{ ambit_cluster_identity_destination }}/trusted-nodes/{{ item }}.crt"
+        force: false
+        owner: root
+        group: root
+        mode: "0444"
+      loop: "{{ ambit_cluster_identity_nodes.keys() | list | sort }}"
+
+    - name: Hash persistent coordinator identity bytes
+      ansible.builtin.stat:
+        path: "{{ ambit_cluster_identity_destination }}/{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { path: ca.crt, digest: "{{ ambit_cluster_identity_ca_sha256 }}", mode: "0444" }
+        - { path: coordinator.crt, digest: "{{ ambit_cluster_identity_coordinator_certificate_sha256 }}", mode: "0444" }
+        - { path: coordinator.key, digest: "{{ ambit_cluster_identity_coordinator_private_key_sha256 }}", mode: "0400" }
+      register: ambit_cluster_identity_coordinator_files
+
+    - name: Require exact root-owned persistent coordinator identity
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Persistent coordinator identity disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_cluster_identity_coordinator_files.results }}"
+
+    - name: Hash every trusted public node certificate
+      ansible.builtin.stat:
+        path: "{{ ambit_cluster_identity_destination }}/trusted-nodes/{{ item }}.crt"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_cluster_identity_nodes.keys() | list | sort }}"
+      register: ambit_cluster_identity_trusted_nodes
+
+    - name: Require exact trusted public node certificates
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == '0444'
+          - item.stat.checksum == ambit_cluster_identity_nodes[item.item].certificate_sha256
+        fail_msg: "Trusted node certificate disagrees: {{ item.item }}"
+      loop: "{{ ambit_cluster_identity_trusted_nodes.results }}"
+
+    - name: Report persistent cluster identity deployment
+      ansible.builtin.debug:
+        msg:
+          - "identity_deployment={{ ambit_cluster_identity_id }}"
+          - "eligible_nodes={{ ambit_cluster_identity_nodes | length }}"
+          - "lifecycle=pre-staged-not-run-scoped"
+          - "verification=pass"

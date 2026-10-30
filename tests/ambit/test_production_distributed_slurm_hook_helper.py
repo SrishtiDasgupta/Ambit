@@ -7,8 +7,6 @@ from pathlib import Path
 
 import pytest
 
-import src.ambit.production_distributed_slurm_hook_helper as helper_module
-
 from src.ambit.production_distributed_network_scope import (
     admit_production_distributed_network_scope,
 )
@@ -100,11 +98,15 @@ def _spool(tmp_path: Path) -> tuple[Path, Path, Path, int]:
     uid = os.getuid()
     root = tmp_path / "spool"
     step = root / "job_14242/step_0"
-    for directory in (
+    directories = (
+        root, step.parent, step,
         step / "registrations", step / "forks", step / "subjects",
-        step / "authorizations"
-    ):
+        step / "authorizations", step / "launch-gate-timings",
+    )
+    for directory in directories:
         directory.mkdir(parents=True, exist_ok=True)
+    for directory in directories:
+        directory.chmod(0o700)
     plan = _plan()
     write_production_distributed_capture_plan(step / "plan.json", plan)
     proc_root = tmp_path / "proc"
@@ -253,7 +255,6 @@ def test_resolves_only_exact_unified_step_membership(tmp_path: Path) -> None:
 
 def test_publishes_and_consumes_exact_root_owned_authorization(
     tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     root, proc_root, cgroup_root, uid = _spool(tmp_path)
     cgroup = cgroup_root / "slurm/job_14242/step_0"
@@ -326,15 +327,17 @@ def test_publishes_and_consumes_exact_root_owned_authorization(
     delayed_fork_path = spool.forks / f".{NODE}.0.delayed"
     fork_path.rename(delayed_fork_path)
 
-    def publish_delayed_fork(_: float) -> None:
+    def publish_delayed_fork(*, target: Path, timeout_seconds: float) -> bool:
+        assert target == fork_path
+        assert timeout_seconds > 0
         delayed_fork_path.rename(fork_path)
-
-    monkeypatch.setattr(helper_module.time, "sleep", publish_delayed_fork)
+        return True
 
     consumed = await_production_slurm_task_authorization(
         coordination_root=root, job_id=14242, step_number=0,
         local_task_id=0, task_pid=700, timeout_seconds=0.1,
         effective_uid=0, trusted_uid=uid, observed_host_name=NODE,
+        event_waiter=publish_delayed_fork,
     )
     assert consumed == authorization
     assert load_production_slurm_hook_plan(

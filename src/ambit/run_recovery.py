@@ -134,7 +134,7 @@ def inspect_run_recovery(run_root: Path) -> RunRecoveryInspection:
         return RunRecoveryInspection(
             run_id=run_id,
             phase=RecoveryPhase.INTERRUPTED,
-            next_action=RecoveryAction.PRESERVE_AND_RESUME,
+            next_action=RecoveryAction.PRESERVE_AND_REDISPATCH,
             present_milestones=present,
             partial_paths=partials,
             issue_codes=(),

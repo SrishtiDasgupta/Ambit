@@ -1,0 +1,220 @@
+---
+- name: Stage one immutable cluster-wide native sensor lifecycle profile
+  hosts: "{{ ambit_native_sensor_compute_group | default('compute') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: free
+  any_errors_fatal: true
+
+  vars:
+    ambit_native_sensor_install_root: >-
+      /opt/ambit/native-sensors/{{ ambit_native_sensor_provenance_sha256 }}
+    ambit_native_sensor_profile_root: >-
+      /var/lib/ambit/deployment/native-sensor-profile/{{ ambit_native_sensor_provenance_sha256 }}
+    ambit_native_sensor_profile: >-
+      {{ ambit_native_sensor_profile_root }}/profile.json
+
+  tasks:
+    - name: Require one exact scheduler-eligible compute set and profile identity
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == (ambit_native_sensor_expected_nodes | sort)
+          - ambit_native_sensor_expected_nodes | length >= 4
+          - ambit_native_sensor_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_sensor_compatibility_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_sensor_bundle_plan_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_sensor_artifacts.keys() | list | sort == ['activation_implementation', 'cgroup_probe', 'filesystem_bpf', 'filesystem_collector', 'network_connect_bpf', 'network_connect_collector', 'network_dns_bpf', 'network_dns_collector', 'network_lifecycle_bpf', 'network_lifecycle_collector', 'process_bpf', 'process_collector', 'runtime_identity', 'supervisor_executable', 'systemctl', 'systemd_run']
+          - ambit_native_sensor_channel_preconditions | map(attribute='channel') | list == ['process-lifecycle', 'filesystem', 'network-service', 'credential-context', 'slurm', 'apptainer', 'device-accelerator']
+        fail_msg: Native sensor profile inputs are incomplete
+
+    - name: Inspect every pinned sensor artifact source
+      ansible.builtin.stat:
+        path: "{{ item.value.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_native_sensor_artifacts | dict2items }}"
+      register: ambit_native_sensor_artifact_sources
+
+    - name: Require every pinned sensor artifact source
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.value.sha256
+          - item.item.value.sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: "Native sensor artifact disagrees: {{ item.item.key }}"
+      loop: "{{ ambit_native_sensor_artifact_sources.results }}"
+
+    - name: Inspect every channel precondition source
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_native_sensor_channel_preconditions }}"
+      register: ambit_native_sensor_precondition_sources
+
+    - name: Require every channel precondition source
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.sha256
+          - item.item.sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: "Native sensor precondition disagrees: {{ item.item.channel }}"
+      loop: "{{ ambit_native_sensor_precondition_sources.results }}"
+
+    - name: Create immutable sensor and profile roots
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: /opt/ambit/native-sensors, mode: "0755" }
+        - { path: "{{ ambit_native_sensor_install_root }}", mode: "0755" }
+        - { path: "{{ ambit_native_sensor_install_root }}/preconditions", mode: "0755" }
+        - { path: /var/lib/ambit/deployment/native-sensor-profile, mode: "0755" }
+        - { path: "{{ ambit_native_sensor_profile_root }}", mode: "0700" }
+
+    - name: Install immutable sensor artifacts by logical role
+      ansible.builtin.copy:
+        src: "{{ item.value.path }}"
+        dest: "{{ ambit_native_sensor_install_root }}/{{ item.key }}"
+        remote_src: true
+        force: false
+        owner: root
+        group: root
+        mode: "{{ item.value.mode }}"
+      loop: "{{ ambit_native_sensor_artifacts | dict2items }}"
+
+    - name: Install immutable channel preconditions in frozen order
+      ansible.builtin.copy:
+        src: "{{ item.path }}"
+        dest: "{{ ambit_native_sensor_install_root }}/preconditions/{{ item.channel }}.json"
+        remote_src: true
+        force: false
+        owner: root
+        group: root
+        mode: "0444"
+      loop: "{{ ambit_native_sensor_channel_preconditions }}"
+
+    - name: Inspect installed immutable sensor artifacts
+      ansible.builtin.stat:
+        path: "{{ ambit_native_sensor_install_root }}/{{ item.key }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_native_sensor_artifacts | dict2items }}"
+      register: ambit_native_sensor_installed_artifacts
+
+    - name: Require installed immutable sensor artifacts
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.value.mode
+          - item.stat.checksum == item.item.value.sha256
+        fail_msg: "Installed native sensor artifact disagrees: {{ item.item.key }}"
+      loop: "{{ ambit_native_sensor_installed_artifacts.results }}"
+
+    - name: Inspect installed immutable channel preconditions
+      ansible.builtin.stat:
+        path: "{{ ambit_native_sensor_install_root }}/preconditions/{{ item.channel }}.json"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_native_sensor_channel_preconditions }}"
+      register: ambit_native_sensor_installed_preconditions
+
+    - name: Require installed immutable channel preconditions
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == '0444'
+          - item.stat.checksum == item.item.sha256
+        fail_msg: "Installed native sensor precondition disagrees: {{ item.item.channel }}"
+      loop: "{{ ambit_native_sensor_installed_preconditions.results }}"
+
+    - name: Construct canonical native sensor profile
+      ansible.builtin.set_fact:
+        ambit_native_sensor_profile_document:
+          schema_version: ambit.production-native-sensor-profile/v0.1
+          compatibility_manifest_sha256: "{{ ambit_native_sensor_compatibility_manifest_sha256 }}"
+          sensor_bundle_plan_sha256: "{{ ambit_native_sensor_bundle_plan_sha256 }}"
+          coordination_root: /var/lib/ambit/production/distributed
+          runtime_root: /var/lib/ambit/production/native-node-runtime
+          seal_root: /var/lib/ambit/production/native-node-evidence
+          supervisor_executable: "{{ ambit_native_sensor_install_root }}/supervisor_executable"
+          supervisor_executable_sha256: "{{ ambit_native_sensor_artifacts.supervisor_executable.sha256 }}"
+          systemd_run: "{{ ambit_native_sensor_install_root }}/systemd_run"
+          systemd_run_sha256: "{{ ambit_native_sensor_artifacts.systemd_run.sha256 }}"
+          systemctl: "{{ ambit_native_sensor_install_root }}/systemctl"
+          systemctl_sha256: "{{ ambit_native_sensor_artifacts.systemctl.sha256 }}"
+          activation_implementation: "{{ ambit_native_sensor_install_root }}/activation_implementation"
+          activation_implementation_sha256: "{{ ambit_native_sensor_artifacts.activation_implementation.sha256 }}"
+          cgroup_probe: "{{ ambit_native_sensor_install_root }}/cgroup_probe"
+          runtime_identity: "{{ ambit_native_sensor_install_root }}/runtime_identity"
+          process_collector: "{{ ambit_native_sensor_install_root }}/process_collector"
+          process_bpf: "{{ ambit_native_sensor_install_root }}/process_bpf"
+          filesystem_collector: "{{ ambit_native_sensor_install_root }}/filesystem_collector"
+          filesystem_bpf: "{{ ambit_native_sensor_install_root }}/filesystem_bpf"
+          network_lifecycle_collector: "{{ ambit_native_sensor_install_root }}/network_lifecycle_collector"
+          network_lifecycle_bpf: "{{ ambit_native_sensor_install_root }}/network_lifecycle_bpf"
+          network_connect_collector: "{{ ambit_native_sensor_install_root }}/network_connect_collector"
+          network_connect_bpf: "{{ ambit_native_sensor_install_root }}/network_connect_bpf"
+          network_dns_collector: "{{ ambit_native_sensor_install_root }}/network_dns_collector"
+          network_dns_bpf: "{{ ambit_native_sensor_install_root }}/network_dns_bpf"
+          dns_server_port: "{{ ambit_native_sensor_dns_server_port | int }}"
+          implementation_paths:
+            process: implementation/process.json
+            filesystem: implementation/filesystem.json
+            network: implementation/network.json
+          channel_preconditions:
+            - { channel: process-lifecycle, path: "{{ ambit_native_sensor_install_root }}/preconditions/process-lifecycle.json" }
+            - { channel: filesystem, path: "{{ ambit_native_sensor_install_root }}/preconditions/filesystem.json" }
+            - { channel: network-service, path: "{{ ambit_native_sensor_install_root }}/preconditions/network-service.json" }
+            - { channel: credential-context, path: "{{ ambit_native_sensor_install_root }}/preconditions/credential-context.json" }
+            - { channel: slurm, path: "{{ ambit_native_sensor_install_root }}/preconditions/slurm.json" }
+            - { channel: apptainer, path: "{{ ambit_native_sensor_install_root }}/preconditions/apptainer.json" }
+            - { channel: device-accelerator, path: "{{ ambit_native_sensor_install_root }}/preconditions/device-accelerator.json" }
+          readiness_timeout_seconds: "{{ ambit_native_sensor_readiness_timeout_seconds | int }}"
+          stop_timeout_seconds: "{{ ambit_native_sensor_stop_timeout_seconds | int }}"
+
+    - name: Publish immutable canonical native sensor profile
+      ansible.builtin.copy:
+        dest: "{{ ambit_native_sensor_profile }}"
+        content: "{{ ambit_native_sensor_profile_document | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+        force: false
+        owner: root
+        group: root
+        mode: "0400"
+
+    - name: Inspect installed native sensor profile
+      ansible.builtin.stat:
+        path: "{{ ambit_native_sensor_profile }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_native_sensor_profile_stat
+
+    - name: Report immutable native sensor profile
+      ansible.builtin.assert:
+        that:
+          - ambit_native_sensor_profile_stat.stat.isreg | default(false)
+          - not (ambit_native_sensor_profile_stat.stat.islnk | default(true))
+          - ambit_native_sensor_profile_stat.stat.pw_name == 'root'
+          - ambit_native_sensor_profile_stat.stat.gr_name == 'root'
+          - ambit_native_sensor_profile_stat.stat.mode == '0400'
+        fail_msg: Immutable native sensor profile disagrees
+
+    - name: Report immutable native sensor profile identity
+      ansible.builtin.debug:
+        msg:
+          - "node={{ inventory_hostname }}"
+          - "profile={{ ambit_native_sensor_profile }}"
+          - "profile_sha256={{ ambit_native_sensor_profile_stat.stat.checksum }}"
+          - "verification=pass"

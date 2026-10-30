@@ -56,11 +56,14 @@ def test_playbook_is_login_side_source_bound_and_result_neutral() -> None:
     assert "01 - GPT-OSS-120b" in source
     assert "30 - Swiss AI: Apertus-v1.5-70B" in source
     assert "15 - DeepSeek-V4.1-Flash on JUWELS Booster" in source
-    assert "ambit_lammps_agent_capture_enabled" in source
-    assert "--allocation-node" in source
-    assert "--allocation-release-root" in source
-    assert "--allocation-release-timeout-seconds" in source
-    assert "--sleep-sha256" in source
+    assert "ambit_lammps_agent_nodes" in source
+    assert "ambit_lammps_agent_mpi_ranks" in source
+    assert '"{{ ambit_lammps_agent_nodes | string }}"' in source
+    assert "'1' if" not in source
+    assert "--admission-socket" in source
+    assert "--allocation-node" not in source
+    assert "--allocation-release-root" not in source
+    assert "--sleep-sha256" not in source
     assert "state: absent" not in source
     assert "ansible.builtin.shell:" not in source
     assert "ansible.builtin.raw:" not in source
@@ -79,8 +82,8 @@ def test_launcher_uses_canonical_wrapper_and_never_transports_a_secret() -> None
     assert '"$model_profile" != "gpt-oss"' in source
     assert '"$model_profile" != "apertus"' in source
     assert '"$model_profile" != "deepseek"' in source
-    assert '"$initial_mpi_ranks" != "1"' in source
-    assert '"$initial_mpi_ranks" != "2"' in source
+    assert '"$initial_mpi_ranks" != "4"' in source
+    assert '"$initial_mpi_ranks" != "8"' in source
     assert 'AMBIT_ANSIBLE_LIMIT="white-lion-login"' in source
     assert '"$script_dir/run_white_lion_ansible.sh"' in source
     assert "ansible-playbook" not in source
@@ -107,17 +110,15 @@ def test_launcher_uses_canonical_wrapper_and_never_transports_a_secret() -> None
         assert name in source
 
 
-def test_measured_launcher_coordinates_one_or_two_capture_attempts() -> None:
+def test_measured_launcher_uses_the_resident_native_capture_path() -> None:
     source = read(MEASURED_LAUNCHER)
 
-    assert 'if [[ "$#" -ne 8 ]]' in source
-    assert 'controller_pid="$!"' in source
-    assert 'attempt_two_profile="$7"' in source
-    assert '"$attempt_two_profile" != "-"' in source
-    assert '"$capture_status" -eq 0' in source
+    assert 'if [[ "$#" -ne 4 ]]' in source
+    assert 'controller_profile="$4"' in source
     assert "run_lammps_agent_controller_qualification_v01.sh" in source
-    assert source.count("run_lammps_distributed_attempt_capture_v01.sh") >= 2
-    assert 'wait "$controller_pid"' in source
+    assert "run_lammps_distributed_attempt_capture_v01.sh" not in source
+    assert "expected_node" not in source
+    assert "attempt_one_profile" not in source
     assert "ansible-playbook" not in source
 
 

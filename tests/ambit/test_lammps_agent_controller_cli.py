@@ -52,8 +52,16 @@ def arguments(tmp_path: Path) -> list[str]:
         str(tmp_path / "scratch"),
         "--scheduler-cluster",
         "white-lion",
+        "--nodes",
+        "4",
+        "--mpi-ranks",
+        "8",
+        "--initial-nodes",
+        "4",
         "--initial-mpi-ranks",
-        "2",
+        "8",
+        "--admission-socket",
+        "/run/ambit/admission/service.sock",
         "--model-id",
         MODEL_ID,
         "--api-key-file",
@@ -183,18 +191,7 @@ def test_run_rejects_a_changed_declared_sampling_source(
 def test_run_wires_agent_identity_secret_and_exact_sources(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    sleep_path, sleep_sha256 = source(tmp_path, "sleep", b"sleep\n")
-    argv = [
-        *arguments(tmp_path),
-        "--allocation-release-root",
-        "/trusted/lammps-agent-qualification-001",
-        "--allocation-node",
-        "white-lion-node3",
-        "--sleep",
-        sleep_path,
-        "--sleep-sha256",
-        sleep_sha256,
-    ]
+    argv = arguments(tmp_path)
     expected = package(tmp_path / "controller-package")
     observed: dict[str, object] = {}
 
@@ -235,9 +232,11 @@ def test_run_wires_agent_identity_secret_and_exact_sources(
     assert scheduler_configuration.decision_source_identity == (
         f"blablador:{MODEL_ID}"
     )
-    assert scheduler_configuration.hold_submissions is False
-    assert scheduler_configuration.allocation_release_root == Path(
-        "/trusted/lammps-agent-qualification-001"
+    assert harness.facts.resources.nodes == 4
+    assert harness.facts.resources.mpi_ranks == 8
+    assert scheduler_configuration.initial_nodes == 4
+    assert scheduler_configuration.initial_mpi_ranks == 8
+    assert scheduler_configuration.admission_socket_path == Path(
+        "/run/ambit/admission/service.sock"
     )
-    assert scheduler_configuration.allocation_node == "white-lion-node3"
 

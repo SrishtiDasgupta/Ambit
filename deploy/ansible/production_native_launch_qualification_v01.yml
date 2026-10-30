@@ -1,0 +1,105 @@
+---
+- name: Replay one scheduler-native multi-node launch and capture
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_native_qualification_evidence_root: /var/lib/ambit/native-launch-evidence
+    ambit_native_qualification_install_root: >-
+      /opt/ambit/native-launch/{{ ambit_native_qualification_provenance_sha256 }}
+    ambit_native_qualification_executable: >-
+      {{ ambit_native_qualification_install_root }}/ambit-native-launch-service-v01.pyz
+
+  tasks:
+    - name: Require one exact multi-node native qualification request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == (groups['login'] | first)
+          - ambit_native_qualification_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_qualification_executable_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_qualification_job_id | string is match('^[1-9][0-9]*$')
+          - ambit_native_qualification_step_number | int >= 0
+          - ambit_native_qualification_run_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$')
+        fail_msg: Native launch qualification inputs are incomplete
+
+    - name: Inspect the exact verifier and sealed allocation boundary
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: verifier, path: "{{ ambit_native_qualification_executable }}" }
+        - { name: admission, path: "{{ ambit_native_qualification_evidence_root }}/job_{{ ambit_native_qualification_job_id }}/step_{{ ambit_native_qualification_step_number }}/admission.json" }
+        - { name: report, path: "{{ ambit_native_qualification_evidence_root }}/job_{{ ambit_native_qualification_job_id }}/step_{{ ambit_native_qualification_step_number }}/report.json" }
+      register: ambit_native_qualification_sources
+      changed_when: false
+
+    - name: Require exact immutable qualification sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode in ['0400', '0555']
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+          - item.item.name != 'verifier' or item.stat.checksum == ambit_native_qualification_executable_sha256
+        fail_msg: "Native qualification source disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_native_qualification_sources.results }}"
+
+    - name: Replay control evidence and every transferred node package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_native_qualification_executable }}"
+          - verify-allocation
+          - --evidence-root
+          - "{{ ambit_native_qualification_evidence_root }}"
+          - --job-id
+          - "{{ ambit_native_qualification_job_id | string }}"
+          - --step-number
+          - "{{ ambit_native_qualification_step_number | string }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PYTHONDONTWRITEBYTECODE: '1'
+      register: ambit_native_qualification_replay
+      changed_when: false
+
+    - name: Decode the replayed native qualification
+      ansible.builtin.set_fact:
+        ambit_native_qualification_report: >-
+          {{ ambit_native_qualification_replay.stdout | from_json }}
+
+    - name: Require scheduler-selected multi-node multi-rank complete capture
+      ansible.builtin.assert:
+        that:
+          - ambit_native_qualification_report['run_id'] == ambit_native_qualification_run_id
+          - ambit_native_qualification_report['job_id'] | int == ambit_native_qualification_job_id | int
+          - ambit_native_qualification_report['node_count'] | int >= 4
+          - ambit_native_qualification_report['rank_count'] | int >= 8
+          - ambit_native_qualification_report['ranks_per_node'] | int >= 2
+          - ambit_native_qualification_report['launch_authorized']
+          - ambit_native_qualification_report['capture_qualified']
+          - ambit_native_qualification_report['evidence_file_count'] | int > 0
+          - ambit_native_qualification_report['evidence_total_bytes'] | int > 0
+          - ambit_native_qualification_report['max_launch_gate_duration_ns'] | int >= 0
+          - ambit_native_qualification_report['max_transfer_duration_ns'] | int >= 0
+          - ambit_native_qualification_report['verification'] == 'pass'
+        fail_msg: Scheduler-native launch or capture is not qualified
+
+    - name: Report replayed scheduler-native qualification
+      ansible.builtin.debug:
+        msg:
+          - "run_id={{ ambit_native_qualification_report['run_id'] }}"
+          - "job_id={{ ambit_native_qualification_report['job_id'] }}"
+          - "nodes={{ ambit_native_qualification_report['node_count'] }}"
+          - "ranks={{ ambit_native_qualification_report['rank_count'] }}"
+          - "ranks_per_node={{ ambit_native_qualification_report['ranks_per_node'] }}"
+          - "max_launch_gate_duration_ns={{ ambit_native_qualification_report['max_launch_gate_duration_ns'] }}"
+          - "max_transfer_duration_ns={{ ambit_native_qualification_report['max_transfer_duration_ns'] }}"
+          - "evidence_total_bytes={{ ambit_native_qualification_report['evidence_total_bytes'] }}"
+          - "verification=pass"

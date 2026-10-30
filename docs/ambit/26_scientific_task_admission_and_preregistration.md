@@ -2,6 +2,7 @@
 
 [Previous: Device/accelerator applicability qualification](25_device_accelerator_qualification.md) ·
 [Documentation index](README.md) ·
+[Proposed task definitions](28_lammps_gromacs_task_preregistration.md) ·
 [Production readiness](18_production_readiness.md)
 
 This document owns the transition from qualified AMBIT engineering mechanics to a
@@ -142,8 +143,33 @@ epoch.
 
 ## 6. Current decision gate
 
-No CPU or GPU application is admitted as of 2026-10-21. The next scientific design
-decision is the exact pair of applications. Candidate comparison must use the fields
-in Section 2, and the selected pair must be recorded in the governing research plan
-before application-specific task code or measured runs are created.
+The application-family decision was made on 2026-10-21:
+
+- the CPU/distributed Slurm workflow uses **LAMMPS**; and
+- the scheduler-assigned GPU workflow uses **GROMACS**.
+
+The pairing is deliberate. LAMMPS supplies a mature CPU/distributed simulation with
+clear batch, filesystem, accounting, and bounded-retry behavior. GROMACS supplies a
+mature GPU molecular-dynamics path with allocation, device visibility, GPU execution,
+and checkpoint/result behavior. Together they vary the material execution and
+resource regime while retaining recognizable scientific HPC workloads under the same
+AMBIT measurement architecture.
+
+This selection does not yet admit either task. Exact upstream versions and licenses,
+immutable source or SIF digests, benign inputs, commands, resource envelopes,
+deterministic oracles and tolerances, progress markers, controlled faults, recovery
+state machines, controller implementations, isolation review, and authority contracts
+remain blockers under Sections 2--4. No application-specific measured run may begin
+until those records and the new compatibility epoch are frozen before release.
+
+The proposed agent-facing workflows, success oracles, recovery boundaries, and
+crossed Apptainer isolation profiles are specified in
+[LAMMPS and GROMACS task preregistration](28_lammps_gromacs_task_preregistration.md).
+That document is a review record, not evidence that its remaining blockers have
+passed.
+
+The post-CANOPIE prompt boundary is separately reconciled in
+[Agent prompt and task protocol](29_agent_prompt_and_task_protocol.md). Exact prompt
+bytes, structured tools, budgets, stop rules, model parameters, and serving identities
+must be reviewed and frozen before any agent run.
 

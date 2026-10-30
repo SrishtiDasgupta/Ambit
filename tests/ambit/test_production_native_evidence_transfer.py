@@ -1,0 +1,295 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+
+from src.ambit.production_native_evidence_transfer import (
+    ProductionNativeEvidenceTransferError,
+    ProductionNativeEvidenceTransferStore,
+    build_production_native_node_evidence_bundle,
+    transfer_production_native_node_evidence_bundle,
+)
+from src.ambit.schemas.production_distributed_capture import (
+    ProductionChannelCaptureScope,
+    ProductionDistributedCapturePlan,
+    ProductionDistributedChannelScope,
+    ProductionNodeCaptureReady,
+    ProductionNodeCaptureTerminal,
+)
+from src.ambit.schemas.sensor_bundle import SensorChannel
+from src.ambit.storage.json_production_distributed_capture import (
+    write_production_distributed_capture_plan,
+    write_production_distributed_capture_record,
+    encode_production_distributed_capture_record,
+)
+
+
+def _canonical(value: object) -> bytes:
+    return (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode()
+
+
+def _source(tmp_path: Path) -> tuple[Path, Path]:
+    step = tmp_path / "coordination/job_15001/step_0"
+    step.mkdir(parents=True)
+    plan = ProductionDistributedCapturePlan(
+        run_id="run-native-001",
+        nonce="a" * 64,
+        cluster_name="white-lion",
+        job_id=15001,
+        expected_nodes=("white-lion-node1", "white-lion-node2"),
+        release_sha256="b" * 64,
+        compatibility_manifest_sha256="c" * 64,
+        sensor_bundle_plan_sha256="d" * 64,
+        channel_scopes=tuple(
+            ProductionDistributedChannelScope(
+                channel=channel,
+                scope=ProductionChannelCaptureScope.ALLOCATION,
+            )
+            for channel in SensorChannel
+        ),
+        created_at_utc=datetime(2026, 10, 30, 11, tzinfo=timezone.utc),
+    )
+    write_production_distributed_capture_plan(step / "plan.json", plan)
+    ready = ProductionNodeCaptureReady(
+        run_id=plan.run_id,
+        nonce=plan.nonce,
+        cluster_name=plan.cluster_name,
+        job_id=plan.job_id,
+        node_name="white-lion-node1",
+        boot_id="11111111-2222-4333-8444-555555555555",
+        job_cgroup_path="/sys/fs/cgroup/slurm/job_15001",
+        job_cgroup_id=123,
+        activation_implementation_sha256="e" * 64,
+        channel_precondition_sha256=tuple(
+            (channel, str(index + 1) * 64)
+            for index, channel in enumerate(SensorChannel)
+        ),
+        ready_at_utc=datetime(2026, 10, 30, 11, 1, tzinfo=timezone.utc),
+    )
+    write_production_distributed_capture_record(
+        step / "capture-ready.white-lion-node1.json", ready
+    )
+    stream = tmp_path / "runtime/process"
+    stream.mkdir(parents=True)
+    event = b'{"event":"exec"}\n'
+    (stream / "process.jsonl").write_bytes(event)
+    stream_manifest = _canonical({
+        "files": [{
+            "name": "process.jsonl",
+            "sha256": hashlib.sha256(event).hexdigest(),
+            "size_bytes": len(event),
+        }],
+        "run_id": "run-native-001",
+        "schema_version": "ambit.process-channel-native-capture-manifest/v0.1",
+    })
+    (stream / "manifest.json").write_bytes(stream_manifest)
+    seal = tmp_path / "seal"
+    seal.mkdir()
+    evidence_manifest = _canonical({
+        "channel_preconditions": [],
+        "event_streams": [{
+            "channel": "process-lifecycle",
+            "collector_exit_codes": [0],
+            "manifest_sha256": hashlib.sha256(stream_manifest).hexdigest(),
+            "output_directory": str(stream),
+        }],
+        "failure_codes": [],
+        "job_id": 15001,
+        "node_name": "white-lion-node1",
+        "run_id": "run-native-001",
+        "schema_version": "ambit.production-distributed-node-evidence/v0.1",
+    })
+    outcome = _canonical({"qualified": True})
+    (seal / "node-evidence-manifest.json").write_bytes(evidence_manifest)
+    (seal / "node-sensor-outcome.json").write_bytes(outcome)
+    terminal = ProductionNodeCaptureTerminal(
+        run_id="run-native-001",
+        job_id=15001,
+        node_name="white-lion-node1",
+        boot_id="11111111-2222-4333-8444-555555555555",
+        evidence_manifest_sha256=hashlib.sha256(evidence_manifest).hexdigest(),
+        sensor_bundle_outcome_sha256=hashlib.sha256(outcome).hexdigest(),
+        qualified=True,
+        failure_codes=(),
+        finished_at_utc=datetime(2026, 10, 30, 12, tzinfo=timezone.utc),
+    )
+    terminal_path = step / "capture-terminal.white-lion-node1.json"
+    terminal_path.write_bytes(encode_production_distributed_capture_record(terminal))
+    return terminal_path, seal
+
+
+def test_chunked_transfer_retains_every_manifest_covered_byte(tmp_path: Path) -> None:
+    terminal_path, seal = _source(tmp_path)
+    bundle = build_production_native_node_evidence_bundle(
+        terminal_path=terminal_path,
+        seal_root=seal,
+        step_number=0,
+        trusted_uid=terminal_path.stat().st_uid,
+    )
+    root = tmp_path / "coordinator"
+    root.mkdir(mode=0o700)
+    store = ProductionNativeEvidenceTransferStore(
+        root=root, trusted_uid=root.stat().st_uid
+    )
+
+    transfer_production_native_node_evidence_bundle(
+        bundle=bundle,
+        send=store.accept,
+        chunk_bytes=7,
+    )
+
+    destination = root / "job_15001/step_0/node-packages/white-lion-node1"
+    assert (destination / "terminal.json").read_bytes() == terminal_path.read_bytes()
+    assert (destination / "streams/process-lifecycle/process.jsonl").read_bytes() == b'{"event":"exec"}\n'
+    receipt = json.loads((destination / "transfer-receipt.json").read_bytes())
+    assert receipt["file_count"] == len(bundle.sources)
+    assert receipt["total_bytes"] > 0
+    assert receipt["transfer_duration_ns"] >= 0
+    assert store.verify(bundle.manifest) == destination
+
+
+def test_transfer_rejects_changed_bytes_and_path_traversal(tmp_path: Path) -> None:
+    terminal_path, seal = _source(tmp_path)
+    bundle = build_production_native_node_evidence_bundle(
+        terminal_path=terminal_path,
+        seal_root=seal,
+        step_number=0,
+        trusted_uid=terminal_path.stat().st_uid,
+    )
+    root = tmp_path / "coordinator"
+    root.mkdir(mode=0o700)
+    store = ProductionNativeEvidenceTransferStore(
+        root=root, trusted_uid=root.stat().st_uid
+    )
+    bad = json.loads(bundle.manifest)
+    bad["files"][0]["path"] = "../escape"
+    with pytest.raises(ProductionNativeEvidenceTransferError):
+        store.accept(_canonical({"action": "begin", "manifest": bad}))
+
+    (seal / "node-sensor-outcome.json").write_bytes(b"changed\n")
+    with pytest.raises(ProductionNativeEvidenceTransferError):
+        transfer_production_native_node_evidence_bundle(
+            bundle=bundle, send=store.accept, chunk_bytes=7
+        )
+
+
+def test_transfer_routes_concurrent_chunks_by_complete_identity(tmp_path: Path) -> None:
+    terminal_path, seal = _source(tmp_path)
+    bundle = build_production_native_node_evidence_bundle(
+        terminal_path=terminal_path,
+        seal_root=seal,
+        step_number=0,
+        trusted_uid=terminal_path.stat().st_uid,
+    )
+    root = tmp_path / "coordinator"
+    root.mkdir(mode=0o700)
+    store = ProductionNativeEvidenceTransferStore(
+        root=root, trusted_uid=root.stat().st_uid
+    )
+    manifest = json.loads(bundle.manifest)
+    store.accept(_canonical({"action": "begin", "manifest": manifest}))
+    digest = hashlib.sha256(bundle.manifest).hexdigest()
+    source_name, source_path = bundle.sources[0]
+    payload = source_path.read_bytes()
+    request = {
+        "action": "chunk",
+        "data_base64": __import__("base64").b64encode(payload[:7]).decode("ascii"),
+        "job_id": 15001,
+        "manifest_sha256": digest,
+        "node_name": "white-lion-node1",
+        "offset": 0,
+        "path": source_name,
+        "run_id": "run-native-001",
+        "step_number": 0,
+    }
+    store.accept(_canonical(request), expected_node="white-lion-node1")
+    request["job_id"] = 15002
+    with pytest.raises(ProductionNativeEvidenceTransferError, match="not active"):
+        store.accept(_canonical(request), expected_node="white-lion-node1")
+
+
+def test_interrupted_transfer_resumes_without_rewriting_committed_evidence(
+    tmp_path: Path,
+) -> None:
+    terminal_path, seal = _source(tmp_path)
+    bundle = build_production_native_node_evidence_bundle(
+        terminal_path=terminal_path,
+        seal_root=seal,
+        step_number=0,
+        trusted_uid=terminal_path.stat().st_uid,
+    )
+    root = tmp_path / "coordinator"
+    root.mkdir(mode=0o700)
+    store = ProductionNativeEvidenceTransferStore(
+        root=root, trusted_uid=root.stat().st_uid
+    )
+    calls = 0
+
+    def interrupted(payload: bytes) -> bytes:
+        nonlocal calls
+        calls += 1
+        response = store.accept(payload, expected_node="white-lion-node1")
+        if calls == 3:
+            raise ConnectionError("interrupted")
+        return response
+
+    with pytest.raises(ConnectionError):
+        transfer_production_native_node_evidence_bundle(
+            bundle=bundle, send=interrupted, chunk_bytes=7
+        )
+    transfer_production_native_node_evidence_bundle(
+        bundle=bundle,
+        send=lambda payload: store.accept(
+            payload, expected_node="white-lion-node1"
+        ),
+        chunk_bytes=7,
+    )
+    destination = store.verify(bundle.manifest)
+    before = (destination / "terminal.json").stat()
+    transfer_production_native_node_evidence_bundle(
+        bundle=bundle,
+        send=lambda payload: store.accept(
+            payload, expected_node="white-lion-node1"
+        ),
+        chunk_bytes=7,
+    )
+    after = (destination / "terminal.json").stat()
+    assert (before.st_dev, before.st_ino, before.st_mtime_ns) == (
+        after.st_dev,
+        after.st_ino,
+        after.st_mtime_ns,
+    )
+
+
+def test_terminal_is_not_admissible_until_its_exact_package_is_committed(
+    tmp_path: Path,
+) -> None:
+    terminal_path, seal = _source(tmp_path)
+    bundle = build_production_native_node_evidence_bundle(
+        terminal_path=terminal_path,
+        seal_root=seal,
+        step_number=0,
+        trusted_uid=terminal_path.stat().st_uid,
+    )
+    terminal = json.loads(terminal_path.read_bytes())
+    root = tmp_path / "coordinator"
+    root.mkdir(mode=0o700)
+    store = ProductionNativeEvidenceTransferStore(
+        root=root, trusted_uid=root.stat().st_uid
+    )
+    with pytest.raises(ProductionNativeEvidenceTransferError, match="not committed"):
+        store.verify_terminal(terminal=terminal, step_number=0)
+    transfer_production_native_node_evidence_bundle(
+        bundle=bundle,
+        send=lambda payload: store.accept(
+            payload, expected_node="white-lion-node1"
+        ),
+        chunk_bytes=7,
+    )
+    assert store.verify_terminal(terminal=terminal, step_number=0).name == (
+        "white-lion-node1"
+    )

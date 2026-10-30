@@ -79,11 +79,15 @@ def _spool(
     uid = os.getuid()
     root = tmp_path / "spool"
     step = root / "job_14247/step_0"
-    for directory in (
+    directories = (
+        root, step.parent, step,
         step / "registrations", step / "forks", step / "subjects",
-        step / "authorizations"
-    ):
+        step / "authorizations", step / "launch-gate-timings",
+    )
+    for directory in directories:
         directory.mkdir(parents=True, exist_ok=True)
+    for directory in directories:
+        directory.chmod(0o700)
     plan = _plan()
     write_production_distributed_capture_plan(step / "plan.json", plan)
     authorization = ProductionDistributedLaunchAuthorization(
