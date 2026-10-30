@@ -19,6 +19,7 @@ def _text() -> str:
 def test_package_collects_exact_two_node_write_once_sources() -> None:
     text = _text()
     assert "ambit_distributed_smoke_package_expected_nodes" in text
+    assert "ambit_distributed_smoke_package_node_plan_sha256" in text
     assert "ansible_play_hosts_all | sort" in text
     for value in (
         "plan.json",
@@ -32,6 +33,7 @@ def test_package_collects_exact_two_node_write_once_sources() -> None:
     ):
         assert value in text
     assert "ansible.builtin.slurp" in text
+    assert "observed_authorization.plan_sha256" in text
     assert "changed_when: false" in text
     assert "state: absent" not in text
     assert "rm " not in text

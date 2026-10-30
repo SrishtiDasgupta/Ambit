@@ -38,7 +38,6 @@
           - inventory_hostname in ambit_distributed_smoke_package_expected_nodes
           - ambit_distributed_smoke_package_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
           - ambit_distributed_smoke_package_job_id | string is match('^[1-9][0-9]*$')
-          - ambit_distributed_smoke_package_plan_sha256 is match('^[0-9a-f]{64}$')
         fail_msg: Distributed smoke package source request is incomplete
 
     - name: Inspect exact write-once node records
@@ -61,9 +60,6 @@
           - item.stat.gr_name == 'root'
           - item.stat.mode == '0400'
           - item.stat.size | int > 0
-          - >-
-            item.item.name != 'plan' or
-            item.stat.checksum == ambit_distributed_smoke_package_plan_sha256
         fail_msg: "Distributed node source disagrees: {{ item.item.name }}"
       loop: "{{ ambit_distributed_smoke_package_node_stats.results }}"
       loop_control:
@@ -85,18 +81,26 @@
                   | map(attribute='item.name')
                   | zip(ambit_distributed_smoke_package_node_payloads.results
                         | map(attribute='content'))) }}
+        ambit_distributed_smoke_package_node_plan_sha256: >-
+          {{ ambit_distributed_smoke_package_node_stats.results[0].stat.checksum }}
+        ambit_distributed_smoke_package_observed_authorization: >-
+          {{ ambit_distributed_smoke_package_node_payloads.results[2].content
+             | b64decode | from_json }}
 
     - name: Require identical plan and allocation authorization on both nodes
       ansible.builtin.assert:
         that:
           - >-
-            (ambit_distributed_smoke_package_node_records['plan'] | b64decode | hash('sha256')) ==
-            (hostvars[ambit_distributed_smoke_package_expected_nodes[0]]
-             .ambit_distributed_smoke_package_node_records['plan'] | b64decode | hash('sha256'))
+            ambit_distributed_smoke_package_node_plan_sha256 ==
+            hostvars[ambit_distributed_smoke_package_expected_nodes[0]]
+            .ambit_distributed_smoke_package_node_plan_sha256
           - >-
             (ambit_distributed_smoke_package_node_records['allocation-authorization'] | b64decode | hash('sha256')) ==
             (hostvars[ambit_distributed_smoke_package_expected_nodes[0]]
              .ambit_distributed_smoke_package_node_records['allocation-authorization'] | b64decode | hash('sha256'))
+          - >-
+            ambit_distributed_smoke_package_observed_authorization.plan_sha256 ==
+            ambit_distributed_smoke_package_node_plan_sha256
         fail_msg: Cross-node distributed decision disagrees
 
 - name: Assemble and replay one source-bound distributed smoke package
@@ -231,13 +235,6 @@
         fail_msg: "Distributed terminal source disagrees: {{ item.item.name }}"
       loop: "{{ ambit_distributed_smoke_package_terminal_stats.results }}"
 
-    - name: Decode the observed allocation decision time
-      ansible.builtin.set_fact:
-        ambit_distributed_smoke_package_observed_authorization: >-
-          {{ hostvars[ambit_distributed_smoke_package_expected_nodes[0]]
-             .ambit_distributed_smoke_package_node_records['allocation-authorization']
-             | b64decode | from_json }}
-
     - name: Create protected package staging directories
       ansible.builtin.file:
         path: "{{ item }}"
@@ -291,7 +288,7 @@
           - "{{ ambit_distributed_smoke_package_raw_nodes }}/{{ ambit_distributed_smoke_package_expected_nodes[0] }}/plan.json"
           - "{{ ambit_distributed_smoke_package_semantic }}"
           - --plan-sha256
-          - "{{ ambit_distributed_smoke_package_plan_sha256 }}"
+          - "{{ hostvars[ambit_distributed_smoke_package_expected_nodes[0]].ambit_distributed_smoke_package_node_plan_sha256 }}"
           - --registration
           - "{{ ambit_distributed_smoke_package_raw_nodes }}/{{ ambit_distributed_smoke_package_expected_nodes[0] }}/capture-ready.json"
           - --registration
@@ -299,7 +296,7 @@
           - --observed-authorization
           - "{{ ambit_distributed_smoke_package_raw_nodes }}/{{ ambit_distributed_smoke_package_expected_nodes[0] }}/allocation-authorization.json"
           - --assessed-at-utc
-          - "{{ ambit_distributed_smoke_package_observed_authorization.authorized_at_utc }}"
+          - "{{ hostvars[ambit_distributed_smoke_package_expected_nodes[0]].ambit_distributed_smoke_package_observed_authorization.authorized_at_utc }}"
           - --coordinator
           - "{{ ambit_distributed_smoke_package_coordinator_source }}"
           - --coordinator-sha256
@@ -330,7 +327,7 @@
           - verify
           - "{{ ambit_distributed_smoke_package_semantic }}"
           - --plan-sha256
-          - "{{ ambit_distributed_smoke_package_plan_sha256 }}"
+          - "{{ hostvars[ambit_distributed_smoke_package_expected_nodes[0]].ambit_distributed_smoke_package_node_plan_sha256 }}"
           - --coordinator
           - "{{ ambit_distributed_smoke_package_coordinator_source }}"
           - --coordinator-sha256
