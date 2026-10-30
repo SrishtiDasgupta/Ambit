@@ -30,7 +30,7 @@
         mode: "0400"
       - name: task-authorization
         path: "{{ ambit_distributed_smoke_package_step_root }}/authorizations/{{ inventory_hostname }}.0.json"
-        mode: "0400"
+        mode: "0600"
       - name: node-timing
         path: "{{ ambit_distributed_smoke_package_step_root }}/node-timing.{{ inventory_hostname }}.json"
         mode: "0600"
