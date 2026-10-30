@@ -145,6 +145,9 @@ def test_verify_prints_machine_readable_summary(
     output = capsys.readouterr()
     assert '"verification":"pass"' in output.out
     assert '"manifest_sha256":"' + "d" * 64 + '"' in output.out
+    assert '"claimed_submitted_job_id":14154' in output.out
+    assert '"source_sequence":1' in output.out
+    assert '"argv":[' in output.out
 
 
 def test_infrastructure_error_returns_65(

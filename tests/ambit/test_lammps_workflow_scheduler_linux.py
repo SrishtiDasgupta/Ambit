@@ -142,6 +142,7 @@ def configuration(
     initial_mpi_ranks: int = 1,
     hold_submissions: bool = False,
     allocation_release_root: Path | None = None,
+    allocation_node: str | None = None,
 ):
     paths = {
         name: source(tmp_path, name, payload)
@@ -184,6 +185,7 @@ def configuration(
         normalizer_sha256=digest(b"normalizer\n"),
         hold_submissions=hold_submissions,
         allocation_release_root=allocation_release_root,
+        allocation_node=allocation_node,
         sleep_path=paths["sleep"] if allocation_release_root is not None else None,
         sleep_sha256=digest(b"sleep\n") if allocation_release_root is not None else None,
     )
@@ -227,6 +229,7 @@ def test_measured_submission_binds_attempt_specific_release(tmp_path: Path) -> N
             tmp_path,
             initial_mpi_ranks=2,
             allocation_release_root=release_root,
+            allocation_node="white-lion-node3",
         ),
         gateway=gateway,
     )
@@ -241,6 +244,8 @@ def test_measured_submission_binds_attempt_specific_release(tmp_path: Path) -> N
     assert plan["allocation_release_path"] == str(
         release_root / "attempt-1.release"
     )
+    assert plan["allocation_node"] == "white-lion-node3"
+    assert "--nodelist=white-lion-node3" in plan["sbatch_argv"]
     assert plan["sources"]["sleep"] == {
         "path": str(tmp_path / "sleep"),
         "sha256": digest(b"sleep\n"),

@@ -10,6 +10,7 @@ from pathlib import Path, PurePosixPath
 
 
 _RUN_ID = re.compile(r"^[a-z][a-z0-9_.:-]*$")
+_NODE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 
 
 class LammpsAttemptPlanError(ValueError):
@@ -44,6 +45,7 @@ class LammpsAttemptPlan:
     attempt_directory: Path
     batch_script_path: Path
     allocation_release_path: Path | None
+    allocation_node: str | None
     batch_script: bytes
     sbatch_argv: tuple[str, ...]
 
@@ -60,6 +62,11 @@ class LammpsAttemptPlan:
             raise LammpsAttemptPlanError("batch script escapes attempt directory")
         if self.allocation_release_path is not None:
             _absolute(self.allocation_release_path, "allocation release")
+        if self.allocation_node is not None and (
+            not isinstance(self.allocation_node, str)
+            or _NODE_NAME.fullmatch(self.allocation_node) is None
+        ):
+            raise LammpsAttemptPlanError("allocation node is invalid")
         if not isinstance(self.batch_script, bytes) or not self.batch_script.endswith(b"\n"):
             raise LammpsAttemptPlanError("batch script bytes are invalid")
         if (
@@ -88,6 +95,7 @@ def build_lammps_attempt_plan(
     allocation_release: Path | None = None,
     sleep: Path | None = None,
     allocation_release_timeout_seconds: int = 300,
+    allocation_node: str | None = None,
 ) -> LammpsAttemptPlan:
     """Build one immutable attempt without executing or writing anything."""
 
@@ -97,6 +105,11 @@ def build_lammps_attempt_plan(
         raise LammpsAttemptPlanError("attempt kind is invalid")
     if not isinstance(hold_submission, bool):
         raise LammpsAttemptPlanError("submission hold is invalid")
+    if allocation_node is not None and (
+        not isinstance(allocation_node, str)
+        or _NODE_NAME.fullmatch(allocation_node) is None
+    ):
+        raise LammpsAttemptPlanError("allocation node is invalid")
     if hold_submission and allocation_release is not None:
         raise LammpsAttemptPlanError(
             "submission hold and allocation release are mutually exclusive"
@@ -209,6 +222,7 @@ def build_lammps_attempt_plan(
         *(("--hold",) if hold_submission else ()),
         f"--job-name=ambit-{run_id}-a{ordinal}",
         "--nodes=1",
+        *((f"--nodelist={allocation_node}",) if allocation_node is not None else ()),
         f"--ntasks={mpi_ranks}",
         f"--ntasks-per-node={mpi_ranks}",
         "--cpus-per-task=1",
@@ -227,6 +241,7 @@ def build_lammps_attempt_plan(
         attempt_directory=attempt,
         batch_script_path=script_path,
         allocation_release_path=allocation_release,
+        allocation_node=allocation_node,
         batch_script=batch_script,
         sbatch_argv=sbatch_argv,
     )

@@ -1,0 +1,173 @@
+---
+- name: Publish one trusted distributed allocation release
+  hosts: "{{ ambit_distributed_release_target_group }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_release_systemctl: /usr/bin/systemctl
+    ambit_distributed_release_scontrol: /usr/bin/scontrol
+    ambit_distributed_release_candidate: >-
+      {{ ambit_distributed_release_path }}.candidate
+    ambit_distributed_release_unit: >-
+      ambit-distributed-coordinator-{{ ambit_distributed_release_job_id }}-{{ ambit_distributed_release_step_number }}.service
+
+  tasks:
+    - name: Require one exact admitted allocation release
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == [ambit_distributed_release_coordinator_node]
+          - inventory_hostname == ambit_distributed_release_coordinator_node
+          - ambit_distributed_release_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_distributed_release_job_id | string is match('^[1-9][0-9]*$')
+          - ambit_distributed_release_step_number | int == 0
+          - ambit_distributed_release_path is match('^/nfshome/[^/]+/.+/attempt-[12][.]release$')
+          - ambit_distributed_release_execution_user is match('^[A-Za-z_][A-Za-z0-9_-]{0,31}$')
+          - ambit_distributed_release_execution_uid | int >= 1
+          - ambit_distributed_release_execution_gid | int >= 1
+          - ambit_distributed_release_systemctl_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_release_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_release_approved | default(false) | bool
+        fail_msg: Distributed allocation release inputs are incomplete
+
+    - name: Inspect exact release controls and write-once boundaries
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - {name: systemctl, path: "{{ ambit_distributed_release_systemctl }}", digest: "{{ ambit_distributed_release_systemctl_sha256 }}"}
+        - {name: scontrol, path: "{{ ambit_distributed_release_scontrol }}", digest: "{{ ambit_distributed_release_scontrol_sha256 }}"}
+        - {name: release-parent, path: "{{ ambit_distributed_release_path | dirname }}", digest: ''}
+        - {name: release, path: "{{ ambit_distributed_release_path }}", digest: ''}
+        - {name: release-candidate, path: "{{ ambit_distributed_release_candidate }}", digest: ''}
+      register: ambit_distributed_release_inputs
+
+    - name: Require pinned controls private parent and unused release
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_release_inputs.results[0].stat.isreg | default(false)
+          - not (ambit_distributed_release_inputs.results[0].stat.islnk | default(true))
+          - ambit_distributed_release_inputs.results[0].stat.checksum == ambit_distributed_release_systemctl_sha256
+          - ambit_distributed_release_inputs.results[1].stat.isreg | default(false)
+          - not (ambit_distributed_release_inputs.results[1].stat.islnk | default(true))
+          - ambit_distributed_release_inputs.results[1].stat.checksum == ambit_distributed_release_scontrol_sha256
+          - ambit_distributed_release_inputs.results[2].stat.isdir | default(false)
+          - not (ambit_distributed_release_inputs.results[2].stat.islnk | default(true))
+          - ambit_distributed_release_inputs.results[2].stat.uid | int == ambit_distributed_release_execution_uid | int
+          - ambit_distributed_release_inputs.results[2].stat.gid | int == ambit_distributed_release_execution_gid | int
+          - ambit_distributed_release_inputs.results[2].stat.mode == '0700'
+          - not (ambit_distributed_release_inputs.results[3].stat.exists | default(false))
+          - not (ambit_distributed_release_inputs.results[4].stat.exists | default(false))
+        fail_msg: Distributed allocation release was already published or its boundary disagrees
+
+    - name: Require the live admitted scheduler allocation
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_release_scontrol }}"
+          - show
+          - job
+          - "{{ ambit_distributed_release_job_id | string }}"
+          - '--oneliner'
+      register: ambit_distributed_release_job
+      changed_when: false
+
+    - name: Require the exact running job identity
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_release_job.rc == 0
+          - >-
+            ambit_distributed_release_job.stdout is search('(?:^| )JobId=' + (ambit_distributed_release_job_id | string) + '(?: |$)')
+          - >-
+            ambit_distributed_release_job.stdout is search('(?:^| )JobState=RUNNING(?: |$)')
+        fail_msg: Distributed allocation is not running at release
+
+    - name: Require the active trusted coordinator before release
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_release_systemctl }}"
+          - is-active
+          - "{{ ambit_distributed_release_unit }}"
+      register: ambit_distributed_release_coordinator
+      changed_when: false
+
+    - name: Require coordinator readiness
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_release_coordinator.rc == 0
+          - ambit_distributed_release_coordinator.stdout == 'active'
+        fail_msg: Distributed coordinator is not active before allocation release
+
+    - name: Materialize the private ordinary-user release candidate
+      become_user: "{{ ambit_distributed_release_execution_user }}"
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/install
+          - '--mode=0600'
+          - /dev/stdin
+          - "{{ ambit_distributed_release_candidate }}"
+        stdin: "{{ ambit_distributed_release_run_id }}"
+        stdin_add_newline: true
+        creates: "{{ ambit_distributed_release_candidate }}"
+
+    - name: Verify the complete release candidate
+      ansible.builtin.stat:
+        path: "{{ ambit_distributed_release_candidate }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_distributed_release_candidate_state
+
+    - name: Require exact release candidate identity
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_release_candidate_state.stat.isreg | default(false)
+          - not (ambit_distributed_release_candidate_state.stat.islnk | default(true))
+          - ambit_distributed_release_candidate_state.stat.mode == '0600'
+          - ambit_distributed_release_candidate_state.stat.uid | int == ambit_distributed_release_execution_uid | int
+          - ambit_distributed_release_candidate_state.stat.gid | int == ambit_distributed_release_execution_gid | int
+          - >-
+            ambit_distributed_release_candidate_state.stat.checksum ==
+            ((ambit_distributed_release_run_id + '\n') | hash('sha256'))
+
+    - name: Publish the write-once ordinary-user allocation release
+      become_user: "{{ ambit_distributed_release_execution_user }}"
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - '--no-clobber'
+          - "{{ ambit_distributed_release_candidate }}"
+          - "{{ ambit_distributed_release_path }}"
+
+    - name: Inspect the published release and consumed candidate
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_distributed_release_path }}"
+        - "{{ ambit_distributed_release_candidate }}"
+      register: ambit_distributed_release_published
+
+    - name: Require exact published allocation release
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_release_published.results[0].stat.isreg | default(false)
+          - not (ambit_distributed_release_published.results[0].stat.islnk | default(true))
+          - ambit_distributed_release_published.results[0].stat.mode == '0600'
+          - ambit_distributed_release_published.results[0].stat.uid | int == ambit_distributed_release_execution_uid | int
+          - ambit_distributed_release_published.results[0].stat.gid | int == ambit_distributed_release_execution_gid | int
+          - >-
+            ambit_distributed_release_published.results[0].stat.checksum ==
+            ((ambit_distributed_release_run_id + '\n') | hash('sha256'))
+          - not (ambit_distributed_release_published.results[1].stat.exists | default(false))
+
+    - name: Report trusted distributed allocation release
+      ansible.builtin.debug:
+        msg:
+          - "run_id={{ ambit_distributed_release_run_id }}"
+          - "job_id={{ ambit_distributed_release_job_id }}"
+          - "release={{ ambit_distributed_release_path }}"
+          - state=trusted-allocation-released
+          - verification=pass

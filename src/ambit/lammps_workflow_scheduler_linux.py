@@ -31,6 +31,7 @@ from .schemas.workflow_runtime_facts import WorkflowRuntimeFacts
 
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_NODE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _ACTIVE_STATES = frozenset({"CONFIGURING", "PENDING", "RUNNING", "COMPLETING"})
 _SUCCESS_STATES = frozenset({"COMPLETED"})
 _FAILURE_STATES = frozenset(
@@ -104,6 +105,7 @@ class LammpsWorkflowSchedulerLinuxConfiguration:
     normalizer_path: Path
     normalizer_sha256: str
     hold_submissions: bool = False
+    allocation_node: str | None = None
     allocation_release_root: Path | None = None
     sleep_path: Path | None = None
     sleep_sha256: str | None = None
@@ -123,6 +125,11 @@ class LammpsWorkflowSchedulerLinuxConfiguration:
             raise LammpsWorkflowSchedulerLinuxError("initial MPI rank count is invalid")
         if not isinstance(self.hold_submissions, bool):
             raise LammpsWorkflowSchedulerLinuxError("submission hold is invalid")
+        if self.allocation_node is not None and (
+            not isinstance(self.allocation_node, str)
+            or _NODE_NAME.fullmatch(self.allocation_node) is None
+        ):
+            raise LammpsWorkflowSchedulerLinuxError("allocation node is invalid")
         if self.hold_submissions and self.allocation_release_root is not None:
             raise LammpsWorkflowSchedulerLinuxError(
                 "submission hold and allocation release are mutually exclusive"
@@ -500,6 +507,7 @@ class LammpsWorkflowSchedulerLinux:
             allocation_release_timeout_seconds=(
                 self._configuration.allocation_release_timeout_seconds
             ),
+            allocation_node=self._configuration.allocation_node,
         )
         plan.attempt_directory.mkdir(mode=0o700)
         _write_once(plan.batch_script_path, plan.batch_script, 0o500)
@@ -519,6 +527,7 @@ class LammpsWorkflowSchedulerLinux:
                     if plan.allocation_release_path is not None
                     else None
                 ),
+                "allocation_node": plan.allocation_node,
                 "sbatch_argv": list(plan.sbatch_argv),
                 "sources": {
                     field: {

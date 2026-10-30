@@ -78,8 +78,13 @@ def _summary(result: object) -> str:
             "output": str(result.destination),
             "run_id": result.observation.run_id,
             "operation_id": result.observation.operation_id,
+            "source_sequence": result.observation.source_sequence,
             "operation": result.observation.operation.value,
             "outcome": result.observation.outcome.value,
+            "argv": list(result.observation.argv),
+            "claimed_submitted_job_id": (
+                result.observation.claimed_submitted_job_id
+            ),
             "manifest_sha256": result.manifest_sha256,
             "verification": "pass",
         },

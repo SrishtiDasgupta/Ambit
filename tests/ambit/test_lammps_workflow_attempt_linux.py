@@ -97,6 +97,7 @@ def test_measured_attempt_waits_at_exact_allocation_release() -> None:
         allocation_release=Path("/trusted/lammps-run-001/attempt-1.release"),
         sleep=Path("/usr/bin/sleep"),
         allocation_release_timeout_seconds=300,
+        allocation_node="white-lion-node3",
     )
 
     assert plan.allocation_release_path == Path(
@@ -104,6 +105,7 @@ def test_measured_attempt_waits_at_exact_allocation_release() -> None:
     )
     assert b"/usr/bin/sleep 1" in plan.batch_script
     assert b"allocation release timed out" in plan.batch_script
+    assert "--nodelist=white-lion-node3" in plan.sbatch_argv
     assert plan.batch_script.index(b"attempt-1.release") < plan.batch_script.index(
         b"/usr/bin/srun"
     )
@@ -127,6 +129,25 @@ def test_measured_attempt_rejects_hold_with_allocation_release() -> None:
             hold_submission=True,
             allocation_release=Path("/trusted/lammps-run-001/attempt-1.release"),
             sleep=Path("/usr/bin/sleep"),
+        )
+
+
+def test_measured_attempt_rejects_invalid_allocation_node() -> None:
+    with pytest.raises(LammpsAttemptPlanError, match="allocation node"):
+        build_lammps_attempt_plan(
+            run_id="lammps-run-001",
+            attempt_kind=LammpsAttemptKind.INITIAL,
+            ordinal=1,
+            mpi_ranks=2,
+            workspace=Path("/runs/lammps-run-001"),
+            sbatch=Path("/usr/bin/sbatch"),
+            srun=Path("/usr/bin/srun"),
+            apptainer=Path("/usr/bin/apptainer"),
+            shell=Path("/bin/sh"),
+            sif=Path("/inputs/lammps.sif"),
+            task_input=Path("/inputs/input.lammps"),
+            restart_input=Path("/inputs/restart-validation.in"),
+            allocation_node="white lion node3",
         )
 
 

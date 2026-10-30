@@ -143,6 +143,8 @@ def test_run_wires_exact_sources_into_the_production_harness(
         *arguments(tmp_path),
         "--allocation-release-root",
         "/trusted/lammps-controller-qualification-001",
+        "--allocation-node",
+        "white-lion-node3",
         "--sleep",
         sleep_path,
         "--sleep-sha256",
@@ -180,4 +182,8 @@ def test_run_wires_exact_sources_into_the_production_harness(
     assert harness._backend._scheduler._configuration.hold_submissions is False
     assert harness._backend._scheduler._configuration.allocation_release_root == Path(
         "/trusted/lammps-controller-qualification-001"
+    )
+    assert (
+        harness._backend._scheduler._configuration.allocation_node
+        == "white-lion-node3"
     )

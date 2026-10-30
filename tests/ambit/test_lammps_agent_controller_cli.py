@@ -188,6 +188,8 @@ def test_run_wires_agent_identity_secret_and_exact_sources(
         *arguments(tmp_path),
         "--allocation-release-root",
         "/trusted/lammps-agent-qualification-001",
+        "--allocation-node",
+        "white-lion-node3",
         "--sleep",
         sleep_path,
         "--sleep-sha256",
@@ -237,4 +239,5 @@ def test_run_wires_agent_identity_secret_and_exact_sources(
     assert scheduler_configuration.allocation_release_root == Path(
         "/trusted/lammps-agent-qualification-001"
     )
+    assert scheduler_configuration.allocation_node == "white-lion-node3"
 

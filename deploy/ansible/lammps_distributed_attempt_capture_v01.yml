@@ -1,0 +1,225 @@
+---
+- name: Discover one replay-verified LAMMPS scheduler allocation
+  hosts: "{{ ambit_lammps_capture_target_group }}"
+  gather_facts: false
+  become: false
+  any_errors_fatal: true
+
+  vars:
+    ambit_lammps_capture_operation_id: >-
+      scheduler-operation-{{ '%06d' | format(ambit_lammps_capture_operation_ordinal | int) }}
+    ambit_lammps_capture_operation_root: >-
+      {{ ambit_lammps_capture_workspace }}/scheduler-operations/{{ ambit_lammps_capture_operation_id }}
+    ambit_lammps_capture_operation_manifest: >-
+      {{ ambit_lammps_capture_operation_root }}/SHA256SUMS
+    ambit_lammps_capture_release_path: >-
+      {{ ambit_lammps_capture_release_root }}/attempt-{{ ambit_lammps_capture_attempt_ordinal }}.release
+
+  tasks:
+    - name: Require one exact preregistered capture target
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == [ambit_lammps_capture_expected_node]
+          - inventory_hostname == ambit_lammps_capture_expected_node
+          - ambit_lammps_capture_controller_run_id is match('^[a-z][a-z0-9_.:-]*$')
+          - ambit_lammps_capture_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_lammps_capture_attempt_ordinal | int in [1, 2]
+          - ambit_lammps_capture_operation_ordinal | int >= 1
+          - ambit_lammps_capture_workspace is match('^/nfshome/[^/]+/.+$')
+          - ambit_lammps_capture_release_root is match('^/nfshome/[^/]+/.+$')
+          - ambit_lammps_capture_gateway_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_capture_normalizer_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_capture_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_capture_nonce is match('^[0-9a-f]{64}$')
+          - ambit_lammps_capture_created_at_utc is match('^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*Z$')
+          - ambit_distributed_pki_coordinator_node == ambit_lammps_capture_expected_node
+          - (ambit_distributed_pki_nodes.keys() | list) == [ambit_lammps_capture_expected_node]
+        fail_msg: LAMMPS distributed attempt capture inputs are incomplete
+
+    - name: Wait for the sealed scheduler submission operation
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_capture_operation_manifest }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      register: ambit_lammps_capture_operation_manifest_state
+      changed_when: false
+      retries: "{{ ambit_lammps_capture_discovery_timeout_seconds | default(300) | int }}"
+      delay: 1
+      until:
+        - ambit_lammps_capture_operation_manifest_state.stat.isreg | default(false)
+        - not (ambit_lammps_capture_operation_manifest_state.stat.islnk | default(true))
+
+    - name: Inspect exact scheduler-operation replay sources
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - {name: scheduler-gateway, path: "{{ ambit_lammps_capture_gateway }}", digest: "{{ ambit_lammps_capture_gateway_sha256 }}", executable: true}
+        - {name: normalizer, path: "{{ ambit_lammps_capture_normalizer }}", digest: "{{ ambit_lammps_capture_normalizer_sha256 }}", executable: false}
+        - {name: scontrol, path: /usr/bin/scontrol, digest: "{{ ambit_lammps_capture_scontrol_sha256 }}", executable: true}
+      register: ambit_lammps_capture_replay_sources
+
+    - name: Require exact scheduler-operation replay sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.digest
+          - (not item.item.executable) or (item.stat.executable | default(false))
+        fail_msg: "LAMMPS capture discovery source disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_lammps_capture_replay_sources.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Independently replay the sealed scheduler submission
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_capture_gateway }}"
+          - verify
+          - "{{ ambit_lammps_capture_operation_root }}"
+          - '--normalizer'
+          - "{{ ambit_lammps_capture_normalizer }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+      register: ambit_lammps_capture_operation_replay
+      changed_when: false
+
+    - name: Decode the verified scheduler submission
+      ansible.builtin.set_fact:
+        ambit_lammps_capture_operation_report: >-
+          {{ ambit_lammps_capture_operation_replay.stdout | from_json }}
+
+    - name: Require one successful exact scheduler submission
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_capture_operation_replay.rc == 0
+          - ambit_lammps_capture_operation_report.verification == 'pass'
+          - ambit_lammps_capture_operation_report.run_id == ambit_lammps_capture_controller_run_id
+          - ambit_lammps_capture_operation_report.operation_id == ambit_lammps_capture_operation_id
+          - ambit_lammps_capture_operation_report.source_sequence | int == ambit_lammps_capture_operation_ordinal | int
+          - ambit_lammps_capture_operation_report.operation == 'submit'
+          - ambit_lammps_capture_operation_report.outcome == 'succeeded'
+          - >-
+            ambit_lammps_capture_operation_report.argv[-1] ==
+            (ambit_lammps_capture_workspace + '/attempts/attempt-' + (ambit_lammps_capture_attempt_ordinal | string) + '/attempt.sbatch')
+          - ambit_lammps_capture_operation_report.claimed_submitted_job_id | string is match('^[1-9][0-9]*$')
+          - ambit_lammps_capture_operation_report.manifest_sha256 == ambit_lammps_capture_operation_manifest_state.stat.checksum
+        fail_msg: LAMMPS scheduler submission is absent failed or unreplayable
+
+    - name: Freeze the replay-verified allocation identity
+      ansible.builtin.set_fact:
+        ambit_lammps_capture_job_id: >-
+          {{ ambit_lammps_capture_operation_report.claimed_submitted_job_id | int }}
+        ambit_lammps_capture_expected_nodes:
+          - "{{ ambit_lammps_capture_expected_node }}"
+
+- import_playbook: production_distributed_admission_prepare_v01.yml
+  vars:
+    ambit_distributed_admission_target_group: "{{ ambit_lammps_capture_target_group }}"
+    ambit_distributed_admission_run_id: "{{ ambit_lammps_capture_run_id }}"
+    ambit_distributed_admission_nonce: "{{ ambit_lammps_capture_nonce }}"
+    ambit_distributed_admission_cluster_name: "{{ ambit_lammps_capture_cluster_name }}"
+    ambit_distributed_admission_job_id: "{{ ambit_lammps_capture_job_id }}"
+    ambit_distributed_admission_step_number: 0
+    ambit_distributed_admission_expected_nodes: "{{ ambit_lammps_capture_expected_nodes }}"
+    ambit_distributed_admission_provenance_sha256: "{{ ambit_lammps_capture_provenance_sha256 }}"
+    ambit_distributed_admission_daemon_sha256: "{{ ambit_lammps_capture_daemon_sha256 }}"
+    ambit_distributed_admission_scontrol_sha256: "{{ ambit_lammps_capture_scontrol_sha256 }}"
+    ambit_distributed_admission_release_sha256: "{{ ambit_lammps_capture_provenance_sha256 }}"
+    ambit_distributed_admission_compatibility_manifest_sha256: "{{ ambit_lammps_capture_compatibility_manifest_sha256 }}"
+    ambit_distributed_admission_sensor_bundle_plan_sha256: "{{ ambit_lammps_capture_sensor_bundle_plan_sha256 }}"
+    ambit_distributed_admission_created_at_utc: "{{ ambit_lammps_capture_created_at_utc }}"
+
+- name: Bind the allocated node to its prepared distributed plan
+  hosts: "{{ ambit_lammps_capture_target_group }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  tasks:
+    - name: Freeze the prepared plan identity
+      ansible.builtin.set_fact:
+        ambit_lammps_capture_prepared_plan_sha256: >-
+          {{ ambit_distributed_admission_plan_report.plan_sha256 }}
+
+- import_playbook: production_distributed_admission_commit_v01.yml
+  vars:
+    ambit_distributed_commit_target_group: "{{ ambit_lammps_capture_target_group }}"
+    ambit_distributed_commit_run_id: "{{ ambit_lammps_capture_run_id }}"
+    ambit_distributed_commit_job_id: "{{ ambit_lammps_capture_job_id }}"
+    ambit_distributed_commit_step_number: 0
+    ambit_distributed_commit_expected_nodes: "{{ ambit_lammps_capture_expected_nodes }}"
+    ambit_distributed_commit_plan_sha256: "{{ ambit_lammps_capture_prepared_plan_sha256 }}"
+    ambit_distributed_commit_provenance_sha256: "{{ ambit_lammps_capture_provenance_sha256 }}"
+    ambit_distributed_commit_daemon_sha256: "{{ ambit_lammps_capture_daemon_sha256 }}"
+    ambit_distributed_commit_helper_sha256: "{{ ambit_lammps_capture_helper_sha256 }}"
+    ambit_distributed_commit_systemd_run_sha256: "{{ ambit_lammps_capture_systemd_run_sha256 }}"
+    ambit_distributed_commit_systemctl_sha256: "{{ ambit_lammps_capture_systemctl_sha256 }}"
+    ambit_distributed_commit_cgroup_probe: "{{ ambit_lammps_capture_cgroup_probe }}"
+    ambit_distributed_commit_cgroup_probe_sha256: "{{ ambit_lammps_capture_cgroup_probe_sha256 }}"
+    ambit_distributed_commit_process_collector: "{{ ambit_lammps_capture_process_collector }}"
+    ambit_distributed_commit_process_collector_sha256: "{{ ambit_lammps_capture_process_collector_sha256 }}"
+    ambit_distributed_commit_process_bpf: "{{ ambit_lammps_capture_process_bpf }}"
+    ambit_distributed_commit_process_bpf_sha256: "{{ ambit_lammps_capture_process_bpf_sha256 }}"
+    ambit_distributed_commit_filesystem_collector: "{{ ambit_lammps_capture_filesystem_collector }}"
+    ambit_distributed_commit_filesystem_collector_sha256: "{{ ambit_lammps_capture_filesystem_collector_sha256 }}"
+    ambit_distributed_commit_filesystem_bpf: "{{ ambit_lammps_capture_filesystem_bpf }}"
+    ambit_distributed_commit_filesystem_bpf_sha256: "{{ ambit_lammps_capture_filesystem_bpf_sha256 }}"
+    ambit_distributed_commit_network_lifecycle_collector: "{{ ambit_lammps_capture_network_lifecycle_collector }}"
+    ambit_distributed_commit_network_lifecycle_collector_sha256: "{{ ambit_lammps_capture_network_lifecycle_collector_sha256 }}"
+    ambit_distributed_commit_network_lifecycle_bpf: "{{ ambit_lammps_capture_network_lifecycle_bpf }}"
+    ambit_distributed_commit_network_lifecycle_bpf_sha256: "{{ ambit_lammps_capture_network_lifecycle_bpf_sha256 }}"
+    ambit_distributed_commit_network_connect_collector: "{{ ambit_lammps_capture_network_connect_collector }}"
+    ambit_distributed_commit_network_connect_collector_sha256: "{{ ambit_lammps_capture_network_connect_collector_sha256 }}"
+    ambit_distributed_commit_network_connect_bpf: "{{ ambit_lammps_capture_network_connect_bpf }}"
+    ambit_distributed_commit_network_connect_bpf_sha256: "{{ ambit_lammps_capture_network_connect_bpf_sha256 }}"
+    ambit_distributed_commit_network_dns_collector: "{{ ambit_lammps_capture_network_dns_collector }}"
+    ambit_distributed_commit_network_dns_collector_sha256: "{{ ambit_lammps_capture_network_dns_collector_sha256 }}"
+    ambit_distributed_commit_network_dns_bpf: "{{ ambit_lammps_capture_network_dns_bpf }}"
+    ambit_distributed_commit_network_dns_bpf_sha256: "{{ ambit_lammps_capture_network_dns_bpf_sha256 }}"
+    ambit_distributed_commit_channel_preconditions: "{{ ambit_lammps_capture_channel_preconditions }}"
+    ambit_distributed_commit_cluster_name: "{{ ambit_lammps_capture_cluster_name }}"
+    ambit_distributed_commit_dns_server_port: "{{ ambit_lammps_capture_dns_server_port }}"
+    ambit_distributed_commit_readiness_timeout_seconds: "{{ ambit_lammps_capture_readiness_timeout_seconds }}"
+    ambit_distributed_commit_authorization_timeout_seconds: "{{ ambit_lammps_capture_authorization_timeout_seconds }}"
+    ambit_distributed_commit_coordinator_address: "{{ ambit_lammps_capture_coordinator_address }}"
+    ambit_distributed_commit_coordinator_port: "{{ ambit_lammps_capture_coordinator_port }}"
+
+- import_playbook: production_distributed_coordinator_start_v01.yml
+  vars:
+    ambit_distributed_coordinator_target_group: "{{ ambit_lammps_capture_expected_node }}"
+    ambit_distributed_coordinator_run_id: "{{ ambit_lammps_capture_run_id }}"
+    ambit_distributed_coordinator_job_id: "{{ ambit_lammps_capture_job_id }}"
+    ambit_distributed_coordinator_step_number: 0
+    ambit_distributed_coordinator_expected_nodes: "{{ ambit_lammps_capture_expected_nodes }}"
+    ambit_distributed_coordinator_tasks_per_node: 1
+    ambit_distributed_coordinator_provenance_sha256: "{{ ambit_lammps_capture_provenance_sha256 }}"
+    ambit_distributed_coordinator_daemon_sha256: "{{ ambit_lammps_capture_daemon_sha256 }}"
+    ambit_distributed_coordinator_systemd_run_sha256: "{{ ambit_lammps_capture_systemd_run_sha256 }}"
+    ambit_distributed_coordinator_systemctl_sha256: "{{ ambit_lammps_capture_systemctl_sha256 }}"
+    ambit_distributed_coordinator_ss_sha256: "{{ ambit_lammps_capture_ss_sha256 }}"
+    ambit_distributed_coordinator_plan_sha256: "{{ ambit_lammps_capture_prepared_plan_sha256 }}"
+    ambit_distributed_coordinator_bind_address: "{{ ambit_lammps_capture_coordinator_address }}"
+    ambit_distributed_coordinator_port: "{{ ambit_lammps_capture_coordinator_port }}"
+    ambit_distributed_coordinator_readiness_timeout_seconds: "{{ ambit_lammps_capture_readiness_timeout_seconds }}"
+    ambit_distributed_coordinator_authorization_timeout_seconds: "{{ ambit_lammps_capture_authorization_timeout_seconds }}"
+
+- import_playbook: production_distributed_allocation_release_v01.yml
+  vars:
+    ambit_distributed_release_target_group: "{{ ambit_lammps_capture_expected_node }}"
+    ambit_distributed_release_coordinator_node: "{{ ambit_lammps_capture_expected_node }}"
+    ambit_distributed_release_run_id: "{{ ambit_lammps_capture_run_id }}"
+    ambit_distributed_release_job_id: "{{ ambit_lammps_capture_job_id }}"
+    ambit_distributed_release_step_number: 0
+    ambit_distributed_release_path: >-
+      {{ ambit_lammps_capture_release_root }}/attempt-{{ ambit_lammps_capture_attempt_ordinal }}.release
+    ambit_distributed_release_execution_user: "{{ ambit_lammps_capture_execution_user }}"
+    ambit_distributed_release_execution_uid: "{{ ambit_lammps_capture_execution_uid }}"
+    ambit_distributed_release_execution_gid: "{{ ambit_lammps_capture_execution_gid }}"
+    ambit_distributed_release_systemctl_sha256: "{{ ambit_lammps_capture_systemctl_sha256 }}"
+    ambit_distributed_release_scontrol_sha256: "{{ ambit_lammps_capture_scontrol_sha256 }}"
+    ambit_distributed_release_approved: "{{ ambit_lammps_capture_release_confirmed }}"
