@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
+import stat
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from .controller_scheduler_operation_linux import (
     ControllerSchedulerOperationLinuxError,
@@ -20,6 +22,7 @@ from .controller_scheduler_operation_recovery import (
 from .schemas.controller_scheduler_operation import (
     ControllerSchedulerOperationError,
     ControllerSchedulerOperationKind,
+    ControllerSchedulerOperationOutcome,
 )
 from .schemas.operation_records import DecisionSourceType
 
@@ -62,6 +65,11 @@ def _parser() -> argparse.ArgumentParser:
     verify = commands.add_parser("verify")
     verify.add_argument("directory", type=Path)
     verify.add_argument("--normalizer", required=True, type=Path)
+    discover = commands.add_parser("discover-submit")
+    discover.add_argument("scheduler_operations_root", type=Path)
+    discover.add_argument("--run-id", required=True)
+    discover.add_argument("--batch-script", required=True, type=Path)
+    discover.add_argument("--normalizer", required=True, type=Path)
     recover = commands.add_parser("recover")
     recover.add_argument("source_partial", type=Path)
     recover.add_argument("destination", type=Path)
@@ -70,6 +78,58 @@ def _parser() -> argparse.ArgumentParser:
     verify_recovery.add_argument("directory", type=Path)
     verify_recovery.add_argument("--normalizer", required=True, type=Path)
     return parser
+
+
+_OPERATION_DIRECTORY = re.compile(r"^operation-[0-9]{6}$")
+
+
+def _discover_submit(
+    scheduler_operations_root: Path,
+    *,
+    run_id: str,
+    batch_script: Path,
+    normalizer_path: Path,
+) -> object:
+    root = scheduler_operations_root
+    batch = batch_script
+    if not isinstance(root, Path) or not root.is_absolute():
+        raise ValueError("scheduler operations root must be absolute")
+    if not isinstance(batch, Path) or not batch.is_absolute():
+        raise ValueError("batch script must be absolute")
+    batch_text = batch.as_posix()
+    batch_pure = PurePosixPath(batch_text)
+    if ".." in batch_pure.parts or batch_pure.as_posix() != batch_text:
+        raise ValueError("batch script path is invalid")
+    root_metadata = root.lstat()
+    if stat.S_ISLNK(root_metadata.st_mode) or not stat.S_ISDIR(root_metadata.st_mode):
+        raise ValueError("scheduler operations root is unavailable or unsafe")
+    members = sorted(root.iterdir(), key=lambda item: item.name)
+    if not members:
+        raise ValueError("scheduler operation stream is empty")
+    matches: list[object] = []
+    for member in members:
+        metadata = member.lstat()
+        if (
+            _OPERATION_DIRECTORY.fullmatch(member.name) is None
+            or stat.S_ISLNK(metadata.st_mode)
+            or not stat.S_ISDIR(metadata.st_mode)
+        ):
+            raise ValueError("scheduler operation stream contains an unsafe member")
+        result = verify_controller_scheduler_operation_package(
+            member,
+            normalizer_path=normalizer_path,
+        )
+        observation = result.observation
+        if (
+            observation.run_id == run_id
+            and observation.operation is ControllerSchedulerOperationKind.SUBMIT
+            and observation.outcome is ControllerSchedulerOperationOutcome.SUCCEEDED
+            and observation.argv[-1] == batch_text
+        ):
+            matches.append(result)
+    if len(matches) != 1:
+        raise ValueError("scheduler stream must contain exactly one matching submit")
+    return matches[0]
 
 
 def _summary(result: object) -> str:
@@ -121,6 +181,15 @@ def main(argv: list[str] | None = None) -> int:
         if arguments.action == "verify":
             result = verify_controller_scheduler_operation_package(
                 arguments.directory,
+                normalizer_path=arguments.normalizer,
+            )
+            print(_summary(result))
+            return 0
+        if arguments.action == "discover-submit":
+            result = _discover_submit(
+                arguments.scheduler_operations_root,
+                run_id=arguments.run_id,
+                batch_script=arguments.batch_script,
                 normalizer_path=arguments.normalizer,
             )
             print(_summary(result))

@@ -27,8 +27,9 @@ def test_capture_discovers_only_a_replay_verified_submit_operation() -> None:
     plays = list(yaml.safe_load_all(text))
 
     assert plays
-    assert "scheduler-operations/{{ ambit_lammps_capture_operation_id }}" in text
-    assert "scheduler-operation-{{ '%06d'" in text
+    assert "{{ ambit_lammps_capture_workspace }}/scheduler-operations" in text
+    assert "discover-submit" in text
+    assert "ambit_lammps_capture_batch_script" in text
     assert "ambit_lammps_capture_gateway" in text
     assert "ambit_lammps_capture_gateway_sha256" in text
     assert "src.ambit.controller_scheduler_operation_cli" not in text

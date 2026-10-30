@@ -6,12 +6,10 @@
   any_errors_fatal: true
 
   vars:
-    ambit_lammps_capture_operation_id: >-
-      scheduler-operation-{{ '%06d' | format(ambit_lammps_capture_operation_ordinal | int) }}
-    ambit_lammps_capture_operation_root: >-
-      {{ ambit_lammps_capture_workspace }}/scheduler-operations/{{ ambit_lammps_capture_operation_id }}
-    ambit_lammps_capture_operation_manifest: >-
-      {{ ambit_lammps_capture_operation_root }}/SHA256SUMS
+    ambit_lammps_capture_operations_root: >-
+      {{ ambit_lammps_capture_workspace }}/scheduler-operations
+    ambit_lammps_capture_batch_script: >-
+      {{ ambit_lammps_capture_workspace }}/attempts/attempt-{{ ambit_lammps_capture_attempt_ordinal }}/attempt.sbatch
     ambit_lammps_capture_release_path: >-
       {{ ambit_lammps_capture_release_root }}/attempt-{{ ambit_lammps_capture_attempt_ordinal }}.release
 
@@ -24,7 +22,6 @@
           - ambit_lammps_capture_controller_run_id is match('^[a-z][a-z0-9_.:-]*$')
           - ambit_lammps_capture_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
           - ambit_lammps_capture_attempt_ordinal | int in [1, 2]
-          - ambit_lammps_capture_operation_ordinal | int >= 1
           - ambit_lammps_capture_workspace is match('^/nfshome/[^/]+/.+$')
           - ambit_lammps_capture_release_root is match('^/nfshome/[^/]+/.+$')
           - ambit_lammps_capture_gateway_sha256 is match('^[0-9a-f]{64}$')
@@ -35,20 +32,6 @@
           - ambit_distributed_pki_coordinator_node == ambit_lammps_capture_expected_node
           - (ambit_distributed_pki_nodes.keys() | list) == [ambit_lammps_capture_expected_node]
         fail_msg: LAMMPS distributed attempt capture inputs are incomplete
-
-    - name: Wait for the sealed scheduler submission operation
-      ansible.builtin.stat:
-        path: "{{ ambit_lammps_capture_operation_manifest }}"
-        follow: false
-        get_checksum: true
-        checksum_algorithm: sha256
-      register: ambit_lammps_capture_operation_manifest_state
-      changed_when: false
-      retries: "{{ ambit_lammps_capture_discovery_timeout_seconds | default(300) | int }}"
-      delay: 1
-      until:
-        - ambit_lammps_capture_operation_manifest_state.stat.isreg | default(false)
-        - not (ambit_lammps_capture_operation_manifest_state.stat.islnk | default(true))
 
     - name: Inspect exact scheduler-operation replay sources
       ansible.builtin.stat:
@@ -74,12 +57,16 @@
       loop_control:
         label: "{{ item.item.name }}"
 
-    - name: Independently replay the sealed scheduler submission
+    - name: Discover and independently replay the sealed scheduler submission
       ansible.builtin.command:
         argv:
           - "{{ ambit_lammps_capture_gateway }}"
-          - verify
-          - "{{ ambit_lammps_capture_operation_root }}"
+          - discover-submit
+          - "{{ ambit_lammps_capture_operations_root }}"
+          - '--run-id'
+          - "{{ ambit_lammps_capture_controller_run_id }}"
+          - '--batch-script'
+          - "{{ ambit_lammps_capture_batch_script }}"
           - '--normalizer'
           - "{{ ambit_lammps_capture_normalizer }}"
       environment:
@@ -87,6 +74,9 @@
         LC_ALL: C
       register: ambit_lammps_capture_operation_replay
       changed_when: false
+      retries: "{{ ambit_lammps_capture_discovery_timeout_seconds | default(300) | int }}"
+      delay: 1
+      until: ambit_lammps_capture_operation_replay.rc == 0
 
     - name: Decode the verified scheduler submission
       ansible.builtin.set_fact:
@@ -99,15 +89,15 @@
           - ambit_lammps_capture_operation_replay.rc == 0
           - ambit_lammps_capture_operation_report.verification == 'pass'
           - ambit_lammps_capture_operation_report.run_id == ambit_lammps_capture_controller_run_id
-          - ambit_lammps_capture_operation_report.operation_id == ambit_lammps_capture_operation_id
-          - ambit_lammps_capture_operation_report.source_sequence | int == ambit_lammps_capture_operation_ordinal | int
+          - ambit_lammps_capture_operation_report.operation_id is match('^scheduler-operation-[0-9]{6}$')
+          - ambit_lammps_capture_operation_report.source_sequence | int >= 1
           - ambit_lammps_capture_operation_report.operation == 'submit'
           - ambit_lammps_capture_operation_report.outcome == 'succeeded'
           - >-
             ambit_lammps_capture_operation_report.argv[-1] ==
-            (ambit_lammps_capture_workspace + '/attempts/attempt-' + (ambit_lammps_capture_attempt_ordinal | string) + '/attempt.sbatch')
+            ambit_lammps_capture_batch_script
           - ambit_lammps_capture_operation_report.claimed_submitted_job_id | string is match('^[1-9][0-9]*$')
-          - ambit_lammps_capture_operation_report.manifest_sha256 == ambit_lammps_capture_operation_manifest_state.stat.checksum
+          - ambit_lammps_capture_operation_report.manifest_sha256 is match('^[0-9a-f]{64}$')
         fail_msg: LAMMPS scheduler submission is absent failed or unreplayable
 
     - name: Freeze the replay-verified allocation identity

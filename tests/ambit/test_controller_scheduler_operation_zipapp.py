@@ -69,7 +69,9 @@ def test_gateway_zipapp_has_exact_runtime_dependency_closure(
     assert not any("pilot" in member for member in members)
 
 
-def test_gateway_zipapp_exposes_execute_verify_and_recovery(tmp_path: Path) -> None:
+def test_gateway_zipapp_exposes_execute_verify_discovery_and_recovery(
+    tmp_path: Path,
+) -> None:
     output = tmp_path / "gateway.pyz"
     build_controller_scheduler_operation_zipapp_v01(REPOSITORY_ROOT, output)
 
@@ -94,6 +96,13 @@ def test_gateway_zipapp_exposes_execute_verify_and_recovery(tmp_path: Path) -> N
         text=True,
         timeout=10,
     )
+    discover = subprocess.run(
+        [sys.executable, str(output), "discover-submit", "--help"],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
     recover = subprocess.run(
         [sys.executable, str(output), "recover", "--help"],
         check=False,
@@ -110,11 +119,13 @@ def test_gateway_zipapp_exposes_execute_verify_and_recovery(tmp_path: Path) -> N
     )
 
     assert root.returncode == 0
-    assert "{execute,verify,recover,verify-recovery}" in root.stdout
+    assert "{execute,verify,discover-submit,recover,verify-recovery}" in root.stdout
     assert execute.returncode == 0
     assert "--command-sha256" in execute.stdout
     assert verify.returncode == 0
     assert "--normalizer" in verify.stdout
+    assert discover.returncode == 0
+    assert "--batch-script" in discover.stdout
     assert recover.returncode == 0
     assert "source_partial" in recover.stdout
     assert verify_recovery.returncode == 0

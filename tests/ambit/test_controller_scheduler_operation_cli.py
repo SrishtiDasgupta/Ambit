@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 from tests.ambit.test_controller_scheduler_operation import operation
@@ -159,6 +160,86 @@ def test_infrastructure_error_returns_65(
     monkeypatch.setattr(cli, "execute_controller_scheduler_operation", fail)
     assert cli.main(execute_args(tmp_path)) == 65
     assert "unsafe evidence" in capsys.readouterr().err
+
+
+def test_discovers_unique_replay_verified_submit_for_exact_batch_script(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    root = tmp_path / "scheduler-operations"
+    first = root / "operation-000001"
+    third = root / "operation-000003"
+    first.mkdir(parents=True)
+    third.mkdir()
+    batch = tmp_path / "workspace/attempts/attempt-2/attempt.sbatch"
+    first_observation = replace(
+        operation(),
+        argv=("/usr/bin/sbatch", "--parsable", "/other/attempt.sbatch"),
+    )
+    third_observation = replace(
+        operation(),
+        operation_id="scheduler-operation-000003",
+        source_sequence=3,
+        claimed_submitted_job_id=14155,
+        argv=("/usr/bin/sbatch", "--parsable", str(batch)),
+    )
+
+    def replay(path: Path, **kwargs):
+        observed = first_observation if path == first else third_observation
+        return replace(result(path), observation=observed)
+
+    monkeypatch.setattr(
+        cli,
+        "verify_controller_scheduler_operation_package",
+        replay,
+    )
+    assert cli.main(
+        [
+            "discover-submit",
+            str(root),
+            "--run-id",
+            "production-run-001",
+            "--batch-script",
+            str(batch),
+            "--normalizer",
+            str(NORMALIZER),
+        ]
+    ) == 0
+    output = capsys.readouterr().out
+    assert '"operation_id":"scheduler-operation-000003"' in output
+    assert '"claimed_submitted_job_id":14155' in output
+    assert '"verification":"pass"' in output
+
+
+def test_submit_discovery_rejects_ambiguous_matching_operations(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    root = tmp_path / "scheduler-operations"
+    (root / "operation-000001").mkdir(parents=True)
+    (root / "operation-000002").mkdir()
+    batch = tmp_path / "attempt.sbatch"
+    matching = replace(
+        operation(),
+        argv=("/usr/bin/sbatch", "--parsable", str(batch)),
+    )
+    monkeypatch.setattr(
+        cli,
+        "verify_controller_scheduler_operation_package",
+        lambda path, **kwargs: replace(result(path), observation=matching),
+    )
+
+    assert cli.main(
+        [
+            "discover-submit",
+            str(root),
+            "--run-id",
+            "production-run-001",
+            "--batch-script",
+            str(batch),
+            "--normalizer",
+            str(NORMALIZER),
+        ]
+    ) == 65
+    assert "exactly one matching submit" in capsys.readouterr().err
 
 
 def recovery_result(path: Path) -> ControllerSchedulerOperationRecoveryResult:
