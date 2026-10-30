@@ -1,0 +1,192 @@
+from __future__ import annotations
+
+import base64
+import json
+from dataclasses import replace
+
+import pytest
+
+from src.ambit.lammps_agent_controller import LammpsAgentModelConfiguration
+from src.ambit.lammps_agent_model_adapter import (
+    CanonicalLammpsAgentModel,
+    encode_lammps_agent_model_request,
+)
+from src.ambit.lammps_blablador_transport import (
+    BLABLADOR_CHAT_COMPLETIONS_ENDPOINT_V01,
+    BlabladorHttpResponse,
+    LammpsBlabladorTransport,
+    LammpsBlabladorTransportError,
+)
+from src.ambit.schemas.workflow_tool_protocol import WorkflowToolName
+from tests.ambit.test_lammps_agent_model_adapter import request
+
+
+MODEL_ID = "02 - Qwen3.8-Flash-Next-NVFP4, general purpose large model"
+SAMPLING = b'{"max_tokens":2048,"temperature":0.0,"top_p":1.0}\n'
+
+
+def configuration() -> LammpsAgentModelConfiguration:
+    return LammpsAgentModelConfiguration(
+        provider="blablador",
+        model_id=MODEL_ID,
+        sampling_parameters=SAMPLING,
+    )
+
+
+def model_request():
+    return replace(request(), model_configuration=configuration())
+
+
+def provider_body(
+    *,
+    model_id: str = MODEL_ID,
+    content: str = (
+        '\n\n{"tool":"get_run_context","artifact_ids":[],'
+        '"operation_id":null,"attempt_id":null}'
+    ),
+    choices: int = 1,
+) -> bytes:
+    choice = {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+            "content": content,
+            "reasoning": "Use the run context tool first.",
+            "role": "assistant",
+        },
+    }
+    return json.dumps(
+        {
+            "choices": [choice for _ in range(choices)],
+            "id": "chatcmpl-admission-001",
+            "model": model_id,
+            "object": "chat.completion",
+            "usage": {
+                "completion_tokens": 40,
+                "prompt_tokens": 70,
+                "total_tokens": 110,
+            },
+        },
+        separators=(",", ":"),
+        sort_keys=True,
+    ).encode("utf-8")
+
+
+class Post:
+    def __init__(self, response: BlabladorHttpResponse) -> None:
+        self.response = response
+        self.calls: list[tuple[str, dict[str, str], bytes, int]] = []
+
+    def __call__(
+        self,
+        endpoint: str,
+        headers: dict[str, str],
+        payload: bytes,
+        timeout_seconds: int,
+    ) -> BlabladorHttpResponse:
+        self.calls.append((endpoint, headers, payload, timeout_seconds))
+        return self.response
+
+
+def test_transport_calls_only_frozen_endpoint_and_preserves_raw_response() -> None:
+    raw = provider_body()
+    post = Post(BlabladorHttpResponse(status=200, body=raw))
+    transport = LammpsBlabladorTransport(
+        api_key="secret-test-key",
+        post=post,
+    )
+
+    decision = CanonicalLammpsAgentModel(transport).decide(model_request())
+
+    assert decision.action.tool is WorkflowToolName.GET_RUN_CONTEXT
+    assert decision.input_tokens == 70
+    assert decision.output_tokens == 40
+    normalized = json.loads(decision.response_payload)
+    assert base64.b64decode(normalized["provider_response_base64"]) == raw
+    assert len(post.calls) == 1
+    endpoint, headers, payload, timeout = post.calls[0]
+    assert endpoint == BLABLADOR_CHAT_COMPLETIONS_ENDPOINT_V01
+    assert headers == {
+        "Authorization": "Bearer secret-test-key",
+        "Content-Type": "application/json",
+    }
+    assert timeout == 120
+    outbound = json.loads(payload)
+    assert outbound["model"] == MODEL_ID
+    assert outbound["temperature"] == 0.0
+    assert outbound["top_p"] == 1.0
+    assert outbound["max_tokens"] == 2048
+    assert [item["role"] for item in outbound["messages"]] == [
+        "system",
+        "user",
+    ]
+    assert "site-default" not in payload.decode("utf-8")
+    assert "constrained" not in payload.decode("utf-8")
+
+
+@pytest.mark.parametrize(
+    ("body", "message"),
+    (
+        (provider_body(model_id="substituted-model"), "model identity"),
+        (provider_body(choices=2), "choice count"),
+        (
+            provider_body(
+                content='```json\n{"tool":"get_run_context"}\n```'
+            ),
+            "action content",
+        ),
+        (
+            provider_body(content='{"tool":"execute_step"}'),
+            "action field set",
+        ),
+    ),
+)
+def test_transport_rejects_provider_or_action_substitution(
+    body: bytes,
+    message: str,
+) -> None:
+    transport = LammpsBlabladorTransport(
+        api_key="secret-test-key",
+        post=Post(BlabladorHttpResponse(status=200, body=body)),
+    )
+
+    with pytest.raises(LammpsBlabladorTransportError, match=message):
+        transport.complete(
+            encode_lammps_agent_model_request(model_request()),
+            configuration(),
+        )
+
+
+def test_transport_rejects_http_failure_without_hidden_retry() -> None:
+    post = Post(BlabladorHttpResponse(status=429, body=b'{"error":"rate"}'))
+    transport = LammpsBlabladorTransport(
+        api_key="secret-test-key",
+        post=post,
+    )
+
+    with pytest.raises(LammpsBlabladorTransportError, match="HTTP 429"):
+        transport.complete(
+            encode_lammps_agent_model_request(model_request()),
+            configuration(),
+        )
+    assert len(post.calls) == 1
+
+
+def test_transport_requires_exact_sampling_fields_and_secret() -> None:
+    with pytest.raises(LammpsBlabladorTransportError, match="API key"):
+        LammpsBlabladorTransport(api_key="")
+
+    transport = LammpsBlabladorTransport(
+        api_key="secret-test-key",
+        post=Post(BlabladorHttpResponse(status=200, body=provider_body())),
+    )
+    changed = LammpsAgentModelConfiguration(
+        provider="blablador",
+        model_id=MODEL_ID,
+        sampling_parameters=b'{"temperature":0.0}\n',
+    )
+    with pytest.raises(LammpsBlabladorTransportError, match="sampling"):
+        transport.complete(
+            encode_lammps_agent_model_request(model_request()),
+            changed,
+        )

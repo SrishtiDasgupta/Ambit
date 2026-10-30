@@ -27,7 +27,8 @@ from .schemas.workflow_tool_protocol import (
 
 _PROVIDER = re.compile(r"^[a-z][a-z0-9.-]{0,63}$")
 _REASON = re.compile(r"^[a-z][a-z0-9-]*$")
-_MAX_MODEL_PAYLOAD_BYTES = 1024 * 1024
+_MAX_PROMPT_BYTES = 1024 * 1024
+_MAX_MODEL_RESPONSE_BYTES = 32 * 1024 * 1024
 
 
 class LammpsAgentControllerError(ValueError):
@@ -45,7 +46,7 @@ def _canonical_json(payload: bytes, field: str) -> None:
     if (
         not isinstance(payload, bytes)
         or not payload
-        or len(payload) > _MAX_MODEL_PAYLOAD_BYTES
+        or len(payload) > _MAX_PROMPT_BYTES
     ):
         raise LammpsAgentControllerError(f"{field} is invalid")
     try:
@@ -136,7 +137,7 @@ class LammpsAgentDecision:
         if (
             not isinstance(self.response_payload, bytes)
             or not self.response_payload
-            or len(self.response_payload) > _MAX_MODEL_PAYLOAD_BYTES
+            or len(self.response_payload) > _MAX_MODEL_RESPONSE_BYTES
         ):
             raise LammpsAgentControllerError("model response payload is invalid")
         for field, value in (
@@ -279,7 +280,7 @@ def run_lammps_agent_controller(
         if (
             not isinstance(payload, bytes)
             or not payload
-            or len(payload) > _MAX_MODEL_PAYLOAD_BYTES
+            or len(payload) > _MAX_PROMPT_BYTES
         ):
             raise LammpsAgentControllerError(f"{field} is invalid")
 

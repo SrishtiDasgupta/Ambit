@@ -35,14 +35,16 @@ LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V01 = (
 LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V01 = (
     "ambit.lammps-agent-model-response/v0.1"
 )
-_MAX_WIRE_BYTES = 16 * 1024 * 1024
-_MAX_PROVIDER_RESPONSE_BYTES = 512 * 1024
+_MAX_WIRE_BYTES = 32 * 1024 * 1024
+_MAX_PROVIDER_PAYLOAD_BYTES = 8 * 1024 * 1024
 _RESPONSE_FIELDS = {
     "action",
     "input_tokens",
     "model_id",
     "output_tokens",
     "provider",
+    "provider_request_base64",
+    "provider_request_sha256",
     "provider_response_base64",
     "provider_response_sha256",
     "run_id",
@@ -183,24 +185,24 @@ def encode_lammps_agent_model_request(request: LammpsAgentRequest) -> bytes:
     return payload
 
 
-def _provider_response(value: object) -> bytes:
+def _provider_payload(value: object, field: str) -> bytes:
     if not isinstance(value, str):
         raise LammpsAgentModelAdapterError(
-            "provider response payload is invalid"
+            f"provider {field} payload is invalid"
         )
     try:
         payload = base64.b64decode(value, validate=True)
     except (ValueError, binascii.Error) as exc:
         raise LammpsAgentModelAdapterError(
-            "provider response payload is invalid"
+            f"provider {field} payload is invalid"
         ) from exc
     if (
         not payload
-        or len(payload) > _MAX_PROVIDER_RESPONSE_BYTES
+        or len(payload) > _MAX_PROVIDER_PAYLOAD_BYTES
         or base64.b64encode(payload).decode("ascii") != value
     ):
         raise LammpsAgentModelAdapterError(
-            "provider response payload is invalid"
+            f"provider {field} payload is invalid"
         )
     return payload
 
@@ -244,14 +246,20 @@ class CanonicalLammpsAgentModel:
             not isinstance(item, str) for item in artifacts
         ):
             raise LammpsAgentModelAdapterError("model action is invalid")
-        provider_response = _provider_response(
-            document["provider_response_base64"]
+        provider_request = _provider_payload(
+            document["provider_request_base64"], "request"
         )
-        if document["provider_response_sha256"] != hashlib.sha256(
-            provider_response
-        ).hexdigest():
+        provider_response = _provider_payload(
+            document["provider_response_base64"], "response"
+        )
+        if (
+            document["provider_request_sha256"]
+            != hashlib.sha256(provider_request).hexdigest()
+            or document["provider_response_sha256"]
+            != hashlib.sha256(provider_response).hexdigest()
+        ):
             raise LammpsAgentModelAdapterError(
-                "provider response digest disagrees"
+                "provider request or response digest disagrees"
             )
         configuration = request.model_configuration
         if (

@@ -53,6 +53,7 @@ def response(
     provider: str = "provider-a",
     model_id: str = "model-a",
 ) -> bytes:
+    request_payload = b'{"messages":[{"role":"system"}]}\n'
     raw = b'{"id":"provider-response-1"}\n'
     return canonical(
         {
@@ -66,6 +67,12 @@ def response(
             "model_id": model_id,
             "output_tokens": 17,
             "provider": provider,
+            "provider_request_base64": base64.b64encode(
+                request_payload
+            ).decode("ascii"),
+            "provider_request_sha256": hashlib.sha256(
+                request_payload
+            ).hexdigest(),
             "provider_response_base64": base64.b64encode(raw).decode("ascii"),
             "provider_response_sha256": hashlib.sha256(raw).hexdigest(),
             "run_id": run_id,
