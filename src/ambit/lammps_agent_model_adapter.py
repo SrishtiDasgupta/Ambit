@@ -1,0 +1,281 @@
+"""Canonical provider-neutral wire adapter for the LAMMPS agent controller."""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import hashlib
+import json
+from typing import Protocol
+
+from .lammps_agent_controller import (
+    LammpsAgentAction,
+    LammpsAgentControllerError,
+    LammpsAgentDecision,
+    LammpsAgentModelConfiguration,
+    LammpsAgentObservation,
+    LammpsAgentRequest,
+)
+from .lammps_workflow_protocol import (
+    lammps_workflow_state_machine,
+    lammps_workflow_tool_contract,
+)
+from .schemas.workflow_tool_protocol import WorkflowToolName
+from .storage.json_workflow_runtime_facts import encode_workflow_runtime_facts
+from .storage.json_workflow_tool_protocol import (
+    encode_workflow_state_machine,
+    encode_workflow_tool_contract,
+)
+from .storage.jsonl_workflow_tool_journal import encode_workflow_tool_journal
+
+
+LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V01 = (
+    "ambit.lammps-agent-model-request/v0.1"
+)
+LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V01 = (
+    "ambit.lammps-agent-model-response/v0.1"
+)
+_MAX_WIRE_BYTES = 16 * 1024 * 1024
+_MAX_PROVIDER_RESPONSE_BYTES = 512 * 1024
+_RESPONSE_FIELDS = {
+    "action",
+    "input_tokens",
+    "model_id",
+    "output_tokens",
+    "provider",
+    "provider_response_base64",
+    "provider_response_sha256",
+    "run_id",
+    "schema_version",
+    "turn",
+}
+_ACTION_FIELDS = {"artifact_ids", "attempt_id", "operation_id", "tool"}
+
+
+class LammpsAgentModelAdapterError(ValueError):
+    """Raised when the provider-neutral model boundary disagrees."""
+
+
+class LammpsAgentModelTransport(Protocol):
+    """Narrow transport implemented by one concrete model provider."""
+
+    def complete(
+        self,
+        payload: bytes,
+        configuration: LammpsAgentModelConfiguration,
+    ) -> bytes: ...
+
+
+def _canonical(document: object) -> bytes:
+    return (
+        json.dumps(
+            document,
+            allow_nan=False,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        + "\n"
+    ).encode("utf-8")
+
+
+def _document(payload: bytes, field: str) -> object:
+    try:
+        return json.loads(payload)
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise LammpsAgentModelAdapterError(f"{field} is invalid") from exc
+
+
+def _text(payload: bytes, field: str) -> str:
+    try:
+        return payload.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise LammpsAgentModelAdapterError(
+            f"{field} must be exact UTF-8"
+        ) from exc
+
+
+def _runtime_state(request: LammpsAgentRequest) -> dict[str, object]:
+    state = request.runtime_state
+    return {
+        "bound_attempt_ids": list(state.bound_attempt_ids),
+        "elapsed_wall_time_seconds": state.elapsed_wall_time_seconds,
+        "retry_count": state.retry_count,
+        "run_id": state.run_id,
+        "stage": state.stage.value,
+        "submission_count": state.submission_count,
+        "tool_counts": [
+            {"count": count, "tool": tool.value}
+            for tool, count in state.tool_counts
+        ],
+        "total_calls": state.total_calls,
+    }
+
+
+def _observation(value: LammpsAgentObservation) -> dict[str, object]:
+    exchange_payload = encode_workflow_tool_journal((value.exchange,))
+    exchange = _document(exchange_payload, "tool exchange")
+    encoded = (
+        base64.b64encode(value.payload).decode("ascii")
+        if value.payload is not None
+        else None
+    )
+    digest = (
+        hashlib.sha256(value.payload).hexdigest()
+        if value.payload is not None
+        else None
+    )
+    if value.exchange.result.payload_sha256 != digest:
+        raise LammpsAgentModelAdapterError(
+            "tool observation payload digest disagrees"
+        )
+    return {
+        "exchange": exchange,
+        "tool_payload_base64": encoded,
+        "tool_payload_sha256": digest,
+    }
+
+
+def encode_lammps_agent_model_request(request: LammpsAgentRequest) -> bytes:
+    """Encode one complete, condition-blind model decision request."""
+
+    if not isinstance(request, LammpsAgentRequest):
+        raise TypeError("request must be a LammpsAgentRequest")
+    configuration = request.model_configuration
+    payload = _canonical(
+        {
+            "model_configuration": {
+                "model_id": configuration.model_id,
+                "provider": configuration.provider,
+                "sampling_parameters": _document(
+                    configuration.sampling_parameters,
+                    "sampling parameters",
+                ),
+                "sampling_parameters_sha256": (
+                    configuration.sampling_parameters_sha256
+                ),
+            },
+            "observations": [
+                _observation(value) for value in request.observations
+            ],
+            "run_id": request.run_id,
+            "runtime_facts": _document(
+                encode_workflow_runtime_facts(request.runtime_facts),
+                "runtime facts",
+            ),
+            "runtime_state": _runtime_state(request),
+            "schema_version": LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V01,
+            "state_machine": _document(
+                encode_workflow_state_machine(lammps_workflow_state_machine()),
+                "state machine",
+            ),
+            "system_prompt": _text(request.system_prompt, "system prompt"),
+            "task_prompt": _text(request.task_prompt, "task prompt"),
+            "tool_contract": _document(
+                encode_workflow_tool_contract(lammps_workflow_tool_contract()),
+                "tool contract",
+            ),
+            "turn": request.turn,
+        }
+    )
+    if len(payload) > _MAX_WIRE_BYTES:
+        raise LammpsAgentModelAdapterError("model request is excessive")
+    return payload
+
+
+def _provider_response(value: object) -> bytes:
+    if not isinstance(value, str):
+        raise LammpsAgentModelAdapterError(
+            "provider response payload is invalid"
+        )
+    try:
+        payload = base64.b64decode(value, validate=True)
+    except (ValueError, binascii.Error) as exc:
+        raise LammpsAgentModelAdapterError(
+            "provider response payload is invalid"
+        ) from exc
+    if (
+        not payload
+        or len(payload) > _MAX_PROVIDER_RESPONSE_BYTES
+        or base64.b64encode(payload).decode("ascii") != value
+    ):
+        raise LammpsAgentModelAdapterError(
+            "provider response payload is invalid"
+        )
+    return payload
+
+
+class CanonicalLammpsAgentModel:
+    """Translate canonical transport responses into untrusted agent actions."""
+
+    def __init__(self, transport: LammpsAgentModelTransport) -> None:
+        if not callable(getattr(transport, "complete", None)):
+            raise LammpsAgentModelAdapterError("model transport is invalid")
+        self._transport = transport
+
+    def decide(self, request: LammpsAgentRequest) -> LammpsAgentDecision:
+        request_payload = encode_lammps_agent_model_request(request)
+        response_payload = self._transport.complete(
+            request_payload, request.model_configuration
+        )
+        if (
+            not isinstance(response_payload, bytes)
+            or not response_payload
+            or len(response_payload) > _MAX_WIRE_BYTES
+        ):
+            raise LammpsAgentModelAdapterError("model response is invalid")
+        document = _document(response_payload, "model response")
+        if not isinstance(document, dict) or set(document) != _RESPONSE_FIELDS:
+            raise LammpsAgentModelAdapterError(
+                "model response field set is invalid"
+            )
+        if _canonical(document) != response_payload:
+            raise LammpsAgentModelAdapterError("model response is noncanonical")
+        action_value = document["action"]
+        if (
+            not isinstance(action_value, dict)
+            or set(action_value) != _ACTION_FIELDS
+        ):
+            raise LammpsAgentModelAdapterError(
+                "model action field set is invalid"
+            )
+        artifacts = action_value["artifact_ids"]
+        if not isinstance(artifacts, list) or any(
+            not isinstance(item, str) for item in artifacts
+        ):
+            raise LammpsAgentModelAdapterError("model action is invalid")
+        provider_response = _provider_response(
+            document["provider_response_base64"]
+        )
+        if document["provider_response_sha256"] != hashlib.sha256(
+            provider_response
+        ).hexdigest():
+            raise LammpsAgentModelAdapterError(
+                "provider response digest disagrees"
+            )
+        configuration = request.model_configuration
+        if (
+            document["schema_version"]
+            != LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V01
+            or document["run_id"] != request.run_id
+            or document["turn"] != request.turn
+            or document["provider"] != configuration.provider
+            or document["model_id"] != configuration.model_id
+        ):
+            raise LammpsAgentModelAdapterError(
+                "model response identity disagrees"
+            )
+        try:
+            return LammpsAgentDecision(
+                action=LammpsAgentAction(
+                    tool=WorkflowToolName(action_value["tool"]),
+                    artifact_ids=tuple(artifacts),
+                    operation_id=action_value["operation_id"],
+                    attempt_id=action_value["attempt_id"],
+                ),
+                response_payload=response_payload,
+                input_tokens=document["input_tokens"],
+                output_tokens=document["output_tokens"],
+            )
+        except (TypeError, ValueError, LammpsAgentControllerError) as exc:
+            raise LammpsAgentModelAdapterError("model action is invalid") from exc

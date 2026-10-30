@@ -1,0 +1,172 @@
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+
+import pytest
+
+from src.ambit.lammps_agent_controller import (
+    LammpsAgentModelConfiguration,
+    LammpsAgentRequest,
+)
+from src.ambit.lammps_agent_model_adapter import (
+    CanonicalLammpsAgentModel,
+    LammpsAgentModelAdapterError,
+    encode_lammps_agent_model_request,
+)
+from src.ambit.lammps_workflow_harness import LammpsWorkflowHarness
+from src.ambit.schemas.workflow_tool_protocol import WorkflowToolName
+from tests.ambit.test_lammps_agent_controller import (
+    SYSTEM_PROMPT,
+    TASK_PROMPT,
+    configuration,
+)
+from tests.ambit.test_lammps_workflow_harness import Backend, runtime_facts
+
+
+def request() -> LammpsAgentRequest:
+    harness = LammpsWorkflowHarness(facts=runtime_facts(), backend=Backend())
+    return LammpsAgentRequest(
+        run_id=harness.facts.run_id,
+        turn=1,
+        stage=harness.state.stage,
+        runtime_state=harness.state,
+        runtime_facts=harness.facts,
+        system_prompt=SYSTEM_PROMPT,
+        task_prompt=TASK_PROMPT,
+        model_configuration=configuration(),
+        observations=(),
+    )
+
+
+def canonical(value: object) -> bytes:
+    return (
+        json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n"
+    ).encode("utf-8")
+
+
+def response(
+    *,
+    run_id: str = "lammps-run-001",
+    turn: int = 1,
+    provider: str = "provider-a",
+    model_id: str = "model-a",
+) -> bytes:
+    raw = b'{"id":"provider-response-1"}\n'
+    return canonical(
+        {
+            "action": {
+                "artifact_ids": [],
+                "attempt_id": None,
+                "operation_id": None,
+                "tool": "get_run_context",
+            },
+            "input_tokens": 123,
+            "model_id": model_id,
+            "output_tokens": 17,
+            "provider": provider,
+            "provider_response_base64": base64.b64encode(raw).decode("ascii"),
+            "provider_response_sha256": hashlib.sha256(raw).hexdigest(),
+            "run_id": run_id,
+            "schema_version": "ambit.lammps-agent-model-response/v0.1",
+            "turn": turn,
+        }
+    )
+
+
+class Transport:
+    def __init__(self, payload: bytes) -> None:
+        self.payload = payload
+        self.requests: list[tuple[bytes, LammpsAgentModelConfiguration]] = []
+
+    def complete(
+        self,
+        payload: bytes,
+        configuration: LammpsAgentModelConfiguration,
+    ) -> bytes:
+        self.requests.append((payload, configuration))
+        return self.payload
+
+
+def test_request_is_canonical_complete_and_condition_blind() -> None:
+    payload = encode_lammps_agent_model_request(request())
+    document = json.loads(payload)
+
+    assert canonical(document) == payload
+    assert document["system_prompt"] == SYSTEM_PROMPT.decode("utf-8")
+    assert document["task_prompt"] == TASK_PROMPT.decode("utf-8")
+    assert document["runtime_facts"]["run_id"] == "lammps-run-001"
+    assert document["runtime_state"]["stage"] == "prepare"
+    assert document["tool_contract"]["task_id"] == (
+        "task:lammps-lj-recovery:v1"
+    )
+    assert document["state_machine"]["initial_stage"] == "prepare"
+    assert document["observations"] == []
+    serialized = payload.decode("utf-8")
+    assert "fault" not in serialized
+    assert "site-default" not in serialized
+    assert "constrained" not in serialized
+
+
+def test_adapter_binds_identity_action_usage_and_raw_provider_bytes() -> None:
+    transport = Transport(response())
+    model = CanonicalLammpsAgentModel(transport)
+
+    decision = model.decide(request())
+
+    assert decision.action.tool is WorkflowToolName.GET_RUN_CONTEXT
+    assert decision.input_tokens == 123
+    assert decision.output_tokens == 17
+    assert decision.response_payload == response()
+    assert len(transport.requests) == 1
+    assert transport.requests[0][1] == configuration()
+    assert transport.requests[0][0] == encode_lammps_agent_model_request(
+        request()
+    )
+
+
+@pytest.mark.parametrize(
+    "payload",
+    (
+        response(run_id="another-run"),
+        response(turn=2),
+        response(provider="provider-b"),
+        response(model_id="model-b"),
+    ),
+)
+def test_adapter_rejects_cross_run_turn_or_model_substitution(
+    payload: bytes,
+) -> None:
+    with pytest.raises(LammpsAgentModelAdapterError, match="identity disagrees"):
+        CanonicalLammpsAgentModel(Transport(payload)).decide(request())
+
+
+def test_adapter_rejects_provider_byte_tampering_and_noncanonical_response() -> None:
+    document = json.loads(response())
+    document["provider_response_sha256"] = "0" * 64
+    changed = canonical(document)
+    with pytest.raises(LammpsAgentModelAdapterError, match="digest disagrees"):
+        CanonicalLammpsAgentModel(Transport(changed)).decide(request())
+
+    noncanonical = (json.dumps(json.loads(response())) + "\n").encode("utf-8")
+    with pytest.raises(LammpsAgentModelAdapterError, match="noncanonical"):
+        CanonicalLammpsAgentModel(Transport(noncanonical)).decide(request())
+
+
+def test_request_rejects_non_utf8_prompt_before_transport() -> None:
+    original = request()
+    changed = LammpsAgentRequest(
+        run_id=original.run_id,
+        turn=original.turn,
+        stage=original.stage,
+        runtime_state=original.runtime_state,
+        runtime_facts=original.runtime_facts,
+        system_prompt=b"\xff",
+        task_prompt=original.task_prompt,
+        model_configuration=original.model_configuration,
+        observations=original.observations,
+    )
+
+    with pytest.raises(LammpsAgentModelAdapterError, match="UTF-8"):
+        encode_lammps_agent_model_request(changed)
