@@ -56,6 +56,7 @@ def test_package_replays_observed_authorization_and_preserves_raw_records() -> N
         assert value in text
     assert "force: false" in text
     assert "recurse: true" in text
+    assert not re.search(r"^      chdir:", text, re.MULTILINE)
 
 
 def test_ansible_accepts_distributed_package_syntax_when_available() -> None:

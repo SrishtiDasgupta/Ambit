@@ -313,7 +313,7 @@
           - "{{ ambit_distributed_smoke_package_packager_source }}"
           - --packager-sha256
           - "{{ ambit_distributed_smoke_package_packager_sha256 }}"
-      chdir: "{{ ambit_distributed_smoke_package_repository_root }}"
+        chdir: "{{ ambit_distributed_smoke_package_repository_root }}"
       environment: "{{ ambit_distributed_smoke_package_environment }}"
       register: ambit_distributed_smoke_package_created
       changed_when: true
@@ -344,7 +344,7 @@
           - "{{ ambit_distributed_smoke_package_packager_source }}"
           - --packager-sha256
           - "{{ ambit_distributed_smoke_package_packager_sha256 }}"
-      chdir: "{{ ambit_distributed_smoke_package_repository_root }}"
+        chdir: "{{ ambit_distributed_smoke_package_repository_root }}"
       environment: "{{ ambit_distributed_smoke_package_environment }}"
       register: ambit_distributed_smoke_package_replayed
       changed_when: false
