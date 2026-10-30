@@ -26,6 +26,7 @@ def _parser() -> argparse.ArgumentParser:
     create.add_argument("destination", type=Path)
     create.add_argument("--registration", action="append", default=[], type=Path)
     create.add_argument("--failure", action="append", default=[], type=Path)
+    create.add_argument("--observed-authorization", required=True, type=Path)
     create.add_argument("--assessed-at-utc", required=True)
     verify = actions.add_parser("verify")
     verify.add_argument("directory", type=Path)
@@ -66,6 +67,7 @@ def main(argv: list[str] | None = None) -> int:
                 expected_plan_sha256=arguments.plan_sha256,
                 registration_paths=tuple(arguments.registration),
                 failure_paths=tuple(arguments.failure),
+                observed_authorization_path=arguments.observed_authorization,
                 implementations=implementations,
                 assessed_at_utc=_time(arguments.assessed_at_utc),
                 destination=arguments.destination,

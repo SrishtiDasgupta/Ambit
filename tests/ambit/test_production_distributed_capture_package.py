@@ -14,6 +14,10 @@ from src.ambit.production_distributed_capture_package import (
     verify_production_distributed_capture_package,
 )
 from src.ambit.production_distributed_capture_package_cli import main as package_main
+from src.ambit.production_distributed_capture import (
+    assess_production_distributed_readiness,
+    authorize_production_distributed_launch,
+)
 from src.ambit.schemas.production_distributed_capture import (
     ProductionChannelCaptureScope,
     ProductionDistributedCapturePlan,
@@ -22,6 +26,8 @@ from src.ambit.schemas.production_distributed_capture import (
 )
 from src.ambit.schemas.sensor_bundle import SensorChannel
 from src.ambit.storage.json_production_distributed_capture import (
+    decode_production_distributed_capture_plan,
+    decode_production_distributed_capture_record,
     write_production_distributed_capture_plan,
     write_production_distributed_capture_record,
 )
@@ -133,6 +139,47 @@ def test_materializes_and_replays_complete_source_bound_package(tmp_path) -> Non
             "--packager-sha256", implementations.packager_sha256,
         ]
     ) == 0
+
+
+def test_materialization_rejects_observed_authorization_substitution(
+    tmp_path,
+) -> None:
+    plan_path, registrations = _sources(tmp_path)
+    plan = decode_production_distributed_capture_plan(plan_path.read_bytes())
+    ready = tuple(
+        decode_production_distributed_capture_record(path.read_bytes())
+        for path in registrations
+    )
+    plan_sha256 = hashlib.sha256(plan_path.read_bytes()).hexdigest()
+    substituted_readiness = assess_production_distributed_readiness(
+        plan=plan,
+        plan_sha256=plan_sha256,
+        registrations=ready,
+        failures=(),
+        assessed_at_utc=datetime(2026, 10, 27, 12, 2, tzinfo=timezone.utc),
+    )
+    substituted = authorize_production_distributed_launch(
+        plan, substituted_readiness
+    )
+    observed = tmp_path / "observed-authorization.json"
+    write_production_distributed_capture_record(observed, substituted)
+
+    with pytest.raises(
+        ProductionDistributedCapturePackageError,
+        match="observed authorization disagrees",
+    ):
+        materialize_production_distributed_capture_package(
+            plan_path=plan_path,
+            expected_plan_sha256=plan_sha256,
+            registration_paths=registrations,
+            failure_paths=(),
+            observed_authorization_path=observed,
+            implementations=_implementations(),
+            assessed_at_utc=datetime(
+                2026, 10, 27, 12, 1, tzinfo=timezone.utc
+            ),
+            destination=tmp_path / "substituted-package",
+        )
 
 
 def test_replay_rejects_resealed_registration_substitution(tmp_path) -> None:

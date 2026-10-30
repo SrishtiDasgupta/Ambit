@@ -1,0 +1,426 @@
+---
+- name: Read exact distributed smoke records from every allocation node
+  hosts: "{{ ambit_distributed_smoke_package_target_group | default('compute') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_smoke_package_step_root: >-
+      /run/ambit/distributed-launch/job_{{ ambit_distributed_smoke_package_job_id }}/step_0
+    ambit_distributed_smoke_package_node_sources:
+      - name: plan
+        path: "{{ ambit_distributed_smoke_package_step_root }}/plan.json"
+      - name: capture-ready
+        path: "{{ ambit_distributed_smoke_package_step_root }}/capture-ready.{{ inventory_hostname }}.json"
+      - name: allocation-authorization
+        path: "{{ ambit_distributed_smoke_package_step_root }}/allocation-authorization.json"
+      - name: registration
+        path: "{{ ambit_distributed_smoke_package_step_root }}/registrations/{{ inventory_hostname }}.json"
+      - name: fork
+        path: "{{ ambit_distributed_smoke_package_step_root }}/forks/{{ inventory_hostname }}.0.json"
+      - name: subject
+        path: "{{ ambit_distributed_smoke_package_step_root }}/subjects/{{ inventory_hostname }}.0.json"
+      - name: task-authorization
+        path: "{{ ambit_distributed_smoke_package_step_root }}/authorizations/{{ inventory_hostname }}.0.json"
+      - name: node-timing
+        path: "{{ ambit_distributed_smoke_package_step_root }}/node-timing.{{ inventory_hostname }}.json"
+
+  tasks:
+    - name: Require one exact two-node successful smoke source
+      ansible.builtin.assert:
+        that:
+          - >-
+            (ansible_play_hosts_all | sort) ==
+            (ambit_distributed_smoke_package_expected_nodes | sort)
+          - (ambit_distributed_smoke_package_expected_nodes | unique | list | length) == 2
+          - inventory_hostname in ambit_distributed_smoke_package_expected_nodes
+          - ambit_distributed_smoke_package_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_distributed_smoke_package_job_id | string is match('^[1-9][0-9]*$')
+          - ambit_distributed_smoke_package_plan_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Distributed smoke package source request is incomplete
+
+    - name: Inspect exact write-once node records
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_distributed_smoke_package_node_sources }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: ambit_distributed_smoke_package_node_stats
+      changed_when: false
+
+    - name: Require exact root-owned regular node records
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == '0400'
+          - item.stat.size | int > 0
+          - >-
+            item.item.name != 'plan' or
+            item.stat.checksum == ambit_distributed_smoke_package_plan_sha256
+        fail_msg: "Distributed node source disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_smoke_package_node_stats.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Read exact write-once node records
+      ansible.builtin.slurp:
+        src: "{{ item.path }}"
+      loop: "{{ ambit_distributed_smoke_package_node_sources }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: ambit_distributed_smoke_package_node_payloads
+      changed_when: false
+
+    - name: Bind node record names to exact payloads
+      ansible.builtin.set_fact:
+        ambit_distributed_smoke_package_node_records: >-
+          {{ dict(ambit_distributed_smoke_package_node_payloads.results
+                  | map(attribute='item.name')
+                  | zip(ambit_distributed_smoke_package_node_payloads.results
+                        | map(attribute='content'))) }}
+
+    - name: Require identical plan and allocation authorization on both nodes
+      ansible.builtin.assert:
+        that:
+          - >-
+            (ambit_distributed_smoke_package_node_records['plan'] | b64decode | hash('sha256')) ==
+            (hostvars[ambit_distributed_smoke_package_expected_nodes[0]]
+             .ambit_distributed_smoke_package_node_records['plan'] | b64decode | hash('sha256'))
+          - >-
+            (ambit_distributed_smoke_package_node_records['allocation-authorization'] | b64decode | hash('sha256')) ==
+            (hostvars[ambit_distributed_smoke_package_expected_nodes[0]]
+             .ambit_distributed_smoke_package_node_records['allocation-authorization'] | b64decode | hash('sha256'))
+        fail_msg: Cross-node distributed decision disagrees
+
+- name: Assemble and replay one source-bound distributed smoke package
+  hosts: "{{ ambit_distributed_smoke_package_coordinator_node }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_smoke_package_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_distributed_smoke_package_python: /usr/bin/python3.10
+    ambit_distributed_smoke_package_partial: >-
+      {{ ambit_distributed_smoke_package_destination }}.partial
+    ambit_distributed_smoke_package_semantic: >-
+      {{ ambit_distributed_smoke_package_partial }}/semantic
+    ambit_distributed_smoke_package_raw: >-
+      {{ ambit_distributed_smoke_package_partial }}/raw
+    ambit_distributed_smoke_package_raw_nodes: >-
+      {{ ambit_distributed_smoke_package_partial }}/raw/nodes
+    ambit_distributed_smoke_package_coordinator_root: >-
+      /var/lib/ambit/production/distributed/{{ ambit_distributed_smoke_package_run_id }}/coordinator
+    ambit_distributed_smoke_package_submission_root: >-
+      /nfshome/{{ ambit_distributed_smoke_package_owner }}/ambit-private-evidence/{{ ambit_distributed_smoke_package_run_id }}-submission
+    ambit_distributed_smoke_package_coordinator_source: >-
+      {{ ambit_distributed_smoke_package_repository_root }}/src/ambit/production_distributed_capture.py
+    ambit_distributed_smoke_package_schema_source: >-
+      {{ ambit_distributed_smoke_package_repository_root }}/src/ambit/schemas/production_distributed_capture.py
+    ambit_distributed_smoke_package_codec_source: >-
+      {{ ambit_distributed_smoke_package_repository_root }}/src/ambit/storage/json_production_distributed_capture.py
+    ambit_distributed_smoke_package_packager_source: >-
+      {{ ambit_distributed_smoke_package_repository_root }}/src/ambit/production_distributed_capture_package.py
+    ambit_distributed_smoke_package_cli_source: >-
+      {{ ambit_distributed_smoke_package_repository_root }}/src/ambit/production_distributed_capture_package_cli.py
+    ambit_distributed_smoke_package_terminal_sources:
+      - name: coordinator-timing.json
+        path: "{{ ambit_distributed_smoke_package_coordinator_root }}/coordinator-timing.json"
+      - name: coordinator.stdout
+        path: "{{ ambit_distributed_smoke_package_coordinator_root }}/coordinator.stdout"
+      - name: coordinator.stderr
+        path: "{{ ambit_distributed_smoke_package_coordinator_root }}/coordinator.stderr"
+      - name: holder-ready
+        path: "{{ ambit_distributed_smoke_package_submission_root }}/holder-ready"
+      - name: allocation-release
+        path: "{{ ambit_distributed_smoke_package_submission_root }}/allocation-release"
+      - name: holder.stdout
+        path: "{{ ambit_distributed_smoke_package_submission_root }}/slurm-{{ ambit_distributed_smoke_package_job_id }}.out"
+      - name: holder.stderr
+        path: "{{ ambit_distributed_smoke_package_submission_root }}/slurm-{{ ambit_distributed_smoke_package_job_id }}.err"
+    ambit_distributed_smoke_package_environment:
+      LANG: C
+      PATH: /usr/bin:/bin
+      PYTHONPATH: "{{ ambit_distributed_smoke_package_repository_root }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+
+  tasks:
+    - name: Require one explicit unused package destination and exact controls
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == [ambit_distributed_smoke_package_coordinator_node]
+          - inventory_hostname == ambit_distributed_smoke_package_coordinator_node
+          - ambit_distributed_smoke_package_coordinator_node == ambit_distributed_smoke_package_expected_nodes[0]
+          - ambit_distributed_smoke_package_destination is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_distributed_smoke_package_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_distributed_smoke_package_gid | int > 0
+          - ambit_distributed_smoke_package_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_package_coordinator_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_package_schema_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_package_codec_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_package_packager_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_package_cli_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Distributed smoke package inputs are incomplete
+
+    - name: Inspect package controls destinations and terminal records
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: >-
+        {{ [
+          {'name': 'python', 'path': ambit_distributed_smoke_package_python, 'digest': ambit_distributed_smoke_package_python_sha256},
+          {'name': 'coordinator', 'path': ambit_distributed_smoke_package_coordinator_source, 'digest': ambit_distributed_smoke_package_coordinator_sha256},
+          {'name': 'schema', 'path': ambit_distributed_smoke_package_schema_source, 'digest': ambit_distributed_smoke_package_schema_sha256},
+          {'name': 'codec', 'path': ambit_distributed_smoke_package_codec_source, 'digest': ambit_distributed_smoke_package_codec_sha256},
+          {'name': 'packager', 'path': ambit_distributed_smoke_package_packager_source, 'digest': ambit_distributed_smoke_package_packager_sha256},
+          {'name': 'package-cli', 'path': ambit_distributed_smoke_package_cli_source, 'digest': ambit_distributed_smoke_package_cli_sha256}
+        ] }}
+      register: ambit_distributed_smoke_package_controls
+      changed_when: false
+
+    - name: Require exact package controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Distributed package control disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_smoke_package_controls.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Inspect unused final and partial package boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_distributed_smoke_package_destination }}"
+        - "{{ ambit_distributed_smoke_package_partial }}"
+      register: ambit_distributed_smoke_package_boundaries
+      changed_when: false
+
+    - name: Require unused package boundaries
+      ansible.builtin.assert:
+        that:
+          - not (ambit_distributed_smoke_package_boundaries.results[0].stat.exists | default(false))
+          - not (ambit_distributed_smoke_package_boundaries.results[1].stat.exists | default(false))
+
+    - name: Inspect exact terminal source records
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_distributed_smoke_package_terminal_sources }}"
+      register: ambit_distributed_smoke_package_terminal_stats
+      changed_when: false
+
+    - name: Require regular non-symlink terminal records
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+        fail_msg: "Distributed terminal source disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_smoke_package_terminal_stats.results }}"
+
+    - name: Decode the observed allocation decision time
+      ansible.builtin.set_fact:
+        ambit_distributed_smoke_package_observed_authorization: >-
+          {{ hostvars[ambit_distributed_smoke_package_expected_nodes[0]]
+             .ambit_distributed_smoke_package_node_records['allocation-authorization']
+             | b64decode | from_json }}
+
+    - name: Create protected package staging directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+      loop: >-
+        {{ [ambit_distributed_smoke_package_partial,
+            ambit_distributed_smoke_package_raw,
+            ambit_distributed_smoke_package_raw_nodes,
+            ambit_distributed_smoke_package_raw + '/terminal'] +
+           (ambit_distributed_smoke_package_expected_nodes
+            | map('regex_replace', '^(.*)$', ambit_distributed_smoke_package_raw_nodes + '/\\1')
+            | list) }}
+
+    - name: Copy every exact node record into raw package staging
+      ansible.builtin.copy:
+        content: >-
+          {{ hostvars[item.0].ambit_distributed_smoke_package_node_records[item.1]
+             | b64decode }}
+        dest: "{{ ambit_distributed_smoke_package_raw_nodes }}/{{ item.0 }}/{{ item.1 }}.json"
+        force: false
+        owner: root
+        group: root
+        mode: "0400"
+      loop: >-
+        {{ ambit_distributed_smoke_package_expected_nodes |
+           product(['plan', 'capture-ready', 'allocation-authorization',
+                    'registration', 'fork', 'subject',
+                    'task-authorization', 'node-timing']) | list }}
+
+    - name: Copy exact terminal records without rewriting them
+      ansible.builtin.copy:
+        src: "{{ item.path }}"
+        dest: "{{ ambit_distributed_smoke_package_raw }}/terminal/{{ item.name }}"
+        remote_src: true
+        force: false
+        owner: root
+        group: root
+        mode: "0400"
+      loop: "{{ ambit_distributed_smoke_package_terminal_sources }}"
+
+    - name: Materialize source-bound semantic distributed package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_smoke_package_python }}"
+          - -m
+          - src.ambit.production_distributed_capture_package_cli
+          - create
+          - "{{ ambit_distributed_smoke_package_raw_nodes }}/{{ ambit_distributed_smoke_package_expected_nodes[0] }}/plan.json"
+          - "{{ ambit_distributed_smoke_package_semantic }}"
+          - --plan-sha256
+          - "{{ ambit_distributed_smoke_package_plan_sha256 }}"
+          - --registration
+          - "{{ ambit_distributed_smoke_package_raw_nodes }}/{{ ambit_distributed_smoke_package_expected_nodes[0] }}/capture-ready.json"
+          - --registration
+          - "{{ ambit_distributed_smoke_package_raw_nodes }}/{{ ambit_distributed_smoke_package_expected_nodes[1] }}/capture-ready.json"
+          - --observed-authorization
+          - "{{ ambit_distributed_smoke_package_raw_nodes }}/{{ ambit_distributed_smoke_package_expected_nodes[0] }}/allocation-authorization.json"
+          - --assessed-at-utc
+          - "{{ ambit_distributed_smoke_package_observed_authorization.authorized_at_utc }}"
+          - --coordinator
+          - "{{ ambit_distributed_smoke_package_coordinator_source }}"
+          - --coordinator-sha256
+          - "{{ ambit_distributed_smoke_package_coordinator_sha256 }}"
+          - --schema
+          - "{{ ambit_distributed_smoke_package_schema_source }}"
+          - --schema-sha256
+          - "{{ ambit_distributed_smoke_package_schema_sha256 }}"
+          - --codec
+          - "{{ ambit_distributed_smoke_package_codec_source }}"
+          - --codec-sha256
+          - "{{ ambit_distributed_smoke_package_codec_sha256 }}"
+          - --packager
+          - "{{ ambit_distributed_smoke_package_packager_source }}"
+          - --packager-sha256
+          - "{{ ambit_distributed_smoke_package_packager_sha256 }}"
+      chdir: "{{ ambit_distributed_smoke_package_repository_root }}"
+      environment: "{{ ambit_distributed_smoke_package_environment }}"
+      register: ambit_distributed_smoke_package_created
+      changed_when: true
+
+    - name: Replay source-bound semantic distributed package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_smoke_package_python }}"
+          - -m
+          - src.ambit.production_distributed_capture_package_cli
+          - verify
+          - "{{ ambit_distributed_smoke_package_semantic }}"
+          - --plan-sha256
+          - "{{ ambit_distributed_smoke_package_plan_sha256 }}"
+          - --coordinator
+          - "{{ ambit_distributed_smoke_package_coordinator_source }}"
+          - --coordinator-sha256
+          - "{{ ambit_distributed_smoke_package_coordinator_sha256 }}"
+          - --schema
+          - "{{ ambit_distributed_smoke_package_schema_source }}"
+          - --schema-sha256
+          - "{{ ambit_distributed_smoke_package_schema_sha256 }}"
+          - --codec
+          - "{{ ambit_distributed_smoke_package_codec_source }}"
+          - --codec-sha256
+          - "{{ ambit_distributed_smoke_package_codec_sha256 }}"
+          - --packager
+          - "{{ ambit_distributed_smoke_package_packager_source }}"
+          - --packager-sha256
+          - "{{ ambit_distributed_smoke_package_packager_sha256 }}"
+      chdir: "{{ ambit_distributed_smoke_package_repository_root }}"
+      environment: "{{ ambit_distributed_smoke_package_environment }}"
+      register: ambit_distributed_smoke_package_replayed
+      changed_when: false
+
+    - name: Decode semantic package reports
+      ansible.builtin.set_fact:
+        ambit_distributed_smoke_package_creation_report: >-
+          {{ ambit_distributed_smoke_package_created.stdout | from_json }}
+        ambit_distributed_smoke_package_replay_report: >-
+          {{ ambit_distributed_smoke_package_replayed.stdout | from_json }}
+
+    - name: Require exact authorized semantic replay
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_smoke_package_creation_report.verification == 'pass'
+          - ambit_distributed_smoke_package_creation_report.authorized | bool
+          - ambit_distributed_smoke_package_creation_report.run_id == ambit_distributed_smoke_package_run_id
+          - ambit_distributed_smoke_package_replay_report.verification == 'pass'
+          - ambit_distributed_smoke_package_replay_report.authorized | bool
+          - ambit_distributed_smoke_package_creation_report.manifest_sha256 == ambit_distributed_smoke_package_replay_report.manifest_sha256
+        fail_msg: Distributed smoke semantic package replay disagrees
+
+    - name: Find every packaged evidence file before sealing
+      ansible.builtin.find:
+        paths: "{{ ambit_distributed_smoke_package_partial }}"
+        recurse: true
+        file_type: file
+        follow: false
+      register: ambit_distributed_smoke_package_files
+      changed_when: false
+
+    - name: Hash every packaged evidence file before sealing
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_distributed_smoke_package_files.files }}"
+      register: ambit_distributed_smoke_package_file_hashes
+      changed_when: false
+
+    - name: Seal complete raw and semantic package coverage
+      ansible.builtin.copy:
+        dest: "{{ ambit_distributed_smoke_package_partial }}/SHA256SUMS"
+        force: false
+        owner: root
+        group: root
+        mode: "0400"
+        content: |
+          {% for item in ambit_distributed_smoke_package_file_hashes.results | sort(attribute='stat.path') %}
+          {{ item.stat.checksum }}  {{ item.stat.path | regex_replace('^' + ambit_distributed_smoke_package_partial + '/', '') }}
+          {% endfor %}
+
+    - name: Transfer complete package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_distributed_smoke_package_partial }}"
+        state: directory
+        owner: "{{ ambit_distributed_smoke_package_owner }}"
+        group: "{{ ambit_distributed_smoke_package_gid }}"
+        recurse: true
+
+    - name: Atomically publish complete distributed package
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_distributed_smoke_package_partial }}"
+          - "{{ ambit_distributed_smoke_package_destination }}"
+      changed_when: true
+
+    - name: Report retained distributed smoke package
+      ansible.builtin.debug:
+        msg:
+          - "run_id={{ ambit_distributed_smoke_package_run_id }}"
+          - "job_id={{ ambit_distributed_smoke_package_job_id }}"
+          - "package={{ ambit_distributed_smoke_package_destination }}"
+          - "semantic_manifest_sha256={{ ambit_distributed_smoke_package_creation_report.manifest_sha256 }}"
+          - "verification=pass"

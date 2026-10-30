@@ -300,6 +300,7 @@ def materialize_production_distributed_capture_package(
     expected_plan_sha256: str,
     registration_paths: tuple[Path, ...],
     failure_paths: tuple[Path, ...],
+    observed_authorization_path: Path | None = None,
     implementations: ProductionDistributedCaptureImplementationSources,
     assessed_at_utc: datetime,
     destination: Path,
@@ -325,6 +326,25 @@ def materialize_production_distributed_capture_package(
         assessed_at_utc=assessed_at_utc,
     )
     authorization = authorize_production_distributed_launch(plan, readiness) if readiness.authorized else None
+    if observed_authorization_path is not None:
+        observed_payload = _regular_bytes(
+            observed_authorization_path, "observed authorization"
+        )
+        observed_authorization = decode_production_distributed_capture_record(
+            observed_payload
+        )
+        if (
+            authorization is None
+            or not isinstance(
+                observed_authorization,
+                ProductionDistributedLaunchAuthorization,
+            )
+            or observed_payload
+            != encode_production_distributed_capture_record(authorization)
+        ):
+            raise ProductionDistributedCapturePackageError(
+                "observed authorization disagrees"
+            )
     implementation_payloads = _implementation_payloads(implementations)
     payloads: dict[str, bytes] = {
         "plan.json": encode_production_distributed_capture_plan(plan),
