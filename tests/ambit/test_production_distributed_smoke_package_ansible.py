@@ -69,6 +69,11 @@ def test_package_replays_observed_authorization_and_preserves_raw_records() -> N
         assert value in text
     assert "force: false" in text
     assert "recurse: true" in text
+    assert "Create one exact raw directory per allocation node" in text
+    assert (
+        'path: "{{ ambit_distributed_smoke_package_raw_nodes }}/{{ item }}"'
+        in text
+    )
     assert not re.search(r"^      chdir:", text, re.MULTILINE)
 
 

@@ -254,10 +254,16 @@
         {{ [ambit_distributed_smoke_package_partial,
             ambit_distributed_smoke_package_raw,
             ambit_distributed_smoke_package_raw_nodes,
-            ambit_distributed_smoke_package_raw + '/terminal'] +
-           (ambit_distributed_smoke_package_expected_nodes
-            | map('regex_replace', '^(.*)$', ambit_distributed_smoke_package_raw_nodes + '/\\1')
-            | list) }}
+            ambit_distributed_smoke_package_raw + '/terminal'] }}
+
+    - name: Create one exact raw directory per allocation node
+      ansible.builtin.file:
+        path: "{{ ambit_distributed_smoke_package_raw_nodes }}/{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+      loop: "{{ ambit_distributed_smoke_package_expected_nodes }}"
 
     - name: Copy every exact node record into raw package staging
       ansible.builtin.copy:
