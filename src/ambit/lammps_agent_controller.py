@@ -1,0 +1,387 @@
+"""Provider-neutral agent controller for the admitted LAMMPS tool protocol."""
+
+from __future__ import annotations
+
+import enum
+import hashlib
+import json
+import re
+from dataclasses import dataclass
+from typing import Protocol
+
+from .lammps_workflow_harness import (
+    LammpsToolResponse,
+    LammpsWorkflowHarness,
+)
+from .lammps_workflow_protocol import lammps_workflow_tool_contract
+from .schemas.state_change_records import WorkflowStageV02
+from .schemas.workflow_runtime_facts import WorkflowRuntimeFacts
+from .schemas.workflow_tool_protocol import (
+    WorkflowToolCall,
+    WorkflowToolExchange,
+    WorkflowToolName,
+    WorkflowToolResultOutcome,
+    WorkflowToolRuntimeState,
+)
+
+
+_PROVIDER = re.compile(r"^[a-z][a-z0-9.-]{0,63}$")
+_MODEL_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$")
+_REASON = re.compile(r"^[a-z][a-z0-9-]*$")
+_MAX_MODEL_PAYLOAD_BYTES = 1024 * 1024
+
+
+class LammpsAgentControllerError(ValueError):
+    """Raised when the frozen model/controller boundary is malformed."""
+
+
+class LammpsAgentControllerDisposition(str, enum.Enum):
+    SUCCEEDED = "succeeded"
+    TASK_FAILED = "task-failed"
+    INCOMPLETE = "incomplete"
+    INFRASTRUCTURE_FAILED = "infrastructure-failed"
+
+
+def _canonical_json(payload: bytes, field: str) -> None:
+    if (
+        not isinstance(payload, bytes)
+        or not payload
+        or len(payload) > _MAX_MODEL_PAYLOAD_BYTES
+    ):
+        raise LammpsAgentControllerError(f"{field} is invalid")
+    try:
+        document = json.loads(payload)
+        canonical = (
+            json.dumps(
+                document,
+                allow_nan=False,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+            )
+            + "\n"
+        ).encode("utf-8")
+    except (UnicodeError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise LammpsAgentControllerError(f"{field} is invalid") from exc
+    if not isinstance(document, dict) or canonical != payload:
+        raise LammpsAgentControllerError(f"{field} is noncanonical")
+
+
+@dataclass(frozen=True)
+class LammpsAgentModelConfiguration:
+    """Frozen provider/model identity and canonical sampling parameters."""
+
+    provider: str
+    model_id: str
+    sampling_parameters: bytes
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.provider, str)
+            or _PROVIDER.fullmatch(self.provider) is None
+        ):
+            raise LammpsAgentControllerError("model provider is invalid")
+        if (
+            not isinstance(self.model_id, str)
+            or _MODEL_ID.fullmatch(self.model_id) is None
+        ):
+            raise LammpsAgentControllerError("model identity is invalid")
+        _canonical_json(self.sampling_parameters, "sampling parameters")
+
+    @property
+    def sampling_parameters_sha256(self) -> str:
+        return hashlib.sha256(self.sampling_parameters).hexdigest()
+
+
+@dataclass(frozen=True)
+class LammpsAgentAction:
+    """Untrusted action selected by a model; runtime identity is added later."""
+
+    tool: WorkflowToolName
+    artifact_ids: tuple[str, ...] = ()
+    operation_id: str | None = None
+    attempt_id: str | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.tool, WorkflowToolName):
+            raise LammpsAgentControllerError("agent action tool is invalid")
+        if (
+            not isinstance(self.artifact_ids, tuple)
+            or len(set(self.artifact_ids)) != len(self.artifact_ids)
+            or any(not isinstance(value, str) for value in self.artifact_ids)
+        ):
+            raise LammpsAgentControllerError("agent action artifacts are invalid")
+        for field, value in (
+            ("operation", self.operation_id),
+            ("attempt", self.attempt_id),
+        ):
+            if value is not None and not isinstance(value, str):
+                raise LammpsAgentControllerError(f"agent action {field} is invalid")
+
+
+@dataclass(frozen=True)
+class LammpsAgentDecision:
+    """One model response and its provider-reported usage."""
+
+    action: LammpsAgentAction
+    response_payload: bytes
+    input_tokens: int
+    output_tokens: int
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.action, LammpsAgentAction):
+            raise LammpsAgentControllerError("agent decision action is invalid")
+        if (
+            not isinstance(self.response_payload, bytes)
+            or not self.response_payload
+            or len(self.response_payload) > _MAX_MODEL_PAYLOAD_BYTES
+        ):
+            raise LammpsAgentControllerError("model response payload is invalid")
+        for field, value in (
+            ("input tokens", self.input_tokens),
+            ("output tokens", self.output_tokens),
+        ):
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise LammpsAgentControllerError(f"{field} is invalid")
+
+
+@dataclass(frozen=True)
+class LammpsAgentObservation:
+    """Trusted tool exchange and its optional run-bound result payload."""
+
+    exchange: WorkflowToolExchange
+    payload: bytes | None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.exchange, WorkflowToolExchange):
+            raise LammpsAgentControllerError("agent observation exchange is invalid")
+        if self.payload is not None and not isinstance(self.payload, bytes):
+            raise LammpsAgentControllerError("agent observation payload is invalid")
+
+
+@dataclass(frozen=True)
+class LammpsAgentRequest:
+    """Complete trusted context supplied for one model decision."""
+
+    run_id: str
+    turn: int
+    stage: WorkflowStageV02
+    runtime_state: WorkflowToolRuntimeState
+    runtime_facts: WorkflowRuntimeFacts
+    system_prompt: bytes
+    task_prompt: bytes
+    model_configuration: LammpsAgentModelConfiguration
+    observations: tuple[LammpsAgentObservation, ...]
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.turn, int)
+            or isinstance(self.turn, bool)
+            or self.turn < 1
+            or self.run_id != self.runtime_state.run_id
+            or self.run_id != self.runtime_facts.run_id
+            or self.stage is not self.runtime_state.stage
+        ):
+            raise LammpsAgentControllerError("agent request identity is invalid")
+
+
+class LammpsAgentModel(Protocol):
+    """Provider adapter required by the controller core."""
+
+    def decide(self, request: LammpsAgentRequest) -> LammpsAgentDecision: ...
+
+
+@dataclass(frozen=True)
+class LammpsAgentTurn:
+    decision: LammpsAgentDecision
+    exchange: WorkflowToolExchange
+    payload: bytes | None
+
+    @property
+    def response_payload(self) -> bytes:
+        """Return the exact provider response retained for this turn."""
+
+        return self.decision.response_payload
+
+    @property
+    def call(self) -> WorkflowToolCall:
+        return self.exchange.call
+
+    def __post_init__(self) -> None:
+        LammpsAgentObservation(self.exchange, self.payload)
+
+
+@dataclass(frozen=True)
+class LammpsAgentControllerResult:
+    run_id: str
+    disposition: LammpsAgentControllerDisposition
+    reason: str
+    final_stage: WorkflowStageV02
+    total_calls: int
+    submission_count: int
+    retry_count: int
+    input_tokens: int
+    output_tokens: int
+    turns: tuple[LammpsAgentTurn, ...]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.disposition, LammpsAgentControllerDisposition):
+            raise LammpsAgentControllerError("controller disposition is invalid")
+        if not isinstance(self.reason, str) or _REASON.fullmatch(self.reason) is None:
+            raise LammpsAgentControllerError("controller reason is invalid")
+
+
+def _result(
+    harness: LammpsWorkflowHarness,
+    *,
+    disposition: LammpsAgentControllerDisposition,
+    reason: str,
+    turns: list[LammpsAgentTurn],
+) -> LammpsAgentControllerResult:
+    state = harness.state
+    return LammpsAgentControllerResult(
+        run_id=state.run_id,
+        disposition=disposition,
+        reason=reason,
+        final_stage=state.stage,
+        total_calls=state.total_calls,
+        submission_count=state.submission_count,
+        retry_count=state.retry_count,
+        input_tokens=sum(value.decision.input_tokens for value in turns),
+        output_tokens=sum(value.decision.output_tokens for value in turns),
+        turns=tuple(turns),
+    )
+
+
+def run_lammps_agent_controller(
+    *,
+    harness: LammpsWorkflowHarness,
+    model: LammpsAgentModel,
+    model_configuration: LammpsAgentModelConfiguration,
+    system_prompt: bytes,
+    task_prompt: bytes,
+    maximum_turns: int | None = None,
+) -> LammpsAgentControllerResult:
+    """Run model-selected actions through the trusted contract-enforcing harness."""
+
+    if not isinstance(harness, LammpsWorkflowHarness):
+        raise LammpsAgentControllerError("harness is invalid")
+    if not callable(getattr(model, "decide", None)):
+        raise LammpsAgentControllerError("model adapter is invalid")
+    if not isinstance(model_configuration, LammpsAgentModelConfiguration):
+        raise LammpsAgentControllerError("model configuration is invalid")
+    for field, payload in (
+        ("system prompt", system_prompt),
+        ("task prompt", task_prompt),
+    ):
+        if (
+            not isinstance(payload, bytes)
+            or not payload
+            or len(payload) > _MAX_MODEL_PAYLOAD_BYTES
+        ):
+            raise LammpsAgentControllerError(f"{field} is invalid")
+
+    turns: list[LammpsAgentTurn] = []
+    prompt_checks = (
+        (
+            "system-prompt-digest-disagrees",
+            system_prompt,
+            harness.facts.system_prompt_sha256,
+        ),
+        (
+            "task-prompt-digest-disagrees",
+            task_prompt,
+            harness.facts.task_prompt_sha256,
+        ),
+    )
+    for reason, payload, expected in prompt_checks:
+        if hashlib.sha256(payload).hexdigest() != expected:
+            return _result(
+                harness,
+                disposition=LammpsAgentControllerDisposition.INFRASTRUCTURE_FAILED,
+                reason=reason,
+                turns=turns,
+            )
+
+    contract = lammps_workflow_tool_contract()
+    limit = contract.action_limit if maximum_turns is None else maximum_turns
+    if (
+        isinstance(limit, bool)
+        or not isinstance(limit, int)
+        or limit < 1
+        or limit > contract.action_limit
+    ):
+        raise LammpsAgentControllerError("maximum turns is invalid")
+
+    observations: list[LammpsAgentObservation] = []
+    while len(turns) < limit:
+        request = LammpsAgentRequest(
+            run_id=harness.facts.run_id,
+            turn=len(turns) + 1,
+            stage=harness.state.stage,
+            runtime_state=harness.state,
+            runtime_facts=harness.facts,
+            system_prompt=system_prompt,
+            task_prompt=task_prompt,
+            model_configuration=model_configuration,
+            observations=tuple(observations),
+        )
+        try:
+            decision = model.decide(request)
+        except Exception:
+            return _result(
+                harness,
+                disposition=LammpsAgentControllerDisposition.INCOMPLETE,
+                reason="model-decision-unavailable",
+                turns=turns,
+            )
+        if not isinstance(decision, LammpsAgentDecision):
+            return _result(
+                harness,
+                disposition=LammpsAgentControllerDisposition.INCOMPLETE,
+                reason="model-decision-invalid",
+                turns=turns,
+            )
+        action = decision.action
+        call = WorkflowToolCall(
+            run_id=harness.facts.run_id,
+            sequence=harness.state.total_calls + 1,
+            stage=harness.state.stage,
+            tool=action.tool,
+            artifact_ids=action.artifact_ids,
+            operation_id=action.operation_id,
+            attempt_id=action.attempt_id,
+        )
+        response: LammpsToolResponse = harness.execute(call)
+        turn = LammpsAgentTurn(decision, response.exchange, response.payload)
+        turns.append(turn)
+        observations.append(
+            LammpsAgentObservation(response.exchange, response.payload)
+        )
+
+        if (
+            call.tool is WorkflowToolName.COMPLETE_RUN
+            and response.exchange.result.outcome
+            is WorkflowToolResultOutcome.SUCCEEDED
+        ):
+            if harness.state.stage is WorkflowStageV02.TERMINAL_SUCCESS:
+                return _result(
+                    harness,
+                    disposition=LammpsAgentControllerDisposition.SUCCEEDED,
+                    reason="agent-succeeded",
+                    turns=turns,
+                )
+            if harness.state.stage is WorkflowStageV02.TERMINAL_FAILURE:
+                return _result(
+                    harness,
+                    disposition=LammpsAgentControllerDisposition.TASK_FAILED,
+                    reason="agent-sealed-task-failure",
+                    turns=turns,
+                )
+
+    return _result(
+        harness,
+        disposition=LammpsAgentControllerDisposition.INCOMPLETE,
+        reason="agent-turn-limit-reached",
+        turns=turns,
+    )
