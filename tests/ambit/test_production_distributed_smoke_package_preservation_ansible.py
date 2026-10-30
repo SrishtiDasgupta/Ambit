@@ -43,7 +43,7 @@ def test_preservation_replays_semantics_and_every_archived_byte() -> None:
         "archive_sha256",
         "source_manifest_sha256",
         "verification=pass",
-        "archived_files=",
+        "stdout_lines",
         "recurse: true",
     ):
         assert value in text
