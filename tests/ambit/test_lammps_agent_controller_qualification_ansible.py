@@ -45,6 +45,10 @@ def test_playbook_is_login_side_source_bound_and_result_neutral() -> None:
     assert "output_tokens'] > 0" in source
     assert "total_calls'] > 0" in source
     assert "disposition'] == 'succeeded'" not in source
+    assert "ambit_lammps_agent_initial_mpi_ranks" in source
+    assert "ambit_lammps_agent_model_profile" in source
+    assert "02 - Qwen3.8-Flash-Next-NVFP4" in source
+    assert "01 - GPT-OSS-120b" in source
     assert "state: absent" not in source
     assert "ansible.builtin.shell:" not in source
     assert "ansible.builtin.raw:" not in source
@@ -55,7 +59,13 @@ def test_playbook_is_login_side_source_bound_and_result_neutral() -> None:
 def test_launcher_uses_canonical_wrapper_and_never_transports_a_secret() -> None:
     source = read(LAUNCHER)
 
-    assert 'if [[ "$#" -ne 1 ]]' in source
+    assert 'if [[ "$#" -ne 3 ]]' in source
+    assert 'model_profile="$2"' in source
+    assert 'initial_mpi_ranks="$3"' in source
+    assert '"$model_profile" != "qwen"' in source
+    assert '"$model_profile" != "gpt-oss"' in source
+    assert '"$initial_mpi_ranks" != "1"' in source
+    assert '"$initial_mpi_ranks" != "2"' in source
     assert 'AMBIT_ANSIBLE_LIMIT="white-lion-login"' in source
     assert '"$script_dir/run_white_lion_ansible.sh"' in source
     assert "ansible-playbook" not in source
