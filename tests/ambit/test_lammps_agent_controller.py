@@ -284,6 +284,8 @@ def test_typed_model_failure_retains_bounded_secret_free_diagnostics() -> None:
                 provider_request=b'{"model":"model-a"}\n',
                 provider_response=b'{"choices":[]}\n',
                 http_status=200,
+                input_tokens=70,
+                output_tokens=40,
             )
 
     harness = LammpsWorkflowHarness(facts=runtime_facts(), backend=Backend())
@@ -302,3 +304,7 @@ def test_typed_model_failure_retains_bounded_secret_free_diagnostics() -> None:
     assert result.model_failure.provider_request == b'{"model":"model-a"}\n'
     assert result.model_failure.provider_response == b'{"choices":[]}\n'
     assert result.model_failure.http_status == 200
+    assert result.model_failure.input_tokens == 70
+    assert result.model_failure.output_tokens == 40
+    assert result.input_tokens == 70
+    assert result.output_tokens == 40

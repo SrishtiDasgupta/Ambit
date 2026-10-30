@@ -286,7 +286,10 @@
           - (ambit_lammps_agent_execution.stdout | from_json)['model_id'] == ambit_lammps_agent_model_id
           - (ambit_lammps_agent_execution.stdout | from_json)['input_tokens'] > 0
           - (ambit_lammps_agent_execution.stdout | from_json)['output_tokens'] > 0
-          - (ambit_lammps_agent_execution.stdout | from_json)['total_calls'] > 0
+          - >-
+            (ambit_lammps_agent_execution.stdout | from_json)['total_calls'] > 0 or
+            ((ambit_lammps_agent_execution.stdout | from_json)['reason'] == 'model-decision-unavailable' and
+             (ambit_lammps_agent_execution.stdout | from_json)['model_failure_sha256'] is match('^[0-9a-f]{64}$'))
           - (ambit_lammps_agent_execution.stdout | from_json)['disposition'] != 'infrastructure-failed'
         fail_msg: "LAMMPS agent commissioning failed rc={{ ambit_lammps_agent_execution.rc }} stderr={{ ambit_lammps_agent_execution.stderr }}"
 

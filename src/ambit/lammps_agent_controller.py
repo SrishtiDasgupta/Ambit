@@ -46,6 +46,8 @@ class LammpsAgentDecisionError(RuntimeError):
         provider_request: bytes | None = None,
         provider_response: bytes | None = None,
         http_status: int | None = None,
+        input_tokens: int = 0,
+        output_tokens: int = 0,
         message: str | None = None,
     ) -> None:
         if not isinstance(reason_code, str) or _REASON.fullmatch(reason_code) is None:
@@ -66,10 +68,20 @@ class LammpsAgentDecisionError(RuntimeError):
             or http_status > 599
         ):
             raise LammpsAgentControllerError("model failure HTTP status is invalid")
+        for field, value in (
+            ("input tokens", input_tokens),
+            ("output tokens", output_tokens),
+        ):
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise LammpsAgentControllerError(
+                    f"model failure {field} is invalid"
+                )
         self.reason_code = reason_code
         self.provider_request = provider_request
         self.provider_response = provider_response
         self.http_status = http_status
+        self.input_tokens = input_tokens
+        self.output_tokens = output_tokens
         super().__init__(message if message is not None else reason_code)
 
 
@@ -262,6 +274,8 @@ class LammpsAgentModelFailure:
     provider_request: bytes | None = None
     provider_response: bytes | None = None
     http_status: int | None = None
+    input_tokens: int = 0
+    output_tokens: int = 0
 
     def __post_init__(self) -> None:
         LammpsAgentDecisionError(
@@ -269,6 +283,8 @@ class LammpsAgentModelFailure:
             provider_request=self.provider_request,
             provider_response=self.provider_response,
             http_status=self.http_status,
+            input_tokens=self.input_tokens,
+            output_tokens=self.output_tokens,
         )
         if (
             isinstance(self.turn, bool)
@@ -321,8 +337,10 @@ def _result(
         total_calls=state.total_calls,
         submission_count=state.submission_count,
         retry_count=state.retry_count,
-        input_tokens=sum(value.decision.input_tokens for value in turns),
-        output_tokens=sum(value.decision.output_tokens for value in turns),
+        input_tokens=sum(value.decision.input_tokens for value in turns)
+        + (model_failure.input_tokens if model_failure is not None else 0),
+        output_tokens=sum(value.decision.output_tokens for value in turns)
+        + (model_failure.output_tokens if model_failure is not None else 0),
         turns=tuple(turns),
         model_failure=model_failure,
     )
@@ -416,6 +434,8 @@ def run_lammps_agent_controller(
                     provider_request=exc.provider_request,
                     provider_response=exc.provider_response,
                     http_status=exc.http_status,
+                    input_tokens=exc.input_tokens,
+                    output_tokens=exc.output_tokens,
                 ),
             )
         except Exception:

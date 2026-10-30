@@ -167,6 +167,8 @@ def test_seals_and_replays_exact_failed_model_boundary(tmp_path: Path) -> None:
                 provider_request=b'{"request":4}\n',
                 provider_response=b'{"response":4}\n',
                 http_status=200,
+                input_tokens=70,
+                output_tokens=40,
             )
 
     harness = LammpsWorkflowHarness(facts=runtime_facts(), backend=Backend())
@@ -185,3 +187,71 @@ def test_seals_and_replays_exact_failed_model_boundary(tmp_path: Path) -> None:
     assert replayed.controller.model_failure is not None
     assert replayed.controller.model_failure.provider_request == b'{"request":4}\n'
     assert replayed.controller.model_failure.provider_response == b'{"response":4}\n'
+    assert replayed.controller.model_failure.input_tokens == 70
+    assert replayed.controller.model_failure.output_tokens == 40
+    assert replayed.controller.input_tokens == 70
+    assert replayed.controller.output_tokens == 40
+
+
+def test_replays_pre_token_accounting_failure_v02_package(tmp_path: Path) -> None:
+    class BrokenModel:
+        def decide(self, request):
+            raise LammpsAgentDecisionError(
+                "provider-action-content-invalid",
+                provider_request=b'{"request":4}\n',
+                provider_response=b'{"response":4}\n',
+                http_status=200,
+                input_tokens=70,
+                output_tokens=40,
+            )
+
+    result = run_lammps_agent_controller_package(
+        harness=LammpsWorkflowHarness(facts=runtime_facts(), backend=Backend()),
+        model=BrokenModel(),
+        model_configuration=configuration(),
+        system_prompt=SYSTEM_PROMPT,
+        task_prompt=TASK_PROMPT,
+        destination=tmp_path / "v02-failed-agent-evidence",
+    )
+    root = result.destination
+    controller_path = root / "controller-result.json"
+    failure_path = root / "model-failure.json"
+    manifest_path = root / "SHA256SUMS"
+    for path in (controller_path, failure_path, manifest_path):
+        path.chmod(0o600)
+    controller = json.loads(controller_path.read_bytes())
+    controller["schema_version"] = "ambit.lammps-agent-controller-result/v0.2"
+    controller["input_tokens"] = 0
+    controller["output_tokens"] = 0
+    controller_path.write_bytes(
+        (json.dumps(controller, sort_keys=True, separators=(",", ":")) + "\n").encode()
+    )
+    failure = json.loads(failure_path.read_bytes())
+    failure["schema_version"] = "ambit.lammps-agent-model-failure/v0.1"
+    failure["failure"].pop("input_tokens")
+    failure["failure"].pop("output_tokens")
+    failure_path.write_bytes(
+        (json.dumps(failure, sort_keys=True, separators=(",", ":")) + "\n").encode()
+    )
+    controller["model_failure_sha256"] = hashlib.sha256(
+        failure_path.read_bytes()
+    ).hexdigest()
+    controller_path.write_bytes(
+        (json.dumps(controller, sort_keys=True, separators=(",", ":")) + "\n").encode()
+    )
+    manifest_path.write_text(
+        "".join(
+            f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
+            for path in sorted(root.iterdir())
+            if path.name != "SHA256SUMS"
+        ),
+        encoding="ascii",
+    )
+
+    replayed = verify_lammps_agent_controller_package(root)
+
+    assert replayed.controller.input_tokens == 0
+    assert replayed.controller.output_tokens == 0
+    assert replayed.controller.model_failure is not None
+    assert replayed.controller.model_failure.input_tokens == 0
+    assert replayed.controller.model_failure.output_tokens == 0

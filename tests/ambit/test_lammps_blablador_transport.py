@@ -180,6 +180,24 @@ def test_transport_rejects_http_failure_without_hidden_retry() -> None:
     assert len(post.calls) == 1
 
 
+def test_invalid_action_retains_provider_reported_usage() -> None:
+    body = provider_body(content="not-json")
+    transport = LammpsBlabladorTransport(
+        api_key="secret-test-key",
+        post=Post(BlabladorHttpResponse(status=200, body=body)),
+    )
+
+    with pytest.raises(LammpsBlabladorTransportError) as failure:
+        transport.complete(
+            encode_lammps_agent_model_request(model_request()),
+            configuration(),
+        )
+
+    assert failure.value.reason_code == "provider-action-content-invalid"
+    assert failure.value.input_tokens == 70
+    assert failure.value.output_tokens == 40
+
+
 def test_transport_requires_exact_sampling_fields_and_secret() -> None:
     with pytest.raises(LammpsBlabladorTransportError, match="API key"):
         LammpsBlabladorTransport(api_key="")

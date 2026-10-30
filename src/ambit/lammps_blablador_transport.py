@@ -59,12 +59,16 @@ class LammpsBlabladorTransportError(LammpsAgentDecisionError):
         provider_request: bytes | None = None,
         provider_response: bytes | None = None,
         http_status: int | None = None,
+        input_tokens: int = 0,
+        output_tokens: int = 0,
     ) -> None:
         super().__init__(
             reason_code,
             provider_request=provider_request,
             provider_response=provider_response,
             http_status=http_status,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
             message=message,
         )
 
@@ -290,6 +294,9 @@ class LammpsBlabladorTransport:
         reason_code: str,
         provider_request: bytes,
         response: BlabladorHttpResponse,
+        *,
+        input_tokens: int = 0,
+        output_tokens: int = 0,
     ) -> None:
         provider_response = response.body
         if self._api_key in provider_response:
@@ -302,6 +309,8 @@ class LammpsBlabladorTransport:
             provider_request=provider_request,
             provider_response=provider_response,
             http_status=response.status,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
         )
 
     def complete(
@@ -387,23 +396,6 @@ class LammpsBlabladorTransport:
                 provider_request,
                 response,
             )
-        try:
-            action = json.loads(message["content"])
-        except json.JSONDecodeError as exc:
-            self._provider_failure(
-                "BlaBlaDor action content is invalid",
-                "provider-action-content-invalid",
-                provider_request,
-                response,
-            )
-            raise AssertionError("unreachable") from exc
-        if not isinstance(action, dict) or set(action) != _ACTION_FIELDS:
-            self._provider_failure(
-                "BlaBlaDor action field set is invalid",
-                "provider-action-field-set-invalid",
-                provider_request,
-                response,
-            )
         usage = provider.get("usage")
         if not isinstance(usage, dict):
             self._provider_failure(
@@ -427,6 +419,27 @@ class LammpsBlabladorTransport:
                 response,
             )
             raise AssertionError("unreachable")
+        try:
+            action = json.loads(message["content"])
+        except json.JSONDecodeError as exc:
+            self._provider_failure(
+                "BlaBlaDor action content is invalid",
+                "provider-action-content-invalid",
+                provider_request,
+                response,
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
+            )
+            raise AssertionError("unreachable") from exc
+        if not isinstance(action, dict) or set(action) != _ACTION_FIELDS:
+            self._provider_failure(
+                "BlaBlaDor action field set is invalid",
+                "provider-action-field-set-invalid",
+                provider_request,
+                response,
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
+            )
         return _canonical(
             {
                 "action": action,

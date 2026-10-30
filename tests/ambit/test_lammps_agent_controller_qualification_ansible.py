@@ -43,7 +43,9 @@ def test_playbook_is_login_side_source_bound_and_result_neutral() -> None:
     assert "item.stat.mode in ['0400', '0600']" in source
     assert "input_tokens'] > 0" in source
     assert "output_tokens'] > 0" in source
-    assert "total_calls'] > 0" in source
+    assert "total_calls'] > 0 or" in source
+    assert "reason'] == 'model-decision-unavailable'" in source
+    assert "model_failure_sha256'] is match('^[0-9a-f]{64}$')" in source
     assert "disposition'] == 'succeeded'" not in source
     assert "ambit_lammps_agent_initial_mpi_ranks" in source
     assert "ambit_lammps_agent_model_profile" in source
