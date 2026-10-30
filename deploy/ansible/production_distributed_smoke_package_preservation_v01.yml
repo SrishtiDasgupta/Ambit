@@ -1,0 +1,281 @@
+---
+- name: Preserve one verified distributed smoke package
+  hosts: "{{ ambit_distributed_smoke_preservation_target_group | default('compute') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+  any_errors_fatal: true
+
+  vars:
+    ambit_distributed_smoke_preservation_repository_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_distributed_smoke_preservation_python: /usr/bin/python3.10
+    ambit_distributed_smoke_preservation_kind: production-distributed-smoke-package
+    ambit_distributed_smoke_preservation_partial: >-
+      {{ ambit_distributed_smoke_preservation_root }}.partial
+    ambit_distributed_smoke_preservation_archive: >-
+      {{ ambit_distributed_smoke_preservation_partial }}/{{ ambit_distributed_smoke_preservation_id }}.tar.gz
+    ambit_distributed_smoke_preservation_semantic: >-
+      {{ ambit_distributed_smoke_preservation_source_root }}/semantic
+    ambit_distributed_smoke_preservation_plan: >-
+      {{ ambit_distributed_smoke_preservation_source_root }}/raw/nodes/{{ ambit_distributed_smoke_preservation_coordinator_node }}/plan.json
+    ambit_distributed_smoke_preservation_coordinator_source: >-
+      {{ ambit_distributed_smoke_preservation_repository_root }}/src/ambit/production_distributed_capture.py
+    ambit_distributed_smoke_preservation_schema_source: >-
+      {{ ambit_distributed_smoke_preservation_repository_root }}/src/ambit/schemas/production_distributed_capture.py
+    ambit_distributed_smoke_preservation_codec_source: >-
+      {{ ambit_distributed_smoke_preservation_repository_root }}/src/ambit/storage/json_production_distributed_capture.py
+    ambit_distributed_smoke_preservation_packager_source: >-
+      {{ ambit_distributed_smoke_preservation_repository_root }}/src/ambit/production_distributed_capture_package.py
+    ambit_distributed_smoke_preservation_package_cli_source: >-
+      {{ ambit_distributed_smoke_preservation_repository_root }}/src/ambit/production_distributed_capture_package_cli.py
+    ambit_distributed_smoke_preservation_verifier_source: >-
+      {{ ambit_distributed_smoke_preservation_repository_root }}/src/ambit/production_evidence_preservation.py
+    ambit_distributed_smoke_preservation_verifier_cli_source: >-
+      {{ ambit_distributed_smoke_preservation_repository_root }}/src/ambit/production_evidence_preservation_cli.py
+    ambit_distributed_smoke_preservation_environment:
+      LANG: C
+      PATH: /usr/bin:/bin
+      PYTHONPATH: "{{ ambit_distributed_smoke_preservation_repository_root }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+
+  tasks:
+    - name: Require one explicit distributed preservation request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == ambit_distributed_smoke_preservation_coordinator_node
+          - ambit_distributed_smoke_preservation_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_distributed_smoke_preservation_coordinator_node is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+          - ambit_distributed_smoke_preservation_source_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_distributed_smoke_preservation_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_distributed_smoke_preservation_source_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_preservation_semantic_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_preservation_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_preservation_coordinator_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_preservation_schema_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_preservation_codec_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_preservation_packager_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_preservation_package_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_preservation_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_preservation_verifier_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_distributed_smoke_preservation_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_distributed_smoke_preservation_gid | int > 0
+        fail_msg: Distributed smoke preservation inputs are incomplete
+
+    - name: Inspect source preservation and semantic boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_distributed_smoke_preservation_source_root }}"
+        - "{{ ambit_distributed_smoke_preservation_root }}"
+        - "{{ ambit_distributed_smoke_preservation_partial }}"
+      register: ambit_distributed_smoke_preservation_boundaries
+      changed_when: false
+
+    - name: Require one source and unused preservation boundaries
+      ansible.builtin.assert:
+        that:
+          - ambit_distributed_smoke_preservation_boundaries.results[0].stat.isdir | default(false)
+          - not (ambit_distributed_smoke_preservation_boundaries.results[0].stat.islnk | default(true))
+          - not (ambit_distributed_smoke_preservation_boundaries.results[1].stat.exists | default(false))
+          - not (ambit_distributed_smoke_preservation_boundaries.results[2].stat.exists | default(false))
+
+    - name: Hash exact preservation controls and source manifests
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: python, path: "{{ ambit_distributed_smoke_preservation_python }}", digest: "{{ ambit_distributed_smoke_preservation_python_sha256 }}" }
+        - { name: coordinator, path: "{{ ambit_distributed_smoke_preservation_coordinator_source }}", digest: "{{ ambit_distributed_smoke_preservation_coordinator_sha256 }}" }
+        - { name: schema, path: "{{ ambit_distributed_smoke_preservation_schema_source }}", digest: "{{ ambit_distributed_smoke_preservation_schema_sha256 }}" }
+        - { name: codec, path: "{{ ambit_distributed_smoke_preservation_codec_source }}", digest: "{{ ambit_distributed_smoke_preservation_codec_sha256 }}" }
+        - { name: packager, path: "{{ ambit_distributed_smoke_preservation_packager_source }}", digest: "{{ ambit_distributed_smoke_preservation_packager_sha256 }}" }
+        - { name: package-cli, path: "{{ ambit_distributed_smoke_preservation_package_cli_source }}", digest: "{{ ambit_distributed_smoke_preservation_package_cli_sha256 }}" }
+        - { name: verifier, path: "{{ ambit_distributed_smoke_preservation_verifier_source }}", digest: "{{ ambit_distributed_smoke_preservation_verifier_sha256 }}" }
+        - { name: verifier-cli, path: "{{ ambit_distributed_smoke_preservation_verifier_cli_source }}", digest: "{{ ambit_distributed_smoke_preservation_verifier_cli_sha256 }}" }
+        - { name: source-manifest, path: "{{ ambit_distributed_smoke_preservation_source_root }}/SHA256SUMS", digest: "{{ ambit_distributed_smoke_preservation_source_manifest_sha256 }}" }
+        - { name: semantic-manifest, path: "{{ ambit_distributed_smoke_preservation_semantic }}/SHA256SUMS", digest: "{{ ambit_distributed_smoke_preservation_semantic_manifest_sha256 }}" }
+        - { name: plan, path: "{{ ambit_distributed_smoke_preservation_plan }}", digest: "" }
+      register: ambit_distributed_smoke_preservation_controls
+      changed_when: false
+
+    - name: Require exact regular preservation controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | int > 0
+          - item.item.digest == '' or item.stat.checksum == item.item.digest
+        fail_msg: "Distributed preservation control disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_distributed_smoke_preservation_controls.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Replay distributed semantic package before preservation
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_smoke_preservation_python }}"
+          - -m
+          - src.ambit.production_distributed_capture_package_cli
+          - verify
+          - "{{ ambit_distributed_smoke_preservation_semantic }}"
+          - --plan-sha256
+          - "{{ ambit_distributed_smoke_preservation_controls.results[10].stat.checksum }}"
+          - --coordinator
+          - "{{ ambit_distributed_smoke_preservation_coordinator_source }}"
+          - --coordinator-sha256
+          - "{{ ambit_distributed_smoke_preservation_coordinator_sha256 }}"
+          - --schema
+          - "{{ ambit_distributed_smoke_preservation_schema_source }}"
+          - --schema-sha256
+          - "{{ ambit_distributed_smoke_preservation_schema_sha256 }}"
+          - --codec
+          - "{{ ambit_distributed_smoke_preservation_codec_source }}"
+          - --codec-sha256
+          - "{{ ambit_distributed_smoke_preservation_codec_sha256 }}"
+          - --packager
+          - "{{ ambit_distributed_smoke_preservation_packager_source }}"
+          - --packager-sha256
+          - "{{ ambit_distributed_smoke_preservation_packager_sha256 }}"
+        chdir: "{{ ambit_distributed_smoke_preservation_repository_root }}"
+      environment: "{{ ambit_distributed_smoke_preservation_environment }}"
+      register: ambit_distributed_smoke_preservation_semantic_replay
+      changed_when: false
+
+    - name: Require authorized semantic replay
+      ansible.builtin.assert:
+        that:
+          - (ambit_distributed_smoke_preservation_semantic_replay.stdout | from_json).verification == 'pass'
+          - (ambit_distributed_smoke_preservation_semantic_replay.stdout | from_json).authorized | bool
+          - (ambit_distributed_smoke_preservation_semantic_replay.stdout | from_json).manifest_sha256 == ambit_distributed_smoke_preservation_semantic_manifest_sha256
+
+    - name: Create protected preservation staging
+      ansible.builtin.file:
+        path: "{{ ambit_distributed_smoke_preservation_partial }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Archive verified distributed package without rewriting it
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/tar
+          - --create
+          - --gzip
+          - --file
+          - "{{ ambit_distributed_smoke_preservation_archive }}.partial"
+          - --directory
+          - "{{ ambit_distributed_smoke_preservation_source_root | dirname }}"
+          - --transform
+          - "s,^{{ ambit_distributed_smoke_preservation_source_root | basename }},{{ ambit_distributed_smoke_preservation_id }},"
+          - "{{ ambit_distributed_smoke_preservation_source_root | basename }}"
+      changed_when: true
+
+    - name: Publish complete archive inside staging
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_distributed_smoke_preservation_archive }}.partial"
+          - "{{ ambit_distributed_smoke_preservation_archive }}"
+      changed_when: true
+
+    - name: Hash complete distributed archive
+      ansible.builtin.stat:
+        path: "{{ ambit_distributed_smoke_preservation_archive }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_distributed_smoke_preservation_archive_identity
+
+    - name: Record canonical distributed preservation provenance
+      ansible.builtin.copy:
+        dest: "{{ ambit_distributed_smoke_preservation_partial }}/provenance.json"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+        content: |
+          {"archive_sha256":"{{ ambit_distributed_smoke_preservation_archive_identity.stat.checksum }}","evidence_kind":"{{ ambit_distributed_smoke_preservation_kind }}","node_name":"{{ inventory_hostname }}","python_sha256":"{{ ambit_distributed_smoke_preservation_python_sha256 }}","run_id":"{{ ambit_distributed_smoke_preservation_id }}","schema_version":"ambit.production-evidence-preservation/v0.1","source_manifest_sha256":"{{ ambit_distributed_smoke_preservation_source_manifest_sha256 }}","verifier_sha256":"{{ ambit_distributed_smoke_preservation_verifier_sha256 }}"}
+
+    - name: Hash preservation provenance
+      ansible.builtin.stat:
+        path: "{{ ambit_distributed_smoke_preservation_partial }}/provenance.json"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_distributed_smoke_preservation_provenance_identity
+
+    - name: Seal preservation archive and provenance
+      ansible.builtin.copy:
+        dest: "{{ ambit_distributed_smoke_preservation_partial }}/SHA256SUMS"
+        owner: root
+        group: root
+        mode: "0400"
+        force: false
+        content: |
+          {{ ambit_distributed_smoke_preservation_archive_identity.stat.checksum }}  ./{{ ambit_distributed_smoke_preservation_id }}.tar.gz
+          {{ ambit_distributed_smoke_preservation_provenance_identity.stat.checksum }}  ./provenance.json
+
+    - name: Protect distributed preservation archive
+      ansible.builtin.file:
+        path: "{{ ambit_distributed_smoke_preservation_archive }}"
+        state: file
+        owner: root
+        group: root
+        mode: "0400"
+
+    - name: Independently verify every archived distributed evidence byte
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_smoke_preservation_python }}"
+          - -m
+          - src.ambit.production_evidence_preservation_cli
+          - "{{ ambit_distributed_smoke_preservation_partial }}"
+          - "{{ ambit_distributed_smoke_preservation_kind }}"
+          - "{{ ambit_distributed_smoke_preservation_id }}"
+        chdir: "{{ ambit_distributed_smoke_preservation_repository_root }}"
+      environment: "{{ ambit_distributed_smoke_preservation_environment }}"
+      register: ambit_distributed_smoke_preservation_verification
+      changed_when: false
+
+    - name: Transfer complete preservation ownership
+      ansible.builtin.file:
+        path: "{{ ambit_distributed_smoke_preservation_partial }}"
+        state: directory
+        owner: "{{ ambit_distributed_smoke_preservation_owner }}"
+        group: "{{ ambit_distributed_smoke_preservation_gid }}"
+        recurse: true
+
+    - name: Atomically publish distributed preservation
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_distributed_smoke_preservation_partial }}"
+          - "{{ ambit_distributed_smoke_preservation_root }}"
+      changed_when: true
+
+    - name: Replay published distributed preservation
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_distributed_smoke_preservation_python }}"
+          - -m
+          - src.ambit.production_evidence_preservation_cli
+          - "{{ ambit_distributed_smoke_preservation_root }}"
+          - "{{ ambit_distributed_smoke_preservation_kind }}"
+          - "{{ ambit_distributed_smoke_preservation_id }}"
+        chdir: "{{ ambit_distributed_smoke_preservation_repository_root }}"
+      environment: "{{ ambit_distributed_smoke_preservation_environment }}"
+      register: ambit_distributed_smoke_preservation_published_verification
+      changed_when: false
+
+    - name: Report sealed distributed smoke preservation
+      ansible.builtin.debug:
+        msg:
+          - "source={{ ambit_distributed_smoke_preservation_source_root }}"
+          - "preservation={{ ambit_distributed_smoke_preservation_root }}"
+          - "archive={{ ambit_distributed_smoke_preservation_root }}/{{ ambit_distributed_smoke_preservation_id }}.tar.gz"
+          - "archive_sha256={{ (ambit_distributed_smoke_preservation_published_verification.stdout | from_json).archive_sha256 }}"
+          - "archived_files={{ (ambit_distributed_smoke_preservation_published_verification.stdout | from_json).archived_files }}"
+          - "verification=pass"
