@@ -104,6 +104,10 @@ class LammpsWorkflowSchedulerLinuxConfiguration:
     normalizer_path: Path
     normalizer_sha256: str
     hold_submissions: bool = False
+    allocation_release_root: Path | None = None
+    sleep_path: Path | None = None
+    sleep_sha256: str | None = None
+    allocation_release_timeout_seconds: int = 300
     decision_source_type: DecisionSourceType = DecisionSourceType.DETERMINISTIC_RULE
     decision_source_identity: str = "lammps-bounded-controller:0.1"
     command_timeout_seconds: int = 30
@@ -119,6 +123,32 @@ class LammpsWorkflowSchedulerLinuxConfiguration:
             raise LammpsWorkflowSchedulerLinuxError("initial MPI rank count is invalid")
         if not isinstance(self.hold_submissions, bool):
             raise LammpsWorkflowSchedulerLinuxError("submission hold is invalid")
+        if self.hold_submissions and self.allocation_release_root is not None:
+            raise LammpsWorkflowSchedulerLinuxError(
+                "submission hold and allocation release are mutually exclusive"
+            )
+        if self.allocation_release_root is None:
+            if self.sleep_path is not None or self.sleep_sha256 is not None:
+                raise LammpsWorkflowSchedulerLinuxError(
+                    "allocation release sleep is unexpected"
+                )
+        else:
+            _absolute(self.allocation_release_root, "allocation release root")
+            if self.sleep_path is None or self.sleep_sha256 is None:
+                raise LammpsWorkflowSchedulerLinuxError(
+                    "allocation release sleep is incomplete"
+                )
+            _absolute(self.sleep_path, "sleep")
+            _digest(self.sleep_sha256, "sleep")
+        if (
+            isinstance(self.allocation_release_timeout_seconds, bool)
+            or not isinstance(self.allocation_release_timeout_seconds, int)
+            or self.allocation_release_timeout_seconds < 1
+            or self.allocation_release_timeout_seconds > 3600
+        ):
+            raise LammpsWorkflowSchedulerLinuxError(
+                "allocation release timeout is invalid"
+            )
         if not isinstance(self.decision_source_type, DecisionSourceType):
             raise LammpsWorkflowSchedulerLinuxError("decision source type is invalid")
         if (
@@ -287,7 +317,7 @@ class LammpsWorkflowSchedulerLinux:
     def _sources_agree(self, facts: WorkflowRuntimeFacts) -> bool:
         configuration = self._configuration
         try:
-            for field in (
+            fields = [
                 "sbatch",
                 "scontrol",
                 "scancel",
@@ -298,7 +328,10 @@ class LammpsWorkflowSchedulerLinux:
                 "task_input",
                 "restart_input",
                 "normalizer",
-            ):
+            ]
+            if configuration.allocation_release_root is not None:
+                fields.append("sleep")
+            for field in fields:
                 payload = _regular(getattr(configuration, f"{field}_path"), field)
                 if hashlib.sha256(payload).hexdigest() != getattr(
                     configuration, f"{field}_sha256"
@@ -311,6 +344,7 @@ class LammpsWorkflowSchedulerLinux:
                     "srun",
                     "apptainer",
                     "shell",
+                    "sleep",
                 }:
                     metadata = getattr(configuration, f"{field}_path").lstat()
                     if stat.S_IMODE(metadata.st_mode) & 0o111 == 0:
@@ -456,6 +490,16 @@ class LammpsWorkflowSchedulerLinux:
             task_input=self._configuration.task_input_path,
             restart_input=self._configuration.restart_input_path,
             hold_submission=self._configuration.hold_submissions,
+            allocation_release=(
+                self._configuration.allocation_release_root
+                / f"attempt-{ordinal}.release"
+                if self._configuration.allocation_release_root is not None
+                else None
+            ),
+            sleep=self._configuration.sleep_path,
+            allocation_release_timeout_seconds=(
+                self._configuration.allocation_release_timeout_seconds
+            ),
         )
         plan.attempt_directory.mkdir(mode=0o700)
         _write_once(plan.batch_script_path, plan.batch_script, 0o500)
@@ -470,6 +514,11 @@ class LammpsWorkflowSchedulerLinux:
                 "batch_script_path": str(plan.batch_script_path),
                 "batch_script_sha256": hashlib.sha256(plan.batch_script).hexdigest(),
                 "hold_submission": self._configuration.hold_submissions,
+                "allocation_release_path": (
+                    str(plan.allocation_release_path)
+                    if plan.allocation_release_path is not None
+                    else None
+                ),
                 "sbatch_argv": list(plan.sbatch_argv),
                 "sources": {
                     field: {
@@ -479,12 +528,19 @@ class LammpsWorkflowSchedulerLinux:
                         ),
                     }
                     for field in (
-                        "apptainer",
-                        "restart_input",
-                        "shell",
-                        "sif",
-                        "srun",
-                        "task_input",
+                        [
+                            "apptainer",
+                            "restart_input",
+                            "shell",
+                            "sif",
+                            "srun",
+                            "task_input",
+                        ]
+                        + (
+                            ["sleep"]
+                            if self._configuration.allocation_release_root is not None
+                            else []
+                        )
                     )
                 },
             }

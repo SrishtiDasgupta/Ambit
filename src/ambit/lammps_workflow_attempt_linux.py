@@ -43,6 +43,7 @@ class LammpsAttemptPlan:
     mpi_ranks: int
     attempt_directory: Path
     batch_script_path: Path
+    allocation_release_path: Path | None
     batch_script: bytes
     sbatch_argv: tuple[str, ...]
 
@@ -57,6 +58,8 @@ class LammpsAttemptPlan:
         _absolute(self.batch_script_path, "batch script")
         if self.batch_script_path != self.attempt_directory / "attempt.sbatch":
             raise LammpsAttemptPlanError("batch script escapes attempt directory")
+        if self.allocation_release_path is not None:
+            _absolute(self.allocation_release_path, "allocation release")
         if not isinstance(self.batch_script, bytes) or not self.batch_script.endswith(b"\n"):
             raise LammpsAttemptPlanError("batch script bytes are invalid")
         if (
@@ -82,6 +85,9 @@ def build_lammps_attempt_plan(
     task_input: Path,
     restart_input: Path,
     hold_submission: bool = False,
+    allocation_release: Path | None = None,
+    sleep: Path | None = None,
+    allocation_release_timeout_seconds: int = 300,
 ) -> LammpsAttemptPlan:
     """Build one immutable attempt without executing or writing anything."""
 
@@ -91,6 +97,25 @@ def build_lammps_attempt_plan(
         raise LammpsAttemptPlanError("attempt kind is invalid")
     if not isinstance(hold_submission, bool):
         raise LammpsAttemptPlanError("submission hold is invalid")
+    if hold_submission and allocation_release is not None:
+        raise LammpsAttemptPlanError(
+            "submission hold and allocation release are mutually exclusive"
+        )
+    if allocation_release is None:
+        if sleep is not None:
+            raise LammpsAttemptPlanError("allocation release sleep is unexpected")
+    else:
+        allocation_release = _absolute(allocation_release, "allocation release")
+        if sleep is None:
+            raise LammpsAttemptPlanError("allocation release sleep is missing")
+        sleep = _absolute(sleep, "sleep")
+    if (
+        isinstance(allocation_release_timeout_seconds, bool)
+        or not isinstance(allocation_release_timeout_seconds, int)
+        or allocation_release_timeout_seconds < 1
+        or allocation_release_timeout_seconds > 3600
+    ):
+        raise LammpsAttemptPlanError("allocation release timeout is invalid")
     if attempt_kind is LammpsAttemptKind.INITIAL:
         if ordinal != 1 or mpi_ranks not in {1, 2}:
             raise LammpsAttemptPlanError("initial attempt topology is invalid")
@@ -143,9 +168,24 @@ def build_lammps_attempt_plan(
         "-log",
         "/ambit/output/restart-validation.log",
     )
+    release_lines: tuple[str, ...] = ()
+    if allocation_release is not None:
+        assert sleep is not None
+        release_lines = (
+            "release_wait_seconds=0",
+            f"while [ ! -f {shlex.quote(str(allocation_release))} ]; do",
+            f"  if [ \"$release_wait_seconds\" -ge {allocation_release_timeout_seconds} ]; then",
+            "    echo 'allocation release timed out' >&2",
+            "    exit 75",
+            "  fi",
+            f"  {shlex.quote(str(sleep))} 1",
+            "  release_wait_seconds=$((release_wait_seconds + 1))",
+            "done",
+        )
     lines = (
         f"#!{shell}",
         "set -u",
+        *release_lines,
         f"cd {shlex.quote(str(attempt))}",
         "set +e",
         f"{_quote(execution)} > task.stdout 2> task.stderr",
@@ -186,6 +226,7 @@ def build_lammps_attempt_plan(
         mpi_ranks=mpi_ranks,
         attempt_directory=attempt,
         batch_script_path=script_path,
+        allocation_release_path=allocation_release,
         batch_script=batch_script,
         sbatch_argv=sbatch_argv,
     )

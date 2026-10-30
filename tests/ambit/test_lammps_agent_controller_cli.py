@@ -183,7 +183,16 @@ def test_run_rejects_a_changed_declared_sampling_source(
 def test_run_wires_agent_identity_secret_and_exact_sources(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    argv = [*arguments(tmp_path), "--hold-submissions"]
+    sleep_path, sleep_sha256 = source(tmp_path, "sleep", b"sleep\n")
+    argv = [
+        *arguments(tmp_path),
+        "--allocation-release-root",
+        "/trusted/lammps-agent-qualification-001",
+        "--sleep",
+        sleep_path,
+        "--sleep-sha256",
+        sleep_sha256,
+    ]
     expected = package(tmp_path / "controller-package")
     observed: dict[str, object] = {}
 
@@ -224,5 +233,8 @@ def test_run_wires_agent_identity_secret_and_exact_sources(
     assert scheduler_configuration.decision_source_identity == (
         f"blablador:{MODEL_ID}"
     )
-    assert scheduler_configuration.hold_submissions is True
+    assert scheduler_configuration.hold_submissions is False
+    assert scheduler_configuration.allocation_release_root == Path(
+        "/trusted/lammps-agent-qualification-001"
+    )
 

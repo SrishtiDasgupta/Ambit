@@ -37,7 +37,15 @@ def digest(payload: bytes) -> str:
 def source(tmp_path: Path, name: str, payload: bytes = b"source\n") -> Path:
     path = tmp_path / name
     path.write_bytes(payload)
-    executable = {"sbatch", "scontrol", "scancel", "srun", "apptainer", "sh"}
+    executable = {
+        "sbatch",
+        "scontrol",
+        "scancel",
+        "srun",
+        "apptainer",
+        "sh",
+        "sleep",
+    }
     path.chmod(0o500 if name in executable else 0o400)
     return path
 
@@ -129,7 +137,11 @@ class Gateway:
 
 
 def configuration(
-    tmp_path: Path, *, initial_mpi_ranks: int = 1, hold_submissions: bool = False
+    tmp_path: Path,
+    *,
+    initial_mpi_ranks: int = 1,
+    hold_submissions: bool = False,
+    allocation_release_root: Path | None = None,
 ):
     paths = {
         name: source(tmp_path, name, payload)
@@ -140,6 +152,7 @@ def configuration(
             ("srun", b"srun\n"),
             ("apptainer", b"apptainer\n"),
             ("sh", b"shell\n"),
+            ("sleep", b"sleep\n"),
             ("lammps.sif", b"sif\n"),
             ("input.lammps", b"input\n"),
             ("restart-validation.in", b"restart\n"),
@@ -170,6 +183,9 @@ def configuration(
         normalizer_path=paths["normalizer.py"],
         normalizer_sha256=digest(b"normalizer\n"),
         hold_submissions=hold_submissions,
+        allocation_release_root=allocation_release_root,
+        sleep_path=paths["sleep"] if allocation_release_root is not None else None,
+        sleep_sha256=digest(b"sleep\n") if allocation_release_root is not None else None,
     )
 
 
@@ -201,6 +217,49 @@ def test_measured_submission_is_held_for_trusted_capture(tmp_path: Path) -> None
         (tmp_path / "workspace/attempts/attempt-1/attempt-plan.json").read_bytes()
     )
     assert plan["hold_submission"] is True
+
+
+def test_measured_submission_binds_attempt_specific_release(tmp_path: Path) -> None:
+    gateway = Gateway()
+    release_root = Path("/trusted/lammps-run-001")
+    scheduler = LammpsWorkflowSchedulerLinux(
+        configuration(
+            tmp_path,
+            initial_mpi_ranks=2,
+            allocation_release_root=release_root,
+        ),
+        gateway=gateway,
+    )
+    runtime = facts(tmp_path)
+    scheduler.prepare_run(runtime)
+
+    scheduler.submit_attempt(runtime, recovery=False)
+
+    plan = json.loads(
+        (tmp_path / "workspace/attempts/attempt-1/attempt-plan.json").read_bytes()
+    )
+    assert plan["allocation_release_path"] == str(
+        release_root / "attempt-1.release"
+    )
+    assert plan["sources"]["sleep"] == {
+        "path": str(tmp_path / "sleep"),
+        "sha256": digest(b"sleep\n"),
+    }
+
+
+def test_measured_submission_rejects_hold_with_allocation_release(
+    tmp_path: Path,
+) -> None:
+    with pytest.raises(
+        LammpsWorkflowSchedulerLinuxError,
+        match="mutually exclusive",
+    ):
+        configuration(
+            tmp_path,
+            initial_mpi_ranks=2,
+            hold_submissions=True,
+            allocation_release_root=Path("/trusted/lammps-run-001"),
+        )
 
 
 def test_prepares_fresh_roots_and_source_bound_fault_attempt(tmp_path: Path) -> None:

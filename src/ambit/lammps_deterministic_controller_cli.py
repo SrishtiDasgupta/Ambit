@@ -60,6 +60,10 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--poll-interval-seconds", type=float, default=1.0)
     run.add_argument("--command-timeout-seconds", type=int, default=30)
     run.add_argument("--hold-submissions", action="store_true")
+    run.add_argument("--allocation-release-root", type=Path)
+    run.add_argument("--allocation-release-timeout-seconds", type=int, default=300)
+    run.add_argument("--sleep", type=Path)
+    run.add_argument("--sleep-sha256")
     for name in (
         "sbatch",
         "scontrol",
@@ -142,6 +146,21 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
             getattr(arguments, f"{name}_sha256"),
             name.replace("_", " "),
         )
+    release_values = (
+        arguments.allocation_release_root,
+        arguments.sleep,
+        arguments.sleep_sha256,
+    )
+    if any(value is not None for value in release_values) and not all(
+        value is not None for value in release_values
+    ):
+        raise ValueError("allocation release sources are incomplete")
+    if arguments.sleep is not None and arguments.sleep_sha256 is not None:
+        sources["sleep"] = _regular(
+            arguments.sleep,
+            arguments.sleep_sha256,
+            "sleep",
+        )
     contract_payload = encode_workflow_tool_contract(lammps_workflow_tool_contract())
     machine_payload = encode_workflow_state_machine(lammps_workflow_state_machine())
     if sources["tool_contract"] != contract_payload:
@@ -185,6 +204,12 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
             normalizer_path=arguments.normalizer,
             normalizer_sha256=arguments.normalizer_sha256,
             hold_submissions=arguments.hold_submissions,
+            allocation_release_root=arguments.allocation_release_root,
+            sleep_path=arguments.sleep,
+            sleep_sha256=arguments.sleep_sha256,
+            allocation_release_timeout_seconds=(
+                arguments.allocation_release_timeout_seconds
+            ),
             command_timeout_seconds=arguments.command_timeout_seconds,
         )
     )

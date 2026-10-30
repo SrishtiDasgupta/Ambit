@@ -138,7 +138,16 @@ def test_run_rejects_a_changed_declared_source(
 def test_run_wires_exact_sources_into_the_production_harness(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    argv = [*arguments(tmp_path), "--hold-submissions"]
+    sleep_path, sleep_sha256 = source(tmp_path, "sleep", b"sleep\n")
+    argv = [
+        *arguments(tmp_path),
+        "--allocation-release-root",
+        "/trusted/lammps-controller-qualification-001",
+        "--sleep",
+        sleep_path,
+        "--sleep-sha256",
+        sleep_sha256,
+    ]
     for option, payload in (
         (
             "tool-contract",
@@ -168,4 +177,7 @@ def test_run_wires_exact_sources_into_the_production_harness(
     harness = observed["harness"]
     assert harness.facts.run_id == expected.run_id
     assert harness.facts.resources.mpi_ranks == 2
-    assert harness._backend._scheduler._configuration.hold_submissions is True
+    assert harness._backend._scheduler._configuration.hold_submissions is False
+    assert harness._backend._scheduler._configuration.allocation_release_root == Path(
+        "/trusted/lammps-controller-qualification-001"
+    )
