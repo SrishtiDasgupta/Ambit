@@ -86,6 +86,11 @@ only admitted recovery has eight ranks (two per node). This one-rank-per-node
 layout is a fault stimulus, not the successful scientific topology, and it is
 identical for the agent and deterministic treatments.
 
+The resident node unit invokes the root-owned content-addressed native launch
+executable as its sensor-lifecycle helper. It never executes a user-owned build
+artifact from the shared filesystem; the build copy is admitted only as the source
+for installation and the installed digest is verified before the unit starts.
+
 ## Current compatibility constraint
 
 Process-lifecycle and filesystem production collectors support target-cgroup and

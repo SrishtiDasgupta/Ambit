@@ -34,6 +34,11 @@ def test_services_use_pre_staged_identity_and_rank_event_socket() -> None:
     assert "ambit-native-launch-service-v01.pyz" in source
     assert "--sensor-lifecycle-helper" in source
     assert "ambit_native_launch_sensor_lifecycle_helper_sha256" in source
+    assert "ambit_native_launch_sensor_lifecycle_helper: >-" in source
+    assert "{{ ambit_native_launch_executable }}" in source
+    assert "ambit_native_launch_sensor_lifecycle_helper_sha256: >-" in source
+    assert "{{ ambit_native_launch_executable_sha256 }}" in source
+    assert "Require exact installed node service executable" in source
     assert "--sensor-lifecycle-profile" in source
     assert "ambit_native_launch_sensor_lifecycle_profile_sha256" in source
     assert "ansible.builtin.pause" not in source

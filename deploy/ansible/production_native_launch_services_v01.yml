@@ -152,6 +152,10 @@
       {{ ambit_native_launch_install_root }}/ambit-native-launch-service-v01.pyz
     ambit_native_launch_identity_root: >-
       /var/lib/ambit/identity/{{ ambit_native_launch_identity_id }}
+    ambit_native_launch_sensor_lifecycle_helper: >-
+      {{ ambit_native_launch_executable }}
+    ambit_native_launch_sensor_lifecycle_helper_sha256: >-
+      {{ ambit_native_launch_executable_sha256 }}
 
   tasks:
     - name: Require complete scheduler-eligible compute deployment
@@ -178,7 +182,6 @@
         - { path: "{{ ambit_native_launch_identity_root }}/coordinator.crt", digest: "{{ ambit_native_launch_coordinator_certificate_sha256 }}", mode: "0444" }
         - { path: "{{ ambit_native_launch_identity_root }}/node.crt", digest: "{{ ambit_native_launch_nodes[inventory_hostname].certificate_sha256 }}", mode: "0444" }
         - { path: "{{ ambit_native_launch_identity_root }}/node.key", digest: "{{ ambit_native_launch_nodes[inventory_hostname].private_key_sha256 }}", mode: "0400" }
-        - { path: "{{ ambit_native_launch_sensor_lifecycle_helper }}", digest: "{{ ambit_native_launch_sensor_lifecycle_helper_sha256 }}", mode: "0555" }
         - { path: "{{ ambit_native_launch_sensor_lifecycle_profile }}", digest: "{{ ambit_native_launch_sensor_lifecycle_profile_sha256 }}", mode: "0400" }
       register: ambit_native_launch_node_sources
 
@@ -212,6 +215,24 @@
         owner: root
         group: root
         mode: "0555"
+
+    - name: Inspect exact installed node service executable
+      ansible.builtin.stat:
+        path: "{{ ambit_native_launch_sensor_lifecycle_helper }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_native_launch_installed_node_executable
+
+    - name: Require exact installed node service executable
+      ansible.builtin.assert:
+        that:
+          - ambit_native_launch_installed_node_executable.stat.isreg | default(false)
+          - not (ambit_native_launch_installed_node_executable.stat.islnk | default(true))
+          - ambit_native_launch_installed_node_executable.stat.pw_name == 'root'
+          - ambit_native_launch_installed_node_executable.stat.gr_name == 'root'
+          - ambit_native_launch_installed_node_executable.stat.mode == '0555'
+          - ambit_native_launch_installed_node_executable.stat.checksum == ambit_native_launch_sensor_lifecycle_helper_sha256
+        fail_msg: Installed native lifecycle helper disagrees
 
     - name: Create private native sensor lifecycle roots
       ansible.builtin.file:

@@ -3782,6 +3782,11 @@ White Lion rebuild/deployment, a real scheduler-selected qualification, negative
 and concurrency cells, and downstream complete-graph assembly before experiment
 admission.
 
+The White Lion deployment review additionally closed a resident-helper ownership
+gap: the node unit now uses the verified root-owned content-addressed native service
+executable for lifecycle activation and refuses to start from the user-owned build
+source.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
