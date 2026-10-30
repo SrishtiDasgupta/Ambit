@@ -12,20 +12,28 @@
     ambit_distributed_smoke_package_node_sources:
       - name: plan
         path: "{{ ambit_distributed_smoke_package_step_root }}/plan.json"
+        mode: "0400"
       - name: capture-ready
         path: "{{ ambit_distributed_smoke_package_step_root }}/capture-ready.{{ inventory_hostname }}.json"
+        mode: "0400"
       - name: allocation-authorization
         path: "{{ ambit_distributed_smoke_package_step_root }}/allocation-authorization.json"
+        mode: "0400"
       - name: registration
         path: "{{ ambit_distributed_smoke_package_step_root }}/registrations/{{ inventory_hostname }}.json"
+        mode: "0400"
       - name: fork
         path: "{{ ambit_distributed_smoke_package_step_root }}/forks/{{ inventory_hostname }}.0.json"
+        mode: "0400"
       - name: subject
         path: "{{ ambit_distributed_smoke_package_step_root }}/subjects/{{ inventory_hostname }}.0.json"
+        mode: "0400"
       - name: task-authorization
         path: "{{ ambit_distributed_smoke_package_step_root }}/authorizations/{{ inventory_hostname }}.0.json"
+        mode: "0400"
       - name: node-timing
         path: "{{ ambit_distributed_smoke_package_step_root }}/node-timing.{{ inventory_hostname }}.json"
+        mode: "0600"
 
   tasks:
     - name: Require one exact two-node successful smoke source
@@ -58,7 +66,7 @@
           - not (item.stat.islnk | default(true))
           - item.stat.pw_name == 'root'
           - item.stat.gr_name == 'root'
-          - item.stat.mode == '0400'
+          - item.stat.mode == item.item.mode
           - item.stat.size | int > 0
         fail_msg: "Distributed node source disagrees: {{ item.item.name }}"
       loop: "{{ ambit_distributed_smoke_package_node_stats.results }}"
