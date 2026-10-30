@@ -13,7 +13,7 @@ if [[ ! "$qualification_id" =~ ^lammps-agent-controller-qualification-[0-9]{8}-[
     echo "invalid agent-controller qualification ID: $qualification_id" >&2
     exit 2
 fi
-if [[ "$model_profile" != "qwen" && "$model_profile" != "gpt-oss" && "$model_profile" != "apertus" ]]; then
+if [[ "$model_profile" != "qwen" && "$model_profile" != "gpt-oss" && "$model_profile" != "apertus" && "$model_profile" != "deepseek" ]]; then
     echo "invalid agent-controller model profile: $model_profile" >&2
     exit 2
 fi

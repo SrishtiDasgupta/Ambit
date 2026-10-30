@@ -52,6 +52,7 @@ def test_playbook_is_login_side_source_bound_and_result_neutral() -> None:
     assert "02 - Qwen3.8-Flash-Next-NVFP4" in source
     assert "01 - GPT-OSS-120b" in source
     assert "30 - Swiss AI: Apertus-v1.5-70B" in source
+    assert "15 - DeepSeek-V4.1-Flash on JUWELS Booster" in source
     assert "state: absent" not in source
     assert "ansible.builtin.shell:" not in source
     assert "ansible.builtin.raw:" not in source
@@ -68,6 +69,7 @@ def test_launcher_uses_canonical_wrapper_and_never_transports_a_secret() -> None
     assert '"$model_profile" != "qwen"' in source
     assert '"$model_profile" != "gpt-oss"' in source
     assert '"$model_profile" != "apertus"' in source
+    assert '"$model_profile" != "deepseek"' in source
     assert '"$initial_mpi_ranks" != "1"' in source
     assert '"$initial_mpi_ranks" != "2"' in source
     assert 'AMBIT_ANSIBLE_LIMIT="white-lion-login"' in source
