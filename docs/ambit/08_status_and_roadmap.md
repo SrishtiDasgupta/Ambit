@@ -4021,6 +4021,22 @@ preservation manifest SHA-256 is
 This closes deterministic-package preservation only; the remaining gates are
 unchanged.
 
+### 2026-10-31: pre-evidence lifecycle failures retain bounded diagnostics
+
+Agent qualification job `14397` selected four nodes, but node4 stopped its transient
+supervisor before publishing capture readiness or a canonical capture-failure
+record. Nodes 1--3 reached readiness. The resident service retained only
+`sensor lifecycle helper failed`, while the exact helper stderr was discarded by
+the adapter; therefore the original node4 cause cannot be reconstructed from the
+sealed run. The later provider HTTP 502 is separate from this native launch failure.
+
+A regression-first portable correction retains the helper return code, total stderr
+size and SHA-256, a Base64 prefix bounded to 4,096 bytes, and an explicit truncation
+flag in the service error. Base64 prevents terminal-control and forged-line
+injection. This diagnostic does not authorize a rank, replace canonical node
+failure evidence, or retroactively qualify `14397`. Focused and full portable tests,
+a fresh reproducible release, and a new White Lion run remain required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

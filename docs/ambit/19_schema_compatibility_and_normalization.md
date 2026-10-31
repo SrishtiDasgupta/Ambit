@@ -1525,6 +1525,14 @@ layout. No schema migration is implied: complete task membership remains in the
 native task-layout and launch-event records, while the subject/fork pair supplies
 only the activation identity consumed by the existing supervisor.
 
+A lifecycle-helper failure that occurs before canonical capture-failure publication
+is retained in the resident service journal as bounded diagnostic text: return code,
+complete stderr size and SHA-256, a Base64 prefix of at most 4,096 bytes, and an
+explicit truncation flag. This journal diagnostic is not a schema record, is not
+normalized as sensor evidence, and cannot satisfy readiness or terminal membership.
+Its purpose is to distinguish trace-quality loss from the underlying activation
+failure without allowing raw control characters to enter the journal.
+
 `ambit.production-distributed-capture/v0.1` adds an allocation-wide lifecycle
 above, rather than inside, the existing native channel packages.  Its frozen plan
 binds the run nonce, cluster and Slurm job, exact expected-node set, AMBIT release,

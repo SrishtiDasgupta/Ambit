@@ -45,6 +45,15 @@ the qualification remains explicitly not admitted as final experiment evidence,
 and agentic, negative, interruption, concurrency, and final-admission gates remain
 open.
 
+Agent qualification job `14397` later failed during node4 sensor activation before
+that node could publish capture-ready or capture-failure evidence. The retained
+service journal contained only the adapter's generic helper-failure message because
+the adapter discarded the immutable helper's stderr. The portable correction now
+retains a bounded Base64 stderr prefix with the complete byte count, SHA-256,
+return code, and truncation state. It does not recover the lost cause for `14397`,
+change launch authorization, or establish platform qualification. A rebuilt release
+and fresh White Lion failure/agent qualification are required.
+
 ## 1. Meaning of production-ready
 
 In this project, *production-ready* means ready to collect defensible research data

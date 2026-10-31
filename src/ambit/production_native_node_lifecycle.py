@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import os
@@ -21,6 +22,7 @@ from .storage.json_production_distributed_capture import (
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _NODE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+_HELPER_STDERR_PREFIX_LIMIT_BYTES = 4096
 
 
 class ProductionNativeNodeLifecycleError(RuntimeError):
@@ -109,8 +111,16 @@ def _run(arguments: tuple[str, ...]) -> bytes:
             "sensor lifecycle helper execution failed"
         ) from exc
     if result.returncode != 0 or result.stderr:
+        stderr = bytes(result.stderr)
+        prefix = stderr[:_HELPER_STDERR_PREFIX_LIMIT_BYTES]
         raise ProductionNativeNodeLifecycleError(
-            "sensor lifecycle helper failed"
+            "sensor lifecycle helper failed: "
+            f"returncode={result.returncode} "
+            f"stderr_size={len(stderr)} "
+            f"stderr_sha256={hashlib.sha256(stderr).hexdigest()} "
+            f"stderr_prefix_base64={base64.b64encode(prefix).decode('ascii')} "
+            "stderr_truncated="
+            f"{'true' if len(prefix) != len(stderr) else 'false'}"
         )
     return result.stdout
 

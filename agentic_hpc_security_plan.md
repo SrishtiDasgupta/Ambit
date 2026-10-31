@@ -1157,6 +1157,12 @@ The exact tag and branch names must be confirmed before changing Git history.
   Slurm path must preserve task outcome, channel semantics, identity bindings,
   uncertainty, loss accounting, replay, and job-graph meaning established by the
   existing production path.
+- Retain a bounded, injection-safe diagnostic when the immutable node lifecycle
+  helper fails before it can publish normal capture-failure evidence. The service
+  journal records the helper return code, complete stderr byte count and SHA-256,
+  a Base64 prefix of at most 4,096 bytes, and an explicit truncation flag. This is
+  trace-quality evidence only: it neither authorizes launch nor converts missing
+  node evidence into a classified sensor result.
 - Do not assume node-local sensor bytes are visible through a shared filesystem.
   Each node seals its own manifest-covered package and transfers it over the
   mutually authenticated resident transport.  Requests are keyed by the complete

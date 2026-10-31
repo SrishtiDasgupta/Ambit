@@ -4,11 +4,16 @@ import json
 import hashlib
 import inspect
 import os
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
+import pytest
+
 from src.ambit.production_native_node_lifecycle import (
     ProductionNativeNodeLifecycle,
+    ProductionNativeNodeLifecycleError,
+    _run,
     production_native_step_node_root,
 )
 from src.ambit.production_native_launch_service_cli import _node_request
@@ -131,4 +136,50 @@ def test_runtime_and_transfer_roots_are_disjoint_for_each_normal_step() -> None:
     assert step_one == root / "job_14388/step_1/white-lion-node1"
     assert step_zero != step_one
     assert "production_native_step_node_root(" in inspect.getsource(_node_request)
+
+
+def test_helper_failure_retains_bounded_exact_stderr_diagnostic(monkeypatch) -> None:
+    diagnostic = b"ambit-native-sensor-lifecycle-v01: supervisor activation failed\n"
+
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda *args, **kwargs: subprocess.CompletedProcess(
+            args=args[0], returncode=65, stdout=b"", stderr=diagnostic
+        ),
+    )
+
+    with pytest.raises(ProductionNativeNodeLifecycleError) as raised:
+        _run(("/opt/ambit/native-sensor-lifecycle-v01.pyz", "activate"))
+
+    assert str(raised.value) == (
+        "sensor lifecycle helper failed: returncode=65 stderr_size=64 "
+        "stderr_sha256=a4f47ee8fb9bc250ac5a4842dfb7c74744e68d66786e0a2e50205db5763bfb8b "
+        "stderr_prefix_base64=YW1iaXQtbmF0aXZlLXNlbnNvci1saWZlY3ljbGUtdjAxOiBzdXBlcnZpc29yIGFjdGl2YXRpb24gZmFpbGVkCg== "
+        "stderr_truncated=false"
+    )
+
+
+def test_helper_failure_diagnostic_is_bounded_and_binds_all_stderr(monkeypatch) -> None:
+    diagnostic = b"x" * 5000
+
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda *args, **kwargs: subprocess.CompletedProcess(
+            args=args[0], returncode=1, stdout=b"", stderr=diagnostic
+        ),
+    )
+
+    with pytest.raises(ProductionNativeNodeLifecycleError) as raised:
+        _run(("/opt/ambit/native-sensor-lifecycle-v01.pyz", "activate"))
+
+    message = str(raised.value)
+    assert "stderr_size=5000" in message
+    assert (
+        "stderr_sha256=c59d3c0480cc2d71d8f646e735e92da65450311eec46e81a5db8c7e6e8a92054"
+        in message
+    )
+    assert "stderr_truncated=true" in message
+    assert len(message) < 5700
 

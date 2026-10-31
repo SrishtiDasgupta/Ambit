@@ -271,6 +271,10 @@ observation interval; the event-response launch authorization remains unchanged.
 - [x] Bind the resident node lifecycle adapter to the qualified seven-channel
   collector activation/finalization implementation; White Lion equivalence proof
   remains open.
+- [x] Retain bounded, Base64-encoded lifecycle-helper stderr diagnostics with the
+  full byte count, SHA-256, return code, and truncation state when failure precedes
+  canonical node evidence. Job `14397` exposed the former generic-only message;
+  a rebuilt release and fresh White Lion failure are still required.
 - [x] Record and replay rank registration, authorization, and the same-node
   authorization-return boundary needed for valid gate timing; White Lion timing
   qualification remains open.
