@@ -202,8 +202,9 @@ observation interval; the event-response launch authorization remains unchanged.
   playbooks reject a supplied eligible set that differs from the inventory's
   complete compute group; this prevents the historical wrapper limit from silently
   omitting `white-lion-node-small`. Rolling promotion also represents a legitimately
-  absent prior plugstack explicitly and restores absence on rollback; numbered-node
-  checksums are still matched byte-for-byte.
+  absent prior plugstack explicitly and restores absence on rollback on both compute
+  and submission hosts; populated prior files are still matched and restored
+  byte-for-byte.
 - [x] Replace the fixed observation-count loop with one deadline-based terminal
   observation bounded by the scientific Slurm limit plus accounting grace.
 - [x] Make an interrupted deterministic controller replay its retained partial

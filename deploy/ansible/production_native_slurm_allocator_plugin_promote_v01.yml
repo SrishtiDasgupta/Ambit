@@ -22,7 +22,9 @@
           - ansible_play_hosts_all | length == 1
           - inventory_hostname == (groups['login'] | first)
           - ambit_native_plugin_provenance_sha256 is match('^[0-9a-f]{64}$')
-          - ambit_native_allocator_previous_plugstack_sha256 is match('^[0-9a-f]{64}$')
+          - >-
+            ambit_native_allocator_previous_plugstack_sha256 is
+            match('^(absent|[0-9a-f]{64})$')
           - ambit_native_allocator_sbatch_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_allocator_promotion_approved | default(false) | bool
         fail_msg: Allocator SPANK promotion inputs are incomplete
@@ -41,19 +43,38 @@
     - name: Require exact allocator prior and candidate bytes
       ansible.builtin.assert:
         that:
-          - item.stat.isreg | default(false)
-          - not (item.stat.islnk | default(true))
-          - item.stat.pw_name == 'root'
-          - item.stat.gr_name == 'root'
-          - item.stat.mode == item.item.mode
-          - item.stat.checksum == item.item.digest
+          - item.item.name == 'active' or (item.stat.isreg | default(false))
+          - item.item.name == 'active' or not (item.stat.islnk | default(true))
+          - item.item.name == 'active' or item.stat.pw_name == 'root'
+          - item.item.name == 'active' or item.stat.gr_name == 'root'
+          - item.item.name == 'active' or item.stat.mode == item.item.mode
+          - item.item.name == 'active' or item.stat.checksum == item.item.digest
+          - >-
+            item.item.name != 'active' or
+            (item.item.digest == 'absent' and
+             not (item.stat.exists | default(false))) or
+            ((item.stat.isreg | default(false)) and
+             not (item.stat.islnk | default(true)) and
+             item.stat.pw_name == 'root' and
+             item.stat.gr_name == 'root' and
+             item.stat.mode == item.item.mode and
+             item.stat.checksum in
+             [item.item.digest,
+              ((ambit_native_allocator_line + '\n') | hash('sha256'))])
         fail_msg: "Allocator promotion boundary disagrees: {{ item.item.name }}"
       loop: "{{ ambit_native_allocator_promotion_inputs.results }}"
+
+    - name: Classify an absent prior allocator plugstack boundary
+      ansible.builtin.set_fact:
+        ambit_native_allocator_active_was_absent: >-
+          {{ not (ambit_native_allocator_promotion_inputs.results[1].stat.exists |
+                  default(false)) }}
 
     - name: Preserve exact prior allocator plugstack bytes
       ansible.builtin.slurp:
         src: "{{ ambit_native_allocator_active }}"
       register: ambit_native_allocator_prior_bytes
+      when: not ambit_native_allocator_active_was_absent
 
     - name: Activate allocator plugin with exact rollback
       block:
@@ -89,6 +110,13 @@
             owner: root
             group: root
             mode: "0444"
+          when: not ambit_native_allocator_active_was_absent
+
+        - name: Restore exact prior allocator plugstack absence
+          ansible.builtin.file:
+            path: "{{ ambit_native_allocator_active }}"
+            state: absent
+          when: ambit_native_allocator_active_was_absent
 
         - name: Stop after allocator rollback
           ansible.builtin.fail:

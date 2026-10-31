@@ -24,13 +24,16 @@ def test_allocator_promotion_validates_options_without_restarting_slurm() -> Non
     source = PROMOTE.read_text(encoding="utf-8")
     assert "hosts: login" in source
     assert "ambit_native_allocator_previous_plugstack_sha256" in source
+    assert "^(absent|[0-9a-f]{64})$" in source
     assert "/etc/slurm/plugstack.conf" in source
     assert "Restore exact prior allocator plugstack bytes" in source
+    assert "Restore exact prior allocator plugstack absence" in source
+    assert "ambit_native_allocator_active_was_absent" in source
     assert "--ambit-run-id" in source
     assert "--ambit-attempt" in source
     assert "/usr/bin/sbatch" in source
     assert "slurmd" not in source
     assert "State=DRAIN" not in source
     assert "State=RESUME" not in source
-    assert "state: absent" not in source
+    assert "state: absent" in source
     assert "rm " not in source

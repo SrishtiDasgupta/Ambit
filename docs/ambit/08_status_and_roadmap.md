@@ -3930,6 +3930,15 @@ creates the configured file only during activation, and removes it only when rol
 back a node whose verified original state was absent. It does not weaken checksum
 matching for nodes with an existing plugstack.
 
+The submission host probe found the same legitimate first-install boundary: no
+`/etc/slurm/plugstack.conf`, with `/usr/bin/sbatch` fixed at SHA-256
+`02485e08f4613744d0e1c927f5c33ba3d8742aac4cd7d7139c732fe180d78c49`.
+Allocator promotion now admits only either that explicit `absent` state or one exact
+64-hex prior checksum. A failed first activation removes the newly created file;
+an upgrade failure restores the exact preserved bytes. This remains portable
+implementation status until the submission-host promotion is exercised on White
+Lion.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
