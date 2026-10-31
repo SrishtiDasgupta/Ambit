@@ -20,6 +20,9 @@
       ansible.builtin.assert:
         that:
           - ansible_play_hosts_all | sort == (ambit_native_sensor_expected_nodes | sort)
+          - >-
+            ambit_native_sensor_expected_nodes | sort ==
+            (groups[ambit_native_sensor_compute_group | default('compute')] | sort)
           - ambit_native_sensor_expected_nodes | length >= 4
           - ambit_native_sensor_provenance_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_sensor_compatibility_manifest_sha256 is match('^[0-9a-f]{64}$')

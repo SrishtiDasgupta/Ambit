@@ -13,6 +13,8 @@ def test_services_are_installed_once_on_login_and_compute_nodes() -> None:
     assert "Install the persistent native launch node service" in source
     assert "hosts: login" in source
     assert "default('compute')" in source
+    assert "groups[ambit_native_launch_compute_group | default('compute')] | sort" in source
+    assert "ambit_native_launch_nodes.keys() | list | sort" in source
     assert "ambit-native-launch-coordinator.service" in source
     assert "ambit-native-launch-node.service" in source
     assert "enabled: true" in source

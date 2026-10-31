@@ -14,6 +14,8 @@ def test_cluster_identity_is_pre_staged_not_campaign_scoped() -> None:
     assert "Stage persistent coordinator identity" in text
     assert "/var/lib/ambit/identity/{{ ambit_cluster_identity_id }}" in text
     assert "force: false" in text
+    assert "groups[ambit_cluster_identity_compute_group | default('compute')] | sort" in text
+    assert "ambit_cluster_identity_nodes.keys() | list | sort" in text
     assert "campaign" not in text.lower()
     assert "run_id" not in text
     assert "job_id" not in text

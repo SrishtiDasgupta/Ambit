@@ -33,6 +33,7 @@
           - ambit_native_admission_execution_uid | int > 0
           - ambit_native_admission_execution_gid | int > 0
           - ambit_native_admission_eligible_nodes | length >= 2
+          - ambit_native_admission_eligible_nodes | sort == (groups['compute'] | sort)
           - >-
             (ambit_native_admission_eligible_nodes | unique | list | length) ==
             (ambit_native_admission_eligible_nodes | length)

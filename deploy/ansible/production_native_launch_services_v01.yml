@@ -35,6 +35,9 @@
           - ambit_native_launch_coordinator_bind_address is match('^[0-9A-Fa-f:.]+$')
           - ambit_native_launch_coordinator_address is match('^[0-9A-Fa-f:.]+$')
           - ambit_native_launch_nodes | length >= 2
+          - >-
+            ambit_native_launch_nodes.keys() | list | sort ==
+            (groups[ambit_native_launch_compute_group | default('compute')] | sort)
           - ambit_native_launch_coordinator_certificate_der_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_launch_nodes | dict2items | map(attribute='value.certificate_der_sha256') | select('match', '^[0-9a-f]{64}$') | list | length == ambit_native_launch_nodes | length
         fail_msg: Native launch coordinator deployment inputs are incomplete
@@ -171,6 +174,9 @@
       ansible.builtin.assert:
         that:
           - ansible_play_hosts_all | sort == (ambit_native_launch_nodes.keys() | list | sort)
+          - >-
+            ambit_native_launch_nodes.keys() | list | sort ==
+            (groups[ambit_native_launch_compute_group | default('compute')] | sort)
           - inventory_hostname in ambit_native_launch_nodes
           - ambit_native_launch_executable_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_launch_coordinator_certificate_der_sha256 is match('^[0-9a-f]{64}$')

@@ -3911,6 +3911,18 @@ separate from provisional 30/60/120-second infrastructure gates and from control
 observation. Gate calibration and durable multi-day observation remain open before
 experiment admission. No platform result is claimed by this portable change.
 
+### 2026-10-31: native rollout refuses a limited compute subset
+
+The first v3 staging invocation inherited the wrapper's historical
+`compute:!white-lion-node-small` limit and therefore changed only the 16 numbered
+nodes. The release remained disabled, so no incomplete native epoch was activated.
+Identity, sensor-profile, resident-service, admission, plugin-stage, and
+plugin-promotion playbooks now compare their frozen eligible set with the dynamic
+inventory's complete `compute` group as well as with the hosts selected for the
+invocation. A 16-node variable file and a 16-node Ansible limit can no longer agree
+with each other while omitting a schedulable node. White Lion must next create and
+stage a fresh 17-node identity epoch before v3 promotion.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

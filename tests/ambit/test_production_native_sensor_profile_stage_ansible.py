@@ -13,6 +13,8 @@ def test_profile_is_cluster_wide_immutable_and_source_bound() -> None:
     source = PLAYBOOK.read_text(encoding="utf-8")
     assert 'hosts: "{{ ambit_native_sensor_compute_group | default(\'compute\') }}"' in source
     assert "ansible_play_hosts_all | sort" in source
+    assert "groups[ambit_native_sensor_compute_group | default('compute')] | sort" in source
+    assert "ambit_native_sensor_expected_nodes | sort" in source
     assert "ambit_native_sensor_artifacts" in source
     assert "ambit_native_sensor_channel_preconditions" in source
     assert "checksum_algorithm: sha256" in source

@@ -198,6 +198,10 @@ observation interval; the event-response launch authorization remains unchanged.
 - [ ] Deploy the option-registering plugin on submission hosts and the trusted
   remote adapter on every schedulable compute node. Exact submission-host
   stage/promotion/rollback playbooks now exist, but no deployment claim is made.
+  Native identity, sensor, service, admission, plugin-stage, and plugin-promotion
+  playbooks reject a supplied eligible set that differs from the inventory's
+  complete compute group; this prevents the historical wrapper limit from silently
+  omitting `white-lion-node-small`.
 - [x] Replace the fixed observation-count loop with one deadline-based terminal
   observation bounded by the scientific Slurm limit plus accounting grace.
 - [x] Make an interrupted deterministic controller replay its retained partial

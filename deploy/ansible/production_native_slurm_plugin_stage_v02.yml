@@ -34,6 +34,7 @@
       ansible.builtin.assert:
         that:
           - ansible_play_hosts_all | sort == (ambit_native_plugin_expected_nodes | sort)
+          - ambit_native_plugin_expected_nodes | sort == (groups['compute'] | sort)
           - ambit_native_plugin_expected_nodes | unique | length == ambit_native_plugin_expected_nodes | length
           - ambit_native_plugin_expected_nodes | length >= 4
           - ambit_native_plugin_plugin_sha256 is match('^[0-9a-f]{64}$')

@@ -17,6 +17,9 @@
         that:
           - ambit_cluster_identity_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
           - ansible_play_hosts_all | sort == (ambit_cluster_identity_nodes.keys() | list | sort)
+          - >-
+            ambit_cluster_identity_nodes.keys() | list | sort ==
+            (groups[ambit_cluster_identity_compute_group | default('compute')] | sort)
           - inventory_hostname in ambit_cluster_identity_nodes
           - ambit_cluster_identity_ca_sha256 is match('^[0-9a-f]{64}$')
           - ambit_cluster_identity_coordinator_certificate_sha256 is match('^[0-9a-f]{64}$')
