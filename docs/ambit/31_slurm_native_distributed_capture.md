@@ -90,6 +90,11 @@ accepted only when already retained bytes agree, and a committed package is neve
 rewritten. The coordinator independently requires that committed package and its
 exact terminal before accepting the node terminal.
 
+Node-local collector runtime and sealed evidence are likewise step-scoped. Their
+root is `job_<job-id>/step_<step-number>/<node-name>`, not merely job/node. This is
+required for a legitimate second normal step in one allocation: its collectors and
+terminal package must be new objects, while step zero remains sealed and unchanged.
+
 Experiments request an integral multi-node topology from an eligible node pool. The
 pool constrains where AMBIT is qualified; it does not select where a job runs.
 For White Lion native measurements that pool is the complete schedulable compute

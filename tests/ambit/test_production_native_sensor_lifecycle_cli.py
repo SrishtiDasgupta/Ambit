@@ -84,3 +84,4 @@ def test_activation_publishes_a_fork_bound_subject_without_topology_claim() -> N
     source = inspect.getsource(_activate)
     assert "publish_production_slurm_activation_subject(" in source
     assert "write_production_runtime_subject(" not in source
+    assert source.count("production_native_step_node_root(") == 2

@@ -56,6 +56,7 @@ from .production_native_slurm_admission_linux import (
 from .production_native_node_lifecycle import (
     ProductionNativeNodeLifecycle,
     ProductionNativeNodeLifecycleError,
+    production_native_step_node_root,
 )
 from .production_native_run_admission_resolver import (
     ProductionNativeRunAdmissionResolver,
@@ -505,10 +506,11 @@ def _node_request(
                     / f"step_{request.step_number}"
                     / f"capture-terminal.{terminal_record.node_name}.json"
                 ),
-                seal_root=(
-                    seal_root
-                    / f"job_{request.job_id}"
-                    / terminal_record.node_name
+                seal_root=production_native_step_node_root(
+                    root=seal_root,
+                    job_id=request.job_id,
+                    step_number=request.step_number,
+                    node_name=terminal_record.node_name,
                 ),
                 step_number=request.step_number,
                 trusted_uid=0,

@@ -3979,6 +3979,22 @@ replayable with their original implicit one-step semantics and bytes. This is a
 portable correction only until focused/full regressions pass and a fresh native
 service release completes the nominal and fault-recovery qualifications.
 
+### 2026-10-31: node lifecycle evidence made step-scoped
+
+Release `20261031-native-v3-004` admitted both preregistered normal steps. In
+qualification `-007`, nominal job `14388` completed its scientific step with return
+code zero, then the restart-validation step failed closed. Retained node records
+show that step one attempted to create collector directories already owned by step
+zero under the former job/node-only runtime root. This was a measurement lifecycle
+collision, not a LAMMPS failure or a registry rejection.
+
+The native lifecycle now derives both collector runtime and sealed transfer roots
+through one checked job/step/node path function. Step zero and step one therefore
+create disjoint node-local objects, while final transfer reads the same step-scoped
+seal root. The failed `14388` evidence remains unchanged. This correction is
+portable only until focused/full regressions pass and a fresh release repeats the
+nominal and fault-recovery qualifications.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

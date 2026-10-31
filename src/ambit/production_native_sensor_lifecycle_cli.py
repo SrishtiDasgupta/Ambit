@@ -33,6 +33,7 @@ from .production_event_stream_activation_linux import (
 from .production_event_stream_runtime_linux import (
     ProductionEventStreamRuntimeConfiguration,
 )
+from .production_native_node_lifecycle import production_native_step_node_root
 from .schemas.production_distributed_capture import (
     ProductionChannelCaptureScope,
     ProductionDistributedCapturePlan,
@@ -200,8 +201,18 @@ def _activate(arguments: argparse.Namespace, profile: dict[str, object]) -> None
             "sensor activation disagrees with scheduler placement"
         )
     coordination_root = _path(profile, "coordination_root")
-    runtime_root = _path(profile, "runtime_root") / f"job_{arguments.job_id}" / node_name
-    seal_root = _path(profile, "seal_root") / f"job_{arguments.job_id}" / node_name
+    runtime_root = production_native_step_node_root(
+        root=_path(profile, "runtime_root"),
+        job_id=arguments.job_id,
+        step_number=arguments.step_number,
+        node_name=node_name,
+    )
+    seal_root = production_native_step_node_root(
+        root=_path(profile, "seal_root"),
+        job_id=arguments.job_id,
+        step_number=arguments.step_number,
+        node_name=node_name,
+    )
     for path in (coordination_root, runtime_root, seal_root):
         _private(path)
     source_root = coordination_root / f"plan_source_{arguments.job_id}_{arguments.step_number}"

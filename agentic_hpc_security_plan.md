@@ -1112,6 +1112,9 @@ The exact tag and branch names must be confirmed before changing Git history.
   coordinator monotonic timestamp from a compute-node monotonic timestamp.
 - Key every runtime object by cluster, job, step, and run identity so independent
   allocations can proceed concurrently without shared mutable campaign state.
+  In particular, node-local sensor runtime and sealed evidence use disjoint
+  `job_<id>/step_<id>/<node>` roots; a later normal step must never reopen or
+  collide with an earlier step's collector directories.
   Resolve coordinator and worker roles from the actual Slurm allocation, not from
   a profile-generator node choice.
 - Preserve the scheduler's complete task layout, not only allocation-node

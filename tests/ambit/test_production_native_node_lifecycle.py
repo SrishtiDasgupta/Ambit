@@ -2,13 +2,16 @@ from __future__ import annotations
 
 import json
 import hashlib
+import inspect
 import os
 from datetime import datetime, timezone
 from pathlib import Path
 
 from src.ambit.production_native_node_lifecycle import (
     ProductionNativeNodeLifecycle,
+    production_native_step_node_root,
 )
+from src.ambit.production_native_launch_service_cli import _node_request
 from src.ambit.schemas.production_distributed_capture import (
     ProductionNodeCaptureTerminal,
 )
@@ -106,4 +109,26 @@ def test_profile_roots_are_loaded_from_the_pinned_stable_profile(tmp_path: Path)
         Path("/var/lib/ambit/production/distributed"),
         Path("/var/lib/ambit/production/native-node-evidence"),
     )
+
+
+def test_runtime_and_transfer_roots_are_disjoint_for_each_normal_step() -> None:
+    root = Path("/var/lib/ambit/production/native-node-runtime")
+
+    step_zero = production_native_step_node_root(
+        root=root,
+        job_id=14388,
+        step_number=0,
+        node_name="white-lion-node1",
+    )
+    step_one = production_native_step_node_root(
+        root=root,
+        job_id=14388,
+        step_number=1,
+        node_name="white-lion-node1",
+    )
+
+    assert step_zero == root / "job_14388/step_0/white-lion-node1"
+    assert step_one == root / "job_14388/step_1/white-lion-node1"
+    assert step_zero != step_one
+    assert "production_native_step_node_root(" in inspect.getsource(_node_request)
 

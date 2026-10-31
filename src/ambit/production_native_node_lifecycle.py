@@ -20,6 +20,7 @@ from .storage.json_production_distributed_capture import (
 
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_NODE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 
 
 class ProductionNativeNodeLifecycleError(RuntimeError):
@@ -28,6 +29,31 @@ class ProductionNativeNodeLifecycleError(RuntimeError):
 
 Verifier = Callable[[Path, str], bool]
 Runner = Callable[[tuple[str, ...]], bytes]
+
+
+def production_native_step_node_root(
+    *, root: Path, job_id: int, step_number: int, node_name: str
+) -> Path:
+    """Return the private evidence root for one exact job step and node."""
+
+    if (
+        not isinstance(root, Path)
+        or not root.is_absolute()
+        or root == Path("/")
+        or ".." in root.parts
+        or isinstance(job_id, bool)
+        or not isinstance(job_id, int)
+        or job_id <= 0
+        or isinstance(step_number, bool)
+        or not isinstance(step_number, int)
+        or step_number < 0
+        or not isinstance(node_name, str)
+        or _NODE_NAME.fullmatch(node_name) is None
+    ):
+        raise ProductionNativeNodeLifecycleError(
+            "native step node root identity is invalid"
+        )
+    return root / f"job_{job_id}" / f"step_{step_number}" / node_name
 
 
 def _verify(path: Path, expected: str) -> bool:
