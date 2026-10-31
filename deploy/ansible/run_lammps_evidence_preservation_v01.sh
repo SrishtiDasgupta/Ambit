@@ -23,6 +23,9 @@ case "$kind" in
     lammps-deterministic-controller)
         source_pattern='^lammps-deterministic-controller-qualification-[0-9]{8}-[0-9]{3}$'
         ;;
+    lammps-agent-controller)
+        source_pattern='^lammps-agent-controller-qualification-[0-9]{8}-[0-9]{3}$'
+        ;;
     *)
         echo "unsupported LAMMPS evidence kind: $kind" >&2
         exit 2

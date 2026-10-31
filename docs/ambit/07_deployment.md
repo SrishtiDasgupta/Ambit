@@ -1083,6 +1083,25 @@ checksum package. A pass is only `interoperability-qualified-not-admitted`; it d
 not freeze the scientific fixture, nominal oracle, recovery fault, isolation
 profiles, or final task resource envelope.
 
+### LAMMPS controller evidence preservation
+
+After a controller qualification publishes a sealed package and its exact
+`SHA256SUMS` digest is recorded, preserve it from the local Mac with:
+
+```bash
+./deploy/ansible/run_lammps_evidence_preservation_v01.sh \
+  KIND SOURCE_ID PRESERVATION_ID SOURCE_MANIFEST_SHA256
+```
+
+`KIND` admits both `lammps-deterministic-controller` and
+`lammps-agent-controller`, in addition to the earlier task-fixture, topology-fault,
+and recovery packages. The wrapper fixes execution to `white-lion-node3`, replays
+the source manifest, requires the kind-specific qualification status, archives
+without rewriting the source, and independently replays the published preservation.
+An agent-controller source must report
+`agent-controller-transport-qualified-not-admitted`; preservation does not upgrade
+that status to experiment admission.
+
 ## Deployment security checklist
 
 - Collector configuration is not writable by the measured user.

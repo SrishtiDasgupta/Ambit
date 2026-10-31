@@ -54,6 +54,17 @@ return code, and truncation state. It does not recover the lost cause for `14397
 change launch authorization, or establish platform qualification. A rebuilt release
 and fresh White Lion failure/agent qualification are required.
 
+Fresh Qwen qualifications `-009` and `-010` passed after that correction and the
+bounded provider-gateway guard. Nominal job `14400` reached terminal success with
+one submission and no workflow retry. The controlled-fault cell used jobs `14401`
+and `14402`, reached terminal success with two submissions and exactly one workflow
+retry. All 16 model decisions across the two cells retained model-response v0.2
+records; none encountered a live 502/503/504, and both terminal model-failure
+records are null. This qualifies the nominal and recovery transport path but does
+not itself exercise the transient retry branch. Preservation of both packages and
+the remaining negative, interruption, concurrency, and final-admission gates remain
+open.
+
 ## 1. Meaning of production-ready
 
 In this project, *production-ready* means ready to collect defensible research data

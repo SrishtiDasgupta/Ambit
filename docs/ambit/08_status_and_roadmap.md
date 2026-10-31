@@ -4040,6 +4040,22 @@ v0.2 retains failures preceding success; model failure v0.3 and controller packa
 v0.5 retain exhausted attempts. This remains portable implementation evidence until
 focused/full tests and a fresh White Lion qualification pass.
 
+### 2026-11-01: Qwen nominal and controlled recovery requalified
+
+Agent-controller qualifications `20261031-009` and `20261031-010` passed on the
+native 17-node deployment. The nominal cell submitted job `14400` and reached
+terminal success in five trusted calls with no retry. The controlled-fault cell
+submitted jobs `14401` and `14402`, reached terminal success in eleven trusted
+calls, and used exactly one workflow retry. Both sealed manifests replayed without
+error, every model decision used response schema v0.2, and terminal model-failure
+evidence is null. No live provider retry occurred, so the transient 502/503/504
+branch remains supported by portable regressions rather than this platform run.
+
+The common LAMMPS preservation allowlist now includes agent-controller packages
+with exact status `agent-controller-transport-qualified-not-admitted`. This is a
+narrow preservation extension; it does not admit either qualification as final
+experiment data.
+
 ### 2026-10-31: pre-evidence lifecycle failures retain bounded diagnostics
 
 Agent qualification job `14397` selected four nodes, but node4 stopped its transient
