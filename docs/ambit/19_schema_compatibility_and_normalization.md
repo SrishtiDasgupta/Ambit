@@ -1452,6 +1452,13 @@ changing raw sensor or canonical operation schemas:
 - `ambit.production-native-slurm-admission-receipt/v0.1` is sealed after release and
   permits an exact idempotent retry without a second scheduler mutation.
 
+The White Lion Slurm 25.05 adapter maps finite explicitly-set numeric wrappers
+(`node_count`, `tasks`, `tasks_per_node`, `cpus`, `cpus_per_task`,
+`memory_per_node`, and `time_limit`) to the v0.2 request. It does not reinterpret
+`required_nodes` as a count: that field must be empty so placement remains under
+Slurm control. Calibration job `14375` is the platform source for this mapping;
+the mapping alone does not admit a measured run.
+
 The request records a resource count, never node names. The eventual capture plan's
 `expected_nodes` means the scheduler-observed allocation after dispatch, not a
 controller-selected placement request. A record without its post-release receipt is

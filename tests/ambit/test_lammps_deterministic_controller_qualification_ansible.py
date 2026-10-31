@@ -66,6 +66,9 @@ def test_launcher_uses_canonical_wrapper_and_hashes_mutable_sources() -> None:
 
     assert 'if [[ "$#" -ne 1 && "$#" -ne 2 ]]' in source
     assert 'capture_profile="${2:-}"' in source
+    assert "ansible_arguments=(" in source
+    assert 'ansible_arguments+=("-e" "@$capture_profile")' in source
+    assert '"${capture_arguments[@]}"' not in source
     assert 'AMBIT_ANSIBLE_LIMIT="white-lion-login"' in source
     assert '"$script_dir/run_white_lion_ansible.sh"' in source
     assert "ansible-playbook" not in source

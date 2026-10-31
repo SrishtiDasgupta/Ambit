@@ -117,6 +117,14 @@ produces replayable terminal evidence, concurrent jobs remain isolated, activati
 semantics agree with the qualified sensor path, and launch/finalization overhead,
 loss, and evidence volume are measured.
 
+White Lion calibration job `14375` established the held-job JSON shape for Slurm
+25.05. Numeric request fields are finite explicitly-set wrappers with `set`,
+`infinite`, and `number`; `node_count` carries the requested node count, while
+`required_nodes` is the empty string when placement remains scheduler-selected.
+Admission therefore decodes the wrappers exactly and rejects any non-empty
+`required_nodes` value. This is a calibrated parser mapping, not yet a successful
+end-to-end native-launch qualification.
+
 ## Implementation ledger
 
 - [x] Govern scheduler-selected placement and the no-runtime-Ansible boundary in the
@@ -129,8 +137,9 @@ loss, and evidence volume are measured.
   polling in the LAMMPS controller adapters.
 - [x] Add a reproducible resident-service artifact and an explicit login-node
   deployment playbook.
-- [ ] Qualify the real Slurm JSON field mapping and administrator-marker update on
-  White Lion; portable fixtures are not a platform claim.
+- [ ] Complete the real Slurm admission qualification on White Lion. Calibration
+  job `14375` established the held-job JSON field mapping; administrator-marker,
+  release, and complete launch replay remain open.
 - [x] Implement a versioned resident native SPANK event path that contains no
   run-prepared daemon or coordination-root argument; real activation qualification
   remains open.

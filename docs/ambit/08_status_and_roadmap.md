@@ -3802,6 +3802,19 @@ correct group ownership. The deployment gate now allows a bounded 20-second sock
 creation window after systemd activation, avoiding a false negative during the
 normal bind interval without introducing workload polling.
 
+### 2026-10-31: native held-job schema calibrated on White Lion
+
+The first deterministic native qualification reached the resident admission
+service but failed closed before release. Its diagnostic journal showed that the
+held scheduler job disagreed with the request. A separate non-executing held
+calibration job, `14375`, exposed the exact Slurm 25.05 JSON: numeric request fields
+are `{set,infinite,number}` wrappers, `node_count` is four, and
+`required_nodes` is empty for scheduler-selected placement. The portable fixture
+had incorrectly represented these fields as scalar integers and had treated
+`required_nodes` as the node count. Tests and the adapter now follow the observed
+schema and explicitly reject a user-dictated nodelist. End-to-end admission,
+release, and native capture qualification remain open.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

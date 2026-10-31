@@ -85,6 +85,22 @@ def _canonical(document: object) -> bytes:
     ).encode("utf-8")
 
 
+def _slurm_number(value: object, field: str) -> int:
+    """Decode one finite explicitly-set Slurm 25.05 numeric wrapper."""
+
+    if (
+        not isinstance(value, dict)
+        or set(value) != {"set", "infinite", "number"}
+        or value.get("set") is not True
+        or value.get("infinite") is not False
+        or isinstance(value.get("number"), bool)
+        or not isinstance(value.get("number"), int)
+        or value["number"] < 0
+    ):
+        raise ValueError(field)
+    return value["number"]
+
+
 def _held_job(
     payload: bytes,
     request: ProductionNativeSlurmAdmissionRequest,
@@ -100,20 +116,35 @@ def _held_job(
         ):
             raise ValueError("job set")
         job = jobs[0]
-        time_limit = job["time_limit"]
+        node_count = _slurm_number(job.get("node_count"), "node_count")
+        tasks = _slurm_number(job.get("tasks"), "tasks")
+        tasks_per_node = _slurm_number(
+            job.get("tasks_per_node"), "tasks_per_node"
+        )
+        cpus = _slurm_number(job.get("cpus"), "cpus")
+        cpus_per_task = _slurm_number(
+            job.get("cpus_per_task"), "cpus_per_task"
+        )
+        memory_per_node = _slurm_number(
+            job.get("memory_per_node"), "memory_per_node"
+        )
+        time_limit_minutes = _slurm_number(
+            job.get("time_limit"), "time_limit"
+        )
         agreed = (
             job.get("cluster") == request.cluster_name
             and job.get("job_id") == request.job_id
             and job.get("job_state") == ["PENDING"]
             and job.get("state_reason") == "JobHeldUser"
             and job.get("user_id") == execution_uid
-            and job.get("required_nodes") == request.nodes
-            and job.get("tasks") == request.mpi_ranks
-            and job.get("cpus_per_task") == request.cpus_per_task
-            and job.get("memory_per_node") * request.nodes == request.memory_mib
-            and isinstance(time_limit, dict)
-            and time_limit.get("set") is True
-            and time_limit.get("number") * 60 == request.time_limit_seconds
+            and job.get("required_nodes") == ""
+            and node_count == request.nodes
+            and tasks == request.mpi_ranks
+            and tasks_per_node == request.mpi_ranks // request.nodes
+            and cpus == request.mpi_ranks * request.cpus_per_task
+            and cpus_per_task == request.cpus_per_task
+            and memory_per_node * request.nodes == request.memory_mib
+            and time_limit_minutes * 60 == request.time_limit_seconds
         )
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
         raise ProductionNativeSlurmAdmissionError(

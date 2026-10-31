@@ -26,6 +26,12 @@ Schedule pressure may reduce secondary replication or the declared experiment sc
 It must not relax identity, loss accounting, immutable evidence, platform
 qualification, or fail-closed acceptance.
 
+The scheduler-native extension has a calibrated White Lion Slurm 25.05 held-job
+field mapping from non-executing job `14375`. It now distinguishes numeric
+`node_count` wrappers from the empty `required_nodes` placement field. This closes
+the parser-fixture mismatch only; native admission/release and full distributed
+capture remain unqualified until a fresh end-to-end run passes and is replayed.
+
 ## 1. Meaning of production-ready
 
 In this project, *production-ready* means ready to collect defensible research data

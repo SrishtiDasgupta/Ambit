@@ -76,6 +76,9 @@ def test_launcher_uses_canonical_wrapper_and_never_transports_a_secret() -> None
 
     assert 'if [[ "$#" -ne 3 && "$#" -ne 4 ]]' in source
     assert 'capture_profile="${4:-}"' in source
+    assert "ansible_arguments=(" in source
+    assert 'ansible_arguments+=("-e" "@$capture_profile")' in source
+    assert '"${capture_arguments[@]}"' not in source
     assert 'model_profile="$2"' in source
     assert 'initial_mpi_ranks="$3"' in source
     assert '"$model_profile" != "qwen"' in source

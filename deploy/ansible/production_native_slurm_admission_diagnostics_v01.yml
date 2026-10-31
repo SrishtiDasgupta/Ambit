@@ -1,0 +1,72 @@
+---
+- name: Diagnose one failed scheduler-native admission on White Lion
+  hosts: login
+  gather_facts: false
+  become: true
+
+  vars:
+    ambit_native_admission_diagnostic_root: /var/lib/ambit/native-admission
+    ambit_native_admission_diagnostic_unit: ambit-native-slurm-admission.service
+
+  tasks:
+    - name: Require one explicit login-side admission diagnostic
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'white-lion-login'
+          - ambit_native_admission_diagnostic_job_id | string is match('^[1-9][0-9]*$')
+        fail_msg: Native Slurm admission diagnostic inputs are incomplete
+
+    - name: Read bounded admission service journal
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/journalctl
+          - --unit={{ ambit_native_admission_diagnostic_unit }}
+          - --no-pager
+          - --output=short-iso-precise
+          - --lines=80
+      register: ambit_native_admission_diagnostic_journal
+      changed_when: false
+
+    - name: List exact retained admission records
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/find
+          - "{{ ambit_native_admission_diagnostic_root }}"
+          - -maxdepth
+          - '4'
+          - -type
+          - f
+          - -print
+      register: ambit_native_admission_diagnostic_records
+      changed_when: false
+
+    - name: Inspect records for the failed scheduler job
+      ansible.builtin.find:
+        paths: >-
+          {{ ambit_native_admission_diagnostic_root }}/job_{{
+             ambit_native_admission_diagnostic_job_id }}/step_0
+        file_type: file
+        recurse: false
+        follow: false
+      register: ambit_native_admission_diagnostic_job_records
+
+    - name: Read retained records for the failed scheduler job
+      ansible.builtin.slurp:
+        src: "{{ item.path }}"
+      loop: "{{ ambit_native_admission_diagnostic_job_records.files | sort(attribute='path') }}"
+      register: ambit_native_admission_diagnostic_contents
+
+    - name: Report exact scheduler-native admission diagnostics
+      ansible.builtin.debug:
+        msg:
+          job_id: "{{ ambit_native_admission_diagnostic_job_id }}"
+          journal: "{{ ambit_native_admission_diagnostic_journal.stdout }}"
+          retained_paths: "{{ ambit_native_admission_diagnostic_records.stdout_lines }}"
+          job_records: >-
+            {{ dict(ambit_native_admission_diagnostic_contents.results
+                    | map(attribute='item.path')
+                    | zip(ambit_native_admission_diagnostic_contents.results
+                          | map(attribute='content')
+                          | map('b64decode'))) }}
+          verification: diagnostic-read-only

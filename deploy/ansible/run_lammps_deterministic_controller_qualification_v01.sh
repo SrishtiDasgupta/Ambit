@@ -88,12 +88,7 @@ specification_sha256="$(sha256 "$specification")"
 AMBIT_ANSIBLE_LIMIT="white-lion-login"
 export AMBIT_ANSIBLE_LIMIT
 
-capture_arguments=()
-if [[ -n "$capture_profile" ]]; then
-    capture_arguments=(-e "@$capture_profile")
-fi
-
-exec "$script_dir/run_white_lion_ansible.sh" \
+ansible_arguments=(
     "$playbook" \
     -e "ambit_lammps_controller_qualification_id=$qualification_id" \
     -e "ambit_lammps_controller_scheduler_cluster=white-lion" \
@@ -113,5 +108,10 @@ exec "$script_dir/run_white_lion_ansible.sh" \
     -e "ambit_lammps_controller_state_machine_sha256=$state_machine_sha256" \
     -e "ambit_lammps_controller_task_input_sha256=$task_input_sha256" \
     -e "ambit_lammps_controller_restart_input_sha256=$restart_input_sha256" \
-    -e "ambit_lammps_controller_specification_sha256=$specification_sha256" \
-    "${capture_arguments[@]}"
+    -e "ambit_lammps_controller_specification_sha256=$specification_sha256"
+)
+if [[ -n "$capture_profile" ]]; then
+    ansible_arguments+=("-e" "@$capture_profile")
+fi
+
+exec "$script_dir/run_white_lion_ansible.sh" "${ansible_arguments[@]}"

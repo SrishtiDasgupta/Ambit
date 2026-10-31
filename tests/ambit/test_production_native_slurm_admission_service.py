@@ -5,6 +5,8 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+import pytest
+
 from src.ambit.production_native_slurm_admission import (
     ProductionNativeSlurmAdmissionRequest,
 )
@@ -16,6 +18,10 @@ from src.ambit.production_native_slurm_admission_service import (
 
 def digest(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
+
+
+def slurm_number(value: int) -> dict[str, object]:
+    return {"set": True, "infinite": False, "number": value}
 
 
 def request(job_id: int = 14154) -> ProductionNativeSlurmAdmissionRequest:
@@ -38,6 +44,7 @@ def request(job_id: int = 14154) -> ProductionNativeSlurmAdmissionRequest:
 @dataclass
 class System:
     root: Path
+    required_nodes: str = ""
 
     def __post_init__(self) -> None:
         self.released: list[int] = []
@@ -54,11 +61,14 @@ class System:
                             "job_state": ["PENDING"],
                             "state_reason": "JobHeldUser",
                             "user_id": 39200065,
-                            "required_nodes": 4,
-                            "tasks": 8,
-                            "cpus_per_task": 1,
-                            "memory_per_node": 1024,
-                            "time_limit": {"number": 5, "set": True},
+                            "required_nodes": self.required_nodes,
+                            "node_count": slurm_number(4),
+                            "tasks": slurm_number(8),
+                            "tasks_per_node": slurm_number(2),
+                            "cpus": slurm_number(8),
+                            "cpus_per_task": slurm_number(1),
+                            "memory_per_node": slurm_number(1024),
+                            "time_limit": slurm_number(5),
                         }
                     ],
                     "errors": [],
@@ -114,6 +124,32 @@ def test_seals_job_scoped_admission_before_releasing_held_job(tmp_path: Path) ->
     assert record["placement_policy"] == "scheduler-selected"
     assert record["allocated_nodes"] is None
     assert record["concurrency_key"] == "white-lion:14154:0:lammps-run-14154"
+
+
+def test_refuses_a_held_job_with_user_dictated_node_placement(
+    tmp_path: Path,
+) -> None:
+    system = System(
+        tmp_path / "admissions",
+        required_nodes="white-lion-node[1-4]",
+    )
+
+    with pytest.raises(Exception, match="disagrees"):
+        admit_production_native_slurm_job(
+            configuration=ProductionNativeSlurmAdmissionServiceConfiguration(
+                cluster_name="white-lion",
+                admission_root=system.root,
+                execution_uid=39200065,
+                execution_gid=39200065,
+                eligible_nodes=tuple(
+                    f"white-lion-node{value}" for value in range(1, 17)
+                ),
+            ),
+            request=request(),
+            peer_uid=39200065,
+            system=system,
+        )
+    assert system.released == []
 
 
 def test_concurrent_jobs_use_disjoint_write_once_boundaries(tmp_path: Path) -> None:
@@ -191,8 +227,6 @@ def test_incomplete_prior_admission_fails_closed(tmp_path: Path) -> None:
     (step / "request.json").write_bytes(
         encode_production_native_slurm_admission_request(request())
     )
-
-    import pytest
 
     with pytest.raises(Exception, match="incomplete"):
         admit_production_native_slurm_job(
