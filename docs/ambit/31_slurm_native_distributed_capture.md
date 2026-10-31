@@ -37,7 +37,9 @@ For an admitted allocation the intended trusted sequence is:
    and output boundary;
 2. submit one ordinary job without `--hold`, `--nodelist`, or another placement
    override, carrying only the AMBIT run ID and attempt ordinal;
-3. bind that selector once to the actual Slurm job and step;
+3. bind the selector's first normal step to the actual Slurm job and allocation,
+   then bind only consecutive normal steps below the attempt's frozen step bound
+   to that same job, execution UID, node set, and task count;
 4. derive the actual node set from Slurm only after dispatch;
 5. deliver the SPANK launch event to the resident node service on every allocated
    node and activate the existing collectors;
@@ -64,6 +66,15 @@ the complete `(cluster, job, step, run)` identity, and an exact retry may return
 the already sealed receipt for that same identity. A partial prior admission is
 ambiguous and fails closed. No singleton `current-run`, shared release filename, or
 fixed per-experiment coordinator port is admitted.
+
+The step bound is part of the preregistered attempt, not a runtime request from the
+workload. The current LAMMPS contract freezes two normal steps: step zero performs
+the scientific run and step one verifies restart readability inside the same
+allocation. A controlled-failure attempt may stop after step zero; unused capacity
+does not create evidence or require another step. Step one cannot bind first, step
+two is outside the bound, and no step may change the job or allocation shape.
+Scheduler-reserved pseudo-steps remain outside this count and continue to pass
+through without measurement activation.
 
 Node evidence is not assumed to reside on a shared filesystem. Each node first
 seals its local plan, readiness record, terminal, channel manifests, channel bytes,

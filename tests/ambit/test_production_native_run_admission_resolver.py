@@ -36,6 +36,7 @@ def test_resolves_explicit_selector_from_frozen_plan_and_actual_allocation(
             cpus_per_task=1,
             memory_mib=4096,
             time_limit_seconds=172800,
+            max_workload_steps=2,
         ),),
     )
     registry.register(plan)
@@ -82,6 +83,16 @@ def test_resolves_explicit_selector_from_frozen_plan_and_actual_allocation(
         allocated_nodes=admission.allocated_nodes,
         expected_task_count=8,
     ).job_id == 14381
+
+    second = resolver.resolve(
+        14381,
+        1,
+        run_id="lammps-run-001",
+        attempt_ordinal=1,
+    )
+    assert second is not None
+    assert second.job_id == 14381
+    assert second.step_number == 1
 
 
 def test_absent_selector_is_unmeasured_and_never_queries_slurm(tmp_path) -> None:

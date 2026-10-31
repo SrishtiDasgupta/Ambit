@@ -69,6 +69,7 @@ def test_playbook_is_login_side_source_bound_and_result_neutral() -> None:
     assert "--run-registry-root" in source
     assert "--task-contract-sha256" in source
     assert "--attempt" in source
+    assert "ambit_lammps_agent_time_limit_seconds }},2" in source
     assert "--ambit-run-id" not in source
     assert "--allocation-node" not in source
     assert "--allocation-release-root" not in source

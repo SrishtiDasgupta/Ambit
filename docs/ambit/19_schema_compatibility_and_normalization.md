@@ -12,9 +12,17 @@ schemas or adapters are already implemented.
 
 `ambit.production-native-run-plan/v0.1` freezes the public run selector, execution
 UID, task contract digest, and each permitted attempt resource envelope before a
-measured controller starts. `ambit.production-native-run-binding/v0.1` binds one
-permitted `(run_id, attempt_ordinal)` to exactly one actual Slurm cluster/job/step,
-allocation node set, and task count. These records replace the target architecture's
+measured controller starts. It permits exactly one normal workload step per
+attempt. `ambit.production-native-run-plan/v0.2` adds the required positive
+`max_workload_steps` bound to each attempt. The registry admits normal steps only
+in consecutive zero-based order and binds every admitted step to the same actual
+Slurm job, execution UID, allocation node set, and task count.
+
+`ambit.production-native-run-binding/v0.1` remains the immutable per-step binding
+format. A v0.1 plan retains its historical one-binding filename and one-step
+semantics. A v0.2 plan retains one disjoint binding per permitted step. The decoder
+continues to replay canonical v0.1 bytes as an implicit one-step plan; it does not
+widen or rewrite those bytes. These records replace the target architecture's
 held-job admission receipt; they do not reinterpret or overwrite historical
 admission evidence.
 

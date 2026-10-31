@@ -57,6 +57,7 @@ def test_playbook_is_single_node_source_bound_and_fail_closed() -> None:
     assert "--run-registry-root" in source
     assert "--task-contract-sha256" in source
     assert "--attempt" in source
+    assert "ambit_lammps_controller_time_limit_seconds }},2" in source
     assert "--ambit-run-id" not in source
     assert "ambit_lammps_controller_poll_interval_seconds: 30" in source
     assert "--poll-interval-seconds" in source

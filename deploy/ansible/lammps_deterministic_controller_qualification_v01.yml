@@ -286,7 +286,7 @@
           - --valid-for-seconds
           - "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 + 86400) | string }}"
           - --attempt
-          - "1,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }}"
+          - "1,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }},2"
       changed_when: true
 
     - name: Preregister fault-recovery deterministic run before controller start
@@ -309,9 +309,9 @@
           - --valid-for-seconds
           - "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 + 86400) | string }}"
           - --attempt
-          - "1,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_nodes }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }}"
+          - "1,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_nodes }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }},2"
           - --attempt
-          - "2,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }}"
+          - "2,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }},2"
       changed_when: true
 
     - name: Run nominal deterministic-controller cell

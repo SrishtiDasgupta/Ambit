@@ -21,7 +21,7 @@ def test_registers_frozen_attempts_before_controller_start(tmp_path: Path) -> No
         task_id="task:lammps-lj-recovery:v2",
         task_contract_sha256="a" * 64,
         valid_for_seconds=604800,
-        attempt=("1,4,4,1,4096,172800", "2,4,8,1,4096,172800"),
+        attempt=("1,4,4,1,4096,172800,2", "2,4,8,1,4096,172800,2"),
     )
 
     report = register_run(
@@ -34,6 +34,7 @@ def test_registers_frozen_attempts_before_controller_start(tmp_path: Path) -> No
         root=root, trusted_uid=os.getuid()
     ).load("lammps-run-001")
     assert tuple(item.mpi_ranks for item in plan.attempts) == (4, 8)
+    assert tuple(item.max_workload_steps for item in plan.attempts) == (2, 2)
     assert plan.expires_at_utc == datetime(
         2026, 11, 7, 12, 0, tzinfo=timezone.utc
     )

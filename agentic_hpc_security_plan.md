@@ -1087,6 +1087,14 @@ The exact tag and branch names must be confirmed before changing Git history.
   fails closed.  No bearer token or secret is required for plugin loading.  The Mac
   controller and Ansible are deployment and qualification mechanisms only; they
   are not part of the per-job measured runtime path.
+- Freeze the maximum number of normal workload steps for each permitted attempt.
+  Bind step zero first, then admit only consecutive normal step IDs below that
+  bound when they retain the same Slurm job, execution UID, allocation node set,
+  and task count.  This permits a preregistered scientific step followed by a
+  preregistered in-allocation validation step without treating an attempt as an
+  unbounded capability.  A skipped step, extra step, different job, or changed
+  allocation shape fails closed.  An attempt may terminate before consuming its
+  full bound; the bound is permission, not an obligation to launch another step.
 - Treat Slurm batch, extern, interactive, pending, and other scheduler-reserved
   pseudo-step IDs as selector-carrying pass-through contexts, not workload steps.
   They may propagate the public selector to a child `srun`, but they must not bind

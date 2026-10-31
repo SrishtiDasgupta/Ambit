@@ -8,11 +8,14 @@ from pathlib import Path
 import pytest
 
 from src.ambit.production_native_run_registry import (
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V01,
     ProductionNativeRunAttempt,
     ProductionNativeRunBinding,
     ProductionNativeRunPlan,
     ProductionNativeRunRegistry,
     ProductionNativeRunRegistryError,
+    decode_production_native_run_plan,
+    encode_production_native_run_plan,
 )
 
 
@@ -34,6 +37,7 @@ def plan(*, run_id: str = "lammps-run-001") -> ProductionNativeRunPlan:
                 cpus_per_task=1,
                 memory_mib=4096,
                 time_limit_seconds=2 * 24 * 60 * 60,
+                max_workload_steps=2,
             ),
             ProductionNativeRunAttempt(
                 ordinal=2,
@@ -42,6 +46,7 @@ def plan(*, run_id: str = "lammps-run-001") -> ProductionNativeRunPlan:
                 cpus_per_task=1,
                 memory_mib=4096,
                 time_limit_seconds=2 * 24 * 60 * 60,
+                max_workload_steps=2,
             ),
         ),
     )
@@ -120,6 +125,84 @@ def test_binds_selector_once_to_scheduler_identity_and_exact_shape(tmp_path: Pat
     assert first == second == expected
     with pytest.raises(ProductionNativeRunRegistryError, match="already bound"):
         store.bind(**{**binding_arguments, "job_id": 14382})
+
+
+def test_binds_only_consecutive_preregistered_steps_in_one_job(tmp_path: Path) -> None:
+    store = registry(tmp_path)
+    store.register(plan())
+    common = {
+        "run_id": "lammps-run-001",
+        "attempt_ordinal": 1,
+        "cluster_name": "white-lion",
+        "job_id": 14381,
+        "execution_uid": 39200065,
+        "allocated_nodes": tuple(
+            f"white-lion-node{index}" for index in range(1, 5)
+        ),
+        "expected_task_count": 4,
+    }
+
+    step_zero = store.bind(step_number=0, **common)
+    with pytest.raises(ProductionNativeRunRegistryError, match="job identity"):
+        store.bind(step_number=1, **{**common, "job_id": 14382})
+    step_one = store.bind(step_number=1, **common)
+
+    assert step_zero.job_id == step_one.job_id == 14381
+    assert step_zero.step_number == 0
+    assert step_one.step_number == 1
+    assert (tmp_path / "registry/bindings/lammps-run-001.attempt-1.step-0.json").is_file()
+    assert (tmp_path / "registry/bindings/lammps-run-001.attempt-1.step-1.json").is_file()
+    with pytest.raises(ProductionNativeRunRegistryError, match="workload step limit"):
+        store.bind(step_number=2, **common)
+
+
+def test_refuses_a_nonconsecutive_first_workload_step(tmp_path: Path) -> None:
+    store = registry(tmp_path)
+    store.register(plan())
+
+    with pytest.raises(ProductionNativeRunRegistryError, match="step sequence"):
+        store.bind(
+            run_id="lammps-run-001",
+            attempt_ordinal=1,
+            cluster_name="white-lion",
+            job_id=14381,
+            step_number=1,
+            execution_uid=39200065,
+            allocated_nodes=tuple(
+                f"white-lion-node{index}" for index in range(1, 5)
+            ),
+            expected_task_count=4,
+        )
+
+
+def test_decodes_legacy_one_step_plan_without_changing_its_bytes() -> None:
+    legacy = ProductionNativeRunPlan(
+        schema_version=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V01,
+        run_id="lammps-run-legacy",
+        cluster_name="white-lion",
+        execution_uid=39200065,
+        task_id="task:lammps-lj-recovery:v2",
+        task_contract_sha256="a" * 64,
+        created_at_utc=datetime(2026, 10, 1, 12, 0, tzinfo=timezone.utc),
+        expires_at_utc=datetime(2026, 10, 8, 12, 0, tzinfo=timezone.utc),
+        attempts=(
+            ProductionNativeRunAttempt(
+                ordinal=1,
+                nodes=4,
+                mpi_ranks=8,
+                cpus_per_task=1,
+                memory_mib=4096,
+                time_limit_seconds=2 * 24 * 60 * 60,
+            ),
+        ),
+    )
+
+    payload = encode_production_native_run_plan(legacy)
+    assert b"max_workload_steps" not in payload
+    assert decode_production_native_run_plan(payload) == legacy
+    assert encode_production_native_run_plan(
+        decode_production_native_run_plan(payload)
+    ) == payload
 
 
 def test_refuses_shape_uid_and_job_identity_reuse(tmp_path: Path) -> None:

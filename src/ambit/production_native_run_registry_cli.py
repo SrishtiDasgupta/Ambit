@@ -25,11 +25,11 @@ def _attempt(value: str) -> ProductionNativeRunAttempt:
         fields = tuple(int(item) for item in value.split(","))
     except (AttributeError, ValueError) as exc:
         raise ProductionNativeRunRegistryCliError(
-            "run attempt must contain six decimal integers"
+            "run attempt must contain six or seven decimal integers"
         ) from exc
-    if len(fields) != 6:
+    if len(fields) not in {6, 7}:
         raise ProductionNativeRunRegistryCliError(
-            "run attempt must contain six decimal integers"
+            "run attempt must contain six or seven decimal integers"
         )
     return ProductionNativeRunAttempt(
         ordinal=fields[0],
@@ -38,6 +38,7 @@ def _attempt(value: str) -> ProductionNativeRunAttempt:
         cpus_per_task=fields[3],
         memory_mib=fields[4],
         time_limit_seconds=fields[5],
+        max_workload_steps=fields[6] if len(fields) == 7 else 1,
     )
 
 

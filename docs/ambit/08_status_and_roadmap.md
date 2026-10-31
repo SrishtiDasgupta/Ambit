@@ -3957,6 +3957,28 @@ symlinked copy of either scheduler header, and provenance records both exact hea
 digests. This is a build-boundary correction only; no release from the failed build
 was staged or activated.
 
+### 2026-10-31: normal multi-step attempts bounded portably
+
+Release `20261031-native-v3-003` carried the reserved-step correction. Its
+unmeasured pass-through job `14386` completed on scheduler-selected
+`white-lion-node-small`. Measured nominal job `14387` then demonstrated the next
+boundary precisely: its scientific step `14387.0` completed on four selected nodes
+with execution return code zero, but restart-validation step `14387.1` was rejected
+by the one-binding run registry. The oracle consequently reported an incomplete
+task because the required final restart artifact could not be produced. This is a
+measurement-admission failure, not a scientific execution failure, and the sealed
+failed qualification remains evidence of that distinction.
+
+Run-plan schema v0.2 now preregisters a positive maximum normal-workload-step count
+per attempt. A registry binds step zero first and permits only consecutive steps
+below that bound when cluster, job, execution UID, allocation nodes, and task count
+remain exact. The LAMMPS attempts freeze a bound of two for the scientific and
+restart-validation steps. A faulted attempt may stop after its first step; a third,
+skipped, cross-job, or shape-changing step fails closed. Canonical v0.1 plans remain
+replayable with their original implicit one-step semantics and bytes. This is a
+portable correction only until focused/full regressions pass and a fresh native
+service release completes the nominal and fault-recovery qualifications.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
