@@ -3825,6 +3825,25 @@ wrapper decoder and retain the empty-`required_nodes` scheduler-placement check.
 The node-side `request is incomplete` messages were downstream closed coordinator
 connections, not evidence that SPANK emitted malformed local requests.
 
+### 2026-10-31: native sensor activation evidence corrected portably
+
+Fresh job `14379` passed held-job admission, release, and scheduler-selected
+placement across `white-lion-node[1-4]`, proving the corrected running-allocation
+mapping.  It then failed closed before rank authorization.  Every selected node
+retained the same `supervisor-activation-failed` record: the trusted
+`forks/<node>.0.json` activation boundary was absent.  The native lifecycle had
+written only `subjects/<node>.0.json`, while the reused seven-channel supervisor
+requires both records to bind the activation PID to its exact Slurm step cgroup.
+
+A regression now requires native activation to publish the representative local
+rank-zero subject and matching fork as paired write-once records through the
+trusted helper.  The
+new path intentionally does not emit the historical network registration, whose
+`local_task_count=1` would contradict the real two-ranks-per-node topology.
+Complete rank membership remains independently enforced by the native coordinator.
+This is a portable correction only; local regressions, immutable rebuild, rollout,
+and a fresh White Lion qualification are still required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

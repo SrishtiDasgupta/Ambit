@@ -127,6 +127,17 @@ resolves the released running allocation; held-job and running-job observations
 cannot silently use different field semantics. This is a calibrated parser
 mapping, not yet a successful end-to-end native-launch qualification.
 
+The first admitted four-node/eight-rank launch (`14379`) then exposed a distinct
+activation contract error.  The native lifecycle wrote the representative local
+rank's runtime subject but omitted the matching trusted fork record required by
+the existing node supervisor.  The correction publishes that rank-zero subject
+and fork together before supervisor activation.  It deliberately does **not**
+publish the older one-local-task network registration: doing so would falsely
+describe the real two-ranks-per-node topology.  Complete rank membership remains
+the native coordinator's independently checked invariant, while the representative
+subject binds sensor activation to the exact Slurm step cgroup.  This correction
+is implemented portably and still requires a rebuilt White Lion release.
+
 ## Implementation ledger
 
 - [x] Govern scheduler-selected placement and the no-runtime-Ansible boundary in the
@@ -140,8 +151,9 @@ mapping, not yet a successful end-to-end native-launch qualification.
 - [x] Add a reproducible resident-service artifact and an explicit login-node
   deployment playbook.
 - [ ] Complete the real Slurm admission qualification on White Lion. Calibration
-  job `14375` established the held-job JSON field mapping; administrator-marker,
-  release, and complete launch replay remain open.
+  job `14375` established the held-job JSON field mapping, and job `14379`
+  established scheduler-selected four-node placement plus admission/release;
+  corrected sensor activation and complete launch replay remain open.
 - [x] Implement a versioned resident native SPANK event path that contains no
   run-prepared daemon or coordination-root argument; real activation qualification
   remains open.

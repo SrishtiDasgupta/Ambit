@@ -25,6 +25,7 @@ from .production_distributed_node_supervisor_linux import (
 )
 from .production_distributed_slurm_hook_helper import (
     prepare_production_slurm_hook_spool,
+    publish_production_slurm_activation_subject,
 )
 from .production_event_stream_activation_linux import (
     ProductionEventStreamImplementationPaths,
@@ -32,7 +33,6 @@ from .production_event_stream_activation_linux import (
 from .production_event_stream_runtime_linux import (
     ProductionEventStreamRuntimeConfiguration,
 )
-from .production_runtime_subject_linux import observe_production_runtime_subject
 from .schemas.production_distributed_capture import (
     ProductionChannelCaptureScope,
     ProductionDistributedCapturePlan,
@@ -48,7 +48,6 @@ from .storage.json_production_distributed_capture import (
     encode_production_distributed_capture_plan,
     write_production_distributed_capture_plan,
 )
-from .storage.json_production_runtime_subject import write_production_runtime_subject
 
 
 class ProductionNativeSensorLifecycleError(RuntimeError):
@@ -236,16 +235,14 @@ def _activate(arguments: argparse.Namespace, profile: dict[str, object]) -> None
         plan_path=plan_path,
         plan_sha256=plan_sha256,
     )
-    subject = observe_production_runtime_subject(
-        run_id=arguments.run_id,
-        cluster_name=arguments.cluster_name,
+    publish_production_slurm_activation_subject(
+        coordination_root=coordination_root,
         job_id=arguments.job_id,
-        step_id=f"{arguments.job_id}.{arguments.step_number}",
-        node_name=node_name,
-        pid=arguments.task_pid,
-    )
-    write_production_runtime_subject(
-        spool.subjects / f"{node_name}.0.json", subject
+        step_number=arguments.step_number,
+        local_task_id=arguments.local_task_id,
+        task_pid=arguments.task_pid,
+        observed_at_utc=datetime.now(timezone.utc),
+        observed_host_name=node_name,
     )
     implementation_paths = profile["implementation_paths"]
     if not isinstance(implementation_paths, dict):

@@ -1486,6 +1486,15 @@ the uniform local-rank set on every scheduler-selected node, and independent sen
 readiness from every node agree.  Rank layout and node readiness are deliberately
 separate facts.
 
+Native node activation reuses the existing runtime-subject and Slurm-fork v0.1
+records only to bind the representative local rank-zero PID to the exact step
+cgroup before collector activation. It does not emit the historical
+`ProductionNetworkStepRegistration` for that boundary, because its
+`local_task_count=1` semantics would contradict the admitted two-ranks-per-node
+layout. No schema migration is implied: complete task membership remains in the
+native task-layout and launch-event records, while the subject/fork pair supplies
+only the activation identity consumed by the existing supervisor.
+
 `ambit.production-distributed-capture/v0.1` adds an allocation-wide lifecycle
 above, rather than inside, the existing native channel packages.  Its frozen plan
 binds the run nonce, cluster and Slurm job, exact expected-node set, AMBIT release,

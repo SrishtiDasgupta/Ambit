@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 from pathlib import Path
 
@@ -8,6 +9,7 @@ import pytest
 
 from src.ambit.production_native_sensor_lifecycle_cli import (
     ProductionNativeSensorLifecycleError,
+    _activate,
     _profile,
 )
 
@@ -76,3 +78,9 @@ def test_profile_requires_exact_canonical_source(tmp_path: Path) -> None:
     other_digest = write(other, changed)
     with pytest.raises(ProductionNativeSensorLifecycleError):
         _profile(other, other_digest, trusted_uid=other.stat().st_uid)
+
+
+def test_activation_publishes_a_fork_bound_subject_without_topology_claim() -> None:
+    source = inspect.getsource(_activate)
+    assert "publish_production_slurm_activation_subject(" in source
+    assert "write_production_runtime_subject(" not in source

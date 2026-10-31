@@ -23,6 +23,7 @@ from src.ambit.production_distributed_slurm_hook_helper import (
     probe_production_slurm_hook_admission,
     production_slurm_hook_spool,
     publish_production_slurm_allocation_authorization,
+    publish_production_slurm_activation_subject,
     publish_production_slurm_post_fork,
 )
 from src.ambit.production_distributed_slurm_launch import (
@@ -251,6 +252,43 @@ def test_resolves_only_exact_unified_step_membership(tmp_path: Path) -> None:
             task_pid=700, job_id=14242, step_id="14242.0",
             proc_root=proc_root, cgroup_root=cgroup_root,
         )
+
+
+def test_publishes_native_activation_subject_without_false_task_count(
+    tmp_path: Path,
+) -> None:
+    root, proc_root, cgroup_root, uid = _spool(tmp_path)
+    cgroup = cgroup_root / "slurm/job_14242/step_0"
+
+    fork = publish_production_slurm_activation_subject(
+        coordination_root=root,
+        job_id=14242,
+        step_number=0,
+        local_task_id=0,
+        task_pid=700,
+        observed_at_utc=NOW,
+        effective_uid=0,
+        trusted_uid=uid,
+        observed_host_name=NODE,
+        proc_root=proc_root,
+        cgroup_root=cgroup_root,
+        subject_observer=lambda **_: _subject(cgroup.stat().st_ino),
+    )
+
+    spool = production_slurm_hook_spool(
+        coordination_root=root,
+        job_id=14242,
+        step_number=0,
+        trusted_uid=uid,
+    )
+    assert fork.local_task_id == 0
+    assert load_production_slurm_task_subject(
+        spool=spool,
+        node_name=NODE,
+        local_task_id=0,
+        trusted_uid=uid,
+    ) == _subject(cgroup.stat().st_ino)
+    assert not (spool.registrations / f"{NODE}.json").exists()
 
 
 def test_publishes_and_consumes_exact_root_owned_authorization(

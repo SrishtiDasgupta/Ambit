@@ -8,7 +8,7 @@ import stat
 import time
 from dataclasses import dataclass
 from datetime import datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Callable
 
 from .production_distributed_slurm_launch import (
@@ -754,6 +754,132 @@ def publish_production_slurm_post_fork(
     )
     write_production_distributed_network_scope_record(
         spool.registrations / f"{node_name}.json", registration
+    )
+    write_production_runtime_subject(
+        spool.subjects / f"{node_name}.{local_task_id}.json", subject
+    )
+    write_production_distributed_slurm_launch_record(
+        spool.forks / f"{node_name}.{local_task_id}.json", fork
+    )
+    return fork
+
+
+def publish_production_slurm_activation_subject(
+    *,
+    coordination_root: Path,
+    job_id: int,
+    step_number: int,
+    local_task_id: int,
+    task_pid: int,
+    observed_at_utc: datetime,
+    effective_uid: int | None = None,
+    trusted_uid: int = 0,
+    observed_host_name: str | None = None,
+    proc_root: Path = Path("/proc"),
+    cgroup_root: Path = Path("/sys/fs/cgroup"),
+    boot_id_path: Path = Path("/proc/sys/kernel/random/boot_id"),
+    subject_observer: Callable[..., ProductionRuntimeSubject] = (
+        observe_production_runtime_subject
+    ),
+) -> ProductionSlurmTaskForkObservation:
+    """Publish the representative native sensor-activation process identity.
+
+    Unlike ``publish_production_slurm_post_fork``, this boundary deliberately
+    publishes no network registration and therefore makes no claim that the
+    representative activation process is the node's only local Slurm task.
+    Complete native rank membership remains a separate coordinator invariant.
+    """
+
+    uid = os.geteuid() if effective_uid is None else effective_uid
+    if uid != 0:
+        raise ProductionDistributedSlurmHookHelperError(
+            "activation subject publication requires the trusted root boundary"
+        )
+    if (
+        isinstance(local_task_id, bool)
+        or not isinstance(local_task_id, int)
+        or local_task_id != 0
+        or not callable(subject_observer)
+    ):
+        raise ProductionDistributedSlurmHookHelperError(
+            "activation subject identity is invalid"
+        )
+    spool = production_slurm_hook_spool(
+        coordination_root=coordination_root,
+        job_id=job_id,
+        step_number=step_number,
+        trusted_uid=trusted_uid,
+    )
+    plan, _ = _plan(spool, trusted_uid)
+    if plan.job_id != job_id:
+        raise ProductionDistributedSlurmHookHelperError(
+            "spool plan disagrees with scheduler job"
+        )
+    step_id = f"{job_id}.{step_number}"
+    step_cgroup = resolve_production_slurm_task_step_cgroup(
+        task_pid=task_pid,
+        job_id=job_id,
+        step_id=step_id,
+        proc_root=proc_root,
+        cgroup_root=cgroup_root,
+    )
+    node_name = os.uname().nodename if observed_host_name is None else observed_host_name
+    if node_name not in plan.expected_nodes:
+        raise ProductionDistributedSlurmHookHelperError(
+            "activation subject is outside the frozen allocation"
+        )
+    try:
+        cgroup_metadata = step_cgroup.lstat()
+        subject = subject_observer(
+            run_id=plan.run_id,
+            cluster_name=plan.cluster_name,
+            job_id=job_id,
+            step_id=step_id,
+            node_name=node_name,
+            pid=task_pid,
+            expected_cgroup_id=cgroup_metadata.st_ino,
+            proc_root=proc_root,
+            cgroup_root=cgroup_root,
+            boot_id_path=boot_id_path,
+        )
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise ProductionDistributedSlurmHookHelperError(
+            "activation subject observation failed"
+        ) from exc
+    expected_cgroup = cgroup_root.joinpath(
+        *PurePosixPath(subject.cgroup_path).parts[1:]
+    ) if isinstance(subject, ProductionRuntimeSubject) else None
+    if (
+        not isinstance(subject, ProductionRuntimeSubject)
+        or subject.run_id != plan.run_id
+        or subject.cluster_name != plan.cluster_name
+        or subject.job_id != job_id
+        or subject.step_id != step_id
+        or subject.node_name != node_name
+        or subject.pid != task_pid
+        or subject.tgid != task_pid
+        or subject.cgroup_id != cgroup_metadata.st_ino
+        or expected_cgroup != step_cgroup
+    ):
+        raise ProductionDistributedSlurmHookHelperError(
+            "activation subject disagrees with the scheduler task"
+        )
+    lifetime_sha256 = hashlib.sha256(
+        subject.process_lifetime_identity.encode("ascii")
+    ).hexdigest()
+    fork = ProductionSlurmTaskForkObservation(
+        run_id=plan.run_id,
+        job_id=job_id,
+        step_id=step_id,
+        node_name=node_name,
+        local_task_id=local_task_id,
+        task_pid=task_pid,
+        boot_id=subject.boot_id,
+        process_start_ticks=subject.process_start_ticks,
+        step_cgroup_path=subject.cgroup_path,
+        step_cgroup_id=subject.cgroup_id,
+        process_lifetime_identity_sha256=lifetime_sha256,
+        observed_at_utc=observed_at_utc,
     )
     write_production_runtime_subject(
         spool.subjects / f"{node_name}.{local_task_id}.json", subject
