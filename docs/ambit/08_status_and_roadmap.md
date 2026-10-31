@@ -3844,6 +3844,23 @@ Complete rank membership remains independently enforced by the native coordinato
 This is a portable correction only; local regressions, immutable rebuild, rollout,
 and a fresh White Lion qualification are still required.
 
+### 2026-10-31: corrected native launch completed; controller interval corrected
+
+Immutable release `20261031-native-v2-003` was staged and rolled across the 16
+compute nodes.  Nominal job `14381` then completed on four scheduler-selected
+nodes: the batch job and both Apptainer steps ended `COMPLETED` with `0:0`, the
+execution and restart-validation return codes were zero, and task stderr was empty.
+This establishes that the paired native activation subject/fork crossed the prior
+supervisor failure, but it does not yet complete the qualification package.
+
+The deterministic controller exhausted ten observations while the valid job was
+still running because the qualification had inherited its one-second development
+default. The playbook now freezes a 30-second interval, bounded to 1--60 seconds,
+so the ten-call tool budget represents up to the expected scheduler-runtime scale.
+This bounded Slurm status observation is separate from the event-driven privileged
+rank launch gate. Focused and full local regressions plus a fresh qualification ID
+remain required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

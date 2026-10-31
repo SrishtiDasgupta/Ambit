@@ -138,6 +138,15 @@ the native coordinator's independently checked invariant, while the representati
 subject binds sensor activation to the exact Slurm step cgroup.  This correction
 is implemented portably and still requires a rebuilt White Lion release.
 
+Release `20261031-native-v2-003` then advanced nominal job `14381` through the
+corrected activation boundary: Slurm recorded the batch job and both Apptainer
+steps `COMPLETED` with `0:0`, and the attempt retained zero execution and restart
+return codes.  The surrounding deterministic qualification nevertheless stopped
+as incomplete because its ten one-second scheduler observations were exhausted
+before the 48-second job completed.  This is controller monitoring, not the
+rank-local launch gate.  The qualification now freezes a bounded 30-second Slurm
+observation interval; the event-response launch authorization remains unchanged.
+
 ## Implementation ledger
 
 - [x] Govern scheduler-selected placement and the no-runtime-Ansible boundary in the
@@ -152,8 +161,9 @@ is implemented portably and still requires a rebuilt White Lion release.
   deployment playbook.
 - [ ] Complete the real Slurm admission qualification on White Lion. Calibration
   job `14375` established the held-job JSON field mapping, and job `14379`
-  established scheduler-selected four-node placement plus admission/release;
-  corrected sensor activation and complete launch replay remain open.
+  established scheduler-selected four-node placement plus admission/release. Job
+  `14381` completed the corrected native launch and both workload steps; fresh
+  complete controller replay remains open after correcting its observation interval.
 - [x] Implement a versioned resident native SPANK event path that contains no
   run-prepared daemon or coordination-root argument; real activation qualification
   remains open.

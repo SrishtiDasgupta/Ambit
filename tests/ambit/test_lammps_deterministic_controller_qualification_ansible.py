@@ -51,6 +51,11 @@ def test_playbook_is_single_node_source_bound_and_fail_closed() -> None:
     assert "ambit_lammps_controller_nodes" in source
     assert "ambit_lammps_controller_mpi_ranks" in source
     assert "--admission-socket" in source
+    assert "ambit_lammps_controller_poll_interval_seconds: 30" in source
+    assert "--poll-interval-seconds" in source
+    assert (
+        "{{ ambit_lammps_controller_poll_interval_seconds | string }}" in source
+    )
     assert "--allocation-node" not in source
     assert "--allocation-release-root" not in source
     assert "--sleep-sha256" not in source
