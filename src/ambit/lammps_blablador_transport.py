@@ -7,6 +7,7 @@ import hashlib
 import http.client
 import json
 import ssl
+import time
 from dataclasses import dataclass
 from typing import Callable
 from urllib.parse import urlsplit
@@ -14,10 +15,11 @@ from urllib.parse import urlsplit
 from .lammps_agent_controller import (
     LammpsAgentDecisionError,
     LammpsAgentModelConfiguration,
+    LammpsAgentProviderAttempt,
 )
 from .lammps_agent_model_adapter import (
     LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V01,
-    LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V01,
+    LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V02,
 )
 
 
@@ -46,6 +48,7 @@ _MODEL_CONFIGURATION_FIELDS = {
 }
 _SAMPLING_FIELDS = {"max_tokens", "temperature", "top_p"}
 _ACTION_FIELDS = {"artifact_ids", "attempt_id", "operation_id", "tool"}
+_TRANSIENT_HTTP_STATUSES = {502, 503, 504}
 
 
 class LammpsBlabladorTransportError(LammpsAgentDecisionError):
@@ -61,6 +64,7 @@ class LammpsBlabladorTransportError(LammpsAgentDecisionError):
         http_status: int | None = None,
         input_tokens: int = 0,
         output_tokens: int = 0,
+        provider_attempts: tuple[LammpsAgentProviderAttempt, ...] = (),
     ) -> None:
         super().__init__(
             reason_code,
@@ -69,6 +73,7 @@ class LammpsBlabladorTransportError(LammpsAgentDecisionError):
             http_status=http_status,
             input_tokens=input_tokens,
             output_tokens=output_tokens,
+            provider_attempts=provider_attempts,
             message=message,
         )
 
@@ -255,13 +260,16 @@ def _integer(value: object, field: str) -> int:
 
 
 class LammpsBlabladorTransport:
-    """Perform one non-retrying, exact-identity BlaBlaDor model request."""
+    """Perform one exact request with bounded transient-gateway retries."""
 
     def __init__(
         self,
         *,
         api_key: str,
         timeout_seconds: int = 120,
+        transient_attempt_limit: int = 3,
+        transient_backoff_seconds: tuple[int, ...] = (2, 5),
+        sleeper: Callable[[float], None] = time.sleep,
         post: Callable[
             [str, dict[str, str], bytes, int], BlabladorHttpResponse
         ] = _https_post,
@@ -283,9 +291,31 @@ class LammpsBlabladorTransport:
             raise LammpsBlabladorTransportError("HTTP timeout is invalid")
         if not callable(post):
             raise LammpsBlabladorTransportError("HTTP transport is invalid")
+        if (
+            isinstance(transient_attempt_limit, bool)
+            or not isinstance(transient_attempt_limit, int)
+            or transient_attempt_limit < 1
+            or transient_attempt_limit > 5
+            or not isinstance(transient_backoff_seconds, tuple)
+            or len(transient_backoff_seconds) != transient_attempt_limit - 1
+            or any(
+                isinstance(value, bool)
+                or not isinstance(value, int)
+                or value < 1
+                or value > 300
+                for value in transient_backoff_seconds
+            )
+            or not callable(sleeper)
+        ):
+            raise LammpsBlabladorTransportError(
+                "transient retry configuration is invalid"
+            )
         self._authorization = f"Bearer {api_key}"
         self._api_key = api_key.encode("utf-8")
         self._timeout_seconds = timeout_seconds
+        self._transient_attempt_limit = transient_attempt_limit
+        self._transient_backoff_seconds = transient_backoff_seconds
+        self._sleeper = sleeper
         self._post = post
 
     def _provider_failure(
@@ -297,6 +327,7 @@ class LammpsBlabladorTransport:
         *,
         input_tokens: int = 0,
         output_tokens: int = 0,
+        provider_attempts: tuple[LammpsAgentProviderAttempt, ...] = (),
     ) -> None:
         provider_response = response.body
         if self._api_key in provider_response:
@@ -311,6 +342,7 @@ class LammpsBlabladorTransport:
             http_status=response.status,
             input_tokens=input_tokens,
             output_tokens=output_tokens,
+            provider_attempts=provider_attempts,
         )
 
     def complete(
@@ -335,24 +367,60 @@ class LammpsBlabladorTransport:
         provider_request = _provider_request(
             request, configuration, sampling
         )
-        response = self._post(
-            BLABLADOR_CHAT_COMPLETIONS_ENDPOINT_V01,
-            {
-                "Authorization": self._authorization,
-                "Content-Type": "application/json",
-            },
-            provider_request,
-            self._timeout_seconds,
-        )
-        if not isinstance(response, BlabladorHttpResponse):
-            raise LammpsBlabladorTransportError("HTTP transport result is invalid")
-        if response.status != 200:
+        failed_attempts: list[LammpsAgentProviderAttempt] = []
+        for sequence in range(1, self._transient_attempt_limit + 1):
+            response = self._post(
+                BLABLADOR_CHAT_COMPLETIONS_ENDPOINT_V01,
+                {
+                    "Authorization": self._authorization,
+                    "Content-Type": "application/json",
+                },
+                provider_request,
+                self._timeout_seconds,
+            )
+            if not isinstance(response, BlabladorHttpResponse):
+                raise LammpsBlabladorTransportError(
+                    "HTTP transport result is invalid"
+                )
+            if self._api_key in response.body:
+                self._provider_failure(
+                    "BlaBlaDor response contained credential material",
+                    "provider-response-secret-contamination",
+                    provider_request,
+                    response,
+                    provider_attempts=tuple(failed_attempts),
+                )
+            if response.status == 200:
+                break
+            backoff = (
+                self._transient_backoff_seconds[sequence - 1]
+                if response.status in _TRANSIENT_HTTP_STATUSES
+                and sequence < self._transient_attempt_limit
+                else 0
+            )
+            failed_attempts.append(
+                LammpsAgentProviderAttempt(
+                    sequence=sequence,
+                    reason_code="provider-http-error",
+                    provider_request=provider_request,
+                    provider_response=response.body,
+                    http_status=response.status,
+                    backoff_seconds=backoff,
+                )
+            )
+            if backoff:
+                self._sleeper(float(backoff))
+                continue
             self._provider_failure(
                 f"BlaBlaDor returned HTTP {response.status}",
                 "provider-http-error",
                 provider_request,
                 response,
+                provider_attempts=tuple(failed_attempts),
             )
+        else:  # pragma: no cover - every loop path breaks, retries, or raises
+            raise AssertionError("unreachable")
+        retained_attempts = tuple(failed_attempts)
         try:
             provider = _decode_document(response.body, "BlaBlaDor response")
         except LammpsBlabladorTransportError as exc:
@@ -361,6 +429,7 @@ class LammpsBlabladorTransport:
                 "provider-response-invalid",
                 provider_request,
                 response,
+                provider_attempts=retained_attempts,
             )
             raise AssertionError("unreachable")
         if provider.get("model") != configuration.model_id:
@@ -369,6 +438,7 @@ class LammpsBlabladorTransport:
                 "provider-model-identity-disagrees",
                 provider_request,
                 response,
+                provider_attempts=retained_attempts,
             )
         usage = provider.get("usage")
         if not isinstance(usage, dict):
@@ -377,6 +447,7 @@ class LammpsBlabladorTransport:
                 "provider-usage-invalid",
                 provider_request,
                 response,
+                provider_attempts=retained_attempts,
             )
         try:
             input_tokens = _integer(
@@ -391,6 +462,7 @@ class LammpsBlabladorTransport:
                 "provider-usage-invalid",
                 provider_request,
                 response,
+                provider_attempts=retained_attempts,
             )
             raise AssertionError("unreachable")
         choices = provider.get("choices")
@@ -402,6 +474,7 @@ class LammpsBlabladorTransport:
                 response,
                 input_tokens=input_tokens,
                 output_tokens=output_tokens,
+                provider_attempts=retained_attempts,
             )
         choice = choices[0]
         if not isinstance(choice, dict) or choice.get("finish_reason") != "stop":
@@ -412,6 +485,7 @@ class LammpsBlabladorTransport:
                 response,
                 input_tokens=input_tokens,
                 output_tokens=output_tokens,
+                provider_attempts=retained_attempts,
             )
         message = choice.get("message")
         if not isinstance(message, dict) or not isinstance(
@@ -424,6 +498,7 @@ class LammpsBlabladorTransport:
                 response,
                 input_tokens=input_tokens,
                 output_tokens=output_tokens,
+                provider_attempts=retained_attempts,
             )
         try:
             action = json.loads(message["content"])
@@ -435,6 +510,7 @@ class LammpsBlabladorTransport:
                 response,
                 input_tokens=input_tokens,
                 output_tokens=output_tokens,
+                provider_attempts=retained_attempts,
             )
             raise AssertionError("unreachable") from exc
         if not isinstance(action, dict) or set(action) != _ACTION_FIELDS:
@@ -445,6 +521,7 @@ class LammpsBlabladorTransport:
                 response,
                 input_tokens=input_tokens,
                 output_tokens=output_tokens,
+                provider_attempts=retained_attempts,
             )
         return _canonical(
             {
@@ -453,6 +530,21 @@ class LammpsBlabladorTransport:
                 "model_id": configuration.model_id,
                 "output_tokens": output_tokens,
                 "provider": "blablador",
+                "provider_failures": [
+                    {
+                        "backoff_seconds": value.backoff_seconds,
+                        "http_status": value.http_status,
+                        "provider_response_base64": base64.b64encode(
+                            value.provider_response or b""
+                        ).decode("ascii"),
+                        "provider_response_sha256": hashlib.sha256(
+                            value.provider_response or b""
+                        ).hexdigest(),
+                        "reason_code": value.reason_code,
+                        "sequence": value.sequence,
+                    }
+                    for value in failed_attempts
+                ],
                 "provider_request_base64": base64.b64encode(
                     provider_request
                 ).decode("ascii"),
@@ -466,7 +558,7 @@ class LammpsBlabladorTransport:
                     response.body
                 ).hexdigest(),
                 "run_id": request["run_id"],
-                "schema_version": LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V01,
+                "schema_version": LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V02,
                 "turn": request["turn"],
             }
         )

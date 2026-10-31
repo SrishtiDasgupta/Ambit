@@ -55,6 +55,15 @@ Within one admitted workflow, the following agent-facing elements are fixed:
 Only run-bound identifiers and paths may be substituted into the frozen templates.
 Those substitutions are canonical data, not newly generated prose.
 
+Provider transport recovery is outside the agent action budget. A 502, 503, or 504
+may cause the transport to resend the same canonical request bytes, at most twice,
+after fixed two- and five-second delays. It does not give the model another
+observation, advance the workflow, or submit another job. All failed responses are
+sealed. A 401/403, 429, other HTTP status, malformed successful response, model
+identity disagreement, or invalid action fails the decision boundary immediately.
+This distinction prevents transient gateway availability from being counted as
+agent recovery behavior.
+
 The core experiment varies controller treatment, nominal versus controlled-fault
 condition, Apptainer profile, workflow family, model block for agent cells, and
 repetition. Prompt variants, personas, disclosure variants, and generic prompt

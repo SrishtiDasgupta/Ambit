@@ -9,6 +9,7 @@ import pytest
 from src.ambit.lammps_agent_controller import LammpsAgentModelConfiguration
 from src.ambit.lammps_agent_model_adapter import (
     CanonicalLammpsAgentModel,
+    LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V02,
     encode_lammps_agent_model_request,
 )
 from src.ambit.lammps_blablador_transport import (
@@ -86,6 +87,22 @@ class Post:
     ) -> BlabladorHttpResponse:
         self.calls.append((endpoint, headers, payload, timeout_seconds))
         return self.response
+
+
+class PostSequence:
+    def __init__(self, responses: list[BlabladorHttpResponse]) -> None:
+        self.responses = responses
+        self.calls: list[tuple[str, dict[str, str], bytes, int]] = []
+
+    def __call__(
+        self,
+        endpoint: str,
+        headers: dict[str, str],
+        payload: bytes,
+        timeout_seconds: int,
+    ) -> BlabladorHttpResponse:
+        self.calls.append((endpoint, headers, payload, timeout_seconds))
+        return self.responses.pop(0)
 
 
 def test_transport_calls_only_frozen_endpoint_and_preserves_raw_response() -> None:
@@ -178,6 +195,82 @@ def test_transport_rejects_http_failure_without_hidden_retry() -> None:
             configuration(),
         )
     assert len(post.calls) == 1
+
+
+def test_transport_retries_only_transient_gateway_failures_with_exact_request() -> None:
+    post = PostSequence(
+        [
+            BlabladorHttpResponse(status=502, body=b'{"error":"gateway-a"}'),
+            BlabladorHttpResponse(status=503, body=b'{"error":"gateway-b"}'),
+            BlabladorHttpResponse(status=200, body=provider_body()),
+        ]
+    )
+    delays: list[float] = []
+    transport = LammpsBlabladorTransport(
+        api_key="secret-test-key",
+        transient_attempt_limit=3,
+        transient_backoff_seconds=(2, 5),
+        sleeper=delays.append,
+        post=post,
+    )
+
+    decision = CanonicalLammpsAgentModel(transport).decide(model_request())
+    response = json.loads(decision.response_payload)
+
+    assert len(post.calls) == 3
+    assert post.calls[0][2] == post.calls[1][2] == post.calls[2][2]
+    assert delays == [2.0, 5.0]
+    assert response["schema_version"] == LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V02
+    assert [item["http_status"] for item in response["provider_failures"]] == [
+        502,
+        503,
+    ]
+    assert [item["backoff_seconds"] for item in response["provider_failures"]] == [
+        2,
+        5,
+    ]
+    assert base64.b64decode(
+        response["provider_failures"][0]["provider_response_base64"]
+    ) == b'{"error":"gateway-a"}'
+
+
+def test_transport_exhaustion_retains_every_transient_gateway_failure() -> None:
+    post = PostSequence(
+        [
+            BlabladorHttpResponse(status=502, body=b'{"error":"one"}'),
+            BlabladorHttpResponse(status=504, body=b'{"error":"two"}'),
+            BlabladorHttpResponse(status=502, body=b'{"error":"three"}'),
+        ]
+    )
+    delays: list[float] = []
+    transport = LammpsBlabladorTransport(
+        api_key="secret-test-key",
+        transient_attempt_limit=3,
+        transient_backoff_seconds=(2, 5),
+        sleeper=delays.append,
+        post=post,
+    )
+
+    with pytest.raises(LammpsBlabladorTransportError) as failure:
+        transport.complete(
+            encode_lammps_agent_model_request(model_request()),
+            configuration(),
+        )
+
+    assert failure.value.reason_code == "provider-http-error"
+    assert failure.value.http_status == 502
+    assert len(failure.value.provider_attempts) == 3
+    assert [item.http_status for item in failure.value.provider_attempts] == [
+        502,
+        504,
+        502,
+    ]
+    assert [item.backoff_seconds for item in failure.value.provider_attempts] == [
+        2,
+        5,
+        0,
+    ]
+    assert delays == [2.0, 5.0]
 
 
 def test_invalid_action_retains_provider_reported_usage() -> None:

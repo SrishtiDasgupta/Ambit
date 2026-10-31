@@ -1194,6 +1194,11 @@ The exact tag and branch names must be confirmed before changing Git history.
 - Keep the tool interface minimal and fixed.
 - Bind tool invocations and submitted jobs to graph nodes.
 - Freeze prompts, budgets, retry policy, sampling parameters, and model IDs.
+- Treat provider transport recovery as infrastructure handling, not as an agent
+  action or scientific-workflow retry. Only HTTP 502, 503, and 504 may repeat one
+  byte-identical canonical request, for at most three total attempts with fixed
+  two- and five-second backoffs. Preserve every failed exchange. Authentication,
+  rate-limit, malformed-response, identity, and contract failures fail immediately.
 - Validate termination and incomplete-run handling.
 
 ### WP6 — Pilot execution

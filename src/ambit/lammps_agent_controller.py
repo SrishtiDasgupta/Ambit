@@ -36,6 +36,51 @@ class LammpsAgentControllerError(ValueError):
     """Raised when the frozen model/controller boundary is malformed."""
 
 
+@dataclass(frozen=True)
+class LammpsAgentProviderAttempt:
+    """One failed provider exchange retained before retry or termination."""
+
+    sequence: int
+    reason_code: str
+    provider_request: bytes
+    provider_response: bytes | None
+    http_status: int | None
+    backoff_seconds: int
+
+    def __post_init__(self) -> None:
+        if (
+            isinstance(self.sequence, bool)
+            or not isinstance(self.sequence, int)
+            or self.sequence < 1
+            or not isinstance(self.reason_code, str)
+            or _REASON.fullmatch(self.reason_code) is None
+            or not isinstance(self.provider_request, bytes)
+            or not self.provider_request
+            or len(self.provider_request) > _MAX_FAILURE_PAYLOAD_BYTES
+            or (
+                self.provider_response is not None
+                and (
+                    not isinstance(self.provider_response, bytes)
+                    or len(self.provider_response) > _MAX_FAILURE_PAYLOAD_BYTES
+                )
+            )
+            or (
+                self.http_status is not None
+                and (
+                    isinstance(self.http_status, bool)
+                    or not isinstance(self.http_status, int)
+                    or self.http_status < 100
+                    or self.http_status > 599
+                )
+            )
+            or isinstance(self.backoff_seconds, bool)
+            or not isinstance(self.backoff_seconds, int)
+            or self.backoff_seconds < 0
+            or self.backoff_seconds > 300
+        ):
+            raise LammpsAgentControllerError("provider attempt is invalid")
+
+
 class LammpsAgentDecisionError(RuntimeError):
     """Typed, bounded, secret-free failure crossing the model boundary."""
 
@@ -48,6 +93,7 @@ class LammpsAgentDecisionError(RuntimeError):
         http_status: int | None = None,
         input_tokens: int = 0,
         output_tokens: int = 0,
+        provider_attempts: tuple[LammpsAgentProviderAttempt, ...] = (),
         message: str | None = None,
     ) -> None:
         if not isinstance(reason_code, str) or _REASON.fullmatch(reason_code) is None:
@@ -76,12 +122,26 @@ class LammpsAgentDecisionError(RuntimeError):
                 raise LammpsAgentControllerError(
                     f"model failure {field} is invalid"
                 )
+        if (
+            not isinstance(provider_attempts, tuple)
+            or any(
+                not isinstance(value, LammpsAgentProviderAttempt)
+                for value in provider_attempts
+            )
+            or tuple(value.sequence for value in provider_attempts)
+            != tuple(range(1, len(provider_attempts) + 1))
+            or len(provider_attempts) > 5
+        ):
+            raise LammpsAgentControllerError(
+                "model failure provider attempts are invalid"
+            )
         self.reason_code = reason_code
         self.provider_request = provider_request
         self.provider_response = provider_response
         self.http_status = http_status
         self.input_tokens = input_tokens
         self.output_tokens = output_tokens
+        self.provider_attempts = provider_attempts
         super().__init__(message if message is not None else reason_code)
 
 
@@ -276,6 +336,7 @@ class LammpsAgentModelFailure:
     http_status: int | None = None
     input_tokens: int = 0
     output_tokens: int = 0
+    provider_attempts: tuple[LammpsAgentProviderAttempt, ...] = ()
 
     def __post_init__(self) -> None:
         LammpsAgentDecisionError(
@@ -285,6 +346,7 @@ class LammpsAgentModelFailure:
             http_status=self.http_status,
             input_tokens=self.input_tokens,
             output_tokens=self.output_tokens,
+            provider_attempts=self.provider_attempts,
         )
         if (
             isinstance(self.turn, bool)
@@ -482,6 +544,7 @@ def run_lammps_agent_controller(
                         http_status=exc.http_status,
                         input_tokens=exc.input_tokens,
                         output_tokens=exc.output_tokens,
+                        provider_attempts=exc.provider_attempts,
                     ),
                 )
             except Exception:

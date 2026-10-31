@@ -10,6 +10,7 @@ from src.ambit.lammps_agent_controller import (
     LammpsAgentAction,
     LammpsAgentControllerDisposition,
     LammpsAgentDecisionError,
+    LammpsAgentProviderAttempt,
 )
 from src.ambit.lammps_agent_controller_package import (
     LammpsAgentControllerPackageError,
@@ -308,6 +309,55 @@ def test_seals_and_replays_exact_failed_model_boundary(tmp_path: Path) -> None:
     assert replayed.controller.output_tokens == 40
 
 
+def test_seals_and_replays_every_exhausted_provider_attempt(
+    tmp_path: Path,
+) -> None:
+    request = b'{"request":"exact"}\n'
+    attempts = tuple(
+        LammpsAgentProviderAttempt(
+            sequence=sequence,
+            reason_code="provider-http-error",
+            provider_request=request,
+            provider_response=f'{{"gateway":{sequence}}}'.encode(),
+            http_status=status,
+            backoff_seconds=backoff,
+        )
+        for sequence, status, backoff in (
+            (1, 502, 2),
+            (2, 503, 5),
+            (3, 504, 0),
+        )
+    )
+
+    class BrokenModel:
+        def decide(self, request):
+            raise LammpsAgentDecisionError(
+                "provider-http-error",
+                provider_request=attempts[-1].provider_request,
+                provider_response=attempts[-1].provider_response,
+                http_status=attempts[-1].http_status,
+                provider_attempts=attempts,
+            )
+
+    result = run_lammps_agent_controller_package(
+        harness=LammpsWorkflowHarness(facts=runtime_facts(), backend=Backend()),
+        model=BrokenModel(),
+        model_configuration=configuration(),
+        system_prompt=SYSTEM_PROMPT,
+        task_prompt=TASK_PROMPT,
+        destination=tmp_path / "exhausted-provider-evidence",
+    )
+
+    replayed = verify_lammps_agent_controller_package(result.destination)
+    failure = replayed.controller.model_failure
+
+    assert failure is not None
+    assert failure.provider_attempts == attempts
+    assert json.loads(
+        (result.destination / "controller-result.json").read_bytes()
+    )["schema_version"] == "ambit.lammps-agent-controller-result/v0.5"
+
+
 def test_replays_pre_token_accounting_failure_v02_package(tmp_path: Path) -> None:
     class BrokenModel:
         def decide(self, request):
@@ -346,6 +396,7 @@ def test_replays_pre_token_accounting_failure_v02_package(tmp_path: Path) -> Non
     failure["schema_version"] = "ambit.lammps-agent-model-failure/v0.1"
     failure["failure"].pop("input_tokens")
     failure["failure"].pop("output_tokens")
+    failure["failure"].pop("provider_attempts")
     failure_path.write_bytes(
         (json.dumps(failure, sort_keys=True, separators=(",", ":")) + "\n").encode()
     )

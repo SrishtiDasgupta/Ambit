@@ -146,6 +146,7 @@ def test_run_reports_created_and_replayed_package_without_secret(
     assert report["model_id"] == MODEL_ID
     assert report["input_tokens"] == 700
     assert report["model_failure_reason_code"] is None
+    assert report["model_failure_provider_attempt_count"] == 0
     assert "secret-test-key" not in output
     assert "--api-key API_KEY" not in cli.parser().format_help()
 

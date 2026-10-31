@@ -1603,3 +1603,14 @@ be byte-identical to the ordered checkpoint reconstruction. At most one final
 decision may be pending in an unsealed private staging directory; restart executes
 that saved decision rather than obtaining another model response.
 
+`ambit.lammps-agent-model-response/v0.2` retains any transient provider failures
+that preceded a successful decision. Each entry binds its sequence, HTTP status,
+exact raw response, digest, and applied backoff. The provider request is constructed
+once and reused byte-for-byte. `ambit.lammps-agent-model-failure/v0.3` and
+`ambit.lammps-agent-controller-result/v0.5` retain the same ordered exchanges when
+the bounded provider attempts are exhausted. These retries do not create agent
+turns, trusted tool exchanges, Slurm submissions, or workflow state transitions.
+The admitted policy is three total attempts, with two- and five-second backoffs,
+only for HTTP 502, 503, and 504. Earlier response, failure, and package schemas
+remain replayable with their original semantics.
+

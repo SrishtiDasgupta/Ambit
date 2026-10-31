@@ -317,6 +317,9 @@ def _report(result: LammpsAgentControllerPackage) -> dict[str, object]:
         "model_failure_reason_code": (
             failure.reason_code if failure is not None else None
         ),
+        "model_failure_provider_attempt_count": (
+            len(failure.provider_attempts) if failure is not None else 0
+        ),
         "model_failure_turn": failure.turn if failure is not None else None,
         "sampling_parameters_sha256": (
             configuration.sampling_parameters_sha256

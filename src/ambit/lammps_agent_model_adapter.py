@@ -36,6 +36,9 @@ LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V01 = (
 LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V01 = (
     "ambit.lammps-agent-model-response/v0.1"
 )
+LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V02 = (
+    "ambit.lammps-agent-model-response/v0.2"
+)
 _MAX_WIRE_BYTES = 32 * 1024 * 1024
 _MAX_PROVIDER_PAYLOAD_BYTES = 8 * 1024 * 1024
 _RESPONSE_FIELDS = {
@@ -51,6 +54,15 @@ _RESPONSE_FIELDS = {
     "run_id",
     "schema_version",
     "turn",
+}
+_RESPONSE_FIELDS_V02 = _RESPONSE_FIELDS | {"provider_failures"}
+_PROVIDER_FAILURE_FIELDS = {
+    "backoff_seconds",
+    "http_status",
+    "provider_response_base64",
+    "provider_response_sha256",
+    "reason_code",
+    "sequence",
 }
 _ACTION_FIELDS = {"artifact_ids", "attempt_id", "operation_id", "tool"}
 
@@ -211,6 +223,47 @@ def _provider_payload(value: object, field: str) -> bytes:
     return payload
 
 
+def _provider_failures(value: object) -> None:
+    if not isinstance(value, list) or len(value) > 4:
+        raise LammpsAgentModelAdapterError("provider failures are invalid")
+    for sequence, item in enumerate(value, start=1):
+        if (
+            not isinstance(item, dict)
+            or set(item) != _PROVIDER_FAILURE_FIELDS
+            or item["sequence"] != sequence
+            or item["reason_code"] != "provider-http-error"
+            or item["http_status"] not in {502, 503, 504}
+            or isinstance(item["backoff_seconds"], bool)
+            or not isinstance(item["backoff_seconds"], int)
+            or item["backoff_seconds"] < 0
+            or item["backoff_seconds"] > 300
+            or (sequence < len(value) and item["backoff_seconds"] == 0)
+        ):
+            raise LammpsAgentModelAdapterError(
+                "provider failure identity is invalid"
+            )
+        encoded = item["provider_response_base64"]
+        digest = item["provider_response_sha256"]
+        if not isinstance(encoded, str) or not isinstance(digest, str):
+            raise LammpsAgentModelAdapterError(
+                "provider failure payload is invalid"
+            )
+        try:
+            payload = base64.b64decode(encoded, validate=True)
+        except (ValueError, binascii.Error) as exc:
+            raise LammpsAgentModelAdapterError(
+                "provider failure payload is invalid"
+            ) from exc
+        if (
+            len(payload) > _MAX_PROVIDER_PAYLOAD_BYTES
+            or base64.b64encode(payload).decode("ascii") != encoded
+            or hashlib.sha256(payload).hexdigest() != digest
+        ):
+            raise LammpsAgentModelAdapterError(
+                "provider failure payload disagrees"
+            )
+
+
 class CanonicalLammpsAgentModel:
     """Translate canonical transport responses into untrusted agent actions."""
 
@@ -231,7 +284,17 @@ class CanonicalLammpsAgentModel:
         ):
             raise LammpsAgentModelAdapterError("model response is invalid")
         document = _document(response_payload, "model response")
-        if not isinstance(document, dict) or set(document) != _RESPONSE_FIELDS:
+        if not isinstance(document, dict):
+            raise LammpsAgentModelAdapterError(
+                "model response field set is invalid"
+            )
+        schema_version = document.get("schema_version")
+        expected_fields = (
+            _RESPONSE_FIELDS_V02
+            if schema_version == LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V02
+            else _RESPONSE_FIELDS
+        )
+        if set(document) != expected_fields:
             raise LammpsAgentModelAdapterError(
                 "model response field set is invalid"
             )
@@ -256,6 +319,8 @@ class CanonicalLammpsAgentModel:
         provider_response = _provider_payload(
             document["provider_response_base64"], "response"
         )
+        if schema_version == LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V02:
+            _provider_failures(document["provider_failures"])
         if (
             document["provider_request_sha256"]
             != hashlib.sha256(provider_request).hexdigest()
@@ -267,8 +332,11 @@ class CanonicalLammpsAgentModel:
             )
         configuration = request.model_configuration
         if (
-            document["schema_version"]
-            != LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V01
+            schema_version
+            not in {
+                LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V01,
+                LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V02,
+            }
             or document["run_id"] != request.run_id
             or document["turn"] != request.turn
             or document["provider"] != configuration.provider

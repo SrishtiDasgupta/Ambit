@@ -4021,6 +4021,25 @@ preservation manifest SHA-256 is
 This closes deterministic-package preservation only; the remaining gates are
 unchanged.
 
+### 2026-10-31: bounded provider-gateway recovery is explicit evidence
+
+Agent qualification `-008` submitted job `14399`, which completed both measured
+LAMMPS steps with zero return codes. The controller then received BlaBlaDor HTTP
+502 at turn four while entering collection. Replaying the exact failed request five
+times at 0, 2, 5, 10, and 20-second spacing produced five HTTP 200 responses, so
+the available evidence does not support a fixed repeated-request timeout or rate
+limit. The provider failure is separate from the successful Slurm execution.
+
+The transport now permits only HTTP 502, 503, and 504 to retry. It constructs the
+canonical provider request once, permits three total attempts with fixed two- and
+five-second backoffs, and seals every failed raw response and digest. A transport
+retry consumes no agent turn or tool budget and cannot submit another Slurm job.
+Authentication, rate limiting, other statuses, malformed successful responses,
+model disagreement, and invalid actions still fail immediately. Model response
+v0.2 retains failures preceding success; model failure v0.3 and controller package
+v0.5 retain exhausted attempts. This remains portable implementation evidence until
+focused/full tests and a fresh White Lion qualification pass.
+
 ### 2026-10-31: pre-evidence lifecycle failures retain bounded diagnostics
 
 Agent qualification job `14397` selected four nodes, but node4 stopped its transient

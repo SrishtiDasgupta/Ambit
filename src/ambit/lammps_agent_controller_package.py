@@ -20,6 +20,7 @@ from .lammps_agent_controller import (
     LammpsAgentModelFailure,
     LammpsAgentModel,
     LammpsAgentModelConfiguration,
+    LammpsAgentProviderAttempt,
     LammpsAgentTurn,
     run_lammps_agent_controller,
 )
@@ -61,6 +62,9 @@ LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03 = (
 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04 = (
     "ambit.lammps-agent-controller-result/v0.4"
 )
+LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05 = (
+    "ambit.lammps-agent-controller-result/v0.5"
+)
 LAMMPS_AGENT_DECISION_CHECKPOINT_SCHEMA_V01 = (
     "ambit.lammps-agent-decision-checkpoint/v0.1"
 )
@@ -69,6 +73,7 @@ LAMMPS_AGENT_TURN_CHECKPOINT_SCHEMA_V01 = (
 )
 LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V01 = "ambit.lammps-agent-model-failure/v0.1"
 LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V02 = "ambit.lammps-agent-model-failure/v0.2"
+LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V03 = "ambit.lammps-agent-model-failure/v0.3"
 LAMMPS_AGENT_MODEL_CONFIGURATION_SCHEMA_V01 = (
     "ambit.lammps-agent-model-configuration/v0.1"
 )
@@ -546,7 +551,7 @@ def _result_payload(
 def _model_failure_payload(
     value: LammpsAgentModelFailure | None,
     *,
-    schema_version: str = LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V02,
+    schema_version: str = LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V03,
 ) -> bytes:
     failure: dict[str, object] | None = None
     if value is not None:
@@ -579,6 +584,34 @@ def _model_failure_payload(
         if schema_version == LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V02:
             failure["input_tokens"] = value.input_tokens
             failure["output_tokens"] = value.output_tokens
+        elif schema_version == LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V03:
+            failure["input_tokens"] = value.input_tokens
+            failure["output_tokens"] = value.output_tokens
+            failure["provider_attempts"] = [
+                {
+                    "backoff_seconds": item.backoff_seconds,
+                    "http_status": item.http_status,
+                    "provider_request_base64": base64.b64encode(
+                        item.provider_request
+                    ).decode("ascii"),
+                    "provider_request_sha256": hashlib.sha256(
+                        item.provider_request
+                    ).hexdigest(),
+                    "provider_response_base64": (
+                        base64.b64encode(item.provider_response).decode("ascii")
+                        if item.provider_response is not None
+                        else None
+                    ),
+                    "provider_response_sha256": (
+                        hashlib.sha256(item.provider_response).hexdigest()
+                        if item.provider_response is not None
+                        else None
+                    ),
+                    "reason_code": item.reason_code,
+                    "sequence": item.sequence,
+                }
+                for item in value.provider_attempts
+            ]
     return _canonical(
         {
             "failure": failure,
@@ -635,13 +668,55 @@ def _decode_model_failure(
             "stage",
             "turn",
         }
-        if expected_schema == LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V02:
+        if expected_schema in {
+            LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V02,
+            LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V03,
+        }:
             fields.update({"input_tokens", "output_tokens"})
+        if expected_schema == LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V03:
+            fields.add("provider_attempts")
         if not isinstance(value, dict) or set(value) != fields:
             raise LammpsAgentControllerPackageError(
                 "model failure field set is invalid"
             )
         try:
+            provider_attempts: tuple[LammpsAgentProviderAttempt, ...] = ()
+            if expected_schema == LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V03:
+                attempts = value["provider_attempts"]
+                attempt_fields = {
+                    "backoff_seconds",
+                    "http_status",
+                    "provider_request_base64",
+                    "provider_request_sha256",
+                    "provider_response_base64",
+                    "provider_response_sha256",
+                    "reason_code",
+                    "sequence",
+                }
+                if not isinstance(attempts, list):
+                    raise TypeError("provider attempts")
+                provider_attempts = tuple(
+                    LammpsAgentProviderAttempt(
+                        sequence=item["sequence"],
+                        reason_code=item["reason_code"],
+                        provider_request=_failure_bytes(
+                            item["provider_request_base64"],
+                            item["provider_request_sha256"],
+                            "provider attempt request",
+                        ),
+                        provider_response=_failure_bytes(
+                            item["provider_response_base64"],
+                            item["provider_response_sha256"],
+                            "provider attempt response",
+                        ),
+                        http_status=item["http_status"],
+                        backoff_seconds=item["backoff_seconds"],
+                    )
+                    for item in attempts
+                    if isinstance(item, dict) and set(item) == attempt_fields
+                )
+                if len(provider_attempts) != len(attempts):
+                    raise TypeError("provider attempts")
             result = LammpsAgentModelFailure(
                 reason_code=value["reason_code"],
                 turn=value["turn"],
@@ -659,11 +734,38 @@ def _decode_model_failure(
                 http_status=value["http_status"],
                 input_tokens=value.get("input_tokens", 0),
                 output_tokens=value.get("output_tokens", 0),
+                provider_attempts=provider_attempts,
             )
         except (TypeError, ValueError) as exc:
             raise LammpsAgentControllerPackageError(
                 "model failure evidence is invalid"
             ) from exc
+        if provider_attempts and (
+            result.provider_request is None
+            or any(
+                item.provider_request != result.provider_request
+                or (
+                    item.backoff_seconds > 0
+                    and (
+                        item.reason_code != "provider-http-error"
+                        or item.http_status not in {502, 503, 504}
+                    )
+                )
+                for item in provider_attempts
+            )
+            or (
+                result.reason_code == "provider-http-error"
+                and (
+                    provider_attempts[-1].backoff_seconds != 0
+                    or provider_attempts[-1].http_status != result.http_status
+                    or provider_attempts[-1].provider_response
+                    != result.provider_response
+                )
+            )
+        ):
+            raise LammpsAgentControllerPackageError(
+                "model failure provider attempts disagree"
+            )
     if _model_failure_payload(result, schema_version=expected_schema) != payload:
         raise LammpsAgentControllerPackageError(
             "model failure evidence is noncanonical"
@@ -710,6 +812,7 @@ def verify_lammps_agent_controller_package(
             LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V02,
             LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03,
             LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
+            LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05,
         }:
             raise LammpsAgentControllerPackageError(
                 "controller result schema is invalid"
@@ -719,6 +822,7 @@ def verify_lammps_agent_controller_package(
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V02,
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03,
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
+        LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05,
     }:
         model_failure_payload = _regular(
             root / "model-failure.json", "model failure evidence"
@@ -726,7 +830,9 @@ def verify_lammps_agent_controller_package(
         model_failure = _decode_model_failure(
             model_failure_payload,
             expected_schema=(
-                LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V02
+                LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V03
+                if package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05
+                else LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V02
                 if package_schema
                 in {
                     LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03,
@@ -782,7 +888,10 @@ def verify_lammps_agent_controller_package(
     turns = decode_lammps_agent_transcript(
         transcript_payload, exchanges=exchanges
     )
-    if package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04:
+    if package_schema in {
+        LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
+        LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05,
+    }:
         checkpoint_turns, pending = _read_checkpoints(
             root, allow_pending=False
         )
@@ -817,6 +926,7 @@ def verify_lammps_agent_controller_package(
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V02,
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03,
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
+        LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05,
     }:
         fields.add("model_failure_sha256")
     if not isinstance(document, dict) or set(document) != fields:
@@ -874,6 +984,7 @@ def verify_lammps_agent_controller_package(
             in {
                 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03,
                 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
+                LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05,
             }
             and model_failure is not None
             else 0
@@ -886,6 +997,7 @@ def verify_lammps_agent_controller_package(
             in {
                 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03,
                 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
+                LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05,
             }
             and model_failure is not None
             else 0
@@ -896,6 +1008,7 @@ def verify_lammps_agent_controller_package(
                 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V02,
                 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03,
                 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
+                LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05,
             }
             and (
                 (controller.reason == "model-decision-unavailable")
@@ -1084,7 +1197,7 @@ def run_lammps_agent_controller_package(
         tool_journal_sha256=hashlib.sha256(journal_payload).hexdigest(),
         transcript_sha256=hashlib.sha256(transcript_payload).hexdigest(),
         model_failure_sha256=hashlib.sha256(model_failure_payload).hexdigest(),
-        package_schema=LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
+        package_schema=LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05,
     )
     _write_or_require(partial / "controller-result.json", result_payload)
     _write_or_require(partial / "SHA256SUMS", _manifest(partial))
