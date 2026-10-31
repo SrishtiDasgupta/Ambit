@@ -31,6 +31,10 @@ field mapping from non-executing job `14375`. It now distinguishes numeric
 `node_count` wrappers from the empty `required_nodes` placement field. This closes
 the parser-fixture mismatch only; native admission/release and full distributed
 capture remain unqualified until a fresh end-to-end run passes and is replayed.
+Job `14377` subsequently proved admission, release, and four-node scheduler
+placement, but the coordinator rejected the running allocation because that second
+adapter still used scalar numeric fields. The shared strict wrapper mapping is now
+implemented; a fresh job is still required before the native launch gate advances.
 
 ## 1. Meaning of production-ready
 

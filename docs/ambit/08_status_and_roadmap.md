@@ -3815,6 +3815,16 @@ had incorrectly represented these fields as scalar integers and had treated
 schema and explicitly reject a user-dictated nodelist. End-to-end admission,
 release, and native capture qualification remain open.
 
+The following fresh qualification admitted and released job `14377` onto
+`white-lion-node[1-4]`, then failed closed at the privileged SPANK gate. Read-only
+service diagnostics showed four coordinator rejections of the running allocation.
+The running-allocation resolver still expected scalar `node_count`, `tasks`, and
+`cpus_per_task` values even though the held-job adapter had been corrected to the
+calibrated Slurm wrappers. The resolver and its fixture now use the same strict
+wrapper decoder and retain the empty-`required_nodes` scheduler-placement check.
+The node-side `request is incomplete` messages were downstream closed coordinator
+connections, not evidence that SPANK emitted malformed local requests.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

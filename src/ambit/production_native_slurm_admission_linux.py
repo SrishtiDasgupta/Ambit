@@ -83,6 +83,22 @@ def _run(arguments: tuple[str, ...]) -> bytes:
     return result.stdout
 
 
+def _slurm_number(value: object, field: str) -> int:
+    """Decode one finite explicitly-set Slurm 25.05 numeric wrapper."""
+
+    if (
+        not isinstance(value, dict)
+        or set(value) != {"set", "infinite", "number"}
+        or value.get("set") is not True
+        or value.get("infinite") is not False
+        or isinstance(value.get("number"), bool)
+        or not isinstance(value.get("number"), int)
+        or value["number"] < 0
+    ):
+        raise ValueError(field)
+    return value["number"]
+
+
 @dataclass(frozen=True)
 class ProductionNativeSlurmAdmissionLinuxSystem:
     """Exact scheduler observer/releaser used by the resident root service."""
@@ -225,14 +241,20 @@ class ProductionNativeSlurmAdmissionLinuxSystem:
                 raise ValueError("job set")
             job = jobs[0]
             nodelist = job["nodes"]
+            node_count = _slurm_number(job.get("node_count"), "node_count")
+            tasks = _slurm_number(job.get("tasks"), "tasks")
+            cpus_per_task = _slurm_number(
+                job.get("cpus_per_task"), "cpus_per_task"
+            )
             agreed = (
                 job.get("cluster") == request.cluster_name
                 and job.get("job_id") == request.job_id
                 and job.get("job_state") in (["RUNNING"], ["COMPLETING"])
                 and job.get("admin_comment") == marker
-                and job.get("node_count") == request.nodes
-                and job.get("tasks") == request.mpi_ranks
-                and job.get("cpus_per_task") == request.cpus_per_task
+                and job.get("required_nodes") == ""
+                and node_count == request.nodes
+                and tasks == request.mpi_ranks
+                and cpus_per_task == request.cpus_per_task
                 and isinstance(nodelist, str)
                 and bool(nodelist)
             )

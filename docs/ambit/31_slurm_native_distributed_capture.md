@@ -122,8 +122,10 @@ White Lion calibration job `14375` established the held-job JSON shape for Slurm
 `infinite`, and `number`; `node_count` carries the requested node count, while
 `required_nodes` is the empty string when placement remains scheduler-selected.
 Admission therefore decodes the wrappers exactly and rejects any non-empty
-`required_nodes` value. This is a calibrated parser mapping, not yet a successful
-end-to-end native-launch qualification.
+`required_nodes` value. The same wrapper decoder is applied when the coordinator
+resolves the released running allocation; held-job and running-job observations
+cannot silently use different field semantics. This is a calibrated parser
+mapping, not yet a successful end-to-end native-launch qualification.
 
 ## Implementation ledger
 

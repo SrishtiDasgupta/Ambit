@@ -12,6 +12,10 @@ from src.ambit.production_native_slurm_admission import (
 )
 
 
+def slurm_number(value: int) -> dict[str, object]:
+    return {"set": True, "infinite": False, "number": value}
+
+
 class Runner:
     def __init__(self) -> None:
         self.calls: list[tuple[str, ...]] = []
@@ -97,9 +101,10 @@ def test_observes_exact_scheduler_selected_running_allocation() -> None:
             "job_state": ["RUNNING"],
             "admin_comment": marker,
             "nodes": "white-lion-node[1-4]",
-            "node_count": 4,
-            "tasks": 8,
-            "cpus_per_task": 1,
+            "required_nodes": "",
+            "node_count": slurm_number(4),
+            "tasks": slurm_number(8),
+            "cpus_per_task": slurm_number(1),
         }],
     }
 
