@@ -19,6 +19,12 @@ def test_v02_promotion_is_rolling_exact_and_rollback_bounded() -> None:
     assert "State=RESUME" in source
     assert "Restart slurmd" in source
     assert "Restore exact prior plugstack bytes" in source
-    assert "state: absent" not in source
+    assert "'^(absent|[0-9a-f]{64})$'" in source
+    assert "ambit_native_plugin_active_was_absent" in source
+    assert "Preserve exact prior plugstack bytes" in source
+    assert "when: not ambit_native_plugin_active_was_absent" in source
+    assert "Restore exact prior plugstack absence" in source
+    assert "state: absent" in source
+    assert "when: ambit_native_plugin_active_was_absent" in source
     assert "rm " not in source
 

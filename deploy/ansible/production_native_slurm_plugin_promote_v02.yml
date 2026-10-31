@@ -29,7 +29,7 @@
             (ambit_native_plugin_expected_nodes | sort)
           - >-
             (ambit_native_plugin_previous_plugstack_sha256_by_node.values() |
-            select('match', '^[0-9a-f]{64}$') | list | length) ==
+            select('match', '^(absent|[0-9a-f]{64})$') | list | length) ==
             (ambit_native_plugin_expected_nodes | length)
           - ambit_native_plugin_provenance_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_plugin_systemctl_sha256 is match('^[0-9a-f]{64}$')
@@ -52,22 +52,38 @@
     - name: Require exact prior and candidate bytes
       ansible.builtin.assert:
         that:
-          - item.stat.isreg
-          - not item.stat.islnk
-          - item.stat.pw_name == item.item.owner
-          - item.stat.gr_name == item.item.group
-          - item.stat.mode == item.item.mode
+          - item.item.name == 'active' or (item.stat.isreg | default(false))
+          - item.item.name == 'active' or not (item.stat.islnk | default(true))
+          - item.item.name == 'active' or item.stat.pw_name == item.item.owner
+          - item.item.name == 'active' or item.stat.gr_name == item.item.group
+          - item.item.name == 'active' or item.stat.mode == item.item.mode
+          - item.item.name == 'active' or item.stat.checksum == item.item.digest
           - >-
-            item.stat.checksum == item.item.digest or
-            (item.item.name == 'active' and
-             item.stat.checksum == ((ambit_native_plugin_line + '\n') | hash('sha256')))
+            item.item.name != 'active' or
+            (item.item.digest == 'absent' and
+             not (item.stat.exists | default(false))) or
+            ((item.stat.isreg | default(false)) and
+             not (item.stat.islnk | default(true)) and
+             item.stat.pw_name == item.item.owner and
+             item.stat.gr_name == item.item.group and
+             item.stat.mode == item.item.mode and
+             item.stat.checksum in
+             [item.item.digest,
+              ((ambit_native_plugin_line + '\n') | hash('sha256'))])
         fail_msg: "Scheduler-native promotion boundary disagrees: {{ item.item.name }}"
       loop: "{{ ambit_native_plugin_promotion_inputs.results }}"
+
+    - name: Classify an absent prior plugstack boundary
+      ansible.builtin.set_fact:
+        ambit_native_plugin_active_was_absent: >-
+          {{ not (ambit_native_plugin_promotion_inputs.results[1].stat.exists |
+                  default(false)) }}
 
     - name: Preserve exact prior plugstack bytes
       ansible.builtin.slurp:
         src: "{{ ambit_native_plugin_active }}"
       register: ambit_native_plugin_prior_bytes
+      when: not ambit_native_plugin_active_was_absent
 
     - name: Observe initial scheduler state
       ansible.builtin.command:
@@ -138,6 +154,13 @@
             owner: root
             group: root
             mode: "0444"
+          when: not ambit_native_plugin_active_was_absent
+
+        - name: Restore exact prior plugstack absence
+          ansible.builtin.file:
+            path: "{{ ambit_native_plugin_active }}"
+            state: absent
+          when: ambit_native_plugin_active_was_absent
 
         - name: Restart slurmd after exact rollback
           ansible.builtin.systemd_service:

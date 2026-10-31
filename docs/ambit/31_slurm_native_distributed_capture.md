@@ -201,7 +201,9 @@ observation interval; the event-response launch authorization remains unchanged.
   Native identity, sensor, service, admission, plugin-stage, and plugin-promotion
   playbooks reject a supplied eligible set that differs from the inventory's
   complete compute group; this prevents the historical wrapper limit from silently
-  omitting `white-lion-node-small`.
+  omitting `white-lion-node-small`. Rolling promotion also represents a legitimately
+  absent prior plugstack explicitly and restores absence on rollback; numbered-node
+  checksums are still matched byte-for-byte.
 - [x] Replace the fixed observation-count loop with one deadline-based terminal
   observation bounded by the scientific Slurm limit plus accounting grace.
 - [x] Make an interrupted deterministic controller replay its retained partial

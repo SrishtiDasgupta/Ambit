@@ -3923,6 +3923,13 @@ invocation. A 16-node variable file and a 16-node Ansible limit can no longer ag
 with each other while omitting a schedulable node. White Lion must next create and
 stage a fresh 17-node identity epoch before v3 promotion.
 
+The pre-promotion boundary probe then found that `white-lion-node-small` legitimately
+had no `/etc/slurm/plugstack.conf`, while all numbered nodes shared one exact prior
+checksum. Rolling promotion now accepts `absent` as an explicit per-node prior state,
+creates the configured file only during activation, and removes it only when rolling
+back a node whose verified original state was absent. It does not weaken checksum
+matching for nodes with an existing plugstack.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
