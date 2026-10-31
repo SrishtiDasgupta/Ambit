@@ -3995,6 +3995,23 @@ seal root. The failed `14388` evidence remains unchanged. This correction is
 portable only until focused/full regressions pass and a fresh release repeats the
 nominal and fault-recovery qualifications.
 
+### 2026-10-31: step-scoped lifecycle qualified on White Lion
+
+Release `20261031-native-v3-005` deployed the step-scoped node lifecycle across the
+complete 17-node compute group and the matching submission host. Ordinary
+unmeasured job `14389` passed through on scheduler-selected
+`white-lion-node-small`. Deterministic qualification `-008` then passed both real
+measured cells. Nominal job `14390` reached terminal success with one submission
+and no retry. The controlled-fault cell used jobs `14391` and `14392`, reached
+terminal success, and retained exactly one bounded retry.
+
+Both sealed controller packages passed strict SHA-256 replay. The nominal journal
+contains six trusted calls; the recovery journal contains ten. The qualification
+playbook reports `controller-qualified-not-admitted`: this establishes the
+White Lion deterministic controller/native-launch slice, including the legitimate
+second normal step, but does not admit final experiment data or close agentic,
+negative, interruption, concurrency, and preservation gates.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

@@ -247,13 +247,17 @@ observation interval; the event-response launch authorization remains unchanged.
 - [ ] Complete the real Slurm admission qualification on White Lion. Calibration
   job `14375` established the held-job JSON field mapping, and job `14379`
   established scheduler-selected four-node placement plus admission/release. Job
-  `14381` completed the corrected native launch and both workload steps; fresh
-  complete controller replay remains open after correcting its observation interval.
-  The first v3 run, job `14385`, exposed that the batch pseudo-step
+  `14381` completed the corrected native launch and both workload steps. The first
+  v3 run, job `14385`, exposed that the batch pseudo-step
   `4294967291` was incorrectly entering sensor activation before the real `srun`;
   the adapter now passes every scheduler-reserved pseudo-step through and measures
-  only normal workload steps. This correction remains unqualified until rebuilt
-  and repeated on White Lion.
+  only normal workload steps. Jobs `14387` and `14388` then retained, respectively,
+  the former single-step registry limit and job-only node lifecycle collision.
+  Release `20261031-native-v3-005` qualification `-008` passed nominal job `14390`
+  and the one-retry recovery pair `14391`--`14392`, with strict replay of both
+  controller manifests. This qualifies the deterministic native launch slice; the
+  broader direct/agentic, negative, interruption, concurrency, preservation, and
+  final admission work in this checklist remains open.
 - [x] Implement a versioned resident native SPANK event path that contains no
   run-prepared daemon or coordination-root argument; real activation qualification
   remains open.
