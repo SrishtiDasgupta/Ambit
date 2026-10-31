@@ -21,6 +21,9 @@ interactive, and pending pseudo-step contexts so that an ordinary batch script c
 launch the intended `srun`. Those pseudo-steps never bind the run or activate
 capture. Only a normal Slurm workload step (`step_id <=
 SLURM_MAX_NORMAL_STEP_ID`) enters admission and the rank launch barrier.
+The native plugin includes both `slurm/spank.h` and `slurm/slurm.h`; reproducible
+build provenance binds both header digests so this scheduler-ABI classification is
+not an unrecorded compile-time dependency.
 
 The service and SPANK release are installed before an experiment. Ansible is a
 deployment and qualification mechanism only; neither the Mac controller nor an

@@ -62,7 +62,7 @@ def test_privileged_task_gate_uses_its_own_process_identity() -> None:
     assert 'invoke_helper(sp, "post-fork-coordinate", 0)' in source
 
 
-def test_build_is_strict_reproducible_and_requires_native_spank_header() -> None:
+def test_build_is_strict_reproducible_and_requires_native_slurm_headers() -> None:
     script = BUILD.read_text(encoding="utf-8")
     assert "-std=c11 -O2 -Wall -Wextra -Werror -pedantic" in script
     assert "-fPIC -shared" in script
@@ -77,6 +77,8 @@ def test_build_is_strict_reproducible_and_requires_native_spank_header() -> None
     assert "daemon_sha256=" not in script
     assert "/usr/include" in script
     assert "slurm/spank.h" in script
+    assert "slurm/slurm.h" in script
+    assert "slurm_header_sha256=" in script
 
 
 def test_plugin_compiles_with_the_declared_spank_abi(tmp_path: Path) -> None:
@@ -153,6 +155,10 @@ def test_native_v03_plugin_registers_explicit_selector_and_rank_ids(
         pytest.skip("C compiler is unavailable")
     include = tmp_path / "include/slurm"
     include.mkdir(parents=True)
+    (include / "slurm.h").write_text(
+        "#define SLURM_MAX_NORMAL_STEP_ID 0xfffffff0U\n",
+        encoding="utf-8",
+    )
     (include / "spank.h").write_text(
         """
 #ifndef TEST_SPANK_H
@@ -162,7 +168,6 @@ def test_native_v03_plugin_registers_explicit_selector_and_rank_ids(
 #define SLURM_VERSION_NUMBER 0x190503
 #define ESPANK_SUCCESS 0
 #define ESPANK_JOB_FAILURE 3009
-#define SLURM_MAX_NORMAL_STEP_ID 0xfffffff0U
 typedef void *spank_t;
 typedef int spank_err_t;
 typedef enum { S_JOB_ID, S_JOB_STEPID, S_TASK_ID, S_TASK_GLOBAL_ID, S_TASK_PID } spank_item_t;

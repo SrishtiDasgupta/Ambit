@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 
+#include <slurm/slurm.h>
 #include <slurm/spank.h>
 
 #include <errno.h>

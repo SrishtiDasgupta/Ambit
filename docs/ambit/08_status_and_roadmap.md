@@ -3950,6 +3950,13 @@ fails closed, and the first normal workload step performs the unchanged admissio
 and multi-rank barrier. This portable correction requires a fresh reproducible
 release and White Lion repetition before it supports a readiness claim.
 
+The first rebuild then failed before artifact publication because White Lion's
+`slurm/spank.h` does not itself expose `SLURM_MAX_NORMAL_STEP_ID`. The adapter now
+includes the defining `slurm/slurm.h` explicitly, the build refuses an absent or
+symlinked copy of either scheduler header, and provenance records both exact header
+digests. This is a build-boundary correction only; no release from the failed build
+was staged or activated.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

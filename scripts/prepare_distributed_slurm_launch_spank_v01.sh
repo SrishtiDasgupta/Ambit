@@ -23,6 +23,7 @@ python="${AMBIT_PYTHON:-/usr/bin/python3.10}"
 slurm_include="${AMBIT_SLURM_INCLUDE:-/usr/include}"
 source="$project_root/src/ambit/slurm_spank/distributed_launch_v03.c"
 header="$slurm_include/slurm/spank.h"
+slurm_header="$slurm_include/slurm/slurm.h"
 destination="$project_root/build/distributed-slurm-launch-spank-$build_label"
 
 for command_name in cmp file mktemp sha256sum; do
@@ -39,10 +40,12 @@ if [ ! -x "$python" ] || [ -L "$python" ]; then
     echo "AMBIT_PYTHON must name an executable regular non-symlink file" >&2
     exit 1
 fi
-if [ ! -f "$header" ] || [ -L "$header" ]; then
-    echo "Slurm SPANK header is unavailable or unsafe: $header" >&2
-    exit 1
-fi
+for required_header in "$header" "$slurm_header"; do
+    if [ ! -f "$required_header" ] || [ -L "$required_header" ]; then
+        echo "Slurm header is unavailable or unsafe: $required_header" >&2
+        exit 1
+    fi
+done
 if [ -e "$destination" ]; then
     echo "refusing to replace existing staging directory: $destination" >&2
     exit 1
@@ -127,6 +130,7 @@ file "$plugin" | grep -Eq 'shared object|dynamically linked shared library' || {
     echo "build_label=$build_label"
     echo "source_sha256=$(sha256sum "$source" | cut -d ' ' -f 1)"
     echo "spank_header_sha256=$(sha256sum "$header" | cut -d ' ' -f 1)"
+    echo "slurm_header_sha256=$(sha256sum "$slurm_header" | cut -d ' ' -f 1)"
     echo "plugin_sha256=$(sha256sum "$plugin" | cut -d ' ' -f 1)"
     echo "helper_sha256=$(sha256sum "$helper" | cut -d ' ' -f 1)"
     echo "admission_sha256=$(sha256sum "$admission" | cut -d ' ' -f 1)"
