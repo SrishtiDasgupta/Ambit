@@ -20,6 +20,7 @@ def _response(value: dict[str, object]) -> bytes:
 def test_first_local_rank_activates_once_before_registration(monkeypatch) -> None:
     admission = {
         "allocated_nodes": ["white-lion-node1", "white-lion-node2"],
+        "attempt_ordinal": 1,
         "cluster_name": "white-lion",
         "disposition": "admitted",
         "expected_task_count": 4,
@@ -50,15 +51,16 @@ def test_first_local_rank_activates_once_before_registration(monkeypatch) -> Non
 
     monkeypatch.setattr(service, "_forward_to_coordinator", forward)
     arguments = SimpleNamespace(timeout_seconds=5)
-    admissions: dict[tuple[int, int], dict[str, object]] = {}
+    admissions: dict[tuple[str, int, int, int], dict[str, object]] = {}
     condition = threading.Condition()
-    activations: dict[tuple[int, int], str] = {}
+    activations: dict[tuple[str, int, int, int], str] = {}
     lifecycle = Lifecycle()
 
     service._node_request(
         encode_production_native_launch_client_request(
             ProductionNativeLaunchClientRequest(
-                action="probe", job_id=14380, step_number=0
+                action="probe", run_id="run-native-001", attempt_ordinal=1,
+                job_id=14380, step_number=0
             )
         ),
         arguments=arguments,
@@ -72,6 +74,8 @@ def test_first_local_rank_activates_once_before_registration(monkeypatch) -> Non
         encode_production_native_launch_client_request(
             ProductionNativeLaunchClientRequest(
                 action="register",
+                run_id="run-native-001",
+                attempt_ordinal=1,
                 job_id=14380,
                 step_number=0,
                 global_task_id=0,
@@ -90,5 +94,5 @@ def test_first_local_rank_activates_once_before_registration(monkeypatch) -> Non
 
     assert json.loads(result)["disposition"] == "registered"
     assert len(lifecycle.calls) == 1
-    assert activations[(14380, 0)] == "ready"
+    assert activations[("run-native-001", 1, 14380, 0)] == "ready"
     assert forwarded == ["probe", "ready", "register"]

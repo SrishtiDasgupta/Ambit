@@ -23,6 +23,7 @@ class _Coordinator:
     def admission(self, **values):
         return SimpleNamespace(
             run_id="run-native-001",
+            attempt_ordinal=1,
             plan_created_at_utc="2026-10-30T12:00:00Z",
             cluster_name="white-lion",
             job_id=values["job_id"],
@@ -52,6 +53,8 @@ def test_authenticated_peer_node_is_the_event_node() -> None:
     coordinator = _Coordinator()
     request = ProductionNativeLaunchClientRequest(
         action="register",
+        run_id="run-native-001",
+        attempt_ordinal=1,
         job_id=14380,
         step_number=0,
         global_task_id=3,
@@ -77,7 +80,8 @@ def test_probe_returns_the_scheduler_selected_allocation() -> None:
         peer_node="white-lion-node1",
         payload=encode_production_native_launch_client_request(
             ProductionNativeLaunchClientRequest(
-                action="probe", job_id=14380, step_number=0
+                action="probe", run_id="run-native-001", attempt_ordinal=1,
+                job_id=14380, step_number=0
             )
         ),
         authorization_timeout_seconds=60,
@@ -87,6 +91,7 @@ def test_probe_returns_the_scheduler_selected_allocation() -> None:
         "white-lion-node1", "white-lion-node2"
     ]
     assert document["expected_task_count"] == 4
+    assert document["attempt_ordinal"] == 1
 
 
 def test_ready_and_unqualified_terminal_remain_distinct() -> None:
@@ -104,10 +109,12 @@ def test_ready_and_unqualified_terminal_remain_distinct() -> None:
     )
     for request, expected in (
         (ProductionNativeLaunchClientRequest(
-            action="ready", job_id=14380, step_number=0
+            action="ready", run_id="run-native-001", attempt_ordinal=1,
+            job_id=14380, step_number=0
         ), "ready"),
         (ProductionNativeLaunchClientRequest(
-            action="finalize", job_id=14380, step_number=0, terminal=terminal
+            action="finalize", run_id="run-native-001", attempt_ordinal=1,
+            job_id=14380, step_number=0, terminal=terminal
         ), "terminal-retained"),
     ):
         response = handle_production_native_launch_coordinator_request(
@@ -128,6 +135,8 @@ def test_same_node_release_observation_is_forwarded() -> None:
         payload=encode_production_native_launch_client_request(
             ProductionNativeLaunchClientRequest(
                 action="released",
+                run_id="run-native-001",
+                attempt_ordinal=1,
                 job_id=14380,
                 step_number=0,
                 global_task_id=3,

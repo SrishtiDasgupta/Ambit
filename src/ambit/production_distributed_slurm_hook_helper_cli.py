@@ -59,6 +59,8 @@ def _parser() -> argparse.ArgumentParser:
     ):
         action = actions.add_parser(name)
         action.add_argument("--event-socket", required=True, type=Path)
+        action.add_argument("--run-id", required=True)
+        action.add_argument("--attempt-ordinal", required=True, type=int)
         action.add_argument("--job-id", required=True, type=int)
         action.add_argument("--step-id", required=True, type=int)
         if name in {"native-register", "native-authorize", "native-released"}:
@@ -86,6 +88,8 @@ def main(argv: list[str] | None = None) -> int:
                 socket_path=arguments.event_socket,
                 request=ProductionNativeLaunchClientRequest(
                     action=native_action,
+                    run_id=arguments.run_id,
+                    attempt_ordinal=arguments.attempt_ordinal,
                     job_id=arguments.job_id,
                     step_number=arguments.step_id,
                     global_task_id=getattr(arguments, "global_task_id", None),

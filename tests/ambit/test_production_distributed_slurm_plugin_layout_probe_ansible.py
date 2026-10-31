@@ -53,6 +53,7 @@ def test_probe_observes_plugstack_effective_config_and_slurmd() -> None:
     assert "slurmd.service" in text
     assert "PlugStackConfig" in text
     assert "PluginDir" in text
+    assert "plugstack_sha256=" in text
 
 
 def test_ansible_accepts_plugin_layout_probe_syntax_when_available() -> None:

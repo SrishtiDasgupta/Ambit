@@ -70,9 +70,9 @@ def test_build_is_strict_reproducible_and_requires_native_spank_header() -> None
     assert "cmp -s" in script
     assert "production_distributed_slurm_hook_zipapp" in script
     assert "helper_sha256=" in script
-    assert "distributed_launch_v02.c" in script
-    assert "ambit-distributed-launch-spank-v02.so" in script
-    assert "ambit-slurm-launch-hook-v02.pyz" in script
+    assert "distributed_launch_v03.c" in script
+    assert "ambit-distributed-launch-spank-v03.so" in script
+    assert "ambit-slurm-launch-hook-v03.pyz" in script
     assert "native_launch_sha256=" in script
     assert "daemon_sha256=" not in script
     assert "/usr/include" in script
@@ -117,12 +117,20 @@ void slurm_spank_log(const char *, ...);
     assert result.returncode == 0, result.stderr
 
 
-def test_native_v02_plugin_captures_global_and_node_local_rank_ids(
+def test_native_v03_plugin_registers_explicit_selector_and_rank_ids(
     tmp_path: Path,
 ) -> None:
-    source = ROOT / "src/ambit/slurm_spank/distributed_launch_v02.c"
+    source = ROOT / "src/ambit/slurm_spank/distributed_launch_v03.c"
     text = source.read_text(encoding="utf-8")
     assert "S_TASK_GLOBAL_ID" in text
+    assert '"ambit-run-id"' in text
+    assert '"ambit-attempt"' in text
+    assert "spank_option_register" in text
+    assert "slurm_spank_init_post_opt" in text
+    assert "reset_selector_state();" in text
+    assert '"--run-id"' in text
+    assert '"--attempt-ordinal"' in text
+    assert "token" not in text.lower()
     assert '"native-register"' in text
     assert '"native-authorize"' in text
     assert '"native-released"' in text
@@ -151,8 +159,11 @@ def test_native_v02_plugin_captures_global_and_node_local_rank_ids(
 typedef void *spank_t;
 typedef int spank_err_t;
 typedef enum { S_JOB_ID, S_JOB_STEPID, S_TASK_ID, S_TASK_GLOBAL_ID, S_TASK_PID } spank_item_t;
+typedef int (*spank_opt_cb_f)(int, const char *, int);
+struct spank_option { char *name; char *arginfo; char *usage; int has_arg; int val; spank_opt_cb_f cb; };
 int spank_remote(spank_t);
 spank_err_t spank_get_item(spank_t, spank_item_t, ...);
+spank_err_t spank_option_register(spank_t, struct spank_option *);
 void slurm_spank_log(const char *, ...);
 #endif
 """.lstrip(),

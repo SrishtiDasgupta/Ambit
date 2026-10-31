@@ -245,6 +245,13 @@ All prompt messages, runtime facts, tool calls/results, and model-serving identi
 must be retained as provenance. Transcript content may explain a mechanism but is
 never added to kernel-observed authority counts.
 
+Interruption must not silently erase or regenerate a model decision. Before tool
+dispatch, the controller writes a canonical checkpoint containing the exact provider
+response, usage and selected action. After dispatch it writes a second checkpoint
+containing the trusted exchange and payload. Restart replays every complete pair and
+executes at most one final pending decision without calling the provider again.
+Nonconsecutive, changed or multiply pending checkpoints fail closed.
+
 ## 9. Scope reconciliation and present status
 
 The 2026-09-28 evidence review recommended a possible six-to-eight-task final suite

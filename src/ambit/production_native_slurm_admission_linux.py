@@ -17,6 +17,11 @@ from .production_native_slurm_admission import (
     ProductionNativeSlurmAdmissionRequest,
     encode_production_native_slurm_admission_request,
 )
+from .production_native_run_registry import (
+    ProductionNativeRunAttempt,
+    ProductionNativeRunBinding,
+    ProductionNativeRunPlan,
+)
 
 
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
@@ -289,3 +294,104 @@ class ProductionNativeSlurmAdmissionLinuxSystem:
                 "allocated node list is incomplete"
             )
         return tuple(sorted(nodes))
+
+    def observe_allocation(
+        self,
+        *,
+        plan: ProductionNativeRunPlan,
+        attempt: ProductionNativeRunAttempt,
+        job_id: int,
+        step_number: int,
+    ) -> ProductionNativeRunBinding:
+        """Observe an ordinary running job selected by a frozen run plan."""
+
+        if (
+            not isinstance(plan, ProductionNativeRunPlan)
+            or not isinstance(attempt, ProductionNativeRunAttempt)
+            or attempt not in plan.attempts
+            or isinstance(job_id, bool)
+            or not isinstance(job_id, int)
+            or job_id < 1
+            or isinstance(step_number, bool)
+            or not isinstance(step_number, int)
+            or step_number < 0
+        ):
+            raise ProductionNativeSlurmAdmissionError(
+                "run allocation observation identity is invalid"
+            )
+        try:
+            document = json.loads(self.inspect_job(job_id))
+            jobs = document["jobs"]
+            if (
+                document.get("errors") != []
+                or not isinstance(jobs, list)
+                or len(jobs) != 1
+            ):
+                raise ValueError("job set")
+            job = jobs[0]
+            nodelist = job["nodes"]
+            node_count = _slurm_number(job.get("node_count"), "node_count")
+            tasks = _slurm_number(job.get("tasks"), "tasks")
+            cpus_per_task = _slurm_number(
+                job.get("cpus_per_task"), "cpus_per_task"
+            )
+            memory_per_node = _slurm_number(
+                job.get("memory_per_node"), "memory_per_node"
+            )
+            time_limit_minutes = _slurm_number(
+                job.get("time_limit"), "time_limit"
+            )
+            agreed = (
+                job.get("cluster") == plan.cluster_name
+                and job.get("job_id") == job_id
+                and job.get("job_state") in (["CONFIGURING"], ["RUNNING"])
+                and job.get("user_id") == plan.execution_uid
+                and job.get("required_nodes") == ""
+                and node_count == attempt.nodes
+                and tasks == attempt.mpi_ranks
+                and cpus_per_task == attempt.cpus_per_task
+                and memory_per_node * node_count == attempt.memory_mib
+                and time_limit_minutes * 60 == attempt.time_limit_seconds
+                and isinstance(nodelist, str)
+                and bool(nodelist)
+            )
+        except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+            raise ProductionNativeSlurmAdmissionError(
+                "ordinary scheduler allocation is invalid"
+            ) from exc
+        if not agreed:
+            raise ProductionNativeSlurmAdmissionError(
+                "ordinary scheduler allocation disagrees with run plan"
+            )
+        output = self.runner(
+            (str(self.scontrol), "show", "hostnames", nodelist)
+        )
+        try:
+            nodes = tuple(
+                line.decode("ascii") for line in output.splitlines() if line
+            )
+        except UnicodeDecodeError as exc:
+            raise ProductionNativeSlurmAdmissionError(
+                "ordinary allocated node list is invalid"
+            ) from exc
+        if (
+            len(nodes) != attempt.nodes
+            or len(set(nodes)) != len(nodes)
+            or any(
+                not node or any(character.isspace() for character in node)
+                for node in nodes
+            )
+        ):
+            raise ProductionNativeSlurmAdmissionError(
+                "ordinary allocated node list is incomplete"
+            )
+        return ProductionNativeRunBinding(
+            run_id=plan.run_id,
+            attempt_ordinal=attempt.ordinal,
+            cluster_name=plan.cluster_name,
+            job_id=job_id,
+            step_number=step_number,
+            execution_uid=plan.execution_uid,
+            allocated_nodes=tuple(sorted(nodes)),
+            expected_task_count=attempt.mpi_ranks,
+        )

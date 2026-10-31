@@ -16,11 +16,23 @@ from src.ambit.lammps_workflow_harness import (
 )
 from src.ambit.storage.jsonl_workflow_tool_journal import (
     decode_workflow_tool_journal,
+    encode_workflow_tool_journal,
+)
+from src.ambit.storage.json_workflow_runtime_facts import (
+    encode_workflow_runtime_facts,
+)
+from src.ambit.storage.json_workflow_tool_protocol import (
+    encode_workflow_state_machine,
+    encode_workflow_tool_contract,
 )
 from src.ambit.workflow_tool_journal import replay_workflow_tool_journal
 from src.ambit.lammps_workflow_protocol import (
     lammps_workflow_state_machine,
     lammps_workflow_tool_contract,
+)
+from src.ambit.schemas.workflow_tool_protocol import (
+    WorkflowToolCall,
+    WorkflowToolName,
 )
 from tests.ambit.test_lammps_workflow_harness import runtime_facts
 
@@ -164,21 +176,91 @@ def test_second_attempt_failure_seals_terminal_task_failure(tmp_path: Path) -> N
     assert result.retry_count == 1
 
 
-def test_poll_exhaustion_is_incomplete_without_fabricated_completion(
+def test_nonterminal_observer_return_is_incomplete_without_action_loop(
     tmp_path: Path,
 ) -> None:
-    backend = Backend(["attempt-running"] * 10)
+    backend = Backend(["attempt-running"])
 
     result = run(tmp_path, backend)
 
     assert result.disposition is (
         LammpsDeterministicControllerDisposition.INCOMPLETE
     )
-    assert result.reason == "observation-budget-exhausted"
+    assert result.reason == "nonterminal-observation-returned"
     assert not any(name == "complete" for name, _ in backend.calls)
     assert len(
         [item for item in result.exchanges if item.call.tool.value == "observe_attempt"]
-    ) == 10
+    ) == 1
+
+
+def test_restart_replays_partial_journal_without_repeating_submission(
+    tmp_path: Path,
+) -> None:
+    facts = runtime_facts()
+    first_backend = Backend(["attempt-completed"])
+    first = LammpsWorkflowHarness(facts=facts, backend=first_backend)
+    first.execute(
+        WorkflowToolCall(
+            run_id=facts.run_id,
+            sequence=1,
+            stage=first.state.stage,
+            tool=WorkflowToolName.GET_RUN_CONTEXT,
+        )
+    )
+    first.execute(
+        WorkflowToolCall(
+            run_id=facts.run_id,
+            sequence=2,
+            stage=first.state.stage,
+            tool=WorkflowToolName.PREPARE_RUN,
+        )
+    )
+    first.execute(
+        WorkflowToolCall(
+            run_id=facts.run_id,
+            sequence=3,
+            stage=first.state.stage,
+            tool=WorkflowToolName.SUBMIT_ATTEMPT,
+            operation_id="lammps-attempt",
+        )
+    )
+    partial = tmp_path / "controller-evidence.partial"
+    partial.mkdir(mode=0o700)
+    payloads = partial / "payloads"
+    payloads.mkdir(mode=0o700)
+    (partial / "runtime-facts.json").write_bytes(
+        encode_workflow_runtime_facts(facts)
+    )
+    (partial / "tool-contract.json").write_bytes(
+        encode_workflow_tool_contract(lammps_workflow_tool_contract())
+    )
+    (partial / "state-machine.json").write_bytes(
+        encode_workflow_state_machine(lammps_workflow_state_machine())
+    )
+    (partial / "workflow-tool-journal.jsonl").write_bytes(
+        encode_workflow_tool_journal(first.exchanges)
+    )
+    context_payload = encode_workflow_runtime_facts(facts)
+    (payloads / "000001.bin").write_bytes(context_payload)
+    for path in partial.iterdir():
+        path.chmod(0o700 if path.is_dir() else 0o400)
+    (partial / "workflow-tool-journal.jsonl").chmod(0o600)
+    (payloads / "000001.bin").chmod(0o400)
+
+    restarted_backend = Backend(["attempt-completed"])
+    restarted = LammpsWorkflowHarness(facts=facts, backend=restarted_backend)
+    result = run_lammps_deterministic_controller(
+        harness=restarted,
+        destination=tmp_path / "controller-evidence",
+        sleep=lambda _: None,
+        poll_interval_seconds=0.01,
+    )
+
+    assert result.disposition is LammpsDeterministicControllerDisposition.SUCCEEDED
+    assert not any(
+        name in {"prepare", "submit"} for name, _ in restarted_backend.calls
+    )
+    assert restarted_backend.calls[0] == ("observe", "attempt-1")
 
 
 def test_refuses_existing_final_or_partial_destination(tmp_path: Path) -> None:

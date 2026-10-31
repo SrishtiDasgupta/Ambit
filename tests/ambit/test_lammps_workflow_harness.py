@@ -188,3 +188,36 @@ def test_backend_cannot_return_payload_without_journal_digest() -> None:
     response = harness.execute(call(harness, WorkflowToolName.GET_RUN_CONTEXT))
 
     assert response.exchange.result.payload_sha256 == digest(response.payload or b"")
+
+
+def test_restart_restores_exact_journal_and_continues_next_sequence() -> None:
+    first = LammpsWorkflowHarness(facts=runtime_facts(), backend=Backend())
+    first.execute(call(first, WorkflowToolName.GET_RUN_CONTEXT))
+    first.execute(call(first, WorkflowToolName.PREPARE_RUN))
+    submission = first.execute(
+        call(first, WorkflowToolName.SUBMIT_ATTEMPT, operation="lammps-attempt")
+    )
+    assert submission.exchange.result.attempt_id == "attempt-1"
+
+    class RestoringBackend(Backend):
+        def restore_run(self, facts) -> None:
+            self.calls.append(("restore", facts.run_id))
+
+    restarted_backend = RestoringBackend()
+    restarted = LammpsWorkflowHarness(
+        facts=runtime_facts(), backend=restarted_backend
+    )
+    restarted.restore(first.exchanges)
+    observed = restarted.execute(
+        call(restarted, WorkflowToolName.OBSERVE_ATTEMPT, attempt="attempt-1")
+    )
+
+    assert restarted.state.total_calls == 4
+    assert observed.exchange.call.sequence == 4
+    assert observed.exchange.elapsed_wall_time_seconds >= (
+        first.exchanges[-1].elapsed_wall_time_seconds
+    )
+    assert restarted_backend.calls == [
+        ("restore", RUN_ID),
+        ("observe", "attempt-1"),
+    ]

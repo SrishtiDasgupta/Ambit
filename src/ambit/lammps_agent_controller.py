@@ -7,7 +7,7 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Callable, Protocol
 
 from .lammps_workflow_harness import (
     LammpsToolResponse,
@@ -354,6 +354,10 @@ def run_lammps_agent_controller(
     system_prompt: bytes,
     task_prompt: bytes,
     maximum_turns: int | None = None,
+    initial_turns: tuple[LammpsAgentTurn, ...] = (),
+    pending_decision: LammpsAgentDecision | None = None,
+    decision_checkpoint: Callable[[int, LammpsAgentDecision], None] | None = None,
+    turn_checkpoint: Callable[[LammpsAgentTurn], None] | None = None,
 ) -> LammpsAgentControllerResult:
     """Run model-selected actions through the trusted contract-enforcing harness."""
 
@@ -363,6 +367,17 @@ def run_lammps_agent_controller(
         raise LammpsAgentControllerError("model adapter is invalid")
     if not isinstance(model_configuration, LammpsAgentModelConfiguration):
         raise LammpsAgentControllerError("model configuration is invalid")
+    if (
+        not isinstance(initial_turns, tuple)
+        or any(not isinstance(item, LammpsAgentTurn) for item in initial_turns)
+        or (
+            pending_decision is not None
+            and not isinstance(pending_decision, LammpsAgentDecision)
+        )
+        or (decision_checkpoint is not None and not callable(decision_checkpoint))
+        or (turn_checkpoint is not None and not callable(turn_checkpoint))
+    ):
+        raise LammpsAgentControllerError("agent restart state is invalid")
     for field, payload in (
         ("system prompt", system_prompt),
         ("task prompt", task_prompt),
@@ -374,7 +389,9 @@ def run_lammps_agent_controller(
         ):
             raise LammpsAgentControllerError(f"{field} is invalid")
 
-    turns: list[LammpsAgentTurn] = []
+    if tuple(item.exchange for item in initial_turns) != harness.exchanges:
+        raise LammpsAgentControllerError("agent restart journal disagrees")
+    turns = list(initial_turns)
     prompt_checks = (
         (
             "system-prompt-digest-disagrees",
@@ -406,7 +423,30 @@ def run_lammps_agent_controller(
     ):
         raise LammpsAgentControllerError("maximum turns is invalid")
 
-    observations: list[LammpsAgentObservation] = []
+    observations = [
+        LammpsAgentObservation(item.exchange, item.payload)
+        for item in initial_turns
+    ]
+    if (
+        turns
+        and turns[-1].call.tool is WorkflowToolName.COMPLETE_RUN
+        and turns[-1].exchange.result.outcome
+        is WorkflowToolResultOutcome.SUCCEEDED
+    ):
+        if harness.state.stage is WorkflowStageV02.TERMINAL_SUCCESS:
+            return _result(
+                harness,
+                disposition=LammpsAgentControllerDisposition.SUCCEEDED,
+                reason="agent-succeeded",
+                turns=turns,
+            )
+        if harness.state.stage is WorkflowStageV02.TERMINAL_FAILURE:
+            return _result(
+                harness,
+                disposition=LammpsAgentControllerDisposition.TASK_FAILED,
+                reason="agent-sealed-task-failure",
+                turns=turns,
+            )
     while len(turns) < limit:
         request = LammpsAgentRequest(
             run_id=harness.facts.run_id,
@@ -419,37 +459,43 @@ def run_lammps_agent_controller(
             model_configuration=model_configuration,
             observations=tuple(observations),
         )
-        try:
-            decision = model.decide(request)
-        except LammpsAgentDecisionError as exc:
-            return _result(
-                harness,
-                disposition=LammpsAgentControllerDisposition.INCOMPLETE,
-                reason="model-decision-unavailable",
-                turns=turns,
-                model_failure=LammpsAgentModelFailure(
-                    reason_code=exc.reason_code,
-                    turn=request.turn,
-                    stage=request.stage,
-                    provider_request=exc.provider_request,
-                    provider_response=exc.provider_response,
-                    http_status=exc.http_status,
-                    input_tokens=exc.input_tokens,
-                    output_tokens=exc.output_tokens,
-                ),
-            )
-        except Exception:
-            return _result(
-                harness,
-                disposition=LammpsAgentControllerDisposition.INCOMPLETE,
-                reason="model-decision-unavailable",
-                turns=turns,
-                model_failure=LammpsAgentModelFailure(
-                    reason_code="model-decision-unclassified",
-                    turn=request.turn,
-                    stage=request.stage,
-                ),
-            )
+        if pending_decision is not None:
+            decision = pending_decision
+            pending_decision = None
+            decision_was_checkpointed = True
+        else:
+            decision_was_checkpointed = False
+            try:
+                decision = model.decide(request)
+            except LammpsAgentDecisionError as exc:
+                return _result(
+                    harness,
+                    disposition=LammpsAgentControllerDisposition.INCOMPLETE,
+                    reason="model-decision-unavailable",
+                    turns=turns,
+                    model_failure=LammpsAgentModelFailure(
+                        reason_code=exc.reason_code,
+                        turn=request.turn,
+                        stage=request.stage,
+                        provider_request=exc.provider_request,
+                        provider_response=exc.provider_response,
+                        http_status=exc.http_status,
+                        input_tokens=exc.input_tokens,
+                        output_tokens=exc.output_tokens,
+                    ),
+                )
+            except Exception:
+                return _result(
+                    harness,
+                    disposition=LammpsAgentControllerDisposition.INCOMPLETE,
+                    reason="model-decision-unavailable",
+                    turns=turns,
+                    model_failure=LammpsAgentModelFailure(
+                        reason_code="model-decision-unclassified",
+                        turn=request.turn,
+                        stage=request.stage,
+                    ),
+                )
         if not isinstance(decision, LammpsAgentDecision):
             return _result(
                 harness,
@@ -457,6 +503,8 @@ def run_lammps_agent_controller(
                 reason="model-decision-invalid",
                 turns=turns,
             )
+        if decision_checkpoint is not None and not decision_was_checkpointed:
+            decision_checkpoint(request.turn, decision)
         action = decision.action
         call = WorkflowToolCall(
             run_id=harness.facts.run_id,
@@ -469,6 +517,8 @@ def run_lammps_agent_controller(
         )
         response: LammpsToolResponse = harness.execute(call)
         turn = LammpsAgentTurn(decision, response.exchange, response.payload)
+        if turn_checkpoint is not None:
+            turn_checkpoint(turn)
         turns.append(turn)
         observations.append(
             LammpsAgentObservation(response.exchange, response.payload)

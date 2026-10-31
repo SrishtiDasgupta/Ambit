@@ -92,6 +92,7 @@
           - "slurm_conf_sha256={{ ambit_distributed_plugin_probe_boundaries.results[1].stat.checksum }}"
           - "plugstack_file_exists={{ ambit_distributed_plugin_probe_boundaries.results[2].stat.exists | default(false) }}"
           - "plugstack_file_is_regular={{ ambit_distributed_plugin_probe_boundaries.results[2].stat.isreg | default(false) }}"
+          - "plugstack_sha256={{ ambit_distributed_plugin_probe_boundaries.results[2].stat.checksum | default('absent') }}"
           - "plugstack_directory_exists={{ ambit_distributed_plugin_probe_boundaries.results[3].stat.exists | default(false) }}"
           - "plugstack_directory_is_directory={{ ambit_distributed_plugin_probe_boundaries.results[3].stat.isdir | default(false) }}"
           - "located_files={{ ambit_distributed_plugin_probe_files.files | map(attribute='path') | sort | list }}"

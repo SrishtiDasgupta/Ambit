@@ -1,0 +1,50 @@
+from __future__ import annotations
+
+import json
+import os
+from argparse import Namespace
+from datetime import datetime, timezone
+from pathlib import Path
+
+from src.ambit.production_native_run_registry import ProductionNativeRunRegistry
+from src.ambit.production_native_run_registry_cli import register_run
+
+
+def test_registers_frozen_attempts_before_controller_start(tmp_path: Path) -> None:
+    root = tmp_path / "registry"
+    root.mkdir(mode=0o700)
+    arguments = Namespace(
+        run_registry_root=root,
+        run_id="lammps-run-001",
+        cluster_name="white-lion",
+        execution_uid=os.getuid(),
+        task_id="task:lammps-lj-recovery:v2",
+        task_contract_sha256="a" * 64,
+        valid_for_seconds=604800,
+        attempt=("1,4,4,1,4096,172800", "2,4,8,1,4096,172800"),
+    )
+
+    report = register_run(
+        arguments,
+        now=datetime(2026, 10, 31, 12, 0, tzinfo=timezone.utc),
+    )
+
+    assert json.loads(report)["verification"] == "pass"
+    plan = ProductionNativeRunRegistry(
+        root=root, trusted_uid=os.getuid()
+    ).load("lammps-run-001")
+    assert tuple(item.mpi_ranks for item in plan.attempts) == (4, 8)
+    assert plan.expires_at_utc == datetime(
+        2026, 11, 7, 12, 0, tzinfo=timezone.utc
+    )
+
+
+def test_service_cli_exposes_only_explicit_run_registration() -> None:
+    source = (
+        Path(__file__).resolve().parents[2]
+        / "src/ambit/production_native_launch_service_cli.py"
+    ).read_text(encoding="utf-8")
+    assert 'commands.add_parser("register-run")' in source
+    assert '"--run-registry-root"' in source
+    assert '"--attempt", required=True, action="append"' in source
+    assert '"--valid-for-seconds"' in source

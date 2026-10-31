@@ -14,7 +14,7 @@
       /var/lib/ambit/deployment/distributed-launch/{{ ambit_native_plugin_provenance_sha256 }}/plugstack.conf.candidate
     ambit_native_plugin_active: /etc/slurm/plugstack.conf
     ambit_native_plugin_line: >-
-      required {{ ambit_native_plugin_install_root }}/ambit-distributed-launch-spank-v02.so helper={{ ambit_native_plugin_install_root }}/ambit-slurm-launch-hook-v02.pyz event-socket=/run/ambit-native-launch/service.sock
+      required {{ ambit_native_plugin_install_root }}/ambit-distributed-launch-spank-v03.so helper={{ ambit_native_plugin_install_root }}/ambit-slurm-launch-hook-v03.pyz event-socket=/run/ambit-native-launch/service.sock
 
   tasks:
     - name: Require exact approved rolling promotion
@@ -23,7 +23,13 @@
           - ansible_play_hosts_all | sort == (ambit_native_plugin_expected_nodes | sort)
           - ambit_native_plugin_expected_nodes | unique | length == ambit_native_plugin_expected_nodes | length
           - ambit_native_plugin_expected_nodes | length >= 4
-          - ambit_native_plugin_previous_plugstack_sha256 is match('^[0-9a-f]{64}$')
+          - >-
+            (ambit_native_plugin_previous_plugstack_sha256_by_node.keys() | list | sort) ==
+            (ambit_native_plugin_expected_nodes | sort)
+          - >-
+            (ambit_native_plugin_previous_plugstack_sha256_by_node.values() |
+            select('match', '^[0-9a-f]{64}$') | list | length) ==
+            (ambit_native_plugin_expected_nodes | length)
           - ambit_native_plugin_provenance_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_plugin_systemctl_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_plugin_scontrol_sha256 is match('^[0-9a-f]{64}$')
@@ -37,7 +43,7 @@
         checksum_algorithm: sha256
       loop:
         - { name: candidate, path: "{{ ambit_native_plugin_candidate }}", digest: "{{ (ambit_native_plugin_line + '\n') | hash('sha256') }}", mode: "0400", owner: root, group: root }
-        - { name: active, path: "{{ ambit_native_plugin_active }}", digest: "{{ ambit_native_plugin_previous_plugstack_sha256 }}", mode: "0444", owner: root, group: root }
+        - { name: active, path: "{{ ambit_native_plugin_active }}", digest: "{{ ambit_native_plugin_previous_plugstack_sha256_by_node[inventory_hostname] }}", mode: "0444", owner: root, group: root }
         - { name: systemctl, path: /usr/bin/systemctl, digest: "{{ ambit_native_plugin_systemctl_sha256 }}", mode: "0755", owner: root, group: root }
         - { name: scontrol, path: /usr/bin/scontrol, digest: "{{ ambit_native_plugin_scontrol_sha256 }}", mode: "0755", owner: root, group: root }
       register: ambit_native_plugin_promotion_inputs

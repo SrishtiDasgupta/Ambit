@@ -1076,11 +1076,17 @@ The exact tag and branch names must be confirmed before changing Git history.
   allocation record is frozen only after that choice.  A workload script must not
   implement the launch barrier and an environment module must not be the trust
   anchor.
-- Register each measured job with a pre-installed trusted admission service while
-  the scheduler job is held and consumes no allocation.  The service validates the
-  job-bound run plan, publishes a write-once admission, and releases the job.  The
-  Mac controller and Ansible are deployment and qualification mechanisms only;
-  they are not part of the per-job measured runtime path.
+- Pre-register each measured run plan with the trusted measurement plane before
+  the measured controller starts.  Normal, deterministic, and agentic controllers
+  all submit through the same ordinary Slurm interface; AMBIT must not submit,
+  hold, release, or reschedule their jobs.  The administrator-installed SPANK
+  adapter accepts an explicit public run ID and attempt ordinal, then binds that
+  selector to Slurm's actual job, step, allocation, and task identities.  A missing
+  selector is an unmeasured pass-through job.  A present selector that is malformed,
+  unknown, expired, reused inconsistently, or inconsistent with the frozen plan
+  fails closed.  No bearer token or secret is required for plugin loading.  The Mac
+  controller and Ansible are deployment and qualification mechanisms only; they
+  are not part of the per-job measured runtime path.
 - Activate capture from native Slurm launch events.  The SPANK callback sends one
   authenticated job/step/task event to the resident node service and waits on that
   event response under a measured monotonic deadline.  Do not use workload-file
@@ -1106,6 +1112,30 @@ The exact tag and branch names must be confirmed before changing Git history.
   and finalization.  The complete AMBIT release may remain on digest-pinned shared
   storage, but every eligible node must have the trusted bootstrap required to
   validate and invoke it.
+- Install the native identity, admission membership, launch service, sensor
+  profile, and SPANK release on every node that Slurm may select for a measured
+  partition. A smaller historic pilot set may remain separately documented, but
+  it must not be reused as the native eligible set while additional schedulable
+  nodes exist. Resource constraints belong in the Slurm request; AMBIT must not
+  repair an incomplete deployment by secretly naming or excluding nodes.
+- Keep the scientific allocation deadline separate from control-plane deadlines.
+  The Slurm time limit is a task/profile input and may span days; it is frozen in
+  the resource envelope and submitted unchanged. Admission, launch readiness,
+  rank authorization, finalization, transport, and command timeouts are distinct
+  infrastructure failure bounds. Qualify those bounds from observed latency
+  distributions plus an explicit margin, and report them independently.
+- Do not use a fixed number of controller polls as a scientific-runtime limit.
+  Multi-day work requires a durable/resumable observer or an event-driven
+  scheduler wait whose liveness bound derives from the frozen Slurm deadline and
+  a stated terminal-accounting grace. Until that path is qualified, the current
+  controller is a bounded qualification controller, not a multi-day production
+  claim.
+- Persist the exact scheduler job binding before returning a successful submission
+  to any measured controller. A restarted deterministic controller must replay its
+  completed tool-journal boundary and reconnect to that job; it must never infer a
+  replacement from names or issue another submission. Disagreeing or torn restart
+  evidence fails closed. Agentic restart additionally requires durable model-turn
+  evidence so provider interactions cannot disappear across interruption.
 - Require activation-equivalence qualification before measured use: the native
   Slurm path must preserve task outcome, channel semantics, identity bindings,
   uncertainty, loss accounting, replay, and job-graph meaning established by the

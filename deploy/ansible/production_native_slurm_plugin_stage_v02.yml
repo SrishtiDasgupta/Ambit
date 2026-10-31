@@ -15,15 +15,15 @@
     ambit_native_plugin_candidate: >-
       {{ ambit_native_plugin_candidate_root }}/plugstack.conf.candidate
     ambit_native_plugin_source: >-
-      {{ ambit_native_plugin_build_root }}/ambit-distributed-launch-spank-v02.so
+      {{ ambit_native_plugin_build_root }}/ambit-distributed-launch-spank-v03.so
     ambit_native_plugin_helper_source: >-
-      {{ ambit_native_plugin_build_root }}/ambit-slurm-launch-hook-v02.pyz
+      {{ ambit_native_plugin_build_root }}/ambit-slurm-launch-hook-v03.pyz
     ambit_native_plugin_provenance_source: >-
       {{ ambit_native_plugin_build_root }}/build-provenance.txt
     ambit_native_plugin_destination: >-
-      {{ ambit_native_plugin_install_root }}/ambit-distributed-launch-spank-v02.so
+      {{ ambit_native_plugin_install_root }}/ambit-distributed-launch-spank-v03.so
     ambit_native_plugin_helper_destination: >-
-      {{ ambit_native_plugin_install_root }}/ambit-slurm-launch-hook-v02.pyz
+      {{ ambit_native_plugin_install_root }}/ambit-slurm-launch-hook-v03.pyz
     ambit_native_plugin_provenance_destination: >-
       {{ ambit_native_plugin_install_root }}/build-provenance.txt
     ambit_native_plugin_line: >-
@@ -42,7 +42,7 @@
           - not (ambit_native_plugin_activate | default(false) | bool)
         fail_msg: Scheduler-native SPANK staging inputs are incomplete
 
-    - name: Inspect exact v2 release sources
+    - name: Inspect exact v3 release sources
       ansible.builtin.stat:
         path: "{{ item.path }}"
         follow: false
@@ -76,7 +76,7 @@
         - { path: /var/lib/ambit/deployment/distributed-launch, mode: "0700" }
         - { path: "{{ ambit_native_plugin_candidate_root }}", mode: "0700" }
 
-    - name: Install exact v2 release without replacement
+    - name: Install exact v3 release without replacement
       ansible.builtin.copy:
         src: "{{ item.source }}"
         dest: "{{ item.destination }}"

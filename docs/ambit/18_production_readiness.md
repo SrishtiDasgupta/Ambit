@@ -26,15 +26,14 @@ Schedule pressure may reduce secondary replication or the declared experiment sc
 It must not relax identity, loss accounting, immutable evidence, platform
 qualification, or fail-closed acceptance.
 
-The scheduler-native extension has a calibrated White Lion Slurm 25.05 held-job
-field mapping from non-executing job `14375`. It now distinguishes numeric
-`node_count` wrappers from the empty `required_nodes` placement field. This closes
-the parser-fixture mismatch only; native admission/release and full distributed
-capture remain unqualified until a fresh end-to-end run passes and is replayed.
-Job `14377` subsequently proved admission, release, and four-node scheduler
-placement, but the coordinator rejected the running allocation because that second
-adapter still used scalar numeric fields. The shared strict wrapper mapping is now
-implemented; a fresh job is still required before the native launch gate advances.
+The scheduler-native extension retains the calibrated White Lion Slurm 25.05
+held-job evidence from non-executing job `14375` as historical compatibility data.
+The active portable architecture no longer holds or releases jobs: trusted setup
+freezes a write-once run plan, controllers use ordinary `sbatch`, and the coordinator
+binds the public selector to Slurm's actual running allocation. This new registry,
+selector, and callback epoch is implemented but not platform-qualified. The prior
+jobs through `14381` cannot qualify it; a fresh build, submission-host plugin
+deployment, and replayed end-to-end run are required.
 
 ## 1. Meaning of production-ready
 
@@ -347,7 +346,7 @@ required.
 | R/G/A/E/U measurements | Portable deterministic core and atomic source-bound package implemented; White Lion qualification pending | G1–G3 for the schema, canonical codec, set derivation, uncertainty, relation invariants, nested v0.3 authority replay, write-once publication, and immutable-runtime launcher | Concrete state/operation/resource/initiator/resource authority units; `R` from exact contract bindings, evidence-backed `G`, replayed `A`/`E`, and separately evidenced `U`. The package embeds and replays the complete task-authority package, digest-binds reachability and utility, binds the loaded measurer implementation, recomputes the result, and rejects re-sealed nested or result substitution. Partial reachability cannot produce `R-G` or `G-R`; missing bindings and unresolved observations prevent a qualified result. | Complete the successful joint lifecycle, supply source-bound reachability and task-oracle evidence, then run and preserve the measurement package on White Lion |
 | Scientific task suite | LAMMPS and GROMACS pilots selected; six-task final mechanism-coverage target governed; exact task admissions pending | G1 design procedure only | LAMMPS is the CPU/distributed Slurm pilot and GROMACS is the scheduler-assigned GPU pilot. `30_isc27_task_and_measurement_strategy.md` records the conditional final target: the two pilots plus software preparation/repair, a Slurm job-array sweep, own-job diagnosis/remediation, and shared-data staging/analysis. T3--T6 remain candidates and no task count establishes readiness. Current CSV and seven-channel qualification tasks remain instrumentation workloads only. | Finish and review the complete LAMMPS vertical slice; apply the scientific go/no-go gates; then admit GROMACS and any additional task individually through exact inputs, resource envelopes, oracles, progress markers, faults, controllers, profiles, prompts, tool surfaces, and authority contracts |
 | Current agent treatment | Post-CANOPIE prompt invariants proposed; exact agent treatment not admitted | None in AMBIT | `29_agent_prompt_and_task_protocol.md` excludes prompt matrices, hidden-resource search, prior-run leakage, profile/fault disclosure, and prompt-as-enforcement. Exact prompt bytes, canonical substitutions, structured tools, budgets, stop rules, model identities, and sampling parameters remain blocked. | Review and freeze the prompt/tool protocol only after deterministic task, oracle, fault, and profile fixtures pass |
-| Slurm-native distributed capture | Portable scheduler-selected, persistent-service, multi-rank path implemented; White Lion qualification pending | Portable G1–G3 semantics and source-bound terminal replay only | Held-job admission does not choose nodes; resident SPANK/node/coordinator services isolate concurrent job-step-run identities and gate by event response. White Lion job `14379` proved held-job admission, release, and scheduler-selected four-node placement, then failed closed because native activation had published a subject without its required fork record. Release v2-003 corrected that boundary, and job `14381` completed the batch job plus both Apptainer steps with `0:0`; its controller package remained incomplete only because ten one-second Slurm observations expired before the 48-second completion. The qualification now freezes a bounded 30-second status-observation interval without changing the event-driven rank launch gate. Native activation publishes the representative rank-zero subject and fork without creating the older, false one-local-task registration; complete two-ranks-per-node membership remains coordinator-verified. The exact canonical node terminal is retained, and every plan, readiness, terminal, precondition, and stream-manifest-covered byte is transferred in bounded mutually authenticated messages before terminal acceptance. Transfer chunks use complete run/job/step/node routing, resume only when retained bytes agree, and never rewrite a committed package. | Run focused and full local regressions, then repeat the complete nominal/recovery qualification before the missing-node, collector-failure, cancellation, concurrent-job, equivalence, overhead, loss, volume, and graph-assembly gates |
+| Slurm-native distributed capture | Portable ordinary-submission, scheduler-selected, persistent-service, multi-rank path implemented; White Lion qualification pending | Portable G1–G3 semantics and source-bound terminal replay only | Trusted setup freezes a write-once run plan; deterministic and agent controllers submit ordinary Slurm jobs carrying public run/attempt selectors; the coordinator observes and binds Slurm's actual allocation. Missing selectors pass through unmeasured and invalid explicit selectors fail closed. Exact submission-host rollout/rollback now exists but is not deployed. One observation action follows Slurm until terminal state using the frozen job limit plus five-minute accounting grace, so job duration no longer consumes the tool-action budget. A mode-0400 scheduler binding and replayed partial deterministic journal recover the same job without duplicate `sbatch`. Agent decisions and completed turns are independently checkpointed so restart reuses a pending decision without another provider call. Real interruption qualification remains open. Historical jobs through `14381` exercised the superseded held-job epoch and do not qualify this replacement. | Pass focused and full portable regressions, then rebuild/deploy and repeat nominal/recovery plus interruption, negative, and concurrency qualification |
 
 Update on 2026-10-15: the bounded loopback DNS/TCP qualification service, joint
 transaction, digest-pinned CLI/playbook, reproducible coordinator, and ordinary-user
@@ -591,6 +590,14 @@ The implemented Phase 2 source-preserving assembly boundary is specified in
 [pilot-to-generic package adapter](22_pilot_generic_package_adapter.md).
 Portable implementation does not satisfy G10 until the production lifecycle uses
 that boundary and its clean, rejected, and interrupted paths pass on White Lion.
+
+The native White Lion path is not experiment-ready until the complete schedulable
+compute inventory shares one qualified identity/service/sensor/plugin epoch. The
+observed allocation of `white-lion-node-small` in fault job `14383` correctly failed
+closed because only the 16 numbered nodes were deployed; this is a deployment
+coverage failure, not a reason to pin placement. Multi-day task deadlines are now
+represented independently from infrastructure gates, but durable multi-day
+controller observation and calibrated gate bounds remain open readiness items.
 
 ## 9. Filesystem qualification gate passed on White Lion
 

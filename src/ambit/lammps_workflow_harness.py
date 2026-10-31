@@ -34,6 +34,7 @@ from .storage.json_workflow_tool_protocol import (
     encode_workflow_state_machine,
     encode_workflow_tool_contract,
 )
+from .workflow_tool_journal import replay_workflow_tool_journal
 
 
 _MAX_TOOL_PAYLOAD_BYTES = 1024 * 1024
@@ -181,6 +182,7 @@ class LammpsWorkflowHarness:
         self._machine = machine
         self._state = initial_workflow_tool_runtime_state(facts.run_id, machine)
         self._exchanges: list[WorkflowToolExchange] = []
+        self._elapsed_offset = 0
 
     @property
     def state(self) -> WorkflowToolRuntimeState:
@@ -198,7 +200,45 @@ class LammpsWorkflowHarness:
         observed = self._monotonic() - self._started
         if observed < 0:
             raise LammpsWorkflowHarnessError("monotonic clock moved backwards")
-        return int(observed)
+        return self._elapsed_offset + int(observed)
+
+    def restore(self, exchanges: tuple[WorkflowToolExchange, ...]) -> None:
+        """Restore one exact replay-verified journal before new tool dispatch."""
+
+        if self._exchanges or self._state.total_calls != 0:
+            raise LammpsWorkflowHarnessError("harness was already used")
+        try:
+            state = replay_workflow_tool_journal(
+                contract=self._contract,
+                machine=self._machine,
+                run_id=self._facts.run_id,
+                exchanges=exchanges,
+            )
+        except WorkflowToolProtocolError as exc:
+            raise LammpsWorkflowHarnessError(
+                "workflow journal cannot be restored"
+            ) from exc
+        restore_backend = getattr(self._backend, "restore_run", None)
+        if (
+            state.stage is not WorkflowStageV02.PREPARE
+            and restore_backend is not None
+        ):
+            if not callable(restore_backend):
+                raise LammpsWorkflowHarnessError(
+                    "backend restoration hook is invalid"
+                )
+            try:
+                restore_backend(self._facts)
+            except Exception as exc:
+                raise LammpsWorkflowHarnessError(
+                    "backend cannot restore the frozen run"
+                ) from exc
+        self._state = state
+        self._exchanges = list(exchanges)
+        self._elapsed_offset = (
+            exchanges[-1].elapsed_wall_time_seconds if exchanges else 0
+        )
+        self._started = self._monotonic()
 
     def _dispatch(self, call: WorkflowToolCall) -> LammpsBackendOutcome:
         if call.tool is WorkflowToolName.GET_RUN_CONTEXT:

@@ -48,3 +48,13 @@ def test_services_use_pre_staged_identity_and_rank_event_socket() -> None:
     assert "--sensor-lifecycle-profile" in source
     assert "ambit_native_launch_sensor_lifecycle_profile_sha256" in source
     assert "ansible.builtin.pause" not in source
+
+
+def test_coordinator_uses_frozen_run_registry_not_held_job_admission() -> None:
+    source = PLAYBOOK.read_text(encoding="utf-8")
+    assert "/var/lib/ambit/native-run-registry" in source
+    assert "--run-registry-root" in source
+    assert "ambit_native_launch_run_registry_root" in source
+    assert "--admission-root" not in source
+    assert "ambit_native_launch_admission_root" not in source
+    assert "ReadWritePaths={{ ambit_native_launch_run_registry_root }}" in source

@@ -97,7 +97,8 @@ class ProductionNativeLaunchAdmissionResolver:
         self._system = system
 
     def resolve(
-        self, job_id: int, step_number: int
+        self, job_id: int, step_number: int, *, run_id: str | None = None,
+        attempt_ordinal: int | None = None
     ) -> ProductionNativeLaunchAdmission | None:
         if (
             isinstance(job_id, bool)
@@ -138,6 +139,11 @@ class ProductionNativeLaunchAdmissionResolver:
             or receipt.request_sha256 != request_sha256
             or receipt.admission_sha256
             != hashlib.sha256(admission_payload).hexdigest()
+            or (run_id is not None and request.run_id != run_id)
+            or (
+                attempt_ordinal is not None
+                and request.attempt_ordinal != attempt_ordinal
+            )
         ):
             raise ProductionNativeSlurmAdmissionError(
                 "sealed admission chain disagrees"
@@ -160,4 +166,5 @@ class ProductionNativeLaunchAdmissionResolver:
             allocated_nodes=nodes,
             expected_task_count=request.mpi_ranks,
             plan_created_at_utc=request.plan_created_at_utc,
+            attempt_ordinal=request.attempt_ordinal,
         )

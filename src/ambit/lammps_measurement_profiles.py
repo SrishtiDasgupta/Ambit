@@ -17,7 +17,6 @@ class LammpsMeasurementProfileError(ValueError):
 
 
 _HEX = re.compile(r"^[0-9a-f]{64}$")
-_NODE = re.compile(r"^white-lion-node(?:[1-9]|1[0-6])$")
 _RUN_ID = re.compile(r"^[a-z][a-z0-9_.:-]*$")
 _IDENTIFIER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 
@@ -84,7 +83,9 @@ def _positive(value: object, label: str, maximum: int = 65535) -> int:
     return value
 
 
-def _validate_deployment(profile: Mapping[str, object]) -> tuple[str, tuple[str, ...]]:
+def _validate_deployment(
+    profile: Mapping[str, object],
+) -> tuple[str, tuple[str, ...], int]:
     for key in (
         "ambit_native_admission_cluster_name",
         "ambit_native_admission_provenance_sha256",
@@ -92,10 +93,10 @@ def _validate_deployment(profile: Mapping[str, object]) -> tuple[str, tuple[str,
         "ambit_native_admission_helper_sha256",
         "ambit_native_admission_compatibility_manifest_sha256",
         "ambit_native_admission_sensor_bundle_plan_sha256",
-        "ambit_native_admission_socket",
         "ambit_native_admission_identity_deployment_id",
         "ambit_native_admission_eligible_nodes",
         "ambit_native_admission_release_confirmed",
+        "ambit_distributed_smoke_execution_uid",
     ):
         _required(profile, key)
     for key in (
@@ -110,25 +111,32 @@ def _validate_deployment(profile: Mapping[str, object]) -> tuple[str, tuple[str,
         raise LammpsMeasurementProfileError("source deployment is not confirmed")
     cluster = profile["ambit_native_admission_cluster_name"]
     deployment_id = profile["ambit_native_admission_identity_deployment_id"]
-    socket_path = profile["ambit_native_admission_socket"]
     nodes = profile["ambit_native_admission_eligible_nodes"]
     if (
         not isinstance(cluster, str)
         or _IDENTIFIER.fullmatch(cluster) is None
         or not isinstance(deployment_id, str)
         or _IDENTIFIER.fullmatch(deployment_id) is None
-        or not isinstance(socket_path, str)
     ):
         raise LammpsMeasurementProfileError("deployment identity is invalid")
-    _absolute(Path(socket_path), "admission socket")
     if (
         not isinstance(nodes, list)
         or len(nodes) < 2
         or len(nodes) != len(set(nodes))
-        or any(not isinstance(node, str) or _NODE.fullmatch(node) is None for node in nodes)
+        or any(
+            not isinstance(node, str) or _IDENTIFIER.fullmatch(node) is None
+            for node in nodes
+        )
     ):
         raise LammpsMeasurementProfileError("eligible compute-node set is invalid")
-    return cluster, tuple(nodes)
+    execution_uid = profile["ambit_distributed_smoke_execution_uid"]
+    if (
+        isinstance(execution_uid, bool)
+        or not isinstance(execution_uid, int)
+        or execution_uid < 1
+    ):
+        raise LammpsMeasurementProfileError("execution UID is invalid")
+    return cluster, tuple(nodes), execution_uid
 
 
 def _canonical(payload: Mapping[str, object]) -> bytes:
@@ -163,6 +171,7 @@ def prepare_lammps_measurement_profiles(
     normalizer_sha256: str,
     nodes: int,
     mpi_ranks: int,
+    time_limit_seconds: int,
     initial_mpi_ranks: int | None = None,
     created_at_utc: str | None = None,
 ) -> Path:
@@ -178,8 +187,15 @@ def prepare_lammps_measurement_profiles(
     _absolute(normalizer_path, "scheduler normalizer")
     gateway_sha256 = _digest(gateway_sha256, "scheduler gateway digest")
     normalizer_sha256 = _digest(normalizer_sha256, "scheduler normalizer digest")
-    nodes = _positive(nodes, "node count", maximum=16)
+    nodes = _positive(nodes, "node count")
     mpi_ranks = _positive(mpi_ranks, "MPI rank count", maximum=4096)
+    time_limit_seconds = _positive(
+        time_limit_seconds, "scheduler time limit", maximum=2_147_483_647
+    )
+    if time_limit_seconds < 60 or time_limit_seconds % 60 != 0:
+        raise LammpsMeasurementProfileError(
+            "scheduler time limit must contain whole Slurm minutes"
+        )
     if (
         nodes < 4
         or mpi_ranks < nodes * 2
@@ -204,7 +220,7 @@ def prepare_lammps_measurement_profiles(
         deployment_profile_path, "native deployment profile"
     )
     deployment = _yaml_mapping(deployment_bytes, "native deployment profile")
-    cluster_name, eligible_nodes = _validate_deployment(deployment)
+    cluster_name, eligible_nodes, execution_uid = _validate_deployment(deployment)
     if nodes > len(eligible_nodes):
         raise LammpsMeasurementProfileError(
             "requested node count exceeds the eligible compute pool"
@@ -224,10 +240,17 @@ def prepare_lammps_measurement_profiles(
         f"{prefix}_scheduler_cluster": cluster_name,
         f"{prefix}_nodes": nodes,
         f"{prefix}_mpi_ranks": mpi_ranks,
-        f"{prefix}_admission_socket": deployment[
-            "ambit_native_admission_socket"
+        f"{prefix}_time_limit_seconds": time_limit_seconds,
+        "ambit_native_run_registry_root": "/var/lib/ambit/native-run-registry",
+        "ambit_native_run_registration_executable": (
+            "/opt/ambit/native-launch/"
+            + str(deployment["ambit_native_admission_provenance_sha256"])
+            + "/ambit-native-launch-service-v01.pyz"
+        ),
+        "ambit_native_run_registration_executable_sha256": deployment[
+            "ambit_native_admission_daemon_sha256"
         ],
-        f"{prefix}_admission_timeout_seconds": 30,
+        "ambit_native_run_execution_uid": execution_uid,
     }
     if controller_kind == "agent":
         controller[f"{prefix}_initial_mpi_ranks"] = initial_mpi_ranks
@@ -235,16 +258,17 @@ def prepare_lammps_measurement_profiles(
         "controller-profile.json": _canonical(controller),
         "profile-metadata.json": _canonical(
             {
-                "schema_version": "ambit.lammps-measurement-profiles/v0.2",
+                "schema_version": "ambit.lammps-measurement-profiles/v0.5",
                 "controller_kind": controller_kind,
                 "qualification_id": qualification_id,
                 "created_at_utc": created,
                 "nodes": nodes,
                 "mpi_ranks": mpi_ranks,
+                "time_limit_seconds": time_limit_seconds,
                 "ranks_per_node": mpi_ranks // nodes,
                 "initial_mpi_ranks": initial_mpi_ranks,
                 "placement_policy": "scheduler-selected",
-                "admission_mode": "held-job-native-service",
+                "admission_mode": "preregistered-selector-ordinary-sbatch",
                 "identity_deployment_id": deployment[
                     "ambit_native_admission_identity_deployment_id"
                 ],

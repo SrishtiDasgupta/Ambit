@@ -1,0 +1,87 @@
+"""Trusted setup command for freezing one native measurement run plan."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from argparse import Namespace
+from datetime import datetime, timedelta, timezone
+
+from .production_native_run_registry import (
+    ProductionNativeRunAttempt,
+    ProductionNativeRunPlan,
+    ProductionNativeRunRegistry,
+    encode_production_native_run_plan,
+)
+
+
+class ProductionNativeRunRegistryCliError(RuntimeError):
+    """Raised when trusted preregistration arguments are incomplete."""
+
+
+def _attempt(value: str) -> ProductionNativeRunAttempt:
+    try:
+        fields = tuple(int(item) for item in value.split(","))
+    except (AttributeError, ValueError) as exc:
+        raise ProductionNativeRunRegistryCliError(
+            "run attempt must contain six decimal integers"
+        ) from exc
+    if len(fields) != 6:
+        raise ProductionNativeRunRegistryCliError(
+            "run attempt must contain six decimal integers"
+        )
+    return ProductionNativeRunAttempt(
+        ordinal=fields[0],
+        nodes=fields[1],
+        mpi_ranks=fields[2],
+        cpus_per_task=fields[3],
+        memory_mib=fields[4],
+        time_limit_seconds=fields[5],
+    )
+
+
+def register_run(
+    arguments: Namespace,
+    *,
+    now: datetime | None = None,
+) -> str:
+    """Freeze and register one plan without starting or modifying a Slurm job."""
+
+    created = now or datetime.now(timezone.utc)
+    if created.tzinfo is None:
+        raise ProductionNativeRunRegistryCliError("registration clock is invalid")
+    validity = arguments.valid_for_seconds
+    if (
+        isinstance(validity, bool)
+        or not isinstance(validity, int)
+        or validity < 60
+        or validity > 2_147_483_647
+    ):
+        raise ProductionNativeRunRegistryCliError("run validity is invalid")
+    plan = ProductionNativeRunPlan(
+        run_id=arguments.run_id,
+        cluster_name=arguments.cluster_name,
+        execution_uid=arguments.execution_uid,
+        task_id=arguments.task_id,
+        task_contract_sha256=arguments.task_contract_sha256,
+        created_at_utc=created,
+        expires_at_utc=created + timedelta(seconds=validity),
+        attempts=tuple(_attempt(value) for value in arguments.attempt),
+    )
+    registry = ProductionNativeRunRegistry(
+        root=arguments.run_registry_root,
+        trusted_uid=os.geteuid(),
+    )
+    frozen = registry.register(plan)
+    payload = encode_production_native_run_plan(frozen)
+    return json.dumps(
+        {
+            "run_id": frozen.run_id,
+            "attempts": len(frozen.attempts),
+            "plan_sha256": hashlib.sha256(payload).hexdigest(),
+            "verification": "pass",
+        },
+        separators=(",", ":"),
+        sort_keys=True,
+    )

@@ -175,5 +175,3 @@ def validate_workflow_runtime_facts(
         item.artifact_id for item in contract.artifacts
     ):
         raise WorkflowRuntimeFactsError("runtime facts artifact set disagrees")
-    if facts.resources.time_limit_seconds > contract.wall_time_limit_seconds:
-        raise WorkflowRuntimeFactsError("resource time exceeds controller wall time")

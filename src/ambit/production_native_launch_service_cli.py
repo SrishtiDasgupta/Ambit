@@ -21,9 +21,6 @@ from .production_distributed_launch_transport_tls import (
     production_launch_peer_certificate_sha256,
     production_launch_server_ssl_context,
 )
-from .production_native_launch_admission_resolver import (
-    ProductionNativeLaunchAdmissionResolver,
-)
 from .production_native_launch_client import (
     ProductionNativeLaunchClientError,
     ProductionNativeLaunchClientRequest,
@@ -59,6 +56,18 @@ from .production_native_slurm_admission_linux import (
 from .production_native_node_lifecycle import (
     ProductionNativeNodeLifecycle,
     ProductionNativeNodeLifecycleError,
+)
+from .production_native_run_admission_resolver import (
+    ProductionNativeRunAdmissionResolver,
+    ProductionNativeRunAdmissionResolverError,
+)
+from .production_native_run_registry import (
+    ProductionNativeRunRegistry,
+    ProductionNativeRunRegistryError,
+)
+from .production_native_run_registry_cli import (
+    ProductionNativeRunRegistryCliError,
+    register_run,
 )
 from .schemas.production_distributed_capture import ProductionNodeCaptureTerminal
 
@@ -200,9 +209,12 @@ def serve_coordinator(arguments: argparse.Namespace) -> None:
         scontrol=arguments.scontrol,
         scontrol_sha256=arguments.scontrol_sha256,
     )
-    resolver = ProductionNativeLaunchAdmissionResolver(
-        admission_root=arguments.admission_root,
+    registry = ProductionNativeRunRegistry(
+        root=arguments.run_registry_root,
         trusted_uid=0,
+    )
+    resolver = ProductionNativeRunAdmissionResolver(
+        registry=registry,
         system=system,
     )
     evidence = ProductionNativeLaunchEvidenceStore(
@@ -312,7 +324,8 @@ def _coordinator_disposition(payload: bytes, expected: str) -> None:
 
 
 def _admission_document(
-    payload: bytes, *, job_id: int, step_number: int
+    payload: bytes, *, run_id: str, attempt_ordinal: int,
+    job_id: int, step_number: int
 ) -> dict[str, object] | None:
     try:
         document = json.loads(payload)
@@ -330,7 +343,8 @@ def _admission_document(
         or document.get("verification") != "pass"
         or document.get("job_id") != job_id
         or document.get("step_number") != step_number
-        or not isinstance(document.get("run_id"), str)
+        or document.get("run_id") != run_id
+        or document.get("attempt_ordinal") != attempt_ordinal
         or not isinstance(document.get("cluster_name"), str)
         or not isinstance(document.get("request_sha256"), str)
         or not isinstance(document.get("plan_created_at_utc"), str)
@@ -357,19 +371,30 @@ def _node_request(
     arguments: argparse.Namespace,
     context: ssl.SSLContext,
     lifecycle: ProductionNativeNodeLifecycle,
-    admissions: dict[tuple[int, int], dict[str, object]],
+    admissions: dict[tuple[str, int, int, int], dict[str, object]],
     admissions_lock: threading.Condition,
-    activations: dict[tuple[int, int], str],
-    terminals: dict[tuple[int, int], ProductionNodeCaptureTerminal] | None = None,
+    activations: dict[tuple[str, int, int, int], str],
+    terminals: dict[
+        tuple[str, int, int, int], ProductionNodeCaptureTerminal
+    ] | None = None,
 ) -> bytes:
     if terminals is None:
         terminals = {}
     request = decode_production_native_launch_client_request(payload)
-    key = (request.job_id, request.step_number)
+    key = (
+        request.run_id,
+        request.attempt_ordinal,
+        request.job_id,
+        request.step_number,
+    )
     if request.action == "probe":
         response = _forward_to_coordinator(payload, arguments, context)
         document = _admission_document(
-            response, job_id=request.job_id, step_number=request.step_number
+            response,
+            run_id=request.run_id,
+            attempt_ordinal=request.attempt_ordinal,
+            job_id=request.job_id,
+            step_number=request.step_number,
         )
         if document is None:
             return response
@@ -418,6 +443,8 @@ def _node_request(
                 )
                 ready = ProductionNativeLaunchClientRequest(
                     action="ready",
+                    run_id=request.run_id,
+                    attempt_ordinal=request.attempt_ordinal,
                     job_id=request.job_id,
                     step_number=request.step_number,
                 )
@@ -501,6 +528,8 @@ def _node_request(
             ) from exc
         terminal_request = ProductionNativeLaunchClientRequest(
             action="finalize",
+            run_id=request.run_id,
+            attempt_ordinal=request.attempt_ordinal,
             job_id=request.job_id,
             step_number=request.step_number,
             terminal=terminal_record,
@@ -546,10 +575,12 @@ def serve_node(arguments: argparse.Namespace) -> None:
         profile=arguments.sensor_lifecycle_profile,
         profile_sha256=arguments.sensor_lifecycle_profile_sha256,
     )
-    admissions: dict[tuple[int, int], dict[str, object]] = {}
+    admissions: dict[tuple[str, int, int, int], dict[str, object]] = {}
     admissions_lock = threading.Condition()
-    activations: dict[tuple[int, int], str] = {}
-    terminals: dict[tuple[int, int], ProductionNodeCaptureTerminal] = {}
+    activations: dict[tuple[str, int, int, int], str] = {}
+    terminals: dict[
+        tuple[str, int, int, int], ProductionNodeCaptureTerminal
+    ] = {}
     listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     stopping = False
 
@@ -611,7 +642,7 @@ def _parser() -> argparse.ArgumentParser:
     coordinator = commands.add_parser("coordinator")
     coordinator.add_argument("--bind-address", required=True)
     coordinator.add_argument("--port", required=True, type=int)
-    coordinator.add_argument("--admission-root", required=True, type=Path)
+    coordinator.add_argument("--run-registry-root", required=True, type=Path)
     coordinator.add_argument("--evidence-root", required=True, type=Path)
     coordinator.add_argument("--scontrol", required=True, type=Path)
     coordinator.add_argument("--scontrol-sha256", required=True)
@@ -640,6 +671,15 @@ def _parser() -> argparse.ArgumentParser:
     node.add_argument("--sensor-lifecycle-helper-sha256", required=True)
     node.add_argument("--sensor-lifecycle-profile", required=True, type=Path)
     node.add_argument("--sensor-lifecycle-profile-sha256", required=True)
+    registration = commands.add_parser("register-run")
+    registration.add_argument("--run-registry-root", required=True, type=Path)
+    registration.add_argument("--run-id", required=True)
+    registration.add_argument("--cluster-name", required=True)
+    registration.add_argument("--execution-uid", required=True, type=int)
+    registration.add_argument("--task-id", required=True)
+    registration.add_argument("--task-contract-sha256", required=True)
+    registration.add_argument("--valid-for-seconds", required=True, type=int)
+    registration.add_argument("--attempt", required=True, action="append")
     verify = commands.add_parser("verify-allocation")
     verify.add_argument("--evidence-root", required=True, type=Path)
     verify.add_argument("--job-id", required=True, type=int)
@@ -665,7 +705,7 @@ def main(argv: list[str] | None = None) -> int:
             serve_coordinator(arguments)
         elif arguments.role == "node":
             serve_node(arguments)
-        else:
+        elif arguments.role == "verify-allocation":
             sys.stdout.buffer.write(
                 verify_production_native_launch_qualification(
                     evidence_root=arguments.evidence_root,
@@ -673,6 +713,8 @@ def main(argv: list[str] | None = None) -> int:
                     step_number=arguments.step_number,
                 )
             )
+        else:
+            print(register_run(arguments))
     except (
         OSError,
         ValueError,
@@ -686,6 +728,9 @@ def main(argv: list[str] | None = None) -> int:
         ProductionNativeEvidenceTransferError,
         ProductionNativeNodeLifecycleError,
         ProductionNativeLaunchQualificationError,
+        ProductionNativeRunAdmissionResolverError,
+        ProductionNativeRunRegistryError,
+        ProductionNativeRunRegistryCliError,
     ) as exc:
         print(f"ambit-native-launch-service-v01: {exc}", file=sys.stderr)
         return 65

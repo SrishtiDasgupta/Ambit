@@ -16,7 +16,7 @@ class ProductionNativeLaunchCoordinatorServiceError(RuntimeError):
 
 
 class Coordinator(Protocol):
-    def probe(self, *, job_id: int, step_number: int, peer_node: str) -> bool: ...
+    def probe(self, **values: object) -> bool: ...
     def admission(self, **values: object) -> object: ...
     def register_callback(self, **values: object) -> object: ...
     def authorize_callback(self, **values: object) -> object: ...
@@ -40,7 +40,7 @@ def _admitted_response(admission: object) -> bytes:
     required = (
         "run_id", "cluster_name", "job_id", "step_number",
         "request_sha256", "allocated_nodes", "expected_task_count",
-        "plan_created_at_utc",
+        "plan_created_at_utc", "attempt_ordinal",
     )
     if not all(hasattr(admission, field) for field in required):
         raise ProductionNativeLaunchCoordinatorServiceError(
@@ -50,6 +50,7 @@ def _admitted_response(admission: object) -> bytes:
         json.dumps(
             {
                 "allocated_nodes": list(admission.allocated_nodes),
+                "attempt_ordinal": admission.attempt_ordinal,
                 "cluster_name": admission.cluster_name,
                 "disposition": "admitted",
                 "expected_task_count": admission.expected_task_count,
@@ -83,6 +84,8 @@ def handle_production_native_launch_coordinator_request(
             "coordinator request is invalid"
         ) from exc
     common = {
+        "run_id": request.run_id,
+        "attempt_ordinal": request.attempt_ordinal,
         "job_id": request.job_id,
         "step_number": request.step_number,
         "peer_node": peer_node,

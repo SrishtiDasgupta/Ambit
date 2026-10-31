@@ -8,6 +8,21 @@ This document resolves the schema ambiguities identified during the Phase 0 audi
 It defines ownership and mapping rules. It does not claim that the missing v0.2
 schemas or adapters are already implemented.
 
+## Native run-plan compatibility epoch
+
+`ambit.production-native-run-plan/v0.1` freezes the public run selector, execution
+UID, task contract digest, and each permitted attempt resource envelope before a
+measured controller starts. `ambit.production-native-run-binding/v0.1` binds one
+permitted `(run_id, attempt_ordinal)` to exactly one actual Slurm cluster/job/step,
+allocation node set, and task count. These records replace the target architecture's
+held-job admission receipt; they do not reinterpret or overwrite historical
+admission evidence.
+
+`ambit.production-native-launch-client-request/v0.4` and
+`ambit.production-native-launch-evidence/v0.2` carry the run ID and attempt ordinal
+through every callback and retained allocation admission. Their v0.3/v0.1
+predecessors remain historical formats and are not silently widened.
+
 ## 1. Non-destructive versioning decision
 
 Existing v0.1 schemas are immutable. They remain valid for their original evidence.
@@ -1467,6 +1482,13 @@ incomplete or conflicting chain fails closed. These schemas are
 control evidence; they do not themselves create an authority operation or establish
 that collectors ran.
 
+The request's `time_limit_seconds` is the exact scheduler allocation deadline from
+the immutable runtime resource envelope. It is not constrained by the workflow-tool
+contract's controller-action wall budget; those fields govern different clocks.
+Attempt-plan replay must reproduce the same value and canonical Slurm duration.
+Changing a task profile's deadline creates a distinct profile input, while changing
+the meaning of either field would require a schema compatibility review.
+
 `ambit.production-native-slurm-task-layout/v0.1` records the complete ordered global
 task set and each task's authenticated compute-node and node-local task ID.
 `ambit.production-native-launch-client-request/v0.3` distinguishes registration,
@@ -1545,4 +1567,23 @@ production network runtime remains exact-cgroup scoped while process and filesys
 admit target-and-descendants.  Distributed capture must record that difference and
 cannot claim job-root multi-step network coverage until a compatible implementation
 is separately calibrated and admitted.
+
+`ambit.lammps-workflow-attempt-plan/v0.1` is the controller-side immutable
+description of one ordinary Slurm attempt. It binds the run, ordinal, topology,
+scientific time limit, exact batch bytes and immutable execution sources.
+`ambit.lammps-workflow-scheduler-binding/v0.1` is a separate write-once record that
+binds that plan digest to the actual scheduler cluster and job ID returned by
+`sbatch`. A restarted scheduler adapter accepts only canonical bytes, exact private
+ownership and modes, consecutive attempt/operation history, and unchanged batch and
+source identities. It may then return the already bound attempt; it must not submit
+a replacement job.
+
+`ambit.lammps-agent-controller-result/v0.4` adds paired immutable restart evidence.
+`ambit.lammps-agent-decision-checkpoint/v0.1` records the exact provider response,
+usage and selected action before dispatch.
+`ambit.lammps-agent-turn-checkpoint/v0.1` then binds that decision to one canonical
+trusted tool exchange and its payload. The sealed transcript and tool journal must
+be byte-identical to the ordered checkpoint reconstruction. At most one final
+decision may be pending in an unsealed private staging directory; restart executes
+that saved decision rather than obtaining another model response.
 

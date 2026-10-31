@@ -13,11 +13,14 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from .lammps_agent_controller import (
+    LammpsAgentAction,
     LammpsAgentControllerDisposition,
     LammpsAgentControllerResult,
+    LammpsAgentDecision,
     LammpsAgentModelFailure,
     LammpsAgentModel,
     LammpsAgentModelConfiguration,
+    LammpsAgentTurn,
     run_lammps_agent_controller,
 )
 from .lammps_workflow_harness import LammpsWorkflowHarness
@@ -26,6 +29,7 @@ from .lammps_workflow_protocol import (
     lammps_workflow_tool_contract,
 )
 from .schemas.state_change_records import WorkflowStageV02
+from .schemas.workflow_tool_protocol import WorkflowToolName
 from .storage.json_workflow_runtime_facts import (
     decode_workflow_runtime_facts,
     encode_workflow_runtime_facts,
@@ -54,6 +58,15 @@ LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V02 = (
 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03 = (
     "ambit.lammps-agent-controller-result/v0.3"
 )
+LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04 = (
+    "ambit.lammps-agent-controller-result/v0.4"
+)
+LAMMPS_AGENT_DECISION_CHECKPOINT_SCHEMA_V01 = (
+    "ambit.lammps-agent-decision-checkpoint/v0.1"
+)
+LAMMPS_AGENT_TURN_CHECKPOINT_SCHEMA_V01 = (
+    "ambit.lammps-agent-turn-checkpoint/v0.1"
+)
 LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V01 = "ambit.lammps-agent-model-failure/v0.1"
 LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V02 = "ambit.lammps-agent-model-failure/v0.2"
 LAMMPS_AGENT_MODEL_CONFIGURATION_SCHEMA_V01 = (
@@ -75,6 +88,7 @@ _PACKAGE_ENTRIES_V01 = {
     "workflow-tool-journal.jsonl",
 }
 _PACKAGE_ENTRIES_V02 = _PACKAGE_ENTRIES_V01 | {"model-failure.json"}
+_PACKAGE_ENTRIES_V04 = _PACKAGE_ENTRIES_V02 | {"checkpoints"}
 
 
 class LammpsAgentControllerPackageError(RuntimeError):
@@ -121,6 +135,254 @@ def _write_once(path: Path, payload: bytes, mode: int = 0o400) -> None:
         os.close(descriptor)
 
 
+def _write_or_require(path: Path, payload: bytes, mode: int = 0o400) -> None:
+    if path.exists() or path.is_symlink():
+        metadata = path.lstat()
+        if (
+            stat.S_ISLNK(metadata.st_mode)
+            or not stat.S_ISREG(metadata.st_mode)
+            or stat.S_IMODE(metadata.st_mode) != mode
+            or metadata.st_uid != os.geteuid()
+            or _regular(path, path.name, allow_empty=not payload) != payload
+        ):
+            raise LammpsAgentControllerPackageError(
+                "existing package output disagrees"
+            )
+        return
+    _write_once(path, payload, mode)
+
+
+def _encoded(payload: bytes) -> str:
+    return base64.b64encode(payload).decode("ascii")
+
+
+def _decoded(value: object, digest: object, field: str) -> bytes:
+    if not isinstance(value, str) or not isinstance(digest, str):
+        raise LammpsAgentControllerPackageError(f"{field} is invalid")
+    try:
+        payload = base64.b64decode(value, validate=True)
+    except (ValueError, binascii.Error) as exc:
+        raise LammpsAgentControllerPackageError(f"{field} is invalid") from exc
+    if (
+        _encoded(payload) != value
+        or hashlib.sha256(payload).hexdigest() != digest
+    ):
+        raise LammpsAgentControllerPackageError(f"{field} disagrees")
+    return payload
+
+
+def _decision_checkpoint_payload(
+    sequence: int,
+    decision: LammpsAgentDecision,
+) -> bytes:
+    action = decision.action
+    return _canonical(
+        {
+            "action": {
+                "artifact_ids": list(action.artifact_ids),
+                "attempt_id": action.attempt_id,
+                "operation_id": action.operation_id,
+                "tool": action.tool.value,
+            },
+            "input_tokens": decision.input_tokens,
+            "output_tokens": decision.output_tokens,
+            "response_base64": _encoded(decision.response_payload),
+            "response_sha256": hashlib.sha256(
+                decision.response_payload
+            ).hexdigest(),
+            "schema_version": LAMMPS_AGENT_DECISION_CHECKPOINT_SCHEMA_V01,
+            "sequence": sequence,
+        }
+    )
+
+
+def _decode_decision_checkpoint(
+    payload: bytes,
+    *,
+    sequence: int,
+) -> LammpsAgentDecision:
+    try:
+        document = json.loads(payload)
+        action_value = document["action"]
+        response = _decoded(
+            document["response_base64"],
+            document["response_sha256"],
+            "checkpoint response",
+        )
+        decision = LammpsAgentDecision(
+            action=LammpsAgentAction(
+                tool=WorkflowToolName(action_value["tool"]),
+                artifact_ids=tuple(action_value["artifact_ids"]),
+                operation_id=action_value["operation_id"],
+                attempt_id=action_value["attempt_id"],
+            ),
+            response_payload=response,
+            input_tokens=document["input_tokens"],
+            output_tokens=document["output_tokens"],
+        )
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise LammpsAgentControllerPackageError(
+            "decision checkpoint is invalid"
+        ) from exc
+    if (
+        document.get("schema_version")
+        != LAMMPS_AGENT_DECISION_CHECKPOINT_SCHEMA_V01
+        or document.get("sequence") != sequence
+        or _decision_checkpoint_payload(sequence, decision) != payload
+    ):
+        raise LammpsAgentControllerPackageError(
+            "decision checkpoint disagrees"
+        )
+    return decision
+
+
+def _turn_checkpoint_payload(turn: LammpsAgentTurn) -> bytes:
+    journal = encode_workflow_tool_journal((turn.exchange,))
+    transcript = encode_lammps_agent_transcript((turn,))
+    return _canonical(
+        {
+            "journal_base64": _encoded(journal),
+            "journal_sha256": hashlib.sha256(journal).hexdigest(),
+            "schema_version": LAMMPS_AGENT_TURN_CHECKPOINT_SCHEMA_V01,
+            "sequence": turn.call.sequence,
+            "transcript_base64": _encoded(transcript),
+            "transcript_sha256": hashlib.sha256(transcript).hexdigest(),
+        }
+    )
+
+
+def _decode_turn_checkpoint(
+    payload: bytes,
+    *,
+    sequence: int,
+) -> LammpsAgentTurn:
+    try:
+        document = json.loads(payload)
+        journal = _decoded(
+            document["journal_base64"],
+            document["journal_sha256"],
+            "checkpoint journal",
+        )
+        transcript = _decoded(
+            document["transcript_base64"],
+            document["transcript_sha256"],
+            "checkpoint transcript",
+        )
+        exchanges = decode_workflow_tool_journal(journal)
+        if len(exchanges) != 1:
+            raise ValueError("exchange count")
+        turns = decode_lammps_agent_transcript(
+            transcript, exchanges=exchanges
+        )
+        if len(turns) != 1:
+            raise ValueError("turn count")
+        turn = turns[0]
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise LammpsAgentControllerPackageError(
+            "turn checkpoint is invalid"
+        ) from exc
+    if (
+        document.get("schema_version")
+        != LAMMPS_AGENT_TURN_CHECKPOINT_SCHEMA_V01
+        or document.get("sequence") != sequence
+        or turn.call.sequence != sequence
+        or _turn_checkpoint_payload(turn) != payload
+    ):
+        raise LammpsAgentControllerPackageError("turn checkpoint disagrees")
+    return turn
+
+
+def _read_checkpoints(
+    root: Path,
+    *,
+    allow_pending: bool,
+    trusted_uid: int | None = None,
+) -> tuple[tuple[LammpsAgentTurn, ...], LammpsAgentDecision | None]:
+    checkpoint_root = root / "checkpoints"
+    try:
+        metadata = checkpoint_root.lstat()
+        names = sorted(item.name for item in checkpoint_root.iterdir())
+    except OSError as exc:
+        raise LammpsAgentControllerPackageError(
+            "checkpoint directory is unavailable"
+        ) from exc
+    if (
+        stat.S_ISLNK(metadata.st_mode)
+        or not stat.S_ISDIR(metadata.st_mode)
+        or stat.S_IMODE(metadata.st_mode) != 0o700
+        or (trusted_uid is not None and metadata.st_uid != trusted_uid)
+    ):
+        raise LammpsAgentControllerPackageError(
+            "checkpoint directory is unsafe"
+        )
+    decision_names = [name for name in names if name.startswith("decision-")]
+    turn_names = [name for name in names if name.startswith("turn-")]
+    if len(decision_names) + len(turn_names) != len(names):
+        raise LammpsAgentControllerPackageError("checkpoint file set is invalid")
+    if decision_names != [
+        f"decision-{sequence:06d}.json"
+        for sequence in range(1, len(decision_names) + 1)
+    ] or turn_names != [
+        f"turn-{sequence:06d}.json"
+        for sequence in range(1, len(turn_names) + 1)
+    ]:
+        raise LammpsAgentControllerPackageError(
+            "checkpoint sequence is incomplete"
+        )
+    if len(decision_names) not in {
+        len(turn_names),
+        len(turn_names) + (1 if allow_pending else 0),
+    }:
+        raise LammpsAgentControllerPackageError(
+            "checkpoint decision and turn counts disagree"
+        )
+    decisions: list[LammpsAgentDecision] = []
+    turns: list[LammpsAgentTurn] = []
+    for sequence, name in enumerate(decision_names, start=1):
+        path = checkpoint_root / name
+        item_metadata = path.lstat()
+        if (
+            stat.S_ISLNK(item_metadata.st_mode)
+            or not stat.S_ISREG(item_metadata.st_mode)
+            or stat.S_IMODE(item_metadata.st_mode) != 0o400
+            or (
+                trusted_uid is not None
+                and item_metadata.st_uid != trusted_uid
+            )
+        ):
+            raise LammpsAgentControllerPackageError(
+                "decision checkpoint is unsafe"
+            )
+        decisions.append(
+            _decode_decision_checkpoint(
+                _regular(path, name), sequence=sequence
+            )
+        )
+    for sequence, name in enumerate(turn_names, start=1):
+        path = checkpoint_root / name
+        item_metadata = path.lstat()
+        if (
+            stat.S_ISLNK(item_metadata.st_mode)
+            or not stat.S_ISREG(item_metadata.st_mode)
+            or stat.S_IMODE(item_metadata.st_mode) != 0o400
+            or (
+                trusted_uid is not None
+                and item_metadata.st_uid != trusted_uid
+            )
+        ):
+            raise LammpsAgentControllerPackageError(
+                "turn checkpoint is unsafe"
+            )
+        turn = _decode_turn_checkpoint(_regular(path, name), sequence=sequence)
+        if turn.decision != decisions[sequence - 1]:
+            raise LammpsAgentControllerPackageError(
+                "turn checkpoint decision disagrees"
+            )
+        turns.append(turn)
+    pending = decisions[-1] if len(decisions) > len(turns) else None
+    return tuple(turns), pending
+
+
 def _regular(path: Path, field: str, *, allow_empty: bool = False) -> bytes:
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
     try:
@@ -157,21 +419,30 @@ def _regular(path: Path, field: str, *, allow_empty: bool = False) -> bytes:
 
 def _manifest(root: Path) -> bytes:
     lines: list[str] = []
-    for path in sorted(root.iterdir()):
+    for path in sorted(root.rglob("*")):
         metadata = path.lstat()
-        if path.name == "SHA256SUMS":
+        relative = path.relative_to(root)
+        if relative == Path("SHA256SUMS"):
             continue
-        if stat.S_ISLNK(metadata.st_mode) or not stat.S_ISREG(metadata.st_mode):
+        if stat.S_ISLNK(metadata.st_mode):
+            raise LammpsAgentControllerPackageError(
+                "package contains a symlink"
+            )
+        if stat.S_ISDIR(metadata.st_mode):
+            continue
+        if not stat.S_ISREG(metadata.st_mode):
             raise LammpsAgentControllerPackageError(
                 "package contains a non-regular entry"
             )
         payload = _regular(
             path,
-            path.name,
-            allow_empty=path.name
+            relative.as_posix(),
+            allow_empty=relative.name
             in {"agent-transcript.jsonl", "workflow-tool-journal.jsonl"},
         )
-        lines.append(f"{hashlib.sha256(payload).hexdigest()}  {path.name}\n")
+        lines.append(
+            f"{hashlib.sha256(payload).hexdigest()}  {relative.as_posix()}\n"
+        )
     return "".join(lines).encode("ascii")
 
 
@@ -416,7 +687,7 @@ def verify_lammps_agent_controller_package(
         package_schema = LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V01
         model_failure = None
         model_failure_payload = None
-    elif entries == _PACKAGE_ENTRIES_V02:
+    elif entries == _PACKAGE_ENTRIES_V02 or entries == _PACKAGE_ENTRIES_V04:
         package_schema = None
         model_failure = None
         model_failure_payload = None
@@ -438,6 +709,7 @@ def verify_lammps_agent_controller_package(
         if not isinstance(document, dict) or document.get("schema_version") not in {
             LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V02,
             LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03,
+            LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
         }:
             raise LammpsAgentControllerPackageError(
                 "controller result schema is invalid"
@@ -446,6 +718,7 @@ def verify_lammps_agent_controller_package(
     if package_schema in {
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V02,
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03,
+        LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
     }:
         model_failure_payload = _regular(
             root / "model-failure.json", "model failure evidence"
@@ -454,7 +727,11 @@ def verify_lammps_agent_controller_package(
             model_failure_payload,
             expected_schema=(
                 LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V02
-                if package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03
+                if package_schema
+                in {
+                    LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03,
+                    LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
+                }
                 else LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V01
             ),
         )
@@ -505,6 +782,18 @@ def verify_lammps_agent_controller_package(
     turns = decode_lammps_agent_transcript(
         transcript_payload, exchanges=exchanges
     )
+    if package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04:
+        checkpoint_turns, pending = _read_checkpoints(
+            root, allow_pending=False
+        )
+        if (
+            pending is not None
+            or checkpoint_turns != turns
+            or tuple(item.exchange for item in checkpoint_turns) != exchanges
+        ):
+            raise LammpsAgentControllerPackageError(
+                "sealed checkpoint history disagrees"
+            )
 
     fields = {
         "disposition",
@@ -527,6 +816,7 @@ def verify_lammps_agent_controller_package(
     if package_schema in {
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V02,
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03,
+        LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
     }:
         fields.add("model_failure_sha256")
     if not isinstance(document, dict) or set(document) != fields:
@@ -580,7 +870,11 @@ def verify_lammps_agent_controller_package(
         != sum(item.decision.input_tokens for item in turns)
         + (
             model_failure.input_tokens
-            if package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03
+            if package_schema
+            in {
+                LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03,
+                LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
+            }
             and model_failure is not None
             else 0
         )
@@ -588,7 +882,11 @@ def verify_lammps_agent_controller_package(
         != sum(item.decision.output_tokens for item in turns)
         + (
             model_failure.output_tokens
-            if package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03
+            if package_schema
+            in {
+                LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03,
+                LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
+            }
             and model_failure is not None
             else 0
         )
@@ -597,6 +895,7 @@ def verify_lammps_agent_controller_package(
             in {
                 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V02,
                 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03,
+                LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
             }
             and (
                 (controller.reason == "model-decision-unavailable")
@@ -652,13 +951,8 @@ def run_lammps_agent_controller_package(
         raise LammpsAgentControllerPackageError(
             "destination parent is invalid"
         )
-    if (
-        final.exists()
-        or final.is_symlink()
-        or partial.exists()
-        or partial.is_symlink()
-    ):
-        raise FileExistsError(final if final.exists() else partial)
+    if final.exists() or final.is_symlink():
+        raise FileExistsError(final)
     if (
         hashlib.sha256(system_prompt).hexdigest()
         != harness.facts.system_prompt_sha256
@@ -666,25 +960,10 @@ def run_lammps_agent_controller_package(
         != harness.facts.task_prompt_sha256
     ):
         raise LammpsAgentControllerPackageError("prompt identity disagrees")
-
-    partial.mkdir(mode=0o700)
-    controller = run_lammps_agent_controller(
-        harness=harness,
-        model=model,
-        model_configuration=model_configuration,
-        system_prompt=system_prompt,
-        task_prompt=task_prompt,
-        maximum_turns=maximum_turns,
-    )
     facts_payload = encode_workflow_runtime_facts(harness.facts)
     model_payload = _model_configuration_payload(model_configuration)
-    journal_payload = encode_workflow_tool_journal(harness.exchanges)
-    transcript_payload = encode_lammps_agent_transcript(controller.turns)
-    model_failure_payload = _model_failure_payload(controller.model_failure)
-    payloads = {
-        "agent-transcript.jsonl": transcript_payload,
+    static_payloads = {
         "model-configuration.json": model_payload,
-        "model-failure.json": model_failure_payload,
         "runtime-facts.json": facts_payload,
         "sampling-parameters.json": model_configuration.sampling_parameters,
         "state-machine.json": encode_workflow_state_machine(
@@ -695,10 +974,107 @@ def run_lammps_agent_controller_package(
         "tool-contract.json": encode_workflow_tool_contract(
             lammps_workflow_tool_contract()
         ),
+    }
+    initial_turns: tuple[LammpsAgentTurn, ...] = ()
+    pending_decision: LammpsAgentDecision | None = None
+    if partial.is_symlink():
+        raise FileExistsError(partial)
+    if not partial.exists():
+        partial.mkdir(mode=0o700)
+        (partial / "checkpoints").mkdir(mode=0o700)
+        for name, payload in static_payloads.items():
+            _write_once(partial / name, payload)
+    else:
+        try:
+            metadata = partial.lstat()
+            entries = {item.name for item in partial.iterdir()}
+        except OSError as exc:
+            raise FileExistsError(partial) from exc
+        if (
+            stat.S_ISLNK(metadata.st_mode)
+            or not stat.S_ISDIR(metadata.st_mode)
+            or stat.S_IMODE(metadata.st_mode) != 0o700
+            or metadata.st_uid != os.geteuid()
+        ):
+            raise FileExistsError(partial)
+        if not entries:
+            (partial / "checkpoints").mkdir(mode=0o700)
+            for name, payload in static_payloads.items():
+                _write_once(partial / name, payload)
+        else:
+            allowed = set(static_payloads) | {
+                "checkpoints",
+                "agent-transcript.jsonl",
+                "workflow-tool-journal.jsonl",
+                "model-failure.json",
+                "controller-result.json",
+                "SHA256SUMS",
+            }
+            if not (set(static_payloads) | {"checkpoints"}) <= entries or not (
+                entries <= allowed
+            ):
+                raise FileExistsError(partial)
+            for name, payload in static_payloads.items():
+                path = partial / name
+                metadata = path.lstat()
+                if (
+                    stat.S_IMODE(metadata.st_mode) != 0o400
+                    or metadata.st_uid != os.geteuid()
+                    or _regular(path, name) != payload
+                ):
+                    raise LammpsAgentControllerPackageError(
+                        "partial package identity disagrees"
+                    )
+            initial_turns, pending_decision = _read_checkpoints(
+                partial, allow_pending=True, trusted_uid=os.geteuid()
+            )
+            harness.restore(tuple(item.exchange for item in initial_turns))
+
+    checkpoint_root = partial / "checkpoints"
+
+    def checkpoint_decision(
+        sequence: int, decision: LammpsAgentDecision
+    ) -> None:
+        _write_once(
+            checkpoint_root / f"decision-{sequence:06d}.json",
+            _decision_checkpoint_payload(sequence, decision),
+        )
+
+    def checkpoint_turn(turn: LammpsAgentTurn) -> None:
+        _write_once(
+            checkpoint_root / f"turn-{turn.call.sequence:06d}.json",
+            _turn_checkpoint_payload(turn),
+        )
+
+    controller = run_lammps_agent_controller(
+        harness=harness,
+        model=model,
+        model_configuration=model_configuration,
+        system_prompt=system_prompt,
+        task_prompt=task_prompt,
+        maximum_turns=maximum_turns,
+        initial_turns=initial_turns,
+        pending_decision=pending_decision,
+        decision_checkpoint=checkpoint_decision,
+        turn_checkpoint=checkpoint_turn,
+    )
+    checkpoint_turns, remaining_decision = _read_checkpoints(
+        partial, allow_pending=False, trusted_uid=os.geteuid()
+    )
+    if remaining_decision is not None or checkpoint_turns != controller.turns:
+        raise LammpsAgentControllerPackageError(
+            "completed checkpoint history disagrees"
+        )
+    journal_payload = encode_workflow_tool_journal(harness.exchanges)
+    transcript_payload = encode_lammps_agent_transcript(controller.turns)
+    model_failure_payload = _model_failure_payload(controller.model_failure)
+    payloads = {
+        "agent-transcript.jsonl": transcript_payload,
+        "model-failure.json": model_failure_payload,
         "workflow-tool-journal.jsonl": journal_payload,
     }
     for name, payload in payloads.items():
-        _write_once(partial / name, payload)
+        _write_or_require(partial / name, payload)
     result_payload = _result_payload(
         controller,
         runtime_facts_sha256=hashlib.sha256(facts_payload).hexdigest(),
@@ -708,9 +1084,10 @@ def run_lammps_agent_controller_package(
         tool_journal_sha256=hashlib.sha256(journal_payload).hexdigest(),
         transcript_sha256=hashlib.sha256(transcript_payload).hexdigest(),
         model_failure_sha256=hashlib.sha256(model_failure_payload).hexdigest(),
+        package_schema=LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
     )
-    _write_once(partial / "controller-result.json", result_payload)
-    _write_once(partial / "SHA256SUMS", _manifest(partial))
+    _write_or_require(partial / "controller-result.json", result_payload)
+    _write_or_require(partial / "SHA256SUMS", _manifest(partial))
     verified = verify_lammps_agent_controller_package(partial)
     directory = os.open(partial, os.O_RDONLY | os.O_DIRECTORY)
     try:

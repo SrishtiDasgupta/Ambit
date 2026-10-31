@@ -40,6 +40,8 @@ def test_sends_complete_global_and_local_rank_identity() -> None:
     connection = _Socket(b'{"disposition":"registered","verification":"pass"}\n')
     request = ProductionNativeLaunchClientRequest(
         action="register",
+        run_id="run-native-001",
+        attempt_ordinal=1,
         job_id=14380,
         step_number=0,
         global_task_id=5,
@@ -62,7 +64,9 @@ def test_sends_complete_global_and_local_rank_identity() -> None:
         "global_task_id": 5,
         "job_id": 14380,
         "local_task_id": 1,
-        "schema_version": "ambit.production-native-launch-client-request/v0.3",
+        "run_id": "run-native-001",
+        "attempt_ordinal": 1,
+        "schema_version": "ambit.production-native-launch-client-request/v0.4",
         "step_number": 0,
         "task_pid": 9005,
     }
@@ -70,10 +74,12 @@ def test_sends_complete_global_and_local_rank_identity() -> None:
 
 def test_sensor_ready_and_terminal_are_separate_from_rank_identity() -> None:
     ready = ProductionNativeLaunchClientRequest(
-        action="ready", job_id=14380, step_number=0
+        action="ready", run_id="run-native-001", attempt_ordinal=1,
+        job_id=14380, step_number=0
     )
     local_finalize = ProductionNativeLaunchClientRequest(
-        action="finalize", job_id=14380, step_number=0
+        action="finalize", run_id="run-native-001", attempt_ordinal=1,
+        job_id=14380, step_number=0
     )
     terminal = ProductionNodeCaptureTerminal(
         run_id="run-native-001",
@@ -87,7 +93,8 @@ def test_sensor_ready_and_terminal_are_separate_from_rank_identity() -> None:
         finished_at_utc=datetime(2026, 10, 30, 12, tzinfo=timezone.utc),
     )
     forwarded = ProductionNativeLaunchClientRequest(
-        action="finalize", job_id=14380, step_number=0, terminal=terminal
+        action="finalize", run_id="run-native-001", attempt_ordinal=1,
+        job_id=14380, step_number=0, terminal=terminal
     )
     assert ready.terminal is None
     assert local_finalize.terminal is None
@@ -97,6 +104,8 @@ def test_sensor_ready_and_terminal_are_separate_from_rank_identity() -> None:
 def test_release_observation_has_one_same_node_monotonic_timestamp() -> None:
     released = ProductionNativeLaunchClientRequest(
         action="released",
+        run_id="run-native-001",
+        attempt_ordinal=1,
         job_id=14380,
         step_number=0,
         global_task_id=5,

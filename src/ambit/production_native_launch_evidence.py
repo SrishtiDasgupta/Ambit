@@ -175,13 +175,13 @@ class ProductionNativeLaunchEvidenceStore:
             for field in (
                 "run_id", "cluster_name", "job_id", "step_number",
                 "request_sha256", "allocated_nodes", "expected_task_count",
-                "plan_created_at_utc",
+                "plan_created_at_utc", "attempt_ordinal",
             )
         ):
             raise ProductionNativeLaunchEvidenceError("admission is invalid")
         return _canonical(
             {
-                "schema_version": "ambit.production-native-launch-evidence/v0.1",
+                "schema_version": "ambit.production-native-launch-evidence/v0.2",
                 **asdict(admission),
                 "allocated_nodes": list(admission.allocated_nodes),
             }
@@ -306,14 +306,14 @@ class ProductionNativeLaunchEvidenceStore:
         required = {
             "allocated_nodes", "cluster_name", "expected_task_count", "job_id",
             "plan_created_at_utc", "request_sha256", "run_id", "schema_version",
-            "step_number",
+            "step_number", "attempt_ordinal",
         }
         if (
             not isinstance(document, dict)
             or set(document) != required
             or _canonical(document) != payload
             or document.get("schema_version")
-            != "ambit.production-native-launch-evidence/v0.1"
+            != "ambit.production-native-launch-evidence/v0.2"
             or document.get("job_id") != job_id
             or document.get("step_number") != step_number
         ):
@@ -341,6 +341,7 @@ class ProductionNativeLaunchEvidenceStore:
             allocated_nodes=tuple(document["allocated_nodes"]),  # type: ignore[arg-type]
             expected_task_count=document["expected_task_count"],  # type: ignore[arg-type]
             plan_created_at_utc=document["plan_created_at_utc"],  # type: ignore[arg-type]
+            attempt_ordinal=document["attempt_ordinal"],  # type: ignore[arg-type]
         )
 
     def _bound_nodes(self, job_id: int, step_number: int) -> tuple[str, ...]:

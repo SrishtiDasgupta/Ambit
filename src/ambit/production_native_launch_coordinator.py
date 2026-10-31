@@ -39,6 +39,7 @@ class ProductionNativeLaunchAdmission:
     allocated_nodes: tuple[str, ...]
     expected_task_count: int
     plan_created_at_utc: str
+    attempt_ordinal: int = 1
 
     def __post_init__(self) -> None:
         try:
@@ -60,6 +61,9 @@ class ProductionNativeLaunchAdmission:
             or isinstance(self.step_number, bool)
             or not isinstance(self.step_number, int)
             or self.step_number < 0
+            or isinstance(self.attempt_ordinal, bool)
+            or not isinstance(self.attempt_ordinal, int)
+            or self.attempt_ordinal < 1
             or not isinstance(self.request_sha256, str)
             or _SHA256.fullmatch(self.request_sha256) is None
             or not isinstance(self.allocated_nodes, tuple)
@@ -84,7 +88,8 @@ class ProductionNativeLaunchAdmission:
 
 class ProductionNativeLaunchAdmissionResolver(Protocol):
     def resolve(
-        self, job_id: int, step_number: int
+        self, job_id: int, step_number: int, *, run_id: str | None = None,
+        attempt_ordinal: int | None = None
     ) -> ProductionNativeLaunchAdmission | None: ...
 
 
@@ -153,7 +158,8 @@ class ProductionNativeLaunchCoordinator:
         self._lock = threading.Lock()
 
     def _barrier(
-        self, *, job_id: int, step_number: int, peer_node: str
+        self, *, job_id: int, step_number: int, peer_node: str,
+        run_id: str | None = None, attempt_ordinal: int | None = None
     ) -> ProductionNativeLaunchBarrier:
         job_key = (job_id, step_number)
         with self._lock:
@@ -162,15 +168,35 @@ class ProductionNativeLaunchCoordinator:
                 None if existing_key is None else self._barriers.get(existing_key)
             )
         if existing is not None:
-            if peer_node not in existing.allocated_nodes:
+            if (
+                peer_node not in existing.allocated_nodes
+                or (run_id is not None and run_id != existing.run_id)
+                or (
+                    attempt_ordinal is not None
+                    and attempt_ordinal != existing.attempt_ordinal
+                )
+            ):
                 raise ProductionNativeLaunchCoordinatorError(
-                    "peer is outside the admitted allocation"
+                    "selector or peer is outside the admitted allocation"
                 )
             return existing
-        admission = self._resolver.resolve(job_id, step_number)
-        if admission is None or peer_node not in admission.allocated_nodes:
+        admission = self._resolver.resolve(
+            job_id,
+            step_number,
+            run_id=run_id,
+            attempt_ordinal=attempt_ordinal,
+        )
+        if (
+            admission is None
+            or peer_node not in admission.allocated_nodes
+            or (run_id is not None and run_id != admission.run_id)
+            or (
+                attempt_ordinal is not None
+                and attempt_ordinal != admission.attempt_ordinal
+            )
+        ):
             raise ProductionNativeLaunchCoordinatorError(
-                "peer is outside the admitted allocation"
+                "selector or peer is outside the admitted allocation"
             )
         key = (
             admission.cluster_name,
@@ -195,6 +221,7 @@ class ProductionNativeLaunchCoordinator:
                     allocated_nodes=admission.allocated_nodes,
                     expected_task_count=admission.expected_task_count,
                     plan_created_at_utc=admission.plan_created_at_utc,
+                    attempt_ordinal=admission.attempt_ordinal,
                 )
                 if self._evidence is not None:
                     self._evidence.bind(admission)
@@ -229,25 +256,32 @@ class ProductionNativeLaunchCoordinator:
             allocated_nodes=barrier.allocated_nodes,
             expected_task_count=barrier.expected_task_count,
             plan_created_at_utc=barrier.plan_created_at_utc,
+            attempt_ordinal=barrier.attempt_ordinal,
         )
 
-    def probe(self, *, job_id: int, step_number: int, peer_node: str) -> bool:
+    def probe(
+        self, *, job_id: int, step_number: int, peer_node: str,
+        run_id: str | None = None, attempt_ordinal: int | None = None
+    ) -> bool:
         try:
             self._barrier(
-                job_id=job_id, step_number=step_number, peer_node=peer_node
+                job_id=job_id, step_number=step_number, peer_node=peer_node,
+                run_id=run_id, attempt_ordinal=attempt_ordinal
             )
         except (ProductionNativeLaunchCoordinatorError, ValueError):
             return False
         return True
 
     def admission(
-        self, *, job_id: int, step_number: int, peer_node: str
+        self, *, job_id: int, step_number: int, peer_node: str,
+        run_id: str | None = None, attempt_ordinal: int | None = None
     ) -> ProductionNativeLaunchAdmission:
         """Return the exact cached admission for an authenticated node."""
 
         return self._admission(
             self._barrier(
-                job_id=job_id, step_number=step_number, peer_node=peer_node
+                job_id=job_id, step_number=step_number, peer_node=peer_node,
+                run_id=run_id, attempt_ordinal=attempt_ordinal
             )
         )
 
@@ -282,11 +316,14 @@ class ProductionNativeLaunchCoordinator:
         local_task_id: int,
         task_pid: int,
         callback_monotonic_ns: int,
+        run_id: str | None = None,
+        attempt_ordinal: int | None = None,
     ) -> ProductionNativeLaunchEvent:
         """Bind an authenticated scheduler callback to sealed admission identity."""
 
         barrier = self._barrier(
-            job_id=job_id, step_number=step_number, peer_node=peer_node
+            job_id=job_id, step_number=step_number, peer_node=peer_node,
+            run_id=run_id, attempt_ordinal=attempt_ordinal
         )
         event = ProductionNativeLaunchEvent(
             run_id=barrier.run_id,
@@ -304,12 +341,14 @@ class ProductionNativeLaunchCoordinator:
         return event
 
     def mark_node_ready(
-        self, *, job_id: int, step_number: int, peer_node: str
+        self, *, job_id: int, step_number: int, peer_node: str,
+        run_id: str | None = None, attempt_ordinal: int | None = None
     ) -> None:
         """Bind collector readiness to the authenticated allocation node."""
 
         barrier = self._barrier(
-            job_id=job_id, step_number=step_number, peer_node=peer_node
+            job_id=job_id, step_number=step_number, peer_node=peer_node,
+            run_id=run_id, attempt_ordinal=attempt_ordinal
         )
         try:
             if self._evidence is not None:
@@ -327,11 +366,14 @@ class ProductionNativeLaunchCoordinator:
         step_number: int,
         peer_node: str,
         terminal: ProductionNodeCaptureTerminal,
+        run_id: str | None = None,
+        attempt_ordinal: int | None = None,
     ) -> None:
         """Retain one node terminal, including an unqualified terminal."""
 
         barrier = self._barrier(
-            job_id=job_id, step_number=step_number, peer_node=peer_node
+            job_id=job_id, step_number=step_number, peer_node=peer_node,
+            run_id=run_id, attempt_ordinal=attempt_ordinal
         )
         if (
             not isinstance(terminal, ProductionNodeCaptureTerminal)
@@ -373,6 +415,8 @@ class ProductionNativeLaunchCoordinator:
         *,
         peer_node: str,
         timeout_seconds: float,
+        run_id: str | None = None,
+        attempt_ordinal: int | None = None,
     ) -> ProductionNativeLaunchAuthorization:
         if event.node_name != peer_node:
             raise ProductionNativeLaunchCoordinatorError(
@@ -382,6 +426,8 @@ class ProductionNativeLaunchCoordinator:
             job_id=event.job_id,
             step_number=event.step_number,
             peer_node=peer_node,
+            run_id=run_id,
+            attempt_ordinal=attempt_ordinal,
         )
         try:
             authorization = barrier.wait_authorization(
@@ -414,11 +460,14 @@ class ProductionNativeLaunchCoordinator:
         local_task_id: int,
         task_pid: int,
         timeout_seconds: float,
+        run_id: str | None = None,
+        attempt_ordinal: int | None = None,
     ) -> ProductionNativeLaunchAuthorization:
         """Authorize the already registered callback after complete rank coverage."""
 
         barrier = self._barrier(
-            job_id=job_id, step_number=step_number, peer_node=peer_node
+            job_id=job_id, step_number=step_number, peer_node=peer_node,
+            run_id=run_id, attempt_ordinal=attempt_ordinal
         )
         try:
             authorization = barrier.wait_authorization(
@@ -451,11 +500,14 @@ class ProductionNativeLaunchCoordinator:
         local_task_id: int,
         task_pid: int,
         released_monotonic_ns: int,
+        run_id: str | None = None,
+        attempt_ordinal: int | None = None,
     ) -> ProductionNativeLaunchRelease:
         """Retain the same-node final pre-exec boundary for one rank."""
 
         barrier = self._barrier(
-            job_id=job_id, step_number=step_number, peer_node=peer_node
+            job_id=job_id, step_number=step_number, peer_node=peer_node,
+            run_id=run_id, attempt_ordinal=attempt_ordinal
         )
         authorization = barrier.authorize(global_task_id=global_task_id)
         release = ProductionNativeLaunchRelease(

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import socket
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -16,9 +17,10 @@ from .storage.json_production_distributed_capture import (
 )
 
 
-PRODUCTION_NATIVE_LAUNCH_CLIENT_REQUEST_SCHEMA_V03 = (
-    "ambit.production-native-launch-client-request/v0.3"
+PRODUCTION_NATIVE_LAUNCH_CLIENT_REQUEST_SCHEMA_V04 = (
+    "ambit.production-native-launch-client-request/v0.4"
 )
+_RUN_ID = re.compile(r"^[a-z][a-z0-9_.:-]{0,127}$")
 _ACTIONS = frozenset(
     {"probe", "ready", "register", "authorize", "released", "finalize"}
 )
@@ -34,6 +36,8 @@ class ProductionNativeLaunchClientRequest:
     """One scheduler callback delivered over the root-local Unix socket."""
 
     action: str
+    run_id: str
+    attempt_ordinal: int
     job_id: int
     step_number: int
     global_task_id: int | None = None
@@ -42,13 +46,18 @@ class ProductionNativeLaunchClientRequest:
     callback_monotonic_ns: int | None = None
     released_monotonic_ns: int | None = None
     terminal: ProductionNodeCaptureTerminal | None = None
-    schema_version: str = PRODUCTION_NATIVE_LAUNCH_CLIENT_REQUEST_SCHEMA_V03
+    schema_version: str = PRODUCTION_NATIVE_LAUNCH_CLIENT_REQUEST_SCHEMA_V04
 
     def __post_init__(self) -> None:
         if (
             self.schema_version
-            != PRODUCTION_NATIVE_LAUNCH_CLIENT_REQUEST_SCHEMA_V03
+            != PRODUCTION_NATIVE_LAUNCH_CLIENT_REQUEST_SCHEMA_V04
             or self.action not in _ACTIONS
+            or not isinstance(self.run_id, str)
+            or _RUN_ID.fullmatch(self.run_id) is None
+            or isinstance(self.attempt_ordinal, bool)
+            or not isinstance(self.attempt_ordinal, int)
+            or self.attempt_ordinal < 1
             or isinstance(self.job_id, bool)
             or not isinstance(self.job_id, int)
             or self.job_id < 1
@@ -78,6 +87,7 @@ class ProductionNativeLaunchClientRequest:
                     )
                 if self.terminal is not None and (
                     self.terminal.job_id != self.job_id
+                    or self.terminal.run_id != self.run_id
                 ):
                     raise ProductionNativeLaunchClientError(
                         "terminal record disagrees with request"
@@ -133,6 +143,8 @@ def encode_production_native_launch_client_request(
     document = {
         "schema_version": value.schema_version,
         "action": value.action,
+        "run_id": value.run_id,
+        "attempt_ordinal": value.attempt_ordinal,
         "job_id": value.job_id,
         "step_number": value.step_number,
     }
@@ -190,6 +202,8 @@ def decode_production_native_launch_client_request(
             terminal = decoded
         value = ProductionNativeLaunchClientRequest(
             action=document["action"],
+            run_id=document["run_id"],
+            attempt_ordinal=document["attempt_ordinal"],
             job_id=document["job_id"],
             step_number=document["step_number"],
             global_task_id=document.get("global_task_id"),

@@ -1,0 +1,100 @@
+---
+- name: Stage the scheduler-native SPANK allocator plugin on the submission host
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_native_allocator_install_root: >-
+      /opt/ambit/distributed-launch/{{ ambit_native_plugin_provenance_sha256 }}
+    ambit_native_allocator_candidate_root: >-
+      /var/lib/ambit/deployment/distributed-launch-allocator/{{ ambit_native_plugin_provenance_sha256 }}
+    ambit_native_allocator_candidate: >-
+      {{ ambit_native_allocator_candidate_root }}/plugstack.conf.candidate
+    ambit_native_allocator_plugin_source: >-
+      {{ ambit_native_plugin_build_root }}/ambit-distributed-launch-spank-v03.so
+    ambit_native_allocator_helper_source: >-
+      {{ ambit_native_plugin_build_root }}/ambit-slurm-launch-hook-v03.pyz
+    ambit_native_allocator_plugin: >-
+      {{ ambit_native_allocator_install_root }}/ambit-distributed-launch-spank-v03.so
+    ambit_native_allocator_helper: >-
+      {{ ambit_native_allocator_install_root }}/ambit-slurm-launch-hook-v03.pyz
+    ambit_native_allocator_line: >-
+      required {{ ambit_native_allocator_plugin }} helper={{ ambit_native_allocator_helper }} event-socket=/run/ambit-native-launch/service.sock
+
+  tasks:
+    - name: Require one exact disabled allocator staging request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == (groups['login'] | first)
+          - ambit_native_plugin_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_plugin_plugin_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_plugin_helper_sha256 is match('^[0-9a-f]{64}$')
+          - not (ambit_native_allocator_activate | default(false) | bool)
+        fail_msg: Allocator SPANK staging inputs are incomplete
+
+    - name: Inspect exact allocator release sources
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: plugin, path: "{{ ambit_native_allocator_plugin_source }}", digest: "{{ ambit_native_plugin_plugin_sha256 }}", mode: "0555" }
+        - { name: helper, path: "{{ ambit_native_allocator_helper_source }}", digest: "{{ ambit_native_plugin_helper_sha256 }}", mode: "0555" }
+      register: ambit_native_allocator_sources
+
+    - name: Require exact allocator source bytes
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Allocator source disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_native_allocator_sources.results }}"
+
+    - name: Create immutable allocator release and candidate directories
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: /opt/ambit/distributed-launch, mode: "0755" }
+        - { path: "{{ ambit_native_allocator_install_root }}", mode: "0755" }
+        - { path: /var/lib/ambit/deployment/distributed-launch-allocator, mode: "0700" }
+        - { path: "{{ ambit_native_allocator_candidate_root }}", mode: "0700" }
+
+    - name: Install exact allocator release without replacement
+      ansible.builtin.copy:
+        src: "{{ item.source }}"
+        dest: "{{ item.destination }}"
+        remote_src: true
+        force: false
+        owner: root
+        group: root
+        mode: "0555"
+      loop:
+        - { source: "{{ ambit_native_allocator_plugin_source }}", destination: "{{ ambit_native_allocator_plugin }}" }
+        - { source: "{{ ambit_native_allocator_helper_source }}", destination: "{{ ambit_native_allocator_helper }}" }
+
+    - name: Stage disabled exact allocator plugstack candidate
+      ansible.builtin.copy:
+        content: "{{ ambit_native_allocator_line }}\n"
+        dest: "{{ ambit_native_allocator_candidate }}"
+        force: false
+        owner: root
+        group: root
+        mode: "0400"
+
+    - name: Report disabled allocator staging
+      ansible.builtin.debug:
+        msg:
+          - "host={{ inventory_hostname }}"
+          - "candidate={{ ambit_native_allocator_candidate }}"
+          - activation=disabled
+          - verification=pass

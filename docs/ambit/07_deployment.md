@@ -79,6 +79,14 @@ set; `white-lion-node-small` has only one CPU and cannot satisfy the pilot's sep
 collector/workload CPU boundary. An explicit `AMBIT_ANSIBLE_LIMIT` may override this
 only for a separately designed run whose frozen eligible-node list matches it.
 
+That default applies to the historical pilot only. The Slurm-native deployment has
+a different invariant: its trusted identity, resident services, sensor profile, and
+SPANK release must cover the complete schedulable compute inventory, currently the
+16 numbered hosts plus `white-lion-node-small`. Native administrative rollout must
+therefore use an explicit `AMBIT_ANSIBLE_LIMIT=compute` and an exact 17-node frozen
+list. Workload resource requests decide whether Slurm can use a host; AMBIT does not
+preselect or silently exclude it.
+
 This arrangement is appropriate for development and calibration. It is not the final
 experiment deployment.
 

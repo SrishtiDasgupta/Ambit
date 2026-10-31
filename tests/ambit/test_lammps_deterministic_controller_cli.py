@@ -45,12 +45,12 @@ def arguments(tmp_path: Path) -> list[str]:
         "4",
         "--mpi-ranks",
         "8",
+        "--time-limit-seconds",
+        "172800",
         "--initial-nodes",
         "4",
         "--initial-mpi-ranks",
         "8",
-        "--admission-socket",
-        "/run/ambit/admission/service.sock",
     ]
     for option, name in (
         ("sbatch", "sbatch"),
@@ -178,8 +178,7 @@ def test_run_wires_exact_sources_into_the_production_harness(
     assert harness.facts.resources.nodes == 4
     assert harness.facts.resources.mpi_ranks == 8
     configuration = harness._backend._scheduler._configuration
+    assert harness._backend._scheduler._durable_observation is True
     assert configuration.initial_nodes == 4
     assert configuration.initial_mpi_ranks == 8
-    assert configuration.admission_socket_path == Path(
-        "/run/ambit/admission/service.sock"
-    )
+    assert not hasattr(configuration, "admission_socket_path")

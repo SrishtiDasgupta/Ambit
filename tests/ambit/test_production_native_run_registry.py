@@ -1,0 +1,187 @@
+from __future__ import annotations
+
+import os
+from dataclasses import replace
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+
+from src.ambit.production_native_run_registry import (
+    ProductionNativeRunAttempt,
+    ProductionNativeRunBinding,
+    ProductionNativeRunPlan,
+    ProductionNativeRunRegistry,
+    ProductionNativeRunRegistryError,
+)
+
+
+def plan(*, run_id: str = "lammps-run-001") -> ProductionNativeRunPlan:
+    created = datetime(2026, 10, 1, 12, 0, tzinfo=timezone.utc)
+    return ProductionNativeRunPlan(
+        run_id=run_id,
+        cluster_name="white-lion",
+        execution_uid=39200065,
+        task_id="task:lammps-lj-recovery:v2",
+        task_contract_sha256="a" * 64,
+        created_at_utc=created,
+        expires_at_utc=created + timedelta(days=61),
+        attempts=(
+            ProductionNativeRunAttempt(
+                ordinal=1,
+                nodes=4,
+                mpi_ranks=4,
+                cpus_per_task=1,
+                memory_mib=4096,
+                time_limit_seconds=2 * 24 * 60 * 60,
+            ),
+            ProductionNativeRunAttempt(
+                ordinal=2,
+                nodes=4,
+                mpi_ranks=8,
+                cpus_per_task=1,
+                memory_mib=4096,
+                time_limit_seconds=2 * 24 * 60 * 60,
+            ),
+        ),
+    )
+
+
+def registry(tmp_path: Path) -> ProductionNativeRunRegistry:
+    root = tmp_path / "registry"
+    root.mkdir(mode=0o700)
+    return ProductionNativeRunRegistry(root=root, trusted_uid=os.getuid())
+
+
+def test_registers_canonical_plan_once_and_replays_identically(tmp_path: Path) -> None:
+    store = registry(tmp_path)
+    frozen = plan()
+
+    first = store.register(frozen)
+    second = store.register(frozen)
+
+    assert first == second == store.load("lammps-run-001")
+    path = tmp_path / "registry/plans/lammps-run-001.json"
+    assert path.stat().st_mode & 0o777 == 0o400
+    assert path.read_bytes().endswith(b"\n")
+
+
+def test_refuses_changed_plan_or_unknown_attempt(tmp_path: Path) -> None:
+    store = registry(tmp_path)
+    store.register(plan())
+
+    with pytest.raises(ProductionNativeRunRegistryError, match="disagrees"):
+        store.register(replace(plan(), task_contract_sha256="b" * 64))
+    with pytest.raises(ProductionNativeRunRegistryError, match="attempt"):
+        store.bind(
+            run_id="lammps-run-001",
+            attempt_ordinal=3,
+            cluster_name="white-lion",
+            job_id=14381,
+            step_number=0,
+            execution_uid=39200065,
+            allocated_nodes=("white-lion-node1",) * 4,
+            expected_task_count=4,
+        )
+
+
+def test_binds_selector_once_to_scheduler_identity_and_exact_shape(tmp_path: Path) -> None:
+    store = registry(tmp_path)
+    store.register(plan())
+    expected = ProductionNativeRunBinding(
+        run_id="lammps-run-001",
+        attempt_ordinal=1,
+        cluster_name="white-lion",
+        job_id=14381,
+        step_number=0,
+        execution_uid=39200065,
+        allocated_nodes=(
+            "white-lion-node1",
+            "white-lion-node2",
+            "white-lion-node3",
+            "white-lion-node4",
+        ),
+        expected_task_count=4,
+    )
+    binding_arguments = {
+        "run_id": expected.run_id,
+        "attempt_ordinal": expected.attempt_ordinal,
+        "cluster_name": expected.cluster_name,
+        "job_id": expected.job_id,
+        "step_number": expected.step_number,
+        "execution_uid": expected.execution_uid,
+        "allocated_nodes": expected.allocated_nodes,
+        "expected_task_count": expected.expected_task_count,
+    }
+
+    first = store.bind(**binding_arguments)
+    second = store.bind(**binding_arguments)
+
+    assert first == second == expected
+    with pytest.raises(ProductionNativeRunRegistryError, match="already bound"):
+        store.bind(**{**binding_arguments, "job_id": 14382})
+
+
+def test_refuses_shape_uid_and_job_identity_reuse(tmp_path: Path) -> None:
+    store = registry(tmp_path)
+    store.register(plan())
+    common = {
+        "cluster_name": "white-lion",
+        "job_id": 14381,
+        "step_number": 0,
+        "execution_uid": 39200065,
+        "allocated_nodes": (
+            "white-lion-node1",
+            "white-lion-node2",
+            "white-lion-node3",
+            "white-lion-node4",
+        ),
+        "expected_task_count": 4,
+    }
+    store.bind(run_id="lammps-run-001", attempt_ordinal=1, **common)
+    store.register(plan(run_id="lammps-run-002"))
+
+    with pytest.raises(ProductionNativeRunRegistryError, match="scheduler identity"):
+        store.bind(run_id="lammps-run-002", attempt_ordinal=1, **common)
+    with pytest.raises(ProductionNativeRunRegistryError, match="resource shape"):
+        store.bind(
+            run_id="lammps-run-001",
+            attempt_ordinal=2,
+            **{**common, "job_id": 14382, "expected_task_count": 7},
+        )
+    with pytest.raises(ProductionNativeRunRegistryError, match="execution user"):
+        store.bind(
+            run_id="lammps-run-001",
+            attempt_ordinal=2,
+            **{**common, "job_id": 14382, "execution_uid": 1000, "expected_task_count": 8},
+        )
+
+
+def test_refuses_an_expired_run_selector(tmp_path: Path) -> None:
+    store = registry(tmp_path)
+    store.register(plan())
+
+    with pytest.raises(ProductionNativeRunRegistryError, match="expired"):
+        store.bind(
+            run_id="lammps-run-001",
+            attempt_ordinal=1,
+            cluster_name="white-lion",
+            job_id=14381,
+            step_number=0,
+            execution_uid=39200065,
+            allocated_nodes=(
+                "white-lion-node1",
+                "white-lion-node2",
+                "white-lion-node3",
+                "white-lion-node4",
+            ),
+            expected_task_count=4,
+            observed_at_utc=datetime(2026, 12, 2, tzinfo=timezone.utc),
+        )
+
+
+def test_refuses_unsafe_registry_root(tmp_path: Path) -> None:
+    root = tmp_path / "registry"
+    root.mkdir(mode=0o755)
+    with pytest.raises(ProductionNativeRunRegistryError, match="root"):
+        ProductionNativeRunRegistry(root=root, trusted_uid=os.getuid())

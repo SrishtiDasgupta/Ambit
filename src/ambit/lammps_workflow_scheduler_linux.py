@@ -7,8 +7,8 @@ import json
 import os
 import re
 import stat
-from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+import time
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Callable, Protocol
 
@@ -23,13 +23,6 @@ from .lammps_workflow_attempt_linux import (
 )
 from .lammps_workflow_harness import LammpsBackendOutcome
 from .lammps_workflow_protocol import LAMMPS_TASK_ID
-from .production_native_slurm_admission import (
-    ProductionNativeSlurmAdmissionError,
-    ProductionNativeSlurmAdmissionRequest,
-    ProductionNativeSlurmAdmissionReceipt,
-    encode_production_native_slurm_admission_request,
-    request_production_native_slurm_admission,
-)
 from .schemas.controller_scheduler_operation import (
     ControllerSchedulerOperationKind,
     ControllerSchedulerOperationOutcome,
@@ -56,6 +49,9 @@ _FAILURE_STATES = frozenset(
 )
 _MAX_SOURCE_BYTES = 1024 * 1024 * 1024
 LAMMPS_WORKFLOW_ATTEMPT_PLAN_SCHEMA_V01 = "ambit.lammps-workflow-attempt-plan/v0.1"
+LAMMPS_WORKFLOW_SCHEDULER_BINDING_SCHEMA_V01 = (
+    "ambit.lammps-workflow-scheduler-binding/v0.1"
+)
 
 
 class LammpsWorkflowSchedulerLinuxError(RuntimeError):
@@ -69,9 +65,6 @@ class _SchedulerReceipt(Protocol):
 
 
 SchedulerGateway = Callable[..., ControllerSchedulerOperationResult]
-AdmissionGateway = Callable[..., ProductionNativeSlurmAdmissionReceipt]
-
-
 def _absolute(path: Path, field: str) -> None:
     if not isinstance(path, Path):
         raise LammpsWorkflowSchedulerLinuxError(f"{field} path is invalid")
@@ -93,8 +86,6 @@ class LammpsWorkflowSchedulerLinuxConfiguration:
     scheduler_cluster: str
     initial_nodes: int
     initial_mpi_ranks: int
-    admission_socket_path: Path
-    admission_timeout_seconds: int
     sbatch_path: Path
     sbatch_sha256: str
     scontrol_path: Path
@@ -138,14 +129,6 @@ class LammpsWorkflowSchedulerLinuxConfiguration:
             raise LammpsWorkflowSchedulerLinuxError(
                 "initial topology is invalid"
             )
-        _absolute(self.admission_socket_path, "admission socket")
-        if (
-            isinstance(self.admission_timeout_seconds, bool)
-            or not isinstance(self.admission_timeout_seconds, int)
-            or self.admission_timeout_seconds < 1
-            or self.admission_timeout_seconds > 300
-        ):
-            raise LammpsWorkflowSchedulerLinuxError("admission timeout is invalid")
         if not isinstance(self.decision_source_type, DecisionSourceType):
             raise LammpsWorkflowSchedulerLinuxError("decision source type is invalid")
         if (
@@ -242,6 +225,63 @@ def _canonical(document: object) -> bytes:
     ).encode("utf-8")
 
 
+def _attempt_plan_payload(
+    plan: LammpsAttemptPlan,
+    configuration: LammpsWorkflowSchedulerLinuxConfiguration,
+) -> bytes:
+    return _canonical(
+        {
+            "schema_version": LAMMPS_WORKFLOW_ATTEMPT_PLAN_SCHEMA_V01,
+            "run_id": plan.run_id,
+            "attempt_kind": plan.attempt_kind.value,
+            "ordinal": plan.ordinal,
+            "nodes": plan.nodes,
+            "mpi_ranks": plan.mpi_ranks,
+            "ranks_per_node": plan.ranks_per_node,
+            "time_limit_seconds": plan.time_limit_seconds,
+            "attempt_directory": str(plan.attempt_directory),
+            "batch_script_path": str(plan.batch_script_path),
+            "batch_script_sha256": hashlib.sha256(plan.batch_script).hexdigest(),
+            "submission_state": "ordinary-slurm-submission",
+            "placement_policy": "scheduler-selected",
+            "sbatch_argv": list(plan.sbatch_argv),
+            "sources": {
+                field: {
+                    "path": str(getattr(configuration, f"{field}_path")),
+                    "sha256": getattr(configuration, f"{field}_sha256"),
+                }
+                for field in (
+                    "apptainer",
+                    "restart_input",
+                    "shell",
+                    "sif",
+                    "srun",
+                    "task_input",
+                )
+            },
+        }
+    )
+
+
+def _scheduler_binding_payload(
+    plan: LammpsAttemptPlan,
+    job_id: int,
+    configuration: LammpsWorkflowSchedulerLinuxConfiguration,
+) -> bytes:
+    return _canonical(
+        {
+            "schema_version": LAMMPS_WORKFLOW_SCHEDULER_BINDING_SCHEMA_V01,
+            "run_id": plan.run_id,
+            "attempt_ordinal": plan.ordinal,
+            "cluster_name": configuration.scheduler_cluster,
+            "job_id": job_id,
+            "attempt_plan_sha256": hashlib.sha256(
+                _attempt_plan_payload(plan, configuration)
+            ).hexdigest(),
+        }
+    )
+
+
 def _job_state(payload: bytes, *, cluster: str, job_id: int) -> frozenset[str]:
     try:
         document = json.loads(payload)
@@ -299,17 +339,34 @@ class LammpsWorkflowSchedulerLinux:
         configuration: LammpsWorkflowSchedulerLinuxConfiguration,
         *,
         gateway: SchedulerGateway = execute_controller_scheduler_operation,
-        admission_gateway: AdmissionGateway = request_production_native_slurm_admission,
+        durable_observation: bool = False,
+        observation_interval_seconds: float = 30.0,
+        accounting_grace_seconds: int = 300,
+        sleeper: Callable[[float], None] = time.sleep,
+        monotonic: Callable[[], float] = time.monotonic,
     ) -> None:
         if not isinstance(configuration, LammpsWorkflowSchedulerLinuxConfiguration):
             raise LammpsWorkflowSchedulerLinuxError("configuration is invalid")
-        if not callable(gateway):
+        if (
+            not callable(gateway)
+            or not isinstance(durable_observation, bool)
+            or isinstance(observation_interval_seconds, bool)
+            or not isinstance(observation_interval_seconds, (int, float))
+            or observation_interval_seconds <= 0
+            or isinstance(accounting_grace_seconds, bool)
+            or not isinstance(accounting_grace_seconds, int)
+            or accounting_grace_seconds < 0
+            or not callable(sleeper)
+            or not callable(monotonic)
+        ):
             raise LammpsWorkflowSchedulerLinuxError("scheduler gateway is invalid")
-        if not callable(admission_gateway):
-            raise LammpsWorkflowSchedulerLinuxError("admission gateway is invalid")
         self._configuration = configuration
         self._gateway = gateway
-        self._admission_gateway = admission_gateway
+        self._durable_observation = durable_observation
+        self._observation_interval_seconds = float(observation_interval_seconds)
+        self._accounting_grace_seconds = accounting_grace_seconds
+        self._sleep = sleeper
+        self._monotonic = monotonic
         self._prepared_run_id: str | None = None
         self._sequence = 0
         self._attempts: dict[str, LammpsAttemptPlan] = {}
@@ -362,14 +419,170 @@ class LammpsWorkflowSchedulerLinux:
         return (
             isinstance(facts, WorkflowRuntimeFacts)
             and facts.task_id == LAMMPS_TASK_ID
-            and 1 <= facts.resources.nodes <= 16
+            and facts.resources.nodes >= 1
             and facts.resources.mpi_ranks >= facts.resources.nodes
             and facts.resources.mpi_ranks % facts.resources.nodes == 0
             and facts.resources.cpus_per_task == 1
             and facts.resources.memory_mib >= 1024
-            and facts.resources.time_limit_seconds == 300
+            and facts.resources.time_limit_seconds >= 60
+            and facts.resources.time_limit_seconds % 60 == 0
             and facts.resources.gpu_count == 0
         )
+
+    def _recover_run(self, facts: WorkflowRuntimeFacts) -> None:
+        workspace = Path(facts.workspace_path)
+        scratch = Path(facts.scratch_path)
+        for path, field in (
+            (workspace, "workspace"),
+            (scratch, "scratch"),
+            (workspace / "attempts", "attempt directory"),
+            (workspace / "scheduler-operations", "scheduler operation directory"),
+        ):
+            metadata = path.lstat()
+            if (
+                stat.S_ISLNK(metadata.st_mode)
+                or not stat.S_ISDIR(metadata.st_mode)
+                or stat.S_IMODE(metadata.st_mode) != 0o700
+                or metadata.st_uid != os.geteuid()
+            ):
+                raise LammpsWorkflowSchedulerLinuxError(
+                    f"{field} is unsafe"
+                )
+        operation_names = sorted(
+            item.name for item in (workspace / "scheduler-operations").iterdir()
+        )
+        if operation_names != [
+            f"operation-{ordinal:06d}"
+            for ordinal in range(1, len(operation_names) + 1)
+        ]:
+            raise LammpsWorkflowSchedulerLinuxError(
+                "scheduler operation history is incomplete"
+            )
+        for name in operation_names:
+            metadata = (workspace / "scheduler-operations" / name).lstat()
+            if (
+                stat.S_ISLNK(metadata.st_mode)
+                or not stat.S_ISDIR(metadata.st_mode)
+                or stat.S_IMODE(metadata.st_mode) != 0o700
+                or metadata.st_uid != os.geteuid()
+            ):
+                raise LammpsWorkflowSchedulerLinuxError(
+                    "scheduler operation history is unsafe"
+                )
+        self._sequence = len(operation_names)
+        attempt_root = workspace / "attempts"
+        names = sorted(item.name for item in attempt_root.iterdir())
+        if names != [f"attempt-{ordinal}" for ordinal in range(1, len(names) + 1)]:
+            raise LammpsWorkflowSchedulerLinuxError(
+                "attempt history is incomplete"
+            )
+        if len(names) > 2:
+            raise LammpsWorkflowSchedulerLinuxError("attempt history exceeds contract")
+        recovered: list[tuple[str, LammpsAttemptPlan]] = []
+        for ordinal, name in enumerate(names, start=1):
+            directory = attempt_root / name
+            metadata = directory.lstat()
+            if (
+                stat.S_ISLNK(metadata.st_mode)
+                or not stat.S_ISDIR(metadata.st_mode)
+                or stat.S_IMODE(metadata.st_mode) != 0o700
+                or metadata.st_uid != os.geteuid()
+            ):
+                raise LammpsWorkflowSchedulerLinuxError("attempt directory is unsafe")
+            plan_path = directory / "attempt-plan.json"
+            batch_path = directory / "attempt.sbatch"
+            binding_path = directory / "scheduler-binding.json"
+            for path, mode, field in (
+                (plan_path, 0o400, "attempt plan"),
+                (batch_path, 0o500, "batch script"),
+                (binding_path, 0o400, "scheduler binding"),
+            ):
+                metadata = path.lstat()
+                if (
+                    stat.S_ISLNK(metadata.st_mode)
+                    or not stat.S_ISREG(metadata.st_mode)
+                    or stat.S_IMODE(metadata.st_mode) != mode
+                    or metadata.st_uid != os.geteuid()
+                ):
+                    raise LammpsWorkflowSchedulerLinuxError(
+                        f"{field} is unsafe"
+                    )
+            plan_payload = _regular(plan_path, "attempt plan")
+            try:
+                document = json.loads(plan_payload)
+                kind = LammpsAttemptKind(document["attempt_kind"])
+                nodes = document["nodes"]
+                mpi_ranks = document["mpi_ranks"]
+                time_limit_seconds = document["time_limit_seconds"]
+            except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+                raise LammpsWorkflowSchedulerLinuxError(
+                    "attempt plan is invalid"
+                ) from exc
+            if (
+                _canonical(document) != plan_payload
+                or document.get("run_id") != facts.run_id
+                or document.get("ordinal") != ordinal
+                or kind
+                is not (
+                    LammpsAttemptKind.INITIAL
+                    if ordinal == 1
+                    else LammpsAttemptKind.RECOVERY
+                )
+            ):
+                raise LammpsWorkflowSchedulerLinuxError("attempt plan disagrees")
+            plan = build_lammps_attempt_plan(
+                run_id=facts.run_id,
+                attempt_kind=kind,
+                ordinal=ordinal,
+                nodes=nodes,
+                mpi_ranks=mpi_ranks,
+                time_limit_seconds=time_limit_seconds,
+                workspace=workspace,
+                sbatch=self._configuration.sbatch_path,
+                srun=self._configuration.srun_path,
+                apptainer=self._configuration.apptainer_path,
+                shell=self._configuration.shell_path,
+                sif=self._configuration.sif_path,
+                task_input=self._configuration.task_input_path,
+                restart_input=self._configuration.restart_input_path,
+            )
+            if (
+                _attempt_plan_payload(plan, self._configuration) != plan_payload
+                or _regular(plan.batch_script_path, "batch script")
+                != plan.batch_script
+            ):
+                raise LammpsWorkflowSchedulerLinuxError("attempt plan changed")
+            binding_payload = _regular(binding_path, "scheduler binding")
+            try:
+                binding = json.loads(binding_payload)
+                job_id = binding["job_id"]
+            except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+                raise LammpsWorkflowSchedulerLinuxError(
+                    "scheduler binding is invalid"
+                ) from exc
+            expected_binding = _scheduler_binding_payload(
+                plan, job_id, self._configuration
+            )
+            if (
+                isinstance(job_id, bool)
+                or not isinstance(job_id, int)
+                or job_id < 1
+                or binding_payload != expected_binding
+            ):
+                raise LammpsWorkflowSchedulerLinuxError(
+                    "scheduler binding disagrees"
+                )
+            attempt_id = (
+                f"slurm-job:{self._configuration.scheduler_cluster}:{job_id}"
+            )
+            if any(item[0] == attempt_id for item in recovered):
+                raise LammpsWorkflowSchedulerLinuxError(
+                    "scheduler identity is reused"
+                )
+            recovered.append((attempt_id, plan))
+        self._attempts = dict(recovered)
+        if len(recovered) == 2:
+            self._failed_attempts.add(recovered[0][0])
 
     def prepare_run(self, facts: WorkflowRuntimeFacts) -> LammpsBackendOutcome:
         if not self._facts_are_supported(facts):
@@ -384,15 +597,21 @@ class LammpsWorkflowSchedulerLinux:
                 metadata = parent.lstat()
                 if parent.is_symlink() or not stat.S_ISDIR(metadata.st_mode):
                     raise LammpsWorkflowSchedulerLinuxError("run parent is unsafe")
-            if (
-                workspace.exists()
-                or workspace.is_symlink()
-                or scratch.exists()
-                or scratch.is_symlink()
-            ):
-                return LammpsBackendOutcome.failed("run-root-already-exists")
             if not self._sources_agree(facts):
                 return LammpsBackendOutcome.failed("source-identity-disagrees")
+            if workspace.exists() or scratch.exists():
+                if (
+                    workspace.is_symlink()
+                    or scratch.is_symlink()
+                    or not workspace.exists()
+                    or not scratch.exists()
+                ):
+                    return LammpsBackendOutcome.failed("run-root-already-exists")
+                self._recover_run(facts)
+                self._prepared_run_id = facts.run_id
+                return LammpsBackendOutcome.succeeded(
+                    "workspace-recovered", transitions=("workspace-prepared",)
+                )
             workspace.mkdir(mode=0o700)
             scratch.mkdir(mode=0o700)
             (workspace / "attempts").mkdir(mode=0o700)
@@ -403,6 +622,20 @@ class LammpsWorkflowSchedulerLinux:
         return LammpsBackendOutcome.succeeded(
             "workspace-created", transitions=("workspace-prepared",)
         )
+
+    def restore_run(self, facts: WorkflowRuntimeFacts) -> None:
+        """Rebuild exact in-memory bindings without issuing a scheduler action."""
+
+        if not self._facts_are_supported(facts):
+            raise LammpsWorkflowSchedulerLinuxError("runtime facts disagree")
+        workspace = Path(facts.workspace_path)
+        scratch = Path(facts.scratch_path)
+        _absolute(workspace, "workspace")
+        _absolute(scratch, "scratch")
+        if not self._sources_agree(facts):
+            raise LammpsWorkflowSchedulerLinuxError("source identity disagrees")
+        self._recover_run(facts)
+        self._prepared_run_id = facts.run_id
 
     def _require_prepared(self, facts: WorkflowRuntimeFacts) -> None:
         if facts.run_id != self._prepared_run_id:
@@ -460,23 +693,54 @@ class LammpsWorkflowSchedulerLinux:
     ) -> LammpsBackendOutcome:
         self._require_prepared(facts)
         if recovery:
-            if len(self._attempts) != 1 or not self._failed_attempts:
-                raise LammpsWorkflowSchedulerLinuxError(
-                    "recovery requires one failed initial attempt"
-                )
             ordinal = 2
             kind = LammpsAttemptKind.RECOVERY
             nodes = facts.resources.nodes
             ranks = facts.resources.mpi_ranks
         else:
-            if self._attempts:
-                raise LammpsWorkflowSchedulerLinuxError(
-                    "initial attempt was already submitted"
-                )
             ordinal = 1
             kind = LammpsAttemptKind.INITIAL
             nodes = self._configuration.initial_nodes
             ranks = self._configuration.initial_mpi_ranks
+        existing = tuple(
+            (attempt_id, plan)
+            for attempt_id, plan in self._attempts.items()
+            if plan.ordinal == ordinal
+        )
+        transitions = (
+            ("approved-retry", "attempt-submitted")
+            if recovery
+            else ("attempt-submitted",)
+        )
+        if len(existing) == 1:
+            attempt_id, plan = existing[0]
+            if (
+                plan.attempt_kind is not kind
+                or plan.nodes != nodes
+                or plan.mpi_ranks != ranks
+                or (recovery and not self._failed_attempts)
+            ):
+                raise LammpsWorkflowSchedulerLinuxError(
+                    "recovered attempt disagrees"
+                )
+            job_id = int(attempt_id.rsplit(":", 1)[1])
+            return LammpsBackendOutcome.succeeded(
+                "attempt-recovered",
+                transitions=transitions,
+                attempt_id=attempt_id,
+                payload=f"{job_id}\n".encode("ascii"),
+            )
+        if existing:
+            raise LammpsWorkflowSchedulerLinuxError("attempt identity is ambiguous")
+        if recovery:
+            if len(self._attempts) != 1 or not self._failed_attempts:
+                raise LammpsWorkflowSchedulerLinuxError(
+                    "recovery requires one failed initial attempt"
+                )
+        elif self._attempts:
+            raise LammpsWorkflowSchedulerLinuxError(
+                "initial attempt was already submitted"
+            )
         if nodes > facts.resources.nodes or ranks > facts.resources.mpi_ranks:
             raise LammpsWorkflowSchedulerLinuxError(
                 "attempt topology exceeds the frozen resource envelope"
@@ -487,6 +751,7 @@ class LammpsWorkflowSchedulerLinux:
             ordinal=ordinal,
             nodes=nodes,
             mpi_ranks=ranks,
+            time_limit_seconds=facts.resources.time_limit_seconds,
             workspace=Path(facts.workspace_path),
             sbatch=self._configuration.sbatch_path,
             srun=self._configuration.srun_path,
@@ -498,41 +763,7 @@ class LammpsWorkflowSchedulerLinux:
         )
         plan.attempt_directory.mkdir(mode=0o700)
         _write_once(plan.batch_script_path, plan.batch_script, 0o500)
-        plan_payload = _canonical(
-            {
-                "schema_version": LAMMPS_WORKFLOW_ATTEMPT_PLAN_SCHEMA_V01,
-                "run_id": facts.run_id,
-                "attempt_kind": plan.attempt_kind.value,
-                "ordinal": plan.ordinal,
-                "nodes": plan.nodes,
-                "mpi_ranks": plan.mpi_ranks,
-                "ranks_per_node": plan.ranks_per_node,
-                "attempt_directory": str(plan.attempt_directory),
-                "batch_script_path": str(plan.batch_script_path),
-                "batch_script_sha256": hashlib.sha256(plan.batch_script).hexdigest(),
-                "submission_state": "held-pending-trusted-admission",
-                "placement_policy": "scheduler-selected",
-                "sbatch_argv": list(plan.sbatch_argv),
-                "sources": {
-                    field: {
-                        "path": str(getattr(self._configuration, f"{field}_path")),
-                        "sha256": getattr(
-                            self._configuration, f"{field}_sha256"
-                        ),
-                    }
-                    for field in (
-                        [
-                            "apptainer",
-                            "restart_input",
-                            "shell",
-                            "sif",
-                            "srun",
-                            "task_input",
-                        ]
-                    )
-                },
-            }
-        )
+        plan_payload = _attempt_plan_payload(plan, self._configuration)
         _write_once(plan.attempt_directory / "attempt-plan.json", plan_payload, 0o400)
         if _regular(plan.batch_script_path, "batch script") != plan.batch_script:
             raise LammpsWorkflowSchedulerLinuxError("batch script disagrees")
@@ -561,76 +792,15 @@ class LammpsWorkflowSchedulerLinux:
             raise LammpsWorkflowSchedulerLinuxError(
                 "scheduler submission job claim is invalid"
             )
-        admission_request = ProductionNativeSlurmAdmissionRequest(
-            run_id=facts.run_id,
-            cluster_name=self._configuration.scheduler_cluster,
-            job_id=job_id,
-            step_number=0,
-            attempt_ordinal=plan.ordinal,
-            attempt_plan_sha256=hashlib.sha256(plan_payload).hexdigest(),
-            nodes=plan.nodes,
-            mpi_ranks=plan.mpi_ranks,
-            cpus_per_task=facts.resources.cpus_per_task,
-            memory_mib=facts.resources.memory_mib,
-            time_limit_seconds=facts.resources.time_limit_seconds,
-            plan_created_at_utc=datetime.now(timezone.utc).isoformat(
-                timespec="microseconds"
-            ).replace("+00:00", "Z"),
-        )
-        try:
-            admission = self._admission_gateway(
-                socket_path=self._configuration.admission_socket_path,
-                request=admission_request,
-                timeout_seconds=self._configuration.admission_timeout_seconds,
-            )
-        except ProductionNativeSlurmAdmissionError as exc:
-            self._scheduler(
-                facts=facts,
-                kind=ControllerSchedulerOperationKind.CANCEL,
-                target_job_id=job_id,
-                command_path=self._configuration.scancel_path,
-                command_sha256=self._configuration.scancel_sha256,
-                argv=(str(self._configuration.scancel_path), str(job_id)),
-            )
-            return LammpsBackendOutcome.failed(
-                "trusted-admission-failed", payload=str(exc).encode("utf-8")
-            )
-        expected_request_sha256 = hashlib.sha256(
-            encode_production_native_slurm_admission_request(admission_request)
-        ).hexdigest()
-        if (
-            not isinstance(admission, ProductionNativeSlurmAdmissionReceipt)
-            or admission.run_id != facts.run_id
-            or admission.cluster_name != self._configuration.scheduler_cluster
-            or admission.job_id != job_id
-            or admission.step_number != 0
-            or admission.request_sha256 != expected_request_sha256
-        ):
-            self._scheduler(
-                facts=facts,
-                kind=ControllerSchedulerOperationKind.CANCEL,
-                target_job_id=job_id,
-                command_path=self._configuration.scancel_path,
-                command_sha256=self._configuration.scancel_sha256,
-                argv=(str(self._configuration.scancel_path), str(job_id)),
-            )
-            return LammpsBackendOutcome.failed(
-                "trusted-admission-receipt-disagrees"
-            )
-        _write_once(
-            plan.attempt_directory / "admission-receipt.json",
-            _canonical(asdict(admission)),
-            0o400,
-        )
         attempt_id = f"slurm-job:{self._configuration.scheduler_cluster}:{job_id}"
         if attempt_id in self._attempts:
             raise LammpsWorkflowSchedulerLinuxError("scheduler job was already bound")
-        self._attempts[attempt_id] = plan
-        transitions = (
-            ("approved-retry", "attempt-submitted")
-            if recovery
-            else ("attempt-submitted",)
+        _write_once(
+            plan.attempt_directory / "scheduler-binding.json",
+            _scheduler_binding_payload(plan, job_id, self._configuration),
+            0o400,
         )
+        self._attempts[attempt_id] = plan
         return LammpsBackendOutcome.succeeded(
             "attempt-created",
             transitions=transitions,
@@ -668,60 +838,77 @@ class LammpsWorkflowSchedulerLinux:
         self._require_prepared(facts)
         job_id, plan = self._bound(attempt_id)
         configuration = self._configuration
-        argv = (
-            str(configuration.scontrol_path),
-            "show",
-            "job",
-            str(job_id),
-            "--json",
+        deadline = (
+            self._monotonic()
+            + plan.time_limit_seconds
+            + self._accounting_grace_seconds
         )
-        receipt = self._scheduler(
-            facts=facts,
-            kind=ControllerSchedulerOperationKind.QUERY,
-            target_job_id=job_id,
-            command_path=configuration.scontrol_path,
-            command_sha256=configuration.scontrol_sha256,
-            argv=argv,
-        )
-        if (
-            getattr(receipt.observation, "outcome", None)
-            is not ControllerSchedulerOperationOutcome.SUCCEEDED
-        ):
-            return LammpsBackendOutcome.failed(
-                "scheduler-query-failed", payload=receipt.command_stderr
+        while True:
+            argv = (
+                str(configuration.scontrol_path),
+                "show",
+                "job",
+                str(job_id),
+                "--json",
             )
-        states = _job_state(
-            receipt.command_stdout,
-            cluster=configuration.scheduler_cluster,
-            job_id=job_id,
-        )
-        if states <= _FAILURE_STATES:
-            self._failed_attempts.add(attempt_id)
-            trigger = "attempt-failed"
-        elif states <= _ACTIVE_STATES:
-            trigger = "attempt-running"
-        elif states == _SUCCESS_STATES:
-            try:
-                returncode = _returncode(
-                    plan.attempt_directory / "execution.returncode"
-                )
-            except LammpsWorkflowSchedulerLinuxError:
+            receipt = self._scheduler(
+                facts=facts,
+                kind=ControllerSchedulerOperationKind.QUERY,
+                target_job_id=job_id,
+                command_path=configuration.scontrol_path,
+                command_sha256=configuration.scontrol_sha256,
+                argv=argv,
+            )
+            if (
+                getattr(receipt.observation, "outcome", None)
+                is not ControllerSchedulerOperationOutcome.SUCCEEDED
+            ):
                 return LammpsBackendOutcome.failed(
-                    "attempt-terminal-evidence-unavailable",
-                    payload=receipt.command_stdout,
+                    "scheduler-query-failed", payload=receipt.command_stderr
                 )
-            trigger = "attempt-completed" if returncode == 0 else "attempt-failed"
-            if returncode != 0:
-                self._failed_attempts.add(attempt_id)
-        else:
-            raise LammpsWorkflowSchedulerLinuxError(
-                "scheduler job states are contradictory"
+            states = _job_state(
+                receipt.command_stdout,
+                cluster=configuration.scheduler_cluster,
+                job_id=job_id,
             )
-        return LammpsBackendOutcome.succeeded(
-            "attempt-observed",
-            transitions=(trigger,),
-            payload=receipt.command_stdout,
-        )
+            if states <= _FAILURE_STATES:
+                self._failed_attempts.add(attempt_id)
+                trigger = "attempt-failed"
+            elif states <= _ACTIVE_STATES:
+                trigger = "attempt-running"
+                if self._durable_observation:
+                    remaining = deadline - self._monotonic()
+                    if remaining <= 0:
+                        return LammpsBackendOutcome.failed(
+                            "scheduler-observation-deadline-exceeded",
+                            payload=receipt.command_stdout,
+                        )
+                    self._sleep(
+                        min(self._observation_interval_seconds, remaining)
+                    )
+                    continue
+            elif states == _SUCCESS_STATES:
+                try:
+                    returncode = _returncode(
+                        plan.attempt_directory / "execution.returncode"
+                    )
+                except LammpsWorkflowSchedulerLinuxError:
+                    return LammpsBackendOutcome.failed(
+                        "attempt-terminal-evidence-unavailable",
+                        payload=receipt.command_stdout,
+                    )
+                trigger = "attempt-completed" if returncode == 0 else "attempt-failed"
+                if returncode != 0:
+                    self._failed_attempts.add(attempt_id)
+            else:
+                raise LammpsWorkflowSchedulerLinuxError(
+                    "scheduler job states are contradictory"
+                )
+            return LammpsBackendOutcome.succeeded(
+                "attempt-observed",
+                transitions=(trigger,),
+                payload=receipt.command_stdout,
+            )
 
     def cancel_attempt(
         self, facts: WorkflowRuntimeFacts, *, attempt_id: str

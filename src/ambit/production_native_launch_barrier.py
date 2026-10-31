@@ -207,6 +207,7 @@ class ProductionNativeLaunchBarrier:
         allocated_nodes: tuple[str, ...],
         expected_task_count: int,
         plan_created_at_utc: str,
+        attempt_ordinal: int = 1,
     ) -> None:
         if (
             not isinstance(allocated_nodes, tuple)
@@ -218,6 +219,9 @@ class ProductionNativeLaunchBarrier:
             or expected_task_count % len(allocated_nodes) != 0
             or not isinstance(plan_created_at_utc, str)
             or not plan_created_at_utc.endswith("Z")
+            or isinstance(attempt_ordinal, bool)
+            or not isinstance(attempt_ordinal, int)
+            or attempt_ordinal < 1
         ):
             raise ProductionNativeLaunchBarrierError(
                 "allocation topology is invalid"
@@ -241,6 +245,7 @@ class ProductionNativeLaunchBarrier:
         self.allocated_nodes = allocated_nodes
         self.expected_task_count = expected_task_count
         self.plan_created_at_utc = plan_created_at_utc
+        self.attempt_ordinal = attempt_ordinal
         self._events: dict[int, ProductionNativeLaunchEvent] = {}
         self._node_local: set[tuple[str, int]] = set()
         self._ready_nodes: set[str] = set()

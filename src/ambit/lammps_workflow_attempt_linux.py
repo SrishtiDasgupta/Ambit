@@ -35,6 +35,22 @@ def _quote(values: tuple[str, ...]) -> str:
     return " ".join(shlex.quote(value) for value in values)
 
 
+def _slurm_duration(seconds: int) -> str:
+    if (
+        isinstance(seconds, bool)
+        or not isinstance(seconds, int)
+        or seconds < 60
+        or seconds % 60 != 0
+    ):
+        raise LammpsAttemptPlanError("time limit is invalid")
+    days, remainder = divmod(seconds, 24 * 60 * 60)
+    hours, remainder = divmod(remainder, 60 * 60)
+    minutes, seconds = divmod(remainder, 60)
+    assert seconds == 0
+    clock = f"{hours:02d}:{minutes:02d}:00"
+    return f"{days}-{clock}" if days else clock
+
+
 @dataclass(frozen=True)
 class LammpsAttemptPlan:
     run_id: str
@@ -43,6 +59,7 @@ class LammpsAttemptPlan:
     nodes: int
     mpi_ranks: int
     ranks_per_node: int
+    time_limit_seconds: int
     attempt_directory: Path
     batch_script_path: Path
     batch_script: bytes
@@ -63,6 +80,9 @@ class LammpsAttemptPlan:
             or self.mpi_ranks < self.nodes
             or self.mpi_ranks % self.nodes != 0
             or self.ranks_per_node != self.mpi_ranks // self.nodes
+            or isinstance(self.time_limit_seconds, bool)
+            or not isinstance(self.time_limit_seconds, int)
+            or self.time_limit_seconds < 1
         ):
             raise LammpsAttemptPlanError("attempt ordinal or rank count is invalid")
         _absolute(self.attempt_directory, "attempt directory")
@@ -86,6 +106,7 @@ def build_lammps_attempt_plan(
     ordinal: int,
     nodes: int,
     mpi_ranks: int,
+    time_limit_seconds: int,
     workspace: Path,
     sbatch: Path,
     srun: Path,
@@ -111,6 +132,7 @@ def build_lammps_attempt_plan(
         or mpi_ranks % nodes != 0
     ):
         raise LammpsAttemptPlanError("requested topology is invalid")
+    slurm_time_limit = _slurm_duration(time_limit_seconds)
     if attempt_kind is LammpsAttemptKind.INITIAL:
         if ordinal != 1:
             raise LammpsAttemptPlanError("initial attempt topology is invalid")
@@ -187,14 +209,15 @@ def build_lammps_attempt_plan(
     sbatch_argv = (
         str(sbatch),
         "--parsable",
-        "--hold",
+        f"--ambit-run-id={run_id}",
+        f"--ambit-attempt={ordinal}",
         f"--job-name=ambit-{run_id}-a{ordinal}",
         f"--nodes={nodes}",
         f"--ntasks={mpi_ranks}",
         f"--ntasks-per-node={ranks_per_node}",
         "--cpus-per-task=1",
         "--mem=1024M",
-        "--time=00:05:00",
+        f"--time={slurm_time_limit}",
         f"--chdir={attempt}",
         f"--output={attempt / 'batch.stdout'}",
         f"--error={attempt / 'batch.stderr'}",
@@ -207,6 +230,7 @@ def build_lammps_attempt_plan(
         nodes=nodes,
         mpi_ranks=mpi_ranks,
         ranks_per_node=ranks_per_node,
+        time_limit_seconds=time_limit_seconds,
         attempt_directory=attempt,
         batch_script_path=script_path,
         batch_script=batch_script,

@@ -1,0 +1,421 @@
+"""Write-once run plans and Slurm identity bindings for native measurement."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import stat
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path, PurePosixPath
+
+
+PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V01 = "ambit.production-native-run-plan/v0.1"
+PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01 = (
+    "ambit.production-native-run-binding/v0.1"
+)
+_RUN_ID = re.compile(r"^[a-z][a-z0-9_.:-]{0,127}$")
+_NAME = re.compile(r"^[A-Za-z0-9_.:-]+$")
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_MAX_RECORD_BYTES = 1024 * 1024
+
+
+class ProductionNativeRunRegistryError(RuntimeError):
+    """Raised when a run selector cannot be trusted or bound exactly once."""
+
+
+def _utc(value: datetime, field: str) -> str:
+    if not isinstance(value, datetime) or value.tzinfo is None:
+        raise ProductionNativeRunRegistryError(f"{field} is invalid")
+    normalized = value.astimezone(timezone.utc)
+    return normalized.isoformat(timespec="microseconds").replace("+00:00", "Z")
+
+
+def _parse_utc(value: object, field: str) -> datetime:
+    if not isinstance(value, str) or not value.endswith("Z"):
+        raise ProductionNativeRunRegistryError(f"{field} is invalid")
+    try:
+        parsed = datetime.fromisoformat(value[:-1] + "+00:00")
+    except ValueError as exc:
+        raise ProductionNativeRunRegistryError(f"{field} is invalid") from exc
+    if _utc(parsed, field) != value:
+        raise ProductionNativeRunRegistryError(f"{field} is invalid")
+    return parsed
+
+
+def _canonical(document: object) -> bytes:
+    return (
+        json.dumps(
+            document,
+            allow_nan=False,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        + "\n"
+    ).encode("utf-8")
+
+
+@dataclass(frozen=True)
+class ProductionNativeRunAttempt:
+    ordinal: int
+    nodes: int
+    mpi_ranks: int
+    cpus_per_task: int
+    memory_mib: int
+    time_limit_seconds: int
+
+    def __post_init__(self) -> None:
+        values = (
+            self.ordinal,
+            self.nodes,
+            self.mpi_ranks,
+            self.cpus_per_task,
+            self.memory_mib,
+            self.time_limit_seconds,
+        )
+        if (
+            any(isinstance(value, bool) or not isinstance(value, int) for value in values)
+            or self.ordinal < 1
+            or self.nodes < 1
+            or self.mpi_ranks < self.nodes
+            or self.mpi_ranks % self.nodes != 0
+            or self.cpus_per_task < 1
+            or self.memory_mib < 1
+            or self.time_limit_seconds < 60
+            or self.time_limit_seconds % 60 != 0
+        ):
+            raise ProductionNativeRunRegistryError("run attempt is invalid")
+
+
+@dataclass(frozen=True)
+class ProductionNativeRunPlan:
+    run_id: str
+    cluster_name: str
+    execution_uid: int
+    task_id: str
+    task_contract_sha256: str
+    created_at_utc: datetime
+    expires_at_utc: datetime
+    attempts: tuple[ProductionNativeRunAttempt, ...]
+    schema_version: str = PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V01
+
+    def __post_init__(self) -> None:
+        if (
+            self.schema_version != PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V01
+            or not isinstance(self.run_id, str)
+            or _RUN_ID.fullmatch(self.run_id) is None
+            or not isinstance(self.cluster_name, str)
+            or _NAME.fullmatch(self.cluster_name) is None
+            or isinstance(self.execution_uid, bool)
+            or not isinstance(self.execution_uid, int)
+            or self.execution_uid < 0
+            or not isinstance(self.task_id, str)
+            or _NAME.fullmatch(self.task_id) is None
+            or _SHA256.fullmatch(self.task_contract_sha256) is None
+            or not isinstance(self.attempts, tuple)
+            or not self.attempts
+            or any(not isinstance(item, ProductionNativeRunAttempt) for item in self.attempts)
+            or tuple(item.ordinal for item in self.attempts)
+            != tuple(range(1, len(self.attempts) + 1))
+        ):
+            raise ProductionNativeRunRegistryError("run plan is invalid")
+        created = _utc(self.created_at_utc, "created time")
+        expires = _utc(self.expires_at_utc, "expiry time")
+        if expires <= created:
+            raise ProductionNativeRunRegistryError("run plan expiry is invalid")
+
+
+@dataclass(frozen=True)
+class ProductionNativeRunBinding:
+    run_id: str
+    attempt_ordinal: int
+    cluster_name: str
+    job_id: int
+    step_number: int
+    execution_uid: int
+    allocated_nodes: tuple[str, ...]
+    expected_task_count: int
+    schema_version: str = PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01
+
+    def __post_init__(self) -> None:
+        if (
+            self.schema_version != PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01
+            or not isinstance(self.run_id, str)
+            or _RUN_ID.fullmatch(self.run_id) is None
+            or isinstance(self.attempt_ordinal, bool)
+            or not isinstance(self.attempt_ordinal, int)
+            or self.attempt_ordinal < 1
+            or not isinstance(self.cluster_name, str)
+            or _NAME.fullmatch(self.cluster_name) is None
+            or isinstance(self.job_id, bool)
+            or not isinstance(self.job_id, int)
+            or self.job_id < 1
+            or isinstance(self.step_number, bool)
+            or not isinstance(self.step_number, int)
+            or self.step_number < 0
+            or isinstance(self.execution_uid, bool)
+            or not isinstance(self.execution_uid, int)
+            or self.execution_uid < 0
+            or not isinstance(self.allocated_nodes, tuple)
+            or not self.allocated_nodes
+            or len(set(self.allocated_nodes)) != len(self.allocated_nodes)
+            or any(
+                not isinstance(node, str) or _NAME.fullmatch(node) is None
+                for node in self.allocated_nodes
+            )
+            or isinstance(self.expected_task_count, bool)
+            or not isinstance(self.expected_task_count, int)
+            or self.expected_task_count < 1
+        ):
+            raise ProductionNativeRunRegistryError("run binding is invalid")
+
+
+def encode_production_native_run_plan(value: ProductionNativeRunPlan) -> bytes:
+    if not isinstance(value, ProductionNativeRunPlan):
+        raise ProductionNativeRunRegistryError("run plan is invalid")
+    return _canonical(
+        {
+            "schema_version": value.schema_version,
+            "run_id": value.run_id,
+            "cluster_name": value.cluster_name,
+            "execution_uid": value.execution_uid,
+            "task_id": value.task_id,
+            "task_contract_sha256": value.task_contract_sha256,
+            "created_at_utc": _utc(value.created_at_utc, "created time"),
+            "expires_at_utc": _utc(value.expires_at_utc, "expiry time"),
+            "attempts": [
+                {
+                    "ordinal": item.ordinal,
+                    "nodes": item.nodes,
+                    "mpi_ranks": item.mpi_ranks,
+                    "cpus_per_task": item.cpus_per_task,
+                    "memory_mib": item.memory_mib,
+                    "time_limit_seconds": item.time_limit_seconds,
+                }
+                for item in value.attempts
+            ],
+        }
+    )
+
+
+def decode_production_native_run_plan(payload: bytes) -> ProductionNativeRunPlan:
+    try:
+        document = json.loads(payload)
+        value = ProductionNativeRunPlan(
+            schema_version=document["schema_version"],
+            run_id=document["run_id"],
+            cluster_name=document["cluster_name"],
+            execution_uid=document["execution_uid"],
+            task_id=document["task_id"],
+            task_contract_sha256=document["task_contract_sha256"],
+            created_at_utc=_parse_utc(document["created_at_utc"], "created time"),
+            expires_at_utc=_parse_utc(document["expires_at_utc"], "expiry time"),
+            attempts=tuple(ProductionNativeRunAttempt(**item) for item in document["attempts"]),
+        )
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise ProductionNativeRunRegistryError("run plan is invalid") from exc
+    if encode_production_native_run_plan(value) != payload:
+        raise ProductionNativeRunRegistryError("run plan is noncanonical")
+    return value
+
+
+def encode_production_native_run_binding(value: ProductionNativeRunBinding) -> bytes:
+    if not isinstance(value, ProductionNativeRunBinding):
+        raise ProductionNativeRunRegistryError("run binding is invalid")
+    return _canonical(
+        {
+            "schema_version": value.schema_version,
+            "run_id": value.run_id,
+            "attempt_ordinal": value.attempt_ordinal,
+            "cluster_name": value.cluster_name,
+            "job_id": value.job_id,
+            "step_number": value.step_number,
+            "execution_uid": value.execution_uid,
+            "allocated_nodes": list(value.allocated_nodes),
+            "expected_task_count": value.expected_task_count,
+        }
+    )
+
+
+def decode_production_native_run_binding(payload: bytes) -> ProductionNativeRunBinding:
+    try:
+        document = json.loads(payload)
+        value = ProductionNativeRunBinding(
+            schema_version=document["schema_version"],
+            run_id=document["run_id"],
+            attempt_ordinal=document["attempt_ordinal"],
+            cluster_name=document["cluster_name"],
+            job_id=document["job_id"],
+            step_number=document["step_number"],
+            execution_uid=document["execution_uid"],
+            allocated_nodes=tuple(document["allocated_nodes"]),
+            expected_task_count=document["expected_task_count"],
+        )
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise ProductionNativeRunRegistryError("run binding is invalid") from exc
+    if encode_production_native_run_binding(value) != payload:
+        raise ProductionNativeRunRegistryError("run binding is noncanonical")
+    return value
+
+
+class ProductionNativeRunRegistry:
+    """Root-owned write-once registry for plans and scheduler bindings."""
+
+    def __init__(self, *, root: Path, trusted_uid: int = 0) -> None:
+        if (
+            not isinstance(root, Path)
+            or not root.is_absolute()
+            or PurePosixPath(root.as_posix()).as_posix() != root.as_posix()
+            or ".." in root.parts
+            or isinstance(trusted_uid, bool)
+            or not isinstance(trusted_uid, int)
+            or trusted_uid < 0
+        ):
+            raise ProductionNativeRunRegistryError("registry root is invalid")
+        self._root = root
+        self._trusted_uid = trusted_uid
+        self._require_directory(root, 0o700, "registry root")
+        self._plans = root / "plans"
+        self._bindings = root / "bindings"
+        for path in (self._plans, self._bindings):
+            try:
+                path.mkdir(mode=0o700)
+            except FileExistsError:
+                pass
+            self._require_directory(path, 0o700, "registry directory")
+
+    def _require_directory(self, path: Path, mode: int, field: str) -> None:
+        try:
+            metadata = path.lstat()
+        except OSError as exc:
+            raise ProductionNativeRunRegistryError(f"{field} is invalid") from exc
+        if (
+            not stat.S_ISDIR(metadata.st_mode)
+            or stat.S_ISLNK(metadata.st_mode)
+            or metadata.st_uid != self._trusted_uid
+            or stat.S_IMODE(metadata.st_mode) != mode
+        ):
+            raise ProductionNativeRunRegistryError(f"{field} is invalid")
+
+    def _read(self, path: Path, field: str) -> bytes:
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+        try:
+            descriptor = os.open(path, flags)
+        except OSError as exc:
+            raise ProductionNativeRunRegistryError(f"{field} is unavailable") from exc
+        try:
+            before = os.fstat(descriptor)
+            if (
+                not stat.S_ISREG(before.st_mode)
+                or before.st_uid != self._trusted_uid
+                or stat.S_IMODE(before.st_mode) != 0o400
+                or not 0 < before.st_size <= _MAX_RECORD_BYTES
+            ):
+                raise ProductionNativeRunRegistryError(f"{field} is unsafe")
+            payload = os.read(descriptor, _MAX_RECORD_BYTES + 1)
+            after = os.fstat(descriptor)
+        finally:
+            os.close(descriptor)
+        identity = lambda item: (item.st_dev, item.st_ino, item.st_size, item.st_mtime_ns, item.st_ctime_ns)  # noqa: E731
+        if identity(before) != identity(after) or len(payload) != before.st_size:
+            raise ProductionNativeRunRegistryError(f"{field} changed while read")
+        return payload
+
+    def _write_once(self, path: Path, payload: bytes) -> None:
+        descriptor = os.open(
+            path,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0),
+            0o400,
+        )
+        try:
+            with os.fdopen(descriptor, "wb", closefd=False) as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+        finally:
+            os.close(descriptor)
+
+    def register(self, plan: ProductionNativeRunPlan) -> ProductionNativeRunPlan:
+        payload = encode_production_native_run_plan(plan)
+        path = self._plans / f"{plan.run_id}.json"
+        try:
+            self._write_once(path, payload)
+        except FileExistsError:
+            if self._read(path, "run plan") != payload:
+                raise ProductionNativeRunRegistryError("existing run plan disagrees")
+        return self.load(plan.run_id)
+
+    def load(self, run_id: str) -> ProductionNativeRunPlan:
+        if not isinstance(run_id, str) or _RUN_ID.fullmatch(run_id) is None:
+            raise ProductionNativeRunRegistryError("run selector is invalid")
+        return decode_production_native_run_plan(
+            self._read(self._plans / f"{run_id}.json", "run plan")
+        )
+
+    def bind(
+        self,
+        *,
+        run_id: str,
+        attempt_ordinal: int,
+        cluster_name: str,
+        job_id: int,
+        step_number: int,
+        execution_uid: int,
+        allocated_nodes: tuple[str, ...],
+        expected_task_count: int,
+        observed_at_utc: datetime | None = None,
+    ) -> ProductionNativeRunBinding:
+        plan = self.load(run_id)
+        observed = observed_at_utc or datetime.now(timezone.utc)
+        _utc(observed, "binding time")
+        if observed < plan.created_at_utc or observed >= plan.expires_at_utc:
+            raise ProductionNativeRunRegistryError("run selector is expired")
+        attempts = tuple(item for item in plan.attempts if item.ordinal == attempt_ordinal)
+        if len(attempts) != 1:
+            raise ProductionNativeRunRegistryError("run attempt is not registered")
+        attempt = attempts[0]
+        binding = ProductionNativeRunBinding(
+            run_id=run_id,
+            attempt_ordinal=attempt_ordinal,
+            cluster_name=cluster_name,
+            job_id=job_id,
+            step_number=step_number,
+            execution_uid=execution_uid,
+            allocated_nodes=allocated_nodes,
+            expected_task_count=expected_task_count,
+        )
+        if execution_uid != plan.execution_uid:
+            raise ProductionNativeRunRegistryError("execution user disagrees")
+        if cluster_name != plan.cluster_name:
+            raise ProductionNativeRunRegistryError("scheduler cluster disagrees")
+        if len(allocated_nodes) != attempt.nodes or expected_task_count != attempt.mpi_ranks:
+            raise ProductionNativeRunRegistryError("allocated resource shape disagrees")
+        payload = encode_production_native_run_binding(binding)
+        path = self._bindings / f"{run_id}.attempt-{attempt_ordinal}.json"
+        if path.exists():
+            prior = decode_production_native_run_binding(self._read(path, "run binding"))
+            if prior != binding:
+                raise ProductionNativeRunRegistryError("run attempt is already bound")
+            return prior
+        for candidate in sorted(self._bindings.glob("*.json")):
+            prior = decode_production_native_run_binding(
+                self._read(candidate, "run binding")
+            )
+            if (
+                prior.cluster_name,
+                prior.job_id,
+                prior.step_number,
+            ) == (binding.cluster_name, binding.job_id, binding.step_number):
+                raise ProductionNativeRunRegistryError(
+                    "scheduler identity is already bound"
+                )
+        try:
+            self._write_once(path, payload)
+        except FileExistsError:
+            prior = decode_production_native_run_binding(self._read(path, "run binding"))
+            if prior != binding:
+                raise ProductionNativeRunRegistryError("run attempt is already bound")
+            return prior
+        return binding

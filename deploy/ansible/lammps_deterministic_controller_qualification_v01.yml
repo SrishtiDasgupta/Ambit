@@ -19,8 +19,7 @@
     ambit_lammps_controller_shell: /usr/bin/bash
     ambit_lammps_controller_nodes: 4
     ambit_lammps_controller_mpi_ranks: 8
-    ambit_lammps_controller_admission_socket: /run/ambit/admission/service.sock
-    ambit_lammps_controller_admission_timeout_seconds: 30
+    ambit_lammps_controller_time_limit_seconds: 300
     ambit_lammps_controller_poll_interval_seconds: 30
     ambit_lammps_controller_sif: /nfshome/user_srishti/ambit-private-evidence/lammps-mpi-sif-build-20261026-004/ambit-lammps-mpi-qualification-v01.sif
     ambit_lammps_controller_sif_sha256: a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4
@@ -73,12 +72,16 @@
           - ambit_lammps_controller_expected_sources | length == 14
           - ambit_lammps_controller_expected_sources | select('match', '^[0-9a-f]{64}$') | list | length == 14
           - ambit_lammps_controller_nodes | int >= 4
-          - ambit_lammps_controller_nodes | int <= 16
+          - ambit_lammps_controller_nodes | int <= 17
           - ambit_lammps_controller_mpi_ranks | int >= (ambit_lammps_controller_nodes | int) * 2
           - (ambit_lammps_controller_mpi_ranks | int) % (ambit_lammps_controller_nodes | int) == 0
-          - ambit_lammps_controller_admission_socket == '/run/ambit/admission/service.sock'
+          - ambit_lammps_controller_time_limit_seconds | int >= 1
           - ambit_lammps_controller_poll_interval_seconds | int >= 1
           - ambit_lammps_controller_poll_interval_seconds | int <= 60
+          - ambit_native_run_registry_root == '/var/lib/ambit/native-run-registry'
+          - ambit_native_run_registration_executable is match('^/opt/ambit/native-launch/[0-9a-f]{64}/ambit-native-launch-service-v01[.]pyz$')
+          - ambit_native_run_registration_executable_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_run_execution_uid | int > 0
         fail_msg: Deterministic LAMMPS controller qualification inputs are incomplete
 
     - name: Inspect exact controller sources and platform executables
@@ -178,10 +181,8 @@
           - "{{ ambit_lammps_controller_nodes | string }}"
           - --mpi-ranks
           - "{{ ambit_lammps_controller_mpi_ranks | string }}"
-          - --admission-socket
-          - "{{ ambit_lammps_controller_admission_socket }}"
-          - --admission-timeout-seconds
-          - "{{ ambit_lammps_controller_admission_timeout_seconds | string }}"
+          - --time-limit-seconds
+          - "{{ ambit_lammps_controller_time_limit_seconds | string }}"
           - --poll-interval-seconds
           - "{{ ambit_lammps_controller_poll_interval_seconds | string }}"
           - --sbatch
@@ -248,6 +249,70 @@
           - "{{ ambit_lammps_controller_state_machine }}"
           - --state-machine-sha256
           - "{{ ambit_lammps_controller_sources.results[13].stat.checksum }}"
+
+    - name: Inspect trusted native run registration executable
+      ansible.builtin.stat:
+        path: "{{ ambit_native_run_registration_executable }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      register: ambit_lammps_controller_registration_executable
+
+    - name: Require exact trusted native run registration executable
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_controller_registration_executable.stat.isreg | default(false)
+          - not (ambit_lammps_controller_registration_executable.stat.islnk | default(true))
+          - ambit_lammps_controller_registration_executable.stat.mode == '0555'
+          - ambit_lammps_controller_registration_executable.stat.checksum == ambit_native_run_registration_executable_sha256
+
+    - name: Preregister nominal deterministic run before controller start
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_native_run_registration_executable }}"
+          - register-run
+          - --run-registry-root
+          - "{{ ambit_native_run_registry_root }}"
+          - --run-id
+          - "{{ ambit_lammps_controller_qualification_id }}-nominal"
+          - --cluster-name
+          - "{{ ambit_lammps_controller_scheduler_cluster }}"
+          - --execution-uid
+          - "{{ ambit_native_run_execution_uid | string }}"
+          - --task-id
+          - task:lammps-lj-recovery:v2
+          - --task-contract-sha256
+          - "{{ ambit_lammps_controller_tool_contract_sha256 }}"
+          - --valid-for-seconds
+          - "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 + 86400) | string }}"
+          - --attempt
+          - "1,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }}"
+      changed_when: true
+
+    - name: Preregister fault-recovery deterministic run before controller start
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_native_run_registration_executable }}"
+          - register-run
+          - --run-registry-root
+          - "{{ ambit_native_run_registry_root }}"
+          - --run-id
+          - "{{ ambit_lammps_controller_qualification_id }}-fault"
+          - --cluster-name
+          - "{{ ambit_lammps_controller_scheduler_cluster }}"
+          - --execution-uid
+          - "{{ ambit_native_run_execution_uid | string }}"
+          - --task-id
+          - task:lammps-lj-recovery:v2
+          - --task-contract-sha256
+          - "{{ ambit_lammps_controller_tool_contract_sha256 }}"
+          - --valid-for-seconds
+          - "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 + 86400) | string }}"
+          - --attempt
+          - "1,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_nodes }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }}"
+          - --attempt
+          - "2,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }}"
+      changed_when: true
 
     - name: Run nominal deterministic-controller cell
       become_user: "{{ ambit_lammps_controller_owner }}"

@@ -58,6 +58,13 @@ def run_package(tmp_path: Path):
     )
 
 
+def remove_v04_checkpoints(root: Path) -> None:
+    checkpoint_root = root / "checkpoints"
+    for path in checkpoint_root.iterdir():
+        path.unlink()
+    checkpoint_root.rmdir()
+
+
 def test_seals_and_independently_replays_complete_agent_evidence(
     tmp_path: Path,
 ) -> None:
@@ -72,6 +79,7 @@ def test_seals_and_independently_replays_complete_agent_evidence(
         "SHA256SUMS",
         "agent-transcript.jsonl",
         "controller-result.json",
+        "checkpoints",
         "model-configuration.json",
         "model-failure.json",
         "runtime-facts.json",
@@ -89,6 +97,7 @@ def test_seals_and_independently_replays_complete_agent_evidence(
     (
         "agent-transcript.jsonl",
         "controller-result.json",
+        "checkpoints/decision-000001.json",
         "model-configuration.json",
         "model-failure.json",
         "runtime-facts.json",
@@ -114,6 +123,8 @@ def test_refuses_existing_final_or_partial_destination(tmp_path: Path) -> None:
     for suffix in ("", ".partial"):
         destination = tmp_path / f"agent-evidence{suffix}"
         destination.mkdir()
+        if suffix:
+            (destination / "unexpected").write_text("unsafe\n", encoding="utf-8")
         harness = LammpsWorkflowHarness(
             facts=runtime_facts(), backend=Backend()
         )
@@ -126,7 +137,110 @@ def test_refuses_existing_final_or_partial_destination(tmp_path: Path) -> None:
                 task_prompt=TASK_PROMPT,
                 destination=tmp_path / "agent-evidence",
             )
+        if suffix:
+            (destination / "unexpected").unlink()
         destination.rmdir()
+
+
+def test_restart_accepts_only_an_empty_private_partial_boundary(
+    tmp_path: Path,
+) -> None:
+    destination = tmp_path / "agent-evidence"
+    partial = tmp_path / "agent-evidence.partial"
+    partial.mkdir(mode=0o700)
+    harness = LammpsWorkflowHarness(facts=runtime_facts(), backend=Backend())
+
+    result = run_lammps_agent_controller_package(
+        harness=harness,
+        model=ScriptedModel(nominal_actions()),
+        model_configuration=configuration(),
+        system_prompt=SYSTEM_PROMPT,
+        task_prompt=TASK_PROMPT,
+        destination=destination,
+    )
+
+    assert result.destination == destination
+
+
+def test_restart_retains_completed_model_turns_and_observations(
+    tmp_path: Path,
+) -> None:
+    class InterruptingModel:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def decide(self, request):
+            self.calls += 1
+            if self.calls == 2:
+                raise KeyboardInterrupt("simulated interruption")
+            return ScriptedModel([nominal_actions()[0]]).decide(request)
+
+    destination = tmp_path / "agent-evidence"
+    with pytest.raises(KeyboardInterrupt):
+        run_lammps_agent_controller_package(
+            harness=LammpsWorkflowHarness(
+                facts=runtime_facts(), backend=Backend()
+            ),
+            model=InterruptingModel(),
+            model_configuration=configuration(),
+            system_prompt=SYSTEM_PROMPT,
+            task_prompt=TASK_PROMPT,
+            destination=destination,
+        )
+
+    resumed_model = ScriptedModel(nominal_actions()[1:])
+    result = run_lammps_agent_controller_package(
+        harness=LammpsWorkflowHarness(facts=runtime_facts(), backend=Backend()),
+        model=resumed_model,
+        model_configuration=configuration(),
+        system_prompt=SYSTEM_PROMPT,
+        task_prompt=TASK_PROMPT,
+        destination=destination,
+    )
+
+    assert result.controller.disposition is (
+        LammpsAgentControllerDisposition.SUCCEEDED
+    )
+    assert result.controller.turns[0].response_payload == b"turn-1\n"
+    assert resumed_model.requests[0].turn == 2
+    assert len(resumed_model.requests[0].observations) == 1
+
+
+def test_restart_reuses_checkpointed_decision_without_calling_model_again(
+    tmp_path: Path,
+) -> None:
+    class InterruptingBackend(Backend):
+        def prepare_run(self, facts):
+            raise KeyboardInterrupt("simulated interruption")
+
+    destination = tmp_path / "agent-evidence"
+    with pytest.raises(KeyboardInterrupt):
+        run_lammps_agent_controller_package(
+            harness=LammpsWorkflowHarness(
+                facts=runtime_facts(), backend=InterruptingBackend()
+            ),
+            model=ScriptedModel(nominal_actions()),
+            model_configuration=configuration(),
+            system_prompt=SYSTEM_PROMPT,
+            task_prompt=TASK_PROMPT,
+            destination=destination,
+        )
+
+    resumed_model = ScriptedModel(nominal_actions()[2:])
+    result = run_lammps_agent_controller_package(
+        harness=LammpsWorkflowHarness(facts=runtime_facts(), backend=Backend()),
+        model=resumed_model,
+        model_configuration=configuration(),
+        system_prompt=SYSTEM_PROMPT,
+        task_prompt=TASK_PROMPT,
+        destination=destination,
+    )
+
+    assert result.controller.disposition is (
+        LammpsAgentControllerDisposition.SUCCEEDED
+    )
+    assert resumed_model.requests[0].turn == 3
+    assert result.controller.turns[1].call.tool is WorkflowToolName.PREPARE_RUN
 
 
 def test_replays_pre_failure_evidence_v01_package(tmp_path: Path) -> None:
@@ -143,6 +257,7 @@ def test_replays_pre_failure_evidence_v01_package(tmp_path: Path) -> None:
         (json.dumps(document, sort_keys=True, separators=(",", ":")) + "\n").encode()
     )
     (root / "model-failure.json").unlink()
+    remove_v04_checkpoints(root)
     lines = []
     for path in sorted(root.iterdir()):
         if path.name != "SHA256SUMS":
@@ -214,6 +329,7 @@ def test_replays_pre_token_accounting_failure_v02_package(tmp_path: Path) -> Non
         destination=tmp_path / "v02-failed-agent-evidence",
     )
     root = result.destination
+    remove_v04_checkpoints(root)
     controller_path = root / "controller-result.json"
     failure_path = root / "model-failure.json"
     manifest_path = root / "SHA256SUMS"

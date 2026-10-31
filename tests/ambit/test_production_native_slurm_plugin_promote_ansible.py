@@ -10,7 +10,9 @@ PLAYBOOK = ROOT / "deploy/ansible/production_native_slurm_plugin_promote_v02.yml
 def test_v02_promotion_is_rolling_exact_and_rollback_bounded() -> None:
     source = PLAYBOOK.read_text(encoding="utf-8")
     assert "serial: 1" in source
-    assert "ambit_native_plugin_previous_plugstack_sha256" in source
+    assert "ambit_native_plugin_previous_plugstack_sha256_by_node" in source
+    assert "ambit_native_plugin_previous_plugstack_sha256_by_node.keys()" in source
+    assert "ambit_native_plugin_previous_plugstack_sha256_by_node[inventory_hostname]" in source
     assert "State=DRAIN" in source
     assert "State=RESUME" in source
     assert "Restart slurmd" in source

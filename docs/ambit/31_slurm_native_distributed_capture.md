@@ -9,12 +9,13 @@ second sensor implementation.
 
 ## Scheduler and trust boundary
 
-The measured controller freezes a resource request, not an allocation. It submits
-the job with Slurm's user hold and sends the exact job ID, attempt-plan digest, and
-resource envelope to a resident root-owned admission service. The service verifies
-the held job through pinned `scontrol`, seals a write-once admission record, stamps a
-digest-bound Slurm administrator marker, and releases the job. It never supplies a
-node list. Slurm alone selects the allocation.
+Trusted experiment setup freezes a resource request, not an allocation, before the
+measured controller starts. The controller then submits an ordinary Slurm job with
+an explicit AMBIT run ID and attempt ordinal. AMBIT does not submit, hold, release,
+or reschedule the job. The administrator-installed SPANK adapter binds the public
+selector to the actual Slurm job, step, allocation, and task identities and checks
+them against the frozen plan. A job without the selector passes through unmeasured;
+an invalid explicit selector fails closed. Slurm alone selects the allocation.
 
 The service and SPANK release are installed before an experiment. Ansible is a
 deployment and qualification mechanism only; neither the Mac controller nor an
@@ -26,8 +27,9 @@ For an admitted allocation the intended trusted sequence is:
 
 1. freeze the task contract, resource request, immutable implementation identities,
    and output boundary;
-2. submit one held job without `--nodelist` or another placement override;
-3. have the resident admission service verify, mark, seal, and release that job;
+2. submit one ordinary job without `--hold`, `--nodelist`, or another placement
+   override, carrying only the AMBIT run ID and attempt ordinal;
+3. bind that selector once to the actual Slurm job and step;
 4. derive the actual node set from Slurm only after dispatch;
 5. deliver the SPANK launch event to the resident node service on every allocated
    node and activate the existing collectors;
@@ -71,6 +73,10 @@ exact terminal before accepting the node terminal.
 
 Experiments request an integral multi-node topology from an eligible node pool. The
 pool constrains where AMBIT is qualified; it does not select where a job runs.
+For White Lion native measurements that pool is the complete schedulable compute
+inventory, including `white-lion-node-small`. Every member must have the same
+identity/service/sensor/plugin compatibility epoch before measurement. The older
+16-node pilot exclusion is not a native-placement policy.
 Single-node/two-rank qualification remains useful historical interoperability
 evidence but is not the final experimental topology.  The native launch identity
 is the complete `(cluster, job, step, node, global_task_id, local_task_id)` tuple.
@@ -100,6 +106,36 @@ socket remains restricted to root and the configured execution group. Deployment
 waits for that socket within a fixed 20-second readiness bound after the settled
 unit becomes active; this is an administrator-side service check, not a measured
 workload wait.
+
+## Independent time budgets
+
+The resource-envelope `time_limit_seconds` is the scientific job's Slurm deadline.
+It is profile data, not an AMBIT constant: the attempt plan records it and renders
+the exact canonical Slurm duration, including day-qualified values. The current
+300-second value belongs only to the small LAMMPS qualification fixture. Because
+Slurm job limits have one-minute resolution, admitted profiles use whole minutes;
+48 hours is rendered canonically as `2-00:00:00`.
+
+Infrastructure deadlines have different meanings. Run-plan lookup and binding
+bound trusted control-plane operations; readiness and authorization bound the privileged pre-exec gate; finalization and
+transfer bound evidence shutdown; command timeouts bound individual scheduler or
+provider calls. The current 30/60/120-second family is provisional engineering
+configuration inherited from qualification. Before experiments, each value must be
+frozen from White Lion latency calibration (reported distribution, selected
+percentile, explicit margin, and failure behavior), not chosen from application
+runtime.
+
+Controller observation is a third clock. A fixed ten-observation budget is suitable
+only for historical bounded qualification. It cannot support jobs lasting hours or
+days. The production scheduler adapter therefore keeps one observation action open,
+retains every underlying scheduler query, and bounds liveness by the frozen Slurm
+deadline plus terminal-accounting grace. A successful submission writes an exact
+canonical scheduler binding before it is exposed to the controller. After process
+restart, the deterministic controller replays its partial journal and the backend
+reconstructs that binding before making a fresh status query; it never repeats
+`sbatch`. Recovery is deliberately at completed journal boundaries. A torn or
+disagreeing payload/journal boundary fails closed rather than guessing. Sleeping
+application ranks or inflating launch-gate timeouts is not an acceptable substitute.
 
 ## Current compatibility constraint
 
@@ -151,12 +187,30 @@ observation interval; the event-response launch authorization remains unchanged.
 
 - [x] Govern scheduler-selected placement and the no-runtime-Ansible boundary in the
   canonical research plan.
-- [x] Define canonical held-job admission request, durable receipt, and trusted
-  admission record contracts.
-- [x] Implement a peer-authenticated Unix admission client/service core with exact
-  retry semantics and disjoint concurrent-job state.
-- [x] Implement held resource-request submission without named nodes or workload
-  polling in the LAMMPS controller adapters.
+- [x] Replace the historical held-job admission contract with a pre-frozen run-plan
+  registry and one-use `(run_id, attempt_ordinal)` binding to actual Slurm identity.
+- [x] Replace held/released controller submission with one ordinary `sbatch` call
+  carrying `--ambit-run-id` and `--ambit-attempt`, without a secret token.
+- [x] Register and validate the explicit SPANK options in allocator, local, and
+  remote contexts; absent options pass through and invalid explicit options fail
+  closed. These three checked items are portable implementation status only; the
+  submission-host deployment and real-cluster qualification gates below remain open.
+- [ ] Deploy the option-registering plugin on submission hosts and the trusted
+  remote adapter on every schedulable compute node. Exact submission-host
+  stage/promotion/rollback playbooks now exist, but no deployment claim is made.
+- [x] Replace the fixed observation-count loop with one deadline-based terminal
+  observation bounded by the scientific Slurm limit plus accounting grace.
+- [x] Make an interrupted deterministic controller replay its retained partial
+  journal, reconstruct the exact mode-0400 scheduler binding, and continue the same
+  job without rewriting sealed scheduler-operation evidence or repeating `sbatch`.
+- [x] Checkpoint each exact agent decision before tool dispatch and its paired
+  trusted exchange afterward. Restart replays completed turns and reuses a pending
+  decision without a second provider call; disagreeing or nonconsecutive
+  checkpoints fail closed.
+- [ ] Qualify direct, deterministic, and agentic submissions through the same
+  ordinary Slurm mechanism, including retry and concurrent-run isolation.
+- [x] Preserve the historical held-job admission implementation and evidence for
+  replay; it is no longer the target runtime architecture.
 - [x] Add a reproducible resident-service artifact and an explicit login-node
   deployment playbook.
 - [ ] Complete the real Slurm admission qualification on White Lion. Calibration

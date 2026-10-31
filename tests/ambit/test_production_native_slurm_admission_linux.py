@@ -10,6 +10,11 @@ from src.ambit.production_native_slurm_admission import (
     ProductionNativeSlurmAdmissionRequest,
     encode_production_native_slurm_admission_request,
 )
+from src.ambit.production_native_run_registry import (
+    ProductionNativeRunAttempt,
+    ProductionNativeRunPlan,
+)
+from datetime import datetime, timedelta, timezone
 
 
 def slurm_number(value: int) -> dict[str, object]:
@@ -124,6 +129,68 @@ def test_observes_exact_scheduler_selected_running_allocation() -> None:
     assert system.allocated_nodes(request, marker) == tuple(
         f"white-lion-node{index}" for index in range(1, 5)
     )
+
+
+def test_observes_ordinary_scheduler_selected_run_plan_allocation() -> None:
+    created = datetime.now(timezone.utc) - timedelta(minutes=1)
+    plan = ProductionNativeRunPlan(
+        run_id="lammps-run-14154",
+        cluster_name="white-lion",
+        execution_uid=39200065,
+        task_id="task:lammps-lj-recovery:v2",
+        task_contract_sha256="c" * 64,
+        created_at_utc=created,
+        expires_at_utc=created + timedelta(days=7),
+        attempts=(ProductionNativeRunAttempt(
+            ordinal=1,
+            nodes=4,
+            mpi_ranks=8,
+            cpus_per_task=1,
+            memory_mib=4096,
+            time_limit_seconds=172800,
+        ),),
+    )
+    job = {
+        "errors": [],
+        "warnings": [],
+        "jobs": [{
+            "cluster": "white-lion",
+            "job_id": 14154,
+            "job_state": ["RUNNING"],
+            "user_id": 39200065,
+            "nodes": "white-lion-node[1-4]",
+            "required_nodes": "",
+            "node_count": slurm_number(4),
+            "tasks": slurm_number(8),
+            "cpus_per_task": slurm_number(1),
+            "memory_per_node": slurm_number(1024),
+            "time_limit": slurm_number(2880),
+        }],
+    }
+
+    def runner(arguments: tuple[str, ...]) -> bytes:
+        if arguments[1:3] == ("show", "job"):
+            return (json.dumps(job) + "\n").encode()
+        return b"white-lion-node1\nwhite-lion-node2\nwhite-lion-node3\nwhite-lion-node4\n"
+
+    system = ProductionNativeSlurmAdmissionLinuxSystem(
+        scontrol=Path("/usr/bin/scontrol"),
+        scontrol_sha256="a" * 64,
+        runner=runner,
+        verifier=lambda path, digest: True,
+    )
+
+    binding = system.observe_allocation(
+        plan=plan,
+        attempt=plan.attempts[0],
+        job_id=14154,
+        step_number=0,
+    )
+    assert binding.run_id == plan.run_id
+    assert binding.allocated_nodes == tuple(
+        f"white-lion-node{index}" for index in range(1, 5)
+    )
+    assert binding.expected_task_count == 8
 
 
 def test_reconciles_marked_held_and_released_scheduler_states() -> None:

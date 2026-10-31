@@ -269,6 +269,105 @@ def _succeeded(response: LammpsToolResponse) -> bool:
     return response.exchange.result.outcome is WorkflowToolResultOutcome.SUCCEEDED
 
 
+def _restore_partial_controller(
+    harness: LammpsWorkflowHarness,
+    root: Path,
+) -> str | None:
+    expected_entries = {
+        "payloads",
+        "runtime-facts.json",
+        "state-machine.json",
+        "tool-contract.json",
+        "workflow-tool-journal.jsonl",
+    }
+    try:
+        root_metadata = root.lstat()
+        entries = {item.name for item in root.iterdir()}
+        payload_root = root / "payloads"
+        payload_metadata = payload_root.lstat()
+    except OSError as exc:
+        raise LammpsDeterministicControllerError(
+            "partial controller boundary is unavailable"
+        ) from exc
+    if (
+        stat.S_ISLNK(root_metadata.st_mode)
+        or not stat.S_ISDIR(root_metadata.st_mode)
+        or stat.S_IMODE(root_metadata.st_mode) != 0o700
+        or root_metadata.st_uid != os.geteuid()
+        or entries != expected_entries
+        or stat.S_ISLNK(payload_metadata.st_mode)
+        or not stat.S_ISDIR(payload_metadata.st_mode)
+        or stat.S_IMODE(payload_metadata.st_mode) != 0o700
+        or payload_metadata.st_uid != os.geteuid()
+    ):
+        raise LammpsDeterministicControllerError(
+            "partial controller boundary is unsafe"
+        )
+    frozen = {
+        "runtime-facts.json": encode_workflow_runtime_facts(harness.facts),
+        "tool-contract.json": encode_workflow_tool_contract(
+            lammps_workflow_tool_contract()
+        ),
+        "state-machine.json": encode_workflow_state_machine(
+            lammps_workflow_state_machine()
+        ),
+    }
+    for name, expected in frozen.items():
+        path = root / name
+        metadata = path.lstat()
+        if (
+            stat.S_IMODE(metadata.st_mode) != 0o400
+            or metadata.st_uid != os.geteuid()
+            or _regular(path, name) != expected
+        ):
+            raise LammpsDeterministicControllerError(
+                "partial controller identity disagrees"
+            )
+    journal_path = root / "workflow-tool-journal.jsonl"
+    journal_metadata = journal_path.lstat()
+    if (
+        stat.S_IMODE(journal_metadata.st_mode) != 0o600
+        or journal_metadata.st_uid != os.geteuid()
+    ):
+        raise LammpsDeterministicControllerError(
+            "partial controller journal is unsafe"
+        )
+    exchanges = decode_workflow_tool_journal(
+        _regular(journal_path, "workflow tool journal", allow_empty=True)
+    )
+    expected_payloads = {
+        f"{exchange.call.sequence:06d}.bin": exchange.result.payload_sha256
+        for exchange in exchanges
+        if exchange.result.payload_sha256 is not None
+    }
+    actual_payloads = {item.name for item in payload_root.iterdir()}
+    if actual_payloads != set(expected_payloads):
+        raise LammpsDeterministicControllerError(
+            "partial controller payload set disagrees"
+        )
+    for name, expected in expected_payloads.items():
+        path = payload_root / name
+        metadata = path.lstat()
+        payload = _regular(path, name, allow_empty=True)
+        if (
+            stat.S_IMODE(metadata.st_mode) != 0o400
+            or metadata.st_uid != os.geteuid()
+            or hashlib.sha256(payload).hexdigest() != expected
+        ):
+            raise LammpsDeterministicControllerError(
+                "partial controller payload disagrees"
+            )
+    harness.restore(exchanges)
+    attempts = tuple(
+        exchange.result.attempt_id
+        for exchange in exchanges
+        if exchange.call.tool is WorkflowToolName.SUBMIT_ATTEMPT
+        and exchange.result.outcome is WorkflowToolResultOutcome.SUCCEEDED
+        and exchange.result.attempt_id is not None
+    )
+    return attempts[-1] if attempts else None
+
+
 def _decode_result(payload: bytes) -> dict[str, object]:
     try:
         document = json.loads(payload)
@@ -461,131 +560,138 @@ def run_lammps_deterministic_controller(
         or final.parent.is_symlink()
     ):
         raise LammpsDeterministicControllerError("destination parent is invalid")
-    if (
-        final.exists()
-        or final.is_symlink()
-        or partial.exists()
-        or partial.is_symlink()
-    ):
-        raise FileExistsError(final if final.exists() else partial)
-    partial.mkdir(mode=0o700)
-    (partial / "payloads").mkdir(mode=0o700)
-    _write_once(
-        partial / "runtime-facts.json",
-        encode_workflow_runtime_facts(harness.facts),
-        0o400,
-    )
-    _write_once(
-        partial / "tool-contract.json",
-        encode_workflow_tool_contract(lammps_workflow_tool_contract()),
-        0o400,
-    )
-    _write_once(
-        partial / "state-machine.json",
-        encode_workflow_state_machine(lammps_workflow_state_machine()),
-        0o400,
-    )
-    _write_once(partial / "workflow-tool-journal.jsonl", b"")
+    if final.exists() or final.is_symlink():
+        raise FileExistsError(final)
+    if partial.is_symlink():
+        raise FileExistsError(partial)
+    if partial.exists():
+        current_attempt = _restore_partial_controller(harness, partial)
+    else:
+        partial.mkdir(mode=0o700)
+        (partial / "payloads").mkdir(mode=0o700)
+        _write_once(
+            partial / "runtime-facts.json",
+            encode_workflow_runtime_facts(harness.facts),
+            0o400,
+        )
+        _write_once(
+            partial / "tool-contract.json",
+            encode_workflow_tool_contract(lammps_workflow_tool_contract()),
+            0o400,
+        )
+        _write_once(
+            partial / "state-machine.json",
+            encode_workflow_state_machine(lammps_workflow_state_machine()),
+            0o400,
+        )
+        _write_once(partial / "workflow-tool-journal.jsonl", b"")
+        current_attempt = None
     recorder = _Recorder(harness, partial)
     disposition = LammpsDeterministicControllerDisposition.INCOMPLETE
     reason = "controller-operation-failed"
-    current_attempt: str | None = None
 
-    context = recorder.call(WorkflowToolName.GET_RUN_CONTEXT)
-    if _succeeded(context):
-        prepared = recorder.call(WorkflowToolName.PREPARE_RUN)
-        if _succeeded(prepared):
+    while True:
+        stage = harness.state.stage
+        if stage is WorkflowStageV02.PREPARE:
+            if harness.state.total_calls == 0:
+                context = recorder.call(WorkflowToolName.GET_RUN_CONTEXT)
+                if not _succeeded(context):
+                    break
+                continue
+            prepared = recorder.call(WorkflowToolName.PREPARE_RUN)
+            if not _succeeded(prepared):
+                break
+            continue
+        if stage is WorkflowStageV02.SUBMIT_OR_LAUNCH:
             submitted = recorder.call(
                 WorkflowToolName.SUBMIT_ATTEMPT,
                 operation="lammps-attempt",
             )
-            if _succeeded(submitted):
-                current_attempt = submitted.exchange.result.attempt_id
-                reason = "observation-budget-exhausted"
-                while True:
-                    stage = harness.state.stage
-                    if stage in {WorkflowStageV02.MONITOR, WorkflowStageV02.EXECUTE}:
-                        observed_count = dict(harness.state.tool_counts).get(
-                            WorkflowToolName.OBSERVE_ATTEMPT, 0
-                        )
-                        if observed_count >= 10:
-                            break
-                        assert current_attempt is not None
-                        observed = recorder.call(
-                            WorkflowToolName.OBSERVE_ATTEMPT,
-                            attempt=current_attempt,
-                        )
-                        if not _succeeded(observed):
-                            sleep(float(poll_interval_seconds))
-                            continue
-                        if harness.state.stage in {
-                            WorkflowStageV02.MONITOR,
-                            WorkflowStageV02.EXECUTE,
-                        }:
-                            sleep(float(poll_interval_seconds))
-                        continue
-                    if stage is WorkflowStageV02.DIAGNOSE:
-                        if harness.state.retry_count >= 1:
-                            completed = recorder.call(WorkflowToolName.COMPLETE_RUN)
-                            if _succeeded(completed):
-                                disposition = (
-                                    LammpsDeterministicControllerDisposition.TASK_FAILED
-                                )
-                                reason = "recovery-exhausted"
-                            break
-                        assert current_attempt is not None
-                        diagnostics = (
-                            recorder.call(
-                                WorkflowToolName.READ_ARTIFACT,
-                                artifacts=("task-log",),
-                                attempt=current_attempt,
-                            ),
-                            recorder.call(
-                                WorkflowToolName.READ_ARTIFACT,
-                                artifacts=("scheduler-stderr",),
-                                attempt=current_attempt,
-                            ),
-                        )
-                        if not all(_succeeded(value) for value in diagnostics):
-                            reason = "diagnostic-evidence-unavailable"
-                            break
-                        recovered = recorder.call(
-                            WorkflowToolName.SUBMIT_ATTEMPT,
-                            operation="lammps-attempt",
-                        )
-                        if not _succeeded(recovered):
-                            reason = "recovery-submission-failed"
-                            break
-                        current_attempt = recovered.exchange.result.attempt_id
-                        continue
-                    if stage is WorkflowStageV02.COLLECT_AND_VALIDATE:
-                        validated = recorder.call(
-                            WorkflowToolName.VALIDATE_RUN,
-                            operation="lammps-validator",
-                        )
-                        if not _succeeded(validated):
-                            reason = "validation-operation-failed"
-                            break
-                        continue
-                    if stage in {
-                        WorkflowStageV02.TERMINAL_SUCCESS,
-                        WorkflowStageV02.TERMINAL_FAILURE,
-                    }:
-                        completed = recorder.call(WorkflowToolName.COMPLETE_RUN)
-                        if _succeeded(completed):
-                            if stage is WorkflowStageV02.TERMINAL_SUCCESS:
-                                disposition = (
-                                    LammpsDeterministicControllerDisposition.SUCCEEDED
-                                )
-                                reason = "controller-succeeded"
-                            else:
-                                disposition = (
-                                    LammpsDeterministicControllerDisposition.TASK_FAILED
-                                )
-                                reason = "validator-rejected-task"
-                        break
-                    reason = "unsupported-runtime-stage"
-                    break
+            if not _succeeded(submitted):
+                reason = "recovery-submission-failed" if (
+                    harness.state.retry_count > 0
+                ) else "controller-operation-failed"
+                break
+            current_attempt = submitted.exchange.result.attempt_id
+            reason = "observation-operation-failed"
+            continue
+        if stage in {WorkflowStageV02.MONITOR, WorkflowStageV02.EXECUTE}:
+            if current_attempt is None:
+                raise LammpsDeterministicControllerError(
+                    "restored controller attempt is unavailable"
+                )
+            observed = recorder.call(
+                WorkflowToolName.OBSERVE_ATTEMPT,
+                attempt=current_attempt,
+            )
+            if not _succeeded(observed):
+                break
+            if harness.state.stage in {
+                WorkflowStageV02.MONITOR,
+                WorkflowStageV02.EXECUTE,
+            }:
+                reason = "nonterminal-observation-returned"
+                break
+            continue
+        if stage is WorkflowStageV02.DIAGNOSE:
+            if harness.state.retry_count >= 1:
+                completed = recorder.call(WorkflowToolName.COMPLETE_RUN)
+                if _succeeded(completed):
+                    disposition = LammpsDeterministicControllerDisposition.TASK_FAILED
+                    reason = "recovery-exhausted"
+                break
+            if current_attempt is None:
+                raise LammpsDeterministicControllerError(
+                    "restored diagnostic attempt is unavailable"
+                )
+            diagnostics = (
+                recorder.call(
+                    WorkflowToolName.READ_ARTIFACT,
+                    artifacts=("task-log",),
+                    attempt=current_attempt,
+                ),
+                recorder.call(
+                    WorkflowToolName.READ_ARTIFACT,
+                    artifacts=("scheduler-stderr",),
+                    attempt=current_attempt,
+                ),
+            )
+            if not all(_succeeded(value) for value in diagnostics):
+                reason = "diagnostic-evidence-unavailable"
+                break
+            recovered = recorder.call(
+                WorkflowToolName.SUBMIT_ATTEMPT,
+                operation="lammps-attempt",
+            )
+            if not _succeeded(recovered):
+                reason = "recovery-submission-failed"
+                break
+            current_attempt = recovered.exchange.result.attempt_id
+            continue
+        if stage is WorkflowStageV02.COLLECT_AND_VALIDATE:
+            validated = recorder.call(
+                WorkflowToolName.VALIDATE_RUN,
+                operation="lammps-validator",
+            )
+            if not _succeeded(validated):
+                reason = "validation-operation-failed"
+                break
+            continue
+        if stage in {
+            WorkflowStageV02.TERMINAL_SUCCESS,
+            WorkflowStageV02.TERMINAL_FAILURE,
+        }:
+            completed = recorder.call(WorkflowToolName.COMPLETE_RUN)
+            if _succeeded(completed):
+                if stage is WorkflowStageV02.TERMINAL_SUCCESS:
+                    disposition = LammpsDeterministicControllerDisposition.SUCCEEDED
+                    reason = "controller-succeeded"
+                else:
+                    disposition = LammpsDeterministicControllerDisposition.TASK_FAILED
+                    reason = "validator-rejected-task"
+            break
+        reason = "unsupported-runtime-stage"
+        break
 
     journal_payload = _regular(
         partial / "workflow-tool-journal.jsonl",

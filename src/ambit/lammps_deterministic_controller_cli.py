@@ -58,10 +58,9 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--scheduler-cluster", required=True)
     run.add_argument("--nodes", required=True, type=int)
     run.add_argument("--mpi-ranks", required=True, type=int)
+    run.add_argument("--time-limit-seconds", required=True, type=int)
     run.add_argument("--initial-nodes", required=True, type=int)
     run.add_argument("--initial-mpi-ranks", required=True, type=int)
-    run.add_argument("--admission-socket", required=True, type=Path)
-    run.add_argument("--admission-timeout-seconds", type=int, default=30)
     run.add_argument("--poll-interval-seconds", type=float, default=1.0)
     run.add_argument("--command-timeout-seconds", type=int, default=30)
     for name in (
@@ -165,6 +164,7 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
         state_machine_sha256=hashlib.sha256(machine_payload).hexdigest(),
         nodes=arguments.nodes,
         mpi_ranks=arguments.mpi_ranks,
+        time_limit_seconds=arguments.time_limit_seconds,
         memory_mib=1024 * arguments.nodes,
     )
     scheduler = LammpsWorkflowSchedulerLinux(
@@ -172,8 +172,6 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
             scheduler_cluster=arguments.scheduler_cluster,
             initial_nodes=arguments.initial_nodes,
             initial_mpi_ranks=arguments.initial_mpi_ranks,
-            admission_socket_path=arguments.admission_socket,
-            admission_timeout_seconds=arguments.admission_timeout_seconds,
             sbatch_path=arguments.sbatch,
             sbatch_sha256=arguments.sbatch_sha256,
             scontrol_path=arguments.scontrol,
@@ -195,7 +193,10 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
             normalizer_path=arguments.normalizer,
             normalizer_sha256=arguments.normalizer_sha256,
             command_timeout_seconds=arguments.command_timeout_seconds,
-        )
+        ),
+        durable_observation=True,
+        observation_interval_seconds=arguments.poll_interval_seconds,
+        accounting_grace_seconds=300,
     )
     backend = LammpsWorkflowBackendLinux(
         scheduler=scheduler,

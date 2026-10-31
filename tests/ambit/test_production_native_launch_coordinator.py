@@ -37,7 +37,9 @@ class _Resolver:
     def __init__(self) -> None:
         self.calls = 0
 
-    def resolve(self, job_id: int, step_number: int) -> ProductionNativeLaunchAdmission | None:
+    def resolve(
+        self, job_id: int, step_number: int, **selector: object
+    ) -> ProductionNativeLaunchAdmission | None:
         self.calls += 1
         if job_id not in {14380, 14381}:
             return None

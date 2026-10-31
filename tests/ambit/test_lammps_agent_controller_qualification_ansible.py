@@ -58,9 +58,18 @@ def test_playbook_is_login_side_source_bound_and_result_neutral() -> None:
     assert "15 - DeepSeek-V4.1-Flash on JUWELS Booster" in source
     assert "ambit_lammps_agent_nodes" in source
     assert "ambit_lammps_agent_mpi_ranks" in source
+    assert "ambit_lammps_agent_time_limit_seconds: 300" in source
+    assert "--time-limit-seconds" in source
+    assert "ambit_lammps_agent_poll_interval_seconds: 30" in source
+    assert "--poll-interval-seconds" in source
     assert '"{{ ambit_lammps_agent_nodes | string }}"' in source
     assert "'1' if" not in source
-    assert "--admission-socket" in source
+    assert "--admission-socket" not in source
+    assert source.count("register-run") == 1
+    assert "--run-registry-root" in source
+    assert "--task-contract-sha256" in source
+    assert "--attempt" in source
+    assert "--ambit-run-id" not in source
     assert "--allocation-node" not in source
     assert "--allocation-release-root" not in source
     assert "--sleep-sha256" not in source

@@ -10,6 +10,40 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+## 2026-10-31 ordinary Slurm submission redesign started
+
+- Replaced the active LAMMPS controller adapter's held-job submission contract with
+  one ordinary `sbatch` call carrying public `--ambit-run-id` and
+  `--ambit-attempt` measurement selectors.
+- Removed the resident admission socket from deterministic and agent controller
+  command lines and qualification playbooks. The historical held-job service code
+  remains available only for replay while the replacement compatibility epoch is
+  implemented.
+- Added the write-once native run-plan registry, exact selector-to-Slurm identity
+  binding, strict observation of an ordinary running Slurm allocation, and trusted
+  `register-run` setup command. The persistent coordinator now resolves callbacks
+  through that registry rather than the historical held-job admission root.
+- Deterministic and agent qualification setup now freezes their exact run IDs,
+  attempt ordinals, resource envelopes, execution UID, and task-contract digest
+  before starting the measured controller. Submission-host deployment, durable
+  resumable observation, and White Lion qualification remain open and are tracked
+  in the native-capture ledger.
+- Added separate submission-host SPANK stage and promotion playbooks. They install
+  the same immutable v3 option adapter, verify both public `sbatch` selectors, retain
+  exact rollback bytes, and never drain nodes or restart `slurmd`.
+- Replaced deterministic controller consumption of ten short observation actions
+  with a production scheduler adapter that keeps one observation action open until
+  terminal Slurm state or the frozen job limit plus five-minute accounting grace.
+  Every underlying scheduler query remains separately retained. Each successful
+  submission now publishes a mode-0400 canonical scheduler binding, and a restarted
+  deterministic controller replays its partial tool journal, reconstructs the
+  backend from that binding, and resumes the same job without another `sbatch`.
+  Agent execution now also writes the exact provider decision before dispatch and
+  a paired trusted turn checkpoint afterward. Restart replays completed turns and
+  reuses an interrupted pending decision rather than asking the model again. Real
+  interruption qualification remains open.
+- No platform qualification claim is made by these portable changes.
+
 ## 2026-10-14 fail-closed experiment-readiness decision foundation
 
 The production path now has a canonical G1–G10 readiness ledger, deterministic
@@ -3860,6 +3894,22 @@ so the ten-call tool budget represents up to the expected scheduler-runtime scal
 This bounded Slurm status observation is separate from the event-driven privileged
 rank launch gate. Focused and full local regressions plus a fresh qualification ID
 remain required.
+
+### 2026-10-31: complete native pool and deadline separation corrected portably
+
+Fault job `14383` demonstrated that Slurm can select `white-lion-node-small` while
+the native AMBIT epoch covered only the 16 numbered compute nodes. The resulting
+authorization failure is correct fail-closed behavior but exposes an invalid
+deployment boundary. Native rollout now requires the complete current schedulable
+compute inventory; the older pilot exclusion remains historical and does not become
+a placement override.
+
+The LAMMPS attempt path also no longer hardcodes a five-minute Slurm limit. The
+task/profile supplies `time_limit_seconds`, the frozen attempt plan binds it, and
+the scheduler argv renders day-qualified limits exactly. This scheduler deadline is
+separate from provisional 30/60/120-second infrastructure gates and from controller
+observation. Gate calibration and durable multi-day observation remain open before
+experiment admission. No platform result is claimed by this portable change.
 
 ## Design invariants
 

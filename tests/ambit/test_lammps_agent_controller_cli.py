@@ -56,12 +56,12 @@ def arguments(tmp_path: Path) -> list[str]:
         "4",
         "--mpi-ranks",
         "8",
+        "--time-limit-seconds",
+        "172800",
         "--initial-nodes",
         "4",
         "--initial-mpi-ranks",
         "8",
-        "--admission-socket",
-        "/run/ambit/admission/service.sock",
         "--model-id",
         MODEL_ID,
         "--api-key-file",
@@ -226,6 +226,8 @@ def test_run_wires_agent_identity_secret_and_exact_sources(
     assert observed["model_configuration"].sampling_parameters == SAMPLING
     harness = observed["harness"]
     scheduler_configuration = harness._backend._scheduler._configuration
+    assert harness._backend._scheduler._durable_observation is True
+    assert harness._backend._scheduler._observation_interval_seconds == 30.0
     assert scheduler_configuration.decision_source_type is (
         DecisionSourceType.LLM_RESPONSE
     )
@@ -236,7 +238,5 @@ def test_run_wires_agent_identity_secret_and_exact_sources(
     assert harness.facts.resources.mpi_ranks == 8
     assert scheduler_configuration.initial_nodes == 4
     assert scheduler_configuration.initial_mpi_ranks == 8
-    assert scheduler_configuration.admission_socket_path == Path(
-        "/run/ambit/admission/service.sock"
-    )
+    assert not hasattr(scheduler_configuration, "admission_socket_path")
 

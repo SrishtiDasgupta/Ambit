@@ -1,0 +1,103 @@
+---
+- name: Activate the scheduler-native SPANK allocator plugin on the submission host
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_native_allocator_install_root: >-
+      /opt/ambit/distributed-launch/{{ ambit_native_plugin_provenance_sha256 }}
+    ambit_native_allocator_candidate: >-
+      /var/lib/ambit/deployment/distributed-launch-allocator/{{ ambit_native_plugin_provenance_sha256 }}/plugstack.conf.candidate
+    ambit_native_allocator_active: /etc/slurm/plugstack.conf
+    ambit_native_allocator_line: >-
+      required {{ ambit_native_allocator_install_root }}/ambit-distributed-launch-spank-v03.so helper={{ ambit_native_allocator_install_root }}/ambit-slurm-launch-hook-v03.pyz event-socket=/run/ambit-native-launch/service.sock
+
+  tasks:
+    - name: Require one exact allocator promotion request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == (groups['login'] | first)
+          - ambit_native_plugin_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_allocator_previous_plugstack_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_allocator_sbatch_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_allocator_promotion_approved | default(false) | bool
+        fail_msg: Allocator SPANK promotion inputs are incomplete
+
+    - name: Inspect exact allocator promotion boundaries
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - { name: candidate, path: "{{ ambit_native_allocator_candidate }}", digest: "{{ (ambit_native_allocator_line + '\n') | hash('sha256') }}", mode: "0400" }
+        - { name: active, path: "{{ ambit_native_allocator_active }}", digest: "{{ ambit_native_allocator_previous_plugstack_sha256 }}", mode: "0444" }
+        - { name: sbatch, path: /usr/bin/sbatch, digest: "{{ ambit_native_allocator_sbatch_sha256 }}", mode: "0755" }
+      register: ambit_native_allocator_promotion_inputs
+
+    - name: Require exact allocator prior and candidate bytes
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Allocator promotion boundary disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_native_allocator_promotion_inputs.results }}"
+
+    - name: Preserve exact prior allocator plugstack bytes
+      ansible.builtin.slurp:
+        src: "{{ ambit_native_allocator_active }}"
+      register: ambit_native_allocator_prior_bytes
+
+    - name: Activate allocator plugin with exact rollback
+      block:
+        - name: Publish exact allocator plugstack bytes
+          ansible.builtin.copy:
+            src: "{{ ambit_native_allocator_candidate }}"
+            dest: "{{ ambit_native_allocator_active }}"
+            remote_src: true
+            force: true
+            owner: root
+            group: root
+            mode: "0444"
+
+        - name: Inspect registered sbatch SPANK options
+          ansible.builtin.command:
+            argv: [/usr/bin/sbatch, --help]
+          register: ambit_native_allocator_sbatch_help
+          changed_when: false
+
+        - name: Require both public measurement selectors
+          ansible.builtin.assert:
+            that:
+              - ambit_native_allocator_sbatch_help.rc == 0
+              - ambit_native_allocator_sbatch_help.stdout is search('--ambit-run-id')
+              - ambit_native_allocator_sbatch_help.stdout is search('--ambit-attempt')
+            fail_msg: sbatch did not register both AMBIT selectors
+      rescue:
+        - name: Restore exact prior allocator plugstack bytes
+          ansible.builtin.copy:
+            content: "{{ ambit_native_allocator_prior_bytes.content | b64decode }}"
+            dest: "{{ ambit_native_allocator_active }}"
+            force: true
+            owner: root
+            group: root
+            mode: "0444"
+
+        - name: Stop after allocator rollback
+          ansible.builtin.fail:
+            msg: Allocator SPANK promotion failed and was rolled back
+
+    - name: Report active allocator plugin
+      ansible.builtin.debug:
+        msg:
+          - "host={{ inventory_hostname }}"
+          - "plugstack_sha256={{ (ambit_native_allocator_line + '\n') | hash('sha256') }}"
+          - state=active-submission-host
+          - verification=pass

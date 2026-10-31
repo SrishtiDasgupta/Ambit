@@ -20,6 +20,7 @@ def test_cli_exposes_agent_and_deterministic_profile_generation() -> None:
     assert '"--normalizer-sha256"' in text
     assert '"--nodes"' in text
     assert '"--mpi-ranks"' in text
+    assert '"--time-limit-seconds"' in text
     assert '"--initial-mpi-ranks"' in text
     assert "prepare_lammps_measurement_profiles" in text
 

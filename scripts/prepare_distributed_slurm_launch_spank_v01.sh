@@ -21,7 +21,7 @@ esac
 cc_command="${AMBIT_CC:-cc}"
 python="${AMBIT_PYTHON:-/usr/bin/python3.10}"
 slurm_include="${AMBIT_SLURM_INCLUDE:-/usr/include}"
-source="$project_root/src/ambit/slurm_spank/distributed_launch_v02.c"
+source="$project_root/src/ambit/slurm_spank/distributed_launch_v03.c"
 header="$slurm_include/slurm/spank.h"
 destination="$project_root/build/distributed-slurm-launch-spank-$build_label"
 
@@ -53,11 +53,11 @@ temporary=$(mktemp -d "$project_root/build/.distributed-slurm-launch-spank.XXXXX
 trap 'rm -rf -- "$temporary"' EXIT HUP INT TERM
 first="$temporary/first.so"
 second="$temporary/second.so"
-plugin="$temporary/ambit-distributed-launch-spank-v02.so"
+plugin="$temporary/ambit-distributed-launch-spank-v03.so"
 provenance="$temporary/build-provenance.txt"
 helper_first="$temporary/helper-first.pyz"
 helper_second="$temporary/helper-second.pyz"
-helper="$temporary/ambit-slurm-launch-hook-v02.pyz"
+helper="$temporary/ambit-slurm-launch-hook-v03.pyz"
 admission_first="$temporary/admission-first.pyz"
 admission_second="$temporary/admission-second.pyz"
 admission="$temporary/ambit-native-slurm-admission-service-v01.pyz"
@@ -123,7 +123,7 @@ file "$plugin" | grep -Eq 'shared object|dynamically linked shared library' || {
     exit 1
 }
 {
-    echo "schema=ambit.distributed-slurm-launch-spank-build/v0.2"
+    echo "schema=ambit.distributed-slurm-launch-spank-build/v0.3"
     echo "build_label=$build_label"
     echo "source_sha256=$(sha256sum "$source" | cut -d ' ' -f 1)"
     echo "spank_header_sha256=$(sha256sum "$header" | cut -d ' ' -f 1)"
