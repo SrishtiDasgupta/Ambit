@@ -1087,6 +1087,12 @@ The exact tag and branch names must be confirmed before changing Git history.
   fails closed.  No bearer token or secret is required for plugin loading.  The Mac
   controller and Ansible are deployment and qualification mechanisms only; they
   are not part of the per-job measured runtime path.
+- Treat Slurm batch, extern, interactive, pending, and other scheduler-reserved
+  pseudo-step IDs as selector-carrying pass-through contexts, not workload steps.
+  They may propagate the public selector to a child `srun`, but they must not bind
+  a run, activate sensors, enter the launch barrier, or publish terminal workload
+  evidence. Measurement begins at a normal Slurm step ID no greater than
+  `SLURM_MAX_NORMAL_STEP_ID`; an unavailable normal-step identity fails closed.
 - Activate capture from native Slurm launch events.  The SPANK callback sends one
   authenticated job/step/task event to the resident node service and waits on that
   event response under a measured monotonic deadline.  Do not use workload-file

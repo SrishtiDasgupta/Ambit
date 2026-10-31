@@ -16,6 +16,11 @@ or reschedule the job. The administrator-installed SPANK adapter binds the publi
 selector to the actual Slurm job, step, allocation, and task identities and checks
 them against the frozen plan. A job without the selector passes through unmeasured;
 an invalid explicit selector fails closed. Slurm alone selects the allocation.
+The selector is allowed to pass through Slurm's reserved batch, extern,
+interactive, and pending pseudo-step contexts so that an ordinary batch script can
+launch the intended `srun`. Those pseudo-steps never bind the run or activate
+capture. Only a normal Slurm workload step (`step_id <=
+SLURM_MAX_NORMAL_STEP_ID`) enters admission and the rank launch barrier.
 
 The service and SPANK release are installed before an experiment. Ansible is a
 deployment and qualification mechanism only; neither the Mac controller nor an
@@ -225,6 +230,11 @@ observation interval; the event-response launch authorization remains unchanged.
   established scheduler-selected four-node placement plus admission/release. Job
   `14381` completed the corrected native launch and both workload steps; fresh
   complete controller replay remains open after correcting its observation interval.
+  The first v3 run, job `14385`, exposed that the batch pseudo-step
+  `4294967291` was incorrectly entering sensor activation before the real `srun`;
+  the adapter now passes every scheduler-reserved pseudo-step through and measures
+  only normal workload steps. This correction remains unqualified until rebuilt
+  and repeated on White Lion.
 - [x] Implement a versioned resident native SPANK event path that contains no
   run-prepared daemon or coordination-root argument; real activation qualification
   remains open.

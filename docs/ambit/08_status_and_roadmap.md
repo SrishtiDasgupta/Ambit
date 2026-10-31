@@ -3939,6 +3939,17 @@ an upgrade failure restores the exact preserved bytes. This remains portable
 implementation status until the submission-host promotion is exercised on White
 Lion.
 
+The first measured v3 ordinary submission, job `14385`, was scheduled normally on
+four nodes but failed closed before the scientific step. Node1 retained a plan for
+step `4294967291`, Slurm's `SLURM_BATCH_SCRIPT` pseudo-step, and sensor activation
+failed there before the real `srun` could establish its normal step identity. The
+SPANK adapter now classifies the scheduler ABI boundary directly: selectors in any
+step above `SLURM_MAX_NORMAL_STEP_ID` pass through without probe, activation,
+authorization, release, or finalization callbacks. A missing step identity still
+fails closed, and the first normal workload step performs the unchanged admission
+and multi-rank barrier. This portable correction requires a fresh reproducible
+release and White Lion repetition before it supports a readiness claim.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

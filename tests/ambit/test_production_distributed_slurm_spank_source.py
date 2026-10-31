@@ -128,6 +128,12 @@ def test_native_v03_plugin_registers_explicit_selector_and_rank_ids(
     assert "spank_option_register" in text
     assert "slurm_spank_init_post_opt" in text
     assert "reset_selector_state();" in text
+    assert "SLURM_MAX_NORMAL_STEP_ID" in text
+    assert "classify_workload_step" in text
+    post_options = text.split("int slurm_spank_init_post_opt", 1)[1]
+    assert post_options.index("classify_workload_step") < post_options.index(
+        "probe_measurement"
+    )
     assert '"--run-id"' in text
     assert '"--attempt-ordinal"' in text
     assert "token" not in text.lower()
@@ -156,6 +162,7 @@ def test_native_v03_plugin_registers_explicit_selector_and_rank_ids(
 #define SLURM_VERSION_NUMBER 0x190503
 #define ESPANK_SUCCESS 0
 #define ESPANK_JOB_FAILURE 3009
+#define SLURM_MAX_NORMAL_STEP_ID 0xfffffff0U
 typedef void *spank_t;
 typedef int spank_err_t;
 typedef enum { S_JOB_ID, S_JOB_STEPID, S_TASK_ID, S_TASK_GLOBAL_ID, S_TASK_PID } spank_item_t;

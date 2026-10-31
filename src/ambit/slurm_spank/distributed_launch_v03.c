@@ -193,6 +193,14 @@ static int item_u32(spank_t sp, spank_item_t item, uint32_t *value)
     return spank_get_item(sp, item, value) == ESPANK_SUCCESS ? 0 : -1;
 }
 
+static int classify_workload_step(spank_t sp)
+{
+    uint32_t step_id;
+    if (item_u32(sp, S_JOB_STEPID, &step_id) != 0)
+        return -1;
+    return step_id <= SLURM_MAX_NORMAL_STEP_ID ? 1 : 0;
+}
+
 static int text_u32(char *destination, size_t size, uint32_t value)
 {
     int length = snprintf(destination, size, "%u", value);
@@ -377,6 +385,7 @@ int slurm_spank_init(spank_t sp, int ac, char **av)
 int slurm_spank_init_post_opt(spank_t sp, int ac, char **av)
 {
     enum probe_result result;
+    int step_class;
     (void)ac;
     (void)av;
     if (!spank_remote(sp))
@@ -386,6 +395,13 @@ int slurm_spank_init_post_opt(spank_t sp, int ac, char **av)
         return ESPANK_JOB_FAILURE;
     }
     if (!run_id_seen)
+        return ESPANK_SUCCESS;
+    step_class = classify_workload_step(sp);
+    if (step_class < 0) {
+        slurm_spank_log("AMBIT: Slurm step identity is unavailable");
+        return ESPANK_JOB_FAILURE;
+    }
+    if (step_class == 0)
         return ESPANK_SUCCESS;
     result = probe_measurement(sp);
     if (result != PROBE_ACTIVE) {
