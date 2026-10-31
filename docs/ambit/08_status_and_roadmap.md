@@ -4012,6 +4012,15 @@ White Lion deterministic controller/native-launch slice, including the legitimat
 second normal step, but does not admit final experiment data or close agentic,
 negative, interruption, concurrency, and preservation gates.
 
+Preservation `lammps-deterministic-controller-preservation-20261031-008` then
+archived and independently replayed the complete qualification package on
+`white-lion-node3`. The archive SHA-256 is
+`890a3997413ae17da759c19ffe7c3a59bcf35958ae0fabedd0477dcf6c00a49d` and the
+preservation manifest SHA-256 is
+`8df67e6533cbc980d69576485f56b8387c9beb820a1e093d5b7a5b5826e98b85`.
+This closes deterministic-package preservation only; the remaining gates are
+unchanged.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

@@ -37,9 +37,13 @@ pseudo-step classification, the former one-normal-step registry limit, and the
 job-only node sensor directory collision exposed by the now-admitted second step.
 Release `20261031-native-v3-005` and qualification `-008` subsequently passed the
 deterministic nominal and bounded fault-recovery cells as jobs `14390`, `14391`,
-and `14392`. This qualifies that native controller/launch slice on White Lion; the
-qualification remains explicitly not admitted as final experiment evidence, and
-agentic, negative, interruption, concurrency, and preservation gates remain open.
+and `14392`. Preservation `lammps-deterministic-controller-preservation-20261031-008`
+independently replayed the complete package with archive SHA-256
+`890a3997413ae17da759c19ffe7c3a59bcf35958ae0fabedd0477dcf6c00a49d`.
+This qualifies and preserves that native controller/launch slice on White Lion;
+the qualification remains explicitly not admitted as final experiment evidence,
+and agentic, negative, interruption, concurrency, and final-admission gates remain
+open.
 
 ## 1. Meaning of production-ready
 

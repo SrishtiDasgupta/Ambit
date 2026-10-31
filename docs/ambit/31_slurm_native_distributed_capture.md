@@ -255,9 +255,12 @@ observation interval; the event-response launch authorization remains unchanged.
   the former single-step registry limit and job-only node lifecycle collision.
   Release `20261031-native-v3-005` qualification `-008` passed nominal job `14390`
   and the one-retry recovery pair `14391`--`14392`, with strict replay of both
-  controller manifests. This qualifies the deterministic native launch slice; the
-  broader direct/agentic, negative, interruption, concurrency, preservation, and
-  final admission work in this checklist remains open.
+  controller manifests. Preservation
+  `lammps-deterministic-controller-preservation-20261031-008` independently
+  replayed the complete qualification archive. This qualifies and preserves the
+  deterministic native launch slice; the broader direct/agentic, negative,
+  interruption, concurrency, and final-admission work in this checklist remains
+  open.
 - [x] Implement a versioned resident native SPANK event path that contains no
   run-prepared daemon or coordination-root argument; real activation qualification
   remains open.
