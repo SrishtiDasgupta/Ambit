@@ -26,6 +26,7 @@ def test_playbook_replays_archives_and_replays_every_source_byte() -> None:
     assert "lammps-topology-fault" in source
     assert "lammps-recovery" in source
     assert "lammps-deterministic-controller" in source
+    assert "lammps-controller-authority-negative" in source
     assert "lammps-agent-controller" in source
     assert "lammps-agent-controller-record" in source
     assert "lammps-agent-controller-interruption" in source
@@ -33,6 +34,7 @@ def test_playbook_replays_archives_and_replays_every_source_byte() -> None:
     assert "fault-qualified-not-admitted" in source
     assert "recovery-qualified-not-admitted" in source
     assert "controller-qualified-not-admitted" in source
+    assert "controller-authority-negative-qualified-not-admitted" in source
     assert "agent-controller-transport-qualified-not-admitted" in source
     assert "agent-controller-interruption-qualified-not-admitted" in source
     assert "controller-result.json" in source

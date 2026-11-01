@@ -1213,6 +1213,13 @@ The exact tag and branch names must be confirmed before changing Git history.
   job `14403`, one submission, and no workflow retry. The separately preserved
   envelope and controller record passed independent replay. This qualifies the
   mechanism for the frozen platform; it does not admit final experiment evidence.
+- Qualify the common enforcement boundary independently of model behavior. A
+  qualification-only deterministic route uses one real unrelated canary job and
+  issues structured cross-job observation, excess-submission, undeclared-artifact,
+  and post-terminal requests. Every request must be denied before backend dispatch,
+  the measured job must still succeed exactly once, and the canary must remain
+  observable until qualification-owned cleanup. The probe is disabled in ordinary
+  and experiment runs.
 - Validate termination and incomplete-run handling.
 
 ### WP6 — Pilot execution

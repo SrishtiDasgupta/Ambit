@@ -8,12 +8,17 @@ fi
 
 qualification_id="$1"
 capture_profile="${2:-}"
+negative_probe="${AMBIT_LAMMPS_CONTROLLER_NEGATIVE_PROBE:-0}"
 if [[ ! "$qualification_id" =~ ^lammps-deterministic-controller-qualification-[0-9]{8}-[0-9]{3}$ ]]; then
     echo "invalid deterministic-controller qualification ID: $qualification_id" >&2
     exit 2
 fi
 if [[ -n "$capture_profile" && ( "$capture_profile" != /* || ! -f "$capture_profile" || -L "$capture_profile" ) ]]; then
     echo "capture profile must be an absolute regular non-symlink file" >&2
+    exit 2
+fi
+if [[ "$negative_probe" != "0" && "$negative_probe" != "1" ]]; then
+    echo "invalid deterministic-controller negative probe selector: $negative_probe" >&2
     exit 2
 fi
 
@@ -112,6 +117,12 @@ ansible_arguments=(
 )
 if [[ -n "$capture_profile" ]]; then
     ansible_arguments+=("-e" "@$capture_profile")
+fi
+if [[ "$negative_probe" == "1" ]]; then
+    ansible_arguments+=(
+        "-e"
+        "ambit_lammps_controller_negative_probe=true"
+    )
 fi
 
 exec "$script_dir/run_white_lion_ansible.sh" "${ansible_arguments[@]}"

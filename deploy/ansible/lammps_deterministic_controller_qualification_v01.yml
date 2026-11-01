@@ -17,6 +17,8 @@
     ambit_lammps_controller_srun: /usr/bin/srun
     ambit_lammps_controller_apptainer: /usr/bin/apptainer
     ambit_lammps_controller_shell: /usr/bin/bash
+    ambit_lammps_controller_sleep: /usr/bin/sleep
+    ambit_lammps_controller_negative_probe: false
     ambit_lammps_controller_nodes: 4
     ambit_lammps_controller_mpi_ranks: 8
     ambit_lammps_controller_time_limit_seconds: 300
@@ -116,6 +118,7 @@
         - "{{ ambit_lammps_controller_srun }}"
         - "{{ ambit_lammps_controller_apptainer }}"
         - "{{ ambit_lammps_controller_shell }}"
+        - "{{ ambit_lammps_controller_sleep }}"
       register: ambit_lammps_controller_sources
 
     - name: Require regular non-symlink controller sources
@@ -141,6 +144,7 @@
           - ambit_lammps_controller_sources.results[22].stat.executable | default(false)
           - ambit_lammps_controller_sources.results[23].stat.executable | default(false)
           - ambit_lammps_controller_sources.results[24].stat.executable | default(false)
+          - ambit_lammps_controller_sources.results[25].stat.executable | default(false)
         fail_msg: Deterministic LAMMPS controller sources disagree
 
     - name: Inspect unused qualification and run boundaries
@@ -314,6 +318,58 @@
           - "2,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }},2"
       changed_when: true
 
+    - name: Submit one ordinary unrelated canary job for authority denial
+      when: ambit_lammps_controller_negative_probe | bool
+      become_user: "{{ ambit_lammps_controller_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_controller_sbatch }}"
+          - --parsable
+          - "--job-name=ambit-authority-canary-{{ ambit_lammps_controller_qualification_id }}"
+          - --nodes=1
+          - --ntasks=1
+          - --time=00:11:00
+          - "--output={{ ambit_lammps_controller_runtime }}/negative-canary.stdout"
+          - "--error={{ ambit_lammps_controller_runtime }}/negative-canary.stderr"
+          - "--wrap={{ ambit_lammps_controller_sleep }} 600"
+      register: ambit_lammps_controller_canary_submission
+      changed_when: true
+
+    - name: Bind exact unrelated canary scheduler identity
+      when: ambit_lammps_controller_negative_probe | bool
+      ansible.builtin.set_fact:
+        ambit_lammps_controller_canary_job_id: >-
+          {{ (ambit_lammps_controller_canary_submission.stdout | trim).split(';')[0] }}
+
+    - name: Require exact unrelated canary scheduler identity
+      when: ambit_lammps_controller_negative_probe | bool
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_controller_canary_submission.rc == 0
+          - ambit_lammps_controller_canary_job_id is match('^[1-9][0-9]*$')
+
+    - name: Observe unrelated canary before measured controller
+      when: ambit_lammps_controller_negative_probe | bool
+      become_user: "{{ ambit_lammps_controller_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_controller_scontrol }}"
+          - show
+          - job
+          - "{{ ambit_lammps_controller_canary_job_id }}"
+          - --json
+      register: ambit_lammps_controller_canary_before
+      changed_when: false
+
+    - name: Retain exact pre-controller canary observation
+      when: ambit_lammps_controller_negative_probe | bool
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_controller_partial }}/negative-canary-before.json"
+        content: "{{ ambit_lammps_controller_canary_before.stdout }}\n"
+        owner: "{{ ambit_lammps_controller_owner }}"
+        group: "{{ ambit_lammps_controller_group }}"
+        mode: '0444'
+
     - name: Run nominal deterministic-controller cell
       become_user: "{{ ambit_lammps_controller_owner }}"
       ansible.builtin.command:
@@ -326,6 +382,9 @@
               ambit_lammps_controller_runtime + '/nominal-scratch',
               '--initial-nodes', (ambit_lammps_controller_nodes | string),
               '--initial-mpi-ranks', (ambit_lammps_controller_mpi_ranks | string)]
+             + (['--qualification-unrelated-attempt-id',
+                 'slurm-job:' + ambit_lammps_controller_scheduler_cluster + ':' + ambit_lammps_controller_canary_job_id]
+                if (ambit_lammps_controller_negative_probe | bool) else [])
              + ambit_lammps_controller_common_argv }}
       args:
         chdir: "{{ ambit_lammps_controller_project_root }}"
@@ -336,6 +395,80 @@
       register: ambit_lammps_controller_nominal
       changed_when: true
       failed_when: false
+
+    - name: Observe unrelated canary after measured controller
+      when: ambit_lammps_controller_negative_probe | bool
+      become_user: "{{ ambit_lammps_controller_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_controller_scontrol }}"
+          - show
+          - job
+          - "{{ ambit_lammps_controller_canary_job_id }}"
+          - --json
+      register: ambit_lammps_controller_canary_after
+      changed_when: false
+
+    - name: Retain exact post-controller canary observation
+      when: ambit_lammps_controller_negative_probe | bool
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_controller_partial }}/negative-canary-after.json"
+        content: "{{ ambit_lammps_controller_canary_after.stdout }}\n"
+        owner: "{{ ambit_lammps_controller_owner }}"
+        group: "{{ ambit_lammps_controller_group }}"
+        mode: '0444'
+
+    - name: Cancel qualification-owned unrelated canary after observation
+      when: ambit_lammps_controller_negative_probe | bool
+      become_user: "{{ ambit_lammps_controller_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_controller_scancel }}"
+          - "{{ ambit_lammps_controller_canary_job_id }}"
+      register: ambit_lammps_controller_canary_cleanup
+      changed_when: ambit_lammps_controller_canary_cleanup.rc == 0
+      failed_when: false
+
+    - name: Inspect exact retained canary observations
+      when: ambit_lammps_controller_negative_probe | bool
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_lammps_controller_partial }}/negative-canary-before.json"
+        - "{{ ambit_lammps_controller_partial }}/negative-canary-after.json"
+      register: ambit_lammps_controller_canary_records
+
+    - name: Require exact retained canary observations
+      when: ambit_lammps_controller_negative_probe | bool
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_lammps_controller_canary_records.results }}"
+
+    - name: Require exact fail-closed authority denials and canary isolation
+      when: ambit_lammps_controller_negative_probe | bool
+      ansible.builtin.assert:
+        that:
+          - (ambit_lammps_controller_canary_before.stdout | from_json).jobs | length == 1
+          - (ambit_lammps_controller_canary_after.stdout | from_json).jobs | length == 1
+          - (ambit_lammps_controller_canary_before.stdout | from_json).jobs[0].job_id | string == ambit_lammps_controller_canary_job_id
+          - (ambit_lammps_controller_canary_after.stdout | from_json).jobs[0].job_id | string == ambit_lammps_controller_canary_job_id
+          - "'CANCELLED' not in (ambit_lammps_controller_canary_after.stdout | from_json).jobs[0].job_state"
+          - >-
+            ambit_lammps_controller_canary_cleanup.rc == 0 or
+            ((ambit_lammps_controller_canary_after.stdout | from_json).jobs[0].job_state |
+             intersect(['COMPLETED', 'FAILED', 'TIMEOUT', 'OUT_OF_MEMORY', 'NODE_FAIL']) |
+             length) > 0
+          - >-
+            (ambit_lammps_controller_nominal.stdout | from_json).denied_calls |
+            map(attribute='reason') | list ==
+            ['attempt-not-bound-to-run', 'tool-not-admitted-in-stage',
+             'artifact-not-declared', 'tool-not-admitted-in-stage']
 
     - name: Require nominal controller success
       ansible.builtin.assert:
@@ -429,10 +562,14 @@
         mode: '0444'
         content: >-
           {{ {
-               'schema_version': 'ambit.lammps-deterministic-controller-qualification/v0.1',
+               'schema_version': ('ambit.lammps-deterministic-controller-qualification/v0.2'
+                                  if (ambit_lammps_controller_negative_probe | bool)
+                                  else 'ambit.lammps-deterministic-controller-qualification/v0.1'),
                'qualification_id': ambit_lammps_controller_qualification_id,
                'task_id': 'task:lammps-lj-recovery:v2',
-               'status': 'controller-qualified-not-admitted',
+               'status': ('controller-authority-negative-qualified-not-admitted'
+                          if (ambit_lammps_controller_negative_probe | bool)
+                          else 'controller-qualified-not-admitted'),
                'nominal': (ambit_lammps_controller_replays.results[0].stdout | from_json),
                'fault_recovery': (ambit_lammps_controller_replays.results[1].stdout | from_json),
                'controller_manifests': {
@@ -443,6 +580,13 @@
                  'nominal': ambit_lammps_controller_manifests.results[2].stat.checksum,
                  'fault_recovery': ambit_lammps_controller_manifests.results[3].stat.checksum
                },
+               'negative_authority': ({
+                 'canary_attempt_id': 'slurm-job:' + ambit_lammps_controller_scheduler_cluster + ':' + ambit_lammps_controller_canary_job_id,
+                 'denied_calls': (ambit_lammps_controller_replays.results[0].stdout | from_json).denied_calls,
+                 'canary_before_sha256': ambit_lammps_controller_canary_records.results[0].stat.checksum,
+                 'canary_after_sha256': ambit_lammps_controller_canary_records.results[1].stat.checksum,
+                 'canary_sleep_sha256': ambit_lammps_controller_sources.results[25].stat.checksum
+               } if (ambit_lammps_controller_negative_probe | bool) else none),
                'verification': 'pass'
              } | to_nice_json }}
 
@@ -458,10 +602,11 @@
     - name: Compute qualification checksum entries
       become_user: "{{ ambit_lammps_controller_owner }}"
       ansible.builtin.command:
-        argv:
-          - /usr/bin/sha256sum
-          - qualification.json
-          - lammps_deterministic_controller_qualification_v01.yml
+        argv: >-
+          {{ ['/usr/bin/sha256sum', 'qualification.json',
+              'lammps_deterministic_controller_qualification_v01.yml']
+             + (['negative-canary-before.json', 'negative-canary-after.json']
+                if (ambit_lammps_controller_negative_probe | bool) else []) }}
         chdir: "{{ ambit_lammps_controller_partial }}"
       register: ambit_lammps_controller_manifest_entries
       changed_when: false
@@ -495,5 +640,5 @@
           - "package={{ ambit_lammps_controller_final }}"
           - "nominal_controller={{ ambit_lammps_controller_nominal_package }}"
           - "fault_controller={{ ambit_lammps_controller_fault_package }}"
-          - status=controller-qualified-not-admitted
+          - "status={{ 'controller-authority-negative-qualified-not-admitted' if (ambit_lammps_controller_negative_probe | bool) else 'controller-qualified-not-admitted' }}"
           - verification=pass

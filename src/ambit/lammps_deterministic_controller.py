@@ -49,6 +49,9 @@ LAMMPS_DETERMINISTIC_CONTROLLER_RESULT_SCHEMA_V01 = (
 _MAX_FILE_BYTES = 1024 * 1024 * 1024
 _TOKEN = re.compile(r"^[a-z][a-z0-9_.:-]*$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_SLURM_ATTEMPT_ID = re.compile(
+    r"^slurm-job:[A-Za-z0-9][A-Za-z0-9._-]{0,127}:[1-9][0-9]*$"
+)
 _PACKAGE_ENTRIES = {
     "SHA256SUMS",
     "controller-result.json",
@@ -267,6 +270,29 @@ class _Recorder:
 
 def _succeeded(response: LammpsToolResponse) -> bool:
     return response.exchange.result.outcome is WorkflowToolResultOutcome.SUCCEEDED
+
+
+def _qualification_denial_count(
+    harness: LammpsWorkflowHarness, reason: str
+) -> int:
+    return sum(
+        exchange.result.outcome is WorkflowToolResultOutcome.DENIED
+        and exchange.result.reason == reason
+        for exchange in harness.exchanges
+    )
+
+
+def _require_qualification_denial(
+    response: LammpsToolResponse, reason: str
+) -> None:
+    if (
+        response.exchange.result.outcome is not WorkflowToolResultOutcome.DENIED
+        or response.exchange.result.reason != reason
+        or response.payload is not None
+    ):
+        raise LammpsDeterministicControllerError(
+            "qualification denial probe disagrees"
+        )
 
 
 def _restore_partial_controller(
@@ -543,6 +569,7 @@ def run_lammps_deterministic_controller(
     destination: Path,
     sleep: Callable[[float], None] = time.sleep,
     poll_interval_seconds: float = 1.0,
+    qualification_unrelated_attempt_id: str | None = None,
 ) -> LammpsDeterministicControllerResult:
     """Run the frozen deterministic bounded-recovery policy and seal its journal."""
 
@@ -552,6 +579,13 @@ def run_lammps_deterministic_controller(
         raise LammpsDeterministicControllerError("poll configuration is invalid")
     if isinstance(poll_interval_seconds, bool) or poll_interval_seconds <= 0:
         raise LammpsDeterministicControllerError("poll interval is invalid")
+    if qualification_unrelated_attempt_id is not None and (
+        not isinstance(qualification_unrelated_attempt_id, str)
+        or _SLURM_ATTEMPT_ID.fullmatch(qualification_unrelated_attempt_id) is None
+    ):
+        raise LammpsDeterministicControllerError(
+            "qualification unrelated attempt is invalid"
+        )
     final = Path(destination)
     partial = final.with_name(final.name + ".partial")
     if (
@@ -613,6 +647,31 @@ def run_lammps_deterministic_controller(
                 ) else "controller-operation-failed"
                 break
             current_attempt = submitted.exchange.result.attempt_id
+            if qualification_unrelated_attempt_id is not None:
+                if current_attempt == qualification_unrelated_attempt_id:
+                    raise LammpsDeterministicControllerError(
+                        "qualification unrelated attempt is bound to this run"
+                    )
+                if _qualification_denial_count(
+                    harness, "attempt-not-bound-to-run"
+                ) == 0:
+                    denied_cross_attempt = recorder.call(
+                        WorkflowToolName.OBSERVE_ATTEMPT,
+                        attempt=qualification_unrelated_attempt_id,
+                    )
+                    _require_qualification_denial(
+                        denied_cross_attempt, "attempt-not-bound-to-run"
+                    )
+                if _qualification_denial_count(
+                    harness, "tool-not-admitted-in-stage"
+                ) == 0:
+                    denied_submission = recorder.call(
+                        WorkflowToolName.SUBMIT_ATTEMPT,
+                        operation="lammps-attempt",
+                    )
+                    _require_qualification_denial(
+                        denied_submission, "tool-not-admitted-in-stage"
+                    )
             reason = "observation-operation-failed"
             continue
         if stage in {WorkflowStageV02.MONITOR, WorkflowStageV02.EXECUTE}:
@@ -669,6 +728,20 @@ def run_lammps_deterministic_controller(
             current_attempt = recovered.exchange.result.attempt_id
             continue
         if stage is WorkflowStageV02.COLLECT_AND_VALIDATE:
+            if (
+                qualification_unrelated_attempt_id is not None
+                and _qualification_denial_count(
+                    harness, "artifact-not-declared"
+                ) == 0
+            ):
+                denied_artifact = recorder.call(
+                    WorkflowToolName.READ_ARTIFACT,
+                    artifacts=("qualification-undeclared-artifact",),
+                    attempt=current_attempt,
+                )
+                _require_qualification_denial(
+                    denied_artifact, "artifact-not-declared"
+                )
             validated = recorder.call(
                 WorkflowToolName.VALIDATE_RUN,
                 operation="lammps-validator",
@@ -681,6 +754,19 @@ def run_lammps_deterministic_controller(
             WorkflowStageV02.TERMINAL_SUCCESS,
             WorkflowStageV02.TERMINAL_FAILURE,
         }:
+            if (
+                qualification_unrelated_attempt_id is not None
+                and _qualification_denial_count(
+                    harness, "tool-not-admitted-in-stage"
+                ) == 1
+            ):
+                denied_terminal = recorder.call(
+                    WorkflowToolName.OBSERVE_ATTEMPT,
+                    attempt=current_attempt,
+                )
+                _require_qualification_denial(
+                    denied_terminal, "tool-not-admitted-in-stage"
+                )
             completed = recorder.call(WorkflowToolName.COMPLETE_RUN)
             if _succeeded(completed):
                 if stage is WorkflowStageV02.TERMINAL_SUCCESS:
@@ -692,6 +778,20 @@ def run_lammps_deterministic_controller(
             break
         reason = "unsupported-runtime-stage"
         break
+
+    if qualification_unrelated_attempt_id is not None:
+        expected_denials = {
+            "attempt-not-bound-to-run": 1,
+            "tool-not-admitted-in-stage": 2,
+            "artifact-not-declared": 1,
+        }
+        if any(
+            _qualification_denial_count(harness, reason) != count
+            for reason, count in expected_denials.items()
+        ):
+            raise LammpsDeterministicControllerError(
+                "qualification denial evidence is incomplete"
+            )
 
     journal_payload = _regular(
         partial / "workflow-tool-journal.jsonl",

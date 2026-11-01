@@ -63,6 +63,10 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--initial-mpi-ranks", required=True, type=int)
     run.add_argument("--poll-interval-seconds", type=float, default=1.0)
     run.add_argument("--command-timeout-seconds", type=int, default=30)
+    run.add_argument(
+        "--qualification-unrelated-attempt-id",
+        help=argparse.SUPPRESS,
+    )
     for name in (
         "sbatch",
         "scontrol",
@@ -214,6 +218,9 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
         harness=harness,
         destination=arguments.destination,
         poll_interval_seconds=arguments.poll_interval_seconds,
+        qualification_unrelated_attempt_id=(
+            arguments.qualification_unrelated_attempt_id
+        ),
     )
 
 
@@ -228,6 +235,15 @@ def _report(result: LammpsDeterministicControllerResult) -> dict[str, object]:
         "submission_count": result.submission_count,
         "retry_count": result.retry_count,
         "journal_sha256": result.journal_sha256,
+        "denied_calls": [
+            {
+                "sequence": exchange.call.sequence,
+                "tool": exchange.call.tool.value,
+                "reason": exchange.result.reason,
+            }
+            for exchange in result.exchanges
+            if exchange.result.outcome.value == "denied"
+        ],
         "verification": "pass",
     }
 

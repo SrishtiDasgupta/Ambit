@@ -48,6 +48,13 @@ def test_playbook_is_single_node_source_bound_and_fail_closed() -> None:
     assert "submission_count'] == 1" in source
     assert "submission_count'] == 2" in source
     assert "retry_count'] == 1" in source
+    assert "ambit_lammps_controller_negative_probe" in source
+    assert "--qualification-unrelated-attempt-id" in source
+    assert "attempt-not-bound-to-run" in source
+    assert "artifact-not-declared" in source
+    assert "negative-canary-before.json" in source
+    assert "negative-canary-after.json" in source
+    assert "controller-authority-negative-qualified-not-admitted" in source
     assert "ambit_lammps_controller_nodes" in source
     assert "ambit_lammps_controller_mpi_ranks" in source
     assert "ambit_lammps_controller_time_limit_seconds: 300" in source
@@ -79,6 +86,7 @@ def test_launcher_uses_canonical_wrapper_and_hashes_mutable_sources() -> None:
 
     assert 'if [[ "$#" -ne 1 && "$#" -ne 2 ]]' in source
     assert 'capture_profile="${2:-}"' in source
+    assert "AMBIT_LAMMPS_CONTROLLER_NEGATIVE_PROBE" in source
     assert "ansible_arguments=(" in source
     assert 'ansible_arguments+=("-e" "@$capture_profile")' in source
     assert '"${capture_arguments[@]}"' not in source

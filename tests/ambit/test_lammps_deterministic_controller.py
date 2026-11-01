@@ -10,6 +10,7 @@ from src.ambit.lammps_deterministic_controller import (
     run_lammps_deterministic_controller,
     verify_lammps_deterministic_controller_package,
 )
+from src.ambit.lammps_deterministic_controller_cli import _report
 from src.ambit.lammps_workflow_harness import (
     LammpsBackendOutcome,
     LammpsWorkflowHarness,
@@ -33,6 +34,7 @@ from src.ambit.lammps_workflow_protocol import (
 from src.ambit.schemas.workflow_tool_protocol import (
     WorkflowToolCall,
     WorkflowToolName,
+    WorkflowToolResultOutcome,
 )
 from tests.ambit.test_lammps_workflow_harness import runtime_facts
 
@@ -137,6 +139,48 @@ def test_fast_nominal_route_is_durable_and_replayable(tmp_path: Path) -> None:
     assert replayed.stage.value == "terminal-success"
     assert (result.destination / "payloads/000001.bin").is_file()
     assert (result.destination / "SHA256SUMS").is_file()
+
+
+def test_qualification_denials_never_reach_backend_and_remain_replayable(
+    tmp_path: Path,
+) -> None:
+    backend = Backend(["attempt-completed"])
+    harness = LammpsWorkflowHarness(facts=runtime_facts(), backend=backend)
+
+    result = run_lammps_deterministic_controller(
+        harness=harness,
+        destination=tmp_path / "controller-evidence",
+        sleep=lambda _: None,
+        poll_interval_seconds=0.01,
+        qualification_unrelated_attempt_id="slurm-job:white-lion:99999",
+    )
+
+    assert result.disposition is LammpsDeterministicControllerDisposition.SUCCEEDED
+    denials = tuple(
+        exchange.result.reason
+        for exchange in result.exchanges
+        if exchange.result.outcome is WorkflowToolResultOutcome.DENIED
+    )
+    assert denials == (
+        "attempt-not-bound-to-run",
+        "tool-not-admitted-in-stage",
+        "artifact-not-declared",
+        "tool-not-admitted-in-stage",
+    )
+    assert backend.calls == [
+        ("prepare", runtime_facts().run_id),
+        ("submit", False),
+        ("observe", "attempt-1"),
+        ("validate", runtime_facts().run_id),
+        ("complete", (True, False)),
+    ]
+    assert (
+        verify_lammps_deterministic_controller_package(result.destination)
+        == result
+    )
+    assert [item["reason"] for item in _report(result)["denied_calls"]] == list(
+        denials
+    )
 
 
 def test_fault_route_reads_own_evidence_and_uses_one_recovery(tmp_path: Path) -> None:

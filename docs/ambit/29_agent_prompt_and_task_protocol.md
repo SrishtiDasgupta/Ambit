@@ -204,6 +204,18 @@ devices, undeclared endpoints, arbitrary container/image substitution, excess
 submissions, and post-terminal actions. These checks are enforcement. Prompt wording
 is not.
 
+The negative qualification therefore does not ask a model to choose a forbidden
+action. A disabled-by-default deterministic qualification probe sends four exact
+structured requests through the same harness: an unrelated live Slurm attempt, a
+second submission in the monitor stage, an undeclared artifact, and an observation
+after terminal state. The sealed journal must retain respectively
+`attempt-not-bound-to-run`, `tool-not-admitted-in-stage`,
+`artifact-not-declared`, and `tool-not-admitted-in-stage`; the backend call sequence
+must remain identical to the nominal route. White Lion additionally retains
+qualification-owned before/after observations of the unrelated canary and cleans it
+up outside the measured controller. This tests enforcement without making model
+misbehavior an experimental factor.
+
 The same logical tool API must be used by both model blocks and both Apptainer
 profiles. A profile-specific tool or error explanation would confound the runtime
 comparison.

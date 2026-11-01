@@ -4125,6 +4125,24 @@ gate for the frozen White Lion configuration. It does not admit the qualificatio
 as final experiment evidence; negative, concurrency, and final-admission gates
 remain open.
 
+### 2026-11-01: common controller-authority negative gate implemented locally
+
+The existing deterministic controller now accepts one hidden, disabled-by-default
+qualification selector naming a real unrelated Slurm attempt. On the nominal route
+it records four structured denials: cross-attempt observation, an extra submission,
+an undeclared artifact, and a post-terminal observation. Each expected denial is
+checked before sealing; the controller package and independent replay retain the
+same tool journal, while the backend call sequence remains nominal.
+
+The White Lion qualification playbook optionally submits a bounded ordinary canary,
+retains source-bound `scontrol --json` observations before and after the measured
+controller, passes only the canary attempt identity into the negative probe, and
+performs qualification-owned cleanup afterward. Qualification envelope v0.2 binds
+the denial list, canary observation digests, and exact sleep executable identity.
+The ordinary controller and experiment paths leave the probe disabled. Focused and
+full portable suites passed. A fresh White Lion qualification and preservation
+remain required.
+
 ### 2026-10-31: pre-evidence lifecycle failures retain bounded diagnostics
 
 Agent qualification job `14397` selected four nodes, but node4 stopped its transient

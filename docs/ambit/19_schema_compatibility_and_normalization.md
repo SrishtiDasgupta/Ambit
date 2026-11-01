@@ -1640,3 +1640,12 @@ submission, job `14403`, and no workflow retry. These hashes establish platform
 compatibility for this frozen interruption cell, not a new schema version or final
 experiment admission.
 
+`ambit.lammps-deterministic-controller-qualification/v0.2` adds a nullable
+`negative_authority` record for the qualification-only common enforcement probe.
+When present it binds the unrelated Slurm attempt, the exact denied-call sequence,
+before/after canary observation digests, and the canary workload executable digest.
+The underlying controller-result and tool-journal schemas are unchanged: denials
+are ordinary replayed exchanges and never create scheduler operations. Version
+v0.1 remains the nominal/recovery qualification envelope. Focused and full portable
+suites passed; White Lion execution and preservation remain required.
+

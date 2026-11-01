@@ -182,3 +182,41 @@ def test_run_wires_exact_sources_into_the_production_harness(
     assert configuration.initial_nodes == 4
     assert configuration.initial_mpi_ranks == 8
     assert not hasattr(configuration, "admission_socket_path")
+
+
+def test_hidden_negative_qualification_probe_is_wired_only_when_requested(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    argv = arguments(tmp_path)
+    argv.extend(
+        (
+            "--qualification-unrelated-attempt-id",
+            "slurm-job:white-lion:99999",
+        )
+    )
+    for option, payload in (
+        (
+            "tool-contract",
+            encode_workflow_tool_contract(lammps_workflow_tool_contract()),
+        ),
+        (
+            "state-machine",
+            encode_workflow_state_machine(lammps_workflow_state_machine()),
+        ),
+    ):
+        path = Path(argv[argv.index(f"--{option}") + 1])
+        path.write_bytes(payload)
+        argv[argv.index(f"--{option}-sha256") + 1] = digest(payload)
+    expected = result(tmp_path / "controller-package")
+    observed: dict[str, object] = {}
+
+    def fake_controller(**values):
+        observed.update(values)
+        return expected
+
+    monkeypatch.setattr(cli, "run_lammps_deterministic_controller", fake_controller)
+
+    assert cli._run(cli.parser().parse_args(argv)) == expected
+    assert observed["qualification_unrelated_attempt_id"] == (
+        "slurm-job:white-lion:99999"
+    )
