@@ -26,6 +26,9 @@ case "$kind" in
     lammps-agent-controller)
         source_pattern='^lammps-agent-controller-qualification-[0-9]{8}-[0-9]{3}$'
         ;;
+    lammps-agent-controller-interruption)
+        source_pattern='^lammps-agent-controller-qualification-[0-9]{8}-[0-9]{3}$'
+        ;;
     lammps-agent-controller-record)
         source_pattern='^lammps-agent-controller-qualification-[0-9]{8}-[0-9]{3}-controller$'
         ;;

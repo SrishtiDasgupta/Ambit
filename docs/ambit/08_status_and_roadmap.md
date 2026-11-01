@@ -4076,6 +4076,19 @@ In each pair, the outer qualification's recorded controller-manifest digest exac
 matches the preserved controller package. This closes nominal/recovery agent
 qualification preservation, not final experiment admission.
 
+### 2026-11-01: pending-decision interruption gate implemented locally
+
+The agent package runner now has an explicit qualification-only SIGKILL boundary.
+When selected, it writes and fsyncs decision checkpoint two, terminates before the
+turn checkpoint and tool dispatch, and leaves the private partial package for the
+ordinary restart path. The qualification playbook requires that checkpoint to be a
+`submit_attempt` decision, resumes without the hook, independently replays the
+sealed package, and accepts only terminal success with one submission and no
+workflow retry. Qualification envelope v0.2 retains the checkpoint sequence and
+first-process exit code. The hook is disabled for normal and experiment runs. This
+is portable implementation evidence only until focused/full tests and a fresh White
+Lion interruption qualification pass.
+
 ### 2026-10-31: pre-evidence lifecycle failures retain bounded diagnostics
 
 Agent qualification job `14397` selected four nodes, but node4 stopped its transient

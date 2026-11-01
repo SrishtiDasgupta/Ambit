@@ -241,3 +241,36 @@ def test_run_wires_agent_identity_secret_and_exact_sources(
     assert scheduler_configuration.initial_mpi_ranks == 8
     assert not hasattr(scheduler_configuration, "admission_socket_path")
 
+
+def test_run_wires_qualification_only_decision_checkpoint_kill(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    argv = arguments(tmp_path) + [
+        "--qualification-kill-after-decision-checkpoint-sequence",
+        "2",
+    ]
+    expected = package(tmp_path / "controller-package")
+    observed: dict[str, object] = {}
+
+    monkeypatch.setattr(
+        cli,
+        "LammpsBlabladorTransport",
+        lambda **values: object(),
+    )
+    monkeypatch.setattr(
+        cli,
+        "CanonicalLammpsAgentModel",
+        lambda transport: object(),
+    )
+
+    def fake_run(**values):
+        observed.update(values)
+        return expected
+
+    monkeypatch.setattr(cli, "run_lammps_agent_controller_package", fake_run)
+
+    assert cli._run(cli.parser().parse_args(argv)) == expected
+    assert (
+        observed["qualification_kill_after_decision_checkpoint_sequence"] == 2
+    )
+

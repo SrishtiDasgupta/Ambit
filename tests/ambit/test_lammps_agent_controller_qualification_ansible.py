@@ -49,7 +49,11 @@ def test_playbook_is_login_side_source_bound_and_result_neutral() -> None:
     assert "total_calls'] > 0 or" in source
     assert "reason'] == 'model-decision-unavailable'" in source
     assert "model_failure_sha256'] is match('^[0-9a-f]{64}$')" in source
-    assert "disposition'] == 'succeeded'" not in source
+    assert source.count("disposition'] == 'succeeded'") == 1
+    assert "(ambit_lammps_agent_interrupt_sequence | int) == 0 or" in source
+    assert "--qualification-kill-after-decision-checkpoint-sequence" in source
+    assert "decision-000002.json" in source
+    assert "agent-controller-interruption-qualified-not-admitted" in source
     assert "ambit_lammps_agent_initial_mpi_ranks" in source
     assert "ambit_lammps_agent_model_profile" in source
     assert "02 - Qwen3.8-Flash-Next-NVFP4" in source
@@ -86,6 +90,7 @@ def test_launcher_uses_canonical_wrapper_and_never_transports_a_secret() -> None
 
     assert 'if [[ "$#" -ne 3 && "$#" -ne 4 ]]' in source
     assert 'capture_profile="${4:-}"' in source
+    assert "AMBIT_LAMMPS_AGENT_INTERRUPT_AFTER_DECISION_SEQUENCE" in source
     assert "ansible_arguments=(" in source
     assert 'ansible_arguments+=("-e" "@$capture_profile")' in source
     assert '"${capture_arguments[@]}"' not in source

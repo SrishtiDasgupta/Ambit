@@ -72,6 +72,11 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--maximum-turns", type=int)
     run.add_argument("--command-timeout-seconds", type=int, default=30)
     run.add_argument("--poll-interval-seconds", type=float, default=30.0)
+    run.add_argument(
+        "--qualification-kill-after-decision-checkpoint-sequence",
+        type=int,
+        help=argparse.SUPPRESS,
+    )
     for name in (
         "sbatch",
         "scontrol",
@@ -291,6 +296,9 @@ def _run(arguments: argparse.Namespace) -> LammpsAgentControllerPackage:
         task_prompt=sources["task_prompt"],
         destination=arguments.destination,
         maximum_turns=arguments.maximum_turns,
+        qualification_kill_after_decision_checkpoint_sequence=(
+            arguments.qualification_kill_after_decision_checkpoint_sequence
+        ),
     )
 
 

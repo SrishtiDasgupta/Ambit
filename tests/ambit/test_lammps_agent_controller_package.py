@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import signal
 from pathlib import Path
 
 import pytest
+
+import src.ambit.lammps_agent_controller_package as package_module
 
 from src.ambit.lammps_agent_controller import (
     LammpsAgentAction,
@@ -242,6 +245,53 @@ def test_restart_reuses_checkpointed_decision_without_calling_model_again(
     )
     assert resumed_model.requests[0].turn == 3
     assert result.controller.turns[1].call.tool is WorkflowToolName.PREPARE_RUN
+
+
+def test_qualification_kill_occurs_after_durable_decision_checkpoint(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    destination = tmp_path / "agent-evidence"
+    observed: list[tuple[int, int]] = []
+
+    def kill(pid: int, sig: int) -> None:
+        observed.append((pid, sig))
+        raise KeyboardInterrupt("simulated SIGKILL boundary")
+
+    monkeypatch.setattr(package_module.os, "kill", kill)
+    with pytest.raises(KeyboardInterrupt, match="SIGKILL"):
+        run_lammps_agent_controller_package(
+            harness=LammpsWorkflowHarness(
+                facts=runtime_facts(), backend=Backend()
+            ),
+            model=ScriptedModel(nominal_actions()),
+            model_configuration=configuration(),
+            system_prompt=SYSTEM_PROMPT,
+            task_prompt=TASK_PROMPT,
+            destination=destination,
+            qualification_kill_after_decision_checkpoint_sequence=1,
+        )
+
+    partial = destination.with_name(destination.name + ".partial")
+    assert observed == [(package_module.os.getpid(), signal.SIGKILL)]
+    assert (partial / "checkpoints/decision-000001.json").is_file()
+    assert not (partial / "checkpoints/turn-000001.json").exists()
+
+    resumed_model = ScriptedModel(nominal_actions()[1:])
+    result = run_lammps_agent_controller_package(
+        harness=LammpsWorkflowHarness(facts=runtime_facts(), backend=Backend()),
+        model=resumed_model,
+        model_configuration=configuration(),
+        system_prompt=SYSTEM_PROMPT,
+        task_prompt=TASK_PROMPT,
+        destination=destination,
+    )
+
+    assert result.controller.disposition is (
+        LammpsAgentControllerDisposition.SUCCEEDED
+    )
+    assert result.controller.turns[0].decision.response_payload == b"turn-1\n"
+    assert resumed_model.requests[0].turn == 2
 
 
 def test_replays_pre_failure_evidence_v01_package(tmp_path: Path) -> None:

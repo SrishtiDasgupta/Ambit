@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import re
+import signal
 import stat
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -1051,11 +1052,25 @@ def run_lammps_agent_controller_package(
     task_prompt: bytes,
     destination: Path,
     maximum_turns: int | None = None,
+    qualification_kill_after_decision_checkpoint_sequence: int | None = None,
 ) -> LammpsAgentControllerPackage:
     """Run the agent controller and atomically publish replayable evidence."""
 
     final = Path(destination)
     partial = final.with_name(final.name + ".partial")
+    if qualification_kill_after_decision_checkpoint_sequence is not None and (
+        isinstance(
+            qualification_kill_after_decision_checkpoint_sequence, bool
+        )
+        or not isinstance(
+            qualification_kill_after_decision_checkpoint_sequence, int
+        )
+        or qualification_kill_after_decision_checkpoint_sequence < 1
+        or qualification_kill_after_decision_checkpoint_sequence > 24
+    ):
+        raise LammpsAgentControllerPackageError(
+            "qualification checkpoint kill sequence is invalid"
+        )
     if (
         not final.is_absolute()
         or not final.parent.is_dir()
@@ -1152,6 +1167,9 @@ def run_lammps_agent_controller_package(
             checkpoint_root / f"decision-{sequence:06d}.json",
             _decision_checkpoint_payload(sequence, decision),
         )
+        if sequence == qualification_kill_after_decision_checkpoint_sequence:
+            os.kill(os.getpid(), signal.SIGKILL)
+            raise AssertionError("SIGKILL returned")
 
     def checkpoint_turn(turn: LammpsAgentTurn) -> None:
         _write_once(

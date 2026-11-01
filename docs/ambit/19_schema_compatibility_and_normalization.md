@@ -1614,3 +1614,12 @@ The admitted policy is three total attempts, with two- and five-second backoffs,
 only for HTTP 502, 503, and 504. Earlier response, failure, and package schemas
 remain replayable with their original semantics.
 
+`ambit.lammps-agent-controller-qualification/v0.2` adds explicit interruption
+evidence to the outer qualification envelope: the selected durable decision
+sequence and the abrupt first-process exit code. A non-interruption run records
+sequence zero and a null exit code. An interruption qualification stops only after
+the decision checkpoint has been written and before its turn checkpoint exists;
+the resumed controller package must replay that same decision into the completed
+turn and retain exactly one scheduler submission. Qualification v0.1 packages
+remain immutable historical evidence.
+

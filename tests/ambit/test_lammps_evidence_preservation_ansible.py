@@ -28,11 +28,13 @@ def test_playbook_replays_archives_and_replays_every_source_byte() -> None:
     assert "lammps-deterministic-controller" in source
     assert "lammps-agent-controller" in source
     assert "lammps-agent-controller-record" in source
+    assert "lammps-agent-controller-interruption" in source
     assert "fixture-qualified-not-admitted" in source
     assert "fault-qualified-not-admitted" in source
     assert "recovery-qualified-not-admitted" in source
     assert "controller-qualified-not-admitted" in source
     assert "agent-controller-transport-qualified-not-admitted" in source
+    assert "agent-controller-interruption-qualified-not-admitted" in source
     assert "controller-result.json" in source
     assert "src.ambit.production_evidence_preservation_cli" in source
     assert "--check" in source

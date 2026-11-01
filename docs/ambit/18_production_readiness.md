@@ -78,6 +78,15 @@ and `776b31646c9dc56efd68e82bdbec0d6427022e58a3418ef9df59c2f3bd9fea9b`.
 The remaining negative, interruption, concurrency, and final-admission gates remain
 open.
 
+The interruption gate is now implemented locally but not yet platform-qualified.
+Its explicit qualification-only mode sends SIGKILL immediately after decision
+checkpoint two is durably written and before the matching turn checkpoint or
+`submit_attempt` dispatch exists. The normal restart path must then reuse that
+pending submit decision, seal a byte-matching completed turn, and finish with one
+Slurm submission and no workflow retry. Normal and experiment invocations leave
+the hook disabled. Portable regressions and a fresh White Lion run are required
+before the interruption gate can close.
+
 ## 1. Meaning of production-ready
 
 In this project, *production-ready* means ready to collect defensible research data

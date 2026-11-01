@@ -1094,9 +1094,10 @@ After a controller qualification publishes a sealed package and its exact
 ```
 
 `KIND` admits `lammps-deterministic-controller` and the paired agent kinds
-`lammps-agent-controller` and `lammps-agent-controller-record`, in addition to the
-earlier task-fixture, topology-fault, and recovery packages. The first agent kind
-preserves the qualification envelope; the second preserves its separate
+`lammps-agent-controller`, `lammps-agent-controller-interruption`, and
+`lammps-agent-controller-record`, in addition to the earlier task-fixture,
+topology-fault, and recovery packages. The first two agent kinds preserve their
+status-specific qualification envelope; the record kind preserves its separate
 `QUALIFICATION_ID-controller` directory containing the transcript, checkpoints,
 tool journal, and model evidence. The envelope's `qualification.json` binds the
 controller manifest digest, so both preservations are required as one evidence
@@ -1105,6 +1106,24 @@ manifest, archives without rewriting the source, and independently replays the
 published preservation. The envelope must report
 `agent-controller-transport-qualified-not-admitted`; preservation does not upgrade
 that status to experiment admission.
+
+For the dedicated pending-decision interruption gate, generate a nominal agent
+controller profile and invoke the normal qualification wrapper with the one
+qualification-only environment selector:
+
+```bash
+AMBIT_LAMMPS_AGENT_INTERRUPT_AFTER_DECISION_SEQUENCE=2 \
+  ./deploy/ansible/run_lammps_agent_controller_qualification_v01.sh \
+  QUALIFICATION_ID qwen 8 /ABSOLUTE/PATH/controller-profile.json
+```
+
+The first controller process is killed only after decision checkpoint two is
+durable and before its tool dispatch. The playbook then resumes the same partial
+package without the kill selector. A pass requires that the pending decision is
+`submit_attempt`, the final controller succeeds with one scheduler submission and
+no workflow retry, and independent replay matches. The resulting outer status is
+`agent-controller-interruption-qualified-not-admitted`. This selector must never be
+used for an experiment cell.
 
 ## Deployment security checklist
 

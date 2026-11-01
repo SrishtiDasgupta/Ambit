@@ -64,6 +64,13 @@ identity disagreement, or invalid action fails the decision boundary immediately
 This distinction prevents transient gateway availability from being counted as
 agent recovery behavior.
 
+Controller-process interruption is also separate from agent reasoning. The
+platform qualification may abruptly terminate the controller after a durable
+decision checkpoint and before trusted tool dispatch. Restart consumes the saved
+decision; it does not ask the model to decide that turn again. This qualification
+hook is absent from ordinary experiment invocation and does not add a model-visible
+observation, tool, retry, or prompt field.
+
 The core experiment varies controller treatment, nominal versus controlled-fault
 condition, Apptainer profile, workflow family, model block for agent cells, and
 repetition. Prompt variants, personas, disclosure variants, and generic prompt

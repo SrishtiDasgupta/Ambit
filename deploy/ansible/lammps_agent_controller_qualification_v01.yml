@@ -21,6 +21,12 @@
     ambit_lammps_agent_mpi_ranks: 8
     ambit_lammps_agent_time_limit_seconds: 300
     ambit_lammps_agent_poll_interval_seconds: 30
+    ambit_lammps_agent_interrupt_sequence: >-
+      {{ ambit_lammps_agent_interrupt_after_decision_sequence | default(0) | int }}
+    ambit_lammps_agent_qualification_status: >-
+      {{ 'agent-controller-interruption-qualified-not-admitted'
+         if (ambit_lammps_agent_interrupt_sequence | int) > 0
+         else 'agent-controller-transport-qualified-not-admitted' }}
     ambit_lammps_agent_api_key_file: /nfshome/user_srishti/.config/ambit/blablador.key
     ambit_lammps_agent_model_ids:
       qwen: 02 - Qwen3.8-Flash-Next-NVFP4, general purpose large model
@@ -97,6 +103,7 @@
           - ambit_lammps_agent_poll_interval_seconds | int >= 1
           - ambit_lammps_agent_poll_interval_seconds | int <= 300
           - (ambit_lammps_agent_initial_mpi_ranks | int) in [ambit_lammps_agent_nodes | int, ambit_lammps_agent_mpi_ranks | int]
+          - (ambit_lammps_agent_interrupt_sequence | int) in [0, 2]
           - ambit_native_run_registry_root == '/var/lib/ambit/native-run-registry'
           - ambit_native_run_registration_executable is match('^/opt/ambit/native-launch/[0-9a-f]{64}/ambit-native-launch-service-v01[.]pyz$')
           - ambit_native_run_registration_executable_sha256 is match('^[0-9a-f]{64}$')
@@ -338,6 +345,59 @@
       changed_when: true
 
     - name: Run one live condition-blind agent-controller commissioning cell
+      when: (ambit_lammps_agent_interrupt_sequence | int) > 0
+      become_user: "{{ ambit_lammps_agent_owner }}"
+      ansible.builtin.command:
+        argv: >-
+          {{ ambit_lammps_agent_execution_argv
+             + ['--qualification-kill-after-decision-checkpoint-sequence',
+                ambit_lammps_agent_interrupt_sequence | string] }}
+        chdir: "{{ ambit_lammps_agent_project_root }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PYTHONDONTWRITEBYTECODE: '1'
+      register: ambit_lammps_agent_interrupted_execution
+      changed_when: true
+      failed_when: false
+
+    - name: Inspect durable interrupted decision boundary
+      when: (ambit_lammps_agent_interrupt_sequence | int) > 0
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_lammps_agent_controller_package }}.partial/checkpoints/decision-000002.json"
+        - "{{ ambit_lammps_agent_controller_package }}.partial/checkpoints/turn-000002.json"
+        - "{{ ambit_lammps_agent_controller_package }}"
+      register: ambit_lammps_agent_interrupted_boundary
+
+    - name: Require exact abrupt decision-checkpoint interruption
+      when: (ambit_lammps_agent_interrupt_sequence | int) > 0
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_agent_interrupted_execution.rc != 0
+          - ambit_lammps_agent_interrupted_boundary.results[0].stat.isreg | default(false)
+          - not (ambit_lammps_agent_interrupted_boundary.results[0].stat.islnk | default(true))
+          - not (ambit_lammps_agent_interrupted_boundary.results[1].stat.exists | default(false))
+          - not (ambit_lammps_agent_interrupted_boundary.results[2].stat.exists | default(false))
+        fail_msg: Agent controller did not stop at the durable pending-decision boundary
+
+    - name: Read interrupted decision checkpoint
+      when: (ambit_lammps_agent_interrupt_sequence | int) > 0
+      ansible.builtin.slurp:
+        src: "{{ ambit_lammps_agent_controller_package }}.partial/checkpoints/decision-000002.json"
+      register: ambit_lammps_agent_interrupted_decision
+
+    - name: Require pending submit decision at interruption boundary
+      when: (ambit_lammps_agent_interrupt_sequence | int) > 0
+      ansible.builtin.assert:
+        that:
+          - (ambit_lammps_agent_interrupted_decision.content | b64decode | from_json)['sequence'] == 2
+          - (ambit_lammps_agent_interrupted_decision.content | b64decode | from_json)['action']['tool'] == 'submit_attempt'
+          - (ambit_lammps_agent_interrupted_decision.content | b64decode | from_json)['action']['operation_id'] == 'lammps-attempt'
+
+    - name: Run or resume one live condition-blind agent-controller commissioning cell
       become_user: "{{ ambit_lammps_agent_owner }}"
       ansible.builtin.command:
         argv: "{{ ambit_lammps_agent_execution_argv }}"
@@ -363,6 +423,15 @@
             ((ambit_lammps_agent_execution.stdout | from_json)['reason'] == 'model-decision-unavailable' and
              (ambit_lammps_agent_execution.stdout | from_json)['model_failure_sha256'] is match('^[0-9a-f]{64}$'))
           - (ambit_lammps_agent_execution.stdout | from_json)['disposition'] != 'infrastructure-failed'
+          - >-
+            (ambit_lammps_agent_interrupt_sequence | int) == 0 or
+            (ambit_lammps_agent_execution.stdout | from_json)['disposition'] == 'succeeded'
+          - >-
+            (ambit_lammps_agent_interrupt_sequence | int) == 0 or
+            (ambit_lammps_agent_execution.stdout | from_json)['submission_count'] == 1
+          - >-
+            (ambit_lammps_agent_interrupt_sequence | int) == 0 or
+            (ambit_lammps_agent_execution.stdout | from_json)['retry_count'] == 0
         fail_msg: "LAMMPS agent commissioning failed rc={{ ambit_lammps_agent_execution.rc }} stderr={{ ambit_lammps_agent_execution.stderr }}"
 
     - name: Replay the sealed agent-controller package independently
@@ -410,12 +479,16 @@
         mode: '0444'
         content: >-
           {{ {
-               'schema_version': 'ambit.lammps-agent-controller-qualification/v0.1',
+               'schema_version': 'ambit.lammps-agent-controller-qualification/v0.2',
                'qualification_id': ambit_lammps_agent_qualification_id,
                'task_id': 'task:lammps-lj-recovery:v2',
-               'status': 'agent-controller-transport-qualified-not-admitted',
+               'status': ambit_lammps_agent_qualification_status,
                'controller': (ambit_lammps_agent_replay.stdout | from_json),
                'controller_manifest_sha256': ambit_lammps_agent_controller_manifest.stat.checksum,
+               'interruption_checkpoint_sequence': (ambit_lammps_agent_interrupt_sequence | int),
+               'interruption_exit_code': (ambit_lammps_agent_interrupted_execution.rc
+                                            if (ambit_lammps_agent_interrupt_sequence | int) > 0
+                                            else none),
                'verification': 'pass'
              } | to_nice_json }}
 
@@ -471,5 +544,5 @@
           - "qualification_id={{ ambit_lammps_agent_qualification_id }}"
           - "package={{ ambit_lammps_agent_final }}"
           - "controller={{ ambit_lammps_agent_controller_package }}"
-          - status=agent-controller-transport-qualified-not-admitted
+          - "status={{ ambit_lammps_agent_qualification_status }}"
           - verification=pass

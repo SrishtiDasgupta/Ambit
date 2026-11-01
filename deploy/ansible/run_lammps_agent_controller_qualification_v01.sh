@@ -10,6 +10,7 @@ qualification_id="$1"
 model_profile="$2"
 initial_mpi_ranks="$3"
 capture_profile="${4:-}"
+interrupt_sequence="${AMBIT_LAMMPS_AGENT_INTERRUPT_AFTER_DECISION_SEQUENCE:-0}"
 if [[ ! "$qualification_id" =~ ^lammps-agent-controller-qualification-[0-9]{8}-[0-9]{3}$ ]]; then
     echo "invalid agent-controller qualification ID: $qualification_id" >&2
     exit 2
@@ -24,6 +25,10 @@ if [[ "$initial_mpi_ranks" != "4" && "$initial_mpi_ranks" != "8" ]]; then
 fi
 if [[ -n "$capture_profile" && ( "$capture_profile" != /* || ! -f "$capture_profile" || -L "$capture_profile" ) ]]; then
     echo "capture profile must be an absolute regular non-symlink file" >&2
+    exit 2
+fi
+if [[ "$interrupt_sequence" != "0" && "$interrupt_sequence" != "2" ]]; then
+    echo "invalid interruption decision sequence: $interrupt_sequence" >&2
     exit 2
 fi
 
@@ -144,6 +149,12 @@ ansible_arguments=(
 )
 if [[ -n "$capture_profile" ]]; then
     ansible_arguments+=("-e" "@$capture_profile")
+fi
+if [[ "$interrupt_sequence" != "0" ]]; then
+    ansible_arguments+=(
+        "-e"
+        "ambit_lammps_agent_interrupt_after_decision_sequence=$interrupt_sequence"
+    )
 fi
 
 exec "$script_dir/run_white_lion_ansible.sh" "${ansible_arguments[@]}"

@@ -1199,6 +1199,11 @@ The exact tag and branch names must be confirmed before changing Git history.
   byte-identical canonical request, for at most three total attempts with fixed
   two- and five-second backoffs. Preserve every failed exchange. Authentication,
   rate-limit, malformed-response, identity, and contract failures fail immediately.
+- Qualify crash recovery at a durable pending-decision boundary. The qualification
+  process may terminate the controller only after the exact decision checkpoint is
+  fsynced and before its tool dispatch. Restart must reuse that decision, produce a
+  matching completed-turn checkpoint, and perform exactly one scheduler mutation.
+  This qualification-only fault hook is disabled in ordinary and experiment runs.
 - Validate termination and incomplete-run handling.
 
 ### WP6 — Pilot execution
