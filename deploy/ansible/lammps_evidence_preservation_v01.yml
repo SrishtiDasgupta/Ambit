@@ -17,6 +17,7 @@
       lammps-recovery: recovery-qualified-not-admitted
       lammps-deterministic-controller: controller-qualified-not-admitted
       lammps-controller-authority-negative: controller-authority-negative-qualified-not-admitted
+      lammps-deterministic-controller-record: controller-record-bound-by-qualification
       lammps-agent-controller: agent-controller-transport-qualified-not-admitted
       lammps-agent-controller-interruption: agent-controller-interruption-qualified-not-admitted
       lammps-agent-controller-record: controller-record-bound-by-qualification
@@ -27,7 +28,15 @@
       PYTHONPATH: "{{ ambit_lammps_preservation_runtime_zipapp }}"
       PYTHONDONTWRITEBYTECODE: '1'
     ambit_lammps_preservation_is_controller_record: >-
-      {{ ambit_lammps_preservation_kind == 'lammps-agent-controller-record' }}
+      {{ ambit_lammps_preservation_kind in
+         ['lammps-deterministic-controller-record',
+          'lammps-agent-controller-record'] }}
+    ambit_lammps_preservation_controller_identity_files: >-
+      {{ ['controller-result.json', 'runtime-facts.json', 'state-machine.json',
+          'tool-contract.json', 'workflow-tool-journal.jsonl']
+         if ambit_lammps_preservation_kind == 'lammps-deterministic-controller-record'
+         else ['controller-result.json', 'model-configuration.json',
+               'runtime-facts.json'] }}
 
   tasks:
     - name: Require one explicit LAMMPS preservation request
@@ -35,7 +44,7 @@
         that:
           - ansible_play_hosts_all | length == 1
           - inventory_hostname == 'white-lion-node3'
-          - ambit_lammps_preservation_kind in ['lammps-task-fixture', 'lammps-topology-fault', 'lammps-recovery', 'lammps-deterministic-controller', 'lammps-controller-authority-negative', 'lammps-agent-controller', 'lammps-agent-controller-interruption', 'lammps-agent-controller-record']
+          - ambit_lammps_preservation_kind in ['lammps-task-fixture', 'lammps-topology-fault', 'lammps-recovery', 'lammps-deterministic-controller', 'lammps-controller-authority-negative', 'lammps-deterministic-controller-record', 'lammps-agent-controller', 'lammps-agent-controller-interruption', 'lammps-agent-controller-record']
           - ambit_lammps_preservation_source is match('^/nfshome/[A-Za-z0-9_./:-]+$')
           - ambit_lammps_preservation_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
           - ambit_lammps_preservation_id is match('^[a-z0-9][a-z0-9._-]{0,127}$')
@@ -115,10 +124,7 @@
         follow: false
         get_checksum: true
         checksum_algorithm: sha256
-      loop:
-        - controller-result.json
-        - model-configuration.json
-        - runtime-facts.json
+      loop: "{{ ambit_lammps_preservation_controller_identity_files }}"
       register: ambit_lammps_preservation_controller_sources
       when: ambit_lammps_preservation_is_controller_record | bool
 

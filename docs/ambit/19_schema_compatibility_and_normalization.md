@@ -1646,6 +1646,12 @@ When present it binds the unrelated Slurm attempt, the exact denied-call sequenc
 before/after canary observation digests, and the canary workload executable digest.
 The underlying controller-result and tool-journal schemas are unchanged: denials
 are ordinary replayed exchanges and never create scheduler operations. Version
-v0.1 remains the nominal/recovery qualification envelope. Focused and full portable
-suites passed; White Lion execution and preservation remain required.
+v0.1 remains the nominal/recovery qualification envelope. White Lion qualification
+`lammps-deterministic-controller-qualification-20261101-002` validated v0.2 with
+the four exact fail-closed reasons and an isolated ordinary canary. The outer
+envelope binds but does not contain the denial journal, so byte-complete retention
+uses a separate `lammps-deterministic-controller-record` preservation kind for the
+nominal controller directory. That preservation distinction changes no controller
+or journal schema. Focused/full replay of the preservation extension and paired
+platform preservation remain required.
 

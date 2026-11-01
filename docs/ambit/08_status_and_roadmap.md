@@ -4143,6 +4143,26 @@ The ordinary controller and experiment paths leave the probe disabled. Focused a
 full portable suites passed. A fresh White Lion qualification and preservation
 remain required.
 
+### 2026-11-01: controller-authority negative gate qualified on White Lion
+
+Qualification `lammps-deterministic-controller-qualification-20261101-002`
+passed with one measured submission and a separate ordinary canary. The nominal
+tool journal retained exact denials for cross-job observation, excess submission,
+undeclared-artifact access, and post-terminal observation; no denied request
+reached the scheduler backend. The canary remained independently observable until
+qualification-owned cleanup. Earlier run `-001` retained the same four denials but
+failed task validation when node2's step-one sensor supervisor did not become
+ready, so it remains diagnostic infrastructure-loss evidence rather than a passed
+authority cell.
+
+The preservation allowlist now has a distinct
+`lammps-deterministic-controller-record` kind. The negative envelope contains
+canary observations and binds the controller manifest, while the companion archive
+retains the actual denial journal and payloads. Preserving only the envelope would
+retain hashes of the proof rather than all proof bytes. This narrow extension
+requires focused/full portable replay and paired White Lion preservation before G5
+is closed.
+
 ### 2026-10-31: pre-evidence lifecycle failures retain bounded diagnostics
 
 Agent qualification job `14397` selected four nodes, but node4 stopped its transient

@@ -1219,7 +1219,9 @@ The exact tag and branch names must be confirmed before changing Git history.
   and post-terminal requests. Every request must be denied before backend dispatch,
   the measured job must still succeed exactly once, and the canary must remain
   observable until qualification-owned cleanup. The probe is disabled in ordinary
-  and experiment runs.
+  and experiment runs. Preservation must retain both the qualification envelope
+  and the bound nominal-controller record containing the denial journal; preserving
+  only the envelope hashes is insufficient.
 - Validate termination and incomplete-run handling.
 
 ### WP6 — Pilot execution

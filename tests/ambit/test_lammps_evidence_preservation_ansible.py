@@ -27,6 +27,7 @@ def test_playbook_replays_archives_and_replays_every_source_byte() -> None:
     assert "lammps-recovery" in source
     assert "lammps-deterministic-controller" in source
     assert "lammps-controller-authority-negative" in source
+    assert "lammps-deterministic-controller-record" in source
     assert "lammps-agent-controller" in source
     assert "lammps-agent-controller-record" in source
     assert "lammps-agent-controller-interruption" in source
@@ -38,6 +39,7 @@ def test_playbook_replays_archives_and_replays_every_source_byte() -> None:
     assert "agent-controller-transport-qualified-not-admitted" in source
     assert "agent-controller-interruption-qualified-not-admitted" in source
     assert "controller-result.json" in source
+    assert "workflow-tool-journal.jsonl" in source
     assert "src.ambit.production_evidence_preservation_cli" in source
     assert "--check" in source
     assert "--strict" in source
@@ -58,6 +60,8 @@ def test_launcher_uses_canonical_wrapper_and_exact_source_manifest() -> None:
     assert "source_manifest_sha256" in source
     assert "runtime_zipapp_sha256" in source
     assert "lammps-deterministic-controller-qualification" in source
+    assert "lammps-deterministic-controller-record" in source
+    assert "-(nominal|fault)-controller$" in source
     assert "lammps-agent-controller-qualification" in source
     assert "-controller$" in source
     assert "ssh " not in source

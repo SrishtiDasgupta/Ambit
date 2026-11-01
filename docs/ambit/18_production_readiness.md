@@ -77,13 +77,20 @@ the preservation-manifest values are
 and `776b31646c9dc56efd68e82bdbec0d6427022e58a3418ef9df59c2f3bd9fea9b`.
 The remaining negative, concurrency, and final-admission gates remain open.
 
-The common controller-authority negative gate is implemented locally. Its
+The common controller-authority negative gate is implemented and qualified on
+White Lion. Its
 disabled-by-default qualification mode retains four exact harness denials while a
 real unrelated Slurm canary is observed before and after the measured nominal run.
 The canary is submitted and cleaned up by trusted qualification setup, never by the
 measured controller. The nominal backend call sequence and single-submission result
-must remain unchanged. Focused and full portable suites passed. This does not close
-G5 until a fresh source-bound White Lion qualification and preservation pass.
+remained unchanged in qualification
+`lammps-deterministic-controller-qualification-20261101-002`. Cross-job
+observation, excess submission, undeclared artifact access, and post-terminal
+observation all failed closed. Qualification `-001` remains separate evidence of a
+node2 sensor-readiness loss. The preservation route now distinguishes the outer
+negative envelope from the nominal deterministic-controller record containing the
+denial journal. Focused/full replay of that narrow preservation extension and paired
+White Lion preservation remain required before closing G5.
 
 The frozen pending-decision interruption gate is platform-qualified on White Lion.
 Qualification `lammps-agent-controller-qualification-20261101-002` sent SIGKILL
