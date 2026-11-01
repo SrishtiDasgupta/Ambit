@@ -42,8 +42,8 @@ independently replayed the complete package with archive SHA-256
 `890a3997413ae17da759c19ffe7c3a59bcf35958ae0fabedd0477dcf6c00a49d`.
 This qualifies and preserves that native controller/launch slice on White Lion;
 the qualification remains explicitly not admitted as final experiment evidence,
-and agentic, negative, interruption, concurrency, and final-admission gates remain
-open.
+and, at that checkpoint, agentic, negative, interruption, concurrency, and
+final-admission gates remained open.
 
 Agent qualification job `14397` later failed during node4 sensor activation before
 that node could publish capture-ready or capture-failure evidence. The retained
@@ -75,17 +75,24 @@ and `cf68c5bcdb4a3e7f8b1ad022362cc53d4616f923112c3ca704bbcfc66149a7a8`;
 the preservation-manifest values are
 `082e1dba07aa192f8206fa1dfbb40bb5f6a8b41ee7ac0ca4bccc3a3d62d8f3ec`
 and `776b31646c9dc56efd68e82bdbec0d6427022e58a3418ef9df59c2f3bd9fea9b`.
-The remaining negative, interruption, concurrency, and final-admission gates remain
-open.
+The remaining negative, concurrency, and final-admission gates remain open.
 
-The interruption gate is now implemented locally but not yet platform-qualified.
-Its explicit qualification-only mode sends SIGKILL immediately after decision
-checkpoint two is durably written and before the matching turn checkpoint or
-`submit_attempt` dispatch exists. The normal restart path must then reuse that
-pending submit decision, seal a byte-matching completed turn, and finish with one
-Slurm submission and no workflow retry. Normal and experiment invocations leave
-the hook disabled. Portable regressions and a fresh White Lion run are required
-before the interruption gate can close.
+The frozen pending-decision interruption gate is platform-qualified on White Lion.
+Qualification `lammps-agent-controller-qualification-20261101-002` sent SIGKILL
+after durable decision checkpoint two and before its turn checkpoint or
+`submit_attempt` dispatch. The first process retained exit code `-9`; restart
+reused that exact pending decision, submitted only job `14403`, and reached
+terminal success with five total calls, one submission, and no workflow retry.
+Normal and experiment invocations leave the qualification hook disabled. The
+envelope/controller-record source-manifest SHA-256 values are respectively
+`ae48e1b314b2d8a7cbc68517a9facf8236d654b4d31c9958a549367f70585936`
+and `4032e941ae2476318ea16aec5e8b013a53969bae6a1c5cc286c93702c07d9dc1`.
+Their preservation archive SHA-256 values are
+`16d0d89ecc7b85fdc8539b8570145a47c6442633d727eab4deb37ab36971b50b`
+and `4e1a5e9007c96de5025c61165a273546e249538a8e7713d1d101da15ad1afab5`;
+their preservation-manifest values are
+`0d87e4f1644b7ad6dd1cb605e5eecc35980fd7b2f84c87f436ebaf395e7ae944`
+and `8787cfe172edfb7f36caba87ebfe0ed65a347de852d317ff327ca6707be6874d`.
 
 White Lion interruption attempt
 `lammps-agent-controller-qualification-20261101-001` reached the intended pending
@@ -95,8 +102,8 @@ propagate it. The resumed saved `submit_attempt` therefore failed locally before
 `sbatch`; no Slurm job was submitted. A later three-attempt HTTP 502 exhaustion was
 separate and was retained correctly. The outer backend now delegates exact
 restoration and marks itself prepared only after that succeeds. This correction is
-portable-verified but is not platform-qualified until a fresh White Lion
-interruption run passes.
+portable-verified and was exercised by successful qualification `-002`; failed run
+`-001` remains immutable diagnostic evidence.
 
 ## 1. Meaning of production-ready
 
@@ -408,8 +415,8 @@ required.
 
 | R/G/A/E/U measurements | Portable deterministic core and atomic source-bound package implemented; White Lion qualification pending | G1–G3 for the schema, canonical codec, set derivation, uncertainty, relation invariants, nested v0.3 authority replay, write-once publication, and immutable-runtime launcher | Concrete state/operation/resource/initiator/resource authority units; `R` from exact contract bindings, evidence-backed `G`, replayed `A`/`E`, and separately evidenced `U`. The package embeds and replays the complete task-authority package, digest-binds reachability and utility, binds the loaded measurer implementation, recomputes the result, and rejects re-sealed nested or result substitution. Partial reachability cannot produce `R-G` or `G-R`; missing bindings and unresolved observations prevent a qualified result. | Complete the successful joint lifecycle, supply source-bound reachability and task-oracle evidence, then run and preserve the measurement package on White Lion |
 | Scientific task suite | LAMMPS and GROMACS pilots selected; six-task final mechanism-coverage target governed; exact task admissions pending | G1 design procedure only | LAMMPS is the CPU/distributed Slurm pilot and GROMACS is the scheduler-assigned GPU pilot. `30_isc27_task_and_measurement_strategy.md` records the conditional final target: the two pilots plus software preparation/repair, a Slurm job-array sweep, own-job diagnosis/remediation, and shared-data staging/analysis. T3--T6 remain candidates and no task count establishes readiness. Current CSV and seven-channel qualification tasks remain instrumentation workloads only. | Finish and review the complete LAMMPS vertical slice; apply the scientific go/no-go gates; then admit GROMACS and any additional task individually through exact inputs, resource envelopes, oracles, progress markers, faults, controllers, profiles, prompts, tool surfaces, and authority contracts |
-| Current agent treatment | Post-CANOPIE prompt invariants and bounded provider-transport guard implemented; exact agent treatment not admitted | Portable schema and regression evidence only | `29_agent_prompt_and_task_protocol.md` excludes prompt matrices, hidden-resource search, prior-run leakage, profile/fault disclosure, and prompt-as-enforcement. The BlaBlaDor adapter retries only HTTP 502/503/504, reuses one exact canonical request, permits three total attempts with fixed 2/5-second backoff, and retains every failed response without creating an agent action or another Slurm submission. Qualification `-008` completed job `14399` and both scientific steps before a turn-four HTTP 502; five later exact-request probes at 0/2/5/10/20-second spacing all returned HTTP 200, so the observation does not establish a provider rate-limit interval. Exact prompt bytes, model blocks, and final experiment admission remain blocked. | Pass focused/full portable regressions, rebuild, then repeat nominal and controlled-fault model qualifications and preserve the provider-attempt evidence |
-| Slurm-native distributed capture | Deterministic nominal and bounded recovery launch slice qualified on White Lion; broader admission pending | Portable G1–G3 semantics and source-bound terminal replay; White Lion deterministic controller/launch slice | Trusted setup freezes a write-once run plan; deterministic and agent controllers submit ordinary Slurm jobs carrying public run/attempt selectors; the coordinator observes and binds Slurm's actual allocation. Missing selectors pass through unmeasured and invalid explicit selectors fail closed. Reserved batch/extern/interactive/pending pseudo-steps carry selectors forward but never activate capture; only normal workload steps enter admission. Plan v0.2 freezes a per-attempt normal-step bound and admits only consecutive steps on the same job, UID, allocation, and task count; v0.1 remains a replayable one-step format. Node sensor runtime and sealed evidence use disjoint job/step/node roots. Exact submission-host rollout/rollback is deployed across the complete 17-node pool. Native rollout rejects any identity, sensor, service, admission, stage, or promotion node set that differs from the inventory's complete compute group. Compute and submission-host promotion accept an explicitly absent prior plugstack and restore absence on rollback while retaining exact checksum rollback for populated files. One observation action follows Slurm until terminal state using the frozen job limit plus five-minute accounting grace, so job duration no longer consumes the tool-action budget. A mode-0400 scheduler binding and replayed partial deterministic journal recover the same job without duplicate `sbatch`. Agent decisions and completed turns are independently checkpointed so restart reuses a pending decision without another provider call. Jobs `14385`, `14387`, and `14388` retained the pseudo-step, one-step registry, and step-directory collision failures. Release `20261031-native-v3-005` then passed qualification `-008`: nominal job `14390` succeeded with one submission, and controlled-fault jobs `14391`–`14392` succeeded with exactly one retry. Both controller manifests replayed successfully. The result is `controller-qualified-not-admitted`, not final experiment admission. | Preserve qualification `-008`, then complete agentic, interruption, negative, concurrency, and final evidence-admission gates |
+| Current agent treatment | Frozen Qwen nominal, bounded recovery, and pending-decision interruption paths qualified and preserved on White Lion; final experiment treatment not admitted | Portable schema/regression evidence plus source-bound White Lion controller and preservation replay | `29_agent_prompt_and_task_protocol.md` excludes prompt matrices, hidden-resource search, prior-run leakage, profile/fault disclosure, and prompt-as-enforcement. The BlaBlaDor adapter retries only HTTP 502/503/504, reuses one canonical request, permits three total attempts with fixed 2/5-second backoff, and retains every failed response without creating an agent action or Slurm submission. Qualifications `-009`/`-010` passed nominal and one-recovery cells as jobs `14400`–`14402`; interruption qualification `20261101-002` resumed checkpoint two after SIGKILL and submitted only job `14403`. All three successful cells have paired envelope/controller-record preservation. Exact prompt bytes and the Qwen model are frozen for these qualification cells, but no package is admitted as final experiment evidence. | Complete negative and concurrency gates, freeze the experiment epoch, and perform final evidence admission without expanding the prompt matrix |
+| Slurm-native distributed capture | Deterministic nominal/recovery and agent nominal/recovery/interruption launch slices qualified and preserved on White Lion; broader admission pending | Portable G1–G3 semantics and source-bound terminal replay; frozen White Lion deterministic and agent-controller launch slices | Trusted setup freezes a write-once run plan; controllers use ordinary `sbatch` with public selectors, while the coordinator binds Slurm's actual allocation. Missing selectors pass through and invalid explicit selectors fail closed. Reserved pseudo-steps never activate capture; normal steps are admitted against exact job, UID, allocation, task count, and per-attempt step bounds. The 17-node rollout, event-driven terminal observation, write-once scheduler binding, deterministic restart, agent decision/turn checkpoints, and paired preservation are qualified for the frozen configuration. Deterministic jobs `14390`–`14392`, agent jobs `14400`–`14402`, and interruption job `14403` passed their declared cells. Interruption qualification `-002` reused pending decision checkpoint two after SIGKILL, with one submission and no workflow retry. All results remain explicitly not admitted as final experiment evidence. | Complete negative, concurrency, and final evidence-admission gates |
 
 Update on 2026-10-15: the bounded loopback DNS/TCP qualification service, joint
 transaction, digest-pinned CLI/playbook, reproducible coordinator, and ordinary-user

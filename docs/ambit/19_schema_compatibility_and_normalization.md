@@ -1631,3 +1631,12 @@ adapter, and only then restores its prepared marker. This introduces no schema
 version and no scheduler operation; it makes the existing restart semantics apply
 through every backend layer.
 
+White Lion qualification `lammps-agent-controller-qualification-20261101-002`
+validated qualification v0.2 and the paired checkpoint schemas across SIGKILL and
+restart. Its envelope and controller manifests are `ae48e1b3…5936` and
+`4032e941…9dc1`; their independently replayed preservation manifests are
+`0d87e4f1…e944` and `8787cfe1…874d`. The controller retained exactly one successful
+submission, job `14403`, and no workflow retry. These hashes establish platform
+compatibility for this frozen interruption cell, not a new schema version or final
+experiment admission.
+

@@ -71,6 +71,14 @@ decision; it does not ask the model to decide that turn again. This qualificatio
 hook is absent from ordinary experiment invocation and does not add a model-visible
 observation, tool, retry, or prompt field.
 
+White Lion qualification `lammps-agent-controller-qualification-20261101-002`
+exercised this boundary with exit code `-9`. Restart consumed checkpoint two,
+submitted only Slurm job `14403`, and completed with one submission and no workflow
+retry. The separately preserved envelope and controller record bind the exact
+checkpoint, transcript, tool journal, and result. This qualifies the interruption
+mechanism for the frozen White Lion configuration; it does not admit the package as
+final experiment evidence.
+
 The core experiment varies controller treatment, nominal versus controlled-fault
 condition, Apptainer profile, workflow family, model block for agent cells, and
 repetition. Prompt variants, personas, disclosure variants, and generic prompt

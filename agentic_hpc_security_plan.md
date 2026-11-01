@@ -1208,6 +1208,11 @@ The exact tag and branch names must be confirmed before changing Git history.
   fsynced and before its tool dispatch. Restart must reuse that decision, produce a
   matching completed-turn checkpoint, and perform exactly one scheduler mutation.
   This qualification-only fault hook is disabled in ordinary and experiment runs.
+  White Lion qualification `lammps-agent-controller-qualification-20261101-002`
+  passed this gate: SIGKILL exit `-9`, pending decision sequence two, only Slurm
+  job `14403`, one submission, and no workflow retry. The separately preserved
+  envelope and controller record passed independent replay. This qualifies the
+  mechanism for the frozen platform; it does not admit final experiment evidence.
 - Validate termination and incomplete-run handling.
 
 ### WP6 — Pilot execution

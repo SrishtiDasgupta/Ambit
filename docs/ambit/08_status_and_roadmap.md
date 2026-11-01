@@ -4107,6 +4107,24 @@ preparation or submit a job. Focused and full portable suites passed. A fresh Wh
 Lion interruption qualification remains required; run `-001` is diagnostic
 evidence and is not reused.
 
+### 2026-11-01: pending-decision interruption qualified and preserved on White Lion
+
+Replacement qualification `lammps-agent-controller-qualification-20261101-002`
+passed the frozen interruption cell. The first controller process stopped with
+SIGKILL exit code `-9` after durable decision checkpoint two and before its turn
+checkpoint. Restart consumed that exact saved `submit_attempt`, submitted only
+Slurm job `14403`, and reached terminal success with five calls, one submission,
+and no workflow retry. Independent package replay passed with envelope and
+controller-record manifest SHA-256 values `ae48e1b3…5936` and `4032e941…9dc1`.
+
+Both required preservation packages replayed successfully. The interruption
+envelope archive/manifest SHA-256 values are `16d0d89e…b50b` and
+`0d87e4f1…e944`; the complete controller-record archive/manifest values are
+`4e1a5e90…fab5` and `8787cfe1…874d`. This closes the pending-decision interruption
+gate for the frozen White Lion configuration. It does not admit the qualification
+as final experiment evidence; negative, concurrency, and final-admission gates
+remain open.
+
 ### 2026-10-31: pre-evidence lifecycle failures retain bounded diagnostics
 
 Agent qualification job `14397` selected four nodes, but node4 stopped its transient
