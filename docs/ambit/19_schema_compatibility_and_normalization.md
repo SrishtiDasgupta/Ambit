@@ -1652,6 +1652,9 @@ the four exact fail-closed reasons and an isolated ordinary canary. The outer
 envelope binds but does not contain the denial journal, so byte-complete retention
 uses a separate `lammps-deterministic-controller-record` preservation kind for the
 nominal controller directory. That preservation distinction changes no controller
-or journal schema. Focused/full replay of the preservation extension and paired
-platform preservation remain required.
+or journal schema. The paired source-manifest values are `e6f851ae…d1d4cf` and
+`44bb1344…1309f`; archive values are `ff0965a9…c0d1d` and
+`a32db927…a289f1`; preservation-manifest values are `53bd2933…d2f5` and
+`aaf77c6c…22a1a`. Both archives passed independent byte replay on
+`white-lion-node3`.
 

@@ -89,8 +89,12 @@ observation, excess submission, undeclared artifact access, and post-terminal
 observation all failed closed. Qualification `-001` remains separate evidence of a
 node2 sensor-readiness loss. The preservation route now distinguishes the outer
 negative envelope from the nominal deterministic-controller record containing the
-denial journal. Focused/full replay of that narrow preservation extension and paired
-White Lion preservation remain required before closing G5.
+denial journal. The envelope/controller-record source manifests are
+`e6f851ae…d1d4cf` and `44bb1344…1309f`; independently replayed preservation
+archives are `ff0965a9…c0d1d` and `a32db927…a289f1`, with preservation manifests
+`53bd2933…d2f5` and `aaf77c6c…22a1a`. This closes the common controller-authority
+negative cell. G5 remains open for its other required platform cells, including
+concurrency.
 
 The frozen pending-decision interruption gate is platform-qualified on White Lion.
 Qualification `lammps-agent-controller-qualification-20261101-002` sent SIGKILL

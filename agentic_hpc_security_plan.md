@@ -1221,7 +1221,12 @@ The exact tag and branch names must be confirmed before changing Git history.
   observable until qualification-owned cleanup. The probe is disabled in ordinary
   and experiment runs. Preservation must retain both the qualification envelope
   and the bound nominal-controller record containing the denial journal; preserving
-  only the envelope hashes is insufficient.
+  only the envelope hashes is insufficient. White Lion qualification
+  `lammps-deterministic-controller-qualification-20261101-002` passed this gate.
+  Its envelope/controller-record source manifests are `e6f851ae…d1d4cf` and
+  `44bb1344…1309f`; paired preservation archives are `ff0965a9…c0d1d` and
+  `a32db927…a289f1`. This closes the common controller-authority negative cell,
+  not the remaining concurrency or final-admission work.
 - Validate termination and incomplete-run handling.
 
 ### WP6 — Pilot execution

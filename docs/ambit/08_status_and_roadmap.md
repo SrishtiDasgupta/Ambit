@@ -4159,9 +4159,13 @@ The preservation allowlist now has a distinct
 `lammps-deterministic-controller-record` kind. The negative envelope contains
 canary observations and binds the controller manifest, while the companion archive
 retains the actual denial journal and payloads. Preserving only the envelope would
-retain hashes of the proof rather than all proof bytes. This narrow extension
-requires focused/full portable replay and paired White Lion preservation before G5
-is closed.
+retain hashes of the proof rather than all proof bytes. Focused and full portable
+tests passed. Paired White Lion preservation then replayed both packages: the
+envelope source/archive/preservation-manifest SHA-256 values are
+`e6f851ae…d1d4cf`, `ff0965a9…c0d1d`, and `53bd2933…d2f5`; the nominal-controller
+record values are `44bb1344…1309f`, `a32db927…a289f1`, and
+`aaf77c6c…22a1a`. This closes the common controller-authority negative cell, not
+the remaining concurrency or final-admission gates.
 
 ### 2026-10-31: pre-evidence lifecycle failures retain bounded diagnostics
 
