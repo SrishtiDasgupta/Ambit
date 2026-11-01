@@ -1623,3 +1623,11 @@ the resumed controller package must replay that same decision into the completed
 turn and retain exactly one scheduler submission. Qualification v0.1 packages
 remain immutable historical evidence.
 
+The checkpoint schemas do not themselves reconstruct mutable Python objects. On
+resume, the workflow harness replays the trusted journal and invokes a read-only
+backend restoration hook. The composing LAMMPS backend validates frozen scientific
+sources, delegates exact workspace/binding reconstruction to the scheduler
+adapter, and only then restores its prepared marker. This introduces no schema
+version and no scheduler operation; it makes the existing restart semantics apply
+through every backend layer.
+

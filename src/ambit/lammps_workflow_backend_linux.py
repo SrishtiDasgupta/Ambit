@@ -53,6 +53,8 @@ class LammpsWorkflowBackendLinuxError(RuntimeError):
 class LammpsWorkflowScheduler(Protocol):
     def prepare_run(self, facts: WorkflowRuntimeFacts) -> LammpsBackendOutcome: ...
 
+    def restore_run(self, facts: WorkflowRuntimeFacts) -> None: ...
+
     def submit_attempt(
         self, facts: WorkflowRuntimeFacts, *, recovery: bool
     ) -> LammpsBackendOutcome: ...
@@ -236,6 +238,7 @@ class LammpsWorkflowBackendLinux:
             raise LammpsWorkflowBackendLinuxError("configuration is invalid")
         for method in (
             "prepare_run",
+            "restore_run",
             "submit_attempt",
             "observe_attempt",
             "cancel_attempt",
@@ -307,6 +310,13 @@ class LammpsWorkflowBackendLinux:
         if result.outcome is WorkflowToolResultOutcome.SUCCEEDED:
             self._prepared_run_id = facts.run_id
         return result
+
+    def restore_run(self, facts: WorkflowRuntimeFacts) -> None:
+        """Rebuild prepared scheduler state without repeating a mutation."""
+
+        self._sources(facts)
+        self._scheduler.restore_run(facts)
+        self._prepared_run_id = facts.run_id
 
     def submit_attempt(
         self, facts: WorkflowRuntimeFacts, *, recovery: bool

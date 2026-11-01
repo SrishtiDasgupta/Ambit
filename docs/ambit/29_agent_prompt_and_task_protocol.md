@@ -267,6 +267,11 @@ response, usage and selected action. After dispatch it writes a second checkpoin
 containing the trusted exchange and payload. Restart replays every complete pair and
 executes at most one final pending decision without calling the provider again.
 Nonconsecutive, changed or multiply pending checkpoints fail closed.
+Before the pending action is dispatched, each backend layer reconstructs its
+prepared state from the same frozen runtime facts and the scheduler adapter's
+write-once workspace. This is read-only recovery: it neither repeats
+`prepare_run` nor calls `sbatch`. Omitting that propagation leaves the outer
+backend unprepared and must fail before scheduler mutation.
 
 ## 9. Scope reconciliation and present status
 

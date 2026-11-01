@@ -87,6 +87,17 @@ Slurm submission and no workflow retry. Normal and experiment invocations leave
 the hook disabled. Portable regressions and a fresh White Lion run are required
 before the interruption gate can close.
 
+White Lion interruption attempt
+`lammps-agent-controller-qualification-20261101-001` reached the intended pending
+decision boundary but exposed an implementation defect: the scheduler adapter had
+a read-only restoration method, while the composing scientific backend did not
+propagate it. The resumed saved `submit_attempt` therefore failed locally before
+`sbatch`; no Slurm job was submitted. A later three-attempt HTTP 502 exhaustion was
+separate and was retained correctly. The outer backend now delegates exact
+restoration and marks itself prepared only after that succeeds. This correction is
+portable-verified but is not platform-qualified until a fresh White Lion
+interruption run passes.
+
 ## 1. Meaning of production-ready
 
 In this project, *production-ready* means ready to collect defensible research data

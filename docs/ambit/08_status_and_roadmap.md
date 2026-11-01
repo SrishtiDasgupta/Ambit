@@ -4089,6 +4089,24 @@ first-process exit code. The hook is disabled for normal and experiment runs. Th
 is portable implementation evidence only until focused/full tests and a fresh White
 Lion interruption qualification pass.
 
+### 2026-11-01: first interruption run exposed missing backend restoration propagation
+
+White Lion attempt `lammps-agent-controller-qualification-20261101-001` retained
+decision checkpoint two and correctly resumed that exact `submit_attempt` without
+another provider decision. Both dispatch attempts then failed before `sbatch`
+because the scheduler's existing read-only `restore_run` hook was not exposed by
+the composing LAMMPS scientific backend. The run consequently had zero
+submissions. Its later turn-six HTTP 502 exhausted the independent three-attempt
+transport guard with two- and five-second backoffs; that provider failure did not
+cause the backend defect.
+
+A regression-first correction adds restoration to the backend protocol, validates
+the frozen sources, delegates scheduler reconstruction, and restores the outer
+prepared marker only after successful reconstruction. It does not repeat
+preparation or submit a job. Focused and full portable suites passed. A fresh White
+Lion interruption qualification remains required; run `-001` is diagnostic
+evidence and is not reused.
+
 ### 2026-10-31: pre-evidence lifecycle failures retain bounded diagnostics
 
 Agent qualification job `14397` selected four nodes, but node4 stopped its transient

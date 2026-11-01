@@ -62,6 +62,9 @@ class Scheduler:
             "workspace-created", transitions=("workspace-prepared",)
         )
 
+    def restore_run(self, facts) -> None:
+        self.calls.append(("restore", facts.run_id))
+
     def submit_attempt(self, facts, *, recovery: bool):
         self.calls.append(("submit", recovery))
         return LammpsBackendOutcome.succeeded(
@@ -150,6 +153,44 @@ def populate_success(attempt: Path) -> None:
     }
     for name, payload in payloads.items():
         (attempt / name).write_bytes(payload)
+
+
+def test_restart_restores_prepared_backend_before_pending_submission(
+    tmp_path: Path,
+) -> None:
+    first_backend, _, facts = backend(tmp_path, prepare=False)
+    first = LammpsWorkflowHarness(facts=facts, backend=first_backend)
+    first.execute(
+        WorkflowToolCall(
+            run_id=facts.run_id,
+            sequence=1,
+            stage=first.state.stage,
+            tool=WorkflowToolName.PREPARE_RUN,
+        )
+    )
+
+    restarted_backend, scheduler, restarted_facts = backend(
+        tmp_path, prepare=False
+    )
+    restarted = LammpsWorkflowHarness(
+        facts=restarted_facts, backend=restarted_backend
+    )
+    restarted.restore(first.exchanges)
+    result = restarted.execute(
+        WorkflowToolCall(
+            run_id=restarted_facts.run_id,
+            sequence=2,
+            stage=restarted.state.stage,
+            tool=WorkflowToolName.SUBMIT_ATTEMPT,
+            operation_id="lammps-attempt",
+        )
+    )
+
+    assert result.exchange.result.attempt_id == ATTEMPT_ID
+    assert scheduler.calls == [
+        ("restore", facts.run_id),
+        ("submit", False),
+    ]
 
 
 def test_reads_only_declared_attempt_scoped_artifacts(tmp_path: Path) -> None:

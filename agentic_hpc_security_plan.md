@@ -1153,6 +1153,10 @@ The exact tag and branch names must be confirmed before changing Git history.
   replacement from names or issue another submission. Disagreeing or torn restart
   evidence fails closed. Agentic restart additionally requires durable model-turn
   evidence so provider interactions cannot disappear across interruption.
+  Every composing backend layer must propagate this read-only restoration hook to
+  the scheduler adapter before a pending decision is dispatched; restoration may
+  rebuild verified in-memory bindings but must not repeat preparation or issue a
+  scheduler mutation.
 - Require activation-equivalence qualification before measured use: the native
   Slurm path must preserve task outcome, channel semantics, identity bindings,
   uncertainty, loss accounting, replay, and job-graph meaning established by the
