@@ -4059,6 +4059,23 @@ while the companion retains the transcript, checkpoints, tool journal, and model
 evidence. This narrow preservation extension does not admit either qualification as
 final experiment data.
 
+Paired preservation then completed for both cells. Qualification `-009` has outer
+and controller-record archive SHA-256 values
+`bec6b476419ce132e81953db312c0d944396b9dc447249f9839756e942b79e8f`
+and `234380ab6ae1cb739890cabefb4c9b0548224da7cf0322dd0d5c14f5857dc7f6`,
+with preservation-manifest values
+`a2023597da4bae26d6b16ffdfa1b36da9f96a9fff5a6c099721f814863c90407`
+and `e3452f2c9b44c85ac59c20db36027af2a370729957cc7bbd428aa835fd38f539`.
+Qualification `-010` has archive values
+`e6fc0363eb006d4b8dfe0a86874e2e3d52b5392dc3b677a66170d318a3754cde`
+and `cf68c5bcdb4a3e7f8b1ad022362cc53d4616f923112c3ca704bbcfc66149a7a8`,
+with preservation-manifest values
+`082e1dba07aa192f8206fa1dfbb40bb5f6a8b41ee7ac0ca4bccc3a3d62d8f3ec`
+and `776b31646c9dc56efd68e82bdbec0d6427022e58a3418ef9df59c2f3bd9fea9b`.
+In each pair, the outer qualification's recorded controller-manifest digest exactly
+matches the preserved controller package. This closes nominal/recovery agent
+qualification preservation, not final experiment admission.
+
 ### 2026-10-31: pre-evidence lifecycle failures retain bounded diagnostics
 
 Agent qualification job `14397` selected four nodes, but node4 stopped its transient

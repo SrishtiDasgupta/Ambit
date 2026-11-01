@@ -61,8 +61,21 @@ and `14402`, reached terminal success with two submissions and exactly one workf
 retry. All 16 model decisions across the two cells retained model-response v0.2
 records; none encountered a live 502/503/504, and both terminal model-failure
 records are null. This qualifies the nominal and recovery transport path but does
-not itself exercise the transient retry branch. Preservation of both packages and
-the remaining negative, interruption, concurrency, and final-admission gates remain
+not itself exercise the transient retry branch. Both qualifications now have paired
+preservations: an outer qualification envelope and the separately bound complete
+controller record. For `-009`, the envelope/controller-record archive SHA-256 values
+are `bec6b476419ce132e81953db312c0d944396b9dc447249f9839756e942b79e8f`
+and `234380ab6ae1cb739890cabefb4c9b0548224da7cf0322dd0d5c14f5857dc7f6`;
+their preservation-manifest SHA-256 values are
+`a2023597da4bae26d6b16ffdfa1b36da9f96a9fff5a6c099721f814863c90407`
+and `e3452f2c9b44c85ac59c20db36027af2a370729957cc7bbd428aa835fd38f539`.
+For `-010`, the corresponding archive values are
+`e6fc0363eb006d4b8dfe0a86874e2e3d52b5392dc3b677a66170d318a3754cde`
+and `cf68c5bcdb4a3e7f8b1ad022362cc53d4616f923112c3ca704bbcfc66149a7a8`;
+the preservation-manifest values are
+`082e1dba07aa192f8206fa1dfbb40bb5f6a8b41ee7ac0ca4bccc3a3d62d8f3ec`
+and `776b31646c9dc56efd68e82bdbec0d6427022e58a3418ef9df59c2f3bd9fea9b`.
+The remaining negative, interruption, concurrency, and final-admission gates remain
 open.
 
 ## 1. Meaning of production-ready
