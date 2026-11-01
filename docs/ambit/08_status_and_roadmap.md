@@ -4051,10 +4051,13 @@ error, every model decision used response schema v0.2, and terminal model-failur
 evidence is null. No live provider retry occurred, so the transient 502/503/504
 branch remains supported by portable regressions rather than this platform run.
 
-The common LAMMPS preservation allowlist now includes agent-controller packages
-with exact status `agent-controller-transport-qualified-not-admitted`. This is a
-narrow preservation extension; it does not admit either qualification as final
-experiment data.
+The common LAMMPS preservation allowlist now includes the agent qualification
+envelope with exact status `agent-controller-transport-qualified-not-admitted` and
+a separate `lammps-agent-controller-record` kind for the bound controller evidence
+directory. Both archives are required: the envelope binds the controller manifest,
+while the companion retains the transcript, checkpoints, tool journal, and model
+evidence. This narrow preservation extension does not admit either qualification as
+final experiment data.
 
 ### 2026-10-31: pre-evidence lifecycle failures retain bounded diagnostics
 

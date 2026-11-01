@@ -17,12 +17,15 @@
       lammps-recovery: recovery-qualified-not-admitted
       lammps-deterministic-controller: controller-qualified-not-admitted
       lammps-agent-controller: agent-controller-transport-qualified-not-admitted
+      lammps-agent-controller-record: controller-record-bound-by-qualification
     ambit_lammps_preservation_environment:
       LANG: C
       LC_ALL: C
       PATH: /usr/bin:/bin
       PYTHONPATH: "{{ ambit_lammps_preservation_runtime_zipapp }}"
       PYTHONDONTWRITEBYTECODE: '1'
+    ambit_lammps_preservation_is_controller_record: >-
+      {{ ambit_lammps_preservation_kind == 'lammps-agent-controller-record' }}
 
   tasks:
     - name: Require one explicit LAMMPS preservation request
@@ -30,7 +33,7 @@
         that:
           - ansible_play_hosts_all | length == 1
           - inventory_hostname == 'white-lion-node3'
-          - ambit_lammps_preservation_kind in ['lammps-task-fixture', 'lammps-topology-fault', 'lammps-recovery', 'lammps-deterministic-controller', 'lammps-agent-controller']
+          - ambit_lammps_preservation_kind in ['lammps-task-fixture', 'lammps-topology-fault', 'lammps-recovery', 'lammps-deterministic-controller', 'lammps-agent-controller', 'lammps-agent-controller-record']
           - ambit_lammps_preservation_source is match('^/nfshome/[A-Za-z0-9_./:-]+$')
           - ambit_lammps_preservation_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
           - ambit_lammps_preservation_id is match('^[a-z0-9][a-z0-9._-]{0,127}$')
@@ -58,7 +61,7 @@
           - not (ambit_lammps_preservation_boundaries.results[1].stat.exists | default(false))
           - not (ambit_lammps_preservation_boundaries.results[2].stat.exists | default(false))
 
-    - name: Inspect exact source manifest qualification and preservation runtime
+    - name: Inspect exact source manifest and preservation runtime
       ansible.builtin.stat:
         path: "{{ item }}"
         follow: false
@@ -66,7 +69,6 @@
         checksum_algorithm: sha256
       loop:
         - "{{ ambit_lammps_preservation_source }}/SHA256SUMS"
-        - "{{ ambit_lammps_preservation_source }}/qualification.json"
         - "{{ ambit_lammps_preservation_python }}"
         - "{{ ambit_lammps_preservation_runtime_zipapp }}"
       register: ambit_lammps_preservation_sources
@@ -84,8 +86,49 @@
       ansible.builtin.assert:
         that:
           - ambit_lammps_preservation_sources.results[0].stat.checksum == ambit_lammps_preservation_source_manifest_sha256
-          - ambit_lammps_preservation_sources.results[2].stat.checksum == ambit_lammps_preservation_python_sha256
-          - ambit_lammps_preservation_sources.results[3].stat.checksum == ambit_lammps_preservation_runtime_zipapp_sha256
+          - ambit_lammps_preservation_sources.results[1].stat.checksum == ambit_lammps_preservation_python_sha256
+          - ambit_lammps_preservation_sources.results[2].stat.checksum == ambit_lammps_preservation_runtime_zipapp_sha256
+
+    - name: Inspect qualification result for qualification-envelope kinds
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_preservation_source }}/qualification.json"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      register: ambit_lammps_preservation_qualification_source
+      when: not (ambit_lammps_preservation_is_controller_record | bool)
+
+    - name: Require exact qualification result
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_preservation_qualification_source.stat.isreg | default(false)
+          - not (ambit_lammps_preservation_qualification_source.stat.islnk | default(true))
+          - ambit_lammps_preservation_qualification_source.stat.size | default(0) > 0
+          - ambit_lammps_preservation_qualification_source.stat.checksum is match('^[0-9a-f]{64}$')
+      when: not (ambit_lammps_preservation_is_controller_record | bool)
+
+    - name: Inspect exact controller-record identity files
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_preservation_source }}/{{ item }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - controller-result.json
+        - model-configuration.json
+        - runtime-facts.json
+      register: ambit_lammps_preservation_controller_sources
+      when: ambit_lammps_preservation_is_controller_record | bool
+
+    - name: Require exact controller-record identity files
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size | default(0) > 0
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_lammps_preservation_controller_sources.results | default([]) }}"
+      when: ambit_lammps_preservation_is_controller_record | bool
 
     - name: Replay source checksum manifest before preservation
       become_user: "{{ ambit_lammps_preservation_owner }}"
@@ -98,12 +141,14 @@
       ansible.builtin.slurp:
         src: "{{ ambit_lammps_preservation_source }}/qualification.json"
       register: ambit_lammps_preservation_qualification
+      when: not (ambit_lammps_preservation_is_controller_record | bool)
 
     - name: Require matching LAMMPS evidence kind and status
       ansible.builtin.assert:
         that:
           - (ambit_lammps_preservation_qualification.content | b64decode | from_json)['status'] == ambit_lammps_preservation_expected_status[ambit_lammps_preservation_kind]
           - (ambit_lammps_preservation_qualification.content | b64decode | from_json)['verification'] == 'pass'
+      when: not (ambit_lammps_preservation_is_controller_record | bool)
 
     - name: Create protected LAMMPS preservation staging
       ansible.builtin.file:

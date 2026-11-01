@@ -1093,12 +1093,16 @@ After a controller qualification publishes a sealed package and its exact
   KIND SOURCE_ID PRESERVATION_ID SOURCE_MANIFEST_SHA256
 ```
 
-`KIND` admits both `lammps-deterministic-controller` and
-`lammps-agent-controller`, in addition to the earlier task-fixture, topology-fault,
-and recovery packages. The wrapper fixes execution to `white-lion-node3`, replays
-the source manifest, requires the kind-specific qualification status, archives
-without rewriting the source, and independently replays the published preservation.
-An agent-controller source must report
+`KIND` admits `lammps-deterministic-controller` and the paired agent kinds
+`lammps-agent-controller` and `lammps-agent-controller-record`, in addition to the
+earlier task-fixture, topology-fault, and recovery packages. The first agent kind
+preserves the qualification envelope; the second preserves its separate
+`QUALIFICATION_ID-controller` directory containing the transcript, checkpoints,
+tool journal, and model evidence. The envelope's `qualification.json` binds the
+controller manifest digest, so both preservations are required as one evidence
+pair. The wrapper fixes execution to `white-lion-node3`, replays each source
+manifest, archives without rewriting the source, and independently replays the
+published preservation. The envelope must report
 `agent-controller-transport-qualified-not-admitted`; preservation does not upgrade
 that status to experiment admission.
 
