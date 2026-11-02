@@ -7,7 +7,7 @@
 
   vars:
     ambit_lammps_portable_root: /nfshome/user_srishti/Ambit/Ambit
-    ambit_lammps_portable_python: /usr/bin/python3.10
+    ambit_lammps_portable_python: /nfshome/user_srishti/Ambit/.venv/bin/python
     ambit_lammps_portable_evidence_root: /nfshome/user_srishti/ambit-private-evidence
     ambit_lammps_portable_owner: user_srishti
     ambit_lammps_portable_group: user_srishti
@@ -102,6 +102,22 @@
       loop:
         - {name: pytest.stdout, content: "{{ ambit_lammps_portable_pytest.stdout }}"}
         - {name: pytest.stderr, content: "{{ ambit_lammps_portable_pytest.stderr }}"}
+
+    - name: Inspect retained portable JUnit evidence
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_portable_partial }}/junit.xml"
+        follow: false
+      register: ambit_lammps_portable_junit
+
+    - name: Require portable pytest to produce machine-readable evidence
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_portable_pytest.rc == 0
+          - ambit_lammps_portable_junit.stat.isreg | default(false)
+          - not (ambit_lammps_portable_junit.stat.islnk | default(true))
+        fail_msg: >-
+          Portable pytest failed before producing JUnit rc={{ ambit_lammps_portable_pytest.rc }}
+          stderr={{ ambit_lammps_portable_pytest.stderr }}
 
     - name: Make retained JUnit evidence read-only
       ansible.builtin.file:
