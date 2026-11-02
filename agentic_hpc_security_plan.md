@@ -1141,6 +1141,12 @@ The exact tag and branch names must be confirmed before changing Git history.
   rank authorization, finalization, transport, and command timeouts are distinct
   infrastructure failure bounds. Qualify those bounds from observed latency
   distributions plus an explicit margin, and report them independently.
+- Treat publication of a root-owned supervisor socket and successful authenticated
+  request service as two distinct readiness events. After the exact socket
+  appears, retry only temporary absence or transport failure within the same
+  frozen readiness deadline. Unsafe socket metadata, malformed responses,
+  identity disagreement, and a non-waiting initial state fail immediately. A
+  retry must never extend the deadline or relax the authenticated probe.
 - Do not use a fixed number of controller polls as a scientific-runtime limit.
   Multi-day work requires a durable/resumable observer or an event-driven
   scheduler wait whose liveness bound derives from the frozen Slurm deadline and

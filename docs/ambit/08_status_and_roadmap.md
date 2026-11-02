@@ -4194,6 +4194,26 @@ explicitly disable privilege escalation and run as the existing SSH login user;
 their controller argv, Slurm path, and evidence semantics are unchanged. Focused
 and full portable suites passed. A new qualification ID is required.
 
+### 2026-11-02: transient supervisor readiness race corrected locally
+
+Replacement concurrency invocation
+`lammps-deterministic-controller-qualification-20261102-002` stopped in its
+controlled-fault prerequisite before starting the concurrent pair. Slurm job
+`14414` allocated `white-lion-node-small` and nodes 1--3. Node1's transient
+supervisor socket appeared, but the one-shot authenticated probe failed and the
+lifecycle helper immediately stopped the still-live systemd unit. The other three
+nodes reached capture readiness. Together with the earlier node2 loss in negative
+run `20261101-001`, this establishes a reproducible cross-node startup race; both
+runs remain diagnostic evidence, not passed measurement cells.
+
+Regression-first local changes distinguish temporary socket/request transport
+unavailability from protocol and identity failure. The former is retried every 50
+milliseconds within the same original readiness deadline; the latter, unsafe
+socket metadata, and a non-waiting initial state still stop the service
+immediately. Deadline exhaustion retains a distinct bounded cause. Focused and
+full portable tests, a rebuilt native service release, and a fresh qualification
+ID remain required.
+
 ### 2026-10-31: pre-evidence lifecycle failures retain bounded diagnostics
 
 Agent qualification job `14397` selected four nodes, but node4 stopped its transient

@@ -149,6 +149,16 @@ frozen from White Lion latency calibration (reported distribution, selected
 percentile, explicit margin, and failure behavior), not chosen from application
 runtime.
 
+Transient supervisor startup uses one readiness deadline, not a second timeout
+after socket creation. The node first waits for the exact root-owned Unix socket by
+filesystem event. It then performs an authenticated probe. Only temporary socket
+absence or request transport failure is retried, at 50-millisecond intervals and
+only inside the remaining readiness budget. Unsafe metadata, invalid protocol
+bytes, run/job/node disagreement, or an initial state other than `waiting` stops
+the transient service immediately. This closes the race in which socket
+publication preceded request service without turning identity failure into a
+retryable condition.
+
 Controller observation is a third clock. A fixed ten-observation budget is suitable
 only for historical bounded qualification. It cannot support jobs lasting hours or
 days. The production scheduler adapter therefore keeps one observation action open,

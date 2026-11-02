@@ -111,6 +111,18 @@ it is not concurrency evidence. Async start/status tasks now run directly as the
 existing login connection user, and focused/full portable tests pass. A fresh White
 Lion qualification remains required.
 
+Replacement invocation `20261102-002` also stopped before the concurrent pair.
+Its controlled-fault job `14414` selected `white-lion-node-small` and nodes 1--3;
+node1 published the transient supervisor socket but the lifecycle helper's single
+authenticated probe failed, so AMBIT stopped that service while the other three
+nodes reached capture readiness. The same failure class occurred on node2 in
+negative run `20261101-001`, making this an intermittent multi-node startup defect
+rather than a workload result. The local correction gives temporary
+socket/request transport failures bounded retries inside the original readiness
+deadline. Unsafe socket state, invalid responses, identity disagreement, and
+non-waiting state remain immediate failures. Portable verification and a rebuilt
+White Lion release remain required; neither failed run is concurrency evidence.
+
 The frozen pending-decision interruption gate is platform-qualified on White Lion.
 Qualification `lammps-agent-controller-qualification-20261101-002` sent SIGKILL
 after durable decision checkpoint two and before its turn checkpoint or

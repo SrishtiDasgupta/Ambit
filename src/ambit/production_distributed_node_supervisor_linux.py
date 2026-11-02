@@ -37,6 +37,12 @@ class ProductionDistributedNodeSupervisorLinuxError(RuntimeError):
     """Raised after the supervisor aborts every live collector it owns."""
 
 
+class ProductionDistributedNodeSupervisorUnavailableError(
+    ProductionDistributedNodeSupervisorLinuxError
+):
+    """Raised only for a transiently absent or unreachable supervisor socket."""
+
+
 PeerUidObserver = Callable[[socket.socket], int]
 
 
@@ -708,7 +714,7 @@ def _exchange_supervisor_request(
     try:
         metadata = socket_path.lstat()
     except OSError as exc:
-        raise ProductionDistributedNodeSupervisorLinuxError(
+        raise ProductionDistributedNodeSupervisorUnavailableError(
             "supervisor socket is unavailable"
         ) from exc
     if (
@@ -727,7 +733,7 @@ def _exchange_supervisor_request(
         connection.shutdown(socket.SHUT_WR)
         payload = _receive(connection, _MAX_RESPONSE_BYTES)
     except (OSError, ValueError) as exc:
-        raise ProductionDistributedNodeSupervisorLinuxError(
+        raise ProductionDistributedNodeSupervisorUnavailableError(
             "supervisor request failed"
         ) from exc
     finally:

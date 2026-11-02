@@ -11,6 +11,7 @@ import pytest
 import src.ambit.production_distributed_node_service_systemd_linux as lifecycle
 from src.ambit.production_distributed_node_supervisor_linux import (
     ProductionDistributedNodeSupervisorLinuxError,
+    ProductionDistributedNodeSupervisorUnavailableError,
 )
 from src.ambit.schemas.production_distributed_capture import (
     ProductionNodeCaptureTerminal,
@@ -144,6 +145,186 @@ def test_start_fails_closed_when_authenticated_socket_never_appears(
             clock=lambda: next(ticks),
             event_waiter=lambda **_: False,
         )
+
+
+def test_start_retries_only_transient_authenticated_probe_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    expected = _configuration()
+    probes = []
+    waits = []
+    ticks = iter((10.0, 10.0, 10.0, 10.05))
+    monkeypatch.setattr(
+        lifecycle.os,
+        "uname",
+        lambda: SimpleNamespace(nodename=expected.node_name),
+    )
+    monkeypatch.setattr(
+        lifecycle,
+        "_stable_bytes",
+        lambda path, trusted_uid, label, require_executable: (
+            b"daemon"
+            if path == expected.service_executable
+            else (
+                b"systemd-run"
+                if path == expected.systemd_run
+                else b"systemctl"
+            )
+        ),
+    )
+
+    def probe(**kwargs):
+        probes.append(kwargs)
+        if len(probes) == 1:
+            raise ProductionDistributedNodeSupervisorUnavailableError(
+                "supervisor request failed"
+            )
+        return SimpleNamespace(state="waiting")
+
+    monkeypatch.setattr(
+        lifecycle,
+        "probe_production_distributed_node_supervisor",
+        probe,
+    )
+
+    result = lifecycle.start_production_distributed_node_systemd_service(
+        configuration=expected,
+        configuration_path=Path("/run/ambit/node-service.json"),
+        configuration_sha256="e" * 64,
+        effective_uid=0,
+        command_runner=lambda *args, **kwargs: SimpleNamespace(returncode=0),
+        clock=lambda: next(ticks),
+        event_waiter=lambda **_: True,
+        probe_retry_waiter=waits.append,
+    )
+
+    assert result.job_id == expected.job_id
+    assert len(probes) == 2
+    assert probes[0]["timeout_seconds"] == expected.request_timeout_seconds
+    assert probes[1]["timeout_seconds"] < expected.request_timeout_seconds
+    assert waits == [0.05]
+
+
+def test_start_does_not_retry_semantic_probe_disagreement(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    expected = _configuration()
+    commands = []
+    waits = []
+    monkeypatch.setattr(
+        lifecycle.os,
+        "uname",
+        lambda: SimpleNamespace(nodename=expected.node_name),
+    )
+    monkeypatch.setattr(
+        lifecycle,
+        "_stable_bytes",
+        lambda path, trusted_uid, label, require_executable: (
+            b"daemon"
+            if path == expected.service_executable
+            else (
+                b"systemd-run"
+                if path == expected.systemd_run
+                else b"systemctl"
+            )
+        ),
+    )
+    monkeypatch.setattr(
+        lifecycle,
+        "probe_production_distributed_node_supervisor",
+        lambda **_: (_ for _ in ()).throw(
+            ProductionDistributedNodeSupervisorLinuxError(
+                "supervisor status disagrees with the requested lifecycle"
+            )
+        ),
+    )
+
+    def run(command, **kwargs):
+        commands.append(command)
+        return SimpleNamespace(returncode=0)
+
+    with pytest.raises(
+        lifecycle.ProductionDistributedNodeServiceSystemdLinuxError,
+        match="authenticated probe is invalid",
+    ):
+        lifecycle.start_production_distributed_node_systemd_service(
+            configuration=expected,
+            configuration_path=Path("/run/ambit/node-service.json"),
+            configuration_sha256="e" * 64,
+            effective_uid=0,
+            command_runner=run,
+            event_waiter=lambda **_: True,
+            probe_retry_waiter=waits.append,
+        )
+
+    assert waits == []
+    assert commands[-1] == (
+        "/usr/bin/systemctl",
+        "stop",
+        "ambit-distributed-job-14300-step-0",
+    )
+
+
+def test_start_stops_service_when_transient_probe_deadline_expires(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    expected = _configuration()
+    commands = []
+    waits = []
+    ticks = iter((10.0, 10.0, 40.0))
+    monkeypatch.setattr(
+        lifecycle.os,
+        "uname",
+        lambda: SimpleNamespace(nodename=expected.node_name),
+    )
+    monkeypatch.setattr(
+        lifecycle,
+        "_stable_bytes",
+        lambda path, trusted_uid, label, require_executable: (
+            b"daemon"
+            if path == expected.service_executable
+            else (
+                b"systemd-run"
+                if path == expected.systemd_run
+                else b"systemctl"
+            )
+        ),
+    )
+    monkeypatch.setattr(
+        lifecycle,
+        "probe_production_distributed_node_supervisor",
+        lambda **_: (_ for _ in ()).throw(
+            ProductionDistributedNodeSupervisorUnavailableError(
+                "supervisor request failed"
+            )
+        ),
+    )
+
+    def run(command, **kwargs):
+        commands.append(command)
+        return SimpleNamespace(returncode=0)
+
+    with pytest.raises(
+        lifecycle.ProductionDistributedNodeServiceSystemdLinuxError,
+        match="transient request deadline expired",
+    ):
+        lifecycle.start_production_distributed_node_systemd_service(
+            configuration=expected,
+            configuration_path=Path("/run/ambit/node-service.json"),
+            configuration_sha256="e" * 64,
+            effective_uid=0,
+            command_runner=run,
+            clock=lambda: next(ticks),
+            event_waiter=lambda **_: True,
+            probe_retry_waiter=waits.append,
+        )
+
+    assert waits == []
+    assert commands[-1] == (
+        "/usr/bin/systemctl",
+        "stop",
+        "ambit-distributed-job-14300-step-0",
+    )
 
 
 def test_finalization_returns_only_exact_terminal_record(

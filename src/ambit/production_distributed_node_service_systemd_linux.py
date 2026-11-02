@@ -16,6 +16,7 @@ from .production_distributed_node_service_linux import (
 )
 from .production_distributed_node_supervisor_linux import (
     ProductionDistributedNodeSupervisorLinuxError,
+    ProductionDistributedNodeSupervisorUnavailableError,
     probe_production_distributed_node_supervisor,
     request_production_distributed_node_supervisor,
 )
@@ -45,6 +46,8 @@ class ProductionDistributedNodeSystemdLaunch:
 
 CommandRunner = Callable[..., subprocess.CompletedProcess[str]]
 Clock = Callable[[], float]
+ProbeRetryWaiter = Callable[[float], None]
+_PROBE_RETRY_INTERVAL_SECONDS = 0.05
 
 
 def _unit(configuration: ProductionDistributedNodeServiceConfiguration) -> str:
@@ -111,6 +114,7 @@ def start_production_distributed_node_systemd_service(
     command_runner: CommandRunner = subprocess.run,
     clock: Clock = time.monotonic,
     event_waiter: Callable[..., bool] = wait_for_production_path_event,
+    probe_retry_waiter: ProbeRetryWaiter = time.sleep,
 ) -> ProductionDistributedNodeSystemdLaunch:
     """Start one transient service and wait only for its authenticated socket."""
 
@@ -129,6 +133,7 @@ def start_production_distributed_node_systemd_service(
         or not callable(command_runner)
         or not callable(clock)
         or not callable(event_waiter)
+        or not callable(probe_retry_waiter)
     ):
         raise ProductionDistributedNodeServiceSystemdLinuxError(
             "node systemd service inputs are invalid"
@@ -191,6 +196,9 @@ def start_production_distributed_node_systemd_service(
         / f"step_{configuration.step_number}"
         / "supervisor.sock"
     )
+    readiness_deadline = clock() + float(
+        configuration.request_timeout_seconds
+    )
     if not event_waiter(
         target=socket_path,
         timeout_seconds=configuration.request_timeout_seconds,
@@ -199,20 +207,41 @@ def start_production_distributed_node_systemd_service(
         raise ProductionDistributedNodeServiceSystemdLinuxError(
             "node supervisor did not become ready"
         )
-    try:
-        status = probe_production_distributed_node_supervisor(
-            socket_path=socket_path,
-            expected_run_id=configuration.run_id,
-            expected_job_id=configuration.job_id,
-            expected_node_name=configuration.node_name,
-            timeout_seconds=configuration.request_timeout_seconds,
-        )
-    except ProductionDistributedNodeSupervisorLinuxError as exc:
-        _stop_unready_service(configuration, unit_name, command_runner)
-        raise ProductionDistributedNodeServiceSystemdLinuxError(
-            "node supervisor did not become ready"
-        ) from exc
+    while True:
+        remaining = readiness_deadline - clock()
+        if remaining <= 0:
+            _stop_unready_service(configuration, unit_name, command_runner)
+            raise ProductionDistributedNodeServiceSystemdLinuxError(
+                "node supervisor transient request deadline expired"
+            )
+        try:
+            status = probe_production_distributed_node_supervisor(
+                socket_path=socket_path,
+                expected_run_id=configuration.run_id,
+                expected_job_id=configuration.job_id,
+                expected_node_name=configuration.node_name,
+                timeout_seconds=remaining,
+            )
+            break
+        except ProductionDistributedNodeSupervisorUnavailableError as exc:
+            remaining = readiness_deadline - clock()
+            if remaining <= 0:
+                _stop_unready_service(configuration, unit_name, command_runner)
+                raise ProductionDistributedNodeServiceSystemdLinuxError(
+                    "node supervisor transient request deadline expired: "
+                    f"{exc}"
+                ) from exc
+            probe_retry_waiter(
+                min(_PROBE_RETRY_INTERVAL_SECONDS, remaining)
+            )
+        except ProductionDistributedNodeSupervisorLinuxError as exc:
+            _stop_unready_service(configuration, unit_name, command_runner)
+            raise ProductionDistributedNodeServiceSystemdLinuxError(
+                "node supervisor authenticated probe is invalid: "
+                f"{exc}"
+            ) from exc
     if status.state != "waiting":
+        _stop_unready_service(configuration, unit_name, command_runner)
         raise ProductionDistributedNodeServiceSystemdLinuxError(
             "new node supervisor is not waiting"
         )
