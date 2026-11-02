@@ -107,9 +107,15 @@ snapshot, the exact `squeue` executable, and both package manifests. Preservatio
 uses one outer concurrency envelope plus two deterministic controller-record
 archives. Initial invocation `20261102-001` stopped at Ansible's unsupported
 root-to-user async temporary-file ACL before either concurrent controller started;
-it is not concurrency evidence. Async start/status tasks now run directly as the
-existing login connection user, and focused/full portable tests pass. A fresh White
-Lion qualification remains required.
+it is not concurrency evidence. Direct execution as the inventory SSH account then
+allowed Ansible async setup but did not preserve the required `user_srishti`
+controller identity: invocation `20261102-003` produced neither concurrent
+workspace nor submission observation. The regression-first replacement keeps the
+async wrapper root-owned and invokes each unchanged controller through the exact
+digest-observed `/usr/sbin/runuser` boundary as `user_srishti`; async status uses
+the same root-owned result boundary. Concurrency envelope v0.4 binds the runuser
+digest. Portable verification and a fresh White Lion qualification remain
+required.
 
 Replacement invocation `20261102-002` also stopped before the concurrent pair.
 Its controlled-fault job `14414` selected `white-lion-node-small` and nodes 1--3;

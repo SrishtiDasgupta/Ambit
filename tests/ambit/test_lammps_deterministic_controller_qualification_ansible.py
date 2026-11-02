@@ -92,7 +92,7 @@ def test_playbook_is_single_node_source_bound_and_fail_closed() -> None:
     assert " rm " not in source
 
 
-def test_concurrent_async_tasks_run_as_the_existing_login_user() -> None:
+def test_concurrent_async_tasks_use_exact_root_owned_runuser_boundary() -> None:
     playbook = yaml.safe_load(read(PLAYBOOK))[0]
     tasks = {task["name"]: task for task in playbook["tasks"]}
 
@@ -102,8 +102,18 @@ def test_concurrent_async_tasks_run_as_the_existing_login_user() -> None:
         "Await first concurrent deterministic controller",
         "Await second concurrent deterministic controller",
     ):
-        assert tasks[name]["become"] is False
-        assert "become_user" not in tasks[name]
+        assert tasks[name]["become"] is True
+        assert tasks[name]["become_user"] == "root"
+
+    source = read(PLAYBOOK)
+    assert "ambit_lammps_controller_runuser: /usr/sbin/runuser" in source
+    assert source.count("ambit_lammps_controller_runuser,") == 2
+    assert source.count("'--user', ambit_lammps_controller_owner, '--'") == 2
+    assert (
+        "'runuser_sha256': "
+        "ambit_lammps_controller_sources.results[27].stat.checksum"
+    ) in source
+    assert "ambit.lammps-deterministic-controller-qualification/v0.4" in source
 
 
 def test_launcher_uses_canonical_wrapper_and_hashes_mutable_sources() -> None:

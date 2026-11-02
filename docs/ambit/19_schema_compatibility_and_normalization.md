@@ -1665,5 +1665,14 @@ controller results, their controller and scientific manifests, one exact schedul
 overlap-snapshot digest, and the `squeue` executable digest. It does not alter the
 controller-result, tool-journal, scheduler-operation, or scientific-package
 schemas. Ordinary v0.1 and authority-negative v0.2 envelopes retain their original
-semantics. Portable replay and White Lion execution remain required.
+semantics. Its direct Ansible async-user launch did not create either controller
+workspace on White Lion and v0.3 was never qualified.
+
+`ambit.lammps-deterministic-controller-qualification/v0.4` retains the v0.3
+concurrency record and adds `runuser_sha256`. The concurrency harness now keeps the
+Ansible async wrapper root-owned while the exact digest-observed
+`/usr/sbin/runuser` boundary starts the unchanged controller as the measurement
+user. This separates harness result ownership from measured controller authority;
+it does not alter controller-result, journal, scheduler-operation, or scientific
+schemas. Portable replay and White Lion execution remain required.
 

@@ -4190,9 +4190,28 @@ concurrency cell. Ansible's asynchronous action plugin attempted a root-to-login
 temporary-file ACL using an unsupported `chmod A+...` mode and stopped before either
 concurrent controller started. The ordinary nominal and recovery cells had already
 run, but no overlap claim was produced. The four async start/status tasks now
-explicitly disable privilege escalation and run as the existing SSH login user;
-their controller argv, Slurm path, and evidence semantics are unchanged. Focused
-and full portable suites passed. A new qualification ID is required.
+use a root-owned async result boundary and an exact measurement-user launcher;
+their controller argv, Slurm path, and evidence semantics otherwise remain
+unchanged. A new qualification ID is required.
+
+### 2026-11-02: concurrent async execution identity corrected locally
+
+After native supervisor deployment, concurrency invocation
+`lammps-deterministic-controller-qualification-20261102-003` passed its nominal
+and controlled-fault prerequisites but neither asynchronous concurrent controller
+created a workspace or scheduler submission observation. Disabling privilege
+escalation had moved the async module to the inventory SSH identity, not the
+required `user_srishti` measurement identity. The playbook consequently timed out
+waiting for controller A's first scheduler-operation record. No concurrent Slurm
+job was submitted and the run is not concurrency evidence.
+
+The regression-first replacement keeps Ansible's async wrapper and result files
+root-owned, then invokes the unchanged controller through
+`/usr/sbin/runuser --user user_srishti --`. The playbook verifies the launcher as
+an exact executable and concurrency qualification envelope v0.4 binds its SHA-256.
+Async status uses the same root boundary, avoiding both the original unprivileged
+temporary-file ACL failure and the later SSH-identity mismatch. Focused and full
+portable verification and a fresh qualification ID remain required.
 
 ### 2026-11-02: transient supervisor readiness race corrected locally
 

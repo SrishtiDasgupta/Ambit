@@ -1240,6 +1240,10 @@ The exact tag and branch names must be confirmed before changing Git history.
   snapshot in which both distinct jobs are simultaneously running, then require
   both controllers and scientific packages to replay successfully with one
   submission each. Preserve the outer overlap envelope and both controller records.
+  The qualification harness may keep its asynchronous result wrapper root-owned,
+  but it must start each controller through an exact digest-bound identity switch
+  as the measurement user; neither the Ansible SSH identity nor root is a valid
+  measured controller identity.
   This qualification mode is not used by ordinary or experiment runs.
 
 ### WP6 — Pilot execution

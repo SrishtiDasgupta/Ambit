@@ -19,6 +19,7 @@
     ambit_lammps_controller_apptainer: /usr/bin/apptainer
     ambit_lammps_controller_shell: /usr/bin/bash
     ambit_lammps_controller_sleep: /usr/bin/sleep
+    ambit_lammps_controller_runuser: /usr/sbin/runuser
     ambit_lammps_controller_negative_probe: false
     ambit_lammps_controller_concurrency_probe: false
     ambit_lammps_controller_nodes: 4
@@ -125,6 +126,7 @@
         - "{{ ambit_lammps_controller_apptainer }}"
         - "{{ ambit_lammps_controller_shell }}"
         - "{{ ambit_lammps_controller_sleep }}"
+        - "{{ ambit_lammps_controller_runuser }}"
       register: ambit_lammps_controller_sources
 
     - name: Require regular non-symlink controller sources
@@ -152,6 +154,7 @@
           - ambit_lammps_controller_sources.results[24].stat.executable | default(false)
           - ambit_lammps_controller_sources.results[25].stat.executable | default(false)
           - ambit_lammps_controller_sources.results[26].stat.executable | default(false)
+          - ambit_lammps_controller_sources.results[27].stat.executable | default(false)
         fail_msg: Deterministic LAMMPS controller sources disagree
 
     - name: Inspect unused qualification and run boundaries
@@ -572,10 +575,13 @@
 
     - name: Start first ordinary concurrent deterministic controller
       when: ambit_lammps_controller_concurrency_probe | bool
-      become: false
+      become: true
+      become_user: root
       ansible.builtin.command:
         argv: >-
-          {{ [ambit_lammps_controller_python, '-m',
+          {{ [ambit_lammps_controller_runuser,
+              '--user', ambit_lammps_controller_owner, '--',
+              ambit_lammps_controller_python, '-m',
               'src.ambit.lammps_deterministic_controller_cli', 'run',
               ambit_lammps_controller_qualification_id + '-concurrency-a',
               ambit_lammps_controller_concurrency_a_package,
@@ -597,10 +603,13 @@
 
     - name: Start second ordinary concurrent deterministic controller
       when: ambit_lammps_controller_concurrency_probe | bool
-      become: false
+      become: true
+      become_user: root
       ansible.builtin.command:
         argv: >-
-          {{ [ambit_lammps_controller_python, '-m',
+          {{ [ambit_lammps_controller_runuser,
+              '--user', ambit_lammps_controller_owner, '--',
+              ambit_lammps_controller_python, '-m',
               'src.ambit.lammps_deterministic_controller_cli', 'run',
               ambit_lammps_controller_qualification_id + '-concurrency-b',
               ambit_lammps_controller_concurrency_b_package,
@@ -687,7 +696,8 @@
 
     - name: Await first concurrent deterministic controller
       when: ambit_lammps_controller_concurrency_probe | bool
-      become: false
+      become: true
+      become_user: root
       ansible.builtin.async_status:
         jid: "{{ ambit_lammps_controller_concurrency_a_async.ansible_job_id }}"
       register: ambit_lammps_controller_concurrency_a
@@ -697,7 +707,8 @@
 
     - name: Await second concurrent deterministic controller
       when: ambit_lammps_controller_concurrency_probe | bool
-      become: false
+      become: true
+      become_user: root
       ansible.builtin.async_status:
         jid: "{{ ambit_lammps_controller_concurrency_b_async.ansible_job_id }}"
       register: ambit_lammps_controller_concurrency_b
@@ -792,7 +803,7 @@
         mode: '0444'
         content: >-
           {{ {
-               'schema_version': ('ambit.lammps-deterministic-controller-qualification/v0.3'
+               'schema_version': ('ambit.lammps-deterministic-controller-qualification/v0.4'
                                   if (ambit_lammps_controller_concurrency_probe | bool)
                                   else ('ambit.lammps-deterministic-controller-qualification/v0.2'
                                         if (ambit_lammps_controller_negative_probe | bool)
@@ -839,7 +850,8 @@
                    ambit_lammps_controller_manifests.results[7].stat.checksum
                  ],
                  'overlap_snapshot_sha256': ambit_lammps_controller_concurrency_overlap_identity.stat.checksum,
-                 'squeue_sha256': ambit_lammps_controller_sources.results[21].stat.checksum
+                 'squeue_sha256': ambit_lammps_controller_sources.results[21].stat.checksum,
+                 'runuser_sha256': ambit_lammps_controller_sources.results[27].stat.checksum
                } if (ambit_lammps_controller_concurrency_probe | bool) else none),
                'verification': 'pass'
              } | to_nice_json }}
