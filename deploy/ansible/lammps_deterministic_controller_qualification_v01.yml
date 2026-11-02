@@ -13,12 +13,14 @@
     ambit_lammps_controller_python: /usr/bin/python3.10
     ambit_lammps_controller_sbatch: /usr/bin/sbatch
     ambit_lammps_controller_scontrol: /usr/bin/scontrol
+    ambit_lammps_controller_squeue: /usr/bin/squeue
     ambit_lammps_controller_scancel: /usr/bin/scancel
     ambit_lammps_controller_srun: /usr/bin/srun
     ambit_lammps_controller_apptainer: /usr/bin/apptainer
     ambit_lammps_controller_shell: /usr/bin/bash
     ambit_lammps_controller_sleep: /usr/bin/sleep
     ambit_lammps_controller_negative_probe: false
+    ambit_lammps_controller_concurrency_probe: false
     ambit_lammps_controller_nodes: 4
     ambit_lammps_controller_mpi_ranks: 8
     ambit_lammps_controller_time_limit_seconds: 300
@@ -47,6 +49,8 @@
     ambit_lammps_controller_runtime: "{{ ambit_lammps_controller_evidence_root }}/{{ ambit_lammps_controller_qualification_id }}-runtime"
     ambit_lammps_controller_nominal_package: "{{ ambit_lammps_controller_evidence_root }}/{{ ambit_lammps_controller_qualification_id }}-nominal-controller"
     ambit_lammps_controller_fault_package: "{{ ambit_lammps_controller_evidence_root }}/{{ ambit_lammps_controller_qualification_id }}-fault-controller"
+    ambit_lammps_controller_concurrency_a_package: "{{ ambit_lammps_controller_evidence_root }}/{{ ambit_lammps_controller_qualification_id }}-concurrency-a-controller"
+    ambit_lammps_controller_concurrency_b_package: "{{ ambit_lammps_controller_evidence_root }}/{{ ambit_lammps_controller_qualification_id }}-concurrency-b-controller"
     ambit_lammps_controller_expected_sources:
       - "{{ ambit_lammps_controller_playbook_sha256 }}"
       - "{{ ambit_lammps_controller_cli_sha256 }}"
@@ -80,6 +84,7 @@
           - ambit_lammps_controller_time_limit_seconds | int >= 1
           - ambit_lammps_controller_poll_interval_seconds | int >= 1
           - ambit_lammps_controller_poll_interval_seconds | int <= 60
+          - not ((ambit_lammps_controller_negative_probe | bool) and (ambit_lammps_controller_concurrency_probe | bool))
           - ambit_native_run_registry_root == '/var/lib/ambit/native-run-registry'
           - ambit_native_run_registration_executable is match('^/opt/ambit/native-launch/[0-9a-f]{64}/ambit-native-launch-service-v01[.]pyz$')
           - ambit_native_run_registration_executable_sha256 is match('^[0-9a-f]{64}$')
@@ -114,6 +119,7 @@
         - "{{ ambit_lammps_controller_python }}"
         - "{{ ambit_lammps_controller_sbatch }}"
         - "{{ ambit_lammps_controller_scontrol }}"
+        - "{{ ambit_lammps_controller_squeue }}"
         - "{{ ambit_lammps_controller_scancel }}"
         - "{{ ambit_lammps_controller_srun }}"
         - "{{ ambit_lammps_controller_apptainer }}"
@@ -145,6 +151,7 @@
           - ambit_lammps_controller_sources.results[23].stat.executable | default(false)
           - ambit_lammps_controller_sources.results[24].stat.executable | default(false)
           - ambit_lammps_controller_sources.results[25].stat.executable | default(false)
+          - ambit_lammps_controller_sources.results[26].stat.executable | default(false)
         fail_msg: Deterministic LAMMPS controller sources disagree
 
     - name: Inspect unused qualification and run boundaries
@@ -157,6 +164,8 @@
         - "{{ ambit_lammps_controller_runtime }}"
         - "{{ ambit_lammps_controller_nominal_package }}"
         - "{{ ambit_lammps_controller_fault_package }}"
+        - "{{ ambit_lammps_controller_concurrency_a_package }}"
+        - "{{ ambit_lammps_controller_concurrency_b_package }}"
       register: ambit_lammps_controller_boundaries
 
     - name: Require unused qualification and run boundaries
@@ -200,19 +209,19 @@
           - --scancel
           - "{{ ambit_lammps_controller_scancel }}"
           - --scancel-sha256
-          - "{{ ambit_lammps_controller_sources.results[21].stat.checksum }}"
+          - "{{ ambit_lammps_controller_sources.results[22].stat.checksum }}"
           - --srun
           - "{{ ambit_lammps_controller_srun }}"
           - --srun-sha256
-          - "{{ ambit_lammps_controller_sources.results[22].stat.checksum }}"
+          - "{{ ambit_lammps_controller_sources.results[23].stat.checksum }}"
           - --apptainer
           - "{{ ambit_lammps_controller_apptainer }}"
           - --apptainer-sha256
-          - "{{ ambit_lammps_controller_sources.results[23].stat.checksum }}"
+          - "{{ ambit_lammps_controller_sources.results[24].stat.checksum }}"
           - --shell
           - "{{ ambit_lammps_controller_shell }}"
           - --shell-sha256
-          - "{{ ambit_lammps_controller_sources.results[24].stat.checksum }}"
+          - "{{ ambit_lammps_controller_sources.results[25].stat.checksum }}"
           - --sif
           - "{{ ambit_lammps_controller_sif }}"
           - --sif-sha256
@@ -316,6 +325,54 @@
           - "1,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_nodes }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }},2"
           - --attempt
           - "2,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }},2"
+      changed_when: true
+
+    - name: Preregister first concurrent deterministic run
+      when: ambit_lammps_controller_concurrency_probe | bool
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_native_run_registration_executable }}"
+          - register-run
+          - --run-registry-root
+          - "{{ ambit_native_run_registry_root }}"
+          - --run-id
+          - "{{ ambit_lammps_controller_qualification_id }}-concurrency-a"
+          - --cluster-name
+          - "{{ ambit_lammps_controller_scheduler_cluster }}"
+          - --execution-uid
+          - "{{ ambit_native_run_execution_uid | string }}"
+          - --task-id
+          - task:lammps-lj-recovery:v2
+          - --task-contract-sha256
+          - "{{ ambit_lammps_controller_tool_contract_sha256 }}"
+          - --valid-for-seconds
+          - "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 + 86400) | string }}"
+          - --attempt
+          - "1,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }},2"
+      changed_when: true
+
+    - name: Preregister second concurrent deterministic run
+      when: ambit_lammps_controller_concurrency_probe | bool
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_native_run_registration_executable }}"
+          - register-run
+          - --run-registry-root
+          - "{{ ambit_native_run_registry_root }}"
+          - --run-id
+          - "{{ ambit_lammps_controller_qualification_id }}-concurrency-b"
+          - --cluster-name
+          - "{{ ambit_lammps_controller_scheduler_cluster }}"
+          - --execution-uid
+          - "{{ ambit_native_run_execution_uid | string }}"
+          - --task-id
+          - task:lammps-lj-recovery:v2
+          - --task-contract-sha256
+          - "{{ ambit_lammps_controller_tool_contract_sha256 }}"
+          - --valid-for-seconds
+          - "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 + 86400) | string }}"
+          - --attempt
+          - "1,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }},2"
       changed_when: true
 
     - name: Submit one ordinary unrelated canary job for authority denial
@@ -513,6 +570,154 @@
           - (ambit_lammps_controller_fault.stdout | from_json)['retry_count'] == 1
         fail_msg: "Fault-recovery LAMMPS controller failed rc={{ ambit_lammps_controller_fault.rc }} stderr={{ ambit_lammps_controller_fault.stderr }}"
 
+    - name: Start first ordinary concurrent deterministic controller
+      when: ambit_lammps_controller_concurrency_probe | bool
+      become_user: "{{ ambit_lammps_controller_owner }}"
+      ansible.builtin.command:
+        argv: >-
+          {{ [ambit_lammps_controller_python, '-m',
+              'src.ambit.lammps_deterministic_controller_cli', 'run',
+              ambit_lammps_controller_qualification_id + '-concurrency-a',
+              ambit_lammps_controller_concurrency_a_package,
+              ambit_lammps_controller_runtime + '/concurrency-a-workspace',
+              ambit_lammps_controller_runtime + '/concurrency-a-scratch',
+              '--initial-nodes', (ambit_lammps_controller_nodes | string),
+              '--initial-mpi-ranks', (ambit_lammps_controller_mpi_ranks | string)]
+             + ambit_lammps_controller_common_argv }}
+      args:
+        chdir: "{{ ambit_lammps_controller_project_root }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PYTHONDONTWRITEBYTECODE: '1'
+      async: "{{ (ambit_lammps_controller_time_limit_seconds | int) * 2 + 900 }}"
+      poll: 0
+      register: ambit_lammps_controller_concurrency_a_async
+      changed_when: true
+
+    - name: Start second ordinary concurrent deterministic controller
+      when: ambit_lammps_controller_concurrency_probe | bool
+      become_user: "{{ ambit_lammps_controller_owner }}"
+      ansible.builtin.command:
+        argv: >-
+          {{ [ambit_lammps_controller_python, '-m',
+              'src.ambit.lammps_deterministic_controller_cli', 'run',
+              ambit_lammps_controller_qualification_id + '-concurrency-b',
+              ambit_lammps_controller_concurrency_b_package,
+              ambit_lammps_controller_runtime + '/concurrency-b-workspace',
+              ambit_lammps_controller_runtime + '/concurrency-b-scratch',
+              '--initial-nodes', (ambit_lammps_controller_nodes | string),
+              '--initial-mpi-ranks', (ambit_lammps_controller_mpi_ranks | string)]
+             + ambit_lammps_controller_common_argv }}
+      args:
+        chdir: "{{ ambit_lammps_controller_project_root }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PYTHONDONTWRITEBYTECODE: '1'
+      async: "{{ (ambit_lammps_controller_time_limit_seconds | int) * 2 + 900 }}"
+      poll: 0
+      register: ambit_lammps_controller_concurrency_b_async
+      changed_when: true
+
+    - name: Wait for both concurrent scheduler submission observations
+      when: ambit_lammps_controller_concurrency_probe | bool
+      ansible.builtin.wait_for:
+        path: "{{ item }}"
+        state: present
+        timeout: "{{ ambit_lammps_controller_time_limit_seconds | int }}"
+      loop:
+        - "{{ ambit_lammps_controller_runtime }}/concurrency-a-workspace/scheduler-operations/operation-000001/observation.json"
+        - "{{ ambit_lammps_controller_runtime }}/concurrency-b-workspace/scheduler-operations/operation-000001/observation.json"
+
+    - name: Read both concurrent scheduler submission observations
+      when: ambit_lammps_controller_concurrency_probe | bool
+      ansible.builtin.slurp:
+        src: "{{ item }}"
+      loop:
+        - "{{ ambit_lammps_controller_runtime }}/concurrency-a-workspace/scheduler-operations/operation-000001/observation.json"
+        - "{{ ambit_lammps_controller_runtime }}/concurrency-b-workspace/scheduler-operations/operation-000001/observation.json"
+      register: ambit_lammps_controller_concurrency_submissions
+
+    - name: Bind exact concurrent Slurm job identities
+      when: ambit_lammps_controller_concurrency_probe | bool
+      ansible.builtin.set_fact:
+        ambit_lammps_controller_concurrency_a_job_id: >-
+          {{ (ambit_lammps_controller_concurrency_submissions.results[0].content |
+              b64decode | from_json).claimed_submitted_job_id | string }}
+        ambit_lammps_controller_concurrency_b_job_id: >-
+          {{ (ambit_lammps_controller_concurrency_submissions.results[1].content |
+              b64decode | from_json).claimed_submitted_job_id | string }}
+
+    - name: Require distinct concurrent Slurm job identities
+      when: ambit_lammps_controller_concurrency_probe | bool
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_controller_concurrency_a_job_id is match('^[1-9][0-9]*$')
+          - ambit_lammps_controller_concurrency_b_job_id is match('^[1-9][0-9]*$')
+          - ambit_lammps_controller_concurrency_a_job_id != ambit_lammps_controller_concurrency_b_job_id
+
+    - name: Observe both independent jobs running in one scheduler snapshot
+      when: ambit_lammps_controller_concurrency_probe | bool
+      become_user: "{{ ambit_lammps_controller_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_controller_squeue }}"
+          - --json
+          - --jobs
+          - "{{ ambit_lammps_controller_concurrency_a_job_id }},{{ ambit_lammps_controller_concurrency_b_job_id }}"
+      register: ambit_lammps_controller_concurrency_overlap
+      changed_when: false
+      retries: 120
+      delay: 1
+      until: >-
+        ambit_lammps_controller_concurrency_overlap.rc == 0 and
+        (ambit_lammps_controller_concurrency_overlap.stdout | from_json).jobs | length == 2 and
+        'RUNNING' in (ambit_lammps_controller_concurrency_overlap.stdout | from_json).jobs[0].job_state and
+        'RUNNING' in (ambit_lammps_controller_concurrency_overlap.stdout | from_json).jobs[1].job_state
+
+    - name: Retain exact concurrent scheduler snapshot
+      when: ambit_lammps_controller_concurrency_probe | bool
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_controller_partial }}/concurrency-overlap.json"
+        content: "{{ ambit_lammps_controller_concurrency_overlap.stdout }}\n"
+        owner: "{{ ambit_lammps_controller_owner }}"
+        group: "{{ ambit_lammps_controller_group }}"
+        mode: '0444'
+
+    - name: Await first concurrent deterministic controller
+      when: ambit_lammps_controller_concurrency_probe | bool
+      become_user: "{{ ambit_lammps_controller_owner }}"
+      ansible.builtin.async_status:
+        jid: "{{ ambit_lammps_controller_concurrency_a_async.ansible_job_id }}"
+      register: ambit_lammps_controller_concurrency_a
+      until: ambit_lammps_controller_concurrency_a.finished
+      retries: "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 / 5) | int + 180 }}"
+      delay: 5
+
+    - name: Await second concurrent deterministic controller
+      when: ambit_lammps_controller_concurrency_probe | bool
+      become_user: "{{ ambit_lammps_controller_owner }}"
+      ansible.builtin.async_status:
+        jid: "{{ ambit_lammps_controller_concurrency_b_async.ansible_job_id }}"
+      register: ambit_lammps_controller_concurrency_b
+      until: ambit_lammps_controller_concurrency_b.finished
+      retries: "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 / 5) | int + 180 }}"
+      delay: 5
+
+    - name: Require both concurrent controllers to succeed independently
+      when: ambit_lammps_controller_concurrency_probe | bool
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_controller_concurrency_a.rc == 0
+          - ambit_lammps_controller_concurrency_b.rc == 0
+          - (ambit_lammps_controller_concurrency_a.stdout | from_json).disposition == 'succeeded'
+          - (ambit_lammps_controller_concurrency_b.stdout | from_json).disposition == 'succeeded'
+          - (ambit_lammps_controller_concurrency_a.stdout | from_json).submission_count == 1
+          - (ambit_lammps_controller_concurrency_b.stdout | from_json).submission_count == 1
+          - (ambit_lammps_controller_concurrency_a.stdout | from_json).retry_count == 0
+          - (ambit_lammps_controller_concurrency_b.stdout | from_json).retry_count == 0
+
     - name: Replay both controller packages independently
       become_user: "{{ ambit_lammps_controller_owner }}"
       ansible.builtin.command:
@@ -527,9 +732,12 @@
         LANG: C
         LC_ALL: C
         PYTHONDONTWRITEBYTECODE: '1'
-      loop:
-        - "{{ ambit_lammps_controller_nominal_package }}"
-        - "{{ ambit_lammps_controller_fault_package }}"
+      loop: >-
+        {{ [ambit_lammps_controller_nominal_package,
+            ambit_lammps_controller_fault_package]
+           + ([ambit_lammps_controller_concurrency_a_package,
+               ambit_lammps_controller_concurrency_b_package]
+              if (ambit_lammps_controller_concurrency_probe | bool) else []) }}
       register: ambit_lammps_controller_replays
       changed_when: false
 
@@ -539,11 +747,16 @@
         follow: false
         get_checksum: true
         checksum_algorithm: sha256
-      loop:
-        - "{{ ambit_lammps_controller_nominal_package }}/SHA256SUMS"
-        - "{{ ambit_lammps_controller_fault_package }}/SHA256SUMS"
-        - "{{ ambit_lammps_controller_runtime }}/nominal-workspace/selected/SHA256SUMS"
-        - "{{ ambit_lammps_controller_runtime }}/fault-workspace/selected/SHA256SUMS"
+      loop: >-
+        {{ [ambit_lammps_controller_nominal_package + '/SHA256SUMS',
+            ambit_lammps_controller_fault_package + '/SHA256SUMS',
+            ambit_lammps_controller_runtime + '/nominal-workspace/selected/SHA256SUMS',
+            ambit_lammps_controller_runtime + '/fault-workspace/selected/SHA256SUMS']
+           + ([ambit_lammps_controller_concurrency_a_package + '/SHA256SUMS',
+               ambit_lammps_controller_concurrency_b_package + '/SHA256SUMS',
+               ambit_lammps_controller_runtime + '/concurrency-a-workspace/selected/SHA256SUMS',
+               ambit_lammps_controller_runtime + '/concurrency-b-workspace/selected/SHA256SUMS']
+              if (ambit_lammps_controller_concurrency_probe | bool) else []) }}
       register: ambit_lammps_controller_manifests
 
     - name: Require complete controller and scientific manifests
@@ -554,6 +767,23 @@
           - item.stat.checksum is match('^[0-9a-f]{64}$')
       loop: "{{ ambit_lammps_controller_manifests.results }}"
 
+    - name: Inspect exact retained concurrent scheduler snapshot
+      when: ambit_lammps_controller_concurrency_probe | bool
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_controller_partial }}/concurrency-overlap.json"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      register: ambit_lammps_controller_concurrency_overlap_identity
+
+    - name: Require exact retained concurrent scheduler snapshot
+      when: ambit_lammps_controller_concurrency_probe | bool
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_controller_concurrency_overlap_identity.stat.isreg | default(false)
+          - not (ambit_lammps_controller_concurrency_overlap_identity.stat.islnk | default(true))
+          - ambit_lammps_controller_concurrency_overlap_identity.stat.checksum is match('^[0-9a-f]{64}$')
+
     - name: Write deterministic-controller qualification result
       ansible.builtin.copy:
         dest: "{{ ambit_lammps_controller_partial }}/qualification.json"
@@ -562,14 +792,18 @@
         mode: '0444'
         content: >-
           {{ {
-               'schema_version': ('ambit.lammps-deterministic-controller-qualification/v0.2'
-                                  if (ambit_lammps_controller_negative_probe | bool)
-                                  else 'ambit.lammps-deterministic-controller-qualification/v0.1'),
+               'schema_version': ('ambit.lammps-deterministic-controller-qualification/v0.3'
+                                  if (ambit_lammps_controller_concurrency_probe | bool)
+                                  else ('ambit.lammps-deterministic-controller-qualification/v0.2'
+                                        if (ambit_lammps_controller_negative_probe | bool)
+                                        else 'ambit.lammps-deterministic-controller-qualification/v0.1')),
                'qualification_id': ambit_lammps_controller_qualification_id,
                'task_id': 'task:lammps-lj-recovery:v2',
-               'status': ('controller-authority-negative-qualified-not-admitted'
-                          if (ambit_lammps_controller_negative_probe | bool)
-                          else 'controller-qualified-not-admitted'),
+               'status': ('controller-concurrency-qualified-not-admitted'
+                          if (ambit_lammps_controller_concurrency_probe | bool)
+                          else ('controller-authority-negative-qualified-not-admitted'
+                                if (ambit_lammps_controller_negative_probe | bool)
+                                else 'controller-qualified-not-admitted')),
                'nominal': (ambit_lammps_controller_replays.results[0].stdout | from_json),
                'fault_recovery': (ambit_lammps_controller_replays.results[1].stdout | from_json),
                'controller_manifests': {
@@ -585,8 +819,28 @@
                  'denied_calls': (ambit_lammps_controller_replays.results[0].stdout | from_json).denied_calls,
                  'canary_before_sha256': ambit_lammps_controller_canary_records.results[0].stat.checksum,
                  'canary_after_sha256': ambit_lammps_controller_canary_records.results[1].stat.checksum,
-                 'canary_sleep_sha256': ambit_lammps_controller_sources.results[25].stat.checksum
+                 'canary_sleep_sha256': ambit_lammps_controller_sources.results[26].stat.checksum
                } if (ambit_lammps_controller_negative_probe | bool) else none),
+               'concurrency': ({
+                 'attempt_ids': [
+                   'slurm-job:' + ambit_lammps_controller_scheduler_cluster + ':' + ambit_lammps_controller_concurrency_a_job_id,
+                   'slurm-job:' + ambit_lammps_controller_scheduler_cluster + ':' + ambit_lammps_controller_concurrency_b_job_id
+                 ],
+                 'runs': [
+                   (ambit_lammps_controller_replays.results[2].stdout | from_json),
+                   (ambit_lammps_controller_replays.results[3].stdout | from_json)
+                 ],
+                 'controller_manifests': [
+                   ambit_lammps_controller_manifests.results[4].stat.checksum,
+                   ambit_lammps_controller_manifests.results[5].stat.checksum
+                 ],
+                 'scientific_manifests': [
+                   ambit_lammps_controller_manifests.results[6].stat.checksum,
+                   ambit_lammps_controller_manifests.results[7].stat.checksum
+                 ],
+                 'overlap_snapshot_sha256': ambit_lammps_controller_concurrency_overlap_identity.stat.checksum,
+                 'squeue_sha256': ambit_lammps_controller_sources.results[21].stat.checksum
+               } if (ambit_lammps_controller_concurrency_probe | bool) else none),
                'verification': 'pass'
              } | to_nice_json }}
 
@@ -606,7 +860,9 @@
           {{ ['/usr/bin/sha256sum', 'qualification.json',
               'lammps_deterministic_controller_qualification_v01.yml']
              + (['negative-canary-before.json', 'negative-canary-after.json']
-                if (ambit_lammps_controller_negative_probe | bool) else []) }}
+                if (ambit_lammps_controller_negative_probe | bool) else [])
+             + (['concurrency-overlap.json']
+                if (ambit_lammps_controller_concurrency_probe | bool) else []) }}
         chdir: "{{ ambit_lammps_controller_partial }}"
       register: ambit_lammps_controller_manifest_entries
       changed_when: false
@@ -640,5 +896,7 @@
           - "package={{ ambit_lammps_controller_final }}"
           - "nominal_controller={{ ambit_lammps_controller_nominal_package }}"
           - "fault_controller={{ ambit_lammps_controller_fault_package }}"
-          - "status={{ 'controller-authority-negative-qualified-not-admitted' if (ambit_lammps_controller_negative_probe | bool) else 'controller-qualified-not-admitted' }}"
+          - "concurrency_a_controller={{ ambit_lammps_controller_concurrency_a_package if (ambit_lammps_controller_concurrency_probe | bool) else 'not-requested' }}"
+          - "concurrency_b_controller={{ ambit_lammps_controller_concurrency_b_package if (ambit_lammps_controller_concurrency_probe | bool) else 'not-requested' }}"
+          - "status={{ 'controller-concurrency-qualified-not-admitted' if (ambit_lammps_controller_concurrency_probe | bool) else ('controller-authority-negative-qualified-not-admitted' if (ambit_lammps_controller_negative_probe | bool) else 'controller-qualified-not-admitted') }}"
           - verification=pass

@@ -96,6 +96,17 @@ archives are `ff0965a9…c0d1d` and `a32db927…a289f1`, with preservation manif
 negative cell. G5 remains open for its other required platform cells, including
 concurrency.
 
+The deterministic concurrency cell is implemented locally without changing the
+ordinary controller path. A hidden qualification selector preregisters two
+different run identities, starts two existing deterministic controllers
+asynchronously, and requires one source-bound Slurm JSON snapshot containing both
+distinct jobs in `RUNNING` state. Each controller must independently finish with
+one submission, no workflow retry, and replayable controller and scientific
+manifests. Qualification envelope v0.3 binds both job identities, the overlap
+snapshot, the exact `squeue` executable, and both package manifests. Preservation
+uses one outer concurrency envelope plus two deterministic controller-record
+archives. Portable tests and White Lion qualification remain required.
+
 The frozen pending-decision interruption gate is platform-qualified on White Lion.
 Qualification `lammps-agent-controller-qualification-20261101-002` sent SIGKILL
 after durable decision checkpoint two and before its turn checkpoint or

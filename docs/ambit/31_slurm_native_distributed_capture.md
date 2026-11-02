@@ -239,7 +239,12 @@ observation interval; the event-response launch authorization remains unchanged.
   decision without a second provider call; disagreeing or nonconsecutive
   checkpoints fail closed.
 - [ ] Qualify direct, deterministic, and agentic submissions through the same
-  ordinary Slurm mechanism, including retry and concurrent-run isolation.
+  ordinary Slurm mechanism, including retry and concurrent-run isolation. The
+  deterministic concurrency cell is implemented locally as a disabled
+  qualification mode: two distinct preregistrations launch two ordinary
+  controllers asynchronously, one exact `squeue --json` snapshot must show both
+  Slurm jobs running, and both sealed controller/scientific packages must replay.
+  White Lion execution and paired controller-record preservation remain required.
 - [x] Preserve the historical held-job admission implementation and evidence for
   replay; it is no longer the target runtime architecture.
 - [x] Add a reproducible resident-service artifact and an explicit login-node

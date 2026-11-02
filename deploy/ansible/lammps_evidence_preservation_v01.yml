@@ -17,6 +17,7 @@
       lammps-recovery: recovery-qualified-not-admitted
       lammps-deterministic-controller: controller-qualified-not-admitted
       lammps-controller-authority-negative: controller-authority-negative-qualified-not-admitted
+      lammps-controller-concurrency: controller-concurrency-qualified-not-admitted
       lammps-deterministic-controller-record: controller-record-bound-by-qualification
       lammps-agent-controller: agent-controller-transport-qualified-not-admitted
       lammps-agent-controller-interruption: agent-controller-interruption-qualified-not-admitted
@@ -44,7 +45,7 @@
         that:
           - ansible_play_hosts_all | length == 1
           - inventory_hostname == 'white-lion-node3'
-          - ambit_lammps_preservation_kind in ['lammps-task-fixture', 'lammps-topology-fault', 'lammps-recovery', 'lammps-deterministic-controller', 'lammps-controller-authority-negative', 'lammps-deterministic-controller-record', 'lammps-agent-controller', 'lammps-agent-controller-interruption', 'lammps-agent-controller-record']
+          - ambit_lammps_preservation_kind in ['lammps-task-fixture', 'lammps-topology-fault', 'lammps-recovery', 'lammps-deterministic-controller', 'lammps-controller-authority-negative', 'lammps-controller-concurrency', 'lammps-deterministic-controller-record', 'lammps-agent-controller', 'lammps-agent-controller-interruption', 'lammps-agent-controller-record']
           - ambit_lammps_preservation_source is match('^/nfshome/[A-Za-z0-9_./:-]+$')
           - ambit_lammps_preservation_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
           - ambit_lammps_preservation_id is match('^[a-z0-9][a-z0-9._-]{0,127}$')

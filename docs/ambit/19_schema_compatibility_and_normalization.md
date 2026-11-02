@@ -1658,3 +1658,12 @@ or journal schema. The paired source-manifest values are `e6f851ae…d1d4cf` and
 `aaf77c6c…22a1a`. Both archives passed independent byte replay on
 `white-lion-node3`.
 
+`ambit.lammps-deterministic-controller-qualification/v0.3` adds a nullable
+`concurrency` record for the disabled-by-default overlap qualification. When
+present, it binds two distinct Slurm attempt identities, two independently replayed
+controller results, their controller and scientific manifests, one exact scheduler
+overlap-snapshot digest, and the `squeue` executable digest. It does not alter the
+controller-result, tool-journal, scheduler-operation, or scientific-package
+schemas. Ordinary v0.1 and authority-negative v0.2 envelopes retain their original
+semantics. Portable replay and White Lion execution remain required.
+

@@ -9,6 +9,7 @@ fi
 qualification_id="$1"
 capture_profile="${2:-}"
 negative_probe="${AMBIT_LAMMPS_CONTROLLER_NEGATIVE_PROBE:-0}"
+concurrency_probe="${AMBIT_LAMMPS_CONTROLLER_CONCURRENCY_PROBE:-0}"
 if [[ ! "$qualification_id" =~ ^lammps-deterministic-controller-qualification-[0-9]{8}-[0-9]{3}$ ]]; then
     echo "invalid deterministic-controller qualification ID: $qualification_id" >&2
     exit 2
@@ -19,6 +20,14 @@ if [[ -n "$capture_profile" && ( "$capture_profile" != /* || ! -f "$capture_prof
 fi
 if [[ "$negative_probe" != "0" && "$negative_probe" != "1" ]]; then
     echo "invalid deterministic-controller negative probe selector: $negative_probe" >&2
+    exit 2
+fi
+if [[ "$concurrency_probe" != "0" && "$concurrency_probe" != "1" ]]; then
+    echo "invalid deterministic-controller concurrency probe selector: $concurrency_probe" >&2
+    exit 2
+fi
+if [[ "$negative_probe" == "1" && "$concurrency_probe" == "1" ]]; then
+    echo "deterministic-controller qualification probes are mutually exclusive" >&2
     exit 2
 fi
 
@@ -122,6 +131,12 @@ if [[ "$negative_probe" == "1" ]]; then
     ansible_arguments+=(
         "-e"
         "ambit_lammps_controller_negative_probe=true"
+    )
+fi
+if [[ "$concurrency_probe" == "1" ]]; then
+    ansible_arguments+=(
+        "-e"
+        "ambit_lammps_controller_concurrency_probe=true"
     )
 fi
 

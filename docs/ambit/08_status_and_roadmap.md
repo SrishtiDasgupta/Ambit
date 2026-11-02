@@ -4167,6 +4167,23 @@ record values are `44bb1344…1309f`, `a32db927…a289f1`, and
 `aaf77c6c…22a1a`. This closes the common controller-authority negative cell, not
 the remaining concurrency or final-admission gates.
 
+### 2026-11-01: deterministic concurrent-run isolation implemented locally
+
+The existing deterministic qualification playbook now has one hidden,
+disabled-by-default concurrency mode. It preregisters two disjoint run identities,
+starts two unchanged deterministic controllers through ordinary `sbatch`, waits
+for both submission observations, and retains one exact `squeue --json` snapshot
+only when both distinct jobs are simultaneously running. Both controller packages
+must then finish with one submission and no retry and independently replay along
+with their scientific manifests. Qualification envelope v0.3 binds the two jobs,
+overlap snapshot, exact scheduler-query executable, and all four manifests.
+
+The mode is mutually exclusive with the authority-negative probe and is absent
+from ordinary and experiment invocations. Preservation now admits a concurrency
+envelope and both `concurrency-a`/`concurrency-b` deterministic controller records;
+the overlap claim is not considered byte-complete if only the envelope survives.
+Focused/full portable tests and a fresh White Lion qualification remain required.
+
 ### 2026-10-31: pre-evidence lifecycle failures retain bounded diagnostics
 
 Agent qualification job `14397` selected four nodes, but node4 stopped its transient

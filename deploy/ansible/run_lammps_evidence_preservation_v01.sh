@@ -26,8 +26,11 @@ case "$kind" in
     lammps-controller-authority-negative)
         source_pattern='^lammps-deterministic-controller-qualification-[0-9]{8}-[0-9]{3}$'
         ;;
+    lammps-controller-concurrency)
+        source_pattern='^lammps-deterministic-controller-qualification-[0-9]{8}-[0-9]{3}$'
+        ;;
     lammps-deterministic-controller-record)
-        source_pattern='^lammps-deterministic-controller-qualification-[0-9]{8}-[0-9]{3}-(nominal|fault)-controller$'
+        source_pattern='^lammps-deterministic-controller-qualification-[0-9]{8}-[0-9]{3}-(nominal|fault|concurrency-[ab])-controller$'
         ;;
     lammps-agent-controller)
         source_pattern='^lammps-agent-controller-qualification-[0-9]{8}-[0-9]{3}$'

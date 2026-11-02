@@ -55,12 +55,23 @@ def test_playbook_is_single_node_source_bound_and_fail_closed() -> None:
     assert "negative-canary-before.json" in source
     assert "negative-canary-after.json" in source
     assert "controller-authority-negative-qualified-not-admitted" in source
+    assert "ambit_lammps_controller_concurrency_probe" in source
+    assert "controller-concurrency-qualified-not-admitted" in source
+    assert "concurrency-overlap.json" in source
+    assert "ambit_lammps_controller_squeue" in source
+    assert "--json" in source
+    assert "--jobs" in source
+    assert "async:" in source
+    assert "poll: 0" in source
+    assert "ansible.builtin.async_status" in source
+    assert "concurrency-a-controller" in source
+    assert "concurrency-b-controller" in source
     assert "ambit_lammps_controller_nodes" in source
     assert "ambit_lammps_controller_mpi_ranks" in source
     assert "ambit_lammps_controller_time_limit_seconds: 300" in source
     assert "--time-limit-seconds" in source
     assert "--admission-socket" not in source
-    assert source.count("register-run") == 2
+    assert source.count("register-run") == 4
     assert "--run-registry-root" in source
     assert "--task-contract-sha256" in source
     assert "--attempt" in source
@@ -87,6 +98,7 @@ def test_launcher_uses_canonical_wrapper_and_hashes_mutable_sources() -> None:
     assert 'if [[ "$#" -ne 1 && "$#" -ne 2 ]]' in source
     assert 'capture_profile="${2:-}"' in source
     assert "AMBIT_LAMMPS_CONTROLLER_NEGATIVE_PROBE" in source
+    assert "AMBIT_LAMMPS_CONTROLLER_CONCURRENCY_PROBE" in source
     assert "ansible_arguments=(" in source
     assert 'ansible_arguments+=("-e" "@$capture_profile")' in source
     assert '"${capture_arguments[@]}"' not in source

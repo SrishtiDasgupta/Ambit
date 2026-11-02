@@ -1228,6 +1228,13 @@ The exact tag and branch names must be confirmed before changing Git history.
   `a32db927…a289f1`. This closes the common controller-authority negative cell,
   not the remaining concurrency or final-admission work.
 - Validate termination and incomplete-run handling.
+- Qualify concurrent-run isolation independently of model behavior. A hidden,
+  disabled-by-default deterministic qualification launches two ordinary controller
+  processes with distinct preregistered run IDs. Retain one source-bound Slurm JSON
+  snapshot in which both distinct jobs are simultaneously running, then require
+  both controllers and scientific packages to replay successfully with one
+  submission each. Preserve the outer overlap envelope and both controller records.
+  This qualification mode is not used by ordinary or experiment runs.
 
 ### WP6 — Pilot execution
 
