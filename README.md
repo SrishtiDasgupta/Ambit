@@ -90,11 +90,10 @@ controller record; raw qualification JSON is not final-admission evidence.
 Final v2 task-fixture and MPI-runtime qualifications `20261102-002` passed and were
 independently preserved, closing G1 and G4 in admission package `20261102-003`.
 Native-lifecycle qualification `20261102-001` replayed five allocations, passed,
-and was independently preserved. Admission `20261102-004` therefore reached six of
-ten gates. A source-bound portable-verification producer is now implemented locally:
-it runs the complete active suite, derives counts from JUnit XML, binds every active
-test file, independently replays against the checkout, and publishes manifest-last.
-The experiment remains blocked on portable verification, preservation indexing,
+and was independently preserved. Portable qualification `20261102-006` then passed
+3,580 tests with 44 explicit skips and no failures; White Lion replayed its exact
+test manifest, and preservation passed. Admission `20261102-005` therefore reached
+seven of ten gates. The experiment remains blocked only on preservation indexing,
 authority measurement, and operations readiness.
 N05 now has a native transaction, independent source replay, manifest-last package,
 CLIs, and trusted launcher. Its first White Lion attempt failed closed because the

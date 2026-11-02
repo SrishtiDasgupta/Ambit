@@ -86,10 +86,11 @@ controller qualifications must not be passed directly to final admission.
 Final v2 task-fixture and MPI-runtime receipts now pass, and the preserved native
 lifecycle receipt binds five replayed allocations to the release and compatibility
 epoch. Admission `20261102-004` therefore passes six gates. A canonical portable
-suite producer is implemented locally, but its focused tests, White Lion
-import/replay, and preservation remain required. The complete preservation index, qualified
-R/G/A/E/U authority measurement, and operations-readiness receipt are also still
-absent. Until those roles exist and replay, the correct output is `blocked`.
+suite qualification `20261102-006` passed 3,580 tests with 44 explicit skips and no
+failures, replayed against the White Lion checkout, and was independently preserved.
+Admission `20261102-005` therefore passes seven gates. The complete preservation
+index, qualified R/G/A/E/U authority measurement, and operations-readiness receipt
+remain absent. Until those roles exist and replay, the correct output is `blocked`.
 
 Portable tests establish adapter and package behavior only. A White Lion run through
 the canonical wrapper is required before this admission path is platform-qualified.

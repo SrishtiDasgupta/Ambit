@@ -4481,6 +4481,18 @@ manifest against its pulled checkout rather than rerunning portable tests under 
 different compiler and NFS mode environment. Focused tests and White Lion
 import/replay/preservation remain required.
 
+### 2026-11-02: source-bound portable verification passed and was preserved
+
+Portable qualification `lammps-portable-verification-20261102-006` ran the complete
+suite in the declared Mac environment: 3,580 tests passed, zero failed, and 44 were
+explicitly skipped. `white-lion-node3` imported the retained JUnit and receipt bytes,
+recomputed their counts, and proved the complete test manifest matched its pulled
+checkout before manifest-last publication. Independent preservation passed with
+outer manifest SHA-256
+`bbad33fdf5998ddef515561b68d5d5cc35e1720fa5b0e42f465a6c7bd7b04917`.
+Admission `20261102-005` passed G3 and reached seven of ten gates; only G7, G9, and
+G10 remain blocked.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
