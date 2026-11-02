@@ -1,0 +1,128 @@
+---
+- name: Replay and index final-task LAMMPS preservation evidence
+  hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_lammps_preservation_index_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_lammps_preservation_index_python: /usr/bin/python3.10
+    ambit_lammps_preservation_index_destination: >-
+      /nfshome/user_srishti/ambit-private-evidence/{{ ambit_lammps_preservation_index_id }}
+    ambit_lammps_preservation_index_configuration: >-
+      /nfshome/user_srishti/ambit-private-evidence/{{ ambit_lammps_preservation_index_id }}-configuration.json
+
+  tasks:
+    - name: Require complete preservation index request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-node3']
+          - ambit_lammps_preservation_index_id is match('^lammps-evidence-preservation-index-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_preservation_index_direct | length == 4
+          - ambit_lammps_preservation_index_bindings | length == 7
+          - ambit_lammps_preservation_index_implementation_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_preservation_index_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_preservation_index_binding_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_preservation_index_verifier_sha256 is match('^[0-9a-f]{64}$')
+
+    - name: Inspect unused preservation index boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_lammps_preservation_index_destination }}"
+        - "{{ ambit_lammps_preservation_index_destination }}.partial"
+        - "{{ ambit_lammps_preservation_index_configuration }}"
+      register: ambit_lammps_preservation_index_boundaries
+
+    - name: Require unused preservation index boundaries
+      ansible.builtin.assert:
+        that: not (item.stat.exists | default(false))
+      loop: "{{ ambit_lammps_preservation_index_boundaries.results }}"
+
+    - name: Inspect exact preservation index controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - {path: "{{ ambit_lammps_preservation_index_root }}/src/ambit/lammps_evidence_preservation_index.py", digest: "{{ ambit_lammps_preservation_index_implementation_sha256 }}"}
+        - {path: "{{ ambit_lammps_preservation_index_root }}/src/ambit/lammps_evidence_preservation_index_cli.py", digest: "{{ ambit_lammps_preservation_index_cli_sha256 }}"}
+        - {path: "{{ ambit_lammps_preservation_index_root }}/src/ambit/lammps_controller_evidence_binding.py", digest: "{{ ambit_lammps_preservation_index_binding_sha256 }}"}
+        - {path: "{{ ambit_lammps_preservation_index_root }}/src/ambit/production_evidence_preservation.py", digest: "{{ ambit_lammps_preservation_index_verifier_sha256 }}"}
+      register: ambit_lammps_preservation_index_controls
+
+    - name: Require exact preservation index controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.digest
+      loop: "{{ ambit_lammps_preservation_index_controls.results }}"
+
+    - name: Retain exact preservation index configuration
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_preservation_index_configuration }}"
+        content: >-
+          {{ {'direct_preservations': ambit_lammps_preservation_index_direct,
+              'controller_bindings': ambit_lammps_preservation_index_bindings}
+             | to_json }}
+        owner: user_srishti
+        group: user_srishti
+        mode: '0400'
+
+    - name: Materialize replayed preservation index
+      become_user: user_srishti
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_preservation_index_python }}"
+          - -m
+          - src.ambit.lammps_evidence_preservation_index_cli
+          - create
+          - "{{ ambit_lammps_preservation_index_id }}"
+          - "{{ ambit_lammps_preservation_index_configuration }}"
+          - "{{ ambit_lammps_preservation_index_destination }}"
+        chdir: "{{ ambit_lammps_preservation_index_root }}"
+      environment:
+        PYTHONPATH: "{{ ambit_lammps_preservation_index_root }}"
+        PYTHONDONTWRITEBYTECODE: '1'
+      register: ambit_lammps_preservation_index_creation
+
+    - name: Require complete preservation index
+      ansible.builtin.assert:
+        that:
+          - (ambit_lammps_preservation_index_creation.stdout | from_json).status == 'preservation-complete'
+          - (ambit_lammps_preservation_index_creation.stdout | from_json).source_manifest_sha256s | length >= 2
+          - (ambit_lammps_preservation_index_creation.stdout | from_json).archive_sha256s | length >= 2
+
+    - name: Independently replay preservation index
+      become_user: user_srishti
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_preservation_index_python }}"
+          - -m
+          - src.ambit.lammps_evidence_preservation_index_cli
+          - verify
+          - "{{ ambit_lammps_preservation_index_destination }}"
+        chdir: "{{ ambit_lammps_preservation_index_root }}"
+      environment:
+        PYTHONPATH: "{{ ambit_lammps_preservation_index_root }}"
+        PYTHONDONTWRITEBYTECODE: '1'
+      register: ambit_lammps_preservation_index_replay
+      changed_when: false
+
+    - name: Require byte-equivalent preservation index replay
+      ansible.builtin.assert:
+        that:
+          - (ambit_lammps_preservation_index_replay.stdout | from_json) == (ambit_lammps_preservation_index_creation.stdout | from_json)
+
+    - name: Report preservation index qualification
+      ansible.builtin.debug:
+        msg:
+          - "qualification_id={{ ambit_lammps_preservation_index_id }}"
+          - "package={{ ambit_lammps_preservation_index_destination }}"
+          - status=preservation-complete
+          - "preservations={{ (ambit_lammps_preservation_index_replay.stdout | from_json).archive_sha256s | length }}"
+          - verification=pass

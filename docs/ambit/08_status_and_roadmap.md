@@ -4493,6 +4493,15 @@ outer manifest SHA-256
 Admission `20261102-005` passed G3 and reached seven of ten gates; only G7, G9, and
 G10 remain blocked.
 
+### 2026-11-02: final-task preservation index implemented locally
+
+The G7 producer now derives its result by replaying four direct preservation
+envelopes and all seven controller evidence bindings. It indexes every qualification
+and controller record with distinct source-manifest, archive, and outer-manifest
+identities and publishes a manifest-last package. Missing roles, duplicate digests,
+changed archives, and copied operator hash lists fail closed. Focused tests and
+White Lion qualification remain required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

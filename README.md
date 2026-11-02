@@ -95,6 +95,8 @@ and was independently preserved. Portable qualification `20261102-006` then pass
 test manifest, and preservation passed. Admission `20261102-005` therefore reached
 seven of ten gates. The experiment remains blocked only on preservation indexing,
 authority measurement, and operations readiness.
+A source-replaying preservation-index producer is now implemented locally for G7;
+focused tests and White Lion qualification remain required.
 N05 now has a native transaction, independent source replay, manifest-last package,
 CLIs, and trusted launcher. Its first White Lion attempt failed closed because the
 coordinator cancelled the Slurm cgroup it had joined. The corrected boundary returns

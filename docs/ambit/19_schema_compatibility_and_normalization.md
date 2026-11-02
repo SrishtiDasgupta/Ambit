@@ -431,6 +431,12 @@ White Lion phase imports the exact receipt and proves its test manifest matches 
 pulled checkout. That replay is not a substitute for the separate Linux/platform
 qualifications and does not rerun the portable suite under White Lion semantics.
 
+`ambit.lammps-evidence-preservation-index/v0.1` is derived by replaying four direct
+preservation envelopes and all seven controller evidence bindings. Its companion
+`ambit.lammps-evidence-preservation-index-entries/v0.1` retains one typed entry for
+every qualification and controller record and requires globally distinct source,
+archive, and preservation-manifest digests.
+
 ### Workflow-state compatibility boundary
 
 `ambit.state-change/v0.1` remains readable with its original narrow workflow values.

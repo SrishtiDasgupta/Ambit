@@ -186,6 +186,20 @@ development-package, or NFS mode environment. Preserve a passing package with ki
 `lammps-portable-verification`. Portable success does not establish any additional
 Linux, Slurm, Apptainer, or sensor claim.
 
+After every selected qualification and controller record has a verified
+preservation, create the G7 index with an absolute private vars file containing the
+four `direct_preservations` and seven `controller_bindings` mappings:
+
+```bash
+./deploy/ansible/run_lammps_evidence_preservation_index_v01.sh \
+  lammps-evidence-preservation-index-YYYYMMDD-NNN \
+  /private/tmp/ambit-lammps-preservation-index-YYYYMMDD-NNN.yml
+```
+
+The single-node White Lion phase replays every preservation or source-bound
+controller receipt, rejects duplicate identities, and publishes the index
+manifest-last. It never accepts operator-supplied digest lists as results.
+
 ### Production-bound N09/N10 launcher
 
 `production_negative_sensor_bundle_fault_v01.yml` is the trusted single-node path

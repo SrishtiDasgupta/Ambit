@@ -1490,3 +1490,8 @@ Lion imports the retained JUnit and receipt bytes and replays their complete tes
 manifest against its pulled checkout; it does not rerun portable tests under a
 different compiler, development-package set, or NFS mode policy. White Lion-specific
 claims remain the responsibility of the separate platform gates.
+
+The final preservation index must replay every direct preservation envelope and
+every controller evidence binding selected for the task. It records distinct source,
+archive, and outer-preservation manifest identities; copied hash lists, duplicate
+preservations, missing roles, and unreplayed controller records cannot satisfy G7.

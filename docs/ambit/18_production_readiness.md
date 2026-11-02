@@ -518,6 +518,10 @@ preservation with outer manifest
 `bbad33fdf5998ddef515561b68d5d5cc35e1720fa5b0e42f465a6c7bd7b04917`.
 Admission `20261102-005` passed G3 and reached seven of ten gates. Preservation-index,
 authority-measurement, and operations receipts remain absent.
+A G7 producer is implemented locally: it replays the four direct preservation
+envelopes and all seven controller evidence bindings, indexes every preserved
+qualification/controller record, and rejects missing roles or duplicate identities.
+Focused tests and White Lion qualification remain required.
 
 Update on 2026-10-15: the bounded loopback DNS/TCP qualification service, joint
 transaction, digest-pinned CLI/playbook, reproducible coordinator, and ordinary-user

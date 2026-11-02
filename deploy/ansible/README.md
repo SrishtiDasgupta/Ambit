@@ -1911,6 +1911,11 @@ against the pulled checkout, and publishes manifest-last. Preserve a passing rec
 with kind `lammps-portable-verification`. White Lion does not rerun the portable
 suite under its different compiler, package, and filesystem-mode environment.
 
+`run_lammps_evidence_preservation_index_v01.sh` replays the four direct final-task
+preservations and all seven controller evidence bindings on `white-lion-node3`,
+indexes every qualification/controller-record preservation, rejects duplicate
+identities, and publishes the G7 receipt manifest-last.
+
 Controller roles require a prior source-binding step. Run
 `lammps_controller_evidence_binding_v01.yml` through the canonical wrapper with
 `AMBIT_ANSIBLE_LIMIT=white-lion-node3` and an absolute vars file. The vars identify

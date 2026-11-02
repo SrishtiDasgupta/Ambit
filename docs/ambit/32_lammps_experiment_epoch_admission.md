@@ -80,9 +80,8 @@ and transfers ownership only after both outputs agree.
 ## Current boundary
 
 This implementation does **not** make the current LAMMPS evidence experiment-ready.
-The controller binding producer is locally implemented but still requires portable
-verification and a White Lion replay for each of the seven roles. Existing raw
-controller qualifications must not be passed directly to final admission.
+All seven controller evidence roles are source-bound and replayed; existing raw
+controller qualifications still must not be passed directly to final admission.
 Final v2 task-fixture and MPI-runtime receipts now pass, and the preserved native
 lifecycle receipt binds five replayed allocations to the release and compatibility
 epoch. Admission `20261102-004` therefore passes six gates. A canonical portable
@@ -90,7 +89,10 @@ suite qualification `20261102-006` passed 3,580 tests with 44 explicit skips and
 failures, replayed against the White Lion checkout, and was independently preserved.
 Admission `20261102-005` therefore passes seven gates. The complete preservation
 index, qualified R/G/A/E/U authority measurement, and operations-readiness receipt
-remain absent. Until those roles exist and replay, the correct output is `blocked`.
+remain absent. The preservation-index producer is implemented locally and requires
+four direct preserved qualifications plus all seven controller evidence bindings;
+focused tests and White Lion qualification remain required. Until those roles exist
+and replay, the correct output is `blocked`.
 
 Portable tests establish adapter and package behavior only. A White Lion run through
 the canonical wrapper is required before this admission path is platform-qualified.
