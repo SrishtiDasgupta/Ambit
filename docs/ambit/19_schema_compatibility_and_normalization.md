@@ -426,6 +426,10 @@ cover every active regular file below `tests/ambit`. Replay recomputes both JUni
 counts and current test-source identities. It rejects a zero-pass suite, any failure
 or error, changed test bytes, noncanonical receipt bytes, or a successful-looking
 console summary without matching machine-readable evidence.
+Portable execution occurs in the declared local development environment; the
+White Lion phase imports the exact receipt and proves its test manifest matches the
+pulled checkout. That replay is not a substitute for the separate Linux/platform
+qualifications and does not rerun the portable suite under White Lion semantics.
 
 ### Workflow-state compatibility boundary
 

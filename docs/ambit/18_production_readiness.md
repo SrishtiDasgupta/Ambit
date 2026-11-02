@@ -512,10 +512,10 @@ implemented locally. It replays the five exact allocation reports from qualifica
 verifier, and compatibility epoch, and publishes manifest-last. Qualification
 `20261102-001` and its preservation passed, moving admission `20261102-004` to six
 of ten gates. A portable-verification receipt producer is implemented locally with
-JUnit-derived counts, an exact active-test manifest, checkout replay, and
-manifest-last publication. Its focused tests and White Lion execution/preservation
-remain required; preservation-index, authority-measurement, and operations receipts
-also remain absent.
+Mac JUnit-derived counts, an exact active-test manifest, White Lion checkout replay,
+and manifest-last publication. Its focused tests and White Lion
+import/replay/preservation remain required; preservation-index,
+authority-measurement, and operations receipts also remain absent.
 
 Update on 2026-10-15: the bounded loopback DNS/TCP qualification service, joint
 transaction, digest-pinned CLI/playbook, reproducible coordinator, and ordinary-user

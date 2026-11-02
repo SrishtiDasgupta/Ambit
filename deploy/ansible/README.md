@@ -1904,10 +1904,12 @@ manifest-last package. A passing package is preserved through the generic wrappe
 with kind `lammps-native-lifecycle`.
 
 `run_lammps_portable_verification_v01.sh` executes the complete `tests/ambit` suite
-on `white-lion-node3`, retains JUnit and console evidence, derives exact counts,
-binds every active test source, independently replays the receipt, and publishes
-manifest-last. Preserve a passing receipt with kind
-`lammps-portable-verification`.
+in the repository's local Mac virtualenv, retains JUnit and console evidence, and
+derives a receipt bound to every active test source. Its canonical Ansible phase
+imports those exact bytes on `white-lion-node3`, replays the test-source manifest
+against the pulled checkout, and publishes manifest-last. Preserve a passing receipt
+with kind `lammps-portable-verification`. White Lion does not rerun the portable
+suite under its different compiler, package, and filesystem-mode environment.
 
 Controller roles require a prior source-binding step. Run
 `lammps_controller_evidence_binding_v01.yml` through the canonical wrapper with

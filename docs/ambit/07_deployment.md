@@ -176,10 +176,13 @@ publish its source-bound receipt from the local Mac:
   lammps-portable-verification-YYYYMMDD-NNN
 ```
 
-The wrapper runs only on `white-lion-node3`. It retains JUnit XML and both standard
-streams, derives counts through the pinned verifier, manifests every active
-`tests/ambit` source, replays against the unchanged checkout, and publishes
-manifest-last. Preserve a passing package with kind
+The wrapper first runs the complete suite in the repository's local Mac virtualenv,
+retains JUnit XML and both standard streams, derives counts through the pinned
+verifier, and manifests every active `tests/ambit` source. It then invokes the
+canonical single-node Ansible phase on `white-lion-node3`, which imports those exact
+bytes, replays them against the pulled checkout, and publishes manifest-last. It
+does not reinterpret the portable suite under White Lion's distinct compiler,
+development-package, or NFS mode environment. Preserve a passing package with kind
 `lammps-portable-verification`. Portable success does not establish any additional
 Linux, Slurm, Apptainer, or sensor claim.
 

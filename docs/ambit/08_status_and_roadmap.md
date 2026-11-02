@@ -4474,10 +4474,12 @@ epoch `f3be1122…c649`, and passed independent preservation with archive SHA-25
 advanced to six of ten gates.
 
 The G3 portable-verification producer is now implemented locally. It executes the
-complete active suite, derives pass/fail/skip counts from retained JUnit XML,
-digest-manifests the complete active `tests/ambit` tree, replays that manifest
-against the checkout, and publishes an exact manifest-last receipt. Focused tests
-and White Lion execution/preservation remain required.
+complete active suite in the Mac repository virtualenv, derives pass/fail/skip
+counts from retained JUnit XML, and digest-manifests the complete active
+`tests/ambit` tree. The White Lion phase imports those exact bytes and replays the
+manifest against its pulled checkout rather than rerunning portable tests under a
+different compiler and NFS mode environment. Focused tests and White Lion
+import/replay/preservation remain required.
 
 ## Design invariants
 

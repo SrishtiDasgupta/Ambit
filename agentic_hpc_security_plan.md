@@ -1484,3 +1484,9 @@ receipt must derive pass/fail/skip counts from machine-readable test output, bin
 digest manifest of the complete active `tests/ambit` tree, and replay against those
 same source bytes. A pasted pytest summary or an earlier commit's result cannot
 satisfy G3.
+
+The portable suite runs in the declared portable development environment. White
+Lion imports the retained JUnit and receipt bytes and replays their complete test
+manifest against its pulled checkout; it does not rerun portable tests under a
+different compiler, development-package set, or NFS mode policy. White Lion-specific
+claims remain the responsibility of the separate platform gates.
