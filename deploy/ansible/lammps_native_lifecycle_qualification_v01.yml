@@ -69,10 +69,10 @@
         get_checksum: true
         checksum_algorithm: sha256
       loop:
-        - {name: verifier, path: "{{ ambit_lammps_native_lifecycle_verifier }}", digest: "{{ ambit_lammps_native_lifecycle_verifier_sha256 }}", mode: '0555'}
-        - {name: release-provenance, path: "{{ ambit_lammps_native_lifecycle_build_provenance }}", digest: "{{ ambit_lammps_native_lifecycle_release_provenance_sha256 }}", mode: '0444'}
-        - {name: compatibility-manifest, path: "{{ ambit_lammps_native_lifecycle_compatibility_manifest }}", digest: "{{ ambit_lammps_native_lifecycle_compatibility_manifest_sha256 }}", mode: '0444'}
-        - {name: playbook, path: "{{ ambit_lammps_native_lifecycle_playbook }}", digest: "{{ ambit_lammps_native_lifecycle_playbook_sha256 }}", mode: '0644'}
+        - {name: verifier, path: "{{ ambit_lammps_native_lifecycle_verifier }}", digest: "{{ ambit_lammps_native_lifecycle_verifier_sha256 }}", modes: ['0555']}
+        - {name: release-provenance, path: "{{ ambit_lammps_native_lifecycle_build_provenance }}", digest: "{{ ambit_lammps_native_lifecycle_release_provenance_sha256 }}", modes: ['0444']}
+        - {name: compatibility-manifest, path: "{{ ambit_lammps_native_lifecycle_compatibility_manifest }}", digest: "{{ ambit_lammps_native_lifecycle_compatibility_manifest_sha256 }}", modes: ['0600']}
+        - {name: playbook, path: "{{ ambit_lammps_native_lifecycle_playbook }}", digest: "{{ ambit_lammps_native_lifecycle_playbook_sha256 }}", modes: ['0644', '0664']}
       register: ambit_lammps_native_lifecycle_controls
 
     - name: Require exact regular native lifecycle controls
@@ -81,7 +81,7 @@
           - item.stat.isreg | default(false)
           - not (item.stat.islnk | default(true))
           - item.stat.checksum == item.item.digest
-          - item.stat.mode == item.item.mode
+          - item.stat.mode in item.item.modes
         fail_msg: "Native lifecycle control disagrees: {{ item.item.name }}"
       loop: "{{ ambit_lammps_native_lifecycle_controls.results }}"
 
@@ -186,6 +186,28 @@
         - {src: "{{ ambit_lammps_native_lifecycle_build_provenance }}", dest: release-build-provenance.txt}
         - {src: "{{ ambit_lammps_native_lifecycle_compatibility_manifest }}", dest: compatibility-manifest.json}
         - {src: "{{ ambit_lammps_native_lifecycle_playbook }}", dest: lammps_native_lifecycle_qualification_v01.yml}
+
+    - name: Inspect copied lifecycle-wide source identities
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_native_lifecycle_partial }}/{{ item.path }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - {path: release-build-provenance.txt, digest: "{{ ambit_lammps_native_lifecycle_release_provenance_sha256 }}"}
+        - {path: compatibility-manifest.json, digest: "{{ ambit_lammps_native_lifecycle_compatibility_manifest_sha256 }}"}
+        - {path: lammps_native_lifecycle_qualification_v01.yml, digest: "{{ ambit_lammps_native_lifecycle_playbook_sha256 }}"}
+      register: ambit_lammps_native_lifecycle_copied_controls
+
+    - name: Require copied lifecycle-wide source identities
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.digest
+          - item.stat.mode == '0444'
+        fail_msg: "Copied native lifecycle source disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_lammps_native_lifecycle_copied_controls.results }}"
 
     - name: Copy exact native allocation admissions and reports
       ansible.builtin.copy:

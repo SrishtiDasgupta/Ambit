@@ -29,6 +29,9 @@ def test_native_lifecycle_replays_exact_allocation_and_release_sources() -> None
     assert "native-lifecycle-qualified" in source
     assert "compatibility_epoch" in source
     assert "release_provenance_sha256" in source
+    assert "modes: ['0600']" in source
+    assert "modes: ['0644', '0664']" in source
+    assert "Require copied lifecycle-wide source identities" in source
     assert "allocation_report_sha256s" in source
     assert "qualification_manifest_sha256" in source
     assert "launch_authorized" in source
