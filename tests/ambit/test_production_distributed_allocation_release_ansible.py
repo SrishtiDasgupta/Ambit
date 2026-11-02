@@ -42,7 +42,15 @@ def test_ansible_accepts_allocation_release_syntax_when_available() -> None:
     if executable is None:
         pytest.skip("ansible-playbook is not installed on this development host")
     completed = subprocess.run(
-        [executable, "--syntax-check", str(PLAYBOOK)],
+        [
+            executable,
+            "--syntax-check",
+            "-i",
+            "localhost,",
+            "-e",
+            "ambit_distributed_release_target_group=localhost",
+            str(PLAYBOOK),
+        ],
         cwd=ROOT,
         check=False,
         capture_output=True,

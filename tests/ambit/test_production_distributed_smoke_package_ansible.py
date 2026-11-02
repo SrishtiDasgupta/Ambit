@@ -82,7 +82,17 @@ def test_ansible_accepts_distributed_package_syntax_when_available() -> None:
     if executable is None:
         pytest.skip("ansible-playbook is not installed on this development host")
     completed = subprocess.run(
-        [executable, "--syntax-check", str(PLAYBOOK)],
+        [
+            executable,
+            "--syntax-check",
+            "-i",
+            "localhost,",
+            "-e",
+            "ambit_distributed_smoke_package_target_group=localhost",
+            "-e",
+            "ambit_distributed_smoke_package_coordinator_node=localhost",
+            str(PLAYBOOK),
+        ],
         cwd=ROOT,
         check=False,
         capture_output=True,

@@ -53,7 +53,15 @@ def test_ansible_accepts_distributed_smoke_diagnostic_syntax_when_available() ->
     if executable is None:
         pytest.skip("ansible-playbook is not installed on this development host")
     completed = subprocess.run(
-        [executable, "--syntax-check", str(PLAYBOOK)],
+        [
+            executable,
+            "--syntax-check",
+            "-i",
+            "localhost,",
+            "-e",
+            "ambit_distributed_smoke_diagnostic_coordinator_node=localhost",
+            str(PLAYBOOK),
+        ],
         cwd=ROOT,
         check=False,
         capture_output=True,
