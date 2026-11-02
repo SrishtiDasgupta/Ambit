@@ -4349,6 +4349,22 @@ the adapter waits through it while continuing to reject genuinely contradictory
 terminal pairs. The qualification remains failed and must not be preserved or
 admitted; fresh platform replay is required after verification.
 
+Replacement qualification
+`lammps-deterministic-controller-qualification-20261102-007` passed after portable
+verification and deployment of the corrected controller. Nominal job `14428`
+succeeded with one submission; controlled-fault and recovery jobs `14429` and
+`14430` succeeded with two submissions and one bounded retry. Five native
+allocation reports—nominal execution/restart, controlled fault, and recovery
+execution/restart—independently replayed with `capture_qualified=true`. All 17
+compute nodes, including `white-lion-node-small`, retained zero active supervisors
+for the exact three jobs. Source manifests `8b59cac1…25382`,
+`3c9d7ad3…35c89`, and `deba52f5…54d33` bind the outer, nominal, and fault records;
+their archive/preservation-manifest pairs are `907ec234…270ce` /
+`5b32d247…1287`, `a357c14f…25dbe` / `90b20e18…63e6`, and
+`7a4646d7…eee97` / `64b8676b…7ee6a`. This closes the rebuilt
+allocation-terminal lifecycle gate for the frozen release while leaving final
+experiment admission separate.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

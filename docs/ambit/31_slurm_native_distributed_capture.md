@@ -349,9 +349,7 @@ matched 135 node-local services to terminal Slurm allocations across the complet
 17-node inventory and stopped them under pinned `systemctl`/`sacct` digests. The
 postcondition and an independent read-only diagnostic found no active transient
 units or live AMBIT collector processes. This removes the old accumulated state but
-does not qualify the fallback: the new SPANK epilog and resident-service expansion
-must still pass fresh failed-launch and successful-allocation lifecycles after a
-rebuild.
+did not by itself qualify the fallback.
 
 Fresh post-deployment qualification `-006` exposed a separate controller-side
 normalization case after its nominal job and both LAMMPS steps succeeded. Slurm
@@ -360,7 +358,18 @@ state with an active completion flag, not a stable terminal observation. The
 scheduler adapter now treats exactly one terminal state plus `COMPLETING` as
 nonterminal and continues its existing bounded, event-independent observation
 loop. It still rejects multiple terminal states such as `COMPLETED` plus `FAILED`.
-This changes no capture schema and does not qualify the lifecycle fallback until a
-fresh platform run passes.
+This changes no capture schema.
+
+Fresh White Lion qualification
+`lammps-deterministic-controller-qualification-20261102-007` subsequently passed
+the rebuilt lifecycle path. Ordinary pass-through job `14426` first completed on
+`white-lion-node-small`. Nominal job `14428`, controlled-fault job `14429`, and
+recovery job `14430` then produced five independently replayed native allocation
+reports with `capture_qualified=true`; the fault allocation included
+`white-lion-node-small`. A complete 17-node postcondition found zero active AMBIT
+supervisors for all three measured jobs. The qualification envelope and nominal and
+fault controller records passed strict replay and independent preservation. This
+qualifies allocation-terminal finalization for the frozen `98cdf28c…f9f8` release;
+it does not admit later releases or the scientific experiment campaign.
 
 Portable implementation of an item does not establish platform qualification.

@@ -1710,3 +1710,12 @@ The controller scheduler adapter's handling of Slurm
 state. More than one terminal base state remains contradictory and fails closed;
 the retained raw scheduler-operation payload is unchanged.
 
+White Lion qualification `20261102-007` validated that normalization without a
+schema revision. Its outer, nominal-controller, and fault-controller source
+manifests are `8b59cac1…25382`, `3c9d7ad3…35c89`, and
+`deba52f5…54d33`. Their independently replayed archive hashes are
+`907ec234…270ce`, `a357c14f…25dbe`, and `7a4646d7…eee97`; preservation-manifest
+hashes are `5b32d247…1287`, `90b20e18…63e6`, and `64b8676b…7ee6a`.
+All five `ambit.production-native-launch-qualification/v0.1` reports retained their
+existing schema and replayed with qualified capture.
+

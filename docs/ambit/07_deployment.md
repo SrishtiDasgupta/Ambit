@@ -139,8 +139,16 @@ stopped exactly those units. Every node retained its pre/post records under
 `/var/lib/ambit/remediation/terminal-supervisors-20261102-001`. The immediate
 read-only follow-up found no transient AMBIT units and no live AMBIT collector
 processes on any compute node. This closes only the historical-state remediation;
-the rebuilt job-epilog fallback still requires fresh failure and success lifecycle
-qualification.
+it did not by itself qualify the rebuilt fallback.
+
+The rebuilt fallback was subsequently qualified by deterministic controller run
+`20261102-007`. Jobs `14428`--`14430` covered nominal, controlled-fault, and
+recovery execution; five native allocation reports replayed with qualified capture,
+including the fault allocation on `white-lion-node-small`. A post-run check across
+the complete 17-node compute inventory found zero active supervisors for all three
+jobs. The envelope and both controller records were independently preserved. This
+is a frozen-release platform claim, not permission to skip the same lifecycle gate
+for a later plugin, launch-service, sensor-profile, or compatibility release.
 
 ### Production-bound N09/N10 launcher
 
