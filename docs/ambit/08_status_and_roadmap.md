@@ -4450,6 +4450,21 @@ replayed archive/manifests `abf864d6…5ed0d` / `8236cc3e…ee02`,
 agent-specific concurrency mechanism gate while leaving final experiment admission
 separate.
 
+### 2026-11-02: final v2 semantics/build qualified; lifecycle binder implemented
+
+Final v2 task-fixture and MPI-runtime qualifications `20261102-002` passed the
+frozen four-node/eight-rank task and independently replayed preservation. Admission
+package `lammps-experiment-epoch-admission-20261102-003` consequently advanced to
+four of ten passing gates, closing G1 and G4 while retaining six explicit blockers.
+
+The next highest-leverage receipt is implemented locally. The native-lifecycle
+playbook replays the five retained allocation reports from deterministic
+qualification `20261102-007`, retains each exact admission/report and canonical
+replay, binds release provenance `98cdf28c…f9f8` and compatibility epoch
+`f3be1122…c649`, and publishes an exact manifest-last package. The generic LAMMPS
+preservation path now admits this status. Focused tests and White Lion execution and
+preservation remain required before G6 and G8 can pass.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

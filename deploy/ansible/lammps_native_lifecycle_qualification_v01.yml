@@ -1,0 +1,342 @@
+---
+- name: Bind qualified native allocation lifecycles to the final LAMMPS task
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_lammps_native_lifecycle_evidence_root: /nfshome/user_srishti/ambit-private-evidence
+    ambit_lammps_native_lifecycle_native_evidence_root: /var/lib/ambit/native-launch-evidence
+    ambit_lammps_native_lifecycle_owner: user_srishti
+    ambit_lammps_native_lifecycle_group: user_srishti
+    ambit_lammps_native_lifecycle_verifier: >-
+      /opt/ambit/native-launch/{{ ambit_lammps_native_lifecycle_release_provenance_sha256 }}/ambit-native-launch-service-v01.pyz
+    ambit_lammps_native_lifecycle_partial: >-
+      {{ ambit_lammps_native_lifecycle_evidence_root }}/{{ ambit_lammps_native_lifecycle_qualification_id }}.partial
+    ambit_lammps_native_lifecycle_final: >-
+      {{ ambit_lammps_native_lifecycle_evidence_root }}/{{ ambit_lammps_native_lifecycle_qualification_id }}
+
+  tasks:
+    - name: Require one exact native lifecycle qualification request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == (groups['login'] | first)
+          - ambit_lammps_native_lifecycle_qualification_id is match('^lammps-native-lifecycle-qualification-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_native_lifecycle_compatibility_epoch is match('^compatibility-sha256:[0-9a-f]{64}$')
+          - ambit_lammps_native_lifecycle_release_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_native_lifecycle_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_native_lifecycle_playbook_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_native_lifecycle_build_provenance is match('^/nfshome/[A-Za-z0-9_./:-]+/build-provenance[.]txt$')
+          - ambit_lammps_native_lifecycle_compatibility_manifest is match('^/nfshome/[A-Za-z0-9_./:-]+/compatibility-manifest[.]json$')
+          - ambit_lammps_native_lifecycle_compatibility_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_native_lifecycle_allocations | length >= 2
+          - ambit_lammps_native_lifecycle_allocations | length <= 16
+          - (ambit_lammps_native_lifecycle_allocations | map(attribute='cell') | unique | list | length) == (ambit_lammps_native_lifecycle_allocations | length)
+        fail_msg: Native lifecycle qualification inputs are incomplete
+
+    - name: Require exact native lifecycle allocation selectors
+      ansible.builtin.assert:
+        that:
+          - item.cell is match('^[a-z0-9][a-z0-9-]{0,63}$')
+          - item.job_id | string is match('^[1-9][0-9]*$')
+          - item.step_number | string is match('^(0|[1-9][0-9]*)$')
+          - item.run_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$')
+        fail_msg: "Native lifecycle allocation selector is invalid: {{ item }}"
+      loop: "{{ ambit_lammps_native_lifecycle_allocations }}"
+
+    - name: Inspect unused native lifecycle destinations
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_lammps_native_lifecycle_partial }}"
+        - "{{ ambit_lammps_native_lifecycle_final }}"
+      register: ambit_lammps_native_lifecycle_boundaries
+
+    - name: Require unused native lifecycle destinations
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_lammps_native_lifecycle_boundaries.results }}"
+
+    - name: Inspect exact native lifecycle controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - {name: verifier, path: "{{ ambit_lammps_native_lifecycle_verifier }}", digest: "{{ ambit_lammps_native_lifecycle_verifier_sha256 }}", mode: '0555'}
+        - {name: release-provenance, path: "{{ ambit_lammps_native_lifecycle_build_provenance }}", digest: "{{ ambit_lammps_native_lifecycle_release_provenance_sha256 }}", mode: '0444'}
+        - {name: compatibility-manifest, path: "{{ ambit_lammps_native_lifecycle_compatibility_manifest }}", digest: "{{ ambit_lammps_native_lifecycle_compatibility_manifest_sha256 }}", mode: '0444'}
+        - {name: playbook, path: "{{ ambit_lammps_native_lifecycle_playbook }}", digest: "{{ ambit_lammps_native_lifecycle_playbook_sha256 }}", mode: '0644'}
+      register: ambit_lammps_native_lifecycle_controls
+
+    - name: Require exact regular native lifecycle controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.digest
+          - item.stat.mode == item.item.mode
+        fail_msg: "Native lifecycle control disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_lammps_native_lifecycle_controls.results }}"
+
+    - name: Load exact compatibility manifest
+      ansible.builtin.slurp:
+        src: "{{ ambit_lammps_native_lifecycle_compatibility_manifest }}"
+      register: ambit_lammps_native_lifecycle_compatibility_raw
+
+    - name: Require matching compatibility epoch
+      ansible.builtin.assert:
+        that:
+          - (ambit_lammps_native_lifecycle_compatibility_raw.content | b64decode | from_json).compatibility_epoch_id == ambit_lammps_native_lifecycle_compatibility_epoch
+        fail_msg: Native lifecycle compatibility epoch disagrees
+
+    - name: Inspect exact immutable allocation sources
+      ansible.builtin.stat:
+        path: >-
+          {{ ambit_lammps_native_lifecycle_native_evidence_root }}/job_{{ item.0.job_id }}/step_{{ item.0.step_number }}/{{ item.1 }}
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop: "{{ ambit_lammps_native_lifecycle_allocations | product(['admission.json', 'report.json']) | list }}"
+      register: ambit_lammps_native_lifecycle_allocation_sources
+
+    - name: Require exact root-owned allocation sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == '0400'
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+        fail_msg: "Native allocation source disagrees: {{ item.item }}"
+      loop: "{{ ambit_lammps_native_lifecycle_allocation_sources.results }}"
+
+    - name: Replay every exact native allocation
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_native_lifecycle_verifier }}"
+          - verify-allocation
+          - --evidence-root
+          - "{{ ambit_lammps_native_lifecycle_native_evidence_root }}"
+          - --job-id
+          - "{{ item.job_id | string }}"
+          - --step-number
+          - "{{ item.step_number | string }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PYTHONDONTWRITEBYTECODE: '1'
+      loop: "{{ ambit_lammps_native_lifecycle_allocations }}"
+      register: ambit_lammps_native_lifecycle_replays
+      changed_when: false
+
+    - name: Require every replayed allocation is complete
+      ansible.builtin.assert:
+        that:
+          - (item.stdout | from_json).schema_version == 'ambit.production-native-launch-qualification/v0.1'
+          - (item.stdout | from_json).run_id == item.item.run_id
+          - (item.stdout | from_json).job_id | int == item.item.job_id | int
+          - (item.stdout | from_json).step_number | int == item.item.step_number | int
+          - (item.stdout | from_json).node_count | int >= 4
+          - (item.stdout | from_json).rank_count | int >= 4
+          - (item.stdout | from_json).launch_authorized
+          - (item.stdout | from_json).capture_qualified
+          - (item.stdout | from_json).evidence_file_count | int > 0
+          - (item.stdout | from_json).evidence_total_bytes | int > 0
+          - (item.stdout | from_json).verification == 'pass'
+        fail_msg: "Native allocation is not qualified: {{ item.item.cell }}"
+      loop: "{{ ambit_lammps_native_lifecycle_replays.results }}"
+
+    - name: Create private native lifecycle staging
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ ambit_lammps_native_lifecycle_owner }}"
+        group: "{{ ambit_lammps_native_lifecycle_group }}"
+        mode: '0700'
+      loop:
+        - "{{ ambit_lammps_native_lifecycle_partial }}"
+        - "{{ ambit_lammps_native_lifecycle_partial }}/allocations"
+
+    - name: Create exact native allocation staging directories
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_native_lifecycle_partial }}/allocations/{{ item.cell }}"
+        state: directory
+        owner: "{{ ambit_lammps_native_lifecycle_owner }}"
+        group: "{{ ambit_lammps_native_lifecycle_group }}"
+        mode: '0700'
+      loop: "{{ ambit_lammps_native_lifecycle_allocations }}"
+
+    - name: Copy exact lifecycle-wide sources
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ ambit_lammps_native_lifecycle_partial }}/{{ item.dest }}"
+        remote_src: true
+        owner: "{{ ambit_lammps_native_lifecycle_owner }}"
+        group: "{{ ambit_lammps_native_lifecycle_group }}"
+        mode: '0444'
+      loop:
+        - {src: "{{ ambit_lammps_native_lifecycle_build_provenance }}", dest: release-build-provenance.txt}
+        - {src: "{{ ambit_lammps_native_lifecycle_compatibility_manifest }}", dest: compatibility-manifest.json}
+        - {src: "{{ ambit_lammps_native_lifecycle_playbook }}", dest: lammps_native_lifecycle_qualification_v01.yml}
+
+    - name: Copy exact native allocation admissions and reports
+      ansible.builtin.copy:
+        src: >-
+          {{ ambit_lammps_native_lifecycle_native_evidence_root }}/job_{{ item.0.job_id }}/step_{{ item.0.step_number }}/{{ item.1 }}
+        dest: >-
+          {{ ambit_lammps_native_lifecycle_partial }}/allocations/{{ item.0.cell }}/{{ item.1 }}
+        remote_src: true
+        owner: "{{ ambit_lammps_native_lifecycle_owner }}"
+        group: "{{ ambit_lammps_native_lifecycle_group }}"
+        mode: '0444'
+      loop: "{{ ambit_lammps_native_lifecycle_allocations | product(['admission.json', 'report.json']) | list }}"
+
+    - name: Retain canonical replayed allocation qualifications
+      ansible.builtin.copy:
+        dest: >-
+          {{ ambit_lammps_native_lifecycle_partial }}/allocations/{{ item.item.cell }}/qualification.json
+        content: "{{ item.stdout }}\n"
+        owner: "{{ ambit_lammps_native_lifecycle_owner }}"
+        group: "{{ ambit_lammps_native_lifecycle_group }}"
+        mode: '0444'
+      loop: "{{ ambit_lammps_native_lifecycle_replays.results }}"
+
+    - name: Inspect retained allocation qualification identities
+      ansible.builtin.stat:
+        path: >-
+          {{ ambit_lammps_native_lifecycle_partial }}/allocations/{{ item.cell }}/qualification.json
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop: "{{ ambit_lammps_native_lifecycle_allocations }}"
+      register: ambit_lammps_native_lifecycle_retained_qualifications
+
+    - name: Initialize native allocation source bindings
+      ansible.builtin.set_fact:
+        ambit_lammps_native_lifecycle_bindings: []
+
+    - name: Bind each allocation source and replay
+      ansible.builtin.set_fact:
+        ambit_lammps_native_lifecycle_bindings: >-
+          {{ ambit_lammps_native_lifecycle_bindings +
+             [{'cell': item.cell,
+               'run_id': item.run_id,
+               'job_id': item.job_id | int,
+               'step_number': item.step_number | int,
+               'admission_sha256': ambit_lammps_native_lifecycle_allocation_sources.results[(allocation_index * 2)].stat.checksum,
+               'report_sha256': ambit_lammps_native_lifecycle_allocation_sources.results[(allocation_index * 2) + 1].stat.checksum,
+               'qualification_sha256': ambit_lammps_native_lifecycle_retained_qualifications.results[allocation_index].stat.checksum}] }}
+      loop: "{{ ambit_lammps_native_lifecycle_allocations }}"
+      loop_control:
+        index_var: allocation_index
+
+    - name: Write native lifecycle qualification source manifest
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_native_lifecycle_partial }}/qualification-source-manifest.json"
+        owner: "{{ ambit_lammps_native_lifecycle_owner }}"
+        group: "{{ ambit_lammps_native_lifecycle_group }}"
+        mode: '0444'
+        content: >-
+          {{ {'schema_version': 'ambit.lammps-native-lifecycle-source-manifest/v0.1',
+              'task_id': 'task:lammps-lj-recovery:v2',
+              'compatibility_epoch': ambit_lammps_native_lifecycle_compatibility_epoch,
+              'compatibility_manifest_sha256': ambit_lammps_native_lifecycle_compatibility_manifest_sha256,
+              'release_provenance_sha256': ambit_lammps_native_lifecycle_release_provenance_sha256,
+              'verifier_sha256': ambit_lammps_native_lifecycle_verifier_sha256,
+              'playbook_sha256': ambit_lammps_native_lifecycle_playbook_sha256,
+              'allocations': ambit_lammps_native_lifecycle_bindings} | to_nice_json }}
+
+    - name: Digest native lifecycle qualification source manifest
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_native_lifecycle_partial }}/qualification-source-manifest.json"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      register: ambit_lammps_native_lifecycle_source_manifest
+
+    - name: Write native lifecycle qualification result
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_native_lifecycle_partial }}/qualification.json"
+        owner: "{{ ambit_lammps_native_lifecycle_owner }}"
+        group: "{{ ambit_lammps_native_lifecycle_group }}"
+        mode: '0444'
+        content: >-
+          {{ {'schema_version': 'ambit.lammps-native-lifecycle-qualification/v0.1',
+              'qualification_id': ambit_lammps_native_lifecycle_qualification_id,
+              'task_id': 'task:lammps-lj-recovery:v2',
+              'compatibility_epoch': ambit_lammps_native_lifecycle_compatibility_epoch,
+              'status': 'native-lifecycle-qualified',
+              'qualification_manifest_sha256': ambit_lammps_native_lifecycle_source_manifest.stat.checksum,
+              'release_provenance_sha256': ambit_lammps_native_lifecycle_release_provenance_sha256,
+              'allocation_report_sha256s': ambit_lammps_native_lifecycle_bindings | map(attribute='report_sha256') | list,
+              'allocation_qualification_sha256s': ambit_lammps_native_lifecycle_bindings | map(attribute='qualification_sha256') | list,
+              'verification': 'pass'} | to_nice_json }}
+
+    - name: Find native lifecycle package members before sealing
+      ansible.builtin.find:
+        paths: "{{ ambit_lammps_native_lifecycle_partial }}"
+        file_type: file
+        recurse: true
+        hidden: true
+        follow: false
+      register: ambit_lammps_native_lifecycle_members
+
+    - name: Require exact unsealed native lifecycle member count
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_native_lifecycle_members.matched == ((ambit_lammps_native_lifecycle_allocations | length) * 3 + 5)
+        fail_msg: Native lifecycle package contains an undeclared or missing file
+
+    - name: Compute native lifecycle checksum entries
+      become_user: "{{ ambit_lammps_native_lifecycle_owner }}"
+      ansible.builtin.command:
+        argv: >-
+          {{ ['/usr/bin/sha256sum'] +
+             (ambit_lammps_native_lifecycle_members.files
+              | map(attribute='path')
+              | map('replace', ambit_lammps_native_lifecycle_partial + '/', '')
+              | sort
+              | list) }}
+        chdir: "{{ ambit_lammps_native_lifecycle_partial }}"
+      register: ambit_lammps_native_lifecycle_checksum_entries
+      changed_when: false
+
+    - name: Write native lifecycle checksum manifest last
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_native_lifecycle_partial }}/SHA256SUMS"
+        content: "{{ ambit_lammps_native_lifecycle_checksum_entries.stdout }}\n"
+        owner: "{{ ambit_lammps_native_lifecycle_owner }}"
+        group: "{{ ambit_lammps_native_lifecycle_group }}"
+        mode: '0444'
+
+    - name: Replay native lifecycle checksum manifest
+      become_user: "{{ ambit_lammps_native_lifecycle_owner }}"
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, --check, --strict, SHA256SUMS]
+        chdir: "{{ ambit_lammps_native_lifecycle_partial }}"
+      changed_when: false
+
+    - name: Publish native lifecycle qualification atomically
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_lammps_native_lifecycle_partial }}"
+          - "{{ ambit_lammps_native_lifecycle_final }}"
+
+    - name: Report native lifecycle qualification
+      ansible.builtin.debug:
+        msg:
+          - "qualification_id={{ ambit_lammps_native_lifecycle_qualification_id }}"
+          - "package={{ ambit_lammps_native_lifecycle_final }}"
+          - status=native-lifecycle-qualified
+          - "allocations={{ ambit_lammps_native_lifecycle_allocations | length }}"
+          - verification=pass
+

@@ -502,13 +502,16 @@ required.
 | Current agent treatment | Frozen Qwen nominal, bounded recovery, pending-decision interruption, and concurrent-run isolation paths qualified and preserved on White Lion; final experiment treatment not admitted | Portable schema/regression evidence plus source-bound White Lion controller and preservation replay | `29_agent_prompt_and_task_protocol.md` excludes prompt matrices, hidden-resource search, prior-run leakage, profile/fault disclosure, and prompt-as-enforcement. The BlaBlaDor adapter retries only HTTP 502/503/504, reuses one canonical request, permits three total attempts with fixed 2/5-second backoff, and retains every failed response without creating an agent action or Slurm submission. Qualifications `-009`/`-010` passed nominal and one-recovery cells as jobs `14400`–`14402`; interruption qualification `20261101-002` resumed checkpoint two after SIGKILL and submitted only job `14403`. Agent concurrency qualification `20261102-001` retained simultaneous-RUNNING jobs `14433` and `14432`; both agents independently succeeded with one submission, no workflow retry, no provider failure, and exact replay. Its outer envelope, ordinary commissioning record, and both concurrent records passed independent preservation. The common authority-negative harness gate and deterministic concurrency gate are also qualified. Exact prompt bytes and the Qwen model are frozen for these qualification cells, but no package is admitted as final experiment evidence. | Freeze the experiment epoch and perform final evidence admission without expanding the prompt matrix |
 | Slurm-native distributed capture | Deterministic nominal/recovery and agent nominal/recovery/interruption launch slices qualified and preserved on White Lion; rebuilt allocation-terminal fallback qualified; broader admission pending | Portable G1–G3 semantics and source-bound terminal replay; frozen White Lion deterministic and agent-controller launch slices; source-bound 17-node remediation and post-run records | Trusted setup freezes a write-once run plan; controllers use ordinary `sbatch` with public selectors, while the coordinator binds Slurm's actual allocation. Missing selectors pass through and invalid explicit selectors fail closed. Reserved pseudo-steps never activate capture; normal steps are admitted against exact job, UID, allocation, task count, and per-attempt step bounds. The 17-node rollout, event-driven terminal observation, write-once scheduler binding, deterministic restart, agent decision/turn checkpoints, and paired preservation are qualified for the frozen configuration. Historical remediation `terminal-supervisors-20261102-001` stopped 135 terminal-job units. Rebuilt-release qualification `20261102-007` then passed nominal, controlled-fault, and recovery jobs `14428`–`14430`; five allocation reports replayed with qualified capture and all 17 nodes retained zero active exact-job supervisors. All results remain explicitly not admitted as final experiment evidence. | Bind the qualified lifecycle release into final evidence admission and execute the declared experiment campaign without widening topology or sensor claims |
 
-The LAMMPS-specific final-admission adapter and atomic replay package are now
-implemented locally. They derive G1--G10 from exact evidence roles and cannot turn
-absence into a pass. This does not change the table labels: the current task-fixture
-and MPI-runtime receipts are v0.1 rather than the required final-task v0.2 receipts,
-and canonical portable-verification, native-lifecycle, preservation-index, and
-authority-measurement receipts are not yet available. White Lion qualification of
-the admission path also remains required.
+The LAMMPS-specific final-admission adapter and atomic replay package derive G1--G10
+from exact evidence roles and cannot turn absence into a pass. Final-task fixture
+and MPI-runtime v0.2 qualifications `20261102-002` passed on White Lion and were
+independently preserved; admission `20261102-003` therefore passed G1 and G4 and
+remained blocked at four of ten gates. A native-lifecycle receipt producer is now
+implemented locally. It replays the five exact allocation reports from qualification
+`20261102-007`, binds the immutable admission/report bytes, release provenance,
+verifier, and compatibility epoch, and publishes manifest-last. Portable tests and
+White Lion publication/preservation are still required, and portable-verification,
+preservation-index, authority-measurement, and operations receipts remain absent.
 
 Update on 2026-10-15: the bounded loopback DNS/TCP qualification service, joint
 transaction, digest-pinned CLI/playbook, reproducible coordinator, and ordinary-user

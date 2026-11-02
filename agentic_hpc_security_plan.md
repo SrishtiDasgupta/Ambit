@@ -1471,3 +1471,10 @@ job. The finalization transport timeout is only a bounded infrastructure operati
 it is not the scientific job deadline. Before experiments, failed finalization must
 also have a qualified reconciliation path that proves the Slurm allocation is
 terminal before stopping an exact AMBIT unit, while preserving unqualified evidence.
+
+Final lifecycle admission is derived from immutable allocation evidence, not from a
+controller success label. Every admitted lifecycle receipt must replay at least two
+exact scheduler allocations, bind their root-owned admission and report bytes, bind
+the launch-service release provenance and compatibility epoch, and keep launch
+authorization separate from capture qualification. A controller envelope or Slurm
+completion record alone cannot satisfy this gate.

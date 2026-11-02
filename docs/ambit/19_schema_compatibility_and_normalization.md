@@ -410,10 +410,15 @@ pass or blocked assessments instead of accepting them from a caller. Its package
 preserves the adapter, CLI, specialized package, and generic package source bytes
 and requires each to equal the implementation selected by the active module loader.
 Replay first verifies the generic package and then regenerates the canonical input
-from the preserved evidence. The future task-fixture and MPI-runtime v0.2 receipts,
-native lifecycle receipt, preservation index, portable-verification receipt, and
-authority-measurement receipt are compatibility extensions; no v0.1 record is
-silently normalized into them.
+from the preserved evidence. The task-fixture and MPI-runtime v0.2 receipts and the
+native-lifecycle, preservation-index, portable-verification, and
+authority-measurement receipts are compatibility extensions; no v0.1 record is
+silently normalized into them. `ambit.lammps-native-lifecycle-qualification/v0.1`
+is derived only after replaying each exact
+`ambit.production-native-launch-qualification/v0.1` allocation. Its source manifest
+binds the root-owned admission/report digests, replayed allocation qualification
+digests, exact launch-service verifier, release provenance, and compatibility epoch.
+It cannot be derived from controller disposition or Slurm completion alone.
 
 ### Workflow-state compatibility boundary
 

@@ -372,4 +372,11 @@ fault controller records passed strict replay and independent preservation. This
 qualifies allocation-terminal finalization for the frozen `98cdf28c…f9f8` release;
 it does not admit later releases or the scientific experiment campaign.
 
+The final-admission lifecycle binder is implemented locally as a distinct derived
+receipt. It replays the five qualified allocations from jobs `14428`--`14430`,
+retains each immutable admission and report plus the canonical replay result, and
+binds the frozen release to compatibility epoch `f3be1122…c649`. This implementation
+does not upgrade platform status until its focused tests and White Lion
+manifest-last publication and preservation pass.
+
 Portable implementation of an item does not establish platform qualification.

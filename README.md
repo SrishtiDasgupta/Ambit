@@ -87,12 +87,14 @@ implementations, and independently reruns both generic and LAMMPS-specific repla
 Controller roles now require derived binding receipts that replay the exact live and
 preserved qualification plus every qualification-selected live and preserved
 controller record; raw qualification JSON is not final-admission evidence.
-Final v2 task-fixture and MPI-runtime producers are also implemented locally using
-the preregistered four-node/eight-rank topology; fresh White Lion qualification and
-preservation remain required before their G1/G4 roles can pass.
-It correctly remains blocked until final-task v0.2 fixture/runtime receipts and the
-remaining lifecycle, preservation, portable-verification, and authority-measurement
-receipts exist; it is not an experiment-ready claim.
+Final v2 task-fixture and MPI-runtime qualifications `20261102-002` passed and were
+independently preserved, closing G1 and G4 in admission package `20261102-003`.
+The native-lifecycle binding producer is implemented locally to replay the five
+qualified allocation reports from deterministic qualification `20261102-007` and
+bind them to the exact release and compatibility epoch. It remains unqualified
+until focused tests and White Lion publication/preservation pass. The experiment
+correctly remains blocked on lifecycle, preservation, portable-verification,
+authority-measurement, and operations receipts.
 N05 now has a native transaction, independent source replay, manifest-last package,
 CLIs, and trusted launcher. Its first White Lion attempt failed closed because the
 coordinator cancelled the Slurm cgroup it had joined. The corrected boundary returns

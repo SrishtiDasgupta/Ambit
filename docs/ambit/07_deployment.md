@@ -150,6 +150,24 @@ jobs. The envelope and both controller records were independently preserved. Thi
 is a frozen-release platform claim, not permission to skip the same lifecycle gate
 for a later plugin, launch-service, sensor-profile, or compatibility release.
 
+To bind those retained allocations into the final LAMMPS admission ledger, prepare
+an absolute vars file containing the exact release provenance path/digest, installed
+verifier digest, compatibility-manifest path/digest, and at least two explicit
+`{cell, run_id, job_id, step_number}` selectors. Then run from the local Mac:
+
+```bash
+./deploy/ansible/run_lammps_native_lifecycle_qualification_v01.sh \
+  lammps-native-lifecycle-qualification-YYYYMMDD-NNN \
+  compatibility-sha256:64_HEX \
+  /ABSOLUTE/PATH/native-lifecycle-vars.yml
+```
+
+The launcher fixes execution to `white-lion-login`. The playbook replays every
+allocation through the pinned installed verifier, retains the exact root-owned
+admission/report sources and canonical replay result, and publishes only after an
+exact manifest replay. Preserve a passing package with evidence kind
+`lammps-native-lifecycle`; neither creation nor preservation admits the experiment.
+
 ### Production-bound N09/N10 launcher
 
 `production_negative_sensor_bundle_fault_v01.yml` is the trusted single-node path

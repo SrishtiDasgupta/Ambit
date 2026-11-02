@@ -1896,6 +1896,13 @@ Preserve successful final packages with
 `lammps-mpi-runtime`; preservation replays the exact source manifest before
 archiving and does not upgrade either result to experiment admission.
 
+`run_lammps_native_lifecycle_qualification_v01.sh` derives the final lifecycle
+receipt from an absolute vars file of exact retained allocation selectors. It runs
+only on `white-lion-login`, pins the installed verifier and build provenance,
+replays every allocation, retains admission/report/replay bytes, and publishes a
+manifest-last package. A passing package is preserved through the generic wrapper
+with kind `lammps-native-lifecycle`.
+
 Controller roles require a prior source-binding step. Run
 `lammps_controller_evidence_binding_v01.yml` through the canonical wrapper with
 `AMBIT_ANSIBLE_LIMIT=white-lion-node3` and an absolute vars file. The vars identify
