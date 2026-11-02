@@ -12,6 +12,7 @@ def test_playbook_runs_full_suite_and_independently_replays_receipt() -> None:
     source = PLAYBOOK.read_text(encoding="utf-8")
     play = yaml.safe_load(source)[0]
     assert play["hosts"] == "white-lion-node3"
+    assert "ambit_lammps_portable_python: /usr/bin/python3.10" in source
     assert "tests/ambit" in source
     assert "--junitxml" in source
     assert "src.ambit.lammps_portable_verification_cli" in source

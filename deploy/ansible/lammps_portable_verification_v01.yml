@@ -7,7 +7,7 @@
 
   vars:
     ambit_lammps_portable_root: /nfshome/user_srishti/Ambit/Ambit
-    ambit_lammps_portable_python: /nfshome/user_srishti/Ambit/Ambit/.venv/bin/python
+    ambit_lammps_portable_python: /usr/bin/python3.10
     ambit_lammps_portable_evidence_root: /nfshome/user_srishti/ambit-private-evidence
     ambit_lammps_portable_owner: user_srishti
     ambit_lammps_portable_group: user_srishti
