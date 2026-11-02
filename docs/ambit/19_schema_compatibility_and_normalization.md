@@ -1756,3 +1756,14 @@ hashes are `5b32d247…1287`, `90b20e18…63e6`, and `64b8676b…7ee6a`.
 All five `ambit.production-native-launch-qualification/v0.1` reports retained their
 existing schema and replayed with qualified capture.
 
+`ambit.lammps-controller-evidence-binding/v0.1` is a derived admission receipt, not
+a replacement controller qualification schema. It embeds the exact qualification
+and source-manifest bytes; binds the live and preserved qualification manifest;
+lists each qualification-selected controller source manifest and its preservation
+archive/manifest; and records the exact binder, admission adapter, preservation
+verifier, and controller-package verifier implementations. Deterministic and agent
+qualification schemas retain their existing meanings. Final epoch admission rejects
+their raw JSON and accepts only this wrapper after semantic replay. The binding
+package adds `ambit.lammps-controller-evidence-binding-provenance/v0.1` to bind its
+receipt digest and implementation identities.
+

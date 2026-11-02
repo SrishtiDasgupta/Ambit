@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import hashlib
+import base64
 from pathlib import Path
 
 import pytest
@@ -50,6 +52,84 @@ def _agent(*, retry_count: int) -> dict[str, object]:
         "input_tokens": 100,
         "output_tokens": 10,
     }
+
+
+def _bound_controller_receipt(
+    role: str,
+    qualification: bytes,
+    *,
+    record_count: int,
+) -> bytes:
+    root = Path(__file__).resolve().parents[2]
+    controller_verifier = (
+        "lammps_deterministic_controller.py"
+        if role.startswith("deterministic-")
+        or role == "controller-authority-negative"
+        else "lammps_agent_controller_package.py"
+    )
+    implementation_paths = {
+        "binding": root / "src/ambit/lammps_controller_evidence_binding.py",
+        "admission-adapter": root
+        / "src/ambit/lammps_experiment_epoch_admission.py",
+        "preservation-verifier": root
+        / "src/ambit/production_evidence_preservation.py",
+        "controller-package-verifier": root / "src/ambit" / controller_verifier,
+    }
+    manifest = (
+        hashlib.sha256(qualification).hexdigest()
+        + "  qualification.json\n"
+    ).encode("ascii")
+    qualification_document = json.loads(qualification)
+    if role == "deterministic-controller":
+        expected_records = [
+            qualification_document["controller_manifests"]["nominal"],
+            qualification_document["controller_manifests"]["fault_recovery"],
+        ]
+    elif role == "controller-authority-negative":
+        expected_records = [
+            qualification_document["controller_manifests"]["nominal"]
+        ]
+    elif role == "deterministic-concurrency":
+        expected_records = qualification_document["concurrency"][
+            "controller_manifests"
+        ]
+    elif role == "agent-concurrency":
+        expected_records = [
+            qualification_document["controller_manifest_sha256"],
+            *qualification_document["concurrency"]["controller_manifests"],
+        ]
+    else:
+        expected_records = [
+            qualification_document["controller_manifest_sha256"]
+        ]
+    assert len(expected_records) == record_count
+    return _json(
+        schema_version="ambit.lammps-controller-evidence-binding/v0.1",
+        role=role,
+        qualification_payload_base64=base64.b64encode(qualification).decode("ascii"),
+        qualification_payload_sha256=hashlib.sha256(qualification).hexdigest(),
+        qualification_manifest_base64=base64.b64encode(manifest).decode("ascii"),
+        qualification_manifest_sha256=hashlib.sha256(manifest).hexdigest(),
+        qualification_preservation_source_manifest_sha256=hashlib.sha256(
+            manifest
+        ).hexdigest(),
+        qualification_preservation_archive_sha256="e" * 64,
+        qualification_preservation_manifest_sha256="f" * 64,
+        controller_records=[
+            {
+                "source_manifest_sha256": expected,
+                "preservation_source_manifest_sha256": expected,
+                "preservation_archive_sha256": f"{index + 10:064x}",
+                "preservation_manifest_sha256": f"{index + 20:064x}",
+            }
+            for index, expected in enumerate(expected_records)
+        ],
+        implementation_sha256s={
+            label: hashlib.sha256(path.read_bytes()).hexdigest()
+            for label, path in implementation_paths.items()
+        },
+        verification="pass",
+    )
 
 
 def _complete_evidence() -> tuple[str, dict[str, bytes]]:
@@ -258,6 +338,21 @@ def _complete_evidence() -> tuple[str, dict[str, bytes]]:
             },
         ),
     }
+    record_counts = {
+        "deterministic-controller": 2,
+        "controller-authority-negative": 1,
+        "deterministic-concurrency": 2,
+        "agent-nominal": 1,
+        "agent-recovery": 1,
+        "agent-interruption": 1,
+        "agent-concurrency": 3,
+    }
+    for role, record_count in record_counts.items():
+        evidence[role] = _bound_controller_receipt(
+            role,
+            evidence[role],
+            record_count=record_count,
+        )
     assert set(evidence) == set(LAMMPS_EXPERIMENT_EPOCH_REQUIRED_ROLES)
     return epoch, evidence
 
@@ -317,7 +412,7 @@ def test_legacy_v1_fixture_cannot_authorize_v2_epoch() -> None:
 
 def test_rejects_false_agent_concurrency_claim() -> None:
     compatibility_epoch, evidence = _complete_evidence()
-    evidence["agent-concurrency"] = _json(
+    false_qualification = _json(
         schema_version="ambit.lammps-agent-controller-qualification/v0.3",
         task_id=TASK_ID,
         status="agent-controller-concurrency-qualified-not-admitted",
@@ -333,8 +428,53 @@ def test_rejects_false_agent_concurrency_claim() -> None:
         },
         verification="pass",
     )
+    evidence["agent-concurrency"] = _bound_controller_receipt(
+        "agent-concurrency",
+        false_qualification,
+        record_count=3,
+    )
 
     with pytest.raises(LammpsExperimentEpochAdmissionError, match="agent-concurrency"):
+        adapt_lammps_experiment_epoch(
+            epoch_id="lammps-experiment-epoch-20261102-004",
+            compatibility_epoch=compatibility_epoch,
+            evidence_payloads=evidence,
+        )
+
+
+def test_rejects_raw_controller_qualification_without_binding() -> None:
+    compatibility_epoch, evidence = _complete_evidence()
+    receipt = json.loads(evidence["agent-nominal"])
+    evidence["agent-nominal"] = base64.b64decode(
+        receipt["qualification_payload_base64"]
+    )
+
+    with pytest.raises(
+        LammpsExperimentEpochAdmissionError,
+        match="agent-nominal admission binding",
+    ):
+        adapt_lammps_experiment_epoch(
+            epoch_id="lammps-experiment-epoch-20261102-003",
+            compatibility_epoch=compatibility_epoch,
+            evidence_payloads=evidence,
+        )
+
+
+def test_rejects_controller_record_not_named_by_qualification() -> None:
+    compatibility_epoch, evidence = _complete_evidence()
+    receipt = json.loads(evidence["agent-nominal"])
+    receipt["controller_records"][0]["source_manifest_sha256"] = "0" * 64
+    receipt["controller_records"][0][
+        "preservation_source_manifest_sha256"
+    ] = "0" * 64
+    evidence["agent-nominal"] = (
+        json.dumps(receipt, sort_keys=True, separators=(",", ":")) + "\n"
+    ).encode()
+
+    with pytest.raises(
+        LammpsExperimentEpochAdmissionError,
+        match="controller records disagree",
+    ):
         adapt_lammps_experiment_epoch(
             epoch_id="lammps-experiment-epoch-20261102-004",
             compatibility_epoch=compatibility_epoch,

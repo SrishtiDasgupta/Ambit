@@ -10,6 +10,20 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+## 2026-11-02 controller evidence binding implemented locally
+
+- Added a derived binding receipt for the seven deterministic and agent controller
+  roles consumed by final LAMMPS epoch admission. The producer replays each live
+  qualification, qualification preservation, named controller record, and record
+  preservation before publication.
+- The receipt embeds and hashes the exact qualification and source-manifest bytes,
+  requires preservation source manifests to equal live manifests, re-derives the
+  expected record identities from qualification semantics, and binds all four replay
+  implementations. Raw controller qualification JSON is now rejected by admission.
+- Added a single-node, digest-gated White Lion materialization/replay playbook. This
+  checkpoint is local implementation only; no controller role or experiment epoch is
+  newly admitted until portable tests and fresh White Lion bindings pass.
+
 ## 2026-11-02 LAMMPS experiment-epoch admission implemented locally
 
 - Added a LAMMPS-specific semantic adapter above the generic G1--G10 package. It

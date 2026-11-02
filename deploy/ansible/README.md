@@ -1884,6 +1884,17 @@ capability campaign. A partial package is valid evidence but remains unqualified
 
 ## LAMMPS experiment-epoch admission
 
+Controller roles require a prior source-binding step. Run
+`lammps_controller_evidence_binding_v01.yml` through the canonical wrapper with
+`AMBIT_ANSIBLE_LIMIT=white-lion-node3` and an absolute vars file. The vars identify
+one role, the live/preserved qualification directories, the ordered live/preserved
+controller-record pairs, an unused destination, runtime/Python identities, exact
+source digests, and owner/GID. The playbook replays every source and preservation,
+replays the resulting package in a second process, and checks the receipt's
+implementation hashes against the digest-gated checkout. Its
+`controller-evidence-receipt.json`, not the raw `qualification.json`, is the evidence
+source for final admission.
+
 The final LAMMPS G1--G10 decision is not authored directly. Prepare an absolute
 vars file with the new destination, runtime zipapp and SHA-256, Python SHA-256,
 owner/GID, and an `ambit_lammps_epoch_evidence` list of exact `{role, path, sha256}`

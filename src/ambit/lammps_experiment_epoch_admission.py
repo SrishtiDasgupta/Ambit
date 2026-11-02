@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import re
+import base64
+import binascii
 from collections.abc import Mapping
 
 from .runtime_implementation_identity import (
@@ -54,6 +57,32 @@ _ATTEMPT_ID = re.compile(
     r"^slurm-job:[a-z0-9][a-z0-9._-]*:[1-9][0-9]*$"
 )
 _QWEN_MODEL = "02 - Qwen3.8-Flash-Next-NVFP4, general purpose large model"
+_CONTROLLER_ROLES = {
+    "deterministic-controller",
+    "controller-authority-negative",
+    "deterministic-concurrency",
+    "agent-nominal",
+    "agent-recovery",
+    "agent-interruption",
+    "agent-concurrency",
+}
+_CONTROLLER_RECORD_COUNTS = {
+    "deterministic-controller": 2,
+    "controller-authority-negative": 1,
+    "deterministic-concurrency": 2,
+    "agent-nominal": 1,
+    "agent-recovery": 1,
+    "agent-interruption": 1,
+    "agent-concurrency": 3,
+}
+_CONTROLLER_BINDING_SCHEMA = (
+    "ambit.lammps-controller-evidence-binding/v0.1"
+)
+_CONTROLLER_IMPLEMENTATION_MODULES = {
+    "binding": "src.ambit.lammps_controller_evidence_binding",
+    "admission-adapter": "src.ambit.lammps_experiment_epoch_admission",
+    "preservation-verifier": "src.ambit.production_evidence_preservation",
+}
 
 _GATE_ROLES: dict[ExperimentReadinessGate, tuple[str, ...]] = {
     ExperimentReadinessGate.G1_SEMANTICS: ("task-fixture",),
@@ -95,6 +124,189 @@ class LammpsExperimentEpochAdmissionError(ValueError):
 
 def _sha256(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
+
+
+def _loaded_module_sha256(module_name: str) -> str:
+    specification = importlib.util.find_spec(module_name)
+    if (
+        specification is None
+        or specification.origin is None
+        or specification.loader is None
+        or not hasattr(specification.loader, "get_data")
+    ):
+        raise LammpsExperimentEpochAdmissionError(
+            "controller binding implementation cannot be resolved"
+        )
+    try:
+        payload = specification.loader.get_data(specification.origin)
+    except (OSError, ImportError) as exc:
+        raise LammpsExperimentEpochAdmissionError(
+            "controller binding implementation cannot be read"
+        ) from exc
+    if not isinstance(payload, bytes) or not payload:
+        raise LammpsExperimentEpochAdmissionError(
+            "controller binding implementation is invalid"
+        )
+    return _sha256(payload)
+
+
+def _bound_controller_qualification(
+    role: str,
+    value: dict[str, object],
+) -> dict[str, object]:
+    expected_fields = {
+        "schema_version",
+        "role",
+        "qualification_payload_base64",
+        "qualification_payload_sha256",
+        "qualification_manifest_base64",
+        "qualification_manifest_sha256",
+        "qualification_preservation_source_manifest_sha256",
+        "qualification_preservation_archive_sha256",
+        "qualification_preservation_manifest_sha256",
+        "controller_records",
+        "implementation_sha256s",
+        "verification",
+    }
+    records = value.get("controller_records")
+    if (
+        set(value) != expected_fields
+        or value.get("schema_version") != _CONTROLLER_BINDING_SCHEMA
+        or value.get("role") != role
+        or value.get("verification") != "pass"
+        or not isinstance(records, list)
+        or len(records) != _CONTROLLER_RECORD_COUNTS[role]
+    ):
+        raise LammpsExperimentEpochAdmissionError(
+            f"{role} admission binding is invalid"
+        )
+    for field in (
+        "qualification_payload_sha256",
+        "qualification_manifest_sha256",
+        "qualification_preservation_source_manifest_sha256",
+        "qualification_preservation_archive_sha256",
+        "qualification_preservation_manifest_sha256",
+    ):
+        _require_digest(value, field, role)
+    encoded_qualification = value.get("qualification_payload_base64")
+    encoded_manifest = value.get("qualification_manifest_base64")
+    if not isinstance(encoded_qualification, str) or not isinstance(
+        encoded_manifest, str
+    ):
+        raise LammpsExperimentEpochAdmissionError(
+            f"{role} embedded qualification is invalid"
+        )
+    try:
+        qualification_payload = base64.b64decode(
+            encoded_qualification, validate=True
+        )
+        manifest_payload = base64.b64decode(encoded_manifest, validate=True)
+    except (ValueError, binascii.Error) as exc:
+        raise LammpsExperimentEpochAdmissionError(
+            f"{role} embedded qualification is invalid"
+        ) from exc
+    if (
+        _sha256(qualification_payload) != value["qualification_payload_sha256"]
+        or _sha256(manifest_payload) != value["qualification_manifest_sha256"]
+    ):
+        raise LammpsExperimentEpochAdmissionError(
+            f"{role} embedded qualification digest disagrees"
+        )
+    qualification = _document(qualification_payload, role)
+    try:
+        qualification_bindings = [
+            line
+            for line in manifest_payload.decode("ascii").splitlines()
+            if line.endswith("  qualification.json")
+            or line.endswith("  ./qualification.json")
+        ]
+    except UnicodeDecodeError as exc:
+        raise LammpsExperimentEpochAdmissionError(
+            f"{role} qualification manifest is invalid"
+        ) from exc
+    if len(qualification_bindings) != 1 or not qualification_bindings[0].startswith(
+        value["qualification_payload_sha256"] + "  "
+    ):
+        raise LammpsExperimentEpochAdmissionError(
+            f"{role} qualification manifest disagrees"
+        )
+    implementations = value.get("implementation_sha256s")
+    controller_module = (
+        "src.ambit.lammps_deterministic_controller"
+        if role.startswith("deterministic-")
+        or role == "controller-authority-negative"
+        else "src.ambit.lammps_agent_controller_package"
+    )
+    expected_modules = {
+        **_CONTROLLER_IMPLEMENTATION_MODULES,
+        "controller-package-verifier": controller_module,
+    }
+    if not isinstance(implementations, dict) or set(implementations) != set(
+        expected_modules
+    ):
+        raise LammpsExperimentEpochAdmissionError(
+            f"{role} binding implementation identities are invalid"
+        )
+    for label, module_name in expected_modules.items():
+        _require_digest(implementations, label, role)
+        if implementations[label] != _loaded_module_sha256(module_name):
+            raise LammpsExperimentEpochAdmissionError(
+                f"{role} binding implementation identity disagrees"
+            )
+    if (
+        value["qualification_preservation_source_manifest_sha256"]
+        != value["qualification_manifest_sha256"]
+    ):
+        raise LammpsExperimentEpochAdmissionError(
+            f"{role} admission binding identity disagrees"
+        )
+    for record in records:
+        if not isinstance(record, dict) or set(record) != {
+            "source_manifest_sha256",
+            "preservation_source_manifest_sha256",
+            "preservation_archive_sha256",
+            "preservation_manifest_sha256",
+        }:
+            raise LammpsExperimentEpochAdmissionError(
+                f"{role} controller record binding is invalid"
+            )
+        for field in record:
+            _require_digest(record, field, role)
+        if (
+            record["source_manifest_sha256"]
+            != record["preservation_source_manifest_sha256"]
+        ):
+            raise LammpsExperimentEpochAdmissionError(
+                f"{role} controller record preservation disagrees"
+            )
+    if role == "deterministic-controller":
+        manifests = qualification.get("controller_manifests")
+        expected_records = [
+            manifests.get("nominal") if isinstance(manifests, dict) else None,
+            manifests.get("fault_recovery") if isinstance(manifests, dict) else None,
+        ]
+    elif role == "controller-authority-negative":
+        manifests = qualification.get("controller_manifests")
+        expected_records = [
+            manifests.get("nominal") if isinstance(manifests, dict) else None
+        ]
+    elif role == "deterministic-concurrency":
+        concurrency = qualification.get("concurrency")
+        raw = concurrency.get("controller_manifests") if isinstance(concurrency, dict) else None
+        expected_records = raw if isinstance(raw, list) else []
+    elif role == "agent-concurrency":
+        concurrency = qualification.get("concurrency")
+        raw = concurrency.get("controller_manifests") if isinstance(concurrency, dict) else None
+        expected_records = [qualification.get("controller_manifest_sha256")]
+        if isinstance(raw, list):
+            expected_records.extend(raw)
+    else:
+        expected_records = [qualification.get("controller_manifest_sha256")]
+    if [record["source_manifest_sha256"] for record in records] != expected_records:
+        raise LammpsExperimentEpochAdmissionError(
+            f"{role} controller records disagree with qualification"
+        )
+    return qualification
 
 
 def _document(payload: bytes, role: str) -> dict[str, object]:
@@ -335,6 +547,9 @@ def _validate_role(
         return manifest.schema_version
 
     value = _document(payload, role)
+    bound_controller = role in _CONTROLLER_ROLES
+    if bound_controller:
+        value = _bound_controller_qualification(role, value)
     schema = value.get("schema_version")
     if not isinstance(schema, str):
         raise LammpsExperimentEpochAdmissionError(f"{role} schema is missing")
@@ -594,7 +809,26 @@ def _validate_role(
         _require_digest(value, "source_manifest_sha256", role)
     else:  # pragma: no cover - guarded by the caller's exact role check
         raise LammpsExperimentEpochAdmissionError(f"unsupported evidence role: {role}")
-    return schema
+    return _CONTROLLER_BINDING_SCHEMA if bound_controller else schema
+
+
+def validate_lammps_experiment_epoch_evidence(
+    *, role: str, payload: bytes, compatibility_epoch: str
+) -> str:
+    """Validate one exact source-bound experiment evidence artifact."""
+
+    if role not in LAMMPS_EXPERIMENT_EPOCH_REQUIRED_ROLES:
+        raise LammpsExperimentEpochAdmissionError(
+            f"unsupported evidence role: {role}"
+        )
+    if (
+        not isinstance(compatibility_epoch, str)
+        or _COMPATIBILITY_EPOCH.fullmatch(compatibility_epoch) is None
+    ):
+        raise LammpsExperimentEpochAdmissionError(
+            "compatibility_epoch is invalid"
+        )
+    return _validate_role(role, payload, compatibility_epoch)
 
 
 def adapt_lammps_experiment_epoch(
@@ -633,7 +867,11 @@ def adapt_lammps_experiment_epoch(
     artifacts = tuple(
         ExperimentReadinessArtifact(
             artifact_id=role,
-            schema_version=_validate_role(role, payload, compatibility_epoch),
+            schema_version=validate_lammps_experiment_epoch_evidence(
+                role=role,
+                payload=payload,
+                compatibility_epoch=compatibility_epoch,
+            ),
             sha256=_sha256(payload),
         )
         for role, payload in sorted(evidence_payloads.items())

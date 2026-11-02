@@ -84,6 +84,9 @@ were independently preserved and replayed. N08 is likewise qualified and preserv
 The LAMMPS final-admission adapter is now locally implemented. It derives the
 G1--G10 ledger from fixed semantic evidence roles, retains the adapter and package
 implementations, and independently reruns both generic and LAMMPS-specific replay.
+Controller roles now require derived binding receipts that replay the exact live and
+preserved qualification plus every qualification-selected live and preserved
+controller record; raw qualification JSON is not final-admission evidence.
 It correctly remains blocked until final-task v0.2 fixture/runtime receipts and the
 remaining lifecycle, preservation, portable-verification, and authority-measurement
 receipts exist; it is not an experiment-ready claim.

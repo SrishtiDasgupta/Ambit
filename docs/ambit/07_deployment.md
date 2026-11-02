@@ -1209,6 +1209,28 @@ mutually exclusive with the interruption selector.
 
 ### LAMMPS experiment-epoch admission
 
+Before final admission, create one source-bound receipt for every controller role.
+Prepare an absolute vars file defining the role, unused destination, qualification
+and qualification-preservation directories, ordered `controller_records` source /
+preservation pairs, production runtime zipapp and digest, Python digest, the binder,
+CLI, admission adapter, preservation verifier, and selected controller verifier
+digests, plus owner and GID. Run only from the local Mac:
+
+```bash
+cd /Users/di54nuv/CodeBase/Container_Vulner
+AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/lammps_controller_evidence_binding_v01.yml \
+  -e @/ABSOLUTE/PATH/controller-binding-vars.yml
+```
+
+Order controller records exactly as qualification names them: nominal/fault for the
+ordinary deterministic role, nominal only for authority-negative, A/B for
+deterministic concurrency, the sole record for ordinary/recovery/interruption agent
+roles, and primary/A/B for agent concurrency. Pass the resulting
+`controller-evidence-receipt.json` as the final admission evidence path. Never pass
+`qualification.json` directly.
+
 Run final LAMMPS admission from the local Mac only after preparing an absolute YAML
 vars file containing a new destination, the admitted runtime zipapp and digest,
 `/usr/bin/python3.10` digest, evidence owner/GID, and one `{role, path, sha256}` item

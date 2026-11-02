@@ -29,6 +29,14 @@ preservation, measurement, and operations receipts to G1--G10. Missing receipts 
 explicit blockers; incompatible or malformed receipts are errors. Qualification or
 preservation alone never upgrades evidence into an experiment run.
 
+Controller qualification is admitted only through a derived binding receipt. Its
+producer must independently replay the live qualification package, its preservation,
+every controller record named by that qualification, and every corresponding record
+preservation. The receipt retains the exact qualification and source manifest bytes,
+requires preservation source identities to equal live source identities, and binds
+the implementations that performed replay. A raw qualification JSON file is not a
+controller admission receipt.
+
 ---
 
 ## 1. Decision in Plain Language

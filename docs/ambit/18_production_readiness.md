@@ -602,6 +602,13 @@ No complete AMBIT experiment epoch is currently experiment-ready. The strongest
 existing unit is the process/filesystem/Slurm/Apptainer pilot spine, which has passed
 its narrow three-repeat RC1 gate but is not yet a complete sensor bundle.
 
+The final LAMMPS admission path now requires source-bound controller evidence
+receipts rather than raw qualification envelopes. The receipt producer is locally
+implemented and replays qualification and controller sources plus both preservation
+layers. Until its portable suite passes and all seven receipts replay on White Lion,
+the corresponding G2, G5, and G6 roles remain unavailable rather than inferred from
+the existing qualification status strings.
+
 ## 4. Frozen RC1 scope
 
 The first release candidate is deliberately narrow:

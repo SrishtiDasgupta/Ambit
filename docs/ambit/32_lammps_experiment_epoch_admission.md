@@ -18,6 +18,15 @@ decision. An unknown role, malformed receipt, legacy v1 fixture/runtime receipt,
 duplicate concurrency job, failed controller, or mismatched compatibility epoch is
 an evidence error and produces no package.
 
+The seven controller roles do not accept raw qualification JSON. Each consumes an
+`ambit.lammps-controller-evidence-binding/v0.1` receipt created after replaying the
+live qualification directory, its preserved archive, every controller directory
+named by the qualification, and every corresponding controller-record archive. The
+receipt embeds the exact qualification and `SHA256SUMS` bytes, proves that each
+preservation names the live source manifest, and binds the binder, semantic adapter,
+preservation verifier, and deterministic or agent package verifier implementations.
+Replay re-derives the expected controller manifests from the embedded qualification.
+
 ## Evidence roles and gates
 
 | Gate | Required roles |
@@ -43,7 +52,7 @@ outer, task-authority, reachability, and utility manifests. G10 consumes the rea
 negative-acceptance readiness binding, including its source manifest and typed
 artifact, rather than a copied pass label.
 
-The four implementation sources in G2 are copied into the package and must equal
+The four admission implementation sources in G2 are copied into the package and must equal
 the sources selected by the active Python loader during both creation and replay.
 The generic evaluator is bound by the underlying readiness package. The trusted
 launcher additionally digest-gates the Python interpreter, runtime zipapp, all four
@@ -68,6 +77,9 @@ and transfers ownership only after both outputs agree.
 ## Current boundary
 
 This implementation does **not** make the current LAMMPS evidence experiment-ready.
+The controller binding producer is locally implemented but still requires portable
+verification and a White Lion replay for each of the seven roles. Existing raw
+controller qualifications must not be passed directly to final admission.
 The existing task-fixture and MPI-runtime receipts are v0.1 while admission requires
 new v0.2 receipts for the final v2 task. Canonical producers are also still required
 for portable-suite verification, native lifecycle/release binding, the complete

@@ -1,0 +1,209 @@
+---
+- name: Bind one preserved LAMMPS controller qualification to its exact records
+  hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_lammps_binding_repo_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_lammps_binding_python: /usr/bin/python3.10
+    ambit_lammps_binding_module: >-
+      {{ ambit_lammps_binding_repo_root }}/src/ambit/lammps_controller_evidence_binding.py
+    ambit_lammps_binding_cli: >-
+      {{ ambit_lammps_binding_repo_root }}/src/ambit/lammps_controller_evidence_binding_cli.py
+    ambit_lammps_binding_admission: >-
+      {{ ambit_lammps_binding_repo_root }}/src/ambit/lammps_experiment_epoch_admission.py
+    ambit_lammps_binding_preservation: >-
+      {{ ambit_lammps_binding_repo_root }}/src/ambit/production_evidence_preservation.py
+    ambit_lammps_binding_deterministic_verifier: >-
+      {{ ambit_lammps_binding_repo_root }}/src/ambit/lammps_deterministic_controller.py
+    ambit_lammps_binding_agent_verifier: >-
+      {{ ambit_lammps_binding_repo_root }}/src/ambit/lammps_agent_controller_package.py
+    ambit_lammps_binding_record_argv: []
+    ambit_lammps_binding_roles:
+      - deterministic-controller
+      - controller-authority-negative
+      - deterministic-concurrency
+      - agent-nominal
+      - agent-recovery
+      - agent-interruption
+      - agent-concurrency
+
+  tasks:
+    - name: Require one explicit controller evidence binding request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'white-lion-node3'
+          - ambit_lammps_binding_role in ambit_lammps_binding_roles
+          - ambit_lammps_binding_destination is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_binding_qualification_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_binding_qualification_preservation_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_binding_controller_records is sequence
+          - ambit_lammps_binding_controller_records | length > 0
+          - ambit_lammps_binding_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+[.]pyz$')
+          - ambit_lammps_binding_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_binding_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_binding_module_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_binding_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_binding_admission_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_binding_preservation_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_binding_controller_verifier_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_binding_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_lammps_binding_gid | int > 0
+        fail_msg: LAMMPS controller evidence binding inputs are incomplete
+
+    - name: Require exact controller record source pairs
+      ansible.builtin.assert:
+        that:
+          - item.root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - item.preservation_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+      loop: "{{ ambit_lammps_binding_controller_records }}"
+
+    - name: Inspect unused controller binding destination
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_binding_destination }}"
+        follow: false
+      register: ambit_lammps_binding_destination_state
+
+    - name: Require unused controller binding destination
+      ansible.builtin.assert:
+        that:
+          - not (ambit_lammps_binding_destination_state.stat.exists | default(false))
+
+    - name: Select exact controller package verifier
+      ansible.builtin.set_fact:
+        ambit_lammps_binding_controller_verifier: >-
+          {{ ambit_lammps_binding_deterministic_verifier
+             if (ambit_lammps_binding_role is match('^deterministic-')
+                 or ambit_lammps_binding_role == 'controller-authority-negative')
+             else ambit_lammps_binding_agent_verifier }}
+
+    - name: Inspect exact binding controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - {path: "{{ ambit_lammps_binding_python }}", digest: "{{ ambit_lammps_binding_python_sha256 }}"}
+        - {path: "{{ ambit_lammps_binding_runtime_zipapp }}", digest: "{{ ambit_lammps_binding_runtime_zipapp_sha256 }}"}
+        - {path: "{{ ambit_lammps_binding_module }}", digest: "{{ ambit_lammps_binding_module_sha256 }}"}
+        - {path: "{{ ambit_lammps_binding_cli }}", digest: "{{ ambit_lammps_binding_cli_sha256 }}"}
+        - {path: "{{ ambit_lammps_binding_admission }}", digest: "{{ ambit_lammps_binding_admission_sha256 }}"}
+        - {path: "{{ ambit_lammps_binding_preservation }}", digest: "{{ ambit_lammps_binding_preservation_sha256 }}"}
+        - {path: "{{ ambit_lammps_binding_controller_verifier }}", digest: "{{ ambit_lammps_binding_controller_verifier_sha256 }}"}
+      register: ambit_lammps_binding_controls
+
+    - name: Require exact regular binding controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.digest
+      loop: "{{ ambit_lammps_binding_controls.results }}"
+
+    - name: Inspect exact binding source directories
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop: >-
+        {{ [ambit_lammps_binding_qualification_root,
+            ambit_lammps_binding_qualification_preservation_root]
+           + (ambit_lammps_binding_controller_records | map(attribute='root') | list)
+           + (ambit_lammps_binding_controller_records | map(attribute='preservation_root') | list) }}
+      register: ambit_lammps_binding_sources
+
+    - name: Require exact real binding source directories
+      ansible.builtin.assert:
+        that:
+          - item.stat.isdir | default(false)
+          - not (item.stat.islnk | default(true))
+      loop: "{{ ambit_lammps_binding_sources.results }}"
+
+    - name: Construct exact controller record arguments
+      ansible.builtin.set_fact:
+        ambit_lammps_binding_record_argv: >-
+          {{ ambit_lammps_binding_record_argv
+             + ['--controller-record', item.root, item.preservation_root] }}
+      loop: "{{ ambit_lammps_binding_controller_records }}"
+
+    - name: Materialize source-bound controller evidence receipt
+      ansible.builtin.command:
+        argv: >-
+          {{ [ambit_lammps_binding_python, '-m',
+              'src.ambit.lammps_controller_evidence_binding_cli', 'create',
+              '--role', ambit_lammps_binding_role,
+              '--qualification-root', ambit_lammps_binding_qualification_root,
+              '--qualification-preservation-root', ambit_lammps_binding_qualification_preservation_root,
+              '--destination', ambit_lammps_binding_destination]
+             + ambit_lammps_binding_record_argv }}
+      environment:
+        LANG: C
+        LC_ALL: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_lammps_binding_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: '1'
+      register: ambit_lammps_binding_creation
+      changed_when: true
+
+    - name: Independently replay source-bound controller evidence receipt
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_binding_python }}"
+          - -m
+          - src.ambit.lammps_controller_evidence_binding_cli
+          - verify
+          - --directory
+          - "{{ ambit_lammps_binding_destination }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_lammps_binding_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: '1'
+      register: ambit_lammps_binding_replay
+      changed_when: false
+
+    - name: Read source-bound controller evidence receipt
+      ansible.builtin.slurp:
+        src: "{{ ambit_lammps_binding_destination }}/controller-evidence-receipt.json"
+      register: ambit_lammps_binding_receipt_raw
+
+    - name: Decode source-bound controller evidence receipt
+      ansible.builtin.set_fact:
+        ambit_lammps_binding_receipt: >-
+          {{ ambit_lammps_binding_receipt_raw.content | b64decode | from_json }}
+
+    - name: Require exact receipt replay and implementation identities
+      ansible.builtin.assert:
+        that:
+          - (ambit_lammps_binding_creation.stdout | from_json) == (ambit_lammps_binding_replay.stdout | from_json)
+          - (ambit_lammps_binding_replay.stdout | from_json).verification == 'pass'
+          - ambit_lammps_binding_receipt.verification == 'pass'
+          - ambit_lammps_binding_receipt.role == ambit_lammps_binding_role
+          - ambit_lammps_binding_receipt.implementation_sha256s.binding == ambit_lammps_binding_module_sha256
+          - ambit_lammps_binding_receipt.implementation_sha256s['admission-adapter'] == ambit_lammps_binding_admission_sha256
+          - ambit_lammps_binding_receipt.implementation_sha256s['preservation-verifier'] == ambit_lammps_binding_preservation_sha256
+          - ambit_lammps_binding_receipt.implementation_sha256s['controller-package-verifier'] == ambit_lammps_binding_controller_verifier_sha256
+
+    - name: Transfer private controller binding ownership
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_binding_destination }}"
+        state: directory
+        owner: "{{ ambit_lammps_binding_owner }}"
+        group: "{{ ambit_lammps_binding_gid }}"
+        recurse: true
+
+    - name: Keep controller binding package private
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_binding_destination }}"
+        state: directory
+        mode: '0700'
+
+    - name: Report source-bound controller evidence receipt
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_lammps_binding_replay.stdout }}"
+          - "receipt={{ ambit_lammps_binding_destination }}/controller-evidence-receipt.json"
