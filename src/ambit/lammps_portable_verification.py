@@ -74,12 +74,20 @@ def _tests(repository_root: Path) -> tuple[dict[str, object], bytes]:
 def _counts(payload: bytes) -> tuple[int, int, int]:
     try:
         root = ET.fromstring(payload)
-        if root.tag not in {"testsuite", "testsuites"}:
+        if root.tag == "testsuite":
+            suites = [root]
+        elif root.tag == "testsuites":
+            suites = list(root.findall("testsuite"))
+            if not suites or list(root) != suites:
+                raise ValueError("unexpected JUnit suite structure")
+        else:
             raise ValueError("unexpected JUnit root")
-        tests = int(root.attrib["tests"])
-        failures = int(root.attrib.get("failures", "0"))
-        errors = int(root.attrib.get("errors", "0"))
-        skipped = int(root.attrib.get("skipped", "0"))
+        if not suites or any(child.tag != "testsuite" for child in root):
+            raise ValueError("unexpected JUnit suite structure")
+        tests = sum(int(suite.attrib["tests"]) for suite in suites)
+        failures = sum(int(suite.attrib.get("failures", "0")) for suite in suites)
+        errors = sum(int(suite.attrib.get("errors", "0")) for suite in suites)
+        skipped = sum(int(suite.attrib.get("skipped", "0")) for suite in suites)
     except (ET.ParseError, KeyError, TypeError, ValueError) as exc:
         raise LammpsPortableVerificationError("JUnit result is invalid") from exc
     failed = failures + errors

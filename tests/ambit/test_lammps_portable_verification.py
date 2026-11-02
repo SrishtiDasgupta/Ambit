@@ -14,7 +14,10 @@ from src.ambit.lammps_portable_verification import (
 
 def _junit(path: Path, *, tests: int, failures: int, errors: int, skipped: int) -> None:
     path.write_text(
-        f'<testsuites tests="{tests}" failures="{failures}" errors="{errors}" skipped="{skipped}"/>\n',
+        '<testsuites name="pytest tests">'
+        f'<testsuite name="pytest" tests="{tests}" failures="{failures}" '
+        f'errors="{errors}" skipped="{skipped}"/>'
+        '</testsuites>\n',
         encoding="utf-8",
     )
 
