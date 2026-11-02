@@ -353,4 +353,14 @@ does not qualify the fallback: the new SPANK epilog and resident-service expansi
 must still pass fresh failed-launch and successful-allocation lifecycles after a
 rebuild.
 
+Fresh post-deployment qualification `-006` exposed a separate controller-side
+normalization case after its nominal job and both LAMMPS steps succeeded. Slurm
+briefly returned `job_state=["COMPLETED", "COMPLETING"]`; this is a terminal base
+state with an active completion flag, not a stable terminal observation. The
+scheduler adapter now treats exactly one terminal state plus `COMPLETING` as
+nonterminal and continues its existing bounded, event-independent observation
+loop. It still rejects multiple terminal states such as `COMPLETED` plus `FAILED`.
+This changes no capture schema and does not qualify the lifecycle fallback until a
+fresh platform run passes.
+
 Portable implementation of an item does not establish platform qualification.

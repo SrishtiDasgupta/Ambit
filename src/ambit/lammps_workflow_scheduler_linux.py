@@ -871,10 +871,15 @@ class LammpsWorkflowSchedulerLinux:
                 cluster=configuration.scheduler_cluster,
                 job_id=job_id,
             )
+            terminal_states = states & (_SUCCESS_STATES | _FAILURE_STATES)
+            terminal_completing = (
+                len(terminal_states) == 1
+                and states - terminal_states == frozenset({"COMPLETING"})
+            )
             if states <= _FAILURE_STATES:
                 self._failed_attempts.add(attempt_id)
                 trigger = "attempt-failed"
-            elif states <= _ACTIVE_STATES:
+            elif states <= _ACTIVE_STATES or terminal_completing:
                 trigger = "attempt-running"
                 if self._durable_observation:
                     remaining = deadline - self._monotonic()

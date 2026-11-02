@@ -131,6 +131,14 @@ preservation-manifest SHA-256 triples are `eff8b0ac…690c` /
 `7f598c26…0fae9` / `568637a0…1bb0`. This closes the deterministic concurrency
 gate while leaving final experiment admission separate.
 
+Post-deployment qualification `20261102-006` is not evidence: its nominal job
+`14427` completed successfully, including execution and restart validation, but the
+controller rejected Slurm's transient `COMPLETED` plus `COMPLETING` state before
+validation. A regression-first scheduler normalization correction now waits through
+that exact transition while preserving fail-closed rejection of contradictory
+terminal states. Fresh White Lion nominal, controlled-fault, terminal-unit cleanup,
+and preservation gates remain open.
+
 Replacement invocation `20261102-002` also stopped before the concurrent pair.
 Its controlled-fault job `14414` selected `white-lion-node-small` and nodes 1--3;
 node1 published the transient supervisor socket but the lifecycle helper's single

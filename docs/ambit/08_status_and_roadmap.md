@@ -4338,6 +4338,17 @@ and live-collector-process lists empty everywhere. This closes the historical le
 not the new fallback's platform gate. A rebuilt release and fresh failed-launch
 plus successful-allocation qualification remain required.
 
+The rebuilt lifecycle release then passed an ordinary one-node pass-through job
+`14426` on `white-lion-node-small`, including its `srun` step. Deterministic
+qualification `20261102-006` reached a scientifically successful nominal job
+`14427`: execution and restart validation both returned zero. The controller did
+not validate or seal that run because its final scheduler query contained the valid
+transitional pair `COMPLETED` and `COMPLETING`, which the adapter classified as
+contradictory. A regression now covers this exact retained White Lion state, and
+the adapter waits through it while continuing to reject genuinely contradictory
+terminal pairs. The qualification remains failed and must not be preserved or
+admitted; fresh platform replay is required after verification.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

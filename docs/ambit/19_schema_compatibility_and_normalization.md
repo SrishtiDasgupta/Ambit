@@ -1704,3 +1704,9 @@ admitted and attempts each exact step finalization. It does not replace
 distributed capture outcome, and it cannot turn a missing terminal into a qualified
 trace.
 
+The controller scheduler adapter's handling of Slurm
+`["COMPLETED", "COMPLETING"]` is a normalization correction with no schema change.
+`COMPLETING` keeps the observation nonterminal until Slurm emits a stable base
+state. More than one terminal base state remains contradictory and fails closed;
+the retained raw scheduler-operation payload is unchanged.
+

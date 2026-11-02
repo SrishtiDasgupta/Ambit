@@ -89,7 +89,7 @@ class Receipt:
 class Gateway:
     def __init__(self) -> None:
         self.calls: list[dict[str, object]] = []
-        self.query_states: list[str] = ["RUNNING"]
+        self.query_states: list[str | tuple[str, ...]] = ["RUNNING"]
 
     def __call__(self, **values):
         self.calls.append(values)
@@ -104,6 +104,7 @@ class Gateway:
             stdout = f"{claimed}\n".encode("ascii")
         elif kind is ControllerSchedulerOperationKind.QUERY:
             state = self.query_states.pop(0)
+            states = [state] if isinstance(state, str) else list(state)
             stdout = (
                 json.dumps(
                     {
@@ -111,7 +112,7 @@ class Gateway:
                             {
                                 "cluster": "white-lion",
                                 "job_id": target,
-                                "job_state": [state],
+                                "job_state": states,
                             }
                         ],
                         "errors": [],
@@ -332,6 +333,39 @@ def test_durable_observation_waits_within_job_deadline_for_terminal_state(
     submitted = scheduler.submit_attempt(runtime, recovery=False)
     assert submitted.attempt_id is not None
     gateway.query_states[:] = ["RUNNING", "COMPLETED"]
+    returncode = tmp_path / "workspace/attempts/attempt-1/execution.returncode"
+    returncode.write_text("0\n", encoding="ascii")
+
+    observed = scheduler.observe_attempt(runtime, attempt_id=submitted.attempt_id)
+
+    assert observed.transitions == ("attempt-completed",)
+    assert waits == [30]
+    assert sum(
+        call["operation"] is ControllerSchedulerOperationKind.QUERY
+        for call in gateway.calls
+    ) == 2
+
+
+def test_durable_observation_waits_through_completed_completing_transition(
+    tmp_path: Path,
+) -> None:
+    gateway = Gateway()
+    clock = iter((0.0, 0.0))
+    waits: list[float] = []
+    scheduler = LammpsWorkflowSchedulerLinux(
+        configuration(tmp_path, initial_mpi_ranks=2),
+        gateway=gateway,
+        durable_observation=True,
+        observation_interval_seconds=30,
+        accounting_grace_seconds=300,
+        sleeper=waits.append,
+        monotonic=lambda: next(clock),
+    )
+    runtime = facts(tmp_path)
+    scheduler.prepare_run(runtime)
+    submitted = scheduler.submit_attempt(runtime, recovery=False)
+    assert submitted.attempt_id is not None
+    gateway.query_states[:] = [("COMPLETED", "COMPLETING"), "COMPLETED"]
     returncode = tmp_path / "workspace/attempts/attempt-1/execution.returncode"
     returncode.write_text("0\n", encoding="ascii")
 
