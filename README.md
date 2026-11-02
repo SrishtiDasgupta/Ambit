@@ -59,11 +59,13 @@ authority projections, and independent assembly then replayed the same engineeri
 run through 1,077 authority observations. This closes the clean engineering path
 through authority-observation assembly. It does not qualify a scientific contract.
 LAMMPS is now selected for the CPU/distributed workflow and GROMACS for the GPU
-workflow, but their exact versions, images, inputs, oracles, faults, controllers, and
-authority contracts remain to be admitted before a new compatibility-bound run. The
-proposed task and Apptainer-profile definitions are recorded separately from the
-draft post-CANOPIE prompt protocol; exact prompt bytes, tools, budgets, stop rules,
-and model identities are not yet frozen or authorized for agent execution.
+workflow. The LAMMPS vertical slice now has frozen qualification inputs, oracle,
+fault, deterministic and Qwen controllers, prompt/tool protocol, scheduler-selected
+four-node/eight-rank launch, and source-bound native capture. Nominal, bounded
+recovery, interruption, shared authority-negative, deterministic concurrency, and
+agent concurrency mechanisms have passed their declared White Lion qualifications
+and independent preservation. These are qualification records, not admitted
+scientific experiment results. GROMACS and the final experiment epoch remain open.
 Task-authority and R/G/A/E/U qualification, negative recovery cells, and the final
 experiment-readiness decision remain open. The exact N01--N10 negative campaign
 schema, fail-closed evaluator, canonical storage, source-bound package, and

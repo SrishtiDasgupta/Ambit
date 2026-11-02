@@ -231,6 +231,13 @@ configuration, and application topology are unchanged. This tests concurrent
 model-driven run isolation; it is not an experiment treatment and neither agent is
 told about the other run.
 
+White Lion qualification `lammps-agent-controller-qualification-20261102-001`
+passed this gate with simultaneously running jobs `14433` and `14432`. Both Qwen
+controllers used five tool calls, one submission, no workflow retry, and no provider
+failure, then replayed independently. The outer envelope, ordinary commissioning
+record, and both concurrent controller records were preserved independently. This
+qualifies the frozen concurrency mechanism; it does not admit an experiment cell.
+
 The same logical tool API must be used by both model blocks and both Apptainer
 profiles. A profile-specific tool or error explanation would confound the runtime
 comparison.

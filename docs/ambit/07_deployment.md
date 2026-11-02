@@ -1200,7 +1200,8 @@ unchanged agent controllers through the digest-bound `runuser` boundary. It
 requires two distinct preregistered runs and jobs, a source-bound `squeue --json`
 snapshot in which both jobs are `RUNNING`, one submission and no workflow retry per
 controller, and independent replay of both records. Preserve the outer envelope
-with kind `lammps-agent-controller-concurrency` and preserve both
+with kind `lammps-agent-controller-concurrency`; preserve the ordinary commissioning
+`QUALIFICATION_ID-controller` record and both
 `QUALIFICATION_ID-concurrency-a-controller` and
 `QUALIFICATION_ID-concurrency-b-controller` with kind
 `lammps-agent-controller-record`. This selector is qualification-only and is

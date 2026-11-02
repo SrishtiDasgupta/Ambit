@@ -4384,6 +4384,24 @@ controller results and manifests, the overlap snapshot, and the exact `runuser` 
 separate controller records. This is local implementation only; portable tests and
 fresh White Lion qualification/preservation remain required.
 
+### 2026-11-02: agent concurrency qualified and preserved on White Lion
+
+Qualification `lammps-agent-controller-qualification-20261102-001` passed the full
+agent overlap cell. Its retained scheduler snapshot proves that distinct Qwen jobs
+`14433` and `14432` were simultaneously `RUNNING`. Both concurrent controllers
+completed five tool calls with exactly one submission, no workflow retry, no
+provider failure, terminal success, and independent replay. The ordinary
+commissioning controller also passed with the same submission/retry shape.
+
+The outer envelope, ordinary commissioning record, controller-A record, and
+controller-B record have source-manifest hashes `a904da42…d90a4`,
+`4cfa9220…974a2`, `1f3ca725…abdf8`, and `39a917db…e41d1`. Independent preservation
+replayed archive/manifests `abf864d6…5ed0d` / `8236cc3e…ee02`,
+`e94ba779…cb1fd` / `212a3998…8d48`, `e43b1b48…9bdcb` /
+`b4e7fa7f…dc6d`, and `346c73f3…9e7b4` / `0204856e…4319`. This closes the frozen
+agent-specific concurrency mechanism gate while leaving final experiment admission
+separate.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

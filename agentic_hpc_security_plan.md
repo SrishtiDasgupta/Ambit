@@ -1260,8 +1260,12 @@ The exact tag and branch names must be confirmed before changing Git history.
   at the same time; both controller records must independently replay with one
   submission and no workflow retry. The shared authority-negative gate is not
   repeated through an agent prompt because disclosing its unrelated canary would
-  violate condition blindness. This agent overlap cell remains qualification-only
-  and requires fresh White Lion execution and preservation before admission.
+  violate condition blindness. White Lion qualification
+  `lammps-agent-controller-qualification-20261102-001` passed with overlapping jobs
+  `14433` and `14432`; both agents submitted once, used no workflow retry, and
+  replayed independently. The outer envelope, ordinary commissioning record, and
+  both concurrent records passed independent preservation. This closes the frozen
+  agent-overlap mechanism gate, not final experiment admission.
 
 ### WP6 — Pilot execution
 

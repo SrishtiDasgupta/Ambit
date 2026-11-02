@@ -1643,9 +1643,21 @@ use separate preregistrations, workspaces, scratch roots, controller packages, a
 job identities while retaining the same prompt, model, tool contract, and ordinary
 eight-rank topology. This changes only the qualification envelope; controller,
 transcript, checkpoint, tool-journal, scheduler-operation, and scientific-package
-schemas are unchanged. Version v0.3 is locally implemented but remains
-platform-unqualified until a fresh White Lion overlap cell and all three associated
-preservations pass.
+schemas are unchanged. Version v0.3 required a fresh White Lion overlap cell and
+all four associated preservations before it could be platform-qualified.
+
+White Lion qualification `lammps-agent-controller-qualification-20261102-001`
+validated v0.3 with overlapping attempts `slurm-job:white-lion:14433` and `14432`.
+Both Qwen controllers completed five tool calls, exactly one submission, no workflow
+retry, and independent replay; the preceding ordinary commissioning controller did
+the same. The overlap, runuser, and squeue SHA-256 values are respectively
+`1f495cda…edeab`, `ec837d4c…a1f2`, and `608586ea…b9a9`. The outer, commissioning,
+controller-A, and controller-B source manifests are `a904da42…d90a4`,
+`4cfa9220…974a2`, `1f3ca725…abdf8`, and `39a917db…e41d1`. Their independently
+replayed preservation archive hashes are `abf864d6…5ed0d`,
+`e94ba779…cb1fd`, `e43b1b48…9bdcb`, and `346c73f3…9e7b4`; preservation-manifest
+hashes are `8236cc3e…ee02`, `212a3998…8d48`, `b4e7fa7f…dc6d`, and
+`0204856e…4319`.
 
 The checkpoint schemas do not themselves reconstruct mutable Python objects. On
 resume, the workflow harness replays the trusted journal and invokes a read-only
