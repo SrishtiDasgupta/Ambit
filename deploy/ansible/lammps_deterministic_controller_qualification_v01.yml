@@ -572,7 +572,7 @@
 
     - name: Start first ordinary concurrent deterministic controller
       when: ambit_lammps_controller_concurrency_probe | bool
-      become_user: "{{ ambit_lammps_controller_owner }}"
+      become: false
       ansible.builtin.command:
         argv: >-
           {{ [ambit_lammps_controller_python, '-m',
@@ -597,7 +597,7 @@
 
     - name: Start second ordinary concurrent deterministic controller
       when: ambit_lammps_controller_concurrency_probe | bool
-      become_user: "{{ ambit_lammps_controller_owner }}"
+      become: false
       ansible.builtin.command:
         argv: >-
           {{ [ambit_lammps_controller_python, '-m',
@@ -687,7 +687,7 @@
 
     - name: Await first concurrent deterministic controller
       when: ambit_lammps_controller_concurrency_probe | bool
-      become_user: "{{ ambit_lammps_controller_owner }}"
+      become: false
       ansible.builtin.async_status:
         jid: "{{ ambit_lammps_controller_concurrency_a_async.ansible_job_id }}"
       register: ambit_lammps_controller_concurrency_a
@@ -697,7 +697,7 @@
 
     - name: Await second concurrent deterministic controller
       when: ambit_lammps_controller_concurrency_probe | bool
-      become_user: "{{ ambit_lammps_controller_owner }}"
+      become: false
       ansible.builtin.async_status:
         jid: "{{ ambit_lammps_controller_concurrency_b_async.ansible_job_id }}"
       register: ambit_lammps_controller_concurrency_b

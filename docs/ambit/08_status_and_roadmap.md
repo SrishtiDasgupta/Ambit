@@ -4184,6 +4184,16 @@ envelope and both `concurrency-a`/`concurrency-b` deterministic controller recor
 the overlap claim is not considered byte-complete if only the envelope survives.
 Focused/full portable tests and a fresh White Lion qualification remain required.
 
+The first White Lion invocation,
+`lammps-deterministic-controller-qualification-20261102-001`, did not exercise the
+concurrency cell. Ansible's asynchronous action plugin attempted a root-to-login-user
+temporary-file ACL using an unsupported `chmod A+...` mode and stopped before either
+concurrent controller started. The ordinary nominal and recovery cells had already
+run, but no overlap claim was produced. The four async start/status tasks now
+explicitly disable privilege escalation and run as the existing SSH login user;
+their controller argv, Slurm path, and evidence semantics are unchanged. Focused
+and full portable suites passed. A new qualification ID is required.
+
 ### 2026-10-31: pre-evidence lifecycle failures retain bounded diagnostics
 
 Agent qualification job `14397` selected four nodes, but node4 stopped its transient

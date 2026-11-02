@@ -105,7 +105,11 @@ one submission, no workflow retry, and replayable controller and scientific
 manifests. Qualification envelope v0.3 binds both job identities, the overlap
 snapshot, the exact `squeue` executable, and both package manifests. Preservation
 uses one outer concurrency envelope plus two deterministic controller-record
-archives. Portable tests and White Lion qualification remain required.
+archives. Initial invocation `20261102-001` stopped at Ansible's unsupported
+root-to-user async temporary-file ACL before either concurrent controller started;
+it is not concurrency evidence. Async start/status tasks now run directly as the
+existing login connection user, and focused/full portable tests pass. A fresh White
+Lion qualification remains required.
 
 The frozen pending-decision interruption gate is platform-qualified on White Lion.
 Qualification `lammps-agent-controller-qualification-20261101-002` sent SIGKILL
