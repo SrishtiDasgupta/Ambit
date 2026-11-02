@@ -310,4 +310,14 @@ observation interval; the event-response launch authorization remains unchanged.
   White Lion before experiment admission; the portable verifier and metrics are
   implemented, but no platform result is claimed yet.
 
+Read-only replay of successful concurrency job `14422` proved complete rank
+registration, authorization, release, ready-node, and terminal-node coverage, but
+all four nodes were terminal-unqualified. Node5 retained the exact cause: the
+network lifecycle-transfer collector rejected one successful IPv4/TCP bind record
+whose requested local port was zero, leaving 138 accepted userspace records from
+139 kernel submissions. Port zero is a legitimate ephemeral-bind request and is
+already admitted by the frozen semantic schema. The regression-first collector
+correction is local only; `14422` remains diagnostic evidence and the allocation
+qualification gate stays open until a rebuilt release passes fresh replay.
+
 Portable implementation of an item does not establish platform qualification.

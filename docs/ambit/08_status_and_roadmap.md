@@ -4251,6 +4251,24 @@ both concurrent controller records. Their source manifest hashes are
 hashes are `497920c9…bed5`, `616dfc5e…13de`, and `568637a0…1bb0`. This closes the
 common deterministic concurrency cell, not final experiment admission.
 
+### 2026-11-02: native allocation replay exposed ephemeral-bind rejection
+
+Read-only native replay of successful concurrency job `14422`, step zero, proved
+complete registration, authorization, release, readiness, and terminal coverage
+for eight ranks on nodes 5--8. It correctly refused allocation qualification
+because all four node terminals were unqualified. Node5 retained the precise
+network cause: 139 lifecycle-transfer events reached the ring, 138 were accepted,
+and one successful IPv4/TCP bind record was rejected solely because its requested
+local port was zero. All kernel loss counters were otherwise zero.
+
+Linux port zero is a legitimate request for an ephemeral bind, and the frozen
+Python v0.3 decoder and semantic endpoint schema already admit it. The shared C
+collector alone imposed the contradictory nonzero rule. A regression-first local
+correction now permits zero only for local bind/listen endpoints; it does not relax
+remote or other-operation endpoint checks and changes no binary ABI or schema. The
+old release and job remain unqualified. Focused/full portable verification, a
+rebuild, and a fresh White Lion allocation replay are required.
+
 ### 2026-10-31: pre-evidence lifecycle failures retain bounded diagnostics
 
 Agent qualification job `14397` selected four nodes, but node4 stopped its transient

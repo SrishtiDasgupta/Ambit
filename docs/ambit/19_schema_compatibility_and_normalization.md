@@ -608,6 +608,17 @@ for the remote endpoint only when the operation is `receive`. Connect, accept,
 send, and shutdown remain unchanged and require their remote endpoint. No ABI or
 schema version changes; fresh platform evidence is still required.
 
+Native concurrency job `14422` later exposed the corresponding local-endpoint
+boundary for ordinary ephemeral binds. Linux permits an IPv4 or IPv6 `bind()` with
+port zero to request a kernel-selected port, and the frozen semantic schema already
+represents IP port zero. The shared v0.3 C collector nevertheless required every IP
+endpoint port to be nonzero and rejected one otherwise complete bind record. The
+collector now permits zero only for the local endpoint of `bind` and `listen`;
+other endpoint/operation shapes retain the existing checks. This changes neither
+the 352-byte ABI nor its canonical mapping. It does change producer acceptance, so
+the previous native release and job `14422` remain unqualified and a fresh build,
+platform qualification, and compatibility epoch are required.
+
 The replacement network sequence through binding
 `network-channel-binding-20261020-002` and compatibility package
 `production-compatibility-package-20261020-002` passed. In retained joint run

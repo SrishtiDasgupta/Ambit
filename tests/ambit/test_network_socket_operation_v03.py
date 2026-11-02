@@ -84,6 +84,24 @@ def test_v03_round_trips_server_lifecycle_operations(
     assert event.outcome.value == "succeeded"
 
 
+@pytest.mark.parametrize(
+    "operation",
+    (NetworkOperation.BIND, NetworkOperation.LISTEN),
+)
+def test_v03_preserves_ephemeral_ip_bind_and_listen_ports(
+    operation: NetworkOperation,
+) -> None:
+    value = record(
+        operation=operation,
+        local_endpoint=ipv4(0),
+        remote_endpoint=None,
+    )
+
+    assert decode_network_socket_operation_record_v03(
+        encode_network_socket_operation_record_v03(value)
+    ) == value
+
+
 def test_v03_round_trips_transfer_bytes_and_permission_denial() -> None:
     udp_local = replace(ipv4(41000), transport=NetworkTransport.UDP)
     udp_remote = replace(ipv4(41001), transport=NetworkTransport.UDP)

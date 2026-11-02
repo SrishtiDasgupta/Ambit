@@ -735,6 +735,15 @@ coverage failure, not a reason to pin placement. Multi-day task deadlines are no
 represented independently from infrastructure gates, but durable multi-day
 controller observation and calibrated gate bounds remain open readiness items.
 
+Successful controller and scientific results do not waive native trace
+qualification. Read-only allocation replay of concurrency job `14422` found all
+ranks and nodes complete but every node terminal unqualified. Node5 retained one
+rejected IPv4/TCP bind record with requested port zero; this is a valid Linux
+ephemeral-bind request that the semantic schema admits but the shared v0.3 C
+collector rejected. The local validator correction changes producer acceptance
+without changing the binary ABI. Job `14422` remains diagnostic, and a rebuilt
+release plus fresh loss-free allocation replay are required before admission.
+
 ## 9. Filesystem qualification gate passed on White Lion
 
 The filesystem production candidate could move from G3 to G7 only through the frozen

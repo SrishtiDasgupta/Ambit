@@ -34,3 +34,13 @@ def test_v03_collector_is_strictly_specialized_without_changing_v01_or_v02() -> 
     assert "record->operation == 1U" in collector
     assert "record->has_bytes_transferred == 0U" in collector
     assert "AMBIT_NETWORK_CONNECT_COLLECTOR_V02" in collector
+
+
+def test_shared_v03_collector_accepts_ephemeral_ip_bind_and_listen_ports() -> None:
+    collector = (SENSOR / "network_connect_qualification_collector_v01.c").read_text(
+        encoding="utf-8"
+    )
+
+    assert "int allow_zero_ip_port" in collector
+    assert "(port != 0U || allow_zero_ip_port)" in collector
+    assert "record->operation == 1U || record->operation == 2U" in collector
