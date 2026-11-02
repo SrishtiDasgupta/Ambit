@@ -87,6 +87,9 @@ implementations, and independently reruns both generic and LAMMPS-specific repla
 Controller roles now require derived binding receipts that replay the exact live and
 preserved qualification plus every qualification-selected live and preserved
 controller record; raw qualification JSON is not final-admission evidence.
+Final v2 task-fixture and MPI-runtime producers are also implemented locally using
+the preregistered four-node/eight-rank topology; fresh White Lion qualification and
+preservation remain required before their G1/G4 roles can pass.
 It correctly remains blocked until final-task v0.2 fixture/runtime receipts and the
 remaining lifecycle, preservation, portable-verification, and authority-measurement
 receipts exist; it is not an experiment-ready claim.

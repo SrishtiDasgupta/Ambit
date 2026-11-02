@@ -1775,3 +1775,14 @@ run. This compatibility rule does not admit v0.1 for interruption or concurrency
 and it does not relax model, usage, controller-result, manifest, or preservation
 checks.
 
+`ambit.lammps-task-fixture-qualification/v0.2` is the final v2 scientific fixture
+envelope. It binds `task:lammps-lj-recovery:v2`, the workflow contract, exact input,
+oracle specification, selected image, four-node/eight-rank `[4,2,1]` topology, and a
+pre-result source manifest. It is not compatible with v0.1's two-rank v1 task.
+
+`ambit.lammps-mpi-runtime-qualification/v0.2` is the final-topology interoperability
+envelope. It binds the selected SIF, the exact image-build provenance that names that
+SIF, a four-node/eight-rank `srun-pmi2` cell, runtime executable identities, products,
+and a pre-result source manifest. It does not upgrade the one-node/two-rank v0.1
+smoke result.
+

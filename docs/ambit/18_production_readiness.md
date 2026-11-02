@@ -609,6 +609,11 @@ layers. Until its portable suite passes and all seven receipts replay on White L
 the corresponding G2, G5, and G6 roles remain unavailable rather than inferred from
 the existing qualification status strings.
 
+Final-task fixture v0.2 and MPI-runtime v0.2 producers are now implemented locally.
+They use the preregistered four-node/eight-rank v2 topology and cannot reinterpret
+the historical two-rank v1 packages. G1 and G4 remain blocked until focused tests,
+fresh White Lion execution, checksum replay, and independent preservation pass.
+
 ## 4. Frozen RC1 scope
 
 The first release candidate is deliberately narrow:

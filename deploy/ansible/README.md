@@ -1884,6 +1884,18 @@ capability campaign. A partial package is valid evidence but remains unqualified
 
 ## LAMMPS experiment-epoch admission
 
+Before resolving the final G1/G4 blockers, run
+`run_lammps_task_fixture_qualification_v02.sh` and
+`run_lammps_mpi_runtime_qualification_v02.sh` from the local Mac. These are distinct
+from the retained v1 two-rank calibration launchers. They require the frozen v2
+four-node/eight-rank topology; the MPI launcher additionally requires the exact
+remote image-build provenance digest. Both route exclusively through
+`run_white_lion_ansible.sh`, preserve failures, and publish only manifest-last.
+Preserve successful final packages with
+`run_lammps_evidence_preservation_v01.sh` using `lammps-task-fixture` or
+`lammps-mpi-runtime`; preservation replays the exact source manifest before
+archiving and does not upgrade either result to experiment admission.
+
 Controller roles require a prior source-binding step. Run
 `lammps_controller_evidence_binding_v01.yml` through the canonical wrapper with
 `AMBIT_ANSIBLE_LIMIT=white-lion-node3` and an absolute vars file. The vars identify

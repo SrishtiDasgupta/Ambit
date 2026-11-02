@@ -37,6 +37,13 @@ requires preservation source identities to equal live source identities, and bin
 the implementations that performed replay. A raw qualification JSON file is not a
 controller admission receipt.
 
+The final LAMMPS fixture and MPI-runtime qualifications use the exact v2 scientific
+task rather than upgrading the earlier two-rank v1 evidence by label. Fixture proof
+executes and restart-validates four nodes/eight ranks against the frozen v2 oracle
+and workflow contract. MPI proof separately executes a four-node/eight-rank smoke
+cell and binds the selected SIF to its image-build provenance. Both publish a
+source-binding manifest before their result and a package checksum manifest last.
+
 ---
 
 ## 1. Decision in Plain Language

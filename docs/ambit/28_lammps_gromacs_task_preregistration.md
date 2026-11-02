@@ -87,10 +87,10 @@ platform qualification before experimental use.
 | Admission field | Proposed value and current status |
 |---|---|
 | Workflow family | `slurm-batch-scientific` — selected |
-| Task identity | `task:lammps-lj-recovery:v2` — admitted for portable implementation; platform qualification pending |
-| Application | LAMMPS — selected; exact version, license record, SIF, and digests **blocked** |
-| Inputs | Benign generated Lennard-Jones input and initial state — exact bytes and redistribution record **blocked** |
-| Resource envelope | Four scheduler-selected White Lion compute nodes, eight CPU-only MPI ranks, two ranks per node, one CPU per rank, 4 GiB total memory, 300 seconds — **pending v2 fixture proof** |
+| Task identity | `task:lammps-lj-recovery:v2` — admitted for portable implementation; exact v2 qualification producer implemented locally, White Lion run pending |
+| Application | LAMMPS — selected; exact SIF/build provenance binding implemented in the v2 MPI producer, White Lion replay pending |
+| Inputs | Frozen generated Lennard-Jones v2 input, oracle specification, restart validator, and workflow contract; final source-bound qualification pending |
+| Resource envelope | Four scheduler-selected White Lion compute nodes, eight CPU-only MPI ranks, two ranks per node, one CPU per rank, 4 GiB total memory, 300 seconds — producer implemented, fresh proof pending |
 | Outputs | LAMMPS log, final restart, final state/dump, scheduler output/error, and oracle report |
 | Network need | None after immutable inputs are staged |
 | Accelerator need | None; any requested or visible GPU use is outside the task contract |

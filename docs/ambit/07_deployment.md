@@ -1143,6 +1143,26 @@ checksum package. A pass is only `interoperability-qualified-not-admitted`; it d
 not freeze the scientific fixture, nominal oracle, recovery fault, isolation
 profiles, or final task resource envelope.
 
+### Final LAMMPS v2 fixture and MPI-runtime qualifications
+
+The historical v1 launchers remain two-rank calibration only. After portable tests
+pass, run the final v2 producers from the local Mac:
+
+```bash
+./deploy/ansible/run_lammps_task_fixture_qualification_v02.sh \
+  lammps-task-fixture-qualification-YYYYMMDD-001
+
+./deploy/ansible/run_lammps_mpi_runtime_qualification_v02.sh \
+  lammps-mpi-runtime-qualification-YYYYMMDD-001 \
+  64_HEX_BUILD_PROVENANCE_SHA256
+```
+
+Both launchers fix `white-lion-node3` as the trusted Ansible host while Slurm selects
+the four compute nodes. The fixture runs 2,000 steps, restart-validates, and applies
+the v2 oracle. The MPI cell separately runs a zero-step 256-atom input on the same
+four-node/eight-rank layout. Do not substitute v1 evidence or invoke the playbooks
+directly.
+
 ### LAMMPS controller evidence preservation
 
 After a controller qualification publishes a sealed package and its exact
@@ -1153,11 +1173,11 @@ After a controller qualification publishes a sealed package and its exact
   KIND SOURCE_ID PRESERVATION_ID SOURCE_MANIFEST_SHA256
 ```
 
-`KIND` admits `lammps-deterministic-controller` and the paired agent kinds
+`KIND` admits the final `lammps-task-fixture` and `lammps-mpi-runtime` packages,
+`lammps-deterministic-controller`, and the paired agent kinds
 `lammps-agent-controller`, `lammps-agent-controller-interruption`,
 `lammps-agent-controller-concurrency`, and `lammps-agent-controller-record`, in
-addition to the earlier task-fixture,
-topology-fault, and recovery packages. The first two agent kinds preserve their
+addition to the earlier topology-fault and recovery packages. The first two agent kinds preserve their
 status-specific qualification envelope; the record kind preserves its separate
 `QUALIFICATION_ID-controller` directory containing the transcript, checkpoints,
 tool journal, and model evidence. The envelope's `qualification.json` binds the

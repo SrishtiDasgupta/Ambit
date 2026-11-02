@@ -14,6 +14,9 @@ case "$kind" in
     lammps-task-fixture)
         source_pattern='^lammps-task-fixture-qualification-[0-9]{8}-[0-9]{3}$'
         ;;
+    lammps-mpi-runtime)
+        source_pattern='^lammps-mpi-runtime-qualification-[0-9]{8}-[0-9]{3}$'
+        ;;
     lammps-topology-fault)
         source_pattern='^lammps-topology-fault-qualification-[0-9]{8}-[0-9]{3}$'
         ;;
@@ -66,9 +69,9 @@ script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 evidence_root=/nfshome/user_srishti/ambit-private-evidence
 source="$evidence_root/$source_id"
 root="$evidence_root/$preservation_id"
-runtime_zipapp=/nfshome/user_srishti/Ambit/Ambit/build/production-seven-channel-wl-20261022-005/ambit-production-seven-channel-v01.pyz
+runtime_zipapp=/nfshome/user_srishti/Ambit/Ambit/build/production-seven-channel-20261102-lammps-controller-binding-002/ambit-production-seven-channel-v01.pyz
 python_sha256=a2f33a6e006989270f4340528eb61f8f97366e00a5d1b602ac8672ea44fc56ae
-runtime_zipapp_sha256=9457663770426fd2b5b7df00a8ac82aa480d85f2d9a6d9f53429ae96a20ca0af
+runtime_zipapp_sha256=97478c6c050cecaf40381d39398a21d7a347db2554aae49fb6d2ceb4eb7fd73e
 
 AMBIT_ANSIBLE_LIMIT="white-lion-node3"
 export AMBIT_ANSIBLE_LIMIT

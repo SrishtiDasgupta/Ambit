@@ -10,6 +10,19 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+## 2026-11-02 final LAMMPS v2 fixture and MPI producers implemented locally
+
+- Added a source-bound v2 task-fixture qualification that executes the exact frozen
+  four-node/eight-rank input, validates the final restart through the same topology,
+  applies the pinned scientific oracle, and binds the workflow contract, input,
+  oracle specification, image, implementations, and source manifest.
+- Added a separate four-node/eight-rank MPI-runtime qualification. It validates that
+  the image-build provenance names the selected SIF and `srun-pmi2` contract, records
+  exact rank/CPU layout, and seals image, provenance, runtime, and output identities.
+- Both use manifest-last atomic packages and canonical local-Mac launchers. This is
+  portable implementation only; G1 and G4 remain blocked until tests pass and fresh
+  White Lion qualifications are preserved and admitted.
+
 ## 2026-11-02 controller evidence binding implemented locally
 
 - Added a derived binding receipt for the seven deterministic and agent controller
