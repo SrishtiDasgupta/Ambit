@@ -1,0 +1,211 @@
+---
+- name: Materialize one fail-closed LAMMPS experiment-epoch admission
+  hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_lammps_epoch_repo_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_lammps_epoch_python: /usr/bin/python3.10
+    ambit_lammps_epoch_adapter: >-
+      {{ ambit_lammps_epoch_repo_root }}/src/ambit/lammps_experiment_epoch_admission.py
+    ambit_lammps_epoch_package: >-
+      {{ ambit_lammps_epoch_repo_root }}/src/ambit/lammps_experiment_epoch_admission_package.py
+    ambit_lammps_epoch_readiness_package: >-
+      {{ ambit_lammps_epoch_repo_root }}/src/ambit/experiment_readiness_package.py
+    ambit_lammps_epoch_cli: >-
+      {{ ambit_lammps_epoch_repo_root }}/src/ambit/lammps_experiment_epoch_admission_cli.py
+    ambit_lammps_epoch_evaluator: >-
+      {{ ambit_lammps_epoch_repo_root }}/src/ambit/experiment_readiness.py
+    ambit_lammps_epoch_source_argv: []
+    ambit_lammps_epoch_allowed_roles:
+      - compatibility-manifest
+      - task-fixture
+      - mpi-runtime
+      - deterministic-controller
+      - controller-authority-negative
+      - deterministic-concurrency
+      - agent-nominal
+      - agent-recovery
+      - agent-interruption
+      - agent-concurrency
+      - portable-verification
+      - native-lifecycle
+      - preservation-index
+      - authority-measurement
+      - operations-readiness
+
+  tasks:
+    - name: Require one explicit LAMMPS epoch admission request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'white-lion-node3'
+          - ambit_lammps_epoch_id is match('^lammps-experiment-epoch-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_epoch_compatibility_epoch is match('^compatibility-sha256:[0-9a-f]{64}$')
+          - ambit_lammps_epoch_destination is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_epoch_expected_disposition in ['blocked', 'experiment-ready']
+          - ambit_lammps_epoch_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+[.]pyz$')
+          - ambit_lammps_epoch_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_epoch_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_epoch_adapter_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_epoch_package_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_epoch_readiness_package_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_epoch_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_epoch_evaluator_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_epoch_evidence is sequence
+          - ambit_lammps_epoch_evidence | length > 0
+          - ambit_lammps_epoch_evidence | map(attribute='role') | list | unique | length == ambit_lammps_epoch_evidence | length
+          - ambit_lammps_epoch_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_lammps_epoch_gid | int > 0
+        fail_msg: LAMMPS experiment-epoch admission inputs are incomplete
+
+    - name: Require exact declared LAMMPS evidence roles
+      ansible.builtin.assert:
+        that:
+          - item.role in ambit_lammps_epoch_allowed_roles
+          - item.path is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - item.sha256 is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_lammps_epoch_evidence }}"
+      loop_control:
+        label: "{{ item.role | default('invalid-role') }}"
+
+    - name: Inspect unused LAMMPS epoch destinations
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_lammps_epoch_destination }}"
+        - "{{ ambit_lammps_epoch_destination }}.partial"
+      register: ambit_lammps_epoch_destinations
+
+    - name: Require unused LAMMPS epoch destinations
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_lammps_epoch_destinations.results }}"
+
+    - name: Inspect exact LAMMPS epoch controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - {path: "{{ ambit_lammps_epoch_python }}", digest: "{{ ambit_lammps_epoch_python_sha256 }}"}
+        - {path: "{{ ambit_lammps_epoch_runtime_zipapp }}", digest: "{{ ambit_lammps_epoch_runtime_zipapp_sha256 }}"}
+        - {path: "{{ ambit_lammps_epoch_adapter }}", digest: "{{ ambit_lammps_epoch_adapter_sha256 }}"}
+        - {path: "{{ ambit_lammps_epoch_package }}", digest: "{{ ambit_lammps_epoch_package_sha256 }}"}
+        - {path: "{{ ambit_lammps_epoch_readiness_package }}", digest: "{{ ambit_lammps_epoch_readiness_package_sha256 }}"}
+        - {path: "{{ ambit_lammps_epoch_cli }}", digest: "{{ ambit_lammps_epoch_cli_sha256 }}"}
+        - {path: "{{ ambit_lammps_epoch_evaluator }}", digest: "{{ ambit_lammps_epoch_evaluator_sha256 }}"}
+      register: ambit_lammps_epoch_controls
+
+    - name: Require exact regular LAMMPS epoch controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.digest
+      loop: "{{ ambit_lammps_epoch_controls.results }}"
+
+    - name: Inspect exact LAMMPS epoch evidence
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop: "{{ ambit_lammps_epoch_evidence }}"
+      register: ambit_lammps_epoch_sources
+
+    - name: Require exact regular LAMMPS epoch evidence
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.sha256
+      loop: "{{ ambit_lammps_epoch_sources.results }}"
+
+    - name: Construct exact LAMMPS epoch evidence arguments
+      ansible.builtin.set_fact:
+        ambit_lammps_epoch_source_argv: >-
+          {{ ambit_lammps_epoch_source_argv
+             + ['--evidence-source', item.role, item.path] }}
+      loop: "{{ ambit_lammps_epoch_evidence }}"
+
+    - name: Materialize LAMMPS experiment-epoch admission
+      ansible.builtin.command:
+        argv: >-
+          {{ [ambit_lammps_epoch_python, '-m',
+              'src.ambit.lammps_experiment_epoch_admission_cli', 'create',
+              ambit_lammps_epoch_id, ambit_lammps_epoch_compatibility_epoch,
+              ambit_lammps_epoch_destination,
+              '--adapter', ambit_lammps_epoch_adapter,
+              '--package', ambit_lammps_epoch_package,
+              '--cli', ambit_lammps_epoch_cli,
+              '--readiness-package', ambit_lammps_epoch_readiness_package,
+              '--evaluator', ambit_lammps_epoch_evaluator]
+             + ambit_lammps_epoch_source_argv }}
+      environment:
+        LANG: C
+        LC_ALL: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_lammps_epoch_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: '1'
+      register: ambit_lammps_epoch_creation
+      changed_when: true
+
+    - name: Independently replay LAMMPS experiment-epoch admission
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_epoch_python }}"
+          - -m
+          - src.ambit.lammps_experiment_epoch_admission_cli
+          - verify
+          - "{{ ambit_lammps_epoch_destination }}"
+          - --adapter
+          - "{{ ambit_lammps_epoch_adapter }}"
+          - --package
+          - "{{ ambit_lammps_epoch_package }}"
+          - --cli
+          - "{{ ambit_lammps_epoch_cli }}"
+          - --readiness-package
+          - "{{ ambit_lammps_epoch_readiness_package }}"
+          - --evaluator
+          - "{{ ambit_lammps_epoch_evaluator }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PATH: /usr/bin:/bin
+        PYTHONPATH: "{{ ambit_lammps_epoch_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: '1'
+      register: ambit_lammps_epoch_replay
+      changed_when: false
+
+    - name: Require exact independently replayed disposition
+      ansible.builtin.assert:
+        that:
+          - (ambit_lammps_epoch_creation.stdout | from_json) == (ambit_lammps_epoch_replay.stdout | from_json)
+          - (ambit_lammps_epoch_replay.stdout | from_json).verification == 'pass'
+          - (ambit_lammps_epoch_replay.stdout | from_json).disposition == ambit_lammps_epoch_expected_disposition
+
+    - name: Transfer private LAMMPS epoch package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_epoch_destination }}"
+        state: directory
+        owner: "{{ ambit_lammps_epoch_owner }}"
+        group: "{{ ambit_lammps_epoch_gid }}"
+        recurse: true
+
+    - name: Keep LAMMPS epoch package root private
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_epoch_destination }}"
+        state: directory
+        mode: '0700'
+
+    - name: Report LAMMPS experiment-epoch admission
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_lammps_epoch_replay.stdout }}"
+          - "evidence={{ ambit_lammps_epoch_destination }}"

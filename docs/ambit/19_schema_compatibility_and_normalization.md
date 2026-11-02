@@ -403,6 +403,18 @@ executed. The trusted creation CLI compares its declared ledger SHA-256 with the
 bytes obtained by the same stable read used for decoding, closing input substitution
 between launcher inspection and decision materialization.
 
+The LAMMPS experiment-epoch adapter is a task-specific semantic layer above these
+generic v0.1 records. It fixes the admitted task to
+`task:lammps-lj-recovery:v2`, assigns exact evidence roles to G1--G10, and derives
+pass or blocked assessments instead of accepting them from a caller. Its package
+preserves the adapter, CLI, specialized package, and generic package source bytes
+and requires each to equal the implementation selected by the active module loader.
+Replay first verifies the generic package and then regenerates the canonical input
+from the preserved evidence. The future task-fixture and MPI-runtime v0.2 receipts,
+native lifecycle receipt, preservation index, portable-verification receipt, and
+authority-measurement receipt are compatibility extensions; no v0.1 record is
+silently normalized into them.
+
 ### Workflow-state compatibility boundary
 
 `ambit.state-change/v0.1` remains readable with its original narrow workflow values.

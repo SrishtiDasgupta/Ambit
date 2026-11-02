@@ -80,6 +80,13 @@ including missing workload release and substituted process-stream replay. White 
 campaign `production-negative-sensor-bundle-qualification-20261021-003` qualified
 both production-bound cells with root and evidence-owner replay, and both receipts
 were independently preserved and replayed. N08 is likewise qualified and preserved.
+
+The LAMMPS final-admission adapter is now locally implemented. It derives the
+G1--G10 ledger from fixed semantic evidence roles, retains the adapter and package
+implementations, and independently reruns both generic and LAMMPS-specific replay.
+It correctly remains blocked until final-task v0.2 fixture/runtime receipts and the
+remaining lifecycle, preservation, portable-verification, and authority-measurement
+receipts exist; it is not an experiment-ready claim.
 N05 now has a native transaction, independent source replay, manifest-last package,
 CLIs, and trusted launcher. Its first White Lion attempt failed closed because the
 coordinator cancelled the Slurm cgroup it had joined. The corrected boundary returns
@@ -658,6 +665,7 @@ Start with the [AMBIT design documentation index](docs/ambit/README.md).
 | [Device/accelerator applicability qualification](docs/ambit/25_device_accelerator_qualification.md) | CPU/GPU platform split, auditable applicability, and the GPU twin-cluster acceptance boundary |
 | [Scientific task admission and preregistration](docs/ambit/26_scientific_task_admission_and_preregistration.md) | Required application, oracle, fault, controller, contract, isolation, and pre-run evidence before a scientific epoch |
 | [Production negative acceptance campaign](docs/ambit/27_production_negative_acceptance.md) | Frozen G8--G10 delayed/exhausted accounting, cancellation, timeout, restart, missing-evidence, and substitution cells |
+| [LAMMPS experiment-epoch admission](docs/ambit/32_lammps_experiment_epoch_admission.md) | Fixed evidence-role mapping, fail-closed G1--G10 derivation, atomic replay, and remaining final-epoch blockers |
 
 Documents elsewhere under `docs/` describe earlier iterations of the project. Unless
 an active design document explicitly cites them, they are historical and must not be

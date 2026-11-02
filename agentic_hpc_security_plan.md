@@ -22,6 +22,13 @@ If a later implementation or analysis decision conflicts with this document, ame
 this document before collecting affected experimental data. Raw data collected under
 different plans must never be silently pooled.
 
+The final LAMMPS experiment epoch is admitted only through the source-bound semantic
+adapter described in `docs/ambit/32_lammps_experiment_epoch_admission.md`. The
+adapter, not an operator-authored ledger, maps exact task, controller, lifecycle,
+preservation, measurement, and operations receipts to G1--G10. Missing receipts are
+explicit blockers; incompatible or malformed receipts are errors. Qualification or
+preservation alone never upgrades evidence into an experiment run.
+
 ---
 
 ## 1. Decision in Plain Language

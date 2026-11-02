@@ -135,6 +135,12 @@ separate decisions for task/oracle correctness and trace quality, then pass:
   restart, and delayed/exhausted-accounting cells; and
 - the complete G1--G10 experiment-readiness decision for one compatibility epoch.
 
+For the LAMMPS pilot, this list is now enforced by the semantic admission adapter in
+`32_lammps_experiment_epoch_admission.md`. The generic readiness ledger is not a
+manual checklist: the adapter computes it from fixed, digest-preserved roles. A
+missing role yields a blocked epoch; a wrong task/schema/status/epoch or malformed
+receipt fails closed without publishing an admission package.
+
 The engineering task identity
 `task:production-seven-channel-qualification:v1` and run
 `production-seven-channel-qualification-20261020-011` qualify these mechanics only.

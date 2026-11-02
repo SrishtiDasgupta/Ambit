@@ -1882,6 +1882,28 @@ AMBIT_ANSIBLE_LIMIT=white-lion-node3 \
 Do not claim complete `G`, or its `R-G` and `G-R` complements, from a partial
 capability campaign. A partial package is valid evidence but remains unqualified.
 
+## LAMMPS experiment-epoch admission
+
+The final LAMMPS G1--G10 decision is not authored directly. Prepare an absolute
+vars file with the new destination, runtime zipapp and SHA-256, Python SHA-256,
+owner/GID, and an `ambit_lammps_epoch_evidence` list of exact `{role, path, sha256}`
+objects. Omit unavailable roles so they remain visible as blockers; never create a
+synthetic pass receipt. Then run from the local Mac:
+
+```bash
+./deploy/ansible/run_lammps_experiment_epoch_admission_v01.sh \
+  lammps-experiment-epoch-YYYYMMDD-001 \
+  compatibility-sha256:64_HEX \
+  blocked \
+  /ABSOLUTE/PATH/lammps-experiment-epoch-vars.yml
+```
+
+The launcher uses only `run_white_lion_ansible.sh` and fixes the limit to
+`white-lion-node3`. The playbook digest-gates all sources, derives the ledger through
+the LAMMPS adapter, independently replays the sealed package, and requires the
+operator-declared disposition. Change `blocked` to `experiment-ready` only after all
+roles listed in `docs/ambit/32_lammps_experiment_epoch_admission.md` exist and replay.
+
 ## No-reuse rule
 
 Every attempt needs a new run ID, nonce, run directory, staging directory, evidence

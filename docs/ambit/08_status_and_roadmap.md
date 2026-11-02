@@ -10,6 +10,23 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+## 2026-11-02 LAMMPS experiment-epoch admission implemented locally
+
+- Added a LAMMPS-specific semantic adapter above the generic G1--G10 package. It
+  derives gates from fixed evidence roles and rejects caller-authored pass claims,
+  unknown roles, legacy task/runtime schemas, malformed receipts, duplicate
+  concurrency jobs, and compatibility-epoch disagreement.
+- Added atomic materialization and independent semantic replay. The package retains
+  and loader-binds the adapter, CLI, specialized package, and generic package
+  sources; the generic layer separately binds the evaluator.
+- Added a digest-gated `white-lion-node3` playbook and canonical wrapper launcher.
+  It requires the expected `blocked` or `experiment-ready` disposition and transfers
+  ownership only after creation and replay agree.
+- This is local implementation evidence only. Current v1 fixture/runtime evidence
+  cannot satisfy the final v2 task, and canonical portable-verification,
+  native-lifecycle, preservation-index, and authority-measurement receipts remain
+  open. No experiment-ready claim is made.
+
 ## 2026-10-31 ordinary Slurm submission redesign started
 
 - Replaced the active LAMMPS controller adapter's held-job submission contract with

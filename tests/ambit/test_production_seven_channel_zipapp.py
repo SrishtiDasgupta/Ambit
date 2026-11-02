@@ -129,6 +129,9 @@ def test_zipapp_exposes_the_sensor_bundle_package_clis_as_pinned_modules(
         "src.ambit.experiment_readiness_package_cli": (
             b"ambit-package-experiment-readiness-v01"
         ),
+        "src.ambit.lammps_experiment_epoch_admission_cli": (
+            b"ambit-admit-lammps-experiment-epoch-v01"
+        ),
     }
     for module, marker in expected.items():
         completed = subprocess.run(

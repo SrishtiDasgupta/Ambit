@@ -87,6 +87,9 @@ to a stable section without searching through one large file.
 31. [Slurm-native distributed capture](31_slurm_native_distributed_capture.md) —
     trusted allocation-wide activation, exact node membership, pre-exec launch
     authorization, per-node finalization, module boundary, and equivalence gates.
+32. [LAMMPS experiment-epoch admission](32_lammps_experiment_epoch_admission.md) —
+    fixed semantic evidence roles, fail-closed G1--G10 derivation, atomic package
+    replay, trusted White Lion launch, and remaining final-epoch blockers.
 
 Document 14 is the chronological record of the identity pilot, including historical
 runs and defects. Document 15 is the concise normative reference for the current

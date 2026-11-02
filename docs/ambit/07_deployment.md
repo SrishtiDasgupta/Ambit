@@ -1207,6 +1207,32 @@ with kind `lammps-agent-controller-concurrency`; preserve the ordinary commissio
 `lammps-agent-controller-record`. This selector is qualification-only and is
 mutually exclusive with the interruption selector.
 
+### LAMMPS experiment-epoch admission
+
+Run final LAMMPS admission from the local Mac only after preparing an absolute YAML
+vars file containing a new destination, the admitted runtime zipapp and digest,
+`/usr/bin/python3.10` digest, evidence owner/GID, and one `{role, path, sha256}` item
+for each currently available non-control role. The specialized package adds its
+four implementation-source roles itself. Missing semantic roles are omitted and
+become explicit blockers; do not create placeholder receipts.
+
+```bash
+cd /Users/di54nuv/CodeBase/Container_Vulner
+./deploy/ansible/run_lammps_experiment_epoch_admission_v01.sh \
+  lammps-experiment-epoch-YYYYMMDD-001 \
+  compatibility-sha256:64_HEX \
+  blocked \
+  /ABSOLUTE/PATH/lammps-experiment-epoch-vars.yml
+```
+
+Use `experiment-ready` only when every required role exists and its producer has
+already passed independent replay. The launcher fixes `white-lion-node3` through
+the canonical wrapper, hashes the local adapter/package/CLI/evaluator sources,
+requires matching remote checkout bytes, creates the package, reruns semantic
+verification in a second process, and transfers ownership only after the declared
+disposition matches. Portable implementation and a blocked package do not qualify
+this path on White Lion.
+
 ## Deployment security checklist
 
 - Collector configuration is not writable by the measured user.

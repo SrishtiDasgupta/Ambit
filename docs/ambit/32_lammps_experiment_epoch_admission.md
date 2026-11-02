@@ -1,0 +1,79 @@
+# LAMMPS Experiment-Epoch Admission
+
+[Previous: Slurm-native distributed capture](31_slurm_native_distributed_capture.md)
+· [Documentation index](README.md) · [Production readiness](18_production_readiness.md)
+
+## Purpose
+
+The generic experiment-readiness package can faithfully preserve and replay a
+G1--G10 ledger, but it cannot decide whether a caller chose the correct LAMMPS
+evidence. The LAMMPS adapter is the semantic boundary above that generic package.
+It accepts fixed evidence roles for `task:lammps-lj-recovery:v2`, validates their
+schema, status, controller shape, compatibility epoch, and required manifest
+bindings, and then derives the ledger. An operator cannot directly declare a gate
+pass.
+
+Missing roles produce explicit `GATE-missing-ROLE` blockers and a valid `blocked`
+decision. An unknown role, malformed receipt, legacy v1 fixture/runtime receipt,
+duplicate concurrency job, failed controller, or mismatched compatibility epoch is
+an evidence error and produces no package.
+
+## Evidence roles and gates
+
+| Gate | Required roles |
+|---|---|
+| G1 semantics | `task-fixture` |
+| G2 implementation | `admission-adapter`, `admission-package`, `admission-cli`, `readiness-package`, `deterministic-controller`, `agent-nominal` |
+| G3 portable verification | `portable-verification` |
+| G4 Linux build | `mpi-runtime` |
+| G5 platform qualification | `controller-authority-negative`, `deterministic-concurrency`, `agent-concurrency` |
+| G6 lifecycle | `agent-recovery`, `agent-interruption`, `native-lifecycle` |
+| G7 evidence | `preservation-index` |
+| G8 bundle integration | `compatibility-manifest`, `native-lifecycle` |
+| G9 interpretation | `authority-measurement` |
+| G10 operations | `operations-readiness` |
+
+Status text alone is insufficient. The future fixture receipt must bind the task
+contract, input, oracle, and qualification manifest. The MPI receipt must bind the
+image, build provenance, and qualification manifest. Portable verification records
+passed/failed/skipped counts and its test manifest. Native lifecycle binds its
+qualification manifest, release provenance, and allocation reports. The preservation
+index binds distinct source and archive manifests. Authority measurement binds its
+outer, task-authority, reachability, and utility manifests. G10 consumes the real
+negative-acceptance readiness binding, including its source manifest and typed
+artifact, rather than a copied pass label.
+
+The four implementation sources in G2 are copied into the package and must equal
+the sources selected by the active Python loader during both creation and replay.
+The generic evaluator is bound by the underlying readiness package. The trusted
+launcher additionally digest-gates the Python interpreter, runtime zipapp, all four
+semantic implementations, the evaluator, and every evidence source before execution.
+
+## Atomic package and replay
+
+Creation uses stable no-follow reads, derives the ledger through the LAMMPS adapter,
+and delegates manifest-last publication to the generic readiness package. Replay:
+
+1. verifies the generic package and recomputes its decision;
+2. rereads every preserved evidence byte;
+3. proves the preserved adapter and package sources equal the declared and loaded
+   implementations;
+4. reruns the LAMMPS semantic adapter; and
+5. requires byte-identical canonical readiness input.
+
+The trusted White Lion playbook runs only on `white-lion-node3`, requires an
+operator-declared expected disposition, performs creation and independent replay,
+and transfers ownership only after both outputs agree.
+
+## Current boundary
+
+This implementation does **not** make the current LAMMPS evidence experiment-ready.
+The existing task-fixture and MPI-runtime receipts are v0.1 while admission requires
+new v0.2 receipts for the final v2 task. Canonical producers are also still required
+for portable-suite verification, native lifecycle/release binding, the complete
+preservation index, and qualified R/G/A/E/U authority measurement. Until those
+roles exist and replay, the correct output is `blocked`.
+
+Portable tests establish adapter and package behavior only. A White Lion run through
+the canonical wrapper is required before this admission path is platform-qualified.
+
