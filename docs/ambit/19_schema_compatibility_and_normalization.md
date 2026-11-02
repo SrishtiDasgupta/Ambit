@@ -1674,5 +1674,13 @@ Ansible async wrapper root-owned while the exact digest-observed
 `/usr/sbin/runuser` boundary starts the unchanged controller as the measurement
 user. This separates harness result ownership from measured controller authority;
 it does not alter controller-result, journal, scheduler-operation, or scientific
-schemas. Portable replay and White Lion execution remain required.
+schemas. White Lion qualification
+`lammps-deterministic-controller-qualification-20261102-004` validated v0.4 with
+overlapping attempts `slurm-job:white-lion:14422` and `14421`. The bound runuser,
+squeue, and overlap-snapshot SHA-256 values are respectively `ec837d4c…a1f2`,
+`608586ea…b9a9`, and `7ba3604b…ddf0`. Both controller records replayed with one
+submission, no retry, and terminal success. Independent preservation bound outer,
+controller-A, and controller-B source manifests `eff8b0ac…690c`,
+`cd6fa19b…4738`, and `856d4835…5634`; their archive hashes are
+`513d69eb…f4fc8`, `c6be7ed4…a8f95a`, and `7f598c26…0fae9`.
 

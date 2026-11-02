@@ -117,6 +117,20 @@ the same root-owned result boundary. Concurrency envelope v0.4 binds the runuser
 digest. Portable verification and a fresh White Lion qualification remain
 required.
 
+Fresh qualification `lammps-deterministic-controller-qualification-20261102-004`
+then passed the complete concurrency cell. Distinct jobs `14422` and `14421` were
+simultaneously `RUNNING` in one retained source-bound scheduler snapshot. Both
+controllers independently reached terminal success with six calls, exactly one
+submission, and no workflow retry. Envelope v0.4 binds runuser SHA-256
+`ec837d4c…a1f2`, squeue SHA-256 `608586ea…b9a9`, and overlap snapshot SHA-256
+`7ba3604b…ddf0`. The outer envelope and both concurrency controller records passed
+strict source replay and independent preservation. Their source/archive/
+preservation-manifest SHA-256 triples are `eff8b0ac…690c` /
+`513d69eb…f4fc8` / `497920c9…bed5`, `cd6fa19b…4738` /
+`c6be7ed4…a8f95a` / `616dfc5e…13de`, and `856d4835…5634` /
+`7f598c26…0fae9` / `568637a0…1bb0`. This closes the deterministic concurrency
+gate while leaving final experiment admission separate.
+
 Replacement invocation `20261102-002` also stopped before the concurrent pair.
 Its controlled-fault job `14414` selected `white-lion-node-small` and nodes 1--3;
 node1 published the transient supervisor socket but the lifecycle helper's single

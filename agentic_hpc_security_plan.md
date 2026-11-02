@@ -1244,7 +1244,14 @@ The exact tag and branch names must be confirmed before changing Git history.
   but it must start each controller through an exact digest-bound identity switch
   as the measurement user; neither the Ansible SSH identity nor root is a valid
   measured controller identity.
-  This qualification mode is not used by ordinary or experiment runs.
+  This qualification mode is not used by ordinary or experiment runs. White Lion
+  qualification `lammps-deterministic-controller-qualification-20261102-004`
+  passed with overlapping jobs `14422` and `14421`; both controllers submitted
+  exactly once, used no retry, and reached terminal success. The outer envelope
+  and both concurrency controller records were independently preserved with
+  archive SHA-256 values `513d69eb…f4fc8`, `c6be7ed4…a8f95a`, and
+  `7f598c26…0fae9`. This closes the common deterministic concurrency cell, not
+  final experiment admission.
 
 ### WP6 — Pilot execution
 

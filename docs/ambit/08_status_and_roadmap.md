@@ -4233,6 +4233,24 @@ immediately. Deadline exhaustion retains a distinct bounded cause. Focused and
 full portable tests, a rebuilt native service release, and a fresh qualification
 ID remain required.
 
+### 2026-11-02: deterministic concurrency qualified and preserved on White Lion
+
+Qualification `lammps-deterministic-controller-qualification-20261102-004`
+passed after deploying the bounded supervisor readiness correction and replacing
+the async identity boundary. The retained scheduler snapshot proves distinct jobs
+`14422` and `14421` were simultaneously running. Each controller independently
+replayed to terminal success with six calls, one submission, and no retry. The
+qualification binds exact runuser, squeue, and overlap-snapshot SHA-256 values
+`ec837d4c…a1f2`, `608586ea…b9a9`, and `7ba3604b…ddf0`.
+
+Strict replay passed for the envelope and all four controller packages. The
+evidence-complete concurrency preservation set contains the outer envelope and
+both concurrent controller records. Their source manifest hashes are
+`eff8b0ac…690c`, `cd6fa19b…4738`, and `856d4835…5634`; archive hashes are
+`513d69eb…f4fc8`, `c6be7ed4…a8f95a`, and `7f598c26…0fae9`; preservation-manifest
+hashes are `497920c9…bed5`, `616dfc5e…13de`, and `568637a0…1bb0`. This closes the
+common deterministic concurrency cell, not final experiment admission.
+
 ### 2026-10-31: pre-evidence lifecycle failures retain bounded diagnostics
 
 Agent qualification job `14397` selected four nodes, but node4 stopped its transient
