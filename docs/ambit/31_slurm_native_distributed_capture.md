@@ -320,4 +320,37 @@ already admitted by the frozen semantic schema. The regression-first collector
 correction is local only; `14422` remains diagnostic evidence and the allocation
 qualification gate stays open until a rebuilt release passes fresh replay.
 
+## Allocation-terminal lifecycle fallback
+
+The normal path seals each measured step from `slurm_spank_exit`. White Lion
+diagnostics on jobs `14424` and `14425` showed why that callback cannot be the sole
+owner: failed rank launch left old transient supervisors and collector processes
+alive after Slurm had terminated their jobs. Repeated stale BPF attachment then made
+later collectors fail with `E2BIG` (`Argument list too long`). This is a lifecycle
+defect, not sensor loss and not a reason to shorten scientific job limits.
+
+The portable correction adds `slurm_spank_job_epilog` as an independent,
+scheduler-driven fallback. In job-script context it rereads the explicit AMBIT
+selector with `spank_option_getopt`, sends one job-level request without a fabricated
+step number, and makes the resident node service finalize every admitted step for
+that exact `(run_id, attempt_ordinal, job_id)`. Normal step finalization now allows
+180 seconds for the existing lifecycle helper, whose own bounded finalization can
+legitimately exceed the former 30-second client timeout. Neither bound limits the
+workload runtime.
+
+The epilog always returns `ESPANK_SUCCESS`: Slurm documents that a nonzero required
+job-epilog callback can drain a node. AMBIT instead logs incomplete cleanup and keeps
+terminal absence explicit. A fresh build, failure-path White Lion replay, proof that
+no terminal-job AMBIT units remain, and exact preservation are required before this
+fallback is platform-qualified.
+
+Historical-state remediation `terminal-supervisors-20261102-001` subsequently
+matched 135 node-local services to terminal Slurm allocations across the complete
+17-node inventory and stopped them under pinned `systemctl`/`sacct` digests. The
+postcondition and an independent read-only diagnostic found no active transient
+units or live AMBIT collector processes. This removes the old accumulated state but
+does not qualify the fallback: the new SPANK epilog and resident-service expansion
+must still pass fresh failed-launch and successful-allocation lifecycles after a
+rebuild.
+
 Portable implementation of an item does not establish platform qualification.

@@ -116,6 +116,62 @@ def test_profile_roots_are_loaded_from_the_pinned_stable_profile(tmp_path: Path)
     )
 
 
+def test_recoverable_steps_are_loaded_from_exact_node_service_records(
+    monkeypatch, tmp_path: Path,
+) -> None:
+    coordination = tmp_path / "coordination"
+    seal = tmp_path / "seal"
+    profile = tmp_path / "profile.json"
+    payload = (
+        json.dumps(
+            {
+                "coordination_root": str(coordination),
+                "seal_root": str(seal),
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        + "\n"
+    ).encode()
+    profile.write_bytes(payload)
+    for step in (0, 1):
+        directory = coordination / "job_14380" / f"step_{step}"
+        directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+        (directory / "node-service.json").write_bytes(b"configuration\n")
+    lifecycle = ProductionNativeNodeLifecycle(
+        helper=Path("/opt/ambit/native-sensor-lifecycle-v01.pyz"),
+        helper_sha256="a" * 64,
+        profile=profile,
+        profile_sha256=hashlib.sha256(payload).hexdigest(),
+        trusted_uid=os.getuid(),
+        verifier=lambda path, digest: True,
+        runner=lambda arguments: b"{}\n",
+    )
+    monkeypatch.setattr(
+        "src.ambit.production_native_node_lifecycle."
+        "load_and_hash_production_distributed_node_service_configuration",
+        lambda **kwargs: (
+            type(
+                "Configuration",
+                (),
+                {
+                    "run_id": "run-native-001",
+                    "job_id": 14380,
+                    "step_number": int(
+                        kwargs["path"].parent.name.removeprefix("step_")
+                    ),
+                    "node_name": os.uname().nodename,
+                },
+            )(),
+            "a" * 64,
+        ),
+    )
+
+    assert lifecycle.recoverable_steps(
+        run_id="run-native-001", job_id=14380
+    ) == (0, 1)
+
+
 def test_runtime_and_transfer_roots_are_disjoint_for_each_normal_step() -> None:
     root = Path("/var/lib/ambit/production/native-node-runtime")
 

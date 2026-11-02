@@ -20,6 +20,9 @@ from .storage.json_production_distributed_capture import (
 PRODUCTION_NATIVE_LAUNCH_CLIENT_REQUEST_SCHEMA_V04 = (
     "ambit.production-native-launch-client-request/v0.4"
 )
+PRODUCTION_NATIVE_JOB_FINALIZATION_REQUEST_SCHEMA_V01 = (
+    "ambit.production-native-job-finalization-request/v0.1"
+)
 _RUN_ID = re.compile(r"^[a-z][a-z0-9_.:-]{0,127}$")
 _ACTIONS = frozenset(
     {"probe", "ready", "register", "authorize", "released", "finalize"}
@@ -29,6 +32,83 @@ _MAX_RESPONSE_BYTES = 64 * 1024
 
 class ProductionNativeLaunchClientError(RuntimeError):
     """Raised when the local trusted node service does not answer exactly."""
+
+
+@dataclass(frozen=True)
+class ProductionNativeJobFinalizationRequest:
+    """Allocation-terminal fallback without a fabricated Slurm step ID."""
+
+    run_id: str
+    attempt_ordinal: int
+    job_id: int
+    action: str = "finalize-job"
+    schema_version: str = (
+        PRODUCTION_NATIVE_JOB_FINALIZATION_REQUEST_SCHEMA_V01
+    )
+
+    def __post_init__(self) -> None:
+        if (
+            self.schema_version
+            != PRODUCTION_NATIVE_JOB_FINALIZATION_REQUEST_SCHEMA_V01
+            or self.action != "finalize-job"
+            or not isinstance(self.run_id, str)
+            or _RUN_ID.fullmatch(self.run_id) is None
+            or isinstance(self.attempt_ordinal, bool)
+            or not isinstance(self.attempt_ordinal, int)
+            or self.attempt_ordinal < 1
+            or isinstance(self.job_id, bool)
+            or not isinstance(self.job_id, int)
+            or self.job_id < 1
+        ):
+            raise ProductionNativeLaunchClientError(
+                "job finalization request is invalid"
+            )
+
+
+def encode_production_native_job_finalization_request(
+    value: ProductionNativeJobFinalizationRequest,
+) -> bytes:
+    if not isinstance(value, ProductionNativeJobFinalizationRequest):
+        raise ProductionNativeLaunchClientError(
+            "job finalization request is invalid"
+        )
+    return (
+        json.dumps(
+            {
+                "action": value.action,
+                "attempt_ordinal": value.attempt_ordinal,
+                "job_id": value.job_id,
+                "run_id": value.run_id,
+                "schema_version": value.schema_version,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        + "\n"
+    ).encode("utf-8")
+
+
+def decode_production_native_job_finalization_request(
+    payload: bytes,
+) -> ProductionNativeJobFinalizationRequest:
+    try:
+        document = json.loads(payload)
+        value = ProductionNativeJobFinalizationRequest(
+            action=document["action"],
+            attempt_ordinal=document["attempt_ordinal"],
+            job_id=document["job_id"],
+            run_id=document["run_id"],
+            schema_version=document["schema_version"],
+        )
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise ProductionNativeLaunchClientError(
+            "job finalization request is invalid"
+        ) from exc
+    if encode_production_native_job_finalization_request(value) != payload:
+        raise ProductionNativeLaunchClientError(
+            "job finalization request is noncanonical"
+        )
+    return value
 
 
 @dataclass(frozen=True)
@@ -276,6 +356,65 @@ def request_production_native_launch_service(
             response.extend(chunk)
             if len(response) > _MAX_RESPONSE_BYTES:
                 raise ProductionNativeLaunchClientError("response exceeds its bound")
+            if response.endswith(b"\n"):
+                break
+    except (OSError, TimeoutError) as exc:
+        raise ProductionNativeLaunchClientError(
+            "native launch service is unavailable"
+        ) from exc
+    finally:
+        connection.close()
+    try:
+        document = json.loads(response)
+    except (TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise ProductionNativeLaunchClientError("response is invalid") from exc
+    if (
+        not isinstance(document, dict)
+        or document.get("verification") != "pass"
+        or set(document) != {"disposition", "verification"}
+    ):
+        raise ProductionNativeLaunchClientError("response is invalid")
+    return document
+
+
+def request_production_native_job_finalization_service(
+    *,
+    socket_path: Path,
+    request: ProductionNativeJobFinalizationRequest,
+    timeout_seconds: int,
+    socket_factory: SocketFactory = _socket_factory,
+) -> dict[str, object]:
+    """Deliver one allocation-terminal fallback to the root-local service."""
+
+    if not isinstance(socket_path, Path):
+        raise ProductionNativeLaunchClientError("event socket is invalid")
+    pure = PurePosixPath(socket_path.as_posix())
+    if (
+        not pure.is_absolute()
+        or pure.as_posix() != socket_path.as_posix()
+        or ".." in pure.parts
+        or isinstance(timeout_seconds, bool)
+        or not isinstance(timeout_seconds, int)
+        or not 1 <= timeout_seconds <= 300
+    ):
+        raise ProductionNativeLaunchClientError("event socket is invalid")
+    connection = socket_factory()
+    response = bytearray()
+    try:
+        connection.settimeout(float(timeout_seconds))
+        connection.connect(str(socket_path))
+        connection.sendall(
+            encode_production_native_job_finalization_request(request)
+        )
+        while True:
+            chunk = connection.recv(4096)
+            if not chunk:
+                break
+            response.extend(chunk)
+            if len(response) > _MAX_RESPONSE_BYTES:
+                raise ProductionNativeLaunchClientError(
+                    "response exceeds its bound"
+                )
             if response.endswith(b"\n"):
                 break
     except (OSError, TimeoutError) as exc:

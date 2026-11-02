@@ -1695,3 +1695,12 @@ controller-A, and controller-B source manifests `eff8b0ac…690c`,
 `cd6fa19b…4738`, and `856d4835…5634`; their archive hashes are
 `513d69eb…f4fc8`, `c6be7ed4…a8f95a`, and `7f598c26…0fae9`.
 
+`ambit.production-native-job-finalization-request/v0.1` is a root-local control
+request used only at Slurm allocation termination. It binds `run_id`,
+`attempt_ordinal`, and `job_id`; it deliberately has no step field. The resident
+node service resolves that selector only against step identities it previously
+admitted and attempts each exact step finalization. It does not replace
+`ambit.production-native-launch-client-request/v0.4`, node terminal evidence, or the
+distributed capture outcome, and it cannot turn a missing terminal into a qualified
+trace.
+

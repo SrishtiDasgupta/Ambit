@@ -1417,3 +1417,21 @@ The paper fails its own standard if it presupposes NED/FSD/CES amplification, tr
 credentials as an additive resource plane, labels legitimate recovery as excess,
 uses LD_PRELOAD as complete observation, or expands the suite until a desired result
 appears.
+
+## 18. Native collector lifetime decision
+
+Native sensor lifetime follows scheduler events, not an AMBIT wall-clock lease.
+`slurm_spank_exit` remains the exact normal-step finalization boundary. Because a
+failed `slurmstepd` launch can prevent or interrupt that callback, the compute-node
+job epilog independently revisits every admitted measured step in the terminating
+allocation. It never invents a step ID and never converts missing terminal evidence
+into success. The epilog reports incomplete measurement cleanup but returns success
+to Slurm so an observability failure cannot drain a compute node or replace the
+scientific job outcome.
+
+No fixed five-minute or application-independent lifetime limit is permitted. A
+48-hour job therefore keeps its collectors for the scheduler-owned lifetime of that
+job. The finalization transport timeout is only a bounded infrastructure operation;
+it is not the scientific job deadline. Before experiments, failed finalization must
+also have a qualified reconciliation path that proves the Slurm allocation is
+terminal before stopping an exact AMBIT unit, while preserving unqualified evidence.

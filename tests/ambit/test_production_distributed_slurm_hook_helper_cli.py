@@ -48,3 +48,52 @@ def test_post_fork_coordinate_action_reports_authorized_task(
     ]) == 0
     assert observed["job_id"] == 14248
     assert "fork-published-and-launch-authorized" in capsys.readouterr().out
+
+
+def test_job_epilog_uses_the_bounded_native_finalization_request(
+    monkeypatch, capsys,
+) -> None:
+    observed = {}
+    monkeypatch.setattr(
+        cli,
+        "request_production_native_job_finalization_service",
+        lambda **kwargs: (
+            observed.update(kwargs),
+            {"disposition": "job-finalized", "verification": "pass"},
+        )[1],
+    )
+
+    assert cli.main([
+        "native-finalize-job",
+        "--event-socket", "/run/ambit-native-launch/service.sock",
+        "--run-id", "run-native-001",
+        "--attempt-ordinal", "1",
+        "--job-id", "14380",
+    ]) == 0
+    assert observed["timeout_seconds"] == 180
+    assert "job-finalized" in capsys.readouterr().out
+
+
+def test_step_finalization_transport_outlives_collector_stop_budget(
+    monkeypatch, capsys,
+) -> None:
+    observed = {}
+    monkeypatch.setattr(
+        cli,
+        "request_production_native_launch_service",
+        lambda **kwargs: (
+            observed.update(kwargs),
+            {"disposition": "finalized", "verification": "pass"},
+        )[1],
+    )
+
+    assert cli.main([
+        "native-finalize",
+        "--event-socket", "/run/ambit-native-launch/service.sock",
+        "--run-id", "run-native-001",
+        "--attempt-ordinal", "1",
+        "--job-id", "14380",
+        "--step-id", "0",
+    ]) == 0
+    assert observed["timeout_seconds"] == 180
+    assert "finalized" in capsys.readouterr().out

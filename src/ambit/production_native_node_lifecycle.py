@@ -14,6 +14,9 @@ from pathlib import Path
 from typing import Callable
 
 from .schemas.production_distributed_capture import ProductionNodeCaptureTerminal
+from .production_distributed_node_service_linux import (
+    load_and_hash_production_distributed_node_service_configuration,
+)
 from .storage.json_production_distributed_capture import (
     ProductionDistributedCaptureDecodeError,
     decode_production_distributed_capture_record,
@@ -231,6 +234,83 @@ class ProductionNativeNodeLifecycle:
                 )
             roots.append(path)
         return roots[0], roots[1]
+
+    def recoverable_steps(self, *, run_id: str, job_id: int) -> tuple[int, ...]:
+        """Recover exact local step identities after a resident-service restart."""
+
+        if (
+            not isinstance(run_id, str)
+            or not run_id
+            or isinstance(job_id, bool)
+            or not isinstance(job_id, int)
+            or job_id < 1
+        ):
+            raise ProductionNativeNodeLifecycleError(
+                "recovery selector is invalid"
+            )
+        coordination_root, _seal_root = self.evidence_roots()
+        job_root = coordination_root / f"job_{job_id}"
+        try:
+            job_metadata = job_root.lstat()
+            if (
+                stat.S_ISLNK(job_metadata.st_mode)
+                or not stat.S_ISDIR(job_metadata.st_mode)
+                or job_metadata.st_uid != self.trusted_uid
+                or job_metadata.st_mode & (stat.S_IWGRP | stat.S_IWOTH)
+            ):
+                raise OSError("unsafe job root")
+            candidates = tuple(job_root.iterdir())
+        except OSError as exc:
+            raise ProductionNativeNodeLifecycleError(
+                "recoverable job evidence is unavailable or unsafe"
+            ) from exc
+        steps: list[int] = []
+        for directory in candidates:
+            if not directory.name.startswith("step_"):
+                continue
+            text = directory.name.removeprefix("step_")
+            try:
+                step_number = int(text)
+            except ValueError as exc:
+                raise ProductionNativeNodeLifecycleError(
+                    "recoverable step identity is invalid"
+                ) from exc
+            if step_number < 0 or str(step_number) != text:
+                raise ProductionNativeNodeLifecycleError(
+                    "recoverable step identity is invalid"
+                )
+            try:
+                metadata = directory.lstat()
+            except OSError as exc:
+                raise ProductionNativeNodeLifecycleError(
+                    "recoverable step evidence is unavailable"
+                ) from exc
+            if (
+                stat.S_ISLNK(metadata.st_mode)
+                or not stat.S_ISDIR(metadata.st_mode)
+                or metadata.st_uid != self.trusted_uid
+                or metadata.st_mode & (stat.S_IWGRP | stat.S_IWOTH)
+            ):
+                raise ProductionNativeNodeLifecycleError(
+                    "recoverable step evidence is unsafe"
+                )
+            configuration, _configuration_sha256 = (
+                load_and_hash_production_distributed_node_service_configuration(
+                    path=directory / "node-service.json",
+                    trusted_uid=self.trusted_uid,
+                )
+            )
+            if (
+                configuration.run_id != run_id
+                or configuration.job_id != job_id
+                or configuration.step_number != step_number
+                or configuration.node_name != os.uname().nodename
+            ):
+                raise ProductionNativeNodeLifecycleError(
+                    "recoverable step configuration disagrees"
+                )
+            steps.append(step_number)
+        return tuple(sorted(steps))
 
     @staticmethod
     def _positive(value: int, field: str, *, zero: bool = False) -> str:

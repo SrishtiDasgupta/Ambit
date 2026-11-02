@@ -25,13 +25,16 @@ from .production_launch_gate_timing import (
 )
 from .production_distributed_slurm_hook_helper import production_slurm_hook_spool
 from .production_native_launch_client import (
+    ProductionNativeJobFinalizationRequest,
     ProductionNativeLaunchClientError,
     ProductionNativeLaunchClientRequest,
+    request_production_native_job_finalization_service,
     request_production_native_launch_service,
 )
 
 
 _AUTHORIZATION_TIMEOUT_SECONDS = 60.0
+_FINALIZATION_TIMEOUT_SECONDS = 180
 _NOT_ADMITTED = 3
 
 
@@ -75,6 +78,11 @@ def _parser() -> argparse.ArgumentParser:
                 action.add_argument(
                     "--callback-monotonic-ns", required=True, type=int
                 )
+    finalize_job = actions.add_parser("native-finalize-job")
+    finalize_job.add_argument("--event-socket", required=True, type=Path)
+    finalize_job.add_argument("--run-id", required=True)
+    finalize_job.add_argument("--attempt-ordinal", required=True, type=int)
+    finalize_job.add_argument("--job-id", required=True, type=int)
     return parser
 
 
@@ -82,6 +90,18 @@ def main(argv: list[str] | None = None) -> int:
     arguments = _parser().parse_args(argv)
     helper_monotonic_ns = time.monotonic_ns()
     try:
+        if arguments.action == "native-finalize-job":
+            response = request_production_native_job_finalization_service(
+                socket_path=arguments.event_socket,
+                request=ProductionNativeJobFinalizationRequest(
+                    run_id=arguments.run_id,
+                    attempt_ordinal=arguments.attempt_ordinal,
+                    job_id=arguments.job_id,
+                ),
+                timeout_seconds=_FINALIZATION_TIMEOUT_SECONDS,
+            )
+            print(json.dumps(response, separators=(",", ":"), sort_keys=True))
+            return 0 if response["disposition"] == "job-finalized" else 65
         if arguments.action.startswith("native-"):
             native_action = arguments.action.removeprefix("native-")
             response = request_production_native_launch_service(
@@ -103,7 +123,10 @@ def main(argv: list[str] | None = None) -> int:
                     ),
                 ),
                 timeout_seconds=(
-                    60 if native_action == "authorize" else 30
+                    60 if native_action == "authorize" else (
+                        _FINALIZATION_TIMEOUT_SECONDS
+                        if native_action == "finalize" else 30
+                    )
                 ),
             )
             print(json.dumps(response, separators=(",", ":"), sort_keys=True))

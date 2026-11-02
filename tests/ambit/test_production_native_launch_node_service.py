@@ -5,7 +5,9 @@ import threading
 from types import SimpleNamespace
 
 from src.ambit.production_native_launch_client import (
+    ProductionNativeJobFinalizationRequest,
     ProductionNativeLaunchClientRequest,
+    encode_production_native_job_finalization_request,
     encode_production_native_launch_client_request,
 )
 from src.ambit import production_native_launch_service_cli as service
@@ -96,3 +98,92 @@ def test_first_local_rank_activates_once_before_registration(monkeypatch) -> Non
     assert len(lifecycle.calls) == 1
     assert activations[("run-native-001", 1, 14380, 0)] == "ready"
     assert forwarded == ["probe", "ready", "register"]
+
+
+def test_job_epilog_finalizes_every_known_step_without_inventing_one(
+    monkeypatch,
+) -> None:
+    finalized: list[int] = []
+
+    class Lifecycle:
+        def recoverable_steps(self, **values):
+            return ()
+
+        def load_terminal(self, **values):
+            raise service.ProductionNativeNodeLifecycleError("not sealed")
+
+        def finalize(self, *, job_id, step_number):
+            finalized.append(step_number)
+            return SimpleNamespace(
+                job_id=job_id,
+                run_id="run-native-001",
+                node_name="white-lion-node1",
+                qualified=True,
+            )
+
+        def evidence_roots(self):
+            return SimpleNamespace(), SimpleNamespace()
+
+    monkeypatch.setattr(
+        service,
+        "_finalize_native_step",
+        lambda *, key, **_: finalized.append(key[3]),
+    )
+    key_zero = ("run-native-001", 1, 14380, 0)
+    key_one = ("run-native-001", 1, 14380, 1)
+    activations = {key_zero: "ready", key_one: "ready"}
+
+    response = service._node_request(
+        encode_production_native_job_finalization_request(
+            ProductionNativeJobFinalizationRequest(
+                run_id="run-native-001", attempt_ordinal=1, job_id=14380
+            )
+        ),
+        arguments=SimpleNamespace(timeout_seconds=65),
+        context=object(),
+        lifecycle=Lifecycle(),
+        admissions={key_zero: {}, key_one: {}},
+        admissions_lock=threading.Condition(),
+        activations=activations,
+    )
+
+    assert json.loads(response) == {
+        "disposition": "job-finalized",
+        "verification": "pass",
+    }
+    assert finalized == [0, 1]
+
+
+def test_job_epilog_recovers_steps_after_resident_service_restart(
+    monkeypatch,
+) -> None:
+    finalized: list[int] = []
+
+    class Lifecycle:
+        def recoverable_steps(self, *, run_id, job_id):
+            assert run_id == "run-native-001"
+            assert job_id == 14380
+            return (0, 1)
+
+    monkeypatch.setattr(
+        service,
+        "_finalize_native_step",
+        lambda *, key, **_: finalized.append(key[3]),
+    )
+
+    response = service._node_request(
+        encode_production_native_job_finalization_request(
+            ProductionNativeJobFinalizationRequest(
+                run_id="run-native-001", attempt_ordinal=1, job_id=14380
+            )
+        ),
+        arguments=SimpleNamespace(timeout_seconds=65),
+        context=object(),
+        lifecycle=Lifecycle(),
+        admissions={},
+        admissions_lock=threading.Condition(),
+        activations={},
+    )
+
+    assert json.loads(response)["disposition"] == "job-finalized"
+    assert finalized == [0, 1]

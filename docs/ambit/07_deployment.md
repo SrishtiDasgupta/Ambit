@@ -90,6 +90,58 @@ preselect or silently exclude it.
 This arrangement is appropriate for development and calibration. It is not the final
 experiment deployment.
 
+### One-time stale native-supervisor remediation
+
+The scheduler-native lifecycle normally stops each transient node supervisor at
+step exit and now also has a job-epilog fallback. Historical units created before
+that fallback must not be stopped from a hand-written list. The remediation
+playbook requests unellipsized plain output and discovers only active units matching
+the exact AMBIT transient-unit name,
+queries the corresponding Slurm allocation through pinned `sacct`, and refuses any
+unit without exactly one terminal allocation record. It stops the unit but does
+not delete it, and retains root-owned pre- and post-cleanup records.
+
+The first invocation is a read-only preflight. Run it from the local Mac against
+the complete compute inventory:
+
+```bash
+cd /Users/di54nuv/CodeBase/Container_Vulner
+AMBIT_ANSIBLE_LIMIT=compute \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/production_native_stale_supervisor_cleanup_v01.yml
+```
+
+It reports each node's exact unit list plus the observed `systemctl` and `sacct`
+SHA-256 values and then ends with `mutation=disabled`. Review and retain that
+output before authorizing mutation. The approved second invocation must repeat the
+same complete-inventory preflight and bind the exact reported tool digests:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=compute \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/production_native_stale_supervisor_cleanup_v01.yml \
+  -e ambit_native_stale_cleanup_approved=true \
+  -e ambit_native_stale_cleanup_id=terminal-supervisors-YYYYMMDD-NNN \
+  -e ambit_native_stale_cleanup_systemctl_sha256=SYSTEMCTL_SHA256 \
+  -e ambit_native_stale_cleanup_sacct_sha256=SACCT_SHA256
+```
+
+Digest drift, incomplete inventory, ambiguous unit discovery, missing accounting,
+or a nonterminal allocation aborts before any service is stopped. This is a
+one-time recovery operation for retained historical state, not the normal workload
+lifecycle and not experiment evidence.
+
+White Lion remediation `terminal-supervisors-20261102-001` completed across the
+full 17-node compute inventory. The approved preflight bound `systemctl` SHA-256
+`de4c5cdd...addf6` and `sacct` SHA-256 `c075b03d...fbd2`, matched 135 node-local
+units to 135 terminal allocation records (129 `COMPLETED`, six `FAILED`), and
+stopped exactly those units. Every node retained its pre/post records under
+`/var/lib/ambit/remediation/terminal-supervisors-20261102-001`. The immediate
+read-only follow-up found no transient AMBIT units and no live AMBIT collector
+processes on any compute node. This closes only the historical-state remediation;
+the rebuilt job-epilog fallback still requires fresh failure and success lifecycle
+qualification.
+
 ### Production-bound N09/N10 launcher
 
 `production_negative_sensor_bundle_fault_v01.yml` is the trusted single-node path

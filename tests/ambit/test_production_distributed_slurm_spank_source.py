@@ -142,6 +142,7 @@ def test_native_v03_plugin_registers_explicit_selector_and_rank_ids(
     assert '"native-register"' in text
     assert '"native-authorize"' in text
     assert '"native-released"' in text
+    assert '"native-finalize-job"' in text
     assert "event-socket=" in text
     assert "coordination-root=" not in text
     assert "static int task_authorized" not in text
@@ -150,6 +151,11 @@ def test_native_v03_plugin_registers_explicit_selector_and_rank_ids(
     assert privileged.index('"native-authorize"') < privileged.index('"native-released"')
     assert "int slurm_spank_task_init(" not in text
     assert "exact native rank launch was not authorized" in text
+    assert "slurm_spank_job_epilog" in text
+    assert "spank_option_getopt" in text
+    job_epilog = text.split("int slurm_spank_job_epilog", 1)[1]
+    assert "invoke_job_finalize" in job_epilog
+    assert "return ESPANK_SUCCESS" in job_epilog
     compiler = shutil.which("cc")
     if compiler is None:
         pytest.skip("C compiler is unavailable")
@@ -176,6 +182,7 @@ struct spank_option { char *name; char *arginfo; char *usage; int has_arg; int v
 int spank_remote(spank_t);
 spank_err_t spank_get_item(spank_t, spank_item_t, ...);
 spank_err_t spank_option_register(spank_t, struct spank_option *);
+spank_err_t spank_option_getopt(spank_t, struct spank_option *, char **);
 void slurm_spank_log(const char *, ...);
 #endif
 """.lstrip(),

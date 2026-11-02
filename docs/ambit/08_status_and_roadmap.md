@@ -4285,6 +4285,59 @@ injection. This diagnostic does not authorize a rank, replace canonical node
 failure evidence, or retroactively qualify `14397`. Focused and full portable tests,
 a fresh reproducible release, and a new White Lion run remain required.
 
+### 2026-11-02: terminal-job collector leak confirmed and corrected locally
+
+Read-only node diagnostics after failed recovery jobs `14424` and `14425` found
+AMBIT transient units from already terminal Slurm jobs. Nodes 1 and 2 still owned
+collector processes and BPF attachments; later network lifecycle attachment failed
+with `E2BIG`. The failure therefore came from leaked measurement lifecycle state,
+not BlaBlaDor, LAMMPS, or the scientific time limit.
+
+Regression-first local changes retain the normal step-exit finalizer, extend its
+root-local transport allowance from 30 to 180 seconds, and add a scheduler job-epilog
+fallback. The fallback carries no invented step number: the resident service expands
+one exact run/attempt/job selector only to steps already admitted on that node. It
+logs missing cleanup evidence but returns success to Slurm to avoid draining a node.
+No fixed collector TTL was introduced, so multi-day jobs remain supported. Portable
+tests, a rebuilt release, terminal-state-aware cleanup of historical units, and a
+fresh failed-launch plus successful-allocation White Lion qualification remain open.
+
+A regression-tested remediation playbook is now implemented for the historical
+units. Its default invocation is read-only: it covers the complete compute
+inventory, discovers only exact active AMBIT transient services, and proves one
+terminal Slurm allocation per service. Mutation requires a second explicit run
+bound to the preflight `systemctl` and `sacct` digests; it stops but does not delete
+the units and retains pre/post records.
+
+The first read-only execution failed closed because `systemctl` ellipsized the long
+transient unit names. Discovery now explicitly requests full plain output before
+applying the same exact-name parser. No service was stopped by that attempt.
+
+That correction exposed a second conservative parser mismatch in whole-output
+counting. Discovery now validates each nonempty `systemctl` row against the exact
+unit/load/active prefix, parses only the anchored unit-name column, and separately
+rejects duplicate identities. Unexpected rows are reported verbatim and still stop
+the preflight before accounting or mutation.
+
+Review of the saved second preflight showed that its multiline extraction silently
+returned empty lists after validating the rows, so every accounting loop was
+skipped. It was therefore not a successful safety preflight, despite a green recap;
+no mutation occurred. The multiline extraction is removed. Each validated row now
+contributes exactly one identity from its unit-name token, and an explicit equality
+invariant requires parsed identity count to equal validated nonempty row count
+before any accounting or approval step.
+
+The corrected White Lion preflight then matched 135 node-local units to 135 exact
+terminal allocation records: 129 `COMPLETED` and six `FAILED`. All 17 nodes agreed
+on pinned `systemctl` digest `de4c5cdd...addf6` and scheduler-host `sacct` digest
+`c075b03d...fbd2`. Approved remediation
+`terminal-supervisors-20261102-001` stopped all 135 services and wrote root-owned
+pre/post records on every node. The playbook's postcondition found no active
+transient units; a separate read-only 17-node diagnostic found both transient-unit
+and live-collector-process lists empty everywhere. This closes the historical leak,
+not the new fallback's platform gate. A rebuilt release and fresh failed-launch
+plus successful-allocation qualification remain required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

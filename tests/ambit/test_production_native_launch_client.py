@@ -5,7 +5,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from src.ambit.production_native_launch_client import (
+    ProductionNativeJobFinalizationRequest,
     ProductionNativeLaunchClientRequest,
+    request_production_native_job_finalization_service,
     request_production_native_launch_service,
 )
 from src.ambit.schemas.production_distributed_capture import (
@@ -14,13 +16,14 @@ from src.ambit.schemas.production_distributed_capture import (
 
 
 class _Socket:
-    def __init__(self, response: bytes) -> None:
+    def __init__(self, response: bytes, expected_timeout: float = 60.0) -> None:
         self.response = response
+        self.expected_timeout = expected_timeout
         self.sent = b""
         self.address = ""
 
     def settimeout(self, value: float) -> None:
-        assert value == 60.0
+        assert value == self.expected_timeout
 
     def connect(self, address: str) -> None:
         self.address = address
@@ -115,3 +118,33 @@ def test_release_observation_has_one_same_node_monotonic_timestamp() -> None:
     )
     assert released.callback_monotonic_ns is None
     assert released.released_monotonic_ns == 123999
+
+
+def test_job_epilog_request_has_no_fabricated_step_identity() -> None:
+    connection = _Socket(
+        b'{"disposition":"job-finalized","verification":"pass"}\n',
+        expected_timeout=180.0,
+    )
+    request = ProductionNativeJobFinalizationRequest(
+        run_id="run-native-001",
+        attempt_ordinal=1,
+        job_id=14380,
+    )
+
+    response = request_production_native_job_finalization_service(
+        socket_path=Path("/run/ambit/native-launch/service.sock"),
+        request=request,
+        timeout_seconds=180,
+        socket_factory=lambda: connection,
+    )
+
+    assert response["disposition"] == "job-finalized"
+    assert json.loads(connection.sent) == {
+        "action": "finalize-job",
+        "attempt_ordinal": 1,
+        "job_id": 14380,
+        "run_id": "run-native-001",
+        "schema_version": (
+            "ambit.production-native-job-finalization-request/v0.1"
+        ),
+    }

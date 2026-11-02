@@ -22,8 +22,10 @@ from .production_distributed_launch_transport_tls import (
     production_launch_server_ssl_context,
 )
 from .production_native_launch_client import (
+    PRODUCTION_NATIVE_JOB_FINALIZATION_REQUEST_SCHEMA_V01,
     ProductionNativeLaunchClientError,
     ProductionNativeLaunchClientRequest,
+    decode_production_native_job_finalization_request,
     decode_production_native_launch_client_request,
     encode_production_native_launch_client_request,
 )
@@ -366,6 +368,46 @@ def _admission_document(
     return document
 
 
+def _finalize_native_step(
+    *,
+    key: tuple[str, int, int, int],
+    arguments: argparse.Namespace,
+    context: ssl.SSLContext,
+    lifecycle: ProductionNativeNodeLifecycle,
+    admissions: dict[tuple[str, int, int, int], dict[str, object]],
+    admissions_lock: threading.Condition,
+    activations: dict[tuple[str, int, int, int], str],
+    terminals: dict[
+        tuple[str, int, int, int], ProductionNodeCaptureTerminal
+    ],
+) -> None:
+    response = _node_request(
+        encode_production_native_launch_client_request(
+            ProductionNativeLaunchClientRequest(
+                action="finalize",
+                run_id=key[0],
+                attempt_ordinal=key[1],
+                job_id=key[2],
+                step_number=key[3],
+            )
+        ),
+        arguments=arguments,
+        context=context,
+        lifecycle=lifecycle,
+        admissions=admissions,
+        admissions_lock=admissions_lock,
+        activations=activations,
+        terminals=terminals,
+    )
+    if json.loads(response) != {
+        "disposition": "finalized",
+        "verification": "pass",
+    }:
+        raise ProductionNativeLaunchServiceError(
+            "job epilog step finalization response is invalid"
+        )
+
+
 def _node_request(
     payload: bytes,
     *,
@@ -381,6 +423,59 @@ def _node_request(
 ) -> bytes:
     if terminals is None:
         terminals = {}
+    try:
+        envelope = json.loads(payload)
+    except (TypeError, ValueError, json.JSONDecodeError):
+        envelope = None
+    if isinstance(envelope, dict) and envelope.get("schema_version") == (
+        PRODUCTION_NATIVE_JOB_FINALIZATION_REQUEST_SCHEMA_V01
+    ):
+        fallback = decode_production_native_job_finalization_request(payload)
+        selector = (
+            fallback.run_id,
+            fallback.attempt_ordinal,
+            fallback.job_id,
+        )
+        with admissions_lock:
+            remembered_steps = {
+                key[3]
+                for key in set(admissions) | set(activations)
+                if key[:3] == selector
+            }
+        recovered_steps = set(
+            lifecycle.recoverable_steps(
+                run_id=fallback.run_id,
+                job_id=fallback.job_id,
+            )
+        )
+        keys = tuple(
+            (*selector, step_number)
+            for step_number in sorted(remembered_steps | recovered_steps)
+        )
+        if not keys:
+            raise ProductionNativeLaunchServiceError(
+                "job epilog found no admitted measured step"
+            )
+        failures: list[Exception] = []
+        for key in keys:
+            try:
+                _finalize_native_step(
+                    key=key,
+                    arguments=arguments,
+                    context=context,
+                    lifecycle=lifecycle,
+                    admissions=admissions,
+                    admissions_lock=admissions_lock,
+                    activations=activations,
+                    terminals=terminals,
+                )
+            except Exception as exc:
+                failures.append(exc)
+        if failures:
+            raise ProductionNativeLaunchServiceError(
+                "job epilog could not finalize every measured step"
+            ) from failures[0]
+        return _local_response("job-finalized")
     request = decode_production_native_launch_client_request(payload)
     key = (
         request.run_id,

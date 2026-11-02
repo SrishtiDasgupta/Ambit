@@ -1,0 +1,265 @@
+---
+- name: Stop only terminal-job AMBIT transient supervisors
+  hosts: compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    ambit_native_terminal_states:
+      - BOOT_FAIL
+      - CANCELLED
+      - COMPLETED
+      - DEADLINE
+      - FAILED
+      - NODE_FAIL
+      - OUT_OF_MEMORY
+      - PREEMPTED
+      - REVOKED
+      - SPECIAL_EXIT
+      - TIMEOUT
+
+  tasks:
+    - name: Require complete compute inventory
+      ansible.builtin.assert:
+        that:
+          - (groups['compute'] | sort) == (ansible_play_hosts_all | sort)
+        fail_msg: >-
+          Stale-supervisor inspection requires the complete compute inventory
+
+    - name: Inspect pinned systemctl on every compute node
+      ansible.builtin.stat:
+        path: /usr/bin/systemctl
+        checksum_algorithm: sha256
+        follow: false
+      register: ambit_native_cleanup_systemctl
+
+    - name: Require exact safe systemctl
+      ansible.builtin.assert:
+        that:
+          - ambit_native_cleanup_systemctl.stat.isreg | default(false)
+          - not (ambit_native_cleanup_systemctl.stat.islnk | default(true))
+          - ambit_native_cleanup_systemctl.stat.pw_name == 'root'
+          - not (ambit_native_cleanup_systemctl.stat.wgrp | default(true))
+          - not (ambit_native_cleanup_systemctl.stat.woth | default(true))
+        fail_msg: "Pinned systemctl is unavailable or unsafe"
+
+    - name: Inspect pinned sacct on the scheduler host
+      ansible.builtin.stat:
+        path: /usr/bin/sacct
+        checksum_algorithm: sha256
+        follow: false
+      register: ambit_native_cleanup_sacct
+      delegate_to: white-lion-login
+      become: false
+      run_once: true
+
+    - name: Require exact safe sacct
+      ansible.builtin.assert:
+        that:
+          - ambit_native_cleanup_sacct.stat.isreg | default(false)
+          - not (ambit_native_cleanup_sacct.stat.islnk | default(true))
+          - ambit_native_cleanup_sacct.stat.pw_name == 'root'
+          - not (ambit_native_cleanup_sacct.stat.wgrp | default(true))
+          - not (ambit_native_cleanup_sacct.stat.woth | default(true))
+        fail_msg: "Pinned sacct is unavailable or unsafe"
+      run_once: true
+
+    - name: Discover only active AMBIT transient supervisor services
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/systemctl
+          - list-units
+          - --type=service
+          - --state=active
+          - --full
+          - --plain
+          - --no-legend
+          - --no-pager
+          - ambit-distributed-job-*-step-*.service
+      register: ambit_native_stale_unit_discovery
+      changed_when: false
+
+    - name: Require unambiguous discovered supervisor lines
+      ansible.builtin.assert:
+        that:
+          - >-
+            item is match(
+              '^\\s*ambit-distributed-job-[1-9][0-9]*-step-(0|[1-9][0-9]*)\\.service\\s+loaded\\s+active\\s+'
+            )
+        fail_msg: >-
+          Active AMBIT supervisor discovery contained an ambiguous line:
+          {{ item | to_json }}
+      loop: "{{ ambit_native_stale_unit_discovery.stdout_lines }}"
+      loop_control:
+        label: "{{ item }}"
+      when: (item | trim) != ''
+
+    - name: Initialize parsed supervisor identities
+      ansible.builtin.set_fact:
+        ambit_native_stale_units: []
+
+    - name: Append one validated supervisor identity
+      ansible.builtin.set_fact:
+        ambit_native_stale_units: >-
+          {{ ambit_native_stale_units
+             + [item.split()[0].split('-')[3]
+                ~ ':'
+                ~ item.split()[0].split('-')[5].split('.')[0]] }}
+      loop: "{{ ambit_native_stale_unit_discovery.stdout_lines }}"
+      loop_control:
+        label: "{{ item.split()[0] }}"
+      when: (item | trim) != ''
+
+    - name: Require complete unique parsed supervisor identities
+      ansible.builtin.assert:
+        that:
+          - >-
+            (ambit_native_stale_unit_discovery.stdout_lines
+             | reject('equalto', '') | list | length)
+            == (ambit_native_stale_units | length)
+          - (ambit_native_stale_units | unique | list | length) == (ambit_native_stale_units | length)
+        fail_msg: >-
+          Active AMBIT supervisor discovery did not produce one unique identity per
+          validated row
+
+    - name: Read exact allocation accounting for every discovered job
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/sacct
+          - --jobs
+          - "{{ item.split(':')[0] }}"
+          - --allocations
+          - --noheader
+          - --parsable2
+          - --format=JobIDRaw,State
+      loop: "{{ ambit_native_stale_units }}"
+      loop_control:
+        label: "job={{ item.split(':')[0] }} step={{ item.split(':')[1] }}"
+      register: ambit_native_stale_accounting
+      changed_when: false
+      delegate_to: white-lion-login
+      become: false
+
+    - name: Refuse cleanup without exact terminal Slurm accounting
+      ansible.builtin.assert:
+        that:
+          - (item.stdout_lines | reject('equalto', '') | list | length) == 1
+          - (item.stdout_lines | reject('equalto', '') | list | first).split('|') | length == 2
+          - (item.stdout_lines | reject('equalto', '') | list | first).split('|')[0] == item.item.split(':')[0]
+          - >-
+            ((item.stdout_lines | reject('equalto', '') | list | first)
+             .split('|')[1].split(' ')[0].split('+')[0])
+            in ambit_native_terminal_states
+        fail_msg: >-
+          Cleanup refused because one discovered AMBIT supervisor lacks one exact
+          terminal allocation record
+      loop: "{{ ambit_native_stale_accounting.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Report read-only stale-supervisor preflight
+      ansible.builtin.debug:
+        msg:
+          - "node={{ inventory_hostname }}"
+          - "units={{ ambit_native_stale_units }}"
+          - "systemctl_sha256={{ ambit_native_cleanup_systemctl.stat.checksum }}"
+          - "sacct_sha256={{ ambit_native_cleanup_sacct.stat.checksum }}"
+          - "mutation=disabled"
+          - "verification=pass"
+
+    - name: End after read-only preflight unless mutation is explicit
+      ansible.builtin.meta: end_play
+      when: not (ambit_native_stale_cleanup_approved | default(false) | bool)
+
+    - name: Require explicit pinned cleanup approval
+      ansible.builtin.assert:
+        that:
+          - ambit_native_stale_cleanup_approved | default(false) | bool
+          - (ambit_native_stale_cleanup_id | default('')) is match('^[a-z0-9][a-z0-9-]{0,63}$')
+          - (ambit_native_stale_cleanup_sacct_sha256 | default('')) is match('^[0-9a-f]{64}$')
+          - (ambit_native_stale_cleanup_systemctl_sha256 | default('')) is match('^[0-9a-f]{64}$')
+          - >-
+            ambit_native_cleanup_systemctl.stat.checksum
+            == (ambit_native_stale_cleanup_systemctl_sha256 | default(''))
+          - >-
+            ambit_native_cleanup_sacct.stat.checksum
+            == (ambit_native_stale_cleanup_sacct_sha256 | default(''))
+        fail_msg: >-
+          Cleanup requires explicit approval and the exact preflight tool digests
+
+    - name: Create private remediation evidence directory
+      ansible.builtin.file:
+        path: "/var/lib/ambit/remediation/{{ ambit_native_stale_cleanup_id }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+
+    - name: Retain pre-cleanup unit and accounting record
+      ansible.builtin.copy:
+        dest: >-
+          /var/lib/ambit/remediation/{{ ambit_native_stale_cleanup_id }}/{{ inventory_hostname }}-pre-cleanup.json
+        owner: root
+        group: root
+        mode: '0600'
+        force: false
+        content: >-
+          {{ {'cleanup_id': ambit_native_stale_cleanup_id,
+              'node': inventory_hostname,
+              'schema_version': 'ambit.native-stale-supervisor-remediation/v0.1',
+              'units': ambit_native_stale_units,
+              'accounting': ambit_native_stale_accounting.results
+                | map(attribute='stdout') | list} | to_json }}
+
+    - name: Stop exact terminal-job AMBIT transient supervisors
+      ansible.builtin.systemd_service:
+        name: >-
+          ambit-distributed-job-{{ item.split(':')[0] }}-step-{{ item.split(':')[1] }}.service
+        state: stopped
+      loop: "{{ ambit_native_stale_units }}"
+      loop_control:
+        label: "{{ item }}"
+
+    - name: Recheck active AMBIT transient supervisors
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/systemctl
+          - list-units
+          - --type=service
+          - --state=active
+          - --full
+          - --plain
+          - --no-legend
+          - --no-pager
+          - ambit-distributed-job-*-step-*.service
+      register: ambit_native_stale_post_cleanup
+      changed_when: false
+
+    - name: Require complete supervisor cleanup
+      ansible.builtin.assert:
+        that:
+          - (ambit_native_stale_post_cleanup.stdout | trim) == ''
+        fail_msg: "One or more terminal-job AMBIT supervisors remain active"
+
+    - name: Retain post-cleanup verification record
+      ansible.builtin.copy:
+        dest: >-
+          /var/lib/ambit/remediation/{{ ambit_native_stale_cleanup_id }}/{{ inventory_hostname }}-post-cleanup.json
+        owner: root
+        group: root
+        mode: '0600'
+        force: false
+        content: >-
+          {{ {'cleanup_id': ambit_native_stale_cleanup_id,
+              'node': inventory_hostname,
+              'remaining_active_units': [],
+              'schema_version': 'ambit.native-stale-supervisor-remediation/v0.1',
+              'verification': 'pass'} | to_json }}
+
+    - name: Report terminal-job supervisor remediation
+      ansible.builtin.debug:
+        msg:
+          - "node={{ inventory_hostname }}"
+          - "stopped_units={{ ambit_native_stale_units | length }}"
+          - "record=/var/lib/ambit/remediation/{{ ambit_native_stale_cleanup_id }}"
+          - "verification=pass"

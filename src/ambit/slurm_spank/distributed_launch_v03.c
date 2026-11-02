@@ -365,6 +365,49 @@ static int invoke_finalize(spank_t sp)
     return spawn_and_wait(arguments) == 0 ? 0 : -1;
 }
 
+static int load_job_script_selectors(spank_t sp)
+{
+    char *selected_run = NULL;
+    char *selected_attempt = NULL;
+    int has_run;
+    int has_attempt;
+
+    has_run = spank_option_getopt(sp, &run_option, &selected_run) ==
+        ESPANK_SUCCESS;
+    has_attempt = spank_option_getopt(sp, &attempt_option,
+                                      &selected_attempt) == ESPANK_SUCCESS;
+    if (!has_run && !has_attempt)
+        return 0;
+    if (!has_run || !has_attempt ||
+        select_run(0, selected_run, 1) != 0 ||
+        select_attempt(0, selected_attempt, 1) != 0)
+        return -1;
+    return 1;
+}
+
+static int invoke_job_finalize(spank_t sp)
+{
+    uint32_t job_id;
+    char job_text[32];
+    char *arguments[11];
+
+    if (item_u32(sp, S_JOB_ID, &job_id) != 0 ||
+        text_u32(job_text, sizeof(job_text), job_id) != 0)
+        return -1;
+    arguments[0] = helper_path;
+    arguments[1] = "native-finalize-job";
+    arguments[2] = "--event-socket";
+    arguments[3] = event_socket;
+    arguments[4] = "--run-id";
+    arguments[5] = run_id;
+    arguments[6] = "--attempt-ordinal";
+    arguments[7] = attempt_ordinal;
+    arguments[8] = "--job-id";
+    arguments[9] = job_text;
+    arguments[10] = NULL;
+    return spawn_and_wait(arguments) == 0 ? 0 : -1;
+}
+
 int slurm_spank_init(spank_t sp, int ac, char **av)
 {
     reset_selector_state();
@@ -445,5 +488,27 @@ int slurm_spank_exit(spank_t sp, int ac, char **av)
     (void)av;
     if (remote_configured && measurement_active && invoke_finalize(sp) != 0)
         slurm_spank_log("AMBIT: native launch finalization evidence is incomplete");
+    return ESPANK_SUCCESS;
+}
+
+int slurm_spank_job_epilog(spank_t sp, int ac, char **av)
+{
+    int selector_state;
+
+    reset_selector_state();
+    if (parse_configuration(ac, av) != 0) {
+        slurm_spank_log("AMBIT: invalid job-epilog configuration");
+        return ESPANK_SUCCESS;
+    }
+    selector_state = load_job_script_selectors(sp);
+    if (selector_state < 0) {
+        slurm_spank_log("AMBIT: job-epilog measurement selector is invalid");
+        return ESPANK_SUCCESS;
+    }
+    if (selector_state > 0 && invoke_job_finalize(sp) != 0)
+        slurm_spank_log(
+            "AMBIT: allocation-terminal finalization evidence is incomplete"
+        );
+    /* Never drain a node because measurement cleanup evidence is incomplete. */
     return ESPANK_SUCCESS;
 }
