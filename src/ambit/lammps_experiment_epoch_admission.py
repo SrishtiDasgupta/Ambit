@@ -654,10 +654,17 @@ def _validate_role(
         )
         _concurrency(value.get("concurrency"), role=role, agent=False)
     elif role in {"agent-nominal", "agent-recovery"}:
+        if schema not in {
+            "ambit.lammps-agent-controller-qualification/v0.1",
+            "ambit.lammps-agent-controller-qualification/v0.2",
+        }:
+            raise LammpsExperimentEpochAdmissionError(
+                f"{role} schema disagrees"
+            )
         _require(
             value,
             role=role,
-            schema="ambit.lammps-agent-controller-qualification/v0.2",
+            schema=schema,
             status="agent-controller-transport-qualified-not-admitted",
         )
         _successful_controller(
@@ -667,10 +674,14 @@ def _validate_role(
             agent=True,
         )
         _require_digest(value, "controller_manifest_sha256", role)
-        if (
-            value.get("interruption_checkpoint_sequence") != 0
-            or value.get("interruption_exit_code") is not None
-        ):
+        expected_checkpoint = (
+            None
+            if schema == "ambit.lammps-agent-controller-qualification/v0.1"
+            else 0
+        )
+        if value.get("interruption_checkpoint_sequence") != expected_checkpoint or value.get(
+            "interruption_exit_code"
+        ) is not None:
             raise LammpsExperimentEpochAdmissionError(
                 f"{role} unexpectedly contains interruption evidence"
             )

@@ -26,6 +26,9 @@ receipt embeds the exact qualification and `SHA256SUMS` bytes, proves that each
 preservation names the live source manifest, and binds the binder, semantic adapter,
 preservation verifier, and deterministic or agent package verifier implementations.
 Replay re-derives the expected controller manifests from the embedded qualification.
+Nominal and recovery agent roles accept preserved v0.1 envelopes only in their
+original non-interruption form (null/absent interruption fields); v0.2 requires the
+explicit zero/null form. Interruption and concurrency retain their newer schemas.
 
 ## Evidence roles and gates
 

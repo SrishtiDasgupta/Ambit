@@ -1767,3 +1767,11 @@ their raw JSON and accepts only this wrapper after semantic replay. The binding
 package adds `ambit.lammps-controller-evidence-binding-provenance/v0.1` to bind its
 receipt digest and implementation identities.
 
+For the `agent-nominal` and `agent-recovery` roles, final admission accepts the
+preserved agent qualification v0.1 envelope when both interruption fields are
+absent or null, and v0.2 when the checkpoint sequence is explicitly zero and the
+exit code is null. Those forms are semantically equivalent for a non-interrupted
+run. This compatibility rule does not admit v0.1 for interruption or concurrency,
+and it does not relax model, usage, controller-result, manifest, or preservation
+checks.
+

@@ -23,6 +23,10 @@ Detailed design belongs in the focused documents linked throughout this page.
 - Added a single-node, digest-gated White Lion materialization/replay playbook. This
   checkpoint is local implementation only; no controller role or experiment epoch is
   newly admitted until portable tests and fresh White Lion bindings pass.
+- The first agent binding replay exposed that preserved nominal/recovery evidence
+  uses qualification v0.1. Admission now treats its null interruption fields as the
+  exact non-interrupted predecessor of v0.2's zero/null form; no interruption or
+  concurrency schema is downgraded.
 
 ## 2026-11-02 LAMMPS experiment-epoch admission implemented locally
 

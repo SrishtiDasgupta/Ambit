@@ -482,6 +482,35 @@ def test_rejects_controller_record_not_named_by_qualification() -> None:
         )
 
 
+def test_accepts_exact_v01_agent_nominal_without_interruption_fields() -> None:
+    compatibility_epoch, evidence = _complete_evidence()
+    receipt = json.loads(evidence["agent-nominal"])
+    qualification = json.loads(
+        base64.b64decode(receipt["qualification_payload_base64"])
+    )
+    qualification["schema_version"] = (
+        "ambit.lammps-agent-controller-qualification/v0.1"
+    )
+    qualification["interruption_checkpoint_sequence"] = None
+    qualification["interruption_exit_code"] = None
+    evidence["agent-nominal"] = _bound_controller_receipt(
+        "agent-nominal",
+        _json(**qualification),
+        record_count=1,
+    )
+
+    value = adapt_lammps_experiment_epoch(
+        epoch_id="lammps-experiment-epoch-20261102-006",
+        compatibility_epoch=compatibility_epoch,
+        evidence_payloads=evidence,
+    )
+
+    assert all(
+        assessment.disposition is ExperimentReadinessGateDisposition.PASS
+        for assessment in value.assessments
+    )
+
+
 def test_rejects_shallow_native_lifecycle_receipt() -> None:
     compatibility_epoch, evidence = _complete_evidence()
     evidence["native-lifecycle"] = _json(
