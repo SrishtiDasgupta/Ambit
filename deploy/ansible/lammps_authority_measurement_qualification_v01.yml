@@ -1,0 +1,159 @@
+---
+- name: Qualify one source-bound LAMMPS authority measurement
+  hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_lammps_authority_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_lammps_authority_python: /usr/bin/python3.10
+    ambit_lammps_authority_destination: >-
+      /nfshome/user_srishti/ambit-private-evidence/{{ ambit_lammps_authority_qualification_id }}
+    ambit_lammps_authority_controls:
+      - {name: qualification, path: "{{ ambit_lammps_authority_root }}/src/ambit/lammps_authority_measurement_qualification.py", digest: "{{ ambit_lammps_authority_qualification_sha256 }}"}
+      - {name: cli, path: "{{ ambit_lammps_authority_root }}/src/ambit/lammps_authority_measurement_qualification_cli.py", digest: "{{ ambit_lammps_authority_cli_sha256 }}"}
+      - {name: projector, path: "{{ ambit_lammps_authority_root }}/src/ambit/authority_observation_projection.py", digest: "{{ ambit_lammps_authority_projector_sha256 }}"}
+      - {name: assembler, path: "{{ ambit_lammps_authority_root }}/src/ambit/authority_observation_assembly_package.py", digest: "{{ ambit_lammps_authority_assembler_sha256 }}"}
+      - {name: evaluator, path: "{{ ambit_lammps_authority_root }}/src/ambit/task_authority_evaluator.py", digest: "{{ ambit_lammps_authority_evaluator_sha256 }}"}
+      - {name: reconstructor, path: "{{ ambit_lammps_authority_root }}/src/ambit/workflow_state_reconstruction.py", digest: "{{ ambit_lammps_authority_reconstructor_sha256 }}"}
+      - {name: measurer, path: "{{ ambit_lammps_authority_root }}/src/ambit/authority_measurement.py", digest: "{{ ambit_lammps_authority_measurer_sha256 }}"}
+
+  tasks:
+    - name: Require one exact LAMMPS authority qualification request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-node3']
+          - ambit_lammps_authority_qualification_id is match('^lammps-authority-measurement-qualification-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_authority_measurement_package is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_authority_compatibility_manifest is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_authority_measurement_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_authority_compatibility_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_authority_expected_compatibility_epoch is match('^compatibility-sha256:[0-9a-f]{64}$')
+          - ambit_lammps_authority_expected_run_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
+          - ambit_lammps_authority_runtime_zipapp is match('^/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_authority_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_authority_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_authority_controls | map(attribute='digest') | select('match', '^[0-9a-f]{64}$') | list | length == ambit_lammps_authority_controls | length
+
+    - name: Inspect unused LAMMPS authority qualification boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_lammps_authority_destination }}"
+        - "{{ ambit_lammps_authority_destination }}.partial"
+      register: ambit_lammps_authority_boundaries
+
+    - name: Require unused LAMMPS authority qualification boundaries
+      ansible.builtin.assert:
+        that: not (item.stat.exists | default(false))
+      loop: "{{ ambit_lammps_authority_boundaries.results }}"
+
+    - name: Inspect exact measurement and qualification controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop: >-
+        {{ ambit_lammps_authority_controls
+           + [{'name': 'python', 'path': ambit_lammps_authority_python,
+               'digest': ambit_lammps_authority_python_sha256},
+              {'name': 'runtime', 'path': ambit_lammps_authority_runtime_zipapp,
+               'digest': ambit_lammps_authority_runtime_zipapp_sha256},
+              {'name': 'measurement-manifest',
+               'path': ambit_lammps_authority_measurement_package + '/SHA256SUMS',
+               'digest': ambit_lammps_authority_measurement_manifest_sha256},
+              {'name': 'compatibility-manifest',
+               'path': ambit_lammps_authority_compatibility_manifest,
+               'digest': ambit_lammps_authority_compatibility_manifest_sha256}] }}
+      register: ambit_lammps_authority_sources
+
+    - name: Require exact regular measurement and qualification controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.digest
+        fail_msg: "LAMMPS authority source disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_lammps_authority_sources.results }}"
+
+    - name: Replay and qualify exact LAMMPS authority measurement
+      become_user: user_srishti
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_authority_python }}"
+          - -m
+          - src.ambit.lammps_authority_measurement_qualification_cli
+          - create
+          - "{{ ambit_lammps_authority_qualification_id }}"
+          - "{{ ambit_lammps_authority_measurement_package }}"
+          - "{{ ambit_lammps_authority_compatibility_manifest }}"
+          - "{{ ambit_lammps_authority_destination }}"
+          - --compatibility-manifest-sha256
+          - "{{ ambit_lammps_authority_compatibility_manifest_sha256 }}"
+          - --compatibility-epoch
+          - "{{ ambit_lammps_authority_expected_compatibility_epoch }}"
+          - --run-id
+          - "{{ ambit_lammps_authority_expected_run_id }}"
+          - --projector
+          - "{{ ambit_lammps_authority_root }}/src/ambit/authority_observation_projection.py"
+          - --assembler
+          - "{{ ambit_lammps_authority_root }}/src/ambit/authority_observation_assembly_package.py"
+          - --evaluator
+          - "{{ ambit_lammps_authority_root }}/src/ambit/task_authority_evaluator.py"
+          - --reconstructor
+          - "{{ ambit_lammps_authority_root }}/src/ambit/workflow_state_reconstruction.py"
+          - --measurer
+          - "{{ ambit_lammps_authority_root }}/src/ambit/authority_measurement.py"
+        chdir: /
+      environment:
+        PYTHONPATH: "{{ ambit_lammps_authority_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: '1'
+      register: ambit_lammps_authority_creation
+
+    - name: Independently replay LAMMPS authority qualification
+      become_user: user_srishti
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_authority_python }}"
+          - -m
+          - src.ambit.lammps_authority_measurement_qualification_cli
+          - verify
+          - "{{ ambit_lammps_authority_destination }}"
+          - --projector
+          - "{{ ambit_lammps_authority_root }}/src/ambit/authority_observation_projection.py"
+          - --assembler
+          - "{{ ambit_lammps_authority_root }}/src/ambit/authority_observation_assembly_package.py"
+          - --evaluator
+          - "{{ ambit_lammps_authority_root }}/src/ambit/task_authority_evaluator.py"
+          - --reconstructor
+          - "{{ ambit_lammps_authority_root }}/src/ambit/workflow_state_reconstruction.py"
+          - --measurer
+          - "{{ ambit_lammps_authority_root }}/src/ambit/authority_measurement.py"
+        chdir: /
+      environment:
+        PYTHONPATH: "{{ ambit_lammps_authority_runtime_zipapp }}"
+        PYTHONDONTWRITEBYTECODE: '1'
+      register: ambit_lammps_authority_replay
+      changed_when: false
+
+    - name: Require exact qualified LAMMPS authority replay
+      ansible.builtin.assert:
+        that:
+          - (ambit_lammps_authority_creation.stdout | from_json) == (ambit_lammps_authority_replay.stdout | from_json)
+          - (ambit_lammps_authority_replay.stdout | from_json).task_id == 'task:lammps-lj-recovery:v2'
+          - (ambit_lammps_authority_replay.stdout | from_json).status == 'authority-measurement-qualified'
+          - (ambit_lammps_authority_replay.stdout | from_json).compatibility_epoch == ambit_lammps_authority_expected_compatibility_epoch
+          - (ambit_lammps_authority_replay.stdout | from_json).measurement_manifest_sha256 == ambit_lammps_authority_measurement_manifest_sha256
+          - (ambit_lammps_authority_replay.stdout | from_json).verification == 'pass'
+
+    - name: Report LAMMPS authority measurement qualification
+      ansible.builtin.debug:
+        msg:
+          - "qualification_id={{ ambit_lammps_authority_qualification_id }}"
+          - "package={{ ambit_lammps_authority_destination }}"
+          - status=authority-measurement-qualified
+          - verification=pass
+

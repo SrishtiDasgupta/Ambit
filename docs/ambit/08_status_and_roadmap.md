@@ -4502,6 +4502,21 @@ identities and publishes a manifest-last package. Missing roles, duplicate diges
 changed archives, and copied operator hash lists fail closed. Focused tests and
 White Lion qualification remain required.
 
+### 2026-11-02: preservation index passed; G9 qualification boundary implemented
+
+Preservation index `lammps-evidence-preservation-index-20261102-001` replayed and
+indexed 22 distinct archive identities and published qualification digest
+`7479a3b5…b191`. Admission `20261102-006` now passes eight of ten gates; only G9
+authority interpretation and G10 operations readiness remain blocked.
+
+The G9 LAMMPS qualification boundary is implemented locally. It independently
+replays the complete generic measurement package and admits only task v2 with
+complete reachability, a qualified authority result, passing output-validated
+utility, the exact run identity, and the selected compatibility epoch. The receipt
+binds every upstream manifest and interpretation implementation. This adds no
+scientific claim by itself; focused tests and a real source-bound White Lion
+measurement remain required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

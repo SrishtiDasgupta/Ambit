@@ -1808,3 +1808,12 @@ SIF, a four-node/eight-rank `srun-pmi2` cell, runtime executable identities, pro
 and a pre-result source manifest. It does not upgrade the one-node/two-rank v0.1
 smoke result.
 
+`ambit.lammps-authority-measurement-qualification/v0.1` is the G9 adapter receipt.
+It is derived only after replaying an `ambit.authority-measurement-package-provenance/v0.1`
+package. It requires `task:lammps-lj-recovery:v2`, complete reachability, a qualified
+authority result with no reason codes, and independently passing, output-validated
+utility. The receipt binds the measurement, nested task-authority, reachability,
+utility, compatibility-manifest, projector, assembler, evaluator, reconstructor,
+and measurer identities. It does not admit partial reachability or manufacture any
+of those upstream records.
+

@@ -87,12 +87,19 @@ lifecycle receipt binds five replayed allocations to the release and compatibili
 epoch. Admission `20261102-004` therefore passes six gates. A canonical portable
 suite qualification `20261102-006` passed 3,580 tests with 44 explicit skips and no
 failures, replayed against the White Lion checkout, and was independently preserved.
-Admission `20261102-005` therefore passes seven gates. The complete preservation
-index, qualified R/G/A/E/U authority measurement, and operations-readiness receipt
-remain absent. The preservation-index producer is implemented locally and requires
-four direct preserved qualifications plus all seven controller evidence bindings;
-focused tests and White Lion qualification remain required. Until those roles exist
-and replay, the correct output is `blocked`.
+Admission `20261102-005` therefore passed seven gates. Preservation index
+`20261102-001` subsequently replayed 22 distinct preserved sources and closed G7;
+admission `20261102-006` passes eight gates. Only the qualified R/G/A/E/U authority
+measurement and operations-readiness receipt remain absent.
+
+The LAMMPS authority-measurement qualification boundary is implemented locally. It
+does not create scientific inputs or convert a generic package into a pass. It
+independently replays the complete authority-measurement package, requires complete
+reachability, a qualified result, passing and output-validated utility, exact task
+v2 and run identities, and the admitted compatibility epoch. Its receipt binds the
+outer, nested task-authority, reachability, utility, compatibility, and interpretation
+implementation digests. Focused tests and a real White Lion measurement remain
+required. Until that package exists and replays, the correct output is `blocked`.
 
 Portable tests establish adapter and package behavior only. A White Lion run through
 the canonical wrapper is required before this admission path is platform-qualified.

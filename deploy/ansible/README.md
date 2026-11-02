@@ -1916,6 +1916,16 @@ preservations and all seven controller evidence bindings on `white-lion-node3`,
 indexes every qualification/controller-record preservation, rejects duplicate
 identities, and publishes the G7 receipt manifest-last.
 
+After a complete source-bound LAMMPS authority-measurement package exists, run
+`run_lammps_authority_measurement_qualification_v01.sh` from the local Mac with a
+new qualification ID and an absolute vars file. The vars file names the measurement
+package and its `SHA256SUMS`, the admitted compatibility manifest and epoch, the
+expected measurement run ID, the current production zipapp and interpreter digests,
+and the exact source identities. The playbook runs only on
+`white-lion-node3`, replays the nested measurement, requires task v2, complete
+reachability and passing validated utility, then independently replays the sealed
+qualification. It cannot be used to qualify a partial or unresolved result.
+
 Controller roles require a prior source-binding step. Run
 `lammps_controller_evidence_binding_v01.yml` through the canonical wrapper with
 `AMBIT_ANSIBLE_LIMIT=white-lion-node3` and an absolute vars file. The vars identify
