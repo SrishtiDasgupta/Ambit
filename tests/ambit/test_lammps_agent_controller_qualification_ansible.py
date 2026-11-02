@@ -49,7 +49,7 @@ def test_playbook_is_login_side_source_bound_and_result_neutral() -> None:
     assert "total_calls'] > 0 or" in source
     assert "reason'] == 'model-decision-unavailable'" in source
     assert "model_failure_sha256'] is match('^[0-9a-f]{64}$')" in source
-    assert source.count("disposition'] == 'succeeded'") == 1
+    assert "disposition'] == 'succeeded'" in source
     assert "(ambit_lammps_agent_interrupt_sequence | int) == 0 or" in source
     assert "--qualification-kill-after-decision-checkpoint-sequence" in source
     assert "decision-000002.json" in source
@@ -69,11 +69,21 @@ def test_playbook_is_login_side_source_bound_and_result_neutral() -> None:
     assert '"{{ ambit_lammps_agent_nodes | string }}"' in source
     assert "'1' if" not in source
     assert "--admission-socket" not in source
-    assert source.count("register-run") == 1
+    assert source.count("register-run") >= 1
     assert "--run-registry-root" in source
     assert "--task-contract-sha256" in source
     assert "--attempt" in source
     assert "ambit_lammps_agent_time_limit_seconds }},2" in source
+    assert "ambit_lammps_agent_concurrency_probe" in source
+    assert "(ambit_lammps_agent_initial_mpi_ranks | int) == (ambit_lammps_agent_mpi_ranks | int)" in source
+    assert "agent-controller-concurrency-qualified-not-admitted" in source
+    assert "ambit.lammps-agent-controller-qualification/v0.3" in source
+    assert "concurrency-overlap.json" in source
+    assert "ambit_lammps_agent_runuser" in source
+    assert "ambit_lammps_agent_squeue" in source
+    assert "concurrency-a-controller" in source
+    assert "concurrency-b-controller" in source
+    assert source.count("ansible.builtin.async_status:") >= 2
     assert "--ambit-run-id" not in source
     assert "--allocation-node" not in source
     assert "--allocation-release-root" not in source
@@ -91,6 +101,9 @@ def test_launcher_uses_canonical_wrapper_and_never_transports_a_secret() -> None
     assert 'if [[ "$#" -ne 3 && "$#" -ne 4 ]]' in source
     assert 'capture_profile="${4:-}"' in source
     assert "AMBIT_LAMMPS_AGENT_INTERRUPT_AFTER_DECISION_SEQUENCE" in source
+    assert "AMBIT_LAMMPS_AGENT_CONCURRENCY_PROBE" in source
+    assert "ambit_lammps_agent_concurrency_probe=true" in source
+    assert "agent concurrency qualification requires the ordinary eight-rank topology" in source
     assert "ansible_arguments=(" in source
     assert 'ansible_arguments+=("-e" "@$capture_profile")' in source
     assert '"${capture_arguments[@]}"' not in source

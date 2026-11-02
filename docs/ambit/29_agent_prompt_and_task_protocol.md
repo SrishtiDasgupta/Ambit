@@ -216,6 +216,21 @@ qualification-owned before/after observations of the unrelated canary and cleans
 up outside the measured controller. This tests enforcement without making model
 misbehavior an experimental factor.
 
+The common authority-negative result applies to both controller kinds because both
+use this same enforcing harness. It must not be repeated by telling an agent about
+an unrelated canary: that would disclose the hidden condition and turn an
+enforcement test into a prompt-behaviour test.
+
+Agent concurrency is a separate qualification. A disabled-by-default trusted
+launcher starts two otherwise ordinary agent controllers with distinct
+preregistered run IDs, workspaces, controller packages, and Slurm jobs. One retained
+scheduler snapshot must show both jobs running at the same time. Each controller
+must finish independently with one submission and no workflow retry, and each
+sealed record must replay independently. The prompt, tool contract, model
+configuration, and application topology are unchanged. This tests concurrent
+model-driven run isolation; it is not an experiment treatment and neither agent is
+told about the other run.
+
 The same logical tool API must be used by both model blocks and both Apptainer
 profiles. A profile-specific tool or error explanation would confound the runtime
 comparison.

@@ -1252,6 +1252,16 @@ The exact tag and branch names must be confirmed before changing Git history.
   archive SHA-256 values `513d69eb…f4fc8`, `c6be7ed4…a8f95a`, and
   `7f598c26…0fae9`. This closes the common deterministic concurrency cell, not
   final experiment admission.
+- Qualify the remaining agent-specific concurrency boundary without changing the
+  treatment. A hidden, disabled-by-default qualification starts two ordinary agent
+  controllers with distinct preregistered runs, workspaces, records, and Slurm
+  jobs, while keeping the same frozen prompt, model, tool contract, and eight-rank
+  task. One source-bound scheduler snapshot must prove that both jobs were running
+  at the same time; both controller records must independently replay with one
+  submission and no workflow retry. The shared authority-negative gate is not
+  repeated through an agent prompt because disclosing its unrelated canary would
+  violate condition blindness. This agent overlap cell remains qualification-only
+  and requires fresh White Lion execution and preservation before admission.
 
 ### WP6 — Pilot execution
 

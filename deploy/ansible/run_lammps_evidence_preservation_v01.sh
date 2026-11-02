@@ -38,8 +38,11 @@ case "$kind" in
     lammps-agent-controller-interruption)
         source_pattern='^lammps-agent-controller-qualification-[0-9]{8}-[0-9]{3}$'
         ;;
+    lammps-agent-controller-concurrency)
+        source_pattern='^lammps-agent-controller-qualification-[0-9]{8}-[0-9]{3}$'
+        ;;
     lammps-agent-controller-record)
-        source_pattern='^lammps-agent-controller-qualification-[0-9]{8}-[0-9]{3}-controller$'
+        source_pattern='^lammps-agent-controller-qualification-[0-9]{8}-[0-9]{3}-(controller|concurrency-[ab]-controller)$'
         ;;
     *)
         echo "unsupported LAMMPS evidence kind: $kind" >&2

@@ -4365,6 +4365,25 @@ their archive/preservation-manifest pairs are `907ec234…270ce` /
 allocation-terminal lifecycle gate for the frozen release while leaving final
 experiment admission separate.
 
+### 2026-11-02: agent-specific concurrent-run isolation implemented locally
+
+The common controller-authority negative gate already applies to deterministic and
+agent controllers through their shared enforcing harness. Repeating it by prompting
+an agent about an unrelated canary would disclose the qualification condition, so
+no agent-specific canary prompt was added.
+
+The remaining agent-specific overlap cell is now implemented behind
+`AMBIT_LAMMPS_AGENT_CONCURRENCY_PROBE=1`. It requires the ordinary eight-rank
+topology, preregisters two disjoint agent runs, starts two unchanged Qwen controller
+processes through the exact digest-observed `runuser` boundary, and retains one
+source-bound Slurm JSON snapshot in which both distinct jobs are `RUNNING`. Each
+controller must finish with one submission, no workflow retry, and independent
+package replay. Agent qualification envelope v0.3 binds both attempt identities,
+controller results and manifests, the overlap snapshot, and the exact `runuser` and
+`squeue` identities. Preservation admits the outer concurrency envelope plus both
+separate controller records. This is local implementation only; portable tests and
+fresh White Lion qualification/preservation remain required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

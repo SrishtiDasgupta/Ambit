@@ -1154,8 +1154,9 @@ After a controller qualification publishes a sealed package and its exact
 ```
 
 `KIND` admits `lammps-deterministic-controller` and the paired agent kinds
-`lammps-agent-controller`, `lammps-agent-controller-interruption`, and
-`lammps-agent-controller-record`, in addition to the earlier task-fixture,
+`lammps-agent-controller`, `lammps-agent-controller-interruption`,
+`lammps-agent-controller-concurrency`, and `lammps-agent-controller-record`, in
+addition to the earlier task-fixture,
 topology-fault, and recovery packages. The first two agent kinds preserve their
 status-specific qualification envelope; the record kind preserves its separate
 `QUALIFICATION_ID-controller` directory containing the transcript, checkpoints,
@@ -1184,6 +1185,26 @@ package without the kill selector. A pass requires that the pending decision is
 no workflow retry, and independent replay matches. The resulting outer status is
 `agent-controller-interruption-qualified-not-admitted`. This selector must never be
 used for an experiment cell.
+
+For the separate agent concurrency gate, generate a fresh ordinary eight-rank
+profile and invoke the same wrapper with the qualification-only selector:
+
+```bash
+AMBIT_LAMMPS_AGENT_CONCURRENCY_PROBE=1 \
+  ./deploy/ansible/run_lammps_agent_controller_qualification_v01.sh \
+  QUALIFICATION_ID qwen 8 /ABSOLUTE/PATH/controller-profile.json
+```
+
+The playbook first completes its ordinary commissioning cell, then starts two
+unchanged agent controllers through the digest-bound `runuser` boundary. It
+requires two distinct preregistered runs and jobs, a source-bound `squeue --json`
+snapshot in which both jobs are `RUNNING`, one submission and no workflow retry per
+controller, and independent replay of both records. Preserve the outer envelope
+with kind `lammps-agent-controller-concurrency` and preserve both
+`QUALIFICATION_ID-concurrency-a-controller` and
+`QUALIFICATION_ID-concurrency-b-controller` with kind
+`lammps-agent-controller-record`. This selector is qualification-only and is
+mutually exclusive with the interruption selector.
 
 ## Deployment security checklist
 

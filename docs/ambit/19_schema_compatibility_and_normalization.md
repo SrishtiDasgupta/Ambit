@@ -1634,6 +1634,19 @@ the resumed controller package must replay that same decision into the completed
 turn and retain exactly one scheduler submission. Qualification v0.1 packages
 remain immutable historical evidence.
 
+`ambit.lammps-agent-controller-qualification/v0.3` adds a nullable `concurrency`
+record for the disabled-by-default agent overlap qualification. When present, it
+binds two distinct Slurm attempt identities, both independently replayed agent
+controller results, both controller-manifest digests, one exact scheduler overlap
+snapshot, and the digest-observed `runuser` and `squeue` executables. The two runs
+use separate preregistrations, workspaces, scratch roots, controller packages, and
+job identities while retaining the same prompt, model, tool contract, and ordinary
+eight-rank topology. This changes only the qualification envelope; controller,
+transcript, checkpoint, tool-journal, scheduler-operation, and scientific-package
+schemas are unchanged. Version v0.3 is locally implemented but remains
+platform-unqualified until a fresh White Lion overlap cell and all three associated
+preservations pass.
+
 The checkpoint schemas do not themselves reconstruct mutable Python objects. On
 resume, the workflow harness replays the trusted journal and invokes a read-only
 backend restoration hook. The composing LAMMPS backend validates frozen scientific

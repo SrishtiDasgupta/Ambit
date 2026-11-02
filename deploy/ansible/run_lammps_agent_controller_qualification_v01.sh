@@ -11,6 +11,7 @@ model_profile="$2"
 initial_mpi_ranks="$3"
 capture_profile="${4:-}"
 interrupt_sequence="${AMBIT_LAMMPS_AGENT_INTERRUPT_AFTER_DECISION_SEQUENCE:-0}"
+concurrency_probe="${AMBIT_LAMMPS_AGENT_CONCURRENCY_PROBE:-0}"
 if [[ ! "$qualification_id" =~ ^lammps-agent-controller-qualification-[0-9]{8}-[0-9]{3}$ ]]; then
     echo "invalid agent-controller qualification ID: $qualification_id" >&2
     exit 2
@@ -29,6 +30,18 @@ if [[ -n "$capture_profile" && ( "$capture_profile" != /* || ! -f "$capture_prof
 fi
 if [[ "$interrupt_sequence" != "0" && "$interrupt_sequence" != "2" ]]; then
     echo "invalid interruption decision sequence: $interrupt_sequence" >&2
+    exit 2
+fi
+if [[ "$concurrency_probe" != "0" && "$concurrency_probe" != "1" ]]; then
+    echo "invalid agent concurrency probe selector: $concurrency_probe" >&2
+    exit 2
+fi
+if [[ "$interrupt_sequence" != "0" && "$concurrency_probe" == "1" ]]; then
+    echo "agent interruption and concurrency probes are mutually exclusive" >&2
+    exit 2
+fi
+if [[ "$concurrency_probe" == "1" && "$initial_mpi_ranks" != "8" ]]; then
+    echo "agent concurrency qualification requires the ordinary eight-rank topology" >&2
     exit 2
 fi
 
@@ -154,6 +167,12 @@ if [[ "$interrupt_sequence" != "0" ]]; then
     ansible_arguments+=(
         "-e"
         "ambit_lammps_agent_interrupt_after_decision_sequence=$interrupt_sequence"
+    )
+fi
+if [[ "$concurrency_probe" == "1" ]]; then
+    ansible_arguments+=(
+        "-e"
+        "ambit_lammps_agent_concurrency_probe=true"
     )
 fi
 

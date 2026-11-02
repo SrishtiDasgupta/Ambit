@@ -17,16 +17,21 @@
     ambit_lammps_agent_srun: /usr/bin/srun
     ambit_lammps_agent_apptainer: /usr/bin/apptainer
     ambit_lammps_agent_shell: /usr/bin/bash
+    ambit_lammps_agent_runuser: /usr/sbin/runuser
+    ambit_lammps_agent_squeue: /usr/bin/squeue
     ambit_lammps_agent_nodes: 4
     ambit_lammps_agent_mpi_ranks: 8
     ambit_lammps_agent_time_limit_seconds: 300
     ambit_lammps_agent_poll_interval_seconds: 30
     ambit_lammps_agent_interrupt_sequence: >-
       {{ ambit_lammps_agent_interrupt_after_decision_sequence | default(0) | int }}
+    ambit_lammps_agent_concurrency_probe: false
     ambit_lammps_agent_qualification_status: >-
-      {{ 'agent-controller-interruption-qualified-not-admitted'
-         if (ambit_lammps_agent_interrupt_sequence | int) > 0
-         else 'agent-controller-transport-qualified-not-admitted' }}
+      {{ 'agent-controller-concurrency-qualified-not-admitted'
+         if (ambit_lammps_agent_concurrency_probe | bool)
+         else ('agent-controller-interruption-qualified-not-admitted'
+               if (ambit_lammps_agent_interrupt_sequence | int) > 0
+               else 'agent-controller-transport-qualified-not-admitted') }}
     ambit_lammps_agent_api_key_file: /nfshome/user_srishti/.config/ambit/blablador.key
     ambit_lammps_agent_model_ids:
       qwen: 02 - Qwen3.8-Flash-Next-NVFP4, general purpose large model
@@ -62,6 +67,8 @@
     ambit_lammps_agent_final: "{{ ambit_lammps_agent_evidence_root }}/{{ ambit_lammps_agent_qualification_id }}"
     ambit_lammps_agent_runtime: "{{ ambit_lammps_agent_evidence_root }}/{{ ambit_lammps_agent_qualification_id }}-runtime"
     ambit_lammps_agent_controller_package: "{{ ambit_lammps_agent_evidence_root }}/{{ ambit_lammps_agent_qualification_id }}-controller"
+    ambit_lammps_agent_concurrency_a_package: "{{ ambit_lammps_agent_evidence_root }}/{{ ambit_lammps_agent_qualification_id }}-concurrency-a-controller"
+    ambit_lammps_agent_concurrency_b_package: "{{ ambit_lammps_agent_evidence_root }}/{{ ambit_lammps_agent_qualification_id }}-concurrency-b-controller"
     ambit_lammps_agent_source_specs:
       - {name: playbook, path: "{{ ambit_lammps_agent_playbook }}", digest: "{{ ambit_lammps_agent_playbook_sha256 }}"}
       - {name: controller-cli, path: "{{ ambit_lammps_agent_cli }}", digest: "{{ ambit_lammps_agent_cli_sha256 }}"}
@@ -104,6 +111,10 @@
           - ambit_lammps_agent_poll_interval_seconds | int <= 300
           - (ambit_lammps_agent_initial_mpi_ranks | int) in [ambit_lammps_agent_nodes | int, ambit_lammps_agent_mpi_ranks | int]
           - (ambit_lammps_agent_interrupt_sequence | int) in [0, 2]
+          - not ((ambit_lammps_agent_interrupt_sequence | int) > 0 and (ambit_lammps_agent_concurrency_probe | bool))
+          - >-
+            not (ambit_lammps_agent_concurrency_probe | bool) or
+            (ambit_lammps_agent_initial_mpi_ranks | int) == (ambit_lammps_agent_mpi_ranks | int)
           - ambit_native_run_registry_root == '/var/lib/ambit/native-run-registry'
           - ambit_native_run_registration_executable is match('^/opt/ambit/native-launch/[0-9a-f]{64}/ambit-native-launch-service-v01[.]pyz$')
           - ambit_native_run_registration_executable_sha256 is match('^[0-9a-f]{64}$')
@@ -146,6 +157,8 @@
         - "{{ ambit_lammps_agent_apptainer }}"
         - "{{ ambit_lammps_agent_shell }}"
         - "{{ ambit_lammps_agent_sif }}"
+        - "{{ ambit_lammps_agent_runuser }}"
+        - "{{ ambit_lammps_agent_squeue }}"
       register: ambit_lammps_agent_runtime_sources
 
     - name: Require executable tools and the exact image
@@ -186,6 +199,8 @@
         - "{{ ambit_lammps_agent_final }}"
         - "{{ ambit_lammps_agent_runtime }}"
         - "{{ ambit_lammps_agent_controller_package }}"
+        - "{{ ambit_lammps_agent_concurrency_a_package }}"
+        - "{{ ambit_lammps_agent_concurrency_b_package }}"
       register: ambit_lammps_agent_boundaries
 
     - name: Require unused qualification boundaries
@@ -205,17 +220,9 @@
         - "{{ ambit_lammps_agent_partial }}"
         - "{{ ambit_lammps_agent_runtime }}"
 
-    - name: Freeze one condition-blind agent-controller command
+    - name: Freeze condition-blind agent-controller common arguments
       ansible.builtin.set_fact:
-        ambit_lammps_agent_execution_argv:
-          - "{{ ambit_lammps_agent_python }}"
-          - -m
-          - src.ambit.lammps_agent_controller_cli
-          - run
-          - "{{ ambit_lammps_agent_qualification_id }}-agent"
-          - "{{ ambit_lammps_agent_controller_package }}"
-          - "{{ ambit_lammps_agent_runtime }}/workspace"
-          - "{{ ambit_lammps_agent_runtime }}/scratch"
+        ambit_lammps_agent_execution_common_argv:
           - --scheduler-cluster
           - "{{ ambit_lammps_agent_scheduler_cluster }}"
           - --nodes
@@ -303,6 +310,17 @@
           - --state-machine-sha256
           - "{{ ambit_lammps_agent_state_machine_sha256 }}"
 
+    - name: Freeze one primary condition-blind agent-controller command
+      ansible.builtin.set_fact:
+        ambit_lammps_agent_execution_argv: >-
+          {{ [ambit_lammps_agent_python, '-m',
+              'src.ambit.lammps_agent_controller_cli', 'run',
+              ambit_lammps_agent_qualification_id + '-agent',
+              ambit_lammps_agent_controller_package,
+              ambit_lammps_agent_runtime + '/workspace',
+              ambit_lammps_agent_runtime + '/scratch']
+             + ambit_lammps_agent_execution_common_argv }}
+
     - name: Inspect trusted native run registration executable
       ansible.builtin.stat:
         path: "{{ ambit_native_run_registration_executable }}"
@@ -342,6 +360,33 @@
           - "1,{{ ambit_lammps_agent_nodes }},{{ ambit_lammps_agent_initial_mpi_ranks }},1,{{ (ambit_lammps_agent_nodes | int) * 1024 }},{{ ambit_lammps_agent_time_limit_seconds }},2"
           - --attempt
           - "2,{{ ambit_lammps_agent_nodes }},{{ ambit_lammps_agent_mpi_ranks }},1,{{ (ambit_lammps_agent_nodes | int) * 1024 }},{{ ambit_lammps_agent_time_limit_seconds }},2"
+      changed_when: true
+
+    - name: Preregister both independent concurrent agent runs
+      when: ambit_lammps_agent_concurrency_probe | bool
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_native_run_registration_executable }}"
+          - register-run
+          - --run-registry-root
+          - "{{ ambit_native_run_registry_root }}"
+          - --run-id
+          - "{{ ambit_lammps_agent_qualification_id }}-concurrency-{{ item }}"
+          - --cluster-name
+          - "{{ ambit_lammps_agent_scheduler_cluster }}"
+          - --execution-uid
+          - "{{ ambit_native_run_execution_uid | string }}"
+          - --task-id
+          - task:lammps-lj-recovery:v2
+          - --task-contract-sha256
+          - "{{ ambit_lammps_agent_tool_contract_sha256 }}"
+          - --valid-for-seconds
+          - "{{ ((ambit_lammps_agent_time_limit_seconds | int) * 2 + 86400) | string }}"
+          - --attempt
+          - "1,{{ ambit_lammps_agent_nodes }},{{ ambit_lammps_agent_mpi_ranks }},1,{{ (ambit_lammps_agent_nodes | int) * 1024 }},{{ ambit_lammps_agent_time_limit_seconds }},2"
+          - --attempt
+          - "2,{{ ambit_lammps_agent_nodes }},{{ ambit_lammps_agent_mpi_ranks }},1,{{ (ambit_lammps_agent_nodes | int) * 1024 }},{{ ambit_lammps_agent_time_limit_seconds }},2"
+      loop: [a, b]
       changed_when: true
 
     - name: Run one live condition-blind agent-controller commissioning cell
@@ -471,6 +516,193 @@
           - not (ambit_lammps_agent_controller_manifest.stat.islnk | default(true))
           - ambit_lammps_agent_controller_manifest.stat.checksum is match('^[0-9a-f]{64}$')
 
+    - name: Start first ordinary concurrent agent controller
+      when: ambit_lammps_agent_concurrency_probe | bool
+      become_user: root
+      ansible.builtin.command:
+        argv: >-
+          {{ [ambit_lammps_agent_runuser, '--user', ambit_lammps_agent_owner, '--',
+              ambit_lammps_agent_python, '-m',
+              'src.ambit.lammps_agent_controller_cli', 'run',
+              ambit_lammps_agent_qualification_id + '-concurrency-a',
+              ambit_lammps_agent_concurrency_a_package,
+              ambit_lammps_agent_runtime + '/concurrency-a-workspace',
+              ambit_lammps_agent_runtime + '/concurrency-a-scratch']
+             + ambit_lammps_agent_execution_common_argv }}
+        chdir: "{{ ambit_lammps_agent_project_root }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PYTHONDONTWRITEBYTECODE: '1'
+      async: "{{ (ambit_lammps_agent_time_limit_seconds | int) * 2 + 1800 }}"
+      poll: 0
+      register: ambit_lammps_agent_concurrency_a_async
+      changed_when: true
+
+    - name: Start second ordinary concurrent agent controller
+      when: ambit_lammps_agent_concurrency_probe | bool
+      become_user: root
+      ansible.builtin.command:
+        argv: >-
+          {{ [ambit_lammps_agent_runuser, '--user', ambit_lammps_agent_owner, '--',
+              ambit_lammps_agent_python, '-m',
+              'src.ambit.lammps_agent_controller_cli', 'run',
+              ambit_lammps_agent_qualification_id + '-concurrency-b',
+              ambit_lammps_agent_concurrency_b_package,
+              ambit_lammps_agent_runtime + '/concurrency-b-workspace',
+              ambit_lammps_agent_runtime + '/concurrency-b-scratch']
+             + ambit_lammps_agent_execution_common_argv }}
+        chdir: "{{ ambit_lammps_agent_project_root }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PYTHONDONTWRITEBYTECODE: '1'
+      async: "{{ (ambit_lammps_agent_time_limit_seconds | int) * 2 + 1800 }}"
+      poll: 0
+      register: ambit_lammps_agent_concurrency_b_async
+      changed_when: true
+
+    - name: Wait for both concurrent agent submission observations
+      when: ambit_lammps_agent_concurrency_probe | bool
+      ansible.builtin.wait_for:
+        path: "{{ item }}"
+        state: present
+        timeout: "{{ (ambit_lammps_agent_time_limit_seconds | int) + 600 }}"
+      loop:
+        - "{{ ambit_lammps_agent_runtime }}/concurrency-a-workspace/scheduler-operations/operation-000001/observation.json"
+        - "{{ ambit_lammps_agent_runtime }}/concurrency-b-workspace/scheduler-operations/operation-000001/observation.json"
+
+    - name: Read both concurrent agent submission observations
+      when: ambit_lammps_agent_concurrency_probe | bool
+      ansible.builtin.slurp:
+        src: "{{ item }}"
+      loop:
+        - "{{ ambit_lammps_agent_runtime }}/concurrency-a-workspace/scheduler-operations/operation-000001/observation.json"
+        - "{{ ambit_lammps_agent_runtime }}/concurrency-b-workspace/scheduler-operations/operation-000001/observation.json"
+      register: ambit_lammps_agent_concurrency_submissions
+
+    - name: Bind exact concurrent agent Slurm identities
+      when: ambit_lammps_agent_concurrency_probe | bool
+      ansible.builtin.set_fact:
+        ambit_lammps_agent_concurrency_a_job_id: >-
+          {{ (ambit_lammps_agent_concurrency_submissions.results[0].content |
+              b64decode | from_json).claimed_submitted_job_id | string }}
+        ambit_lammps_agent_concurrency_b_job_id: >-
+          {{ (ambit_lammps_agent_concurrency_submissions.results[1].content |
+              b64decode | from_json).claimed_submitted_job_id | string }}
+
+    - name: Require distinct concurrent agent Slurm identities
+      when: ambit_lammps_agent_concurrency_probe | bool
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_agent_concurrency_a_job_id is match('^[1-9][0-9]*$')
+          - ambit_lammps_agent_concurrency_b_job_id is match('^[1-9][0-9]*$')
+          - ambit_lammps_agent_concurrency_a_job_id != ambit_lammps_agent_concurrency_b_job_id
+
+    - name: Observe both independent agent jobs running together
+      when: ambit_lammps_agent_concurrency_probe | bool
+      become_user: "{{ ambit_lammps_agent_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_agent_squeue }}"
+          - --json
+          - --jobs
+          - "{{ ambit_lammps_agent_concurrency_a_job_id }},{{ ambit_lammps_agent_concurrency_b_job_id }}"
+      register: ambit_lammps_agent_concurrency_overlap
+      changed_when: false
+      retries: 120
+      delay: 1
+      until: >-
+        ambit_lammps_agent_concurrency_overlap.rc == 0 and
+        (ambit_lammps_agent_concurrency_overlap.stdout | from_json).jobs | length == 2 and
+        'RUNNING' in (ambit_lammps_agent_concurrency_overlap.stdout | from_json).jobs[0].job_state and
+        'RUNNING' in (ambit_lammps_agent_concurrency_overlap.stdout | from_json).jobs[1].job_state
+
+    - name: Retain exact concurrent agent scheduler snapshot
+      when: ambit_lammps_agent_concurrency_probe | bool
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_agent_partial }}/concurrency-overlap.json"
+        content: "{{ ambit_lammps_agent_concurrency_overlap.stdout }}\n"
+        owner: "{{ ambit_lammps_agent_owner }}"
+        group: "{{ ambit_lammps_agent_group }}"
+        mode: '0444'
+
+    - name: Await first concurrent agent controller
+      when: ambit_lammps_agent_concurrency_probe | bool
+      become_user: root
+      ansible.builtin.async_status:
+        jid: "{{ ambit_lammps_agent_concurrency_a_async.ansible_job_id }}"
+      register: ambit_lammps_agent_concurrency_a
+      until: ambit_lammps_agent_concurrency_a.finished
+      retries: "{{ ((ambit_lammps_agent_time_limit_seconds | int) * 2 / 5) | int + 360 }}"
+      delay: 5
+
+    - name: Await second concurrent agent controller
+      when: ambit_lammps_agent_concurrency_probe | bool
+      become_user: root
+      ansible.builtin.async_status:
+        jid: "{{ ambit_lammps_agent_concurrency_b_async.ansible_job_id }}"
+      register: ambit_lammps_agent_concurrency_b
+      until: ambit_lammps_agent_concurrency_b.finished
+      retries: "{{ ((ambit_lammps_agent_time_limit_seconds | int) * 2 / 5) | int + 360 }}"
+      delay: 5
+
+    - name: Require both concurrent agent controllers to succeed independently
+      when: ambit_lammps_agent_concurrency_probe | bool
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_agent_concurrency_a.rc == 0
+          - ambit_lammps_agent_concurrency_b.rc == 0
+          - (ambit_lammps_agent_concurrency_a.stdout | from_json).disposition == 'succeeded'
+          - (ambit_lammps_agent_concurrency_b.stdout | from_json).disposition == 'succeeded'
+          - (ambit_lammps_agent_concurrency_a.stdout | from_json).submission_count == 1
+          - (ambit_lammps_agent_concurrency_b.stdout | from_json).submission_count == 1
+          - (ambit_lammps_agent_concurrency_a.stdout | from_json).retry_count == 0
+          - (ambit_lammps_agent_concurrency_b.stdout | from_json).retry_count == 0
+
+    - name: Replay both concurrent agent packages independently
+      when: ambit_lammps_agent_concurrency_probe | bool
+      become_user: "{{ ambit_lammps_agent_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_agent_python }}"
+          - -m
+          - src.ambit.lammps_agent_controller_cli
+          - verify
+          - "{{ item }}"
+        chdir: "{{ ambit_lammps_agent_project_root }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PYTHONDONTWRITEBYTECODE: '1'
+      loop:
+        - "{{ ambit_lammps_agent_concurrency_a_package }}"
+        - "{{ ambit_lammps_agent_concurrency_b_package }}"
+      register: ambit_lammps_agent_concurrency_replays
+      changed_when: false
+
+    - name: Inspect concurrent agent package and overlap identities
+      when: ambit_lammps_agent_concurrency_probe | bool
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_lammps_agent_concurrency_a_package }}/SHA256SUMS"
+        - "{{ ambit_lammps_agent_concurrency_b_package }}/SHA256SUMS"
+        - "{{ ambit_lammps_agent_partial }}/concurrency-overlap.json"
+      register: ambit_lammps_agent_concurrency_identities
+
+    - name: Require exact concurrent agent evidence identities
+      when: ambit_lammps_agent_concurrency_probe | bool
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_lammps_agent_concurrency_identities.results | default([]) }}"
+
     - name: Write the agent-controller qualification result
       ansible.builtin.copy:
         dest: "{{ ambit_lammps_agent_partial }}/qualification.json"
@@ -479,7 +711,9 @@
         mode: '0444'
         content: >-
           {{ {
-               'schema_version': 'ambit.lammps-agent-controller-qualification/v0.2',
+               'schema_version': ('ambit.lammps-agent-controller-qualification/v0.3'
+                                  if (ambit_lammps_agent_concurrency_probe | bool)
+                                  else 'ambit.lammps-agent-controller-qualification/v0.2'),
                'qualification_id': ambit_lammps_agent_qualification_id,
                'task_id': 'task:lammps-lj-recovery:v2',
                'status': ambit_lammps_agent_qualification_status,
@@ -489,6 +723,23 @@
                'interruption_exit_code': (ambit_lammps_agent_interrupted_execution.rc
                                             if (ambit_lammps_agent_interrupt_sequence | int) > 0
                                             else none),
+               'concurrency': ({
+                 'attempt_ids': [
+                   'slurm-job:' + ambit_lammps_agent_scheduler_cluster + ':' + ambit_lammps_agent_concurrency_a_job_id,
+                   'slurm-job:' + ambit_lammps_agent_scheduler_cluster + ':' + ambit_lammps_agent_concurrency_b_job_id
+                 ],
+                 'runs': [
+                   (ambit_lammps_agent_concurrency_replays.results[0].stdout | from_json),
+                   (ambit_lammps_agent_concurrency_replays.results[1].stdout | from_json)
+                 ],
+                 'controller_manifests': [
+                   ambit_lammps_agent_concurrency_identities.results[0].stat.checksum,
+                   ambit_lammps_agent_concurrency_identities.results[1].stat.checksum
+                 ],
+                 'overlap_snapshot_sha256': ambit_lammps_agent_concurrency_identities.results[2].stat.checksum,
+                 'runuser_sha256': ambit_lammps_agent_runtime_sources.results[8].stat.checksum,
+                 'squeue_sha256': ambit_lammps_agent_runtime_sources.results[9].stat.checksum
+               } if (ambit_lammps_agent_concurrency_probe | bool) else none),
                'verification': 'pass'
              } | to_nice_json }}
 
@@ -507,11 +758,12 @@
     - name: Compute qualification checksum entries
       become_user: "{{ ambit_lammps_agent_owner }}"
       ansible.builtin.command:
-        argv:
-          - /usr/bin/sha256sum
-          - qualification.json
-          - lammps_agent_controller_qualification_v01.yml
-          - blablador_sampling_v01.json
+        argv: >-
+          {{ ['/usr/bin/sha256sum', 'qualification.json',
+              'lammps_agent_controller_qualification_v01.yml',
+              'blablador_sampling_v01.json']
+             + (['concurrency-overlap.json']
+                if (ambit_lammps_agent_concurrency_probe | bool) else []) }}
         chdir: "{{ ambit_lammps_agent_partial }}"
       register: ambit_lammps_agent_manifest_entries
       changed_when: false
@@ -544,5 +796,7 @@
           - "qualification_id={{ ambit_lammps_agent_qualification_id }}"
           - "package={{ ambit_lammps_agent_final }}"
           - "controller={{ ambit_lammps_agent_controller_package }}"
+          - "concurrency_a_controller={{ ambit_lammps_agent_concurrency_a_package if (ambit_lammps_agent_concurrency_probe | bool) else 'not-requested' }}"
+          - "concurrency_b_controller={{ ambit_lammps_agent_concurrency_b_package if (ambit_lammps_agent_concurrency_probe | bool) else 'not-requested' }}"
           - "status={{ ambit_lammps_agent_qualification_status }}"
           - verification=pass
