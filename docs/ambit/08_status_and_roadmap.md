@@ -4465,6 +4465,20 @@ replay, binds release provenance `98cdf28c…f9f8` and compatibility epoch
 preservation path now admits this status. Focused tests and White Lion execution and
 preservation remain required before G6 and G8 can pass.
 
+### 2026-11-02: native lifecycle admitted; portable receipt implemented locally
+
+Native-lifecycle qualification `20261102-001` replayed all five retained allocation
+reports from jobs `14428`--`14430`, bound release `98cdf28c…f9f8` and compatibility
+epoch `f3be1122…c649`, and passed independent preservation with archive SHA-256
+`9d4e56ed…b2f76`. Admission `20261102-004` consequently passed G6 and G8 and
+advanced to six of ten gates.
+
+The G3 portable-verification producer is now implemented locally. It executes the
+complete active suite, derives pass/fail/skip counts from retained JUnit XML,
+digest-manifests the complete active `tests/ambit` tree, replays that manifest
+against the checkout, and publishes an exact manifest-last receipt. Focused tests
+and White Lion execution/preservation remain required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

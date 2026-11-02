@@ -89,12 +89,13 @@ preserved qualification plus every qualification-selected live and preserved
 controller record; raw qualification JSON is not final-admission evidence.
 Final v2 task-fixture and MPI-runtime qualifications `20261102-002` passed and were
 independently preserved, closing G1 and G4 in admission package `20261102-003`.
-The native-lifecycle binding producer is implemented locally to replay the five
-qualified allocation reports from deterministic qualification `20261102-007` and
-bind them to the exact release and compatibility epoch. It remains unqualified
-until focused tests and White Lion publication/preservation pass. The experiment
-correctly remains blocked on lifecycle, preservation, portable-verification,
-authority-measurement, and operations receipts.
+Native-lifecycle qualification `20261102-001` replayed five allocations, passed,
+and was independently preserved. Admission `20261102-004` therefore reached six of
+ten gates. A source-bound portable-verification producer is now implemented locally:
+it runs the complete active suite, derives counts from JUnit XML, binds every active
+test file, independently replays against the checkout, and publishes manifest-last.
+The experiment remains blocked on portable verification, preservation indexing,
+authority measurement, and operations readiness.
 N05 now has a native transaction, independent source replay, manifest-last package,
 CLIs, and trusted launcher. Its first White Lion attempt failed closed because the
 coordinator cancelled the Slurm cgroup it had joined. The corrected boundary returns

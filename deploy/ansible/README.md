@@ -1903,6 +1903,12 @@ replays every allocation, retains admission/report/replay bytes, and publishes a
 manifest-last package. A passing package is preserved through the generic wrapper
 with kind `lammps-native-lifecycle`.
 
+`run_lammps_portable_verification_v01.sh` executes the complete `tests/ambit` suite
+on `white-lion-node3`, retains JUnit and console evidence, derives exact counts,
+binds every active test source, independently replays the receipt, and publishes
+manifest-last. Preserve a passing receipt with kind
+`lammps-portable-verification`.
+
 Controller roles require a prior source-binding step. Run
 `lammps_controller_evidence_binding_v01.yml` through the canonical wrapper with
 `AMBIT_ANSIBLE_LIMIT=white-lion-node3` and an absolute vars file. The vars identify

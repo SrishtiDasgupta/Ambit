@@ -168,6 +168,21 @@ admission/report sources and canonical replay result, and publishes only after a
 exact manifest replay. Preserve a passing package with evidence kind
 `lammps-native-lifecycle`; neither creation nor preservation admits the experiment.
 
+After the exact checkout's focused tests pass, run the complete portable suite and
+publish its source-bound receipt from the local Mac:
+
+```bash
+./deploy/ansible/run_lammps_portable_verification_v01.sh \
+  lammps-portable-verification-YYYYMMDD-NNN
+```
+
+The wrapper runs only on `white-lion-node3`. It retains JUnit XML and both standard
+streams, derives counts through the pinned verifier, manifests every active
+`tests/ambit` source, replays against the unchanged checkout, and publishes
+manifest-last. Preserve a passing package with kind
+`lammps-portable-verification`. Portable success does not establish any additional
+Linux, Slurm, Apptainer, or sensor claim.
+
 ### Production-bound N09/N10 launcher
 
 `production_negative_sensor_bundle_fault_v01.yml` is the trusted single-node path

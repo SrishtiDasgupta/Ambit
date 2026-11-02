@@ -83,11 +83,13 @@ This implementation does **not** make the current LAMMPS evidence experiment-rea
 The controller binding producer is locally implemented but still requires portable
 verification and a White Lion replay for each of the seven roles. Existing raw
 controller qualifications must not be passed directly to final admission.
-The existing task-fixture and MPI-runtime receipts are v0.1 while admission requires
-new v0.2 receipts for the final v2 task. Canonical producers are also still required
-for portable-suite verification, native lifecycle/release binding, the complete
-preservation index, and qualified R/G/A/E/U authority measurement. Until those
-roles exist and replay, the correct output is `blocked`.
+Final v2 task-fixture and MPI-runtime receipts now pass, and the preserved native
+lifecycle receipt binds five replayed allocations to the release and compatibility
+epoch. Admission `20261102-004` therefore passes six gates. A canonical portable
+suite producer is implemented locally, but its focused tests, White Lion execution,
+and preservation remain required. The complete preservation index, qualified
+R/G/A/E/U authority measurement, and operations-readiness receipt are also still
+absent. Until those roles exist and replay, the correct output is `blocked`.
 
 Portable tests establish adapter and package behavior only. A White Lion run through
 the canonical wrapper is required before this admission path is platform-qualified.

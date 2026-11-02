@@ -20,6 +20,9 @@ case "$kind" in
     lammps-native-lifecycle)
         source_pattern='^lammps-native-lifecycle-qualification-[0-9]{8}-[0-9]{3}$'
         ;;
+    lammps-portable-verification)
+        source_pattern='^lammps-portable-verification-[0-9]{8}-[0-9]{3}$'
+        ;;
     lammps-topology-fault)
         source_pattern='^lammps-topology-fault-qualification-[0-9]{8}-[0-9]{3}$'
         ;;

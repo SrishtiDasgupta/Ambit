@@ -1,0 +1,259 @@
+---
+- name: Materialize one source-bound LAMMPS portable verification receipt
+  hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  strategy: linear
+
+  vars:
+    ambit_lammps_portable_root: /nfshome/user_srishti/Ambit/Ambit
+    ambit_lammps_portable_python: /nfshome/user_srishti/Ambit/Ambit/.venv/bin/python
+    ambit_lammps_portable_evidence_root: /nfshome/user_srishti/ambit-private-evidence
+    ambit_lammps_portable_owner: user_srishti
+    ambit_lammps_portable_group: user_srishti
+    ambit_lammps_portable_implementation: "{{ ambit_lammps_portable_root }}/src/ambit/lammps_portable_verification.py"
+    ambit_lammps_portable_cli: "{{ ambit_lammps_portable_root }}/src/ambit/lammps_portable_verification_cli.py"
+    ambit_lammps_portable_playbook: "{{ ambit_lammps_portable_root }}/deploy/ansible/lammps_portable_verification_v01.yml"
+    ambit_lammps_portable_partial: "{{ ambit_lammps_portable_evidence_root }}/{{ ambit_lammps_portable_qualification_id }}.partial"
+    ambit_lammps_portable_final: "{{ ambit_lammps_portable_evidence_root }}/{{ ambit_lammps_portable_qualification_id }}"
+
+  tasks:
+    - name: Require exact portable verification inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'white-lion-node3'
+          - ambit_lammps_portable_qualification_id is match('^lammps-portable-verification-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_portable_implementation_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_portable_cli_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_portable_playbook_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Portable verification inputs are incomplete
+
+    - name: Inspect unused portable verification boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_lammps_portable_partial }}"
+        - "{{ ambit_lammps_portable_final }}"
+      register: ambit_lammps_portable_boundaries
+
+    - name: Require unused portable verification boundaries
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_lammps_portable_boundaries.results }}"
+
+    - name: Inspect exact portable verification controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: "{{ item.follow | default(false) }}"
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - {path: "{{ ambit_lammps_portable_python }}", follow: true}
+        - {path: "{{ ambit_lammps_portable_implementation }}", digest: "{{ ambit_lammps_portable_implementation_sha256 }}"}
+        - {path: "{{ ambit_lammps_portable_cli }}", digest: "{{ ambit_lammps_portable_cli_sha256 }}"}
+        - {path: "{{ ambit_lammps_portable_playbook }}", digest: "{{ ambit_lammps_portable_playbook_sha256 }}"}
+      register: ambit_lammps_portable_controls
+
+    - name: Require exact regular portable verification controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+          - item.item.digest is not defined or item.stat.checksum == item.item.digest
+      loop: "{{ ambit_lammps_portable_controls.results }}"
+
+    - name: Create retained portable verification staging
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_portable_partial }}"
+        state: directory
+        owner: "{{ ambit_lammps_portable_owner }}"
+        group: "{{ ambit_lammps_portable_group }}"
+        mode: '0700'
+
+    - name: Execute complete portable AMBIT suite
+      become_user: "{{ ambit_lammps_portable_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_portable_python }}"
+          - -m
+          - pytest
+          - -q
+          - tests/ambit
+          - "--junitxml={{ ambit_lammps_portable_partial }}/junit.xml"
+        chdir: "{{ ambit_lammps_portable_root }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PYTHONDONTWRITEBYTECODE: '1'
+      register: ambit_lammps_portable_pytest
+      changed_when: true
+      failed_when: false
+
+    - name: Retain portable verification standard streams
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_portable_partial }}/{{ item.name }}"
+        content: "{{ item.content }}\n"
+        owner: "{{ ambit_lammps_portable_owner }}"
+        group: "{{ ambit_lammps_portable_group }}"
+        mode: '0444'
+      loop:
+        - {name: pytest.stdout, content: "{{ ambit_lammps_portable_pytest.stdout }}"}
+        - {name: pytest.stderr, content: "{{ ambit_lammps_portable_pytest.stderr }}"}
+
+    - name: Make retained JUnit evidence read-only
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_portable_partial }}/junit.xml"
+        owner: "{{ ambit_lammps_portable_owner }}"
+        group: "{{ ambit_lammps_portable_group }}"
+        mode: '0444'
+
+    - name: Materialize source-bound portable verification receipt
+      become_user: "{{ ambit_lammps_portable_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_portable_python }}"
+          - -m
+          - src.ambit.lammps_portable_verification_cli
+          - create
+          - "{{ ambit_lammps_portable_qualification_id }}"
+          - "{{ ambit_lammps_portable_root }}"
+          - "{{ ambit_lammps_portable_partial }}/junit.xml"
+          - "{{ ambit_lammps_portable_pytest.rc | string }}"
+          - "{{ ambit_lammps_portable_partial }}"
+        chdir: "{{ ambit_lammps_portable_root }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PYTHONPATH: "{{ ambit_lammps_portable_root }}"
+        PYTHONDONTWRITEBYTECODE: '1'
+      register: ambit_lammps_portable_creation
+      changed_when: true
+
+    - name: Require passing portable verification receipt
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_portable_pytest.rc == 0
+          - (ambit_lammps_portable_creation.stdout | from_json).status == 'portable-verified'
+          - (ambit_lammps_portable_creation.stdout | from_json).passed | int > 0
+          - (ambit_lammps_portable_creation.stdout | from_json).failed | int == 0
+          - (ambit_lammps_portable_creation.stdout | from_json).test_manifest_sha256 is match('^[0-9a-f]{64}$')
+
+    - name: Copy exact portable verifier sources
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ ambit_lammps_portable_partial }}/{{ item.dest }}"
+        remote_src: true
+        owner: "{{ ambit_lammps_portable_owner }}"
+        group: "{{ ambit_lammps_portable_group }}"
+        mode: '0444'
+      loop:
+        - {src: "{{ ambit_lammps_portable_implementation }}", dest: lammps_portable_verification.py}
+        - {src: "{{ ambit_lammps_portable_cli }}", dest: lammps_portable_verification_cli.py}
+        - {src: "{{ ambit_lammps_portable_playbook }}", dest: lammps_portable_verification_v01.yml}
+
+    - name: Inspect copied portable verifier sources
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_portable_partial }}/{{ item.path }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - {path: lammps_portable_verification.py, digest: "{{ ambit_lammps_portable_implementation_sha256 }}"}
+        - {path: lammps_portable_verification_cli.py, digest: "{{ ambit_lammps_portable_cli_sha256 }}"}
+        - {path: lammps_portable_verification_v01.yml, digest: "{{ ambit_lammps_portable_playbook_sha256 }}"}
+      register: ambit_lammps_portable_copied_sources
+
+    - name: Require copied portable verifier source identities
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.mode == '0444'
+          - item.stat.checksum == item.item.digest
+      loop: "{{ ambit_lammps_portable_copied_sources.results }}"
+
+    - name: Independently replay portable verification receipt
+      become_user: "{{ ambit_lammps_portable_owner }}"
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_portable_python }}"
+          - -m
+          - src.ambit.lammps_portable_verification_cli
+          - verify
+          - "{{ ambit_lammps_portable_partial }}"
+          - --repository-root
+          - "{{ ambit_lammps_portable_root }}"
+        chdir: "{{ ambit_lammps_portable_root }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PYTHONPATH: "{{ ambit_lammps_portable_root }}"
+        PYTHONDONTWRITEBYTECODE: '1'
+      register: ambit_lammps_portable_replay
+      changed_when: false
+
+    - name: Require exact independently replayed portable result
+      ansible.builtin.assert:
+        that:
+          - (ambit_lammps_portable_replay.stdout | from_json) == (ambit_lammps_portable_creation.stdout | from_json)
+
+    - name: Find exact portable verification members
+      ansible.builtin.find:
+        paths: "{{ ambit_lammps_portable_partial }}"
+        file_type: file
+        recurse: true
+        hidden: true
+        follow: false
+      register: ambit_lammps_portable_members
+
+    - name: Require exact portable verification file set
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_portable_members.matched == 8
+
+    - name: Compute portable verification checksum entries
+      become_user: "{{ ambit_lammps_portable_owner }}"
+      ansible.builtin.command:
+        argv: >-
+          {{ ['/usr/bin/sha256sum'] +
+             (ambit_lammps_portable_members.files
+              | map(attribute='path')
+              | map('replace', ambit_lammps_portable_partial + '/', '')
+              | sort
+              | list) }}
+        chdir: "{{ ambit_lammps_portable_partial }}"
+      register: ambit_lammps_portable_checksum_entries
+      changed_when: false
+
+    - name: Write portable verification checksum manifest last
+      ansible.builtin.copy:
+        dest: "{{ ambit_lammps_portable_partial }}/SHA256SUMS"
+        content: "{{ ambit_lammps_portable_checksum_entries.stdout }}\n"
+        owner: "{{ ambit_lammps_portable_owner }}"
+        group: "{{ ambit_lammps_portable_group }}"
+        mode: '0444'
+
+    - name: Replay portable verification checksum manifest
+      become_user: "{{ ambit_lammps_portable_owner }}"
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, --check, --strict, SHA256SUMS]
+        chdir: "{{ ambit_lammps_portable_partial }}"
+      changed_when: false
+
+    - name: Publish portable verification atomically
+      ansible.builtin.command:
+        argv: [/usr/bin/mv, "{{ ambit_lammps_portable_partial }}", "{{ ambit_lammps_portable_final }}"]
+
+    - name: Report portable verification
+      ansible.builtin.debug:
+        msg:
+          - "qualification_id={{ ambit_lammps_portable_qualification_id }}"
+          - "package={{ ambit_lammps_portable_final }}"
+          - status=portable-verified
+          - "passed={{ (ambit_lammps_portable_creation.stdout | from_json).passed }}"
+          - "skipped={{ (ambit_lammps_portable_creation.stdout | from_json).skipped }}"
+          - verification=pass
+

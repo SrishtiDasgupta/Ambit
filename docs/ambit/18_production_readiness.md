@@ -509,9 +509,13 @@ independently preserved; admission `20261102-003` therefore passed G1 and G4 and
 remained blocked at four of ten gates. A native-lifecycle receipt producer is now
 implemented locally. It replays the five exact allocation reports from qualification
 `20261102-007`, binds the immutable admission/report bytes, release provenance,
-verifier, and compatibility epoch, and publishes manifest-last. Portable tests and
-White Lion publication/preservation are still required, and portable-verification,
-preservation-index, authority-measurement, and operations receipts remain absent.
+verifier, and compatibility epoch, and publishes manifest-last. Qualification
+`20261102-001` and its preservation passed, moving admission `20261102-004` to six
+of ten gates. A portable-verification receipt producer is implemented locally with
+JUnit-derived counts, an exact active-test manifest, checkout replay, and
+manifest-last publication. Its focused tests and White Lion execution/preservation
+remain required; preservation-index, authority-measurement, and operations receipts
+also remain absent.
 
 Update on 2026-10-15: the bounded loopback DNS/TCP qualification service, joint
 transaction, digest-pinned CLI/playbook, reproducible coordinator, and ordinary-user

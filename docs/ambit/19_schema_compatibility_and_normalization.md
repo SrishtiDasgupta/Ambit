@@ -420,6 +420,13 @@ binds the root-owned admission/report digests, replayed allocation qualification
 digests, exact launch-service verifier, release provenance, and compatibility epoch.
 It cannot be derived from controller disposition or Slurm completion alone.
 
+`ambit.lammps-portable-verification/v0.1` derives counts only from retained JUnit
+XML and binds `ambit.lammps-portable-test-manifest/v0.1`, whose ordered members
+cover every active regular file below `tests/ambit`. Replay recomputes both JUnit
+counts and current test-source identities. It rejects a zero-pass suite, any failure
+or error, changed test bytes, noncanonical receipt bytes, or a successful-looking
+console summary without matching machine-readable evidence.
+
 ### Workflow-state compatibility boundary
 
 `ambit.state-change/v0.1` remains readable with its original narrow workflow values.

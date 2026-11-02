@@ -1478,3 +1478,9 @@ exact scheduler allocations, bind their root-owned admission and report bytes, b
 the launch-service release provenance and compatibility epoch, and keep launch
 authorization separate from capture qualification. A controller envelope or Slurm
 completion record alone cannot satisfy this gate.
+
+Portable verification is evidence, not a remembered developer claim. The final
+receipt must derive pass/fail/skip counts from machine-readable test output, bind a
+digest manifest of the complete active `tests/ambit` tree, and replay against those
+same source bytes. A pasted pytest summary or an earlier commit's result cannot
+satisfy G3.
