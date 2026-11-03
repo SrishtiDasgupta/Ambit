@@ -4564,6 +4564,12 @@ task identities remained bound, and every channel reported zero lost records. Th
 generic evidence-preservation boundary now admits this distinct pending-status
 package through `canonicalization-index.json`; preservation does not upgrade it to
 G9.
+
+The successful package was initially unreadable to the research account because
+the new playbook omitted the established post-verification ownership transfer. The
+normal publication path now transfers the replayed tree recursively. A narrow
+recovery playbook independently replays the already-sealed package before changing
+only owner/group metadata; it neither rewrites evidence bytes nor reruns capture.
 It cannot turn a qualification receipt into an observation or pass G9. Focused
 tests, a rebuilt runtime, and White Lion import of nominal job `14428` remain.
 

@@ -1985,6 +1985,12 @@ lammps-native-stream-canonicalization`. This kind validates
 `canonicalization-index.json` and its fixed pending status before archiving; it does
 not relabel canonical channel evidence as a completed authority measurement.
 
+Canonicalization normally transfers the verified tree to `user_srishti`. If an
+older successful package predates that transfer, run
+`run_lammps_native_stream_canonicalization_ownership_recovery_v01.sh` with the
+original ID and vars file. Recovery first independently replays the sealed package
+as root, then changes only recursive owner/group metadata.
+
 Controller roles require a prior source-binding step. Run
 `lammps_controller_evidence_binding_v01.yml` through the canonical wrapper with
 `AMBIT_ANSIBLE_LIMIT=white-lion-node3` and an absolute vars file. The vars identify

@@ -1,0 +1,80 @@
+---
+- name: Recover ownership of one independently replayed canonicalization package
+  hosts: all
+  gather_facts: false
+  vars:
+    ambit_lammps_native_stream_python: /usr/bin/python3.10
+    ambit_lammps_native_stream_owner: user_srishti
+    ambit_lammps_native_stream_gid: 39200065
+    ambit_lammps_native_stream_destination: >-
+      /nfshome/user_srishti/ambit-private-evidence/{{ ambit_lammps_native_stream_id }}
+    ambit_lammps_native_stream_environment:
+      PYTHONPATH: "{{ ambit_lammps_native_stream_runtime_zipapp }}"
+
+  tasks:
+    - name: Require exact ownership-recovery request
+      ansible.builtin.assert:
+        that:
+          - inventory_hostname == 'white-lion-node3'
+          - ambit_lammps_native_stream_id is match('^lammps-native-stream-canonicalization-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_native_stream_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_native_stream_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_native_stream_python_sha256 is match('^[0-9a-f]{64}$')
+
+    - name: Inspect sealed package and exact recovery runtime
+      become: true
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        checksum_algorithm: sha256
+        follow: false
+      loop:
+        - {name: package, path: "{{ ambit_lammps_native_stream_destination }}", directory: true}
+        - {name: manifest, path: "{{ ambit_lammps_native_stream_destination }}/SHA256SUMS", digest: omit}
+        - {name: python, path: "{{ ambit_lammps_native_stream_python }}", digest: "{{ ambit_lammps_native_stream_python_sha256 }}"}
+        - {name: runtime, path: "{{ ambit_lammps_native_stream_runtime_zipapp }}", digest: "{{ ambit_lammps_native_stream_runtime_zipapp_sha256 }}"}
+      register: ambit_lammps_native_stream_recovery_controls
+
+    - name: Require sealed package and exact recovery runtime
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_native_stream_recovery_controls.results[0].stat.isdir
+          - not ambit_lammps_native_stream_recovery_controls.results[0].stat.islnk
+          - ambit_lammps_native_stream_recovery_controls.results[1].stat.isreg
+          - not ambit_lammps_native_stream_recovery_controls.results[1].stat.islnk
+          - ambit_lammps_native_stream_recovery_controls.results[2].stat.checksum == ambit_lammps_native_stream_python_sha256
+          - ambit_lammps_native_stream_recovery_controls.results[3].stat.checksum == ambit_lammps_native_stream_runtime_zipapp_sha256
+
+    - name: Independently replay sealed canonicalization
+      become: true
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_native_stream_python }}"
+          - -m
+          - src.ambit.lammps_native_stream_canonicalization_cli
+          - verify
+          - "{{ ambit_lammps_native_stream_destination }}"
+      environment: "{{ ambit_lammps_native_stream_environment }}"
+      register: ambit_lammps_native_stream_recovery_replay
+      changed_when: false
+
+    - name: Require exact sealed canonicalization result
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_native_stream_recovery_replay.rc == 0
+          - (ambit_lammps_native_stream_recovery_replay.stdout | from_json).status == 'native-streams-canonicalized-binding-pending'
+          - (ambit_lammps_native_stream_recovery_replay.stdout | from_json).verification == 'pass'
+
+    - name: Recover verified canonicalization ownership
+      become: true
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_native_stream_destination }}"
+        owner: "{{ ambit_lammps_native_stream_owner }}"
+        group: "{{ ambit_lammps_native_stream_gid }}"
+        recurse: true
+
+    - name: Report recovered source manifest identity
+      ansible.builtin.debug:
+        msg:
+          - "package={{ ambit_lammps_native_stream_destination }}"
+          - "manifest_sha256={{ ambit_lammps_native_stream_recovery_controls.results[1].stat.checksum }}"
+          - verification=pass

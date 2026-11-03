@@ -4,6 +4,8 @@
   gather_facts: false
   vars:
     ambit_lammps_native_stream_python: /usr/bin/python3.10
+    ambit_lammps_native_stream_owner: user_srishti
+    ambit_lammps_native_stream_gid: 39200065
     ambit_lammps_native_stream_destination: >-
       /nfshome/user_srishti/ambit-private-evidence/{{ ambit_lammps_native_stream_id }}
     ambit_lammps_native_stream_environment:
@@ -96,6 +98,14 @@
           - (ambit_lammps_native_stream_creation.stdout | from_json).status == 'native-streams-canonicalized-binding-pending'
           - (ambit_lammps_native_stream_creation.stdout | from_json).authority_coverage == 'process-binding-and-applicability-pending'
           - (ambit_lammps_native_stream_creation.stdout | from_json).verification == 'pass'
+
+    - name: Transfer verified canonical stream ownership
+      become: true
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_native_stream_destination }}"
+        owner: "{{ ambit_lammps_native_stream_owner }}"
+        group: "{{ ambit_lammps_native_stream_gid }}"
+        recurse: true
 
     - name: Report canonical stream package
       ansible.builtin.debug:
