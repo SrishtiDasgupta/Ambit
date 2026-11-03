@@ -810,7 +810,7 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     values = list(sys.argv[1:] if argv is None else argv)
-    if values and values[0] in {"activate", "finalize"}:
+    if values and values[0] in {"activate", "finalize", "register-rank"}:
         from .production_native_sensor_lifecycle_cli import main as lifecycle_main
 
         return lifecycle_main(values)

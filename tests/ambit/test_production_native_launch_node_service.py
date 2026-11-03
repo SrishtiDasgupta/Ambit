@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import inspect
 import json
 import threading
 from types import SimpleNamespace
@@ -11,6 +12,11 @@ from src.ambit.production_native_launch_client import (
     encode_production_native_launch_client_request,
 )
 from src.ambit import production_native_launch_service_cli as service
+
+
+def test_combined_service_dispatches_every_sensor_lifecycle_action() -> None:
+    source = inspect.getsource(service.main)
+    assert '{"activate", "finalize", "register-rank"}' in source
 
 
 def _response(value: dict[str, object]) -> bytes:

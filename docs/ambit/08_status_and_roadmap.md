@@ -4602,6 +4602,14 @@ registration. The transfer/import validators remain unchanged and fail closed on
 missing, duplicate, noncontiguous, or miscounted identities. Focused tests and a
 fresh native rebuild/deployment/qualification are pending.
 
+The first rebuilt qualification, job `14448`, failed closed before task launch.
+Retained service diagnostics showed argparse return code 2: the combined native
+service executable delegated `activate` and `finalize` to the lifecycle CLI but had
+not added the new `register-rank` action to that dispatch boundary. The combined
+entry point now delegates all three lifecycle actions, with a regression test that
+binds the exact action set. Job `14448` remains failed diagnostic evidence and is
+not eligible for import.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

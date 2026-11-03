@@ -1008,6 +1008,8 @@ The privileged node service materializes rank zero while activating the sensors 
 materializes every later rank only after that activation is ready.  Every record is
 derived from that rank callback's PID; coordinator registration alone is not a
 strong process identity source and cannot substitute for the root observation.
+The combined immutable node executable must dispatch activation, later-rank
+registration, and finalization through the same pinned lifecycle implementation.
 
 Workload execution is then controlled by
 `ambit.production-workload-barrier/v0.1`. The ready record binds the runtime subject,

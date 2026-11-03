@@ -1866,6 +1866,8 @@ count to equal `expected_task_count`. The privileged node service records rank z
 as part of sensor activation and records each later callback PID only after that
 activation reaches ready; it forwards the registration only after the write-once
 pair is retained. Coordinator rank registration is not treated as a process
-identity. This closes the rank-identity source gap; it does not turn the four
+identity. The installed combined service executable delegates `activate`,
+`register-rank`, and `finalize` to this same pinned lifecycle CLI. This closes the
+rank-identity source gap; it does not turn the four
 configuration-only preconditions into observations or by itself satisfy G9.
 
