@@ -103,6 +103,16 @@ def _failure_summary(error: BaseException) -> str:
     ).rstrip()
 
 
+def _report_service_failure(prefix: str, error: BaseException) -> None:
+    """Write one bounded diagnostic line while retaining nested causes."""
+
+    print(
+        f"{prefix}: {_failure_summary(error)}",
+        file=sys.stderr,
+        flush=True,
+    )
+
+
 def _receive_line(connection: socket.socket) -> bytes:
     payload = bytearray()
     while True:
@@ -295,10 +305,8 @@ def serve_coordinator(arguments: argparse.Namespace) -> None:
                                 ),
                             )
                         except Exception as exc:
-                            print(
-                                f"ambit-native-launch-coordinator-v01: {exc}",
-                                file=sys.stderr,
-                                flush=True,
+                            _report_service_failure(
+                                "ambit-native-launch-coordinator-v01", exc
                             )
 
                 workers.submit(handle)
@@ -764,10 +772,8 @@ def serve_node(arguments: argparse.Namespace) -> None:
                             )
                             peer.sendall(response)
                         except Exception as exc:
-                            print(
-                                f"ambit-native-launch-node-v01: {exc}",
-                                file=sys.stderr,
-                                flush=True,
+                            _report_service_failure(
+                                "ambit-native-launch-node-v01", exc
                             )
 
                 workers.submit(handle)
@@ -875,7 +881,7 @@ def main(argv: list[str] | None = None) -> int:
         ProductionNativeRunRegistryError,
         ProductionNativeRunRegistryCliError,
     ) as exc:
-        print(f"ambit-native-launch-service-v01: {exc}", file=sys.stderr)
+        _report_service_failure("ambit-native-launch-service-v01", exc)
         return 65
     return 0
 

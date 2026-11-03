@@ -34,6 +34,24 @@ def test_failure_summary_is_bounded_single_line_and_retains_causes() -> None:
     assert len(summary.encode("utf-8")) <= 512
 
 
+def test_service_failure_report_retains_nested_cause(capsys) -> None:
+    try:
+        try:
+            raise ValueError("run binding is unsafe")
+        except ValueError as cause:
+            raise RuntimeError("measurement selector or allocation disagrees") from cause
+    except RuntimeError as error:
+        service._report_service_failure(
+            "ambit-native-launch-coordinator-v01", error
+        )
+
+    assert capsys.readouterr().err == (
+        "ambit-native-launch-coordinator-v01: RuntimeError: "
+        "measurement selector or allocation disagrees; caused_by=ValueError: "
+        "run binding is unsafe\n"
+    )
+
+
 def test_transfer_preparation_failure_retains_bounded_cause(monkeypatch) -> None:
     key = ("run-native-001", 1, 14380, 0)
     terminal = SimpleNamespace(
