@@ -159,6 +159,16 @@ def _activation_request(
     ).encode("ascii")
 
 
+def _registration_request(
+    value: ProductionDistributedNodeActivationRequest,
+) -> bytes:
+    document = json.loads(_activation_request(value))
+    document["action"] = "register-rank"
+    return (
+        json.dumps(document, sort_keys=True, separators=(",", ":")) + "\n"
+    ).encode("ascii")
+
+
 def _decode_activation_request(
     payload: bytes,
 ) -> ProductionDistributedNodeActivationRequest:
@@ -198,6 +208,25 @@ def _decode_activation_request(
     except (KeyError, TypeError, ValueError) as exc:
         raise ProductionDistributedNodeSupervisorLinuxError(
             "supervisor activation request is invalid"
+        ) from exc
+
+
+def _decode_registration_request(
+    payload: bytes,
+) -> ProductionDistributedNodeActivationRequest:
+    try:
+        document = json.loads(payload)
+        document["action"] = "activate"
+        canonical = (
+            json.dumps(document, sort_keys=True, separators=(",", ":")) + "\n"
+        ).encode("ascii")
+        value = _decode_activation_request(canonical)
+        if _registration_request(value) != payload:
+            raise ValueError("noncanonical")
+        return value
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ProductionDistributedNodeSupervisorLinuxError(
+            "supervisor rank registration request is invalid"
         ) from exc
 
 
@@ -532,6 +561,22 @@ def run_production_distributed_deferred_node_supervisor(
                     response = encode_production_distributed_capture_record(
                         live.ready
                     )
+                elif request.startswith(b'{"action":"register-rank",'):
+                    if live is None:
+                        raise ProductionDistributedNodeSupervisorLinuxError(
+                            "cannot register a rank before node capture is active"
+                        )
+                    registration = _decode_registration_request(request)
+                    if (
+                        registration.job_id != job_id
+                        or registration.local_task_id < 1
+                        or not callable(getattr(live.runtime, "register_rank", None))
+                    ):
+                        raise ProductionDistributedNodeSupervisorLinuxError(
+                            "rank registration is outside the live node capture"
+                        )
+                    live.runtime.register_rank(registration)
+                    response = _canonical_request("rank-registered")
                 elif request == _canonical_request("status"):
                     if live is None:
                         raise ProductionDistributedNodeSupervisorLinuxError(
@@ -687,6 +732,31 @@ def activate_production_distributed_node_supervisor(
             "supervisor activation response disagrees"
         )
     return result
+
+
+def register_production_distributed_node_supervisor(
+    *,
+    socket_path: Path,
+    registration: ProductionDistributedNodeActivationRequest,
+    timeout_seconds: float = 30.0,
+    trusted_uid: int = 0,
+) -> None:
+    """Bind one later local rank to live exact-scope collectors."""
+
+    if registration.local_task_id < 1:
+        raise ProductionDistributedNodeSupervisorLinuxError(
+            "supervisor rank registration must identify a later rank"
+        )
+    payload = _exchange_supervisor_request(
+        socket_path=socket_path,
+        request=_registration_request(registration),
+        timeout_seconds=timeout_seconds,
+        trusted_uid=trusted_uid,
+    )
+    if payload != _canonical_request("rank-registered"):
+        raise ProductionDistributedNodeSupervisorLinuxError(
+            "supervisor rank registration response is invalid"
+        )
 
 
 def _exchange_supervisor_request(

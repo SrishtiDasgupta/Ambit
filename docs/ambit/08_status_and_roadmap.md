@@ -4740,6 +4740,23 @@ archives passed with digests `343363aa…` and `1cef58a9…`. This platform-qual
 the source-coverage correction for filesystem; exact-cgroup network and same-run
 Apptainer, credential, and device applicability remain open.
 
+### 2026-11-03: per-rank exact network lifecycle implemented locally
+
+The native node lifecycle now forwards every later root-observed Slurm rank to the
+already-live trusted supervisor. The supervisor starts a separate exact-cgroup
+network session for that rank and acknowledges registration only after the session
+and activation proof pass; missing, duplicated, out-of-order, or failed sessions
+deny launch. The initial rank uses the same `rank-0` layout. Node evidence v0.2,
+native transfer/import, and stream canonicalization preserve one ordered network
+manifest per local task ID instead of projecting rank zero onto siblings. This
+keeps the qualified exact DNS attribution model and avoids an unsafe job-root DNS
+identity shortcut. Forty-seven focused tests pass, including two ranks on each of
+two nodes; the full suite reached 3,581 passes and 94 skips with only the four known
+sandbox-denied loopback qualification-service tests. This is portable
+implementation evidence only. A fresh build, deployment, eight-rank controller
+run, complete per-rank terminal/loss replay, and preservation are required before
+network source coverage or G9 advances.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

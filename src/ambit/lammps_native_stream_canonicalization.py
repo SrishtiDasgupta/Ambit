@@ -171,7 +171,13 @@ def _channel_functions(channel: str):
     }[channel]
 
 
-def _channel_result(node: str, channel: str, result: object) -> dict[str, object]:
+def _channel_result(
+    node: str,
+    channel: str,
+    result: object,
+    *,
+    local_task_id: int | None = None,
+) -> dict[str, object]:
     disposition = getattr(getattr(result, "disposition", None), "value", None)
     lost = getattr(result, "lost_record_count", None)
     if (
@@ -183,7 +189,7 @@ def _channel_result(node: str, channel: str, result: object) -> dict[str, object
         raise LammpsNativeStreamCanonicalizationError(
             "canonical native streams must be qualified and loss-free"
         )
-    return {
+    value = {
         "node_name": node,
         "channel": channel,
         "event_count": getattr(result, "event_count"),
@@ -191,6 +197,9 @@ def _channel_result(node: str, channel: str, result: object) -> dict[str, object
         "disposition": disposition,
         "manifest_sha256": getattr(result, "manifest_sha256"),
     }
+    if local_task_id is not None:
+        value["local_task_id"] = local_task_id
+    return value
 
 
 def create_lammps_native_stream_canonicalization(
@@ -251,7 +260,7 @@ def create_lammps_native_stream_canonicalization(
             assert isinstance(node, str)
             node_root = partial / "nodes" / node
             node_root.mkdir(mode=0o700, parents=True)
-            for channel in CHANNELS:
+            for channel in CHANNELS[:2]:
                 materialize, _verify = _channel_functions(channel)
                 result = materialize(
                     source / "nodes" / node / "streams" / channel,
@@ -262,6 +271,42 @@ def create_lammps_native_stream_canonicalization(
                         "canonical stream run identity disagrees"
                     )
                 results.append(_channel_result(node, channel, result))
+            network_source = source / "nodes" / node / "streams" / "network-service"
+            rank_roots = sorted(
+                (
+                    path
+                    for path in network_source.iterdir()
+                    if path.is_dir() and re.fullmatch(r"rank-(0|[1-9][0-9]*)", path.name)
+                ),
+                key=lambda path: int(path.name.removeprefix("rank-")),
+            ) if network_source.is_dir() else []
+            if rank_roots:
+                if [int(path.name.removeprefix("rank-")) for path in rank_roots] != list(
+                    range(len(rank_roots))
+                ):
+                    raise LammpsNativeStreamCanonicalizationError(
+                        "network rank stream coverage is incomplete"
+                    )
+                (node_root / "network-service").mkdir(mode=0o700)
+                for rank_root in rank_roots:
+                    local_task_id = int(rank_root.name.removeprefix("rank-"))
+                    result = materialize_network_channel_capture(
+                        rank_root,
+                        node_root / "network-service" / rank_root.name,
+                    )
+                    results.append(
+                        _channel_result(
+                            node,
+                            "network-service",
+                            result,
+                            local_task_id=local_task_id,
+                        )
+                    )
+            else:
+                result = materialize_network_channel_capture(
+                    network_source, node_root / "network-service"
+                )
+                results.append(_channel_result(node, "network-service", result))
         source_binding = {
             "schema_version": "ambit.lammps-native-stream-source-binding/v0.1",
             "native_import": str(source),
@@ -364,13 +409,31 @@ def verify_lammps_native_stream_canonicalization(
             )
         node = item.get("node_name")
         channel = item.get("channel")
+        local_task_id = item.get("local_task_id")
         if not isinstance(node, str) or channel not in CHANNELS:
             raise LammpsNativeStreamCanonicalizationError(
                 "canonical channel identity is invalid"
             )
         _materialize, verify = _channel_functions(str(channel))
-        result = verify(root / "nodes" / node / str(channel))
-        replayed.append(_channel_result(node, str(channel), result))
+        if local_task_id is not None:
+            if (
+                channel != "network-service"
+                or isinstance(local_task_id, bool)
+                or not isinstance(local_task_id, int)
+                or local_task_id < 0
+            ):
+                raise LammpsNativeStreamCanonicalizationError(
+                    "canonical channel rank identity is invalid"
+                )
+            channel_root = root / "nodes" / node / str(channel) / f"rank-{local_task_id}"
+        else:
+            channel_root = root / "nodes" / node / str(channel)
+        result = verify(channel_root)
+        replayed.append(
+            _channel_result(
+                node, str(channel), result, local_task_id=local_task_id
+            )
+        )
     if replayed != channels:
         raise LammpsNativeStreamCanonicalizationError(
             "canonical channel replay disagrees"
@@ -378,7 +441,6 @@ def verify_lammps_native_stream_canonicalization(
     nodes = {item["node_name"] for item in channels}
     if (
         index.get("node_count") != len(nodes)
-        or len(channels) != len(nodes) * len(CHANNELS)
         or any(
             {item["channel"] for item in channels if item["node_name"] == node}
             != set(CHANNELS)

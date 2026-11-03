@@ -227,6 +227,12 @@ def build_production_native_node_evidence_bundle(
         )
     evidence = _document(evidence_payload, "node evidence manifest")
     if (
+        evidence.get("schema_version")
+        not in {
+            "ambit.production-distributed-node-evidence/v0.1",
+            "ambit.production-distributed-node-evidence/v0.2",
+        }
+        or
         evidence.get("run_id") != terminal.run_id
         or evidence.get("job_id") != terminal.job_id
         or evidence.get("node_name") != terminal.node_name
@@ -381,6 +387,24 @@ def build_production_native_node_evidence_bundle(
                 "channel precondition digest disagrees"
             )
         sources.append((f"preconditions/{channel}.json", path))
+    stream_channels = [
+        item.get("channel") if isinstance(item, dict) else None
+        for item in evidence["event_streams"]
+    ]
+    if evidence["schema_version"].endswith("/v0.2"):
+        network_ids = [
+            item.get("local_task_id")
+            for item in evidence["event_streams"][2:]
+            if isinstance(item, dict)
+        ]
+        if (
+            stream_channels[:2] != ["process-lifecycle", "filesystem"]
+            or stream_channels[2:] != ["network-service"] * len(local_task_ids)
+            or network_ids != list(local_task_ids)
+        ):
+            raise ProductionNativeEvidenceTransferError(
+                "event stream rank coverage is incomplete"
+            )
     for item in evidence["event_streams"]:
         if not isinstance(item, dict):
             raise ProductionNativeEvidenceTransferError(
@@ -404,7 +428,31 @@ def build_production_native_node_evidence_bundle(
             raise ProductionNativeEvidenceTransferError(
                 "event stream manifest identity disagrees"
             )
-        sources.append((f"streams/{channel}/manifest.json", manifest_path))
+        local_task_id = item.get("local_task_id")
+        if evidence["schema_version"].endswith("/v0.2"):
+            if channel == "network-service":
+                if (
+                    isinstance(local_task_id, bool)
+                    or not isinstance(local_task_id, int)
+                    or local_task_id not in local_task_ids
+                ):
+                    raise ProductionNativeEvidenceTransferError(
+                        "network stream rank binding is invalid"
+                    )
+                stream_root = f"streams/{channel}/rank-{local_task_id}"
+            elif local_task_id is not None:
+                raise ProductionNativeEvidenceTransferError(
+                    "non-network stream has a rank binding"
+                )
+            else:
+                stream_root = f"streams/{channel}"
+        else:
+            if local_task_id is not None:
+                raise ProductionNativeEvidenceTransferError(
+                    "legacy stream has a rank binding"
+                )
+            stream_root = f"streams/{channel}"
+        sources.append((f"{stream_root}/manifest.json", manifest_path))
         for binding in files:
             if not isinstance(binding, dict):
                 raise ProductionNativeEvidenceTransferError(
@@ -424,7 +472,7 @@ def build_production_native_node_evidence_bundle(
                 raise ProductionNativeEvidenceTransferError(
                     "event stream file digest disagrees"
                 )
-            sources.append((f"streams/{channel}/{name}", source))
+            sources.append((f"{stream_root}/{name}", source))
     names = tuple(item[0] for item in sources)
     if len(set(names)) != len(names):
         raise ProductionNativeEvidenceTransferError("evidence path is duplicated")

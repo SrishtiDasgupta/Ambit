@@ -54,7 +54,7 @@ def _write(path: Path, payload: bytes) -> None:
     path.chmod(0o400)
 
 
-def _node_package(root: Path, node: str) -> str:
+def _node_package(root: Path, node: str, *, rank_network: bool = False) -> str:
     package = root / "job_14428/step_0/node-packages" / node
     package.mkdir(mode=0o700, parents=True)
     files: dict[str, bytes] = {
@@ -127,7 +127,7 @@ def _node_package(root: Path, node: str) -> str:
             }
         )
     streams = []
-    for channel in tuple(SensorChannel)[:3]:
+    for channel in tuple(SensorChannel)[:2]:
         event = (channel.value + "\n").encode()
         stream_manifest = _canonical(
             {
@@ -151,6 +151,36 @@ def _node_package(root: Path, node: str) -> str:
                 "output_directory": f"/var/lib/ambit/{node}/{channel.value}",
             }
         )
+    network_ranks = (0, 1) if rank_network else (None,)
+    for local_task_id in network_ranks:
+        event = b"network-service\n"
+        stream_manifest = _canonical(
+            {
+                "files": [
+                    {
+                        "name": "events.raw",
+                        "sha256": _sha(event),
+                        "size_bytes": len(event),
+                    }
+                ],
+                "run_id": RUN_ID,
+            }
+        )
+        suffix = (
+            f"/rank-{local_task_id}" if local_task_id is not None else ""
+        )
+        stream_root = f"streams/network-service{suffix}"
+        files[f"{stream_root}/manifest.json"] = stream_manifest
+        files[f"{stream_root}/events.raw"] = event
+        binding = {
+            "channel": "network-service",
+            "collector_exit_codes": [0, 0, 0],
+            "manifest_sha256": _sha(stream_manifest),
+            "output_directory": f"/var/lib/ambit/{node}/network-service{suffix}",
+        }
+        if local_task_id is not None:
+            binding["local_task_id"] = local_task_id
+        streams.append(binding)
     node_manifest = _canonical(
         {
             "channel_preconditions": preconditions,
@@ -159,7 +189,11 @@ def _node_package(root: Path, node: str) -> str:
             "job_id": 14428,
             "node_name": node,
             "run_id": RUN_ID,
-            "schema_version": "ambit.production-distributed-node-evidence/v0.1",
+            "schema_version": (
+                "ambit.production-distributed-node-evidence/v0.2"
+                if rank_network
+                else "ambit.production-distributed-node-evidence/v0.1"
+            ),
         }
     )
     outcome = _canonical(
@@ -211,10 +245,15 @@ def _node_package(root: Path, node: str) -> str:
     return _sha(manifest)
 
 
-def _source(tmp_path: Path) -> tuple[Path, tuple[tuple[str, str], ...]]:
+def _source(
+    tmp_path: Path, *, rank_network: bool = False
+) -> tuple[Path, tuple[tuple[str, str], ...]]:
     root = tmp_path / "native-launch-evidence"
     root.mkdir(mode=0o700)
-    manifests = tuple((node, _node_package(root, node)) for node in NODES)
+    manifests = tuple(
+        (node, _node_package(root, node, rank_network=rank_network))
+        for node in NODES
+    )
     return root, manifests
 
 
@@ -371,6 +410,30 @@ def test_import_rejects_incomplete_preregistered_task_identity_set(
             manifests=changed_manifests,
             compatibility=compatibility,
         )
+
+
+def test_import_preserves_rank_scoped_network_streams(tmp_path: Path) -> None:
+    root, manifests = _source(tmp_path, rank_network=True)
+    destination = tmp_path / "rank-network-import"
+    created = _create(
+        tmp_path=tmp_path,
+        destination=destination,
+        root=root,
+        manifests=manifests,
+        compatibility=_compatibility(tmp_path),
+    )
+
+    assert created["verification"] == "pass"
+    for node in NODES:
+        for local_task_id in (0, 1):
+            assert (
+                destination
+                / "nodes"
+                / node
+                / "streams/network-service"
+                / f"rank-{local_task_id}"
+                / "events.raw"
+            ).is_file()
 
 
 def test_import_rejects_changed_source(tmp_path: Path) -> None:

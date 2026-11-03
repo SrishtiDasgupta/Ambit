@@ -719,19 +719,26 @@ class ProductionEventStreamRuntimeActivator:
         return self._activate_network_subject(subject, target, inputs)
 
     def activate_network_subject(
-        self, subject: ProductionRuntimeSubject
+        self,
+        subject: ProductionRuntimeSubject,
+        *,
+        output_relative_path: str | None = None,
     ) -> NetworkChannelRuntimeSession:
         target = self._scope_subject(subject)
         inputs = self._network_subject_input_observer(
             self.configuration, subject
         )
-        return self._activate_network_subject(subject, target, inputs)
+        return self._activate_network_subject(
+            subject, target, inputs, output_relative_path=output_relative_path
+        )
 
     def _activate_network_subject(
         self,
         subject: ProductionRuntimeSubject,
         target: Path,
         inputs: ProductionNetworkRuntimeInputs,
+        *,
+        output_relative_path: str | None = None,
     ) -> NetworkChannelRuntimeSession:
         configuration = self.configuration
         if (
@@ -752,6 +759,8 @@ class ProductionEventStreamRuntimeActivator:
                 run_id=configuration.run_id,
                 output_directory=self._destination(
                     configuration.network_output_relative_path
+                    if output_relative_path is None
+                    else output_relative_path
                 ),
                 context=inputs.context,
                 target_cgroup=target,

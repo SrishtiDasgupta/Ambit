@@ -22,6 +22,7 @@ from .production_distributed_node_service_systemd_linux import (
 from .production_distributed_node_supervisor_linux import (
     ProductionDistributedNodeActivationRequest,
     activate_production_distributed_node_supervisor,
+    register_production_distributed_node_supervisor,
 )
 from .production_distributed_slurm_hook_helper import (
     prepare_production_slurm_hook_spool,
@@ -361,6 +362,21 @@ def _register_rank(
         task_pid=arguments.task_pid,
         observed_at_utc=datetime.now(timezone.utc),
         observed_host_name=os.uname().nodename,
+    )
+    register_production_distributed_node_supervisor(
+        socket_path=(
+            _path(profile, "coordination_root")
+            / f"job_{arguments.job_id}"
+            / f"step_{arguments.step_number}"
+            / "supervisor.sock"
+        ),
+        registration=ProductionDistributedNodeActivationRequest(
+            job_id=arguments.job_id,
+            step_number=arguments.step_number,
+            local_task_id=arguments.local_task_id,
+            task_pid=arguments.task_pid,
+        ),
+        timeout_seconds=profile["readiness_timeout_seconds"],
     )
 
 

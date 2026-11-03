@@ -21,13 +21,24 @@ def _sha(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-def _source(tmp_path: Path) -> Path:
+def _source(tmp_path: Path, *, rank_network: bool = False) -> Path:
     root = tmp_path / "native-import"
     for node in ("white-lion-node1", "white-lion-node2"):
-        for channel in ("process-lifecycle", "filesystem", "network-service"):
+        for channel in ("process-lifecycle", "filesystem"):
             stream = root / "nodes" / node / "streams" / channel
             stream.mkdir(parents=True)
             (stream / "manifest.json").write_bytes(_canonical({"node": node}))
+        network = root / "nodes" / node / "streams" / "network-service"
+        if rank_network:
+            for local_task_id in (0, 1):
+                stream = network / f"rank-{local_task_id}"
+                stream.mkdir(parents=True)
+                (stream / "manifest.json").write_bytes(
+                    _canonical({"node": node, "local_task_id": local_task_id})
+                )
+        else:
+            network.mkdir(parents=True)
+            (network / "manifest.json").write_bytes(_canonical({"node": node}))
     (root / "native-evidence-index.json").write_bytes(
         _canonical(
             {
@@ -144,3 +155,35 @@ def test_rejects_loss_in_a_canonicalized_stream(
             runtime_zipapp_sha256="a" * 64,
             destination=tmp_path / "rejected",
         )
+
+
+def test_canonicalizes_every_rank_scoped_network_stream(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = _source(tmp_path, rank_network=True)
+    index = json.loads((source / "native-evidence-index.json").read_bytes())
+    monkeypatch.setattr(
+        canonicalization, "verify_lammps_native_evidence_import", lambda _: index
+    )
+    _patch_channels(monkeypatch)
+
+    created = canonicalization.create_lammps_native_stream_canonicalization(
+        native_import=source,
+        expected_native_import_manifest_sha256=_sha(
+            (source / "SHA256SUMS").read_bytes()
+        ),
+        runtime_zipapp_sha256="b" * 64,
+        destination=tmp_path / "rank-canonicalized",
+    )
+
+    network = [
+        item for item in created["channels"]
+        if item["channel"] == "network-service"
+    ]
+    assert created["channel_count"] == 8
+    assert [(item["node_name"], item["local_task_id"]) for item in network] == [
+        ("white-lion-node1", 0),
+        ("white-lion-node1", 1),
+        ("white-lion-node2", 0),
+        ("white-lion-node2", 1),
+    ]

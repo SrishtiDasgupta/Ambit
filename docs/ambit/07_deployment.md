@@ -1294,6 +1294,20 @@ with kind `lammps-agent-controller-concurrency`; preserve the ordinary commissio
 `lammps-agent-controller-record`. This selector is qualification-only and is
 mutually exclusive with the interruption selector.
 
+### Native per-rank network deployment
+
+For native multi-rank network capture, do not broaden the DNS collector to the job
+cgroup. Rank zero activates the resident node supervisor and its exact network
+session. Each later SPANK rank callback must publish the root-observed subject and
+complete the supervisor `register-rank` exchange before launch authorization is
+returned. The runtime creates `network/rank-<local_task_id>` in contiguous local
+task order; final evidence must contain one successful network manifest for every
+retained local subject. A missing session, existing destination, PID mismatch,
+collector readiness failure, or supervisor transport failure is a launch denial,
+not an empty network observation. Use only a digest-pinned release built from this
+implementation, and rerun transfer diagnostics plus native import,
+canonicalization, rank/process binding, and preservation on the fresh job.
+
 ### LAMMPS experiment-epoch admission
 
 Before final admission, create one source-bound receipt for every controller role.

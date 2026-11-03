@@ -23,6 +23,9 @@ from src.ambit.production_distributed_seven_channel_runtime import (
     ProductionDistributedSevenChannelRuntimeError,
     activate_production_distributed_seven_channel_runtime,
 )
+from src.ambit.production_distributed_node_supervisor_linux import (
+    ProductionDistributedNodeActivationRequest,
+)
 from src.ambit.production_event_stream_activation_linux import (
     ProductionEventStreamActivations,
     ProductionEventStreamImplementationPaths,
@@ -67,8 +70,15 @@ class _FilesystemSession(_Session, FilesystemChannelRuntimeSession):
 
 
 class _NetworkSession(_Session, NetworkChannelRuntimeSession):
+    def __init__(self, label: str, events: list[str], *, stop_failure: bool = False):
+        super().__init__(label, events, stop_failure=stop_failure)
+        self.configuration = type(
+            "Configuration", (),
+            {"run_id": "run-1", "output_directory": Path(f"/{label}")},
+        )()
+
     def stop(self) -> NetworkChannelRuntimeResult:
-        self.events.append("stop:network")
+        self.events.append(f"stop:{self.label}")
         self.active = False
         if self.stop_failure:
             raise RuntimeError("network stop failed")
@@ -133,6 +143,45 @@ def test_starts_existing_sessions_and_finalizes_in_reverse_order(tmp_path: Path)
         "start:filesystem",
         "start:network",
         "stop:network",
+        "stop:filesystem",
+        "stop:process",
+    ]
+
+
+def test_registers_and_finalizes_later_exact_network_rank(tmp_path: Path) -> None:
+    events: list[str] = []
+    process = _ProcessSession("process", events)
+    filesystem = _FilesystemSession("filesystem", events)
+    network_zero = _NetworkSession("network-0", events)
+    network_one = _NetworkSession("network-1", events)
+    observed = []
+
+    runtime = activate_production_distributed_seven_channel_runtime(
+        coordination_root=tmp_path,
+        implementation_paths=ProductionEventStreamImplementationPaths(
+            "process.json", "filesystem.json", "network.json"
+        ),
+        channel_preconditions=_preconditions(tmp_path),
+        process_activator=lambda: process,
+        filesystem_activator=lambda: filesystem,
+        network_activator=lambda: network_zero,
+        rank_network_activator=lambda request: (
+            observed.append(request), network_one
+        )[1],
+        sealer=lambda results: _finalization(
+            tmp_path, not results.failure_codes, results.failure_codes
+        ),
+        activation_builder=_activation_proof,
+    )
+    request = ProductionDistributedNodeActivationRequest(14270, 0, 1, 901)
+    runtime.register_rank(request)
+    runtime.finalize()
+
+    assert observed == [request]
+    assert [item[0] for item in runtime.network_sessions] == [0, 1]
+    assert events[-4:] == [
+        "stop:network-1",
+        "stop:network-0",
         "stop:filesystem",
         "stop:process",
     ]

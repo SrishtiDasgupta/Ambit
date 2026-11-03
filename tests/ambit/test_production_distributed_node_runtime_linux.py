@@ -157,7 +157,7 @@ def test_factory_binds_exact_subject_to_job_and_three_collectors(
         activate_filesystem_job_scope=lambda subject: events.append(
             ("filesystem", subject)
         ),
-        activate_network_subject=lambda subject: events.append(
+        activate_network_subject=lambda subject, **_kwargs: events.append(
             ("network", subject)
         ),
     )

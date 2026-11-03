@@ -93,4 +93,4 @@ def test_later_rank_registration_publishes_a_distinct_root_observation() -> None
     assert "publish_production_slurm_rank_subject(" in source
     assert "local_task_id" in source
     assert "task_pid" in source
-    assert "activate_production_distributed_node_supervisor" not in source
+    assert "register_production_distributed_node_supervisor" in source

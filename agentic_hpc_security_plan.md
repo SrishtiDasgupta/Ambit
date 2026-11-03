@@ -812,6 +812,18 @@ root with `target_and_descendants`, canonical replay retained 24,272 filesystem
 events with zero loss, and the same evidence bound all eight ranks. Network still
 requires complete per-rank coverage.
 
+The network completion design uses one independently identified exact collector
+session per node-local Slurm rank. The root-owned `register-rank` boundary first
+publishes the rank's immutable subject, then asks the already-live node supervisor
+to start and verify the rank-specific network session; only that acknowledgement
+permits the rank launch to continue. A failed, duplicated, out-of-order, or
+unreachable registration fails closed. Node evidence v0.2 retains the ordered
+`local_task_id` and a separate manifest for every network session, and transfer,
+import, and canonical replay preserve those rank boundaries. This design does not
+replace exact DNS identity with a job-root attribution and is implementation-only
+until a fresh White Lion allocation proves every rank, terminal, loss counter, and
+preservation binding.
+
 ### Gate 1 — Measurement validity
 
 - Job-graph correlation works across controller and Slurm workers.

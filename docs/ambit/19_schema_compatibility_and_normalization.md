@@ -1924,3 +1924,17 @@ qualified descendant-aware job scope or the complete ordered set of preregistere
 rank cgroups before network can be complete. A clean rank-zero stream is never
 expanded to sibling ranks, and compatibility preconditions remain non-observations.
 
+`ambit.production-distributed-node-evidence/v0.2` extends only the event-stream
+membership boundary. Process and filesystem retain one node-wide entry; network
+contains one ordered entry per contiguous node-local task ID, each binding its own
+exact collector exit codes, output directory, and manifest digest. The trusted
+rank callback publishes its subject before asking the resident supervisor to start
+that session, and returns success only after the session is active and its scope
+proof agrees. Transfer v0.2 stores these bytes under
+`streams/network-service/rank-<local_task_id>/`; native import v0.3 accepts both the
+sealed v0.1 single-network layout and the new v0.2 complete-rank layout without
+rewriting either. Stream canonicalization v0.1 similarly replays each rank package
+separately and retains `local_task_id` on every derived network result. This is a
+coverage representation, not permission to merge DNS subjects or infer a missing
+rank from another rank's stream.
+

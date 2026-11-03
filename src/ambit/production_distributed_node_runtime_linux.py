@@ -25,6 +25,7 @@ from .production_distributed_slurm_hook_helper import (
 )
 from .production_event_stream_activation_linux import (
     ProductionEventStreamImplementationPaths,
+    build_production_event_stream_activations,
 )
 from .production_event_stream_runtime_linux import (
     ProductionEventStreamRuntimeActivator,
@@ -205,7 +206,51 @@ class ProductionDistributedNodeRuntimeFactory:
                 )
 
         def activate_runtime():
-            return activate_production_distributed_seven_channel_runtime(
+            def activate_rank_network(
+                request: ProductionDistributedNodeActivationRequest,
+            ):
+                if (
+                    request.job_id != self.plan.job_id
+                    or request.step_number != step_number
+                    or request.local_task_id < 1
+                ):
+                    raise ProductionDistributedNodeRuntimeLinuxError(
+                        "network rank registration identity disagrees"
+                    )
+                rank_subject = load_production_slurm_task_subject(
+                    spool=self.spool,
+                    node_name=self.node_name,
+                    local_task_id=request.local_task_id,
+                    trusted_uid=self.trusted_uid,
+                )
+                if rank_subject.pid != request.task_pid:
+                    raise ProductionDistributedNodeRuntimeLinuxError(
+                        "network rank PID disagrees with trusted task subject"
+                    )
+                session = runtimes.activate_network_subject(
+                    rank_subject,
+                    output_relative_path=(
+                        f"{self.runtime_configuration.network_output_relative_path}"
+                        f"/rank-{request.local_task_id}"
+                    ),
+                )
+                try:
+                    build_production_event_stream_activations(
+                        coordination_root=(
+                            self.runtime_configuration.coordination_root
+                        ),
+                        process_session=runtime.process_session,
+                        filesystem_session=runtime.filesystem_session,
+                        network_session=session,
+                        implementation_paths=self.implementation_paths,
+                    )
+                except Exception:
+                    if session.is_active:
+                        session.abort("network-rank-activation-proof-failed")
+                    raise
+                return session
+
+            runtime = activate_production_distributed_seven_channel_runtime(
                 coordination_root=(
                     self.runtime_configuration.coordination_root
                 ),
@@ -218,10 +263,16 @@ class ProductionDistributedNodeRuntimeFactory:
                     runtimes.activate_filesystem_job_scope(subject)
                 ),
                 network_activator=lambda: runtimes.activate_network_subject(
-                    subject
+                    subject,
+                    output_relative_path=(
+                        f"{self.runtime_configuration.network_output_relative_path}"
+                        "/rank-0"
+                    ),
                 ),
+                rank_network_activator=activate_rank_network,
                 sealer=self.sealer,
             )
+            return runtime
 
         try:
             return activate_production_distributed_node_capture(

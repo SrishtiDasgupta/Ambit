@@ -21,6 +21,7 @@ from src.ambit.production_distributed_node_supervisor_linux import (
     ProductionDistributedNodeSupervisorLinuxError,
     _activation_request,
     _canonical_request,
+    _registration_request,
     _decode_status,
     request_production_distributed_node_supervisor,
     run_production_distributed_deferred_node_supervisor,
@@ -47,6 +48,7 @@ class _Runtime:
         self.root = root
         self.abort_reasons: list[str] = []
         self.finalize_count = 0
+        self.registrations = []
 
     @property
     def channel_preconditions(self):
@@ -64,6 +66,9 @@ class _Runtime:
         return ProductionDistributedNodeFinalization(
             manifest, outcome, True, ()
         )
+
+    def register_rank(self, request) -> None:
+        self.registrations.append(request)
 
 
 def _live(root: Path) -> tuple[ProductionDistributedNodeLiveCapture, _Runtime]:
@@ -216,9 +221,13 @@ def test_deferred_supervisor_waits_for_exact_post_fork_activation(
     )
     probe = _Connection(_canonical_request("probe"))
     activate = _Connection(_activation_request(activation))
+    rank = ProductionDistributedNodeActivationRequest(
+        job_id=JOB, step_number=0, local_task_id=1, task_pid=901
+    )
+    register = _Connection(_registration_request(rank))
     status = _Connection(_canonical_request("status"))
     finalize = _Connection(_canonical_request("finalize"))
-    listener = _Listener([probe, activate, status, finalize])
+    listener = _Listener([probe, activate, register, status, finalize])
     observed = []
 
     terminal = run_production_distributed_deferred_node_supervisor(
@@ -248,6 +257,8 @@ def test_deferred_supervisor_waits_for_exact_post_fork_activation(
     assert observed == [activation]
     assert activated == live.ready
     assert ready == live.ready
+    assert runtime.registrations == [rank]
+    assert bytes(register.response) == _canonical_request("rank-registered")
     assert finalized == terminal
     assert runtime.finalize_count == 1
     assert runtime.abort_reasons == []

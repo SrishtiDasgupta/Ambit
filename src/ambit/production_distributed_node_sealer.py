@@ -196,7 +196,6 @@ class ProductionDistributedNodeSealer:
         for channel, value in (
             (SensorChannel.PROCESS_LIFECYCLE, results.process),
             (SensorChannel.FILESYSTEM, results.filesystem),
-            (SensorChannel.NETWORK_SERVICE, results.network),
         ):
             if value is None:
                 failures.add(f"{channel.value}-runtime-missing")
@@ -220,6 +219,25 @@ class ProductionDistributedNodeSealer:
                     "output_directory": str(value.output_directory),
                 }
             )
+        if not results.network:
+            failures.add("network-service-runtime-missing")
+        for local_task_id, value in (results.network or ()):
+            if value.run_id != self.run_id:
+                raise ProductionDistributedNodeSealerError(
+                    "event-stream run identity disagrees"
+                )
+            exit_codes = list(value.collector_exit_codes)
+            if any(code != 0 for code in exit_codes):
+                failures.add("network-service-collector-failed")
+            streams.append(
+                {
+                    "channel": SensorChannel.NETWORK_SERVICE.value,
+                    "collector_exit_codes": exit_codes,
+                    "local_task_id": local_task_id,
+                    "manifest_sha256": value.manifest_sha256,
+                    "output_directory": str(value.output_directory),
+                }
+            )
         preconditions = [
             {
                 "channel": channel.value,
@@ -238,7 +256,7 @@ class ProductionDistributedNodeSealer:
             "job_id": self.job_id,
             "node_name": self.node_name,
             "run_id": self.run_id,
-            "schema_version": "ambit.production-distributed-node-evidence/v0.1",
+            "schema_version": "ambit.production-distributed-node-evidence/v0.2",
         }
         manifest_path = self.destination / "node-evidence-manifest.json"
         manifest_payload = _canonical(manifest)

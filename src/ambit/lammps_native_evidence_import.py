@@ -44,7 +44,10 @@ STATUS = "native-evidence-imported-rank-bound-not-measured"
 TRANSFER_SCHEMA_V01 = "ambit.production-native-node-evidence-transfer/v0.1"
 TRANSFER_SCHEMA = "ambit.production-native-node-evidence-transfer/v0.2"
 RECEIPT_SCHEMA = "ambit.production-native-node-evidence-transfer-receipt/v0.1"
-NODE_SCHEMA = "ambit.production-distributed-node-evidence/v0.1"
+NODE_SCHEMAS = {
+    "ambit.production-distributed-node-evidence/v0.1",
+    "ambit.production-distributed-node-evidence/v0.2",
+}
 EVENT_STREAM_CHANNELS = tuple(item.value for item in tuple(SensorChannel)[:3])
 PRECONDITION_CHANNELS = tuple(item.value for item in SensorChannel)
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,255}$")
@@ -249,7 +252,7 @@ def _inspect_node(
     preconditions = node.get("channel_preconditions")
     streams = node.get("event_streams")
     if (
-        node.get("schema_version") != NODE_SCHEMA
+        node.get("schema_version") not in NODE_SCHEMAS
         or node.get("run_id") != run_id
         or node.get("job_id") != job_id
         or node.get("node_name") != node_name
@@ -258,8 +261,8 @@ def _inspect_node(
         or not isinstance(streams, list)
         or [item.get("channel") for item in preconditions if isinstance(item, dict)]
         != list(PRECONDITION_CHANNELS)
-        or [item.get("channel") for item in streams if isinstance(item, dict)]
-        != list(EVENT_STREAM_CHANNELS)
+        or [item.get("channel") for item in streams[:2] if isinstance(item, dict)]
+        != list(EVENT_STREAM_CHANNELS[:2])
         or outcome.get("qualified") is not True
         or outcome.get("failure_codes") != []
         or outcome.get("evidence_manifest_sha256") != _sha(node_payload)
@@ -274,10 +277,25 @@ def _inspect_node(
         if payload is None or item.get("sha256") != _sha(payload):
             raise LammpsNativeEvidenceImportError("channel precondition disagrees")
         precondition_digests[channel] = _sha(payload)
+    observed_network_ranks: list[int] = []
     for item in streams:
         assert isinstance(item, dict)
         channel = str(item["channel"])
-        stream_manifest = payloads.get(f"streams/{channel}/manifest.json")
+        local_task_id = item.get("local_task_id")
+        if node["schema_version"].endswith("/v0.2") and channel == "network-service":
+            if isinstance(local_task_id, bool) or not isinstance(local_task_id, int):
+                raise LammpsNativeEvidenceImportError(
+                    "network stream rank binding is invalid"
+                )
+            observed_network_ranks.append(local_task_id)
+            stream_root = f"streams/{channel}/rank-{local_task_id}"
+        else:
+            if local_task_id is not None:
+                raise LammpsNativeEvidenceImportError(
+                    "event stream rank binding is invalid"
+                )
+            stream_root = f"streams/{channel}"
+        stream_manifest = payloads.get(f"{stream_root}/manifest.json")
         exit_codes = item.get("collector_exit_codes")
         if (
             stream_manifest is None
@@ -287,6 +305,19 @@ def _inspect_node(
             or any(value != 0 for value in exit_codes)
         ):
             raise LammpsNativeEvidenceImportError("event stream is unqualified")
+    if node["schema_version"].endswith("/v0.2"):
+        if (
+            [item.get("channel") for item in streams[2:] if isinstance(item, dict)]
+            != ["network-service"] * len(streams[2:])
+            or observed_network_ranks != list(range(len(observed_network_ranks)))
+        ):
+            raise LammpsNativeEvidenceImportError(
+                "network stream rank coverage is incomplete"
+            )
+    elif [item.get("channel") for item in streams if isinstance(item, dict)] != list(
+        EVENT_STREAM_CHANNELS
+    ):
+        raise LammpsNativeEvidenceImportError("event stream coverage is incomplete")
     result: dict[str, object] = {
         "node_name": node_name,
         "transfer_manifest_sha256": expected_manifest_sha256,
@@ -336,6 +367,10 @@ def _inspect_node(
             not local_task_ids
             or local_task_ids != tuple(range(len(local_task_ids)))
             or set(subject_names) != set(fork_names)
+            or (
+                node["schema_version"].endswith("/v0.2")
+                and tuple(observed_network_ranks) != local_task_ids
+            )
         ):
             raise LammpsNativeEvidenceImportError(
                 "task identity evidence is incomplete"

@@ -21,6 +21,9 @@ from .process_channel_runtime import (
 from .production_distributed_node_helper_linux import (
     ProductionDistributedNodeFinalization,
 )
+from .production_distributed_node_supervisor_linux import (
+    ProductionDistributedNodeActivationRequest,
+)
 from .production_event_stream_activation_linux import (
     ProductionEventStreamActivations,
     ProductionEventStreamImplementationPaths,
@@ -39,10 +42,23 @@ class ProductionDistributedEventStreamResults:
 
     process: ProcessChannelRuntimeResult | None
     filesystem: FilesystemChannelRuntimeResult | None
-    network: NetworkChannelRuntimeResult | None
+    network: (
+        tuple[tuple[int, NetworkChannelRuntimeResult], ...]
+        | NetworkChannelRuntimeResult
+        | None
+    )
     failure_codes: tuple[str, ...]
 
     def __post_init__(self) -> None:
+        if isinstance(self.network, NetworkChannelRuntimeResult):
+            object.__setattr__(self, "network", ((0, self.network),))
+        if (
+            not isinstance(self.failure_codes, tuple)
+            or tuple(sorted(set(self.failure_codes))) != self.failure_codes
+        ):
+            raise ProductionDistributedSevenChannelRuntimeError(
+                "event-stream failure codes are invalid"
+            )
         if (
             self.process is not None
             and not isinstance(self.process, ProcessChannelRuntimeResult)
@@ -57,18 +73,38 @@ class ProductionDistributedEventStreamResults:
             raise ProductionDistributedSevenChannelRuntimeError(
                 "filesystem runtime result is invalid"
             )
-        if self.network is not None and not isinstance(
-            self.network, NetworkChannelRuntimeResult
+        if (
+            self.network is not None
+            and not isinstance(self.network, tuple)
+            or (
+                self.network is None
+                and not any(
+                    item.startswith("network-")
+                    for item in self.failure_codes
+                )
+            )
+            or (
+                isinstance(self.network, tuple)
+                and not self.network
+                and not any(
+                    item.startswith("network-")
+                    for item in self.failure_codes
+                )
+            )
+            or (
+                isinstance(self.network, tuple)
+                and tuple(item[0] for item in self.network)
+                != tuple(range(len(self.network)))
+            )
+            or any(
+                not isinstance(item, tuple)
+                or len(item) != 2
+                or not isinstance(item[1], NetworkChannelRuntimeResult)
+                for item in (self.network or ())
+            )
         ):
             raise ProductionDistributedSevenChannelRuntimeError(
                 "network runtime result is invalid"
-            )
-        if (
-            not isinstance(self.failure_codes, tuple)
-            or tuple(sorted(set(self.failure_codes))) != self.failure_codes
-        ):
-            raise ProductionDistributedSevenChannelRuntimeError(
-                "event-stream failure codes are invalid"
             )
 
 
@@ -85,6 +121,9 @@ class ProductionDistributedSevenChannelRuntime:
     process_session: ProcessChannelRuntimeSession
     filesystem_session: FilesystemChannelRuntimeSession
     network_session: NetworkChannelRuntimeSession
+    rank_network_activator: Callable[
+        [ProductionDistributedNodeActivationRequest], NetworkChannelRuntimeSession
+    ] | None
     channel_preconditions: tuple[tuple[SensorChannel, Path], ...]
     sealer: NodeSealer
     _terminal: bool = False
@@ -105,6 +144,10 @@ class ProductionDistributedSevenChannelRuntime:
                 )
             )
             or not callable(self.sealer)
+            or (
+                self.rank_network_activator is not None
+                and not callable(self.rank_network_activator)
+            )
             or not isinstance(self.channel_preconditions, tuple)
             or tuple(
                 item[0]
@@ -120,6 +163,40 @@ class ProductionDistributedSevenChannelRuntime:
             raise ProductionDistributedSevenChannelRuntimeError(
                 "distributed seven-channel runtime is invalid"
             )
+        self.network_sessions: list[tuple[int, NetworkChannelRuntimeSession]] = [
+            (0, self.network_session)
+        ]
+
+    def register_rank(
+        self, request: ProductionDistributedNodeActivationRequest
+    ) -> None:
+        """Start exact-scope network collectors before admitting a later rank."""
+
+        if (
+            self._terminal
+            or not isinstance(request, ProductionDistributedNodeActivationRequest)
+            or request.local_task_id < 1
+            or request.local_task_id != len(self.network_sessions)
+            or self.rank_network_activator is None
+        ):
+            raise ProductionDistributedSevenChannelRuntimeError(
+                "distributed network rank registration is invalid"
+            )
+        session = self.rank_network_activator(request)
+        if (
+            not isinstance(session, NetworkChannelRuntimeSession)
+            or not session.is_active
+            or session.configuration.run_id
+            != self.network_session.configuration.run_id
+            or session.configuration.output_directory
+            == self.network_session.configuration.output_directory
+        ):
+            if isinstance(session, NetworkChannelRuntimeSession) and session.is_active:
+                session.abort("distributed-network-rank-registration-failed")
+            raise ProductionDistributedSevenChannelRuntimeError(
+                "distributed network rank session is invalid"
+            )
+        self.network_sessions.append((request.local_task_id, session))
 
     def abort(self, reason: str) -> None:
         """Abort every still-active owned collector in reverse start order."""
@@ -131,7 +208,13 @@ class ProductionDistributedSevenChannelRuntime:
         self._terminal = True
         failures = []
         for label, session in (
-            ("network", self.network_session),
+            *tuple(
+                (
+                    "network" if local_task_id == 0 else f"network-rank-{local_task_id}",
+                    session,
+                )
+                for local_task_id, session in reversed(self.network_sessions)
+            ),
             ("filesystem", self.filesystem_session),
             ("process", self.process_session),
         ):
@@ -156,13 +239,29 @@ class ProductionDistributedSevenChannelRuntime:
         self._terminal = True
         values: dict[str, object] = {}
         failures = []
+        network_values: list[tuple[int, NetworkChannelRuntimeResult]] = []
         for label, session in (
-            ("network", self.network_session),
+            *tuple(
+                (
+                    "network" if local_task_id == 0 else f"network-rank-{local_task_id}",
+                    session,
+                )
+                for local_task_id, session in reversed(self.network_sessions)
+            ),
             ("filesystem", self.filesystem_session),
             ("process", self.process_session),
         ):
             try:
-                values[label] = session.stop()
+                value = session.stop()
+                values[label] = value
+                if label == "network" and isinstance(value, NetworkChannelRuntimeResult):
+                    network_values.append((0, value))
+                elif label.startswith("network-rank-") and isinstance(
+                    value, NetworkChannelRuntimeResult
+                ):
+                    network_values.append(
+                        (int(label.removeprefix("network-rank-")), value)
+                    )
             except Exception:
                 failures.append(f"{label}-collector-finalization-failed")
         results = ProductionDistributedEventStreamResults(
@@ -178,11 +277,7 @@ class ProductionDistributedSevenChannelRuntime:
                 )
                 else None
             ),
-            network=(
-                values.get("network")
-                if isinstance(values.get("network"), NetworkChannelRuntimeResult)
-                else None
-            ),
+            network=(tuple(sorted(network_values)) if network_values else None),
             failure_codes=tuple(sorted(failures)),
         )
         finalization = self.sealer(results)
@@ -206,6 +301,9 @@ def activate_production_distributed_seven_channel_runtime(
     filesystem_activator: Callable[[], FilesystemChannelRuntimeSession],
     network_activator: Callable[[], NetworkChannelRuntimeSession],
     sealer: NodeSealer,
+    rank_network_activator: Callable[
+        [ProductionDistributedNodeActivationRequest], NetworkChannelRuntimeSession
+    ] | None = None,
     activation_builder: Callable[..., ProductionEventStreamActivations] = (
         build_production_event_stream_activations
     ),
@@ -252,6 +350,7 @@ def activate_production_distributed_seven_channel_runtime(
             process_session=process,
             filesystem_session=filesystem,
             network_session=network,
+            rank_network_activator=rank_network_activator,
             channel_preconditions=channel_preconditions,
             sealer=sealer,
         )
