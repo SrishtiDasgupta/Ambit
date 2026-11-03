@@ -3,7 +3,10 @@ from __future__ import annotations
 import inspect
 import json
 import threading
+from pathlib import Path
 from types import SimpleNamespace
+
+import pytest
 
 from src.ambit.production_native_launch_client import (
     ProductionNativeJobFinalizationRequest,
@@ -12,6 +15,75 @@ from src.ambit.production_native_launch_client import (
     encode_production_native_launch_client_request,
 )
 from src.ambit import production_native_launch_service_cli as service
+
+
+def test_failure_summary_is_bounded_single_line_and_retains_causes() -> None:
+    try:
+        try:
+            raise ValueError("rank stream\ndigest disagrees " + ("x" * 600))
+        except ValueError as cause:
+            raise RuntimeError("transfer failed") from cause
+    except RuntimeError as error:
+        summary = service._failure_summary(error)
+
+    assert summary.startswith(
+        "RuntimeError: transfer failed; caused_by=ValueError: "
+        "rank stream digest disagrees"
+    )
+    assert "\n" not in summary
+    assert len(summary.encode("utf-8")) <= 512
+
+
+def test_transfer_preparation_failure_retains_bounded_cause(monkeypatch) -> None:
+    key = ("run-native-001", 1, 14380, 0)
+    terminal = SimpleNamespace(
+        node_name="white-lion-node1",
+        qualified=True,
+    )
+
+    class Lifecycle:
+        def load_terminal(self, **_values):
+            return terminal
+
+        def evidence_roots(self):
+            return Path("/coordination"), Path("/seal")
+
+    monkeypatch.setattr(
+        service,
+        "build_production_native_node_evidence_bundle",
+        lambda **_values: (_ for _ in ()).throw(
+            service.ProductionNativeEvidenceTransferError(
+                "event stream rank coverage is incomplete"
+            )
+        ),
+    )
+
+    with pytest.raises(
+        service.ProductionNativeLaunchServiceError,
+        match=(
+            "node evidence transfer preparation failed: "
+            "ProductionNativeEvidenceTransferError: "
+            "event stream rank coverage is incomplete"
+        ),
+    ):
+        service._node_request(
+            encode_production_native_launch_client_request(
+                ProductionNativeLaunchClientRequest(
+                    action="finalize",
+                    run_id="run-native-001",
+                    attempt_ordinal=1,
+                    job_id=14380,
+                    step_number=0,
+                )
+            ),
+            arguments=SimpleNamespace(timeout_seconds=5),
+            context=object(),
+            lifecycle=Lifecycle(),
+            admissions={key: {}},
+            admissions_lock=threading.Condition(),
+            activations={key: "ready"},
+            terminals={key: terminal},
+        )
 
 
 def test_combined_service_dispatches_every_sensor_lifecycle_action() -> None:

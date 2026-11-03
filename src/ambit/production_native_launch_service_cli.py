@@ -76,10 +76,31 @@ from .schemas.production_distributed_capture import ProductionNodeCaptureTermina
 
 
 _MAX_MESSAGE_BYTES = 64 * 1024
+_MAX_FAILURE_SUMMARY_BYTES = 512
 
 
 class ProductionNativeLaunchServiceError(RuntimeError):
     """Raised when a resident launch service boundary is unsafe."""
+
+
+def _failure_summary(error: BaseException) -> str:
+    """Return a bounded single-line cause chain suitable for the service journal."""
+
+    parts: list[str] = []
+    current: BaseException | None = error
+    seen: set[int] = set()
+    while current is not None and id(current) not in seen and len(parts) < 4:
+        seen.add(id(current))
+        message = " ".join(str(current).split()) or "no detail"
+        parts.append(f"{type(current).__name__}: {message}")
+        current = current.__cause__ or current.__context__
+    summary = "; caused_by=".join(parts)
+    payload = summary.encode("utf-8")
+    if len(payload) <= _MAX_FAILURE_SUMMARY_BYTES:
+        return summary
+    return payload[:_MAX_FAILURE_SUMMARY_BYTES].decode(
+        "utf-8", errors="ignore"
+    ).rstrip()
 
 
 def _receive_line(connection: socket.socket) -> bytes:
@@ -642,7 +663,8 @@ def _node_request(
                 activations[key] = "terminal-pending-transfer"
                 admissions_lock.notify_all()
             raise ProductionNativeLaunchServiceError(
-                "node evidence transfer preparation failed"
+                "node evidence transfer preparation failed: "
+                f"{_failure_summary(exc)}"
             ) from exc
         terminal_request = ProductionNativeLaunchClientRequest(
             action="finalize",
