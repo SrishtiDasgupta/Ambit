@@ -4550,6 +4550,13 @@ manifest-bound canonical channel packages only when all terminal dispositions ar
 collected or collected-empty and loss is zero. Its fixed pending status prevents
 canonical streams from being mistaken for task/process binding or complete G9
 reachability. Focused tests and a rebuilt White Lion runtime remain required.
+
+The first White Lion canonicalization attempt
+`lammps-native-stream-canonicalization-20261103-001` failed before reading a
+channel because the orchestrator had not created the per-node output parent required
+by the production finalizers. No final package was published and the partial was
+removed. The parent creation is now explicit, and the regression double rejects a
+missing parent so the platform failure is represented locally.
 It cannot turn a qualification receipt into an observation or pass G9. Focused
 tests, a rebuilt runtime, and White Lion import of nominal job `14428` remain.
 

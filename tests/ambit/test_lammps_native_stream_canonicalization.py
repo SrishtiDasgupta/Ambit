@@ -51,7 +51,9 @@ def _source(tmp_path: Path) -> Path:
 
 def _patch_channels(monkeypatch: pytest.MonkeyPatch, *, lost: int = 0) -> None:
     def materialize(source: Path, destination: Path):
-        destination.mkdir(parents=True)
+        if not destination.parent.is_dir():
+            raise RuntimeError("output parent is unavailable")
+        destination.mkdir()
         payload = _canonical({"source": str(source)})
         (destination / "manifest.json").write_bytes(payload)
         return SimpleNamespace(

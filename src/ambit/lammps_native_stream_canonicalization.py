@@ -249,11 +249,13 @@ def create_lammps_native_stream_canonicalization(
         results: list[dict[str, object]] = []
         for node in node_names:
             assert isinstance(node, str)
+            node_root = partial / "nodes" / node
+            node_root.mkdir(mode=0o700, parents=True)
             for channel in CHANNELS:
                 materialize, _verify = _channel_functions(channel)
                 result = materialize(
                     source / "nodes" / node / "streams" / channel,
-                    partial / "nodes" / node / channel,
+                    node_root / channel,
                 )
                 if getattr(result, "run_id", None) != imported.get("run_id"):
                     raise LammpsNativeStreamCanonicalizationError(
