@@ -20,11 +20,24 @@ from src.ambit.schemas.production_distributed_capture import (
     ProductionNodeCaptureReady,
     ProductionNodeCaptureTerminal,
 )
+from src.ambit.schemas.production_distributed_slurm_launch import (
+    ProductionSlurmTaskForkObservation,
+)
+from src.ambit.schemas.production_runtime_subject import (
+    ProductionRuntimeSubject,
+    derive_process_lifetime_identity,
+)
 from src.ambit.schemas.sensor_bundle import SensorChannel
 from src.ambit.storage.json_production_distributed_capture import (
     write_production_distributed_capture_plan,
     write_production_distributed_capture_record,
     encode_production_distributed_capture_record,
+)
+from src.ambit.storage.json_production_distributed_slurm_launch import (
+    encode_production_distributed_slurm_launch_record,
+)
+from src.ambit.storage.json_production_runtime_subject import (
+    encode_production_runtime_subject,
 )
 
 
@@ -73,6 +86,51 @@ def _source(tmp_path: Path) -> tuple[Path, Path]:
     write_production_distributed_capture_record(
         step / "capture-ready.white-lion-node1.json", ready
     )
+    for local_task_id in (0, 1):
+        lifetime = derive_process_lifetime_identity(
+            boot_id=ready.boot_id,
+            tgid=2000 + local_task_id,
+            process_start_ticks=3000 + local_task_id,
+        )
+        subject = ProductionRuntimeSubject(
+            run_id=plan.run_id,
+            cluster_name=plan.cluster_name,
+            job_id=plan.job_id,
+            step_id="15001.0",
+            node_name=ready.node_name,
+            boot_id=ready.boot_id,
+            pid=2000 + local_task_id,
+            tgid=2000 + local_task_id,
+            process_start_ticks=3000 + local_task_id,
+            cgroup_path="/sys/fs/cgroup/slurm/job_15001/step_0",
+            cgroup_id=4000,
+            executable_sha256="f" * 64,
+            process_lifetime_identity=lifetime,
+        )
+        fork = ProductionSlurmTaskForkObservation(
+            run_id=plan.run_id,
+            job_id=plan.job_id,
+            step_id="15001.0",
+            node_name=ready.node_name,
+            local_task_id=local_task_id,
+            task_pid=subject.pid,
+            boot_id=subject.boot_id,
+            process_start_ticks=subject.process_start_ticks,
+            step_cgroup_path=subject.cgroup_path,
+            step_cgroup_id=subject.cgroup_id,
+            process_lifetime_identity_sha256=hashlib.sha256(
+                lifetime.encode("ascii")
+            ).hexdigest(),
+            observed_at_utc=datetime(2026, 10, 30, 11, 2, tzinfo=timezone.utc),
+        )
+        (step / "subjects").mkdir(exist_ok=True)
+        (step / "forks").mkdir(exist_ok=True)
+        (step / "subjects" / f"{ready.node_name}.{local_task_id}.json").write_bytes(
+            encode_production_runtime_subject(subject)
+        )
+        (step / "forks" / f"{ready.node_name}.{local_task_id}.json").write_bytes(
+            encode_production_distributed_slurm_launch_record(fork)
+        )
     stream = tmp_path / "runtime/process"
     stream.mkdir(parents=True)
     event = b'{"event":"exec"}\n'
@@ -144,12 +202,33 @@ def test_chunked_transfer_retains_every_manifest_covered_byte(tmp_path: Path) ->
 
     destination = root / "job_15001/step_0/node-packages/white-lion-node1"
     assert (destination / "terminal.json").read_bytes() == terminal_path.read_bytes()
+    assert json.loads(bundle.manifest)["schema_version"] == (
+        "ambit.production-native-node-evidence-transfer/v0.2"
+    )
+    assert (destination / "subjects/white-lion-node1.0.json").is_file()
+    assert (destination / "forks/white-lion-node1.1.json").is_file()
     assert (destination / "streams/process-lifecycle/process.jsonl").read_bytes() == b'{"event":"exec"}\n'
     receipt = json.loads((destination / "transfer-receipt.json").read_bytes())
     assert receipt["file_count"] == len(bundle.sources)
     assert receipt["total_bytes"] > 0
     assert receipt["transfer_duration_ns"] >= 0
     assert store.verify(bundle.manifest) == destination
+
+
+def test_bundle_rejects_incomplete_task_identity_pairs(tmp_path: Path) -> None:
+    terminal_path, seal = _source(tmp_path)
+    (terminal_path.parent / "forks/white-lion-node1.1.json").unlink()
+
+    with pytest.raises(
+        ProductionNativeEvidenceTransferError,
+        match="task identity evidence is incomplete",
+    ):
+        build_production_native_node_evidence_bundle(
+            terminal_path=terminal_path,
+            seal_root=seal,
+            step_number=0,
+            trusted_uid=terminal_path.stat().st_uid,
+        )
 
 
 def test_transfer_rejects_changed_bytes_and_path_traversal(tmp_path: Path) -> None:

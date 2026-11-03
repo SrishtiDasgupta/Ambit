@@ -13,6 +13,19 @@ from src.ambit.lammps_native_evidence_import import (
     verify_lammps_native_evidence_import,
 )
 from src.ambit.schemas.sensor_bundle import SensorChannel
+from src.ambit.schemas.production_distributed_slurm_launch import (
+    ProductionSlurmTaskForkObservation,
+)
+from src.ambit.schemas.production_runtime_subject import (
+    ProductionRuntimeSubject,
+    derive_process_lifetime_identity,
+)
+from src.ambit.storage.json_production_distributed_slurm_launch import (
+    encode_production_distributed_slurm_launch_record,
+)
+from src.ambit.storage.json_production_runtime_subject import (
+    encode_production_runtime_subject,
+)
 from src.ambit.production_native_run_registry import (
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
     ProductionNativeRunAttempt,
@@ -49,6 +62,53 @@ def _node_package(root: Path, node: str) -> str:
         "registration.json": _canonical({"run_id": RUN_ID, "node_name": node}),
         "terminal.json": _canonical({"run_id": RUN_ID, "node_name": node}),
     }
+    for local_task_id in (0, 1):
+        node_number = int(node.removeprefix("white-lion-node"))
+        pid = 2000 + node_number * 10 + local_task_id
+        start_ticks = 3000 + node_number * 10 + local_task_id
+        boot_id = f"11111111-2222-4333-8444-{node_number:012d}"
+        lifetime = derive_process_lifetime_identity(
+            boot_id=boot_id,
+            tgid=pid,
+            process_start_ticks=start_ticks,
+        )
+        subject = ProductionRuntimeSubject(
+            run_id=RUN_ID,
+            cluster_name="white-lion",
+            job_id=14428,
+            step_id="14428.0",
+            node_name=node,
+            boot_id=boot_id,
+            pid=pid,
+            tgid=pid,
+            process_start_ticks=start_ticks,
+            cgroup_path="/sys/fs/cgroup/slurm/job_14428/step_0",
+            cgroup_id=4000 + node_number,
+            executable_sha256="f" * 64,
+            process_lifetime_identity=lifetime,
+        )
+        fork = ProductionSlurmTaskForkObservation(
+            run_id=RUN_ID,
+            job_id=14428,
+            step_id="14428.0",
+            node_name=node,
+            local_task_id=local_task_id,
+            task_pid=pid,
+            boot_id=boot_id,
+            process_start_ticks=start_ticks,
+            step_cgroup_path=subject.cgroup_path,
+            step_cgroup_id=subject.cgroup_id,
+            process_lifetime_identity_sha256=hashlib.sha256(
+                lifetime.encode("ascii")
+            ).hexdigest(),
+            observed_at_utc=datetime(2026, 11, 2, tzinfo=timezone.utc),
+        )
+        files[f"subjects/{node}.{local_task_id}.json"] = (
+            encode_production_runtime_subject(subject)
+        )
+        files[f"forks/{node}.{local_task_id}.json"] = (
+            encode_production_distributed_slurm_launch_record(fork)
+        )
     preconditions = []
     for channel in SensorChannel:
         payload = _canonical(
@@ -123,7 +183,7 @@ def _node_package(root: Path, node: str) -> str:
             "job_id": 14428,
             "node_name": node,
             "run_id": RUN_ID,
-            "schema_version": "ambit.production-native-node-evidence-transfer/v0.1",
+            "schema_version": "ambit.production-native-node-evidence-transfer/v0.2",
             "step_number": 0,
         }
     )
@@ -255,8 +315,10 @@ def test_import_preserves_and_replays_exact_native_sources(tmp_path: Path) -> No
 
     assert created == replayed
     assert created["status"] == (
-        "native-evidence-imported-authority-preregistered-not-measured"
+        "native-evidence-imported-rank-bound-not-measured"
     )
+    assert created["schema_version"] == "ambit.lammps-native-evidence-import/v0.3"
+    assert created["task_identity_count"] == 4
     assert created["task_authority_contract_sha256"] == _sha(
         (destination / "task-authority-contract.json").read_bytes()
     )
@@ -271,6 +333,44 @@ def test_import_preserves_and_replays_exact_native_sources(tmp_path: Path) -> No
         destination
         / "nodes/white-lion-node1/streams/process-lifecycle/events.raw"
     ).is_file()
+    assert created["nodes"][0]["local_task_ids"] == [0, 1]
+
+
+def test_import_rejects_incomplete_preregistered_task_identity_set(
+    tmp_path: Path,
+) -> None:
+    root, manifests = _source(tmp_path)
+    compatibility = _compatibility(tmp_path)
+    package = root / "job_14428/step_0/node-packages/white-lion-node2"
+    manifest_path = package / "transfer-manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    removed = "subjects/white-lion-node2.1.json"
+    manifest["files"] = [item for item in manifest["files"] if item["path"] != removed]
+    (package / removed).unlink()
+    manifest_path.chmod(0o600)
+    manifest_path.write_bytes(_canonical(manifest))
+    manifest_path.chmod(0o400)
+    receipt_path = package / "transfer-receipt.json"
+    receipt = json.loads(receipt_path.read_bytes())
+    receipt["manifest_sha256"] = _sha(manifest_path.read_bytes())
+    receipt["file_count"] -= 1
+    receipt["total_bytes"] = sum(item["size_bytes"] for item in manifest["files"])
+    receipt_path.chmod(0o600)
+    receipt_path.write_bytes(_canonical(receipt))
+    receipt_path.chmod(0o400)
+    changed_manifests = (manifests[0], (NODES[1], _sha(manifest_path.read_bytes())))
+
+    with pytest.raises(
+        LammpsNativeEvidenceImportError,
+        match="task identity evidence is incomplete",
+    ):
+        _create(
+            tmp_path=tmp_path,
+            destination=tmp_path / "incomplete",
+            root=root,
+            manifests=changed_manifests,
+            compatibility=compatibility,
+        )
 
 
 def test_import_rejects_changed_source(tmp_path: Path) -> None:

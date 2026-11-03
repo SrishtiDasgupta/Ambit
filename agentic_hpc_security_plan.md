@@ -995,6 +995,16 @@ cross-channel join. Slurm, Apptainer, credential, device, and active-sensor evid
 must independently agree with the applicable fields of this anchor; the anchor does
 not replace any channel's raw evidence.
 
+Scheduler-native evidence transfer must preserve the complete root-observed task
+identity set, not only the sensor streams.  Each transferred node package therefore
+binds matching `subjects/<node>.<local_task_id>.json` and
+`forks/<node>.<local_task_id>.json` records.  Import reconciles unique contiguous
+node-local task IDs across the allocation and requires their total to equal the
+preregistered scheduler task count.  Configuration preconditions for Slurm,
+Apptainer, credentials, or devices remain prerequisites and must not be projected
+as run observations.  A fresh transfer/import version is required for this stronger
+boundary; older sealed imports retain their original pre-normalization meaning.
+
 Workload execution is then controlled by
 `ambit.production-workload-barrier/v0.1`. The ready record binds the runtime subject,
 SIF digest, intended argv digest, run, and nonce. The trusted release must bind that

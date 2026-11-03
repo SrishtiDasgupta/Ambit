@@ -20,17 +20,29 @@ from .schemas.production_distributed_capture import (
     ProductionNodeCaptureReady,
     ProductionNodeCaptureTerminal,
 )
+from .schemas.production_distributed_slurm_launch import (
+    ProductionSlurmTaskForkObservation,
+)
 from .storage.json_production_distributed_capture import (
     ProductionDistributedCaptureDecodeError,
     decode_production_distributed_capture_record,
     decode_production_distributed_capture_plan,
+)
+from .storage.json_production_distributed_slurm_launch import (
+    ProductionDistributedSlurmLaunchDecodeError,
+    decode_production_distributed_slurm_launch_record,
+)
+from .storage.json_production_runtime_subject import (
+    ProductionRuntimeSubjectDecodeError,
+    decode_production_runtime_subject,
 )
 
 
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 _MAX_FILE_BYTES = 512 * 1024 * 1024
-_SCHEMA = "ambit.production-native-node-evidence-transfer/v0.1"
+_SCHEMA_V01 = "ambit.production-native-node-evidence-transfer/v0.1"
+_SCHEMA = "ambit.production-native-node-evidence-transfer/v0.2"
 
 
 class ProductionNativeEvidenceTransferError(RuntimeError):
@@ -156,7 +168,7 @@ def build_production_native_node_evidence_bundle(
     step_number: int,
     trusted_uid: int = 0,
 ) -> ProductionNativeNodeEvidenceBundle:
-    """Discover only files covered by the terminal and stream manifests."""
+    """Discover sealed streams plus the complete root-owned local task identities."""
 
     terminal_payload = _stable(terminal_path, trusted_uid, allow_empty=False)
     try:
@@ -231,6 +243,127 @@ def build_production_native_node_evidence_bundle(
         ("seal/node-evidence-manifest.json", evidence_path),
         ("seal/node-sensor-outcome.json", outcome_path),
     ]
+    subject_root = step_root / "subjects"
+    fork_root = step_root / "forks"
+    try:
+        subject_metadata = subject_root.lstat()
+        fork_metadata = fork_root.lstat()
+    except OSError as exc:
+        raise ProductionNativeEvidenceTransferError(
+            "task identity evidence is incomplete"
+        ) from exc
+    if any(
+        stat.S_ISLNK(item.st_mode)
+        or not stat.S_ISDIR(item.st_mode)
+        or item.st_uid != trusted_uid
+        for item in (subject_metadata, fork_metadata)
+    ):
+        raise ProductionNativeEvidenceTransferError(
+            "task identity evidence is incomplete"
+        )
+    task_pattern = re.compile(
+        rf"^{re.escape(terminal.node_name)}[.]([0-9]+)[.]json$"
+    )
+    subject_candidates = tuple(
+        path
+        for path in subject_root.iterdir()
+        if path.name.startswith(f"{terminal.node_name}.")
+    )
+    fork_candidates = tuple(
+        path
+        for path in fork_root.iterdir()
+        if path.name.startswith(f"{terminal.node_name}.")
+    )
+    subject_matches = tuple(
+        (path, task_pattern.fullmatch(path.name)) for path in subject_candidates
+    )
+    fork_matches = tuple(
+        (path, task_pattern.fullmatch(path.name)) for path in fork_candidates
+    )
+    if any(
+        match is None
+        or match.group(1) != str(int(match.group(1)))
+        for _path, match in subject_matches + fork_matches
+    ):
+        raise ProductionNativeEvidenceTransferError(
+            "task identity evidence is incomplete"
+        )
+    subject_paths = {
+        int(match.group(1)): path
+        for path, match in subject_matches
+        if match is not None
+    }
+    fork_paths = {
+        int(match.group(1)): path
+        for path, match in fork_matches
+        if match is not None
+    }
+    local_task_ids = tuple(sorted(subject_paths))
+    if (
+        not local_task_ids
+        or len(subject_paths) != len(subject_candidates)
+        or len(fork_paths) != len(fork_candidates)
+        or local_task_ids != tuple(range(len(local_task_ids)))
+        or set(subject_paths) != set(fork_paths)
+    ):
+        raise ProductionNativeEvidenceTransferError(
+            "task identity evidence is incomplete"
+        )
+    expected_step_id = f"{terminal.job_id}.{step_number}"
+    for local_task_id in local_task_ids:
+        subject_payload = _stable(
+            subject_paths[local_task_id], trusted_uid, allow_empty=False
+        )
+        fork_payload = _stable(
+            fork_paths[local_task_id], trusted_uid, allow_empty=False
+        )
+        try:
+            subject = decode_production_runtime_subject(subject_payload)
+            fork = decode_production_distributed_slurm_launch_record(fork_payload)
+        except (
+            ProductionRuntimeSubjectDecodeError,
+            ProductionDistributedSlurmLaunchDecodeError,
+        ) as exc:
+            raise ProductionNativeEvidenceTransferError(
+                "task identity evidence is invalid"
+            ) from exc
+        lifetime_sha256 = hashlib.sha256(
+            subject.process_lifetime_identity.encode("ascii")
+        ).hexdigest()
+        if (
+            not isinstance(fork, ProductionSlurmTaskForkObservation)
+            or subject.run_id != terminal.run_id
+            or subject.cluster_name != plan.cluster_name
+            or subject.job_id != terminal.job_id
+            or subject.step_id != expected_step_id
+            or subject.node_name != terminal.node_name
+            or fork.run_id != subject.run_id
+            or fork.job_id != subject.job_id
+            or fork.step_id != subject.step_id
+            or fork.node_name != subject.node_name
+            or fork.local_task_id != local_task_id
+            or fork.task_pid != subject.pid
+            or fork.boot_id != subject.boot_id
+            or fork.process_start_ticks != subject.process_start_ticks
+            or fork.step_cgroup_path != subject.cgroup_path
+            or fork.step_cgroup_id != subject.cgroup_id
+            or fork.process_lifetime_identity_sha256 != lifetime_sha256
+        ):
+            raise ProductionNativeEvidenceTransferError(
+                "task identity evidence disagrees"
+            )
+        sources.extend(
+            (
+                (
+                    f"subjects/{terminal.node_name}.{local_task_id}.json",
+                    subject_paths[local_task_id],
+                ),
+                (
+                    f"forks/{terminal.node_name}.{local_task_id}.json",
+                    fork_paths[local_task_id],
+                ),
+            )
+        )
     for item in evidence["channel_preconditions"]:
         if not isinstance(item, dict):
             raise ProductionNativeEvidenceTransferError(
@@ -313,7 +446,7 @@ def _manifest(payload: bytes) -> dict[str, object]:
     value = _document(payload, "transfer manifest")
     files = value.get("files")
     if (
-        value.get("schema_version") != _SCHEMA
+        value.get("schema_version") not in {_SCHEMA_V01, _SCHEMA}
         or not isinstance(value.get("run_id"), str)
         or isinstance(value.get("job_id"), bool)
         or not isinstance(value.get("job_id"), int)

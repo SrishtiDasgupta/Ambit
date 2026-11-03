@@ -4572,6 +4572,19 @@ The generic LAMMPS preservation boundary now admits the distinct
 has fixed status `authority-nonstream-sources-qualified`. Preservation retains the
 source package for later stream normalization without treating it as G9 evidence.
 
+### 2026-11-03: scheduler-native rank identity transfer implemented locally
+
+Review of fresh job `14440` confirmed that process, filesystem, and network are
+live event streams while the other four imported channel documents are only
+configuration preconditions. They remain excluded from authority observations.
+Node transfer v0.2 now also retains every root-owned runtime-subject/Slurm-fork
+pair, validates their shared process lifetime and scheduler identities, and rejects
+missing or noncontiguous local ranks. Native import v0.3 reconciles those pairs
+across nodes against the preregistered `expected_task_count` and publishes explicit
+rank accounting while retaining `authority_coverage=not-derived`. Older v0.1/v0.2
+imports remain replayable with their original weaker meaning. Focused tests and a
+fresh White Lion qualification remain required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

@@ -1853,3 +1853,13 @@ coverage is `stream-normalization-pending`: the package does not reinterpret any
 channel precondition and cannot satisfy G9 without the live-stream normalization,
 task/process binding, workflow timeline, and complete reachability derivation.
 
+`ambit.production-native-node-evidence-transfer/v0.2` adds the complete root-owned
+runtime-subject and Slurm fork pairs for one node.  The pair is keyed by the exact
+node name and contiguous node-local task ID, and its process lifetime, PID, boot,
+step cgroup, run, job, and step identities must agree.  The corresponding
+`ambit.lammps-native-evidence-import/v0.3` reconciles every node pair against the
+v0.3 preregistered native run binding and requires the allocation-wide identity
+count to equal `expected_task_count`.  This closes the rank-identity source gap; it
+does not turn the four configuration-only preconditions into observations or by
+itself satisfy G9.
+

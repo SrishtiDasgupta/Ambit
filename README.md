@@ -81,6 +81,12 @@ campaign `production-negative-sensor-bundle-qualification-20261021-003` qualifie
 both production-bound cells with root and evidence-owner replay, and both receipts
 were independently preserved and replayed. N08 is likewise qualified and preserved.
 
+The current scheduler-native transfer/import implementation now carries and
+reconciles root-observed subject/fork identities for every MPI rank. It deliberately
+keeps the four configuration-only channel preconditions out of measured authority;
+fresh White Lion qualification and the remaining run-specific Apptainer,
+credential, and device observations are still required before G9 can pass.
+
 The LAMMPS final-admission adapter is now locally implemented. It derives the
 G1--G10 ledger from fixed semantic evidence roles, retains the adapter and package
 implementations, and independently reruns both generic and LAMMPS-specific replay.

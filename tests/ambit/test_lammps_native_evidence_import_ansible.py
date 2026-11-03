@@ -23,13 +23,15 @@ def test_playbook_is_login_side_source_bound_and_result_neutral() -> None:
     assert "lammps_native_evidence_import_cli" in text
     assert "ambit_lammps_native_import_node_manifests" in text
     assert "checksum_algorithm: sha256" in text
-    assert "native-evidence-imported-authority-preregistered-not-measured" in text
+    assert "native-evidence-imported-rank-bound-not-measured" in text
+    assert "task_identity_count" in text
+    assert "ranks_per_node" in text
     assert "/var/lib/ambit/native-run-registry" in text
     assert "--task-authority-contract-sha256" in text
     assert "--run-plan" in text
     assert "--run-binding" in text
     assert "authority-measured" not in text.replace(
-        "native-evidence-imported-authority-preregistered-not-measured", ""
+        "native-evidence-imported-rank-bound-not-measured", ""
     )
 
 

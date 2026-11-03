@@ -1945,11 +1945,14 @@ wrapper independently hashes the canonical LAMMPS authority contract; creation
 requires that digest in the pre-submission plan and preserves the exact contract
 bytes. Creation copies every committed node-package byte, seals a
 manifest-last index, independently replays it, and only then transfers ownership.
-The fixed result is
-`native-evidence-imported-authority-preregistered-not-measured`; downstream
-normalization must still establish same-job non-stream observations before G9.
+The current v0.3 result is `native-evidence-imported-rank-bound-not-measured`.
+Each node transfer contains matching root-owned runtime-subject and Slurm-fork
+records for every contiguous local rank, and import requires their allocation-wide
+count to equal the preregistered scheduler task count. Downstream normalization
+must still establish run-specific Apptainer, credential, and device applicability
+observations before G9.
 
-After the v0.2 import, run
+After the v0.3 import, run
 `run_lammps_native_authority_source_v01.sh SOURCE_ID /ABSOLUTE/VARS.yml` from the
 local Mac. The vars file names the native import and controller manifests, the
 complete scheduler-operation directory plus its ordered package paths and manifest digests,

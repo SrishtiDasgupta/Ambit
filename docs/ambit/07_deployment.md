@@ -100,6 +100,13 @@ run/job/step and sorted node set, and saves a bounded read-only summary locally.
 This diagnostic establishes retained package identity and declared channel shape;
 it does not establish normalized operations or an authority result.
 
+Native transfer v0.2 additionally requires the root-owned `subjects/` and `forks/`
+records for every contiguous node-local task ID. Native import v0.3 reconciles the
+sum against the preregistered scheduler task count. A v0.1 transfer from an older
+job cannot be upgraded in place: rebuild and deploy the current native release,
+collect a fresh job, and create a new import destination. Historical imports remain
+read-only and verify under their original schema.
+
 ### One-time stale native-supervisor remediation
 
 The scheduler-native lifecycle normally stops each transient node supervisor at

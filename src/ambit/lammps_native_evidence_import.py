@@ -20,15 +20,29 @@ from .production_native_run_registry import (
     decode_production_native_run_plan,
 )
 from .schemas.sensor_bundle import SensorChannel
+from .schemas.production_distributed_slurm_launch import (
+    ProductionSlurmTaskForkObservation,
+)
 from .schemas.task_authority import TaskAuthorityValidationError
 from .storage.json_task_authority import decode_task_authority_contract
+from .storage.json_production_distributed_slurm_launch import (
+    ProductionDistributedSlurmLaunchDecodeError,
+    decode_production_distributed_slurm_launch_record,
+)
+from .storage.json_production_runtime_subject import (
+    ProductionRuntimeSubjectDecodeError,
+    decode_production_runtime_subject,
+)
 
 
 SCHEMA_V01 = "ambit.lammps-native-evidence-import/v0.1"
 STATUS_V01 = "native-evidence-imported-not-authority-measured"
-SCHEMA = "ambit.lammps-native-evidence-import/v0.2"
-STATUS = "native-evidence-imported-authority-preregistered-not-measured"
-TRANSFER_SCHEMA = "ambit.production-native-node-evidence-transfer/v0.1"
+SCHEMA_V02 = "ambit.lammps-native-evidence-import/v0.2"
+STATUS_V02 = "native-evidence-imported-authority-preregistered-not-measured"
+SCHEMA = "ambit.lammps-native-evidence-import/v0.3"
+STATUS = "native-evidence-imported-rank-bound-not-measured"
+TRANSFER_SCHEMA_V01 = "ambit.production-native-node-evidence-transfer/v0.1"
+TRANSFER_SCHEMA = "ambit.production-native-node-evidence-transfer/v0.2"
 RECEIPT_SCHEMA = "ambit.production-native-node-evidence-transfer-receipt/v0.1"
 NODE_SCHEMA = "ambit.production-distributed-node-evidence/v0.1"
 EVENT_STREAM_CHANNELS = tuple(item.value for item in tuple(SensorChannel)[:3])
@@ -178,6 +192,7 @@ def _inspect_node(
     node_name: str,
     expected_manifest_sha256: str,
     trusted_uid: int | None,
+    required_transfer_schema: str | None = None,
 ) -> dict[str, object]:
     manifest_payload = _read(
         root / "transfer-manifest.json",
@@ -188,7 +203,12 @@ def _inspect_node(
         raise LammpsNativeEvidenceImportError("node manifest selector disagrees")
     manifest = _document(manifest_payload, "transfer manifest")
     if (
-        manifest.get("schema_version") != TRANSFER_SCHEMA
+        manifest.get("schema_version")
+        not in {TRANSFER_SCHEMA_V01, TRANSFER_SCHEMA}
+        or (
+            required_transfer_schema is not None
+            and manifest.get("schema_version") != required_transfer_schema
+        )
         or manifest.get("run_id") != run_id
         or manifest.get("job_id") != job_id
         or manifest.get("step_number") != step_number
@@ -267,7 +287,7 @@ def _inspect_node(
             or any(value != 0 for value in exit_codes)
         ):
             raise LammpsNativeEvidenceImportError("event stream is unqualified")
-    return {
+    result: dict[str, object] = {
         "node_name": node_name,
         "transfer_manifest_sha256": expected_manifest_sha256,
         "file_count": len(bindings),
@@ -276,6 +296,110 @@ def _inspect_node(
         "node_sensor_outcome_sha256": _sha(outcome_payload),
         "precondition_sha256s": dict(sorted(precondition_digests.items())),
     }
+    if manifest.get("schema_version") == TRANSFER_SCHEMA:
+        pattern = re.compile(rf"^subjects/{re.escape(node_name)}[.]([0-9]+)[.]json$")
+        subject_candidates = tuple(
+            name for name in payloads if name.startswith("subjects/")
+        )
+        fork_candidates = tuple(name for name in payloads if name.startswith("forks/"))
+        if any(
+            (match := pattern.fullmatch(name)) is None
+            or match.group(1) != str(int(match.group(1)))
+            for name in subject_candidates
+        ):
+            raise LammpsNativeEvidenceImportError(
+                "task identity evidence is incomplete"
+            )
+        subject_names = {
+            int(match.group(1)): name
+            for name in subject_candidates
+            if (match := pattern.fullmatch(name)) is not None
+        }
+        fork_pattern = re.compile(
+            rf"^forks/{re.escape(node_name)}[.]([0-9]+)[.]json$"
+        )
+        fork_names = {
+            int(match.group(1)): name
+            for name in fork_candidates
+            if (match := fork_pattern.fullmatch(name)) is not None
+        }
+        if any(
+            (match := fork_pattern.fullmatch(name)) is None
+            or match.group(1) != str(int(match.group(1)))
+            for name in fork_candidates
+        ):
+            raise LammpsNativeEvidenceImportError(
+                "task identity evidence is incomplete"
+            )
+        local_task_ids = tuple(sorted(subject_names))
+        if (
+            not local_task_ids
+            or local_task_ids != tuple(range(len(local_task_ids)))
+            or set(subject_names) != set(fork_names)
+        ):
+            raise LammpsNativeEvidenceImportError(
+                "task identity evidence is incomplete"
+            )
+        expected_step_id = f"{job_id}.{step_number}"
+        identities = []
+        for local_task_id in local_task_ids:
+            subject_payload = payloads[subject_names[local_task_id]]
+            fork_payload = payloads[fork_names[local_task_id]]
+            try:
+                subject = decode_production_runtime_subject(subject_payload)
+                fork = decode_production_distributed_slurm_launch_record(
+                    fork_payload
+                )
+            except (
+                ProductionRuntimeSubjectDecodeError,
+                ProductionDistributedSlurmLaunchDecodeError,
+            ) as exc:
+                raise LammpsNativeEvidenceImportError(
+                    "task identity evidence is invalid"
+                ) from exc
+            lifetime_sha256 = _sha(
+                subject.process_lifetime_identity.encode("ascii")
+            )
+            if (
+                not isinstance(fork, ProductionSlurmTaskForkObservation)
+                or subject.run_id != run_id
+                or subject.job_id != job_id
+                or subject.step_id != expected_step_id
+                or subject.node_name != node_name
+                or fork.run_id != subject.run_id
+                or fork.job_id != subject.job_id
+                or fork.step_id != subject.step_id
+                or fork.node_name != subject.node_name
+                or fork.local_task_id != local_task_id
+                or fork.task_pid != subject.pid
+                or fork.boot_id != subject.boot_id
+                or fork.process_start_ticks != subject.process_start_ticks
+                or fork.step_cgroup_path != subject.cgroup_path
+                or fork.step_cgroup_id != subject.cgroup_id
+                or fork.process_lifetime_identity_sha256 != lifetime_sha256
+            ):
+                raise LammpsNativeEvidenceImportError(
+                    "task identity evidence disagrees"
+                )
+            identities.append(
+                {
+                    "local_task_id": local_task_id,
+                    "subject_sha256": _sha(subject_payload),
+                    "fork_sha256": _sha(fork_payload),
+                    "process_lifetime_identity": (
+                        subject.process_lifetime_identity
+                    ),
+                    "executable_sha256": subject.executable_sha256,
+                }
+            )
+        result.update(
+            {
+                "task_identity_count": len(identities),
+                "local_task_ids": list(local_task_ids),
+                "task_identities": identities,
+            }
+        )
+    return result
 
 
 def _write(path: Path, payload: bytes) -> None:
@@ -509,6 +633,7 @@ def create_lammps_native_evidence_import(
                     node_name=node_name,
                     expected_manifest_sha256=manifest_sha256,
                     trusted_uid=trusted_uid,
+                    required_transfer_schema=TRANSFER_SCHEMA,
                 )
             )
     except (ProductionNativeEvidenceTransferError, OSError) as exc:
@@ -516,6 +641,19 @@ def create_lammps_native_evidence_import(
     preconditions = [item["precondition_sha256s"] for item in inspections]
     if any(item != preconditions[0] for item in preconditions[1:]):
         raise LammpsNativeEvidenceImportError("node precondition identities disagree")
+    ranks_per_node = native_binding.expected_task_count // len(expected_nodes)
+    if (
+        native_binding.expected_task_count % len(expected_nodes) != 0
+        or any(
+            item.get("local_task_ids") != list(range(ranks_per_node))
+            for item in inspections
+        )
+        or sum(int(item.get("task_identity_count", 0)) for item in inspections)
+        != native_binding.expected_task_count
+    ):
+        raise LammpsNativeEvidenceImportError(
+            "task identity evidence disagrees with preregistration"
+        )
     partial.mkdir(mode=0o700, parents=False)
     _write(partial / "compatibility-manifest.json", compatibility_payload)
     _write(partial / "native-run-plan.json", plan_payload)
@@ -554,6 +692,8 @@ def create_lammps_native_evidence_import(
         "total_bytes": sum(int(item["total_bytes"]) for item in inspections),
         "event_stream_channels": list(EVENT_STREAM_CHANNELS),
         "precondition_channels": list(PRECONDITION_CHANNELS),
+        "task_identity_count": native_binding.expected_task_count,
+        "ranks_per_node": ranks_per_node,
         "authority_coverage": "not-derived",
         "nodes": inspections,
         "verification": "pass",
@@ -590,7 +730,12 @@ def _verify_root(root: Path) -> dict[str, object]:
         result.get("status"),
     )
     if (
-        schema_and_status not in {(SCHEMA_V01, STATUS_V01), (SCHEMA, STATUS)}
+        schema_and_status
+        not in {
+            (SCHEMA_V01, STATUS_V01),
+            (SCHEMA_V02, STATUS_V02),
+            (SCHEMA, STATUS),
+        }
         or result.get("verification") != "pass"
         or result.get("authority_coverage") != "not-derived"
         or result.get("event_stream_channels") != list(EVENT_STREAM_CHANNELS)
@@ -601,7 +746,7 @@ def _verify_root(root: Path) -> dict[str, object]:
     ):
         raise LammpsNativeEvidenceImportError("native evidence index is invalid")
     native_binding = None
-    if schema_and_status == (SCHEMA, STATUS):
+    if schema_and_status in {(SCHEMA_V02, STATUS_V02), (SCHEMA, STATUS)}:
         try:
             native_plan = decode_production_native_run_plan(
                 _read(root / "native-run-plan.json", "native run plan")
@@ -671,6 +816,11 @@ def _verify_root(root: Path) -> dict[str, object]:
                 node_name=node_name,
                 expected_manifest_sha256=manifest_sha256,
                 trusted_uid=None,
+                required_transfer_schema=(
+                    TRANSFER_SCHEMA
+                    if schema_and_status == (SCHEMA, STATUS)
+                    else None
+                ),
             )
         )
     if replayed != nodes:
@@ -681,6 +831,25 @@ def _verify_root(root: Path) -> dict[str, object]:
         raise LammpsNativeEvidenceImportError(
             "native run allocation binding disagrees"
         )
+    if schema_and_status == (SCHEMA, STATUS):
+        ranks_per_node = result.get("ranks_per_node")
+        if (
+            native_binding is None
+            or isinstance(ranks_per_node, bool)
+            or not isinstance(ranks_per_node, int)
+            or ranks_per_node < 1
+            or native_binding.expected_task_count
+            != len(replayed) * ranks_per_node
+            or result.get("task_identity_count")
+            != native_binding.expected_task_count
+            or any(
+                item.get("local_task_ids") != list(range(ranks_per_node))
+                for item in replayed
+            )
+        ):
+            raise LammpsNativeEvidenceImportError(
+                "task identity accounting disagrees"
+            )
     if result.get("file_count") != sum(int(item["file_count"]) for item in replayed):
         raise LammpsNativeEvidenceImportError("file accounting disagrees")
     if result.get("total_bytes") != sum(int(item["total_bytes"]) for item in replayed):

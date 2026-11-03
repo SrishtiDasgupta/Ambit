@@ -239,13 +239,17 @@
         that:
           - >-
             (ambit_lammps_native_import_creation.stdout | from_json).status ==
-            'native-evidence-imported-authority-preregistered-not-measured'
+            'native-evidence-imported-rank-bound-not-measured'
           - >-
             (ambit_lammps_native_import_replay.stdout | from_json) ==
             (ambit_lammps_native_import_creation.stdout | from_json)
           - >-
             (ambit_lammps_native_import_creation.stdout | from_json).node_count ==
             ambit_lammps_native_import_node_manifests | length
+          - >-
+            (ambit_lammps_native_import_creation.stdout | from_json).task_identity_count ==
+            ((ambit_lammps_native_import_creation.stdout | from_json).ranks_per_node *
+             (ambit_lammps_native_import_creation.stdout | from_json).node_count)
           - >-
             (ambit_lammps_native_import_creation.stdout | from_json).authority_coverage ==
             'not-derived'
