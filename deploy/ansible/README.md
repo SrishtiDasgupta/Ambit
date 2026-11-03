@@ -1991,6 +1991,16 @@ older successful package predates that transfer, run
 original ID and vars file. Recovery first independently replays the sealed package
 as root, then changes only recursive owner/group metadata.
 
+After canonicalization preservation, run
+`run_lammps_native_rank_process_binding_v01.sh BINDING_ID /ABSOLUTE/VARS.yml`
+from the local Mac. The vars file binds the v0.3 native import and canonicalization
+directories and their exact `SHA256SUMS`, plus the pinned Python and rebuilt
+seven-channel runtime. The node3-only playbook independently replays both sources,
+requires every preregistered rank to become one exact strong process lifetime,
+replays all derived ancestry/projection bytes, and transfers the verified package
+to the evidence owner. Its pending result is an input to applicability derivation,
+not a G9 qualification.
+
 Controller roles require a prior source-binding step. Run
 `lammps_controller_evidence_binding_v01.yml` through the canonical wrapper with
 `AMBIT_ANSIBLE_LIMIT=white-lion-node3` and an absolute vars file. The vars identify

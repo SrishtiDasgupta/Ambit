@@ -41,6 +41,9 @@ def test_playbook_replays_archives_and_replays_every_source_byte() -> None:
     assert "lammps-native-stream-canonicalization" in source
     assert "native-streams-canonicalized-binding-pending" in source
     assert "canonicalization-index.json" in source
+    assert "lammps-native-rank-process-binding" in source
+    assert "native-rank-processes-bound-applicability-pending" in source
+    assert "rank-process-binding-index.json" in source
     assert "fixture-qualified-not-admitted" in source
     assert "interoperability-qualified-not-admitted" in source
     assert "native-lifecycle-qualified" in source
@@ -86,6 +89,8 @@ def test_launcher_uses_canonical_wrapper_and_exact_source_manifest() -> None:
     assert "^lammps-native-authority-source-" in source
     assert "lammps-native-stream-canonicalization" in source
     assert "^lammps-native-stream-canonicalization-" in source
+    assert "lammps-native-rank-process-binding" in source
+    assert "^lammps-native-rank-process-binding-" in source
     assert "-(controller|concurrency-[ab]-controller)$" in source
     assert "-controller$" in source
     assert "ssh " not in source

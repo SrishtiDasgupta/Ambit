@@ -1882,3 +1882,14 @@ source import manifest. Its fixed status is
 does not reinterpret the four configuration-only channel preconditions as runtime
 observations.
 
+`ambit.lammps-native-rank-process-binding/v0.1` joins the v0.3 import to that exact
+canonicalization. For each node it replays the canonical process lifecycle, loads
+every contiguous rank subject, and admits an anchor only when run/job/step/node,
+boot ID, PID/TGID, process start ticks, and numeric cgroup all agree. The derived
+task ancestry and task/process projection are retained byte-for-byte, and every
+rank must be a `verified-start` strong process candidate. Unresolved cgroup
+descendants, missing leaders, weak PID-only matches, or source substitution fail
+closed. Its fixed status is
+`native-rank-processes-bound-applicability-pending`; Apptainer, credential, device,
+filesystem, and network applicability remain separate downstream claims.
+

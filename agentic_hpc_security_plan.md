@@ -1548,3 +1548,10 @@ The final preservation index must replay every direct preservation envelope and
 every controller evidence binding selected for the task. It records distinct source,
 archive, and outer-preservation manifest identities; copied hash lists, duplicate
 preservations, missing roles, and unreplayed controller records cannot satisfy G7.
+
+Native scientific rank identity is established before resource interpretation. Each
+root-observed Slurm rank subject must match an event-stream process leader by exact
+run, job, step, compute node, boot ID, PID/TGID, start ticks, and numeric cgroup.
+Names, UIDs, paths, or timestamp proximity cannot substitute for that join. Every
+preregistered rank must resolve to one verified process lifetime, and any unobserved,
+duplicate, or out-of-scope rank fails the binding before G9 assembly.

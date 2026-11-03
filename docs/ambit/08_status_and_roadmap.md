@@ -4647,6 +4647,20 @@ entry point now delegates all three lifecycle actions, with a regression test th
 binds the exact action set. Job `14448` remains failed diagnostic evidence and is
 not eligible for import.
 
+### 2026-11-03: exact native rank/process binding implemented locally
+
+The next G9 boundary now replays the rank-bound v0.3 import and the preserved,
+loss-free canonical process stream together. Every local Slurm rank must match one
+observed process leader by exact run/job/step/node, boot ID, PID/TGID, start ticks,
+and cgroup; the resulting process must be a strong `verified-start` candidate in
+the retained task/process projection. Missing ranks, PID-only matches, unresolved
+cgroup descendants, changed source manifests, and changed derived projections fail
+closed. The package remains explicitly
+`native-rank-processes-bound-applicability-pending`: it does not infer Apptainer,
+credential, device, filesystem, or network applicability and does not pass G9.
+Focused tests pass locally; full regression and White Lion qualification remain
+required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

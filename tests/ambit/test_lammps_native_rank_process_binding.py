@@ -1,0 +1,134 @@
+from __future__ import annotations
+
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from src.ambit.lammps_native_rank_process_binding import (
+    LammpsNativeRankProcessBindingError,
+    _derive_node,
+)
+from src.ambit.schemas.production_runtime_subject import (
+    ProductionRuntimeSubject,
+    derive_process_lifetime_identity,
+)
+from src.ambit.schemas.process_sensor_records import ProcessEventKind
+from src.ambit.storage.json_production_runtime_subject import (
+    encode_production_runtime_subject,
+)
+from src.ambit.storage.jsonl_process_sensor_records import (
+    encode_process_sensor_record,
+)
+from tests.ambit.test_pilot_process_scope_normalizer import (
+    BOOT_ID,
+    JOB_ID,
+    WORKLOAD_STEP,
+    WORKLOAD_STEP_ID,
+    clean_stream,
+    context,
+    event,
+)
+
+
+RUN_ID = "lammps-rank-binding-test-001"
+NODE = "white-lion-node1"
+
+
+def _fixture(tmp_path: Path) -> tuple[Path, Path]:
+    imported = tmp_path / "import"
+    canonical = tmp_path / "canonical"
+    subject_root = imported / "nodes" / NODE / "subjects"
+    process_root = canonical / "nodes" / NODE / "process-lifecycle"
+    subject_root.mkdir(parents=True)
+    process_root.mkdir(parents=True)
+    records = clean_stream(
+        replace(
+            event(1, WORKLOAD_STEP_ID, kind=ProcessEventKind.EXIT),
+            common=replace(event(1, WORKLOAD_STEP_ID).common, pid=1001, tgid=1001),
+            event=replace(event(1, WORKLOAD_STEP_ID, kind=ProcessEventKind.EXIT).event, pid=1001),
+        ),
+        replace(
+            event(2, WORKLOAD_STEP_ID, kind=ProcessEventKind.EXIT),
+            common=replace(event(2, WORKLOAD_STEP_ID).common, pid=1002, tgid=1002),
+            event=replace(event(2, WORKLOAD_STEP_ID, kind=ProcessEventKind.EXIT).event, pid=1002),
+        ),
+    )
+    records = (
+        context(
+            target_cgroup_id=WORKLOAD_STEP_ID,
+            target_cgroup_path=f"/sys/fs/cgroup{WORKLOAD_STEP}",
+        ),
+        *records[1:],
+    )
+    (process_root / "process.jsonl").write_bytes(
+        b"".join(encode_process_sensor_record(item) for item in records)
+    )
+    for local_id, pid in enumerate((1001, 1002)):
+        subject = ProductionRuntimeSubject(
+            run_id=RUN_ID,
+            cluster_name="white-lion",
+            job_id=JOB_ID,
+            step_id=f"{JOB_ID}.0",
+            node_name=NODE,
+            boot_id=BOOT_ID,
+            pid=pid,
+            tgid=pid,
+            process_start_ticks=20_000 + local_id,
+            cgroup_path=WORKLOAD_STEP,
+            cgroup_id=WORKLOAD_STEP_ID,
+            executable_sha256="a" * 64,
+            process_lifetime_identity=derive_process_lifetime_identity(
+                boot_id=BOOT_ID,
+                tgid=pid,
+                process_start_ticks=20_000 + local_id,
+            ),
+        )
+        (subject_root / f"{NODE}.{local_id}.json").write_bytes(
+            encode_production_runtime_subject(subject)
+        )
+    return imported, canonical
+
+
+def test_every_rank_is_bound_to_one_verified_process_lifetime(tmp_path: Path) -> None:
+    imported, canonical = _fixture(tmp_path)
+
+    ancestry, projection, result = _derive_node(
+        run_id=RUN_ID,
+        job_id=JOB_ID,
+        step_number=0,
+        node_name=NODE,
+        local_task_ids=(0, 1),
+        native_import=imported,
+        canonicalization=canonical,
+    )
+
+    assert ancestry.endswith(b"\n")
+    assert projection.endswith(b"\n")
+    assert result["rank_count"] == 2
+    assert result["event_count"] == 2
+    assert [item["local_task_id"] for item in result["rank_bindings"]] == [0, 1]
+    assert all(
+        item["process_vertex_id"].startswith(f"linux-process:{BOOT_ID}:")
+        for item in result["rank_bindings"]
+    )
+
+
+def test_unobserved_preregistered_rank_fails_closed(tmp_path: Path) -> None:
+    imported, canonical = _fixture(tmp_path)
+    missing = imported / "nodes" / NODE / "subjects" / f"{NODE}.1.json"
+    payload = missing.read_bytes().replace(b'"pid":1002', b'"pid":1003').replace(
+        b'"tgid":1002', b'"tgid":1003'
+    )
+    missing.write_bytes(payload)
+
+    with pytest.raises(LammpsNativeRankProcessBindingError):
+        _derive_node(
+            run_id=RUN_ID,
+            job_id=JOB_ID,
+            step_number=0,
+            node_name=NODE,
+            local_task_ids=(0, 1),
+            native_import=imported,
+            canonicalization=canonical,
+        )

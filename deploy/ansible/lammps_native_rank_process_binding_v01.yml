@@ -1,0 +1,121 @@
+---
+- name: Bind every native LAMMPS rank to one exact process lifetime
+  hosts: all
+  gather_facts: false
+  vars:
+    ambit_lammps_rank_process_python: /usr/bin/python3.10
+    ambit_lammps_rank_process_owner: user_srishti
+    ambit_lammps_rank_process_gid: 39200065
+    ambit_lammps_rank_process_destination: >-
+      /nfshome/user_srishti/ambit-private-evidence/{{ ambit_lammps_rank_process_id }}
+    ambit_lammps_rank_process_environment:
+      PYTHONPATH: "{{ ambit_lammps_rank_process_runtime_zipapp }}"
+
+  tasks:
+    - name: Require one explicit source-bound rank process request
+      ansible.builtin.assert:
+        that:
+          - inventory_hostname == 'white-lion-node3'
+          - ambit_lammps_rank_process_id is match('^lammps-native-rank-process-binding-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_rank_process_import is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_rank_process_canonicalization is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_rank_process_destination == '/nfshome/user_srishti/ambit-private-evidence/' ~ ambit_lammps_rank_process_id
+          - ambit_lammps_rank_process_import_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_rank_process_canonicalization_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_rank_process_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_rank_process_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_rank_process_python_sha256 is match('^[0-9a-f]{64}$')
+
+    - name: Inspect exact rank process controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        checksum_algorithm: sha256
+        follow: false
+      loop:
+        - {name: python, path: "{{ ambit_lammps_rank_process_python }}", digest: "{{ ambit_lammps_rank_process_python_sha256 }}"}
+        - {name: runtime, path: "{{ ambit_lammps_rank_process_runtime_zipapp }}", digest: "{{ ambit_lammps_rank_process_runtime_zipapp_sha256 }}"}
+        - {name: import-manifest, path: "{{ ambit_lammps_rank_process_import }}/SHA256SUMS", digest: "{{ ambit_lammps_rank_process_import_manifest_sha256 }}"}
+        - {name: canonicalization-manifest, path: "{{ ambit_lammps_rank_process_canonicalization }}/SHA256SUMS", digest: "{{ ambit_lammps_rank_process_canonicalization_manifest_sha256 }}"}
+      register: ambit_lammps_rank_process_controls
+
+    - name: Require exact regular rank process controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Rank process control disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_lammps_rank_process_controls.results }}"
+
+    - name: Inspect unused rank process publication boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_lammps_rank_process_destination }}"
+        - "{{ ambit_lammps_rank_process_destination }}.partial"
+      register: ambit_lammps_rank_process_boundaries
+
+    - name: Require unused rank process publication boundaries
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_lammps_rank_process_boundaries.results }}"
+
+    - name: Create native rank process binding
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_rank_process_python }}"
+          - -m
+          - src.ambit.lammps_native_rank_process_binding_cli
+          - create
+          - "{{ ambit_lammps_rank_process_import }}"
+          - "{{ ambit_lammps_rank_process_canonicalization }}"
+          - "{{ ambit_lammps_rank_process_destination }}"
+          - --native-import-manifest-sha256
+          - "{{ ambit_lammps_rank_process_import_manifest_sha256 }}"
+          - --canonicalization-manifest-sha256
+          - "{{ ambit_lammps_rank_process_canonicalization_manifest_sha256 }}"
+          - --runtime-zipapp-sha256
+          - "{{ ambit_lammps_rank_process_runtime_zipapp_sha256 }}"
+      environment: "{{ ambit_lammps_rank_process_environment }}"
+      register: ambit_lammps_rank_process_creation
+      changed_when: true
+
+    - name: Independently replay native rank process binding
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_rank_process_python }}"
+          - -m
+          - src.ambit.lammps_native_rank_process_binding_cli
+          - verify
+          - "{{ ambit_lammps_rank_process_destination }}"
+      environment: "{{ ambit_lammps_rank_process_environment }}"
+      register: ambit_lammps_rank_process_replay
+      changed_when: false
+
+    - name: Require exact pending rank process result
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_rank_process_creation.rc == 0
+          - ambit_lammps_rank_process_replay.rc == 0
+          - (ambit_lammps_rank_process_creation.stdout | from_json) == (ambit_lammps_rank_process_replay.stdout | from_json)
+          - (ambit_lammps_rank_process_creation.stdout | from_json).status == 'native-rank-processes-bound-applicability-pending'
+          - (ambit_lammps_rank_process_creation.stdout | from_json).authority_coverage == 'resource-and-invocation-applicability-pending'
+          - (ambit_lammps_rank_process_creation.stdout | from_json).verification == 'pass'
+
+    - name: Transfer verified rank process ownership
+      become: true
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_rank_process_destination }}"
+        owner: "{{ ambit_lammps_rank_process_owner }}"
+        group: "{{ ambit_lammps_rank_process_gid }}"
+        recurse: true
+
+    - name: Report native rank process binding
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_lammps_rank_process_creation.stdout }}"
+          - "package={{ ambit_lammps_rank_process_destination }}"
+          - verification=pass
