@@ -1940,9 +1940,13 @@ After that diagnostic passes, `run_lammps_native_evidence_import_v01.sh` preserv
 the selected allocation through the trusted login-host become path. Its absolute
 vars file pins the run/job/step, ordered `{node, sha256}` transfer selectors,
 compatibility manifest, runtime zipapp and interpreter identities, destination,
-and evidence owner. Creation copies every committed node-package byte, seals a
+evidence owner, attempt ordinal, and the root-owned v0.3 run plan/binding. The
+wrapper independently hashes the canonical LAMMPS authority contract; creation
+requires that digest in the pre-submission plan and preserves the exact contract
+bytes. Creation copies every committed node-package byte, seals a
 manifest-last index, independently replays it, and only then transfers ownership.
-The fixed result is `native-evidence-imported-not-authority-measured`; downstream
+The fixed result is
+`native-evidence-imported-authority-preregistered-not-measured`; downstream
 normalization must still establish same-job non-stream observations before G9.
 
 Controller roles require a prior source-binding step. Run

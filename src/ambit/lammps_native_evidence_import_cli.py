@@ -33,6 +33,10 @@ def _parser() -> argparse.ArgumentParser:
     create.add_argument("--node-manifest", action="append", required=True, type=_selector)
     create.add_argument("--compatibility-manifest", required=True, type=Path)
     create.add_argument("--compatibility-sha256", required=True)
+    create.add_argument("--run-plan", required=True, type=Path)
+    create.add_argument("--run-binding", required=True, type=Path)
+    create.add_argument("--task-authority-contract", required=True, type=Path)
+    create.add_argument("--task-authority-contract-sha256", required=True)
     create.add_argument("--trusted-uid", type=int, default=0)
     verify = subparsers.add_parser("verify")
     verify.add_argument("directory", type=Path)
@@ -52,6 +56,12 @@ def main(argv: list[str] | None = None) -> int:
                 expected_node_manifests=tuple(arguments.node_manifest),
                 compatibility_manifest=arguments.compatibility_manifest,
                 expected_compatibility_sha256=arguments.compatibility_sha256,
+                run_plan=arguments.run_plan,
+                run_binding=arguments.run_binding,
+                task_authority_contract=arguments.task_authority_contract,
+                expected_task_authority_contract_sha256=(
+                    arguments.task_authority_contract_sha256
+                ),
                 trusted_uid=arguments.trusted_uid,
             )
         else:

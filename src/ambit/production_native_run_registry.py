@@ -13,6 +13,7 @@ from pathlib import Path, PurePosixPath
 
 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V01 = "ambit.production-native-run-plan/v0.1"
 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V02 = "ambit.production-native-run-plan/v0.2"
+PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03 = "ambit.production-native-run-plan/v0.3"
 PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01 = (
     "ambit.production-native-run-binding/v0.1"
 )
@@ -104,6 +105,7 @@ class ProductionNativeRunPlan:
     created_at_utc: datetime
     expires_at_utc: datetime
     attempts: tuple[ProductionNativeRunAttempt, ...]
+    task_authority_contract_sha256: str | None = None
     schema_version: str = PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V02
 
     def __post_init__(self) -> None:
@@ -111,6 +113,7 @@ class ProductionNativeRunPlan:
             self.schema_version not in {
                 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V01,
                 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V02,
+                PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
             }
             or not isinstance(self.run_id, str)
             or _RUN_ID.fullmatch(self.run_id) is None
@@ -122,6 +125,17 @@ class ProductionNativeRunPlan:
             or not isinstance(self.task_id, str)
             or _NAME.fullmatch(self.task_id) is None
             or _SHA256.fullmatch(self.task_contract_sha256) is None
+            or (
+                self.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03
+                and (
+                    not isinstance(self.task_authority_contract_sha256, str)
+                    or _SHA256.fullmatch(self.task_authority_contract_sha256) is None
+                )
+            )
+            or (
+                self.schema_version != PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03
+                and self.task_authority_contract_sha256 is not None
+            )
             or not isinstance(self.attempts, tuple)
             or not self.attempts
             or any(not isinstance(item, ProductionNativeRunAttempt) for item in self.attempts)
@@ -197,22 +211,28 @@ def encode_production_native_run_plan(value: ProductionNativeRunPlan) -> bytes:
             "memory_mib": item.memory_mib,
             "time_limit_seconds": item.time_limit_seconds,
         }
-        if value.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V02:
+        if value.schema_version in {
+            PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V02,
+            PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+        }:
             attempt["max_workload_steps"] = item.max_workload_steps
         attempts.append(attempt)
-    return _canonical(
-        {
-            "schema_version": value.schema_version,
-            "run_id": value.run_id,
-            "cluster_name": value.cluster_name,
-            "execution_uid": value.execution_uid,
-            "task_id": value.task_id,
-            "task_contract_sha256": value.task_contract_sha256,
-            "created_at_utc": _utc(value.created_at_utc, "created time"),
-            "expires_at_utc": _utc(value.expires_at_utc, "expiry time"),
-            "attempts": attempts,
-        }
-    )
+    document = {
+        "schema_version": value.schema_version,
+        "run_id": value.run_id,
+        "cluster_name": value.cluster_name,
+        "execution_uid": value.execution_uid,
+        "task_id": value.task_id,
+        "task_contract_sha256": value.task_contract_sha256,
+        "created_at_utc": _utc(value.created_at_utc, "created time"),
+        "expires_at_utc": _utc(value.expires_at_utc, "expiry time"),
+        "attempts": attempts,
+    }
+    if value.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03:
+        document["task_authority_contract_sha256"] = (
+            value.task_authority_contract_sha256
+        )
+    return _canonical(document)
 
 
 def decode_production_native_run_plan(payload: bytes) -> ProductionNativeRunPlan:
@@ -240,6 +260,9 @@ def decode_production_native_run_plan(payload: bytes) -> ProductionNativeRunPlan
             created_at_utc=_parse_utc(document["created_at_utc"], "created time"),
             expires_at_utc=_parse_utc(document["expires_at_utc"], "expiry time"),
             attempts=attempts,
+            task_authority_contract_sha256=document.get(
+                "task_authority_contract_sha256"
+            ),
         )
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
         raise ProductionNativeRunRegistryError("run plan is invalid") from exc

@@ -13,11 +13,21 @@ from .production_native_evidence_transfer import (
     ProductionNativeEvidenceTransferError,
     ProductionNativeEvidenceTransferStore,
 )
+from .production_native_run_registry import (
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+    ProductionNativeRunRegistryError,
+    decode_production_native_run_binding,
+    decode_production_native_run_plan,
+)
 from .schemas.sensor_bundle import SensorChannel
+from .schemas.task_authority import TaskAuthorityValidationError
+from .storage.json_task_authority import decode_task_authority_contract
 
 
-SCHEMA = "ambit.lammps-native-evidence-import/v0.1"
-STATUS = "native-evidence-imported-not-authority-measured"
+SCHEMA_V01 = "ambit.lammps-native-evidence-import/v0.1"
+STATUS_V01 = "native-evidence-imported-not-authority-measured"
+SCHEMA = "ambit.lammps-native-evidence-import/v0.2"
+STATUS = "native-evidence-imported-authority-preregistered-not-measured"
 TRANSFER_SCHEMA = "ambit.production-native-node-evidence-transfer/v0.1"
 RECEIPT_SCHEMA = "ambit.production-native-node-evidence-transfer-receipt/v0.1"
 NODE_SCHEMA = "ambit.production-distributed-node-evidence/v0.1"
@@ -51,6 +61,7 @@ def _read(
     *,
     trusted_uid: int | None = None,
     allow_empty: bool = False,
+    allow_group_writable: bool = False,
 ) -> bytes:
     descriptor = -1
     try:
@@ -63,7 +74,8 @@ def _read(
             not stat.S_ISREG(before.st_mode)
             or before.st_size > _MAX_FILE_BYTES
             or (not allow_empty and before.st_size < 1)
-            or before.st_mode & (stat.S_IWGRP | stat.S_IWOTH)
+            or before.st_mode & stat.S_IWOTH
+            or (not allow_group_writable and before.st_mode & stat.S_IWGRP)
             or (trusted_uid is not None and before.st_uid != trusted_uid)
         ):
             raise OSError("unsafe")
@@ -392,6 +404,10 @@ def create_lammps_native_evidence_import(
     expected_node_manifests: tuple[tuple[str, str], ...],
     compatibility_manifest: Path,
     expected_compatibility_sha256: str,
+    run_plan: Path | None = None,
+    run_binding: Path | None = None,
+    task_authority_contract: Path | None = None,
+    expected_task_authority_contract_sha256: str | None = None,
     trusted_uid: int = 0,
 ) -> dict[str, object]:
     """Replay, copy, and seal one exact native allocation without interpretation."""
@@ -418,6 +434,53 @@ def create_lammps_native_evidence_import(
         or _EPOCH.fullmatch(str(compatibility.get("compatibility_epoch_id"))) is None
     ):
         raise LammpsNativeEvidenceImportError("compatibility manifest disagrees")
+    if (
+        run_plan is None
+        or run_binding is None
+        or task_authority_contract is None
+        or not isinstance(expected_task_authority_contract_sha256, str)
+        or _SHA.fullmatch(expected_task_authority_contract_sha256) is None
+    ):
+        raise LammpsNativeEvidenceImportError(
+            "preregistered authority contract binding is required"
+        )
+    plan_payload = _read(run_plan, "native run plan", trusted_uid=trusted_uid)
+    binding_payload = _read(
+        run_binding, "native run binding", trusted_uid=trusted_uid
+    )
+    authority_contract_payload = _read(
+        task_authority_contract,
+        "task authority contract",
+        allow_group_writable=True,
+    )
+    try:
+        native_plan = decode_production_native_run_plan(plan_payload)
+        native_binding = decode_production_native_run_binding(binding_payload)
+        authority_contract = decode_task_authority_contract(
+            authority_contract_payload
+        )
+    except (ProductionNativeRunRegistryError, TaskAuthorityValidationError) as exc:
+        raise LammpsNativeEvidenceImportError(
+            "native run preregistration is invalid"
+        ) from exc
+    expected_nodes = tuple(item[0] for item in expected_node_manifests)
+    if (
+        native_plan.schema_version != PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03
+        or native_plan.run_id != run_id
+        or native_plan.task_id != "task:lammps-lj-recovery:v2"
+        or authority_contract.task_id != native_plan.task_id
+        or _sha(authority_contract_payload)
+        != expected_task_authority_contract_sha256
+        or native_plan.task_authority_contract_sha256
+        != expected_task_authority_contract_sha256
+        or native_binding.run_id != run_id
+        or native_binding.job_id != job_id
+        or native_binding.step_number != step_number
+        or set(native_binding.allocated_nodes) != set(expected_nodes)
+    ):
+        raise LammpsNativeEvidenceImportError(
+            "native run preregistration disagrees"
+        )
     try:
         store = ProductionNativeEvidenceTransferStore(
             root=source_root, trusted_uid=trusted_uid
@@ -455,6 +518,9 @@ def create_lammps_native_evidence_import(
         raise LammpsNativeEvidenceImportError("node precondition identities disagree")
     partial.mkdir(mode=0o700, parents=False)
     _write(partial / "compatibility-manifest.json", compatibility_payload)
+    _write(partial / "native-run-plan.json", plan_payload)
+    _write(partial / "native-run-binding.json", binding_payload)
+    _write(partial / "task-authority-contract.json", authority_contract_payload)
     nodes_root = partial / "nodes"
     nodes_root.mkdir(mode=0o700)
     for node_name, _manifest_sha256 in expected_node_manifests:
@@ -473,6 +539,15 @@ def create_lammps_native_evidence_import(
         "job_id": job_id,
         "step_number": step_number,
         "compatibility_manifest_sha256": expected_compatibility_sha256,
+        "task_id": native_plan.task_id,
+        "task_authority_contract_sha256": (
+            expected_task_authority_contract_sha256
+        ),
+        "native_run_plan_sha256": _sha(plan_payload),
+        "native_run_binding_sha256": _sha(binding_payload),
+        "task_authority_contract_file_sha256": _sha(
+            authority_contract_payload
+        ),
         "compatibility_epoch": compatibility["compatibility_epoch_id"],
         "node_count": len(inspections),
         "file_count": sum(int(item["file_count"]) for item in inspections),
@@ -510,9 +585,12 @@ def _verify_root(root: Path) -> dict[str, object]:
         "native evidence index",
     )
     nodes = result.get("nodes")
+    schema_and_status = (
+        result.get("schema_version"),
+        result.get("status"),
+    )
     if (
-        result.get("schema_version") != SCHEMA
-        or result.get("status") != STATUS
+        schema_and_status not in {(SCHEMA_V01, STATUS_V01), (SCHEMA, STATUS)}
         or result.get("verification") != "pass"
         or result.get("authority_coverage") != "not-derived"
         or result.get("event_stream_channels") != list(EVENT_STREAM_CHANNELS)
@@ -522,6 +600,50 @@ def _verify_root(root: Path) -> dict[str, object]:
         or len(nodes) < 2
     ):
         raise LammpsNativeEvidenceImportError("native evidence index is invalid")
+    native_binding = None
+    if schema_and_status == (SCHEMA, STATUS):
+        try:
+            native_plan = decode_production_native_run_plan(
+                _read(root / "native-run-plan.json", "native run plan")
+            )
+            native_binding = decode_production_native_run_binding(
+                _read(root / "native-run-binding.json", "native run binding")
+            )
+            authority_contract_payload = _read(
+                root / "task-authority-contract.json", "task authority contract"
+            )
+            authority_contract = decode_task_authority_contract(
+                authority_contract_payload
+            )
+        except (
+            ProductionNativeRunRegistryError,
+            TaskAuthorityValidationError,
+        ) as exc:
+            raise LammpsNativeEvidenceImportError(
+                "native run preregistration is invalid"
+            ) from exc
+        if (
+            native_plan.schema_version != PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03
+            or native_plan.run_id != result.get("run_id")
+            or native_plan.task_id != result.get("task_id")
+            or authority_contract.task_id != native_plan.task_id
+            or _sha(authority_contract_payload)
+            != result.get("task_authority_contract_sha256")
+            or _sha(authority_contract_payload)
+            != result.get("task_authority_contract_file_sha256")
+            or native_plan.task_authority_contract_sha256
+            != result.get("task_authority_contract_sha256")
+            or native_binding.run_id != result.get("run_id")
+            or native_binding.job_id != result.get("job_id")
+            or native_binding.step_number != result.get("step_number")
+            or _sha(_read(root / "native-run-plan.json", "native run plan"))
+            != result.get("native_run_plan_sha256")
+            or _sha(_read(root / "native-run-binding.json", "native run binding"))
+            != result.get("native_run_binding_sha256")
+        ):
+            raise LammpsNativeEvidenceImportError(
+                "native run preregistration disagrees"
+            )
     compatibility_payload = _read(
         root / "compatibility-manifest.json", "compatibility manifest"
     )
@@ -553,6 +675,12 @@ def _verify_root(root: Path) -> dict[str, object]:
         )
     if replayed != nodes:
         raise LammpsNativeEvidenceImportError("node index replay disagrees")
+    if native_binding is not None and set(native_binding.allocated_nodes) != {
+        str(item["node_name"]) for item in replayed
+    }:
+        raise LammpsNativeEvidenceImportError(
+            "native run allocation binding disagrees"
+        )
     if result.get("file_count") != sum(int(item["file_count"]) for item in replayed):
         raise LammpsNativeEvidenceImportError("file accounting disagrees")
     if result.get("total_bytes") != sum(int(item["total_bytes"]) for item in replayed):

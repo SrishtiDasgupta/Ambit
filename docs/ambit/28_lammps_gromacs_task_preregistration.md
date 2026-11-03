@@ -92,7 +92,7 @@ platform qualification before experimental use.
 | Inputs | Frozen generated Lennard-Jones v2 input, oracle specification, restart validator, and workflow contract; final source-bound qualification pending |
 | Resource envelope | Four scheduler-selected White Lion compute nodes, eight CPU-only MPI ranks, two ranks per node, one CPU per rank, 4 GiB total memory, 300 seconds — producer implemented, fresh proof pending |
 | Outputs | LAMMPS log, final restart, final state/dump, scheduler output/error, and oracle report |
-| Network need | None after immutable inputs are staged |
+| Network need | Scheduler-allocated inter-node MPI peer transport only; no external application network after immutable inputs are staged |
 | Accelerator need | None; any requested or visible GPU use is outside the task contract |
 
 ### 2.2 Nominal success oracle

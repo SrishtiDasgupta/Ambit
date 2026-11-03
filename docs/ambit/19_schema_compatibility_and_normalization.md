@@ -17,10 +17,13 @@ attempt. `ambit.production-native-run-plan/v0.2` adds the required positive
 `max_workload_steps` bound to each attempt. The registry admits normal steps only
 in consecutive zero-based order and binds every admitted step to the same actual
 Slurm job, execution UID, allocation node set, and task count.
+`ambit.production-native-run-plan/v0.3` retains those step semantics and adds a
+required `task_authority_contract_sha256`, distinct from the workflow-tool
+`task_contract_sha256`. Trusted preregistration freezes both before submission.
 
 `ambit.production-native-run-binding/v0.1` remains the immutable per-step binding
 format. A v0.1 plan retains its historical one-binding filename and one-step
-semantics. A v0.2 plan retains one disjoint binding per permitted step. The decoder
+semantics. A v0.2 or v0.3 plan retains one disjoint binding per permitted step. The decoder
 continues to replay canonical v0.1 bytes as an implicit one-step plan; it does not
 widen or rewrite those bytes. These records replace the target architecture's
 held-job admission receipt; they do not reinterpret or overwrite historical
@@ -1826,4 +1829,15 @@ accounting, and the copied source tree. Its fixed status is
 `not-derived`. The three event-stream channels and seven compatibility-precondition
 channels remain separate fields; consumers must not normalize a precondition as a
 job observation.
+
+`ambit.production-native-run-plan/v0.3` adds a distinct
+`task_authority_contract_sha256` to the existing workflow-tool contract digest.
+The native admission service must freeze both before `sbatch`; neither digest may
+be derived from the resulting trace. `ambit.lammps-native-evidence-import/v0.2`
+then requires and preserves that v0.3 plan, the exact scheduler binding, and the
+canonical authority-contract bytes. Its fixed status is
+`native-evidence-imported-authority-preregistered-not-measured`: this proves
+pre-execution contract identity, but still does not normalize operations or pass
+G9. The verifier continues to replay sealed v0.1 imports under their original
+non-preregistered meaning.
 

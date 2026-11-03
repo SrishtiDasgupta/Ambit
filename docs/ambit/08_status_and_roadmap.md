@@ -4536,6 +4536,19 @@ seven compatibility preconditions and records `authority_coverage=not-derived`.
 It cannot turn a qualification receipt into an observation or pass G9. Focused
 tests, a rebuilt runtime, and White Lion import of nominal job `14428` remain.
 
+### 2026-11-03: LAMMPS authority preregistration corrected at the source boundary
+
+The scheduler-native plan is advanced to v0.3 and now freezes a distinct canonical
+task-authority-contract digest before submission while retaining the existing
+workflow-tool contract and measured-step limits. Both deterministic and agent
+qualification launchers pass that digest into the root-owned registry. Native
+import v0.2 rejects evidence lacking the v0.3 plan, exact scheduler binding, and
+matching canonical contract bytes; it remains explicitly not measured. The
+contract represents allocated-node MPI peer transport as conditional authority,
+not as absent network use. Existing job `14428` remains valid source-capture
+qualification evidence but cannot satisfy final G9 because it predates this frozen
+binding. A rebuilt native release and fresh nominal run are required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

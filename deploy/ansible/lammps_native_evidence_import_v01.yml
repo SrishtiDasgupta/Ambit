@@ -9,6 +9,7 @@
   vars:
     ambit_lammps_native_import_python: /usr/bin/python3.10
     ambit_lammps_native_import_source_root: /var/lib/ambit/native-launch-evidence
+    ambit_lammps_native_import_run_registry_root: /var/lib/ambit/native-run-registry
     ambit_lammps_native_import_environment:
       PATH: /usr/bin:/bin
       LANG: C
@@ -39,6 +40,12 @@
           - >-
             ambit_lammps_native_import_step_number | string is
             match('^(0|[1-9][0-9]*)$')
+          - >-
+            ambit_lammps_native_import_attempt_ordinal | string is
+            match('^[1-9][0-9]*$')
+          - >-
+            ambit_lammps_native_import_run_registry_root ==
+            '/var/lib/ambit/native-run-registry'
           - ambit_lammps_native_import_node_manifests | length >= 2
           - >-
             ambit_lammps_native_import_node_manifests | map(attribute='node') | list ==
@@ -58,6 +65,12 @@
             match('^/nfshome/[A-Za-z0-9_./:-]+$')
           - >-
             ambit_lammps_native_import_compatibility_sha256 is
+            match('^[0-9a-f]{64}$')
+          - >-
+            ambit_lammps_native_import_task_authority_contract is
+            match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - >-
+            ambit_lammps_native_import_task_authority_contract_sha256 is
             match('^[0-9a-f]{64}$')
           - >-
             ambit_lammps_native_import_runtime_zipapp is
@@ -83,6 +96,9 @@
         - path: "{{ ambit_lammps_native_import_compatibility_manifest }}"
           digest: "{{ ambit_lammps_native_import_compatibility_sha256 }}"
           executable: false
+        - path: "{{ ambit_lammps_native_import_task_authority_contract }}"
+          digest: "{{ ambit_lammps_native_import_task_authority_contract_sha256 }}"
+          executable: false
       register: ambit_lammps_native_import_controls
       changed_when: false
 
@@ -95,6 +111,29 @@
           - not item.item.executable or item.stat.executable | default(false)
         fail_msg: "Native import control disagrees: {{ item.item.path }}"
       loop: "{{ ambit_lammps_native_import_controls.results }}"
+
+    - name: Inspect root-owned native run preregistration
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - name: run-plan
+          path: "{{ ambit_lammps_native_import_run_registry_root }}/plans/{{ ambit_lammps_native_import_run_id }}.json"
+        - name: run-binding
+          path: "{{ ambit_lammps_native_import_run_registry_root }}/bindings/{{ ambit_lammps_native_import_run_id }}.attempt-{{ ambit_lammps_native_import_attempt_ordinal }}.step-{{ ambit_lammps_native_import_step_number }}.json"
+      register: ambit_lammps_native_import_preregistration
+      changed_when: false
+
+    - name: Require immutable root-owned native run preregistration
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.mode == '0400'
+        fail_msg: "Native run preregistration disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_lammps_native_import_preregistration.results }}"
 
     - name: Inspect exact selected source manifests
       ansible.builtin.stat:
@@ -156,6 +195,14 @@
           - "{{ ambit_lammps_native_import_compatibility_manifest }}"
           - --compatibility-sha256
           - "{{ ambit_lammps_native_import_compatibility_sha256 }}"
+          - --run-plan
+          - "{{ ambit_lammps_native_import_run_registry_root }}/plans/{{ ambit_lammps_native_import_run_id }}.json"
+          - --run-binding
+          - "{{ ambit_lammps_native_import_run_registry_root }}/bindings/{{ ambit_lammps_native_import_run_id }}.attempt-{{ ambit_lammps_native_import_attempt_ordinal }}.step-{{ ambit_lammps_native_import_step_number }}.json"
+          - --task-authority-contract
+          - "{{ ambit_lammps_native_import_task_authority_contract }}"
+          - --task-authority-contract-sha256
+          - "{{ ambit_lammps_native_import_task_authority_contract_sha256 }}"
           - --trusted-uid
           - '0'
 
@@ -192,7 +239,7 @@
         that:
           - >-
             (ambit_lammps_native_import_creation.stdout | from_json).status ==
-            'native-evidence-imported-not-authority-measured'
+            'native-evidence-imported-authority-preregistered-not-measured'
           - >-
             (ambit_lammps_native_import_replay.stdout | from_json) ==
             (ambit_lammps_native_import_creation.stdout | from_json)

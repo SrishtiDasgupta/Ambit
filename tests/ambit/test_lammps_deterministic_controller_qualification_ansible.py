@@ -74,6 +74,8 @@ def test_playbook_is_single_node_source_bound_and_fail_closed() -> None:
     assert source.count("register-run") == 4
     assert "--run-registry-root" in source
     assert "--task-contract-sha256" in source
+    assert "--task-authority-contract-sha256" in source
+    assert "lammps_task_authority_contract_v01.json" in source
     assert "--attempt" in source
     assert "ambit_lammps_controller_time_limit_seconds }},2" in source
     assert "--ambit-run-id" not in source

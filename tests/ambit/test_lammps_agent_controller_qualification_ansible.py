@@ -72,6 +72,8 @@ def test_playbook_is_login_side_source_bound_and_result_neutral() -> None:
     assert source.count("register-run") >= 1
     assert "--run-registry-root" in source
     assert "--task-contract-sha256" in source
+    assert "--task-authority-contract-sha256" in source
+    assert "lammps_task_authority_contract_v01.json" in source
     assert "--attempt" in source
     assert "ambit_lammps_agent_time_limit_seconds }},2" in source
     assert "ambit_lammps_agent_concurrency_probe" in source

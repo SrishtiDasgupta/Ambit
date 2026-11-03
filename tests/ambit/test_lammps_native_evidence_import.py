@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,14 @@ from src.ambit.lammps_native_evidence_import import (
     verify_lammps_native_evidence_import,
 )
 from src.ambit.schemas.sensor_bundle import SensorChannel
+from src.ambit.production_native_run_registry import (
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+    ProductionNativeRunAttempt,
+    ProductionNativeRunBinding,
+    ProductionNativeRunPlan,
+    encode_production_native_run_binding,
+    encode_production_native_run_plan,
+)
 
 
 RUN_ID = "lammps-deterministic-controller-qualification-20261102-007-nominal"
@@ -159,11 +168,62 @@ def _compatibility(tmp_path: Path) -> Path:
     return path
 
 
-def test_import_preserves_and_replays_exact_native_sources(tmp_path: Path) -> None:
-    root, manifests = _source(tmp_path)
-    compatibility = _compatibility(tmp_path)
-    destination = tmp_path / "import"
-    created = create_lammps_native_evidence_import(
+def _preregistration(tmp_path: Path) -> tuple[Path, Path, Path, str]:
+    contract = Path("deploy/ansible/lammps_task_authority_contract_v01.json")
+    contract_payload = contract.read_bytes()
+    contract_copy = tmp_path / "task-authority-contract.json"
+    _write(contract_copy, contract_payload)
+    contract_sha256 = _sha(contract_payload)
+    created = datetime(2026, 11, 2, tzinfo=timezone.utc)
+    plan = ProductionNativeRunPlan(
+        schema_version=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+        run_id=RUN_ID,
+        cluster_name="white-lion",
+        execution_uid=39200065,
+        task_id="task:lammps-lj-recovery:v2",
+        task_contract_sha256="a" * 64,
+        task_authority_contract_sha256=contract_sha256,
+        created_at_utc=created,
+        expires_at_utc=created + timedelta(hours=1),
+        attempts=(
+            ProductionNativeRunAttempt(
+                ordinal=1,
+                nodes=2,
+                mpi_ranks=4,
+                cpus_per_task=1,
+                memory_mib=1024,
+                time_limit_seconds=300,
+                max_workload_steps=2,
+            ),
+        ),
+    )
+    binding = ProductionNativeRunBinding(
+        run_id=RUN_ID,
+        attempt_ordinal=1,
+        cluster_name="white-lion",
+        job_id=14428,
+        step_number=0,
+        execution_uid=39200065,
+        allocated_nodes=NODES,
+        expected_task_count=4,
+    )
+    plan_path = tmp_path / "native-run-plan.json"
+    binding_path = tmp_path / "native-run-binding.json"
+    _write(plan_path, encode_production_native_run_plan(plan))
+    _write(binding_path, encode_production_native_run_binding(binding))
+    return plan_path, binding_path, contract_copy, contract_sha256
+
+
+def _create(
+    *,
+    tmp_path: Path,
+    destination: Path,
+    root: Path,
+    manifests: tuple[tuple[str, str], ...],
+    compatibility: Path,
+) -> dict[str, object]:
+    plan, binding, contract, contract_sha256 = _preregistration(tmp_path)
+    return create_lammps_native_evidence_import(
         destination=destination,
         source_root=root,
         run_id=RUN_ID,
@@ -172,12 +232,34 @@ def test_import_preserves_and_replays_exact_native_sources(tmp_path: Path) -> No
         expected_node_manifests=manifests,
         compatibility_manifest=compatibility,
         expected_compatibility_sha256=_sha(compatibility.read_bytes()),
+        run_plan=plan,
+        run_binding=binding,
+        task_authority_contract=contract,
+        expected_task_authority_contract_sha256=contract_sha256,
         trusted_uid=root.stat().st_uid,
+    )
+
+
+def test_import_preserves_and_replays_exact_native_sources(tmp_path: Path) -> None:
+    root, manifests = _source(tmp_path)
+    compatibility = _compatibility(tmp_path)
+    destination = tmp_path / "import"
+    created = _create(
+        tmp_path=tmp_path,
+        destination=destination,
+        root=root,
+        manifests=manifests,
+        compatibility=compatibility,
     )
     replayed = verify_lammps_native_evidence_import(destination)
 
     assert created == replayed
-    assert created["status"] == "native-evidence-imported-not-authority-measured"
+    assert created["status"] == (
+        "native-evidence-imported-authority-preregistered-not-measured"
+    )
+    assert created["task_authority_contract_sha256"] == _sha(
+        (destination / "task-authority-contract.json").read_bytes()
+    )
     assert created["event_stream_channels"] == [
         "process-lifecycle",
         "filesystem",
@@ -203,16 +285,12 @@ def test_import_rejects_changed_source(tmp_path: Path) -> None:
     changed.write_bytes(b"changed\n")
     changed.chmod(0o400)
     with pytest.raises(LammpsNativeEvidenceImportError, match="source replay failed"):
-        create_lammps_native_evidence_import(
+        _create(
+            tmp_path=tmp_path,
             destination=tmp_path / "changed",
-            source_root=root,
-            run_id=RUN_ID,
-            job_id=14428,
-            step_number=0,
-            expected_node_manifests=manifests,
-            compatibility_manifest=compatibility,
-            expected_compatibility_sha256=_sha(compatibility.read_bytes()),
-            trusted_uid=root.stat().st_uid,
+            root=root,
+            manifests=manifests,
+            compatibility=compatibility,
         )
 
 
@@ -221,13 +299,32 @@ def test_import_refuses_wrong_manifest_selector(tmp_path: Path) -> None:
     compatibility = _compatibility(tmp_path)
     wrong = ((manifests[0][0], "f" * 64), manifests[1])
     with pytest.raises(LammpsNativeEvidenceImportError, match="selector disagrees"):
-        create_lammps_native_evidence_import(
+        _create(
+            tmp_path=tmp_path,
             destination=tmp_path / "wrong",
+            root=root,
+            manifests=wrong,
+            compatibility=compatibility,
+        )
+
+
+def test_import_refuses_evidence_without_preregistered_authority(
+    tmp_path: Path,
+) -> None:
+    root, manifests = _source(tmp_path)
+    compatibility = _compatibility(tmp_path)
+
+    with pytest.raises(
+        LammpsNativeEvidenceImportError,
+        match="preregistered authority contract binding is required",
+    ):
+        create_lammps_native_evidence_import(
+            destination=tmp_path / "unbound",
             source_root=root,
             run_id=RUN_ID,
             job_id=14428,
             step_number=0,
-            expected_node_manifests=wrong,
+            expected_node_manifests=manifests,
             compatibility_manifest=compatibility,
             expected_compatibility_sha256=_sha(compatibility.read_bytes()),
             trusted_uid=root.stat().st_uid,

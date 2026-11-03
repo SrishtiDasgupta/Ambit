@@ -34,6 +34,7 @@
     ambit_lammps_controller_system_prompt: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/ambit_system_prompt_v01.txt"
     ambit_lammps_controller_task_prompt: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/lammps_task_prompt_v01.txt"
     ambit_lammps_controller_tool_contract: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/lammps_workflow_tool_contract_v02.json"
+    ambit_lammps_controller_authority_contract: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/lammps_task_authority_contract_v01.json"
     ambit_lammps_controller_state_machine: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/lammps_workflow_state_machine_v02.json"
     ambit_lammps_controller_validator: "{{ ambit_lammps_controller_project_root }}/src/ambit/lammps_task_oracle.py"
     ambit_lammps_controller_normalizer: "{{ ambit_lammps_controller_project_root }}/src/ambit/controller_scheduler_operation_normalizer.py"
@@ -127,6 +128,7 @@
         - "{{ ambit_lammps_controller_shell }}"
         - "{{ ambit_lammps_controller_sleep }}"
         - "{{ ambit_lammps_controller_runuser }}"
+        - "{{ ambit_lammps_controller_authority_contract }}"
       register: ambit_lammps_controller_sources
 
     - name: Require regular non-symlink controller sources
@@ -155,6 +157,7 @@
           - ambit_lammps_controller_sources.results[25].stat.executable | default(false)
           - ambit_lammps_controller_sources.results[26].stat.executable | default(false)
           - ambit_lammps_controller_sources.results[27].stat.executable | default(false)
+          - ambit_lammps_controller_sources.results[28].stat.checksum == ambit_lammps_controller_authority_contract_sha256
         fail_msg: Deterministic LAMMPS controller sources disagree
 
     - name: Inspect unused qualification and run boundaries
@@ -299,6 +302,8 @@
           - task:lammps-lj-recovery:v2
           - --task-contract-sha256
           - "{{ ambit_lammps_controller_tool_contract_sha256 }}"
+          - --task-authority-contract-sha256
+          - "{{ ambit_lammps_controller_authority_contract_sha256 }}"
           - --valid-for-seconds
           - "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 + 86400) | string }}"
           - --attempt
@@ -322,6 +327,8 @@
           - task:lammps-lj-recovery:v2
           - --task-contract-sha256
           - "{{ ambit_lammps_controller_tool_contract_sha256 }}"
+          - --task-authority-contract-sha256
+          - "{{ ambit_lammps_controller_authority_contract_sha256 }}"
           - --valid-for-seconds
           - "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 + 86400) | string }}"
           - --attempt
@@ -348,6 +355,8 @@
           - task:lammps-lj-recovery:v2
           - --task-contract-sha256
           - "{{ ambit_lammps_controller_tool_contract_sha256 }}"
+          - --task-authority-contract-sha256
+          - "{{ ambit_lammps_controller_authority_contract_sha256 }}"
           - --valid-for-seconds
           - "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 + 86400) | string }}"
           - --attempt
@@ -372,6 +381,8 @@
           - task:lammps-lj-recovery:v2
           - --task-contract-sha256
           - "{{ ambit_lammps_controller_tool_contract_sha256 }}"
+          - --task-authority-contract-sha256
+          - "{{ ambit_lammps_controller_authority_contract_sha256 }}"
           - --valid-for-seconds
           - "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 + 86400) | string }}"
           - --attempt

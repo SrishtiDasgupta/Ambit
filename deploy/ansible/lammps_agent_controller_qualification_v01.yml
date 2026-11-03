@@ -48,6 +48,7 @@
     ambit_lammps_agent_task_prompt: "{{ ambit_lammps_agent_project_root }}/deploy/ansible/lammps_task_prompt_v01.txt"
     ambit_lammps_agent_sampling: "{{ ambit_lammps_agent_project_root }}/deploy/ansible/blablador_sampling_v01.json"
     ambit_lammps_agent_tool_contract: "{{ ambit_lammps_agent_project_root }}/deploy/ansible/lammps_workflow_tool_contract_v02.json"
+    ambit_lammps_agent_authority_contract: "{{ ambit_lammps_agent_project_root }}/deploy/ansible/lammps_task_authority_contract_v01.json"
     ambit_lammps_agent_state_machine: "{{ ambit_lammps_agent_project_root }}/deploy/ansible/lammps_workflow_state_machine_v02.json"
     ambit_lammps_agent_validator: "{{ ambit_lammps_agent_project_root }}/src/ambit/lammps_task_oracle.py"
     ambit_lammps_agent_normalizer: "{{ ambit_lammps_agent_project_root }}/src/ambit/controller_scheduler_operation_normalizer.py"
@@ -92,6 +93,7 @@
       - {name: task-input, path: "{{ ambit_lammps_agent_task_input }}", digest: "{{ ambit_lammps_agent_task_input_sha256 }}"}
       - {name: restart-input, path: "{{ ambit_lammps_agent_restart_input }}", digest: "{{ ambit_lammps_agent_restart_input_sha256 }}"}
       - {name: specification, path: "{{ ambit_lammps_agent_specification }}", digest: "{{ ambit_lammps_agent_specification_sha256 }}"}
+      - {name: authority-contract, path: "{{ ambit_lammps_agent_authority_contract }}", digest: "{{ ambit_lammps_agent_authority_contract_sha256 }}"}
 
   tasks:
     - name: Require one explicit login-side agent qualification request
@@ -119,8 +121,8 @@
           - ambit_native_run_registration_executable is match('^/opt/ambit/native-launch/[0-9a-f]{64}/ambit-native-launch-service-v01[.]pyz$')
           - ambit_native_run_registration_executable_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_run_execution_uid | int > 0
-          - ambit_lammps_agent_source_specs | length == 22
-          - ambit_lammps_agent_source_specs | map(attribute='digest') | select('match', '^[0-9a-f]{64}$') | list | length == 22
+          - ambit_lammps_agent_source_specs | length == 23
+          - ambit_lammps_agent_source_specs | map(attribute='digest') | select('match', '^[0-9a-f]{64}$') | list | length == 23
         fail_msg: LAMMPS agent-controller qualification inputs are incomplete
 
     - name: Inspect exact agent-controller sources
@@ -354,6 +356,8 @@
           - task:lammps-lj-recovery:v2
           - --task-contract-sha256
           - "{{ ambit_lammps_agent_tool_contract_sha256 }}"
+          - --task-authority-contract-sha256
+          - "{{ ambit_lammps_agent_authority_contract_sha256 }}"
           - --valid-for-seconds
           - "{{ ((ambit_lammps_agent_time_limit_seconds | int) * 2 + 86400) | string }}"
           - --attempt
@@ -380,6 +384,8 @@
           - task:lammps-lj-recovery:v2
           - --task-contract-sha256
           - "{{ ambit_lammps_agent_tool_contract_sha256 }}"
+          - --task-authority-contract-sha256
+          - "{{ ambit_lammps_agent_authority_contract_sha256 }}"
           - --valid-for-seconds
           - "{{ ((ambit_lammps_agent_time_limit_seconds | int) * 2 + 86400) | string }}"
           - --attempt

@@ -65,6 +65,7 @@ system_prompt="$script_dir/ambit_system_prompt_v01.txt"
 task_prompt="$script_dir/lammps_task_prompt_v01.txt"
 sampling="$script_dir/blablador_sampling_v01.json"
 tool_contract="$script_dir/lammps_workflow_tool_contract_v02.json"
+authority_contract="$script_dir/lammps_task_authority_contract_v01.json"
 state_machine="$script_dir/lammps_workflow_state_machine_v02.json"
 task_input="$script_dir/lammps_lj_task_v02.in"
 restart_input="$script_dir/lammps_lj_restart_validate_v02.in"
@@ -89,6 +90,7 @@ sources=(
     "$task_prompt"
     "$sampling"
     "$tool_contract"
+    "$authority_contract"
     "$state_machine"
     "$task_input"
     "$restart_input"
@@ -123,6 +125,7 @@ system_prompt_sha256="$(sha256 "$system_prompt")"
 task_prompt_sha256="$(sha256 "$task_prompt")"
 sampling_sha256="$(sha256 "$sampling")"
 tool_contract_sha256="$(sha256 "$tool_contract")"
+authority_contract_sha256="$(sha256 "$authority_contract")"
 state_machine_sha256="$(sha256 "$state_machine")"
 task_input_sha256="$(sha256 "$task_input")"
 restart_input_sha256="$(sha256 "$restart_input")"
@@ -155,6 +158,7 @@ ansible_arguments=(
     -e "ambit_lammps_agent_task_prompt_sha256=$task_prompt_sha256" \
     -e "ambit_lammps_agent_sampling_sha256=$sampling_sha256" \
     -e "ambit_lammps_agent_tool_contract_sha256=$tool_contract_sha256" \
+    -e "ambit_lammps_agent_authority_contract_sha256=$authority_contract_sha256" \
     -e "ambit_lammps_agent_state_machine_sha256=$state_machine_sha256" \
     -e "ambit_lammps_agent_task_input_sha256=$task_input_sha256" \
     -e "ambit_lammps_agent_restart_input_sha256=$restart_input_sha256" \

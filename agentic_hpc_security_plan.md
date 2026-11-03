@@ -768,6 +768,14 @@ only when a later derivation binds them to the same Slurm job and step using tru
 runtime evidence. Otherwise authority reachability remains partial and the epoch
 fails closed; no compatibility receipt may be relabeled as an observation.
 
+The scientific task-authority contract is also a pre-execution input. A native
+run plan must bind its digest separately from the workflow-tool contract before
+submission, and the scheduler binding and exact canonical contract bytes must be
+preserved with the imported allocation. A contract reconstructed from the observed
+trace is inadmissible. For distributed LAMMPS, "no external network" does not mean
+"no network authority": scheduler-allocated MPI peer communication is explicitly
+conditional authority and must be represented by dynamic endpoint bindings.
+
 ### Gate 1 — Measurement validity
 
 - Job-graph correlation works across controller and Slurm workers.

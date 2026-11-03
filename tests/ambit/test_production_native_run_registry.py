@@ -9,6 +9,7 @@ import pytest
 
 from src.ambit.production_native_run_registry import (
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V01,
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
     ProductionNativeRunAttempt,
     ProductionNativeRunBinding,
     ProductionNativeRunPlan,
@@ -203,6 +204,26 @@ def test_decodes_legacy_one_step_plan_without_changing_its_bytes() -> None:
     assert encode_production_native_run_plan(
         decode_production_native_run_plan(payload)
     ) == payload
+
+
+def test_v03_binds_distinct_workflow_and_authority_contracts() -> None:
+    value = replace(
+        plan(),
+        schema_version=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+        task_authority_contract_sha256="b" * 64,
+    )
+
+    payload = encode_production_native_run_plan(value)
+    decoded = decode_production_native_run_plan(payload)
+
+    assert decoded == value
+    assert decoded.task_contract_sha256 == "a" * 64
+    assert decoded.task_authority_contract_sha256 == "b" * 64
+
+
+def test_v03_refuses_missing_authority_contract() -> None:
+    with pytest.raises(ProductionNativeRunRegistryError, match="run plan"):
+        replace(plan(), schema_version=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03)
 
 
 def test_refuses_shape_uid_and_job_identity_reuse(tmp_path: Path) -> None:
