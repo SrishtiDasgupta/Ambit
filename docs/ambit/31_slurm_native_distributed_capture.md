@@ -76,6 +76,13 @@ two is outside the bound, and no step may change the job or allocation shape.
 Scheduler-reserved pseudo-steps remain outside this count and continue to pass
 through without measurement activation.
 
+Run plans and scheduler bindings are published only after their complete bytes,
+read-only mode, and file durability are established under a private same-directory
+temporary name. Atomic no-replace publication exposes either no final record or one
+complete final record. A failed write, including exhaustion of the registry
+filesystem, must remove its unpublished temporary file and must never leave an
+empty final name that blocks unrelated later admissions.
+
 Node evidence is not assumed to reside on a shared filesystem. Each node first
 seals its local plan, readiness record, terminal, channel manifests, channel bytes,
 and precondition receipts. The resident service then sends a canonical manifest,

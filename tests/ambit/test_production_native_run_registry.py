@@ -72,6 +72,24 @@ def test_registers_canonical_plan_once_and_replays_identically(tmp_path: Path) -
     assert path.read_bytes().endswith(b"\n")
 
 
+def test_failed_write_does_not_publish_an_empty_registry_record(
+    tmp_path: Path, monkeypatch
+) -> None:
+    store = registry(tmp_path)
+    path = tmp_path / "registry/bindings/run.attempt-1.step-0.json"
+
+    def fail_sync(_descriptor: int) -> None:
+        raise OSError("simulated full filesystem")
+
+    monkeypatch.setattr(os, "fsync", fail_sync)
+
+    with pytest.raises(OSError, match="full filesystem"):
+        store._write_once(path, b'{"binding":"complete"}\n')
+
+    assert not path.exists()
+    assert list(path.parent.iterdir()) == []
+
+
 def test_refuses_changed_plan_or_unknown_attempt(tmp_path: Path) -> None:
     store = registry(tmp_path)
     store.register(plan())

@@ -6,6 +6,7 @@ import json
 import os
 import re
 import stat
+import tempfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
@@ -374,18 +375,24 @@ class ProductionNativeRunRegistry:
         return payload
 
     def _write_once(self, path: Path, payload: bytes) -> None:
-        descriptor = os.open(
-            path,
-            os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0),
-            0o400,
+        descriptor, temporary_name = tempfile.mkstemp(
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".partial",
         )
         try:
             with os.fdopen(descriptor, "wb", closefd=False) as stream:
                 stream.write(payload)
                 stream.flush()
+                os.fchmod(stream.fileno(), 0o400)
                 os.fsync(stream.fileno())
+            os.link(temporary_name, path, follow_symlinks=False)
         finally:
             os.close(descriptor)
+            try:
+                os.unlink(temporary_name)
+            except FileNotFoundError:
+                pass
 
     def register(self, plan: ProductionNativeRunPlan) -> ProductionNativeRunPlan:
         payload = encode_production_native_run_plan(plan)

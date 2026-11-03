@@ -4764,6 +4764,21 @@ run, complete per-rank terminal/loss replay, and preservation are required befor
 network source coverage or G9 advances. Collector count and resource use remain
 linear in ranks per node; high-`M` operational scaling is not platform-qualified.
 
+### 2026-11-03: native registry publication made atomic locally
+
+Qualification `lammps-deterministic-controller-qualification-20261103-011`
+reproduced admission failure after the login host's root filesystem had previously
+reached capacity. Bounded coordinator cause reporting identified one exact retained
+zero-byte binding from fault attempt `20261103-009`, rather than a scheduler or
+controller failure. The registry writer now completes and synchronizes a private
+same-directory temporary file, fixes its mode, and atomically publishes it without
+replacement. A failed pre-publication write removes the temporary file and leaves
+no final binding name. Portable regression coverage simulates filesystem
+exhaustion and verifies that neither an empty final record nor a partial file
+remains. This is local implementation evidence; the damaged historical file must
+be preserved and explicitly quarantined, and a fresh White Lion qualification must
+pass before the correction is platform-qualified.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
