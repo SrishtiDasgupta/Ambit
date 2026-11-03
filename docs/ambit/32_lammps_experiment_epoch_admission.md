@@ -101,6 +101,14 @@ outer, nested task-authority, reachability, utility, compatibility, and interpre
 implementation digests. Focused tests and a real White Lion measurement remain
 required. Until that package exists and replays, the correct output is `blocked`.
 
+The source-preserving native import needed before that derivation is implemented
+locally. It targets one exact coordinator allocation, copies and replays every
+committed node package, and retains the three live streams separately from all
+seven channel preconditions. It deliberately reports no authority coverage. A
+passing import therefore advances evidence custody but does not pass G9; the next
+stage must bind job-specific Slurm, Apptainer, credential, and device applicability
+evidence before constructing complete reachability.
+
 Portable tests establish adapter and package behavior only. A White Lion run through
 the canonical wrapper is required before this admission path is platform-qualified.
 

@@ -4526,6 +4526,16 @@ sensor outcome, then reports only identities, sizes, channels, and qualification
 This replaces ambiguous unprivileged `find` output and does not transform retained
 evidence or satisfy G9. Focused tests and a White Lion replay remain required.
 
+### 2026-11-03: LAMMPS native evidence import implemented locally
+
+The next G9 prerequisite now replays and preserves one exact root-owned native
+allocation under a manifest-last package. It binds every selected node transfer,
+copies all nested evidence bytes, and independently replays file and byte
+accounting. The package explicitly distinguishes three job event streams from
+seven compatibility preconditions and records `authority_coverage=not-derived`.
+It cannot turn a qualification receipt into an observation or pass G9. Focused
+tests, a rebuilt runtime, and White Lion import of nominal job `14428` remain.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

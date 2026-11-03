@@ -757,6 +757,17 @@ oracle, workflow-state reconstruction, the task-authority contract, and all
 applicable recovery and operational gates. Only then do the four scientific pilot
 gates below decide whether a full sweep may begin.
 
+For the scheduler-native LAMMPS path, importing retained node evidence is a distinct
+pre-normalization boundary. The import must independently replay every committed
+coordinator transfer, preserve the exact bytes, and retain the difference between
+the three live event streams (process, filesystem, and network) and the seven
+channel-compatibility preconditions. A precondition proves that a channel producer
+was admitted; it is not a job-specific observation. Slurm, Apptainer,
+credential-context, and device applicability may count toward complete reachability
+only when a later derivation binds them to the same Slurm job and step using trusted
+runtime evidence. Otherwise authority reachability remains partial and the epoch
+fails closed; no compatibility receipt may be relabeled as an observation.
+
 ### Gate 1 — Measurement validity
 
 - Job-graph correlation works across controller and Slurm workers.

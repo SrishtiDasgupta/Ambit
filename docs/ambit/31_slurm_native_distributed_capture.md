@@ -304,6 +304,10 @@ observation interval; the event-response launch authorization remains unchanged.
 - [ ] Feed the transferred per-node streams and controller package through the
   existing normalizers into the complete job graph; the launch topology alone is
   not described as that graph.
+- [x] Implement a manifest-last LAMMPS native-evidence import that replays every
+  committed coordinator transfer, preserves all source bytes, and records live
+  event streams separately from compatibility preconditions. White Lion import of
+  job `14428` remains required.
 - [ ] Run multi-node nominal, recovery, missing-node, collector-failure,
   cancellation, and concurrent-job White Lion qualifications.
 - [ ] Qualify launch/finalization overhead, event loss, and evidence volume on
@@ -378,5 +382,13 @@ retains each immutable admission and report plus the canonical replay result, an
 binds the frozen release to compatibility epoch `f3be1122…c649`. This implementation
 does not upgrade platform status until its focused tests and White Lion
 manifest-last publication and preservation pass.
+
+The subsequent LAMMPS native-evidence import is intentionally not an authority
+result. It copies the complete committed node packages from the coordinator store,
+replays every transfer and nested stream digest, requires the frozen three live
+stream channels and seven ordered compatibility preconditions, and records
+`authority_coverage=not-derived`. The copied preconditions remain qualifications,
+not observations. Scheduler, container, credential, and device applicability must
+still be tied to the same job and step during normalization.
 
 Portable implementation of an item does not establish platform qualification.

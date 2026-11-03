@@ -1,0 +1,219 @@
+---
+- name: Preserve one exact scheduler-native LAMMPS allocation without interpretation
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_lammps_native_import_python: /usr/bin/python3.10
+    ambit_lammps_native_import_source_root: /var/lib/ambit/native-launch-evidence
+    ambit_lammps_native_import_environment:
+      PATH: /usr/bin:/bin
+      LANG: C
+      PYTHONPATH: "{{ ambit_lammps_native_import_runtime_zipapp }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+    ambit_lammps_native_import_argv: []
+
+  tasks:
+    - name: Require one exact login-side native import request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'white-lion-login'
+          - >-
+            ambit_lammps_native_import_id is
+            match('^lammps-native-evidence-import-[0-9]{8}-[0-9]{3}$')
+          - >-
+            ambit_lammps_native_import_destination ==
+            ('/nfshome/user_srishti/ambit-private-evidence/' ~
+             ambit_lammps_native_import_id)
+          - >-
+            ambit_lammps_native_import_source_root ==
+            '/var/lib/ambit/native-launch-evidence'
+          - >-
+            ambit_lammps_native_import_run_id is
+            match('^[A-Za-z0-9][A-Za-z0-9._-]{0,255}$')
+          - ambit_lammps_native_import_job_id | string is match('^[1-9][0-9]*$')
+          - >-
+            ambit_lammps_native_import_step_number | string is
+            match('^(0|[1-9][0-9]*)$')
+          - ambit_lammps_native_import_node_manifests | length >= 2
+          - >-
+            ambit_lammps_native_import_node_manifests | map(attribute='node') | list ==
+            ambit_lammps_native_import_node_manifests
+            | map(attribute='node') | sort | list
+          - >-
+            ambit_lammps_native_import_node_manifests
+            | map(attribute='node') | unique | list | length ==
+            ambit_lammps_native_import_node_manifests | length
+          - >-
+            ambit_lammps_native_import_node_manifests
+            | map(attribute='sha256')
+            | select('match', '^[0-9a-f]{64}$') | list | length ==
+            ambit_lammps_native_import_node_manifests | length
+          - >-
+            ambit_lammps_native_import_compatibility_manifest is
+            match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - >-
+            ambit_lammps_native_import_compatibility_sha256 is
+            match('^[0-9a-f]{64}$')
+          - >-
+            ambit_lammps_native_import_runtime_zipapp is
+            match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_native_import_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_native_import_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_native_import_owner is match('^[A-Za-z_][A-Za-z0-9_-]*$')
+          - ambit_lammps_native_import_gid | string is match('^[1-9][0-9]*$')
+        fail_msg: Scheduler-native LAMMPS import inputs are incomplete
+
+    - name: Inspect exact native import controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_lammps_native_import_python }}"
+          digest: "{{ ambit_lammps_native_import_python_sha256 }}"
+          executable: true
+        - path: "{{ ambit_lammps_native_import_runtime_zipapp }}"
+          digest: "{{ ambit_lammps_native_import_runtime_zipapp_sha256 }}"
+          executable: true
+        - path: "{{ ambit_lammps_native_import_compatibility_manifest }}"
+          digest: "{{ ambit_lammps_native_import_compatibility_sha256 }}"
+          executable: false
+      register: ambit_lammps_native_import_controls
+      changed_when: false
+
+    - name: Require exact regular native import controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.digest
+          - not item.item.executable or item.stat.executable | default(false)
+        fail_msg: "Native import control disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_lammps_native_import_controls.results }}"
+
+    - name: Inspect exact selected source manifests
+      ansible.builtin.stat:
+        path: >-
+          {{ ambit_lammps_native_import_source_root }}/job_{{
+             ambit_lammps_native_import_job_id }}/step_{{
+             ambit_lammps_native_import_step_number }}/node-packages/{{
+             item.node }}/transfer-manifest.json
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_lammps_native_import_node_manifests }}"
+      register: ambit_lammps_native_import_sources
+      changed_when: false
+
+    - name: Require exact root-owned selected source manifests
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.mode == '0400'
+          - item.stat.checksum == item.item.sha256
+        fail_msg: "Native import selector disagrees: {{ item.item.node }}"
+      loop: "{{ ambit_lammps_native_import_sources.results }}"
+
+    - name: Inspect unused native import boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_lammps_native_import_destination }}"
+        - "{{ ambit_lammps_native_import_destination }}.partial"
+      register: ambit_lammps_native_import_boundaries
+      changed_when: false
+
+    - name: Require unused native import boundaries
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_lammps_native_import_boundaries.results }}"
+
+    - name: Construct native import command
+      ansible.builtin.set_fact:
+        ambit_lammps_native_import_argv:
+          - "{{ ambit_lammps_native_import_python }}"
+          - -m
+          - src.ambit.lammps_native_evidence_import_cli
+          - create
+          - "{{ ambit_lammps_native_import_destination }}"
+          - --source-root
+          - "{{ ambit_lammps_native_import_source_root }}"
+          - --run-id
+          - "{{ ambit_lammps_native_import_run_id }}"
+          - --job-id
+          - "{{ ambit_lammps_native_import_job_id | string }}"
+          - --step-number
+          - "{{ ambit_lammps_native_import_step_number | string }}"
+          - --compatibility-manifest
+          - "{{ ambit_lammps_native_import_compatibility_manifest }}"
+          - --compatibility-sha256
+          - "{{ ambit_lammps_native_import_compatibility_sha256 }}"
+          - --trusted-uid
+          - '0'
+
+    - name: Append exact native node selectors
+      ansible.builtin.set_fact:
+        ambit_lammps_native_import_argv: >-
+          {{ ambit_lammps_native_import_argv
+             + ['--node-manifest', item.node ~ '=' ~ item.sha256] }}
+      loop: "{{ ambit_lammps_native_import_node_manifests }}"
+
+    - name: Preserve exact scheduler-native LAMMPS evidence
+      ansible.builtin.command:
+        argv: "{{ ambit_lammps_native_import_argv }}"
+        chdir: /
+      environment: "{{ ambit_lammps_native_import_environment }}"
+      register: ambit_lammps_native_import_creation
+      changed_when: true
+
+    - name: Independently replay scheduler-native LAMMPS import
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_native_import_python }}"
+          - -m
+          - src.ambit.lammps_native_evidence_import_cli
+          - verify
+          - "{{ ambit_lammps_native_import_destination }}"
+        chdir: /
+      environment: "{{ ambit_lammps_native_import_environment }}"
+      register: ambit_lammps_native_import_replay
+      changed_when: false
+
+    - name: Require exact non-interpretive native import result
+      ansible.builtin.assert:
+        that:
+          - >-
+            (ambit_lammps_native_import_creation.stdout | from_json).status ==
+            'native-evidence-imported-not-authority-measured'
+          - >-
+            (ambit_lammps_native_import_replay.stdout | from_json) ==
+            (ambit_lammps_native_import_creation.stdout | from_json)
+          - >-
+            (ambit_lammps_native_import_creation.stdout | from_json).node_count ==
+            ambit_lammps_native_import_node_manifests | length
+          - >-
+            (ambit_lammps_native_import_creation.stdout | from_json).authority_coverage ==
+            'not-derived'
+        fail_msg: Scheduler-native LAMMPS evidence import did not replay exactly
+
+    - name: Transfer verified native import ownership without changing evidence modes
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_native_import_destination }}"
+        owner: "{{ ambit_lammps_native_import_owner }}"
+        group: "{{ ambit_lammps_native_import_gid }}"
+        recurse: true
+
+    - name: Report verified scheduler-native LAMMPS evidence import
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_lammps_native_import_creation.stdout }}"
+          - "package={{ ambit_lammps_native_import_destination }}"
+          - verification=pass

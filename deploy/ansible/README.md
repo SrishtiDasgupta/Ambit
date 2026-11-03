@@ -1936,6 +1936,15 @@ metadata records per node, verifies their ownership, type, identity, qualificati
 and digests, and reports file counts, byte counts, and declared stream channels. It
 does not copy, normalize, or upgrade the retained evidence.
 
+After that diagnostic passes, `run_lammps_native_evidence_import_v01.sh` preserves
+the selected allocation through the trusted login-host become path. Its absolute
+vars file pins the run/job/step, ordered `{node, sha256}` transfer selectors,
+compatibility manifest, runtime zipapp and interpreter identities, destination,
+and evidence owner. Creation copies every committed node-package byte, seals a
+manifest-last index, independently replays it, and only then transfers ownership.
+The fixed result is `native-evidence-imported-not-authority-measured`; downstream
+normalization must still establish same-job non-stream observations before G9.
+
 Controller roles require a prior source-binding step. Run
 `lammps_controller_evidence_binding_v01.yml` through the canonical wrapper with
 `AMBIT_ANSIBLE_LIMIT=white-lion-node3` and an absolute vars file. The vars identify

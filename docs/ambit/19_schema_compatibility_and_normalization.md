@@ -1817,3 +1817,13 @@ utility, compatibility-manifest, projector, assembler, evaluator, reconstructor,
 and measurer identities. It does not admit partial reachability or manufacture any
 of those upstream records.
 
+`ambit.lammps-native-evidence-import/v0.1` is a pre-normalization preservation
+index, not an operation, graph, reachability, or authority schema. It binds one
+exact `(run_id, job_id, step_number)`, the compatibility epoch, every expected
+node transfer manifest, nested stream and precondition digests, file/byte
+accounting, and the copied source tree. Its fixed status is
+`native-evidence-imported-not-authority-measured` and its authority coverage is
+`not-derived`. The three event-stream channels and seven compatibility-precondition
+channels remain separate fields; consumers must not normalize a precondition as a
+job observation.
+
