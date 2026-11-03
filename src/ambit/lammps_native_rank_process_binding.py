@@ -218,8 +218,7 @@ def _derive_node(
         raise LammpsNativeRankProcessBindingError("process stream lacks context")
     subjects = []
     anchors = []
-    expected_rank_cgroup_id: int | None = None
-    expected_rank_cgroup_path: str | None = None
+    rank_cgroup_ids: set[int] = set()
     for local_task_id in local_task_ids:
         payload = _read(
             native_import / "nodes" / node_name / "subjects"
@@ -245,20 +244,11 @@ def _derive_node(
             or context.scope_type is not ProcessSensorScopeType.CGROUP_V2
             or context.scope_match is not ProcessSensorScopeMatch.TARGET_AND_DESCENDANTS
             or context.target_cgroup_path != f"/sys/fs/cgroup{job_root}"
-            or (
-                expected_rank_cgroup_id is not None
-                and subject.cgroup_id != expected_rank_cgroup_id
-            )
-            or (
-                expected_rank_cgroup_path is not None
-                and subject.cgroup_path != expected_rank_cgroup_path
-            )
         ):
             raise LammpsNativeRankProcessBindingError(
                 "rank subject and canonical process stream disagree"
             )
-        expected_rank_cgroup_id = subject.cgroup_id
-        expected_rank_cgroup_path = subject.cgroup_path
+        rank_cgroup_ids.add(subject.cgroup_id)
         subjects.append((local_task_id, subject, _sha(payload)))
         anchors.append(
             VerifiedProcessAnchor(
@@ -280,7 +270,7 @@ def _derive_node(
             gid=item.common.gid,
             scope_role=(
                 ProcessScopeRole.VERIFIED_WORKLOAD_STEP
-                if item.common.cgroup_id == expected_rank_cgroup_id
+                if item.common.cgroup_id in rank_cgroup_ids
                 else ProcessScopeRole.UNRESOLVED_JOB_DESCENDANT
             ),
         )

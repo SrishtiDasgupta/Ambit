@@ -4673,6 +4673,18 @@ normal step. Rank zero remains the trusted activation subject. Existing job `144
 is retained for its valid source/canonicalization claims but cannot pass rank/process
 binding; a fresh native deployment and run are required.
 
+Fresh rebuilt nominal job `14453` then passed deterministic qualification with four
+qualified 38-file node transfers. Native import `-004` reconciled all eight rank
+identities, and canonicalization `-003` replayed the clean job-root process streams.
+The first rank/process join still failed closed, revealing a distinct interpretation
+bug: the binder required both local ranks to have rank zero's task-cgroup identity.
+Slurm correctly assigns sibling ranks distinct task cgroups. A regression fixture
+now represents those siblings, the binder verifies every subject beneath the same
+captured job root, and event attribution uses the exact set of preregistered numeric
+rank-cgroup identities. No path-name or timing inference is introduced. Focused
+binding, ancestry, and projection tests pass; full regression, rebuilt-runtime
+White Lion replay, preservation, and downstream applicability remain required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

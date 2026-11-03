@@ -400,4 +400,12 @@ observed lifetime; it does not narrow collector scope. Filesystem and network
 scope expansion remain separate versioned work because their operation and
 applicability semantics require independent qualification.
 
+The downstream rank/process join likewise treats the per-rank registrations as a
+set of exact trusted task-cgroup identities. Slurm may and on White Lion does place
+two local ranks in sibling `task_<id>` cgroups. Requiring those registrations to
+share rank zero's cgroup would reject complete evidence and would also misclassify
+the sibling's observed events. The join instead verifies that every registered
+cgroup is beneath the same captured job root and requires every rank PID/TGID,
+start tick, boot ID, and numeric cgroup to appear in the clean process stream.
+
 Portable implementation of an item does not establish platform qualification.

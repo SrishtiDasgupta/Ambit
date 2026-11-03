@@ -1886,7 +1886,10 @@ observations.
 canonicalization. For each node it replays the canonical process lifecycle, loads
 every contiguous rank subject, and admits an anchor only when run/job/step/node,
 boot ID, PID/TGID, process start ticks, and numeric step cgroup all agree beneath
-the collector's exact job-root cgroup. Other observed job descendants remain
+the collector's exact job-root cgroup. Each preregistered rank contributes its own
+trusted numeric task-cgroup identity; sibling ranks are not required to share one
+cgroup. Events matching any member of that exact rank-cgroup set are verified
+workload-step events. Other observed job descendants remain
 explicitly unresolved rather than being assigned to a rank. The derived
 task ancestry and task/process projection are retained byte-for-byte, and every
 rank must be a `verified-start` strong process candidate. Unresolved cgroup

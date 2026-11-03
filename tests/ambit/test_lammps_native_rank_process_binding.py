@@ -44,15 +44,30 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path]:
     process_root = canonical / "nodes" / NODE / "process-lifecycle"
     subject_root.mkdir(parents=True)
     process_root.mkdir(parents=True)
+    rank_cgroup_ids = (WORKLOAD_STEP_ID, WORKLOAD_STEP_ID + 1)
+    rank_cgroup_paths = (
+        WORKLOAD_STEP,
+        f"{JOB_ROOT}/step_0/user/task_1",
+    )
     records = clean_stream(
         replace(
             event(1, WORKLOAD_STEP_ID, kind=ProcessEventKind.EXIT),
-            common=replace(event(1, WORKLOAD_STEP_ID).common, pid=1001, tgid=1001),
+            common=replace(
+                event(1, WORKLOAD_STEP_ID).common,
+                pid=1001,
+                tgid=1001,
+                cgroup_id=rank_cgroup_ids[0],
+            ),
             event=replace(event(1, WORKLOAD_STEP_ID, kind=ProcessEventKind.EXIT).event, pid=1001),
         ),
         replace(
             event(2, WORKLOAD_STEP_ID, kind=ProcessEventKind.EXIT),
-            common=replace(event(2, WORKLOAD_STEP_ID).common, pid=1002, tgid=1002),
+            common=replace(
+                event(2, WORKLOAD_STEP_ID).common,
+                pid=1002,
+                tgid=1002,
+                cgroup_id=rank_cgroup_ids[1],
+            ),
             event=replace(event(2, WORKLOAD_STEP_ID, kind=ProcessEventKind.EXIT).event, pid=1002),
         ),
     )
@@ -77,8 +92,8 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path]:
             pid=pid,
             tgid=pid,
             process_start_ticks=20_000 + local_id,
-            cgroup_path=WORKLOAD_STEP,
-            cgroup_id=WORKLOAD_STEP_ID,
+            cgroup_path=rank_cgroup_paths[local_id],
+            cgroup_id=rank_cgroup_ids[local_id],
             executable_sha256="a" * 64,
             process_lifetime_identity=derive_process_lifetime_identity(
                 boot_id=BOOT_ID,
