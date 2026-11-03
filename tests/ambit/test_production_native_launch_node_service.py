@@ -47,9 +47,13 @@ def test_first_local_rank_activates_once_before_registration(monkeypatch) -> Non
 
     class Lifecycle:
         calls: list[dict[str, object]] = []
+        rank_calls: list[dict[str, object]] = []
 
         def activate(self, **values):
             self.calls.append(values)
+
+        def register_rank(self, **values):
+            self.rank_calls.append(values)
 
     monkeypatch.setattr(service, "_forward_to_coordinator", forward)
     arguments = SimpleNamespace(timeout_seconds=5)
@@ -98,6 +102,39 @@ def test_first_local_rank_activates_once_before_registration(monkeypatch) -> Non
     assert len(lifecycle.calls) == 1
     assert activations[("run-native-001", 1, 14380, 0)] == "ready"
     assert forwarded == ["probe", "ready", "register"]
+
+    result = service._node_request(
+        encode_production_native_launch_client_request(
+            ProductionNativeLaunchClientRequest(
+                action="register",
+                run_id="run-native-001",
+                attempt_ordinal=1,
+                job_id=14380,
+                step_number=0,
+                global_task_id=1,
+                local_task_id=1,
+                task_pid=9001,
+                callback_monotonic_ns=5001,
+            )
+        ),
+        arguments=arguments,
+        context=object(),
+        lifecycle=lifecycle,
+        admissions=admissions,
+        admissions_lock=condition,
+        activations=activations,
+    )
+
+    assert json.loads(result)["disposition"] == "registered"
+    assert lifecycle.rank_calls == [
+        {
+            "job_id": 14380,
+            "step_number": 0,
+            "local_task_id": 1,
+            "task_pid": 9001,
+        }
+    ]
+    assert forwarded[-1] == "register"
 
 
 def test_job_epilog_finalizes_every_known_step_without_inventing_one(

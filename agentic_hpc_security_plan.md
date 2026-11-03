@@ -1004,6 +1004,10 @@ preregistered scheduler task count.  Configuration preconditions for Slurm,
 Apptainer, credentials, or devices remain prerequisites and must not be projected
 as run observations.  A fresh transfer/import version is required for this stronger
 boundary; older sealed imports retain their original pre-normalization meaning.
+The privileged node service materializes rank zero while activating the sensors and
+materializes every later rank only after that activation is ready.  Every record is
+derived from that rank callback's PID; coordinator registration alone is not a
+strong process identity source and cannot substitute for the root observation.
 
 Workload execution is then controlled by
 `ambit.production-workload-barrier/v0.1`. The ready record binds the runtime subject,

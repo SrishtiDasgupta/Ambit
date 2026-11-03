@@ -24,6 +24,7 @@ from src.ambit.production_distributed_slurm_hook_helper import (
     production_slurm_hook_spool,
     publish_production_slurm_allocation_authorization,
     publish_production_slurm_activation_subject,
+    publish_production_slurm_rank_subject,
     publish_production_slurm_post_fork,
 )
 from src.ambit.production_distributed_slurm_launch import (
@@ -288,6 +289,44 @@ def test_publishes_native_activation_subject_without_false_task_count(
         local_task_id=0,
         trusted_uid=uid,
     ) == _subject(cgroup.stat().st_ino)
+    assert not (spool.registrations / f"{NODE}.json").exists()
+
+
+def test_publishes_later_native_rank_subject_without_reactivating_sensors(
+    tmp_path: Path,
+) -> None:
+    root, proc_root, cgroup_root, uid = _spool(tmp_path)
+    cgroup = cgroup_root / "slurm/job_14242/step_0"
+
+    fork = publish_production_slurm_rank_subject(
+        coordination_root=root,
+        job_id=14242,
+        step_number=0,
+        local_task_id=1,
+        task_pid=700,
+        observed_at_utc=NOW,
+        effective_uid=0,
+        trusted_uid=uid,
+        observed_host_name=NODE,
+        proc_root=proc_root,
+        cgroup_root=cgroup_root,
+        subject_observer=lambda **_: _subject(cgroup.stat().st_ino),
+    )
+
+    spool = production_slurm_hook_spool(
+        coordination_root=root,
+        job_id=14242,
+        step_number=0,
+        trusted_uid=uid,
+    )
+    assert fork.local_task_id == 1
+    assert load_production_slurm_task_subject(
+        spool=spool,
+        node_name=NODE,
+        local_task_id=1,
+        trusted_uid=uid,
+    ) == _subject(cgroup.stat().st_ino)
+    assert not (spool.subjects / f"{NODE}.0.json").exists()
     assert not (spool.registrations / f"{NODE}.json").exists()
 
 

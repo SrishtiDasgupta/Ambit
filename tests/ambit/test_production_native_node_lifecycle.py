@@ -32,11 +32,17 @@ def test_fixed_helper_activates_rank_zero_and_preserves_failed_terminal() -> Non
         calls.append(arguments)
         action = arguments[1]
         payload = {
-            "disposition": "ready" if action == "activate" else "terminal",
+            "disposition": {
+                "activate": "ready",
+                "register-rank": "rank-retained",
+                "finalize": "terminal",
+            }[action],
             "job_id": 14380,
             "step_number": 0,
             "verification": "pass",
         }
+        if action == "register-rank":
+            payload["local_task_id"] = 1
         if action == "finalize":
             terminal = ProductionNodeCaptureTerminal(
                 run_id="run-native-001",
@@ -75,6 +81,12 @@ def test_fixed_helper_activates_rank_zero_and_preserves_failed_terminal() -> Non
         expected_task_count=4,
         plan_created_at_utc="2026-10-30T12:00:00Z",
     )
+    lifecycle.register_rank(
+        job_id=14380,
+        step_number=0,
+        local_task_id=1,
+        task_pid=9001,
+    )
     terminal = lifecycle.finalize(job_id=14380, step_number=0)
     assert terminal.node_name == "white-lion-node1"
     assert terminal.qualified is False
@@ -84,7 +96,8 @@ def test_fixed_helper_activates_rank_zero_and_preserves_failed_terminal() -> Non
         "--allocated-node", "white-lion-node1",
         "--allocated-node", "white-lion-node2",
     )
-    assert calls[1][1] == "finalize"
+    assert calls[1][1] == "register-rank"
+    assert calls[2][1] == "finalize"
 
 
 def test_profile_roots_are_loaded_from_the_pinned_stable_profile(tmp_path: Path) -> None:

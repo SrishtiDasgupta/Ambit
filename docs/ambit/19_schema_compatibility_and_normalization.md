@@ -1565,13 +1565,16 @@ readiness from every node agree.  Rank layout and node readiness are deliberatel
 separate facts.
 
 Native node activation reuses the existing runtime-subject and Slurm-fork v0.1
-records only to bind the representative local rank-zero PID to the exact step
-cgroup before collector activation. It does not emit the historical
+records to bind the representative local rank-zero PID to the exact step cgroup
+before collector activation. Once activation is ready, each later privileged rank
+callback publishes its own subject/fork pair from its exact PID before its
+registration is forwarded. It does not emit the historical
 `ProductionNetworkStepRegistration` for that boundary, because its
 `local_task_count=1` semantics would contradict the admitted two-ranks-per-node
 layout. No schema migration is implied: complete task membership remains in the
-native task-layout and launch-event records, while the subject/fork pair supplies
-only the activation identity consumed by the existing supervisor.
+native task-layout and launch-event records, while the subject/fork pairs provide
+strong per-rank process identities. The rank-zero pair additionally supplies the
+activation identity consumed by the existing supervisor.
 
 A lifecycle-helper failure that occurs before canonical capture-failure publication
 is retained in the resident service journal as bounded diagnostic text: return code,
@@ -1859,7 +1862,10 @@ node name and contiguous node-local task ID, and its process lifetime, PID, boot
 step cgroup, run, job, and step identities must agree.  The corresponding
 `ambit.lammps-native-evidence-import/v0.3` reconciles every node pair against the
 v0.3 preregistered native run binding and requires the allocation-wide identity
-count to equal `expected_task_count`.  This closes the rank-identity source gap; it
-does not turn the four configuration-only preconditions into observations or by
-itself satisfy G9.
+count to equal `expected_task_count`. The privileged node service records rank zero
+as part of sensor activation and records each later callback PID only after that
+activation reaches ready; it forwards the registration only after the write-once
+pair is retained. Coordinator rank registration is not treated as a process
+identity. This closes the rank-identity source gap; it does not turn the four
+configuration-only preconditions into observations or by itself satisfy G9.
 

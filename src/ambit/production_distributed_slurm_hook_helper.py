@@ -764,7 +764,7 @@ def publish_production_slurm_post_fork(
     return fork
 
 
-def publish_production_slurm_activation_subject(
+def publish_production_slurm_rank_subject(
     *,
     coordination_root: Path,
     job_id: int,
@@ -782,27 +782,26 @@ def publish_production_slurm_activation_subject(
         observe_production_runtime_subject
     ),
 ) -> ProductionSlurmTaskForkObservation:
-    """Publish the representative native sensor-activation process identity.
+    """Publish one exact native rank process identity without a network claim.
 
     Unlike ``publish_production_slurm_post_fork``, this boundary deliberately
-    publishes no network registration and therefore makes no claim that the
-    representative activation process is the node's only local Slurm task.
-    Complete native rank membership remains a separate coordinator invariant.
+    publishes no network registration. Complete allocation membership remains a
+    separate coordinator invariant.
     """
 
     uid = os.geteuid() if effective_uid is None else effective_uid
     if uid != 0:
         raise ProductionDistributedSlurmHookHelperError(
-            "activation subject publication requires the trusted root boundary"
+            "rank subject publication requires the trusted root boundary"
         )
     if (
         isinstance(local_task_id, bool)
         or not isinstance(local_task_id, int)
-        or local_task_id != 0
+        or local_task_id < 0
         or not callable(subject_observer)
     ):
         raise ProductionDistributedSlurmHookHelperError(
-            "activation subject identity is invalid"
+            "rank subject identity is invalid"
         )
     spool = production_slurm_hook_spool(
         coordination_root=coordination_root,
@@ -826,7 +825,7 @@ def publish_production_slurm_activation_subject(
     node_name = os.uname().nodename if observed_host_name is None else observed_host_name
     if node_name not in plan.expected_nodes:
         raise ProductionDistributedSlurmHookHelperError(
-            "activation subject is outside the frozen allocation"
+            "rank subject is outside the frozen allocation"
         )
     try:
         cgroup_metadata = step_cgroup.lstat()
@@ -844,7 +843,7 @@ def publish_production_slurm_activation_subject(
         )
     except (OSError, RuntimeError, ValueError) as exc:
         raise ProductionDistributedSlurmHookHelperError(
-            "activation subject observation failed"
+            "rank subject observation failed"
         ) from exc
     expected_cgroup = cgroup_root.joinpath(
         *PurePosixPath(subject.cgroup_path).parts[1:]
@@ -862,7 +861,7 @@ def publish_production_slurm_activation_subject(
         or expected_cgroup != step_cgroup
     ):
         raise ProductionDistributedSlurmHookHelperError(
-            "activation subject disagrees with the scheduler task"
+            "rank subject disagrees with the scheduler task"
         )
     lifetime_sha256 = hashlib.sha256(
         subject.process_lifetime_identity.encode("ascii")
@@ -888,6 +887,47 @@ def publish_production_slurm_activation_subject(
         spool.forks / f"{node_name}.{local_task_id}.json", fork
     )
     return fork
+
+
+def publish_production_slurm_activation_subject(
+    *,
+    coordination_root: Path,
+    job_id: int,
+    step_number: int,
+    local_task_id: int,
+    task_pid: int,
+    observed_at_utc: datetime,
+    effective_uid: int | None = None,
+    trusted_uid: int = 0,
+    observed_host_name: str | None = None,
+    proc_root: Path = Path("/proc"),
+    cgroup_root: Path = Path("/sys/fs/cgroup"),
+    boot_id_path: Path = Path("/proc/sys/kernel/random/boot_id"),
+    subject_observer: Callable[..., ProductionRuntimeSubject] = (
+        observe_production_runtime_subject
+    ),
+) -> ProductionSlurmTaskForkObservation:
+    """Publish the representative rank-zero sensor-activation identity."""
+
+    if isinstance(local_task_id, bool) or local_task_id != 0:
+        raise ProductionDistributedSlurmHookHelperError(
+            "activation subject identity is invalid"
+        )
+    return publish_production_slurm_rank_subject(
+        coordination_root=coordination_root,
+        job_id=job_id,
+        step_number=step_number,
+        local_task_id=local_task_id,
+        task_pid=task_pid,
+        observed_at_utc=observed_at_utc,
+        effective_uid=effective_uid,
+        trusted_uid=trusted_uid,
+        observed_host_name=observed_host_name,
+        proc_root=proc_root,
+        cgroup_root=cgroup_root,
+        boot_id_path=boot_id_path,
+        subject_observer=subject_observer,
+    )
 
 
 def load_production_slurm_task_subject(

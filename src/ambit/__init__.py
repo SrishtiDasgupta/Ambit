@@ -167,6 +167,7 @@ from .production_distributed_slurm_hook_helper import (
     publish_production_slurm_activation_subject,
     publish_production_slurm_allocation_authorization,
     publish_production_slurm_post_fork,
+    publish_production_slurm_rank_subject,
 )
 from .production_distributed_slurm_hook_coordination import (
     ProductionDistributedSlurmHookCoordinationError,

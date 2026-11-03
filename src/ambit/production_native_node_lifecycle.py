@@ -458,6 +458,43 @@ class ProductionNativeNodeLifecycle:
             )
         return terminal
 
+    def register_rank(
+        self,
+        *,
+        job_id: int,
+        step_number: int,
+        local_task_id: int,
+        task_pid: int,
+    ) -> None:
+        """Publish one later local rank's strong process identity."""
+
+        document = self._document(
+            (
+                str(self.helper),
+                "register-rank",
+                "--profile", str(self.profile),
+                "--profile-sha256", self.profile_sha256,
+                "--job-id", self._positive(job_id, "job_id"),
+                "--step-number", self._positive(
+                    step_number, "step_number", zero=True
+                ),
+                "--local-task-id", self._positive(
+                    local_task_id, "local_task_id", zero=True
+                ),
+                "--task-pid", self._positive(task_pid, "task_pid"),
+            )
+        )
+        if document != {
+            "disposition": "rank-retained",
+            "job_id": job_id,
+            "local_task_id": local_task_id,
+            "step_number": step_number,
+            "verification": "pass",
+        }:
+            raise ProductionNativeNodeLifecycleError(
+                "rank identity was not retained"
+            )
+
     def load_terminal(
         self, *, job_id: int, step_number: int
     ) -> ProductionNodeCaptureTerminal:

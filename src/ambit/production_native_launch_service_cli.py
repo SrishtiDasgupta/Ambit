@@ -558,6 +558,27 @@ def _node_request(
             with admissions_lock:
                 activations[key] = "ready"
                 admissions_lock.notify_all()
+    if request.action == "register" and request.local_task_id != 0:
+        with admissions_lock:
+            if admissions.get(key) is None:
+                raise ProductionNativeLaunchServiceError(
+                    "rank registration lacks an admitted allocation"
+                )
+            while activations.get(key) in {None, "activating"}:
+                if not admissions_lock.wait(float(arguments.timeout_seconds)):
+                    raise ProductionNativeLaunchServiceError(
+                        "rank identity waited past sensor activation"
+                    )
+            if activations.get(key) != "ready":
+                raise ProductionNativeLaunchServiceError(
+                    "rank identity lacks a ready sensor activation"
+                )
+        lifecycle.register_rank(
+            job_id=request.job_id,
+            step_number=request.step_number,
+            local_task_id=request.local_task_id,  # type: ignore[arg-type]
+            task_pid=request.task_pid,  # type: ignore[arg-type]
+        )
     if request.action == "finalize":
         with admissions_lock:
             while activations.get(key) == "finalizing":

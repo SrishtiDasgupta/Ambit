@@ -26,6 +26,7 @@ from .production_distributed_node_supervisor_linux import (
 from .production_distributed_slurm_hook_helper import (
     prepare_production_slurm_hook_spool,
     publish_production_slurm_activation_subject,
+    publish_production_slurm_rank_subject,
 )
 from .production_event_stream_activation_linux import (
     ProductionEventStreamImplementationPaths,
@@ -347,6 +348,22 @@ def _finalize(
     )
 
 
+def _register_rank(
+    arguments: argparse.Namespace, profile: dict[str, object]
+) -> None:
+    """Retain one non-activation rank identity after the local spool exists."""
+
+    publish_production_slurm_rank_subject(
+        coordination_root=_path(profile, "coordination_root"),
+        job_id=arguments.job_id,
+        step_number=arguments.step_number,
+        local_task_id=arguments.local_task_id,
+        task_pid=arguments.task_pid,
+        observed_at_utc=datetime.now(timezone.utc),
+        observed_host_name=os.uname().nodename,
+    )
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ambit-native-sensor-lifecycle-v01")
     actions = parser.add_subparsers(dest="action", required=True)
@@ -365,6 +382,13 @@ def _parser() -> argparse.ArgumentParser:
     finalize.add_argument("--profile-sha256", required=True)
     finalize.add_argument("--job-id", required=True, type=int)
     finalize.add_argument("--step-number", required=True, type=int)
+    register_rank = actions.add_parser("register-rank")
+    register_rank.add_argument("--profile", required=True, type=Path)
+    register_rank.add_argument("--profile-sha256", required=True)
+    register_rank.add_argument("--job-id", required=True, type=int)
+    register_rank.add_argument("--step-number", required=True, type=int)
+    register_rank.add_argument("--local-task-id", required=True, type=int)
+    register_rank.add_argument("--task-pid", required=True, type=int)
     return parser
 
 
@@ -377,6 +401,15 @@ def main(argv: list[str] | None = None) -> int:
             report = {
                 "disposition": "ready",
                 "job_id": arguments.job_id,
+                "step_number": arguments.step_number,
+                "verification": "pass",
+            }
+        elif arguments.action == "register-rank":
+            _register_rank(arguments, profile)
+            report = {
+                "disposition": "rank-retained",
+                "job_id": arguments.job_id,
+                "local_task_id": arguments.local_task_id,
                 "step_number": arguments.step_number,
                 "verification": "pass",
             }

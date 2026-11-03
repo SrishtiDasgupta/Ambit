@@ -4585,6 +4585,23 @@ rank accounting while retaining `authority_coverage=not-derived`. Older v0.1/v0.
 imports remain replayable with their original weaker meaning. Focused tests and a
 fresh White Lion qualification remain required.
 
+### 2026-11-03: fresh rank-bound qualification exposed missing source records
+
+Fresh deterministic job `14444` succeeded on `white-lion-node1` through
+`white-lion-node4`, but each qualified native transfer contained 36 files rather
+than the expected 38. Inspection showed that only the activation rank's
+`subjects/<node>.0.json` and `forks/<node>.0.json` existed. The other privileged
+rank callbacks reached the coordinator, but those transport events do not contain
+the boot/start/cgroup/executable identity required for a runtime subject. The sealed
+job is therefore not imported and makes no G9 claim.
+
+The node lifecycle now retains rank zero while activating sensors, makes later
+ranks wait for the same step's activation to become ready, and root-observes each
+later callback PID into its own write-once subject/fork pair before forwarding that
+registration. The transfer/import validators remain unchanged and fail closed on
+missing, duplicate, noncontiguous, or miscounted identities. Focused tests and a
+fresh native rebuild/deployment/qualification are pending.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

@@ -11,6 +11,7 @@ from src.ambit.production_native_sensor_lifecycle_cli import (
     ProductionNativeSensorLifecycleError,
     _activate,
     _profile,
+    _register_rank,
 )
 
 
@@ -85,3 +86,11 @@ def test_activation_publishes_a_fork_bound_subject_without_topology_claim() -> N
     assert "publish_production_slurm_activation_subject(" in source
     assert "write_production_runtime_subject(" not in source
     assert source.count("production_native_step_node_root(") == 2
+
+
+def test_later_rank_registration_publishes_a_distinct_root_observation() -> None:
+    source = inspect.getsource(_register_rank)
+    assert "publish_production_slurm_rank_subject(" in source
+    assert "local_task_id" in source
+    assert "task_pid" in source
+    assert "activate_production_distributed_node_supervisor" not in source
