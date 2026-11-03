@@ -90,6 +90,16 @@ preselect or silently exclude it.
 This arrangement is appropriate for development and calibration. It is not the final
 experiment deployment.
 
+The coordinator's committed native transfer store is root-owned by design. A login
+account therefore cannot establish absence by suppressing errors from `find` below
+`/var/lib/ambit/native-launch-evidence`. Use the repository's
+`run_production_native_evidence_transfer_diagnostics_v01.sh` wrapper from the local
+Mac instead. It routes through the canonical White Lion Ansible environment and its
+configured privilege boundary, reads only exact transfer/seal metadata for one
+run/job/step and sorted node set, and saves a bounded read-only summary locally.
+This diagnostic establishes retained package identity and declared channel shape;
+it does not establish normalized operations or an authority result.
+
 ### One-time stale native-supervisor remediation
 
 The scheduler-native lifecycle normally stops each transient node supervisor at

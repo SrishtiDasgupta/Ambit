@@ -1,0 +1,170 @@
+---
+- name: Diagnose one committed scheduler-native evidence transfer without mutation
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_native_transfer_diagnostic_root: /var/lib/ambit/native-launch-evidence
+    ambit_native_transfer_diagnostic_step_root: >-
+      {{ ambit_native_transfer_diagnostic_root }}/job_{{
+         ambit_native_transfer_diagnostic_job_id }}/step_{{
+         ambit_native_transfer_diagnostic_step_number }}/node-packages
+
+  tasks:
+    - name: Require one exact login-side transfer diagnostic request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'white-lion-login'
+          - >-
+            ambit_native_transfer_diagnostic_run_id is
+            match('^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$')
+          - ambit_native_transfer_diagnostic_job_id | string is match('^[1-9][0-9]*$')
+          - >-
+            ambit_native_transfer_diagnostic_step_number | string is
+            match('^(0|[1-9][0-9]*)$')
+          - ambit_native_transfer_diagnostic_expected_nodes | length >= 2
+          - >-
+            (ambit_native_transfer_diagnostic_expected_nodes | sort) ==
+            ambit_native_transfer_diagnostic_expected_nodes
+          - >-
+            (ambit_native_transfer_diagnostic_expected_nodes | unique | list | length) ==
+            (ambit_native_transfer_diagnostic_expected_nodes | length)
+          - >-
+            ambit_native_transfer_diagnostic_expected_nodes
+            | select('match', '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+            | list | length ==
+            ambit_native_transfer_diagnostic_expected_nodes | length
+        fail_msg: Native evidence transfer diagnostic inputs are incomplete
+
+    - name: Inspect exact committed transfer records
+      ansible.builtin.stat:
+        path: "{{ ambit_native_transfer_diagnostic_step_root }}/{{ item.0 }}/{{ item.1 }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: >-
+        {{ ambit_native_transfer_diagnostic_expected_nodes
+           | product([
+               'transfer-manifest.json',
+               'transfer-receipt.json',
+               'seal/node-evidence-manifest.json',
+               'seal/node-sensor-outcome.json'
+             ])
+           | list }}
+      loop_control:
+        label: "{{ item.0 }}/{{ item.1 }}"
+      register: ambit_native_transfer_diagnostic_records
+      changed_when: false
+
+    - name: Require exact root-owned committed transfer records
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.mode in ['0400', '0600']
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+        fail_msg: >-
+          Committed native evidence transfer record is absent or unsafe:
+          {{ item.item.0 }}/{{ item.item.1 }}
+      loop: "{{ ambit_native_transfer_diagnostic_records.results }}"
+      loop_control:
+        label: "{{ item.item.0 }}/{{ item.item.1 }}"
+
+    - name: Read exact bounded committed transfer records
+      ansible.builtin.slurp:
+        src: "{{ item.stat.path }}"
+      loop: "{{ ambit_native_transfer_diagnostic_records.results }}"
+      loop_control:
+        label: "{{ item.item.0 }}/{{ item.item.1 }}"
+      register: ambit_native_transfer_diagnostic_contents
+      changed_when: false
+
+    - name: Report replayable per-node transfer summary
+      ansible.builtin.debug:
+        msg:
+          node: "{{ item }}"
+          run_id: >-
+            {{ (ambit_native_transfer_diagnostic_contents.results[
+                  node_index * 4
+                ].content | b64decode | from_json).run_id }}
+          job_id: >-
+            {{ (ambit_native_transfer_diagnostic_contents.results[
+                  node_index * 4
+                ].content | b64decode | from_json).job_id }}
+          step_number: >-
+            {{ (ambit_native_transfer_diagnostic_contents.results[
+                  node_index * 4
+                ].content | b64decode | from_json).step_number }}
+          manifest_sha256: >-
+            {{ ambit_native_transfer_diagnostic_records.results[
+                 node_index * 4
+               ].stat.checksum }}
+          file_count: >-
+            {{ (ambit_native_transfer_diagnostic_contents.results[
+                  node_index * 4 + 1
+                ].content | b64decode | from_json).file_count }}
+          total_bytes: >-
+            {{ (ambit_native_transfer_diagnostic_contents.results[
+                  node_index * 4 + 1
+                ].content | b64decode | from_json).total_bytes }}
+          channels: >-
+            {{ (ambit_native_transfer_diagnostic_contents.results[
+                  node_index * 4 + 2
+                ].content | b64decode | from_json).event_streams
+               | map(attribute='channel') | sort | list }}
+          qualified: >-
+            {{ (ambit_native_transfer_diagnostic_contents.results[
+                  node_index * 4 + 3
+                ].content | b64decode | from_json).qualified }}
+          failure_codes: >-
+            {{ (ambit_native_transfer_diagnostic_contents.results[
+                  node_index * 4 + 3
+                ].content | b64decode | from_json).failure_codes | default([]) }}
+          verification: diagnostic-read-only
+      loop: "{{ ambit_native_transfer_diagnostic_expected_nodes }}"
+      loop_control:
+        index_var: node_index
+        label: "{{ item }}"
+
+    - name: Require exact transfer identities and qualified node outcomes
+      ansible.builtin.assert:
+        that:
+          - transfer_manifest.run_id == ambit_native_transfer_diagnostic_run_id
+          - transfer_manifest.job_id | int == ambit_native_transfer_diagnostic_job_id | int
+          - >-
+            transfer_manifest.step_number | int ==
+            ambit_native_transfer_diagnostic_step_number | int
+          - transfer_manifest.node_name == item
+          - transfer_receipt.run_id == ambit_native_transfer_diagnostic_run_id
+          - transfer_receipt.node_name == item
+          - transfer_receipt.file_count == transfer_manifest.files | length
+          - node_manifest.run_id == ambit_native_transfer_diagnostic_run_id
+          - node_manifest.node_name == item
+          - node_outcome.qualified | bool
+          - node_outcome.failure_codes | default([]) | length == 0
+        fail_msg: "Committed native evidence transfer disagrees for {{ item }}"
+      vars:
+        transfer_manifest: >-
+          {{ ambit_native_transfer_diagnostic_contents.results[
+               node_index * 4
+             ].content | b64decode | from_json }}
+        transfer_receipt: >-
+          {{ ambit_native_transfer_diagnostic_contents.results[
+               node_index * 4 + 1
+             ].content | b64decode | from_json }}
+        node_manifest: >-
+          {{ ambit_native_transfer_diagnostic_contents.results[
+               node_index * 4 + 2
+             ].content | b64decode | from_json }}
+        node_outcome: >-
+          {{ ambit_native_transfer_diagnostic_contents.results[
+               node_index * 4 + 3
+             ].content | b64decode | from_json }}
+      loop: "{{ ambit_native_transfer_diagnostic_expected_nodes }}"
+      loop_control:
+        index_var: node_index
+        label: "{{ item }}"

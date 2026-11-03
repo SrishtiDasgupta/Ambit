@@ -1926,6 +1926,16 @@ and the exact source identities. The playbook runs only on
 reachability and passing validated utility, then independently replays the sealed
 qualification. It cannot be used to qualify a partial or unresolved result.
 
+Root-owned scheduler-native transfer evidence must not be inspected with an
+interactive login-side `sudo`. For one already completed allocation, run
+`run_production_native_evidence_transfer_diagnostics_v01.sh` from the local Mac
+with the exact run ID, job ID, step number, and sorted allocated-node list. The
+wrapper fixes the Ansible limit to `white-lion-login`, uses the established become
+path, and retains its output under `temp/`. The playbook reads only the four bounded
+metadata records per node, verifies their ownership, type, identity, qualification,
+and digests, and reports file counts, byte counts, and declared stream channels. It
+does not copy, normalize, or upgrade the retained evidence.
+
 Controller roles require a prior source-binding step. Run
 `lammps_controller_evidence_binding_v01.yml` through the canonical wrapper with
 `AMBIT_ANSIBLE_LIMIT=white-lion-node3` and an absolute vars file. The vars identify

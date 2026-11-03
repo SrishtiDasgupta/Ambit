@@ -4517,6 +4517,15 @@ binds every upstream manifest and interpretation implementation. This adds no
 scientific claim by itself; focused tests and a real source-bound White Lion
 measurement remain required.
 
+### 2026-11-02: root-owned native transfer diagnostic implemented locally
+
+A bounded login-host diagnostic now reads one exact scheduler-native transfer from
+the root-owned coordinator store through the canonical Ansible become path. It
+checks every expected node's transfer manifest, receipt, sealed node manifest, and
+sensor outcome, then reports only identities, sizes, channels, and qualification.
+This replaces ambiguous unprivileged `find` output and does not transform retained
+evidence or satisfy G9. Focused tests and a White Lion replay remain required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
