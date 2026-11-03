@@ -4662,6 +4662,17 @@ credential, device, filesystem, or network applicability and does not pass G9.
 Focused tests pass locally; full regression and White Lion qualification remain
 required.
 
+The first White Lion binding attempts against job `14450` then failed closed at
+the intended source join. Inspection proved that each process collector context
+targeted rank zero's `.../step_0/user/task_N` cgroup, while the second local rank
+occupied its sibling `task_(N+1)` cgroup. A descendant-scoped collector cannot see
+that sibling, so complete eight-rank binding would have been false. The distributed
+node runtime now activates only the process collector at the independently verified
+Slurm job-root cgroup, whose descendant scope contains every task cgroup in every
+normal step. Rank zero remains the trusted activation subject. Existing job `14450`
+is retained for its valid source/canonicalization claims but cannot pass rank/process
+binding; a fresh native deployment and run are required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

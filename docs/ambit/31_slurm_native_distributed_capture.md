@@ -391,4 +391,13 @@ stream channels and seven ordered compatibility preconditions, and records
 not observations. Scheduler, container, credential, and device applicability must
 still be tied to the same job and step during normalization.
 
+For a multi-rank step, the process collector is activated at the exact root-owned
+Slurm `job_<id>` cgroup and uses the qualified `target_and_descendants` scope.
+Activating it at rank zero's `task_<id>` cgroup is insufficient because sibling
+rank cgroups are not descendants and their process lifetimes would be absent. The
+rank-zero subject still authorizes activation and supplies its independently
+observed lifetime; it does not narrow collector scope. Filesystem and network
+scope expansion remain separate versioned work because their operation and
+applicability semantics require independent qualification.
+
 Portable implementation of an item does not establish platform qualification.

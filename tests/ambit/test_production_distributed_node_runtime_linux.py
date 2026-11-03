@@ -151,7 +151,7 @@ def test_factory_binds_exact_subject_to_job_and_three_collectors(
 ) -> None:
     events = []
     activator = SimpleNamespace(
-        activate_process_subject=lambda subject: events.append(
+        activate_process_job_scope=lambda subject: events.append(
             ("process", subject)
         ),
         activate_filesystem_subject=lambda subject: events.append(

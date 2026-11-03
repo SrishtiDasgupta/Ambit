@@ -1895,3 +1895,9 @@ closed. Its fixed status is
 `native-rank-processes-bound-applicability-pending`; Apptainer, credential, device,
 filesystem, and network applicability remain separate downstream claims.
 
+The production-native process context consumed by this binding must target the
+exact Slurm job-root cgroup with `target_and_descendants`. A context rooted at one
+rank's task cgroup is valid only for that narrower capture and therefore cannot
+support allocation-wide rank binding. This is a source-coverage requirement, not
+a normalizer inference; an incomplete historical stream is never upgraded.
+

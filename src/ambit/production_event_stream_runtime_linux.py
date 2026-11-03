@@ -525,6 +525,46 @@ class ProductionEventStreamRuntimeActivator:
                 )
         return target
 
+    def _scope_job(self, subject: ProductionRuntimeSubject) -> tuple[Path, int]:
+        """Resolve the exact ancestor job cgroup for descendant-aware sensors."""
+
+        self._scope_subject(subject)
+        marker = f"job_{subject.job_id}"
+        parts = PurePosixPath(subject.cgroup_path).parts
+        if parts.count(marker) != 1:
+            raise ProductionEventStreamRuntimeLinuxError(
+                "runtime subject does not identify one job cgroup"
+            )
+        index = parts.index(marker)
+        target = self.configuration.cgroup_root
+        for part in parts[1 : index + 1]:
+            target /= part
+            try:
+                metadata = target.lstat()
+            except OSError as exc:
+                raise ProductionEventStreamRuntimeLinuxError(
+                    "job cgroup is unavailable"
+                ) from exc
+            if stat.S_ISLNK(metadata.st_mode) or not stat.S_ISDIR(metadata.st_mode):
+                raise ProductionEventStreamRuntimeLinuxError(
+                    "job cgroup is unsafe"
+                )
+        try:
+            cgroup_id = self.process_system.cgroup_id(target)
+        except Exception as exc:
+            raise ProductionEventStreamRuntimeLinuxError(
+                "job cgroup identity is unavailable"
+            ) from exc
+        if (
+            isinstance(cgroup_id, bool)
+            or not isinstance(cgroup_id, int)
+            or not 1 <= cgroup_id <= (1 << 64) - 1
+        ):
+            raise ProductionEventStreamRuntimeLinuxError(
+                "job cgroup identity is invalid"
+            )
+        return target, cgroup_id
+
     def _destination(self, relative: str) -> Path:
         current = self.configuration.coordination_root
         parts = PurePosixPath(relative).parts
@@ -568,6 +608,34 @@ class ProductionEventStreamRuntimeActivator:
                 cluster_name=configuration.cluster_name,
                 target_cgroup=target,
                 target_cgroup_id=subject.cgroup_id,
+                collector=configuration.process_collector,
+                bpf_object=configuration.process_bpf,
+                ring_capacity_bytes=PROCESS_CHANNEL_RING_CAPACITY_BYTES_V01,
+                drain_interval_microseconds=(
+                    PROCESS_CHANNEL_DRAIN_INTERVAL_MICROSECONDS_V01
+                ),
+                readiness_timeout_seconds=configuration.readiness_timeout_seconds,
+                stop_timeout_seconds=configuration.stop_timeout_seconds,
+            ),
+            system=self.process_system,
+        )
+
+    def activate_process_job_scope(
+        self, subject: ProductionRuntimeSubject
+    ) -> ProcessChannelRuntimeSession:
+        """Capture every process below the exact job root containing the rank."""
+
+        target, target_cgroup_id = self._scope_job(subject)
+        configuration = self.configuration
+        return self._process_activation(
+            ProcessChannelRuntimeConfiguration(
+                run_id=configuration.run_id,
+                output_directory=self._destination(
+                    configuration.process_output_relative_path
+                ),
+                cluster_name=configuration.cluster_name,
+                target_cgroup=target,
+                target_cgroup_id=target_cgroup_id,
                 collector=configuration.process_collector,
                 bpf_object=configuration.process_bpf,
                 ring_capacity_bytes=PROCESS_CHANNEL_RING_CAPACITY_BYTES_V01,

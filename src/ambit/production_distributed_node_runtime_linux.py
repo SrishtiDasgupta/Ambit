@@ -195,7 +195,7 @@ class ProductionDistributedNodeRuntimeFactory:
                 "event-stream runtime construction failed"
             ) from exc
         for field in (
-            "activate_process_subject",
+            "activate_process_job_scope",
             "activate_filesystem_subject",
             "activate_network_subject",
         ):
@@ -211,7 +211,7 @@ class ProductionDistributedNodeRuntimeFactory:
                 ),
                 implementation_paths=self.implementation_paths,
                 channel_preconditions=self.channel_preconditions,
-                process_activator=lambda: runtimes.activate_process_subject(
+                process_activator=lambda: runtimes.activate_process_job_scope(
                     subject
                 ),
                 filesystem_activator=lambda: (
