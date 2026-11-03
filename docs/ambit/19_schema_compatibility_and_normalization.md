@@ -1915,11 +1915,12 @@ each channel's activation record retains its own target rather than projecting t
 process target onto the other channels.
 
 The historical mixed layout is sufficient for exact process/rank binding but not
-for complete filesystem or network reachability. The new layout gives filesystem
-the required source scope once it is platform-qualified, but its network receipt
-still describes only the named task cgroup. A downstream package must bind either
-a qualified descendant-aware job scope or the complete ordered set of
-preregistered rank cgroups before either channel can be complete. A clean rank-zero
-stream is never expanded to sibling ranks, and compatibility preconditions remain
-non-observations.
+for complete filesystem or network reachability. Fresh job `14461` platform-
+qualified the new filesystem layout: all four contexts named the exact job root
+with descendant matching, replay retained 24,272 filesystem events with zero loss,
+and the paired binding resolved all eight ranks. Its network receipt still
+describes only the named task cgroup. A downstream package must bind either a
+qualified descendant-aware job scope or the complete ordered set of preregistered
+rank cgroups before network can be complete. A clean rank-zero stream is never
+expanded to sibling ranks, and compatibility preconditions remain non-observations.
 

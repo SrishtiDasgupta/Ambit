@@ -806,9 +806,11 @@ coverage remains an explicit blocker rather than an empty observation.
 
 The native activation implementation now requests the exact job-root descendant
 scope for both process and filesystem collectors while retaining the qualified
-network collector's exact activation-rank scope. This is an implemented coverage
-correction, not platform qualification; a fresh immutable lifecycle must verify
-the filesystem result, and network still requires complete per-rank coverage.
+network collector's exact activation-rank scope. Fresh White Lion job `14461`
+qualified that filesystem scope on four nodes: all contexts named the exact job
+root with `target_and_descendants`, canonical replay retained 24,272 filesystem
+events with zero loss, and the same evidence bound all eight ranks. Network still
+requires complete per-rank coverage.
 
 ### Gate 1 — Measurement validity
 

@@ -4720,14 +4720,25 @@ or a complete independently identified per-rank capture set. The next native
 lifecycle version must retain those missing observations before reachability or an
 authority measurement can be complete.
 
-The next local lifecycle increment now activates both process and filesystem at
+The next lifecycle increment now activates both process and filesystem at
 the exact `job_<id>` root while leaving the qualified exact-cgroup network runtime
 at the activation rank. The activation combiner admits this layout only when the
 process/filesystem path and numeric cgroup agree and the network target is a
 canonical descendant task cgroup; the historical layouts remain explicitly
 version-compatible. Regression tests cover activation, ownership, and rejection of
-unrelated scopes. This narrows the filesystem gap locally but is not a White Lion
-claim until a fresh build and lifecycle qualification verify the new evidence.
+unrelated scopes.
+
+Release `6700891c…` then passed an ordinary Slurm canary and deterministic
+qualification `lammps-deterministic-controller-qualification-20261103-008`, job
+`14461`, on four scheduler-selected nodes. All four filesystem contexts named the
+exact `/sys/fs/cgroup/system.slice/slurmstepd.scope/job_14461` root with
+`target_and_descendants`. Import `lammps-native-evidence-import-20261103-006`
+retained four qualified 38-file node packages and all eight rank identities.
+Canonicalization `-005` replayed 24,272 filesystem events with zero loss, while
+rank/process binding `-005` resolved 8/8 ranks. Their independent preservation
+archives passed with digests `343363aa…` and `1cef58a9…`. This platform-qualifies
+the source-coverage correction for filesystem; exact-cgroup network and same-run
+Apptainer, credential, and device applicability remain open.
 
 ## Design invariants
 
