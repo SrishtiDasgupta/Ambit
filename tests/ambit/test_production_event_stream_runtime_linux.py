@@ -276,6 +276,38 @@ def test_process_runtime_can_cover_the_exact_job_cgroup_for_all_step_ranks(
     assert calls[0].target_cgroup_id == 991
 
 
+def test_filesystem_runtime_can_cover_the_exact_job_cgroup_for_all_step_ranks(
+    tmp_path: Path,
+) -> None:
+    configured = configuration(tmp_path)
+    observed = ready()
+    calls = []
+    job_scope = configured.cgroup_root / "system.slice/slurmstepd.scope/job_14156"
+    filesystem_system = type(
+        "FilesystemSystem",
+        (),
+        {"cgroup_id": staticmethod(lambda path: 992 if path == job_scope else 0)},
+    )()
+    activator = ProductionEventStreamRuntimeActivator(
+        configured,
+        process_system=object(),
+        filesystem_system=filesystem_system,
+        network_system=object(),
+        process_activation=lambda value, *, system: object(),
+        filesystem_activation=lambda value, *, system: (
+            calls.append(value), object()
+        )[1],
+        network_activation=lambda value, *, system: object(),
+        network_input_observer=network_inputs,
+    )
+
+    activator.activate_filesystem_job_scope(observed.subject)
+
+    assert len(calls) == 1
+    assert calls[0].target_cgroup == job_scope
+    assert calls[0].target_cgroup_id == 992
+
+
 def test_runtime_activator_rejects_ready_identity_or_unsafe_cgroup(tmp_path: Path) -> None:
     configured = configuration(tmp_path)
     activator = ProductionEventStreamRuntimeActivator(

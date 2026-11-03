@@ -525,7 +525,12 @@ class ProductionEventStreamRuntimeActivator:
                 )
         return target
 
-    def _scope_job(self, subject: ProductionRuntimeSubject) -> tuple[Path, int]:
+    def _scope_job(
+        self,
+        subject: ProductionRuntimeSubject,
+        *,
+        cgroup_identity_system: object,
+    ) -> tuple[Path, int]:
         """Resolve the exact ancestor job cgroup for descendant-aware sensors."""
 
         self._scope_subject(subject)
@@ -550,7 +555,7 @@ class ProductionEventStreamRuntimeActivator:
                     "job cgroup is unsafe"
                 )
         try:
-            cgroup_id = self.process_system.cgroup_id(target)
+            cgroup_id = cgroup_identity_system.cgroup_id(target)  # type: ignore[attr-defined]
         except Exception as exc:
             raise ProductionEventStreamRuntimeLinuxError(
                 "job cgroup identity is unavailable"
@@ -625,7 +630,10 @@ class ProductionEventStreamRuntimeActivator:
     ) -> ProcessChannelRuntimeSession:
         """Capture every process below the exact job root containing the rank."""
 
-        target, target_cgroup_id = self._scope_job(subject)
+        target, target_cgroup_id = self._scope_job(
+            subject,
+            cgroup_identity_system=self.process_system,
+        )
         configuration = self.configuration
         return self._process_activation(
             ProcessChannelRuntimeConfiguration(
@@ -657,6 +665,28 @@ class ProductionEventStreamRuntimeActivator:
         self, subject: ProductionRuntimeSubject
     ) -> FilesystemChannelRuntimeSession:
         target = self._scope_subject(subject)
+        return self._activate_filesystem_scope(
+            target=target,
+            target_cgroup_id=subject.cgroup_id,
+        )
+
+    def activate_filesystem_job_scope(
+        self, subject: ProductionRuntimeSubject
+    ) -> FilesystemChannelRuntimeSession:
+        """Capture filesystem operations below the rank's exact job root."""
+
+        target, target_cgroup_id = self._scope_job(
+            subject,
+            cgroup_identity_system=self.filesystem_system,
+        )
+        return self._activate_filesystem_scope(
+            target=target,
+            target_cgroup_id=target_cgroup_id,
+        )
+
+    def _activate_filesystem_scope(
+        self, *, target: Path, target_cgroup_id: int
+    ) -> FilesystemChannelRuntimeSession:
         configuration = self.configuration
         return self._filesystem_activation(
             FilesystemChannelRuntimeConfiguration(
@@ -666,7 +696,7 @@ class ProductionEventStreamRuntimeActivator:
                 ),
                 cluster_name=configuration.cluster_name,
                 target_cgroup=target,
-                target_cgroup_id=subject.cgroup_id,
+                target_cgroup_id=target_cgroup_id,
                 collector=configuration.filesystem_collector,
                 bpf_object=configuration.filesystem_bpf,
                 ring_capacity_bytes=FILESYSTEM_CHANNEL_RING_CAPACITY_BYTES_V01,

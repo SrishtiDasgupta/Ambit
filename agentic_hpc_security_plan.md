@@ -794,6 +794,22 @@ manifest. Canonicalization is not process binding: until the rank identities are
 reconciled with the process streams and same-job Apptainer, credential, and device
 applicability is established, its authority coverage remains explicitly pending.
 
+For the distributed task, an always-applicable event-stream channel is complete
+only when its trusted scope covers every preregistered rank on every allocated
+node. A process collector at the job-root cgroup satisfies that condition through
+its qualified descendant scope. An exact filesystem or network collector attached
+only to the activation rank does not: its clean terminal result applies only to
+that rank and cannot be projected onto sibling task cgroups. The native path must
+therefore bind either a qualified job-descendant scope or one independently
+identified exact capture per rank before complete G9 reachability. Missing sibling
+coverage remains an explicit blocker rather than an empty observation.
+
+The native activation implementation now requests the exact job-root descendant
+scope for both process and filesystem collectors while retaining the qualified
+network collector's exact activation-rank scope. This is an implemented coverage
+correction, not platform qualification; a fresh immutable lifecycle must verify
+the filesystem result, and network still requires complete per-rank coverage.
+
 ### Gate 1 — Measurement validity
 
 - Job-graph correlation works across controller and Slurm workers.

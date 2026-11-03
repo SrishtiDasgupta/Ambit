@@ -274,16 +274,26 @@ def _compatible_target_cgroups(
 
     process_path, filesystem_path, network_path = paths
     process_id, filesystem_id, network_id = cgroup_ids
-    if filesystem_path != network_path or filesystem_id != network_id:
-        return False
+    if process_path == filesystem_path == network_path:
+        return process_id == filesystem_id == network_id
     if process_path == filesystem_path:
-        return process_id == filesystem_id
+        if process_id != filesystem_id:
+            return False
+        rank_path = network_path
+        rank_id = network_id
+    elif filesystem_path == network_path:
+        if filesystem_id != network_id:
+            return False
+        rank_path = filesystem_path
+        rank_id = filesystem_id
+    else:
+        return False
     try:
-        relative_rank = filesystem_path.relative_to(process_path)
+        relative_rank = rank_path.relative_to(process_path)
     except ValueError:
         return False
     return (
-        process_id != filesystem_id
+        process_id != rank_id
         and _JOB_CGROUP.fullmatch(process_path.name) is not None
         and len(relative_rank.parts) >= 3
         and _STEP_CGROUP.fullmatch(relative_rank.parts[0]) is not None

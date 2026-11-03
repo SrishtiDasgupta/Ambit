@@ -196,7 +196,7 @@ class ProductionDistributedNodeRuntimeFactory:
             ) from exc
         for field in (
             "activate_process_job_scope",
-            "activate_filesystem_subject",
+            "activate_filesystem_job_scope",
             "activate_network_subject",
         ):
             if not callable(getattr(runtimes, field, None)):
@@ -215,7 +215,7 @@ class ProductionDistributedNodeRuntimeFactory:
                     subject
                 ),
                 filesystem_activator=lambda: (
-                    runtimes.activate_filesystem_subject(subject)
+                    runtimes.activate_filesystem_job_scope(subject)
                 ),
                 network_activator=lambda: runtimes.activate_network_subject(
                     subject

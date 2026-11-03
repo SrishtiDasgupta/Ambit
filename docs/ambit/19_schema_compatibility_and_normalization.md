@@ -1904,11 +1904,22 @@ rank's task cgroup is valid only for that narrower capture and therefore cannot
 support allocation-wide rank binding. This is a source-coverage requirement, not
 a normalizer inference; an incomplete historical stream is never upgraded.
 
-The live activation receipt therefore permits two fail-closed layouts. Existing
+The live activation receipt therefore permits three fail-closed layouts. Existing
 single-scope captures may bind process, filesystem, and network to one identical
-path and numeric cgroup. Native multi-rank capture may instead bind process to an
+path and numeric cgroup. The first native multi-rank layout binds process to an
 exact `job_<id>` ancestor while filesystem and network remain together on the same
-descendant `step_<id>/user/task_<id>` path and numeric cgroup. No other mixed scope
-is compatible, and each channel's activation record retains its own target rather
-than projecting the process target onto the other channels.
+descendant `step_<id>/user/task_<id>` path and numeric cgroup. The new layout binds
+process and filesystem together at the exact job root while network remains on
+that canonical descendant task cgroup. No other mixed scope is compatible, and
+each channel's activation record retains its own target rather than projecting the
+process target onto the other channels.
+
+The historical mixed layout is sufficient for exact process/rank binding but not
+for complete filesystem or network reachability. The new layout gives filesystem
+the required source scope once it is platform-qualified, but its network receipt
+still describes only the named task cgroup. A downstream package must bind either
+a qualified descendant-aware job scope or the complete ordered set of
+preregistered rank cgroups before either channel can be complete. A clean rank-zero
+stream is never expanded to sibling ranks, and compatibility preconditions remain
+non-observations.
 

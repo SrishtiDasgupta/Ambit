@@ -4697,6 +4697,38 @@ subject. The combiner now admits only either the historical all-equal scope or t
 strict job-root/descendant-rank split; filesystem and network must still share the
 same path and numeric cgroup, and unrelated or malformed ancestry fails closed.
 
+### 2026-11-03: eight-rank process binding passed and exposed remaining scope gaps
+
+Fresh deterministic qualification `lammps-deterministic-controller-qualification-
+20261103-007`, job `14457`, passed on four scheduler-selected nodes under the
+corrected immutable profile. Every process context independently reported the exact
+`.../job_14457` cgroup with descendant matching. Native import `-005` retained 152
+files, four qualified node packages, and all eight strong rank identities.
+Canonicalization `-004` replayed 134 files and was preserved with archive digest
+`53d913df…`; rank/process binding `-004` resolved 8/8 ranks and was preserved with
+archive digest `b136ac8c…`. Same-job authority source `-003` replayed one submit,
+twelve queries, no cancellations, and output-validated utility, then was preserved
+with archive digest `41e520df…`.
+
+This closes the process-identity defect but does not pass G9. The immutable
+filesystem and network sessions still target only each node's activation-rank
+cgroup, so they do not observe the sibling rank. Apptainer, credential, and device
+records in the import remain admitted configuration preconditions rather than
+same-run observations. The governing plan now makes the distributed coverage rule
+explicit: each always-applicable stream must use a qualified job-descendant scope
+or a complete independently identified per-rank capture set. The next native
+lifecycle version must retain those missing observations before reachability or an
+authority measurement can be complete.
+
+The next local lifecycle increment now activates both process and filesystem at
+the exact `job_<id>` root while leaving the qualified exact-cgroup network runtime
+at the activation rank. The activation combiner admits this layout only when the
+process/filesystem path and numeric cgroup agree and the network target is a
+canonical descendant task cgroup; the historical layouts remain explicitly
+version-compatible. Regression tests cover activation, ownership, and rejection of
+unrelated scopes. This narrows the filesystem gap locally but is not a White Lion
+claim until a fresh build and lifecycle qualification verify the new evidence.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

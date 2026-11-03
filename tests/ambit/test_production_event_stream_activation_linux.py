@@ -188,6 +188,42 @@ def test_builds_job_process_and_exact_rank_filesystem_network_scopes(
     )
 
 
+def test_builds_job_process_filesystem_and_exact_rank_network_scopes(
+    tmp_path: Path,
+) -> None:
+    root, process, filesystem, network = sessions(tmp_path)
+    job = Path("/sys/fs/cgroup/system.slice/slurmstepd.scope/job_14456")
+    rank = job / "step_0/user/task_0"
+    process.configuration.target_cgroup = job
+    process.configuration.target_cgroup_id = 900
+    filesystem.configuration.target_cgroup = job
+    filesystem.configuration.target_cgroup_id = 900
+    network.configuration.target_cgroup = rank
+    network.configuration.context.target_cgroup_id = 901
+
+    result = build_production_event_stream_activations(
+        coordination_root=root,
+        process_session=process,
+        filesystem_session=filesystem,
+        network_session=network,
+        implementation_paths=controls(),
+        process_observer=observer,
+    )
+
+    assert (result.process.target_cgroup_path, result.process.target_cgroup_id) == (
+        job,
+        900,
+    )
+    assert (
+        result.filesystem.target_cgroup_path,
+        result.filesystem.target_cgroup_id,
+    ) == (job, 900)
+    assert (result.network.target_cgroup_path, result.network.target_cgroup_id) == (
+        rank,
+        901,
+    )
+
+
 def test_rejects_mixed_target_cgroups(tmp_path: Path) -> None:
     root, process, filesystem, network = sessions(tmp_path)
     filesystem.configuration.target_cgroup_id = 43
