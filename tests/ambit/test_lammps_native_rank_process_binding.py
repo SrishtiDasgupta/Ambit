@@ -23,6 +23,8 @@ from src.ambit.storage.jsonl_process_sensor_records import (
 from tests.ambit.test_pilot_process_scope_normalizer import (
     BOOT_ID,
     JOB_ID,
+    JOB_ROOT,
+    JOB_ROOT_ID,
     WORKLOAD_STEP,
     WORKLOAD_STEP_ID,
     clean_stream,
@@ -56,8 +58,8 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path]:
     )
     records = (
         context(
-            target_cgroup_id=WORKLOAD_STEP_ID,
-            target_cgroup_path=f"/sys/fs/cgroup{WORKLOAD_STEP}",
+            target_cgroup_id=JOB_ROOT_ID,
+            target_cgroup_path=f"/sys/fs/cgroup{JOB_ROOT}",
         ),
         *records[1:],
     )
@@ -123,6 +125,33 @@ def test_unobserved_preregistered_rank_fails_closed(tmp_path: Path) -> None:
     missing.write_bytes(payload)
 
     with pytest.raises(LammpsNativeRankProcessBindingError):
+        _derive_node(
+            run_id=RUN_ID,
+            job_id=JOB_ID,
+            step_number=0,
+            node_name=NODE,
+            local_task_ids=(0, 1),
+            native_import=imported,
+            canonicalization=canonical,
+        )
+
+
+def test_rank_cgroup_must_be_below_the_exact_collector_job_root(
+    tmp_path: Path,
+) -> None:
+    imported, canonical = _fixture(tmp_path)
+    stream = canonical / "nodes" / NODE / "process-lifecycle" / "process.jsonl"
+    payload = stream.read_bytes().replace(
+        f"/sys/fs/cgroup{JOB_ROOT}".encode(),
+        b"/sys/fs/cgroup/system.slice/slurmstepd.scope/job_99999",
+        1,
+    )
+    stream.write_bytes(payload)
+
+    with pytest.raises(
+        LammpsNativeRankProcessBindingError,
+        match="rank subject and canonical process stream disagree",
+    ):
         _derive_node(
             run_id=RUN_ID,
             job_id=JOB_ID,

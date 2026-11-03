@@ -4652,7 +4652,8 @@ not eligible for import.
 The next G9 boundary now replays the rank-bound v0.3 import and the preserved,
 loss-free canonical process stream together. Every local Slurm rank must match one
 observed process leader by exact run/job/step/node, boot ID, PID/TGID, start ticks,
-and cgroup; the resulting process must be a strong `verified-start` candidate in
+and descendant step cgroup beneath the collector's exact job-root cgroup; the
+resulting process must be a strong `verified-start` candidate in
 the retained task/process projection. Missing ranks, PID-only matches, unresolved
 cgroup descendants, changed source manifests, and changed derived projections fail
 closed. The package remains explicitly

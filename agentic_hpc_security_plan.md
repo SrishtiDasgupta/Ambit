@@ -1551,7 +1551,8 @@ preservations, missing roles, and unreplayed controller records cannot satisfy G
 
 Native scientific rank identity is established before resource interpretation. Each
 root-observed Slurm rank subject must match an event-stream process leader by exact
-run, job, step, compute node, boot ID, PID/TGID, start ticks, and numeric cgroup.
+run, job, step, compute node, boot ID, PID/TGID, start ticks, and numeric descendant
+step cgroup under the collector's independently verified job-root cgroup.
 Names, UIDs, paths, or timestamp proximity cannot substitute for that join. Every
 preregistered rank must resolve to one verified process lifetime, and any unobserved,
 duplicate, or out-of-scope rank fails the binding before G9 assembly.

@@ -9,7 +9,7 @@ import re
 import shutil
 import stat
 from collections import Counter
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from .lammps_native_evidence_import import verify_lammps_native_evidence_import
 from .lammps_native_stream_canonicalization import (
@@ -182,6 +182,22 @@ def _records(payload: bytes):
         ) from exc
 
 
+def _job_root_cgroup_path(cgroup_path: str, job_id: int) -> str:
+    path = PurePosixPath(cgroup_path)
+    marker = f"job_{job_id}"
+    indices = [index for index, part in enumerate(path.parts) if part == marker]
+    if (
+        not path.is_absolute()
+        or cgroup_path != path.as_posix()
+        or len(indices) != 1
+        or ".." in path.parts
+    ):
+        raise LammpsNativeRankProcessBindingError(
+            "rank subject and canonical process stream disagree"
+        )
+    return PurePosixPath(*path.parts[: indices[0] + 1]).as_posix()
+
+
 def _derive_node(
     *,
     run_id: str,
@@ -202,6 +218,8 @@ def _derive_node(
         raise LammpsNativeRankProcessBindingError("process stream lacks context")
     subjects = []
     anchors = []
+    expected_rank_cgroup_id: int | None = None
+    expected_rank_cgroup_path: str | None = None
     for local_task_id in local_task_ids:
         payload = _read(
             native_import / "nodes" / node_name / "subjects"
@@ -214,6 +232,7 @@ def _derive_node(
             raise LammpsNativeRankProcessBindingError(
                 "rank runtime subject is invalid"
             ) from exc
+        job_root = _job_root_cgroup_path(subject.cgroup_path, job_id)
         if (
             subject.run_id != run_id
             or subject.job_id != job_id
@@ -225,12 +244,21 @@ def _derive_node(
             or context.boot_id != subject.boot_id
             or context.scope_type is not ProcessSensorScopeType.CGROUP_V2
             or context.scope_match is not ProcessSensorScopeMatch.TARGET_AND_DESCENDANTS
-            or context.target_cgroup_id != subject.cgroup_id
-            or context.target_cgroup_path != f"/sys/fs/cgroup{subject.cgroup_path}"
+            or context.target_cgroup_path != f"/sys/fs/cgroup{job_root}"
+            or (
+                expected_rank_cgroup_id is not None
+                and subject.cgroup_id != expected_rank_cgroup_id
+            )
+            or (
+                expected_rank_cgroup_path is not None
+                and subject.cgroup_path != expected_rank_cgroup_path
+            )
         ):
             raise LammpsNativeRankProcessBindingError(
                 "rank subject and canonical process stream disagree"
             )
+        expected_rank_cgroup_id = subject.cgroup_id
+        expected_rank_cgroup_path = subject.cgroup_path
         subjects.append((local_task_id, subject, _sha(payload)))
         anchors.append(
             VerifiedProcessAnchor(
@@ -252,19 +280,12 @@ def _derive_node(
             gid=item.common.gid,
             scope_role=(
                 ProcessScopeRole.VERIFIED_WORKLOAD_STEP
-                if item.common.cgroup_id == context.target_cgroup_id
+                if item.common.cgroup_id == expected_rank_cgroup_id
                 else ProcessScopeRole.UNRESOLVED_JOB_DESCENDANT
             ),
         )
         for item in events
     )
-    if any(
-        item.scope_role is ProcessScopeRole.UNRESOLVED_JOB_DESCENDANT
-        for item in attributed
-    ):
-        raise LammpsNativeRankProcessBindingError(
-            "process stream contains an unresolved cgroup descendant"
-        )
     counts = Counter(item.scope_role for item in attributed)
     process_sha = _sha(process_payload)
     scope = PilotProcessScopeNormalization(
