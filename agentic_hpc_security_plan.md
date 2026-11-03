@@ -786,6 +786,14 @@ report stream normalization as pending. It cannot infer process, filesystem, net
 container, credential, or device observations from compatibility preconditions, and
 therefore cannot by itself claim complete `G` or pass G9.
 
+Native stream interpretation begins with a separate canonicalization boundary. It
+must replay the sealed v0.3 import, invoke the qualified production finalizer for
+each process, filesystem, and network capture on every allocated node, reject any
+lost records or failed terminal disposition, and bind every resulting channel
+manifest. Canonicalization is not process binding: until the rank identities are
+reconciled with the process streams and same-job Apptainer, credential, and device
+applicability is established, its authority coverage remains explicitly pending.
+
 ### Gate 1 — Measurement validity
 
 - Job-graph correlation works across controller and Slurm workers.

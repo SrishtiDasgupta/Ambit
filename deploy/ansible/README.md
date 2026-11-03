@@ -1970,6 +1970,15 @@ using it in stream normalization. The preservation replay requires the fixed
 `authority-nonstream-sources-qualified` status and does not upgrade its pending
 authority coverage.
 
+After preservation, run
+`run_lammps_native_stream_canonicalization_v01.sh CANONICALIZATION_ID
+/ABSOLUTE/VARS.yml` from the local Mac. The vars file binds the v0.3 native import
+and its exact `SHA256SUMS`, plus the pinned Python and rebuilt seven-channel runtime.
+The playbook runs only on `white-lion-node3`, finalizes all three live capture
+families for every imported node, independently replays the result, and rejects
+loss or a failed terminal disposition. Its pending result is not a G9 authority
+qualification.
+
 Controller roles require a prior source-binding step. Run
 `lammps_controller_evidence_binding_v01.yml` through the canonical wrapper with
 `AMBIT_ANSIBLE_LIMIT=white-lion-node3` and an absolute vars file. The vars identify

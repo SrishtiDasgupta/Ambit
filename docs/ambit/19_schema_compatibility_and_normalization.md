@@ -1871,3 +1871,14 @@ identity. The installed combined service executable delegates `activate`,
 rank-identity source gap; it does not turn the four
 configuration-only preconditions into observations or by itself satisfy G9.
 
+`ambit.lammps-native-stream-canonicalization/v0.1` is the first interpretation of
+the three imported live streams. It independently replays the v0.3 import and uses
+the production process, filesystem, and network capture finalizers for every node.
+Every nested package must report a collected or collected-empty terminal result
+with zero lost records, and the outer manifest binds all nested bytes plus the
+source import manifest. Its fixed status is
+`native-streams-canonicalized-binding-pending`; its authority coverage remains
+`process-binding-and-applicability-pending`. It is not an authority measurement and
+does not reinterpret the four configuration-only channel preconditions as runtime
+observations.
+

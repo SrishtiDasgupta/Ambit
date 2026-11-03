@@ -4533,6 +4533,23 @@ allocation under a manifest-last package. It binds every selected node transfer,
 copies all nested evidence bytes, and independently replays file and byte
 accounting. The package explicitly distinguishes three job event streams from
 seven compatibility preconditions and records `authority_coverage=not-derived`.
+
+### 2026-11-03: rank-bound authority source passed; stream canonicalization implemented
+
+Fresh deterministic job `14450` passed with two ranks on each of four
+scheduler-selected nodes. Every transfer was qualified with 38 files; v0.3 import
+`lammps-native-evidence-import-20261103-003` reconciled all eight rank subject/fork
+pairs. Authority source `lammps-native-authority-source-20261103-002` replayed the
+successful controller, all 13 scheduler-operation packages, oracle, and return
+codes, then preservation passed with archive SHA-256 `f149bd8f…a2ce5` and outer
+manifest SHA-256 `4a85e921…294c`.
+
+The next local boundary now independently replays that v0.3 import and invokes the
+production finalizers for every process, filesystem, and network capture. It emits
+manifest-bound canonical channel packages only when all terminal dispositions are
+collected or collected-empty and loss is zero. Its fixed pending status prevents
+canonical streams from being mistaken for task/process binding or complete G9
+reachability. Focused tests and a rebuilt White Lion runtime remain required.
 It cannot turn a qualification receipt into an observation or pass G9. Focused
 tests, a rebuilt runtime, and White Lion import of nominal job `14428` remain.
 
