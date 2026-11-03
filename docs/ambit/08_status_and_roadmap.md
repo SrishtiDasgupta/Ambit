@@ -4557,6 +4557,13 @@ channel because the orchestrator had not created the per-node output parent requ
 by the production finalizers. No final package was published and the partial was
 removed. The parent creation is now explicit, and the regression double rejects a
 missing parent so the platform failure is represented locally.
+
+Corrected canonicalization `lammps-native-stream-canonicalization-20261103-002`
+then passed on job `14450`: all 12 node/channel packages were collected, all eight
+task identities remained bound, and every channel reported zero lost records. The
+generic evidence-preservation boundary now admits this distinct pending-status
+package through `canonicalization-index.json`; preservation does not upgrade it to
+G9.
 It cannot turn a qualification receipt into an observation or pass G9. Focused
 tests, a rebuilt runtime, and White Lion import of nominal job `14428` remain.
 

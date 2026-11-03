@@ -56,6 +56,9 @@ case "$kind" in
     lammps-native-authority-source)
         source_pattern='^lammps-native-authority-source-[0-9]{8}-[0-9]{3}$'
         ;;
+    lammps-native-stream-canonicalization)
+        source_pattern='^lammps-native-stream-canonicalization-[0-9]{8}-[0-9]{3}$'
+        ;;
     *)
         echo "unsupported LAMMPS evidence kind: $kind" >&2
         exit 2

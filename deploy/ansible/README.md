@@ -1979,6 +1979,12 @@ families for every imported node, independently replays the result, and rejects
 loss or a failed terminal disposition. Its pending result is not a G9 authority
 qualification.
 
+Preserve a successful canonicalization with
+`run_lammps_evidence_preservation_v01.sh
+lammps-native-stream-canonicalization`. This kind validates
+`canonicalization-index.json` and its fixed pending status before archiving; it does
+not relabel canonical channel evidence as a completed authority measurement.
+
 Controller roles require a prior source-binding step. Run
 `lammps_controller_evidence_binding_v01.yml` through the canonical wrapper with
 `AMBIT_ANSIBLE_LIMIT=white-lion-node3` and an absolute vars file. The vars identify
