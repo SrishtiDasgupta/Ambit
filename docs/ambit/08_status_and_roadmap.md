@@ -4675,8 +4675,8 @@ binding; a fresh native deployment and run are required.
 
 Fresh rebuilt nominal job `14453` then passed deterministic qualification with four
 qualified 38-file node transfers. Native import `-004` reconciled all eight rank
-identities, and canonicalization `-003` replayed the clean job-root process streams.
-The first rank/process join still failed closed, revealing a distinct interpretation
+identities, and canonicalization `-003` replayed the clean retained streams. The
+first rank/process join still failed closed, revealing a distinct interpretation
 bug: the binder required both local ranks to have rank zero's task-cgroup identity.
 Slurm correctly assigns sibling ranks distinct task cgroups. A regression fixture
 now represents those siblings, the binder verifies every subject beneath the same
@@ -4684,6 +4684,18 @@ captured job root, and event attribution uses the exact set of preregistered num
 rank-cgroup identities. No path-name or timing inference is introduced. Focused
 binding, ancestry, and projection tests pass; full regression, rebuilt-runtime
 White Lion replay, preservation, and downstream applicability remain required.
+
+Follow-up inspection then showed that job `14453` had still used the older immutable
+sensor profile's activation executable, so its process context remained rank-zero
+scoped despite the newer resident launch service. A newly staged profile corrected
+that executable binding. Its first job, `14456`, failed closed during activation:
+the seven-channel activation combiner still required process, filesystem, and
+network collectors to share one cgroup. That invariant conflicts with the intended
+qualified split: allocation-wide process collection at the exact job root while
+filesystem and exact-cgroup network collection remain at the trusted rank-zero
+subject. The combiner now admits only either the historical all-equal scope or this
+strict job-root/descendant-rank split; filesystem and network must still share the
+same path and numeric cgroup, and unrelated or malformed ancestry fails closed.
 
 ## Design invariants
 

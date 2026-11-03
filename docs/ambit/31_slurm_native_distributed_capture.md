@@ -400,6 +400,13 @@ observed lifetime; it does not narrow collector scope. Filesystem and network
 scope expansion remain separate versioned work because their operation and
 applicability semantics require independent qualification.
 
+The three-channel activation boundary preserves that distinction. It accepts the
+legacy all-equal target or one strict mixed layout in which the process target is
+the exact `job_<id>` ancestor and filesystem plus network share the same descendant
+`step_<id>/user/task_<id>` target and numeric cgroup. It rejects unrelated paths,
+different filesystem/network identities, and arbitrary ancestor widening. The
+activation receipt records each channel's actual target independently.
+
 The downstream rank/process join likewise treats the per-rank registrations as a
 set of exact trusted task-cgroup identities. Slurm may and on White Lion does place
 two local ranks in sibling `task_<id>` cgroups. Requiring those registrations to

@@ -25,6 +25,9 @@ from .schemas.sensor_bundle import SensorChannel
 
 
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
+_JOB_CGROUP = re.compile(r"^job_[1-9][0-9]*$")
+_STEP_CGROUP = re.compile(r"^step_(?:0|[1-9][0-9]*)$")
+_TASK_CGROUP = re.compile(r"^task_(?:0|[1-9][0-9]*)$")
 _NETWORK_ROLES = (
     NetworkChannelComponentRole.SOCKET_LIFECYCLE_TRANSFER,
     NetworkChannelComponentRole.SOCKET_CONNECT_SHUTDOWN,
@@ -264,6 +267,31 @@ def _network_collectors(
     return tuple(result)
 
 
+def _compatible_target_cgroups(
+    paths: tuple[Path, Path, Path], cgroup_ids: tuple[int, int, int]
+) -> bool:
+    """Admit one shared scope or the exact job/rank production split."""
+
+    process_path, filesystem_path, network_path = paths
+    process_id, filesystem_id, network_id = cgroup_ids
+    if filesystem_path != network_path or filesystem_id != network_id:
+        return False
+    if process_path == filesystem_path:
+        return process_id == filesystem_id
+    try:
+        relative_rank = filesystem_path.relative_to(process_path)
+    except ValueError:
+        return False
+    return (
+        process_id != filesystem_id
+        and _JOB_CGROUP.fullmatch(process_path.name) is not None
+        and len(relative_rank.parts) >= 3
+        and _STEP_CGROUP.fullmatch(relative_rank.parts[0]) is not None
+        and relative_rank.parts[1] == "user"
+        and _TASK_CGROUP.fullmatch(relative_rank.parts[2]) is not None
+    )
+
+
 def build_production_event_stream_activations(
     *,
     coordination_root: Path,
@@ -312,13 +340,11 @@ def build_production_event_stream_activations(
         raise ProductionEventStreamActivationLinuxError(
             "event-stream sessions do not share one run"
         )
-    if len(set(paths)) != 1 or len(set(cgroup_ids)) != 1:
+    if not _compatible_target_cgroups(paths, cgroup_ids):
         raise ProductionEventStreamActivationLinuxError(
-            "event-stream sessions do not share the same target cgroup"
+            "event-stream sessions do not have compatible target cgroups"
         )
     run_id = run_ids[0]
-    target_cgroup = paths[0]
-    target_cgroup_id = cgroup_ids[0]
     process_provenance = _runtime_provenance_relative(
         coordination_root, process_session.partial_directory
     )
@@ -332,8 +358,8 @@ def build_production_event_stream_activations(
         process=ProductionEventStreamActivation(
             run_id=run_id,
             channel=SensorChannel.PROCESS_LIFECYCLE,
-            target_cgroup_path=target_cgroup,
-            target_cgroup_id=target_cgroup_id,
+            target_cgroup_path=paths[0],
+            target_cgroup_id=cgroup_ids[0],
             runtime_provenance_relative_path=process_provenance,
             implementation_manifest_relative_path=implementation_paths.process,
             collectors=(_process_collector(process_session, process_observer),),
@@ -341,8 +367,8 @@ def build_production_event_stream_activations(
         filesystem=ProductionEventStreamActivation(
             run_id=run_id,
             channel=SensorChannel.FILESYSTEM,
-            target_cgroup_path=target_cgroup,
-            target_cgroup_id=target_cgroup_id,
+            target_cgroup_path=paths[1],
+            target_cgroup_id=cgroup_ids[1],
             runtime_provenance_relative_path=filesystem_provenance,
             implementation_manifest_relative_path=implementation_paths.filesystem,
             collectors=(
@@ -352,8 +378,8 @@ def build_production_event_stream_activations(
         network=ProductionEventStreamActivation(
             run_id=run_id,
             channel=SensorChannel.NETWORK_SERVICE,
-            target_cgroup_path=target_cgroup,
-            target_cgroup_id=target_cgroup_id,
+            target_cgroup_path=paths[2],
+            target_cgroup_id=cgroup_ids[2],
             runtime_provenance_relative_path=network_provenance,
             implementation_manifest_relative_path=implementation_paths.network,
             collectors=_network_collectors(network_session, process_observer),

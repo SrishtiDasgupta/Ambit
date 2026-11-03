@@ -1904,3 +1904,11 @@ rank's task cgroup is valid only for that narrower capture and therefore cannot
 support allocation-wide rank binding. This is a source-coverage requirement, not
 a normalizer inference; an incomplete historical stream is never upgraded.
 
+The live activation receipt therefore permits two fail-closed layouts. Existing
+single-scope captures may bind process, filesystem, and network to one identical
+path and numeric cgroup. Native multi-rank capture may instead bind process to an
+exact `job_<id>` ancestor while filesystem and network remain together on the same
+descendant `step_<id>/user/task_<id>` path and numeric cgroup. No other mixed scope
+is compatible, and each channel's activation record retains its own target rather
+than projecting the process target onto the other channels.
+
