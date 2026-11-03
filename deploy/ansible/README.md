@@ -1961,6 +1961,12 @@ and at least one same-job query, then emits canonical scheduler operations and
 output-validated utility. Its `stream-normalization-pending` result is an input to
 later G9 derivation, not an authority-measurement qualification.
 
+Preserve a platform-qualified source package with
+`run_lammps_evidence_preservation_v01.sh lammps-native-authority-source` before
+using it in stream normalization. The preservation replay requires the fixed
+`authority-nonstream-sources-qualified` status and does not upgrade its pending
+authority coverage.
+
 Controller roles require a prior source-binding step. Run
 `lammps_controller_evidence_binding_v01.yml` through the canonical wrapper with
 `AMBIT_ANSIBLE_LIMIT=white-lion-node3` and an absolute vars file. The vars identify

@@ -4562,6 +4562,16 @@ operations but deliberately reports `stream-normalization-pending`; it neither
 relabels seven-channel preconditions nor passes G9. Focused tests and White Lion
 replay for fresh job `14440` remain required.
 
+White Lion package `lammps-native-authority-source-20261103-001` then replayed fresh
+job `14440` with one submit, twelve queries, zero cancellations, and passing
+output-validated utility. Its authority coverage remains
+`stream-normalization-pending`, as designed.
+
+The generic LAMMPS preservation boundary now admits the distinct
+`lammps-native-authority-source` evidence kind only when its replayed qualification
+has fixed status `authority-nonstream-sources-qualified`. Preservation retains the
+source package for later stream normalization without treating it as G9 evidence.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

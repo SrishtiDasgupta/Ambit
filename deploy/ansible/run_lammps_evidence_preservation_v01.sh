@@ -53,6 +53,9 @@ case "$kind" in
     lammps-agent-controller-record)
         source_pattern='^lammps-agent-controller-qualification-[0-9]{8}-[0-9]{3}-(controller|concurrency-[ab]-controller)$'
         ;;
+    lammps-native-authority-source)
+        source_pattern='^lammps-native-authority-source-[0-9]{8}-[0-9]{3}$'
+        ;;
     *)
         echo "unsupported LAMMPS evidence kind: $kind" >&2
         exit 2
