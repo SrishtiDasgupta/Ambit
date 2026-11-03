@@ -28,6 +28,7 @@ def test_smoke_qualification_orders_all_four_trusted_phases() -> None:
     assert "import_playbook" in text
     assert "ambit_distributed_smoke_job_id" in text
     assert "ambit_distributed_smoke_expected_nodes" in text
+    assert "ambit_distributed_commit_expected_local_task_count: 1" in text
     assert "ambit_distributed_smoke_prepared_plan_sha256" in text
     assert (
         'ambit_distributed_coordinator_bind_address: '

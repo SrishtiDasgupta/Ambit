@@ -13,7 +13,7 @@ from ..production_event_stream_runtime_linux import (
     ProductionEventStreamRuntimeConfiguration,
 )
 from ..schemas.production_distributed_node_service import (
-    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V01,
+    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V02,
     ProductionDistributedNodeServiceConfiguration,
 )
 from ..schemas.sensor_bundle import SensorChannel
@@ -30,6 +30,7 @@ _FIELDS = {
     "channel_preconditions", "seal_destination", "request_timeout_seconds",
     "service_executable", "service_executable_sha256", "systemd_run",
     "systemd_run_sha256", "systemctl", "systemctl_sha256",
+    "expected_local_task_count",
 }
 _RUNTIME_PATHS = {
     "coordination_root", "cgroup_root", "cgroup_probe", "runtime_identity",
@@ -65,6 +66,7 @@ def _document(value: ProductionDistributedNodeServiceConfiguration) -> dict:
             "process": value.implementation_paths.process,
         },
         "job_id": value.job_id,
+        "expected_local_task_count": value.expected_local_task_count,
         "node_name": value.node_name,
         "plan_sha256": value.plan_sha256,
         "request_timeout_seconds": value.request_timeout_seconds,
@@ -104,7 +106,7 @@ def decode_production_distributed_node_service_configuration(
             not isinstance(document, dict)
             or set(document) != _FIELDS
             or document["schema_version"]
-            != PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V01
+            != PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V02
             or not isinstance(document["runtime"], dict)
             or set(document["runtime"]) != _RUNTIME_FIELDS
             or not isinstance(document["implementation_paths"], dict)
@@ -126,6 +128,7 @@ def decode_production_distributed_node_service_configuration(
         result = ProductionDistributedNodeServiceConfiguration(
             run_id=document["run_id"],
             job_id=document["job_id"],
+            expected_local_task_count=document["expected_local_task_count"],
             step_number=document["step_number"],
             node_name=document["node_name"],
             coordination_root=Path(document["coordination_root"]),

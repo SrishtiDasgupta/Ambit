@@ -142,6 +142,7 @@ def _factory(tmp_path: Path, runtime_factory):
         failure_path=step / "capture-failure.json",
         failure_evidence_path=step / "capture-failure-evidence.json",
         sealer=lambda _: pytest.fail("sealer is not invoked during activation"),
+        expected_local_task_count=2,
         runtime_activator_factory=runtime_factory,
     )
 

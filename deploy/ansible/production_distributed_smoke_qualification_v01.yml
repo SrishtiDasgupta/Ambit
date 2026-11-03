@@ -41,6 +41,7 @@
     ambit_distributed_commit_job_id: "{{ ambit_distributed_smoke_job_id }}"
     ambit_distributed_commit_step_number: 0
     ambit_distributed_commit_expected_nodes: "{{ ambit_distributed_smoke_expected_nodes }}"
+    ambit_distributed_commit_expected_local_task_count: 1
     ambit_distributed_commit_plan_sha256: "{{ ambit_distributed_smoke_prepared_plan_sha256 }}"
     ambit_distributed_commit_provenance_sha256: "{{ ambit_distributed_smoke_provenance_sha256 }}"
     ambit_distributed_commit_daemon_sha256: "{{ ambit_distributed_smoke_daemon_sha256 }}"

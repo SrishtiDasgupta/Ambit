@@ -95,6 +95,7 @@ class ProductionDistributedEventStreamResults:
                 isinstance(self.network, tuple)
                 and tuple(item[0] for item in self.network)
                 != tuple(range(len(self.network)))
+                and "network-rank-coverage-incomplete" not in self.failure_codes
             )
             or any(
                 not isinstance(item, tuple)
@@ -124,6 +125,7 @@ class ProductionDistributedSevenChannelRuntime:
     rank_network_activator: Callable[
         [ProductionDistributedNodeActivationRequest], NetworkChannelRuntimeSession
     ] | None
+    expected_network_rank_count: int | None
     channel_preconditions: tuple[tuple[SensorChannel, Path], ...]
     sealer: NodeSealer
     _terminal: bool = False
@@ -148,6 +150,14 @@ class ProductionDistributedSevenChannelRuntime:
                 self.rank_network_activator is not None
                 and not callable(self.rank_network_activator)
             )
+            or (
+                self.expected_network_rank_count is not None
+                and (
+                    isinstance(self.expected_network_rank_count, bool)
+                    or not isinstance(self.expected_network_rank_count, int)
+                    or self.expected_network_rank_count < 1
+                )
+            )
             or not isinstance(self.channel_preconditions, tuple)
             or tuple(
                 item[0]
@@ -163,9 +173,9 @@ class ProductionDistributedSevenChannelRuntime:
             raise ProductionDistributedSevenChannelRuntimeError(
                 "distributed seven-channel runtime is invalid"
             )
-        self.network_sessions: list[tuple[int, NetworkChannelRuntimeSession]] = [
-            (0, self.network_session)
-        ]
+        self.network_sessions: dict[int, NetworkChannelRuntimeSession] = {
+            0: self.network_session
+        }
 
     def register_rank(
         self, request: ProductionDistributedNodeActivationRequest
@@ -176,7 +186,11 @@ class ProductionDistributedSevenChannelRuntime:
             self._terminal
             or not isinstance(request, ProductionDistributedNodeActivationRequest)
             or request.local_task_id < 1
-            or request.local_task_id != len(self.network_sessions)
+            or (
+                self.expected_network_rank_count is not None
+                and request.local_task_id >= self.expected_network_rank_count
+            )
+            or request.local_task_id in self.network_sessions
             or self.rank_network_activator is None
         ):
             raise ProductionDistributedSevenChannelRuntimeError(
@@ -189,14 +203,17 @@ class ProductionDistributedSevenChannelRuntime:
             or session.configuration.run_id
             != self.network_session.configuration.run_id
             or session.configuration.output_directory
-            == self.network_session.configuration.output_directory
+            in {
+                value.configuration.output_directory
+                for value in self.network_sessions.values()
+            }
         ):
             if isinstance(session, NetworkChannelRuntimeSession) and session.is_active:
                 session.abort("distributed-network-rank-registration-failed")
             raise ProductionDistributedSevenChannelRuntimeError(
                 "distributed network rank session is invalid"
             )
-        self.network_sessions.append((request.local_task_id, session))
+        self.network_sessions[request.local_task_id] = session
 
     def abort(self, reason: str) -> None:
         """Abort every still-active owned collector in reverse start order."""
@@ -213,7 +230,9 @@ class ProductionDistributedSevenChannelRuntime:
                     "network" if local_task_id == 0 else f"network-rank-{local_task_id}",
                     session,
                 )
-                for local_task_id, session in reversed(self.network_sessions)
+                for local_task_id, session in sorted(
+                    self.network_sessions.items(), reverse=True
+                )
             ),
             ("filesystem", self.filesystem_session),
             ("process", self.process_session),
@@ -239,6 +258,16 @@ class ProductionDistributedSevenChannelRuntime:
         self._terminal = True
         values: dict[str, object] = {}
         failures = []
+        registered_task_ids = tuple(sorted(self.network_sessions))
+        expected_task_ids = tuple(
+            range(
+                self.expected_network_rank_count
+                if self.expected_network_rank_count is not None
+                else registered_task_ids[-1] + 1
+            )
+        )
+        if registered_task_ids != expected_task_ids:
+            failures.append("network-rank-coverage-incomplete")
         network_values: list[tuple[int, NetworkChannelRuntimeResult]] = []
         for label, session in (
             *tuple(
@@ -246,7 +275,9 @@ class ProductionDistributedSevenChannelRuntime:
                     "network" if local_task_id == 0 else f"network-rank-{local_task_id}",
                     session,
                 )
-                for local_task_id, session in reversed(self.network_sessions)
+                for local_task_id, session in sorted(
+                    self.network_sessions.items(), reverse=True
+                )
             ),
             ("filesystem", self.filesystem_session),
             ("process", self.process_session),
@@ -304,6 +335,7 @@ def activate_production_distributed_seven_channel_runtime(
     rank_network_activator: Callable[
         [ProductionDistributedNodeActivationRequest], NetworkChannelRuntimeSession
     ] | None = None,
+    expected_network_rank_count: int | None = None,
     activation_builder: Callable[..., ProductionEventStreamActivations] = (
         build_production_event_stream_activations
     ),
@@ -351,6 +383,7 @@ def activate_production_distributed_seven_channel_runtime(
             filesystem_session=filesystem,
             network_session=network,
             rank_network_activator=rank_network_activator,
+            expected_network_rank_count=expected_network_rank_count,
             channel_preconditions=channel_preconditions,
             sealer=sealer,
         )

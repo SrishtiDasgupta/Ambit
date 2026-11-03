@@ -75,6 +75,7 @@ def configuration() -> ProductionDistributedNodeServiceConfiguration:
         seal_destination=Path(
             "/var/lib/ambit/evidence/distributed-service-001/node3"
         ),
+        expected_local_task_count=2,
         request_timeout_seconds=30,
     )
 

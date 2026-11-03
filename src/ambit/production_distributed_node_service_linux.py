@@ -263,6 +263,7 @@ def run_production_distributed_node_service(
             spool.step / f"capture-failure-evidence.{configuration.node_name}.json"
         ),
         sealer=sealer,
+        expected_local_task_count=configuration.expected_local_task_count,
         trusted_uid=trusted_uid,
     )
     return run_production_distributed_deferred_node_supervisor(

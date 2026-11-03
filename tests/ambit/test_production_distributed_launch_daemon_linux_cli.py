@@ -297,6 +297,7 @@ def test_configure_service_materializes_complete_ordered_runtime(
         "--systemctl-sha256", "d" * 64,
         "--activation-implementation-sha256", "e" * 64,
         "--dns-server-port", "53",
+        "--expected-local-task-count", "2",
     ]
     for name in paths:
         arguments.extend((f"--{name}", f"/opt/ambit/{name}"))
@@ -310,6 +311,7 @@ def test_configure_service_materializes_complete_ordered_runtime(
     configuration = observed["configuration"]
     assert configuration.run_id == "distributed-service-001"
     assert configuration.runtime.cluster_name == "white-lion"
+    assert configuration.expected_local_task_count == 2
     assert tuple(
         channel for channel, _ in configuration.channel_preconditions
     ) == tuple(SensorChannel)

@@ -87,6 +87,7 @@ class ProductionDistributedNodeRuntimeFactory:
     failure_path: Path
     failure_evidence_path: Path
     sealer: NodeSealer
+    expected_local_task_count: int
     trusted_uid: int = 0
     runtime_activator_factory: RuntimeActivatorFactory = (
         ProductionEventStreamRuntimeActivator
@@ -131,6 +132,9 @@ class ProductionDistributedNodeRuntimeFactory:
                 )
             )
             or not callable(self.sealer)
+            or isinstance(self.expected_local_task_count, bool)
+            or not isinstance(self.expected_local_task_count, int)
+            or self.expected_local_task_count < 1
             or not callable(self.runtime_activator_factory)
             or isinstance(self.trusted_uid, bool)
             or not isinstance(self.trusted_uid, int)
@@ -213,6 +217,7 @@ class ProductionDistributedNodeRuntimeFactory:
                     request.job_id != self.plan.job_id
                     or request.step_number != step_number
                     or request.local_task_id < 1
+                    or request.local_task_id >= self.expected_local_task_count
                 ):
                     raise ProductionDistributedNodeRuntimeLinuxError(
                         "network rank registration identity disagrees"
@@ -270,6 +275,7 @@ class ProductionDistributedNodeRuntimeFactory:
                     ),
                 ),
                 rank_network_activator=activate_rank_network,
+                expected_network_rank_count=self.expected_local_task_count,
                 sealer=self.sealer,
             )
             return runtime

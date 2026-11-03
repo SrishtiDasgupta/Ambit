@@ -86,6 +86,7 @@ def test_activation_publishes_a_fork_bound_subject_without_topology_claim() -> N
     assert "publish_production_slurm_activation_subject(" in source
     assert "write_production_runtime_subject(" not in source
     assert source.count("production_native_step_node_root(") == 2
+    assert "arguments.expected_task_count // len(nodes)" in source
 
 
 def test_later_rank_registration_publishes_a_distinct_root_observation() -> None:

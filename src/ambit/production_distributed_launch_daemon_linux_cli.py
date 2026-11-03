@@ -275,6 +275,9 @@ def parser() -> argparse.ArgumentParser:
         configure_service.add_argument(f"--{name}-sha256", required=True)
     configure_service.add_argument("--dns-server-port", required=True, type=int)
     configure_service.add_argument(
+        "--expected-local-task-count", required=True, type=int
+    )
+    configure_service.add_argument(
         "--process-output-relative-path",
         default="runtime/process-lifecycle",
     )
@@ -505,6 +508,7 @@ def main(argv: list[str] | None = None) -> int:
                 ),
                 channel_preconditions=channel_preconditions,
                 seal_destination=arguments.seal_destination,
+                expected_local_task_count=arguments.expected_local_task_count,
                 request_timeout_seconds=arguments.request_timeout_seconds,
             )
             destination, digest = (

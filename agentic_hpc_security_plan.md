@@ -816,13 +816,17 @@ The network completion design uses one independently identified exact collector
 session per node-local Slurm rank. The root-owned `register-rank` boundary first
 publishes the rank's immutable subject, then asks the already-live node supervisor
 to start and verify the rank-specific network session; only that acknowledgement
-permits the rank launch to continue. A failed, duplicated, out-of-order, or
-unreachable registration fails closed. Node evidence v0.2 retains the ordered
-`local_task_id` and a separate manifest for every network session, and transfer,
-import, and canonical replay preserve those rank boundaries. This design does not
-replace exact DNS identity with a job-root attribution and is implementation-only
-until a fresh White Lion allocation proves every rank, terminal, loss counter, and
-preservation binding.
+permits the rank launch to continue. Callback arrival order is irrelevant; each
+unique local task ID owns one session, while duplicated, failed, unreachable, or
+finally incomplete registration fails closed. The frozen scheduler task count and
+allocated node count determine the exact expected local range `0..M-1`; this catches
+a missing trailing rank as well as an internal gap and does not assume callback
+order or a fixed four-node/eight-rank topology. Node evidence v0.2 retains the
+ordered `local_task_id` and a separate manifest for every network session, and
+transfer, import, and canonical replay preserve those rank boundaries. This design
+does not replace exact DNS identity with a job-root attribution and is
+implementation-only until fresh White Lion allocations prove every rank, terminal,
+loss counter, preservation binding, and the intended larger-rank scaling envelope.
 
 ### Gate 1 — Measurement validity
 

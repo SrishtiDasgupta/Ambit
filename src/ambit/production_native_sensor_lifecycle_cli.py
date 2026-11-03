@@ -307,6 +307,9 @@ def _activate(arguments: argparse.Namespace, profile: dict[str, object]) -> None
         ),
         channel_preconditions=_preconditions(profile),
         seal_destination=seal_root,
+        expected_local_task_count=(
+            arguments.expected_task_count // len(nodes)
+        ),
         request_timeout_seconds=profile["readiness_timeout_seconds"],
     )
     configuration_path, configuration_sha256 = (

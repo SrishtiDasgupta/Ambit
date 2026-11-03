@@ -93,6 +93,7 @@
           - "'--systemd-run-sha256' in ambit_distributed_service_preflight_help.stdout"
           - "'--systemctl-sha256' in ambit_distributed_service_preflight_help.stdout"
           - "'--activation-implementation-sha256' in ambit_distributed_service_preflight_help.stdout"
+          - "'--expected-local-task-count' in ambit_distributed_service_preflight_help.stdout"
         fail_msg: Distributed service materialization interface is incomplete
 
     - name: Report disabled distributed node service preflight

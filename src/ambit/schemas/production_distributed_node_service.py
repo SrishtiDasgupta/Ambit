@@ -15,8 +15,8 @@ from ..production_event_stream_runtime_linux import (
 from .sensor_bundle import SensorChannel
 
 
-PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V01 = (
-    "ambit.production-distributed-node-service/v0.1"
+PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V02 = (
+    "ambit.production-distributed-node-service/v0.2"
 )
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
 _RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
@@ -61,12 +61,13 @@ class ProductionDistributedNodeServiceConfiguration:
     implementation_paths: ProductionEventStreamImplementationPaths
     channel_preconditions: tuple[tuple[SensorChannel, Path], ...]
     seal_destination: Path
+    expected_local_task_count: int
     request_timeout_seconds: int
-    schema_version: str = PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V01
+    schema_version: str = PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V02
 
     def __post_init__(self) -> None:
         if (
-            self.schema_version != PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V01
+            self.schema_version != PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V02
             or not isinstance(self.run_id, str)
             or _RUN_ID.fullmatch(self.run_id) is None
             or isinstance(self.job_id, bool)
@@ -115,6 +116,9 @@ class ProductionDistributedNodeServiceConfiguration:
             or isinstance(self.request_timeout_seconds, bool)
             or not isinstance(self.request_timeout_seconds, int)
             or not 1 <= self.request_timeout_seconds <= 300
+            or isinstance(self.expected_local_task_count, bool)
+            or not isinstance(self.expected_local_task_count, int)
+            or self.expected_local_task_count < 1
         ):
             raise ProductionDistributedNodeServiceValidationError(
                 "distributed node service configuration is invalid"

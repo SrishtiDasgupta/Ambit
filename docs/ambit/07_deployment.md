@@ -1300,9 +1300,13 @@ For native multi-rank network capture, do not broaden the DNS collector to the j
 cgroup. Rank zero activates the resident node supervisor and its exact network
 session. Each later SPANK rank callback must publish the root-observed subject and
 complete the supervisor `register-rank` exchange before launch authorization is
-returned. The runtime creates `network/rank-<local_task_id>` in contiguous local
-task order; final evidence must contain one successful network manifest for every
-retained local subject. A missing session, existing destination, PID mismatch,
+returned. The runtime creates `network/rank-<local_task_id>` for callbacks arriving
+in any order and seals them in canonical local-task order. The node service v0.2
+configuration binds the expected local count derived from the frozen total task
+count divided by the scheduler-selected node count; final evidence must contain
+exactly local IDs `0..M-1`, including the trailing rank, with one successful network
+manifest each. Do not hard-code node names, node counts, or ranks per node. A
+missing session, existing destination, PID mismatch,
 collector readiness failure, or supervisor transport failure is a launch denial,
 not an empty network observation. Use only a digest-pinned release built from this
 implementation, and rerun transfer diagnostics plus native import,

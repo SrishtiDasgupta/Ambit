@@ -4745,17 +4745,24 @@ Apptainer, credential, and device applicability remain open.
 The native node lifecycle now forwards every later root-observed Slurm rank to the
 already-live trusted supervisor. The supervisor starts a separate exact-cgroup
 network session for that rank and acknowledges registration only after the session
-and activation proof pass; missing, duplicated, out-of-order, or failed sessions
-deny launch. The initial rank uses the same `rank-0` layout. Node evidence v0.2,
+and activation proof pass. Callback arrival order is irrelevant; duplicate IDs
+deny launch. Node-service configuration v0.2 now binds the exact expected local
+task count derived from the frozen total tasks and scheduler-selected node count;
+finalization therefore rejects internal gaps, out-of-range IDs, and missing trailing
+ranks for arbitrary uniform `N`-node/`M`-rank-per-node allocations. The supervisor
+socket backlog also uses the platform maximum so simultaneous callbacks can queue
+without encoding a two-rank assumption. The initial rank uses the same `rank-0`
+layout. Node evidence v0.2,
 native transfer/import, and stream canonicalization preserve one ordered network
 manifest per local task ID instead of projecting rank zero onto siblings. This
 keeps the qualified exact DNS attribution model and avoids an unsafe job-root DNS
-identity shortcut. Forty-seven focused tests pass, including two ranks on each of
-two nodes; the full suite reached 3,581 passes and 94 skips with only the four known
-sandbox-denied loopback qualification-service tests. This is portable
+identity shortcut. Portable regression coverage includes deliberately scrambled
+eight-rank callback arrival, duplicate and out-of-range rejection, and both internal
+and trailing rank omissions. This is portable
 implementation evidence only. A fresh build, deployment, eight-rank controller
 run, complete per-rank terminal/loss replay, and preservation are required before
-network source coverage or G9 advances.
+network source coverage or G9 advances. Collector count and resource use remain
+linear in ranks per node; high-`M` operational scaling is not platform-qualified.
 
 ## Design invariants
 

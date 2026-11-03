@@ -1938,3 +1938,12 @@ separately and retains `local_task_id` on every derived network result. This is 
 coverage representation, not permission to merge DNS subjects or infer a missing
 rank from another rank's stream.
 
+`ambit.production-distributed-node-service/v0.2` replaces the v0.1 materialized
+service configuration for this lifecycle. It adds the positive
+`expected_local_task_count`, derived from the frozen scheduler task count and
+allocated node count. The supervisor accepts unique callbacks in any order but
+seals only when the observed IDs equal exactly `0..expected_local_task_count-1`.
+This rejects missing trailing ranks that cannot be detected from the maximum
+observed ID alone. The field supports arbitrary uniform `N`-node/`M`-rank-per-node
+layouts; it is not evidence that high-`M` collector overhead has been calibrated.
+

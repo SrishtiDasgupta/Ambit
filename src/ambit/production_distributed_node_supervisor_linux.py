@@ -331,7 +331,7 @@ def _open_linux_listener(
             or metadata.st_mode & (stat.S_IWGRP | stat.S_IWOTH)
         ):
             raise OSError("unsafe socket")
-        listener.listen(1)
+        listener.listen(socket.SOMAXCONN)
     except Exception:
         listener.close()
         raise

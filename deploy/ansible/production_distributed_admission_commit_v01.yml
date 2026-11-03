@@ -33,6 +33,7 @@
         that:
           - ambit_distributed_commit_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
           - ambit_distributed_commit_job_id | string is match('^[1-9][0-9]*$')
+          - ambit_distributed_commit_expected_local_task_count | string is match('^[1-9][0-9]*$')
           - ambit_distributed_commit_step_number | string is match('^[0-9]+$')
           - ansible_play_hosts_all | sort == ambit_distributed_commit_expected_nodes
           - ambit_distributed_commit_expected_nodes | unique | sort == ambit_distributed_commit_expected_nodes
@@ -252,6 +253,8 @@
           - "{{ ambit_distributed_commit_network_dns_bpf }}"
           - --dns-server-port
           - "{{ ambit_distributed_commit_dns_server_port | string }}"
+          - --expected-local-task-count
+          - "{{ ambit_distributed_commit_expected_local_task_count | string }}"
           - --seal-destination
           - "{{ ambit_distributed_commit_seal_destination }}"
           - --request-timeout-seconds
