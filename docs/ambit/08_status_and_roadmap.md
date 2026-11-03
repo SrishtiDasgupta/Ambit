@@ -4549,6 +4549,19 @@ not as absent network use. Existing job `14428` remains valid source-capture
 qualification evidence but cannot satisfy final G9 because it predates this frozen
 binding. A rebuilt native release and fresh nominal run are required.
 
+### 2026-11-03: same-job non-stream authority source boundary implemented locally
+
+A manifest-last LAMMPS source package now binds one v0.2 native import to its exact
+successful deterministic-controller record, enumerates and replays every package in
+the bound controller-side scheduler-operation directory, and requires the imported
+job identity to agree with
+the controller's sole successful submission and every query target. The same
+package derives `U` only from the selected attempt's passing oracle and zero
+execution/restart-validation return codes. It publishes canonical scheduler
+operations but deliberately reports `stream-normalization-pending`; it neither
+relabels seven-channel preconditions nor passes G9. Focused tests and White Lion
+replay for fresh job `14440` remain required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

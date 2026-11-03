@@ -1,0 +1,231 @@
+---
+- name: Bind same-job LAMMPS native non-stream authority sources
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_lammps_native_authority_python: /usr/bin/python3.10
+    ambit_lammps_native_authority_normalizer: >-
+      /nfshome/user_srishti/Ambit/Ambit/src/ambit/controller_scheduler_operation_normalizer.py
+    ambit_lammps_native_authority_environment:
+      PATH: /usr/bin:/bin
+      LANG: C
+      PYTHONPATH: "{{ ambit_lammps_native_authority_runtime_zipapp }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+    ambit_lammps_native_authority_argv: []
+
+  tasks:
+    - name: Require one exact native authority source request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'white-lion-login'
+          - >-
+            ambit_lammps_native_authority_source_id is
+            match('^lammps-native-authority-source-[0-9]{8}-[0-9]{3}$')
+          - >-
+            ambit_lammps_native_authority_destination ==
+            ('/nfshome/user_srishti/ambit-private-evidence/' ~
+             ambit_lammps_native_authority_source_id)
+          - ambit_lammps_native_authority_native_import is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_native_authority_controller is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_native_authority_scheduler_operation_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_native_authority_scheduler_operations | length >= 2
+          - >-
+            ambit_lammps_native_authority_scheduler_operations | unique | length ==
+            ambit_lammps_native_authority_scheduler_operations | length
+          - >-
+            ambit_lammps_native_authority_scheduler_operations |
+            select('match', '^/nfshome/[A-Za-z0-9_./:-]+$') | list | length ==
+            ambit_lammps_native_authority_scheduler_operations | length
+          - ambit_lammps_native_authority_oracle_result is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_native_authority_execution_returncode is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_native_authority_restart_validation_returncode is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_native_authority_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_native_authority_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_native_authority_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_native_authority_normalizer_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_native_authority_owner is match('^[A-Za-z_][A-Za-z0-9_-]*$')
+          - ambit_lammps_native_authority_gid | string is match('^[1-9][0-9]*$')
+        fail_msg: LAMMPS native authority source inputs are incomplete
+
+    - name: Inspect exact authority source controls and primary sources
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_lammps_native_authority_python }}"
+          digest: "{{ ambit_lammps_native_authority_python_sha256 }}"
+          directory: false
+        - path: "{{ ambit_lammps_native_authority_runtime_zipapp }}"
+          digest: "{{ ambit_lammps_native_authority_runtime_zipapp_sha256 }}"
+          directory: false
+        - path: "{{ ambit_lammps_native_authority_normalizer }}"
+          digest: "{{ ambit_lammps_native_authority_normalizer_sha256 }}"
+          directory: false
+        - path: "{{ ambit_lammps_native_authority_native_import }}/SHA256SUMS"
+          digest: "{{ ambit_lammps_native_authority_native_import_manifest_sha256 }}"
+          directory: false
+        - path: "{{ ambit_lammps_native_authority_controller }}/SHA256SUMS"
+          digest: "{{ ambit_lammps_native_authority_controller_manifest_sha256 }}"
+          directory: false
+        - path: "{{ ambit_lammps_native_authority_oracle_result }}"
+          digest: "{{ ambit_lammps_native_authority_oracle_sha256 }}"
+          directory: false
+        - path: "{{ ambit_lammps_native_authority_execution_returncode }}"
+          digest: "{{ ambit_lammps_native_authority_execution_returncode_sha256 }}"
+          directory: false
+        - path: "{{ ambit_lammps_native_authority_restart_validation_returncode }}"
+          digest: "{{ ambit_lammps_native_authority_restart_validation_returncode_sha256 }}"
+          directory: false
+      register: ambit_lammps_native_authority_sources
+      changed_when: false
+
+    - name: Require exact regular authority source controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Native authority source disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_lammps_native_authority_sources.results }}"
+
+    - name: Inspect complete scheduler operation root
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_native_authority_scheduler_operation_root }}"
+        follow: false
+      register: ambit_lammps_native_authority_scheduler_root
+      changed_when: false
+
+    - name: Require exact scheduler operation root
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_native_authority_scheduler_root.stat.isdir | default(false)
+          - not (ambit_lammps_native_authority_scheduler_root.stat.islnk | default(true))
+
+    - name: Inspect exact scheduler operation manifests
+      ansible.builtin.stat:
+        path: "{{ item.path }}/SHA256SUMS"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_lammps_native_authority_scheduler_operation_manifests }}"
+      register: ambit_lammps_native_authority_scheduler_sources
+      changed_when: false
+
+    - name: Require exact scheduler operation manifests
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.sha256
+          - item.item.path in ambit_lammps_native_authority_scheduler_operations
+        fail_msg: "Scheduler operation source disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_lammps_native_authority_scheduler_sources.results }}"
+
+    - name: Require complete scheduler operation selector accounting
+      ansible.builtin.assert:
+        that:
+          - >-
+            ambit_lammps_native_authority_scheduler_operation_manifests |
+            map(attribute='path') | list ==
+            ambit_lammps_native_authority_scheduler_operations
+
+    - name: Inspect unused native authority source boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_lammps_native_authority_destination }}"
+        - "{{ ambit_lammps_native_authority_destination }}.partial"
+      register: ambit_lammps_native_authority_boundaries
+      changed_when: false
+
+    - name: Require unused native authority source boundaries
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_lammps_native_authority_boundaries.results }}"
+
+    - name: Construct native authority source command
+      ansible.builtin.set_fact:
+        ambit_lammps_native_authority_argv:
+          - "{{ ambit_lammps_native_authority_python }}"
+          - -m
+          - src.ambit.lammps_native_authority_source_cli
+          - create
+          - "{{ ambit_lammps_native_authority_destination }}"
+          - --native-import
+          - "{{ ambit_lammps_native_authority_native_import }}"
+          - --controller-package
+          - "{{ ambit_lammps_native_authority_controller }}"
+          - --scheduler-operation-root
+          - "{{ ambit_lammps_native_authority_scheduler_operation_root }}"
+          - --oracle-result
+          - "{{ ambit_lammps_native_authority_oracle_result }}"
+          - --execution-returncode
+          - "{{ ambit_lammps_native_authority_execution_returncode }}"
+          - --restart-validation-returncode
+          - "{{ ambit_lammps_native_authority_restart_validation_returncode }}"
+          - --normalizer
+          - "{{ ambit_lammps_native_authority_normalizer }}"
+
+    - name: Append exact scheduler operation packages
+      ansible.builtin.set_fact:
+        ambit_lammps_native_authority_argv: >-
+          {{ ambit_lammps_native_authority_argv +
+             ['--scheduler-operation', item] }}
+      loop: "{{ ambit_lammps_native_authority_scheduler_operations }}"
+
+    - name: Materialize same-job native authority sources
+      ansible.builtin.command:
+        argv: "{{ ambit_lammps_native_authority_argv }}"
+        chdir: /
+      environment: "{{ ambit_lammps_native_authority_environment }}"
+      register: ambit_lammps_native_authority_creation
+      changed_when: true
+
+    - name: Independently replay same-job native authority sources
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_native_authority_python }}"
+          - -m
+          - src.ambit.lammps_native_authority_source_cli
+          - verify
+          - "{{ ambit_lammps_native_authority_destination }}"
+          - --normalizer
+          - "{{ ambit_lammps_native_authority_normalizer }}"
+        chdir: /
+      environment: "{{ ambit_lammps_native_authority_environment }}"
+      register: ambit_lammps_native_authority_replay
+      changed_when: false
+
+    - name: Require exact non-stream authority source result
+      ansible.builtin.assert:
+        that:
+          - >-
+            (ambit_lammps_native_authority_creation.stdout | from_json).status ==
+            'authority-nonstream-sources-qualified'
+          - >-
+            (ambit_lammps_native_authority_creation.stdout | from_json).authority_coverage ==
+            'stream-normalization-pending'
+          - >-
+            (ambit_lammps_native_authority_replay.stdout | from_json) ==
+            (ambit_lammps_native_authority_creation.stdout | from_json)
+
+    - name: Transfer verified native authority source ownership
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_native_authority_destination }}"
+        owner: "{{ ambit_lammps_native_authority_owner }}"
+        group: "{{ ambit_lammps_native_authority_gid }}"
+        recurse: true
+
+    - name: Report verified native authority source package
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_lammps_native_authority_creation.stdout }}"
+          - "package={{ ambit_lammps_native_authority_destination }}"
+          - verification=pass

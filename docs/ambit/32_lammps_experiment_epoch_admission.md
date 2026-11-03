@@ -112,6 +112,14 @@ passing import therefore advances evidence custody but does not pass G9; the nex
 stage must bind job-specific Slurm, Apptainer, credential, and device applicability
 evidence before constructing complete reachability.
 
+The first part of that stage is now implemented as a fail-closed non-stream source
+package. It binds the v0.2 import to the successful controller record, the complete
+same-job scheduler-operation directory, and the selected oracle/return-code utility
+evidence. It publishes scheduler operations and `U` while retaining
+`authority_coverage=stream-normalization-pending`. Process, filesystem, network,
+Apptainer, credential, and device derivation remain required; this package is not a
+G9 receipt.
+
 Portable tests establish adapter and package behavior only. A White Lion run through
 the canonical wrapper is required before this admission path is platform-qualified.
 

@@ -1949,6 +1949,18 @@ The fixed result is
 `native-evidence-imported-authority-preregistered-not-measured`; downstream
 normalization must still establish same-job non-stream observations before G9.
 
+After the v0.2 import, run
+`run_lammps_native_authority_source_v01.sh SOURCE_ID /ABSOLUTE/VARS.yml` from the
+local Mac. The vars file names the native import and controller manifests, the
+complete scheduler-operation directory plus its ordered package paths and manifest digests,
+the selected oracle and execution/restart return-code files and digests, the pinned
+runtime/normalizer identities, and the unused destination. The package independently
+enumerates and replays every package in that directory, requires exactly one
+successful submit for the imported job
+and at least one same-job query, then emits canonical scheduler operations and
+output-validated utility. Its `stream-normalization-pending` result is an input to
+later G9 derivation, not an authority-measurement qualification.
+
 Controller roles require a prior source-binding step. Run
 `lammps_controller_evidence_binding_v01.yml` through the canonical wrapper with
 `AMBIT_ANSIBLE_LIMIT=white-lion-node3` and an absolute vars file. The vars identify

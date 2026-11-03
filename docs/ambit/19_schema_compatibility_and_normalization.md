@@ -1841,3 +1841,15 @@ pre-execution contract identity, but still does not normalize operations or pass
 G9. The verifier continues to replay sealed v0.1 imports under their original
 non-preregistered meaning.
 
+`ambit.lammps-native-authority-source/v0.1` is the next source-binding boundary.
+It requires one v0.2 native import, the independently replayed successful
+deterministic-controller package, every selected controller-side scheduler-operation
+package for that exact run, and the selected attempt's oracle and two return codes.
+Exactly one successful submit must name the imported job and at least one successful
+query must target it. The package emits the replayed canonical scheduler-operation
+stream and a passing, output-validated `ambit.task-utility-measurement/v0.1` record.
+Its fixed status is `authority-nonstream-sources-qualified` and its authority
+coverage is `stream-normalization-pending`: the package does not reinterpret any
+channel precondition and cannot satisfy G9 without the live-stream normalization,
+task/process binding, workflow timeline, and complete reachability derivation.
+

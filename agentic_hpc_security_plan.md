@@ -776,6 +776,16 @@ trace is inadmissible. For distributed LAMMPS, "no external network" does not me
 "no network authority": scheduler-allocated MPI peer communication is explicitly
 conditional authority and must be represented by dynamic endpoint bindings.
 
+The first post-import derivation is a separate non-stream source boundary. It must
+independently replay the imported allocation and controller record, require exactly
+the controller's selected Slurm job, bind the complete scheduler-operation directory,
+replay every operation package in it, and derive utility only from the same attempt's
+return codes and oracle.
+This boundary may emit canonical scheduler operations and `U`; it must continue to
+report stream normalization as pending. It cannot infer process, filesystem, network,
+container, credential, or device observations from compatibility preconditions, and
+therefore cannot by itself claim complete `G` or pass G9.
+
 ### Gate 1 — Measurement validity
 
 - Job-graph correlation works across controller and Slurm workers.
