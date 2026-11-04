@@ -623,6 +623,9 @@ node manifests from trusted records, checks login capacity, and independently
 replays every existing stage. This does not advance the experiment-readiness gate:
 resource and invocation applicability, complete authority observations, job-graph
 assembly, and a qualified R/G/A/E/U package remain required.
+The resumable native pipeline now also derives the same-job scheduler/utility source,
+so passing output-validated `U` can be reported separately without promoting the
+still-pending authority dimensions.
 
 The final LAMMPS admission path now requires source-bound controller evidence
 receipts rather than raw qualification envelopes. The receipt producer is locally

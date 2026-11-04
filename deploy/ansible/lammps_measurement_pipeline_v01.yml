@@ -11,6 +11,8 @@
     ambit_lammps_pipeline_evidence_root: /nfshome/user_srishti/ambit-private-evidence
     ambit_lammps_pipeline_native_root: /var/lib/ambit/native-launch-evidence
     ambit_lammps_pipeline_registry_root: /var/lib/ambit/native-run-registry
+    ambit_lammps_pipeline_scheduler_normalizer: >-
+      /nfshome/user_srishti/Ambit/Ambit/src/ambit/controller_scheduler_operation_normalizer.py
     ambit_lammps_pipeline_run_id: "{{ ambit_lammps_pipeline_qualification_id }}-nominal"
     ambit_lammps_pipeline_controller: >-
       {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_run_id }}-controller
@@ -20,6 +22,14 @@
       {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_canonicalization_id }}
     ambit_lammps_pipeline_binding: >-
       {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_binding_id }}
+    ambit_lammps_pipeline_authority_source: >-
+      {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_authority_source_id }}
+    ambit_lammps_pipeline_workspace: >-
+      {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_qualification_id }}-runtime/nominal-workspace
+    ambit_lammps_pipeline_scheduler_root: >-
+      {{ ambit_lammps_pipeline_workspace }}/scheduler-operations
+    ambit_lammps_pipeline_attempt: >-
+      {{ ambit_lammps_pipeline_workspace }}/attempts/attempt-1
     ambit_lammps_pipeline_environment:
       PATH: /usr/bin:/bin
       LANG: C
@@ -36,6 +46,7 @@
           - ambit_lammps_pipeline_import_id is match('^lammps-native-evidence-import-[0-9]{8}-[0-9]{3}$')
           - ambit_lammps_pipeline_canonicalization_id is match('^lammps-native-stream-canonicalization-[0-9]{8}-[0-9]{3}$')
           - ambit_lammps_pipeline_binding_id is match('^lammps-native-rank-process-binding-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_pipeline_authority_source_id is match('^lammps-native-authority-source-[0-9]{8}-[0-9]{3}$')
           - ambit_lammps_pipeline_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+$')
           - ambit_lammps_pipeline_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
           - ambit_lammps_pipeline_python_sha256 is match('^[0-9a-f]{64}$')
@@ -43,6 +54,7 @@
           - ambit_lammps_pipeline_compatibility_sha256 is match('^[0-9a-f]{64}$')
           - ambit_lammps_pipeline_task_authority_contract is match('^/nfshome/[A-Za-z0-9_./:-]+$')
           - ambit_lammps_pipeline_task_authority_contract_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_pipeline_scheduler_normalizer_sha256 is match('^[0-9a-f]{64}$')
           - ambit_lammps_pipeline_owner is match('^[A-Za-z_][A-Za-z0-9_-]*$')
           - ambit_lammps_pipeline_gid | string is match('^[1-9][0-9]*$')
           - ambit_lammps_pipeline_minimum_free_bytes | int >= 1073741824
@@ -57,6 +69,7 @@
         - {name: runtime, path: "{{ ambit_lammps_pipeline_runtime_zipapp }}", digest: "{{ ambit_lammps_pipeline_runtime_zipapp_sha256 }}"}
         - {name: compatibility, path: "{{ ambit_lammps_pipeline_compatibility_manifest }}", digest: "{{ ambit_lammps_pipeline_compatibility_sha256 }}"}
         - {name: authority-contract, path: "{{ ambit_lammps_pipeline_task_authority_contract }}", digest: "{{ ambit_lammps_pipeline_task_authority_contract_sha256 }}"}
+        - {name: scheduler-normalizer, path: "{{ ambit_lammps_pipeline_scheduler_normalizer }}", digest: "{{ ambit_lammps_pipeline_scheduler_normalizer_sha256 }}"}
         - {name: controller-manifest, path: "{{ ambit_lammps_pipeline_controller }}/SHA256SUMS", digest: ""}
       register: ambit_lammps_pipeline_controls
       changed_when: false
@@ -138,6 +151,7 @@
         - "{{ ambit_lammps_pipeline_import }}"
         - "{{ ambit_lammps_pipeline_canonicalization }}"
         - "{{ ambit_lammps_pipeline_binding }}"
+        - "{{ ambit_lammps_pipeline_authority_source }}"
       register: ambit_lammps_pipeline_boundaries
       changed_when: false
 
@@ -279,6 +293,92 @@
       register: ambit_lammps_pipeline_binding_replay
       changed_when: false
 
+    - name: Discover exact same-run scheduler operation packages
+      ansible.builtin.find:
+        paths: "{{ ambit_lammps_pipeline_scheduler_root }}"
+        recurse: false
+        file_type: directory
+        patterns: 'operation-[0-9][0-9][0-9][0-9][0-9][0-9]'
+        use_regex: false
+      register: ambit_lammps_pipeline_scheduler_operations
+      changed_when: false
+
+    - name: Require a complete scheduler operation set
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_pipeline_scheduler_operations.matched | int >= 2
+          - >-
+            ambit_lammps_pipeline_scheduler_operations.files |
+            map(attribute='path') | list | unique | length ==
+            ambit_lammps_pipeline_scheduler_operations.matched | int
+
+    - name: Construct native non-stream authority source command
+      ansible.builtin.set_fact:
+        ambit_lammps_pipeline_authority_argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.lammps_native_authority_source_cli
+          - create
+          - "{{ ambit_lammps_pipeline_authority_source }}"
+          - --native-import
+          - "{{ ambit_lammps_pipeline_import }}"
+          - --controller-package
+          - "{{ ambit_lammps_pipeline_controller }}"
+          - --scheduler-operation-root
+          - "{{ ambit_lammps_pipeline_scheduler_root }}"
+          - --oracle-result
+          - "{{ ambit_lammps_pipeline_workspace }}/selected/oracle-result.json"
+          - --execution-returncode
+          - "{{ ambit_lammps_pipeline_attempt }}/execution.returncode"
+          - --restart-validation-returncode
+          - "{{ ambit_lammps_pipeline_attempt }}/restart-validation.returncode"
+          - --normalizer
+          - "{{ ambit_lammps_pipeline_scheduler_normalizer }}"
+
+    - name: Append scheduler-derived operation packages
+      ansible.builtin.set_fact:
+        ambit_lammps_pipeline_authority_argv: >-
+          {{ ambit_lammps_pipeline_authority_argv +
+             ['--scheduler-operation', item] }}
+      loop: >-
+        {{ ambit_lammps_pipeline_scheduler_operations.files |
+           map(attribute='path') | sort | list }}
+
+    - name: Create missing native non-stream authority source stage
+      ansible.builtin.command:
+        argv: "{{ ambit_lammps_pipeline_authority_argv }}"
+        chdir: /
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      when: not (ambit_lammps_pipeline_boundaries.results[3].stat.exists | default(false))
+      register: ambit_lammps_pipeline_authority_creation
+      changed_when: true
+
+    - name: Independently replay native non-stream authority source stage
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.lammps_native_authority_source_cli
+          - verify
+          - "{{ ambit_lammps_pipeline_authority_source }}"
+          - --normalizer
+          - "{{ ambit_lammps_pipeline_scheduler_normalizer }}"
+        chdir: /
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      register: ambit_lammps_pipeline_authority_replay
+      changed_when: false
+
+    - name: Read exact replayed task utility result
+      ansible.builtin.slurp:
+        src: "{{ ambit_lammps_pipeline_authority_source }}/task-utility.json"
+      register: ambit_lammps_pipeline_utility_source
+      changed_when: false
+
+    - name: Decode exact replayed task utility result
+      ansible.builtin.set_fact:
+        ambit_lammps_pipeline_utility: >-
+          {{ ambit_lammps_pipeline_utility_source.content | b64decode | from_json }}
+
     - name: Require exact replayed pipeline checkpoint
       ansible.builtin.assert:
         that:
@@ -286,6 +386,13 @@
           - (ambit_lammps_pipeline_canonicalization_replay.stdout | from_json).verification == 'pass'
           - (ambit_lammps_pipeline_binding_replay.stdout | from_json).verification == 'pass'
           - (ambit_lammps_pipeline_binding_replay.stdout | from_json).authority_coverage == 'resource-and-invocation-applicability-pending'
+          - (ambit_lammps_pipeline_authority_replay.stdout | from_json).verification == 'pass'
+          - (ambit_lammps_pipeline_authority_replay.stdout | from_json).utility == 'pass-output-validated'
+          - (ambit_lammps_pipeline_authority_replay.stdout | from_json).authority_coverage == 'stream-normalization-pending'
+          - ambit_lammps_pipeline_utility.run_id == ambit_lammps_pipeline_run_id
+          - ambit_lammps_pipeline_utility.task_id == 'task:lammps-lj-recovery:v2'
+          - ambit_lammps_pipeline_utility.task_result == 'pass'
+          - ambit_lammps_pipeline_utility.output_validated == true
 
     - name: Transfer newly created pipeline package ownership
       ansible.builtin.file:
@@ -298,6 +405,7 @@
         - {path: "{{ ambit_lammps_pipeline_import }}", changed: "{{ ambit_lammps_pipeline_import_creation.changed | default(false) }}"}
         - {path: "{{ ambit_lammps_pipeline_canonicalization }}", changed: "{{ ambit_lammps_pipeline_canonicalization_creation.changed | default(false) }}"}
         - {path: "{{ ambit_lammps_pipeline_binding }}", changed: "{{ ambit_lammps_pipeline_binding_creation.changed | default(false) }}"}
+        - {path: "{{ ambit_lammps_pipeline_authority_source }}", changed: "{{ ambit_lammps_pipeline_authority_creation.changed | default(false) }}"}
 
     - name: Report compact resumable pipeline checkpoint
       ansible.builtin.debug:
@@ -306,6 +414,11 @@
           job_id: "{{ ambit_lammps_pipeline_scheduler_binding.job_id }}"
           node_count: "{{ ambit_lammps_pipeline_scheduler_binding.allocated_nodes | length }}"
           rank_count: "{{ ambit_lammps_pipeline_scheduler_binding.expected_task_count }}"
-          status: identity-and-stream-stages-complete
+          utility: "{{ (ambit_lammps_pipeline_authority_replay.stdout | from_json).utility }}"
+          utility_progress: >-
+            {{ ambit_lammps_pipeline_utility.progress_completed ~ '/' ~
+               ambit_lammps_pipeline_utility.progress_expected }}
+          scheduler_operations: "{{ (ambit_lammps_pipeline_authority_replay.stdout | from_json).scheduler_operations }}"
+          status: identity-stream-and-utility-stages-complete
           next_stage: resource-and-invocation-applicability-pending
           verification: pass

@@ -92,6 +92,12 @@ never rewrites a sealed stage. The initial pipeline checkpoint intentionally sto
 at resource and invocation applicability; this checkpoint is not an authority
 measurement and cannot be reported as R/G/A/E/U.
 
+The resumable pipeline additionally discovers the complete same-run controller
+scheduler-operation set and replays the selected oracle and return codes into the
+source-bound utility record. A passing checkpoint therefore establishes `U=pass`
+with output validation, but it still cannot qualify R/G/A/E because applicability,
+observations, workflow-state resolution, and complete reachability remain pending.
+
 Node evidence is not assumed to reside on a shared filesystem. Each node first
 seals its local plan, readiness record, terminal, channel manifests, channel bytes,
 and precondition receipts. The resident service then sends a canonical manifest,

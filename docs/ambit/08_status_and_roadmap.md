@@ -4792,6 +4792,12 @@ hand-written compute-node list is accepted. The first checkpoint reports
 source preparation, not yet a scientific R/G/A/E/U result. Portable orchestration
 tests pass; White Lion replay and the applicability/authority stages remain next.
 
+The next pipeline increment derives the complete same-job scheduler operation set
+from the retained controller workspace and seals it with the selected oracle and
+return codes. Independent replay now reports the first scientific component,
+output-validated passing `U`, while continuing to block R/G/A/E until their exact
+applicability, observation, timeline, and reachability inputs exist.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
