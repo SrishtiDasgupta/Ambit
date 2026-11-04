@@ -1007,6 +1007,13 @@ semantic replay after outer-manifest resealing; it does not substitute for the
 required seven-channel/readiness target or any White Lion execution. N05--N07 and
 the complete real-platform campaign remain open; N08 is now qualified separately
 at every declared durable publication milestone.
+
+Native scientific runs must preregister exact workload invocation identity before
+submission. `ambit.production-native-run-plan/v0.4` therefore binds the selected
+SIF SHA-256, Apptainer executable SHA-256, and canonical in-container workload argv
+SHA-256 alongside the workflow and scientific authority contracts. These values are
+frozen intent, not observations; same-run invocation, credential, and device
+evidence remains mandatory before R/G/A/E qualification.
 The corresponding production-schema N09/N10 implementation now also passes focused
 tests against a qualified seven-channel bundle shape: the disposable copy is
 resealed after removing workload release or substituting the process stream, and

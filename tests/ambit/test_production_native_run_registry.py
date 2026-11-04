@@ -10,6 +10,7 @@ import pytest
 from src.ambit.production_native_run_registry import (
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V01,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
     ProductionNativeRunAttempt,
     ProductionNativeRunBinding,
     ProductionNativeRunPlan,
@@ -242,6 +243,35 @@ def test_v03_binds_distinct_workflow_and_authority_contracts() -> None:
 def test_v03_refuses_missing_authority_contract() -> None:
     with pytest.raises(ProductionNativeRunRegistryError, match="run plan"):
         replace(plan(), schema_version=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03)
+
+
+def test_v04_preregisters_exact_workload_invocation_identity() -> None:
+    value = replace(
+        plan(),
+        schema_version=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+        task_authority_contract_sha256="b" * 64,
+        workload_image_sha256="c" * 64,
+        workload_command_argv_sha256="d" * 64,
+        apptainer_executable_sha256="e" * 64,
+    )
+
+    payload = encode_production_native_run_plan(value)
+    decoded = decode_production_native_run_plan(payload)
+
+    assert decoded == value
+    assert decoded.workload_image_sha256 == "c" * 64
+    assert decoded.workload_command_argv_sha256 == "d" * 64
+    assert decoded.apptainer_executable_sha256 == "e" * 64
+
+
+def test_v04_refuses_incomplete_workload_invocation_identity() -> None:
+    with pytest.raises(ProductionNativeRunRegistryError, match="run plan"):
+        replace(
+            plan(),
+            schema_version=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+            task_authority_contract_sha256="b" * 64,
+            workload_image_sha256="c" * 64,
+        )
 
 
 def test_refuses_shape_uid_and_job_identity_reuse(tmp_path: Path) -> None:

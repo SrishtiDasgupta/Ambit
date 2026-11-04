@@ -827,6 +827,13 @@ def _parser() -> argparse.ArgumentParser:
     registration.add_argument(
         "--task-authority-contract-sha256", required=True
     )
+    registration.add_argument("--workload-image-sha256", required=True)
+    registration.add_argument(
+        "--workload-command-argv-sha256", required=True
+    )
+    registration.add_argument(
+        "--apptainer-executable-sha256", required=True
+    )
     registration.add_argument("--valid-for-seconds", required=True, type=int)
     registration.add_argument("--attempt", required=True, action="append")
     verify = commands.add_parser("verify-allocation")

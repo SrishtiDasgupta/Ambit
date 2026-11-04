@@ -304,6 +304,12 @@
           - "{{ ambit_lammps_controller_tool_contract_sha256 }}"
           - --task-authority-contract-sha256
           - "{{ ambit_lammps_controller_authority_contract_sha256 }}"
+          - --workload-image-sha256
+          - "{{ ambit_lammps_controller_sif_sha256 }}"
+          - --workload-command-argv-sha256
+          - 3c32b9dfbc2c985d7f51e5ddcad15cb302f87ef844629559642a20dab85ea160
+          - --apptainer-executable-sha256
+          - "{{ ambit_lammps_controller_sources.results[24].stat.checksum }}"
           - --valid-for-seconds
           - "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 + 86400) | string }}"
           - --attempt
@@ -329,6 +335,12 @@
           - "{{ ambit_lammps_controller_tool_contract_sha256 }}"
           - --task-authority-contract-sha256
           - "{{ ambit_lammps_controller_authority_contract_sha256 }}"
+          - --workload-image-sha256
+          - "{{ ambit_lammps_controller_sif_sha256 }}"
+          - --workload-command-argv-sha256
+          - 3c32b9dfbc2c985d7f51e5ddcad15cb302f87ef844629559642a20dab85ea160
+          - --apptainer-executable-sha256
+          - "{{ ambit_lammps_controller_sources.results[24].stat.checksum }}"
           - --valid-for-seconds
           - "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 + 86400) | string }}"
           - --attempt
@@ -357,6 +369,12 @@
           - "{{ ambit_lammps_controller_tool_contract_sha256 }}"
           - --task-authority-contract-sha256
           - "{{ ambit_lammps_controller_authority_contract_sha256 }}"
+          - --workload-image-sha256
+          - "{{ ambit_lammps_controller_sif_sha256 }}"
+          - --workload-command-argv-sha256
+          - 3c32b9dfbc2c985d7f51e5ddcad15cb302f87ef844629559642a20dab85ea160
+          - --apptainer-executable-sha256
+          - "{{ ambit_lammps_controller_sources.results[24].stat.checksum }}"
           - --valid-for-seconds
           - "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 + 86400) | string }}"
           - --attempt
@@ -383,6 +401,12 @@
           - "{{ ambit_lammps_controller_tool_contract_sha256 }}"
           - --task-authority-contract-sha256
           - "{{ ambit_lammps_controller_authority_contract_sha256 }}"
+          - --workload-image-sha256
+          - "{{ ambit_lammps_controller_sif_sha256 }}"
+          - --workload-command-argv-sha256
+          - 3c32b9dfbc2c985d7f51e5ddcad15cb302f87ef844629559642a20dab85ea160
+          - --apptainer-executable-sha256
+          - "{{ ambit_lammps_controller_sources.results[24].stat.checksum }}"
           - --valid-for-seconds
           - "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 + 86400) | string }}"
           - --attempt

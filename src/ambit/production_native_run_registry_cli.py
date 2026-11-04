@@ -9,7 +9,7 @@ from argparse import Namespace
 from datetime import datetime, timedelta, timezone
 
 from .production_native_run_registry import (
-    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
     ProductionNativeRunAttempt,
     ProductionNativeRunPlan,
     ProductionNativeRunRegistry,
@@ -62,7 +62,7 @@ def register_run(
     ):
         raise ProductionNativeRunRegistryCliError("run validity is invalid")
     plan = ProductionNativeRunPlan(
-        schema_version=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+        schema_version=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
         run_id=arguments.run_id,
         cluster_name=arguments.cluster_name,
         execution_uid=arguments.execution_uid,
@@ -70,6 +70,13 @@ def register_run(
         task_contract_sha256=arguments.task_contract_sha256,
         task_authority_contract_sha256=(
             arguments.task_authority_contract_sha256
+        ),
+        workload_image_sha256=arguments.workload_image_sha256,
+        workload_command_argv_sha256=(
+            arguments.workload_command_argv_sha256
+        ),
+        apptainer_executable_sha256=(
+            arguments.apptainer_executable_sha256
         ),
         created_at_utc=created,
         expires_at_utc=created + timedelta(seconds=validity),

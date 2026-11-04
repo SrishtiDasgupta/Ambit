@@ -626,6 +626,9 @@ assembly, and a qualified R/G/A/E/U package remain required.
 The resumable native pipeline now also derives the same-job scheduler/utility source,
 so passing output-validated `U` can be reported separately without promoting the
 still-pending authority dimensions.
+The following fresh-run path now preregisters exact SIF, Apptainer executable, and
+workload-command identities in native run-plan v0.4. Live invocation, credential,
+and device observations still need runtime materialization and replay.
 
 The final LAMMPS admission path now requires source-bound controller evidence
 receipts rather than raw qualification envelopes. The receipt producer is locally

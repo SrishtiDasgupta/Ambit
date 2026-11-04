@@ -15,6 +15,7 @@ from pathlib import Path, PurePosixPath
 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V01 = "ambit.production-native-run-plan/v0.1"
 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V02 = "ambit.production-native-run-plan/v0.2"
 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03 = "ambit.production-native-run-plan/v0.3"
+PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04 = "ambit.production-native-run-plan/v0.4"
 PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01 = (
     "ambit.production-native-run-binding/v0.1"
 )
@@ -107,6 +108,9 @@ class ProductionNativeRunPlan:
     expires_at_utc: datetime
     attempts: tuple[ProductionNativeRunAttempt, ...]
     task_authority_contract_sha256: str | None = None
+    workload_image_sha256: str | None = None
+    workload_command_argv_sha256: str | None = None
+    apptainer_executable_sha256: str | None = None
     schema_version: str = PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V02
 
     def __post_init__(self) -> None:
@@ -115,6 +119,7 @@ class ProductionNativeRunPlan:
                 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V01,
                 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V02,
                 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+                PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
             }
             or not isinstance(self.run_id, str)
             or _RUN_ID.fullmatch(self.run_id) is None
@@ -127,15 +132,43 @@ class ProductionNativeRunPlan:
             or _NAME.fullmatch(self.task_id) is None
             or _SHA256.fullmatch(self.task_contract_sha256) is None
             or (
-                self.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03
+                self.schema_version in {
+                    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+                    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+                }
                 and (
                     not isinstance(self.task_authority_contract_sha256, str)
                     or _SHA256.fullmatch(self.task_authority_contract_sha256) is None
                 )
             )
             or (
-                self.schema_version != PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03
+                self.schema_version not in {
+                    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+                    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+                }
                 and self.task_authority_contract_sha256 is not None
+            )
+            or (
+                self.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04
+                and any(
+                    not isinstance(value, str) or _SHA256.fullmatch(value) is None
+                    for value in (
+                        self.workload_image_sha256,
+                        self.workload_command_argv_sha256,
+                        self.apptainer_executable_sha256,
+                    )
+                )
+            )
+            or (
+                self.schema_version != PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04
+                and any(
+                    value is not None
+                    for value in (
+                        self.workload_image_sha256,
+                        self.workload_command_argv_sha256,
+                        self.apptainer_executable_sha256,
+                    )
+                )
             )
             or not isinstance(self.attempts, tuple)
             or not self.attempts
@@ -215,6 +248,7 @@ def encode_production_native_run_plan(value: ProductionNativeRunPlan) -> bytes:
         if value.schema_version in {
             PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V02,
             PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+            PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
         }:
             attempt["max_workload_steps"] = item.max_workload_steps
         attempts.append(attempt)
@@ -229,9 +263,24 @@ def encode_production_native_run_plan(value: ProductionNativeRunPlan) -> bytes:
         "expires_at_utc": _utc(value.expires_at_utc, "expiry time"),
         "attempts": attempts,
     }
-    if value.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03:
+    if value.schema_version in {
+        PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+        PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+    }:
         document["task_authority_contract_sha256"] = (
             value.task_authority_contract_sha256
+        )
+    if value.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04:
+        document.update(
+            {
+                "workload_image_sha256": value.workload_image_sha256,
+                "workload_command_argv_sha256": (
+                    value.workload_command_argv_sha256
+                ),
+                "apptainer_executable_sha256": (
+                    value.apptainer_executable_sha256
+                ),
+            }
         )
     return _canonical(document)
 
@@ -263,6 +312,13 @@ def decode_production_native_run_plan(payload: bytes) -> ProductionNativeRunPlan
             attempts=attempts,
             task_authority_contract_sha256=document.get(
                 "task_authority_contract_sha256"
+            ),
+            workload_image_sha256=document.get("workload_image_sha256"),
+            workload_command_argv_sha256=document.get(
+                "workload_command_argv_sha256"
+            ),
+            apptainer_executable_sha256=document.get(
+                "apptainer_executable_sha256"
             ),
         )
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:

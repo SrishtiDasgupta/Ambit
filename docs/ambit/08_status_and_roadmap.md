@@ -4798,6 +4798,11 @@ return codes. Independent replay now reports the first scientific component,
 output-validated passing `U`, while continuing to block R/G/A/E until their exact
 applicability, observation, timeline, and reachability inputs exist.
 
+The next-run preregistration boundary is upgraded to
+`ambit.production-native-run-plan/v0.4`. It freezes the SIF, Apptainer executable,
+and canonical workload argv digests before submission, closing the intent side of
+container applicability without misrepresenting those values as runtime evidence.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

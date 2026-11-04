@@ -1844,6 +1844,12 @@ pre-execution contract identity, but still does not normalize operations or pass
 G9. The verifier continues to replay sealed v0.1 imports under their original
 non-preregistered meaning.
 
+`ambit.production-native-run-plan/v0.4` additionally freezes the workload SIF,
+Apptainer executable, and canonical in-container workload argv digests. Older plans
+remain replayable with their original meanings but cannot support the new invocation
+applicability derivation. These fields establish pre-execution intent only; observed
+container/process binding remains mandatory.
+
 `ambit.lammps-native-authority-source/v0.1` is the next source-binding boundary.
 It requires one v0.2 native import, the independently replayed successful
 deterministic-controller package, every selected controller-side scheduler-operation
