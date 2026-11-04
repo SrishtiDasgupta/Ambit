@@ -4892,6 +4892,15 @@ resumable pipeline creates and replays that stage and reports
 `authority-observation-assembly-pending`. Focused portable tests pass. A fresh White
 Lion build and run remain required before any platform or R/G/A/E claim.
 
+### 2026-11-04: live applicability run exposed insufficient cause retention
+
+Release `v3-017` passed deployment, promotion, and pass-through smoke testing, but
+nominal job `14486` stopped at rank registration with only the generic retained
+reason `rank subject observation failed`. The helper now preserves a bounded
+`caused_by` exception type/detail while leaving authorization fail-closed. This is
+a diagnostic improvement only; job `14486` establishes no applicability or
+authority result.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

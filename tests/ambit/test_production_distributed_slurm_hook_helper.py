@@ -330,6 +330,37 @@ def test_publishes_later_native_rank_subject_without_reactivating_sensors(
     assert not (spool.registrations / f"{NODE}.json").exists()
 
 
+def test_rank_subject_observation_failure_retains_bounded_cause(
+    tmp_path: Path,
+) -> None:
+    root, proc_root, cgroup_root, uid = _spool(tmp_path)
+
+    def fail_subject_observation(**_arguments: object) -> object:
+        raise RuntimeError("cgroup_id disagrees with process membership")
+
+    with pytest.raises(
+        ProductionDistributedSlurmHookHelperError,
+        match=(
+            "rank subject observation failed; caused_by=RuntimeError: "
+            "cgroup_id disagrees with process membership"
+        ),
+    ):
+        publish_production_slurm_rank_subject(
+            coordination_root=root,
+            job_id=14242,
+            step_number=0,
+            local_task_id=1,
+            task_pid=700,
+            observed_at_utc=datetime.now(timezone.utc),
+            effective_uid=0,
+            trusted_uid=uid,
+            observed_host_name=NODE,
+            proc_root=proc_root,
+            cgroup_root=cgroup_root,
+            subject_observer=fail_subject_observation,  # type: ignore[arg-type]
+        )
+
+
 def test_publishes_and_consumes_exact_root_owned_authorization(
     tmp_path: Path,
 ) -> None:

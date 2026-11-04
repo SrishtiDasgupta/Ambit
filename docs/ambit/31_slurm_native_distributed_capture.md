@@ -430,6 +430,11 @@ canonical worker argv. Immutable per-rank records are sealed as node-evidence
 v0.4, transported with the authenticated transfer, replayed by native import v0.5,
 and joined to credential/device snapshots by the native applicability package.
 Missing ranks, changed files, mismatched PIDs, and partial node coverage fail closed.
+If trusted post-fork subject observation fails, the lifecycle helper retains a
+whitespace-normalized, 256-character-bounded exception type and detail after
+`caused_by=`. This remains diagnostic evidence rather than an authority
+observation, but avoids collapsing the platform cause into a generic registration
+error.
 
 The three-channel activation boundary preserves that distinction. It accepts the
 legacy all-equal target or one strict mixed layout in which the process target is

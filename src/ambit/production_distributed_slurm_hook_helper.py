@@ -843,8 +843,13 @@ def publish_production_slurm_rank_subject(
             boot_id_path=boot_id_path,
         )
     except (OSError, RuntimeError, ValueError) as exc:
+        detail = " ".join(str(exc).split())
+        if not detail:
+            detail = "no-detail"
+        detail = detail[:256]
         raise ProductionDistributedSlurmHookHelperError(
-            "rank subject observation failed"
+            "rank subject observation failed; "
+            f"caused_by={type(exc).__name__}: {detail}"
         ) from exc
     expected_cgroup = cgroup_root.joinpath(
         *PurePosixPath(subject.cgroup_path).parts[1:]
