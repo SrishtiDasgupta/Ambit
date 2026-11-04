@@ -28,8 +28,16 @@ from .process_channel_capture_run import (
 SCHEMA = "ambit.lammps-native-stream-canonicalization/v0.1"
 STATUS = "native-streams-canonicalized-binding-pending"
 AUTHORITY_COVERAGE = "process-binding-and-applicability-pending"
-IMPORT_SCHEMA = "ambit.lammps-native-evidence-import/v0.3"
-IMPORT_STATUS = "native-evidence-imported-rank-bound-not-measured"
+IMPORT_IDENTITIES = {
+    (
+        "ambit.lammps-native-evidence-import/v0.3",
+        "native-evidence-imported-rank-bound-not-measured",
+    ),
+    (
+        "ambit.lammps-native-evidence-import/v0.4",
+        "native-evidence-imported-invocation-preregistered-not-measured",
+    ),
+}
 CHANNELS = ("process-lifecycle", "filesystem", "network-service")
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _MAX_BYTES = 2 * 1024 * 1024 * 1024
@@ -237,8 +245,8 @@ def create_lammps_native_stream_canonicalization(
     imported = verify_lammps_native_evidence_import(source)
     nodes = imported.get("nodes")
     if (
-        imported.get("schema_version") != IMPORT_SCHEMA
-        or imported.get("status") != IMPORT_STATUS
+        (imported.get("schema_version"), imported.get("status"))
+        not in IMPORT_IDENTITIES
         or imported.get("verification") != "pass"
         or not isinstance(nodes, list)
         or not nodes

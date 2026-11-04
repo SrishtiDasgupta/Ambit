@@ -775,6 +775,11 @@ preserved with the imported allocation. A contract reconstructed from the observ
 trace is inadmissible. For distributed LAMMPS, "no external network" does not mean
 "no network authority": scheduler-allocated MPI peer communication is explicitly
 conditional authority and must be represented by dynamic endpoint bindings.
+The same plan must freeze the workload image, container-runtime executable, and
+canonical workload argv identities before submission. Import and every downstream
+source boundary must preserve those values without treating preregistered intent as
+proof that the invocation occurred. Runtime applicability still requires an exact
+same-run observation joined to the retained rank/process identities.
 
 The first post-import derivation is a separate non-stream source boundary. It must
 independently replay the imported allocation and controller record, require exactly
@@ -787,7 +792,8 @@ container, credential, or device observations from compatibility preconditions, 
 therefore cannot by itself claim complete `G` or pass G9.
 
 Native stream interpretation begins with a separate canonicalization boundary. It
-must replay the sealed v0.3 import, invoke the qualified production finalizer for
+must replay the sealed v0.3 or invocation-preregistered v0.4 import, invoke the
+qualified production finalizer for
 each process, filesystem, and network capture on every allocated node, reject any
 lost records or failed terminal disposition, and bind every resulting channel
 manifest. Canonicalization is not process binding: until the rank identities are

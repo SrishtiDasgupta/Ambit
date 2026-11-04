@@ -20,8 +20,6 @@ from .lammps_deterministic_controller import (
 )
 from .lammps_native_evidence_import import (
     LammpsNativeEvidenceImportError,
-    SCHEMA as NATIVE_IMPORT_SCHEMA,
-    STATUS as NATIVE_IMPORT_STATUS,
     verify_lammps_native_evidence_import,
 )
 from .lammps_task_oracle import LammpsOracleDisposition
@@ -54,6 +52,16 @@ _FILES = {
 }
 _MAX_BYTES = 1024 * 1024 * 1024
 _OPERATION_DIRECTORY = re.compile(r"operation-[0-9]{6}")
+_NATIVE_IMPORT_IDENTITIES = {
+    (
+        "ambit.lammps-native-evidence-import/v0.3",
+        "native-evidence-imported-rank-bound-not-measured",
+    ),
+    (
+        "ambit.lammps-native-evidence-import/v0.4",
+        "native-evidence-imported-invocation-preregistered-not-measured",
+    ),
+}
 
 
 class LammpsNativeAuthoritySourceError(ValueError):
@@ -287,8 +295,8 @@ def _replay_sources(
     except (LammpsNativeEvidenceImportError, LammpsDeterministicControllerError) as exc:
         raise LammpsNativeAuthoritySourceError("upstream source replay failed") from exc
     if (
-        native.get("schema_version") != NATIVE_IMPORT_SCHEMA
-        or native.get("status") != NATIVE_IMPORT_STATUS
+        (native.get("schema_version"), native.get("status"))
+        not in _NATIVE_IMPORT_IDENTITIES
         or native.get("authority_coverage") != "not-derived"
         or controller.disposition is not LammpsDeterministicControllerDisposition.SUCCEEDED
         or controller.run_id != native.get("run_id")

@@ -18,6 +18,10 @@ from src.ambit.lammps_native_authority_source import (
 from src.ambit.lammps_deterministic_controller import (
     run_lammps_deterministic_controller,
 )
+from src.ambit.production_native_run_registry import (
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+)
 from src.ambit.lammps_workflow_harness import LammpsWorkflowHarness
 from src.ambit.schemas.controller_scheduler_operation import (
     ControllerSchedulerOperationKind,
@@ -97,7 +101,11 @@ def _scheduler_operation(
     return destination
 
 
-def _inputs(tmp_path: Path) -> dict[str, object]:
+def _inputs(
+    tmp_path: Path,
+    *,
+    plan_schema: str = PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+) -> dict[str, object]:
     tmp_path.mkdir(parents=True, exist_ok=True)
     source, manifests = _source(tmp_path)
     compatibility = _compatibility(tmp_path)
@@ -108,6 +116,7 @@ def _inputs(tmp_path: Path) -> dict[str, object]:
         root=source,
         manifests=manifests,
         compatibility=compatibility,
+        plan_schema=plan_schema,
     )
     controller_root = tmp_path / "controller"
     controller_root.mkdir()
@@ -195,6 +204,18 @@ def test_binds_same_job_scheduler_and_utility_sources(tmp_path: Path) -> None:
     )
     assert utility.task_result.value == "pass"
     assert utility.output_validated is True
+
+
+def test_accepts_v04_invocation_preregistered_import(tmp_path: Path) -> None:
+    inputs = _inputs(
+        tmp_path,
+        plan_schema=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+    )
+
+    created = _create_package(inputs, tmp_path / "v04-authority-source")
+
+    assert created["verification"] == "pass"
+    assert created["job_id"] == JOB_ID
 
 
 def test_rejects_controller_for_a_different_job(tmp_path: Path) -> None:

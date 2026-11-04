@@ -4803,6 +4803,17 @@ The next-run preregistration boundary is upgraded to
 and canonical workload argv digests before submission, closing the intent side of
 container applicability without misrepresenting those values as runtime evidence.
 
+### 2026-11-04: invocation-preregistered native import implemented locally
+
+`ambit.lammps-native-evidence-import/v0.4` now preserves and independently replays
+the v0.4 run plan's exact workload-image, Apptainer-executable, and canonical-argv
+digests beside the allocation evidence. Stream canonicalization and the same-job
+non-stream authority source accept v0.3 and v0.4 imports without changing either
+version's meaning. Regression tests retain v0.3 replay and prove v0.4 propagation
+through both downstream boundaries. This is portable implementation evidence only:
+the existing job `14472` remains v0.3, and a fresh v0.4 run plus observed same-run
+container invocation is required before invocation applicability can pass.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

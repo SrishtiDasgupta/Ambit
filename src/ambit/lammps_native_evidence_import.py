@@ -15,6 +15,7 @@ from .production_native_evidence_transfer import (
 )
 from .production_native_run_registry import (
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
     ProductionNativeRunRegistryError,
     decode_production_native_run_binding,
     decode_production_native_run_plan,
@@ -41,6 +42,8 @@ SCHEMA_V02 = "ambit.lammps-native-evidence-import/v0.2"
 STATUS_V02 = "native-evidence-imported-authority-preregistered-not-measured"
 SCHEMA = "ambit.lammps-native-evidence-import/v0.3"
 STATUS = "native-evidence-imported-rank-bound-not-measured"
+SCHEMA_V04 = "ambit.lammps-native-evidence-import/v0.4"
+STATUS_V04 = "native-evidence-imported-invocation-preregistered-not-measured"
 TRANSFER_SCHEMA_V01 = "ambit.production-native-node-evidence-transfer/v0.1"
 TRANSFER_SCHEMA = "ambit.production-native-node-evidence-transfer/v0.2"
 RECEIPT_SCHEMA = "ambit.production-native-node-evidence-transfer-receipt/v0.1"
@@ -624,7 +627,10 @@ def create_lammps_native_evidence_import(
         ) from exc
     expected_nodes = tuple(item[0] for item in expected_node_manifests)
     if (
-        native_plan.schema_version != PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03
+        native_plan.schema_version not in {
+            PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+            PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+        }
         or native_plan.run_id != run_id
         or native_plan.task_id != "task:lammps-lj-recovery:v2"
         or authority_contract.task_id != native_plan.task_id
@@ -705,9 +711,10 @@ def create_lammps_native_evidence_import(
             / node_name
         )
         _copy_tree(source, nodes_root / node_name, trusted_uid=trusted_uid)
+    plan_v04 = native_plan.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04
     result: dict[str, object] = {
-        "schema_version": SCHEMA,
-        "status": STATUS,
+        "schema_version": SCHEMA_V04 if plan_v04 else SCHEMA,
+        "status": STATUS_V04 if plan_v04 else STATUS,
         "run_id": run_id,
         "job_id": job_id,
         "step_number": step_number,
@@ -733,6 +740,16 @@ def create_lammps_native_evidence_import(
         "nodes": inspections,
         "verification": "pass",
     }
+    if plan_v04:
+        result["workload_invocation"] = {
+            "workload_image_sha256": native_plan.workload_image_sha256,
+            "workload_command_argv_sha256": (
+                native_plan.workload_command_argv_sha256
+            ),
+            "apptainer_executable_sha256": (
+                native_plan.apptainer_executable_sha256
+            ),
+        }
     _write(partial / "native-evidence-index.json", _canonical(result))
     _write(partial / "SHA256SUMS", _manifest(partial))
     replayed = _verify_root(partial)
@@ -770,6 +787,7 @@ def _verify_root(root: Path) -> dict[str, object]:
             (SCHEMA_V01, STATUS_V01),
             (SCHEMA_V02, STATUS_V02),
             (SCHEMA, STATUS),
+            (SCHEMA_V04, STATUS_V04),
         }
         or result.get("verification") != "pass"
         or result.get("authority_coverage") != "not-derived"
@@ -781,7 +799,16 @@ def _verify_root(root: Path) -> dict[str, object]:
     ):
         raise LammpsNativeEvidenceImportError("native evidence index is invalid")
     native_binding = None
-    if schema_and_status in {(SCHEMA_V02, STATUS_V02), (SCHEMA, STATUS)}:
+    if schema_and_status in {
+        (SCHEMA_V02, STATUS_V02),
+        (SCHEMA, STATUS),
+        (SCHEMA_V04, STATUS_V04),
+    }:
+        expected_plan_schema = (
+            PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04
+            if schema_and_status == (SCHEMA_V04, STATUS_V04)
+            else PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03
+        )
         try:
             native_plan = decode_production_native_run_plan(
                 _read(root / "native-run-plan.json", "native run plan")
@@ -803,7 +830,7 @@ def _verify_root(root: Path) -> dict[str, object]:
                 "native run preregistration is invalid"
             ) from exc
         if (
-            native_plan.schema_version != PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03
+            native_plan.schema_version != expected_plan_schema
             or native_plan.run_id != result.get("run_id")
             or native_plan.task_id != result.get("task_id")
             or authority_contract.task_id != native_plan.task_id
@@ -823,6 +850,23 @@ def _verify_root(root: Path) -> dict[str, object]:
         ):
             raise LammpsNativeEvidenceImportError(
                 "native run preregistration disagrees"
+            )
+        expected_invocation = (
+            {
+                "workload_image_sha256": native_plan.workload_image_sha256,
+                "workload_command_argv_sha256": (
+                    native_plan.workload_command_argv_sha256
+                ),
+                "apptainer_executable_sha256": (
+                    native_plan.apptainer_executable_sha256
+                ),
+            }
+            if schema_and_status == (SCHEMA_V04, STATUS_V04)
+            else None
+        )
+        if result.get("workload_invocation") != expected_invocation:
+            raise LammpsNativeEvidenceImportError(
+                "native workload invocation preregistration disagrees"
             )
     compatibility_payload = _read(
         root / "compatibility-manifest.json", "compatibility manifest"

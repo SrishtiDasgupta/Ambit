@@ -21,7 +21,12 @@ def _sha(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-def _source(tmp_path: Path, *, rank_network: bool = False) -> Path:
+def _source(
+    tmp_path: Path,
+    *,
+    rank_network: bool = False,
+    import_v04: bool = False,
+) -> Path:
     root = tmp_path / "native-import"
     for node in ("white-lion-node1", "white-lion-node2"):
         for channel in ("process-lifecycle", "filesystem"):
@@ -42,8 +47,16 @@ def _source(tmp_path: Path, *, rank_network: bool = False) -> Path:
     (root / "native-evidence-index.json").write_bytes(
         _canonical(
             {
-                "schema_version": "ambit.lammps-native-evidence-import/v0.3",
-                "status": "native-evidence-imported-rank-bound-not-measured",
+                "schema_version": (
+                    "ambit.lammps-native-evidence-import/v0.4"
+                    if import_v04
+                    else "ambit.lammps-native-evidence-import/v0.3"
+                ),
+                "status": (
+                    "native-evidence-imported-invocation-preregistered-not-measured"
+                    if import_v04
+                    else "native-evidence-imported-rank-bound-not-measured"
+                ),
                 "run_id": RUN_ID,
                 "job_id": 14450,
                 "step_number": 0,
@@ -131,6 +144,29 @@ def test_canonicalizes_and_replays_every_native_node_stream(
     assert created["channel_count"] == 6
     assert created["task_identity_count"] == 4
     assert all(item["lost_record_count"] == 0 for item in created["channels"])
+
+
+def test_accepts_v04_invocation_preregistered_import(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = _source(tmp_path, import_v04=True)
+    index = json.loads((source / "native-evidence-index.json").read_bytes())
+    monkeypatch.setattr(
+        canonicalization, "verify_lammps_native_evidence_import", lambda _: index
+    )
+    _patch_channels(monkeypatch)
+
+    created = canonicalization.create_lammps_native_stream_canonicalization(
+        native_import=source,
+        expected_native_import_manifest_sha256=_sha(
+            (source / "SHA256SUMS").read_bytes()
+        ),
+        runtime_zipapp_sha256="c" * 64,
+        destination=tmp_path / "v04-canonicalized",
+    )
+
+    assert created["verification"] == "pass"
+    assert created["node_count"] == 2
 
 
 def test_rejects_loss_in_a_canonicalized_stream(

@@ -28,6 +28,7 @@ from src.ambit.storage.json_production_runtime_subject import (
 )
 from src.ambit.production_native_run_registry import (
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
     ProductionNativeRunAttempt,
     ProductionNativeRunBinding,
     ProductionNativeRunPlan,
@@ -267,7 +268,11 @@ def _compatibility(tmp_path: Path) -> Path:
     return path
 
 
-def _preregistration(tmp_path: Path) -> tuple[Path, Path, Path, str]:
+def _preregistration(
+    tmp_path: Path,
+    *,
+    plan_schema: str = PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+) -> tuple[Path, Path, Path, str]:
     contract = Path("deploy/ansible/lammps_task_authority_contract_v01.json")
     contract_payload = contract.read_bytes()
     contract_copy = tmp_path / "task-authority-contract.json"
@@ -275,7 +280,7 @@ def _preregistration(tmp_path: Path) -> tuple[Path, Path, Path, str]:
     contract_sha256 = _sha(contract_payload)
     created = datetime(2026, 11, 2, tzinfo=timezone.utc)
     plan = ProductionNativeRunPlan(
-        schema_version=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+        schema_version=plan_schema,
         run_id=RUN_ID,
         cluster_name="white-lion",
         execution_uid=39200065,
@@ -294,6 +299,15 @@ def _preregistration(tmp_path: Path) -> tuple[Path, Path, Path, str]:
                 time_limit_seconds=300,
                 max_workload_steps=2,
             ),
+        ),
+        workload_image_sha256=(
+            "b" * 64 if plan_schema == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04 else None
+        ),
+        workload_command_argv_sha256=(
+            "c" * 64 if plan_schema == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04 else None
+        ),
+        apptainer_executable_sha256=(
+            "d" * 64 if plan_schema == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04 else None
         ),
     )
     binding = ProductionNativeRunBinding(
@@ -320,8 +334,11 @@ def _create(
     root: Path,
     manifests: tuple[tuple[str, str], ...],
     compatibility: Path,
+    plan_schema: str = PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
 ) -> dict[str, object]:
-    plan, binding, contract, contract_sha256 = _preregistration(tmp_path)
+    plan, binding, contract, contract_sha256 = _preregistration(
+        tmp_path, plan_schema=plan_schema
+    )
     return create_lammps_native_evidence_import(
         destination=destination,
         source_root=root,
@@ -373,6 +390,33 @@ def test_import_preserves_and_replays_exact_native_sources(tmp_path: Path) -> No
         / "nodes/white-lion-node1/streams/process-lifecycle/events.raw"
     ).is_file()
     assert created["nodes"][0]["local_task_ids"] == [0, 1]
+
+
+def test_v04_import_preserves_frozen_workload_invocation(tmp_path: Path) -> None:
+    root, manifests = _source(tmp_path, rank_network=True)
+    compatibility = _compatibility(tmp_path)
+    destination = tmp_path / "v04-import"
+
+    created = _create(
+        tmp_path=tmp_path,
+        destination=destination,
+        root=root,
+        manifests=manifests,
+        compatibility=compatibility,
+        plan_schema=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+    )
+    replayed = verify_lammps_native_evidence_import(destination)
+
+    assert created == replayed
+    assert created["schema_version"] == "ambit.lammps-native-evidence-import/v0.4"
+    assert created["status"] == (
+        "native-evidence-imported-invocation-preregistered-not-measured"
+    )
+    assert created["workload_invocation"] == {
+        "workload_image_sha256": "b" * 64,
+        "workload_command_argv_sha256": "c" * 64,
+        "apptainer_executable_sha256": "d" * 64,
+    }
 
 
 def test_import_rejects_incomplete_preregistered_task_identity_set(

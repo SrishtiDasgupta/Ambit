@@ -1850,6 +1850,15 @@ remain replayable with their original meanings but cannot support the new invoca
 applicability derivation. These fields establish pre-execution intent only; observed
 container/process binding remains mandatory.
 
+`ambit.lammps-native-evidence-import/v0.4` retains those three v0.4 intent
+identities with the exact native allocation and rejects any replay disagreement.
+Its fixed status is
+`native-evidence-imported-invocation-preregistered-not-measured`. Stream
+canonicalization and the non-stream authority-source boundary admit both v0.3 and
+v0.4 imports under their original meanings. This compatibility does not promote
+frozen intent to an Apptainer observation or complete applicability; only a fresh
+same-run observed invocation can close that boundary.
+
 `ambit.lammps-native-authority-source/v0.1` is the next source-binding boundary.
 It requires one v0.2 native import, the independently replayed successful
 deterministic-controller package, every selected controller-side scheduler-operation
@@ -1878,7 +1887,7 @@ rank-identity source gap; it does not turn the four
 configuration-only preconditions into observations or by itself satisfy G9.
 
 `ambit.lammps-native-stream-canonicalization/v0.1` is the first interpretation of
-the three imported live streams. It independently replays the v0.3 import and uses
+the three imported live streams. It independently replays a v0.3 or v0.4 import and uses
 the production process, filesystem, and network capture finalizers for every node.
 Every nested package must report a collected or collected-empty terminal result
 with zero lost records, and the outer manifest binds all nested bytes plus the
