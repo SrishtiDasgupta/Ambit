@@ -4779,6 +4779,19 @@ remains. This is local implementation evidence; the damaged historical file must
 be preserved and explicitly quarantined, and a fresh White Lion qualification must
 pass before the correction is platform-qualified.
 
+### 2026-11-04: resumable deterministic measurement pipeline implemented locally
+
+The controller-to-rank-binding sequence now has one trusted runner and playbook.
+The pipeline derives the actual job, nodes, task count, and node-manifest selectors
+from root-owned scheduler and transfer records; checks a frozen login-root capacity
+floor; and creates or independently replays native import, stream canonicalization,
+and rank/process binding. Explicit resume reuses sealed stages and retains a new
+diagnostic log rather than replacing prior output. No placement override or
+hand-written compute-node list is accepted. The first checkpoint reports
+`resource-and-invocation-applicability-pending`, so this is automation of qualified
+source preparation, not yet a scientific R/G/A/E/U result. Portable orchestration
+tests pass; White Lion replay and the applicability/authority stages remain next.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

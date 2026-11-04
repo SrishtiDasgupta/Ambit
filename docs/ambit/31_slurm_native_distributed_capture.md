@@ -83,6 +83,15 @@ complete final record. A failed write, including exhaustion of the registry
 filesystem, must remove its unpublished temporary file and must never leave an
 empty final name that blocks unrelated later admissions.
 
+The deterministic measurement workflow has one resumable trusted orchestration
+entry point. After controller qualification it reads the root-owned scheduler
+binding, derives the scheduler-selected nodes and their immutable transfer-manifest
+digests, enforces a frozen login-capacity floor, and creates or independently
+replays import, canonicalization, and rank/process binding. Resume is explicit and
+never rewrites a sealed stage. The initial pipeline checkpoint intentionally stops
+at resource and invocation applicability; this checkpoint is not an authority
+measurement and cannot be reported as R/G/A/E/U.
+
 Node evidence is not assumed to reside on a shared filesystem. Each node first
 seals its local plan, readiness record, terminal, channel manifests, channel bytes,
 and precondition receipts. The resident service then sends a canonical manifest,

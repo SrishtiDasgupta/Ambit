@@ -1,0 +1,311 @@
+---
+- name: Resume one source-bound LAMMPS measurement pipeline
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_lammps_pipeline_python: /usr/bin/python3.10
+    ambit_lammps_pipeline_evidence_root: /nfshome/user_srishti/ambit-private-evidence
+    ambit_lammps_pipeline_native_root: /var/lib/ambit/native-launch-evidence
+    ambit_lammps_pipeline_registry_root: /var/lib/ambit/native-run-registry
+    ambit_lammps_pipeline_run_id: "{{ ambit_lammps_pipeline_qualification_id }}-nominal"
+    ambit_lammps_pipeline_controller: >-
+      {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_run_id }}-controller
+    ambit_lammps_pipeline_import: >-
+      {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_import_id }}
+    ambit_lammps_pipeline_canonicalization: >-
+      {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_canonicalization_id }}
+    ambit_lammps_pipeline_binding: >-
+      {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_binding_id }}
+    ambit_lammps_pipeline_environment:
+      PATH: /usr/bin:/bin
+      LANG: C
+      PYTHONPATH: "{{ ambit_lammps_pipeline_runtime_zipapp }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+
+  tasks:
+    - name: Require one exact resumable pipeline request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'white-lion-login'
+          - ambit_lammps_pipeline_qualification_id is match('^lammps-deterministic-controller-qualification-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_pipeline_import_id is match('^lammps-native-evidence-import-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_pipeline_canonicalization_id is match('^lammps-native-stream-canonicalization-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_pipeline_binding_id is match('^lammps-native-rank-process-binding-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_pipeline_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_pipeline_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_pipeline_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_pipeline_compatibility_manifest is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_pipeline_compatibility_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_pipeline_task_authority_contract is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_lammps_pipeline_task_authority_contract_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_pipeline_owner is match('^[A-Za-z_][A-Za-z0-9_-]*$')
+          - ambit_lammps_pipeline_gid | string is match('^[1-9][0-9]*$')
+          - ambit_lammps_pipeline_minimum_free_bytes | int >= 1073741824
+
+    - name: Inspect exact pipeline controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - {name: python, path: "{{ ambit_lammps_pipeline_python }}", digest: "{{ ambit_lammps_pipeline_python_sha256 }}"}
+        - {name: runtime, path: "{{ ambit_lammps_pipeline_runtime_zipapp }}", digest: "{{ ambit_lammps_pipeline_runtime_zipapp_sha256 }}"}
+        - {name: compatibility, path: "{{ ambit_lammps_pipeline_compatibility_manifest }}", digest: "{{ ambit_lammps_pipeline_compatibility_sha256 }}"}
+        - {name: authority-contract, path: "{{ ambit_lammps_pipeline_task_authority_contract }}", digest: "{{ ambit_lammps_pipeline_task_authority_contract_sha256 }}"}
+        - {name: controller-manifest, path: "{{ ambit_lammps_pipeline_controller }}/SHA256SUMS", digest: ""}
+      register: ambit_lammps_pipeline_controls
+      changed_when: false
+
+    - name: Require exact regular pipeline controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.item.digest == '' or item.stat.checksum == item.item.digest
+        fail_msg: "Pipeline control disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_lammps_pipeline_controls.results }}"
+
+    - name: Inspect login root capacity
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/df
+          - --output=avail
+          - -B1
+          - /
+      register: ambit_lammps_pipeline_capacity
+      changed_when: false
+
+    - name: Require bounded free login capacity
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_pipeline_capacity.stdout_lines | length == 2
+          - ambit_lammps_pipeline_capacity.stdout_lines[1] | trim | int >= ambit_lammps_pipeline_minimum_free_bytes | int
+        fail_msg: Login root capacity is below the frozen pipeline minimum
+
+    - name: Read exact native scheduler binding
+      ansible.builtin.slurp:
+        src: >-
+          {{ ambit_lammps_pipeline_registry_root }}/bindings/{{ ambit_lammps_pipeline_run_id }}.attempt-1.step-0.json
+      register: ambit_lammps_pipeline_binding_source
+      changed_when: false
+
+    - name: Decode exact scheduler-selected identity
+      ansible.builtin.set_fact:
+        ambit_lammps_pipeline_scheduler_binding: >-
+          {{ ambit_lammps_pipeline_binding_source.content | b64decode | from_json }}
+
+    - name: Require exact nominal scheduler binding
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_pipeline_scheduler_binding.run_id == ambit_lammps_pipeline_run_id
+          - ambit_lammps_pipeline_scheduler_binding.attempt_ordinal == 1
+          - ambit_lammps_pipeline_scheduler_binding.step_number == 0
+          - ambit_lammps_pipeline_scheduler_binding.job_id | int > 0
+          - ambit_lammps_pipeline_scheduler_binding.allocated_nodes | length >= 2
+          - ambit_lammps_pipeline_scheduler_binding.expected_task_count | int >= ambit_lammps_pipeline_scheduler_binding.allocated_nodes | length
+
+    - name: Inspect scheduler-derived node manifests
+      ansible.builtin.stat:
+        path: >-
+          {{ ambit_lammps_pipeline_native_root }}/job_{{ ambit_lammps_pipeline_scheduler_binding.job_id }}/step_0/node-packages/{{ item }}/transfer-manifest.json
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_lammps_pipeline_scheduler_binding.allocated_nodes | sort }}"
+      register: ambit_lammps_pipeline_node_manifests
+      changed_when: false
+
+    - name: Require exact root-owned node manifests
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.mode == '0400'
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_lammps_pipeline_node_manifests.results }}"
+
+    - name: Inspect resumable publication boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_lammps_pipeline_import }}"
+        - "{{ ambit_lammps_pipeline_canonicalization }}"
+        - "{{ ambit_lammps_pipeline_binding }}"
+      register: ambit_lammps_pipeline_boundaries
+      changed_when: false
+
+    - name: Construct native import command
+      ansible.builtin.set_fact:
+        ambit_lammps_pipeline_import_argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.lammps_native_evidence_import_cli
+          - create
+          - "{{ ambit_lammps_pipeline_import }}"
+          - --source-root
+          - "{{ ambit_lammps_pipeline_native_root }}"
+          - --run-id
+          - "{{ ambit_lammps_pipeline_run_id }}"
+          - --job-id
+          - "{{ ambit_lammps_pipeline_scheduler_binding.job_id | string }}"
+          - --step-number
+          - '0'
+          - --compatibility-manifest
+          - "{{ ambit_lammps_pipeline_compatibility_manifest }}"
+          - --compatibility-sha256
+          - "{{ ambit_lammps_pipeline_compatibility_sha256 }}"
+          - --run-plan
+          - "{{ ambit_lammps_pipeline_registry_root }}/plans/{{ ambit_lammps_pipeline_run_id }}.json"
+          - --run-binding
+          - "{{ ambit_lammps_pipeline_registry_root }}/bindings/{{ ambit_lammps_pipeline_run_id }}.attempt-1.step-0.json"
+          - --task-authority-contract
+          - "{{ ambit_lammps_pipeline_task_authority_contract }}"
+          - --task-authority-contract-sha256
+          - "{{ ambit_lammps_pipeline_task_authority_contract_sha256 }}"
+          - --trusted-uid
+          - '0'
+
+    - name: Append scheduler-derived node manifest selectors
+      ansible.builtin.set_fact:
+        ambit_lammps_pipeline_import_argv: >-
+          {{ ambit_lammps_pipeline_import_argv +
+             ['--node-manifest', item.item ~ '=' ~ item.stat.checksum] }}
+      loop: "{{ ambit_lammps_pipeline_node_manifests.results }}"
+
+    - name: Create missing native import stage
+      ansible.builtin.command:
+        argv: "{{ ambit_lammps_pipeline_import_argv }}"
+        chdir: /
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      when: not (ambit_lammps_pipeline_boundaries.results[0].stat.exists | default(false))
+      register: ambit_lammps_pipeline_import_creation
+      changed_when: true
+
+    - name: Independently replay native import stage
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.lammps_native_evidence_import_cli
+          - verify
+          - "{{ ambit_lammps_pipeline_import }}"
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      register: ambit_lammps_pipeline_import_replay
+      changed_when: false
+
+    - name: Inspect native import manifest identity
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_pipeline_import }}/SHA256SUMS"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_lammps_pipeline_import_manifest
+      changed_when: false
+
+    - name: Create missing canonical stream stage
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.lammps_native_stream_canonicalization_cli
+          - create
+          - "{{ ambit_lammps_pipeline_import }}"
+          - "{{ ambit_lammps_pipeline_canonicalization }}"
+          - --native-import-manifest-sha256
+          - "{{ ambit_lammps_pipeline_import_manifest.stat.checksum }}"
+          - --runtime-zipapp-sha256
+          - "{{ ambit_lammps_pipeline_runtime_zipapp_sha256 }}"
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      when: not (ambit_lammps_pipeline_boundaries.results[1].stat.exists | default(false))
+      register: ambit_lammps_pipeline_canonicalization_creation
+      changed_when: true
+
+    - name: Independently replay canonical stream stage
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.lammps_native_stream_canonicalization_cli
+          - verify
+          - "{{ ambit_lammps_pipeline_canonicalization }}"
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      register: ambit_lammps_pipeline_canonicalization_replay
+      changed_when: false
+
+    - name: Inspect canonical stream manifest identity
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_pipeline_canonicalization }}/SHA256SUMS"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_lammps_pipeline_canonicalization_manifest
+      changed_when: false
+
+    - name: Create missing rank process stage
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.lammps_native_rank_process_binding_cli
+          - create
+          - "{{ ambit_lammps_pipeline_import }}"
+          - "{{ ambit_lammps_pipeline_canonicalization }}"
+          - "{{ ambit_lammps_pipeline_binding }}"
+          - --native-import-manifest-sha256
+          - "{{ ambit_lammps_pipeline_import_manifest.stat.checksum }}"
+          - --canonicalization-manifest-sha256
+          - "{{ ambit_lammps_pipeline_canonicalization_manifest.stat.checksum }}"
+          - --runtime-zipapp-sha256
+          - "{{ ambit_lammps_pipeline_runtime_zipapp_sha256 }}"
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      when: not (ambit_lammps_pipeline_boundaries.results[2].stat.exists | default(false))
+      register: ambit_lammps_pipeline_binding_creation
+      changed_when: true
+
+    - name: Independently replay rank process stage
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.lammps_native_rank_process_binding_cli
+          - verify
+          - "{{ ambit_lammps_pipeline_binding }}"
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      register: ambit_lammps_pipeline_binding_replay
+      changed_when: false
+
+    - name: Require exact replayed pipeline checkpoint
+      ansible.builtin.assert:
+        that:
+          - (ambit_lammps_pipeline_import_replay.stdout | from_json).verification == 'pass'
+          - (ambit_lammps_pipeline_canonicalization_replay.stdout | from_json).verification == 'pass'
+          - (ambit_lammps_pipeline_binding_replay.stdout | from_json).verification == 'pass'
+          - (ambit_lammps_pipeline_binding_replay.stdout | from_json).authority_coverage == 'resource-and-invocation-applicability-pending'
+
+    - name: Transfer newly created pipeline package ownership
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        owner: "{{ ambit_lammps_pipeline_owner }}"
+        group: "{{ ambit_lammps_pipeline_gid }}"
+        recurse: true
+      when: item.changed | default(false)
+      loop:
+        - {path: "{{ ambit_lammps_pipeline_import }}", changed: "{{ ambit_lammps_pipeline_import_creation.changed | default(false) }}"}
+        - {path: "{{ ambit_lammps_pipeline_canonicalization }}", changed: "{{ ambit_lammps_pipeline_canonicalization_creation.changed | default(false) }}"}
+        - {path: "{{ ambit_lammps_pipeline_binding }}", changed: "{{ ambit_lammps_pipeline_binding_creation.changed | default(false) }}"}
+
+    - name: Report compact resumable pipeline checkpoint
+      ansible.builtin.debug:
+        msg:
+          run_id: "{{ ambit_lammps_pipeline_run_id }}"
+          job_id: "{{ ambit_lammps_pipeline_scheduler_binding.job_id }}"
+          node_count: "{{ ambit_lammps_pipeline_scheduler_binding.allocated_nodes | length }}"
+          rank_count: "{{ ambit_lammps_pipeline_scheduler_binding.expected_task_count }}"
+          status: identity-and-stream-stages-complete
+          next_stage: resource-and-invocation-applicability-pending
+          verification: pass

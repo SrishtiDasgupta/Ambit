@@ -1,5 +1,23 @@
 # AMBIT White Lion pilot orchestration
 
+## Resumable LAMMPS measurement pipeline
+
+`run_lammps_measurement_pipeline_v01.sh` is the high-level deterministic LAMMPS
+entry point. It optionally runs controller qualification and then derives the
+actual job, allocation, and node-manifest selectors from the root-owned native run
+binding. It checks login-host capacity, creates or independently replays the native
+import, canonical stream, and rank/process packages, and retains one pipeline log.
+It never supplies a Slurm node placement override.
+
+The runner requires a controller profile plus a private variables file binding the
+qualified runtime zipapp, compatibility manifest, task-authority contract, Python
+identity, output owner/GID, and a minimum of at least 1 GiB free on the login root.
+Set `AMBIT_LAMMPS_PIPELINE_RESUME=1` only when the controller qualification already
+exists; existing sealed stages are replayed rather than replaced. The current v0.1
+checkpoint stops explicitly at
+`resource-and-invocation-applicability-pending`; it does not claim an R/G/A/E/U
+measurement until those later stages are implemented and replayed.
+
 These playbooks form the temporary administrator boundary for one deterministic
 Slurm–Apptainer pilot. They deliberately separate five actions:
 

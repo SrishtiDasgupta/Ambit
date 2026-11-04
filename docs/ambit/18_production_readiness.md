@@ -617,6 +617,13 @@ No complete AMBIT experiment epoch is currently experiment-ready. The strongest
 existing unit is the process/filesystem/Slurm/Apptainer pilot spine, which has passed
 its narrow three-repeat RC1 gate but is not yet a complete sensor bundle.
 
+A resumable deterministic LAMMPS pipeline is locally implemented through exact
+rank/process binding. It derives the scheduler-selected allocation and transferred
+node manifests from trusted records, checks login capacity, and independently
+replays every existing stage. This does not advance the experiment-readiness gate:
+resource and invocation applicability, complete authority observations, job-graph
+assembly, and a qualified R/G/A/E/U package remain required.
+
 The final LAMMPS admission path now requires source-bound controller evidence
 receipts rather than raw qualification envelopes. The receipt producer is locally
 implemented and replays qualification and controller sources plus both preservation
