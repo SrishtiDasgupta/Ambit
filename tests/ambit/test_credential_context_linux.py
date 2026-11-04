@@ -119,7 +119,7 @@ def test_linux_capture_emits_only_safe_annotation_metadata(tmp_path: Path) -> No
     assert b"never-record-this-secret" not in payload
 
 
-def test_linux_capture_rejects_process_reuse_and_malformed_environment(
+def test_linux_capture_rejects_process_reuse(
     tmp_path: Path,
 ) -> None:
     with pytest.raises(CredentialContextLinuxError, match="start identity"):
@@ -133,18 +133,32 @@ def test_linux_capture_rejects_process_reuse_and_malformed_environment(
             proc_root=_proc(tmp_path),
         )
 
-    proc = _proc(tmp_path / "second")
-    (proc / "1234" / "environ").write_bytes(b"missing-separator\0")
-    with pytest.raises(CredentialContextLinuxError, match="environment encoding"):
-        capture_environment_credential_context(
-            run_id="run",
-            cluster_name="cluster",
-            node_name="node",
-            snapshot_sequence=1,
-            subject=_subject(),
-            classification_manifest=_manifest(),
-            proc_root=proc,
-        )
+
+
+def test_linux_capture_ignores_non_variable_environment_entries(
+    tmp_path: Path,
+) -> None:
+    proc = _proc(tmp_path)
+    (proc / "1234" / "environ").write_bytes(
+        b"missing-separator\0"
+        b"=empty-name\0"
+        b"\xff=non-ascii-name\0"
+        b"AMBIT_SYNTHETIC_TOKEN=first-secret\0"
+        b"AMBIT_SYNTHETIC_TOKEN=second-secret\0\0"
+    )
+
+    snapshot = capture_environment_credential_context(
+        run_id="run",
+        cluster_name="cluster",
+        node_name="node",
+        snapshot_sequence=1,
+        subject=_subject(),
+        classification_manifest=_manifest(),
+        proc_root=proc,
+    )
+
+    assert len(snapshot.annotations) == 1
+    assert snapshot.annotations[0].carrier_label == "synthetic-service-token"
 
 
 def test_observes_subject_and_derives_cgroup_id_from_cgroup_v2(

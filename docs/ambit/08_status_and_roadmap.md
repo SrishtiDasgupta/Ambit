@@ -4840,6 +4840,20 @@ portable regressions pass. This is local implementation evidence: a fresh White
 Lion v0.4 run must still prove the path, and Apptainer observation plus downstream
 applicability/authority derivation remain open before R/G/A/E are reported.
 
+### 2026-11-04: live credential snapshot procfs parser corrected locally
+
+Fresh v0.4 qualification `lammps-deterministic-controller-qualification-20261104-014`
+reached job `14476` but retained no node-ready or rank-event records. Immutable
+supervisor failure evidence on all allocated nodes traced activation to credential
+snapshot parsing: a real process environment contained an entry that was not a
+non-empty `name=value` assignment. The environment-presence parser now considers
+only non-empty ASCII names followed by `=`, ignores unrelated empty,
+non-assignment, non-ASCII, and duplicate entries, and still performs stable process
+identity checks around the procfs read. A regression fixture covers the observed
+boundary without retaining environment values. Focused portable tests pass; this
+correction is not platform-qualified until a new immutable build and fresh White
+Lion run succeed.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

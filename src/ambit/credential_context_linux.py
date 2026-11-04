@@ -173,20 +173,15 @@ def _start_ticks(payload: bytes, expected_pid: int) -> int:
 
 def _environment_names(payload: bytes) -> set[str]:
     names: set[str] = set()
-    entries = payload.split(b"\0")
-    if entries and entries[-1] == b"":
-        entries.pop()
-    try:
-        for entry in entries:
-            name, separator, _value = entry.partition(b"=")
-            if not separator or not name:
-                raise ValueError("entry")
+    for entry in payload.split(b"\0"):
+        name, separator, _value = entry.partition(b"=")
+        if not separator or not name:
+            continue
+        try:
             decoded = name.decode("ascii")
-            if decoded in names:
-                raise ValueError("duplicate")
-            names.add(decoded)
-    except (UnicodeDecodeError, ValueError) as exc:
-        raise CredentialContextLinuxError("process environment encoding is invalid") from exc
+        except UnicodeDecodeError:
+            continue
+        names.add(decoded)
     return names
 
 

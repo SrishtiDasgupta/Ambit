@@ -262,7 +262,11 @@ and complete coverage, and require `values_recorded=false`. Exact-field canonica
 rejects added secret-bearing fields. A Linux capture implementation performs stable
 process-start checks around `/proc/<tgid>/environ`, derives the cgroup-v2 identity
 from the same live subject, retains names only long enough to match trusted rules,
-and emits labels without names or values. The production CLI atomically seals a
+and emits labels without names or values. Procfs environment bytes are treated as
+an arbitrary NUL-delimited vector: only non-empty ASCII `name=value` entries are
+eligible for exact rule matching; unrelated empty, non-assignment, non-ASCII, and
+duplicate entries are ignored without weakening the stable-process checks. The
+production CLI atomically seals a
 five-file package with independent replay. The White Lion qualification playbook
 exercises present and complete-empty semantics plus an evidence-wide synthetic-value
 leak scan, then a separate read-only campaign verifier re-hashes every nested

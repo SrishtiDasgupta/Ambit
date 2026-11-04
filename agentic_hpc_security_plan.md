@@ -1616,3 +1616,8 @@ Credential and device snapshots are taken against the exact root-observed rank
 process lifetime before release and retained as immutable packages. Configuration
 preconditions never substitute for these observations, and container invocation
 applicability remains a separate required observation.
+Environment-presence capture interprets `/proc/<tgid>/environ` as an arbitrary
+NUL-delimited byte vector: only non-empty ASCII names followed by `=` can match the
+trusted classification manifest. Empty, non-assignment, non-ASCII, and duplicate
+entries neither create credential annotations nor invalidate an otherwise stable
+process snapshot.
