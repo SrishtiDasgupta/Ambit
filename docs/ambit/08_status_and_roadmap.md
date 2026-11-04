@@ -4854,6 +4854,19 @@ boundary without retaining environment values. Focused portable tests pass; this
 correction is not platform-qualified until a new immutable build and fresh White
 Lion run succeed.
 
+### 2026-11-04: production device snapshot scope corrected locally
+
+Fresh qualification `lammps-deterministic-controller-qualification-20261104-015`
+reached job `14478` after the credential parser correction, but supervisor
+activation still failed before workload release. The retained node failure showed
+that device capture compared the trusted system-service supervisor's cgroup with
+the declared Slurm job cgroup. Production capture now supplies the exact
+independently root-observed ready-rank cgroup path, after validating its job and
+numeric cgroup against the ready subject; standalone device capture retains its
+self-cgroup behavior. A regression proves that production capture succeeds without
+consulting `/proc/self/cgroup`. This remains local implementation evidence until a
+new immutable build and fresh White Lion qualification pass.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

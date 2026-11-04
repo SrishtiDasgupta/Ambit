@@ -290,6 +290,12 @@ dropped. Unknown or incomplete DRM identity fails closed. Classified compute-dev
 major/minor identities establish visibility. None of these facts proves device use.
 The capture process must also prove that its exact cgroup-v2 path names
 the declared Slurm job and that the path inode equals the recorded cgroup identity.
+For production-native capture the capture process is a trusted system-service
+supervisor and is intentionally outside the workload cgroup. The adapter therefore
+supplies the exact root-observed ready-rank cgroup path after checking that its job
+and numeric cgroup agree with the requested subject. It never treats the
+supervisor's own `/proc/self/cgroup` as workload evidence. The generic standalone
+capture retains the self-cgroup check when no trusted ready subject is available.
 No allocation and no visible device produces evidence-backed
 `not-applicable`; allocation plus visibility makes the channel required; either
 one without the other fails closed. Capture provenance v0.2 binds canonical

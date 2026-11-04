@@ -102,6 +102,25 @@ def test_captures_and_replays_both_snapshots_for_exact_ready_subject(
     ).is_file()
 
 
+def test_device_snapshot_uses_root_observed_ready_subject_cgroup(
+    tmp_path: Path,
+) -> None:
+    configured = configuration(tmp_path)
+
+    activations = capture_production_snapshot_activations(
+        configuration=configured,
+        ready=ready(),
+        subject_observer=lambda subject: credential_subject(),
+        command_runner=command_runner,
+        candidate_observer=lambda: (),
+    )
+
+    assert activations.device.channel is SensorChannel.DEVICE_ACCELERATOR
+    assert configured.coordination_root.joinpath(
+        "captures/device-accelerator/device-accelerator.json"
+    ).is_file()
+
+
 def test_rejects_reobserved_subject_disagreement_before_capture(
     tmp_path: Path,
 ) -> None:

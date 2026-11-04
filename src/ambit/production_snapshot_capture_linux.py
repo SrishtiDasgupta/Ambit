@@ -238,6 +238,23 @@ def _subject_matches(
     )
 
 
+def _ready_subject_cgroup_path(
+    *, ready: ProductionWorkloadReady, job_id: int, cgroup_id: int
+) -> str:
+    subject = ready.subject
+    path = PurePosixPath(subject.cgroup_path)
+    marker = f"job_{subject.job_id}"
+    if (
+        job_id != subject.job_id
+        or cgroup_id != subject.cgroup_id
+        or path.parts.count(marker) != 1
+    ):
+        raise ProductionSnapshotCaptureLinuxError(
+            "device snapshot cgroup disagrees with ready subject"
+        )
+    return path.as_posix()
+
+
 def capture_production_snapshot_activations(
     *,
     configuration: ProductionSnapshotCaptureConfiguration,
@@ -315,12 +332,19 @@ def capture_production_snapshot_activations(
         "scontrol_path": configuration.scontrol_path,
         "scontrol_sha256": configuration.scontrol_sha256,
         "subject_observer": lambda: observed_subject,
+        "cgroup_path_observer": (
+            cgroup_path_observer
+            if cgroup_path_observer is not None
+            else lambda job_id, cgroup_id: _ready_subject_cgroup_path(
+                ready=ready,
+                job_id=job_id,
+                cgroup_id=cgroup_id,
+            )
+        ),
         "timeout_seconds": configuration.device_timeout_seconds,
     }
     if command_runner is not None:
         device_arguments["command_runner"] = command_runner
-    if cgroup_path_observer is not None:
-        device_arguments["cgroup_path_observer"] = cgroup_path_observer
     if candidate_observer is not None:
         device_arguments["candidate_observer"] = candidate_observer
     try:

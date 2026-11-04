@@ -1987,3 +1987,12 @@ reconstructing both manifests on every node. Mixed node coverage fails closed.
 Neither the frozen invocation triple nor these snapshots alone establishes
 Apptainer invocation applicability or an R/G/A/E result.
 
+The production-native device adapter scopes its snapshot with the exact
+root-observed ready-rank cgroup path and numeric cgroup identity. This differs from
+generic standalone capture, whose collector may prove scope through its own
+`/proc/self/cgroup`: the resident production supervisor is a trusted system service
+outside the workload cgroup, so its self-cgroup is never compatible workload
+evidence. Job, numeric cgroup, and the single `job_<id>` path component must agree
+before the path is passed to the existing v0.2 device snapshot producer. This is an
+adapter correction and does not change the snapshot schema.
+

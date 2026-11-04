@@ -1621,3 +1621,10 @@ NUL-delimited byte vector: only non-empty ASCII names followed by `=` can match 
 trusted classification manifest. Empty, non-assignment, non-ASCII, and duplicate
 entries neither create credential annotations nor invalidate an otherwise stable
 process snapshot.
+The device snapshot runs in a trusted system service rather than in the workload
+cgroup. Its production scope must therefore come from the same independently
+root-observed ready rank subject: the requested job and numeric cgroup must agree
+with that subject, and the subject's exact cgroup path must contain one matching
+`job_<id>` component. The supervisor's own `/proc/self/cgroup` is not workload
+scope. Standalone device capture may inspect its own cgroup only when no trusted
+ready subject exists.
