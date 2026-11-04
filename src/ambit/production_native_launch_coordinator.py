@@ -42,6 +42,7 @@ class ProductionNativeLaunchAdmission:
     attempt_ordinal: int = 1
     workload_image_sha256: str | None = None
     workload_command_argv_sha256: str | None = None
+    workload_command_argv_sha256s: tuple[str, ...] | None = None
     apptainer_executable_sha256: str | None = None
     apptainer_executable_sha256s: tuple[str, ...] | None = None
 
@@ -90,6 +91,7 @@ class ProductionNativeLaunchAdmission:
                     for value in (
                         self.workload_image_sha256,
                         self.workload_command_argv_sha256,
+                        self.workload_command_argv_sha256s,
                         self.apptainer_executable_sha256,
                         self.apptainer_executable_sha256s,
                     )
@@ -99,7 +101,13 @@ class ProductionNativeLaunchAdmission:
                     or _SHA256.fullmatch(value) is None
                     for value in (
                         self.workload_image_sha256,
-                        self.workload_command_argv_sha256,
+                        (
+                            self.workload_command_argv_sha256
+                            if self.workload_command_argv_sha256s is None
+                            else self.workload_command_argv_sha256s[0]
+                            if self.workload_command_argv_sha256s
+                            else None
+                        ),
                         (
                             self.apptainer_executable_sha256
                             if self.apptainer_executable_sha256s is None
@@ -107,6 +115,18 @@ class ProductionNativeLaunchAdmission:
                             if self.apptainer_executable_sha256s
                             else None
                         ),
+                    )
+                )
+            )
+            or (
+                self.workload_command_argv_sha256s is not None
+                and (
+                    self.workload_command_argv_sha256 is not None
+                    or self.workload_command_argv_sha256s
+                    != tuple(sorted(set(self.workload_command_argv_sha256s)))
+                    or any(
+                        _SHA256.fullmatch(value) is None
+                        for value in self.workload_command_argv_sha256s
                     )
                 )
             )
@@ -271,6 +291,9 @@ class ProductionNativeLaunchCoordinator:
                     workload_command_argv_sha256=(
                         admission.workload_command_argv_sha256
                     ),
+                    workload_command_argv_sha256s=(
+                        admission.workload_command_argv_sha256s
+                    ),
                     apptainer_executable_sha256=(
                         admission.apptainer_executable_sha256
                     ),
@@ -315,6 +338,9 @@ class ProductionNativeLaunchCoordinator:
             workload_image_sha256=barrier.workload_image_sha256,
             workload_command_argv_sha256=(
                 barrier.workload_command_argv_sha256
+            ),
+            workload_command_argv_sha256s=(
+                barrier.workload_command_argv_sha256s
             ),
             apptainer_executable_sha256=(
                 barrier.apptainer_executable_sha256

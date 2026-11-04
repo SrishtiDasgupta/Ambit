@@ -112,6 +112,7 @@ class ProductionNativeRunAdmissionResolver:
             attempt_ordinal=bound.attempt_ordinal,
             workload_image_sha256=plan.workload_image_sha256,
             workload_command_argv_sha256=plan.workload_command_argv_sha256,
+            workload_command_argv_sha256s=plan.workload_command_argv_sha256s,
             apptainer_executable_sha256=plan.apptainer_executable_sha256,
             apptainer_executable_sha256s=plan.apptainer_executable_sha256s,
         )

@@ -4920,6 +4920,17 @@ and replay that boundary. Each rank still retains the exact artifact it used, an
 unregistered artifacts fail closed. The full portable suite passes locally; a
 fresh release and White Lion qualification remain required.
 
+### 2026-11-04: multi-step LAMMPS command identity represented exactly
+
+Nominal job `14492` completed its primary calculation, but its restart-validation
+step was rejected because the frozen plan named only the primary command digest.
+Diagnostics showed the same exact invocation mismatch on every allocated node.
+Run-plan v0.6 now freezes the primary and restart commands as an approved canonical
+set, while every live rank record retains one exact observed argv digest. The set is
+propagated through coordinator, launch evidence, node service, authorization, and
+native import. Focused portable verification passes; no platform or measurement
+claim is made until a fresh White Lion run completes and is replayed.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

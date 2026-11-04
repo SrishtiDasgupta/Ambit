@@ -303,6 +303,23 @@ def test_v05_refuses_noncanonical_or_empty_apptainer_artifact_set() -> None:
             replace(plan(), **common, apptainer_executable_sha256s=values)
 
 
+def test_v06_preregisters_exact_approved_workload_command_set() -> None:
+    value = replace(
+        plan(),
+        schema_version="ambit.production-native-run-plan/v0.6",
+        task_authority_contract_sha256="b" * 64,
+        workload_image_sha256="c" * 64,
+        workload_command_argv_sha256s=("d" * 64, "e" * 64),
+        apptainer_executable_sha256s=("9" * 64, "f" * 64),
+    )
+
+    payload = encode_production_native_run_plan(value)
+    decoded = decode_production_native_run_plan(payload)
+
+    assert decoded == value
+    assert decoded.workload_command_argv_sha256s == ("d" * 64, "e" * 64)
+
+
 def test_refuses_shape_uid_and_job_identity_reuse(tmp_path: Path) -> None:
     store = registry(tmp_path)
     store.register(plan())

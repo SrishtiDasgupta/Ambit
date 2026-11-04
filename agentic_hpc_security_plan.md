@@ -1644,3 +1644,12 @@ prove that both the batch host and its independently observed compute-node ident
 belong to Slurm's exact compact allocated-node hostlist; it must not require the
 allocation to contain only that node. Hostlist expansion is bounded, rejects
 unsupported or duplicate members, and never changes scheduler-selected placement.
+
+A preregistered scientific run may contain more than one exact workload command
+when the task contract requires multiple Slurm steps, such as the primary LAMMPS
+execution followed by restart validation. The run plan freezes a canonical,
+non-empty approved command-digest set; it does not collapse those commands into one
+identity or infer them from a step number. Every privileged per-rank invocation
+record retains the one command digest actually observed, and admission accepts it
+only when it belongs to the frozen set. This approved-set boundary is distinct from
+the observed invocation and cannot itself establish applicability.

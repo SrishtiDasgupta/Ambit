@@ -29,6 +29,7 @@ from src.ambit.storage.json_production_runtime_subject import (
 from src.ambit.production_native_run_registry import (
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
     ProductionNativeRunAttempt,
     ProductionNativeRunBinding,
     ProductionNativeRunPlan,
@@ -47,6 +48,7 @@ WORKLOAD_ARGV = ("/opt/ambit/lmp", "-in", "/input.lammps")
 WORKLOAD_ARGV_SHA256 = hashlib.sha256(
     (json.dumps(list(WORKLOAD_ARGV), separators=(",", ":")) + "\n").encode()
 ).hexdigest()
+RESTART_ARGV_SHA256 = "f" * 64
 
 
 def _canonical(value: object) -> bytes:
@@ -385,15 +387,30 @@ def _preregistration(
             ),
         ),
         workload_image_sha256=(
-            "b" * 64 if plan_schema == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04 else None
+            "b" * 64
+            if plan_schema in {
+                PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+                PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
+            }
+            else None
         ),
         workload_command_argv_sha256=(
             WORKLOAD_ARGV_SHA256
             if plan_schema == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04
             else None
         ),
+        workload_command_argv_sha256s=(
+            tuple(sorted((WORKLOAD_ARGV_SHA256, RESTART_ARGV_SHA256)))
+            if plan_schema == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06
+            else None
+        ),
         apptainer_executable_sha256=(
             "d" * 64 if plan_schema == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04 else None
+        ),
+        apptainer_executable_sha256s=(
+            ("d" * 64, "e" * 64)
+            if plan_schema == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06
+            else None
         ),
     )
     binding = ProductionNativeRunBinding(
@@ -542,6 +559,37 @@ def test_v05_import_proves_live_per_rank_invocation_coverage(
         for node in created["nodes"]
         for item in node["invocation_observations"]
     ] == [0, 1, 2, 3]
+
+
+def test_v06_import_accepts_each_exact_invocation_from_approved_sets(
+    tmp_path: Path,
+) -> None:
+    root, manifests = _source(
+        tmp_path,
+        rank_network=True,
+        snapshots=True,
+        invocations=True,
+    )
+    destination = tmp_path / "v06-import"
+
+    created = _create(
+        tmp_path=tmp_path,
+        destination=destination,
+        root=root,
+        manifests=manifests,
+        compatibility=_compatibility(tmp_path),
+        plan_schema=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
+    )
+
+    assert verify_lammps_native_evidence_import(destination) == created
+    assert created["schema_version"] == "ambit.lammps-native-evidence-import/v0.6"
+    assert created["workload_invocation"] == {
+        "workload_image_sha256": "b" * 64,
+        "workload_command_argv_sha256s": list(
+            sorted((WORKLOAD_ARGV_SHA256, RESTART_ARGV_SHA256))
+        ),
+        "apptainer_executable_sha256s": ["d" * 64, "e" * 64],
+    }
 
 
 def test_import_rejects_incomplete_preregistered_task_identity_set(

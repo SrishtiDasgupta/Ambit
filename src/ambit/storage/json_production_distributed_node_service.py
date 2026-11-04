@@ -17,6 +17,7 @@ from ..schemas.production_distributed_node_service import (
     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V03,
     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
+    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
     ProductionDistributedNodeServiceConfiguration,
     ProductionNativeSnapshotInputs,
 )
@@ -43,6 +44,9 @@ _V03_FIELDS = _FIELDS | {
 _V04_FIELDS = _V03_FIELDS | {"snapshot_inputs"}
 _V05_FIELDS = (_V04_FIELDS - {"apptainer_executable_sha256"}) | {
     "apptainer_executable_sha256s"
+}
+_V06_FIELDS = (_V05_FIELDS - {"workload_command_argv_sha256"}) | {
+    "workload_command_argv_sha256s"
 }
 _SNAPSHOT_INPUT_PATHS = {
     "credential_classification",
@@ -107,16 +111,22 @@ def _document(value: ProductionDistributedNodeServiceConfiguration) -> dict:
         PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V03,
         PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
         PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
+        PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
     }:
         document.update(
             {
                 "workload_image_sha256": value.workload_image_sha256,
-                "workload_command_argv_sha256": (
-                    value.workload_command_argv_sha256
+                **(
+                    {"workload_command_argv_sha256s": list(value.workload_command_argv_sha256s or ())}
+                    if value.schema_version == PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06
+                    else {"workload_command_argv_sha256": value.workload_command_argv_sha256}
                 ),
                 **(
                     {"apptainer_executable_sha256s": list(value.apptainer_executable_sha256s or ())}
-                    if value.schema_version == PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05
+                    if value.schema_version in {
+                        PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
+                        PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
+                    }
                     else {"apptainer_executable_sha256": value.apptainer_executable_sha256}
                 ),
             }
@@ -124,6 +134,7 @@ def _document(value: ProductionDistributedNodeServiceConfiguration) -> dict:
     if value.schema_version in {
         PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
         PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
+        PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
     }:
         assert value.snapshot_inputs is not None
         document["snapshot_inputs"] = {
@@ -177,11 +188,17 @@ def decode_production_distributed_node_service_configuration(
                 == PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05
                 and set(document) != _V05_FIELDS
             )
+            or (
+                document.get("schema_version")
+                == PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06
+                and set(document) != _V06_FIELDS
+            )
             or document.get("schema_version") not in {
                 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V02,
                 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V03,
                 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
                 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
+                PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
             }
             or not isinstance(document["runtime"], dict)
             or set(document["runtime"]) != _RUNTIME_FIELDS
@@ -194,6 +211,7 @@ def decode_production_distributed_node_service_configuration(
                 in {
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
+                    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
                 }
                 and (
                     not isinstance(document["snapshot_inputs"], dict)
@@ -217,6 +235,7 @@ def decode_production_distributed_node_service_configuration(
         if document["schema_version"] in {
             PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
             PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
+            PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
         }:
             snapshot_values = dict(document["snapshot_inputs"])
             for name in _SNAPSHOT_INPUT_PATHS:
@@ -252,6 +271,11 @@ def decode_production_distributed_node_service_configuration(
             workload_image_sha256=document.get("workload_image_sha256"),
             workload_command_argv_sha256=document.get(
                 "workload_command_argv_sha256"
+            ),
+            workload_command_argv_sha256s=(
+                tuple(document["workload_command_argv_sha256s"])
+                if "workload_command_argv_sha256s" in document
+                else None
             ),
             apptainer_executable_sha256=document.get(
                 "apptainer_executable_sha256"

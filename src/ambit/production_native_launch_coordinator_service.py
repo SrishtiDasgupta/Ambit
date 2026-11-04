@@ -68,12 +68,23 @@ def _admitted_response(admission: object) -> bytes:
         )
     )
     executable_set = getattr(admission, "apptainer_executable_sha256s", None)
-    if any(value is not None for value in invocation) or executable_set is not None:
+    command_set = getattr(admission, "workload_command_argv_sha256s", None)
+    if (
+        any(value is not None for value in invocation)
+        or executable_set is not None
+        or command_set is not None
+    ):
         executable = invocation[2] if executable_set is None else executable_set
+        command = invocation[1] if command_set is None else command_set
         if not all(isinstance(value, str) for value in invocation):
             if not (
                 isinstance(invocation[0], str)
-                and isinstance(invocation[1], str)
+                and (
+                    isinstance(command, str)
+                    or isinstance(command, tuple)
+                    and command
+                    and all(isinstance(value, str) for value in command)
+                )
                 and isinstance(executable, tuple)
                 and executable
                 and all(isinstance(value, str) for value in executable)
@@ -84,7 +95,11 @@ def _admitted_response(admission: object) -> bytes:
         document.update(
             {
                 "workload_image_sha256": invocation[0],
-                "workload_command_argv_sha256": invocation[1],
+                **(
+                    {"workload_command_argv_sha256": command}
+                    if isinstance(command, str)
+                    else {"workload_command_argv_sha256s": list(command)}
+                ),
                 **(
                     {"apptainer_executable_sha256": executable}
                     if isinstance(executable, str)

@@ -143,3 +143,38 @@ def test_accepts_one_exact_frozen_apptainer_artifact_from_approved_set(
 
     assert value.apptainer_sha256 == _sha(apptainer)
 
+
+def test_accepts_one_exact_frozen_workload_command_from_approved_set(
+    tmp_path: Path,
+) -> None:
+    apptainer = tmp_path / "apptainer"
+    image = tmp_path / "lammps.sif"
+    _freeze(apptainer, b"apptainer\n")
+    _freeze(image, b"sif\n")
+    initial = ("/opt/ambit/lammps/bin/lmp", "-in", "/input")
+    restart = ("/opt/ambit/lammps/bin/lmp", "-in", "/restart")
+    argv = (
+        str(apptainer), "exec", "--bind", "/input:/input:ro",
+        "--pwd", "/work", str(image), *restart,
+    )
+
+    value = observe_production_native_apptainer_invocation(
+        run_id="run-1",
+        cluster_name="white-lion",
+        job_id=42,
+        step_number=1,
+        node_name="white-lion-node1",
+        global_task_id=0,
+        local_task_id=0,
+        task_pid=1234,
+        job_argv=argv,
+        expected_apptainer_sha256=_sha(apptainer),
+        expected_image_sha256=_sha(image),
+        expected_workload_argv_sha256s=tuple(
+            sorted((_argv_sha(initial), _argv_sha(restart)))
+        ),
+    )
+
+    assert value.workload_argv == restart
+    assert value.workload_argv_sha256 == _argv_sha(restart)
+

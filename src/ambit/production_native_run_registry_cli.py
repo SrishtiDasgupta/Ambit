@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 from .production_native_run_registry import (
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
     ProductionNativeRunAttempt,
     ProductionNativeRunPlan,
     ProductionNativeRunRegistry,
@@ -68,9 +69,17 @@ def register_run(
         if isinstance(raw_executable_digests, str)
         else raw_executable_digests
     )))
+    raw_command_digests = arguments.workload_command_argv_sha256
+    command_digests = tuple(sorted(set(
+        (raw_command_digests,)
+        if isinstance(raw_command_digests, str)
+        else raw_command_digests
+    )))
     plan = ProductionNativeRunPlan(
         schema_version=(
-            PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05
+            PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06
+            if len(command_digests) > 1
+            else PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05
             if len(executable_digests) > 1
             else PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04
         ),
@@ -84,7 +93,10 @@ def register_run(
         ),
         workload_image_sha256=arguments.workload_image_sha256,
         workload_command_argv_sha256=(
-            arguments.workload_command_argv_sha256
+            command_digests[0] if len(command_digests) == 1 else None
+        ),
+        workload_command_argv_sha256s=(
+            command_digests if len(command_digests) > 1 else None
         ),
         apptainer_executable_sha256=(
             executable_digests[0] if len(executable_digests) == 1 else None

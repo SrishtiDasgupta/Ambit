@@ -467,3 +467,13 @@ coordinator transports that set, node-service v0.5 retains it, and each privileg
 rank authorization must hash to one member while preserving the actual member in
 its immutable invocation observation. Unknown binaries, empty or reordered sets,
 and partial invocation identity still fail closed.
+
+White Lion job `14492` exposed the corresponding multi-step command boundary. The
+primary LAMMPS step matched its preregistered command, but the separately required
+restart-validation step had a different canonical argv and was correctly rejected
+as undeclared. Native run-plan v0.6 freezes both exact command digests as a sorted
+unique approved set. Launch evidence v0.5 and node-service v0.6 transport it without
+assigning commands to steps by position. The privileged callback still hashes and
+retains the one argv actually observed for every rank, and authorization requires
+membership in the frozen set. Thus restart support does not weaken exact invocation
+evidence or infer identity from step numbering.

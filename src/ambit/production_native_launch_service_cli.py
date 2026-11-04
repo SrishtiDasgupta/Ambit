@@ -386,15 +386,21 @@ def _admission_document(
         "workload_image_sha256", "workload_command_argv_sha256",
         "apptainer_executable_sha256s",
     }
+    invocation_double_set_fields = {
+        "workload_image_sha256", "workload_command_argv_sha256s",
+        "apptainer_executable_sha256s",
+    }
     fields = set(document) if isinstance(document, dict) else set()
     has_invocation = fields == base_fields | invocation_fields
     has_invocation_set = fields == base_fields | invocation_set_fields
+    has_invocation_double_set = fields == base_fields | invocation_double_set_fields
     if (
         not isinstance(document, dict)
         or fields not in (
             base_fields,
             base_fields | invocation_fields,
             base_fields | invocation_set_fields,
+            base_fields | invocation_double_set_fields,
         )
         or document.get("disposition") != "admitted"
         or document.get("verification") != "pass"
@@ -450,6 +456,31 @@ def _admission_document(
                 )
             )
         )
+        or (
+            has_invocation_double_set
+            and (
+                not isinstance(document.get("workload_image_sha256"), str)
+                or len(document["workload_image_sha256"]) != 64
+                or any(
+                    not isinstance(document.get(field), list)
+                    or not document[field]
+                    or document[field] != sorted(set(document[field]))
+                    or any(
+                        not isinstance(value, str)
+                        or len(value) != 64
+                        or any(
+                            character not in "0123456789abcdef"
+                            for character in value
+                        )
+                        for value in document[field]
+                    )
+                    for field in (
+                        "workload_command_argv_sha256s",
+                        "apptainer_executable_sha256s",
+                    )
+                )
+            )
+        )
     ):
         raise ProductionNativeLaunchServiceError(
             "coordinator admission response is invalid"
@@ -470,10 +501,15 @@ def _retain_apptainer_invocation(
     )
     expected_apptainer = admission.get("apptainer_executable_sha256")
     expected_apptainer_set = admission.get("apptainer_executable_sha256s")
+    expected_workload_set = admission.get("workload_command_argv_sha256s")
     expected = (
         expected_apptainer if expected_apptainer_set is None else expected_apptainer_set,
         admission.get("workload_image_sha256"),
-        admission.get("workload_command_argv_sha256"),
+        (
+            admission.get("workload_command_argv_sha256")
+            if expected_workload_set is None
+            else expected_workload_set
+        ),
     )
     if expected == (None, None, None):
         if request.job_argv is not None:
@@ -487,7 +523,12 @@ def _retain_apptainer_invocation(
         or request.local_task_id is None
         or request.task_pid is None
         or not isinstance(expected[1], str)
-        or not isinstance(expected[2], str)
+        or not (
+            isinstance(expected[2], str)
+            or isinstance(expected[2], list)
+            and expected[2]
+            and all(isinstance(value, str) for value in expected[2])
+        )
         or not (
             isinstance(expected[0], str)
             or (
@@ -525,7 +566,12 @@ def _retain_apptainer_invocation(
             tuple(expected[0]) if isinstance(expected[0], list) else None
         ),
         expected_image_sha256=expected[1],  # type: ignore[arg-type]
-        expected_workload_argv_sha256=expected[2],  # type: ignore[arg-type]
+        expected_workload_argv_sha256=(
+            expected[2] if isinstance(expected[2], str) else None
+        ),
+        expected_workload_argv_sha256s=(
+            tuple(expected[2]) if isinstance(expected[2], list) else None
+        ),
     )
     try:
         write_production_native_apptainer_invocation(destination, observation)
@@ -705,6 +751,11 @@ def _node_request(
                     plan_created_at_utc=admission["plan_created_at_utc"],  # type: ignore[arg-type]
                     workload_image_sha256=admission.get("workload_image_sha256"),  # type: ignore[arg-type]
                     workload_command_argv_sha256=admission.get("workload_command_argv_sha256"),  # type: ignore[arg-type]
+                    workload_command_argv_sha256s=(
+                        tuple(admission["workload_command_argv_sha256s"])
+                        if isinstance(admission.get("workload_command_argv_sha256s"), list)
+                        else None
+                    ),
                     apptainer_executable_sha256=admission.get("apptainer_executable_sha256"),  # type: ignore[arg-type]
                     apptainer_executable_sha256s=(
                         tuple(admission["apptainer_executable_sha256s"])
@@ -997,7 +1048,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     registration.add_argument("--workload-image-sha256", required=True)
     registration.add_argument(
-        "--workload-command-argv-sha256", required=True
+        "--workload-command-argv-sha256", required=True, action="append"
     )
     registration.add_argument(
         "--apptainer-executable-sha256", required=True, action="append"

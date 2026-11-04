@@ -61,3 +61,34 @@ def test_service_cli_exposes_only_explicit_run_registration() -> None:
     assert '"--workload-image-sha256"' in source
     assert '"--workload-command-argv-sha256"' in source
     assert '"--apptainer-executable-sha256"' in source
+
+
+def test_registers_exact_approved_command_and_executable_sets(tmp_path: Path) -> None:
+    root = tmp_path / "registry"
+    root.mkdir(mode=0o700)
+    arguments = Namespace(
+        run_registry_root=root,
+        run_id="lammps-run-set-001",
+        cluster_name="white-lion",
+        execution_uid=os.getuid(),
+        task_id="task:lammps-lj-recovery:v2",
+        task_contract_sha256="a" * 64,
+        task_authority_contract_sha256="b" * 64,
+        workload_image_sha256="c" * 64,
+        workload_command_argv_sha256=["e" * 64, "d" * 64],
+        apptainer_executable_sha256=["9" * 64, "f" * 64],
+        valid_for_seconds=604800,
+        attempt=("1,4,4,1,4096,172800,2",),
+    )
+
+    register_run(
+        arguments,
+        now=datetime(2026, 11, 4, 12, 0, tzinfo=timezone.utc),
+    )
+
+    plan = ProductionNativeRunRegistry(
+        root=root, trusted_uid=os.getuid()
+    ).load("lammps-run-set-001")
+    assert plan.schema_version == "ambit.production-native-run-plan/v0.6"
+    assert plan.workload_command_argv_sha256s == ("d" * 64, "e" * 64)
+    assert plan.apptainer_executable_sha256s == ("9" * 64, "f" * 64)

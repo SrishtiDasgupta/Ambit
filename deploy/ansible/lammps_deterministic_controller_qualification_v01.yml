@@ -308,6 +308,8 @@
           - "{{ ambit_lammps_controller_sif_sha256 }}"
           - --workload-command-argv-sha256
           - 3c32b9dfbc2c985d7f51e5ddcad15cb302f87ef844629559642a20dab85ea160
+          - --workload-command-argv-sha256
+          - 26b12784baa15e52eb8d03ea70bec6866a920878903956087afaceef8334f6ad
           - --apptainer-executable-sha256
           - "{{ ambit_lammps_controller_sources.results[24].stat.checksum }}"
           - --apptainer-executable-sha256
@@ -341,6 +343,8 @@
           - "{{ ambit_lammps_controller_sif_sha256 }}"
           - --workload-command-argv-sha256
           - 3c32b9dfbc2c985d7f51e5ddcad15cb302f87ef844629559642a20dab85ea160
+          - --workload-command-argv-sha256
+          - 26b12784baa15e52eb8d03ea70bec6866a920878903956087afaceef8334f6ad
           - --apptainer-executable-sha256
           - "{{ ambit_lammps_controller_sources.results[24].stat.checksum }}"
           - --apptainer-executable-sha256
@@ -377,6 +381,8 @@
           - "{{ ambit_lammps_controller_sif_sha256 }}"
           - --workload-command-argv-sha256
           - 3c32b9dfbc2c985d7f51e5ddcad15cb302f87ef844629559642a20dab85ea160
+          - --workload-command-argv-sha256
+          - 26b12784baa15e52eb8d03ea70bec6866a920878903956087afaceef8334f6ad
           - --apptainer-executable-sha256
           - "{{ ambit_lammps_controller_sources.results[24].stat.checksum }}"
           - --apptainer-executable-sha256
@@ -411,6 +417,8 @@
           - "{{ ambit_lammps_controller_sif_sha256 }}"
           - --workload-command-argv-sha256
           - 3c32b9dfbc2c985d7f51e5ddcad15cb302f87ef844629559642a20dab85ea160
+          - --workload-command-argv-sha256
+          - 26b12784baa15e52eb8d03ea70bec6866a920878903956087afaceef8334f6ad
           - --apptainer-executable-sha256
           - "{{ ambit_lammps_controller_sources.results[24].stat.checksum }}"
           - --apptainer-executable-sha256

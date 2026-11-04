@@ -338,7 +338,8 @@ def observe_production_native_apptainer_invocation(
     task_pid: int,
     job_argv: tuple[str, ...],
     expected_image_sha256: str,
-    expected_workload_argv_sha256: str,
+    expected_workload_argv_sha256: str | None = None,
+    expected_workload_argv_sha256s: tuple[str, ...] | None = None,
     expected_apptainer_sha256: str | None = None,
     expected_apptainer_sha256s: tuple[str, ...] | None = None,
     observed_at_utc: datetime | None = None,
@@ -349,6 +350,11 @@ def observe_production_native_apptainer_invocation(
         expected_apptainer_sha256s
         if expected_apptainer_sha256s is not None
         else (expected_apptainer_sha256,)
+    )
+    approved_workload_argv_sha256s = (
+        expected_workload_argv_sha256s
+        if expected_workload_argv_sha256s is not None
+        else (expected_workload_argv_sha256,)
     )
     if (
         not isinstance(approved_apptainer_sha256s, tuple)
@@ -363,12 +369,26 @@ def observe_production_native_apptainer_invocation(
         raise ProductionNativeApptainerObservationError(
             "expected Apptainer digest set is invalid"
         )
-    for value, field in (
-        (expected_image_sha256, "expected image digest"),
-        (expected_workload_argv_sha256, "expected workload argv digest"),
+    if (
+        not isinstance(approved_workload_argv_sha256s, tuple)
+        or not approved_workload_argv_sha256s
+        or approved_workload_argv_sha256s
+        != tuple(sorted(set(approved_workload_argv_sha256s)))
+        or any(
+            not isinstance(value, str) or _DIGEST.fullmatch(value) is None
+            for value in approved_workload_argv_sha256s
+        )
     ):
-        if not isinstance(value, str) or _DIGEST.fullmatch(value) is None:
-            raise ProductionNativeApptainerObservationError(f"{field} is invalid")
+        raise ProductionNativeApptainerObservationError(
+            "expected workload argv digest set is invalid"
+        )
+    if (
+        not isinstance(expected_image_sha256, str)
+        or _DIGEST.fullmatch(expected_image_sha256) is None
+    ):
+        raise ProductionNativeApptainerObservationError(
+            "expected image digest is invalid"
+        )
     apptainer, image, workload = _parse_job_argv(job_argv)
     apptainer_sha256 = _sha256_file(apptainer, "Apptainer executable")
     image_sha256 = _sha256_file(image, "workload image")
@@ -376,7 +396,7 @@ def observe_production_native_apptainer_invocation(
     if (
         apptainer_sha256 not in approved_apptainer_sha256s
         or image_sha256 != expected_image_sha256
-        or workload_sha256 != expected_workload_argv_sha256
+        or workload_sha256 not in approved_workload_argv_sha256s
     ):
         raise ProductionNativeApptainerObservationError(
             "observed invocation disagrees with frozen identity"

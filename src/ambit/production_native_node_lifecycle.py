@@ -354,12 +354,17 @@ class ProductionNativeNodeLifecycle:
         plan_created_at_utc: str,
         workload_image_sha256: str | None = None,
         workload_command_argv_sha256: str | None = None,
+        workload_command_argv_sha256s: tuple[str, ...] | None = None,
         apptainer_executable_sha256: str | None = None,
         apptainer_executable_sha256s: tuple[str, ...] | None = None,
     ) -> None:
         invocation = (
             workload_image_sha256,
-            workload_command_argv_sha256,
+            (
+                workload_command_argv_sha256
+                if workload_command_argv_sha256s is None
+                else workload_command_argv_sha256s
+            ),
             (
                 apptainer_executable_sha256
                 if apptainer_executable_sha256s is None
@@ -402,7 +407,15 @@ class ProductionNativeNodeLifecycle:
         invocation_arguments = (
             (
                 "--workload-image-sha256", workload_image_sha256,
-                "--workload-command-argv-sha256", workload_command_argv_sha256,
+                *(
+                    ("--workload-command-argv-sha256", workload_command_argv_sha256)
+                    if isinstance(workload_command_argv_sha256, str)
+                    else tuple(
+                        value
+                        for digest in (workload_command_argv_sha256s or ())
+                        for value in ("--workload-command-argv-sha256", digest)
+                    )
+                ),
                 *(
                     ("--apptainer-executable-sha256", apptainer_executable_sha256)
                     if isinstance(apptainer_executable_sha256, str)

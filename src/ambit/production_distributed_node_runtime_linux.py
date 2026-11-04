@@ -98,6 +98,7 @@ class ProductionDistributedNodeRuntimeFactory:
     expected_local_task_count: int
     workload_image_sha256: str | None = None
     workload_command_argv_sha256: str | None = None
+    workload_command_argv_sha256s: tuple[str, ...] | None = None
     apptainer_executable_sha256: str | None = None
     apptainer_executable_sha256s: tuple[str, ...] | None = None
     snapshot_configuration: ProductionSnapshotCaptureConfiguration | None = None
@@ -152,11 +153,19 @@ class ProductionDistributedNodeRuntimeFactory:
             or not callable(self.runtime_activator_factory)
             or not callable(self.snapshot_activator)
             or (
+                self.workload_command_argv_sha256 is not None
+                and self.workload_command_argv_sha256s is not None
+            )
+            or (
                 any(
                     value is not None
                     for value in (
                         self.workload_image_sha256,
-                        self.workload_command_argv_sha256,
+                        (
+                            self.workload_command_argv_sha256
+                            if self.workload_command_argv_sha256s is None
+                            else self.workload_command_argv_sha256s
+                        ),
                         self.apptainer_executable_sha256,
                         self.apptainer_executable_sha256s,
                     )
@@ -177,7 +186,11 @@ class ProductionDistributedNodeRuntimeFactory:
                     )
                     for value in (
                         self.workload_image_sha256,
-                        self.workload_command_argv_sha256,
+                        (
+                            self.workload_command_argv_sha256
+                            if self.workload_command_argv_sha256s is None
+                            else self.workload_command_argv_sha256s
+                        ),
                         (
                             self.apptainer_executable_sha256
                             if self.apptainer_executable_sha256s is None
@@ -202,7 +215,11 @@ class ProductionDistributedNodeRuntimeFactory:
                     value is None
                     for value in (
                         self.workload_image_sha256,
-                        self.workload_command_argv_sha256,
+                        (
+                            self.workload_command_argv_sha256
+                            if self.workload_command_argv_sha256s is None
+                            else self.workload_command_argv_sha256s
+                        ),
                         (
                             self.apptainer_executable_sha256
                             if self.apptainer_executable_sha256s is None
@@ -293,6 +310,8 @@ class ProductionDistributedNodeRuntimeFactory:
                         sif_sha256=self.workload_image_sha256,
                         command_argv_sha256=(
                             self.workload_command_argv_sha256
+                            if self.workload_command_argv_sha256s is None
+                            else self.workload_command_argv_sha256s[0]
                         ),
                     ),
                 )

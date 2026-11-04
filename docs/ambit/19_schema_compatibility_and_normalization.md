@@ -2023,3 +2023,13 @@ store the one executable digest actually observed for each rank. Import accepts 
 rank only when that observed digest is a member of the frozen set; v0.4 plans and
 their singular field remain replayable without rewriting sealed evidence.
 
+`ambit.production-native-run-plan/v0.6` additionally replaces the singular
+`workload_command_argv_sha256` with canonical non-empty
+`workload_command_argv_sha256s`. This represents the separately frozen primary and
+restart-validation commands required by one admitted task; it is not a topology or
+step-number inference. Launch evidence v0.5 and distributed-node-service v0.6 carry
+both the command and Apptainer approved sets. Each v0.1 live invocation still
+retains one exact observed command and executable digest. Native import v0.6 accepts
+each observation only by set membership and preserves both approved sets; v0.4 and
+v0.5 sources retain their original singular-command meanings.
+

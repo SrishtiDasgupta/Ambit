@@ -229,7 +229,7 @@ def _activate(arguments: argparse.Namespace, profile: dict[str, object]) -> None
         )
     invocation = (
         arguments.workload_image_sha256,
-        arguments.workload_command_argv_sha256,
+        tuple(arguments.workload_command_argv_sha256 or ()),
         tuple(arguments.apptainer_executable_sha256 or ()),
     )
     if any(
@@ -371,7 +371,12 @@ def _activate(arguments: argparse.Namespace, profile: dict[str, object]) -> None
         request_timeout_seconds=profile["readiness_timeout_seconds"],
         workload_image_sha256=arguments.workload_image_sha256,
         workload_command_argv_sha256=(
-            arguments.workload_command_argv_sha256
+            arguments.workload_command_argv_sha256[0]
+            if len(arguments.workload_command_argv_sha256) == 1 else None
+        ),
+        workload_command_argv_sha256s=(
+            tuple(arguments.workload_command_argv_sha256)
+            if len(arguments.workload_command_argv_sha256) > 1 else None
         ),
         apptainer_executable_sha256=(
             arguments.apptainer_executable_sha256[0]
@@ -382,7 +387,9 @@ def _activate(arguments: argparse.Namespace, profile: dict[str, object]) -> None
             if len(arguments.apptainer_executable_sha256) > 1 else None
         ),
         schema_version=(
-            "ambit.production-distributed-node-service/v0.5"
+            "ambit.production-distributed-node-service/v0.6"
+            if len(arguments.workload_command_argv_sha256) > 1
+            else "ambit.production-distributed-node-service/v0.5"
             if len(arguments.apptainer_executable_sha256) > 1
             else "ambit.production-distributed-node-service/v0.4"
         ),
@@ -491,7 +498,7 @@ def _parser() -> argparse.ArgumentParser:
     activate.add_argument("--request-sha256", required=True)
     activate.add_argument("--plan-created-at-utc", required=True)
     activate.add_argument("--workload-image-sha256")
-    activate.add_argument("--workload-command-argv-sha256")
+    activate.add_argument("--workload-command-argv-sha256", action="append")
     activate.add_argument("--apptainer-executable-sha256", action="append")
     activate.add_argument("--allocated-node", required=True, action="append")
     finalize = actions.add_parser("finalize")

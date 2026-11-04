@@ -27,6 +27,9 @@ PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04 = (
 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05 = (
     "ambit.production-distributed-node-service/v0.5"
 )
+PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06 = (
+    "ambit.production-distributed-node-service/v0.6"
+)
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
 _RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
@@ -118,6 +121,7 @@ class ProductionDistributedNodeServiceConfiguration:
     request_timeout_seconds: int
     workload_image_sha256: str | None = None
     workload_command_argv_sha256: str | None = None
+    workload_command_argv_sha256s: tuple[str, ...] | None = None
     apptainer_executable_sha256: str | None = None
     apptainer_executable_sha256s: tuple[str, ...] | None = None
     snapshot_inputs: ProductionNativeSnapshotInputs | None = None
@@ -130,6 +134,7 @@ class ProductionDistributedNodeServiceConfiguration:
                 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V03,
                 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
                 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
+                PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
             }
             or not isinstance(self.run_id, str)
             or _RUN_ID.fullmatch(self.run_id) is None
@@ -188,13 +193,20 @@ class ProductionDistributedNodeServiceConfiguration:
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V03,
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
+                    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
                 }
                 and any(
                     not isinstance(value, str)
                     or _DIGEST.fullmatch(value) is None
                     for value in (
                         self.workload_image_sha256,
-                        self.workload_command_argv_sha256,
+                        (
+                            self.workload_command_argv_sha256
+                            if self.workload_command_argv_sha256s is None
+                            else self.workload_command_argv_sha256s[0]
+                            if self.workload_command_argv_sha256s
+                            else None
+                        ),
                         (
                             self.apptainer_executable_sha256
                             if self.apptainer_executable_sha256s is None
@@ -206,9 +218,25 @@ class ProductionDistributedNodeServiceConfiguration:
                 )
             )
             or (
+                self.workload_command_argv_sha256s is not None
+                and (
+                    self.schema_version != PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06
+                    or self.workload_command_argv_sha256 is not None
+                    or self.workload_command_argv_sha256s
+                    != tuple(sorted(set(self.workload_command_argv_sha256s)))
+                    or any(
+                        _DIGEST.fullmatch(value) is None
+                        for value in self.workload_command_argv_sha256s
+                    )
+                )
+            )
+            or (
                 self.apptainer_executable_sha256s is not None
                 and (
-                    self.schema_version != PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05
+                    self.schema_version not in {
+                        PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
+                        PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
+                    }
                     or self.apptainer_executable_sha256 is not None
                     or self.apptainer_executable_sha256s
                     != tuple(sorted(set(self.apptainer_executable_sha256s)))
@@ -223,6 +251,7 @@ class ProductionDistributedNodeServiceConfiguration:
                     for value in (
                         self.workload_image_sha256,
                         self.workload_command_argv_sha256,
+                        self.workload_command_argv_sha256s,
                         self.apptainer_executable_sha256,
                         self.apptainer_executable_sha256s,
                     )
@@ -233,6 +262,7 @@ class ProductionDistributedNodeServiceConfiguration:
                 in {
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
+                    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
                 }
                 and not isinstance(
                     self.snapshot_inputs, ProductionNativeSnapshotInputs
@@ -243,6 +273,7 @@ class ProductionDistributedNodeServiceConfiguration:
                 not in {
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
+                    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
                 }
                 and self.snapshot_inputs is not None
             )

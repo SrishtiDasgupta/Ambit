@@ -428,6 +428,9 @@ def run_production_distributed_node_service(
         workload_command_argv_sha256=(
             configuration.workload_command_argv_sha256
         ),
+        workload_command_argv_sha256s=(
+            configuration.workload_command_argv_sha256s
+        ),
         apptainer_executable_sha256=(
             configuration.apptainer_executable_sha256
         ),

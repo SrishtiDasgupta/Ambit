@@ -21,6 +21,7 @@ from .production_native_run_registry import (
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
     ProductionNativeRunRegistryError,
     decode_production_native_run_binding,
     decode_production_native_run_plan,
@@ -51,6 +52,8 @@ SCHEMA_V04 = "ambit.lammps-native-evidence-import/v0.4"
 STATUS_V04 = "native-evidence-imported-invocation-preregistered-not-measured"
 SCHEMA_V05 = "ambit.lammps-native-evidence-import/v0.5"
 STATUS_V05 = "native-evidence-imported-live-applicability-not-measured"
+SCHEMA_V06 = "ambit.lammps-native-evidence-import/v0.6"
+STATUS_V06 = STATUS_V05
 TRANSFER_SCHEMA_V01 = "ambit.production-native-node-evidence-transfer/v0.1"
 TRANSFER_SCHEMA = "ambit.production-native-node-evidence-transfer/v0.2"
 RECEIPT_SCHEMA = "ambit.production-native-node-evidence-transfer-receipt/v0.1"
@@ -749,6 +752,7 @@ def create_lammps_native_evidence_import(
             PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
             PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
             PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
+            PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
         }
         or native_plan.run_id != run_id
         or native_plan.task_id != "task:lammps-lj-recovery:v2"
@@ -847,6 +851,7 @@ def create_lammps_native_evidence_import(
     plan_v04 = native_plan.schema_version in {
         PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
         PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
+        PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
     }
     live_invocation = all(invocation_coverage)
     if live_invocation:
@@ -860,6 +865,11 @@ def create_lammps_native_evidence_import(
             if native_plan.apptainer_executable_sha256s is not None
             else (native_plan.apptainer_executable_sha256,)
         )
+        approved_workload_sha256s = (
+            native_plan.workload_command_argv_sha256s
+            if native_plan.workload_command_argv_sha256s is not None
+            else (native_plan.workload_command_argv_sha256,)
+        )
         if (
             not plan_v04
             or len(observations) != native_binding.expected_task_count
@@ -868,8 +878,7 @@ def create_lammps_native_evidence_import(
             or any(
                 item["apptainer_sha256"] not in approved_apptainer_sha256s
                 or item["image_sha256"] != native_plan.workload_image_sha256
-                or item["workload_argv_sha256"]
-                != native_plan.workload_command_argv_sha256
+                or item["workload_argv_sha256"] not in approved_workload_sha256s
                 for item in observations
             )
         ):
@@ -878,10 +887,16 @@ def create_lammps_native_evidence_import(
             )
     result: dict[str, object] = {
         "schema_version": (
-            SCHEMA_V05 if live_invocation else SCHEMA_V04 if plan_v04 else SCHEMA
+            SCHEMA_V06
+            if live_invocation
+            and native_plan.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06
+            else SCHEMA_V05 if live_invocation else SCHEMA_V04 if plan_v04 else SCHEMA
         ),
         "status": (
-            STATUS_V05 if live_invocation else STATUS_V04 if plan_v04 else STATUS
+            STATUS_V06
+            if live_invocation
+            and native_plan.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06
+            else STATUS_V05 if live_invocation else STATUS_V04 if plan_v04 else STATUS
         ),
         "run_id": run_id,
         "job_id": job_id,
@@ -919,8 +934,10 @@ def create_lammps_native_evidence_import(
     if plan_v04:
         result["workload_invocation"] = {
             "workload_image_sha256": native_plan.workload_image_sha256,
-            "workload_command_argv_sha256": (
-                native_plan.workload_command_argv_sha256
+            **(
+                {"workload_command_argv_sha256s": list(native_plan.workload_command_argv_sha256s)}
+                if native_plan.workload_command_argv_sha256s is not None
+                else {"workload_command_argv_sha256": native_plan.workload_command_argv_sha256}
             ),
             **(
                 {"apptainer_executable_sha256s": list(native_plan.apptainer_executable_sha256s)}
@@ -967,6 +984,7 @@ def _verify_root(root: Path) -> dict[str, object]:
             (SCHEMA, STATUS),
             (SCHEMA_V04, STATUS_V04),
             (SCHEMA_V05, STATUS_V05),
+            (SCHEMA_V06, STATUS_V06),
         }
         or result.get("verification") != "pass"
         or result.get("authority_coverage") != "not-derived"
@@ -983,14 +1001,16 @@ def _verify_root(root: Path) -> dict[str, object]:
         (SCHEMA, STATUS),
         (SCHEMA_V04, STATUS_V04),
         (SCHEMA_V05, STATUS_V05),
+        (SCHEMA_V06, STATUS_V06),
     }:
         expected_plan_schemas = (
             {
                 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
                 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
+                PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
             }
             if schema_and_status
-            in {(SCHEMA_V04, STATUS_V04), (SCHEMA_V05, STATUS_V05)}
+            in {(SCHEMA_V04, STATUS_V04), (SCHEMA_V05, STATUS_V05), (SCHEMA_V06, STATUS_V06)}
             else {PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03}
         )
         try:
@@ -1038,8 +1058,10 @@ def _verify_root(root: Path) -> dict[str, object]:
         expected_invocation = (
             {
                 "workload_image_sha256": native_plan.workload_image_sha256,
-                "workload_command_argv_sha256": (
-                    native_plan.workload_command_argv_sha256
+                **(
+                    {"workload_command_argv_sha256s": list(native_plan.workload_command_argv_sha256s)}
+                    if native_plan.workload_command_argv_sha256s is not None
+                    else {"workload_command_argv_sha256": native_plan.workload_command_argv_sha256}
                 ),
                 **(
                     {"apptainer_executable_sha256s": list(native_plan.apptainer_executable_sha256s)}
@@ -1048,7 +1070,7 @@ def _verify_root(root: Path) -> dict[str, object]:
                 ),
             }
             if schema_and_status
-            in {(SCHEMA_V04, STATUS_V04), (SCHEMA_V05, STATUS_V05)}
+            in {(SCHEMA_V04, STATUS_V04), (SCHEMA_V05, STATUS_V05), (SCHEMA_V06, STATUS_V06)}
             else None
         )
         if result.get("workload_invocation") != expected_invocation:
@@ -1089,6 +1111,7 @@ def _verify_root(root: Path) -> dict[str, object]:
                         (SCHEMA, STATUS),
                         (SCHEMA_V04, STATUS_V04),
                         (SCHEMA_V05, STATUS_V05),
+                        (SCHEMA_V06, STATUS_V06),
                     }
                     else None
                 ),
@@ -1106,6 +1129,7 @@ def _verify_root(root: Path) -> dict[str, object]:
         (SCHEMA, STATUS),
         (SCHEMA_V04, STATUS_V04),
         (SCHEMA_V05, STATUS_V05),
+        (SCHEMA_V06, STATUS_V06),
     }:
         ranks_per_node = result.get("ranks_per_node")
         if (
@@ -1125,7 +1149,10 @@ def _verify_root(root: Path) -> dict[str, object]:
             raise LammpsNativeEvidenceImportError(
                 "task identity accounting disagrees"
             )
-    if schema_and_status == (SCHEMA_V05, STATUS_V05):
+    if schema_and_status in {
+        (SCHEMA_V05, STATUS_V05),
+        (SCHEMA_V06, STATUS_V06),
+    }:
         if (
             native_binding is None
             or result.get("invocation_observation_count")

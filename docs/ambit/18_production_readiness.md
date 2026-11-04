@@ -945,3 +945,15 @@ approved executable set and require each rank's live digest to be a member. The
 portable suite passes; a fresh build, rollout, and White Lion run are still required
 before this correction or live applicability is platform-qualified.
 
+### 2026-11-04 multi-step workload-command preregistration correction
+
+Job `14492` completed the primary LAMMPS execution but restart validation failed
+closed on every node because the run plan froze only the primary command digest.
+Read-only diagnostics showed qualified step-1 supervisor activation followed by
+`observed invocation disagrees with frozen identity`; the restart command was exact
+but undeclared. Run-plan v0.6 now freezes the exact primary and restart command
+digests as a canonical approved set while each rank observation retains the single
+digest actually executed. The coordinator, launch evidence, node-service, live
+observer, and native import carry and replay that boundary. This is locally tested;
+a fresh White Lion run is required before live applicability or R/G/A/E is claimed.
+

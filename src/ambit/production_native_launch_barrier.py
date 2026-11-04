@@ -210,6 +210,7 @@ class ProductionNativeLaunchBarrier:
         attempt_ordinal: int = 1,
         workload_image_sha256: str | None = None,
         workload_command_argv_sha256: str | None = None,
+        workload_command_argv_sha256s: tuple[str, ...] | None = None,
         apptainer_executable_sha256: str | None = None,
         apptainer_executable_sha256s: tuple[str, ...] | None = None,
     ) -> None:
@@ -232,6 +233,7 @@ class ProductionNativeLaunchBarrier:
                     for value in (
                         workload_image_sha256,
                         workload_command_argv_sha256,
+                        workload_command_argv_sha256s,
                         apptainer_executable_sha256,
                         apptainer_executable_sha256s,
                     )
@@ -241,7 +243,13 @@ class ProductionNativeLaunchBarrier:
                     or _SHA256.fullmatch(value) is None
                     for value in (
                         workload_image_sha256,
-                        workload_command_argv_sha256,
+                        (
+                            workload_command_argv_sha256
+                            if workload_command_argv_sha256s is None
+                            else workload_command_argv_sha256s[0]
+                            if workload_command_argv_sha256s
+                            else None
+                        ),
                         (
                             apptainer_executable_sha256
                             if apptainer_executable_sha256s is None
@@ -249,6 +257,18 @@ class ProductionNativeLaunchBarrier:
                             if apptainer_executable_sha256s
                             else None
                         ),
+                    )
+                )
+            )
+            or (
+                workload_command_argv_sha256s is not None
+                and (
+                    workload_command_argv_sha256 is not None
+                    or workload_command_argv_sha256s
+                    != tuple(sorted(set(workload_command_argv_sha256s)))
+                    or any(
+                        _SHA256.fullmatch(value) is None
+                        for value in workload_command_argv_sha256s
                     )
                 )
             )
@@ -287,6 +307,7 @@ class ProductionNativeLaunchBarrier:
         self.attempt_ordinal = attempt_ordinal
         self.workload_image_sha256 = workload_image_sha256
         self.workload_command_argv_sha256 = workload_command_argv_sha256
+        self.workload_command_argv_sha256s = workload_command_argv_sha256s
         self.apptainer_executable_sha256 = apptainer_executable_sha256
         self.apptainer_executable_sha256s = apptainer_executable_sha256s
         self._events: dict[int, ProductionNativeLaunchEvent] = {}
