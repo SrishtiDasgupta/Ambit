@@ -700,7 +700,16 @@ def _node_request(
     if request.action == "authorize":
         with admissions_lock:
             admission = admissions.get(key)
-            if admission is None or activations.get(key) != "ready":
+            if admission is None:
+                raise ProductionNativeLaunchServiceError(
+                    "rank authorization lacks a ready admitted allocation"
+                )
+            while activations.get(key) in {None, "activating"}:
+                if not admissions_lock.wait(float(arguments.timeout_seconds)):
+                    raise ProductionNativeLaunchServiceError(
+                        "rank authorization waited past sensor activation"
+                    )
+            if activations.get(key) != "ready":
                 raise ProductionNativeLaunchServiceError(
                     "rank authorization lacks a ready admitted allocation"
                 )

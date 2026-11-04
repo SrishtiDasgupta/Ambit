@@ -436,6 +436,11 @@ whitespace-normalized, 256-character-bounded exception type and detail after
 observation, but avoids collapsing the platform cause into a generic registration
 error.
 
+Authorization is also ordered behind node sensor activation. A task callback may
+arrive while rank-zero activation is still `activating`; the node service waits on
+the existing bounded condition instead of immediately killing the task. Timeout,
+failed activation, or any non-ready terminal state still denies authorization.
+
 The three-channel activation boundary preserves that distinction. It accepts the
 legacy all-equal target or one strict mixed layout in which the process target is
 the exact `job_<id>` ancestor and filesystem plus network share the same descendant

@@ -319,6 +319,109 @@ def test_authorization_retains_root_observed_apptainer_invocation(
     ]
 
 
+def test_authorization_waits_for_sensor_activation(monkeypatch) -> None:
+    key = ("run-native-001", 1, 14380, 0)
+    admission = {"cluster_name": "white-lion"}
+    activations = {key: "activating"}
+    waited: list[float] = []
+    retained: list[dict[str, object]] = []
+
+    class ReadyCondition:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_values):
+            return False
+
+        def wait(self, timeout: float) -> bool:
+            waited.append(timeout)
+            activations[key] = "ready"
+            return True
+
+    monkeypatch.setattr(
+        service,
+        "_retain_apptainer_invocation",
+        lambda **values: retained.append(values),
+    )
+    monkeypatch.setattr(
+        service,
+        "_forward_to_coordinator",
+        lambda *_values: _response(
+            {"disposition": "authorized", "verification": "pass"}
+        ),
+    )
+
+    result = service._node_request(
+        encode_production_native_launch_client_request(
+            ProductionNativeLaunchClientRequest(
+                action="authorize",
+                run_id="run-native-001",
+                attempt_ordinal=1,
+                job_id=14380,
+                step_number=0,
+                global_task_id=0,
+                local_task_id=0,
+                task_pid=9000,
+                callback_monotonic_ns=5000,
+                job_argv=("/usr/bin/apptainer", "exec", "/image", "/worker"),
+            )
+        ),
+        arguments=SimpleNamespace(timeout_seconds=5),
+        context=object(),
+        lifecycle=object(),
+        admissions={key: admission},
+        admissions_lock=ReadyCondition(),  # type: ignore[arg-type]
+        activations=activations,
+    )
+
+    assert json.loads(result)["disposition"] == "authorized"
+    assert waited == [5.0]
+    assert retained[0]["admission"] == admission
+
+
+def test_authorization_activation_wait_timeout_fails_closed() -> None:
+    key = ("run-native-001", 1, 14380, 0)
+
+    class TimeoutCondition:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_values):
+            return False
+
+        def wait(self, _timeout: float) -> bool:
+            return False
+
+    with pytest.raises(
+        service.ProductionNativeLaunchServiceError,
+        match="rank authorization waited past sensor activation",
+    ):
+        service._node_request(
+            encode_production_native_launch_client_request(
+                ProductionNativeLaunchClientRequest(
+                    action="authorize",
+                    run_id="run-native-001",
+                    attempt_ordinal=1,
+                    job_id=14380,
+                    step_number=0,
+                    global_task_id=0,
+                    local_task_id=0,
+                    task_pid=9000,
+                    callback_monotonic_ns=5000,
+                    job_argv=(
+                        "/usr/bin/apptainer", "exec", "/image", "/worker"
+                    ),
+                )
+            ),
+            arguments=SimpleNamespace(timeout_seconds=5),
+            context=object(),
+            lifecycle=object(),
+            admissions={key: {"cluster_name": "white-lion"}},
+            admissions_lock=TimeoutCondition(),  # type: ignore[arg-type]
+            activations={key: "activating"},
+        )
+
+
 def test_job_epilog_finalizes_every_known_step_without_inventing_one(
     monkeypatch,
 ) -> None:

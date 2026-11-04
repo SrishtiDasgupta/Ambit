@@ -285,6 +285,13 @@ observation failed. The deployed helper collapsed the inner platform reason; the
 replacement retains a bounded `caused_by` diagnostic while preserving the denial.
 Job `14486` advances no applicability or R/G/A/E/U claim.
 
+Diagnostic release `v3-018` made the cause explicit on job `14488`: authorization
+was checked while sensor activation remained in progress, which killed the task
+before the concurrent rank observer could read its executable. The local fix waits
+on the existing bounded activation condition and still denies timeout or failed
+activation. Portable regression tests pass; a fresh build and White Lion rerun are
+required before advancing readiness.
+
 **2026-10-19 joint-lifecycle Netlink boundary.** Earlier network qualification did
 not admit every socket family encountered by the full seven-channel Apptainer
 workload. Retained run `production-seven-channel-qualification-20261019-001`

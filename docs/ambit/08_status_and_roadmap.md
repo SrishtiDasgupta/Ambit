@@ -4901,6 +4901,12 @@ reason `rank subject observation failed`. The helper now preserves a bounded
 a diagnostic improvement only; job `14486` establishes no applicability or
 authority result.
 
+Diagnostic job `14488` then retained the precise inner failure: immediate
+authorization denial raced sensor activation, killed the task PID, and left the
+rank observer unable to read `/proc/<pid>/exe`. Authorization now waits on the
+existing bounded activation condition. Timeout and non-ready terminal states still
+fail closed. This correction is locally tested but not yet platform-qualified.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
