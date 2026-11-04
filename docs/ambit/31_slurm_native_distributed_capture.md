@@ -422,6 +422,15 @@ observed lifetime; it does not narrow collector scope. Filesystem and network
 scope expansion remain separate versioned work because their operation and
 applicability semantics require independent qualification.
 
+The next schema version closes the local invocation-applicability gap without
+changing scheduler placement. In the privileged task callback, SPANK supplies the
+complete bounded job argv to the root node service. Authorization succeeds only
+after the service hashes the actual Apptainer executable and SIF and matches the
+canonical worker argv. Immutable per-rank records are sealed as node-evidence
+v0.4, transported with the authenticated transfer, replayed by native import v0.5,
+and joined to credential/device snapshots by the native applicability package.
+Missing ranks, changed files, mismatched PIDs, and partial node coverage fail closed.
+
 The three-channel activation boundary preserves that distinction. It accepts the
 legacy all-equal target or one strict mixed layout in which the process target is
 the exact `job_<id>` ancestor and filesystem plus network share the same descendant

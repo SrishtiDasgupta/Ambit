@@ -279,7 +279,8 @@ static enum probe_result probe_measurement(spank_t sp)
 }
 
 static int invoke_task_event(spank_t sp, const char *action,
-                             int use_current_process_pid)
+                             int use_current_process_pid,
+                             int include_job_argv)
 {
     uint32_t job_id;
     uint32_t step_id;
@@ -293,7 +294,13 @@ static int invoke_task_event(spank_t sp, const char *action,
     char global_text[32];
     char pid_text[32];
     char callback_text[32];
-    char *arguments[21];
+    int job_argc = 0;
+    char **job_argv = NULL;
+    char **arguments = NULL;
+    size_t argument_slots;
+    size_t argument_bytes = 0;
+    int index;
+    int result = -1;
     if (item_u32(sp, S_JOB_ID, &job_id) != 0 ||
         item_u32(sp, S_JOB_STEPID, &step_id) != 0 ||
         spank_get_item(sp, S_TASK_ID, &local_task_id) != ESPANK_SUCCESS ||
@@ -311,6 +318,26 @@ static int invoke_task_event(spank_t sp, const char *action,
         text_int(global_text, sizeof(global_text), global_task_id) != 0 ||
         text_pid(pid_text, sizeof(pid_text), task_pid) != 0 ||
         text_monotonic(callback_text, sizeof(callback_text), &callback_time) != 0)
+        return -1;
+    if (include_job_argv) {
+        if (spank_get_item(sp, S_JOB_ARGV, &job_argc, &job_argv) !=
+                ESPANK_SUCCESS ||
+            job_argc < 1 || job_argc > 256 || job_argv == NULL)
+            return -1;
+        for (index = 0; index < job_argc; ++index) {
+            size_t length;
+            if (job_argv[index] == NULL)
+                return -1;
+            length = strlen(job_argv[index]);
+            if (length < 1 || length > 65535U ||
+                argument_bytes > 65536U - (length + 1U))
+                return -1;
+            argument_bytes += length + 1U;
+        }
+    }
+    argument_slots = 21U + (include_job_argv ? 1U + (size_t)job_argc : 0U);
+    arguments = calloc(argument_slots, sizeof(*arguments));
+    if (arguments == NULL)
         return -1;
     arguments[0] = helper_path;
     arguments[1] = (char *)action;
@@ -333,8 +360,17 @@ static int invoke_task_event(spank_t sp, const char *action,
     arguments[18] = strcmp(action, "native-released") == 0
         ? "--released-monotonic-ns" : "--callback-monotonic-ns";
     arguments[19] = callback_text;
-    arguments[20] = NULL;
-    return spawn_and_wait(arguments) == 0 ? 0 : -1;
+    index = 20;
+    if (include_job_argv) {
+        arguments[index++] = "--job-argv";
+        for (int job_index = 0; job_index < job_argc; ++job_index)
+            arguments[index++] = job_argv[job_index];
+    }
+    arguments[index] = NULL;
+    if ((size_t)index + 1U == argument_slots && spawn_and_wait(arguments) == 0)
+        result = 0;
+    free(arguments);
+    return result;
 }
 
 static int invoke_finalize(spank_t sp)
@@ -460,7 +496,7 @@ int slurm_spank_task_post_fork(spank_t sp, int ac, char **av)
 {
     (void)ac;
     (void)av;
-    if (measurement_active && invoke_task_event(sp, "native-register", 0) != 0)
+    if (measurement_active && invoke_task_event(sp, "native-register", 0, 0) != 0)
         slurm_spank_log("AMBIT: native rank registration failed");
     return ESPANK_SUCCESS;
 }
@@ -471,11 +507,11 @@ int slurm_spank_task_init_privileged(spank_t sp, int ac, char **av)
     (void)av;
     if (!measurement_active)
         return ESPANK_SUCCESS;
-    if (invoke_task_event(sp, "native-authorize", 1) != 0) {
+    if (invoke_task_event(sp, "native-authorize", 1, 1) != 0) {
         slurm_spank_log("AMBIT: exact native rank launch was not authorized");
         return ESPANK_JOB_FAILURE;
     }
-    if (invoke_task_event(sp, "native-released", 1) != 0) {
+    if (invoke_task_event(sp, "native-released", 1, 0) != 0) {
         slurm_spank_log("AMBIT: native rank release was not retained");
         return ESPANK_JOB_FAILURE;
     }

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ "$#" -ne 7 ]]; then
-    echo "usage: run_lammps_measurement_pipeline_v01.sh QUALIFICATION_ID CONTROLLER_PROFILE IMPORT_ID CANONICALIZATION_ID BINDING_ID AUTHORITY_SOURCE_ID VARS_FILE" >&2
+if [[ "$#" -ne 8 ]]; then
+    echo "usage: run_lammps_measurement_pipeline_v01.sh QUALIFICATION_ID CONTROLLER_PROFILE IMPORT_ID CANONICALIZATION_ID BINDING_ID APPLICABILITY_ID AUTHORITY_SOURCE_ID VARS_FILE" >&2
     exit 2
 fi
 
@@ -11,8 +11,9 @@ controller_profile="$2"
 import_id="$3"
 canonicalization_id="$4"
 binding_id="$5"
-authority_source_id="$6"
-vars_file="$7"
+applicability_id="$6"
+authority_source_id="$7"
+vars_file="$8"
 resume="${AMBIT_LAMMPS_PIPELINE_RESUME:-0}"
 
 if [[ ! "$qualification_id" =~ ^lammps-deterministic-controller-qualification-[0-9]{8}-[0-9]{3}$ ]]; then
@@ -29,6 +30,10 @@ if [[ ! "$canonicalization_id" =~ ^lammps-native-stream-canonicalization-[0-9]{8
 fi
 if [[ ! "$binding_id" =~ ^lammps-native-rank-process-binding-[0-9]{8}-[0-9]{3}$ ]]; then
     echo "invalid rank-process binding ID" >&2
+    exit 2
+fi
+if [[ ! "$applicability_id" =~ ^lammps-native-applicability-[0-9]{8}-[0-9]{3}$ ]]; then
+    echo "invalid native applicability ID" >&2
     exit 2
 fi
 if [[ ! "$authority_source_id" =~ ^lammps-native-authority-source-[0-9]{8}-[0-9]{3}$ ]]; then
@@ -77,6 +82,7 @@ AMBIT_ANSIBLE_LIMIT=white-lion-login \
     -e "ambit_lammps_pipeline_import_id=$import_id" \
     -e "ambit_lammps_pipeline_canonicalization_id=$canonicalization_id" \
     -e "ambit_lammps_pipeline_binding_id=$binding_id" \
+    -e "ambit_lammps_pipeline_applicability_id=$applicability_id" \
     -e "ambit_lammps_pipeline_authority_source_id=$authority_source_id" \
     >>"$log" 2>&1 || {
         status="$?"

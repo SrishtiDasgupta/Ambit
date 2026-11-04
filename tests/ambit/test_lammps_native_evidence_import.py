@@ -35,10 +35,18 @@ from src.ambit.production_native_run_registry import (
     encode_production_native_run_binding,
     encode_production_native_run_plan,
 )
+from src.ambit.production_native_apptainer_observation import (
+    ProductionNativeApptainerInvocation,
+    encode_production_native_apptainer_invocation,
+)
 
 
 RUN_ID = "lammps-deterministic-controller-qualification-20261102-007-nominal"
 NODES = ("white-lion-node1", "white-lion-node2")
+WORKLOAD_ARGV = ("/opt/ambit/lmp", "-in", "/input.lammps")
+WORKLOAD_ARGV_SHA256 = hashlib.sha256(
+    (json.dumps(list(WORKLOAD_ARGV), separators=(",", ":")) + "\n").encode()
+).hexdigest()
 
 
 def _canonical(value: object) -> bytes:
@@ -57,7 +65,7 @@ def _write(path: Path, payload: bytes) -> None:
 
 def _node_package(
     root: Path, node: str, *, rank_network: bool = False,
-    snapshots: bool = False,
+    snapshots: bool = False, invocations: bool = False,
 ) -> str:
     package = root / "job_14428/step_0/node-packages" / node
     package.mkdir(mode=0o700, parents=True)
@@ -113,6 +121,36 @@ def _node_package(
         files[f"forks/{node}.{local_task_id}.json"] = (
             encode_production_distributed_slurm_launch_record(fork)
         )
+        if invocations:
+            global_task_id = (node_number - 1) * 2 + local_task_id
+            job_argv = (
+                "/usr/bin/apptainer", "exec", "--bind", "/input:/input:ro",
+                "--pwd", "/work", "/images/lammps.sif", *WORKLOAD_ARGV,
+            )
+            observation = ProductionNativeApptainerInvocation(
+                run_id=RUN_ID,
+                cluster_name="white-lion",
+                job_id=14428,
+                step_number=0,
+                node_name=node,
+                global_task_id=global_task_id,
+                local_task_id=local_task_id,
+                task_pid=pid,
+                job_argv=job_argv,
+                job_argv_sha256=_sha(
+                    (json.dumps(list(job_argv), separators=(",", ":")) + "\n").encode()
+                ),
+                apptainer_path="/usr/bin/apptainer",
+                apptainer_sha256="d" * 64,
+                image_path="/images/lammps.sif",
+                image_sha256="b" * 64,
+                workload_argv=WORKLOAD_ARGV,
+                workload_argv_sha256=WORKLOAD_ARGV_SHA256,
+                observed_at_utc=datetime(2026, 11, 2, tzinfo=timezone.utc),
+            )
+            files[f"invocations/{node}.{local_task_id}.json"] = (
+                encode_production_native_apptainer_invocation(observation)
+            )
     preconditions = []
     for channel in SensorChannel:
         payload = _canonical(
@@ -193,7 +231,9 @@ def _node_package(
             "node_name": node,
             "run_id": RUN_ID,
             "schema_version": (
-                "ambit.production-distributed-node-evidence/v0.3"
+                "ambit.production-distributed-node-evidence/v0.4"
+                if invocations
+                else "ambit.production-distributed-node-evidence/v0.3"
                 if snapshots
                 else (
                     "ambit.production-distributed-node-evidence/v0.2"
@@ -215,6 +255,23 @@ def _node_package(
                 "manifest_sha256": _sha(sums),
             })
         node_document["snapshot_observations"] = observations
+    if invocations:
+        node_document["invocation_observations"] = [
+            {
+                "apptainer_sha256": "d" * 64,
+                "global_task_id": (int(node.removeprefix("white-lion-node")) - 1) * 2
+                + local_task_id,
+                "image_sha256": "b" * 64,
+                "local_task_id": local_task_id,
+                "path": f"/var/lib/ambit/{node}/invocations/{local_task_id}.json",
+                "sha256": _sha(files[f"invocations/{node}.{local_task_id}.json"]),
+                "task_pid": 2000
+                + int(node.removeprefix("white-lion-node")) * 10
+                + local_task_id,
+                "workload_argv_sha256": WORKLOAD_ARGV_SHA256,
+            }
+            for local_task_id in (0, 1)
+        ]
     node_manifest = _canonical(node_document)
     outcome = _canonical(
         {
@@ -266,7 +323,8 @@ def _node_package(
 
 
 def _source(
-    tmp_path: Path, *, rank_network: bool = False, snapshots: bool = False
+    tmp_path: Path, *, rank_network: bool = False, snapshots: bool = False,
+    invocations: bool = False,
 ) -> tuple[Path, tuple[tuple[str, str], ...]]:
     root = tmp_path / "native-launch-evidence"
     root.mkdir(mode=0o700)
@@ -274,7 +332,8 @@ def _source(
         (
             node,
             _node_package(
-                root, node, rank_network=rank_network, snapshots=snapshots
+                root, node, rank_network=rank_network, snapshots=snapshots,
+                invocations=invocations,
             ),
         )
         for node in NODES
@@ -328,7 +387,9 @@ def _preregistration(
             "b" * 64 if plan_schema == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04 else None
         ),
         workload_command_argv_sha256=(
-            "c" * 64 if plan_schema == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04 else None
+            WORKLOAD_ARGV_SHA256
+            if plan_schema == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04
+            else None
         ),
         apptainer_executable_sha256=(
             "d" * 64 if plan_schema == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04 else None
@@ -438,7 +499,7 @@ def test_v04_import_preserves_frozen_workload_invocation(tmp_path: Path) -> None
     )
     assert created["workload_invocation"] == {
         "workload_image_sha256": "b" * 64,
-        "workload_command_argv_sha256": "c" * 64,
+        "workload_command_argv_sha256": WORKLOAD_ARGV_SHA256,
         "apptainer_executable_sha256": "d" * 64,
     }
     assert created["snapshot_channels"] == [
@@ -447,6 +508,39 @@ def test_v04_import_preserves_frozen_workload_invocation(tmp_path: Path) -> None
     assert created["nodes"][0]["snapshot_manifest_sha256s"].keys() == {
         "credential-context", "device-accelerator"
     }
+
+
+def test_v05_import_proves_live_per_rank_invocation_coverage(
+    tmp_path: Path,
+) -> None:
+    root, manifests = _source(
+        tmp_path,
+        rank_network=True,
+        snapshots=True,
+        invocations=True,
+    )
+    destination = tmp_path / "v05-import"
+
+    created = _create(
+        tmp_path=tmp_path,
+        destination=destination,
+        root=root,
+        manifests=manifests,
+        compatibility=_compatibility(tmp_path),
+        plan_schema=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+    )
+
+    assert verify_lammps_native_evidence_import(destination) == created
+    assert created["schema_version"] == "ambit.lammps-native-evidence-import/v0.5"
+    assert created["status"] == (
+        "native-evidence-imported-live-applicability-not-measured"
+    )
+    assert created["invocation_observation_count"] == 4
+    assert [
+        item["global_task_id"]
+        for node in created["nodes"]
+        for item in node["invocation_observations"]
+    ] == [0, 1, 2, 3]
 
 
 def test_import_rejects_incomplete_preregistered_task_identity_set(

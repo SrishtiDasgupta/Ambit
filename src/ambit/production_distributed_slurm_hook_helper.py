@@ -168,6 +168,7 @@ def prepare_production_slurm_hook_spool(
             "forks",
             "subjects",
             "authorizations",
+            "invocations",
             "launch-gate-timings",
         ):
             os.mkdir(step / name, 0o700)

@@ -120,6 +120,28 @@ def test_release_observation_has_one_same_node_monotonic_timestamp() -> None:
     assert released.released_monotonic_ns == 123999
 
 
+def test_authorization_carries_root_observed_job_argv() -> None:
+    request = ProductionNativeLaunchClientRequest(
+        action="authorize",
+        run_id="run-native-001",
+        attempt_ordinal=1,
+        job_id=14380,
+        step_number=0,
+        global_task_id=5,
+        local_task_id=1,
+        task_pid=9005,
+        callback_monotonic_ns=123456,
+        job_argv=("/usr/bin/apptainer", "exec", "/image.sif", "/worker"),
+    )
+
+    assert request.schema_version == (
+        "ambit.production-native-launch-client-request/v0.5"
+    )
+    assert request.job_argv == (
+        "/usr/bin/apptainer", "exec", "/image.sif", "/worker"
+    )
+
+
 def test_job_epilog_request_has_no_fabricated_step_identity() -> None:
     connection = _Socket(
         b'{"disposition":"job-finalized","verification":"pass"}\n',

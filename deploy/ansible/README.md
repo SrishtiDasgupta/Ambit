@@ -6,10 +6,11 @@
 entry point. It optionally runs controller qualification and then derives the
 actual job, allocation, and node-manifest selectors from the root-owned native run
 binding. It checks login-host capacity, creates or independently replays the native
-import, canonical stream, rank/process, and same-job non-stream authority-source
-packages, and retains one pipeline log. The last stage derives and independently
-replays the scheduler operations and passing output-validated `U` record. It never
-supplies a Slurm node placement override.
+import, canonical stream, rank/process, same-run applicability, and same-job
+non-stream authority-source packages, and retains one pipeline log. The stages
+derive and independently replay applicability, scheduler operations, and the
+passing output-validated `U` record. It never supplies a Slurm node placement
+override.
 
 The runner requires a controller profile plus a private variables file binding the
 qualified runtime zipapp, compatibility manifest, task-authority contract, Python
@@ -17,9 +18,11 @@ identity, scheduler normalizer, output owner/GID, and a minimum of at least 1 Gi
 free on the login root.
 Set `AMBIT_LAMMPS_PIPELINE_RESUME=1` only when the controller qualification already
 exists; existing sealed stages are replayed rather than replaced. The current v0.1
-checkpoint stops explicitly at
-`resource-and-invocation-applicability-pending`; it does not claim an R/G/A/E/U
-measurement until those later stages are implemented and replayed.
+checkpoint requires `native-resource-and-invocation-applicability-qualified` and
+stops explicitly at `authority-observation-assembly-pending`; it does not claim
+R/G/A/E until those later stages are implemented and replayed. The runner requires
+a distinct `lammps-native-applicability-YYYYMMDD-NNN` package ID between the
+rank/process-binding and authority-source IDs.
 
 These playbooks form the temporary administrator boundary for one deterministic
 Slurm–Apptainer pilot. They deliberately separate five actions:

@@ -13,6 +13,10 @@ from .production_native_evidence_transfer import (
     ProductionNativeEvidenceTransferError,
     ProductionNativeEvidenceTransferStore,
 )
+from .production_native_apptainer_observation import (
+    ProductionNativeApptainerObservationError,
+    decode_production_native_apptainer_invocation,
+)
 from .production_native_run_registry import (
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
@@ -44,6 +48,8 @@ SCHEMA = "ambit.lammps-native-evidence-import/v0.3"
 STATUS = "native-evidence-imported-rank-bound-not-measured"
 SCHEMA_V04 = "ambit.lammps-native-evidence-import/v0.4"
 STATUS_V04 = "native-evidence-imported-invocation-preregistered-not-measured"
+SCHEMA_V05 = "ambit.lammps-native-evidence-import/v0.5"
+STATUS_V05 = "native-evidence-imported-live-applicability-not-measured"
 TRANSFER_SCHEMA_V01 = "ambit.production-native-node-evidence-transfer/v0.1"
 TRANSFER_SCHEMA = "ambit.production-native-node-evidence-transfer/v0.2"
 RECEIPT_SCHEMA = "ambit.production-native-node-evidence-transfer-receipt/v0.1"
@@ -51,6 +57,7 @@ NODE_SCHEMAS = {
     "ambit.production-distributed-node-evidence/v0.1",
     "ambit.production-distributed-node-evidence/v0.2",
     "ambit.production-distributed-node-evidence/v0.3",
+    "ambit.production-distributed-node-evidence/v0.4",
 }
 EVENT_STREAM_CHANNELS = tuple(item.value for item in tuple(SensorChannel)[:3])
 PRECONDITION_CHANNELS = tuple(item.value for item in SensorChannel)
@@ -381,6 +388,7 @@ def _inspect_node(
             )
         expected_step_id = f"{job_id}.{step_number}"
         identities = []
+        subject_pids: dict[int, int] = {}
         for local_task_id in local_task_ids:
             subject_payload = payloads[subject_names[local_task_id]]
             fork_payload = payloads[fork_names[local_task_id]]
@@ -431,6 +439,7 @@ def _inspect_node(
                     "executable_sha256": subject.executable_sha256,
                 }
             )
+            subject_pids[local_task_id] = subject.pid
         result.update(
             {
                 "task_identity_count": len(identities),
@@ -438,7 +447,7 @@ def _inspect_node(
                 "task_identities": identities,
             }
         )
-    if node["schema_version"].endswith("/v0.3"):
+    if node["schema_version"].endswith(("/v0.3", "/v0.4")):
         observations = node.get("snapshot_observations")
         if (
             not isinstance(observations, list)
@@ -478,6 +487,73 @@ def _inspect_node(
                 )
             snapshot_digests[channel] = _sha(manifest_payload)
         result["snapshot_manifest_sha256s"] = snapshot_digests
+    if node["schema_version"].endswith("/v0.4"):
+        observations = node.get("invocation_observations")
+        local_task_ids = tuple(result.get("local_task_ids", ()))
+        if (
+            not isinstance(observations, list)
+            or not local_task_ids
+            or len(observations) != len(local_task_ids)
+        ):
+            raise LammpsNativeEvidenceImportError(
+                "invocation observation coverage is incomplete"
+            )
+        invocation_results = []
+        for local_task_id, item in zip(local_task_ids, observations):
+            if not isinstance(item, dict):
+                raise LammpsNativeEvidenceImportError(
+                    "invocation observation binding is invalid"
+                )
+            name = f"invocations/{node_name}.{local_task_id}.json"
+            payload = payloads.get(name)
+            if (
+                payload is None
+                or item.get("local_task_id") != local_task_id
+                or item.get("task_pid") != subject_pids.get(local_task_id)
+                or item.get("sha256") != _sha(payload)
+            ):
+                raise LammpsNativeEvidenceImportError(
+                    "invocation observation binding disagrees"
+                )
+            try:
+                observation = decode_production_native_apptainer_invocation(
+                    payload
+                )
+            except ProductionNativeApptainerObservationError as exc:
+                raise LammpsNativeEvidenceImportError(
+                    "invocation observation is invalid"
+                ) from exc
+            if (
+                observation.run_id != run_id
+                or observation.job_id != job_id
+                or observation.step_number != step_number
+                or observation.node_name != node_name
+                or observation.local_task_id != local_task_id
+                or observation.task_pid != subject_pids[local_task_id]
+                or observation.global_task_id != item.get("global_task_id")
+                or observation.apptainer_sha256
+                != item.get("apptainer_sha256")
+                or observation.image_sha256 != item.get("image_sha256")
+                or observation.workload_argv_sha256
+                != item.get("workload_argv_sha256")
+            ):
+                raise LammpsNativeEvidenceImportError(
+                    "invocation observation identity disagrees"
+                )
+            invocation_results.append(
+                {
+                    "apptainer_sha256": observation.apptainer_sha256,
+                    "global_task_id": observation.global_task_id,
+                    "image_sha256": observation.image_sha256,
+                    "local_task_id": observation.local_task_id,
+                    "observation_sha256": _sha(payload),
+                    "task_pid": observation.task_pid,
+                    "workload_argv_sha256": (
+                        observation.workload_argv_sha256
+                    ),
+                }
+            )
+        result["invocation_observations"] = invocation_results
     return result
 
 
@@ -730,6 +806,13 @@ def create_lammps_native_evidence_import(
         raise LammpsNativeEvidenceImportError(
             "node snapshot observation coverage disagrees"
         )
+    invocation_coverage = tuple(
+        "invocation_observations" in item for item in inspections
+    )
+    if any(invocation_coverage) and not all(invocation_coverage):
+        raise LammpsNativeEvidenceImportError(
+            "node invocation observation coverage disagrees"
+        )
     ranks_per_node = native_binding.expected_task_count // len(expected_nodes)
     if (
         native_binding.expected_task_count % len(expected_nodes) != 0
@@ -760,9 +843,43 @@ def create_lammps_native_evidence_import(
         )
         _copy_tree(source, nodes_root / node_name, trusted_uid=trusted_uid)
     plan_v04 = native_plan.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04
+    live_invocation = all(invocation_coverage)
+    if live_invocation:
+        observations = [
+            observation
+            for inspection in inspections
+            for observation in inspection["invocation_observations"]
+        ]
+        expected_invocation = (
+            native_plan.apptainer_executable_sha256,
+            native_plan.workload_image_sha256,
+            native_plan.workload_command_argv_sha256,
+        )
+        if (
+            not plan_v04
+            or len(observations) != native_binding.expected_task_count
+            or sorted(item["global_task_id"] for item in observations)
+            != list(range(native_binding.expected_task_count))
+            or any(
+                (
+                    item["apptainer_sha256"],
+                    item["image_sha256"],
+                    item["workload_argv_sha256"],
+                )
+                != expected_invocation
+                for item in observations
+            )
+        ):
+            raise LammpsNativeEvidenceImportError(
+                "live invocation observations disagree with preregistration"
+            )
     result: dict[str, object] = {
-        "schema_version": SCHEMA_V04 if plan_v04 else SCHEMA,
-        "status": STATUS_V04 if plan_v04 else STATUS,
+        "schema_version": (
+            SCHEMA_V05 if live_invocation else SCHEMA_V04 if plan_v04 else SCHEMA
+        ),
+        "status": (
+            STATUS_V05 if live_invocation else STATUS_V04 if plan_v04 else STATUS
+        ),
         "run_id": run_id,
         "job_id": job_id,
         "step_number": step_number,
@@ -788,6 +905,9 @@ def create_lammps_native_evidence_import(
             else []
         ),
         "task_identity_count": native_binding.expected_task_count,
+        "invocation_observation_count": (
+            native_binding.expected_task_count if live_invocation else 0
+        ),
         "ranks_per_node": ranks_per_node,
         "authority_coverage": "not-derived",
         "nodes": inspections,
@@ -841,6 +961,7 @@ def _verify_root(root: Path) -> dict[str, object]:
             (SCHEMA_V02, STATUS_V02),
             (SCHEMA, STATUS),
             (SCHEMA_V04, STATUS_V04),
+            (SCHEMA_V05, STATUS_V05),
         }
         or result.get("verification") != "pass"
         or result.get("authority_coverage") != "not-derived"
@@ -856,10 +977,12 @@ def _verify_root(root: Path) -> dict[str, object]:
         (SCHEMA_V02, STATUS_V02),
         (SCHEMA, STATUS),
         (SCHEMA_V04, STATUS_V04),
+        (SCHEMA_V05, STATUS_V05),
     }:
         expected_plan_schema = (
             PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04
-            if schema_and_status == (SCHEMA_V04, STATUS_V04)
+            if schema_and_status
+            in {(SCHEMA_V04, STATUS_V04), (SCHEMA_V05, STATUS_V05)}
             else PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03
         )
         try:
@@ -914,7 +1037,8 @@ def _verify_root(root: Path) -> dict[str, object]:
                     native_plan.apptainer_executable_sha256
                 ),
             }
-            if schema_and_status == (SCHEMA_V04, STATUS_V04)
+            if schema_and_status
+            in {(SCHEMA_V04, STATUS_V04), (SCHEMA_V05, STATUS_V05)}
             else None
         )
         if result.get("workload_invocation") != expected_invocation:
@@ -950,7 +1074,12 @@ def _verify_root(root: Path) -> dict[str, object]:
                 trusted_uid=None,
                 required_transfer_schema=(
                     TRANSFER_SCHEMA
-                    if schema_and_status == (SCHEMA, STATUS)
+                    if schema_and_status
+                    in {
+                        (SCHEMA, STATUS),
+                        (SCHEMA_V04, STATUS_V04),
+                        (SCHEMA_V05, STATUS_V05),
+                    }
                     else None
                 ),
             )
@@ -963,7 +1092,11 @@ def _verify_root(root: Path) -> dict[str, object]:
         raise LammpsNativeEvidenceImportError(
             "native run allocation binding disagrees"
         )
-    if schema_and_status == (SCHEMA, STATUS):
+    if schema_and_status in {
+        (SCHEMA, STATUS),
+        (SCHEMA_V04, STATUS_V04),
+        (SCHEMA_V05, STATUS_V05),
+    }:
         ranks_per_node = result.get("ranks_per_node")
         if (
             native_binding is None
@@ -981,6 +1114,20 @@ def _verify_root(root: Path) -> dict[str, object]:
         ):
             raise LammpsNativeEvidenceImportError(
                 "task identity accounting disagrees"
+            )
+    if schema_and_status == (SCHEMA_V05, STATUS_V05):
+        if (
+            native_binding is None
+            or result.get("invocation_observation_count")
+            != native_binding.expected_task_count
+            or any(
+                len(item.get("invocation_observations", []))
+                != result.get("ranks_per_node")
+                for item in replayed
+            )
+        ):
+            raise LammpsNativeEvidenceImportError(
+                "live invocation observation accounting disagrees"
             )
     if result.get("file_count") != sum(int(item["file_count"]) for item in replayed):
         raise LammpsNativeEvidenceImportError("file accounting disagrees")

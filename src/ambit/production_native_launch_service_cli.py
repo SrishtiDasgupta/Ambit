@@ -29,6 +29,10 @@ from .production_native_launch_client import (
     decode_production_native_launch_client_request,
     encode_production_native_launch_client_request,
 )
+from .production_native_apptainer_observation import (
+    observe_production_native_apptainer_invocation,
+    write_production_native_apptainer_invocation,
+)
 from .production_native_launch_coordinator import (
     ProductionNativeLaunchCoordinator,
     ProductionNativeLaunchCoordinatorError,
@@ -421,6 +425,64 @@ def _admission_document(
     return document
 
 
+def _retain_apptainer_invocation(
+    *,
+    request: ProductionNativeLaunchClientRequest,
+    admission: dict[str, object],
+    lifecycle: ProductionNativeNodeLifecycle,
+) -> None:
+    invocation_fields = (
+        "apptainer_executable_sha256",
+        "workload_image_sha256",
+        "workload_command_argv_sha256",
+    )
+    expected = tuple(admission.get(field) for field in invocation_fields)
+    if expected == (None, None, None):
+        if request.job_argv is not None:
+            raise ProductionNativeLaunchServiceError(
+                "legacy admission received an unbound job argv"
+            )
+        return
+    if (
+        request.job_argv is None
+        or request.global_task_id is None
+        or request.local_task_id is None
+        or request.task_pid is None
+        or not all(isinstance(value, str) for value in expected)
+    ):
+        raise ProductionNativeLaunchServiceError(
+            "rank authorization lacks an exact invocation identity"
+        )
+    coordination_root, _seal_root = lifecycle.evidence_roots()
+    destination = (
+        coordination_root
+        / f"job_{request.job_id}"
+        / f"step_{request.step_number}"
+        / "invocations"
+        / f"{os.uname().nodename}.{request.local_task_id}.json"
+    )
+    observation = observe_production_native_apptainer_invocation(
+        run_id=request.run_id,
+        cluster_name=admission["cluster_name"],  # type: ignore[arg-type]
+        job_id=request.job_id,
+        step_number=request.step_number,
+        node_name=os.uname().nodename,
+        global_task_id=request.global_task_id,
+        local_task_id=request.local_task_id,
+        task_pid=request.task_pid,
+        job_argv=request.job_argv,
+        expected_apptainer_sha256=expected[0],  # type: ignore[arg-type]
+        expected_image_sha256=expected[1],  # type: ignore[arg-type]
+        expected_workload_argv_sha256=expected[2],  # type: ignore[arg-type]
+    )
+    try:
+        write_production_native_apptainer_invocation(destination, observation)
+    except OSError as exc:
+        raise ProductionNativeLaunchServiceError(
+            "rank invocation observation cannot be retained"
+        ) from exc
+
+
 def _finalize_native_step(
     *,
     key: tuple[str, int, int, int],
@@ -634,6 +696,19 @@ def _node_request(
             step_number=request.step_number,
             local_task_id=request.local_task_id,  # type: ignore[arg-type]
             task_pid=request.task_pid,  # type: ignore[arg-type]
+        )
+    if request.action == "authorize":
+        with admissions_lock:
+            admission = admissions.get(key)
+            if admission is None or activations.get(key) != "ready":
+                raise ProductionNativeLaunchServiceError(
+                    "rank authorization lacks a ready admitted allocation"
+                )
+            retained_admission = dict(admission)
+        _retain_apptainer_invocation(
+            request=request,
+            admission=retained_admission,
+            lifecycle=lifecycle,
         )
     if request.action == "finalize":
         with admissions_lock:

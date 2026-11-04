@@ -14,6 +14,10 @@ from src.ambit.production_native_evidence_transfer import (
     build_production_native_node_evidence_bundle,
     transfer_production_native_node_evidence_bundle,
 )
+from src.ambit.production_native_apptainer_observation import (
+    observe_production_native_apptainer_invocation,
+    write_production_native_apptainer_invocation,
+)
 from src.ambit.schemas.production_distributed_capture import (
     ProductionChannelCaptureScope,
     ProductionDistributedCapturePlan,
@@ -267,6 +271,102 @@ def test_bundle_retains_v03_live_snapshot_packages(tmp_path: Path) -> None:
     names = {name for name, _path in bundle.sources}
     assert "snapshots/credential-context/observation.json" in names
     assert "snapshots/device-accelerator/SHA256SUMS" in names
+
+
+def test_bundle_retains_v04_per_rank_invocation_observations(
+    tmp_path: Path,
+) -> None:
+    terminal_path, seal = _source(tmp_path)
+    evidence_path = seal / "node-evidence-manifest.json"
+    evidence = json.loads(evidence_path.read_bytes())
+    snapshots = []
+    for channel in ("credential-context", "device-accelerator"):
+        package = tmp_path / f"snapshot-{channel}"
+        package.mkdir()
+        payload = f"{channel}\n".encode()
+        (package / "observation.json").write_bytes(payload)
+        sums = f"{hashlib.sha256(payload).hexdigest()}  observation.json\n".encode()
+        (package / "SHA256SUMS").write_bytes(sums)
+        snapshots.append({
+            "channel": channel,
+            "package_directory": str(package),
+            "manifest_sha256": hashlib.sha256(sums).hexdigest(),
+        })
+    stream = evidence["event_streams"][0]
+    evidence["event_streams"] = [
+        stream,
+        {**stream, "channel": "filesystem"},
+        {**stream, "channel": "network-service", "local_task_id": 0},
+        {**stream, "channel": "network-service", "local_task_id": 1},
+    ]
+    evidence["snapshot_observations"] = snapshots
+    apptainer = tmp_path / "apptainer"
+    image = tmp_path / "lammps.sif"
+    apptainer.write_bytes(b"apptainer\n")
+    image.write_bytes(b"image\n")
+    workload = ("/opt/lmp", "-in", "/input")
+    workload_sha = hashlib.sha256(
+        (json.dumps(list(workload), separators=(",", ":")) + "\n").encode()
+    ).hexdigest()
+    invocation_root = tmp_path / "invocations"
+    invocation_root.mkdir(mode=0o700)
+    invocation_bindings = []
+    for local_task_id in (0, 1):
+        observation = observe_production_native_apptainer_invocation(
+            run_id="run-native-001",
+            cluster_name="white-lion",
+            job_id=15001,
+            step_number=0,
+            node_name="white-lion-node1",
+            global_task_id=local_task_id,
+            local_task_id=local_task_id,
+            task_pid=2000 + local_task_id,
+            job_argv=(
+                str(apptainer), "exec", "--bind", "/input:/input:ro",
+                "--pwd", "/work", str(image), *workload,
+            ),
+            expected_apptainer_sha256=hashlib.sha256(
+                apptainer.read_bytes()
+            ).hexdigest(),
+            expected_image_sha256=hashlib.sha256(image.read_bytes()).hexdigest(),
+            expected_workload_argv_sha256=workload_sha,
+        )
+        path = invocation_root / f"white-lion-node1.{local_task_id}.json"
+        write_production_native_apptainer_invocation(path, observation)
+        invocation_bindings.append({
+            "apptainer_sha256": observation.apptainer_sha256,
+            "global_task_id": observation.global_task_id,
+            "image_sha256": observation.image_sha256,
+            "local_task_id": observation.local_task_id,
+            "path": str(path),
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "task_pid": observation.task_pid,
+            "workload_argv_sha256": observation.workload_argv_sha256,
+        })
+    evidence["schema_version"] = "ambit.production-distributed-node-evidence/v0.4"
+    evidence["invocation_observations"] = invocation_bindings
+    evidence_payload = _canonical(evidence)
+    evidence_path.write_bytes(evidence_payload)
+    terminal = decode_production_distributed_capture_record(
+        terminal_path.read_bytes()
+    )
+    terminal_path.write_bytes(encode_production_distributed_capture_record(
+        replace(
+            terminal,
+            evidence_manifest_sha256=hashlib.sha256(evidence_payload).hexdigest(),
+        )
+    ))
+
+    bundle = build_production_native_node_evidence_bundle(
+        terminal_path=terminal_path,
+        seal_root=seal,
+        step_number=0,
+        trusted_uid=terminal_path.stat().st_uid,
+    )
+
+    names = {name for name, _path in bundle.sources}
+    assert "invocations/white-lion-node1.0.json" in names
+    assert "invocations/white-lion-node1.1.json" in names
 
 
 def test_bundle_rejects_incomplete_task_identity_pairs(tmp_path: Path) -> None:

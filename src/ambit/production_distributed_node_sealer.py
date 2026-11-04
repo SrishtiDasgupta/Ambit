@@ -15,6 +15,10 @@ from .production_distributed_node_helper_linux import (
 from .production_distributed_seven_channel_runtime import (
     ProductionDistributedEventStreamResults,
 )
+from .production_native_apptainer_observation import (
+    ProductionNativeApptainerObservationError,
+    decode_production_native_apptainer_invocation,
+)
 from .schemas.sensor_bundle import SensorChannel
 
 
@@ -35,7 +39,9 @@ def _canonical(value: object) -> bytes:
     ).encode("utf-8")
 
 
-def _stable_digest(path: Path, label: str, trusted_uid: int) -> str:
+def _stable_payload(
+    path: Path, label: str, trusted_uid: int
+) -> tuple[bytes, str]:
     descriptor = -1
     try:
         descriptor = os.open(
@@ -53,9 +59,11 @@ def _stable_digest(path: Path, label: str, trusted_uid: int) -> str:
         ):
             raise OSError("unsafe")
         digest = hashlib.sha256()
+        payload = bytearray()
         size = 0
         for block in iter(lambda: os.read(descriptor, 1024 * 1024), b""):
             digest.update(block)
+            payload.extend(block)
             size += len(block)
         after = os.fstat(descriptor)
     except OSError as exc:
@@ -77,7 +85,11 @@ def _stable_digest(path: Path, label: str, trusted_uid: int) -> str:
         raise ProductionDistributedNodeSealerError(
             f"{label} changed while hashed"
         )
-    return digest.hexdigest()
+    return bytes(payload), digest.hexdigest()
+
+
+def _stable_digest(path: Path, label: str, trusted_uid: int) -> str:
+    return _stable_payload(path, label, trusted_uid)[1]
 
 
 def _write_once(path: Path, payload: bytes) -> None:
@@ -131,7 +143,10 @@ class ProductionDistributedNodeSealer:
     node_name: str
     destination: Path
     channel_preconditions: tuple[tuple[SensorChannel, Path], ...]
+    step_number: int = 0
     snapshot_packages: tuple[tuple[SensorChannel, Path], ...] = ()
+    invocation_directory: Path | None = None
+    expected_local_task_count: int | None = None
     trusted_uid: int = 0
 
     def __post_init__(self) -> None:
@@ -177,6 +192,25 @@ class ProductionDistributedNodeSealer:
                 or not isinstance(item[1], Path)
                 or not item[1].is_absolute()
                 for item in self.snapshot_packages
+            )
+            or isinstance(self.step_number, bool)
+            or not isinstance(self.step_number, int)
+            or self.step_number < 0
+            or (
+                (self.invocation_directory is None)
+                != (self.expected_local_task_count is None)
+            )
+            or (
+                self.invocation_directory is not None
+                and (
+                    not isinstance(self.invocation_directory, Path)
+                    or not self.invocation_directory.is_absolute()
+                    or self.invocation_directory == Path("/")
+                    or ".." in self.invocation_directory.parts
+                    or isinstance(self.expected_local_task_count, bool)
+                    or not isinstance(self.expected_local_task_count, int)
+                    or self.expected_local_task_count < 1
+                )
             )
             or isinstance(self.trusted_uid, bool)
             or not isinstance(self.trusted_uid, int)
@@ -276,6 +310,66 @@ class ProductionDistributedNodeSealer:
             }
             for channel, path in self.snapshot_packages
         ]
+        invocation_observations: list[dict[str, object]] = []
+        if self.invocation_directory is not None:
+            try:
+                directory = self.invocation_directory.lstat()
+                names = sorted(path.name for path in self.invocation_directory.iterdir())
+            except OSError as exc:
+                raise ProductionDistributedNodeSealerError(
+                    "invocation observation directory is unavailable"
+                ) from exc
+            expected_names = [
+                f"{self.node_name}.{local_task_id}.json"
+                for local_task_id in range(self.expected_local_task_count or 0)
+            ]
+            if (
+                stat.S_ISLNK(directory.st_mode)
+                or not stat.S_ISDIR(directory.st_mode)
+                or directory.st_uid != self.trusted_uid
+                or stat.S_IMODE(directory.st_mode) != 0o700
+                or names != expected_names
+            ):
+                raise ProductionDistributedNodeSealerError(
+                    "invocation observation coverage is invalid"
+                )
+            for local_task_id, name in enumerate(expected_names):
+                path = self.invocation_directory / name
+                payload, digest = _stable_payload(
+                    path, "invocation observation", self.trusted_uid
+                )
+                try:
+                    observation = decode_production_native_apptainer_invocation(
+                        payload
+                    )
+                except ProductionNativeApptainerObservationError as exc:
+                    raise ProductionDistributedNodeSealerError(
+                        "invocation observation is invalid"
+                    ) from exc
+                if (
+                    observation.run_id != self.run_id
+                    or observation.job_id != self.job_id
+                    or observation.step_number != self.step_number
+                    or observation.node_name != self.node_name
+                    or observation.local_task_id != local_task_id
+                ):
+                    raise ProductionDistributedNodeSealerError(
+                        "invocation observation identity disagrees"
+                    )
+                invocation_observations.append(
+                    {
+                        "apptainer_sha256": observation.apptainer_sha256,
+                        "global_task_id": observation.global_task_id,
+                        "image_sha256": observation.image_sha256,
+                        "local_task_id": observation.local_task_id,
+                        "path": str(path),
+                        "sha256": digest,
+                        "task_pid": observation.task_pid,
+                        "workload_argv_sha256": (
+                            observation.workload_argv_sha256
+                        ),
+                    }
+                )
         manifest = {
             "channel_preconditions": preconditions,
             "event_streams": streams,
@@ -284,13 +378,17 @@ class ProductionDistributedNodeSealer:
             "node_name": self.node_name,
             "run_id": self.run_id,
             "schema_version": (
-                "ambit.production-distributed-node-evidence/v0.3"
+                "ambit.production-distributed-node-evidence/v0.4"
+                if invocation_observations
+                else "ambit.production-distributed-node-evidence/v0.3"
                 if snapshot_observations
                 else "ambit.production-distributed-node-evidence/v0.2"
             ),
         }
         if snapshot_observations:
             manifest["snapshot_observations"] = snapshot_observations
+        if invocation_observations:
+            manifest["invocation_observations"] = invocation_observations
         manifest_path = self.destination / "node-evidence-manifest.json"
         manifest_payload = _canonical(manifest)
         manifest_sha256 = hashlib.sha256(manifest_payload).hexdigest()

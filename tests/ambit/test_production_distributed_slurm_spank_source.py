@@ -125,6 +125,8 @@ def test_native_v03_plugin_registers_explicit_selector_and_rank_ids(
     source = ROOT / "src/ambit/slurm_spank/distributed_launch_v03.c"
     text = source.read_text(encoding="utf-8")
     assert "S_TASK_GLOBAL_ID" in text
+    assert "S_JOB_ARGV" in text
+    assert '"--job-argv"' in text
     assert '"ambit-run-id"' in text
     assert '"ambit-attempt"' in text
     assert "spank_option_register" in text
@@ -176,7 +178,7 @@ def test_native_v03_plugin_registers_explicit_selector_and_rank_ids(
 #define ESPANK_JOB_FAILURE 3009
 typedef void *spank_t;
 typedef int spank_err_t;
-typedef enum { S_JOB_ID, S_JOB_STEPID, S_TASK_ID, S_TASK_GLOBAL_ID, S_TASK_PID } spank_item_t;
+typedef enum { S_JOB_ID, S_JOB_STEPID, S_JOB_ARGV, S_TASK_ID, S_TASK_GLOBAL_ID, S_TASK_PID } spank_item_t;
 typedef int (*spank_opt_cb_f)(int, const char *, int);
 struct spank_option { char *name; char *arginfo; char *usage; int has_arg; int val; spank_opt_cb_f cb; };
 int spank_remote(spank_t);

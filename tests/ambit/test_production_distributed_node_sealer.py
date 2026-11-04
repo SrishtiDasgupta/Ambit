@@ -14,6 +14,10 @@ from src.ambit.production_distributed_node_sealer import (
     ProductionDistributedNodeSealer,
     ProductionDistributedNodeSealerError,
 )
+from src.ambit.production_native_apptainer_observation import (
+    observe_production_native_apptainer_invocation,
+    write_production_native_apptainer_invocation,
+)
 from src.ambit.production_distributed_seven_channel_runtime import (
     ProductionDistributedEventStreamResults,
 )
@@ -133,3 +137,64 @@ def test_seals_live_snapshot_package_bindings(tmp_path: Path) -> None:
     assert [item["channel"] for item in manifest["snapshot_observations"]] == [
         "credential-context", "device-accelerator"
     ]
+
+
+def test_seals_exact_per_rank_apptainer_observations(tmp_path: Path) -> None:
+    apptainer = tmp_path / "apptainer"
+    image = tmp_path / "lammps.sif"
+    apptainer.write_bytes(b"apptainer\n")
+    image.write_bytes(b"image\n")
+    workload = ("/opt/ambit/lmp", "-in", "/input.lammps")
+    workload_sha256 = hashlib.sha256(
+        (json.dumps(list(workload), separators=(",", ":")) + "\n").encode()
+    ).hexdigest()
+    invocations = tmp_path / "invocations"
+    invocations.mkdir(mode=0o700)
+    for local_task_id in range(2):
+        observation = observe_production_native_apptainer_invocation(
+            run_id=RUN,
+            cluster_name="white-lion",
+            job_id=14271,
+            step_number=0,
+            node_name="white-lion-node3",
+            global_task_id=local_task_id,
+            local_task_id=local_task_id,
+            task_pid=9000 + local_task_id,
+            job_argv=(
+                str(apptainer), "exec", "--bind", "/input:/input:ro",
+                "--pwd", "/work", str(image),
+                *workload,
+            ),
+            expected_apptainer_sha256=hashlib.sha256(
+                apptainer.read_bytes()
+            ).hexdigest(),
+            expected_image_sha256=hashlib.sha256(image.read_bytes()).hexdigest(),
+            expected_workload_argv_sha256=workload_sha256,
+        )
+        write_production_native_apptainer_invocation(
+            invocations / f"white-lion-node3.{local_task_id}.json",
+            observation,
+        )
+    original = _sealer(tmp_path)
+    sealer = ProductionDistributedNodeSealer(
+        **{
+            **original.__dict__,
+            "snapshot_packages": _snapshot_packages(tmp_path),
+            "invocation_directory": invocations,
+            "expected_local_task_count": 2,
+        }
+    )
+
+    result = sealer(_results(tmp_path))
+    manifest = json.loads(result.evidence_manifest.read_bytes())
+
+    assert manifest["schema_version"] == (
+        "ambit.production-distributed-node-evidence/v0.4"
+    )
+    assert [
+        item["local_task_id"] for item in manifest["invocation_observations"]
+    ] == [0, 1]
+    assert all(
+        item["workload_argv_sha256"] == workload_sha256
+        for item in manifest["invocation_observations"]
+    )

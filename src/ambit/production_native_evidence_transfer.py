@@ -20,6 +20,10 @@ from .schemas.production_distributed_capture import (
     ProductionNodeCaptureReady,
     ProductionNodeCaptureTerminal,
 )
+from .production_native_apptainer_observation import (
+    ProductionNativeApptainerObservationError,
+    decode_production_native_apptainer_invocation,
+)
 from .schemas.production_distributed_slurm_launch import (
     ProductionSlurmTaskForkObservation,
 )
@@ -232,6 +236,7 @@ def build_production_native_node_evidence_bundle(
             "ambit.production-distributed-node-evidence/v0.1",
             "ambit.production-distributed-node-evidence/v0.2",
             "ambit.production-distributed-node-evidence/v0.3",
+            "ambit.production-distributed-node-evidence/v0.4",
         }
         or
         evidence.get("run_id") != terminal.run_id
@@ -317,6 +322,7 @@ def build_production_native_node_evidence_bundle(
             "task identity evidence is incomplete"
         )
     expected_step_id = f"{terminal.job_id}.{step_number}"
+    task_pids: dict[int, int] = {}
     for local_task_id in local_task_ids:
         subject_payload = _stable(
             subject_paths[local_task_id], trusted_uid, allow_empty=False
@@ -359,6 +365,7 @@ def build_production_native_node_evidence_bundle(
             raise ProductionNativeEvidenceTransferError(
                 "task identity evidence disagrees"
             )
+        task_pids[local_task_id] = subject.pid
         sources.extend(
             (
                 (
@@ -388,7 +395,7 @@ def build_production_native_node_evidence_bundle(
                 "channel precondition digest disagrees"
             )
         sources.append((f"preconditions/{channel}.json", path))
-    if evidence["schema_version"].endswith("/v0.3"):
+    if evidence["schema_version"].endswith(("/v0.3", "/v0.4")):
         observations = evidence.get("snapshot_observations")
         if (
             not isinstance(observations, list)
@@ -448,6 +455,62 @@ def build_production_native_node_evidence_bundle(
             sources.extend(
                 (f"snapshots/{channel}/{name}", package / name)
                 for name in sorted(payloads)
+            )
+    if evidence["schema_version"].endswith("/v0.4"):
+        observations = evidence.get("invocation_observations")
+        if (
+            not isinstance(observations, list)
+            or len(observations) != len(local_task_ids)
+        ):
+            raise ProductionNativeEvidenceTransferError(
+                "invocation observation coverage is incomplete"
+            )
+        for local_task_id, item in zip(local_task_ids, observations):
+            if (
+                not isinstance(item, dict)
+                or item.get("local_task_id") != local_task_id
+                or item.get("task_pid") != task_pids[local_task_id]
+                or _DIGEST.fullmatch(str(item.get("sha256", ""))) is None
+            ):
+                raise ProductionNativeEvidenceTransferError(
+                    "invocation observation binding is invalid"
+                )
+            path = Path(str(item.get("path", "")))
+            payload = _stable(path, trusted_uid, allow_empty=False)
+            if hashlib.sha256(payload).hexdigest() != item["sha256"]:
+                raise ProductionNativeEvidenceTransferError(
+                    "invocation observation digest disagrees"
+                )
+            try:
+                observation = decode_production_native_apptainer_invocation(
+                    payload
+                )
+            except ProductionNativeApptainerObservationError as exc:
+                raise ProductionNativeEvidenceTransferError(
+                    "invocation observation is invalid"
+                ) from exc
+            if (
+                observation.run_id != terminal.run_id
+                or observation.job_id != terminal.job_id
+                or observation.step_number != step_number
+                or observation.node_name != terminal.node_name
+                or observation.local_task_id != local_task_id
+                or observation.task_pid != task_pids[local_task_id]
+                or observation.global_task_id != item.get("global_task_id")
+                or observation.apptainer_sha256
+                != item.get("apptainer_sha256")
+                or observation.image_sha256 != item.get("image_sha256")
+                or observation.workload_argv_sha256
+                != item.get("workload_argv_sha256")
+            ):
+                raise ProductionNativeEvidenceTransferError(
+                    "invocation observation identity disagrees"
+                )
+            sources.append(
+                (
+                    f"invocations/{terminal.node_name}.{local_task_id}.json",
+                    path,
+                )
             )
     stream_channels = [
         item.get("channel") if isinstance(item, dict) else None

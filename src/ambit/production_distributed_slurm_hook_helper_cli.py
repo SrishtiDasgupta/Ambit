@@ -78,6 +78,8 @@ def _parser() -> argparse.ArgumentParser:
                 action.add_argument(
                     "--callback-monotonic-ns", required=True, type=int
                 )
+            if name == "native-authorize":
+                action.add_argument("--job-argv", nargs=argparse.REMAINDER)
     finalize_job = actions.add_parser("native-finalize-job")
     finalize_job.add_argument("--event-socket", required=True, type=Path)
     finalize_job.add_argument("--run-id", required=True)
@@ -120,6 +122,11 @@ def main(argv: list[str] | None = None) -> int:
                     ),
                     released_monotonic_ns=getattr(
                         arguments, "released_monotonic_ns", None
+                    ),
+                    job_argv=(
+                        tuple(arguments.job_argv)
+                        if getattr(arguments, "job_argv", None) is not None
+                        else None
                     ),
                 ),
                 timeout_seconds=(

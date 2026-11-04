@@ -4879,6 +4879,19 @@ independently observed node to be allocation members. Regression tests cover an
 accepted non-batch member and an outside-allocation rejection. This remains local
 implementation evidence pending a new build and fresh qualification.
 
+### 2026-11-04: per-rank native invocation applicability implemented locally
+
+The privileged SPANK task callback now forwards bounded root-observed `S_JOB_ARGV`
+to the resident node service. Before authorization, the service hashes the actual
+Apptainer executable and workload SIF and matches canonical worker argv against the
+frozen run plan. Node-evidence v0.4 requires one immutable observation per local
+rank; transfer retains it; native import v0.5 requires exact PID and allocation-wide
+global-task coverage. A new replayable native-applicability package joins these
+records with rank/process binding and same-run credential/device packages. The
+resumable pipeline creates and replays that stage and reports
+`authority-observation-assembly-pending`. Focused portable tests pass. A fresh White
+Lion build and run remain required before any platform or R/G/A/E claim.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

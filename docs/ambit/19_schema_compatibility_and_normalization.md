@@ -1867,6 +1867,19 @@ v0.4 imports under their original meanings. This compatibility does not promote
 frozen intent to an Apptainer observation or complete applicability; only a fresh
 same-run observed invocation can close that boundary.
 
+`ambit.production-distributed-node-evidence/v0.4` adds one canonical
+`ambit.production-native-apptainer-invocation/v0.1` record for every contiguous
+node-local task ID. Each record binds privileged Slurm argv, rank PID, global and
+local task IDs, and the observed Apptainer, SIF, and workload-argv digests. Transfer
+v0.2 preserves these bytes. `ambit.lammps-native-evidence-import/v0.5` requires
+complete allocation-wide global-task coverage and exact agreement with run-plan
+v0.4 and runtime subjects; its fixed status is
+`native-evidence-imported-live-applicability-not-measured`.
+`ambit.lammps-native-applicability/v0.1` independently replays those records,
+rank/process binding, and live credential and resource-conditional device packages.
+Its qualified result advances coverage only to
+`applicability-qualified-observation-assembly-pending`; it is not R/G/A/E.
+
 `ambit.lammps-native-authority-source/v0.1` is the next source-binding boundary.
 It requires one v0.2 native import, the independently replayed successful
 deterministic-controller package, every selected controller-side scheduler-operation

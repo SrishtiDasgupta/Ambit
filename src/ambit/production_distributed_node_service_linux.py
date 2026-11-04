@@ -380,6 +380,7 @@ def run_production_distributed_node_service(
         node_name=configuration.node_name,
         destination=configuration.seal_destination,
         channel_preconditions=configuration.channel_preconditions,
+        step_number=configuration.step_number,
         snapshot_packages=(
             (
                 (
@@ -395,6 +396,16 @@ def run_production_distributed_node_service(
             )
             if snapshot_configuration is not None
             else ()
+        ),
+        invocation_directory=(
+            spool.step / "invocations"
+            if snapshot_configuration is not None
+            else None
+        ),
+        expected_local_task_count=(
+            configuration.expected_local_task_count
+            if snapshot_configuration is not None
+            else None
         ),
         trusted_uid=trusted_uid,
     )

@@ -123,6 +123,9 @@ turns the exact owned process/filesystem/network collector handles into the thre
 ordered event-stream activations while enforcing one run and cgroup. The same
 pre-release layer now reobserves the ready subject around atomic credential and
 device-applicability captures and independently replays both packages; the complete
+native LAMMPS path also binds privileged Slurm argv to the observed Apptainer
+executable, SIF, and per-rank process identity in a separately replayable
+applicability package. The complete
 release transaction now derives event activations from those exact owned sessions,
 publishes the ordered seven-channel release once, and on any pre-release failure
 aborts every still-owned collector in reverse startup order before terminating only

@@ -1616,6 +1616,13 @@ Credential and device snapshots are taken against the exact root-observed rank
 process lifetime before release and retained as immutable packages. Configuration
 preconditions never substitute for these observations, and container invocation
 applicability remains a separate required observation.
+That invocation observation comes from the privileged Slurm task callback rather
+than controller intent or process-name inference. For every rank, the trusted
+callback retains bounded `S_JOB_ARGV`, hashes the actual Apptainer executable and
+SIF through non-symlink file descriptors, and binds canonical in-container argv to
+the preregistered digest before launch authorization. Node sealing requires one
+observation per contiguous local task ID, and import requires agreement with the
+rank PID set and allocation-wide global task IDs.
 Environment-presence capture interprets `/proc/<tgid>/environ` as an arbitrary
 NUL-delimited byte vector: only non-empty ASCII names followed by `=` can match the
 trusted classification manifest. Empty, non-assignment, non-ASCII, and duplicate

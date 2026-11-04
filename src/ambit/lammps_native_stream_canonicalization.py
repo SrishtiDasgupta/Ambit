@@ -37,6 +37,10 @@ IMPORT_IDENTITIES = {
         "ambit.lammps-native-evidence-import/v0.4",
         "native-evidence-imported-invocation-preregistered-not-measured",
     ),
+    (
+        "ambit.lammps-native-evidence-import/v0.5",
+        "native-evidence-imported-live-applicability-not-measured",
+    ),
 }
 CHANNELS = ("process-lifecycle", "filesystem", "network-service")
 _SHA = re.compile(r"^[0-9a-f]{64}$")

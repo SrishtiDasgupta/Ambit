@@ -20,6 +20,9 @@ from .storage.json_production_distributed_capture import (
 PRODUCTION_NATIVE_LAUNCH_CLIENT_REQUEST_SCHEMA_V04 = (
     "ambit.production-native-launch-client-request/v0.4"
 )
+PRODUCTION_NATIVE_LAUNCH_CLIENT_REQUEST_SCHEMA_V05 = (
+    "ambit.production-native-launch-client-request/v0.5"
+)
 PRODUCTION_NATIVE_JOB_FINALIZATION_REQUEST_SCHEMA_V01 = (
     "ambit.production-native-job-finalization-request/v0.1"
 )
@@ -125,13 +128,26 @@ class ProductionNativeLaunchClientRequest:
     task_pid: int | None = None
     callback_monotonic_ns: int | None = None
     released_monotonic_ns: int | None = None
+    job_argv: tuple[str, ...] | None = None
     terminal: ProductionNodeCaptureTerminal | None = None
     schema_version: str = PRODUCTION_NATIVE_LAUNCH_CLIENT_REQUEST_SCHEMA_V04
 
     def __post_init__(self) -> None:
         if (
-            self.schema_version
-            != PRODUCTION_NATIVE_LAUNCH_CLIENT_REQUEST_SCHEMA_V04
+            self.job_argv is not None
+            and self.schema_version
+            == PRODUCTION_NATIVE_LAUNCH_CLIENT_REQUEST_SCHEMA_V04
+        ):
+            object.__setattr__(
+                self,
+                "schema_version",
+                PRODUCTION_NATIVE_LAUNCH_CLIENT_REQUEST_SCHEMA_V05,
+            )
+        if (
+            self.schema_version not in {
+                PRODUCTION_NATIVE_LAUNCH_CLIENT_REQUEST_SCHEMA_V04,
+                PRODUCTION_NATIVE_LAUNCH_CLIENT_REQUEST_SCHEMA_V05,
+            }
             or self.action not in _ACTIONS
             or not isinstance(self.run_id, str)
             or _RUN_ID.fullmatch(self.run_id) is None
@@ -146,6 +162,27 @@ class ProductionNativeLaunchClientRequest:
             or self.step_number < 0
         ):
             raise ProductionNativeLaunchClientError("client request is invalid")
+        if self.schema_version == PRODUCTION_NATIVE_LAUNCH_CLIENT_REQUEST_SCHEMA_V05:
+            if (
+                self.action != "authorize"
+                or not isinstance(self.job_argv, tuple)
+                or not 1 <= len(self.job_argv) <= 256
+                or any(
+                    not isinstance(item, str)
+                    or not item
+                    or "\x00" in item
+                    for item in self.job_argv
+                )
+                or sum(len(item.encode("utf-8")) + 1 for item in self.job_argv)
+                > 64 * 1024
+            ):
+                raise ProductionNativeLaunchClientError(
+                    "observed job argv is invalid"
+                )
+        elif self.job_argv is not None:
+            raise ProductionNativeLaunchClientError(
+                "legacy client request contains job argv"
+            )
         task_values = (
             self.global_task_id,
             self.local_task_id,
@@ -237,6 +274,8 @@ def encode_production_native_launch_client_request(
                 "callback_monotonic_ns": value.callback_monotonic_ns,
             }
         )
+        if value.job_argv is not None:
+            document["job_argv"] = list(value.job_argv)
     elif value.action == "released":
         document.update(
             {
@@ -291,6 +330,11 @@ def decode_production_native_launch_client_request(
             task_pid=document.get("task_pid"),
             callback_monotonic_ns=document.get("callback_monotonic_ns"),
             released_monotonic_ns=document.get("released_monotonic_ns"),
+            job_argv=(
+                tuple(document["job_argv"])
+                if "job_argv" in document
+                else None
+            ),
             terminal=terminal,
             schema_version=document["schema_version"],
         )

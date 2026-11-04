@@ -239,6 +239,86 @@ def test_first_local_rank_activates_once_before_registration(monkeypatch) -> Non
     assert forwarded[-1] == "register"
 
 
+def test_authorization_retains_root_observed_apptainer_invocation(
+    monkeypatch, tmp_path: Path
+) -> None:
+    key = ("run-native-001", 1, 14380, 0)
+    admission = {
+        "cluster_name": "white-lion",
+        "apptainer_executable_sha256": "a" * 64,
+        "workload_image_sha256": "b" * 64,
+        "workload_command_argv_sha256": "c" * 64,
+    }
+    invocation = object()
+    observed: list[dict[str, object]] = []
+    retained: list[tuple[Path, object]] = []
+
+    class Lifecycle:
+        def evidence_roots(self):
+            return tmp_path / "coordination", tmp_path / "seal"
+
+    monkeypatch.setattr(
+        service,
+        "observe_production_native_apptainer_invocation",
+        lambda **values: observed.append(values) or invocation,
+    )
+    monkeypatch.setattr(
+        service,
+        "write_production_native_apptainer_invocation",
+        lambda path, value: retained.append((path, value)),
+    )
+    monkeypatch.setattr(
+        service,
+        "_forward_to_coordinator",
+        lambda *_values: _response(
+            {"disposition": "authorized", "verification": "pass"}
+        ),
+    )
+
+    result = service._node_request(
+        encode_production_native_launch_client_request(
+            ProductionNativeLaunchClientRequest(
+                action="authorize",
+                run_id="run-native-001",
+                attempt_ordinal=1,
+                job_id=14380,
+                step_number=0,
+                global_task_id=3,
+                local_task_id=1,
+                task_pid=9001,
+                callback_monotonic_ns=5001,
+                job_argv=(
+                    "/usr/bin/apptainer",
+                    "exec",
+                    "--pwd",
+                    "/work",
+                    "/images/lammps.sif",
+                    "/opt/lmp",
+                ),
+            )
+        ),
+        arguments=SimpleNamespace(timeout_seconds=5),
+        context=object(),
+        lifecycle=Lifecycle(),
+        admissions={key: admission},
+        admissions_lock=threading.Condition(),
+        activations={key: "ready"},
+    )
+
+    assert json.loads(result)["disposition"] == "authorized"
+    assert observed[0]["expected_apptainer_sha256"] == "a" * 64
+    assert observed[0]["expected_image_sha256"] == "b" * 64
+    assert observed[0]["expected_workload_argv_sha256"] == "c" * 64
+    assert retained == [
+        (
+            tmp_path
+            / "coordination/job_14380/step_0/invocations"
+            / f"{service.os.uname().nodename}.1.json",
+            invocation,
+        )
+    ]
+
+
 def test_job_epilog_finalizes_every_known_step_without_inventing_one(
     monkeypatch,
 ) -> None:
