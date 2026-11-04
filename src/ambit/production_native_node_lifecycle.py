@@ -352,7 +352,15 @@ class ProductionNativeNodeLifecycle:
         allocated_nodes: tuple[str, ...],
         expected_task_count: int,
         plan_created_at_utc: str,
+        workload_image_sha256: str | None = None,
+        workload_command_argv_sha256: str | None = None,
+        apptainer_executable_sha256: str | None = None,
     ) -> None:
+        invocation = (
+            workload_image_sha256,
+            workload_command_argv_sha256,
+            apptainer_executable_sha256,
+        )
         if (
             not isinstance(run_id, str)
             or not run_id
@@ -370,10 +378,27 @@ class ProductionNativeNodeLifecycle:
             or expected_task_count % len(allocated_nodes) != 0
             or not isinstance(plan_created_at_utc, str)
             or not plan_created_at_utc.endswith("Z")
+            or (
+                any(value is not None for value in invocation)
+                and any(
+                    not isinstance(value, str)
+                    or _SHA256.fullmatch(value) is None
+                    for value in invocation
+                )
+            )
         ):
             raise ProductionNativeNodeLifecycleError(
                 "sensor activation allocation identity is invalid"
             )
+        invocation_arguments = (
+            (
+                "--workload-image-sha256", workload_image_sha256,
+                "--workload-command-argv-sha256", workload_command_argv_sha256,
+                "--apptainer-executable-sha256", apptainer_executable_sha256,
+            )
+            if all(isinstance(value, str) for value in invocation)
+            else ()
+        )
         document = self._document(
             (
                 str(self.helper),
@@ -392,6 +417,7 @@ class ProductionNativeNodeLifecycle:
                     expected_task_count, "expected_task_count"
                 ),
                 "--plan-created-at-utc", plan_created_at_utc,
+                *invocation_arguments,
                 *tuple(
                     value
                     for node in allocated_nodes

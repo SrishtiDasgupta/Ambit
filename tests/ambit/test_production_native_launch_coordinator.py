@@ -3,10 +3,13 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
+import pytest
+
 from src.ambit.production_native_launch_barrier import ProductionNativeLaunchEvent
 from src.ambit.production_native_launch_coordinator import (
     ProductionNativeLaunchAdmission,
     ProductionNativeLaunchCoordinator,
+    ProductionNativeLaunchCoordinatorError,
 )
 from src.ambit.production_native_launch_evidence import (
     ProductionNativeLaunchEvidenceStore,
@@ -98,6 +101,21 @@ def test_probe_register_and_authorize_complete_rank_set() -> None:
     assert tuple(item.global_task_id for item in authorizations) == tuple(range(8))
     assert coordinator.layout(job_id=14380, step_number=0).ranks_per_node == 2
     assert resolver.calls == 1
+
+
+def test_partial_workload_invocation_identity_is_rejected() -> None:
+    with pytest.raises(ProductionNativeLaunchCoordinatorError):
+        ProductionNativeLaunchAdmission(
+            run_id="lammps-14380",
+            plan_created_at_utc="2026-10-30T12:00:00Z",
+            cluster_name="white-lion",
+            job_id=14380,
+            step_number=0,
+            request_sha256="a" * 64,
+            allocated_nodes=NODES,
+            expected_task_count=8,
+            workload_image_sha256="b" * 64,
+        )
 
 
 def test_nonallocation_peer_is_not_admitted() -> None:

@@ -179,10 +179,27 @@ class ProductionNativeLaunchEvidenceStore:
             )
         ):
             raise ProductionNativeLaunchEvidenceError("admission is invalid")
+        document = asdict(admission)
+        invocation_fields = (
+            "workload_image_sha256",
+            "workload_command_argv_sha256",
+            "apptainer_executable_sha256",
+        )
+        invocation = tuple(document[field] for field in invocation_fields)
+        if all(isinstance(value, str) for value in invocation):
+            schema = "ambit.production-native-launch-evidence/v0.3"
+        elif all(value is None for value in invocation):
+            schema = "ambit.production-native-launch-evidence/v0.2"
+            for field in invocation_fields:
+                document.pop(field)
+        else:
+            raise ProductionNativeLaunchEvidenceError(
+                "admission workload invocation is incomplete"
+            )
         return _canonical(
             {
-                "schema_version": "ambit.production-native-launch-evidence/v0.2",
-                **asdict(admission),
+                "schema_version": schema,
+                **document,
                 "allocated_nodes": list(admission.allocated_nodes),
             }
         )
@@ -308,12 +325,27 @@ class ProductionNativeLaunchEvidenceStore:
             "plan_created_at_utc", "request_sha256", "run_id", "schema_version",
             "step_number", "attempt_ordinal",
         }
+        invocation_fields = {
+            "workload_image_sha256", "workload_command_argv_sha256",
+            "apptainer_executable_sha256",
+        }
+        fields = set(document) if isinstance(document, dict) else set()
+        schema = document.get("schema_version") if isinstance(document, dict) else None
         if (
             not isinstance(document, dict)
-            or set(document) != required
+            or (
+                schema == "ambit.production-native-launch-evidence/v0.2"
+                and fields != required
+            )
+            or (
+                schema == "ambit.production-native-launch-evidence/v0.3"
+                and fields != required | invocation_fields
+            )
+            or schema not in {
+                "ambit.production-native-launch-evidence/v0.2",
+                "ambit.production-native-launch-evidence/v0.3",
+            }
             or _canonical(document) != payload
-            or document.get("schema_version")
-            != "ambit.production-native-launch-evidence/v0.2"
             or document.get("job_id") != job_id
             or document.get("step_number") != step_number
         ):
@@ -342,6 +374,9 @@ class ProductionNativeLaunchEvidenceStore:
             expected_task_count=document["expected_task_count"],  # type: ignore[arg-type]
             plan_created_at_utc=document["plan_created_at_utc"],  # type: ignore[arg-type]
             attempt_ordinal=document["attempt_ordinal"],  # type: ignore[arg-type]
+            workload_image_sha256=document.get("workload_image_sha256"),  # type: ignore[arg-type]
+            workload_command_argv_sha256=document.get("workload_command_argv_sha256"),  # type: ignore[arg-type]
+            apptainer_executable_sha256=document.get("apptainer_executable_sha256"),  # type: ignore[arg-type]
         )
 
     def _bound_nodes(self, job_id: int, step_number: int) -> tuple[str, ...]:

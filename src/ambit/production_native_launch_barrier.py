@@ -208,6 +208,9 @@ class ProductionNativeLaunchBarrier:
         expected_task_count: int,
         plan_created_at_utc: str,
         attempt_ordinal: int = 1,
+        workload_image_sha256: str | None = None,
+        workload_command_argv_sha256: str | None = None,
+        apptainer_executable_sha256: str | None = None,
     ) -> None:
         if (
             not isinstance(allocated_nodes, tuple)
@@ -222,6 +225,25 @@ class ProductionNativeLaunchBarrier:
             or isinstance(attempt_ordinal, bool)
             or not isinstance(attempt_ordinal, int)
             or attempt_ordinal < 1
+            or (
+                any(
+                    value is not None
+                    for value in (
+                        workload_image_sha256,
+                        workload_command_argv_sha256,
+                        apptainer_executable_sha256,
+                    )
+                )
+                and any(
+                    not isinstance(value, str)
+                    or _SHA256.fullmatch(value) is None
+                    for value in (
+                        workload_image_sha256,
+                        workload_command_argv_sha256,
+                        apptainer_executable_sha256,
+                    )
+                )
+            )
         ):
             raise ProductionNativeLaunchBarrierError(
                 "allocation topology is invalid"
@@ -246,6 +268,9 @@ class ProductionNativeLaunchBarrier:
         self.expected_task_count = expected_task_count
         self.plan_created_at_utc = plan_created_at_utc
         self.attempt_ordinal = attempt_ordinal
+        self.workload_image_sha256 = workload_image_sha256
+        self.workload_command_argv_sha256 = workload_command_argv_sha256
+        self.apptainer_executable_sha256 = apptainer_executable_sha256
         self._events: dict[int, ProductionNativeLaunchEvent] = {}
         self._node_local: set[tuple[str, int]] = set()
         self._ready_nodes: set[str] = set()

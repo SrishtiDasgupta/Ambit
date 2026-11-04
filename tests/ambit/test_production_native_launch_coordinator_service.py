@@ -31,6 +31,9 @@ class _Coordinator:
             request_sha256="a" * 64,
             allocated_nodes=("white-lion-node1", "white-lion-node2"),
             expected_task_count=4,
+            workload_image_sha256="b" * 64,
+            workload_command_argv_sha256="c" * 64,
+            apptainer_executable_sha256="d" * 64,
         )
 
     def register_callback(self, **values):
@@ -92,6 +95,9 @@ def test_probe_returns_the_scheduler_selected_allocation() -> None:
     ]
     assert document["expected_task_count"] == 4
     assert document["attempt_ordinal"] == 1
+    assert document["workload_image_sha256"] == "b" * 64
+    assert document["workload_command_argv_sha256"] == "c" * 64
+    assert document["apptainer_executable_sha256"] == "d" * 64
 
 
 def test_ready_and_unqualified_terminal_remain_distinct() -> None:

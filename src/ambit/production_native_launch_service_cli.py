@@ -369,8 +369,20 @@ def _admission_document(
         return None
     nodes = document.get("allocated_nodes") if isinstance(document, dict) else None
     count = document.get("expected_task_count") if isinstance(document, dict) else None
+    base_fields = {
+        "allocated_nodes", "attempt_ordinal", "cluster_name", "disposition",
+        "expected_task_count", "job_id", "plan_created_at_utc",
+        "request_sha256", "run_id", "step_number", "verification",
+    }
+    invocation_fields = {
+        "workload_image_sha256", "workload_command_argv_sha256",
+        "apptainer_executable_sha256",
+    }
+    fields = set(document) if isinstance(document, dict) else set()
+    has_invocation = fields == base_fields | invocation_fields
     if (
         not isinstance(document, dict)
+        or fields not in (base_fields, base_fields | invocation_fields)
         or document.get("disposition") != "admitted"
         or document.get("verification") != "pass"
         or document.get("job_id") != job_id
@@ -390,6 +402,18 @@ def _admission_document(
         or not isinstance(count, int)
         or count < len(nodes)
         or count % len(nodes) != 0
+        or (
+            has_invocation
+            and any(
+                not isinstance(document.get(field), str)
+                or len(document[field]) != 64
+                or any(
+                    character not in "0123456789abcdef"
+                    for character in document[field]
+                )
+                for field in invocation_fields
+            )
+        )
     ):
         raise ProductionNativeLaunchServiceError(
             "coordinator admission response is invalid"
@@ -565,6 +589,9 @@ def _node_request(
                     allocated_nodes=tuple(admission["allocated_nodes"]),  # type: ignore[arg-type]
                     expected_task_count=admission["expected_task_count"],  # type: ignore[arg-type]
                     plan_created_at_utc=admission["plan_created_at_utc"],  # type: ignore[arg-type]
+                    workload_image_sha256=admission.get("workload_image_sha256"),  # type: ignore[arg-type]
+                    workload_command_argv_sha256=admission.get("workload_command_argv_sha256"),  # type: ignore[arg-type]
+                    apptainer_executable_sha256=admission.get("apptainer_executable_sha256"),  # type: ignore[arg-type]
                 )
                 ready = ProductionNativeLaunchClientRequest(
                     action="ready",

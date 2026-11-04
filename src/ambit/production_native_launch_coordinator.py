@@ -40,6 +40,9 @@ class ProductionNativeLaunchAdmission:
     expected_task_count: int
     plan_created_at_utc: str
     attempt_ordinal: int = 1
+    workload_image_sha256: str | None = None
+    workload_command_argv_sha256: str | None = None
+    apptainer_executable_sha256: str | None = None
 
     def __post_init__(self) -> None:
         try:
@@ -80,10 +83,35 @@ class ProductionNativeLaunchAdmission:
             or not self.plan_created_at_utc.endswith("Z")
             or created.tzinfo is None
             or created.utcoffset() != timezone.utc.utcoffset(created)
+            or (
+                any(
+                    value is not None
+                    for value in (
+                        self.workload_image_sha256,
+                        self.workload_command_argv_sha256,
+                        self.apptainer_executable_sha256,
+                    )
+                )
+                and any(
+                    not isinstance(value, str)
+                    or _SHA256.fullmatch(value) is None
+                    for value in (
+                        self.workload_image_sha256,
+                        self.workload_command_argv_sha256,
+                        self.apptainer_executable_sha256,
+                    )
+                )
+            )
         ):
             raise ProductionNativeLaunchCoordinatorError(
                 "native launch admission is invalid"
             )
+
+    @property
+    def has_workload_invocation(self) -> bool:
+        """Whether all three v0.4 workload identities are frozen."""
+
+        return self.workload_image_sha256 is not None
 
 
 class ProductionNativeLaunchAdmissionResolver(Protocol):
@@ -222,6 +250,13 @@ class ProductionNativeLaunchCoordinator:
                     expected_task_count=admission.expected_task_count,
                     plan_created_at_utc=admission.plan_created_at_utc,
                     attempt_ordinal=admission.attempt_ordinal,
+                    workload_image_sha256=admission.workload_image_sha256,
+                    workload_command_argv_sha256=(
+                        admission.workload_command_argv_sha256
+                    ),
+                    apptainer_executable_sha256=(
+                        admission.apptainer_executable_sha256
+                    ),
                 )
                 if self._evidence is not None:
                     self._evidence.bind(admission)
@@ -257,6 +292,13 @@ class ProductionNativeLaunchCoordinator:
             expected_task_count=barrier.expected_task_count,
             plan_created_at_utc=barrier.plan_created_at_utc,
             attempt_ordinal=barrier.attempt_ordinal,
+            workload_image_sha256=barrier.workload_image_sha256,
+            workload_command_argv_sha256=(
+                barrier.workload_command_argv_sha256
+            ),
+            apptainer_executable_sha256=(
+                barrier.apptainer_executable_sha256
+            ),
         )
 
     def probe(

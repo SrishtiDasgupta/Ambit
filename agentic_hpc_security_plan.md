@@ -1020,6 +1020,10 @@ SIF SHA-256, Apptainer executable SHA-256, and canonical in-container workload a
 SHA-256 alongside the workflow and scientific authority contracts. These values are
 frozen intent, not observations; same-run invocation, credential, and device
 evidence remains mandatory before R/G/A/E qualification.
+The authenticated native admission path must carry all three identities unchanged
+to every allocated node and retain them in restart evidence before any node-local
+snapshot uses them. A plan digest alone is insufficient at the compute-node trust
+boundary because it cannot reconstruct or validate the individual identities.
 The corresponding production-schema N09/N10 implementation now also passes focused
 tests against a qualified seven-channel bundle shape: the disposable copy is
 resealed after removing workload release or substituting the process stream, and

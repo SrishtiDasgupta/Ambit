@@ -40,6 +40,17 @@ def admission() -> ProductionNativeLaunchAdmission:
     )
 
 
+def invocation_admission() -> ProductionNativeLaunchAdmission:
+    return ProductionNativeLaunchAdmission(
+        **{
+            **admission().__dict__,
+            "workload_image_sha256": "b" * 64,
+            "workload_command_argv_sha256": "c" * 64,
+            "apptainer_executable_sha256": "d" * 64,
+        }
+    )
+
+
 def event() -> ProductionNativeLaunchEvent:
     return ProductionNativeLaunchEvent(
         run_id="run-native-001",
@@ -141,6 +152,22 @@ def test_exact_replay_is_idempotent_but_conflicting_bytes_fail(tmp_path: Path) -
     )
     with pytest.raises(ProductionNativeLaunchEvidenceError):
         store.record_event(changed)
+
+
+def test_retains_and_replays_frozen_workload_invocation(tmp_path: Path) -> None:
+    root = tmp_path / "invocation-evidence"
+    root.mkdir(mode=0o700)
+    store = ProductionNativeLaunchEvidenceStore(
+        root=root, trusted_uid=root.stat().st_uid
+    )
+
+    store.bind(invocation_admission())
+
+    assert store.load_admission(job_id=15001, step_number=0) == (
+        invocation_admission()
+    )
+    payload = (root / "job_15001/step_0/admission.json").read_text()
+    assert "ambit.production-native-launch-evidence/v0.3" in payload
 
 
 def test_restart_rejects_a_different_admission_for_same_job_step(tmp_path: Path) -> None:

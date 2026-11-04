@@ -4814,6 +4814,17 @@ through both downstream boundaries. This is portable implementation evidence onl
 the existing job `14472` remains v0.3, and a fresh v0.4 run plus observed same-run
 container invocation is required before invocation applicability can pass.
 
+### 2026-11-04: v0.4 invocation identity reaches native compute nodes locally
+
+The run-registry resolver now transports the frozen workload-image, canonical-argv,
+and Apptainer-executable digests through the coordinator barrier and authenticated
+node admission response. Launch evidence v0.3 seals and independently reloads the
+three identities as an all-or-none set, while v0.2 restart evidence retains its
+original meaning. The resident node service forwards the identities to the pinned
+lifecycle helper, and malformed or partial triples fail closed. Focused coordinator,
+restart, service, and lifecycle tests pass. No snapshot consumes the identities yet,
+so this checkpoint is transport plumbing rather than applicability evidence.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

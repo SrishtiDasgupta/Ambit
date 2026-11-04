@@ -128,6 +128,9 @@ def test_first_local_rank_activates_once_before_registration(monkeypatch) -> Non
         "run_id": "run-native-001",
         "step_number": 0,
         "verification": "pass",
+        "workload_image_sha256": "b" * 64,
+        "workload_command_argv_sha256": "c" * 64,
+        "apptainer_executable_sha256": "d" * 64,
     }
     forwarded: list[str] = []
 
@@ -196,6 +199,9 @@ def test_first_local_rank_activates_once_before_registration(monkeypatch) -> Non
 
     assert json.loads(result)["disposition"] == "registered"
     assert len(lifecycle.calls) == 1
+    assert lifecycle.calls[0]["workload_image_sha256"] == "b" * 64
+    assert lifecycle.calls[0]["workload_command_argv_sha256"] == "c" * 64
+    assert lifecycle.calls[0]["apptainer_executable_sha256"] == "d" * 64
     assert activations[("run-native-001", 1, 14380, 0)] == "ready"
     assert forwarded == ["probe", "ready", "register"]
 

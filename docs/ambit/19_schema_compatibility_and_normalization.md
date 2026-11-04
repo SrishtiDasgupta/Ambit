@@ -20,10 +20,13 @@ Slurm job, execution UID, allocation node set, and task count.
 `ambit.production-native-run-plan/v0.3` retains those step semantics and adds a
 required `task_authority_contract_sha256`, distinct from the workflow-tool
 `task_contract_sha256`. Trusted preregistration freezes both before submission.
+Version v0.4 additionally freezes the workload image, canonical workload argv, and
+Apptainer executable digests.
 
 `ambit.production-native-run-binding/v0.1` remains the immutable per-step binding
 format. A v0.1 plan retains its historical one-binding filename and one-step
-semantics. A v0.2 or v0.3 plan retains one disjoint binding per permitted step. The decoder
+semantics. A v0.2, v0.3, or v0.4 plan retains one disjoint binding per permitted
+step. The decoder
 continues to replay canonical v0.1 bytes as an implicit one-step plan; it does not
 widen or rewrite those bytes. These records replace the target architecture's
 held-job admission receipt; they do not reinterpret or overwrite historical
@@ -33,6 +36,11 @@ admission evidence.
 `ambit.production-native-launch-evidence/v0.2` carry the run ID and attempt ordinal
 through every callback and retained allocation admission. Their v0.3/v0.1
 predecessors remain historical formats and are not silently widened.
+`ambit.production-native-launch-evidence/v0.3` adds the three all-or-none v0.4
+workload identities. The registry resolver, coordinator barrier, authenticated
+admission response, resident node service, and lifecycle-helper argv preserve them
+without deriving them from the workload. Existing v0.2 evidence remains replayable;
+it cannot support invocation applicability.
 
 ## 1. Non-destructive versioning decision
 

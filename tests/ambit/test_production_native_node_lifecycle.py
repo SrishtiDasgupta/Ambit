@@ -80,6 +80,9 @@ def test_fixed_helper_activates_rank_zero_and_preserves_failed_terminal() -> Non
         allocated_nodes=("white-lion-node1", "white-lion-node2"),
         expected_task_count=4,
         plan_created_at_utc="2026-10-30T12:00:00Z",
+        workload_image_sha256="d" * 64,
+        workload_command_argv_sha256="e" * 64,
+        apptainer_executable_sha256="f" * 64,
     )
     lifecycle.register_rank(
         job_id=14380,
@@ -92,6 +95,15 @@ def test_fixed_helper_activates_rank_zero_and_preserves_failed_terminal() -> Non
     assert terminal.qualified is False
     assert terminal.failure_codes == ("network-service-collector-failed",)
     assert calls[0][1] == "activate"
+    assert calls[0][calls[0].index("--workload-image-sha256") + 1] == "d" * 64
+    assert (
+        calls[0][calls[0].index("--workload-command-argv-sha256") + 1]
+        == "e" * 64
+    )
+    assert (
+        calls[0][calls[0].index("--apptainer-executable-sha256") + 1]
+        == "f" * 64
+    )
     assert calls[0][-4:] == (
         "--allocated-node", "white-lion-node1",
         "--allocated-node", "white-lion-node2",

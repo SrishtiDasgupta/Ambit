@@ -7,6 +7,7 @@ from src.ambit.production_native_run_admission_resolver import (
     ProductionNativeRunAdmissionResolver,
 )
 from src.ambit.production_native_run_registry import (
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
     ProductionNativeRunAttempt,
     ProductionNativeRunBinding,
     ProductionNativeRunPlan,
@@ -22,11 +23,16 @@ def test_resolves_explicit_selector_from_frozen_plan_and_actual_allocation(
     registry = ProductionNativeRunRegistry(root=root, trusted_uid=os.getuid())
     created = datetime.now(timezone.utc) - timedelta(minutes=1)
     plan = ProductionNativeRunPlan(
+        schema_version=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
         run_id="lammps-run-001",
         cluster_name="white-lion",
         execution_uid=os.getuid(),
         task_id="task:lammps-lj-recovery:v2",
         task_contract_sha256="a" * 64,
+        task_authority_contract_sha256="b" * 64,
+        workload_image_sha256="c" * 64,
+        workload_command_argv_sha256="d" * 64,
+        apptainer_executable_sha256="e" * 64,
         created_at_utc=created,
         expires_at_utc=created + timedelta(days=7),
         attempts=(ProductionNativeRunAttempt(
@@ -73,6 +79,9 @@ def test_resolves_explicit_selector_from_frozen_plan_and_actual_allocation(
     assert admission.attempt_ordinal == 1
     assert admission.job_id == 14381
     assert admission.expected_task_count == 8
+    assert admission.workload_image_sha256 == "c" * 64
+    assert admission.workload_command_argv_sha256 == "d" * 64
+    assert admission.apptainer_executable_sha256 == "e" * 64
     assert registry.bind(
         run_id="lammps-run-001",
         attempt_ordinal=1,

@@ -46,21 +46,42 @@ def _admitted_response(admission: object) -> bytes:
         raise ProductionNativeLaunchCoordinatorServiceError(
             "coordinator admission is incomplete"
         )
+    document = {
+        "allocated_nodes": list(admission.allocated_nodes),
+        "attempt_ordinal": admission.attempt_ordinal,
+        "cluster_name": admission.cluster_name,
+        "disposition": "admitted",
+        "expected_task_count": admission.expected_task_count,
+        "job_id": admission.job_id,
+        "plan_created_at_utc": admission.plan_created_at_utc,
+        "request_sha256": admission.request_sha256,
+        "run_id": admission.run_id,
+        "step_number": admission.step_number,
+        "verification": "pass",
+    }
+    invocation = tuple(
+        getattr(admission, field, None)
+        for field in (
+            "workload_image_sha256",
+            "workload_command_argv_sha256",
+            "apptainer_executable_sha256",
+        )
+    )
+    if any(value is not None for value in invocation):
+        if not all(isinstance(value, str) for value in invocation):
+            raise ProductionNativeLaunchCoordinatorServiceError(
+                "coordinator workload invocation is incomplete"
+            )
+        document.update(
+            {
+                "workload_image_sha256": invocation[0],
+                "workload_command_argv_sha256": invocation[1],
+                "apptainer_executable_sha256": invocation[2],
+            }
+        )
     return (
         json.dumps(
-            {
-                "allocated_nodes": list(admission.allocated_nodes),
-                "attempt_ordinal": admission.attempt_ordinal,
-                "cluster_name": admission.cluster_name,
-                "disposition": "admitted",
-                "expected_task_count": admission.expected_task_count,
-                "job_id": admission.job_id,
-                "plan_created_at_utc": admission.plan_created_at_utc,
-                "request_sha256": admission.request_sha256,
-                "run_id": admission.run_id,
-                "step_number": admission.step_number,
-                "verification": "pass",
-            },
+            document,
             sort_keys=True,
             separators=(",", ":"),
         )
