@@ -55,7 +55,10 @@ def _write(path: Path, payload: bytes) -> None:
     path.chmod(0o400)
 
 
-def _node_package(root: Path, node: str, *, rank_network: bool = False) -> str:
+def _node_package(
+    root: Path, node: str, *, rank_network: bool = False,
+    snapshots: bool = False,
+) -> str:
     package = root / "job_14428/step_0/node-packages" / node
     package.mkdir(mode=0o700, parents=True)
     files: dict[str, bytes] = {
@@ -182,8 +185,7 @@ def _node_package(root: Path, node: str, *, rank_network: bool = False) -> str:
         if local_task_id is not None:
             binding["local_task_id"] = local_task_id
         streams.append(binding)
-    node_manifest = _canonical(
-        {
+    node_document = {
             "channel_preconditions": preconditions,
             "event_streams": streams,
             "failure_codes": [],
@@ -191,12 +193,29 @@ def _node_package(root: Path, node: str, *, rank_network: bool = False) -> str:
             "node_name": node,
             "run_id": RUN_ID,
             "schema_version": (
-                "ambit.production-distributed-node-evidence/v0.2"
-                if rank_network
-                else "ambit.production-distributed-node-evidence/v0.1"
+                "ambit.production-distributed-node-evidence/v0.3"
+                if snapshots
+                else (
+                    "ambit.production-distributed-node-evidence/v0.2"
+                    if rank_network
+                    else "ambit.production-distributed-node-evidence/v0.1"
+                )
             ),
         }
-    )
+    if snapshots:
+        observations = []
+        for channel in ("credential-context", "device-accelerator"):
+            payload = _canonical({"channel": channel, "verification": "pass"})
+            sums = f"{_sha(payload)}  observation.json\n".encode()
+            files[f"snapshots/{channel}/observation.json"] = payload
+            files[f"snapshots/{channel}/SHA256SUMS"] = sums
+            observations.append({
+                "channel": channel,
+                "package_directory": f"/var/lib/ambit/{node}/{channel}",
+                "manifest_sha256": _sha(sums),
+            })
+        node_document["snapshot_observations"] = observations
+    node_manifest = _canonical(node_document)
     outcome = _canonical(
         {
             "evidence_manifest_sha256": _sha(node_manifest),
@@ -247,12 +266,17 @@ def _node_package(root: Path, node: str, *, rank_network: bool = False) -> str:
 
 
 def _source(
-    tmp_path: Path, *, rank_network: bool = False
+    tmp_path: Path, *, rank_network: bool = False, snapshots: bool = False
 ) -> tuple[Path, tuple[tuple[str, str], ...]]:
     root = tmp_path / "native-launch-evidence"
     root.mkdir(mode=0o700)
     manifests = tuple(
-        (node, _node_package(root, node, rank_network=rank_network))
+        (
+            node,
+            _node_package(
+                root, node, rank_network=rank_network, snapshots=snapshots
+            ),
+        )
         for node in NODES
     )
     return root, manifests
@@ -393,7 +417,7 @@ def test_import_preserves_and_replays_exact_native_sources(tmp_path: Path) -> No
 
 
 def test_v04_import_preserves_frozen_workload_invocation(tmp_path: Path) -> None:
-    root, manifests = _source(tmp_path, rank_network=True)
+    root, manifests = _source(tmp_path, rank_network=True, snapshots=True)
     compatibility = _compatibility(tmp_path)
     destination = tmp_path / "v04-import"
 
@@ -416,6 +440,12 @@ def test_v04_import_preserves_frozen_workload_invocation(tmp_path: Path) -> None
         "workload_image_sha256": "b" * 64,
         "workload_command_argv_sha256": "c" * 64,
         "apptainer_executable_sha256": "d" * 64,
+    }
+    assert created["snapshot_channels"] == [
+        "credential-context", "device-accelerator"
+    ]
+    assert created["nodes"][0]["snapshot_manifest_sha256s"].keys() == {
+        "credential-context", "device-accelerator"
     }
 
 

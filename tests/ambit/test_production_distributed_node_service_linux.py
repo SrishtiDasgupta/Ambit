@@ -15,6 +15,10 @@ from src.ambit.storage.json_production_distributed_node_service import (
 from tests.ambit.test_json_production_distributed_node_service import (
     configuration,
 )
+from src.ambit.schemas.production_distributed_node_service import (
+    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
+    ProductionNativeSnapshotInputs,
+)
 
 
 def test_loads_only_exact_owned_canonical_configuration(tmp_path: Path) -> None:
@@ -207,3 +211,52 @@ def test_service_rejects_wrong_node_before_loading_spool(
         service.run_production_distributed_node_service(
             configuration=configuration(), effective_uid=0
         )
+
+
+def test_stages_digest_bound_snapshot_controls_under_private_runtime_root(
+    tmp_path: Path,
+) -> None:
+    runtime_root = tmp_path / "runtime"
+    runtime_root.mkdir(mode=0o700)
+    sources = {}
+    for name in (
+        "credential_classification", "credential_configuration",
+        "credential_implementation", "device_configuration",
+        "device_implementation", "scontrol",
+    ):
+        path = tmp_path / name
+        path.write_bytes(f"{name}\n".encode())
+        if name == "scontrol":
+            path.chmod(0o755)
+        sources[name] = path
+    digests = {
+        name: hashlib.sha256(path.read_bytes()).hexdigest()
+        for name, path in sources.items()
+    }
+    expected = replace(
+        configuration(),
+        runtime=replace(configuration().runtime, coordination_root=runtime_root),
+        workload_image_sha256="1" * 64,
+        workload_command_argv_sha256="2" * 64,
+        apptainer_executable_sha256="3" * 64,
+        snapshot_inputs=ProductionNativeSnapshotInputs(
+            **{
+                **sources,
+                **{f"{name}_sha256": digest for name, digest in digests.items()},
+            }
+        ),
+        schema_version=PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
+    )
+
+    captured = service._stage_snapshot_configuration(
+        expected, trusted_uid=os.getuid()
+    )
+
+    assert captured.coordination_root == runtime_root
+    assert captured.credential_classification_relative_path == (
+        "snapshot-controls/credential-classification.json"
+    )
+    assert (runtime_root / captured.credential_classification_relative_path).read_bytes() == sources[
+        "credential_classification"
+    ].read_bytes()
+    assert captured.scontrol_path == sources["scontrol"]

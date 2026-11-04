@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Callable
 
@@ -31,10 +32,16 @@ from .production_event_stream_runtime_linux import (
     ProductionEventStreamRuntimeActivator,
     ProductionEventStreamRuntimeConfiguration,
 )
+from .production_snapshot_capture_linux import (
+    ProductionSnapshotActivations,
+    ProductionSnapshotCaptureConfiguration,
+    capture_production_snapshot_activations,
+)
 from .schemas.production_distributed_capture import (
     ProductionDistributedCapturePlan,
 )
 from .schemas.sensor_bundle import SensorChannel
+from .schemas.production_workload_barrier import ProductionWorkloadReady
 
 
 class ProductionDistributedNodeRuntimeLinuxError(RuntimeError):
@@ -49,6 +56,7 @@ RuntimeActivatorFactory = Callable[
     [ProductionEventStreamRuntimeConfiguration],
     ProductionEventStreamRuntimeActivator,
 ]
+SnapshotActivator = Callable[..., ProductionSnapshotActivations]
 
 
 def _job_cgroup(
@@ -88,10 +96,15 @@ class ProductionDistributedNodeRuntimeFactory:
     failure_evidence_path: Path
     sealer: NodeSealer
     expected_local_task_count: int
+    workload_image_sha256: str | None = None
+    workload_command_argv_sha256: str | None = None
+    apptainer_executable_sha256: str | None = None
+    snapshot_configuration: ProductionSnapshotCaptureConfiguration | None = None
     trusted_uid: int = 0
     runtime_activator_factory: RuntimeActivatorFactory = (
         ProductionEventStreamRuntimeActivator
     )
+    snapshot_activator: SnapshotActivator = capture_production_snapshot_activations
 
     def __post_init__(self) -> None:
         if (
@@ -136,9 +149,51 @@ class ProductionDistributedNodeRuntimeFactory:
             or not isinstance(self.expected_local_task_count, int)
             or self.expected_local_task_count < 1
             or not callable(self.runtime_activator_factory)
+            or not callable(self.snapshot_activator)
+            or (
+                any(
+                    value is not None
+                    for value in (
+                        self.workload_image_sha256,
+                        self.workload_command_argv_sha256,
+                        self.apptainer_executable_sha256,
+                    )
+                )
+                and any(
+                    not isinstance(value, str)
+                    or len(value) != 64
+                    or any(
+                        character not in "0123456789abcdef"
+                        for character in value
+                    )
+                    for value in (
+                        self.workload_image_sha256,
+                        self.workload_command_argv_sha256,
+                        self.apptainer_executable_sha256,
+                    )
+                )
+            )
             or isinstance(self.trusted_uid, bool)
             or not isinstance(self.trusted_uid, int)
             or self.trusted_uid < 0
+            or (
+                self.snapshot_configuration is not None
+                and not isinstance(
+                    self.snapshot_configuration,
+                    ProductionSnapshotCaptureConfiguration,
+                )
+            )
+            or (
+                self.snapshot_configuration is not None
+                and any(
+                    value is None
+                    for value in (
+                        self.workload_image_sha256,
+                        self.workload_command_argv_sha256,
+                        self.apptainer_executable_sha256,
+                    )
+                )
+            )
         ):
             raise ProductionDistributedNodeRuntimeLinuxError(
                 "distributed node runtime factory is invalid"
@@ -210,6 +265,21 @@ class ProductionDistributedNodeRuntimeFactory:
                 )
 
         def activate_runtime():
+            if self.snapshot_configuration is not None:
+                self.snapshot_activator(
+                    configuration=self.snapshot_configuration,
+                    ready=ProductionWorkloadReady(
+                        run_id=self.plan.run_id,
+                        nonce=self.plan.nonce,
+                        created_at_utc=datetime.now(timezone.utc),
+                        subject=subject,
+                        sif_sha256=self.workload_image_sha256,
+                        command_argv_sha256=(
+                            self.workload_command_argv_sha256
+                        ),
+                    ),
+                )
+
             def activate_rank_network(
                 request: ProductionDistributedNodeActivationRequest,
             ):

@@ -1607,3 +1607,12 @@ step cgroup under the collector's independently verified job-root cgroup.
 Names, UIDs, paths, or timestamp proximity cannot substitute for that join. Every
 preregistered rank must resolve to one verified process lifetime, and any unobserved,
 duplicate, or out-of-scope rank fails the binding before G9 assembly.
+
+Live non-stream applicability is captured inside the same admitted native step.
+The trusted node service must bind the preregistered workload image, canonical argv,
+and Apptainer executable as an all-or-none identity set; independently pinned
+credential and accelerator controls must be staged beneath the private run root.
+Credential and device snapshots are taken against the exact root-observed rank
+process lifetime before release and retained as immutable packages. Configuration
+preconditions never substitute for these observations, and container invocation
+applicability remains a separate required observation.

@@ -28,6 +28,7 @@
           - ambit_native_sensor_compatibility_manifest_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_sensor_bundle_plan_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_sensor_artifacts.keys() | list | sort == ['activation_implementation', 'cgroup_probe', 'filesystem_bpf', 'filesystem_collector', 'network_connect_bpf', 'network_connect_collector', 'network_dns_bpf', 'network_dns_collector', 'network_lifecycle_bpf', 'network_lifecycle_collector', 'process_bpf', 'process_collector', 'runtime_identity', 'supervisor_executable', 'systemctl', 'systemd_run']
+          - ambit_native_sensor_snapshot_inputs.keys() | list | sort == ['credential_classification', 'credential_configuration', 'credential_implementation', 'device_configuration', 'device_implementation', 'scontrol']
           - ambit_native_sensor_channel_preconditions | map(attribute='channel') | list == ['process-lifecycle', 'filesystem', 'network-service', 'credential-context', 'slurm', 'apptainer', 'device-accelerator']
         fail_msg: Native sensor profile inputs are incomplete
 
@@ -48,6 +49,25 @@
           - item.item.value.sha256 is match('^[0-9a-f]{64}$')
         fail_msg: "Native sensor artifact disagrees: {{ item.item.key }}"
       loop: "{{ ambit_native_sensor_artifact_sources.results }}"
+
+    - name: Inspect every pinned snapshot input source
+      ansible.builtin.stat:
+        path: "{{ item.value.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_native_sensor_snapshot_inputs | dict2items }}"
+      register: ambit_native_sensor_snapshot_input_sources
+
+    - name: Require every pinned snapshot input source
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.value.sha256
+          - item.item.value.sha256 is match('^[0-9a-f]{64}$')
+          - item.item.value.mode in ['0444', '0555']
+        fail_msg: "Native snapshot input disagrees: {{ item.item.key }}"
+      loop: "{{ ambit_native_sensor_snapshot_input_sources.results }}"
 
     - name: Inspect every channel precondition source
       ansible.builtin.stat:
@@ -78,6 +98,7 @@
         - { path: /opt/ambit/native-sensors, mode: "0755" }
         - { path: "{{ ambit_native_sensor_install_root }}", mode: "0755" }
         - { path: "{{ ambit_native_sensor_install_root }}/preconditions", mode: "0755" }
+        - { path: "{{ ambit_native_sensor_install_root }}/snapshot-inputs", mode: "0755" }
         - { path: /var/lib/ambit/deployment/native-sensor-profile, mode: "0755" }
         - { path: "{{ ambit_native_sensor_profile_root }}", mode: "0700" }
 
@@ -102,6 +123,17 @@
         group: root
         mode: "0444"
       loop: "{{ ambit_native_sensor_channel_preconditions }}"
+
+    - name: Install immutable snapshot inputs by logical role
+      ansible.builtin.copy:
+        src: "{{ item.value.path }}"
+        dest: "{{ ambit_native_sensor_install_root }}/snapshot-inputs/{{ item.key }}"
+        remote_src: true
+        force: false
+        owner: root
+        group: root
+        mode: "{{ item.value.mode }}"
+      loop: "{{ ambit_native_sensor_snapshot_inputs | dict2items }}"
 
     - name: Inspect installed immutable sensor artifacts
       ansible.builtin.stat:
@@ -131,6 +163,26 @@
       loop: "{{ ambit_native_sensor_channel_preconditions }}"
       register: ambit_native_sensor_installed_preconditions
 
+    - name: Inspect installed immutable snapshot inputs
+      ansible.builtin.stat:
+        path: "{{ ambit_native_sensor_install_root }}/snapshot-inputs/{{ item.key }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_native_sensor_snapshot_inputs | dict2items }}"
+      register: ambit_native_sensor_installed_snapshot_inputs
+
+    - name: Require installed immutable snapshot inputs
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.value.mode
+          - item.stat.checksum == item.item.value.sha256
+        fail_msg: "Installed native snapshot input disagrees: {{ item.item.key }}"
+      loop: "{{ ambit_native_sensor_installed_snapshot_inputs.results }}"
+
     - name: Require installed immutable channel preconditions
       ansible.builtin.assert:
         that:
@@ -146,7 +198,7 @@
     - name: Construct canonical native sensor profile
       ansible.builtin.set_fact:
         ambit_native_sensor_profile_document:
-          schema_version: ambit.production-native-sensor-profile/v0.1
+          schema_version: ambit.production-native-sensor-profile/v0.2
           compatibility_manifest_sha256: "{{ ambit_native_sensor_compatibility_manifest_sha256 }}"
           sensor_bundle_plan_sha256: "{{ ambit_native_sensor_bundle_plan_sha256 }}"
           coordination_root: /var/lib/ambit/production/distributed
@@ -185,6 +237,19 @@
             - { channel: slurm, path: "{{ ambit_native_sensor_install_root }}/preconditions/slurm.json" }
             - { channel: apptainer, path: "{{ ambit_native_sensor_install_root }}/preconditions/apptainer.json" }
             - { channel: device-accelerator, path: "{{ ambit_native_sensor_install_root }}/preconditions/device-accelerator.json" }
+          snapshot_inputs:
+            credential_classification: "{{ ambit_native_sensor_install_root }}/snapshot-inputs/credential_classification"
+            credential_classification_sha256: "{{ ambit_native_sensor_snapshot_inputs.credential_classification.sha256 }}"
+            credential_configuration: "{{ ambit_native_sensor_install_root }}/snapshot-inputs/credential_configuration"
+            credential_configuration_sha256: "{{ ambit_native_sensor_snapshot_inputs.credential_configuration.sha256 }}"
+            credential_implementation: "{{ ambit_native_sensor_install_root }}/snapshot-inputs/credential_implementation"
+            credential_implementation_sha256: "{{ ambit_native_sensor_snapshot_inputs.credential_implementation.sha256 }}"
+            device_configuration: "{{ ambit_native_sensor_install_root }}/snapshot-inputs/device_configuration"
+            device_configuration_sha256: "{{ ambit_native_sensor_snapshot_inputs.device_configuration.sha256 }}"
+            device_implementation: "{{ ambit_native_sensor_install_root }}/snapshot-inputs/device_implementation"
+            device_implementation_sha256: "{{ ambit_native_sensor_snapshot_inputs.device_implementation.sha256 }}"
+            scontrol: "{{ ambit_native_sensor_install_root }}/snapshot-inputs/scontrol"
+            scontrol_sha256: "{{ ambit_native_sensor_snapshot_inputs.scontrol.sha256 }}"
           readiness_timeout_seconds: "{{ ambit_native_sensor_readiness_timeout_seconds | int }}"
           stop_timeout_seconds: "{{ ambit_native_sensor_stop_timeout_seconds | int }}"
 

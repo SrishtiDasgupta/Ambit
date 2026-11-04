@@ -14,6 +14,9 @@ from .production_distributed_node_sealer import ProductionDistributedNodeSealer
 from .production_distributed_node_supervisor_linux import (
     run_production_distributed_deferred_node_supervisor,
 )
+from .production_snapshot_capture_linux import (
+    ProductionSnapshotCaptureConfiguration,
+)
 from .production_distributed_slurm_hook_helper import (
     ProductionSlurmHookSpool,
     load_production_slurm_hook_plan,
@@ -26,6 +29,7 @@ from .schemas.production_distributed_capture import (
     ProductionDistributedCapturePlan,
     ProductionNodeCaptureTerminal,
 )
+from .schemas.sensor_bundle import SensorChannel
 from .storage.json_production_distributed_node_service import (
     decode_production_distributed_node_service_configuration,
     encode_production_distributed_node_service_configuration,
@@ -105,6 +109,132 @@ def _stable_bytes(
             f"{label} changed while read"
         )
     return payload
+
+
+def _write_snapshot_control(path: Path, payload: bytes, trusted_uid: int) -> None:
+    try:
+        parent = path.parent
+        parent.mkdir(mode=0o700, exist_ok=False)
+        metadata = parent.lstat()
+        if (
+            stat.S_ISLNK(metadata.st_mode)
+            or not stat.S_ISDIR(metadata.st_mode)
+            or metadata.st_uid != trusted_uid
+            or stat.S_IMODE(metadata.st_mode) != 0o700
+        ):
+            raise OSError("unsafe parent")
+    except FileExistsError:
+        metadata = path.parent.lstat()
+        if (
+            stat.S_ISLNK(metadata.st_mode)
+            or not stat.S_ISDIR(metadata.st_mode)
+            or metadata.st_uid != trusted_uid
+            or stat.S_IMODE(metadata.st_mode) != 0o700
+        ):
+            raise ProductionDistributedNodeServiceLinuxError(
+                "snapshot control parent is unsafe"
+            )
+    except OSError as exc:
+        raise ProductionDistributedNodeServiceLinuxError(
+            "snapshot control parent cannot be created"
+        ) from exc
+    try:
+        descriptor = os.open(
+            path,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL
+            | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0),
+            0o400,
+        )
+        try:
+            os.fchmod(descriptor, 0o400)
+            with os.fdopen(descriptor, "wb", closefd=False) as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+        finally:
+            os.close(descriptor)
+    except OSError as exc:
+        raise ProductionDistributedNodeServiceLinuxError(
+            "snapshot control cannot be staged"
+        ) from exc
+
+
+def _stage_snapshot_configuration(
+    configuration: ProductionDistributedNodeServiceConfiguration,
+    trusted_uid: int,
+) -> ProductionSnapshotCaptureConfiguration | None:
+    """Copy frozen snapshot controls into the unique private runtime root."""
+
+    inputs = configuration.snapshot_inputs
+    if inputs is None:
+        return None
+    root = configuration.runtime.coordination_root
+    try:
+        metadata = root.lstat()
+    except OSError as exc:
+        raise ProductionDistributedNodeServiceLinuxError(
+            "snapshot runtime root is unavailable"
+        ) from exc
+    if (
+        stat.S_ISLNK(metadata.st_mode)
+        or not stat.S_ISDIR(metadata.st_mode)
+        or metadata.st_uid != trusted_uid
+        or stat.S_IMODE(metadata.st_mode) != 0o700
+    ):
+        raise ProductionDistributedNodeServiceLinuxError(
+            "snapshot runtime root is unsafe"
+        )
+    names = {
+        "credential_classification": "credential-classification.json",
+        "credential_configuration": "credential-configuration.json",
+        "credential_implementation": "credential-implementation.json",
+        "device_configuration": "device-configuration.json",
+        "device_implementation": "device-implementation.json",
+    }
+    for field, destination_name in names.items():
+        payload = _stable_bytes(
+            getattr(inputs, field), trusted_uid, f"snapshot {field}"
+        )
+        if hashlib.sha256(payload).hexdigest() != getattr(
+            inputs, f"{field}_sha256"
+        ):
+            raise ProductionDistributedNodeServiceLinuxError(
+                f"snapshot {field} digest disagrees"
+            )
+        _write_snapshot_control(
+            root / "snapshot-controls" / destination_name,
+            payload,
+            trusted_uid,
+        )
+    scontrol = _stable_bytes(
+        inputs.scontrol, trusted_uid, "snapshot scontrol", require_executable=True
+    )
+    if hashlib.sha256(scontrol).hexdigest() != inputs.scontrol_sha256:
+        raise ProductionDistributedNodeServiceLinuxError(
+            "snapshot scontrol digest disagrees"
+        )
+    return ProductionSnapshotCaptureConfiguration(
+        coordination_root=root,
+        credential_capture_relative_path="snapshots/credential-context",
+        credential_classification_relative_path=(
+            "snapshot-controls/credential-classification.json"
+        ),
+        credential_configuration_relative_path=(
+            "snapshot-controls/credential-configuration.json"
+        ),
+        credential_implementation_relative_path=(
+            "snapshot-controls/credential-implementation.json"
+        ),
+        device_capture_relative_path="snapshots/device-accelerator",
+        device_configuration_relative_path=(
+            "snapshot-controls/device-configuration.json"
+        ),
+        device_implementation_relative_path=(
+            "snapshot-controls/device-implementation.json"
+        ),
+        scontrol_path=inputs.scontrol,
+        scontrol_sha256=inputs.scontrol_sha256,
+    )
 
 
 def load_production_distributed_node_service_configuration(
@@ -241,12 +371,31 @@ def run_production_distributed_node_service(
             "activation implementation digest disagrees"
         )
     spool, plan = _matching_plan(configuration, trusted_uid)
+    snapshot_configuration = _stage_snapshot_configuration(
+        configuration, trusted_uid
+    )
     sealer = ProductionDistributedNodeSealer(
         run_id=configuration.run_id,
         job_id=configuration.job_id,
         node_name=configuration.node_name,
         destination=configuration.seal_destination,
         channel_preconditions=configuration.channel_preconditions,
+        snapshot_packages=(
+            (
+                (
+                    SensorChannel.CREDENTIAL_CONTEXT,
+                    configuration.runtime.coordination_root
+                    / "snapshots/credential-context",
+                ),
+                (
+                    SensorChannel.DEVICE_ACCELERATOR,
+                    configuration.runtime.coordination_root
+                    / "snapshots/device-accelerator",
+                ),
+            )
+            if snapshot_configuration is not None
+            else ()
+        ),
         trusted_uid=trusted_uid,
     )
     factory = ProductionDistributedNodeRuntimeFactory(
@@ -264,6 +413,14 @@ def run_production_distributed_node_service(
         ),
         sealer=sealer,
         expected_local_task_count=configuration.expected_local_task_count,
+        workload_image_sha256=configuration.workload_image_sha256,
+        workload_command_argv_sha256=(
+            configuration.workload_command_argv_sha256
+        ),
+        apptainer_executable_sha256=(
+            configuration.apptainer_executable_sha256
+        ),
+        snapshot_configuration=snapshot_configuration,
         trusted_uid=trusted_uid,
     )
     return run_production_distributed_deferred_node_supervisor(

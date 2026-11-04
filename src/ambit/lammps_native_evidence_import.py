@@ -50,6 +50,7 @@ RECEIPT_SCHEMA = "ambit.production-native-node-evidence-transfer-receipt/v0.1"
 NODE_SCHEMAS = {
     "ambit.production-distributed-node-evidence/v0.1",
     "ambit.production-distributed-node-evidence/v0.2",
+    "ambit.production-distributed-node-evidence/v0.3",
 }
 EVENT_STREAM_CHANNELS = tuple(item.value for item in tuple(SensorChannel)[:3])
 PRECONDITION_CHANNELS = tuple(item.value for item in SensorChannel)
@@ -285,7 +286,7 @@ def _inspect_node(
         assert isinstance(item, dict)
         channel = str(item["channel"])
         local_task_id = item.get("local_task_id")
-        if node["schema_version"].endswith("/v0.2") and channel == "network-service":
+        if not node["schema_version"].endswith("/v0.1") and channel == "network-service":
             if isinstance(local_task_id, bool) or not isinstance(local_task_id, int):
                 raise LammpsNativeEvidenceImportError(
                     "network stream rank binding is invalid"
@@ -308,7 +309,7 @@ def _inspect_node(
             or any(value != 0 for value in exit_codes)
         ):
             raise LammpsNativeEvidenceImportError("event stream is unqualified")
-    if node["schema_version"].endswith("/v0.2"):
+    if not node["schema_version"].endswith("/v0.1"):
         if (
             [item.get("channel") for item in streams[2:] if isinstance(item, dict)]
             != ["network-service"] * len(streams[2:])
@@ -371,7 +372,7 @@ def _inspect_node(
             or local_task_ids != tuple(range(len(local_task_ids)))
             or set(subject_names) != set(fork_names)
             or (
-                node["schema_version"].endswith("/v0.2")
+                not node["schema_version"].endswith("/v0.1")
                 and tuple(observed_network_ranks) != local_task_ids
             )
         ):
@@ -437,6 +438,46 @@ def _inspect_node(
                 "task_identities": identities,
             }
         )
+    if node["schema_version"].endswith("/v0.3"):
+        observations = node.get("snapshot_observations")
+        if (
+            not isinstance(observations, list)
+            or [
+                item.get("channel")
+                for item in observations
+                if isinstance(item, dict)
+            ]
+            != ["credential-context", "device-accelerator"]
+        ):
+            raise LammpsNativeEvidenceImportError(
+                "snapshot observation coverage is incomplete"
+            )
+        snapshot_digests = {}
+        for item in observations:
+            assert isinstance(item, dict)
+            channel = str(item["channel"])
+            prefix = f"snapshots/{channel}/"
+            manifest_payload = payloads.get(prefix + "SHA256SUMS")
+            package_payloads = {
+                name.removeprefix(prefix): payload
+                for name, payload in payloads.items()
+                if name.startswith(prefix) and name != prefix + "SHA256SUMS"
+            }
+            expected_manifest = "".join(
+                f"{_sha(package_payloads[name])}  {name}\n"
+                for name in sorted(package_payloads)
+            ).encode("ascii")
+            if (
+                manifest_payload is None
+                or not package_payloads
+                or manifest_payload != expected_manifest
+                or item.get("manifest_sha256") != _sha(manifest_payload)
+            ):
+                raise LammpsNativeEvidenceImportError(
+                    "snapshot observation package disagrees"
+                )
+            snapshot_digests[channel] = _sha(manifest_payload)
+        result["snapshot_manifest_sha256s"] = snapshot_digests
     return result
 
 
@@ -682,6 +723,13 @@ def create_lammps_native_evidence_import(
     preconditions = [item["precondition_sha256s"] for item in inspections]
     if any(item != preconditions[0] for item in preconditions[1:]):
         raise LammpsNativeEvidenceImportError("node precondition identities disagree")
+    snapshot_coverage = tuple(
+        "snapshot_manifest_sha256s" in item for item in inspections
+    )
+    if any(snapshot_coverage) and not all(snapshot_coverage):
+        raise LammpsNativeEvidenceImportError(
+            "node snapshot observation coverage disagrees"
+        )
     ranks_per_node = native_binding.expected_task_count // len(expected_nodes)
     if (
         native_binding.expected_task_count % len(expected_nodes) != 0
@@ -734,6 +782,11 @@ def create_lammps_native_evidence_import(
         "total_bytes": sum(int(item["total_bytes"]) for item in inspections),
         "event_stream_channels": list(EVENT_STREAM_CHANNELS),
         "precondition_channels": list(PRECONDITION_CHANNELS),
+        "snapshot_channels": (
+            ["credential-context", "device-accelerator"]
+            if all("snapshot_manifest_sha256s" in item for item in inspections)
+            else []
+        ),
         "task_identity_count": native_binding.expected_task_count,
         "ranks_per_node": ranks_per_node,
         "authority_coverage": "not-derived",
@@ -765,7 +818,7 @@ def _verify_root(root: Path) -> dict[str, object]:
     observed = {
         path.relative_to(root).as_posix()
         for path in root.rglob("*")
-        if path.is_file() and path.name != "SHA256SUMS"
+        if path.is_file() and path.relative_to(root).as_posix() != "SHA256SUMS"
     }
     if set(bindings) != observed:
         raise LammpsNativeEvidenceImportError("outer manifest membership disagrees")

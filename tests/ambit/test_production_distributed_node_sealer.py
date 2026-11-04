@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 from pathlib import Path
 
@@ -63,6 +64,24 @@ def _sealer(tmp_path: Path) -> ProductionDistributedNodeSealer:
     )
 
 
+def _snapshot_packages(tmp_path: Path):
+    values = []
+    for channel in (
+        SensorChannel.CREDENTIAL_CONTEXT,
+        SensorChannel.DEVICE_ACCELERATOR,
+    ):
+        root = tmp_path / f"snapshot-{channel.value}"
+        root.mkdir()
+        payload = (channel.value + "\n").encode()
+        (root / "outcome.json").write_bytes(payload)
+        (root / "SHA256SUMS").write_text(
+            f"{hashlib.sha256(payload).hexdigest()}  outcome.json\n",
+            encoding="ascii",
+        )
+        values.append((channel, root))
+    return tuple(values)
+
+
 def test_seals_all_node_inputs_and_stream_results_write_once(
     tmp_path: Path,
 ) -> None:
@@ -94,3 +113,23 @@ def test_missing_stream_remains_explicitly_unqualified(tmp_path: Path) -> None:
         "network-collector-finalization-failed",
         "network-service-runtime-missing",
     )
+
+
+def test_seals_live_snapshot_package_bindings(tmp_path: Path) -> None:
+    original = _sealer(tmp_path)
+    sealer = ProductionDistributedNodeSealer(
+        **{
+            **original.__dict__,
+            "snapshot_packages": _snapshot_packages(tmp_path),
+        }
+    )
+
+    result = sealer(_results(tmp_path))
+    manifest = json.loads(result.evidence_manifest.read_bytes())
+
+    assert manifest["schema_version"] == (
+        "ambit.production-distributed-node-evidence/v0.3"
+    )
+    assert [item["channel"] for item in manifest["snapshot_observations"]] == [
+        "credential-context", "device-accelerator"
+    ]

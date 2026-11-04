@@ -11,7 +11,10 @@ from src.ambit.production_event_stream_runtime_linux import (
     ProductionEventStreamRuntimeConfiguration,
 )
 from src.ambit.schemas.production_distributed_node_service import (
+    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V03,
+    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
     ProductionDistributedNodeServiceConfiguration,
+    ProductionNativeSnapshotInputs,
 )
 from src.ambit.schemas.sensor_bundle import SensorChannel
 from src.ambit.storage.json_production_distributed_node_service import (
@@ -89,6 +92,56 @@ def test_round_trips_exact_canonical_service_configuration() -> None:
         == expected
     )
     assert payload.endswith(b"\n")
+
+
+def test_v03_round_trips_frozen_workload_invocation() -> None:
+    expected = ProductionDistributedNodeServiceConfiguration(
+        **{
+            **configuration().__dict__,
+            "workload_image_sha256": "f" * 64,
+            "workload_command_argv_sha256": "1" * 64,
+            "apptainer_executable_sha256": "2" * 64,
+            "schema_version": PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V03,
+        }
+    )
+
+    payload = encode_production_distributed_node_service_configuration(expected)
+
+    assert decode_production_distributed_node_service_configuration(payload) == expected
+    assert b'"schema_version":"ambit.production-distributed-node-service/v0.3"' in payload
+    assert b'"workload_image_sha256"' in payload
+
+
+def test_v04_round_trips_frozen_snapshot_inputs() -> None:
+    expected = ProductionDistributedNodeServiceConfiguration(
+        **{
+            **configuration().__dict__,
+            "workload_image_sha256": "f" * 64,
+            "workload_command_argv_sha256": "1" * 64,
+            "apptainer_executable_sha256": "2" * 64,
+            "snapshot_inputs": ProductionNativeSnapshotInputs(
+                credential_classification=Path("/opt/ambit/credential-classification.json"),
+                credential_classification_sha256="3" * 64,
+                credential_configuration=Path("/opt/ambit/credential-configuration.json"),
+                credential_configuration_sha256="4" * 64,
+                credential_implementation=Path("/opt/ambit/credential-implementation.json"),
+                credential_implementation_sha256="5" * 64,
+                device_configuration=Path("/opt/ambit/device-configuration.json"),
+                device_configuration_sha256="6" * 64,
+                device_implementation=Path("/opt/ambit/device-implementation.json"),
+                device_implementation_sha256="7" * 64,
+                scontrol=Path("/usr/bin/scontrol"),
+                scontrol_sha256="8" * 64,
+            ),
+            "schema_version": PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
+        }
+    )
+
+    payload = encode_production_distributed_node_service_configuration(expected)
+
+    assert decode_production_distributed_node_service_configuration(payload) == expected
+    assert b'"schema_version":"ambit.production-distributed-node-service/v0.4"' in payload
+    assert b'"snapshot_inputs"' in payload
 
 
 def test_rejects_noncanonical_or_tampered_configuration() -> None:

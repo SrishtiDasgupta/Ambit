@@ -58,6 +58,26 @@ def document() -> dict[str, object]:
     }
 
 
+def snapshot_document() -> dict[str, object]:
+    value = document()
+    value["schema_version"] = "ambit.production-native-sensor-profile/v0.2"
+    value["snapshot_inputs"] = {
+        "credential_classification": "/opt/ambit/snapshot-inputs/credential-classification",
+        "credential_classification_sha256": "1" * 64,
+        "credential_configuration": "/opt/ambit/snapshot-inputs/credential-configuration",
+        "credential_configuration_sha256": "2" * 64,
+        "credential_implementation": "/opt/ambit/snapshot-inputs/credential-implementation",
+        "credential_implementation_sha256": "3" * 64,
+        "device_configuration": "/opt/ambit/snapshot-inputs/device-configuration",
+        "device_configuration_sha256": "4" * 64,
+        "device_implementation": "/opt/ambit/snapshot-inputs/device-implementation",
+        "device_implementation_sha256": "5" * 64,
+        "scontrol": "/opt/ambit/snapshot-inputs/scontrol",
+        "scontrol_sha256": "6" * 64,
+    }
+    return value
+
+
 def write(path: Path, value: dict[str, object]) -> str:
     payload = (
         json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n"
@@ -81,12 +101,24 @@ def test_profile_requires_exact_canonical_source(tmp_path: Path) -> None:
         _profile(other, other_digest, trusted_uid=other.stat().st_uid)
 
 
+def test_profile_accepts_exact_v02_snapshot_inputs(tmp_path: Path) -> None:
+    path = tmp_path / "profile-v02.json"
+    digest = write(path, snapshot_document())
+
+    loaded = _profile(path, digest, trusted_uid=path.stat().st_uid)
+
+    assert loaded["snapshot_inputs"] == snapshot_document()["snapshot_inputs"]
+
+
 def test_activation_publishes_a_fork_bound_subject_without_topology_claim() -> None:
     source = inspect.getsource(_activate)
     assert "publish_production_slurm_activation_subject(" in source
     assert "write_production_runtime_subject(" not in source
     assert source.count("production_native_step_node_root(") == 2
     assert "arguments.expected_task_count // len(nodes)" in source
+    assert "PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04" in source
+    assert "workload_image_sha256=arguments.workload_image_sha256" in source
+    assert "snapshot_inputs=ProductionNativeSnapshotInputs(" in source
 
 
 def test_later_rank_registration_publishes_a_distinct_root_observation() -> None:

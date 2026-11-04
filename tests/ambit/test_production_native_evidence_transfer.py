@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -29,6 +30,7 @@ from src.ambit.schemas.production_runtime_subject import (
 )
 from src.ambit.schemas.sensor_bundle import SensorChannel
 from src.ambit.storage.json_production_distributed_capture import (
+    decode_production_distributed_capture_record,
     write_production_distributed_capture_plan,
     write_production_distributed_capture_record,
     encode_production_distributed_capture_record,
@@ -213,6 +215,58 @@ def test_chunked_transfer_retains_every_manifest_covered_byte(tmp_path: Path) ->
     assert receipt["total_bytes"] > 0
     assert receipt["transfer_duration_ns"] >= 0
     assert store.verify(bundle.manifest) == destination
+
+
+def test_bundle_retains_v03_live_snapshot_packages(tmp_path: Path) -> None:
+    terminal_path, seal = _source(tmp_path)
+    evidence_path = seal / "node-evidence-manifest.json"
+    evidence = json.loads(evidence_path.read_bytes())
+    observations = []
+    for channel in ("credential-context", "device-accelerator"):
+        package = tmp_path / f"snapshot-{channel}"
+        package.mkdir()
+        payload = f"{channel}\n".encode()
+        (package / "observation.json").write_bytes(payload)
+        sums = (
+            f"{hashlib.sha256(payload).hexdigest()}  observation.json\n"
+        ).encode()
+        (package / "SHA256SUMS").write_bytes(sums)
+        observations.append({
+            "channel": channel,
+            "package_directory": str(package),
+            "manifest_sha256": hashlib.sha256(sums).hexdigest(),
+        })
+    evidence["schema_version"] = "ambit.production-distributed-node-evidence/v0.3"
+    evidence["snapshot_observations"] = observations
+    stream = evidence["event_streams"][0]
+    evidence["event_streams"] = [
+        stream,
+        {**stream, "channel": "filesystem"},
+        {**stream, "channel": "network-service", "local_task_id": 0},
+        {**stream, "channel": "network-service", "local_task_id": 1},
+    ]
+    evidence_payload = _canonical(evidence)
+    evidence_path.write_bytes(evidence_payload)
+    terminal = decode_production_distributed_capture_record(
+        terminal_path.read_bytes()
+    )
+    terminal_path.write_bytes(encode_production_distributed_capture_record(
+        replace(
+            terminal,
+            evidence_manifest_sha256=hashlib.sha256(evidence_payload).hexdigest(),
+        )
+    ))
+
+    bundle = build_production_native_node_evidence_bundle(
+        terminal_path=terminal_path,
+        seal_root=seal,
+        step_number=0,
+        trusted_uid=terminal_path.stat().st_uid,
+    )
+
+    names = {name for name, _path in bundle.sources}
+    assert "snapshots/credential-context/observation.json" in names
+    assert "snapshots/device-accelerator/SHA256SUMS" in names
 
 
 def test_bundle_rejects_incomplete_task_identity_pairs(tmp_path: Path) -> None:

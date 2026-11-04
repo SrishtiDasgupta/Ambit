@@ -4825,6 +4825,21 @@ lifecycle helper, and malformed or partial triples fail closed. Focused coordina
 restart, service, and lifecycle tests pass. No snapshot consumes the identities yet,
 so this checkpoint is transport plumbing rather than applicability evidence.
 
+### 2026-11-04: live credential and device snapshot path implemented locally
+
+Native sensor profile v0.2 now pins the credential classification/configuration,
+credential implementation, device configuration/implementation, and `scontrol`
+bytes by digest. Node-service v0.4 carries those inputs with the frozen workload
+invocation, copies the controls into the private per-run root, and captures live
+credential and accelerator packages against the exact root-observed rank subject
+before workload release. Node-evidence v0.3 binds both packages; transfer v0.2
+retains every manifest-covered byte; native import v0.4 independently replays the
+two packages and reports their per-node manifest identities. Older service,
+node-evidence, and import schemas retain their original meanings. Forty-two focused
+portable regressions pass. This is local implementation evidence: a fresh White
+Lion v0.4 run must still prove the path, and Apptainer observation plus downstream
+applicability/authority derivation remain open before R/G/A/E are reported.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

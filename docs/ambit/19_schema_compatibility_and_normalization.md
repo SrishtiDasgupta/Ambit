@@ -1970,3 +1970,20 @@ This rejects missing trailing ranks that cannot be detected from the maximum
 observed ID alone. The field supports arbitrary uniform `N`-node/`M`-rank-per-node
 layouts; it is not evidence that high-`M` collector overhead has been calibrated.
 
+`ambit.production-distributed-node-service/v0.3` adds the all-or-none frozen
+workload-image, canonical-argv, and Apptainer-executable digests. Version v0.4 adds
+an all-or-none `ProductionNativeSnapshotInputs` record that binds the credential
+classification/configuration/implementation, device configuration/implementation,
+and `scontrol` sources. The v0.2 profile has the same exact source set. These are
+immutable inputs, not observations; the resident service stages them beneath the
+private per-run root before taking live snapshots.
+
+`ambit.production-distributed-node-evidence/v0.3` retains v0.2 rank-complete stream
+semantics and adds exactly two live snapshot-package bindings in frozen order:
+credential context then device accelerator. Transfer v0.2 verifies each package's
+`SHA256SUMS`, transfers every covered file, and rejects partial or extra package
+membership. Native import v0.4 accepts v0.3 node evidence only after independently
+reconstructing both manifests on every node. Mixed node coverage fails closed.
+Neither the frozen invocation triple nor these snapshots alone establishes
+Apptainer invocation applicability or an R/G/A/E result.
+

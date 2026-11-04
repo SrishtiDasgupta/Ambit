@@ -810,6 +810,17 @@ collector rejected. The local validator correction changes producer acceptance
 without changing the binary ABI. Job `14422` remains diagnostic, and a rebuilt
 release plus fresh loss-free allocation replay are required before admission.
 
+The LAMMPS v0.4 live-applicability implementation now carries frozen invocation
+identity and immutable credential/device snapshot controls into the resident node
+service. Credential and accelerator packages are captured against the exact
+root-observed rank subject, sealed as node-evidence v0.3, transferred without
+rewriting, and replayed by native import v0.4. This closes the portable
+implementation path only. G9 remains open until a fresh White Lion run proves the
+new profile/service/evidence schemas, captures the same-run Apptainer invocation,
+and feeds all three applicability results into observation assembly, timeline,
+reachability, and R/G/A/E measurement. Existing job `14472` cannot be upgraded
+retroactively.
+
 Allocation-terminal cleanup is also an open production gate. Diagnostics after
 jobs `14424` and `14425` found active
 `ambit-distributed-job-*-step-*` units from already terminal Slurm jobs, including

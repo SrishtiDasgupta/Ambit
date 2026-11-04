@@ -29,6 +29,9 @@ from src.ambit.schemas.production_runtime_subject import (
     derive_process_lifetime_identity,
 )
 from src.ambit.schemas.sensor_bundle import SensorChannel
+from src.ambit.production_snapshot_capture_linux import (
+    ProductionSnapshotCaptureConfiguration,
+)
 
 
 NOW = datetime(2026, 10, 28, 0, 0, tzinfo=timezone.utc)
@@ -227,3 +230,64 @@ def test_factory_rejects_pid_not_bound_by_post_fork_evidence(
         match="PID disagrees",
     ):
         factory(ProductionDistributedNodeActivationRequest(14270, 0, 0, 901))
+
+
+def test_factory_captures_live_snapshots_for_frozen_workload_before_streams(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    events = []
+    controls = tmp_path / "node"
+    controls.mkdir(mode=0o700)
+    snapshot_configuration = ProductionSnapshotCaptureConfiguration(
+        coordination_root=controls,
+        credential_capture_relative_path="snapshots/credential-context",
+        credential_classification_relative_path="controls/classification.json",
+        credential_configuration_relative_path="controls/credential-config.json",
+        credential_implementation_relative_path="controls/credential-implementation.json",
+        device_capture_relative_path="snapshots/device-accelerator",
+        device_configuration_relative_path="controls/device-config.json",
+        device_implementation_relative_path="controls/device-implementation.json",
+        scontrol_path=Path("/usr/bin/scontrol"),
+        scontrol_sha256="9" * 64,
+    )
+    factory = _factory(tmp_path, lambda _: SimpleNamespace(
+        activate_process_job_scope=lambda subject: events.append("process"),
+        activate_filesystem_job_scope=lambda subject: events.append("filesystem"),
+        activate_network_subject=lambda subject, **kwargs: events.append("network"),
+    ))
+    factory = runtime.ProductionDistributedNodeRuntimeFactory(
+        **{
+            **factory.__dict__,
+            "workload_image_sha256": "1" * 64,
+            "workload_command_argv_sha256": "2" * 64,
+            "apptainer_executable_sha256": "3" * 64,
+            "snapshot_configuration": snapshot_configuration,
+            "snapshot_activator": lambda **kwargs: events.append((
+                "snapshot", kwargs["ready"]
+            )),
+        }
+    )
+    monkeypatch.setattr(runtime, "load_production_slurm_hook_plan", lambda **_: (_plan(), "f" * 64))
+    monkeypatch.setattr(runtime, "load_production_slurm_task_subject", lambda **_: _subject())
+    monkeypatch.setattr(
+        runtime,
+        "activate_production_distributed_seven_channel_runtime",
+        lambda **kwargs: (
+            kwargs["process_activator"](),
+            kwargs["filesystem_activator"](),
+            kwargs["network_activator"](),
+            SimpleNamespace(channel_preconditions=()),
+        )[-1],
+    )
+    monkeypatch.setattr(
+        runtime,
+        "activate_production_distributed_node_capture",
+        lambda **kwargs: kwargs["activator"](),
+    )
+
+    factory(ProductionDistributedNodeActivationRequest(14270, 0, 0, 900))
+
+    assert events[0][0] == "snapshot"
+    assert events[0][1].subject == _subject()
+    assert events[0][1].sif_sha256 == "1" * 64
+    assert events[1:] == ["process", "filesystem", "network"]

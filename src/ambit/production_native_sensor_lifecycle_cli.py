@@ -43,7 +43,9 @@ from .schemas.production_distributed_capture import (
     ProductionNodeCaptureTerminal,
 )
 from .schemas.production_distributed_node_service import (
+    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
     ProductionDistributedNodeServiceConfiguration,
+    ProductionNativeSnapshotInputs,
 )
 from .schemas.sensor_bundle import SensorChannel
 from .storage.json_production_distributed_capture import (
@@ -137,10 +139,33 @@ def _profile(
         "implementation_paths", "channel_preconditions",
         "readiness_timeout_seconds", "stop_timeout_seconds",
     }
+    snapshot_fields = {
+        "credential_classification", "credential_classification_sha256",
+        "credential_configuration", "credential_configuration_sha256",
+        "credential_implementation", "credential_implementation_sha256",
+        "device_configuration", "device_configuration_sha256",
+        "device_implementation", "device_implementation_sha256",
+        "scontrol", "scontrol_sha256",
+    }
+    schema_version = value.get("schema_version") if isinstance(value, dict) else None
     if (
         not isinstance(value, dict)
-        or set(value) != required
-        or value.get("schema_version") != "ambit.production-native-sensor-profile/v0.1"
+        or schema_version not in {
+            "ambit.production-native-sensor-profile/v0.1",
+            "ambit.production-native-sensor-profile/v0.2",
+        }
+        or set(value) != (
+            required
+            if schema_version == "ambit.production-native-sensor-profile/v0.1"
+            else required | {"snapshot_inputs"}
+        )
+        or (
+            schema_version == "ambit.production-native-sensor-profile/v0.2"
+            and (
+                not isinstance(value["snapshot_inputs"], dict)
+                or set(value["snapshot_inputs"]) != snapshot_fields
+            )
+        )
         or _canonical(value) != payload
     ):
         raise ProductionNativeSensorLifecycleError(
@@ -201,6 +226,29 @@ def _activate(arguments: argparse.Namespace, profile: dict[str, object]) -> None
     ):
         raise ProductionNativeSensorLifecycleError(
             "sensor activation disagrees with scheduler placement"
+        )
+    invocation = (
+        arguments.workload_image_sha256,
+        arguments.workload_command_argv_sha256,
+        arguments.apptainer_executable_sha256,
+    )
+    if any(
+        not isinstance(value, str)
+        or len(value) != 64
+        or any(character not in "0123456789abcdef" for character in value)
+        for value in invocation
+    ):
+        raise ProductionNativeSensorLifecycleError(
+            "sensor activation lacks frozen workload invocation"
+        )
+    if profile.get("schema_version") != "ambit.production-native-sensor-profile/v0.2":
+        raise ProductionNativeSensorLifecycleError(
+            "sensor activation lacks frozen snapshot inputs"
+        )
+    snapshot = profile.get("snapshot_inputs")
+    if not isinstance(snapshot, dict):
+        raise ProductionNativeSensorLifecycleError(
+            "sensor activation snapshot inputs are invalid"
         )
     coordination_root = _path(profile, "coordination_root")
     runtime_root = production_native_step_node_root(
@@ -311,6 +359,32 @@ def _activate(arguments: argparse.Namespace, profile: dict[str, object]) -> None
             arguments.expected_task_count // len(nodes)
         ),
         request_timeout_seconds=profile["readiness_timeout_seconds"],
+        workload_image_sha256=arguments.workload_image_sha256,
+        workload_command_argv_sha256=(
+            arguments.workload_command_argv_sha256
+        ),
+        apptainer_executable_sha256=arguments.apptainer_executable_sha256,
+        snapshot_inputs=ProductionNativeSnapshotInputs(
+            credential_classification=_path(snapshot, "credential_classification"),
+            credential_classification_sha256=snapshot[
+                "credential_classification_sha256"
+            ],
+            credential_configuration=_path(snapshot, "credential_configuration"),
+            credential_configuration_sha256=snapshot[
+                "credential_configuration_sha256"
+            ],
+            credential_implementation=_path(snapshot, "credential_implementation"),
+            credential_implementation_sha256=snapshot[
+                "credential_implementation_sha256"
+            ],
+            device_configuration=_path(snapshot, "device_configuration"),
+            device_configuration_sha256=snapshot["device_configuration_sha256"],
+            device_implementation=_path(snapshot, "device_implementation"),
+            device_implementation_sha256=snapshot["device_implementation_sha256"],
+            scontrol=_path(snapshot, "scontrol"),
+            scontrol_sha256=snapshot["scontrol_sha256"],
+        ),
+        schema_version=PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
     )
     configuration_path, configuration_sha256 = (
         materialize_production_distributed_node_service_configuration(

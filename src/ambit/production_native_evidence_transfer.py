@@ -231,6 +231,7 @@ def build_production_native_node_evidence_bundle(
         not in {
             "ambit.production-distributed-node-evidence/v0.1",
             "ambit.production-distributed-node-evidence/v0.2",
+            "ambit.production-distributed-node-evidence/v0.3",
         }
         or
         evidence.get("run_id") != terminal.run_id
@@ -387,11 +388,72 @@ def build_production_native_node_evidence_bundle(
                 "channel precondition digest disagrees"
             )
         sources.append((f"preconditions/{channel}.json", path))
+    if evidence["schema_version"].endswith("/v0.3"):
+        observations = evidence.get("snapshot_observations")
+        if (
+            not isinstance(observations, list)
+            or [
+                item.get("channel")
+                for item in observations
+                if isinstance(item, dict)
+            ]
+            != ["credential-context", "device-accelerator"]
+        ):
+            raise ProductionNativeEvidenceTransferError(
+                "snapshot observation coverage is incomplete"
+            )
+        for item in observations:
+            if not isinstance(item, dict):
+                raise ProductionNativeEvidenceTransferError(
+                    "snapshot observation binding is invalid"
+                )
+            channel = item["channel"]
+            package = Path(item.get("package_directory", ""))
+            manifest_path = package / "SHA256SUMS"
+            manifest_payload = _stable(
+                manifest_path, trusted_uid, allow_empty=False
+            )
+            if hashlib.sha256(manifest_payload).hexdigest() != item.get(
+                "manifest_sha256"
+            ):
+                raise ProductionNativeEvidenceTransferError(
+                    "snapshot observation manifest disagrees"
+                )
+            try:
+                entries = tuple(package.iterdir())
+            except OSError as exc:
+                raise ProductionNativeEvidenceTransferError(
+                    "snapshot observation package is unavailable"
+                ) from exc
+            payloads = {}
+            for path in entries:
+                if path.name == "SHA256SUMS":
+                    continue
+                if _NAME.fullmatch(path.name) is None:
+                    raise ProductionNativeEvidenceTransferError(
+                        "snapshot observation file name is invalid"
+                    )
+                payloads[path.name] = _stable(
+                    path, trusted_uid, allow_empty=True
+                )
+            expected_manifest = "".join(
+                f"{hashlib.sha256(payloads[name]).hexdigest()}  {name}\n"
+                for name in sorted(payloads)
+            ).encode("ascii")
+            if not payloads or manifest_payload != expected_manifest:
+                raise ProductionNativeEvidenceTransferError(
+                    "snapshot observation package is invalid"
+                )
+            sources.append((f"snapshots/{channel}/SHA256SUMS", manifest_path))
+            sources.extend(
+                (f"snapshots/{channel}/{name}", package / name)
+                for name in sorted(payloads)
+            )
     stream_channels = [
         item.get("channel") if isinstance(item, dict) else None
         for item in evidence["event_streams"]
     ]
-    if evidence["schema_version"].endswith("/v0.2"):
+    if not evidence["schema_version"].endswith("/v0.1"):
         network_ids = [
             item.get("local_task_id")
             for item in evidence["event_streams"][2:]
@@ -429,7 +491,7 @@ def build_production_native_node_evidence_bundle(
                 "event stream manifest identity disagrees"
             )
         local_task_id = item.get("local_task_id")
-        if evidence["schema_version"].endswith("/v0.2"):
+        if not evidence["schema_version"].endswith("/v0.1"):
             if channel == "network-service":
                 if (
                     isinstance(local_task_id, bool)

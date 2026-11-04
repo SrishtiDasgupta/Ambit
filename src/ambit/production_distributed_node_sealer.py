@@ -131,6 +131,7 @@ class ProductionDistributedNodeSealer:
     node_name: str
     destination: Path
     channel_preconditions: tuple[tuple[SensorChannel, Path], ...]
+    snapshot_packages: tuple[tuple[SensorChannel, Path], ...] = ()
     trusted_uid: int = 0
 
     def __post_init__(self) -> None:
@@ -160,6 +161,22 @@ class ProductionDistributedNodeSealer:
             or any(
                 not isinstance(item[1], Path) or not item[1].is_absolute()
                 for item in self.channel_preconditions
+            )
+            or not isinstance(self.snapshot_packages, tuple)
+            or (
+                self.snapshot_packages
+                and tuple(item[0] for item in self.snapshot_packages)
+                != (
+                    SensorChannel.CREDENTIAL_CONTEXT,
+                    SensorChannel.DEVICE_ACCELERATOR,
+                )
+            )
+            or any(
+                not isinstance(item, tuple)
+                or len(item) != 2
+                or not isinstance(item[1], Path)
+                or not item[1].is_absolute()
+                for item in self.snapshot_packages
             )
             or isinstance(self.trusted_uid, bool)
             or not isinstance(self.trusted_uid, int)
@@ -249,6 +266,16 @@ class ProductionDistributedNodeSealer:
             for channel, path in self.channel_preconditions
         ]
         failure_codes = tuple(sorted(failures))
+        snapshot_observations = [
+            {
+                "channel": channel.value,
+                "package_directory": str(path),
+                "manifest_sha256": _stable_digest(
+                    path / "SHA256SUMS", channel.value, self.trusted_uid
+                ),
+            }
+            for channel, path in self.snapshot_packages
+        ]
         manifest = {
             "channel_preconditions": preconditions,
             "event_streams": streams,
@@ -256,8 +283,14 @@ class ProductionDistributedNodeSealer:
             "job_id": self.job_id,
             "node_name": self.node_name,
             "run_id": self.run_id,
-            "schema_version": "ambit.production-distributed-node-evidence/v0.2",
+            "schema_version": (
+                "ambit.production-distributed-node-evidence/v0.3"
+                if snapshot_observations
+                else "ambit.production-distributed-node-evidence/v0.2"
+            ),
         }
+        if snapshot_observations:
+            manifest["snapshot_observations"] = snapshot_observations
         manifest_path = self.destination / "node-evidence-manifest.json"
         manifest_payload = _canonical(manifest)
         manifest_sha256 = hashlib.sha256(manifest_payload).hexdigest()

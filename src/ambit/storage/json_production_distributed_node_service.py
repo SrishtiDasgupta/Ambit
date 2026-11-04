@@ -14,7 +14,10 @@ from ..production_event_stream_runtime_linux import (
 )
 from ..schemas.production_distributed_node_service import (
     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V02,
+    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V03,
+    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
     ProductionDistributedNodeServiceConfiguration,
+    ProductionNativeSnapshotInputs,
 )
 from ..schemas.sensor_bundle import SensorChannel
 
@@ -32,6 +35,20 @@ _FIELDS = {
     "systemd_run_sha256", "systemctl", "systemctl_sha256",
     "expected_local_task_count",
 }
+_V03_FIELDS = _FIELDS | {
+    "workload_image_sha256", "workload_command_argv_sha256",
+    "apptainer_executable_sha256",
+}
+_V04_FIELDS = _V03_FIELDS | {"snapshot_inputs"}
+_SNAPSHOT_INPUT_PATHS = {
+    "credential_classification",
+    "credential_configuration",
+    "credential_implementation",
+    "device_configuration",
+    "device_implementation",
+    "scontrol",
+}
+_SNAPSHOT_INPUT_FIELDS = set(ProductionNativeSnapshotInputs.__dataclass_fields__)
 _RUNTIME_PATHS = {
     "coordination_root", "cgroup_root", "cgroup_probe", "runtime_identity",
     "process_collector", "process_bpf", "filesystem_collector",
@@ -52,7 +69,7 @@ def _document(value: ProductionDistributedNodeServiceConfiguration) -> dict:
         )
         for name in _RUNTIME_FIELDS
     }
-    return {
+    document = {
         "activation_implementation": str(value.activation_implementation),
         "activation_implementation_sha256": value.activation_implementation_sha256,
         "channel_preconditions": [
@@ -82,6 +99,32 @@ def _document(value: ProductionDistributedNodeServiceConfiguration) -> dict:
         "systemctl": str(value.systemctl),
         "systemctl_sha256": value.systemctl_sha256,
     }
+    if value.schema_version in {
+        PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V03,
+        PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
+    }:
+        document.update(
+            {
+                "workload_image_sha256": value.workload_image_sha256,
+                "workload_command_argv_sha256": (
+                    value.workload_command_argv_sha256
+                ),
+                "apptainer_executable_sha256": (
+                    value.apptainer_executable_sha256
+                ),
+            }
+        )
+    if value.schema_version == PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04:
+        assert value.snapshot_inputs is not None
+        document["snapshot_inputs"] = {
+            name: (
+                str(getattr(value.snapshot_inputs, name))
+                if name in _SNAPSHOT_INPUT_PATHS
+                else getattr(value.snapshot_inputs, name)
+            )
+            for name in _SNAPSHOT_INPUT_FIELDS
+        }
+    return document
 
 
 def encode_production_distributed_node_service_configuration(
@@ -104,15 +147,41 @@ def decode_production_distributed_node_service_configuration(
         document = json.loads(payload)
         if (
             not isinstance(document, dict)
-            or set(document) != _FIELDS
-            or document["schema_version"]
-            != PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V02
+            or (
+                document.get("schema_version")
+                == PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V02
+                and set(document) != _FIELDS
+            )
+            or (
+                document.get("schema_version")
+                == PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V03
+                and set(document) != _V03_FIELDS
+            )
+            or (
+                document.get("schema_version")
+                == PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04
+                and set(document) != _V04_FIELDS
+            )
+            or document.get("schema_version") not in {
+                PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V02,
+                PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V03,
+                PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
+            }
             or not isinstance(document["runtime"], dict)
             or set(document["runtime"]) != _RUNTIME_FIELDS
             or not isinstance(document["implementation_paths"], dict)
             or set(document["implementation_paths"])
             != {"process", "filesystem", "network"}
             or not isinstance(document["channel_preconditions"], list)
+            or (
+                document.get("schema_version")
+                == PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04
+                and (
+                    not isinstance(document["snapshot_inputs"], dict)
+                    or set(document["snapshot_inputs"])
+                    != _SNAPSHOT_INPUT_FIELDS
+                )
+            )
         ):
             raise ValueError("fields")
         runtime_values = dict(document["runtime"])
@@ -125,6 +194,12 @@ def decode_production_distributed_node_service_configuration(
         )
         if len(preconditions) != len(document["channel_preconditions"]):
             raise ValueError("preconditions")
+        snapshot_inputs = None
+        if document["schema_version"] == PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04:
+            snapshot_values = dict(document["snapshot_inputs"])
+            for name in _SNAPSHOT_INPUT_PATHS:
+                snapshot_values[name] = Path(snapshot_values[name])
+            snapshot_inputs = ProductionNativeSnapshotInputs(**snapshot_values)
         result = ProductionDistributedNodeServiceConfiguration(
             run_id=document["run_id"],
             job_id=document["job_id"],
@@ -152,6 +227,14 @@ def decode_production_distributed_node_service_configuration(
             channel_preconditions=preconditions,
             seal_destination=Path(document["seal_destination"]),
             request_timeout_seconds=document["request_timeout_seconds"],
+            workload_image_sha256=document.get("workload_image_sha256"),
+            workload_command_argv_sha256=document.get(
+                "workload_command_argv_sha256"
+            ),
+            apptainer_executable_sha256=document.get(
+                "apptainer_executable_sha256"
+            ),
+            snapshot_inputs=snapshot_inputs,
             schema_version=document["schema_version"],
         )
     except (KeyError, TypeError, ValueError, UnicodeDecodeError) as exc:
