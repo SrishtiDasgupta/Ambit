@@ -2,9 +2,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
+
+import src.ambit.production_native_apptainer_observation as observation
 
 from src.ambit.production_native_apptainer_observation import (
     ProductionNativeApptainerObservationError,
@@ -177,4 +181,92 @@ def test_accepts_one_exact_frozen_workload_command_from_approved_set(
 
     assert value.workload_argv == restart
     assert value.workload_argv_sha256 == _argv_sha(restart)
+
+
+def test_coalesces_concurrent_hashes_for_one_stable_invocation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    apptainer = tmp_path / "apptainer"
+    image = tmp_path / "lammps.sif"
+    _freeze(apptainer, b"apptainer\n")
+    _freeze(image, b"sif\n")
+    worker = ("/opt/ambit/lammps/bin/lmp", "-in", "/input")
+    argv = (
+        str(apptainer), "exec", "--bind", "/input:/input:ro",
+        "--pwd", "/work", str(image), *worker,
+    )
+    expected_apptainer = _sha(apptainer)
+    expected_image = _sha(image)
+    expected_worker = _argv_sha(worker)
+    real_read = os.read
+    nonempty_reads = 0
+
+    def counted_read(descriptor: int, size: int) -> bytes:
+        nonlocal nonempty_reads
+        payload = real_read(descriptor, size)
+        if payload:
+            nonempty_reads += 1
+        return payload
+
+    monkeypatch.setattr(observation.os, "read", counted_read)
+
+    def observe(local_task_id: int) -> None:
+        observe_production_native_apptainer_invocation(
+            run_id="run-1",
+            cluster_name="white-lion",
+            job_id=42,
+            step_number=0,
+            node_name="white-lion-node1",
+            global_task_id=local_task_id,
+            local_task_id=local_task_id,
+            task_pid=1234 + local_task_id,
+            job_argv=argv,
+            expected_apptainer_sha256=expected_apptainer,
+            expected_image_sha256=expected_image,
+            expected_workload_argv_sha256=expected_worker,
+        )
+
+    with ThreadPoolExecutor(max_workers=8) as workers:
+        tuple(workers.map(observe, range(8)))
+
+    assert nonempty_reads == 2
+
+
+def test_cached_digest_is_invalidated_by_file_identity_change(
+    tmp_path: Path
+) -> None:
+    apptainer = tmp_path / "apptainer"
+    image = tmp_path / "lammps.sif"
+    _freeze(apptainer, b"apptainer\n")
+    _freeze(image, b"sif-one\n")
+    worker = ("/opt/ambit/lammps/bin/lmp", "-in", "/input")
+    argv = (
+        str(apptainer), "exec", "--bind", "/input:/input:ro",
+        "--pwd", "/work", str(image), *worker,
+    )
+    arguments = {
+        "run_id": "run-1",
+        "cluster_name": "white-lion",
+        "job_id": 42,
+        "step_number": 0,
+        "node_name": "white-lion-node1",
+        "global_task_id": 0,
+        "local_task_id": 0,
+        "task_pid": 1234,
+        "job_argv": argv,
+        "expected_apptainer_sha256": _sha(apptainer),
+        "expected_image_sha256": _sha(image),
+        "expected_workload_argv_sha256": _argv_sha(worker),
+    }
+    observe_production_native_apptainer_invocation(**arguments)
+
+    image.chmod(0o644)
+    image.write_bytes(b"sif-two\n")
+    image.chmod(0o444)
+
+    with pytest.raises(
+        ProductionNativeApptainerObservationError,
+        match="observed invocation disagrees with frozen identity",
+    ):
+        observe_production_native_apptainer_invocation(**arguments)
 

@@ -7,6 +7,7 @@ import json
 import os
 import re
 import stat
+import threading
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
@@ -18,6 +19,9 @@ _RUN_ID = re.compile(r"^[a-z][a-z0-9_.:-]{0,127}$")
 _MAX_FILE_BYTES = 1024 * 1024 * 1024
 _MAX_ARGUMENTS = 256
 _MAX_ARGUMENT_BYTES = 64 * 1024
+_MAX_DIGEST_CACHE_ENTRIES = 256
+_DIGEST_CACHE_LOCK = threading.Lock()
+_DIGEST_CACHE: dict[tuple[object, ...], str] = {}
 
 
 class ProductionNativeApptainerObservationError(RuntimeError):
@@ -30,21 +34,41 @@ def _canonical_argv(argv: tuple[str, ...]) -> bytes:
     ).encode("utf-8")
 
 
-def _sha256_file(path: Path, field: str) -> str:
+def _file_identity(path: Path, value: os.stat_result) -> tuple[object, ...]:
+    return (
+        str(path),
+        value.st_dev,
+        value.st_ino,
+        value.st_mode,
+        value.st_uid,
+        value.st_gid,
+        value.st_size,
+        value.st_mtime_ns,
+        value.st_ctime_ns,
+    )
+
+
+def _safe_file_metadata(path: Path) -> os.stat_result:
+    metadata = path.lstat()
+    if (
+        not path.is_absolute()
+        or path == Path("/")
+        or ".." in path.parts
+        or stat.S_ISLNK(metadata.st_mode)
+        or not stat.S_ISREG(metadata.st_mode)
+        or metadata.st_size < 1
+        or metadata.st_size > _MAX_FILE_BYTES
+        or metadata.st_mode & (stat.S_IWGRP | stat.S_IWOTH)
+    ):
+        raise OSError("unsafe")
+    return metadata
+
+
+def _sha256_file_uncached(
+    path: Path, field: str, metadata: os.stat_result
+) -> str:
     descriptor = -1
     try:
-        metadata = path.lstat()
-        if (
-            not path.is_absolute()
-            or path == Path("/")
-            or ".." in path.parts
-            or stat.S_ISLNK(metadata.st_mode)
-            or not stat.S_ISREG(metadata.st_mode)
-            or metadata.st_size < 1
-            or metadata.st_size > _MAX_FILE_BYTES
-            or metadata.st_mode & (stat.S_IWGRP | stat.S_IWOTH)
-        ):
-            raise OSError("unsafe")
         descriptor = os.open(
             path,
             os.O_RDONLY
@@ -65,16 +89,10 @@ def _sha256_file(path: Path, field: str) -> str:
     finally:
         if descriptor >= 0:
             os.close(descriptor)
-    identity = lambda value: (
-        value.st_dev,
-        value.st_ino,
-        value.st_mode,
-        value.st_uid,
-        value.st_size,
-        value.st_mtime_ns,
-        value.st_ctime_ns,
-    )
-    if identity(metadata) != identity(before) or identity(before) != identity(after):
+    if (
+        _file_identity(path, metadata) != _file_identity(path, before)
+        or _file_identity(path, before) != _file_identity(path, after)
+    ):
         raise ProductionNativeApptainerObservationError(
             f"{field} changed while observed"
         )
@@ -83,6 +101,46 @@ def _sha256_file(path: Path, field: str) -> str:
             f"{field} changed while observed"
         )
     return digest.hexdigest()
+
+
+def _sha256_file(path: Path, field: str) -> str:
+    """Hash one stable file once per exact filesystem identity.
+
+    The persistent node service receives concurrent callbacks for ranks that use
+    the same Apptainer executable and image.  Coalescing by the full stat identity
+    prevents each callback from independently reading a large SIF while retaining
+    the same before/open/after identity checks on the cache-filling observation.
+    """
+
+    try:
+        metadata = _safe_file_metadata(path)
+    except OSError as exc:
+        raise ProductionNativeApptainerObservationError(
+            f"{field} is unavailable or unsafe"
+        ) from exc
+    key = _file_identity(path, metadata)
+    with _DIGEST_CACHE_LOCK:
+        try:
+            current = _safe_file_metadata(path)
+        except OSError as exc:
+            raise ProductionNativeApptainerObservationError(
+                f"{field} is unavailable or unsafe"
+            ) from exc
+        if _file_identity(path, current) != key:
+            raise ProductionNativeApptainerObservationError(
+                f"{field} changed while observed"
+            )
+        cached = _DIGEST_CACHE.get(key)
+        if cached is not None:
+            return cached
+        digest = _sha256_file_uncached(path, field, current)
+        stale = [entry for entry in _DIGEST_CACHE if entry[0] == str(path)]
+        for entry in stale:
+            del _DIGEST_CACHE[entry]
+        while len(_DIGEST_CACHE) >= _MAX_DIGEST_CACHE_ENTRIES:
+            del _DIGEST_CACHE[next(iter(_DIGEST_CACHE))]
+        _DIGEST_CACHE[key] = digest
+        return digest
 
 
 def _absolute(value: str, field: str) -> Path:

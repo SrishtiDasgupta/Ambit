@@ -477,3 +477,13 @@ assigning commands to steps by position. The privileged callback still hashes an
 retains the one argv actually observed for every rank, and authorization requires
 membership in the frozen set. Thus restart support does not weaken exact invocation
 evidence or infer identity from step numbering.
+
+Qualification `-022` then admitted and activated the restart step with both command
+digests present, but its privileged callbacks timed out while concurrent ranks each
+re-read the same large Apptainer executable and SIF. The persistent node service
+now coalesces those reads in a bounded process-local digest cache keyed by path plus
+device, inode, mode, owner, group, size, mtime, and ctime. A hit still performs a
+fresh safe `lstat`; any identity change forces the original open/fstat/hash/fstat
+sequence. The cache changes neither the invocation record nor its schema and never
+uses a path or timestamp alone as identity. Platform qualification remains pending
+a rebuilt release and fresh White Lion recovery cell.

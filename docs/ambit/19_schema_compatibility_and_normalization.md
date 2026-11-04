@@ -2033,3 +2033,10 @@ retains one exact observed command and executable digest. Native import v0.6 acc
 each observation only by set membership and preserves both approved sets; v0.4 and
 v0.5 sources retain their original singular-command meanings.
 
+The process-local invocation digest cache introduced after qualification `-022` is
+not a schema migration. It coalesces concurrent reads only when path, device, inode,
+mode, UID, GID, size, mtime, and ctime all agree; each callback still emits the same
+v0.1 invocation record with the exact observed digest. A changed identity is
+re-hashed and compared to the frozen approved sets, so normalization and replay
+semantics are unchanged.
+

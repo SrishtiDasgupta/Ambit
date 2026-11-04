@@ -957,3 +957,16 @@ digest actually executed. The coordinator, launch evidence, node-service, live
 observer, and native import carry and replay that boundary. This is locally tested;
 a fresh White Lion run is required before live applicability or R/G/A/E is claimed.
 
+### 2026-11-04 concurrent invocation hashing correction
+
+Qualification `lammps-deterministic-controller-qualification-20261104-022`
+confirmed nominal success and the intended bounded fault/retry. Recovery attempt 2
+completed the primary calculation, while restart step authorization timed out even
+though its command set, activation receipt, and eventual terminal package were
+qualified. Diagnostics show concurrent rank callbacks repeatedly hashing the same
+large stable executable and SIF until clients disconnected. Invocation observation
+now coalesces identical full-file hashes by a complete filesystem identity and
+invalidates on any identity change. This is locally regression-tested only; a fresh
+build and White Lion qualification are required before applicability or R/G/A/E is
+claimed.
+
