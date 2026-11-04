@@ -23,11 +23,16 @@ def _argv_sha(argv: tuple[str, ...]) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
+def _freeze(path: Path, payload: bytes) -> None:
+    path.write_bytes(payload)
+    path.chmod(0o444)
+
+
 def test_observes_exact_native_apptainer_invocation(tmp_path: Path) -> None:
     apptainer = tmp_path / "apptainer"
     image = tmp_path / "lammps.sif"
-    apptainer.write_bytes(b"apptainer\n")
-    image.write_bytes(b"sif\n")
+    _freeze(apptainer, b"apptainer\n")
+    _freeze(image, b"sif\n")
     worker = (
         "/opt/ambit/lammps/bin/lmp",
         "-in",
@@ -85,8 +90,8 @@ def test_rejects_unobserved_or_substituted_invocation(
 ) -> None:
     apptainer = tmp_path / "apptainer"
     image = tmp_path / "lammps.sif"
-    apptainer.write_bytes(b"apptainer\n")
-    image.write_bytes(b"sif\n")
+    _freeze(apptainer, b"apptainer\n")
+    _freeze(image, b"sif\n")
     worker = ("/opt/ambit/lammps/bin/lmp", "-in", "/input")
     argv = (
         str(apptainer), "exec", "--pwd", "/work", str(image), *worker
@@ -113,8 +118,8 @@ def test_accepts_one_exact_frozen_apptainer_artifact_from_approved_set(
 ) -> None:
     apptainer = tmp_path / "apptainer"
     image = tmp_path / "lammps.sif"
-    apptainer.write_bytes(b"compute-node-variant\n")
-    image.write_bytes(b"sif\n")
+    _freeze(apptainer, b"compute-node-variant\n")
+    _freeze(image, b"sif\n")
     worker = ("/opt/ambit/lammps/bin/lmp", "-in", "/input")
     argv = (
         str(apptainer), "exec", "--bind", "/input:/input:ro",

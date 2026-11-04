@@ -348,6 +348,7 @@ def _compatibility(tmp_path: Path) -> Path:
             {"compatibility_epoch_id": "compatibility-sha256:" + "a" * 64}
         )
     )
+    path.chmod(0o444)
     return path
 
 
