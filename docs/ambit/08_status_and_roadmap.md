@@ -4945,6 +4945,17 @@ because same-size replacement could retain stale metadata briefly. Regressions n
 prove concurrent coalescing and sequential mutation detection. This remains local
 evidence pending rebuild and qualification; `-022` is not an R/G/A/E result.
 
+### 2026-11-04: LAMMPS network burst exceeded the production ring
+
+The single-flight rebuild allowed qualification `-023` to finish both controller
+cells, but native import failed closed on one sealed stream. Node 4 local rank 0
+recorded 207 ring reservation failures across 174,764 socket lifecycle operations;
+the other seven rank streams were clean. This is explicit trace-quality failure,
+not task failure, and `-023` establishes no authority result. Regression-first
+implementation now gives the reproducible production network build a 4 MiB ring
+override for all three producers while preserving 256 KiB standalone defaults.
+Fresh build, rollout, and zero-loss White Lion qualification remain required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

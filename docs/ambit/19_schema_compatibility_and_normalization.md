@@ -2040,3 +2040,10 @@ result immediately after the in-flight observation completes. Each later step
 therefore re-hashes and each callback still emits the same v0.1 invocation record.
 Normalization and replay semantics are unchanged.
 
+The production network ring increase after qualification `-023` is likewise not a
+schema migration. The existing context already records
+`ring_buffer_capacity_bytes`; the new source-bound production build truthfully
+records 4,194,304 instead of 262,144, while historical evidence keeps its original
+value. Any reservation failure still produces an unqualified terminal and cannot be
+normalized away.
+

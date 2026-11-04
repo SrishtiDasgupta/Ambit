@@ -57,6 +57,7 @@ from .schemas.production_runtime_subject import ProductionRuntimeSubject
 
 
 _RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+PRODUCTION_NETWORK_RING_CAPACITY_BYTES_V01 = 4_194_304
 
 
 class ProductionEventStreamRuntimeLinuxError(RuntimeError):
@@ -365,7 +366,7 @@ def observe_production_network_runtime_subject_inputs(
             capture_contract=NETWORK_CAPTURE_CONTRACT_V02,
             scope_type=NetworkSensorScopeType.CGROUP_V2,
             scope_match=NetworkSensorScopeMatch.EXACT,
-            ring_buffer_capacity_bytes=262_144,
+            ring_buffer_capacity_bytes=PRODUCTION_NETWORK_RING_CAPACITY_BYTES_V01,
             drain_interval_microseconds=1_000,
             maximum_name_bytes=253,
             maximum_unix_address_bytes=108,

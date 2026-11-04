@@ -25,6 +25,8 @@ def test_dns_calibration_abi_is_fixed_and_loss_accounted() -> None:
 def test_dns_calibration_bpf_joins_only_controlled_udp_dns() -> None:
     source = (SENSOR / "network_dns_calibration_v01.bpf.c").read_text()
 
+    assert "#define AMBIT_NETWORK_DNS_RING_BYTES 262144U" in source
+    assert "__uint(max_entries, AMBIT_NETWORK_DNS_RING_BYTES)" in source
     assert 'SEC("cgroup_skb/egress")' in source
     assert 'SEC("cgroup_skb/ingress")' in source
     assert "bpf_skb_load_bytes" in source

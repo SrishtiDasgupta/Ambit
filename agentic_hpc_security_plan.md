@@ -1653,3 +1653,12 @@ identity or infer them from a step number. Every privileged per-rank invocation
 record retains the one command digest actually observed, and admission accepts it
 only when it belongs to the frozen set. This approved-set boundary is distinct from
 the observed invocation and cannot itself establish applicability.
+
+Production network buffering is part of the frozen collector identity and must be
+qualified at the scientific workload's observed burst rate. LAMMPS qualification
+`-023` showed that the earlier 256 KiB production ring could lose records even with
+a 1 ms drain interval: one rank retained 207 ring reservation failures out of
+174,764 observed lifecycle operations. That run remains trace-incomplete. The next
+production candidate uses a source-bound 4 MiB ring for every network producer;
+historical 256 KiB calibration defaults remain unchanged. No measurement may admit
+the larger candidate until a rebuilt White Lion run reports zero loss on every rank.

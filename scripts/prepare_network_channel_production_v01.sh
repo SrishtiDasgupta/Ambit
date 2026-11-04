@@ -43,7 +43,8 @@ temporary=$(mktemp -d "$project_root/build/.network-channel-production.XXXXXX")
 trap 'rm -rf -- "$temporary"' EXIT HUP INT TERM
 ln -s "$vmlinux_header" "$temporary/vmlinux.h"
 
-common_bpf_flags="-g -O2 -target bpf -D__TARGET_ARCH_x86 -Wall -Werror"
+production_ring_bytes=4194304
+common_bpf_flags="-g -O2 -target bpf -D__TARGET_ARCH_x86 -Wall -Werror -DAMBIT_NETOP3_RING_BYTES=$production_ring_bytes -DAMBIT_NETWORK_DNS_RING_BYTES=$production_ring_bytes"
 for source_name in network_socket_transfer_v03 network_socket_shutdown_v03 network_dns_calibration_v01; do
     # shellcheck disable=SC2086
     clang $common_bpf_flags \
@@ -148,6 +149,7 @@ done
 {
     echo "schema=ambit.network-channel-production-build/v0.1"
     echo "build_label=$build_label"
+    echo "production_ring_buffer_capacity_bytes=$production_ring_bytes"
     echo "vmlinux_header_sha256=$(sha256sum "$vmlinux_header" | cut -d ' ' -f 1)"
     for source_name in \
         network_socket_operation_abi_v03.h \

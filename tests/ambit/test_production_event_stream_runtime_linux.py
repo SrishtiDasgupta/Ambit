@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from src.ambit.production_event_stream_runtime_linux import (
+    PRODUCTION_NETWORK_RING_CAPACITY_BYTES_V01,
     ProductionEventStreamRuntimeConfiguration,
     ProductionEventStreamRuntimeLinuxError,
     ProductionEventStreamRuntimeActivator,
@@ -26,6 +27,10 @@ from src.ambit.schemas.production_workload_barrier import ProductionWorkloadRead
 
 
 RUN_ID = "production-lifecycle-20261015-001"
+
+
+def test_production_network_ring_capacity_covers_bursty_hpc_transfer() -> None:
+    assert PRODUCTION_NETWORK_RING_CAPACITY_BYTES_V01 == 4_194_304
 
 
 def ready() -> ProductionWorkloadReady:

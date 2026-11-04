@@ -488,3 +488,13 @@ every later step hashes again. White Lion NFS testing specifically rejected a
 persistent metadata cache because same-size replacement was not immediately visible
 through metadata alone. This changes neither invocation records nor their schema.
 Platform qualification remains pending a rebuilt release and fresh recovery cell.
+
+The rebuilt `-023` controller cells completed, but native import exposed a separate
+capture-capacity boundary. Node 4 local rank 0 observed 174,764 socket lifecycle
+operations and retained 207 ring reservation failures; its node outcome correctly
+reported `network-service-collector-failed`. The other seven rank streams were
+clean. The production build now supplies a 4 MiB compile-time ring override to the
+lifecycle, connect/shutdown, and DNS BPF maps and the runtime context records that
+same capacity. Default standalone calibration objects remain 256 KiB. The `-023`
+evidence is immutable and unqualified; only a fresh zero-loss run can advance live
+applicability or authority assembly.

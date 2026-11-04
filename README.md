@@ -125,7 +125,10 @@ pre-release layer now reobserves the ready subject around atomic credential and
 device-applicability captures and independently replays both packages; the complete
 native LAMMPS path also binds privileged Slurm argv to the observed Apptainer
 executable, SIF, and per-rank process identity in a separately replayable
-applicability package. The complete
+applicability package. Qualification `-023` completed its controller cells but was
+correctly rejected for 207 network ring reservation failures on one rank; it is not
+an R/G/A/E result. The next source-bound production candidate raises all network
+rings to 4 MiB and still requires fresh zero-loss White Lion qualification. The complete
 release transaction now derives event activations from those exact owned sessions,
 publishes the ordered seven-channel release once, and on any pre-release failure
 aborts every still-owned collector in reverse startup order before terminating only

@@ -732,6 +732,11 @@ only after the controlled workload truth, canonical stream, channel outcome, sou
 bindings, and recursive checksums agree. Runtime or qualification failure remains
 under a `.partial` evidence path and is never renamed into the accepted directory.
 
+The production build overrides all three network BPF ring maps to 4 MiB and records
+that exact capacity in build provenance and runtime context. Standalone calibration
+sources retain their historical 256 KiB default. The override is a candidate until
+a fresh White Lion high-volume run reports zero reservation and userspace loss.
+
 White Lion execution is the next gate; local tests do not establish Linux, eBPF, or
 cluster readiness. The exact variables and acceptance semantics are documented in
 the [Ansible runbook](../../deploy/ansible/README.md).

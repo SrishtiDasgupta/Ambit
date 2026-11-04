@@ -33,9 +33,13 @@ struct {
     __type(value, struct ambit_network_dns_record_v01);
 } ambit_dns_pending_v01 SEC(".maps");
 
+#ifndef AMBIT_NETWORK_DNS_RING_BYTES
+#define AMBIT_NETWORK_DNS_RING_BYTES 262144U
+#endif
+
 struct {
     __uint(type, BPF_MAP_TYPE_RINGBUF);
-    __uint(max_entries, 256 * 1024);
+    __uint(max_entries, AMBIT_NETWORK_DNS_RING_BYTES);
 } ambit_dns_events_v01 SEC(".maps");
 
 struct packet_v01 {

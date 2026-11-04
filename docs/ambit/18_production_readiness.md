@@ -972,3 +972,15 @@ replacement could temporarily retain its prior metadata. The corrected
 single-flight design is locally regression-tested only; a fresh build and White
 Lion qualification are required before applicability or R/G/A/E is claimed.
 
+### 2026-11-04 LAMMPS network burst exposed production ring loss
+
+Qualification `lammps-deterministic-controller-qualification-20261104-023`
+completed nominal and fault/recovery controller cells after the single-flight
+correction. Native import then correctly rejected the nominal trace: node 4, local
+rank 0 retained 207 lifecycle-transfer ring reservation failures among 174,764
+kernel operations. Every other rank and stream was clean. The sealed run remains
+unqualified and establishes no R/G/A/E result. The reproducible production network
+build now overrides all three network ring maps to 4 MiB and records the same value
+in runtime context; standalone 256 KiB qualification defaults are unchanged. This
+candidate is locally tested only and requires a fresh loss-free White Lion run.
+

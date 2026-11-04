@@ -39,6 +39,9 @@ def test_socket_executor_accepts_listen_accept_profiles(tmp_path: Path, profile:
 
 def test_listen_accept_bpf_owns_complete_join_and_loss_accounting() -> None:
     source = (ROOT / "src/ambit/sensors/network/network_socket_listen_accept_v03.bpf.c").read_text()
+    production_build = (
+        ROOT / "scripts/prepare_network_channel_production_v01.sh"
+    ).read_text()
     for section in (
         "sys_enter_bind", "security_socket_bind", "sys_exit_bind",
         "sys_enter_listen", "security_socket_listen", "sys_exit_listen",
@@ -62,6 +65,10 @@ def test_listen_accept_bpf_owns_complete_join_and_loss_accounting() -> None:
     assert "bpf_get_socket_cookie" in source
     assert "ambit_netop3_lifecycle_unsupported_families" in source
     assert "note_unsupported_family(family)" in source
+    assert "#define AMBIT_NETOP3_RING_BYTES 262144U" in source
+    assert "production_ring_bytes=4194304" in production_build
+    assert "-DAMBIT_NETOP3_RING_BYTES=$production_ring_bytes" in production_build
+    assert "-DAMBIT_NETWORK_DNS_RING_BYTES=$production_ring_bytes" in production_build
 
 
 def test_listen_accept_workload_records_three_operation_truths() -> None:
