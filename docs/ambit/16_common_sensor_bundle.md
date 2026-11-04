@@ -296,6 +296,11 @@ supplies the exact root-observed ready-rank cgroup path after checking that its 
 and numeric cgroup agree with the requested subject. It never treats the
 supervisor's own `/proc/self/cgroup` as workload evidence. The generic standalone
 capture retains the self-cgroup check when no trusted ready subject is available.
+The Slurm job source may describe any supported scheduler-selected multi-node
+allocation. Its compact hostlist is expanded with a bounded fail-closed parser;
+the recorded batch host and the current independently observed node must both be
+members. Equality between the whole hostlist and one node is neither required nor
+valid multi-node evidence.
 No allocation and no visible device produces evidence-backed
 `not-applicable`; allocation plus visibility makes the channel required; either
 one without the other fails closed. Capture provenance v0.2 binds canonical

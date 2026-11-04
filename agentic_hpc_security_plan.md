@@ -1628,3 +1628,8 @@ with that subject, and the subject's exact cgroup path must contain one matching
 `job_<id>` component. The supervisor's own `/proc/self/cgroup` is not workload
 scope. Standalone device capture may inspect its own cgroup only when no trusted
 ready subject exists.
+Slurm device-allocation evidence is allocation-wide. A node-local snapshot must
+prove that both the batch host and its independently observed compute-node identity
+belong to Slurm's exact compact allocated-node hostlist; it must not require the
+allocation to contain only that node. Hostlist expansion is bounded, rejects
+unsupported or duplicate members, and never changes scheduler-selected placement.

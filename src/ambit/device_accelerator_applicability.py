@@ -35,6 +35,9 @@ DEVICE_ACCELERATOR_SCOPE_V01 = VersionedReference(
     "ambit-slurm-gres-gpu-and-live-device-namespace", "0.1"
 )
 _GPU_TOKEN = re.compile(r"(?:^|/)gpu(?:[:=]|$)", re.IGNORECASE)
+_HOST_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$")
+_HOST_RANGE = re.compile(r"^([0-9]+)(?:-([0-9]+))?$")
+_MAX_ALLOCATED_NODES = 65_536
 
 
 class DeviceAcceleratorApplicabilityError(ValueError):
@@ -63,6 +66,94 @@ def _gpu_allocations(
         if _GPU_TOKEN.search(detail) or detail.lower().startswith("gpu:"):
             observed.append(f"gres-detail:{detail}")
     return tuple(sorted(set(observed)))
+
+
+def _hostlist_segments(hostlist: str) -> tuple[str, ...]:
+    if not isinstance(hostlist, str) or not hostlist:
+        raise ValueError("node hostlist")
+    segments: list[str] = []
+    start = 0
+    depth = 0
+    for index, character in enumerate(hostlist):
+        if character == "[":
+            depth += 1
+            if depth != 1:
+                raise ValueError("nested node hostlist")
+        elif character == "]":
+            depth -= 1
+            if depth < 0:
+                raise ValueError("node hostlist brackets")
+        elif character == "," and depth == 0:
+            segment = hostlist[start:index]
+            if not segment:
+                raise ValueError("empty node hostlist segment")
+            segments.append(segment)
+            start = index + 1
+    if depth != 0 or not hostlist[start:]:
+        raise ValueError("node hostlist brackets")
+    segments.append(hostlist[start:])
+    return tuple(segments)
+
+
+def _expand_host_segment(segment: str) -> tuple[str, ...]:
+    opening = segment.find("[")
+    if opening < 0:
+        if not _HOST_NAME.fullmatch(segment):
+            raise ValueError("node name")
+        return (segment,)
+    closing = segment.find("]", opening + 1)
+    if closing < 0:
+        raise ValueError("node hostlist brackets")
+    prefix = segment[:opening]
+    suffix = segment[closing + 1 :]
+    if not prefix:
+        raise ValueError("node hostlist shape")
+    values: list[str] = []
+    for item in segment[opening + 1 : closing].split(","):
+        match = _HOST_RANGE.fullmatch(item)
+        if match is None:
+            raise ValueError("node hostlist range")
+        start_text, end_text = match.groups()
+        if end_text is None:
+            values.append(start_text)
+            continue
+        start_value = int(start_text)
+        end_value = int(end_text)
+        if start_value > end_value:
+            raise ValueError("descending node hostlist range")
+        width = max(len(start_text), len(end_text))
+        if end_value - start_value + 1 > _MAX_ALLOCATED_NODES:
+            raise ValueError("node hostlist range is too large")
+        values.extend(
+            f"{value:0{width}d}" for value in range(start_value, end_value + 1)
+        )
+    expanded: list[str] = []
+    if "[" in suffix:
+        tails = _expand_host_segment(suffix)
+    else:
+        if "]" in suffix:
+            raise ValueError("node hostlist brackets")
+        tails = (suffix,)
+    for value in values:
+        for tail in tails:
+            node = f"{prefix}{value}{tail}"
+            if not _HOST_NAME.fullmatch(node):
+                raise ValueError("expanded node name")
+            expanded.append(node)
+            if len(expanded) > _MAX_ALLOCATED_NODES:
+                raise ValueError("node hostlist is too large")
+    return tuple(expanded)
+
+
+def _allocated_nodes(hostlist: str) -> tuple[str, ...]:
+    nodes: list[str] = []
+    for segment in _hostlist_segments(hostlist):
+        nodes.extend(_expand_host_segment(segment))
+        if len(nodes) > _MAX_ALLOCATED_NODES:
+            raise ValueError("node hostlist is too large")
+    if len(nodes) != len(set(nodes)):
+        raise ValueError("duplicate allocated node")
+    return tuple(nodes)
 
 
 def derive_device_accelerator_snapshot(
@@ -130,11 +221,10 @@ def derive_device_accelerator_snapshot(
         states = job.get("job_state")
         if not isinstance(states, list) or "RUNNING" not in states:
             raise ValueError("job state")
-        if (
-            job.get("batch_host") != expected_node_name
-            or job.get("nodes") != expected_node_name
-        ):
-            raise ValueError("single-node placement")
+        batch_host = _text(job.get("batch_host"), "batch_host")
+        nodes = _allocated_nodes(_text(job.get("nodes"), "nodes"))
+        if batch_host not in nodes or expected_node_name not in nodes:
+            raise ValueError("allocated node membership")
         tres_alloc = _text(job["tres_alloc_str"], "tres_alloc_str")
         tres_per_node = _text(job["tres_per_node"], "tres_per_node")
         raw_gres = job["gres_detail"]

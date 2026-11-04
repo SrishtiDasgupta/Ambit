@@ -33,7 +33,12 @@ NOW = datetime(2026, 10, 14, 12, tzinfo=timezone.utc)
 RAW_SHA = "a" * 64
 
 
-def source(*, gpu: bool = False) -> bytes:
+def source(
+    *,
+    gpu: bool = False,
+    batch_host: str = "white-lion-node3",
+    nodes: str = "white-lion-node3",
+) -> bytes:
     value = {
         "meta": {
             "plugin": {"data_parser": "data_parser/v0.0.43"},
@@ -44,8 +49,8 @@ def source(*, gpu: bool = False) -> bytes:
                 "cluster": "white-lion",
                 "job_id": 15001,
                 "job_state": ["RUNNING"],
-                "batch_host": "white-lion-node3",
-                "nodes": "white-lion-node3",
+                "batch_host": batch_host,
+                "nodes": nodes,
                 "tres_alloc_str": "cpu=1,mem=1024M"
                 + (",gres/gpu=1" if gpu else ""),
                 "tres_per_node": "gres/gpu:a100=1" if gpu else "",
@@ -107,6 +112,91 @@ def test_allocated_and_visible_accelerator_requires_the_channel() -> None:
     assert snapshot.scheduler_gpu_allocations
     assert outcome.disposition is SensorTerminalDisposition.COLLECTED
     assert outcome.observed_records == 1
+
+
+def test_multi_node_allocation_accepts_each_scheduler_selected_member() -> None:
+    raw = source(
+        batch_host="white-lion-node1",
+        nodes="white-lion-node[1-4]",
+    )
+
+    snapshot = derive_device_accelerator_snapshot(
+        raw_slurm_job=raw,
+        run_id="run-001",
+        expected_cluster_name="white-lion",
+        expected_node_name="white-lion-node3",
+        expected_job_id=15001,
+        target_cgroup_id=90210,
+        target_cgroup_path=(
+            "/system.slice/slurmstepd.scope/job_15001/step_0/user/task_4"
+        ),
+        boot_id="40a16cbe-0803-4d0f-ae2b-b21eb259787a",
+        visible_devices=(),
+        captured_at_utc=NOW,
+        captured_monotonic_ns=123,
+    )
+
+    assert snapshot.node_name == "white-lion-node3"
+    assert snapshot.applicability is DeviceAcceleratorApplicability.NOT_APPLICABLE
+
+
+def test_multi_node_allocation_rejects_a_node_outside_the_hostlist() -> None:
+    raw = source(
+        batch_host="white-lion-node1",
+        nodes="white-lion-node[1-4]",
+    )
+
+    with pytest.raises(DeviceAcceleratorApplicabilityError):
+        derive_device_accelerator_snapshot(
+            raw_slurm_job=raw,
+            run_id="run-001",
+            expected_cluster_name="white-lion",
+            expected_node_name="white-lion-node5",
+            expected_job_id=15001,
+            target_cgroup_id=90210,
+            target_cgroup_path=(
+                "/system.slice/slurmstepd.scope/job_15001/step_0/user/task_0"
+            ),
+            boot_id="40a16cbe-0803-4d0f-ae2b-b21eb259787a",
+            visible_devices=(),
+            captured_at_utc=NOW,
+            captured_monotonic_ns=123,
+        )
+
+
+@pytest.mark.parametrize(
+    ("batch_host", "nodes"),
+    [
+        ("white-lion-node1", "white-lion-node[4-1]"),
+        (
+            "white-lion-node1",
+            "white-lion-node[1-2],white-lion-node2",
+        ),
+        ("white-lion-node1", "white-lion-node[1-2"),
+        ("white-lion-node4", "white-lion-node[1-2]"),
+    ],
+)
+def test_multi_node_allocation_rejects_an_unsafe_hostlist(
+    batch_host: str, nodes: str
+) -> None:
+    raw = source(batch_host=batch_host, nodes=nodes)
+
+    with pytest.raises(DeviceAcceleratorApplicabilityError):
+        derive_device_accelerator_snapshot(
+            raw_slurm_job=raw,
+            run_id="run-001",
+            expected_cluster_name="white-lion",
+            expected_node_name="white-lion-node1",
+            expected_job_id=15001,
+            target_cgroup_id=90210,
+            target_cgroup_path=(
+                "/system.slice/slurmstepd.scope/job_15001/step_0/user/task_0"
+            ),
+            boot_id="40a16cbe-0803-4d0f-ae2b-b21eb259787a",
+            visible_devices=(),
+            captured_at_utc=NOW,
+            captured_monotonic_ns=123,
+        )
 
 
 @pytest.mark.parametrize(

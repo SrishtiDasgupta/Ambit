@@ -4867,6 +4867,18 @@ self-cgroup behavior. A regression proves that production capture succeeds witho
 consulting `/proc/self/cgroup`. This remains local implementation evidence until a
 new immutable build and fresh White Lion qualification pass.
 
+### 2026-11-04: device allocation hostlist made multi-node locally
+
+Rebuilt qualification `lammps-deterministic-controller-qualification-20261104-016`
+reached scheduler-selected four-node job `14480`. Credential capture completed and
+the corrected ready-rank cgroup reached device capture on every node, but the
+device allocation parser rejected Slurm's compact `white-lion-node[1-4]` hostlist
+because it still required single-node placement. The parser now performs bounded,
+fail-closed compact-hostlist expansion and requires both the batch host and current
+independently observed node to be allocation members. Regression tests cover an
+accepted non-batch member and an outside-allocation rejection. This remains local
+implementation evidence pending a new build and fresh qualification.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

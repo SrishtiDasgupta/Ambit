@@ -1995,4 +1995,9 @@ outside the workload cgroup, so its self-cgroup is never compatible workload
 evidence. Job, numeric cgroup, and the single `job_<id>` path component must agree
 before the path is passed to the existing v0.2 device snapshot producer. This is an
 adapter correction and does not change the snapshot schema.
+The same v0.2 source may contain a compact multi-node Slurm hostlist. Compatibility
+requires bounded expansion with no malformed or duplicate members, membership of
+the recorded batch host, and membership of the independently observed node taking
+the snapshot. The former single-node equality check is incompatible with native
+multi-node execution and is not part of the schema semantics.
 
