@@ -498,3 +498,13 @@ lifecycle, connect/shutdown, and DNS BPF maps and the runtime context records th
 same capacity. Default standalone calibration objects remain 256 KiB. The `-023`
 evidence is immutable and unqualified; only a fresh zero-loss run can advance live
 applicability or authority assembly.
+
+Qualification `-024` supplied that fresh capture and advanced through native import
+and independent replay without a trace-quality rejection. Its derived pipeline then
+failed closed at canonicalization because that consumer's exact identity set omitted
+the already-defined native-import v0.6 command-set schema. Authority-source and live
+applicability contained the same downstream omission. They now recognize only the
+exact v0.6 live-applicability-pending identity in addition to their historical
+inputs. This compatibility correction does not reinterpret events, loosen loss
+accounting, or establish R/G/A/E until the immutable `-024` sources replay through
+the remaining stages.

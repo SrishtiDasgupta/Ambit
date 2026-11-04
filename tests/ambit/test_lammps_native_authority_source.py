@@ -21,6 +21,7 @@ from src.ambit.lammps_deterministic_controller import (
 from src.ambit.production_native_run_registry import (
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
 )
 from src.ambit.lammps_workflow_harness import LammpsWorkflowHarness
 from src.ambit.schemas.controller_scheduler_operation import (
@@ -213,6 +214,18 @@ def test_accepts_v04_invocation_preregistered_import(tmp_path: Path) -> None:
     )
 
     created = _create_package(inputs, tmp_path / "v04-authority-source")
+
+    assert created["verification"] == "pass"
+    assert created["job_id"] == JOB_ID
+
+
+def test_accepts_v06_command_set_import(tmp_path: Path) -> None:
+    inputs = _inputs(
+        tmp_path,
+        plan_schema=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
+    )
+
+    created = _create_package(inputs, tmp_path / "v06-authority-source")
 
     assert created["verification"] == "pass"
     assert created["job_id"] == JOB_ID

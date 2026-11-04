@@ -2040,6 +2040,14 @@ result immediately after the in-flight observation completes. Each later step
 therefore re-hashes and each callback still emits the same v0.1 invocation record.
 Normalization and replay semantics are unchanged.
 
+Downstream consumers must recognize v0.6 by its exact schema/status pair rather than
+silently treating it as v0.5 or accepting arbitrary future versions. Stream
+canonicalization, non-stream authority-source assembly, and live applicability all
+accept v0.6 with `native-evidence-imported-live-applicability-not-measured`; their
+derived schemas remain unchanged because command-set membership was already proved
+and preserved by native import. Qualification `-024` exposed the previous omission
+after a successful native import and replay; no sealed evidence is rewritten.
+
 The production network ring increase after qualification `-023` is likewise not a
 schema migration. The existing context already records
 `ring_buffer_capacity_bytes`; the new source-bound production build truthfully

@@ -65,6 +65,10 @@ _NATIVE_IMPORT_IDENTITIES = {
         "ambit.lammps-native-evidence-import/v0.5",
         "native-evidence-imported-live-applicability-not-measured",
     ),
+    (
+        "ambit.lammps-native-evidence-import/v0.6",
+        "native-evidence-imported-live-applicability-not-measured",
+    ),
 }
 
 

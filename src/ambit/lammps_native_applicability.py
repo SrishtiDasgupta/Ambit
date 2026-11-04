@@ -125,10 +125,16 @@ def _derive(native_root: Path, rank_root: Path) -> tuple[dict[str, object], dict
         ) from exc
     if (
         (imported.get("schema_version"), imported.get("status"))
-        != (
-            "ambit.lammps-native-evidence-import/v0.5",
-            "native-evidence-imported-live-applicability-not-measured",
-        )
+        not in {
+            (
+                "ambit.lammps-native-evidence-import/v0.5",
+                "native-evidence-imported-live-applicability-not-measured",
+            ),
+            (
+                "ambit.lammps-native-evidence-import/v0.6",
+                "native-evidence-imported-live-applicability-not-measured",
+            ),
+        }
         or ranks.get("status")
         != "native-rank-processes-bound-applicability-pending"
         or any(

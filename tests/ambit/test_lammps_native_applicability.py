@@ -79,10 +79,18 @@ def _sources(tmp_path: Path):
     return native, ranks, imported, bound
 
 
+@pytest.mark.parametrize(
+    "import_schema",
+    (
+        "ambit.lammps-native-evidence-import/v0.5",
+        "ambit.lammps-native-evidence-import/v0.6",
+    ),
+)
 def test_qualifies_exact_live_resource_and_invocation_applicability(
-    monkeypatch, tmp_path: Path
+    monkeypatch, tmp_path: Path, import_schema: str
 ) -> None:
     native, ranks, imported, bound = _sources(tmp_path)
+    imported["schema_version"] = import_schema
     monkeypatch.setattr(
         applicability, "verify_lammps_native_evidence_import", lambda _path: imported
     )

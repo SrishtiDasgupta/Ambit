@@ -4956,6 +4956,18 @@ implementation now gives the reproducible production network build a 4 MiB ring
 override for all three producers while preserving 256 KiB standalone defaults.
 Fresh build, rollout, and zero-loss White Lion qualification remain required.
 
+### 2026-11-04: 4 MiB network candidate passed import; v0.6 replay gap exposed
+
+Qualification `lammps-deterministic-controller-qualification-20261104-024`
+completed and its scheduler-selected nominal evidence transferred, imported, and
+independently replayed without the `-023` network-loss rejection. This is the first
+loss-free native import for the 4 MiB production network candidate, but it is not yet
+an R/G/A/E result. Canonicalization then failed closed because its exact import
+identity allowlist ended at v0.5 while the command-set run correctly produced native
+import v0.6. The same omission existed in authority-source and applicability
+consumers. Regression-first implementation now admits only the exact v0.6 status in
+those three consumers; local verification and pipeline resume remain required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

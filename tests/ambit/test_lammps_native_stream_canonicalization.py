@@ -26,6 +26,7 @@ def _source(
     *,
     rank_network: bool = False,
     import_v04: bool = False,
+    import_v06: bool = False,
 ) -> Path:
     root = tmp_path / "native-import"
     for node in ("white-lion-node1", "white-lion-node2"):
@@ -48,14 +49,22 @@ def _source(
         _canonical(
             {
                 "schema_version": (
-                    "ambit.lammps-native-evidence-import/v0.4"
-                    if import_v04
-                    else "ambit.lammps-native-evidence-import/v0.3"
+                    "ambit.lammps-native-evidence-import/v0.6"
+                    if import_v06
+                    else (
+                        "ambit.lammps-native-evidence-import/v0.4"
+                        if import_v04
+                        else "ambit.lammps-native-evidence-import/v0.3"
+                    )
                 ),
                 "status": (
-                    "native-evidence-imported-invocation-preregistered-not-measured"
-                    if import_v04
-                    else "native-evidence-imported-rank-bound-not-measured"
+                    "native-evidence-imported-live-applicability-not-measured"
+                    if import_v06
+                    else (
+                        "native-evidence-imported-invocation-preregistered-not-measured"
+                        if import_v04
+                        else "native-evidence-imported-rank-bound-not-measured"
+                    )
                 ),
                 "run_id": RUN_ID,
                 "job_id": 14450,
@@ -167,6 +176,30 @@ def test_accepts_v04_invocation_preregistered_import(
 
     assert created["verification"] == "pass"
     assert created["node_count"] == 2
+
+
+def test_accepts_v06_command_set_import(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = _source(tmp_path, rank_network=True, import_v06=True)
+    index = json.loads((source / "native-evidence-index.json").read_bytes())
+    monkeypatch.setattr(
+        canonicalization, "verify_lammps_native_evidence_import", lambda _: index
+    )
+    _patch_channels(monkeypatch)
+
+    created = canonicalization.create_lammps_native_stream_canonicalization(
+        native_import=source,
+        expected_native_import_manifest_sha256=_sha(
+            (source / "SHA256SUMS").read_bytes()
+        ),
+        runtime_zipapp_sha256="d" * 64,
+        destination=tmp_path / "v06-canonicalized",
+    )
+
+    assert created["verification"] == "pass"
+    assert created["node_count"] == 2
+    assert created["channel_count"] == 8
 
 
 def test_rejects_loss_in_a_canonicalized_stream(

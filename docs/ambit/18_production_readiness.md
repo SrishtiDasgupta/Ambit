@@ -984,3 +984,17 @@ build now overrides all three network ring maps to 4 MiB and records the same va
 in runtime context; standalone 256 KiB qualification defaults are unchanged. This
 candidate is locally tested only and requires a fresh loss-free White Lion run.
 
+### 2026-11-04 native-import v0.6 downstream replay correction
+
+Qualification `-024` advanced beyond the former capture-capacity blocker: all native
+evidence transferred, imported, and replayed without a loss qualification failure.
+The pipeline then stopped before canonicalization because three downstream exact
+identity checks recognized native import through v0.5 but omitted the existing v0.6
+command-set schema. Stream canonicalization, authority-source assembly, and live
+applicability now accept the exact pair
+`(ambit.lammps-native-evidence-import/v0.6,
+native-evidence-imported-live-applicability-not-measured)` while retaining fail-closed
+rejection of every other schema/status combination. This correction is locally
+implemented only; `-024` remains unmeasured until focused/full verification and an
+immutable derived-pipeline resume succeed.
+

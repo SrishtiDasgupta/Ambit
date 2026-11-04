@@ -1660,5 +1660,8 @@ qualified at the scientific workload's observed burst rate. LAMMPS qualification
 a 1 ms drain interval: one rank retained 207 ring reservation failures out of
 174,764 observed lifecycle operations. That run remains trace-incomplete. The next
 production candidate uses a source-bound 4 MiB ring for every network producer;
-historical 256 KiB calibration defaults remain unchanged. No measurement may admit
-the larger candidate until a rebuilt White Lion run reports zero loss on every rank.
+historical 256 KiB calibration defaults remain unchanged. Qualification `-024`
+passed native transfer, import, and replay without a trace-quality rejection, so it
+satisfies this capture-capacity gate. It does not yet establish an authority result:
+the derived pipeline stopped at an omitted exact v0.6 import identity in downstream
+normalization, which must be corrected and replayed before measurement admission.
