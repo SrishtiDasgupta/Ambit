@@ -4907,6 +4907,19 @@ rank observer unable to read `/proc/<pid>/exe`. Authorization now waits on the
 existing bounded activation condition. Timeout and non-ready terminal states still
 fail closed. This correction is locally tested but not yet platform-qualified.
 
+### 2026-11-04: scheduler-selected Apptainer heterogeneity represented exactly
+
+Job `14490` proved that the activation-race correction works: supervisors started
+and terminal evidence was finalized. Nodes 1--2 then rejected live invocation
+applicability because their `/usr/bin/apptainer` digest (`70056674…`) differs from
+the login host and nodes 3--4 (`97c9235c…`), even though the SIF identity agrees.
+The former singular run-plan field was an invalid cluster-homogeneity assumption.
+Run-plan v0.5 now freezes a sorted unique approved artifact set; coordinator,
+launch evidence, node-service v0.5, live authorization, and native import preserve
+and replay that boundary. Each rank still retains the exact artifact it used, and
+unregistered artifacts fail closed. The full portable suite passes locally; a
+fresh release and White Lion qualification remain required.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

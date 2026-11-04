@@ -934,3 +934,14 @@ event-count differences are expected workload/runtime observations; acceptance i
 based on loss accounting and the invariant structural signature, not on forcing raw
 event counts to match.
 
+### 2026-11-04 heterogeneous Apptainer preregistration correction
+
+Job `14490` reached live supervisor activation and qualified finalization on two
+nodes, then correctly rejected nodes 1--2 because v0.4 had frozen the login host's
+Apptainer digest as if it were cluster-wide. Read-only inspection established two
+exact compute artifacts (`97c9235c…` and `70056674…`) with one common SIF digest.
+Run-plan v0.5, launch-evidence v0.4, and node-service v0.5 now carry a frozen
+approved executable set and require each rank's live digest to be a member. The
+portable suite passes; a fresh build, rollout, and White Lion run are still required
+before this correction or live applicability is platform-qualified.
+

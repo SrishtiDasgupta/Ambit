@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 from .production_native_run_registry import (
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
     ProductionNativeRunAttempt,
     ProductionNativeRunPlan,
     ProductionNativeRunRegistry,
@@ -61,8 +62,18 @@ def register_run(
         or validity > 2_147_483_647
     ):
         raise ProductionNativeRunRegistryCliError("run validity is invalid")
+    raw_executable_digests = arguments.apptainer_executable_sha256
+    executable_digests = tuple(sorted(set(
+        (raw_executable_digests,)
+        if isinstance(raw_executable_digests, str)
+        else raw_executable_digests
+    )))
     plan = ProductionNativeRunPlan(
-        schema_version=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+        schema_version=(
+            PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05
+            if len(executable_digests) > 1
+            else PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04
+        ),
         run_id=arguments.run_id,
         cluster_name=arguments.cluster_name,
         execution_uid=arguments.execution_uid,
@@ -76,7 +87,10 @@ def register_run(
             arguments.workload_command_argv_sha256
         ),
         apptainer_executable_sha256=(
-            arguments.apptainer_executable_sha256
+            executable_digests[0] if len(executable_digests) == 1 else None
+        ),
+        apptainer_executable_sha256s=(
+            executable_digests if len(executable_digests) > 1 else None
         ),
         created_at_utc=created,
         expires_at_utc=created + timedelta(seconds=validity),

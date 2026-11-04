@@ -24,6 +24,9 @@ PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V03 = (
 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04 = (
     "ambit.production-distributed-node-service/v0.4"
 )
+PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05 = (
+    "ambit.production-distributed-node-service/v0.5"
+)
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
 _RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
@@ -116,6 +119,7 @@ class ProductionDistributedNodeServiceConfiguration:
     workload_image_sha256: str | None = None
     workload_command_argv_sha256: str | None = None
     apptainer_executable_sha256: str | None = None
+    apptainer_executable_sha256s: tuple[str, ...] | None = None
     snapshot_inputs: ProductionNativeSnapshotInputs | None = None
     schema_version: str = PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V02
 
@@ -125,6 +129,7 @@ class ProductionDistributedNodeServiceConfiguration:
                 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V02,
                 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V03,
                 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
+                PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
             }
             or not isinstance(self.run_id, str)
             or _RUN_ID.fullmatch(self.run_id) is None
@@ -182,6 +187,7 @@ class ProductionDistributedNodeServiceConfiguration:
                 in {
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V03,
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
+                    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
                 }
                 and any(
                     not isinstance(value, str)
@@ -189,8 +195,24 @@ class ProductionDistributedNodeServiceConfiguration:
                     for value in (
                         self.workload_image_sha256,
                         self.workload_command_argv_sha256,
-                        self.apptainer_executable_sha256,
+                        (
+                            self.apptainer_executable_sha256
+                            if self.apptainer_executable_sha256s is None
+                            else self.apptainer_executable_sha256s[0]
+                            if self.apptainer_executable_sha256s
+                            else None
+                        ),
                     )
+                )
+            )
+            or (
+                self.apptainer_executable_sha256s is not None
+                and (
+                    self.schema_version != PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05
+                    or self.apptainer_executable_sha256 is not None
+                    or self.apptainer_executable_sha256s
+                    != tuple(sorted(set(self.apptainer_executable_sha256s)))
+                    or any(_DIGEST.fullmatch(value) is None for value in self.apptainer_executable_sha256s)
                 )
             )
             or (
@@ -202,19 +224,26 @@ class ProductionDistributedNodeServiceConfiguration:
                         self.workload_image_sha256,
                         self.workload_command_argv_sha256,
                         self.apptainer_executable_sha256,
+                        self.apptainer_executable_sha256s,
                     )
                 )
             )
             or (
                 self.schema_version
-                == PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04
+                in {
+                    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
+                    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
+                }
                 and not isinstance(
                     self.snapshot_inputs, ProductionNativeSnapshotInputs
                 )
             )
             or (
                 self.schema_version
-                != PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04
+                not in {
+                    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
+                    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
+                }
                 and self.snapshot_inputs is not None
             )
         ):

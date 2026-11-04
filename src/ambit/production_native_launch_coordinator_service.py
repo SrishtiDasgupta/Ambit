@@ -67,16 +67,29 @@ def _admitted_response(admission: object) -> bytes:
             "apptainer_executable_sha256",
         )
     )
-    if any(value is not None for value in invocation):
+    executable_set = getattr(admission, "apptainer_executable_sha256s", None)
+    if any(value is not None for value in invocation) or executable_set is not None:
+        executable = invocation[2] if executable_set is None else executable_set
         if not all(isinstance(value, str) for value in invocation):
-            raise ProductionNativeLaunchCoordinatorServiceError(
-                "coordinator workload invocation is incomplete"
-            )
+            if not (
+                isinstance(invocation[0], str)
+                and isinstance(invocation[1], str)
+                and isinstance(executable, tuple)
+                and executable
+                and all(isinstance(value, str) for value in executable)
+            ):
+                raise ProductionNativeLaunchCoordinatorServiceError(
+                    "coordinator workload invocation is incomplete"
+                )
         document.update(
             {
                 "workload_image_sha256": invocation[0],
                 "workload_command_argv_sha256": invocation[1],
-                "apptainer_executable_sha256": invocation[2],
+                **(
+                    {"apptainer_executable_sha256": executable}
+                    if isinstance(executable, str)
+                    else {"apptainer_executable_sha256s": list(executable)}
+                ),
             }
         )
     return (

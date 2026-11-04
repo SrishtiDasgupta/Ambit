@@ -2014,3 +2014,12 @@ the recorded batch host, and membership of the independently observed node takin
 the snapshot. The former single-node equality check is incompatible with native
 multi-node execution and is not part of the schema semantics.
 
+`ambit.production-native-run-plan/v0.5` replaces v0.4's single
+`apptainer_executable_sha256` with the canonical non-empty
+`apptainer_executable_sha256s` set. The SIF and canonical in-container argv remain
+singular. Native launch-evidence v0.4 and distributed-node-service v0.5 carry the
+same set without inference. Live invocation observations remain v0.1 records and
+store the one executable digest actually observed for each rank. Import accepts a
+rank only when that observed digest is a member of the frozen set; v0.4 plans and
+their singular field remain replayable without rewriting sealed evidence.
+

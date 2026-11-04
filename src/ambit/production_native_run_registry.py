@@ -16,6 +16,7 @@ PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V01 = "ambit.production-native-run-plan/v0.1"
 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V02 = "ambit.production-native-run-plan/v0.2"
 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03 = "ambit.production-native-run-plan/v0.3"
 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04 = "ambit.production-native-run-plan/v0.4"
+PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05 = "ambit.production-native-run-plan/v0.5"
 PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01 = (
     "ambit.production-native-run-binding/v0.1"
 )
@@ -111,6 +112,7 @@ class ProductionNativeRunPlan:
     workload_image_sha256: str | None = None
     workload_command_argv_sha256: str | None = None
     apptainer_executable_sha256: str | None = None
+    apptainer_executable_sha256s: tuple[str, ...] | None = None
     schema_version: str = PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V02
 
     def __post_init__(self) -> None:
@@ -120,6 +122,7 @@ class ProductionNativeRunPlan:
                 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V02,
                 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
                 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+                PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
             }
             or not isinstance(self.run_id, str)
             or _RUN_ID.fullmatch(self.run_id) is None
@@ -135,6 +138,7 @@ class ProductionNativeRunPlan:
                 self.schema_version in {
                     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
                     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+                    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
                 }
                 and (
                     not isinstance(self.task_authority_contract_sha256, str)
@@ -145,6 +149,7 @@ class ProductionNativeRunPlan:
                 self.schema_version not in {
                     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
                     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+                    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
                 }
                 and self.task_authority_contract_sha256 is not None
             )
@@ -160,15 +165,42 @@ class ProductionNativeRunPlan:
                 )
             )
             or (
-                self.schema_version != PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04
+                self.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05
+                and (
+                    not isinstance(self.workload_image_sha256, str)
+                    or _SHA256.fullmatch(self.workload_image_sha256) is None
+                    or not isinstance(self.workload_command_argv_sha256, str)
+                    or _SHA256.fullmatch(self.workload_command_argv_sha256) is None
+                    or self.apptainer_executable_sha256 is not None
+                    or not isinstance(self.apptainer_executable_sha256s, tuple)
+                    or not self.apptainer_executable_sha256s
+                    or self.apptainer_executable_sha256s
+                    != tuple(sorted(set(self.apptainer_executable_sha256s)))
+                    or any(
+                        not isinstance(value, str)
+                        or _SHA256.fullmatch(value) is None
+                        for value in self.apptainer_executable_sha256s
+                    )
+                )
+            )
+            or (
+                self.schema_version not in {
+                    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+                    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
+                }
                 and any(
                     value is not None
                     for value in (
                         self.workload_image_sha256,
                         self.workload_command_argv_sha256,
                         self.apptainer_executable_sha256,
+                        self.apptainer_executable_sha256s,
                     )
                 )
+            )
+            or (
+                self.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04
+                and self.apptainer_executable_sha256s is not None
             )
             or not isinstance(self.attempts, tuple)
             or not self.attempts
@@ -249,6 +281,7 @@ def encode_production_native_run_plan(value: ProductionNativeRunPlan) -> bytes:
             PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V02,
             PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
             PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+            PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
         }:
             attempt["max_workload_steps"] = item.max_workload_steps
         attempts.append(attempt)
@@ -266,6 +299,7 @@ def encode_production_native_run_plan(value: ProductionNativeRunPlan) -> bytes:
     if value.schema_version in {
         PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
         PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+        PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
     }:
         document["task_authority_contract_sha256"] = (
             value.task_authority_contract_sha256
@@ -279,6 +313,16 @@ def encode_production_native_run_plan(value: ProductionNativeRunPlan) -> bytes:
                 ),
                 "apptainer_executable_sha256": (
                     value.apptainer_executable_sha256
+                ),
+            }
+        )
+    if value.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05:
+        document.update(
+            {
+                "workload_image_sha256": value.workload_image_sha256,
+                "workload_command_argv_sha256": value.workload_command_argv_sha256,
+                "apptainer_executable_sha256s": list(
+                    value.apptainer_executable_sha256s or ()
                 ),
             }
         )
@@ -319,6 +363,11 @@ def decode_production_native_run_plan(payload: bytes) -> ProductionNativeRunPlan
             ),
             apptainer_executable_sha256=document.get(
                 "apptainer_executable_sha256"
+            ),
+            apptainer_executable_sha256s=(
+                tuple(document["apptainer_executable_sha256s"])
+                if "apptainer_executable_sha256s" in document
+                else None
             ),
         )
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:

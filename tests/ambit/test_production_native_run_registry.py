@@ -274,6 +274,35 @@ def test_v04_refuses_incomplete_workload_invocation_identity() -> None:
         )
 
 
+def test_v05_preregisters_exact_approved_apptainer_artifact_set() -> None:
+    value = replace(
+        plan(),
+        schema_version="ambit.production-native-run-plan/v0.5",
+        task_authority_contract_sha256="b" * 64,
+        workload_image_sha256="c" * 64,
+        workload_command_argv_sha256="d" * 64,
+        apptainer_executable_sha256s=("e" * 64, "f" * 64),
+    )
+
+    payload = encode_production_native_run_plan(value)
+    decoded = decode_production_native_run_plan(payload)
+
+    assert decoded == value
+    assert decoded.apptainer_executable_sha256s == ("e" * 64, "f" * 64)
+
+
+def test_v05_refuses_noncanonical_or_empty_apptainer_artifact_set() -> None:
+    common = dict(
+        schema_version="ambit.production-native-run-plan/v0.5",
+        task_authority_contract_sha256="b" * 64,
+        workload_image_sha256="c" * 64,
+        workload_command_argv_sha256="d" * 64,
+    )
+    for values in ((), ("f" * 64, "e" * 64), ("e" * 64, "e" * 64)):
+        with pytest.raises(ProductionNativeRunRegistryError, match="run plan"):
+            replace(plan(), **common, apptainer_executable_sha256s=values)
+
+
 def test_refuses_shape_uid_and_job_identity_reuse(tmp_path: Path) -> None:
     store = registry(tmp_path)
     store.register(plan())

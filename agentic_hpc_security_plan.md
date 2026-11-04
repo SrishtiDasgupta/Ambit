@@ -1015,9 +1015,13 @@ the complete real-platform campaign remain open; N08 is now qualified separately
 at every declared durable publication milestone.
 
 Native scientific runs must preregister exact workload invocation identity before
-submission. `ambit.production-native-run-plan/v0.4` therefore binds the selected
-SIF SHA-256, Apptainer executable SHA-256, and canonical in-container workload argv
-SHA-256 alongside the workflow and scientific authority contracts. These values are
+submission. `ambit.production-native-run-plan/v0.4` binds the selected SIF SHA-256,
+one Apptainer executable SHA-256, and canonical in-container workload argv SHA-256
+alongside the workflow and scientific authority contracts.  A scheduler-selected
+cluster may contain multiple approved Apptainer artifacts, so v0.5 replaces the
+single executable digest with a non-empty sorted unique set of exact executable
+SHA-256 identities.  Each rank must match one member and retain the member actually
+observed; an executable outside the preregistered set fails closed. These values are
 frozen intent, not observations; same-run invocation, credential, and device
 evidence remains mandatory before R/G/A/E qualification.
 The authenticated native admission path must carry all three identities unchanged

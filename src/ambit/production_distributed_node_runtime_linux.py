@@ -99,6 +99,7 @@ class ProductionDistributedNodeRuntimeFactory:
     workload_image_sha256: str | None = None
     workload_command_argv_sha256: str | None = None
     apptainer_executable_sha256: str | None = None
+    apptainer_executable_sha256s: tuple[str, ...] | None = None
     snapshot_configuration: ProductionSnapshotCaptureConfiguration | None = None
     trusted_uid: int = 0
     runtime_activator_factory: RuntimeActivatorFactory = (
@@ -157,19 +158,31 @@ class ProductionDistributedNodeRuntimeFactory:
                         self.workload_image_sha256,
                         self.workload_command_argv_sha256,
                         self.apptainer_executable_sha256,
+                        self.apptainer_executable_sha256s,
                     )
                 )
                 and any(
-                    not isinstance(value, str)
-                    or len(value) != 64
-                    or any(
-                        character not in "0123456789abcdef"
-                        for character in value
+                    not (
+                        isinstance(value, str)
+                        and len(value) == 64
+                        and not any(character not in "0123456789abcdef" for character in value)
+                        or isinstance(value, tuple)
+                        and value
+                        and value == tuple(sorted(set(value)))
+                        and all(
+                            len(item) == 64
+                            and not any(character not in "0123456789abcdef" for character in item)
+                            for item in value
+                        )
                     )
                     for value in (
                         self.workload_image_sha256,
                         self.workload_command_argv_sha256,
-                        self.apptainer_executable_sha256,
+                        (
+                            self.apptainer_executable_sha256
+                            if self.apptainer_executable_sha256s is None
+                            else self.apptainer_executable_sha256s
+                        ),
                     )
                 )
             )
@@ -190,7 +203,11 @@ class ProductionDistributedNodeRuntimeFactory:
                     for value in (
                         self.workload_image_sha256,
                         self.workload_command_argv_sha256,
-                        self.apptainer_executable_sha256,
+                        (
+                            self.apptainer_executable_sha256
+                            if self.apptainer_executable_sha256s is None
+                            else self.apptainer_executable_sha256s
+                        ),
                     )
                 )
             )

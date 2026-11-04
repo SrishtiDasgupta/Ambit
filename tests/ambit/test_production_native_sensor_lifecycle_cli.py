@@ -116,7 +116,7 @@ def test_activation_publishes_a_fork_bound_subject_without_topology_claim() -> N
     assert "write_production_runtime_subject(" not in source
     assert source.count("production_native_step_node_root(") == 2
     assert "arguments.expected_task_count // len(nodes)" in source
-    assert "PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04" in source
+    assert "ambit.production-distributed-node-service/v0.5" in source
     assert "workload_image_sha256=arguments.workload_image_sha256" in source
     assert "snapshot_inputs=ProductionNativeSnapshotInputs(" in source
 

@@ -230,12 +230,22 @@ def _activate(arguments: argparse.Namespace, profile: dict[str, object]) -> None
     invocation = (
         arguments.workload_image_sha256,
         arguments.workload_command_argv_sha256,
-        arguments.apptainer_executable_sha256,
+        tuple(arguments.apptainer_executable_sha256 or ()),
     )
     if any(
-        not isinstance(value, str)
-        or len(value) != 64
-        or any(character not in "0123456789abcdef" for character in value)
+        not (
+            isinstance(value, str)
+            and len(value) == 64
+            and not any(character not in "0123456789abcdef" for character in value)
+            or isinstance(value, tuple)
+            and value
+            and value == tuple(sorted(set(value)))
+            and all(
+                len(item) == 64
+                and not any(character not in "0123456789abcdef" for character in item)
+                for item in value
+            )
+        )
         for value in invocation
     ):
         raise ProductionNativeSensorLifecycleError(
@@ -363,7 +373,19 @@ def _activate(arguments: argparse.Namespace, profile: dict[str, object]) -> None
         workload_command_argv_sha256=(
             arguments.workload_command_argv_sha256
         ),
-        apptainer_executable_sha256=arguments.apptainer_executable_sha256,
+        apptainer_executable_sha256=(
+            arguments.apptainer_executable_sha256[0]
+            if len(arguments.apptainer_executable_sha256) == 1 else None
+        ),
+        apptainer_executable_sha256s=(
+            tuple(arguments.apptainer_executable_sha256)
+            if len(arguments.apptainer_executable_sha256) > 1 else None
+        ),
+        schema_version=(
+            "ambit.production-distributed-node-service/v0.5"
+            if len(arguments.apptainer_executable_sha256) > 1
+            else "ambit.production-distributed-node-service/v0.4"
+        ),
         snapshot_inputs=ProductionNativeSnapshotInputs(
             credential_classification=_path(snapshot, "credential_classification"),
             credential_classification_sha256=snapshot[
@@ -384,7 +406,6 @@ def _activate(arguments: argparse.Namespace, profile: dict[str, object]) -> None
             scontrol=_path(snapshot, "scontrol"),
             scontrol_sha256=snapshot["scontrol_sha256"],
         ),
-        schema_version=PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
     )
     configuration_path, configuration_sha256 = (
         materialize_production_distributed_node_service_configuration(
@@ -471,7 +492,7 @@ def _parser() -> argparse.ArgumentParser:
     activate.add_argument("--plan-created-at-utc", required=True)
     activate.add_argument("--workload-image-sha256")
     activate.add_argument("--workload-command-argv-sha256")
-    activate.add_argument("--apptainer-executable-sha256")
+    activate.add_argument("--apptainer-executable-sha256", action="append")
     activate.add_argument("--allocated-node", required=True, action="append")
     finalize = actions.add_parser("finalize")
     finalize.add_argument("--profile", required=True, type=Path)

@@ -431,6 +431,9 @@ def run_production_distributed_node_service(
         apptainer_executable_sha256=(
             configuration.apptainer_executable_sha256
         ),
+        apptainer_executable_sha256s=(
+            configuration.apptainer_executable_sha256s
+        ),
         snapshot_configuration=snapshot_configuration,
         trusted_uid=trusted_uid,
     )

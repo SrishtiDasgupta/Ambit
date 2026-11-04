@@ -43,6 +43,7 @@ class ProductionNativeLaunchAdmission:
     workload_image_sha256: str | None = None
     workload_command_argv_sha256: str | None = None
     apptainer_executable_sha256: str | None = None
+    apptainer_executable_sha256s: tuple[str, ...] | None = None
 
     def __post_init__(self) -> None:
         try:
@@ -90,6 +91,7 @@ class ProductionNativeLaunchAdmission:
                         self.workload_image_sha256,
                         self.workload_command_argv_sha256,
                         self.apptainer_executable_sha256,
+                        self.apptainer_executable_sha256s,
                     )
                 )
                 and any(
@@ -98,8 +100,23 @@ class ProductionNativeLaunchAdmission:
                     for value in (
                         self.workload_image_sha256,
                         self.workload_command_argv_sha256,
-                        self.apptainer_executable_sha256,
+                        (
+                            self.apptainer_executable_sha256
+                            if self.apptainer_executable_sha256s is None
+                            else self.apptainer_executable_sha256s[0]
+                            if self.apptainer_executable_sha256s
+                            else None
+                        ),
                     )
+                )
+            )
+            or (
+                self.apptainer_executable_sha256s is not None
+                and (
+                    self.apptainer_executable_sha256 is not None
+                    or self.apptainer_executable_sha256s
+                    != tuple(sorted(set(self.apptainer_executable_sha256s)))
+                    or any(_SHA256.fullmatch(value) is None for value in self.apptainer_executable_sha256s)
                 )
             )
         ):
@@ -257,6 +274,9 @@ class ProductionNativeLaunchCoordinator:
                     apptainer_executable_sha256=(
                         admission.apptainer_executable_sha256
                     ),
+                    apptainer_executable_sha256s=(
+                        admission.apptainer_executable_sha256s
+                    ),
                 )
                 if self._evidence is not None:
                     self._evidence.bind(admission)
@@ -298,6 +318,9 @@ class ProductionNativeLaunchCoordinator:
             ),
             apptainer_executable_sha256=(
                 barrier.apptainer_executable_sha256
+            ),
+            apptainer_executable_sha256s=(
+                barrier.apptainer_executable_sha256s
             ),
         )
 

@@ -186,7 +186,18 @@ class ProductionNativeLaunchEvidenceStore:
             "apptainer_executable_sha256",
         )
         invocation = tuple(document[field] for field in invocation_fields)
-        if all(isinstance(value, str) for value in invocation):
+        executable_set = document.pop("apptainer_executable_sha256s", None)
+        if (
+            isinstance(executable_set, tuple)
+            and executable_set
+            and all(isinstance(value, str) for value in executable_set)
+            and all(isinstance(value, str) for value in invocation[:2])
+            and invocation[2] is None
+        ):
+            schema = "ambit.production-native-launch-evidence/v0.4"
+            document.pop("apptainer_executable_sha256")
+            document["apptainer_executable_sha256s"] = list(executable_set)
+        elif all(isinstance(value, str) for value in invocation):
             schema = "ambit.production-native-launch-evidence/v0.3"
         elif all(value is None for value in invocation):
             schema = "ambit.production-native-launch-evidence/v0.2"
@@ -329,6 +340,10 @@ class ProductionNativeLaunchEvidenceStore:
             "workload_image_sha256", "workload_command_argv_sha256",
             "apptainer_executable_sha256",
         }
+        invocation_set_fields = {
+            "workload_image_sha256", "workload_command_argv_sha256",
+            "apptainer_executable_sha256s",
+        }
         fields = set(document) if isinstance(document, dict) else set()
         schema = document.get("schema_version") if isinstance(document, dict) else None
         if (
@@ -341,9 +356,14 @@ class ProductionNativeLaunchEvidenceStore:
                 schema == "ambit.production-native-launch-evidence/v0.3"
                 and fields != required | invocation_fields
             )
+            or (
+                schema == "ambit.production-native-launch-evidence/v0.4"
+                and fields != required | invocation_set_fields
+            )
             or schema not in {
                 "ambit.production-native-launch-evidence/v0.2",
                 "ambit.production-native-launch-evidence/v0.3",
+                "ambit.production-native-launch-evidence/v0.4",
             }
             or _canonical(document) != payload
             or document.get("job_id") != job_id
@@ -377,6 +397,10 @@ class ProductionNativeLaunchEvidenceStore:
             workload_image_sha256=document.get("workload_image_sha256"),  # type: ignore[arg-type]
             workload_command_argv_sha256=document.get("workload_command_argv_sha256"),  # type: ignore[arg-type]
             apptainer_executable_sha256=document.get("apptainer_executable_sha256"),  # type: ignore[arg-type]
+            apptainer_executable_sha256s=(
+                tuple(document["apptainer_executable_sha256s"])
+                if "apptainer_executable_sha256s" in document else None
+            ),
         )
 
     def _bound_nodes(self, job_id: int, step_number: int) -> tuple[str, ...]:

@@ -20,6 +20,7 @@ from .production_native_apptainer_observation import (
 from .production_native_run_registry import (
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
     ProductionNativeRunRegistryError,
     decode_production_native_run_binding,
     decode_production_native_run_plan,
@@ -747,6 +748,7 @@ def create_lammps_native_evidence_import(
         native_plan.schema_version not in {
             PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
             PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+            PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
         }
         or native_plan.run_id != run_id
         or native_plan.task_id != "task:lammps-lj-recovery:v2"
@@ -842,7 +844,10 @@ def create_lammps_native_evidence_import(
             / node_name
         )
         _copy_tree(source, nodes_root / node_name, trusted_uid=trusted_uid)
-    plan_v04 = native_plan.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04
+    plan_v04 = native_plan.schema_version in {
+        PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+        PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
+    }
     live_invocation = all(invocation_coverage)
     if live_invocation:
         observations = [
@@ -850,10 +855,10 @@ def create_lammps_native_evidence_import(
             for inspection in inspections
             for observation in inspection["invocation_observations"]
         ]
-        expected_invocation = (
-            native_plan.apptainer_executable_sha256,
-            native_plan.workload_image_sha256,
-            native_plan.workload_command_argv_sha256,
+        approved_apptainer_sha256s = (
+            native_plan.apptainer_executable_sha256s
+            if native_plan.apptainer_executable_sha256s is not None
+            else (native_plan.apptainer_executable_sha256,)
         )
         if (
             not plan_v04
@@ -861,12 +866,10 @@ def create_lammps_native_evidence_import(
             or sorted(item["global_task_id"] for item in observations)
             != list(range(native_binding.expected_task_count))
             or any(
-                (
-                    item["apptainer_sha256"],
-                    item["image_sha256"],
-                    item["workload_argv_sha256"],
-                )
-                != expected_invocation
+                item["apptainer_sha256"] not in approved_apptainer_sha256s
+                or item["image_sha256"] != native_plan.workload_image_sha256
+                or item["workload_argv_sha256"]
+                != native_plan.workload_command_argv_sha256
                 for item in observations
             )
         ):
@@ -919,8 +922,10 @@ def create_lammps_native_evidence_import(
             "workload_command_argv_sha256": (
                 native_plan.workload_command_argv_sha256
             ),
-            "apptainer_executable_sha256": (
-                native_plan.apptainer_executable_sha256
+            **(
+                {"apptainer_executable_sha256s": list(native_plan.apptainer_executable_sha256s)}
+                if native_plan.apptainer_executable_sha256s is not None
+                else {"apptainer_executable_sha256": native_plan.apptainer_executable_sha256}
             ),
         }
     _write(partial / "native-evidence-index.json", _canonical(result))
@@ -979,11 +984,14 @@ def _verify_root(root: Path) -> dict[str, object]:
         (SCHEMA_V04, STATUS_V04),
         (SCHEMA_V05, STATUS_V05),
     }:
-        expected_plan_schema = (
-            PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04
+        expected_plan_schemas = (
+            {
+                PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+                PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
+            }
             if schema_and_status
             in {(SCHEMA_V04, STATUS_V04), (SCHEMA_V05, STATUS_V05)}
-            else PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03
+            else {PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03}
         )
         try:
             native_plan = decode_production_native_run_plan(
@@ -1006,7 +1014,7 @@ def _verify_root(root: Path) -> dict[str, object]:
                 "native run preregistration is invalid"
             ) from exc
         if (
-            native_plan.schema_version != expected_plan_schema
+            native_plan.schema_version not in expected_plan_schemas
             or native_plan.run_id != result.get("run_id")
             or native_plan.task_id != result.get("task_id")
             or authority_contract.task_id != native_plan.task_id
@@ -1033,8 +1041,10 @@ def _verify_root(root: Path) -> dict[str, object]:
                 "workload_command_argv_sha256": (
                     native_plan.workload_command_argv_sha256
                 ),
-                "apptainer_executable_sha256": (
-                    native_plan.apptainer_executable_sha256
+                **(
+                    {"apptainer_executable_sha256s": list(native_plan.apptainer_executable_sha256s)}
+                    if native_plan.apptainer_executable_sha256s is not None
+                    else {"apptainer_executable_sha256": native_plan.apptainer_executable_sha256}
                 ),
             }
             if schema_and_status

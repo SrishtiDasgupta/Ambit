@@ -355,11 +355,16 @@ class ProductionNativeNodeLifecycle:
         workload_image_sha256: str | None = None,
         workload_command_argv_sha256: str | None = None,
         apptainer_executable_sha256: str | None = None,
+        apptainer_executable_sha256s: tuple[str, ...] | None = None,
     ) -> None:
         invocation = (
             workload_image_sha256,
             workload_command_argv_sha256,
-            apptainer_executable_sha256,
+            (
+                apptainer_executable_sha256
+                if apptainer_executable_sha256s is None
+                else apptainer_executable_sha256s
+            ),
         )
         if (
             not isinstance(run_id, str)
@@ -381,8 +386,12 @@ class ProductionNativeNodeLifecycle:
             or (
                 any(value is not None for value in invocation)
                 and any(
-                    not isinstance(value, str)
-                    or _SHA256.fullmatch(value) is None
+                    not (
+                        isinstance(value, str) and _SHA256.fullmatch(value) is not None
+                        or isinstance(value, tuple) and value
+                        and value == tuple(sorted(set(value)))
+                        and all(_SHA256.fullmatch(item) is not None for item in value)
+                    )
                     for value in invocation
                 )
             )
@@ -394,9 +403,17 @@ class ProductionNativeNodeLifecycle:
             (
                 "--workload-image-sha256", workload_image_sha256,
                 "--workload-command-argv-sha256", workload_command_argv_sha256,
-                "--apptainer-executable-sha256", apptainer_executable_sha256,
+                *(
+                    ("--apptainer-executable-sha256", apptainer_executable_sha256)
+                    if isinstance(apptainer_executable_sha256, str)
+                    else tuple(
+                        value
+                        for digest in (apptainer_executable_sha256s or ())
+                        for value in ("--apptainer-executable-sha256", digest)
+                    )
+                ),
             )
-            if all(isinstance(value, str) for value in invocation)
+            if all(value is not None for value in invocation)
             else ()
         )
         document = self._document(

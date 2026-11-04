@@ -337,15 +337,33 @@ def observe_production_native_apptainer_invocation(
     local_task_id: int,
     task_pid: int,
     job_argv: tuple[str, ...],
-    expected_apptainer_sha256: str,
     expected_image_sha256: str,
     expected_workload_argv_sha256: str,
+    expected_apptainer_sha256: str | None = None,
+    expected_apptainer_sha256s: tuple[str, ...] | None = None,
     observed_at_utc: datetime | None = None,
 ) -> ProductionNativeApptainerInvocation:
     """Observe files and argv supplied by Slurm, then require frozen identities."""
 
+    approved_apptainer_sha256s = (
+        expected_apptainer_sha256s
+        if expected_apptainer_sha256s is not None
+        else (expected_apptainer_sha256,)
+    )
+    if (
+        not isinstance(approved_apptainer_sha256s, tuple)
+        or not approved_apptainer_sha256s
+        or approved_apptainer_sha256s
+        != tuple(sorted(set(approved_apptainer_sha256s)))
+        or any(
+            not isinstance(value, str) or _DIGEST.fullmatch(value) is None
+            for value in approved_apptainer_sha256s
+        )
+    ):
+        raise ProductionNativeApptainerObservationError(
+            "expected Apptainer digest set is invalid"
+        )
     for value, field in (
-        (expected_apptainer_sha256, "expected Apptainer digest"),
         (expected_image_sha256, "expected image digest"),
         (expected_workload_argv_sha256, "expected workload argv digest"),
     ):
@@ -356,7 +374,7 @@ def observe_production_native_apptainer_invocation(
     image_sha256 = _sha256_file(image, "workload image")
     workload_sha256 = hashlib.sha256(_canonical_argv(workload)).hexdigest()
     if (
-        apptainer_sha256 != expected_apptainer_sha256
+        apptainer_sha256 not in approved_apptainer_sha256s
         or image_sha256 != expected_image_sha256
         or workload_sha256 != expected_workload_argv_sha256
     ):

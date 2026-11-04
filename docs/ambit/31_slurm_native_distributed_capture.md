@@ -457,3 +457,13 @@ cgroup is beneath the same captured job root and requires every rank PID/TGID,
 start tick, boot ID, and numeric cgroup to appear in the clean process stream.
 
 Portable implementation of an item does not establish platform qualification.
+
+White Lion job `14490` exposed a platform heterogeneity boundary: the login host
+and nodes 3--4 used Apptainer digest `97c9235c…`, while nodes 1--2 used the exact
+alternative artifact `70056674…`. A single login-host digest therefore cannot
+describe a scheduler-selected allocation. Native run-plan v0.5 preregisters a
+non-empty sorted unique set of approved executable digests. The authenticated
+coordinator transports that set, node-service v0.5 retains it, and each privileged
+rank authorization must hash to one member while preserving the actual member in
+its immutable invocation observation. Unknown binaries, empty or reordered sets,
+and partial invocation identity still fail closed.

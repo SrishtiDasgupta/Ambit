@@ -364,6 +364,8 @@
           - 3c32b9dfbc2c985d7f51e5ddcad15cb302f87ef844629559642a20dab85ea160
           - --apptainer-executable-sha256
           - "{{ ambit_lammps_agent_runtime_sources.results[5].stat.checksum }}"
+          - --apptainer-executable-sha256
+          - 70056674ae640d197bd209804e730982da62363d7258221e026522dd14f806b3
           - --valid-for-seconds
           - "{{ ((ambit_lammps_agent_time_limit_seconds | int) * 2 + 86400) | string }}"
           - --attempt
@@ -398,6 +400,8 @@
           - 3c32b9dfbc2c985d7f51e5ddcad15cb302f87ef844629559642a20dab85ea160
           - --apptainer-executable-sha256
           - "{{ ambit_lammps_agent_runtime_sources.results[5].stat.checksum }}"
+          - --apptainer-executable-sha256
+          - 70056674ae640d197bd209804e730982da62363d7258221e026522dd14f806b3
           - --valid-for-seconds
           - "{{ ((ambit_lammps_agent_time_limit_seconds | int) * 2 + 86400) | string }}"
           - --attempt

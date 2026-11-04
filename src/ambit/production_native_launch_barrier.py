@@ -211,6 +211,7 @@ class ProductionNativeLaunchBarrier:
         workload_image_sha256: str | None = None,
         workload_command_argv_sha256: str | None = None,
         apptainer_executable_sha256: str | None = None,
+        apptainer_executable_sha256s: tuple[str, ...] | None = None,
     ) -> None:
         if (
             not isinstance(allocated_nodes, tuple)
@@ -232,6 +233,7 @@ class ProductionNativeLaunchBarrier:
                         workload_image_sha256,
                         workload_command_argv_sha256,
                         apptainer_executable_sha256,
+                        apptainer_executable_sha256s,
                     )
                 )
                 and any(
@@ -240,8 +242,23 @@ class ProductionNativeLaunchBarrier:
                     for value in (
                         workload_image_sha256,
                         workload_command_argv_sha256,
-                        apptainer_executable_sha256,
+                        (
+                            apptainer_executable_sha256
+                            if apptainer_executable_sha256s is None
+                            else apptainer_executable_sha256s[0]
+                            if apptainer_executable_sha256s
+                            else None
+                        ),
                     )
+                )
+            )
+            or (
+                apptainer_executable_sha256s is not None
+                and (
+                    apptainer_executable_sha256 is not None
+                    or apptainer_executable_sha256s
+                    != tuple(sorted(set(apptainer_executable_sha256s)))
+                    or any(_SHA256.fullmatch(value) is None for value in apptainer_executable_sha256s)
                 )
             )
         ):
@@ -271,6 +288,7 @@ class ProductionNativeLaunchBarrier:
         self.workload_image_sha256 = workload_image_sha256
         self.workload_command_argv_sha256 = workload_command_argv_sha256
         self.apptainer_executable_sha256 = apptainer_executable_sha256
+        self.apptainer_executable_sha256s = apptainer_executable_sha256s
         self._events: dict[int, ProductionNativeLaunchEvent] = {}
         self._node_local: set[tuple[str, int]] = set()
         self._ready_nodes: set[str] = set()
