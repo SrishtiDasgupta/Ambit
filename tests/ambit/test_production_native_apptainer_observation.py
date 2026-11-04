@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -206,6 +207,7 @@ def test_coalesces_concurrent_hashes_for_one_stable_invocation(
         payload = real_read(descriptor, size)
         if payload:
             nonempty_reads += 1
+            time.sleep(0.02)
         return payload
 
     monkeypatch.setattr(observation.os, "read", counted_read)

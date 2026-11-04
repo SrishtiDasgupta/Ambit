@@ -965,8 +965,10 @@ completed the primary calculation, while restart step authorization timed out ev
 though its command set, activation receipt, and eventual terminal package were
 qualified. Diagnostics show concurrent rank callbacks repeatedly hashing the same
 large stable executable and SIF until clients disconnected. Invocation observation
-now coalesces identical full-file hashes by a complete filesystem identity and
-invalidates on any identity change. This is locally regression-tested only; a fresh
-build and White Lion qualification are required before applicability or R/G/A/E is
-claimed.
+now coalesces only overlapping full-file hashes by a complete filesystem identity;
+the entry is removed on completion and later steps always re-hash. White Lion NFS
+testing rejected the initial persistent-cache implementation because a same-size
+replacement could temporarily retain its prior metadata. The corrected
+single-flight design is locally regression-tested only; a fresh build and White
+Lion qualification are required before applicability or R/G/A/E is claimed.
 

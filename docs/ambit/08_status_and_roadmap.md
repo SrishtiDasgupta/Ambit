@@ -4937,12 +4937,13 @@ Qualification `-022` proved the new primary/restart command set was transported:
 restart step 1 retained its two approved command digests, reached capture-ready,
 and ultimately sealed qualified terminal evidence. Its rank authorizations still
 timed out because each concurrent callback independently hashed the same large
-Apptainer executable and SIF. The observer now uses a bounded, lock-coalesced cache
-keyed by complete filesystem identity, with fresh metadata validation on every hit
-and the existing stable full-file hash on every miss. Regressions prove eight
-concurrent observations read each stable artifact once and that a file identity
-change invalidates the cache. This is local evidence pending rebuild and White Lion
-qualification; `-022` is not an applicability or R/G/A/E result.
+Apptainer executable and SIF. The observer now uses a lock-coalesced single-flight
+table keyed by complete filesystem identity. Overlapping callbacks share the stable
+full-file hash, but the entry is discarded immediately afterward and every later
+step re-hashes. A White Lion NFS regression rejected the initial persistent cache
+because same-size replacement could retain stale metadata briefly. Regressions now
+prove concurrent coalescing and sequential mutation detection. This remains local
+evidence pending rebuild and qualification; `-022` is not an R/G/A/E result.
 
 ## Design invariants
 

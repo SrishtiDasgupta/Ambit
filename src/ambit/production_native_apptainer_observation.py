@@ -19,13 +19,19 @@ _RUN_ID = re.compile(r"^[a-z][a-z0-9_.:-]{0,127}$")
 _MAX_FILE_BYTES = 1024 * 1024 * 1024
 _MAX_ARGUMENTS = 256
 _MAX_ARGUMENT_BYTES = 64 * 1024
-_MAX_DIGEST_CACHE_ENTRIES = 256
-_DIGEST_CACHE_LOCK = threading.Lock()
-_DIGEST_CACHE: dict[tuple[object, ...], str] = {}
+_DIGEST_FLIGHTS_LOCK = threading.Lock()
+_DIGEST_FLIGHTS: dict[tuple[object, ...], "_DigestFlight"] = {}
 
 
 class ProductionNativeApptainerObservationError(RuntimeError):
     """Raised when Slurm's observed command cannot prove the frozen invocation."""
+
+
+@dataclass
+class _DigestFlight:
+    event: threading.Event
+    digest: str | None = None
+    error: BaseException | None = None
 
 
 def _canonical_argv(argv: tuple[str, ...]) -> bytes:
@@ -104,12 +110,12 @@ def _sha256_file_uncached(
 
 
 def _sha256_file(path: Path, field: str) -> str:
-    """Hash one stable file once per exact filesystem identity.
+    """Coalesce only concurrent hashes of one exact filesystem identity.
 
     The persistent node service receives concurrent callbacks for ranks that use
-    the same Apptainer executable and image.  Coalescing by the full stat identity
-    prevents each callback from independently reading a large SIF while retaining
-    the same before/open/after identity checks on the cache-filling observation.
+    the same Apptainer executable and image.  One in-flight hash serves callbacks
+    that overlap it, but the result is removed immediately on completion so a later
+    step always performs a new stable full-file observation.
     """
 
     try:
@@ -119,7 +125,24 @@ def _sha256_file(path: Path, field: str) -> str:
             f"{field} is unavailable or unsafe"
         ) from exc
     key = _file_identity(path, metadata)
-    with _DIGEST_CACHE_LOCK:
+    with _DIGEST_FLIGHTS_LOCK:
+        flight = _DIGEST_FLIGHTS.get(key)
+        owner = flight is None
+        if flight is None:
+            flight = _DigestFlight(event=threading.Event())
+            _DIGEST_FLIGHTS[key] = flight
+    if owner:
+        try:
+            flight.digest = _sha256_file_uncached(path, field, metadata)
+        except BaseException as exc:
+            flight.error = exc
+        finally:
+            flight.event.set()
+            with _DIGEST_FLIGHTS_LOCK:
+                if _DIGEST_FLIGHTS.get(key) is flight:
+                    del _DIGEST_FLIGHTS[key]
+    else:
+        flight.event.wait()
         try:
             current = _safe_file_metadata(path)
         except OSError as exc:
@@ -130,17 +153,13 @@ def _sha256_file(path: Path, field: str) -> str:
             raise ProductionNativeApptainerObservationError(
                 f"{field} changed while observed"
             )
-        cached = _DIGEST_CACHE.get(key)
-        if cached is not None:
-            return cached
-        digest = _sha256_file_uncached(path, field, current)
-        stale = [entry for entry in _DIGEST_CACHE if entry[0] == str(path)]
-        for entry in stale:
-            del _DIGEST_CACHE[entry]
-        while len(_DIGEST_CACHE) >= _MAX_DIGEST_CACHE_ENTRIES:
-            del _DIGEST_CACHE[next(iter(_DIGEST_CACHE))]
-        _DIGEST_CACHE[key] = digest
-        return digest
+    if flight.error is not None:
+        raise flight.error
+    if flight.digest is None:
+        raise ProductionNativeApptainerObservationError(
+            f"{field} observation did not produce a digest"
+        )
+    return flight.digest
 
 
 def _absolute(value: str, field: str) -> Path:

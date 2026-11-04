@@ -481,9 +481,10 @@ evidence or infer identity from step numbering.
 Qualification `-022` then admitted and activated the restart step with both command
 digests present, but its privileged callbacks timed out while concurrent ranks each
 re-read the same large Apptainer executable and SIF. The persistent node service
-now coalesces those reads in a bounded process-local digest cache keyed by path plus
-device, inode, mode, owner, group, size, mtime, and ctime. A hit still performs a
-fresh safe `lstat`; any identity change forces the original open/fstat/hash/fstat
-sequence. The cache changes neither the invocation record nor its schema and never
-uses a path or timestamp alone as identity. Platform qualification remains pending
-a rebuilt release and fresh White Lion recovery cell.
+now coalesces only overlapping reads through a process-local single-flight table
+keyed by path plus device, inode, mode, owner, group, size, mtime, and ctime. The
+entry is discarded immediately after the stable open/fstat/hash/fstat sequence, so
+every later step hashes again. White Lion NFS testing specifically rejected a
+persistent metadata cache because same-size replacement was not immediately visible
+through metadata alone. This changes neither invocation records nor their schema.
+Platform qualification remains pending a rebuilt release and fresh recovery cell.
