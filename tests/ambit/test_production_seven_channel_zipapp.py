@@ -132,6 +132,9 @@ def test_zipapp_exposes_the_sensor_bundle_package_clis_as_pinned_modules(
         "src.ambit.lammps_native_resource_authority_cli": (
             b"ambit-lammps-native-resource-authority-v01"
         ),
+        "src.ambit.lammps_native_execution_authority_cli": (
+            b"ambit-lammps-native-execution-authority-v01"
+        ),
         "src.ambit.experiment_readiness_package_cli": (
             b"ambit-package-experiment-readiness-v01"
         ),

@@ -4998,6 +4998,19 @@ process, container, and scheduler observation assembly explicitly pending. This 
 local implementation pending user-run Python compilation, focused/full pytest,
 immutable runtime build, and White Lion replay; it is not yet an R/G/A/E result.
 
+### 2026-11-05: native execution-authority adapter implemented locally
+
+The resumable pipeline now includes a source-bound process, container, and scheduler
+adapter. It maps exact live native Apptainer observations to their verified exec and
+task vertices, reuses the canonical operation normalizer and topology-generic
+projector, and independently replays every scheduler operation package. Scheduler
+operations remain explicitly unresolved rather than being attributed from
+controller names or timing. The sealed package reports separate process, container,
+scheduler, and unresolved counts and advances only to dynamic binding, federation,
+and evaluation pending. This remains local implementation pending user-run Python
+compilation, focused/full pytest, immutable runtime build, and White Lion replay;
+it is not an R/G/A/E result.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

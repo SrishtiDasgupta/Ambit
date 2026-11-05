@@ -1,0 +1,147 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from src.ambit import lammps_native_execution_authority as execution_authority
+from src.ambit import lammps_native_execution_authority_cli
+from src.ambit.storage.json_task_authority import encode_authority_observations
+from tests.ambit.test_task_authority import observation
+
+
+def _source(root: Path, name: str) -> Path:
+    result = root / name
+    result.mkdir()
+    (result / "SHA256SUMS").write_text(f"{name}\n", encoding="ascii")
+    return result
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_creates_and_replays_native_execution_authority(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    native_import = _source(tmp_path, "native-import")
+    canonicalization = _source(tmp_path, "canonicalization")
+    rank_binding = _source(tmp_path, "rank-binding")
+    authority_source = _source(tmp_path, "authority-source")
+    normalizer = tmp_path / "normalizer.py"
+    normalizer.write_text("# frozen\n", encoding="utf-8")
+    observations = (observation(1), observation(2), observation(3))
+    summary = {
+        "schema_version": execution_authority.SCHEMA,
+        "status": execution_authority.STATUS,
+        "run_id": observations[0].run_id,
+        "job_id": 14502,
+        "step_number": 0,
+        "node_count": 4,
+        "rank_count": 8,
+        "process_observation_count": 1,
+        "container_observation_count": 1,
+        "scheduler_observation_count": 1,
+        "observation_count": 3,
+        "unresolved_observation_count": 1,
+        "authority_coverage": execution_authority.AUTHORITY_COVERAGE,
+        "verification": "pass",
+    }
+    monkeypatch.setattr(
+        execution_authority,
+        "_derive",
+        lambda *_args: (summary, observations),
+    )
+    destination = tmp_path / "execution-authority"
+
+    created = execution_authority.create_lammps_native_execution_authority(
+        native_import=native_import,
+        canonicalization=canonicalization,
+        rank_process_binding=rank_binding,
+        authority_source=authority_source,
+        scheduler_normalizer=normalizer,
+        destination=destination,
+        native_import_manifest_sha256=_sha(native_import / "SHA256SUMS"),
+        canonicalization_manifest_sha256=_sha(canonicalization / "SHA256SUMS"),
+        rank_process_binding_manifest_sha256=_sha(rank_binding / "SHA256SUMS"),
+        authority_source_manifest_sha256=_sha(authority_source / "SHA256SUMS"),
+        scheduler_normalizer_sha256=_sha(normalizer),
+        runtime_zipapp_sha256="a" * 64,
+    )
+    replayed = execution_authority.verify_lammps_native_execution_authority(
+        destination,
+        scheduler_normalizer=normalizer,
+    )
+
+    assert created == replayed == summary
+    assert (destination / "authority-observations.jsonl").read_bytes() == (
+        encode_authority_observations(observations)
+    )
+    assert json.loads((destination / "source-binding.json").read_bytes())[
+        "scheduler_normalizer"
+    ] == str(normalizer)
+
+
+def test_rejects_changed_execution_authority_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sources = [
+        _source(tmp_path, name)
+        for name in ("import", "canonical", "rank", "authority")
+    ]
+    normalizer = tmp_path / "normalizer.py"
+    normalizer.write_text("# frozen\n", encoding="utf-8")
+    monkeypatch.setattr(
+        execution_authority,
+        "_derive",
+        lambda *_args: (
+            {
+                "schema_version": execution_authority.SCHEMA,
+                "status": execution_authority.STATUS,
+            },
+            (),
+        ),
+    )
+    destination = tmp_path / "execution-authority"
+    execution_authority.create_lammps_native_execution_authority(
+        native_import=sources[0],
+        canonicalization=sources[1],
+        rank_process_binding=sources[2],
+        authority_source=sources[3],
+        scheduler_normalizer=normalizer,
+        destination=destination,
+        native_import_manifest_sha256=_sha(sources[0] / "SHA256SUMS"),
+        canonicalization_manifest_sha256=_sha(sources[1] / "SHA256SUMS"),
+        rank_process_binding_manifest_sha256=_sha(sources[2] / "SHA256SUMS"),
+        authority_source_manifest_sha256=_sha(sources[3] / "SHA256SUMS"),
+        scheduler_normalizer_sha256=_sha(normalizer),
+        runtime_zipapp_sha256="a" * 64,
+    )
+    (sources[3] / "SHA256SUMS").write_text("changed\n", encoding="ascii")
+
+    with pytest.raises(
+        execution_authority.LammpsNativeExecutionAuthorityError,
+        match="source digest changed",
+    ):
+        execution_authority.verify_lammps_native_execution_authority(
+            destination,
+            scheduler_normalizer=normalizer,
+        )
+
+
+def test_execution_authority_cli_requires_scheduler_normalizer() -> None:
+    parser = lammps_native_execution_authority_cli._parser()
+
+    arguments = parser.parse_args(
+        [
+            "verify",
+            "/evidence/execution-authority",
+            "--scheduler-normalizer",
+            "/trusted/normalizer.py",
+        ]
+    )
+
+    assert arguments.destination == Path("/evidence/execution-authority")
+    assert arguments.scheduler_normalizer == Path("/trusted/normalizer.py")

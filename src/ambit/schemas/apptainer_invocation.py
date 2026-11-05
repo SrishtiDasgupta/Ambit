@@ -24,6 +24,7 @@ _SOURCE_EVIDENCE_SCHEMAS_V01 = {
 }
 _SOURCE_EVIDENCE_SCHEMAS_V02 = _SOURCE_EVIDENCE_SCHEMAS_V01 | {
     "ambit.production-apptainer-capture-manifest/v0.1",
+    "ambit.production-native-apptainer-invocation/v0.1",
 }
 _SOURCE_PROJECTION_SCHEMAS = {
     "ambit.pilot-task-process-projection/v0.2",

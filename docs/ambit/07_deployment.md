@@ -1365,6 +1365,31 @@ verification in a second process, and transfers ownership only after the declare
 disposition matches. Portable implementation and a blocked package do not qualify
 this path on White Lion.
 
+## Resumable native LAMMPS measurement pipeline
+
+After deterministic-controller qualification, run the derived stages only through
+the local wrapper. The execution-authority ID is a distinct immutable destination:
+
+```bash
+cd /Users/di54nuv/CodeBase/Container_Vulner
+./deploy/ansible/run_lammps_measurement_pipeline_v01.sh \
+  lammps-deterministic-controller-qualification-YYYYMMDD-NNN \
+  /ABSOLUTE/PATH/controller-profile.json \
+  lammps-native-evidence-import-YYYYMMDD-NNN \
+  lammps-native-stream-canonicalization-YYYYMMDD-NNN \
+  lammps-native-rank-process-binding-YYYYMMDD-NNN \
+  lammps-native-applicability-YYYYMMDD-NNN \
+  lammps-native-authority-source-YYYYMMDD-NNN \
+  lammps-native-resource-authority-YYYYMMDD-NNN \
+  lammps-native-execution-authority-YYYYMMDD-NNN \
+  /ABSOLUTE/PATH/pipeline-vars.yml
+```
+
+Set `AMBIT_LAMMPS_PIPELINE_RESUME=1` only to replay and continue the same exact
+qualification and immutable destination IDs after an interrupted derived stage.
+The execution stage reports process, container, scheduler, and unresolved counts;
+it does not yet report R/G/A/E.
+
 ## Deployment security checklist
 
 - Collector configuration is not writable by the measured user.

@@ -10,6 +10,7 @@ from src.ambit.production_operation_normalizer import (
     normalize_production_operations,
 )
 from src.ambit.schemas.apptainer_invocation import (
+    APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V02,
     ApptainerInvocationObservation,
     ApptainerProcessIdentityStrength,
     ApptainerWorkerBindingKind,
@@ -136,6 +137,20 @@ def invocation() -> ApptainerInvocationObservation:
         source_process_projection_sha256="1" * 64,
         source_evidence_schema="ambit.pilot-harness-invocation-evidence/v0.1",
         source_process_projection_schema="ambit.pilot-task-process-projection/v0.2",
+    )
+
+
+def test_apptainer_observation_v02_admits_native_invocation_evidence() -> None:
+    value = replace(
+        invocation(),
+        schema_version=APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V02,
+        source_evidence_schema=(
+            "ambit.production-native-apptainer-invocation/v0.1"
+        ),
+    )
+
+    assert value.source_evidence_schema == (
+        "ambit.production-native-apptainer-invocation/v0.1"
     )
 
 

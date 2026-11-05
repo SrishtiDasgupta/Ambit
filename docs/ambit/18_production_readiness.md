@@ -654,6 +654,13 @@ process/task vertices, and emits loss-accounted authority observations for arbit
 node and rank counts. Its explicit coverage remains
 `process-container-scheduler-observations-pending`; portable verification and White
 Lion replay are required before it advances any readiness gate.
+The subsequent local adapter is
+`ambit.lammps-native-execution-authority/v0.1`. It replays native invocation,
+process, task-projection, and scheduler-operation evidence into process, container,
+and explicitly unresolved controller observations for arbitrary scheduler-selected
+node and rank counts. Its coverage remains
+`dynamic-bindings-federation-and-evaluation-pending`; portable verification and
+White Lion replay are required before it advances any readiness gate.
 The following fresh-run path now preregisters exact SIF, Apptainer executable, and
 workload-command identities in native run-plan v0.4. Live invocation, credential,
 and device observations still need runtime materialization and replay.

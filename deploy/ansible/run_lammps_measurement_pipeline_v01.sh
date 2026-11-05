@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ "$#" -ne 9 ]]; then
-    echo "usage: run_lammps_measurement_pipeline_v01.sh QUALIFICATION_ID CONTROLLER_PROFILE IMPORT_ID CANONICALIZATION_ID BINDING_ID APPLICABILITY_ID AUTHORITY_SOURCE_ID RESOURCE_AUTHORITY_ID VARS_FILE" >&2
+if [[ "$#" -ne 10 ]]; then
+    echo "usage: run_lammps_measurement_pipeline_v01.sh QUALIFICATION_ID CONTROLLER_PROFILE IMPORT_ID CANONICALIZATION_ID BINDING_ID APPLICABILITY_ID AUTHORITY_SOURCE_ID RESOURCE_AUTHORITY_ID EXECUTION_AUTHORITY_ID VARS_FILE" >&2
     exit 2
 fi
 
@@ -14,7 +14,8 @@ binding_id="$5"
 applicability_id="$6"
 authority_source_id="$7"
 resource_authority_id="$8"
-vars_file="$9"
+execution_authority_id="$9"
+vars_file="${10}"
 resume="${AMBIT_LAMMPS_PIPELINE_RESUME:-0}"
 
 if [[ ! "$qualification_id" =~ ^lammps-deterministic-controller-qualification-[0-9]{8}-[0-9]{3}$ ]]; then
@@ -43,6 +44,10 @@ if [[ ! "$authority_source_id" =~ ^lammps-native-authority-source-[0-9]{8}-[0-9]
 fi
 if [[ ! "$resource_authority_id" =~ ^lammps-native-resource-authority-[0-9]{8}-[0-9]{3}$ ]]; then
     echo "invalid native resource authority ID" >&2
+    exit 2
+fi
+if [[ ! "$execution_authority_id" =~ ^lammps-native-execution-authority-[0-9]{8}-[0-9]{3}$ ]]; then
+    echo "invalid native execution authority ID" >&2
     exit 2
 fi
 for source in "$controller_profile" "$vars_file"; do
@@ -90,6 +95,7 @@ AMBIT_ANSIBLE_LIMIT=white-lion-login \
     -e "ambit_lammps_pipeline_applicability_id=$applicability_id" \
     -e "ambit_lammps_pipeline_authority_source_id=$authority_source_id" \
     -e "ambit_lammps_pipeline_resource_authority_id=$resource_authority_id" \
+    -e "ambit_lammps_pipeline_execution_authority_id=$execution_authority_id" \
     >>"$log" 2>&1 || {
         status="$?"
         echo "LAMMPS measurement pipeline failed; log=$log" >&2

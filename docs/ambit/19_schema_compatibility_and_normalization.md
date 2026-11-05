@@ -2104,3 +2104,24 @@ task vertex is a member of that set. Empty, duplicated, or noncanonical vertex s
 fail closed. This is the topology prerequisite for the next native execution-source
 adapter; it does not itself turn an unbound controller operation into task authority.
 
+### Native LAMMPS execution-authority adapter
+
+`ambit.lammps-native-execution-authority/v0.1` binds the exact manifests of one
+native import, canonical stream, rank/process binding, and non-stream authority
+source package plus the exact scheduler normalizer. It maps each preserved native
+Apptainer invocation into the generic v0.2 invocation observation only when one
+exact process exec and verified task vertex agree. The existing operation
+normalizer, binder, and multi-vertex projector then derive process and container
+authority observations for the scheduler-selected topology.
+
+Scheduler operation packages are independently replayed and retained as unresolved
+controller observations. They are not assigned to the scientific task by path,
+UID, process name, or timestamp proximity. Every scheduler observation record ID
+covers its complete canonical content, and every package manifest and run identity
+must agree with the authority source.
+
+The status `native-process-container-scheduler-observations-qualified` with coverage
+`dynamic-bindings-federation-and-evaluation-pending` means only that these derived
+observation sources replay exactly. It does not claim complete dynamic resource
+binding, cross-channel federation, demonstrated reachability, or R/G/A/E results.
+

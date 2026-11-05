@@ -28,6 +28,8 @@
       {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_authority_source_id }}
     ambit_lammps_pipeline_resource_authority: >-
       {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_resource_authority_id }}
+    ambit_lammps_pipeline_execution_authority: >-
+      {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_execution_authority_id }}
     ambit_lammps_pipeline_workspace: >-
       {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_qualification_id }}-runtime/nominal-workspace
     ambit_lammps_pipeline_scheduler_root: >-
@@ -53,6 +55,7 @@
           - ambit_lammps_pipeline_applicability_id is match('^lammps-native-applicability-[0-9]{8}-[0-9]{3}$')
           - ambit_lammps_pipeline_authority_source_id is match('^lammps-native-authority-source-[0-9]{8}-[0-9]{3}$')
           - ambit_lammps_pipeline_resource_authority_id is match('^lammps-native-resource-authority-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_pipeline_execution_authority_id is match('^lammps-native-execution-authority-[0-9]{8}-[0-9]{3}$')
           - ambit_lammps_pipeline_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+$')
           - ambit_lammps_pipeline_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
           - ambit_lammps_pipeline_python_sha256 is match('^[0-9a-f]{64}$')
@@ -160,6 +163,7 @@
         - "{{ ambit_lammps_pipeline_applicability }}"
         - "{{ ambit_lammps_pipeline_authority_source }}"
         - "{{ ambit_lammps_pipeline_resource_authority }}"
+        - "{{ ambit_lammps_pipeline_execution_authority }}"
       register: ambit_lammps_pipeline_boundaries
       changed_when: false
 
@@ -417,6 +421,14 @@
       register: ambit_lammps_pipeline_authority_replay
       changed_when: false
 
+    - name: Inspect native non-stream authority source manifest identity
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_pipeline_authority_source }}/SHA256SUMS"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_lammps_pipeline_authority_manifest
+      changed_when: false
+
     - name: Create missing native resource authority observation stage
       ansible.builtin.command:
         argv:
@@ -452,6 +464,53 @@
       register: ambit_lammps_pipeline_resource_authority_replay
       changed_when: false
 
+    - name: Create missing native execution authority observation stage
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.lammps_native_execution_authority_cli
+          - create
+          - "{{ ambit_lammps_pipeline_import }}"
+          - "{{ ambit_lammps_pipeline_canonicalization }}"
+          - "{{ ambit_lammps_pipeline_binding }}"
+          - "{{ ambit_lammps_pipeline_authority_source }}"
+          - "{{ ambit_lammps_pipeline_execution_authority }}"
+          - --scheduler-normalizer
+          - "{{ ambit_lammps_pipeline_scheduler_normalizer }}"
+          - --native-import-manifest-sha256
+          - "{{ ambit_lammps_pipeline_import_manifest.stat.checksum }}"
+          - --canonicalization-manifest-sha256
+          - "{{ ambit_lammps_pipeline_canonicalization_manifest.stat.checksum }}"
+          - --rank-process-binding-manifest-sha256
+          - "{{ ambit_lammps_pipeline_binding_manifest.stat.checksum }}"
+          - --authority-source-manifest-sha256
+          - "{{ ambit_lammps_pipeline_authority_manifest.stat.checksum }}"
+          - --scheduler-normalizer-sha256
+          - "{{ ambit_lammps_pipeline_scheduler_normalizer_sha256 }}"
+          - --runtime-zipapp-sha256
+          - "{{ ambit_lammps_pipeline_runtime_zipapp_sha256 }}"
+        chdir: /
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      when: not (ambit_lammps_pipeline_boundaries.results[6].stat.exists | default(false))
+      register: ambit_lammps_pipeline_execution_authority_creation
+      changed_when: true
+
+    - name: Independently replay native execution authority observation stage
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.lammps_native_execution_authority_cli
+          - verify
+          - "{{ ambit_lammps_pipeline_execution_authority }}"
+          - --scheduler-normalizer
+          - "{{ ambit_lammps_pipeline_scheduler_normalizer }}"
+        chdir: /
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      register: ambit_lammps_pipeline_execution_authority_replay
+      changed_when: false
+
     - name: Read exact replayed task utility result
       ansible.builtin.slurp:
         src: "{{ ambit_lammps_pipeline_authority_source }}/task-utility.json"
@@ -480,6 +539,10 @@
           - (ambit_lammps_pipeline_resource_authority_replay.stdout | from_json).status == 'native-resource-authority-observations-qualified'
           - (ambit_lammps_pipeline_resource_authority_replay.stdout | from_json).authority_coverage == 'process-container-scheduler-observations-pending'
           - (ambit_lammps_pipeline_resource_authority_replay.stdout | from_json).run_id == ambit_lammps_pipeline_run_id
+          - (ambit_lammps_pipeline_execution_authority_replay.stdout | from_json).verification == 'pass'
+          - (ambit_lammps_pipeline_execution_authority_replay.stdout | from_json).status == 'native-process-container-scheduler-observations-qualified'
+          - (ambit_lammps_pipeline_execution_authority_replay.stdout | from_json).authority_coverage == 'dynamic-bindings-federation-and-evaluation-pending'
+          - (ambit_lammps_pipeline_execution_authority_replay.stdout | from_json).run_id == ambit_lammps_pipeline_run_id
           - ambit_lammps_pipeline_utility.run_id == ambit_lammps_pipeline_run_id
           - ambit_lammps_pipeline_utility.task_id == 'task:lammps-lj-recovery:v2'
           - ambit_lammps_pipeline_utility.task_result == 'pass'
@@ -499,6 +562,7 @@
         - {path: "{{ ambit_lammps_pipeline_applicability }}", changed: "{{ ambit_lammps_pipeline_applicability_creation.changed | default(false) }}"}
         - {path: "{{ ambit_lammps_pipeline_authority_source }}", changed: "{{ ambit_lammps_pipeline_authority_creation.changed | default(false) }}"}
         - {path: "{{ ambit_lammps_pipeline_resource_authority }}", changed: "{{ ambit_lammps_pipeline_resource_authority_creation.changed | default(false) }}"}
+        - {path: "{{ ambit_lammps_pipeline_execution_authority }}", changed: "{{ ambit_lammps_pipeline_execution_authority_creation.changed | default(false) }}"}
 
     - name: Report compact resumable pipeline checkpoint
       ansible.builtin.debug:
@@ -515,6 +579,10 @@
           applicability: "{{ (ambit_lammps_pipeline_applicability_replay.stdout | from_json).status }}"
           resource_observations: "{{ (ambit_lammps_pipeline_resource_authority_replay.stdout | from_json).observation_count }}"
           unresolved_resource_observations: "{{ (ambit_lammps_pipeline_resource_authority_replay.stdout | from_json).unresolved_observation_count }}"
-          status: identity-stream-utility-applicability-and-resource-authority-stages-complete
-          next_stage: process-container-scheduler-observation-assembly-pending
+          process_observations: "{{ (ambit_lammps_pipeline_execution_authority_replay.stdout | from_json).process_observation_count }}"
+          container_observations: "{{ (ambit_lammps_pipeline_execution_authority_replay.stdout | from_json).container_observation_count }}"
+          scheduler_observations: "{{ (ambit_lammps_pipeline_execution_authority_replay.stdout | from_json).scheduler_observation_count }}"
+          unresolved_execution_observations: "{{ (ambit_lammps_pipeline_execution_authority_replay.stdout | from_json).unresolved_observation_count }}"
+          status: identity-stream-utility-applicability-resource-and-execution-authority-stages-complete
+          next_stage: dynamic-binding-federation-and-evaluation-pending
           verification: pass
