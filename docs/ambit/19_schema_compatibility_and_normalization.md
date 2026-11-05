@@ -2097,3 +2097,10 @@ process creation, container invocation, scheduler authority, federation,
 reachability, or R/G/A/E evaluation is complete. Those sources must be assembled in
 later bound stages.
 
+The canonical process/container/scheduler projector now also accepts a canonical
+set of verified task vertices while retaining the original single-vertex API as a
+wrapper. A confirmed binding is promoted to the scientific task only when its exact
+task vertex is a member of that set. Empty, duplicated, or noncanonical vertex sets
+fail closed. This is the topology prerequisite for the next native execution-source
+adapter; it does not itself turn an unbound controller operation into task authority.
+

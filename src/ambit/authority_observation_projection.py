@@ -117,12 +117,12 @@ def _authority_observation(
 
 def _canonical_binding_identity(
     binding: AuthorityOperationBinding,
-    task_vertex_id: str,
+    task_vertex_ids: frozenset[str],
     contract_task_id: str,
 ) -> str | None:
     if (
         binding.status is AuthorityOperationBindingStatus.CONFIRMED_TASK
-        and binding.task_vertex_id == task_vertex_id
+        and binding.task_vertex_id in task_vertex_ids
     ):
         return contract_task_id
     return None
@@ -135,10 +135,35 @@ def project_canonical_authority_observations(
     contract_task_id: str,
     task_vertex_id: str,
 ) -> tuple[AuthorityObservation, ...]:
-    """Project scheduler, container, and process operations with explicit binding."""
+    """Project one task vertex while preserving the v0.1 public interface."""
+
+    return project_canonical_authority_observations_for_task_vertices(
+        operations=operations,
+        bindings=bindings,
+        contract_task_id=contract_task_id,
+        task_vertex_ids=(task_vertex_id,),
+    )
+
+
+def project_canonical_authority_observations_for_task_vertices(
+    *,
+    operations: Iterable[OperationRecord],
+    bindings: AuthorityOperationBindingSet,
+    contract_task_id: str,
+    task_vertex_ids: tuple[str, ...],
+) -> tuple[AuthorityObservation, ...]:
+    """Project canonical operations for an exact verified task-vertex set."""
 
     task = _text(contract_task_id, "contract_task_id")
-    task_vertex = _text(task_vertex_id, "task_vertex_id")
+    if (
+        not isinstance(task_vertex_ids, tuple)
+        or not task_vertex_ids
+        or task_vertex_ids != tuple(sorted(set(task_vertex_ids)))
+    ):
+        raise AuthorityObservationProjectionError("task vertices are invalid")
+    task_vertices = frozenset(
+        _text(item, "task_vertex_id") for item in task_vertex_ids
+    )
     values = tuple(operations)
     if any(not isinstance(item, OperationRecord) for item in values):
         raise AuthorityObservationProjectionError("canonical operations are invalid")
@@ -207,7 +232,7 @@ def project_canonical_authority_observations(
             _authority_observation(
                 source_operation_record_id=envelope.record_id,
                 run_id=envelope.run_id,
-                task_id=_canonical_binding_identity(binding, task_vertex, task),
+                task_id=_canonical_binding_identity(binding, task_vertices, task),
                 source_host=envelope.source_host,
                 clock_domain_id=binding.clock_domain_id,
                 observed_monotonic_time_ns=envelope.observed_monotonic_time_ns,

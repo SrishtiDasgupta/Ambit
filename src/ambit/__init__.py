@@ -1510,6 +1510,7 @@ from .task_authority_package import (
 from .authority_observation_projection import (
     AuthorityObservationProjectionError,
     project_canonical_authority_observations,
+    project_canonical_authority_observations_for_task_vertices,
     project_filesystem_authority_observations,
     project_filesystem_authority_observations_for_task_vertices,
     project_network_authority_observations,
@@ -2877,6 +2878,7 @@ __all__ = [
     "project_filesystem_authority_observations",
     "project_filesystem_authority_observations_for_task_vertices",
     "project_canonical_authority_observations",
+    "project_canonical_authority_observations_for_task_vertices",
     "project_network_authority_observations",
     "project_network_authority_observations_for_task_vertices",
     "verify_task_authority_package",

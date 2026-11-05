@@ -415,6 +415,7 @@ TASK_AUTHORITY_SERVICE_EXPORTS = (
     "materialize_authority_observation_projection",
     "project_filesystem_authority_observations",
     "project_canonical_authority_observations",
+    "project_canonical_authority_observations_for_task_vertices",
     "project_network_authority_observations",
     "verify_task_authority_package",
     "verify_authority_observation_assembly",

@@ -7,6 +7,7 @@ import pytest
 from src.ambit.authority_observation_projection import (
     AuthorityObservationProjectionError,
     project_canonical_authority_observations,
+    project_canonical_authority_observations_for_task_vertices,
     project_filesystem_authority_observations,
     project_filesystem_authority_observations_for_task_vertices,
     project_network_authority_observations,
@@ -242,6 +243,25 @@ def test_projects_canonical_scheduler_operation_with_explicit_task_binding() -> 
     assert result[0].resource_type == "scheduler"
     assert result[0].succeeded is True
     assert ("decision-source-type", "deterministic-rule") in result[0].attributes
+
+
+def test_canonical_projection_accepts_one_of_many_verified_task_vertices() -> None:
+    operation = canonical_operation()
+    bindings = AuthorityOperationBindingSet(
+        run_id=operation.envelope.run_id,
+        source_operation_stream_sha256="a" * 64,
+        source_task_projection_sha256=PROJECTION_DIGEST,
+        bindings=(authority_binding(),),
+    )
+
+    result = project_canonical_authority_observations_for_task_vertices(
+        operations=(operation,),
+        bindings=bindings,
+        contract_task_id=CONTRACT_TASK_ID,
+        task_vertex_ids=("task-vertex:other", "task-vertex:worker"),
+    )
+
+    assert result[0].task_id == CONTRACT_TASK_ID
 
 
 def test_canonical_projection_preserves_unknown_outcome_and_unresolved_task() -> None:
