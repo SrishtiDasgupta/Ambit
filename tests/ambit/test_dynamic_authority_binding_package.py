@@ -18,6 +18,7 @@ from src.ambit.schemas.authority_resource_policy import (
 from src.ambit.schemas.dynamic_authority_bindings import (
     BindingResolutionPhase,
     BindingSourceKind,
+    BindingValueProjection,
     DynamicAuthorityBindingPlan,
     DynamicAuthorityBindingPlanEntry,
     TrustedBindingInput,
@@ -103,6 +104,7 @@ def _inputs(root: Path) -> tuple[Path, Path, Path, Path]:
                 planned_identities=("authority-file-scope:task-files",),
                 policy_sha256=_sha(policy_path),
                 trusted_source_domains=(),
+                value_projection=None,
             ),
             DynamicAuthorityBindingPlanEntry(
                 binding_name="task-processes",
@@ -112,6 +114,9 @@ def _inputs(root: Path) -> tuple[Path, Path, Path, Path]:
                 planned_identities=(),
                 policy_sha256=None,
                 trusted_source_domains=("trusted-native-launcher",),
+                value_projection=(
+                    BindingValueProjection.RUNTIME_PROCESS_IDENTITIES
+                ),
             ),
         ),
     )
@@ -131,6 +136,9 @@ def _inputs(root: Path) -> tuple[Path, Path, Path, Path]:
                 source_artifact_id="rank-process-binding:run-001",
                 source_sha256="b" * 64,
                 trust_domain="trusted-native-launcher",
+                value_projection=(
+                    BindingValueProjection.RUNTIME_PROCESS_IDENTITIES
+                ),
             ),
         ),
     )

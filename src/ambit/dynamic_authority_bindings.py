@@ -108,6 +108,7 @@ def materialize_dynamic_authority_bindings(
                 source_sha256=(entry.policy_sha256 or plan_sha256),
                 trust_domain="pre-registered-binding-plan",
                 canonical_identities=identities,
+                value_projection=None,
             )
         else:
             supplied = inputs.get(entry.binding_name)
@@ -117,6 +118,10 @@ def materialize_dynamic_authority_bindings(
             if supplied.source_kind is not entry.source_kind:
                 raise DynamicAuthorityBindingError(
                     f"binding source kind disagrees: {entry.binding_name}"
+                )
+            if supplied.value_projection is not entry.value_projection:
+                raise DynamicAuthorityBindingError(
+                    f"binding value projection disagrees: {entry.binding_name}"
                 )
             if (
                 supplied.trust_domain == "authority-observation"
@@ -146,6 +151,7 @@ def materialize_dynamic_authority_bindings(
                 source_sha256=supplied.source_sha256,
                 trust_domain=supplied.trust_domain,
                 canonical_identities=identities,
+                value_projection=supplied.value_projection,
             )
         bindings.append(
             AuthorityBinding(

@@ -8,6 +8,7 @@ from ..schemas.dynamic_authority_bindings import (
     BindingProvenance,
     BindingResolutionPhase,
     BindingSourceKind,
+    BindingValueProjection,
     DynamicAuthorityBindingPlan,
     DynamicAuthorityBindingPlanEntry,
     DynamicAuthorityBindings,
@@ -61,6 +62,11 @@ def encode_dynamic_authority_binding_plan(
                     "planned_identities": list(item.planned_identities),
                     "policy_sha256": item.policy_sha256,
                     "trusted_source_domains": list(item.trusted_source_domains),
+                    "value_projection": (
+                        None
+                        if item.value_projection is None
+                        else item.value_projection.value
+                    ),
                 }
                 for item in value.entries
             ],
@@ -95,6 +101,7 @@ def decode_dynamic_authority_binding_plan(
             "planned_identities",
             "policy_sha256",
             "trusted_source_domains",
+            "value_projection",
         }
         result = DynamicAuthorityBindingPlan(
             plan_id=data["plan_id"],  # type: ignore[arg-type]
@@ -112,6 +119,11 @@ def decode_dynamic_authority_binding_plan(
                     planned_identities=tuple(item["planned_identities"]),
                     policy_sha256=item["policy_sha256"],
                     trusted_source_domains=tuple(item["trusted_source_domains"]),
+                    value_projection=(
+                        None
+                        if item["value_projection"] is None
+                        else BindingValueProjection(item["value_projection"])
+                    ),
                 )
                 for raw in entries
                 for item in [_exact(raw, fields, "plan entry")]
@@ -155,6 +167,11 @@ def encode_dynamic_authority_bindings(value: DynamicAuthorityBindings) -> bytes:
                     "source_sha256": item.source_sha256,
                     "trust_domain": item.trust_domain,
                     "canonical_identities": list(item.canonical_identities),
+                    "value_projection": (
+                        None
+                        if item.value_projection is None
+                        else item.value_projection.value
+                    ),
                 }
                 for item in value.provenance
             ],
@@ -195,6 +212,7 @@ def decode_dynamic_authority_bindings(payload: bytes) -> DynamicAuthorityBinding
             "source_sha256",
             "trust_domain",
             "canonical_identities",
+            "value_projection",
         }
         result = DynamicAuthorityBindings(
             run_id=data["run_id"],  # type: ignore[arg-type]
@@ -213,6 +231,11 @@ def decode_dynamic_authority_bindings(payload: bytes) -> DynamicAuthorityBinding
                     source_sha256=item["source_sha256"],
                     trust_domain=item["trust_domain"],
                     canonical_identities=tuple(item["canonical_identities"]),
+                    value_projection=(
+                        None
+                        if item["value_projection"] is None
+                        else BindingValueProjection(item["value_projection"])
+                    ),
                 )
                 for raw in provenance
                 for item in [_exact(raw, fields, "binding provenance")]
@@ -257,6 +280,7 @@ def encode_trusted_binding_input_set(value: TrustedBindingInputSet) -> bytes:
                     "source_artifact_id": item.source_artifact_id,
                     "source_sha256": item.source_sha256,
                     "trust_domain": item.trust_domain,
+                    "value_projection": item.value_projection.value,
                 }
                 for item in value.inputs
             ],
@@ -291,6 +315,7 @@ def decode_trusted_binding_input_set(payload: bytes) -> TrustedBindingInputSet:
             "source_artifact_id",
             "source_sha256",
             "trust_domain",
+            "value_projection",
         }
         result = TrustedBindingInputSet(
             run_id=data["run_id"],  # type: ignore[arg-type]
@@ -306,6 +331,9 @@ def decode_trusted_binding_input_set(payload: bytes) -> TrustedBindingInputSet:
                     source_artifact_id=item["source_artifact_id"],
                     source_sha256=item["source_sha256"],
                     trust_domain=item["trust_domain"],
+                    value_projection=BindingValueProjection(
+                        item["value_projection"]
+                    ),
                 )
                 for raw in inputs
                 for item in [_exact(raw, fields, "trusted binding input")]

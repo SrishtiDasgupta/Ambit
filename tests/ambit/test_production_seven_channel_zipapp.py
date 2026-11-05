@@ -145,7 +145,10 @@ def test_zipapp_exposes_the_sensor_bundle_package_clis_as_pinned_modules(
             b"ambit-lammps-controller-evidence-binding-v01"
         ),
         "src.ambit.dynamic_authority_binding_package_cli": (
-            b"ambit-dynamic-authority-binding-v01"
+            b"ambit-dynamic-authority-binding-v02"
+        ),
+        "src.ambit.production_native_authority_binding_input_package_cli": (
+            b"ambit-production-native-authority-binding-input-v01"
         ),
     }
     for module, marker in expected.items():

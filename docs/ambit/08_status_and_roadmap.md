@@ -5030,6 +5030,22 @@ Focused verification exposed an interpreter-compatibility dependency on
 `zip(strict=True)`; the package now performs explicit source-count validation and
 index pairing instead, preserving fail-closed accounting without that API.
 
+### 2026-11-05: generic trusted native binding-input producer implemented locally
+
+The dynamic plan now declares the exact semantic projection supplied by each
+dynamic source, preventing a valid scheduler or runtime artifact from being reused
+for a different value in the same source family. A workload-neutral native producer
+replays the preregistered native run plan and exact allocation binding, checks run,
+task, authority contract, cluster, execution UID, attempt topology, and task count,
+and derives only explicitly declared Slurm job and allocated-node identities.
+Controller, allocated-address, and process inputs use a canonical supplemental
+evidence schema and fail on undeclared, late, or unadmitted evidence. An atomic
+package embeds and independently replays all sources, the derived trusted-input set,
+the loaded package and producer implementations, and its checksum manifest. This is
+local implementation
+pending user-run portable verification and White Lion qualification; it is not a
+platform-readiness or R/G/A/E result.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

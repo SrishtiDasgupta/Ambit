@@ -38,9 +38,9 @@ from .storage.json_dynamic_authority_bindings import (
 from .storage.json_task_authority import decode_task_authority_contract
 
 
-SCHEMA = "ambit.dynamic-authority-binding-package/v0.1"
+SCHEMA = "ambit.dynamic-authority-binding-package/v0.2"
 STATUS = "dynamic-authority-bindings-complete"
-_SOURCE_BINDING_SCHEMA = "ambit.dynamic-authority-binding-package-source/v0.1"
+_SOURCE_BINDING_SCHEMA = "ambit.dynamic-authority-binding-package-source/v0.2"
 _MODULE_NAME = "src.ambit.dynamic_authority_binding_package"
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _MAX_BYTES = 64 * 1024 * 1024

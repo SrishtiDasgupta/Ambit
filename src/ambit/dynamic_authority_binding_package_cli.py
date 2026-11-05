@@ -15,7 +15,7 @@ from .dynamic_authority_binding_package import (
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="ambit-dynamic-authority-binding-v01")
+    parser = argparse.ArgumentParser(prog="ambit-dynamic-authority-binding-v02")
     commands = parser.add_subparsers(dest="command", required=True)
     create = commands.add_parser("create")
     create.add_argument("binding_plan", type=Path)
@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             result = verify_dynamic_authority_binding_package(arguments.destination)
     except (DynamicAuthorityBindingPackageError, OSError) as exc:
-        print(f"ambit-dynamic-authority-binding-v01: {exc}", file=sys.stderr)
+        print(f"ambit-dynamic-authority-binding-v02: {exc}", file=sys.stderr)
         return 65
     print(json.dumps(result, sort_keys=True, separators=(",", ":")))
     return 0

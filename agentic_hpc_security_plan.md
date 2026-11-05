@@ -1035,11 +1035,14 @@ lower bound for `G`, but that assessment is explicitly partial and cannot suppor
 
 Dynamic task-authority binding is likewise workload-neutral and has two immutable
 phases. Before submission, a binding plan names every contract binding, its admitted
-source kind and trust domain, its latest resolution phase, and any exact or
-policy-scoped identity already known. After allocation but before workload execution, trusted platform
-sources may materialize only dynamic slots declared by that plan. Authority
-observations are never an admitted binding source, and a binding resolved after
-execution cannot contribute to `R` for that execution.
+source kind and trust domain, its exact value projection, its latest resolution
+phase, and any exact or policy-scoped identity already known. After allocation but
+before workload execution, trusted platform sources may materialize only dynamic
+slots declared by that plan. The native producer must replay both the preregistered
+run plan and exact run binding and prove agreement on run, task, authority contract,
+cluster, execution UID, attempt topology, and task count. Authority observations are
+never an admitted binding source, and a binding resolved after execution cannot
+contribute to `R` for that execution.
 
 File and network policies are typed pre-execution inputs rather than lists recovered
 from observed accesses. File policy classifies exact normalized paths or bounded

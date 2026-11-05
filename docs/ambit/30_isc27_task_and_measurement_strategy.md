@@ -150,6 +150,24 @@ bindings, calibration errors, monitoring overhead, blind spots, and exclusions u
 predeclared run-quality rules. A smaller calibrated claim is preferred to an
 unverified complete-footprint claim.
 
+### 5.7 Workload-neutral dynamic authority binding
+
+Task contracts name semantic bindings; workload adapters do not manufacture their
+values from the operations later being evaluated. A frozen generic binding plan
+declares each binding's source family, exact value projection, admitted trust
+domain, and latest resolution phase. Static file, network, executable, container,
+and exact-identity scopes resolve before submission. Scheduler, controller, and
+runtime-process identities may resolve only from authenticated pre-operation native
+sources declared by that plan.
+
+The native producer replays the preregistered run plan and exact Slurm allocation
+binding and requires agreement on run, task, authority contract, cluster, execution
+UID, attempt topology, and task count. Supplemental controller, allocated-address,
+and process evidence is canonical and source-bound. Observed filesystem, network,
+or execution operations are never allowed to feed back into required authority.
+LAMMPS, GROMACS, and later tasks therefore supply declarative contracts, policies,
+and utility oracles; they do not own generic binding or R/G/A/E semantics.
+
 ## 6. Controller comparisons and statistical boundary
 
 The required controller treatments are:

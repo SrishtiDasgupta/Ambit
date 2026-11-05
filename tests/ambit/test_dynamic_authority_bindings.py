@@ -9,17 +9,22 @@ from src.ambit.dynamic_authority_bindings import (
     materialize_dynamic_authority_bindings,
 )
 from src.ambit.schemas.dynamic_authority_bindings import (
+    DYNAMIC_AUTHORITY_BINDING_PLAN_SCHEMA_V01,
     BindingResolutionPhase,
     BindingSourceKind,
+    BindingValueProjection,
     DynamicAuthorityBindingPlan,
     DynamicAuthorityBindingPlanEntry,
     TrustedBindingInput,
+    TrustedBindingInputSet,
 )
 from src.ambit.storage.json_dynamic_authority_bindings import (
     decode_dynamic_authority_binding_plan,
     decode_dynamic_authority_bindings,
+    decode_trusted_binding_input_set,
     encode_dynamic_authority_binding_plan,
     encode_dynamic_authority_bindings,
+    encode_trusted_binding_input_set,
 )
 
 
@@ -51,6 +56,11 @@ def _entry(
         ),
         trusted_source_domains=(
             () if identities else ("trusted-native-launcher",)
+        ),
+        value_projection=(
+            None
+            if identities
+            else BindingValueProjection.RUNTIME_PROCESS_IDENTITIES
         ),
     )
 
@@ -97,6 +107,9 @@ def test_materializes_static_and_trusted_dynamic_bindings() -> None:
                 source_artifact_id="rank-process-binding:run-001",
                 source_sha256="b" * 64,
                 trust_domain="trusted-native-launcher",
+                value_projection=(
+                    BindingValueProjection.RUNTIME_PROCESS_IDENTITIES
+                ),
             ),
         ),
     )
@@ -121,6 +134,7 @@ def test_refuses_observation_derived_or_late_binding_source() -> None:
         source_artifact_id="rank-process-binding:run-001",
         source_sha256="b" * 64,
         trust_domain="trusted-native-launcher",
+        value_projection=BindingValueProjection.RUNTIME_PROCESS_IDENTITIES,
     )
 
     with pytest.raises(DynamicAuthorityBindingError, match="resolution phase"):
@@ -149,12 +163,13 @@ def test_refuses_observation_derived_or_late_binding_source() -> None:
 def test_refuses_source_kind_substitution() -> None:
     source = TrustedBindingInput(
         binding_name="task-processes",
-        source_kind=BindingSourceKind.EXACT_IDENTITIES,
+        source_kind=BindingSourceKind.SCHEDULER_ALLOCATION,
         resolution_phase=BindingResolutionPhase.PRE_EXECUTION,
         canonical_identities=("linux-process:boot:100:start:200",),
         source_artifact_id="rank-process-binding:run-001",
         source_sha256="b" * 64,
         trust_domain="trusted-native-launcher",
+        value_projection=BindingValueProjection.SLURM_JOB_IDENTITY,
     )
 
     with pytest.raises(DynamicAuthorityBindingError, match="source kind"):
@@ -163,6 +178,42 @@ def test_refuses_source_kind_substitution() -> None:
             run_id=RUN_ID,
             contract_sha256="a" * 64,
             trusted_inputs=(source,),
+        )
+
+
+def test_refuses_value_projection_substitution_within_source_family() -> None:
+    allocation_entry = DynamicAuthorityBindingPlanEntry(
+        binding_name="allocated-node-names",
+        contract_binding=True,
+        source_kind=BindingSourceKind.SCHEDULER_ALLOCATION,
+        resolution_phase=BindingResolutionPhase.POST_ALLOCATION,
+        planned_identities=(),
+        policy_sha256=None,
+        trusted_source_domains=("trusted-native-launcher",),
+        value_projection=BindingValueProjection.ALLOCATED_NODE_NAMES,
+    )
+    allocation_plan = replace(
+        plan(),
+        entries=(allocation_entry, *plan().entries),
+    )
+    substituted = TrustedBindingInput(
+        binding_name="allocated-node-names",
+        source_kind=BindingSourceKind.SCHEDULER_ALLOCATION,
+        resolution_phase=BindingResolutionPhase.POST_ALLOCATION,
+        canonical_identities=("slurm-job:white-lion:14502",),
+        source_artifact_id="native-run-binding:run-001",
+        source_sha256="b" * 64,
+        trust_domain="trusted-native-launcher",
+        value_projection=BindingValueProjection.SLURM_JOB_IDENTITY,
+    )
+
+    with pytest.raises(DynamicAuthorityBindingError, match="value projection"):
+        materialize_dynamic_authority_bindings(
+            plan=allocation_plan,
+            run_id=RUN_ID,
+            contract_sha256="a" * 64,
+            trusted_inputs=(substituted,),
+            require_complete=False,
         )
 
 
@@ -204,6 +255,38 @@ def test_binding_plan_and_result_have_canonical_round_trips() -> None:
     with pytest.raises(ValueError):
         decode_dynamic_authority_binding_plan(bytes(changed))
 
+    inputs = TrustedBindingInputSet(
+        run_id=RUN_ID,
+        task_id=TASK_ID,
+        plan_sha256="d" * 64,
+        contract_sha256="a" * 64,
+        inputs=(
+            TrustedBindingInput(
+                binding_name="task-processes",
+                source_kind=BindingSourceKind.RUNTIME_PROCESS_SET,
+                resolution_phase=BindingResolutionPhase.PRE_EXECUTION,
+                canonical_identities=("linux-process:boot:100:start:200",),
+                source_artifact_id="rank-process-binding:run-001",
+                source_sha256="b" * 64,
+                trust_domain="trusted-native-launcher",
+                value_projection=(
+                    BindingValueProjection.RUNTIME_PROCESS_IDENTITIES
+                ),
+            ),
+        ),
+    )
+    assert decode_trusted_binding_input_set(
+        encode_trusted_binding_input_set(inputs)
+    ) == inputs
+
+
+def test_v01_plan_cannot_silently_adopt_v02_projection_semantics() -> None:
+    with pytest.raises(ValueError, match="unsupported plan schema"):
+        replace(
+            plan(),
+            schema_version=DYNAMIC_AUTHORITY_BINDING_PLAN_SCHEMA_V01,
+        )
+
 
 def test_plan_rejects_duplicate_or_missing_contract_binding_names() -> None:
     with pytest.raises(DynamicAuthorityBindingError, match="contract binding set"):
@@ -230,6 +313,7 @@ def test_plan_allows_declared_auxiliary_policy_dependency() -> None:
         planned_identities=(),
         policy_sha256=None,
         trusted_source_domains=("trusted-slurm-allocation",),
+        value_projection=BindingValueProjection.ALLOCATED_NODE_ADDRESSES,
     )
     expanded = replace(
         original,
@@ -243,6 +327,7 @@ def test_plan_allows_declared_auxiliary_policy_dependency() -> None:
         source_artifact_id="slurm-allocation:run-001",
         source_sha256="e" * 64,
         trust_domain="trusted-slurm-allocation",
+        value_projection=BindingValueProjection.ALLOCATED_NODE_ADDRESSES,
     )
 
     value = materialize_dynamic_authority_bindings(
@@ -269,6 +354,7 @@ def test_refuses_unadmitted_trust_domain_and_static_substitution() -> None:
         source_artifact_id="rank-process-binding:run-001",
         source_sha256="b" * 64,
         trust_domain="untrusted-caller",
+        value_projection=BindingValueProjection.RUNTIME_PROCESS_IDENTITIES,
     )
     with pytest.raises(DynamicAuthorityBindingError, match="trust domain"):
         materialize_dynamic_authority_bindings(
@@ -280,12 +366,13 @@ def test_refuses_unadmitted_trust_domain_and_static_substitution() -> None:
 
     static_substitution = TrustedBindingInput(
         binding_name="scheduler",
-        source_kind=BindingSourceKind.EXACT_IDENTITIES,
-        resolution_phase=BindingResolutionPhase.PRE_RUN,
+        source_kind=BindingSourceKind.SCHEDULER_ALLOCATION,
+        resolution_phase=BindingResolutionPhase.POST_ALLOCATION,
         canonical_identities=("slurm-cluster:other",),
         source_artifact_id="caller-input",
         source_sha256="c" * 64,
         trust_domain="untrusted-caller",
+        value_projection=BindingValueProjection.SLURM_JOB_IDENTITY,
     )
     with pytest.raises(DynamicAuthorityBindingError, match="static plan"):
         materialize_dynamic_authority_bindings(
