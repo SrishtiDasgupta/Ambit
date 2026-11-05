@@ -381,5 +381,8 @@ def test_refuses_an_expired_run_selector(tmp_path: Path) -> None:
 def test_refuses_unsafe_registry_root(tmp_path: Path) -> None:
     root = tmp_path / "registry"
     root.mkdir(mode=0o755)
+    # mkdir applies the process umask, so force the unsafe fixture mode.  This
+    # test must remain meaningful when the qualification shell uses umask 077.
+    root.chmod(0o755)
     with pytest.raises(ProductionNativeRunRegistryError, match="root"):
         ProductionNativeRunRegistry(root=root, trusted_uid=os.getuid())
