@@ -2090,6 +2090,15 @@ binding set, and only then transfers ownership. The binding plan must have been
 frozen before the measured run. This playbook cannot make a retroactive plan valid
 for `R` and does not itself qualify any declared trust domain.
 
+Fresh deterministic LAMMPS qualifications now freeze this boundary automatically.
+The qualification launcher hashes the repository binding plan, resource policy,
+generic profile verifier, and verifier CLI. The login-host playbook independently
+replays the profile before `register-run`, preserves the exact plan and policy in
+the sealed qualification, and emits qualification schema v0.5. The resumable
+measurement pipeline accepts only the manifest-covered copies from that
+qualification and replays them again before any derived evidence stage. Do not
+substitute an ad hoc plan through an extra-vars file.
+
 ## No-reuse rule
 
 Every attempt needs a new run ID, nonce, run directory, staging directory, evidence

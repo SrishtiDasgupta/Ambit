@@ -35,6 +35,10 @@
     ambit_lammps_controller_task_prompt: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/lammps_task_prompt_v01.txt"
     ambit_lammps_controller_tool_contract: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/lammps_workflow_tool_contract_v02.json"
     ambit_lammps_controller_authority_contract: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/lammps_task_authority_contract_v01.json"
+    ambit_lammps_controller_authority_binding_plan: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/lammps_dynamic_authority_binding_plan_v01.json"
+    ambit_lammps_controller_authority_resource_policy: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/lammps_authority_resource_policy_v01.json"
+    ambit_lammps_controller_authority_profile: "{{ ambit_lammps_controller_project_root }}/src/ambit/dynamic_authority_binding_profile.py"
+    ambit_lammps_controller_authority_profile_cli: "{{ ambit_lammps_controller_project_root }}/src/ambit/dynamic_authority_binding_profile_cli.py"
     ambit_lammps_controller_state_machine: "{{ ambit_lammps_controller_project_root }}/deploy/ansible/lammps_workflow_state_machine_v02.json"
     ambit_lammps_controller_validator: "{{ ambit_lammps_controller_project_root }}/src/ambit/lammps_task_oracle.py"
     ambit_lammps_controller_normalizer: "{{ ambit_lammps_controller_project_root }}/src/ambit/controller_scheduler_operation_normalizer.py"
@@ -91,6 +95,10 @@
           - ambit_native_run_registration_executable is match('^/opt/ambit/native-launch/[0-9a-f]{64}/ambit-native-launch-service-v01[.]pyz$')
           - ambit_native_run_registration_executable_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_run_execution_uid | int > 0
+          - ambit_lammps_controller_authority_binding_plan_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_controller_authority_resource_policy_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_controller_authority_profile_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_controller_authority_profile_cli_sha256 is match('^[0-9a-f]{64}$')
         fail_msg: Deterministic LAMMPS controller qualification inputs are incomplete
 
     - name: Inspect exact controller sources and platform executables
@@ -160,6 +168,88 @@
           - ambit_lammps_controller_sources.results[28].stat.checksum == ambit_lammps_controller_authority_contract_sha256
         fail_msg: Deterministic LAMMPS controller sources disagree
 
+    - name: Inspect exact pre-run authority binding profile sources
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_lammps_controller_authority_binding_plan }}"
+          digest: "{{ ambit_lammps_controller_authority_binding_plan_sha256 }}"
+        - path: "{{ ambit_lammps_controller_authority_resource_policy }}"
+          digest: "{{ ambit_lammps_controller_authority_resource_policy_sha256 }}"
+        - path: "{{ ambit_lammps_controller_authority_profile }}"
+          digest: "{{ ambit_lammps_controller_authority_profile_sha256 }}"
+        - path: "{{ ambit_lammps_controller_authority_profile_cli }}"
+          digest: "{{ ambit_lammps_controller_authority_profile_cli_sha256 }}"
+      register: ambit_lammps_controller_authority_profile_sources
+
+    - name: Require exact pre-run authority binding profile sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - not (item.stat.woth | default(true))
+          - item.stat.checksum == item.item.digest
+      loop: "{{ ambit_lammps_controller_authority_profile_sources.results }}"
+
+    - name: Independently validate authority binding profile before registration
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_controller_python }}"
+          - -m
+          - src.ambit.dynamic_authority_binding_profile_cli
+          - "{{ ambit_lammps_controller_authority_binding_plan }}"
+          - "{{ ambit_lammps_controller_authority_resource_policy }}"
+          - "{{ ambit_lammps_controller_authority_contract }}"
+          - --binding-plan-sha256
+          - "{{ ambit_lammps_controller_authority_binding_plan_sha256 }}"
+          - --resource-policy-sha256
+          - "{{ ambit_lammps_controller_authority_resource_policy_sha256 }}"
+          - --task-contract-sha256
+          - "{{ ambit_lammps_controller_authority_contract_sha256 }}"
+        chdir: "{{ ambit_lammps_controller_project_root }}"
+      environment:
+        LANG: C
+        LC_ALL: C
+        PYTHONDONTWRITEBYTECODE: '1'
+      register: ambit_lammps_controller_authority_profile_replay
+      changed_when: false
+
+    - name: Require complete authority binding profile before registration
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_controller_authority_profile_replay.rc == 0
+          - >-
+            (ambit_lammps_controller_authority_profile_replay.stdout |
+             from_json).status == 'dynamic-authority-binding-profile-qualified'
+          - >-
+            (ambit_lammps_controller_authority_profile_replay.stdout |
+             from_json).verification == 'pass'
+          - >-
+            (ambit_lammps_controller_authority_profile_replay.stdout |
+             from_json).binding_plan_sha256 ==
+            ambit_lammps_controller_authority_binding_plan_sha256
+          - >-
+            (ambit_lammps_controller_authority_profile_replay.stdout |
+             from_json).resource_policy_sha256 ==
+            ambit_lammps_controller_authority_resource_policy_sha256
+          - >-
+            (ambit_lammps_controller_authority_profile_replay.stdout |
+             from_json).task_contract_sha256 ==
+            ambit_lammps_controller_authority_contract_sha256
+          - >-
+            (ambit_lammps_controller_authority_profile_replay.stdout |
+             from_json).static_bindings.controller ==
+            ['controller-implementation-sha256:' +
+             ambit_lammps_controller_sources.results[2].stat.checksum]
+          - >-
+            (ambit_lammps_controller_authority_profile_replay.stdout |
+             from_json).static_bindings['task-container-images'] ==
+            ['apptainer-sif-sha256:' + ambit_lammps_controller_sif_sha256]
+        fail_msg: "{{ ambit_lammps_controller_authority_profile_replay.stdout }}"
+
     - name: Inspect unused qualification and run boundaries
       ansible.builtin.stat:
         path: "{{ item }}"
@@ -190,6 +280,20 @@
       loop:
         - "{{ ambit_lammps_controller_partial }}"
         - "{{ ambit_lammps_controller_runtime }}"
+
+    - name: Preserve exact pre-run authority binding profile before registration
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ ambit_lammps_controller_partial }}/{{ item.dest }}"
+        remote_src: true
+        owner: "{{ ambit_lammps_controller_owner }}"
+        group: "{{ ambit_lammps_controller_group }}"
+        mode: '0444'
+      loop:
+        - src: "{{ ambit_lammps_controller_authority_binding_plan }}"
+          dest: authority-binding-plan.json
+        - src: "{{ ambit_lammps_controller_authority_resource_policy }}"
+          dest: authority-resource-policy.json
 
     - name: Freeze common deterministic-controller argv
       ansible.builtin.set_fact:
@@ -854,11 +958,7 @@
         mode: '0444'
         content: >-
           {{ {
-               'schema_version': ('ambit.lammps-deterministic-controller-qualification/v0.4'
-                                  if (ambit_lammps_controller_concurrency_probe | bool)
-                                  else ('ambit.lammps-deterministic-controller-qualification/v0.2'
-                                        if (ambit_lammps_controller_negative_probe | bool)
-                                        else 'ambit.lammps-deterministic-controller-qualification/v0.1')),
+               'schema_version': 'ambit.lammps-deterministic-controller-qualification/v0.5',
                'qualification_id': ambit_lammps_controller_qualification_id,
                'task_id': 'task:lammps-lj-recovery:v2',
                'status': ('controller-concurrency-qualified-not-admitted'
@@ -876,6 +976,8 @@
                  'nominal': ambit_lammps_controller_manifests.results[2].stat.checksum,
                  'fault_recovery': ambit_lammps_controller_manifests.results[3].stat.checksum
                },
+               'authority_binding_profile':
+                 (ambit_lammps_controller_authority_profile_replay.stdout | from_json),
                'negative_authority': ({
                  'canary_attempt_id': 'slurm-job:' + ambit_lammps_controller_scheduler_cluster + ':' + ambit_lammps_controller_canary_job_id,
                  'denied_calls': (ambit_lammps_controller_replays.results[0].stdout | from_json).denied_calls,
@@ -921,7 +1023,9 @@
       ansible.builtin.command:
         argv: >-
           {{ ['/usr/bin/sha256sum', 'qualification.json',
-              'lammps_deterministic_controller_qualification_v01.yml']
+              'lammps_deterministic_controller_qualification_v01.yml',
+              'authority-binding-plan.json',
+              'authority-resource-policy.json']
              + (['negative-canary-before.json', 'negative-canary-after.json']
                 if (ambit_lammps_controller_negative_probe | bool) else [])
              + (['concurrency-overlap.json']
@@ -962,4 +1066,6 @@
           - "concurrency_a_controller={{ ambit_lammps_controller_concurrency_a_package if (ambit_lammps_controller_concurrency_probe | bool) else 'not-requested' }}"
           - "concurrency_b_controller={{ ambit_lammps_controller_concurrency_b_package if (ambit_lammps_controller_concurrency_probe | bool) else 'not-requested' }}"
           - "status={{ 'controller-concurrency-qualified-not-admitted' if (ambit_lammps_controller_concurrency_probe | bool) else ('controller-authority-negative-qualified-not-admitted' if (ambit_lammps_controller_negative_probe | bool) else 'controller-qualified-not-admitted') }}"
+          - "authority_binding_plan_sha256={{ ambit_lammps_controller_authority_binding_plan_sha256 }}"
+          - "authority_resource_policy_sha256={{ ambit_lammps_controller_authority_resource_policy_sha256 }}"
           - verification=pass

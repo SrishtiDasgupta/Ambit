@@ -150,6 +150,9 @@ def test_zipapp_exposes_the_sensor_bundle_package_clis_as_pinned_modules(
         "src.ambit.production_native_authority_binding_input_package_cli": (
             b"ambit-production-native-authority-binding-input-v01"
         ),
+        "src.ambit.dynamic_authority_binding_profile_cli": (
+            b"ambit-dynamic-authority-binding-profile-v01"
+        ),
     }
     for module, marker in expected.items():
         completed = subprocess.run(

@@ -5057,6 +5057,22 @@ The retained 14502 native import exposed a skipped ownership-transfer boundary.
 A node3-only recovery now independently replays that sealed package before changing
 owner/group metadata and reports the exact import, run-plan, and run-binding
 digests. This is metadata recovery, not evidence rewriting or authority promotion.
+Recovery accepts only verifier-approved preregistered import generations with exact
+run-plan/binding files; the 14502 package is the newer live-applicability generation,
+not the older rank-bound v0.3 status.
+
+### 2026-11-05 pre-run authority profile integrated locally
+
+Deterministic qualification now independently validates and seals the generic v0.2
+binding plan plus v0.1 filesystem/network policy before native run registration or
+Slurm submission. Exact contract-binding coverage, policy identities, supplemental
+scheduler dependencies, current controller implementation, and workload image are
+checked fail closed. Qualification v0.5 embeds the plan and policy; the derived
+pipeline replays the sealed qualification manifest and exact profile before import.
+This prevents a post-run plan from being presented as required authority. The
+profile and integration are locally implemented pending user-run Python/pytest and
+a fresh immutable White Lion build and qualification; run 14502 remains machinery
+evidence only.
 
 ## Design invariants
 

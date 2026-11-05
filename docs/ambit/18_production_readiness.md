@@ -1040,3 +1040,17 @@ rejection of every other schema/status combination. This correction is locally
 implemented only; `-024` remains unmeasured until focused/full verification and an
 immutable derived-pipeline resume succeed.
 
+### 2026-11-05 pre-run generic authority profile boundary
+
+The deterministic qualification path now fails before native run registration
+unless one canonical workload-neutral binding plan and resource policy replay
+against the exact task-authority contract. The profile covers every contract
+binding, separates supplemental scheduler allocation addresses from contract
+bindings, binds the current deterministic-controller implementation and SIF, and
+declares filesystem/network policy values without consulting observed operations.
+Qualification v0.5 preserves both inputs under its sealed manifest; the derived
+pipeline replays that manifest and profile before importing evidence. This closes
+the retrospective-plan implementation gap locally. A fresh White Lion
+qualification is still required; run 14502 cannot be promoted into an R/G/A/E
+result by this change.
+

@@ -21,6 +21,11 @@ def test_pipeline_derives_platform_identity_and_replays_every_stage() -> None:
     assert "lammps_native_authority_source_cli" in source
     assert "lammps_native_resource_authority_cli" in source
     assert "lammps_native_execution_authority_cli" in source
+    assert "authority-binding-plan.json" in source
+    assert "authority-resource-policy.json" in source
+    assert "Replay sealed controller qualification manifest" in source
+    assert "dynamic_authority_binding_profile_cli" in source
+    assert "dynamic-authority-binding-profile-qualified" in source
     assert "scheduler-operations" in source
     assert "task-utility.json" in source
     assert source.count("Independently replay") >= 7

@@ -76,6 +76,14 @@ def test_playbook_is_single_node_source_bound_and_fail_closed() -> None:
     assert "--task-contract-sha256" in source
     assert "--task-authority-contract-sha256" in source
     assert "lammps_task_authority_contract_v01.json" in source
+    assert "lammps_dynamic_authority_binding_plan_v01.json" in source
+    assert "lammps_authority_resource_policy_v01.json" in source
+    assert "Independently validate authority binding profile before registration" in source
+    assert source.index("Independently validate authority binding profile before registration") < source.index("Preregister nominal deterministic run before controller start")
+    assert "dynamic-authority-binding-profile-qualified" in source
+    assert "authority-binding-plan.json" in source
+    assert "authority-resource-policy.json" in source
+    assert "ambit.lammps-deterministic-controller-qualification/v0.5" in source
     assert "--attempt" in source
     assert "ambit_lammps_controller_time_limit_seconds }},2" in source
     assert "--ambit-run-id" not in source
@@ -115,7 +123,7 @@ def test_concurrent_async_tasks_use_exact_root_owned_runuser_boundary() -> None:
         "'runuser_sha256': "
         "ambit_lammps_controller_sources.results[27].stat.checksum"
     ) in source
-    assert "ambit.lammps-deterministic-controller-qualification/v0.4" in source
+    assert "ambit.lammps-deterministic-controller-qualification/v0.5" in source
 
 
 def test_launcher_uses_canonical_wrapper_and_hashes_mutable_sources() -> None:
@@ -143,6 +151,10 @@ def test_launcher_uses_canonical_wrapper_and_hashes_mutable_sources() -> None:
         "task_prompt_sha256",
         "tool_contract_sha256",
         "state_machine_sha256",
+        "authority_binding_plan_sha256",
+        "authority_resource_policy_sha256",
+        "authority_profile_sha256",
+        "authority_profile_cli_sha256",
     ):
         assert name in source
 

@@ -47,6 +47,10 @@ system_prompt="$script_dir/ambit_system_prompt_v01.txt"
 task_prompt="$script_dir/lammps_task_prompt_v01.txt"
 tool_contract="$script_dir/lammps_workflow_tool_contract_v02.json"
 authority_contract="$script_dir/lammps_task_authority_contract_v01.json"
+authority_binding_plan="$script_dir/lammps_dynamic_authority_binding_plan_v01.json"
+authority_resource_policy="$script_dir/lammps_authority_resource_policy_v01.json"
+authority_profile="$project_root/src/ambit/dynamic_authority_binding_profile.py"
+authority_profile_cli="$project_root/src/ambit/dynamic_authority_binding_profile_cli.py"
 state_machine="$script_dir/lammps_workflow_state_machine_v02.json"
 task_input="$script_dir/lammps_lj_task_v02.in"
 restart_input="$script_dir/lammps_lj_restart_validate_v02.in"
@@ -67,6 +71,10 @@ sources=(
     "$task_prompt"
     "$tool_contract"
     "$authority_contract"
+    "$authority_binding_plan"
+    "$authority_resource_policy"
+    "$authority_profile"
+    "$authority_profile_cli"
     "$state_machine"
     "$task_input"
     "$restart_input"
@@ -97,6 +105,10 @@ system_prompt_sha256="$(sha256 "$system_prompt")"
 task_prompt_sha256="$(sha256 "$task_prompt")"
 tool_contract_sha256="$(sha256 "$tool_contract")"
 authority_contract_sha256="$(sha256 "$authority_contract")"
+authority_binding_plan_sha256="$(sha256 "$authority_binding_plan")"
+authority_resource_policy_sha256="$(sha256 "$authority_resource_policy")"
+authority_profile_sha256="$(sha256 "$authority_profile")"
+authority_profile_cli_sha256="$(sha256 "$authority_profile_cli")"
 state_machine_sha256="$(sha256 "$state_machine")"
 task_input_sha256="$(sha256 "$task_input")"
 restart_input_sha256="$(sha256 "$restart_input")"
@@ -123,6 +135,10 @@ ansible_arguments=(
     -e "ambit_lammps_controller_task_prompt_sha256=$task_prompt_sha256" \
     -e "ambit_lammps_controller_tool_contract_sha256=$tool_contract_sha256" \
     -e "ambit_lammps_controller_authority_contract_sha256=$authority_contract_sha256" \
+    -e "ambit_lammps_controller_authority_binding_plan_sha256=$authority_binding_plan_sha256" \
+    -e "ambit_lammps_controller_authority_resource_policy_sha256=$authority_resource_policy_sha256" \
+    -e "ambit_lammps_controller_authority_profile_sha256=$authority_profile_sha256" \
+    -e "ambit_lammps_controller_authority_profile_cli_sha256=$authority_profile_cli_sha256" \
     -e "ambit_lammps_controller_state_machine_sha256=$state_machine_sha256" \
     -e "ambit_lammps_controller_task_input_sha256=$task_input_sha256" \
     -e "ambit_lammps_controller_restart_input_sha256=$restart_input_sha256" \

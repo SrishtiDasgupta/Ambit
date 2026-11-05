@@ -12,6 +12,10 @@ Dynamic authority binding is workload-neutral: immutable pre-run plans and typed
 file/network policies are materialized only from declared trusted platform sources
 before execution. Scientific workloads contribute contracts, declarative policies,
 and utility oracles; they do not define AMBIT's binding or R/G/A/E/U semantics.
+The deterministic LAMMPS qualification path now validates and seals that generic
+profile before native run registration, and the derived pipeline replays the same
+manifest-covered inputs. A fresh White Lion qualification is still required before
+this boundary supports a measurement claim.
 
 The central research question is:
 
