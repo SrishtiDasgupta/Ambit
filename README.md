@@ -8,6 +8,11 @@ processes, and resources. It then compares observed operations with a versioned
 task-authority contract while preserving provenance, uncertainty, and measurement
 loss.
 
+Dynamic authority binding is workload-neutral: immutable pre-run plans and typed
+file/network policies are materialized only from declared trusted platform sources
+before execution. Scientific workloads contribute contracts, declarative policies,
+and utility oracles; they do not define AMBIT's binding or R/G/A/E/U semantics.
+
 The central research question is:
 
 > How does the authority exercised by an agent-controlled HPC workflow differ from

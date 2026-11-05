@@ -1032,6 +1032,25 @@ is never inferred: each observation resolves only against the exact matching hos
 and clock domain.  A same-run exercised operation may establish a demonstrated
 lower bound for `G`, but that assessment is explicitly partial and cannot support
 `R-G` or `G-R`; complete `G` still requires the preregistered reachability procedure.
+
+Dynamic task-authority binding is likewise workload-neutral and has two immutable
+phases. Before submission, a binding plan names every contract binding, its admitted
+source kind and trust domain, its latest resolution phase, and any exact or
+policy-scoped identity already known. After allocation but before workload execution, trusted platform
+sources may materialize only dynamic slots declared by that plan. Authority
+observations are never an admitted binding source, and a binding resolved after
+execution cannot contribute to `R` for that execution.
+
+File and network policies are typed pre-execution inputs rather than lists recovered
+from observed accesses. File policy classifies exact normalized paths or bounded
+namespaces with explicit access modes. Network policy classifies exact DNS names or
+address-family, transport, peer-prefix, and port scopes. Matching occurs while the
+typed normalized operation remains available, before digest-only authority
+projection. A match projects the operation to a predeclared logical authority scope;
+outside, ambiguous, truncated, relative, and otherwise unresolved resources remain
+outside or unresolved. Workloads such as LAMMPS and GROMACS provide only their task
+contract, declarative resource policy, and utility oracle; they do not own binding,
+matching, federation, or R/G/A/E/U semantics.
 The authenticated native admission path must carry all three identities unchanged
 to every allocated node and retain them in restart evidence before any node-local
 snapshot uses them. A plan digest alone is insufficient at the compute-node trust

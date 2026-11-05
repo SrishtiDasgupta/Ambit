@@ -2125,3 +2125,30 @@ The status `native-process-container-scheduler-observations-qualified` with cove
 observation sources replay exactly. It does not claim complete dynamic resource
 binding, cross-channel federation, demonstrated reachability, or R/G/A/E results.
 
+### Generic dynamic authority bindings and resource policy
+
+`ambit.dynamic-authority-binding-plan/v0.1` is a workload-neutral pre-run input. It
+binds the task-contract digest and declares every dynamic binding's source kind,
+admitted trust domain, and latest permitted resolution phase. Static exact, filesystem-policy, network-policy,
+executable-set, and container-image-set entries must be complete at `pre-run`.
+Controller, scheduler-allocation, and runtime-process inputs may be materialized only
+where declared and never at `post-execution`.
+
+`ambit.authority-resource-policy/v0.1` freezes filesystem byte-path scopes and access
+modes plus network family, transport, canonical CIDR, port-range, and DNS-name
+scopes. The document may be empty when a contract contains no file or network
+selector; it is never populated from observations. Binary paths and names use
+canonical base64 in JSON. Policy matching consumes
+typed normalized operations before digest-only authority projection. The derived
+`ambit.resource-policy-resolution/v0.1` retains the source operation identity and
+records matched, outside-policy, unresolved-evidence, or ambiguous disposition.
+
+`ambit.trusted-binding-input-set/v0.1` carries authenticated post-allocation and
+pre-execution values. `ambit.dynamic-authority-bindings/v0.1` binds those values to
+the exact plan and contract with per-binding source artifact, digest, phase, and
+trust domain. `ambit.dynamic-authority-binding-package/v0.1` embeds and independently
+replays the plan, policy, task contract, trusted inputs, complete materialized
+bindings, and the exact package implementation selected by the active Python
+loader. Authority-observation packages are deliberately not an admitted source
+kind. These schemas contain no LAMMPS topology, rank count, or workload identifier.
+

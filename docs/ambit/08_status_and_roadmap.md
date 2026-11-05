@@ -5011,6 +5011,25 @@ and evaluation pending. This remains local implementation pending user-run Pytho
 compilation, focused/full pytest, immutable runtime build, and White Lion replay;
 it is not an R/G/A/E result.
 
+### 2026-11-05: workload-neutral dynamic authority binding implemented locally
+
+The next authority boundary was moved out of the LAMMPS namespace. A frozen generic
+plan now declares every contract binding, admitted source kind, latest resolution
+phase, and explicit admitted trust domains for dynamic sources. Typed filesystem and
+network policy match normalized byte paths, access modes,
+DNS names, families, transports, CIDRs, and ports before digest-only observation
+projection. Static logical scopes and authenticated post-allocation/pre-execution
+inputs materialize into ordinary authority bindings with per-binding provenance.
+Post-execution and observation-derived inputs fail closed. An atomic package embeds
+and replays the plan, resource policy, task contract, trusted inputs, result, and
+the exact package implementation selected by the active Python loader.
+This local implementation is topology- and workload-neutral; LAMMPS/GROMACS adapters
+must remain declarative. User-run portable verification and White Lion trusted-input
+production remain pending, so no platform or R/G/A/E claim advances.
+Focused verification exposed an interpreter-compatibility dependency on
+`zip(strict=True)`; the package now performs explicit source-count validation and
+index pairing instead, preserving fail-closed accounting without that API.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

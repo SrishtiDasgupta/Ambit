@@ -661,6 +661,14 @@ and explicitly unresolved controller observations for arbitrary scheduler-select
 node and rank counts. Its coverage remains
 `dynamic-bindings-federation-and-evaluation-pending`; portable verification and
 White Lion replay are required before it advances any readiness gate.
+The next local boundary is workload-neutral rather than another LAMMPS adapter.
+Dynamic binding-plan, typed filesystem/network policy, trusted-input, materialized-
+binding, and atomic replay-package v0.1 schemas are implemented with fail-closed
+source-kind, admitted-trust-domain, and resolution-phase checks. Policy matching runs against typed normalized
+operations before digest-only projection, preventing observed resources from being
+promoted into `R`. This is portable implementation only pending user-run verification,
+a declarative LAMMPS policy, trusted White Lion input production, and fresh-run
+qualification; it does not advance G9 or establish R/G/A/E.
 The following fresh-run path now preregisters exact SIF, Apptainer executable, and
 workload-command identities in native run-plan v0.4. Live invocation, credential,
 and device observations still need runtime materialization and replay.
