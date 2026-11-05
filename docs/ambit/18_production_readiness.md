@@ -677,6 +677,11 @@ identity evidence is canonical, source-bound, and rejected when undeclared. This
 closes the local producer boundary but does not qualify its trust domains: user-run
 portable tests, a fresh White Lion producer playbook, independent preservation, and
 end-to-end replay remain required before any readiness or R/G/A/E claim advances.
+The node3-only materialization playbook and canonical local wrapper are now
+implemented with exact source/runtime/implementation selectors and independent
+replay. They remain locally unqualified until the user-run portable test and a fresh
+White Lion pre-registered cell pass; historical runs without a frozen v0.2 plan
+cannot advance required-authority readiness.
 The following fresh-run path now preregisters exact SIF, Apptainer executable, and
 workload-command identities in native run-plan v0.4. Live invocation, credential,
 and device observations still need runtime materialization and replay.

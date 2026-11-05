@@ -5046,6 +5046,14 @@ local implementation
 pending user-run portable verification and White Lion qualification; it is not a
 platform-readiness or R/G/A/E result.
 
+The corresponding node3-only White Lion materialization playbook and local launcher
+are now implemented. They digest-gate the frozen plan, native run plan and binding,
+supplemental identity evidence, runtime, and both implementation modules; create the
+package once; independently replay it; require the exact expected binding set; and
+transfer ownership only after agreement. Portable verification and a fresh
+pre-registered qualification cell remain pending. Existing run 14502 may qualify
+the machinery but cannot retroactively establish required authority.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

@@ -1,0 +1,229 @@
+---
+- name: Materialize workload-neutral trusted native authority binding inputs
+  hosts: "{{ ambit_native_binding_input_hosts | default('white-lion-node3') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_native_binding_input_python: /usr/bin/python3.10
+    ambit_native_binding_input_expected_host: white-lion-node3
+    ambit_native_binding_input_environment:
+      PATH: /usr/bin:/bin
+      LANG: C
+      PYTHONPATH: "{{ ambit_native_binding_input_runtime_zipapp }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+    ambit_native_binding_input_sources:
+      - name: binding-plan
+        path: "{{ ambit_native_binding_input_binding_plan }}"
+        digest: "{{ ambit_native_binding_input_binding_plan_sha256 }}"
+      - name: native-run-plan
+        path: "{{ ambit_native_binding_input_native_run_plan }}"
+        digest: "{{ ambit_native_binding_input_native_run_plan_sha256 }}"
+      - name: native-run-binding
+        path: "{{ ambit_native_binding_input_native_run_binding }}"
+        digest: "{{ ambit_native_binding_input_native_run_binding_sha256 }}"
+      - name: native-identity-evidence
+        path: "{{ ambit_native_binding_input_native_identity_evidence }}"
+        digest: "{{ ambit_native_binding_input_native_identity_evidence_sha256 }}"
+      - name: runtime-zipapp
+        path: "{{ ambit_native_binding_input_runtime_zipapp }}"
+        digest: "{{ ambit_native_binding_input_runtime_zipapp_sha256 }}"
+      - name: package-implementation
+        path: "{{ ambit_native_binding_input_package_implementation }}"
+        digest: "{{ ambit_native_binding_input_package_implementation_sha256 }}"
+      - name: producer-implementation
+        path: "{{ ambit_native_binding_input_producer_implementation }}"
+        digest: "{{ ambit_native_binding_input_producer_implementation_sha256 }}"
+
+  tasks:
+    - name: Require one explicit native binding-input request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == ambit_native_binding_input_expected_host
+          - ambit_native_binding_input_destination is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_native_binding_input_binding_plan is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_native_binding_input_native_run_plan is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_native_binding_input_native_run_binding is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_native_binding_input_native_identity_evidence is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_native_binding_input_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_native_binding_input_package_implementation is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_native_binding_input_producer_implementation is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - ambit_native_binding_input_binding_plan_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_binding_input_native_run_plan_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_binding_input_native_run_binding_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_binding_input_native_identity_evidence_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_binding_input_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_binding_input_package_implementation_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_binding_input_producer_implementation_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_binding_input_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_binding_input_run_binding_source_artifact_id is match('^[A-Za-z0-9][A-Za-z0-9._:/-]+$')
+          - ambit_native_binding_input_run_binding_trust_domain is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
+          - ambit_native_binding_input_expected_run_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
+          - ambit_native_binding_input_expected_task_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
+          - ambit_native_binding_input_expected_plan_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_binding_input_expected_contract_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_binding_input_expected_binding_names | length > 0
+          - >-
+            ambit_native_binding_input_expected_binding_names ==
+            (ambit_native_binding_input_expected_binding_names | unique | sort)
+          - ambit_native_binding_input_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_native_binding_input_gid | string is match('^[1-9][0-9]*$')
+        fail_msg: Native authority binding-input request is incomplete
+
+    - name: Inspect exact native binding-input sources
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_native_binding_input_sources }}"
+      register: ambit_native_binding_input_source_stats
+      changed_when: false
+
+    - name: Require exact safe native binding-input sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - not (item.stat.woth | default(true))
+          - item.stat.checksum == item.item.digest
+        fail_msg: "Native binding-input source disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_native_binding_input_source_stats.results }}"
+
+    - name: Inspect exact native binding-input Python
+      ansible.builtin.stat:
+        path: "{{ ambit_native_binding_input_python }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_native_binding_input_python_stat
+      changed_when: false
+
+    - name: Require exact native binding-input Python
+      ansible.builtin.assert:
+        that:
+          - ambit_native_binding_input_python_stat.stat.isreg | default(false)
+          - not (ambit_native_binding_input_python_stat.stat.islnk | default(true))
+          - >-
+            ambit_native_binding_input_python_stat.stat.checksum ==
+            ambit_native_binding_input_python_sha256
+
+    - name: Inspect unused native binding-input boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_native_binding_input_destination }}"
+        - "{{ ambit_native_binding_input_destination }}.partial"
+      register: ambit_native_binding_input_boundaries
+      changed_when: false
+
+    - name: Require unused native binding-input boundaries
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+      loop: "{{ ambit_native_binding_input_boundaries.results }}"
+
+    - name: Materialize trusted native binding inputs
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_native_binding_input_python }}"
+          - -m
+          - src.ambit.production_native_authority_binding_input_package_cli
+          - create
+          - "{{ ambit_native_binding_input_binding_plan }}"
+          - "{{ ambit_native_binding_input_native_run_plan }}"
+          - "{{ ambit_native_binding_input_native_run_binding }}"
+          - "{{ ambit_native_binding_input_native_identity_evidence }}"
+          - "{{ ambit_native_binding_input_destination }}"
+          - --runtime-implementation
+          - "{{ ambit_native_binding_input_package_implementation }}"
+          - --producer-implementation
+          - "{{ ambit_native_binding_input_producer_implementation }}"
+          - --binding-plan-sha256
+          - "{{ ambit_native_binding_input_binding_plan_sha256 }}"
+          - --native-run-plan-sha256
+          - "{{ ambit_native_binding_input_native_run_plan_sha256 }}"
+          - --native-run-binding-sha256
+          - "{{ ambit_native_binding_input_native_run_binding_sha256 }}"
+          - --native-identity-evidence-sha256
+          - "{{ ambit_native_binding_input_native_identity_evidence_sha256 }}"
+          - --runtime-implementation-sha256
+          - "{{ ambit_native_binding_input_package_implementation_sha256 }}"
+          - --producer-implementation-sha256
+          - "{{ ambit_native_binding_input_producer_implementation_sha256 }}"
+          - --run-binding-source-artifact-id
+          - "{{ ambit_native_binding_input_run_binding_source_artifact_id }}"
+          - --run-binding-trust-domain
+          - "{{ ambit_native_binding_input_run_binding_trust_domain }}"
+        chdir: /
+      environment: "{{ ambit_native_binding_input_environment }}"
+      register: ambit_native_binding_input_creation
+      changed_when: true
+
+    - name: Independently replay trusted native binding inputs
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_native_binding_input_python }}"
+          - -m
+          - src.ambit.production_native_authority_binding_input_package_cli
+          - verify
+          - "{{ ambit_native_binding_input_destination }}"
+        chdir: /
+      environment: "{{ ambit_native_binding_input_environment }}"
+      register: ambit_native_binding_input_replay
+      changed_when: false
+
+    - name: Decode trusted native binding-input results
+      ansible.builtin.set_fact:
+        ambit_native_binding_input_created: >-
+          {{ ambit_native_binding_input_creation.stdout | from_json }}
+        ambit_native_binding_input_verified: >-
+          {{ ambit_native_binding_input_replay.stdout | from_json }}
+
+    - name: Require exact independently replayed native binding inputs
+      ansible.builtin.assert:
+        that:
+          - >-
+            ambit_native_binding_input_created.status ==
+            'trusted-native-binding-inputs-complete'
+          - ambit_native_binding_input_created.verification == 'pass'
+          - ambit_native_binding_input_verified.verification == 'pass'
+          - >-
+            ambit_native_binding_input_created ==
+            ambit_native_binding_input_verified
+          - >-
+            ambit_native_binding_input_created.run_id ==
+            ambit_native_binding_input_expected_run_id
+          - >-
+            ambit_native_binding_input_created.task_id ==
+            ambit_native_binding_input_expected_task_id
+          - >-
+            ambit_native_binding_input_created.plan_sha256 ==
+            ambit_native_binding_input_expected_plan_sha256
+          - >-
+            ambit_native_binding_input_created.contract_sha256 ==
+            ambit_native_binding_input_expected_contract_sha256
+          - >-
+            ambit_native_binding_input_created.binding_names ==
+            ambit_native_binding_input_expected_binding_names
+          - >-
+            ambit_native_binding_input_created.binding_count ==
+            (ambit_native_binding_input_expected_binding_names | length)
+
+    - name: Transfer verified native binding-input ownership
+      ansible.builtin.file:
+        path: "{{ ambit_native_binding_input_destination }}"
+        state: directory
+        owner: "{{ ambit_native_binding_input_owner }}"
+        group: "{{ ambit_native_binding_input_gid }}"
+        recurse: true
+
+    - name: Report verified workload-neutral native binding inputs
+      ansible.builtin.debug:
+        msg:
+          - "{{ ambit_native_binding_input_created }}"
+          - "package={{ ambit_native_binding_input_destination }}"
+          - verification=pass

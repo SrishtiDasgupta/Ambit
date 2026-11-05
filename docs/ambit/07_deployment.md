@@ -1390,6 +1390,16 @@ qualification and immutable destination IDs after an interrupted derived stage.
 The execution stage reports process, container, scheduler, and unresolved counts;
 it does not yet report R/G/A/E.
 
+The workload-neutral dynamic-binding producer is deployed separately from workload
+adapters. From the local Mac, invoke
+`run_production_native_authority_binding_input_v01.sh RUN_ID /ABSOLUTE/VARS.yml`.
+The wrapper fixes execution to `white-lion-node3`. Its vars bind the frozen binding
+plan, preregistered native run plan, exact run binding, canonical supplemental
+identity evidence, seven-channel runtime, package and producer sources, and every
+SHA-256 selector. Creation and replay must agree exactly before ownership changes.
+A plan authored after the measured run is suitable only for machinery qualification,
+never for required-authority measurement.
+
 ## Deployment security checklist
 
 - Collector configuration is not writable by the measured user.

@@ -2058,6 +2058,29 @@ the LAMMPS adapter, independently replays the sealed package, and requires the
 operator-declared disposition. Change `blocked` to `experiment-ready` only after all
 roles listed in `docs/ambit/32_lammps_experiment_epoch_admission.md` exist and replay.
 
+## Workload-neutral native authority binding inputs
+
+Run `run_production_native_authority_binding_input_v01.sh RUN_ID
+/ABSOLUTE/VARS.yml` from the local Mac. The launcher uses only
+`run_white_lion_ansible.sh` and fixes the limit to `white-lion-node3`. The vars file
+must define exact absolute NFS paths and SHA-256 selectors for:
+
+- `ambit_native_binding_input_binding_plan`;
+- `ambit_native_binding_input_native_run_plan`;
+- `ambit_native_binding_input_native_run_binding`;
+- `ambit_native_binding_input_native_identity_evidence`;
+- `ambit_native_binding_input_runtime_zipapp`;
+- `ambit_native_binding_input_package_implementation`; and
+- `ambit_native_binding_input_producer_implementation`.
+
+It must also define the Python digest, destination, binding source artifact ID and
+trust domain, expected run/task/plan/contract identities, ordered expected binding
+names, and owner/GID. The playbook verifies every source as a regular non-symlink,
+creates the package once, independently replays it, checks the complete expected
+binding set, and only then transfers ownership. The binding plan must have been
+frozen before the measured run. This playbook cannot make a retroactive plan valid
+for `R` and does not itself qualify any declared trust domain.
+
 ## No-reuse rule
 
 Every attempt needs a new run ID, nonce, run directory, staging directory, evidence
