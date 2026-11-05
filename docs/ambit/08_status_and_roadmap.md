@@ -5087,6 +5087,11 @@ hashing, and final comparison are streaming, and the spool is removed before ato
 publication. The v0.1 schema and canonical output remain unchanged. Portable tests,
 an immutable runtime rebuild, and resumed White Lion creation/replay are pending;
 no platform or measurement result is claimed by this local correction.
+The first rebuilt-runtime resume correctly refused the stale partial left by the
+uncatchable SIGKILL. A login-only recovery playbook now requires an absent final
+destination and an exact root-owned mode-0700 partial, inventories its files, and
+atomically moves it to a fresh quarantine name. It never deletes or promotes the
+partial and enables an explicit retry of the same unpublished destination ID.
 
 ## Design invariants
 

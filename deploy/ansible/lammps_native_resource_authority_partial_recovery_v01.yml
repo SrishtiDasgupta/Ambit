@@ -1,0 +1,106 @@
+---
+- name: Quarantine one interrupted native resource-authority partial
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_lammps_resource_recovery_root: /nfshome/user_srishti/ambit-private-evidence
+    ambit_lammps_resource_recovery_destination: >-
+      {{ ambit_lammps_resource_recovery_root }}/{{ ambit_lammps_resource_recovery_id }}
+    ambit_lammps_resource_recovery_partial: >-
+      {{ ambit_lammps_resource_recovery_destination }}.partial
+    ambit_lammps_resource_recovery_quarantine: >-
+      {{ ambit_lammps_resource_recovery_root }}/{{ ambit_lammps_resource_recovery_quarantine_id }}
+
+  tasks:
+    - name: Require one exact interrupted resource-authority boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - inventory_hostname == 'white-lion-login'
+          - >-
+            ambit_lammps_resource_recovery_id is match(
+              '^lammps-native-resource-authority-[0-9]{8}-[0-9]{3}$'
+            )
+          - >-
+            ambit_lammps_resource_recovery_quarantine_id is match(
+              '^lammps-native-resource-authority-failed-partial-[0-9]{8}-[0-9]{3}-[0-9]{3}$'
+            )
+
+    - name: Inspect final partial and quarantine boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_lammps_resource_recovery_destination }}"
+        - "{{ ambit_lammps_resource_recovery_partial }}"
+        - "{{ ambit_lammps_resource_recovery_quarantine }}"
+      register: ambit_lammps_resource_recovery_boundaries
+      changed_when: false
+
+    - name: Require one unpublished private partial and unused quarantine
+      ansible.builtin.assert:
+        that:
+          - not (ambit_lammps_resource_recovery_boundaries.results[0].stat.exists | default(false))
+          - ambit_lammps_resource_recovery_boundaries.results[1].stat.isdir | default(false)
+          - not (ambit_lammps_resource_recovery_boundaries.results[1].stat.islnk | default(true))
+          - ambit_lammps_resource_recovery_boundaries.results[1].stat.pw_name == 'root'
+          - ambit_lammps_resource_recovery_boundaries.results[1].stat.mode == '0700'
+          - not (ambit_lammps_resource_recovery_boundaries.results[2].stat.exists | default(false))
+        fail_msg: Resource-authority recovery boundaries are unsafe or ambiguous
+
+    - name: Inventory exact partial files before quarantine
+      ansible.builtin.find:
+        paths: "{{ ambit_lammps_resource_recovery_partial }}"
+        recurse: true
+        hidden: true
+        follow: false
+        file_type: file
+      register: ambit_lammps_resource_recovery_files
+      changed_when: false
+
+    - name: Require a nonempty interrupted partial
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_resource_recovery_files.matched | int >= 1
+          - >-
+            ambit_lammps_resource_recovery_files.files |
+            map(attribute='path') |
+            select('match', '^' ~ (ambit_lammps_resource_recovery_partial | regex_escape) ~ '/') |
+            list |
+            length == ambit_lammps_resource_recovery_files.matched | int
+
+    - name: Atomically quarantine interrupted partial
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - --
+          - "{{ ambit_lammps_resource_recovery_partial }}"
+          - "{{ ambit_lammps_resource_recovery_quarantine }}"
+      changed_when: true
+
+    - name: Inspect quarantined partial
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_resource_recovery_quarantine }}"
+        follow: false
+      register: ambit_lammps_resource_recovery_result
+      changed_when: false
+
+    - name: Require exact quarantine result
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_resource_recovery_result.stat.isdir | default(false)
+          - not (ambit_lammps_resource_recovery_result.stat.islnk | default(true))
+          - ambit_lammps_resource_recovery_result.stat.pw_name == 'root'
+
+    - name: Report quarantined partial
+      ansible.builtin.debug:
+        msg:
+          - "source={{ ambit_lammps_resource_recovery_partial }}"
+          - "quarantine={{ ambit_lammps_resource_recovery_quarantine }}"
+          - "file_count={{ ambit_lammps_resource_recovery_files.matched }}"
+          - "verification=pass"

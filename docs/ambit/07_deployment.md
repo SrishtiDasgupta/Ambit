@@ -1397,7 +1397,13 @@ implementation uses a private disk-backed spool in the destination parent, so th
 canonical ordering and uniqueness do not require retaining the complete observation
 set in RAM. Operators must provision space for the temporary spool plus the final
 JSONL. An interrupted `.partial` boundary is never a resumable result and must be
-diagnosed before retrying the same immutable destination ID.
+diagnosed before retrying the same immutable destination ID. Use
+`run_lammps_native_resource_authority_partial_recovery_v01.sh` with the exact
+resource-authority ID and a fresh
+`lammps-native-resource-authority-failed-partial-YYYYMMDD-NNN-NNN` quarantine ID.
+Recovery refuses an existing final destination, symlinks, non-root or non-private
+partials, and an existing quarantine; it atomically moves rather than deletes the
+interrupted material.
 
 The workload-neutral dynamic-binding producer is deployed separately from workload
 adapters. From the local Mac, invoke
