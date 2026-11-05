@@ -1511,7 +1511,9 @@ from .authority_observation_projection import (
     AuthorityObservationProjectionError,
     project_canonical_authority_observations,
     project_filesystem_authority_observations,
+    project_filesystem_authority_observations_for_task_vertices,
     project_network_authority_observations,
+    project_network_authority_observations_for_task_vertices,
 )
 from .schemas.authority_operation_bindings import (
     AUTHORITY_OPERATION_BINDING_SCHEMA_V01,
@@ -2873,8 +2875,10 @@ __all__ = [
     "materialize_authority_observation_federation",
     "materialize_authority_observation_projection",
     "project_filesystem_authority_observations",
+    "project_filesystem_authority_observations_for_task_vertices",
     "project_canonical_authority_observations",
     "project_network_authority_observations",
+    "project_network_authority_observations_for_task_vertices",
     "verify_task_authority_package",
     "verify_authority_observation_assembly",
     "verify_authority_observation_federation",

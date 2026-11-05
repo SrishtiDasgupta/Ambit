@@ -4980,6 +4980,9 @@ for arbitrary repeated channel projections and a same-run timeline set keyed by
 exact source host and boot clock.  Authority evaluation never compares cross-host
 timestamps.  A demonstrated-reachability producer emits only the successful
 same-run lower bound with partial coverage, so complement claims remain forbidden.
+Filesystem and network projection additionally accept all canonically ordered
+verified task vertices for a node/rank partition, removing the former single-task
+selection without treating an unbound process as task authority.
 These are local mechanics pending user-run portable verification, immutable build,
 pipeline source adapters, and White Lion replay; they are not a qualified R/G/A/E
 claim.

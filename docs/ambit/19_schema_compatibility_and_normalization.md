@@ -1887,6 +1887,11 @@ filesystem, and network coverage, permits repeated channels and distinct task
 vertices, rejects duplicate observations, and binds the exact projector and
 federator implementations.  This is assembly mechanics, not a trace-quality or
 scientific qualification claim.
+Filesystem and network projection now also accept a canonical ordered set of
+verified task vertices. An operation receives the contract task identity only
+when its conservative process binding names one member of that exact set; a
+process-only, absent, or outside-set binding remains unresolved. The original
+single-vertex entry points delegate to singleton sets and retain v0.1 behavior.
 
 `ambit.workflow-state-timeline-set/v0.1` carries one or more independently
 reconstructed v0.1 timelines for the same run.  Its `(source_host,

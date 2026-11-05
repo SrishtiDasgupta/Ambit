@@ -226,7 +226,7 @@ def project_canonical_authority_observations(
 
 def _filesystem_binding_identity(
     binding: FilesystemProcessBinding,
-    task_vertex_id: str,
+    task_vertex_ids: frozenset[str],
     contract_task_id: str,
 ) -> tuple[str | None, str | None]:
     process_confirmed = binding.status in {
@@ -236,7 +236,7 @@ def _filesystem_binding_identity(
     exact_task = (
         binding.status
         is FilesystemProcessBindingStatus.CONFIRMED_TASK_AND_PROCESS
-        and binding.task_vertex_id == task_vertex_id
+        and binding.task_vertex_id in task_vertex_ids
     )
     return (
         contract_task_id if exact_task else None,
@@ -251,10 +251,35 @@ def project_filesystem_authority_observations(
     contract_task_id: str,
     task_vertex_id: str,
 ) -> tuple[AuthorityObservation, ...]:
+    """Project one task vertex while preserving the v0.1 public interface."""
+
+    return project_filesystem_authority_observations_for_task_vertices(
+        operations=operations,
+        bindings=bindings,
+        contract_task_id=contract_task_id,
+        task_vertex_ids=(task_vertex_id,),
+    )
+
+
+def project_filesystem_authority_observations_for_task_vertices(
+    *,
+    operations: Iterable[FilesystemOpenOperationRecord],
+    bindings: FilesystemProcessBindingSet,
+    contract_task_id: str,
+    task_vertex_ids: tuple[str, ...],
+) -> tuple[AuthorityObservation, ...]:
     """Project every filesystem operation without inventing task/process identity."""
 
     task = _text(contract_task_id, "contract_task_id")
-    task_vertex = _text(task_vertex_id, "task_vertex_id")
+    if (
+        not isinstance(task_vertex_ids, tuple)
+        or not task_vertex_ids
+        or task_vertex_ids != tuple(sorted(set(task_vertex_ids)))
+    ):
+        raise AuthorityObservationProjectionError("task vertices are invalid")
+    task_vertices = frozenset(
+        _text(item, "task_vertex_id") for item in task_vertex_ids
+    )
     values = tuple(operations)
     if any(not isinstance(item, FilesystemOpenOperationRecord) for item in values):
         raise AuthorityObservationProjectionError("filesystem operations are invalid")
@@ -282,7 +307,7 @@ def project_filesystem_authority_observations(
                 "filesystem operation binding content disagrees"
             )
         task_identity, initiator_identity = _filesystem_binding_identity(
-            binding, task_vertex, task
+            binding, task_vertices, task
         )
         attributes = tuple(
             sorted(
@@ -323,7 +348,7 @@ def project_filesystem_authority_observations(
 
 def _network_binding_identity(
     binding: NetworkProcessBinding,
-    task_vertex_id: str,
+    task_vertex_ids: frozenset[str],
     contract_task_id: str,
 ) -> tuple[str | None, str | None]:
     process_confirmed = binding.status in {
@@ -332,7 +357,7 @@ def _network_binding_identity(
     }
     exact_task = (
         binding.status is NetworkProcessBindingStatus.CONFIRMED_TASK_AND_PROCESS
-        and binding.task_vertex_id == task_vertex_id
+        and binding.task_vertex_id in task_vertex_ids
     )
     return (
         contract_task_id if exact_task else None,
@@ -387,10 +412,35 @@ def project_network_authority_observations(
     contract_task_id: str,
     task_vertex_id: str,
 ) -> tuple[AuthorityObservation, ...]:
+    """Project one task vertex while preserving the v0.1 public interface."""
+
+    return project_network_authority_observations_for_task_vertices(
+        operations=operations,
+        bindings=bindings,
+        contract_task_id=contract_task_id,
+        task_vertex_ids=(task_vertex_id,),
+    )
+
+
+def project_network_authority_observations_for_task_vertices(
+    *,
+    operations: Iterable[NetworkCanonicalOperationRecord],
+    bindings: NetworkProcessBindingSet,
+    contract_task_id: str,
+    task_vertex_ids: tuple[str, ...],
+) -> tuple[AuthorityObservation, ...]:
     """Project every network operation without dropping unresolved initiators."""
 
     task = _text(contract_task_id, "contract_task_id")
-    task_vertex = _text(task_vertex_id, "task_vertex_id")
+    if (
+        not isinstance(task_vertex_ids, tuple)
+        or not task_vertex_ids
+        or task_vertex_ids != tuple(sorted(set(task_vertex_ids)))
+    ):
+        raise AuthorityObservationProjectionError("task vertices are invalid")
+    task_vertices = frozenset(
+        _text(item, "task_vertex_id") for item in task_vertex_ids
+    )
     values = tuple(operations)
     if any(
         not isinstance(
@@ -423,7 +473,7 @@ def project_network_authority_observations(
                 "network operation binding content disagrees"
             )
         task_identity, initiator_identity = _network_binding_identity(
-            binding, task_vertex, task
+            binding, task_vertices, task
         )
         resource_type, resource_identity, resource_attributes = _network_resource(
             operation

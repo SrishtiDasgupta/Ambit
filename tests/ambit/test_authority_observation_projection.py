@@ -8,7 +8,9 @@ from src.ambit.authority_observation_projection import (
     AuthorityObservationProjectionError,
     project_canonical_authority_observations,
     project_filesystem_authority_observations,
+    project_filesystem_authority_observations_for_task_vertices,
     project_network_authority_observations,
+    project_network_authority_observations_for_task_vertices,
 )
 from src.ambit.schemas.authority_operation_bindings import (
     AuthorityOperationBindingSet,
@@ -78,6 +80,18 @@ def test_unresolved_filesystem_task_is_preserved_without_task_claim() -> None:
     assert result[0].initiator_canonical_identity == PROCESS_ID
 
 
+def test_filesystem_projection_accepts_one_of_many_verified_task_vertices() -> None:
+    operations = filesystem_operations()
+    result = project_filesystem_authority_observations_for_task_vertices(
+        operations=operations,
+        bindings=bind_filesystem(operations, ()),
+        contract_task_id=CONTRACT_TASK_ID,
+        task_vertex_ids=tuple(sorted(("task:other", TASK_ID))),
+    )
+
+    assert result[0].task_id == CONTRACT_TASK_ID
+
+
 def test_projects_every_exact_network_operation_with_typed_resource() -> None:
     operations = network_operations()
     result = project_network_authority_observations(
@@ -141,6 +155,46 @@ def test_unresolved_network_binding_retains_operation_as_unresolved() -> None:
     )
     assert result[0].task_id is None
     assert result[0].initiator_canonical_identity is None
+
+
+def test_network_projection_accepts_one_of_many_verified_task_vertices() -> None:
+    operations = network_operations()
+    result = project_network_authority_observations_for_task_vertices(
+        operations=operations,
+        bindings=bind_network(operations),
+        contract_task_id=CONTRACT_TASK_ID,
+        task_vertex_ids=tuple(sorted(("task:other", TASK_ID))),
+    )
+
+    assert result[0].task_id == CONTRACT_TASK_ID
+
+
+@pytest.mark.parametrize(
+    "project",
+    (
+        project_filesystem_authority_observations_for_task_vertices,
+        project_network_authority_observations_for_task_vertices,
+    ),
+)
+def test_multi_vertex_projection_rejects_empty_or_duplicate_vertices(project) -> None:
+    operations = (
+        filesystem_operations()
+        if project is project_filesystem_authority_observations_for_task_vertices
+        else network_operations()
+    )
+    operation_bindings = (
+        bind_filesystem(operations, ())
+        if project is project_filesystem_authority_observations_for_task_vertices
+        else bind_network(operations)
+    )
+    for task_vertices in ((), (TASK_ID, TASK_ID)):
+        with pytest.raises(AuthorityObservationProjectionError, match="task vertices"):
+            project(
+                operations=operations,
+                bindings=operation_bindings,
+                contract_task_id=CONTRACT_TASK_ID,
+                task_vertex_ids=task_vertices,
+            )
 
 
 def test_projection_rejects_missing_duplicate_or_cross_wired_binding() -> None:
