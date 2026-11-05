@@ -7,7 +7,10 @@ import json
 import os
 import re
 import shutil
+import sqlite3
 import stat
+import tempfile
+from collections.abc import Iterable
 from pathlib import Path
 
 from .authority_observation_projection import (
@@ -107,6 +110,13 @@ def _sha(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
+def _sha_chunks(chunks: Iterable[bytes]) -> str:
+    digest = hashlib.sha256()
+    for chunk in chunks:
+        digest.update(chunk)
+    return digest.hexdigest()
+
+
 def _write(path: Path, payload: bytes) -> None:
     descriptor = os.open(
         path,
@@ -125,9 +135,159 @@ def _write(path: Path, payload: bytes) -> None:
         os.close(descriptor)
 
 
+def _stable_file_sha256(path: Path, field: str) -> str:
+    descriptor = -1
+    try:
+        descriptor = os.open(
+            path,
+            os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0),
+        )
+        before = os.fstat(descriptor)
+        if not stat.S_ISREG(before.st_mode) or before.st_mode & stat.S_IWOTH:
+            raise OSError("unsafe")
+        digest = hashlib.sha256()
+        size = 0
+        while True:
+            chunk = os.read(descriptor, 1024 * 1024)
+            if not chunk:
+                break
+            digest.update(chunk)
+            size += len(chunk)
+        after = os.fstat(descriptor)
+    except OSError as exc:
+        raise LammpsNativeResourceAuthorityError(
+            f"{field} is unavailable or unsafe"
+        ) from exc
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
+    identity = lambda item: (  # noqa: E731
+        item.st_dev,
+        item.st_ino,
+        item.st_mode,
+        item.st_size,
+        item.st_mtime_ns,
+        item.st_ctime_ns,
+    )
+    if identity(before) != identity(after) or size != before.st_size:
+        raise LammpsNativeResourceAuthorityError(f"{field} changed while read")
+    return digest.hexdigest()
+
+
+class _AuthorityObservationSpool:
+    """Disk-backed canonical ordering and uniqueness for large observation sets."""
+
+    def __init__(self, path: Path) -> None:
+        self._path = path
+        self._connection = sqlite3.connect(path)
+        os.chmod(path, 0o600)
+        self._connection.execute("PRAGMA journal_mode=OFF")
+        self._connection.execute("PRAGMA synchronous=OFF")
+        self._connection.execute("PRAGMA temp_store=FILE")
+        self._connection.execute(
+            "CREATE TABLE observations ("
+            "record_id TEXT PRIMARY KEY, "
+            "source_operation_record_id TEXT NOT NULL UNIQUE, "
+            "payload BLOB NOT NULL)"
+        )
+        self._count = 0
+
+    @property
+    def count(self) -> int:
+        return self._count
+
+    def add(self, values: tuple[AuthorityObservation, ...]) -> None:
+        try:
+            self._connection.executemany(
+                "INSERT INTO observations VALUES (?, ?, ?)",
+                (
+                    (
+                        item.record_id,
+                        item.source_operation_record_id,
+                        encode_authority_observations((item,)),
+                    )
+                    for item in values
+                ),
+            )
+            self._connection.commit()
+        except sqlite3.IntegrityError as exc:
+            raise LammpsNativeResourceAuthorityError(
+                "resource observations are duplicated or invalid"
+            ) from exc
+        self._count += len(values)
+
+    def write(self, path: Path) -> None:
+        descriptor = os.open(
+            path,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0),
+            0o400,
+        )
+        try:
+            for (payload,) in self._connection.execute(
+                "SELECT payload FROM observations ORDER BY record_id"
+            ):
+                view = memoryview(payload)
+                while view:
+                    written = os.write(descriptor, view)
+                    if written < 1:
+                        raise OSError("short write")
+                    view = view[written:]
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+
+    def matches(self, path: Path) -> bool:
+        descriptor = -1
+        try:
+            descriptor = os.open(
+                path,
+                os.O_RDONLY
+                | getattr(os, "O_NOFOLLOW", 0)
+                | getattr(os, "O_CLOEXEC", 0),
+            )
+            before = os.fstat(descriptor)
+            if not stat.S_ISREG(before.st_mode) or before.st_mode & stat.S_IWOTH:
+                return False
+            for (payload,) in self._connection.execute(
+                "SELECT payload FROM observations ORDER BY record_id"
+            ):
+                remaining = len(payload)
+                chunks: list[bytes] = []
+                while remaining:
+                    chunk = os.read(descriptor, remaining)
+                    if not chunk:
+                        return False
+                    chunks.append(chunk)
+                    remaining -= len(chunk)
+                if b"".join(chunks) != payload:
+                    return False
+            if os.read(descriptor, 1):
+                return False
+            after = os.fstat(descriptor)
+        except OSError as exc:
+            raise LammpsNativeResourceAuthorityError(
+                "authority observations is unavailable or unsafe"
+            ) from exc
+        finally:
+            if descriptor >= 0:
+                os.close(descriptor)
+        identity = lambda item: (  # noqa: E731
+            item.st_dev,
+            item.st_ino,
+            item.st_mode,
+            item.st_size,
+            item.st_mtime_ns,
+            item.st_ctime_ns,
+        )
+        return identity(before) == identity(after)
+
+    def close(self) -> None:
+        self._connection.close()
+
+
 def _manifest(root: Path) -> bytes:
     return "".join(
-        f"{_sha(_read(root / name, name, allow_empty=True))}  {name}\n"
+        f"{_stable_file_sha256(root / name, name)}  {name}\n"
         for name in sorted(_FILES - {"SHA256SUMS"})
     ).encode("ascii")
 
@@ -149,7 +309,9 @@ def _rank_nodes(index: dict[str, object]) -> dict[str, dict[str, object]]:
 def _derive(
     canonicalization: Path,
     rank_process_binding: Path,
-) -> tuple[dict[str, object], tuple[AuthorityObservation, ...]]:
+    *,
+    observation_spool: _AuthorityObservationSpool | None = None,
+) -> tuple[dict[str, object], tuple[AuthorityObservation, ...] | None]:
     try:
         canonical = verify_lammps_native_stream_canonicalization(canonicalization)
         ranks = verify_lammps_native_rank_process_binding(rank_process_binding)
@@ -192,6 +354,21 @@ def _derive(
     filesystem_count = 0
     network_count = 0
     rank_count = 0
+    unresolved = 0
+
+    def retain(projected: tuple[AuthorityObservation, ...]) -> None:
+        nonlocal unresolved
+        unresolved += sum(
+            item.task_id is None
+            or item.initiator_canonical_identity is None
+            or item.resource_canonical_identity is None
+            for item in projected
+        )
+        if observation_spool is None:
+            observations.extend(projected)
+        else:
+            observation_spool.add(projected)
+
     for node_name in sorted(rank_nodes):
         node = rank_nodes[node_name]
         process_payload = _read(
@@ -237,11 +414,9 @@ def _derive(
                 operations=filesystem_operations,
                 process_projection=projection,
                 process_records=process_records,
-                source_operation_stream_sha256=_sha(
-                    b"".join(
-                        encode_filesystem_operation_record(item)
-                        for item in filesystem_operations
-                    )
+                source_operation_stream_sha256=_sha_chunks(
+                    encode_filesystem_operation_record(item)
+                    for item in filesystem_operations
                 ),
                 source_process_projection_sha256=_sha(projection_payload),
                 source_process_stream_sha256=_sha(process_payload),
@@ -256,8 +431,9 @@ def _derive(
             raise LammpsNativeResourceAuthorityError(
                 "filesystem authority derivation failed"
             ) from exc
-        observations.extend(projected)
+        retain(projected)
         filesystem_count += len(projected)
+        del filesystem_payload, filesystem_operations, filesystem_bindings, projected
         rank_bindings = node.get("rank_bindings")
         if not isinstance(rank_bindings, list) or not rank_bindings:
             raise LammpsNativeResourceAuthorityError("rank coverage is invalid")
@@ -295,11 +471,9 @@ def _derive(
                     operations=network_operations,
                     process_projection=projection,
                     process_records=process_records,
-                    source_operation_stream_sha256=_sha(
-                        b"".join(
-                            encode_network_operation_record(item)
-                            for item in network_operations
-                        )
+                    source_operation_stream_sha256=_sha_chunks(
+                        encode_network_operation_record(item)
+                        for item in network_operations
                     ),
                     source_process_projection_sha256=_sha(projection_payload),
                     source_process_stream_sha256=_sha(process_payload),
@@ -314,22 +488,24 @@ def _derive(
                 raise LammpsNativeResourceAuthorityError(
                     "network authority derivation failed"
                 ) from exc
-            observations.extend(projected)
+            retain(projected)
             network_count += len(projected)
-    try:
-        canonical_observations = decode_authority_observations(
-            encode_authority_observations(tuple(observations))
-        )
-    except (TypeError, ValueError) as exc:
-        raise LammpsNativeResourceAuthorityError(
-            "resource observations are duplicated or invalid"
-        ) from exc
-    unresolved = sum(
-        item.task_id is None
-        or item.initiator_canonical_identity is None
-        or item.resource_canonical_identity is None
-        for item in canonical_observations
-    )
+            del network_payload, network_operations, network_bindings, projected
+        del process_payload, projection_payload, process_records, projection
+    canonical_observations: tuple[AuthorityObservation, ...] | None
+    if observation_spool is None:
+        try:
+            canonical_observations = decode_authority_observations(
+                encode_authority_observations(tuple(observations))
+            )
+        except (TypeError, ValueError) as exc:
+            raise LammpsNativeResourceAuthorityError(
+                "resource observations are duplicated or invalid"
+            ) from exc
+        observation_count = len(canonical_observations)
+    else:
+        canonical_observations = None
+        observation_count = observation_spool.count
     summary: dict[str, object] = {
         "schema_version": SCHEMA,
         "status": STATUS,
@@ -340,7 +516,7 @@ def _derive(
         "rank_count": rank_count,
         "filesystem_operation_count": filesystem_count,
         "network_operation_count": network_count,
-        "observation_count": len(canonical_observations),
+        "observation_count": observation_count,
         "unresolved_observation_count": unresolved,
         "authority_coverage": AUTHORITY_COVERAGE,
         "verification": "pass",
@@ -385,7 +561,6 @@ def create_lammps_native_resource_authority(
         or actual_ranks != rank_process_binding_manifest_sha256
     ):
         raise LammpsNativeResourceAuthorityError("source selector disagrees")
-    summary, observations = _derive(canonicalization, rank_process_binding)
     binding = {
         "schema_version": "ambit.lammps-native-resource-authority-source-binding/v0.1",
         "canonicalization": str(canonicalization),
@@ -397,19 +572,29 @@ def create_lammps_native_resource_authority(
     partial = destination.with_name(destination.name + ".partial")
     if partial.exists() or partial.is_symlink():
         raise LammpsNativeResourceAuthorityError("partial destination exists")
+    spool: _AuthorityObservationSpool | None = None
     try:
         partial.mkdir(mode=0o700)
+        spool_path = partial / ".authority-observations.sqlite3"
+        spool = _AuthorityObservationSpool(spool_path)
+        summary, observations = _derive(
+            canonicalization,
+            rank_process_binding,
+            observation_spool=spool,
+        )
+        if observations is not None:
+            raise LammpsNativeResourceAuthorityError("spooled derivation disagrees")
         _write(partial / "source-binding.json", _canonical(binding))
         _write(partial / "qualification.json", _canonical(summary))
-        _write(
-            partial / "authority-observations.jsonl",
-            encode_authority_observations(observations),
-        )
+        spool.write(partial / "authority-observations.jsonl")
+        spool.close()
+        spool = None
+        spool_path.unlink()
         _write(partial / "SHA256SUMS", _manifest(partial))
-        if verify_lammps_native_resource_authority(partial) != summary:
-            raise LammpsNativeResourceAuthorityError("created replay disagrees")
         partial.rename(destination)
     except BaseException:
+        if spool is not None:
+            spool.close()
         if partial.exists() and not partial.is_symlink():
             shutil.rmtree(partial)
         raise
@@ -460,16 +645,24 @@ def verify_lammps_native_resource_authority(directory: Path) -> dict[str, object
         != binding.get("rank_process_binding_manifest_sha256")
     ):
         raise LammpsNativeResourceAuthorityError("source manifest changed")
-    summary, observations = _derive(canonicalization, rank_binding)
-    if (
-        _read(root / "qualification.json", "qualification") != _canonical(summary)
-        or _read(
-            root / "authority-observations.jsonl",
-            "authority observations",
-            allow_empty=True,
-        )
-        != encode_authority_observations(observations)
-    ):
-        raise LammpsNativeResourceAuthorityError("package replay disagrees")
+    with tempfile.TemporaryDirectory(
+        prefix=f".{root.name}.verify-", dir=root.parent
+    ) as temporary:
+        spool = _AuthorityObservationSpool(Path(temporary) / "observations.sqlite3")
+        try:
+            summary, observations = _derive(
+                canonicalization,
+                rank_binding,
+                observation_spool=spool,
+            )
+            if (
+                observations is not None
+                or _read(root / "qualification.json", "qualification")
+                != _canonical(summary)
+                or not spool.matches(root / "authority-observations.jsonl")
+            ):
+                raise LammpsNativeResourceAuthorityError("package replay disagrees")
+        finally:
+            spool.close()
     return summary
 

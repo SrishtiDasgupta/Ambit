@@ -654,6 +654,14 @@ process/task vertices, and emits loss-accounted authority observations for arbit
 node and rank counts. Its explicit coverage remains
 `process-container-scheduler-observations-pending`; portable verification and White
 Lion replay are required before it advances any readiness gate.
+Calibration `-025` exposed an implementation scalability failure before publication:
+the first resource derivation retained the complete multi-partition observation set
+and was killed by the operating system after approximately thirty minutes. The
+adapter now uses a uniqueness-constrained disk spool, streaming operation hashing,
+streaming package hashing, and streaming replay comparison. The schema and canonical
+output bytes are unchanged. This correction remains locally implemented pending
+user-run portable verification, a rebuilt immutable runtime, and resumed White Lion
+creation plus independent replay; it advances no readiness gate by itself.
 The subsequent local adapter is
 `ambit.lammps-native-execution-authority/v0.1`. It replays native invocation,
 process, task-projection, and scheduler-operation evidence into process, container,

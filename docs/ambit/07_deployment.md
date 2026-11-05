@@ -1390,6 +1390,15 @@ qualification and immutable destination IDs after an interrupted derived stage.
 The execution stage reports process, container, scheduler, and unresolved counts;
 it does not yet report R/G/A/E.
 
+Resource-authority creation and its following independent replay each normalize all
+sealed filesystem and per-rank network partitions. On the current four-node,
+eight-rank calibration this is intentionally a long-running two-pass stage. The
+implementation uses a private disk-backed spool in the destination parent, so that
+canonical ordering and uniqueness do not require retaining the complete observation
+set in RAM. Operators must provision space for the temporary spool plus the final
+JSONL. An interrupted `.partial` boundary is never a resumable result and must be
+diagnosed before retrying the same immutable destination ID.
+
 The workload-neutral dynamic-binding producer is deployed separately from workload
 adapters. From the local Mac, invoke
 `run_production_native_authority_binding_input_v01.sh RUN_ID /ABSOLUTE/VARS.yml`.

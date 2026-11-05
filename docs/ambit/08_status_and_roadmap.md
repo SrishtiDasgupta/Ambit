@@ -5074,6 +5074,20 @@ profile and integration are locally implemented pending user-run Python/pytest a
 a fresh immutable White Lion build and qualification; run 14502 remains machinery
 evidence only.
 
+### 2026-11-05 resource-authority memory boundary corrected locally
+
+Fresh pipeline `-025` reached the resource-authority adapter, where the first
+four-node/eight-rank derivation ran for approximately thirty minutes and exited by
+SIGKILL before publishing a destination. The cause was an unbounded complete-run
+observation list followed by additional canonical encode/decode copies; it was not
+an evidence disagreement. Resource creation and independent replay now retain only
+one canonical input partition at a time and place globally ordered, uniqueness-
+checked observations in a private disk-backed spool. Operation hashing, package
+hashing, and final comparison are streaming, and the spool is removed before atomic
+publication. The v0.1 schema and canonical output remain unchanged. Portable tests,
+an immutable runtime rebuild, and resumed White Lion creation/replay are pending;
+no platform or measurement result is claimed by this local correction.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

@@ -2100,6 +2100,15 @@ than assigning them by host, UID, path, or time proximity. The adapter accepts t
 topology encoded by the upstream packages and does not freeze a node or ranks-per-
 node count.
 
+The v0.1 canonical bytes are independent of the materialization strategy. Production
+creation and replay use a private SQLite spool keyed by observation record ID with a
+second uniqueness constraint on source operation record ID. Each filesystem or rank
+network partition is inserted and released before the next partition; operation and
+package digests and final replay comparison are streamed. This preserves the exact
+record-ID order and duplicate rejection of the original codec without an
+all-observations in-memory copy. The spool is temporary implementation state, is not
+part of the package, and cannot be used as evidence.
+
 Its `authority-observations.jsonl` is a derived, immutable, replayable source for
 resource authority only. The status
 `native-resource-authority-observations-qualified` and coverage

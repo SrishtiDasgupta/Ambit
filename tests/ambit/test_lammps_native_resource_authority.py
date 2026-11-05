@@ -17,6 +17,23 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _stub_derivation(
+    summary: dict[str, object], observations: tuple[object, ...]
+) -> object:
+    def derive(
+        _canonicalization: Path,
+        _rank_binding: Path,
+        *,
+        observation_spool: object | None = None,
+    ) -> tuple[dict[str, object], tuple[object, ...] | None]:
+        if observation_spool is None:
+            return summary, observations
+        observation_spool.add(observations)  # type: ignore[attr-defined]
+        return summary, None
+
+    return derive
+
+
 def test_creates_and_replays_topology_generic_resource_authority(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -45,7 +62,7 @@ def test_creates_and_replays_topology_generic_resource_authority(
     monkeypatch.setattr(
         resource_authority,
         "_derive",
-        lambda _canonicalization, _rank_binding: (summary, observations),
+        _stub_derivation(summary, observations),
     )
     destination = tmp_path / "resource-authority"
 
@@ -186,6 +203,45 @@ def test_derives_every_scheduler_selected_node_and_rank(
     assert summary["observation_count"] == 5
     assert len(observations) == 5
 
+    counter = iter(range(1, 6))
+    spool = resource_authority._AuthorityObservationSpool(tmp_path / "spool.sqlite3")
+    try:
+        spooled_summary, spooled_observations = resource_authority._derive(
+            tmp_path,
+            tmp_path,
+            observation_spool=spool,
+        )
+        output = tmp_path / "spooled-authority-observations.jsonl"
+        spool.write(output)
+
+        assert spooled_summary == summary
+        assert spooled_observations is None
+        assert output.read_bytes() == encode_authority_observations(observations)
+    finally:
+        spool.close()
+
+
+def test_disk_spool_preserves_canonical_order_and_rejects_duplicates(
+    tmp_path: Path,
+) -> None:
+    observations = (observation(2), observation(1))
+    spool = resource_authority._AuthorityObservationSpool(tmp_path / "spool.sqlite3")
+    output = tmp_path / "authority-observations.jsonl"
+    try:
+        spool.add(observations)
+        spool.write(output)
+
+        assert spool.count == 2
+        assert output.read_bytes() == encode_authority_observations(observations)
+        assert spool.matches(output)
+        with pytest.raises(
+            resource_authority.LammpsNativeResourceAuthorityError,
+            match="duplicated or invalid",
+        ):
+            spool.add((observations[0],))
+    finally:
+        spool.close()
+
 
 def test_rejects_changed_upstream_manifest(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -199,7 +255,7 @@ def test_rejects_changed_upstream_manifest(
     monkeypatch.setattr(
         resource_authority,
         "_derive",
-        lambda *_args: (
+        _stub_derivation(
             {
                 "schema_version": resource_authority.SCHEMA,
                 "status": resource_authority.STATUS,
