@@ -292,7 +292,8 @@ def normalize_production_operations(
         projected = projected_execs[sequence]
         assert isinstance(event.event, ExecEvent)
         if (
-            event.common.pid != projected.calling_task_pid
+            event.event.old_pid != projected.calling_task_pid
+            or event.common.pid != projected.resulting_pid
             or event.event.pid != projected.resulting_pid
             or event.event.filename != projected.observed_filename
             or event.event.filename_truncated != projected.filename_truncated

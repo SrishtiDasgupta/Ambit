@@ -669,6 +669,15 @@ and explicitly unresolved controller observations for arbitrary scheduler-select
 node and rank counts. Its coverage remains
 `dynamic-bindings-federation-and-evaluation-pending`; portable verification and
 White Lion replay are required before it advances any readiness gate.
+Fresh `-025` resource-authority creation and independent replay both passed for the
+four-node/eight-rank run after the disk-spool correction. Execution-authority then
+failed closed because the production operation normalizer compared a projected
+pre-exec calling task PID with the post-de-thread current PID. Sealed evidence on all
+four nodes showed complete sequence, resulting-PID, filename, and truncation
+agreement, with exactly two expected `old_pid != pid` Apptainer starter execs per
+node. The local correction compares `calling_task_pid` to the tracepoint's preserved
+`ExecEvent.old_pid`; rebuilt-runtime replay is pending and no execution-authority or
+R/G/A/E readiness claim is yet established.
 The next local boundary is workload-neutral rather than another LAMMPS adapter.
 Dynamic binding-plan, typed filesystem/network policy, trusted-input, materialized-
 binding, and atomic replay-package v0.2 schemas are implemented with fail-closed

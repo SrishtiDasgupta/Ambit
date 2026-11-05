@@ -187,6 +187,43 @@ def test_normalizes_process_exec_and_qualified_container_launch() -> None:
     )
 
 
+def test_normalizes_exec_after_nonleader_thread_becomes_process_leader() -> None:
+    records = process_stream()
+    execution = records[2]
+    assert isinstance(execution, ProcessLifecycleEvent)
+    assert isinstance(execution.event, ExecEvent)
+    records = (
+        *records[:2],
+        replace(
+            execution,
+            event=replace(execution.event, old_pid=201),
+        ),
+        *records[3:],
+    )
+    projected = projection()
+    projected = replace(
+        projected,
+        exec_observations=(
+            replace(projected.exec_observations[0], calling_task_pid=201),
+        ),
+    )
+
+    result = normalize_production_operations(
+        run_id=projected.run_id,
+        process_records=records,
+        process_projection=projected,
+        apptainer_invocations=(invocation(),),
+        process_artifact_id="process-lifecycle-stream",
+        projection_artifact_id="task-process-projection",
+        apptainer_artifact_id="apptainer-invocations",
+    )
+
+    assert [item.operation for item in result] == [
+        Operation.CONTAINER_LAUNCH,
+        Operation.PROCESS_EXECUTE,
+    ]
+
+
 def test_rejects_incomplete_exec_projection_accounting() -> None:
     projected = replace(projection(), exec_observations=())
     with pytest.raises(ProductionOperationNormalizationError, match="accounting"):

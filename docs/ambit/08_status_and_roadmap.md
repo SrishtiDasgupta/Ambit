@@ -5092,6 +5092,15 @@ uncatchable SIGKILL. A login-only recovery playbook now requires an absent final
 destination and an exact root-owned mode-0700 partial, inventories its files, and
 atomically moves it to a fresh quarantine name. It never deletes or promotes the
 partial and enables an explicit retry of the same unpublished destination ID.
+That retry subsequently created and independently replayed the complete resource-
+authority package. Execution-authority then failed on a production-normalizer field
+comparison, not missing evidence: every node had two `sched_process_exec` records
+where a nonleader `old_pid` became the resulting process-leader `pid`. The ancestry
+projection already retained both identities correctly, but normalization compared
+the projected caller with the post-transition common PID. The local correction now
+binds caller to `ExecEvent.old_pid` and result to `ExecEvent.pid`, with a regression
+covering the de-thread transition. Fresh portable verification and immutable-runtime
+White Lion replay remain pending.
 
 ## Design invariants
 

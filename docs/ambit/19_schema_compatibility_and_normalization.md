@@ -2140,6 +2140,13 @@ UID, process name, or timestamp proximity. Every scheduler observation record ID
 covers its complete canonical content, and every package manifest and run identity
 must agree with the authority source.
 
+For `sched_process_exec`, projected `calling_task_pid` binds the kernel tracepoint's
+`old_pid`, while `resulting_pid` binds its `pid`. They differ when a nonleader thread
+execs and becomes the thread-group leader. The common event PID describes the
+post-transition current task and must not substitute for `old_pid`. Native run
+`-025` demonstrated this boundary with two Apptainer starter transitions on each of
+four nodes; sequence membership, resulting PID, filename, and truncation all agreed.
+
 The status `native-process-container-scheduler-observations-qualified` with coverage
 `dynamic-bindings-federation-and-evaluation-pending` means only that these derived
 observation sources replay exactly. It does not claim complete dynamic resource

@@ -496,7 +496,8 @@ def _derive(
             )
         except _UPSTREAM_ERRORS as exc:
             raise LammpsNativeExecutionAuthorityError(
-                "node execution observation replay failed"
+                "node execution observation replay failed: "
+                f"{node_name}: {type(exc).__name__}: {exc}"
             ) from exc
         operation_payload = b"".join(encode_canonical_record(item) for item in operations)
         try:
@@ -517,7 +518,8 @@ def _derive(
             )
         except _UPSTREAM_ERRORS as exc:
             raise LammpsNativeExecutionAuthorityError(
-                "node execution authority projection failed"
+                "node execution authority projection failed: "
+                f"{node_name}: {type(exc).__name__}: {exc}"
             ) from exc
         observations.extend(projected)
         process_count += sum(
