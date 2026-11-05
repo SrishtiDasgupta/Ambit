@@ -4987,6 +4987,17 @@ These are local mechanics pending user-run portable verification, immutable buil
 pipeline source adapters, and White Lion replay; they are not a qualified R/G/A/E
 claim.
 
+### 2026-11-05: topology-generic native resource-authority adapter implemented locally
+
+The resumable LAMMPS pipeline now has a source-bound filesystem/network adapter.
+It replays the loss-free canonical streams and exact rank/process binding, derives
+authority observations for every scheduler-selected node and local rank, preserves
+unresolved bindings, and publishes a sealed manifest-bound package. The pipeline
+checkpoint reports total and unresolved resource-observation counts and leaves
+process, container, and scheduler observation assembly explicitly pending. This is
+local implementation pending user-run Python compilation, focused/full pytest,
+immutable runtime build, and White Lion replay; it is not yet an R/G/A/E result.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

@@ -26,6 +26,8 @@
       {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_applicability_id }}
     ambit_lammps_pipeline_authority_source: >-
       {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_authority_source_id }}
+    ambit_lammps_pipeline_resource_authority: >-
+      {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_resource_authority_id }}
     ambit_lammps_pipeline_workspace: >-
       {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_qualification_id }}-runtime/nominal-workspace
     ambit_lammps_pipeline_scheduler_root: >-
@@ -50,6 +52,7 @@
           - ambit_lammps_pipeline_binding_id is match('^lammps-native-rank-process-binding-[0-9]{8}-[0-9]{3}$')
           - ambit_lammps_pipeline_applicability_id is match('^lammps-native-applicability-[0-9]{8}-[0-9]{3}$')
           - ambit_lammps_pipeline_authority_source_id is match('^lammps-native-authority-source-[0-9]{8}-[0-9]{3}$')
+          - ambit_lammps_pipeline_resource_authority_id is match('^lammps-native-resource-authority-[0-9]{8}-[0-9]{3}$')
           - ambit_lammps_pipeline_runtime_zipapp is match('^/nfshome/[A-Za-z0-9_./:-]+$')
           - ambit_lammps_pipeline_runtime_zipapp_sha256 is match('^[0-9a-f]{64}$')
           - ambit_lammps_pipeline_python_sha256 is match('^[0-9a-f]{64}$')
@@ -156,6 +159,7 @@
         - "{{ ambit_lammps_pipeline_binding }}"
         - "{{ ambit_lammps_pipeline_applicability }}"
         - "{{ ambit_lammps_pipeline_authority_source }}"
+        - "{{ ambit_lammps_pipeline_resource_authority }}"
       register: ambit_lammps_pipeline_boundaries
       changed_when: false
 
@@ -413,6 +417,41 @@
       register: ambit_lammps_pipeline_authority_replay
       changed_when: false
 
+    - name: Create missing native resource authority observation stage
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.lammps_native_resource_authority_cli
+          - create
+          - "{{ ambit_lammps_pipeline_canonicalization }}"
+          - "{{ ambit_lammps_pipeline_binding }}"
+          - "{{ ambit_lammps_pipeline_resource_authority }}"
+          - --canonicalization-manifest-sha256
+          - "{{ ambit_lammps_pipeline_canonicalization_manifest.stat.checksum }}"
+          - --rank-process-binding-manifest-sha256
+          - "{{ ambit_lammps_pipeline_binding_manifest.stat.checksum }}"
+          - --runtime-zipapp-sha256
+          - "{{ ambit_lammps_pipeline_runtime_zipapp_sha256 }}"
+        chdir: /
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      when: not (ambit_lammps_pipeline_boundaries.results[5].stat.exists | default(false))
+      register: ambit_lammps_pipeline_resource_authority_creation
+      changed_when: true
+
+    - name: Independently replay native resource authority observation stage
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.lammps_native_resource_authority_cli
+          - verify
+          - "{{ ambit_lammps_pipeline_resource_authority }}"
+        chdir: /
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      register: ambit_lammps_pipeline_resource_authority_replay
+      changed_when: false
+
     - name: Read exact replayed task utility result
       ansible.builtin.slurp:
         src: "{{ ambit_lammps_pipeline_authority_source }}/task-utility.json"
@@ -437,6 +476,10 @@
           - (ambit_lammps_pipeline_authority_replay.stdout | from_json).verification == 'pass'
           - (ambit_lammps_pipeline_authority_replay.stdout | from_json).utility == 'pass-output-validated'
           - (ambit_lammps_pipeline_authority_replay.stdout | from_json).authority_coverage == 'stream-normalization-pending'
+          - (ambit_lammps_pipeline_resource_authority_replay.stdout | from_json).verification == 'pass'
+          - (ambit_lammps_pipeline_resource_authority_replay.stdout | from_json).status == 'native-resource-authority-observations-qualified'
+          - (ambit_lammps_pipeline_resource_authority_replay.stdout | from_json).authority_coverage == 'process-container-scheduler-observations-pending'
+          - (ambit_lammps_pipeline_resource_authority_replay.stdout | from_json).run_id == ambit_lammps_pipeline_run_id
           - ambit_lammps_pipeline_utility.run_id == ambit_lammps_pipeline_run_id
           - ambit_lammps_pipeline_utility.task_id == 'task:lammps-lj-recovery:v2'
           - ambit_lammps_pipeline_utility.task_result == 'pass'
@@ -455,6 +498,7 @@
         - {path: "{{ ambit_lammps_pipeline_binding }}", changed: "{{ ambit_lammps_pipeline_binding_creation.changed | default(false) }}"}
         - {path: "{{ ambit_lammps_pipeline_applicability }}", changed: "{{ ambit_lammps_pipeline_applicability_creation.changed | default(false) }}"}
         - {path: "{{ ambit_lammps_pipeline_authority_source }}", changed: "{{ ambit_lammps_pipeline_authority_creation.changed | default(false) }}"}
+        - {path: "{{ ambit_lammps_pipeline_resource_authority }}", changed: "{{ ambit_lammps_pipeline_resource_authority_creation.changed | default(false) }}"}
 
     - name: Report compact resumable pipeline checkpoint
       ansible.builtin.debug:
@@ -469,6 +513,8 @@
                ambit_lammps_pipeline_utility.progress_expected }}
           scheduler_operations: "{{ (ambit_lammps_pipeline_authority_replay.stdout | from_json).scheduler_operations }}"
           applicability: "{{ (ambit_lammps_pipeline_applicability_replay.stdout | from_json).status }}"
-          status: identity-stream-utility-and-applicability-stages-complete
-          next_stage: authority-observation-assembly-pending
+          resource_observations: "{{ (ambit_lammps_pipeline_resource_authority_replay.stdout | from_json).observation_count }}"
+          unresolved_resource_observations: "{{ (ambit_lammps_pipeline_resource_authority_replay.stdout | from_json).unresolved_observation_count }}"
+          status: identity-stream-utility-applicability-and-resource-authority-stages-complete
+          next_stage: process-container-scheduler-observation-assembly-pending
           verification: pass

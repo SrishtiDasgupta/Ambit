@@ -2077,3 +2077,23 @@ records 4,194,304 instead of 262,144, while historical evidence keeps its origin
 value. Any reservation failure still produces an unqualified terminal and cannot be
 normalized away.
 
+### Native LAMMPS resource-authority adapter
+
+`ambit.lammps-native-resource-authority/v0.1` binds the exact manifests of one
+replayed `ambit.lammps-native-stream-canonicalization/v0.1` package and one replayed
+`ambit.lammps-native-rank-process-binding/v0.1` package. For every scheduler-derived
+node it normalizes the sealed filesystem stream; for every declared local rank it
+normalizes the corresponding network stream. The existing process binders and
+multi-vertex projection rules retain unresolved and ambiguous operations rather
+than assigning them by host, UID, path, or time proximity. The adapter accepts the
+topology encoded by the upstream packages and does not freeze a node or ranks-per-
+node count.
+
+Its `authority-observations.jsonl` is a derived, immutable, replayable source for
+resource authority only. The status
+`native-resource-authority-observations-qualified` and coverage
+`process-container-scheduler-observations-pending` deliberately do not claim that
+process creation, container invocation, scheduler authority, federation,
+reachability, or R/G/A/E evaluation is complete. Those sources must be assembled in
+later bound stages.
+

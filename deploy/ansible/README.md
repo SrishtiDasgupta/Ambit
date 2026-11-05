@@ -7,10 +7,11 @@ entry point. It optionally runs controller qualification and then derives the
 actual job, allocation, and node-manifest selectors from the root-owned native run
 binding. It checks login-host capacity, creates or independently replays the native
 import, canonical stream, rank/process, same-run applicability, and same-job
-non-stream authority-source packages, and retains one pipeline log. The stages
-derive and independently replay applicability, scheduler operations, and the
-passing output-validated `U` record. It never supplies a Slurm node placement
-override.
+non-stream authority-source packages, and retains one pipeline log. It also derives
+and replays a topology-generic filesystem/network authority-observation package.
+The stages independently replay applicability, scheduler operations, resource
+observations, and the passing output-validated `U` record. It never supplies a
+Slurm node placement override.
 
 The runner requires a controller profile plus a private variables file binding the
 qualified runtime zipapp, compatibility manifest, task-authority contract, Python
@@ -19,10 +20,11 @@ free on the login root.
 Set `AMBIT_LAMMPS_PIPELINE_RESUME=1` only when the controller qualification already
 exists; existing sealed stages are replayed rather than replaced. The current v0.1
 checkpoint requires `native-resource-and-invocation-applicability-qualified` and
-stops explicitly at `authority-observation-assembly-pending`; it does not claim
-R/G/A/E until those later stages are implemented and replayed. The runner requires
-a distinct `lammps-native-applicability-YYYYMMDD-NNN` package ID between the
-rank/process-binding and authority-source IDs.
+`native-resource-authority-observations-qualified`, and stops explicitly at
+`process-container-scheduler-observation-assembly-pending`; it does not claim
+R/G/A/E until those later sources are assembled and replayed. The runner requires
+distinct `lammps-native-applicability-YYYYMMDD-NNN` and
+`lammps-native-resource-authority-YYYYMMDD-NNN` package IDs.
 
 These playbooks form the temporary administrator boundary for one deterministic
 Slurm–Apptainer pilot. They deliberately separate five actions:

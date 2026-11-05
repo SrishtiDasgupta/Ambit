@@ -19,9 +19,10 @@ def test_pipeline_derives_platform_identity_and_replays_every_stage() -> None:
     assert "lammps_native_rank_process_binding_cli" in source
     assert "lammps_native_applicability_cli" in source
     assert "lammps_native_authority_source_cli" in source
+    assert "lammps_native_resource_authority_cli" in source
     assert "scheduler-operations" in source
     assert "task-utility.json" in source
-    assert source.count("Independently replay") >= 5
+    assert source.count("Independently replay") >= 6
     assert "pass-output-validated" in source
     assert "native-resource-and-invocation-applicability-qualified" in source
     assert "--nodelist" not in source
@@ -35,5 +36,6 @@ def test_pipeline_runner_supports_explicit_resume_and_retains_one_log() -> None:
     assert "lammps_measurement_pipeline_v01.yml" in source
     assert "lammps-native-authority-source" in source
     assert "lammps-native-applicability" in source
+    assert "lammps-native-resource-authority" in source
     assert "pipeline.log" in source
     assert "AMBIT_ANSIBLE_LIMIT=white-lion-login" in source
