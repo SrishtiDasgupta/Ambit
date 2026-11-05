@@ -5053,6 +5053,10 @@ package once; independently replay it; require the exact expected binding set; a
 transfer ownership only after agreement. Portable verification and a fresh
 pre-registered qualification cell remain pending. Existing run 14502 may qualify
 the machinery but cannot retroactively establish required authority.
+The retained 14502 native import exposed a skipped ownership-transfer boundary.
+A node3-only recovery now independently replays that sealed package before changing
+owner/group metadata and reports the exact import, run-plan, and run-binding
+digests. This is metadata recovery, not evidence rewriting or authority promotion.
 
 ## Design invariants
 

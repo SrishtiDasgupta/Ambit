@@ -1400,6 +1400,12 @@ SHA-256 selector. Creation and replay must agree exactly before ownership change
 A plan authored after the measured run is suitable only for machinery qualification,
 never for required-authority measurement.
 
+Retained native-import packages that missed ownership transfer use the dedicated
+`run_lammps_native_evidence_import_ownership_recovery_v01.sh` launcher. Recovery is
+restricted to node3, independently replays the sealed import before metadata
+changes, and reports the exact manifest/run-plan/run-binding digests. Direct chmod,
+copying, or resealing is forbidden.
+
 ## Deployment security checklist
 
 - Collector configuration is not writable by the measured user.

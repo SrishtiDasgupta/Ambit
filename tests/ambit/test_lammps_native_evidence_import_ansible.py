@@ -11,6 +11,13 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 PLAYBOOK = ROOT / "deploy/ansible/lammps_native_evidence_import_v01.yml"
 WRAPPER = ROOT / "deploy/ansible/run_lammps_native_evidence_import_v01.sh"
+RECOVERY_PLAYBOOK = (
+    ROOT / "deploy/ansible/lammps_native_evidence_import_ownership_recovery_v01.yml"
+)
+RECOVERY_WRAPPER = (
+    ROOT
+    / "deploy/ansible/run_lammps_native_evidence_import_ownership_recovery_v01.sh"
+)
 
 
 def test_playbook_is_login_side_source_bound_and_result_neutral() -> None:
@@ -61,3 +68,29 @@ def test_ansible_accepts_native_import_syntax_when_available() -> None:
         timeout=30,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_ownership_recovery_replays_before_metadata_change() -> None:
+    text = RECOVERY_PLAYBOOK.read_text(encoding="utf-8")
+    parsed = yaml.safe_load(text)
+
+    assert parsed[0]["hosts"] == "white-lion-node3"
+    assert "ansible_play_hosts_all | length == 1" in text
+    assert "lammps_native_evidence_import_cli" in text
+    assert "native-evidence-imported-rank-bound-not-measured" in text
+    assert text.index("Independently replay sealed native import") < text.index(
+        "Recover verified native import ownership"
+    )
+    assert "native-run-plan.json" in text
+    assert "native-run-binding.json" in text
+    assert "checksum_algorithm: sha256" in text
+    assert "recurse: true" in text
+
+
+def test_ownership_recovery_wrapper_uses_canonical_node3_entrypoint() -> None:
+    text = RECOVERY_WRAPPER.read_text(encoding="utf-8")
+
+    assert 'AMBIT_ANSIBLE_LIMIT="white-lion-node3"' in text
+    assert "run_white_lion_ansible.sh" in text
+    assert "ansible-playbook" not in text
+    assert "regular non-symlink file" in text

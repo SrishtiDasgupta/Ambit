@@ -1,0 +1,124 @@
+---
+- name: Recover ownership of one independently replayed native import
+  hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_lammps_native_import_recovery_python: /usr/bin/python3.10
+    ambit_lammps_native_import_recovery_owner: user_srishti
+    ambit_lammps_native_import_recovery_gid: 39200065
+    ambit_lammps_native_import_recovery_destination: >-
+      /nfshome/user_srishti/ambit-private-evidence/{{ ambit_lammps_native_import_recovery_id }}
+    ambit_lammps_native_import_recovery_environment:
+      PATH: /usr/bin:/bin
+      LANG: C
+      PYTHONPATH: "{{ ambit_lammps_native_import_recovery_runtime_zipapp }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+
+  tasks:
+    - name: Require one exact native import ownership-recovery request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'white-lion-node3'
+          - >-
+            ambit_lammps_native_import_recovery_id is
+            match('^lammps-native-evidence-import-[0-9]{8}-[0-9]{3}$')
+          - >-
+            ambit_lammps_native_import_recovery_runtime_zipapp is
+            match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - >-
+            ambit_lammps_native_import_recovery_runtime_zipapp_sha256 is
+            match('^[0-9a-f]{64}$')
+          - >-
+            ambit_lammps_native_import_recovery_python_sha256 is
+            match('^[0-9a-f]{64}$')
+          - >-
+            ambit_lammps_native_import_recovery_owner is
+            match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_lammps_native_import_recovery_gid | string is match('^[1-9][0-9]*$')
+
+    - name: Inspect sealed native import and exact recovery controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        checksum_algorithm: sha256
+        follow: false
+      loop:
+        - name: package
+          path: "{{ ambit_lammps_native_import_recovery_destination }}"
+          directory: true
+        - name: manifest
+          path: "{{ ambit_lammps_native_import_recovery_destination }}/SHA256SUMS"
+        - name: native-run-plan
+          path: "{{ ambit_lammps_native_import_recovery_destination }}/native-run-plan.json"
+        - name: native-run-binding
+          path: "{{ ambit_lammps_native_import_recovery_destination }}/native-run-binding.json"
+        - name: python
+          path: "{{ ambit_lammps_native_import_recovery_python }}"
+          digest: "{{ ambit_lammps_native_import_recovery_python_sha256 }}"
+        - name: runtime
+          path: "{{ ambit_lammps_native_import_recovery_runtime_zipapp }}"
+          digest: "{{ ambit_lammps_native_import_recovery_runtime_zipapp_sha256 }}"
+      register: ambit_lammps_native_import_recovery_controls
+      changed_when: false
+
+    - name: Require sealed native import and exact recovery controls
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_native_import_recovery_controls.results[0].stat.isdir | default(false)
+          - not (ambit_lammps_native_import_recovery_controls.results[0].stat.islnk | default(true))
+          - ambit_lammps_native_import_recovery_controls.results[1].stat.isreg | default(false)
+          - not (ambit_lammps_native_import_recovery_controls.results[1].stat.islnk | default(true))
+          - ambit_lammps_native_import_recovery_controls.results[2].stat.isreg | default(false)
+          - not (ambit_lammps_native_import_recovery_controls.results[2].stat.islnk | default(true))
+          - ambit_lammps_native_import_recovery_controls.results[3].stat.isreg | default(false)
+          - not (ambit_lammps_native_import_recovery_controls.results[3].stat.islnk | default(true))
+          - >-
+            ambit_lammps_native_import_recovery_controls.results[4].stat.checksum ==
+            ambit_lammps_native_import_recovery_python_sha256
+          - >-
+            ambit_lammps_native_import_recovery_controls.results[5].stat.checksum ==
+            ambit_lammps_native_import_recovery_runtime_zipapp_sha256
+
+    - name: Independently replay sealed native import
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_native_import_recovery_python }}"
+          - -m
+          - src.ambit.lammps_native_evidence_import_cli
+          - verify
+          - "{{ ambit_lammps_native_import_recovery_destination }}"
+        chdir: /
+      environment: "{{ ambit_lammps_native_import_recovery_environment }}"
+      register: ambit_lammps_native_import_recovery_replay
+      changed_when: false
+
+    - name: Require exact sealed native import result
+      ansible.builtin.assert:
+        that:
+          - ambit_lammps_native_import_recovery_replay.rc == 0
+          - >-
+            (ambit_lammps_native_import_recovery_replay.stdout | from_json).status ==
+            'native-evidence-imported-rank-bound-not-measured'
+          - >-
+            (ambit_lammps_native_import_recovery_replay.stdout | from_json).verification ==
+            'pass'
+
+    - name: Recover verified native import ownership
+      ansible.builtin.file:
+        path: "{{ ambit_lammps_native_import_recovery_destination }}"
+        owner: "{{ ambit_lammps_native_import_recovery_owner }}"
+        group: "{{ ambit_lammps_native_import_recovery_gid }}"
+        recurse: true
+
+    - name: Report recovered native import identities
+      ansible.builtin.debug:
+        msg:
+          - "package={{ ambit_lammps_native_import_recovery_destination }}"
+          - "manifest_sha256={{ ambit_lammps_native_import_recovery_controls.results[1].stat.checksum }}"
+          - "native_run_plan_sha256={{ ambit_lammps_native_import_recovery_controls.results[2].stat.checksum }}"
+          - "native_run_binding_sha256={{ ambit_lammps_native_import_recovery_controls.results[3].stat.checksum }}"
+          - verification=pass

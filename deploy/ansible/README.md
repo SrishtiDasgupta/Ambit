@@ -2027,6 +2027,15 @@ replays all derived ancestry/projection bytes, and transfers the verified packag
 to the evidence owner. Its pending result is an input to applicability derivation,
 not a G9 qualification.
 
+If a successfully sealed native import predates or was skipped by the pipeline's
+ownership-transfer step, do not change its permissions directly. Run
+`run_lammps_native_evidence_import_ownership_recovery_v01.sh IMPORT_ID
+/ABSOLUTE/VARS.yml` from the local Mac. The node3-only recovery independently
+replays the sealed package first, verifies the exact runtime and Python, then changes
+only recursive owner/group metadata. Its final report includes the manifest, native
+run-plan, and native run-binding SHA-256 identities required by downstream generic
+binding materialization.
+
 Controller roles require a prior source-binding step. Run
 `lammps_controller_evidence_binding_v01.yml` through the canonical wrapper with
 `AMBIT_ANSIBLE_LIMIT=white-lion-node3` and an absolute vars file. The vars identify
