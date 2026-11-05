@@ -2126,7 +2126,7 @@ adapter; it does not itself turn an unbound controller operation into task autho
 
 ### Native LAMMPS execution-authority adapter
 
-`ambit.lammps-native-execution-authority/v0.1` binds the exact manifests of one
+`ambit.lammps-native-execution-authority/v0.2` binds the exact manifests of one
 native import, canonical stream, rank/process binding, and non-stream authority
 source package plus the exact scheduler normalizer. It maps each preserved native
 Apptainer invocation into the generic v0.2 invocation observation only when one
@@ -2146,6 +2146,18 @@ execs and becomes the thread-group leader. The common event PID describes the
 post-transition current task and must not substitute for `old_pid`. Native run
 `-025` demonstrated this boundary with two Apptainer starter transitions on each of
 four nodes; sequence membership, resulting PID, filename, and truncation all agreed.
+
+The native invocation's `apptainer_sha256` is the canonical content identity only
+for that exact PID/path/sequence-matched Apptainer exec. The runtime subject's
+`executable_sha256` is sampled from `/proc/<pid>/exe` at a different lifecycle point.
+It is neither required to equal the Apptainer digest nor admissible as a substitute.
+Run `-025` had eight runtime-subject digests of `fabd65fe...` and eight invocation
+digests of `97c9235c...`; zero pairs matched. This disagreement is a semantic boundary,
+not evidence loss. All non-invocation exec events remain without canonical executable
+content identity until a source captures and strongly binds their exact file bytes.
+This content-identity promotion changes the production operation normalizer producer
+version from `0.1` to `0.2`; record identities therefore cannot silently collide
+with path-only v0.1 normalization.
 
 The status `native-process-container-scheduler-observations-qualified` with coverage
 `dynamic-bindings-federation-and-evaluation-pending` means only that these derived

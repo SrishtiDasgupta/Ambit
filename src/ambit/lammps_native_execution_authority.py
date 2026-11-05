@@ -82,7 +82,7 @@ from .storage.jsonl_process_sensor_records import (
 )
 
 
-SCHEMA = "ambit.lammps-native-execution-authority/v0.1"
+SCHEMA = "ambit.lammps-native-execution-authority/v0.2"
 STATUS = "native-process-container-scheduler-observations-qualified"
 AUTHORITY_COVERAGE = "dynamic-bindings-federation-and-evaluation-pending"
 TASK_ID = "task:lammps-lj-recovery:v2"
@@ -213,7 +213,7 @@ def _native_invocations(
     projection: PilotTaskProcessProjection,
     projection_sha256: str,
     native_manifest_sha256: str,
-) -> tuple[ApptainerInvocationObservation, ...]:
+) -> tuple[tuple[ApptainerInvocationObservation, ...], dict[int, str]]:
     events = {
         item.common.sequence: item
         for item in process_records
@@ -234,6 +234,7 @@ def _native_invocations(
             "process exec projection identities are duplicated"
         )
     results = []
+    executable_sha256s: dict[int, str] = {}
     for local_task_id in local_task_ids:
         payload = _read(
             native_import
@@ -273,6 +274,12 @@ def _native_invocations(
                 "native invocation lacks one exact process exec"
             )
         sequence, candidate = matches[0]
+        # The native invocation observation hashes the exact Apptainer file
+        # supplied to this Slurm rank.  The lifecycle event independently
+        # binds that invocation to one exec sequence by PID and path.  The
+        # runtime-subject executable digest describes a different sampling
+        # instant and must not be substituted for this executable identity.
+        executable_sha256s[sequence] = native.apptainer_sha256
         results.append(
             ApptainerInvocationObservation(
                 run_id=native.run_id,
@@ -304,7 +311,7 @@ def _native_invocations(
                 schema_version=APPTAINER_INVOCATION_OBSERVATION_SCHEMA_V02,
             )
         )
-    return tuple(results)
+    return tuple(results), executable_sha256s
 
 
 def _scheduler_observations(
@@ -439,6 +446,7 @@ def _derive(
         or len(nodes) != native.get("node_count")
     ):
         raise LammpsNativeExecutionAuthorityError("rank topology is invalid")
+    resolved_executable_count = 0
     for node in sorted(nodes, key=lambda item: str(item.get("node_name"))):
         if not isinstance(node, dict) or not isinstance(node.get("node_name"), str):
             raise LammpsNativeExecutionAuthorityError("rank topology is invalid")
@@ -474,7 +482,7 @@ def _derive(
                 raise LammpsNativeExecutionAuthorityError(
                     "process projection run identity disagrees"
                 )
-            invocations = _native_invocations(
+            invocations, invocation_executable_sha256s = _native_invocations(
                 native_import=native_import,
                 node_name=node_name,
                 local_task_ids=local_ids,
@@ -490,10 +498,12 @@ def _derive(
                 process_records=process_records,
                 process_projection=projection,
                 apptainer_invocations=invocations,
+                invocation_executable_sha256s=invocation_executable_sha256s,
                 process_artifact_id="process-lifecycle",
                 projection_artifact_id="task-process-projection",
                 apptainer_artifact_id="native-apptainer-invocation",
             )
+            resolved_executable_count += len(invocation_executable_sha256s)
         except _UPSTREAM_ERRORS as exc:
             raise LammpsNativeExecutionAuthorityError(
                 "node execution observation replay failed: "
@@ -573,6 +583,18 @@ def _derive(
         or item.resource_canonical_identity is None
         for item in replayed
     )
+    unresolved_by_operation = {
+        operation: sum(
+            item.operation == operation
+            and (
+                item.task_id is None
+                or item.initiator_canonical_identity is None
+                or item.resource_canonical_identity is None
+            )
+            for item in replayed
+        )
+        for operation in sorted({item.operation for item in replayed})
+    }
     summary: dict[str, object] = {
         "schema_version": SCHEMA,
         "status": STATUS,
@@ -586,6 +608,8 @@ def _derive(
         "scheduler_observation_count": len(scheduler),
         "observation_count": len(replayed),
         "unresolved_observation_count": unresolved,
+        "unresolved_observation_counts_by_operation": unresolved_by_operation,
+        "resolved_invocation_executable_count": resolved_executable_count,
         "authority_coverage": AUTHORITY_COVERAGE,
         "verification": "pass",
     }

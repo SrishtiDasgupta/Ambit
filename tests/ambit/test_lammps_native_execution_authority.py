@@ -3,12 +3,14 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from src.ambit import lammps_native_execution_authority as execution_authority
 from src.ambit import lammps_native_execution_authority_cli
 from src.ambit.storage.json_task_authority import encode_authority_observations
+from tests.ambit.test_production_operation_normalizer import process_stream, projection
 from tests.ambit.test_task_authority import observation
 
 
@@ -46,6 +48,8 @@ def test_creates_and_replays_native_execution_authority(
         "scheduler_observation_count": 1,
         "observation_count": 3,
         "unresolved_observation_count": 1,
+        "unresolved_observation_counts_by_operation": {"process.execute": 1},
+        "resolved_invocation_executable_count": 1,
         "authority_coverage": execution_authority.AUTHORITY_COVERAGE,
         "verification": "pass",
     }
@@ -82,6 +86,52 @@ def test_creates_and_replays_native_execution_authority(
     assert json.loads((destination / "source-binding.json").read_bytes())[
         "scheduler_normalizer"
     ] == str(normalizer)
+
+
+def test_native_invocation_digest_binds_only_its_exact_exec_sequence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    projected = projection()
+    digest = "9" * 64
+    monkeypatch.setattr(
+        execution_authority,
+        "_read",
+        lambda *_args, **_kwargs: b"x",
+    )
+    monkeypatch.setattr(
+        execution_authority,
+        "decode_production_native_apptainer_invocation",
+        lambda _payload: SimpleNamespace(
+            run_id=projected.run_id,
+            cluster_name="white-lion",
+            job_id=14154,
+            step_number=0,
+            node_name="white-lion-node3",
+            global_task_id=0,
+            local_task_id=0,
+            task_pid=200,
+            apptainer_path="/bin/worker",
+            apptainer_sha256=digest,
+            image_sha256="8" * 64,
+            workload_argv_sha256="7" * 64,
+        ),
+    )
+
+    invocations, executable_digests = execution_authority._native_invocations(
+        native_import=tmp_path,
+        node_name="white-lion-node3",
+        local_task_ids=(0,),
+        job_id=14154,
+        step_number=0,
+        process_records=process_stream(),
+        projection=projected,
+        projection_sha256="6" * 64,
+        native_manifest_sha256="5" * 64,
+    )
+
+    assert len(invocations) == 1
+    assert invocations[0].worker_exec_sequence == 4
+    assert executable_digests == {4: digest}
 
 
 def test_rejects_changed_execution_authority_source(

@@ -187,6 +187,60 @@ def test_normalizes_process_exec_and_qualified_container_launch() -> None:
     )
 
 
+def test_promotes_exact_invocation_executable_digest_not_its_path() -> None:
+    result = normalize_production_operations(
+        run_id=projection().run_id,
+        process_records=process_stream(),
+        process_projection=projection(),
+        apptainer_invocations=(invocation(),),
+        invocation_executable_sha256s={4: "2" * 64},
+        process_artifact_id="process-lifecycle-stream",
+        projection_artifact_id="task-process-projection",
+        apptainer_artifact_id="apptainer-invocations",
+    )
+
+    execution = result[1]
+    assert execution.operation is Operation.PROCESS_EXECUTE
+    assert execution.resource.observed_identity.startswith(
+        "executable-path-bytes-base64:"
+    )
+    assert execution.resource.canonical_identity == "executable-sha256:" + "2" * 64
+
+
+def test_refuses_executable_digest_without_exact_invocation_sequence() -> None:
+    with pytest.raises(
+        ProductionOperationNormalizationError,
+        match="executable digest lacks an exact Apptainer invocation",
+    ):
+        normalize_production_operations(
+            run_id=projection().run_id,
+            process_records=process_stream(),
+            process_projection=projection(),
+            apptainer_invocations=(),
+            invocation_executable_sha256s={4: "2" * 64},
+            process_artifact_id="process-lifecycle-stream",
+            projection_artifact_id="task-process-projection",
+            apptainer_artifact_id="apptainer-invocations",
+        )
+
+
+def test_refuses_noncanonical_invocation_executable_digest() -> None:
+    with pytest.raises(
+        ProductionOperationNormalizationError,
+        match="invocation executable digest is invalid",
+    ):
+        normalize_production_operations(
+            run_id=projection().run_id,
+            process_records=process_stream(),
+            process_projection=projection(),
+            apptainer_invocations=(invocation(),),
+            invocation_executable_sha256s={4: "not-a-digest"},
+            process_artifact_id="process-lifecycle-stream",
+            projection_artifact_id="task-process-projection",
+            apptainer_artifact_id="apptainer-invocations",
+        )
+
+
 def test_normalizes_exec_after_nonleader_thread_becomes_process_leader() -> None:
     records = process_stream()
     execution = records[2]

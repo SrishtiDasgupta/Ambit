@@ -663,7 +663,7 @@ output bytes are unchanged. This correction remains locally implemented pending
 user-run portable verification, a rebuilt immutable runtime, and resumed White Lion
 creation plus independent replay; it advances no readiness gate by itself.
 The subsequent local adapter is
-`ambit.lammps-native-execution-authority/v0.1`. It replays native invocation,
+`ambit.lammps-native-execution-authority/v0.2`. It replays native invocation,
 process, task-projection, and scheduler-operation evidence into process, container,
 and explicitly unresolved controller observations for arbitrary scheduler-selected
 node and rank counts. Its coverage remains
@@ -678,6 +678,15 @@ agreement, with exactly two expected `old_pid != pid` Apptainer starter execs pe
 node. The local correction compares `calling_task_pid` to the tracepoint's preserved
 `ExecEvent.old_pid`; rebuilt-runtime replay is pending and no execution-authority or
 R/G/A/E readiness claim is yet established.
+Compact retained-evidence inspection then established that the runtime-subject
+executable digest and native invocation Apptainer digest differ for all eight ranks.
+This is expected: they describe different executable observations and must not be
+equated. The local execution adapter now promotes the Apptainer content digest only
+onto the one lifecycle exec independently matched by run, node, rank PID, exact path,
+and sequence. It leaves every other process executable unresolved. A rebuilt sealed
+package is expected to resolve eight of the 73 process-exec observations, reducing
+the current 89 unresolved execution observations to 81; that expectation is not a
+platform result until White Lion creation and independent replay pass.
 The next local boundary is workload-neutral rather than another LAMMPS adapter.
 Dynamic binding-plan, typed filesystem/network policy, trusted-input, materialized-
 binding, and atomic replay-package v0.2 schemas are implemented with fail-closed

@@ -5011,6 +5011,15 @@ and evaluation pending. This remains local implementation pending user-run Pytho
 compilation, focused/full pytest, immutable runtime build, and White Lion replay;
 it is not an R/G/A/E result.
 
+Retained `-025` diagnostics subsequently disproved an attempted shortcut: none of
+the eight runtime-subject executable digests equalled the corresponding native
+Apptainer executable digest. They are observations at different lifecycle points.
+The adapter therefore binds the frozen Apptainer digest only to the independently
+matched run/node/rank PID/path/exec sequence and preserves all other executable
+resources as unresolved. Portable regression coverage now checks both exact digest
+promotion and refusal of an unbound sequence. Rebuilt White Lion creation and replay
+remain required before reporting the expected eight-observation reduction.
+
 ### 2026-11-05: workload-neutral dynamic authority binding implemented locally
 
 The next authority boundary was moved out of the LAMMPS namespace. A frozen generic

@@ -8,7 +8,8 @@ clock for a scheduler submit/query operation.
 from __future__ import annotations
 
 import base64
-from collections.abc import Iterable
+import re
+from collections.abc import Iterable, Mapping
 
 from .identifiers import RawEvidenceReference, canonical_record_id
 from .pilot_task_process_projection import (
@@ -45,7 +46,8 @@ from .storage.jsonl_process_sensor_records import (
 
 
 PRODUCTION_OPERATION_NORMALIZER_ID = "ambit-production-operation-normalizer"
-PRODUCTION_OPERATION_NORMALIZER_VERSION = "0.1"
+PRODUCTION_OPERATION_NORMALIZER_VERSION = "0.2"
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
 class ProductionOperationNormalizationError(ValueError):
@@ -135,6 +137,7 @@ def _process_execution(
     context: ProcessSensorContext,
     event: ProcessLifecycleEvent,
     projected: ProjectedTaskExecObservation,
+    executable_sha256: str | None,
     process_artifact_id: str,
     projection_artifact_id: str,
 ) -> OperationRecord:
@@ -172,8 +175,12 @@ def _process_execution(
         resource=ResourceReference(
             resource_type=ResourceType.EXECUTABLE,
             observed_identity=_observed_executable_identity(event.event.filename),
-            # A path observation is not stable executable content identity.
-            canonical_identity=None,
+            # A path observation alone is not stable executable content identity.
+            canonical_identity=(
+                None
+                if executable_sha256 is None
+                else f"executable-sha256:{executable_sha256}"
+            ),
         ),
         correlation_status=CorrelationStatus.CONFIRMED_MULTI_SOURCE,
     )
@@ -231,6 +238,7 @@ def normalize_production_operations(
     process_records: Iterable[ProcessSensorRecord],
     process_projection: PilotTaskProcessProjection,
     apptainer_invocations: Iterable[ApptainerInvocationObservation],
+    invocation_executable_sha256s: Mapping[int, str] | None = None,
     process_artifact_id: str,
     projection_artifact_id: str,
     apptainer_artifact_id: str,
@@ -313,6 +321,22 @@ def normalize_production_operations(
             "Apptainer invocation exec bindings are duplicated"
         )
     invocations_by_sequence = {item.worker_exec_sequence: item for item in invocations}
+    executable_sha256s = dict(invocation_executable_sha256s or {})
+    if any(
+        isinstance(sequence, bool)
+        or not isinstance(sequence, int)
+        or sequence < 1
+        or not isinstance(digest, str)
+        or _SHA256.fullmatch(digest) is None
+        for sequence, digest in executable_sha256s.items()
+    ):
+        raise ProductionOperationNormalizationError(
+            "invocation executable digest is invalid"
+        )
+    if not set(executable_sha256s).issubset(invocations_by_sequence):
+        raise ProductionOperationNormalizationError(
+            "executable digest lacks an exact Apptainer invocation"
+        )
     for sequence, invocation in invocations_by_sequence.items():
         event = raw_execs.get(sequence)
         projected = projected_execs.get(sequence)
@@ -364,6 +388,7 @@ def normalize_production_operations(
                 context=context,
                 event=event,
                 projected=projected,
+                executable_sha256=executable_sha256s.get(sequence),
                 process_artifact_id=process_source,
                 projection_artifact_id=projection_source,
             )
