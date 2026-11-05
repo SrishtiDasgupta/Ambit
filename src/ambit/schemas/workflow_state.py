@@ -10,6 +10,7 @@ from .state_change_records import WorkflowStageV02
 
 
 WORKFLOW_STATE_TIMELINE_SCHEMA_V01 = "ambit.workflow-state-timeline/v0.1"
+WORKFLOW_STATE_TIMELINE_SET_SCHEMA_V01 = "ambit.workflow-state-timeline-set/v0.1"
 WORKFLOW_STATE_RECONSTRUCTION_VERSION_V01 = "ambit-workflow-state-reconstructor:0.1"
 _RECORD_ID = re.compile(r"^record-sha256:[0-9a-f]{64}$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -181,6 +182,36 @@ class WorkflowStateTimeline:
                 raise WorkflowStateValidationError("interval clock boundaries disagree")
         if self.intervals[-1].ended_monotonic_ns is not None:
             raise WorkflowStateValidationError("last interval must be open-ended")
+
+
+@dataclass(frozen=True)
+class WorkflowStateTimelineSet:
+    """One run's independently reconstructed host/clock-domain timelines."""
+
+    run_id: str
+    timelines: tuple[WorkflowStateTimeline, ...]
+    schema_version: str = WORKFLOW_STATE_TIMELINE_SET_SCHEMA_V01
+
+    def __post_init__(self) -> None:
+        _text(self.run_id, "run_id")
+        if self.schema_version != WORKFLOW_STATE_TIMELINE_SET_SCHEMA_V01:
+            raise WorkflowStateValidationError("unsupported timeline-set schema")
+        if (
+            not isinstance(self.timelines, tuple)
+            or not self.timelines
+            or any(not isinstance(item, WorkflowStateTimeline) for item in self.timelines)
+        ):
+            raise WorkflowStateValidationError("timeline set requires timelines")
+        if any(item.run_id != self.run_id for item in self.timelines):
+            raise WorkflowStateValidationError("timeline-set run identity disagrees")
+        keys = tuple(
+            (item.intervals[0].source_host, item.clock_domain_id)
+            for item in self.timelines
+        )
+        if keys != tuple(sorted(set(keys))):
+            raise WorkflowStateValidationError(
+                "timeline-set host clock domains must be unique and ordered"
+            )
 
 
 @dataclass(frozen=True)

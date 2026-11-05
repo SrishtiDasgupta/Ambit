@@ -126,6 +126,9 @@ def test_zipapp_exposes_the_sensor_bundle_package_clis_as_pinned_modules(
         "src.ambit.authority_observation_assembly_package_cli": (
             b"ambit-assemble-authority-observations-v01"
         ),
+        "src.ambit.authority_observation_federation_package_cli": (
+            b"ambit-authority-observation-federation-v01"
+        ),
         "src.ambit.experiment_readiness_package_cli": (
             b"ambit-package-experiment-readiness-v01"
         ),

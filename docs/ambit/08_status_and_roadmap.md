@@ -4968,6 +4968,22 @@ import v0.6. The same omission existed in authority-source and applicability
 consumers. Regression-first implementation now admits only the exact v0.6 status in
 those three consumers; local verification and pipeline resume remain required.
 
+### 2026-11-05: topology-generic authority assembly and partial G implemented locally
+
+The loss-free `-024` resume passed identity, canonical stream, exact eight-rank
+process binding, resource/invocation applicability, sixteen same-run scheduler
+operations, and output-validated utility for scheduler-selected job `14502`.  The
+next generic authority layer exposed two invalid single-host assumptions: assembly
+accepted exactly one package per channel and evaluation accepted exactly one clock
+domain.  Regression-first implementation adds a source-bound federation package
+for arbitrary repeated channel projections and a same-run timeline set keyed by
+exact source host and boot clock.  Authority evaluation never compares cross-host
+timestamps.  A demonstrated-reachability producer emits only the successful
+same-run lower bound with partial coverage, so complement claims remain forbidden.
+These are local mechanics pending user-run portable verification, immutable build,
+pipeline source adapters, and White Lion replay; they are not a qualified R/G/A/E
+claim.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

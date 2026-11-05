@@ -1396,17 +1396,21 @@ from .schemas.state_change_records import (
 from .schemas.workflow_state import (
     WORKFLOW_STATE_RECONSTRUCTION_VERSION_V01,
     WORKFLOW_STATE_TIMELINE_SCHEMA_V01,
+    WORKFLOW_STATE_TIMELINE_SET_SCHEMA_V01,
     WorkflowStateEvidenceDisposition,
     WorkflowStateInterval,
     WorkflowStateResolution,
     WorkflowStateResolutionDisposition,
     WorkflowStateTimeline,
+    WorkflowStateTimelineSet,
     WorkflowStateValidationError,
 )
 from .storage.json_workflow_state import (
     WorkflowStateDecodeError,
     decode_workflow_state_timeline,
+    decode_workflow_state_timeline_set,
     encode_workflow_state_timeline,
+    encode_workflow_state_timeline_set,
 )
 from .workflow_state_reconstruction import (
     WorkflowStateReconstructionError,
@@ -1466,6 +1470,7 @@ from .schemas.authority_measurement import (
 )
 from .authority_measurement import (
     AuthorityMeasurementError,
+    derive_demonstrated_reachability,
     measure_task_authority,
 )
 from .authority_measurement_package import (
@@ -1594,6 +1599,13 @@ from .authority_observation_assembly_package import (
     AuthorityObservationAssemblyPackageError,
     materialize_authority_observation_assembly,
     verify_authority_observation_assembly,
+)
+from .authority_observation_federation_package import (
+    AUTHORITY_OBSERVATION_FEDERATION_PROVENANCE_SCHEMA_V01,
+    AuthorityObservationFederationPackage,
+    AuthorityObservationFederationPackageError,
+    materialize_authority_observation_federation,
+    verify_authority_observation_federation,
 )
 from .schemas.experiment_readiness import (
     EXPERIMENT_READINESS_DECISION_SCHEMA_V01,
@@ -2777,6 +2789,7 @@ __all__ = [
     "WORKFLOW_STATE_PACKAGE_PROVENANCE_SCHEMA_V01",
     "PRODUCTION_WORKFLOW_STATE_SOURCE_SCHEMA_V01",
     "WORKFLOW_STATE_TIMELINE_SCHEMA_V01",
+    "WORKFLOW_STATE_TIMELINE_SET_SCHEMA_V01",
     "WorkflowStateDecodeError",
     "WorkflowStateEvidenceDisposition",
     "WorkflowStateInterval",
@@ -2786,6 +2799,7 @@ __all__ = [
     "WorkflowStateResolution",
     "WorkflowStateResolutionDisposition",
     "WorkflowStateTimeline",
+    "WorkflowStateTimelineSet",
     "WorkflowStateValidationError",
     "ProductionWorkflowStateRecorder",
     "ProductionWorkflowStateSource",
@@ -2800,8 +2814,10 @@ __all__ = [
     "VersionedReference",
     "WorkflowStage",
     "decode_workflow_state_timeline",
+    "decode_workflow_state_timeline_set",
     "begin_production_workflow_state_source",
     "encode_workflow_state_timeline",
+    "encode_workflow_state_timeline_set",
     "materialize_workflow_state_package",
     "reconstruct_workflow_state",
     "resolve_workflow_state",
@@ -2817,6 +2833,7 @@ __all__ = [
     "TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V02",
     "TASK_AUTHORITY_PACKAGE_PROVENANCE_SCHEMA_V03",
     "AUTHORITY_OBSERVATION_ASSEMBLY_PROVENANCE_SCHEMA_V01",
+    "AUTHORITY_OBSERVATION_FEDERATION_PROVENANCE_SCHEMA_V01",
     "AUTHORITY_OBSERVATION_PROJECTION_PROVENANCE_SCHEMA_V01",
     "AuthorityBinding",
     "AuthorityBindings",
@@ -2837,6 +2854,8 @@ __all__ = [
     "AuthorityObservationProjectionError",
     "AuthorityObservationAssemblyPackage",
     "AuthorityObservationAssemblyPackageError",
+    "AuthorityObservationFederationPackage",
+    "AuthorityObservationFederationPackageError",
     "AuthorityObservationProjectionPackage",
     "AuthorityObservationProjectionPackageError",
     "AuthorityRule",
@@ -2851,12 +2870,14 @@ __all__ = [
     "evaluate_task_authority_timeline",
     "materialize_task_authority_package",
     "materialize_authority_observation_assembly",
+    "materialize_authority_observation_federation",
     "materialize_authority_observation_projection",
     "project_filesystem_authority_observations",
     "project_canonical_authority_observations",
     "project_network_authority_observations",
     "verify_task_authority_package",
     "verify_authority_observation_assembly",
+    "verify_authority_observation_federation",
     "verify_authority_observation_projection",
     "AUTHORITY_REACHABILITY_SCHEMA_V01",
     "TASK_AUTHORITY_MEASUREMENT_SCHEMA_V01",
@@ -2881,6 +2902,7 @@ __all__ = [
     "encode_task_authority_measurement",
     "encode_task_utility_measurement",
     "measure_task_authority",
+    "derive_demonstrated_reachability",
     "materialize_authority_measurement_package",
     "verify_authority_measurement_package",
     "EXPERIMENT_READINESS_DECISION_SCHEMA_V01",

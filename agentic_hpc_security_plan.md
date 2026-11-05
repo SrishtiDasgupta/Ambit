@@ -1024,6 +1024,14 @@ SHA-256 identities.  Each rank must match one member and retain the member actua
 observed; an executable outside the preregistered set fails closed. These values are
 frozen intent, not observations; same-run invocation, credential, and device
 evidence remains mandatory before R/G/A/E qualification.
+
+Authority observation assembly and workflow-state resolution are topology-generic.
+One measured run may contain multiple independently replayed projection packages per
+channel and multiple source-host/boot-clock timelines.  Cross-host wall-clock order
+is never inferred: each observation resolves only against the exact matching host
+and clock domain.  A same-run exercised operation may establish a demonstrated
+lower bound for `G`, but that assessment is explicitly partial and cannot support
+`R-G` or `G-R`; complete `G` still requires the preregistered reachability procedure.
 The authenticated native admission path must carry all three identities unchanged
 to every allocated node and retain them in restart evidence before any node-local
 snapshot uses them. A plan digest alone is insufficient at the compute-node trust

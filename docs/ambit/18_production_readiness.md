@@ -632,14 +632,20 @@ existing unit is the process/filesystem/Slurm/Apptainer pilot spine, which has p
 its narrow three-repeat RC1 gate but is not yet a complete sensor bundle.
 
 A resumable deterministic LAMMPS pipeline is locally implemented through exact
-rank/process binding. It derives the scheduler-selected allocation and transferred
-node manifests from trusted records, checks login capacity, and independently
-replays every existing stage. This does not advance the experiment-readiness gate:
-resource and invocation applicability, complete authority observations, job-graph
-assembly, and a qualified R/G/A/E/U package remain required.
+rank/process binding and same-run resource/invocation applicability. Qualification
+`-024` reached `identity-stream-utility-and-applicability-stages-complete` for job
+`14502`, four scheduler-selected nodes, eight ranks, sixteen scheduler operations,
+and output-validated `U=2000/2000`. This does not yet advance the experiment-
+readiness gate: complete authority observations, source-bound dynamic contract
+bindings, complete reachability, job-graph assembly, and a qualified R/G/A/E/U
+package remain required.
 The resumable native pipeline now also derives the same-job scheduler/utility source,
 so passing output-validated `U` can be reported separately without promoting the
 still-pending authority dimensions.
+Topology-generic observation federation, multi-host/boot-clock timeline evaluation,
+and explicitly partial demonstrated-reachability mechanics are now implemented
+locally. They enable an honest first unqualified A/E/U result without misreporting
+complete `G`; White Lion replay and the remaining LAMMPS source adapters are pending.
 The following fresh-run path now preregisters exact SIF, Apptainer executable, and
 workload-command identities in native run-plan v0.4. Live invocation, credential,
 and device observations still need runtime materialization and replay.

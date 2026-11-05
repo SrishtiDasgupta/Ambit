@@ -1880,6 +1880,23 @@ rank/process binding, and live credential and resource-conditional device packag
 Its qualified result advances coverage only to
 `applicability-qualified-observation-assembly-pending`; it is not R/G/A/E.
 
+`ambit.authority-observation-federation-provenance/v0.1` removes the earlier
+single-projection-per-channel topology limit.  It snapshots and independently
+replays an arbitrary nonempty set of v0.1 projection packages, requires canonical,
+filesystem, and network coverage, permits repeated channels and distinct task
+vertices, rejects duplicate observations, and binds the exact projector and
+federator implementations.  This is assembly mechanics, not a trace-quality or
+scientific qualification claim.
+
+`ambit.workflow-state-timeline-set/v0.1` carries one or more independently
+reconstructed v0.1 timelines for the same run.  Its `(source_host,
+clock_domain_id)` keys are unique and canonical.  Evaluation selects only an exact
+key match; it never orders or converts timestamps across hosts.  Demonstrated
+same-run successful operations can now produce a partial
+`ambit.authority-reachability/v0.1` lower bound with mechanism
+`same-run-exercised-operation`.  Partial coverage continues to forbid missing- or
+overgrant-complement claims.
+
 `ambit.lammps-native-authority-source/v0.1` is the next source-binding boundary.
 It requires one v0.2 native import, the independently replayed successful
 deterministic-controller package, every selected controller-side scheduler-operation

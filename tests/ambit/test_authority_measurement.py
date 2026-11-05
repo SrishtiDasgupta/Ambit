@@ -6,6 +6,7 @@ import pytest
 
 from src.ambit.authority_measurement import (
     AuthorityMeasurementError,
+    derive_demonstrated_reachability,
     measure_task_authority,
 )
 from src.ambit.schemas.authority_measurement import (
@@ -21,7 +22,7 @@ from src.ambit.schemas.authority_measurement import (
 from src.ambit.schemas.run_artifacts import TaskResult
 from src.ambit.schemas.state_change_records import WorkflowStageV02
 from src.ambit.schemas.task_authority import AuthorityGrant
-from src.ambit.schemas.workflow_state import WorkflowStateTimeline
+from src.ambit.schemas.workflow_state import WorkflowStateTimeline, WorkflowStateTimelineSet
 from src.ambit.task_authority_evaluator import evaluate_task_authority_timeline
 from tests.ambit.test_task_authority import (
     RUN_ID,
@@ -195,6 +196,77 @@ def test_partial_reachability_never_claims_missing_or_environmental_overgrant() 
     assert result.environmental_overgrant is None
     assert result.qualified is False
     assert result.reason_codes == ("reachability-coverage-incomplete",)
+
+
+def test_demonstrated_reachability_is_an_explicit_partial_lower_bound() -> None:
+    timeline = _timeline()
+    succeeded = observation(1)
+    denied = observation(2, succeeded=False)
+    unresolved = observation(3, resource=None)
+
+    result = derive_demonstrated_reachability(
+        run_id=RUN_ID,
+        task_id=TASK_ID,
+        timeline=timeline,
+        observations=(succeeded, denied, unresolved),
+        evidence_artifact_ids=("artifact:authority-observations",),
+    )
+
+    assert result.coverage is AuthorityReachabilityCoverage.PARTIAL
+    assert tuple(item.authority for item in result.records) == (_unit(),)
+    assert result.records[0].mechanism == "same-run-exercised-operation"
+    assert result.records[0].evidence_record_ids == (succeeded.record_id,)
+
+
+def test_measurement_resolves_observations_across_independent_host_clocks() -> None:
+    first = _timeline()
+    first_interval = first.intervals[0]
+    second_interval = replace(
+        first_interval,
+        proposal_record_id="record-sha256:" + "8" * 64,
+        supporting_record_ids=("record-sha256:" + "9" * 64,),
+        source_host="node2",
+    )
+    second = replace(
+        first,
+        clock_domain_id="boot:node2",
+        source_records_sha256="b" * 64,
+        source_record_ids=(
+            second_interval.proposal_record_id,
+            *second_interval.supporting_record_ids,
+        ),
+        intervals=(second_interval,),
+    )
+    timelines = WorkflowStateTimelineSet(
+        run_id=RUN_ID,
+        timelines=(first, second),
+    )
+    first_observation = observation(1)
+    second_observation = replace(
+        observation(2),
+        source_host="node2",
+        clock_domain_id="boot:node2",
+    )
+    value_contract = contract()
+    report = evaluate_task_authority_timeline(
+        contract=value_contract,
+        bindings=bindings(),
+        timeline=timelines,
+        observations=(first_observation, second_observation),
+    )
+    result = measure_task_authority(
+        contract=value_contract,
+        bindings=bindings(),
+        timeline=timelines,
+        observations=(first_observation, second_observation),
+        report=report,
+        reachability=_reachability(_unit(), coverage=AuthorityReachabilityCoverage.PARTIAL),
+        utility=_utility(),
+    )
+
+    assert result.attempted_authority == (_unit(),)
+    assert result.exercised_authority == (_unit(),)
+    assert result.unresolved_observation_record_ids == ()
 
 
 def test_unresolved_observation_is_retained_and_blocks_qualified_measurement() -> None:

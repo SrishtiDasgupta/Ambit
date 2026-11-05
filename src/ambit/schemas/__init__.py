@@ -244,11 +244,13 @@ from .state_change_records import (
 from .workflow_state import (
     WORKFLOW_STATE_RECONSTRUCTION_VERSION_V01,
     WORKFLOW_STATE_TIMELINE_SCHEMA_V01,
+    WORKFLOW_STATE_TIMELINE_SET_SCHEMA_V01,
     WorkflowStateEvidenceDisposition,
     WorkflowStateInterval,
     WorkflowStateResolution,
     WorkflowStateResolutionDisposition,
     WorkflowStateTimeline,
+    WorkflowStateTimelineSet,
     WorkflowStateValidationError,
 )
 from .task_authority import (
@@ -706,11 +708,13 @@ __all__ = [
     "WorkflowStageV02",
     "WORKFLOW_STATE_RECONSTRUCTION_VERSION_V01",
     "WORKFLOW_STATE_TIMELINE_SCHEMA_V01",
+    "WORKFLOW_STATE_TIMELINE_SET_SCHEMA_V01",
     "WorkflowStateEvidenceDisposition",
     "WorkflowStateInterval",
     "WorkflowStateResolution",
     "WorkflowStateResolutionDisposition",
     "WorkflowStateTimeline",
+    "WorkflowStateTimelineSet",
     "WorkflowStateValidationError",
     "TASK_AUTHORITY_CONTRACT_SCHEMA_V01",
     "AUTHORITY_OPERATION_BINDING_SCHEMA_V01",

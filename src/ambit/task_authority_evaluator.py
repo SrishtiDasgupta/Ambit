@@ -18,6 +18,7 @@ from .schemas.workflow_state import (
     WorkflowStateResolution,
     WorkflowStateResolutionDisposition,
     WorkflowStateTimeline,
+    WorkflowStateTimelineSet,
 )
 from .workflow_state_reconstruction import resolve_workflow_state
 
@@ -210,26 +211,47 @@ def evaluate_task_authority_timeline(
     *,
     contract: TaskAuthorityContract,
     bindings: AuthorityBindings,
-    timeline: WorkflowStateTimeline,
+    timeline: WorkflowStateTimeline | WorkflowStateTimelineSet,
     observations: tuple[AuthorityObservation, ...],
 ) -> TaskAuthorityReport:
     """Resolve every observation against the exact host/clock timeline, then evaluate."""
 
-    if not isinstance(timeline, WorkflowStateTimeline):
+    if not isinstance(timeline, (WorkflowStateTimeline, WorkflowStateTimelineSet)):
         raise TaskAuthorityEvaluationError("workflow timeline is invalid")
     if timeline.run_id != bindings.run_id:
         raise TaskAuthorityEvaluationError("timeline run identity disagrees")
+    timelines = (
+        timeline.timelines
+        if isinstance(timeline, WorkflowStateTimelineSet)
+        else (timeline,)
+    )
+    by_clock = {
+        (item.intervals[0].source_host, item.clock_domain_id): item
+        for item in timelines
+    }
     return evaluate_task_authority(
         contract=contract,
         bindings=bindings,
         observations=tuple(
             (
                 item,
-                resolve_workflow_state(
-                    timeline,
-                    source_host=item.source_host,
-                    clock_domain_id=item.clock_domain_id,
-                    observed_monotonic_time_ns=item.observed_monotonic_time_ns,
+                (
+                    resolve_workflow_state(
+                        selected,
+                        source_host=item.source_host,
+                        clock_domain_id=item.clock_domain_id,
+                        observed_monotonic_time_ns=item.observed_monotonic_time_ns,
+                    )
+                    if (
+                        selected := by_clock.get(
+                            (item.source_host, item.clock_domain_id)
+                        )
+                    ) is not None
+                    else WorkflowStateResolution(
+                        WorkflowStateResolutionDisposition.CLOCK_DOMAIN_MISMATCH,
+                        None,
+                        "workflow-clock-domain-mismatch",
+                    )
                 ),
             )
             for item in observations

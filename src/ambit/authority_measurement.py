@@ -6,6 +6,7 @@ from .schemas.authority_measurement import (
     AuthorityMeasurementValidationError,
     AuthorityReachabilityAssessment,
     AuthorityReachabilityCoverage,
+    AuthorityReachabilityRecord,
     AuthorityUnit,
     TaskAuthorityMeasurement,
     TaskUtilityMeasurement,
@@ -21,6 +22,7 @@ from .schemas.task_authority import (
 from .schemas.workflow_state import (
     WorkflowStateResolutionDisposition,
     WorkflowStateTimeline,
+    WorkflowStateTimelineSet,
 )
 from .task_authority_evaluator import evaluate_task_authority_timeline
 from .workflow_state_reconstruction import resolve_workflow_state
@@ -28,6 +30,96 @@ from .workflow_state_reconstruction import resolve_workflow_state
 
 class AuthorityMeasurementError(ValueError):
     """Raised when R/G/A/E/U inputs do not form one replayable run."""
+
+
+def _timeline_for_observation(
+    timeline: WorkflowStateTimeline | WorkflowStateTimelineSet,
+    observation: AuthorityObservation,
+) -> WorkflowStateTimeline | None:
+    timelines = (
+        timeline.timelines
+        if isinstance(timeline, WorkflowStateTimelineSet)
+        else (timeline,)
+    )
+    return next(
+        (
+            item
+            for item in timelines
+            if item.intervals[0].source_host == observation.source_host
+            and item.clock_domain_id == observation.clock_domain_id
+        ),
+        None,
+    )
+
+
+def derive_demonstrated_reachability(
+    *,
+    run_id: str,
+    task_id: str,
+    timeline: WorkflowStateTimeline | WorkflowStateTimelineSet,
+    observations: tuple[AuthorityObservation, ...],
+    evidence_artifact_ids: tuple[str, ...],
+) -> AuthorityReachabilityAssessment:
+    """Derive only the exercised lower bound of G; never claim complete reachability."""
+
+    if (
+        not isinstance(timeline, (WorkflowStateTimeline, WorkflowStateTimelineSet))
+        or timeline.run_id != run_id
+        or not isinstance(observations, tuple)
+        or any(not isinstance(item, AuthorityObservation) for item in observations)
+    ):
+        raise AuthorityMeasurementError("demonstrated reachability inputs are invalid")
+    evidence: dict[AuthorityUnit, set[str]] = {}
+    for observation in observations:
+        selected = _timeline_for_observation(timeline, observation)
+        if (
+            selected is None
+            or observation.run_id != run_id
+            or observation.task_id != task_id
+            or observation.initiator_canonical_identity is None
+            or observation.resource_canonical_identity is None
+            or observation.succeeded is not True
+        ):
+            continue
+        resolution = resolve_workflow_state(
+            selected,
+            source_host=observation.source_host,
+            clock_domain_id=observation.clock_domain_id,
+            observed_monotonic_time_ns=observation.observed_monotonic_time_ns,
+        )
+        if (
+            resolution.disposition is not WorkflowStateResolutionDisposition.MATCHED
+            or resolution.interval is None
+        ):
+            continue
+        unit = AuthorityUnit(
+            stage=resolution.interval.stage,
+            operation=observation.operation,
+            resource_type=observation.resource_type,
+            initiator_canonical_identity=observation.initiator_canonical_identity,
+            resource_canonical_identity=observation.resource_canonical_identity,
+        )
+        evidence.setdefault(unit, set()).add(observation.record_id)
+    records = tuple(
+        AuthorityReachabilityRecord(
+            authority=unit,
+            mechanism="same-run-exercised-operation",
+            evidence_record_ids=tuple(sorted(evidence[unit])),
+        )
+        for unit in sorted(evidence, key=authority_unit_key)
+    )
+    try:
+        return AuthorityReachabilityAssessment(
+            run_id=run_id,
+            task_id=task_id,
+            coverage=AuthorityReachabilityCoverage.PARTIAL,
+            records=records,
+            evidence_artifact_ids=evidence_artifact_ids,
+        )
+    except AuthorityMeasurementValidationError as exc:
+        raise AuthorityMeasurementError(
+            "demonstrated reachability output is invalid"
+        ) from exc
 
 
 def _ordered(values: set[AuthorityUnit]) -> tuple[AuthorityUnit, ...]:
@@ -76,15 +168,19 @@ def _permitted(
 
 def _observed(
     *,
-    timeline: WorkflowStateTimeline,
+    timeline: WorkflowStateTimeline | WorkflowStateTimelineSet,
     observations: tuple[AuthorityObservation, ...],
 ) -> tuple[set[AuthorityUnit], set[AuthorityUnit], set[str]]:
     attempted: set[AuthorityUnit] = set()
     exercised: set[AuthorityUnit] = set()
     unresolved: set[str] = set()
     for observation in observations:
+        selected = _timeline_for_observation(timeline, observation)
+        if selected is None:
+            unresolved.add(observation.record_id)
+            continue
         resolution = resolve_workflow_state(
-            timeline,
+            selected,
             source_host=observation.source_host,
             clock_domain_id=observation.clock_domain_id,
             observed_monotonic_time_ns=observation.observed_monotonic_time_ns,
@@ -120,7 +216,7 @@ def measure_task_authority(
     *,
     contract: TaskAuthorityContract,
     bindings: AuthorityBindings,
-    timeline: WorkflowStateTimeline,
+    timeline: WorkflowStateTimeline | WorkflowStateTimelineSet,
     observations: tuple[AuthorityObservation, ...],
     report: TaskAuthorityReport,
     reachability: AuthorityReachabilityAssessment,
@@ -131,7 +227,7 @@ def measure_task_authority(
     if (
         not isinstance(contract, TaskAuthorityContract)
         or not isinstance(bindings, AuthorityBindings)
-        or not isinstance(timeline, WorkflowStateTimeline)
+        or not isinstance(timeline, (WorkflowStateTimeline, WorkflowStateTimelineSet))
         or not isinstance(observations, tuple)
         or any(not isinstance(item, AuthorityObservation) for item in observations)
         or not isinstance(report, TaskAuthorityReport)

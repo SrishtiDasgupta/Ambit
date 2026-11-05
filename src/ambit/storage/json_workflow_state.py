@@ -9,6 +9,7 @@ from ..schemas.workflow_state import (
     WorkflowStateEvidenceDisposition,
     WorkflowStateInterval,
     WorkflowStateTimeline,
+    WorkflowStateTimelineSet,
     WorkflowStateValidationError,
 )
 
@@ -134,4 +135,72 @@ def decode_workflow_state_timeline(payload: bytes) -> WorkflowStateTimeline:
         raise WorkflowStateDecodeError("workflow-state timeline is invalid") from exc
     if encode_workflow_state_timeline(result) != payload:
         raise WorkflowStateDecodeError("workflow-state timeline is noncanonical")
+    return result
+
+
+def encode_workflow_state_timeline_set(value: WorkflowStateTimelineSet) -> bytes:
+    if not isinstance(value, WorkflowStateTimelineSet):
+        raise TypeError("value must be a WorkflowStateTimelineSet")
+    document = {
+        "schema_version": value.schema_version,
+        "run_id": value.run_id,
+        "timelines": [
+            json.loads(encode_workflow_state_timeline(item))
+            for item in value.timelines
+        ],
+    }
+    return (
+        json.dumps(
+            document,
+            allow_nan=False,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        + "\n"
+    ).encode("utf-8")
+
+
+def decode_workflow_state_timeline_set(payload: bytes) -> WorkflowStateTimelineSet:
+    if not isinstance(payload, bytes):
+        raise TypeError("payload must be bytes")
+    try:
+        raw = json.loads(payload)
+        if (
+            not isinstance(raw, dict)
+            or set(raw) != {"schema_version", "run_id", "timelines"}
+            or not isinstance(raw["timelines"], list)
+        ):
+            raise ValueError("timeline-set fields")
+        timelines = tuple(
+            decode_workflow_state_timeline(
+                (
+                    json.dumps(
+                        item,
+                        allow_nan=False,
+                        ensure_ascii=False,
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    )
+                    + "\n"
+                ).encode("utf-8")
+            )
+            for item in raw["timelines"]
+        )
+        result = WorkflowStateTimelineSet(
+            run_id=raw["run_id"],
+            timelines=timelines,
+            schema_version=raw["schema_version"],
+        )
+    except (
+        KeyError,
+        TypeError,
+        ValueError,
+        json.JSONDecodeError,
+        WorkflowStateValidationError,
+        WorkflowStateDecodeError,
+    ) as exc:
+        raise WorkflowStateDecodeError("workflow-state timeline set is invalid") from exc
+    if encode_workflow_state_timeline_set(result) != payload:
+        raise WorkflowStateDecodeError("workflow-state timeline set is noncanonical")
     return result
