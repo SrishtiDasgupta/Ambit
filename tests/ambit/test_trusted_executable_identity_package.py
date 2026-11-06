@@ -29,7 +29,7 @@ from tests.ambit.test_trusted_executable_identity import observation
 
 ROOT = Path(__file__).resolve().parents[2]
 IMPLEMENTATION = ROOT / "src/ambit/trusted_executable_identity_package.py"
-OBSERVER = ROOT / "src/ambit/trusted_executable_identity.py"
+OBSERVER = ROOT / "src/ambit/trusted_executable_identity_linux.py"
 
 
 def _sha(path: Path) -> str:

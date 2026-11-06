@@ -1500,6 +1500,16 @@ promoted. The schema, binder, package, CLI, and normalization handoff are portab
 implementation only until the live exact-handle producer and its loss accounting
 are calibrated on White Lion.
 
+`trusted_executable_identity_linux.py` implements the portable exact-descriptor
+portion of that producer. It compares `fstat` device, inode, size, and ctime to the
+kernel-exec attestation, hashes through `pread`, and requires stable identity across
+the read. Its atomic package binds this producer implementation separately from the
+replay binder. An attestation object supplied by a caller is not independently
+trusted evidence: the process-lifecycle producer must still deliver the exact exec-
+event handle/identity and sequence through a loss-accounted kernel boundary. The
+current process ABI does not yet provide that handoff, so this addition changes no
+existing normalized or platform-qualified result.
+
 White Lion run `production-seven-channel-qualification-20261020-011` exercises
 that handoff with ten complete projected exec observations and one production
 Apptainer invocation. Normalization package

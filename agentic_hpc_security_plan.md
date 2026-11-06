@@ -793,6 +793,18 @@ Controller scheduler operations likewise require the existing cross-source
 controller task/process/clock and Slurm reconciliation binding; neither controller
 intent nor terminal accounting alone may fill those endpoints.
 
+The portable producer boundary accepts only an already-open descriptor plus the
+file identity attested at the corresponding kernel exec event. It rejects a
+non-regular descriptor, any device/inode/size/ctime disagreement, a short read, or
+identity change while hashing, and uses positioned reads so it cannot perturb the
+descriptor offset. This boundary is not itself proof that a descriptor came from
+the exec event. Platform qualification additionally requires a trusted kernel-to-
+userspace handoff that binds that descriptor or an equivalent kernel-owned handle
+to the exact lifecycle sequence and accounts explicitly for every missed, dropped,
+timed-out, or failed digest observation. Until that handoff is implemented and
+calibrated, executable occurrences without an existing exact same-run observation
+remain unresolved.
+
 The first post-import derivation is a separate non-stream source boundary. It must
 independently replay the imported allocation and controller record, require exactly
 the controller's selected Slurm job, bind the complete scheduler-operation directory,

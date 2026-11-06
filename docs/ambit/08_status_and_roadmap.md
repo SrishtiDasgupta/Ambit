@@ -5131,6 +5131,21 @@ added. This is portable implementation pending user-run tests, a live producer w
 explicit miss/loss accounting, immutable rebuild, and fresh White Lion calibration.
 No existing run or R/G/A/E result is upgraded.
 
+### 2026-11-06: exact-descriptor executable hashing core implemented locally
+
+The workload-neutral live-producer work now has a strict portable descriptor
+boundary. It accepts an already-open executable descriptor only with kernel-event
+file identity, requires a regular file and exact device/inode/size/ctime agreement,
+hashes the descriptor with positioned reads, and rejects short reads or identity
+change across hashing. The atomic executable-identity package now binds this
+producer source rather than the downstream replay binder as its observer
+implementation. Regression tests cover the exact digest, unchanged descriptor
+offset, and attestation disagreement. This does not yet close the live producer:
+the current process-lifecycle ABI does not deliver an exec-owned handle or equivalent
+kernel attestation to this boundary and does not account for producer misses. The
+kernel handoff, loss accounting, user-run portable verification, immutable rebuild,
+and White Lion calibration remain required; no prior run is upgraded.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

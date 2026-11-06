@@ -285,9 +285,12 @@ The audit reduced the executable gap to five distinct pathname classes and showe
 that post-run pathname reopening would be retrospective. A workload-neutral v0.1
 exact-handle observation/binding package and v0.2 normalization handoff are now
 implemented locally. They are not platform-qualified and do not upgrade run 14505.
-The next gate is a calibrated live exact-file-handle producer with explicit miss/loss
-accounting, followed by a fresh run whose controller operations also pass the
-existing strict task/process/clock and Slurm-reconciliation binder.
+The exact-descriptor hashing core is also implemented locally and rejects kernel-
+attestation disagreement or descriptor mutation while preserving descriptor offset.
+It does not yet establish that the descriptor is the one selected by the exec event.
+The next gate is the loss-accounted kernel-to-userspace exec-handle handoff and its
+White Lion calibration, followed by a fresh run whose controller operations also
+pass the existing strict task/process/clock and Slurm-reconciliation binder.
 
 **2026-11-04 live-applicability qualification diagnostic.** Release `v3-017`
 passed full-inventory deployment, promotion, and pass-through checks. Measured job
