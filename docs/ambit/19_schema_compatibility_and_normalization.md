@@ -1533,6 +1533,24 @@ implementation only until it is integrated into the native lifecycle, calibrated
 for every declared mount topology on White Lion, independently replayed, and joined
 to that successful-exec source under negative ambiguity and loss cells.
 
+`ambit.trusted-successful-exec/v0.1` is that second raw boundary. Its immutable
+context binds run, host, boot, producer, cgroup path and numeric cgroup ID, and
+scope. Each ordered observation is emitted from the successful
+`sched_process_exec` tracepoint and retains TGID, resulting PID, old PID, cgroup,
+boot clock, exact executable device/inode/size/ctime/mode, and filename bytes. The
+terminal closes both kernel and userspace equations, including a distinct
+`identity_read_failures` counter. Ring loss, identity-read loss, ABI rejection,
+write failure, runtime failure, or counter disagreement makes the stream failed.
+
+The workload-neutral successful-exec join does not use timestamps or paths as file
+identity. It first requires exact lifecycle/sidecar multiplicity for
+`(tgid, exec_pid, old_pid, cgroup_id, filename)`, then binds the committed file to
+the permission handle through `(tgid, cgroup_id, device, inode, size, ctime)`. All
+candidate handles must name the same digest and mount/process identity. The existing
+trusted-executable observation is emitted only after those checks and must still
+pass the independent lifecycle/projection binder. This is local implementation;
+native lifecycle integration and White Lion calibration remain open.
+
 Separately, White Lion run `production-seven-channel-qualification-20261020-011`
 exercises the older process/Apptainer normalization path with ten complete projected
 exec observations and one production Apptainer invocation; it contains no v0.1

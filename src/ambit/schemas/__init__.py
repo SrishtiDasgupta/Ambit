@@ -303,6 +303,14 @@ from .trusted_executable_identity import (
     TrustedExecutableIdentityObservation,
     TrustedExecutableIdentityValidationError,
 )
+from .trusted_successful_exec import (
+    TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01,
+    TrustedSuccessfulExecContext,
+    TrustedSuccessfulExecObservation,
+    TrustedSuccessfulExecStatus,
+    TrustedSuccessfulExecTerminal,
+    TrustedSuccessfulExecValidationError,
+)
 from .sensor_health_records import (
     LossReportingState,
     SensorHealthRecord,
@@ -830,6 +838,12 @@ __all__ = [
     "TrustedBindingInputSet",
     "TRUSTED_EXECUTABLE_IDENTITY_SCHEMA_V01",
     "TRUSTED_EXECUTABLE_MEASUREMENT_METHOD_V01",
+    "TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01",
+    "TrustedSuccessfulExecContext",
+    "TrustedSuccessfulExecObservation",
+    "TrustedSuccessfulExecStatus",
+    "TrustedSuccessfulExecTerminal",
+    "TrustedSuccessfulExecValidationError",
     "TrustedExecutableIdentityObservation",
     "TrustedExecutableIdentityValidationError",
     "RecordType",

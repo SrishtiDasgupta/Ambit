@@ -17,6 +17,12 @@ profile before native run registration, and the derived pipeline replays the sam
 manifest-covered inputs. A fresh White Lion qualification is still required before
 this boundary supports a measurement claim.
 
+The workload-neutral executable-binding path now has separate local producers for
+the exact fanotify permission handle and the successful `sched_process_exec` file
+identity, plus a fail-closed three-stream join with process lifecycle. This does not
+upgrade historical evidence: native lifecycle integration, independent replay, and
+White Lion loss/ambiguity calibration remain required before a measurement run.
+
 The central research question is:
 
 > How does the authority exercised by an agent-controlled HPC workflow differ from

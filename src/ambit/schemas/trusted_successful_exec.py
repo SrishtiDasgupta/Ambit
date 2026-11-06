@@ -1,0 +1,227 @@
+"""Exact kernel file identity observed only after a successful Linux exec."""
+
+from __future__ import annotations
+
+import enum
+import re
+import uuid
+from dataclasses import dataclass
+
+
+TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01 = "ambit.trusted-successful-exec/v0.1"
+_MAX_U64 = (1 << 64) - 1
+_MAX_U32 = (1 << 32) - 1
+_TOKEN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
+
+
+class TrustedSuccessfulExecValidationError(ValueError):
+    """Raised when successful-exec identity evidence is incomplete."""
+
+
+class TrustedSuccessfulExecStatus(str, enum.Enum):
+    STOPPED = "stopped"
+    FAILED = "failed"
+
+
+def _integer(
+    value: object,
+    field: str,
+    *,
+    zero: bool = False,
+    maximum: int = _MAX_U64,
+) -> None:
+    minimum = 0 if zero else 1
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, int)
+        or value < minimum
+        or value > maximum
+    ):
+        raise TrustedSuccessfulExecValidationError(f"{field} is invalid")
+
+
+def _text(value: object, field: str) -> None:
+    if not isinstance(value, str) or _TOKEN.fullmatch(value) is None:
+        raise TrustedSuccessfulExecValidationError(f"{field} is invalid")
+
+
+@dataclass(frozen=True)
+class TrustedSuccessfulExecContext:
+    run_id: str
+    source_host: str
+    boot_id: str
+    producer_instance_id: str
+    target_cgroup_path: str
+    target_cgroup_id: int
+    scope_match: str
+    schema_version: str = TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01
+
+    def __post_init__(self) -> None:
+        if self.schema_version != TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01:
+            raise TrustedSuccessfulExecValidationError(
+                "unsupported successful-exec schema"
+            )
+        for value, field in (
+            (self.run_id, "run_id"),
+            (self.source_host, "source_host"),
+            (self.producer_instance_id, "producer_instance_id"),
+        ):
+            _text(value, field)
+        try:
+            if str(uuid.UUID(self.boot_id)) != self.boot_id:
+                raise ValueError
+        except (ValueError, AttributeError) as exc:
+            raise TrustedSuccessfulExecValidationError(
+                "boot_id is invalid"
+            ) from exc
+        _integer(self.target_cgroup_id, "target_cgroup_id")
+        if (
+            not isinstance(self.target_cgroup_path, str)
+            or not self.target_cgroup_path.startswith("/")
+            or self.target_cgroup_path == "/"
+            or self.target_cgroup_path.endswith("/")
+            or "//" in self.target_cgroup_path
+            or any(
+                item in {"", ".", ".."}
+                for item in self.target_cgroup_path.split("/")[1:]
+            )
+            or self.scope_match not in {"exact", "target_and_descendants"}
+        ):
+            raise TrustedSuccessfulExecValidationError(
+                "successful-exec scope is invalid"
+            )
+
+
+@dataclass(frozen=True)
+class TrustedSuccessfulExecObservation:
+    producer_instance_id: str
+    sequence: int
+    boot_ns: int
+    cgroup_id: int
+    tgid: int
+    exec_pid: int
+    old_pid: int
+    device_major: int
+    device_minor: int
+    inode: int
+    file_size: int
+    ctime_ns: int
+    file_mode: int
+    filename: bytes
+    filename_truncated: bool
+
+    def __post_init__(self) -> None:
+        _text(self.producer_instance_id, "producer_instance_id")
+        for value, field, zero in (
+            (self.sequence, "sequence", False),
+            (self.boot_ns, "boot_ns", True),
+            (self.cgroup_id, "cgroup_id", False),
+            (self.tgid, "tgid", False),
+            (self.exec_pid, "exec_pid", False),
+            (self.old_pid, "old_pid", False),
+            (self.device_major, "device_major", True),
+            (self.device_minor, "device_minor", True),
+            (self.inode, "inode", False),
+            (self.file_size, "file_size", True),
+            (self.ctime_ns, "ctime_ns", True),
+            (self.file_mode, "file_mode", False),
+        ):
+            _integer(
+                value,
+                field,
+                zero=zero,
+                maximum=(
+                    _MAX_U32
+                    if field in {
+                        "tgid",
+                        "exec_pid",
+                        "old_pid",
+                        "device_major",
+                        "device_minor",
+                    }
+                    else 0xFFFF if field == "file_mode" else _MAX_U64
+                ),
+            )
+        if (
+            self.tgid != self.exec_pid
+            or not isinstance(self.filename, bytes)
+            or not self.filename
+            or len(self.filename) >= 512
+            or b"\x00" in self.filename
+            or not isinstance(self.filename_truncated, bool)
+        ):
+            raise TrustedSuccessfulExecValidationError(
+                "successful-exec filename is invalid"
+            )
+
+
+@dataclass(frozen=True)
+class TrustedSuccessfulExecTerminal:
+    producer_instance_id: str
+    status: TrustedSuccessfulExecStatus
+    kernel_events_observed: int
+    ring_events_submitted: int
+    ring_reservation_failures: int
+    identity_read_failures: int
+    userspace_events_received: int
+    observations_written: int
+    abi_records_rejected: int
+    userspace_write_failures: int
+    runtime_failures: int
+    error_code: str | None
+
+    def __post_init__(self) -> None:
+        _text(self.producer_instance_id, "producer_instance_id")
+        if not isinstance(self.status, TrustedSuccessfulExecStatus):
+            raise TrustedSuccessfulExecValidationError(
+                "successful-exec status is invalid"
+            )
+        for field in (
+            "kernel_events_observed",
+            "ring_events_submitted",
+            "ring_reservation_failures",
+            "identity_read_failures",
+            "userspace_events_received",
+            "observations_written",
+            "abi_records_rejected",
+            "userspace_write_failures",
+            "runtime_failures",
+        ):
+            _integer(getattr(self, field), field, zero=True)
+        if (
+            self.kernel_events_observed
+            != self.ring_events_submitted
+            + self.ring_reservation_failures
+            + self.identity_read_failures
+            or self.ring_events_submitted != self.userspace_events_received
+            or self.userspace_events_received
+            != self.observations_written
+            + self.abi_records_rejected
+            + self.userspace_write_failures
+        ):
+            raise TrustedSuccessfulExecValidationError(
+                "successful-exec counters disagree"
+            )
+        clean = (
+            self.ring_reservation_failures == 0
+            and self.identity_read_failures == 0
+            and self.abi_records_rejected == 0
+            and self.userspace_write_failures == 0
+            and self.runtime_failures == 0
+        )
+        if clean:
+            if (
+                self.status is not TrustedSuccessfulExecStatus.STOPPED
+                or self.error_code is not None
+            ):
+                raise TrustedSuccessfulExecValidationError(
+                    "successful-exec terminal disposition disagrees"
+                )
+        elif (
+            self.status is not TrustedSuccessfulExecStatus.FAILED
+            or not isinstance(self.error_code, str)
+            or _TOKEN.fullmatch(self.error_code) is None
+        ):
+            raise TrustedSuccessfulExecValidationError(
+                "successful-exec terminal disposition disagrees"
+            )

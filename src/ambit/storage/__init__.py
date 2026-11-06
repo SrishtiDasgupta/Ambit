@@ -240,6 +240,14 @@ from .json_trusted_executable_identity import (
     decode_trusted_executable_identity_observations,
     encode_trusted_executable_identity_observations,
 )
+from .json_trusted_successful_exec import (
+    TrustedSuccessfulExecCodecError,
+    TrustedSuccessfulExecRecord,
+    decode_trusted_successful_exec_record,
+    decode_trusted_successful_exec_stream,
+    encode_trusted_successful_exec_record,
+    encode_trusted_successful_exec_stream,
+)
 from .json_pilot_process_parent_reconciliation import (
     PilotProcessParentReconciliationDecodeError,
     decode_pilot_process_parent_reconciliation,
@@ -661,6 +669,12 @@ __all__ = [
     "write_pilot_task_process_projection",
     "decode_trusted_executable_identity_observations",
     "encode_trusted_executable_identity_observations",
+    "TrustedSuccessfulExecCodecError",
+    "TrustedSuccessfulExecRecord",
+    "decode_trusted_successful_exec_record",
+    "decode_trusted_successful_exec_stream",
+    "encode_trusted_successful_exec_record",
+    "encode_trusted_successful_exec_stream",
     "PilotProcessParentReconciliationDecodeError",
     "decode_pilot_process_parent_reconciliation",
     "encode_pilot_process_parent_reconciliation",

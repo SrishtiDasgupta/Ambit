@@ -5168,6 +5168,29 @@ integration, White Lion fanotify/mount calibration, loss and failed-exec negativ
 cells, user-run portable verification, immutable rebuild, and fresh scientific
 collection remain required. Run 14505 and all prior R/G/A/E values are unchanged.
 
+### 2026-11-06: successful-exec sidecar and exact join implemented locally
+
+The second executable boundary is now represented by a separate v0.1 raw stream,
+leaving the qualified process-lifecycle v0.1 schema unchanged. A CO-RE eBPF program
+attaches to the raw `sched_process_exec` tracepoint and reads the committed
+`linux_binprm->file` identity together with TGID, resulting PID, old PID, cgroup,
+boot clock, mode, and filename. Its standalone root collector derives and verifies
+the target cgroup ID, activates only after the context is durable, and seals exact
+kernel/userspace accounting. Kernel identity-read failures are distinct from ring
+reservation failures and both invalidate the trace.
+
+The downstream join requires clean process, permission-handoff, and successful-exec
+streams. It preserves repeated events and joins lifecycle to success by exact
+TGID/PID/old-PID/cgroup/filename multiplicity, then joins success to permission by
+exact TGID/cgroup/device/inode/size/ctime identity. A missing candidate or any
+conflicting digest, mount, or process identity fails closed. Only the resulting
+observation is accepted by the existing independent lifecycle/projection binder.
+The reproducible Linux builder and portable negative tests are included. This is
+local implementation only: native lifecycle integration, source-bound independent
+replay packaging, White Lion build and calibration, de-thread/failed-exec/loss and
+ambiguity cells, preservation, and a fresh scientific run remain mandatory. No
+historical observation or R/G/A/E value is changed.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

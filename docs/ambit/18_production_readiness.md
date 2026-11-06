@@ -292,11 +292,16 @@ durably hashes the exact kernel-open handle before allowing an in-scope attempt,
 denies target execution on observation failure, and retains closed accounting for
 permission events, mount scope, overflows, writes, responses, and runtime failures.
 Its v0.1 stream correctly identifies the caller as TGID and treats the record as an
-exec permission attempt, not a successful exec. The remaining gate is integration
-and White Lion mount/loss calibration plus a separate exact-file-identity source at
-the successful `sched_process_exec` boundary. Only an unambiguous replayed join may
-upgrade the 65 occurrences; no current run is upgraded. A fresh run must also pass
-the existing strict controller task/process/clock and Slurm-reconciliation binder.
+exec permission attempt, not a successful exec. A separate v0.1 successful-exec
+sidecar and strict join are now implemented locally. The eBPF program observes the
+exact `linux_binprm->file` identity only at `sched_process_exec`; its terminal
+equations include ring loss and kernel identity-read loss. The join requires clean
+process, permission, and successful-exec streams, exact event multiplicity, exact
+TGID/PID/old-PID/cgroup/filename agreement, and exact device/inode/size/ctime
+agreement. Conflicting handle digests fail closed. The remaining gate is native
+lifecycle integration plus White Lion build, verifier, mount/loss, failed-exec,
+ambiguity, and de-thread calibration. No current run is upgraded. A fresh run must
+also pass the existing controller task/process/clock and Slurm binder.
 
 **2026-11-04 live-applicability qualification diagnostic.** Release `v3-017`
 passed full-inventory deployment, promotion, and pass-through checks. Measured job

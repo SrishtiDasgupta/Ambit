@@ -1,0 +1,290 @@
+"""Canonical JSONL for successful Linux exec file-identity evidence."""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import json
+from collections.abc import Iterable
+from typing import Union
+
+from ..schemas.trusted_successful_exec import (
+    TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01,
+    TrustedSuccessfulExecContext,
+    TrustedSuccessfulExecObservation,
+    TrustedSuccessfulExecStatus,
+    TrustedSuccessfulExecTerminal,
+    TrustedSuccessfulExecValidationError,
+)
+
+
+class TrustedSuccessfulExecCodecError(ValueError):
+    """Raised when successful-exec JSONL is noncanonical or incomplete."""
+
+
+TrustedSuccessfulExecRecord = Union[
+    TrustedSuccessfulExecContext,
+    TrustedSuccessfulExecObservation,
+    TrustedSuccessfulExecTerminal,
+]
+
+
+def _encoded_bytes(value: bytes) -> dict[str, str]:
+    return {
+        "data": base64.b64encode(value).decode("ascii"),
+        "encoding": "base64",
+    }
+
+
+def _decoded_bytes(value: object) -> bytes:
+    if (
+        not isinstance(value, dict)
+        or set(value) != {"data", "encoding"}
+        or value.get("encoding") != "base64"
+        or not isinstance(value.get("data"), str)
+    ):
+        raise TrustedSuccessfulExecCodecError("byte encoding is invalid")
+    try:
+        result = base64.b64decode(value["data"], validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise TrustedSuccessfulExecCodecError("byte encoding is invalid") from exc
+    if base64.b64encode(result).decode("ascii") != value["data"]:
+        raise TrustedSuccessfulExecCodecError("byte encoding is noncanonical")
+    return result
+
+
+def _record(value: TrustedSuccessfulExecRecord) -> dict[str, object]:
+    if isinstance(value, TrustedSuccessfulExecContext):
+        kind = "context"
+        payload: dict[str, object] = {
+            "boot_id": value.boot_id,
+            "producer_instance_id": value.producer_instance_id,
+            "run_id": value.run_id,
+            "scope_match": value.scope_match,
+            "source_host": value.source_host,
+            "target_cgroup_id": value.target_cgroup_id,
+            "target_cgroup_path": value.target_cgroup_path,
+        }
+    elif isinstance(value, TrustedSuccessfulExecObservation):
+        kind = "observation"
+        payload = {
+            "boot_ns": value.boot_ns,
+            "cgroup_id": value.cgroup_id,
+            "ctime_ns": value.ctime_ns,
+            "device_major": value.device_major,
+            "device_minor": value.device_minor,
+            "exec_pid": value.exec_pid,
+            "file_mode": value.file_mode,
+            "file_size": value.file_size,
+            "filename": _encoded_bytes(value.filename),
+            "filename_truncated": value.filename_truncated,
+            "inode": value.inode,
+            "old_pid": value.old_pid,
+            "producer_instance_id": value.producer_instance_id,
+            "sequence": value.sequence,
+            "tgid": value.tgid,
+        }
+    elif isinstance(value, TrustedSuccessfulExecTerminal):
+        kind = "terminal"
+        payload = {
+            field: (
+                getattr(value, field).value
+                if field == "status"
+                else getattr(value, field)
+            )
+            for field in (
+                "abi_records_rejected",
+                "error_code",
+                "identity_read_failures",
+                "kernel_events_observed",
+                "observations_written",
+                "producer_instance_id",
+                "ring_events_submitted",
+                "ring_reservation_failures",
+                "runtime_failures",
+                "status",
+                "userspace_events_received",
+                "userspace_write_failures",
+            )
+        }
+    else:
+        raise TrustedSuccessfulExecCodecError(
+            "successful-exec record type is invalid"
+        )
+    return {
+        "payload": payload,
+        "record_kind": kind,
+        "schema_version": TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01,
+    }
+
+
+def encode_trusted_successful_exec_record(
+    value: TrustedSuccessfulExecRecord,
+) -> bytes:
+    try:
+        return (
+            json.dumps(
+                _record(value),
+                allow_nan=False,
+                ensure_ascii=False,
+                separators=(",", ":"),
+                sort_keys=True,
+            )
+            + "\n"
+        ).encode()
+    except (TypeError, ValueError) as exc:
+        raise TrustedSuccessfulExecCodecError(
+            "successful-exec record is not encodable"
+        ) from exc
+
+
+def _exact(value: object, fields: set[str]) -> dict[str, object]:
+    if not isinstance(value, dict) or set(value) != fields:
+        raise TrustedSuccessfulExecCodecError(
+            "successful-exec fields are invalid"
+        )
+    return value
+
+
+def decode_trusted_successful_exec_record(
+    line: bytes,
+) -> TrustedSuccessfulExecRecord:
+    try:
+        if not isinstance(line, bytes) or not line.endswith(b"\n"):
+            raise ValueError
+        outer = _exact(
+            json.loads(line),
+            {"payload", "record_kind", "schema_version"},
+        )
+        if outer["schema_version"] != TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01:
+            raise ValueError
+        kind = outer["record_kind"]
+        data = outer["payload"]
+        if kind == "context":
+            data = _exact(data, {
+                "boot_id", "producer_instance_id", "run_id", "scope_match",
+                "source_host", "target_cgroup_id", "target_cgroup_path",
+            })
+            value: TrustedSuccessfulExecRecord = TrustedSuccessfulExecContext(
+                run_id=data["run_id"],
+                source_host=data["source_host"],
+                boot_id=data["boot_id"],
+                producer_instance_id=data["producer_instance_id"],
+                target_cgroup_path=data["target_cgroup_path"],
+                target_cgroup_id=data["target_cgroup_id"],
+                scope_match=data["scope_match"],
+            )
+        elif kind == "observation":
+            data = _exact(data, {
+                "boot_ns", "cgroup_id", "ctime_ns", "device_major",
+                "device_minor", "exec_pid", "file_mode", "file_size",
+                "filename", "filename_truncated", "inode", "old_pid",
+                "producer_instance_id", "sequence", "tgid",
+            })
+            value = TrustedSuccessfulExecObservation(
+                producer_instance_id=data["producer_instance_id"],
+                sequence=data["sequence"],
+                boot_ns=data["boot_ns"],
+                cgroup_id=data["cgroup_id"],
+                tgid=data["tgid"],
+                exec_pid=data["exec_pid"],
+                old_pid=data["old_pid"],
+                device_major=data["device_major"],
+                device_minor=data["device_minor"],
+                inode=data["inode"],
+                file_size=data["file_size"],
+                ctime_ns=data["ctime_ns"],
+                file_mode=data["file_mode"],
+                filename=_decoded_bytes(data["filename"]),
+                filename_truncated=data["filename_truncated"],
+            )
+        elif kind == "terminal":
+            data = _exact(data, {
+                "abi_records_rejected", "error_code",
+                "identity_read_failures",
+                "kernel_events_observed", "observations_written",
+                "producer_instance_id", "ring_events_submitted",
+                "ring_reservation_failures", "runtime_failures", "status",
+                "userspace_events_received", "userspace_write_failures",
+            })
+            value = TrustedSuccessfulExecTerminal(
+                producer_instance_id=data["producer_instance_id"],
+                status=TrustedSuccessfulExecStatus(data["status"]),
+                kernel_events_observed=data["kernel_events_observed"],
+                ring_events_submitted=data["ring_events_submitted"],
+                ring_reservation_failures=data["ring_reservation_failures"],
+                identity_read_failures=data["identity_read_failures"],
+                userspace_events_received=data["userspace_events_received"],
+                observations_written=data["observations_written"],
+                abi_records_rejected=data["abi_records_rejected"],
+                userspace_write_failures=data["userspace_write_failures"],
+                runtime_failures=data["runtime_failures"],
+                error_code=data["error_code"],
+            )
+        else:
+            raise ValueError
+    except (
+        AttributeError,
+        KeyError,
+        TypeError,
+        ValueError,
+        TrustedSuccessfulExecValidationError,
+    ) as exc:
+        raise TrustedSuccessfulExecCodecError(
+            "successful-exec record is invalid"
+        ) from exc
+    if encode_trusted_successful_exec_record(value) != line:
+        raise TrustedSuccessfulExecCodecError(
+            "successful-exec record is noncanonical"
+        )
+    return value
+
+
+def encode_trusted_successful_exec_stream(
+    records: Iterable[TrustedSuccessfulExecRecord],
+) -> bytes:
+    return b"".join(encode_trusted_successful_exec_record(item) for item in records)
+
+
+def decode_trusted_successful_exec_stream(
+    payload: bytes,
+) -> tuple[TrustedSuccessfulExecRecord, ...]:
+    if not isinstance(payload, bytes) or not payload:
+        raise TrustedSuccessfulExecCodecError("successful-exec stream is empty")
+    records = tuple(
+        decode_trusted_successful_exec_record(line)
+        for line in payload.splitlines(keepends=True)
+    )
+    if (
+        len(records) < 2
+        or not isinstance(records[0], TrustedSuccessfulExecContext)
+        or not isinstance(records[-1], TrustedSuccessfulExecTerminal)
+        or any(
+            not isinstance(item, TrustedSuccessfulExecObservation)
+            for item in records[1:-1]
+        )
+    ):
+        raise TrustedSuccessfulExecCodecError(
+            "successful-exec stream ordering is invalid"
+        )
+    context = records[0]
+    terminal = records[-1]
+    assert isinstance(context, TrustedSuccessfulExecContext)
+    assert isinstance(terminal, TrustedSuccessfulExecTerminal)
+    observations = records[1:-1]
+    sequences = tuple(item.sequence for item in observations)
+    boot_times = tuple(item.boot_ns for item in observations)
+    if (
+        terminal.producer_instance_id != context.producer_instance_id
+        or terminal.observations_written != len(observations)
+        or any(
+            item.producer_instance_id != context.producer_instance_id
+            for item in observations
+        )
+        or sequences != tuple(range(1, len(observations) + 1))
+        or boot_times != tuple(sorted(boot_times))
+    ):
+        raise TrustedSuccessfulExecCodecError(
+            "successful-exec stream accounting disagrees"
+        )
+    return records

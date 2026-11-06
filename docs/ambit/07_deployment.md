@@ -1457,6 +1457,27 @@ successful-exec binding. Native lifecycle integration, a successful-exec identit
 sidecar, White Lion mount/loss calibration, preservation, and independent replay are
 required first.
 
+### Successful-exec identity sidecar
+
+Build the separate Linux sidecar on White Lion with a regular generated
+`vmlinux.h`:
+
+```bash
+AMBIT_VMLINUX_H=/absolute/regular/vmlinux.h \
+  ./scripts/prepare_trusted_successful_exec_v01.sh BUILD_LABEL
+```
+
+The build emits `ambit-trusted-successful-exec-v01` and
+`trusted_successful_exec_v01.bpf.o` with a source manifest and provenance. The
+collector requires explicit run, host, boot, producer, cgroup, scope, ring capacity,
+poll interval, readiness descriptor, and private root-owned output boundary. It
+writes a durable context before readiness and atomically publishes only after a
+terminal record. Its output is not a digest by itself: the successful event must be
+joined to a clean fanotify permission stream and the established loss-free process
+stream. This candidate is not yet in the native sensor profile and is not
+platform-qualified. Run it only through the forthcoming trusted lifecycle
+integration and calibration playbook, not manually around a scientific run.
+
 ## Deployment security checklist
 
 - Collector configuration is not writable by the measured user.
