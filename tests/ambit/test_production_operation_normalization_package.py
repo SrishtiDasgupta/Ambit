@@ -108,6 +108,54 @@ def test_optional_apptainer_source_yields_only_process_exec(tmp_path: Path) -> N
     assert len(result.operations) == 1
 
 
+def test_exact_executable_binding_is_preserved_and_replayed(tmp_path: Path) -> None:
+    process, projected, _apptainer, normalizer = sources(tmp_path)
+    bindings = tmp_path / "trusted-executable-bindings.json"
+    bindings.write_text(
+        json.dumps(
+            {
+                "schema_version": "ambit.trusted-executable-bindings/v0.1",
+                "run_id": projection().run_id,
+                "bindings": [
+                    {"source_sequence": 4, "executable_sha256": "2" * 64}
+                ],
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    result = materialize_production_operation_normalization_package(
+        run_id=projection().run_id,
+        process_stream_path=process,
+        process_projection_path=projected,
+        apptainer_observation_path=None,
+        expected_process_stream_sha256=digest(process),
+        expected_process_projection_sha256=digest(projected),
+        expected_apptainer_observation_sha256=None,
+        normalizer_path=normalizer,
+        destination=tmp_path / "exact-executable",
+        trusted_executable_bindings_path=bindings,
+        expected_trusted_executable_bindings_sha256=digest(bindings),
+    )
+
+    assert result.operations[0].resource.canonical_identity == (
+        "executable-sha256:" + "2" * 64
+    )
+    assert result.operations[0].envelope.raw_evidence_references[-1].artifact_id == (
+        "trusted-executable-identity-package"
+    )
+    provenance = json.loads(
+        (result.directory / "provenance.json").read_text(encoding="utf-8")
+    )
+    assert provenance["schema_version"] == (
+        "ambit.production-operation-normalization-provenance/v0.2"
+    )
+    assert provenance["trusted_executable_bindings_sha256"] == digest(bindings)
+
+
 def test_manifest_consistent_operation_substitution_is_rejected(tmp_path: Path) -> None:
     process, projected, apptainer, normalizer = sources(tmp_path)
     destination = tmp_path / "operations"

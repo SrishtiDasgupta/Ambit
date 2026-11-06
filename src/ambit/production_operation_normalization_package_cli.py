@@ -43,6 +43,8 @@ def _parser() -> argparse.ArgumentParser:
     create.add_argument("--process-projection-sha256", required=True)
     create.add_argument("--apptainer-observation", type=Path)
     create.add_argument("--apptainer-observation-sha256")
+    create.add_argument("--trusted-executable-bindings", type=Path)
+    create.add_argument("--trusted-executable-bindings-sha256")
     create.add_argument("--normalizer", required=True, type=Path)
     verify = commands.add_parser("verify")
     verify.add_argument("destination", type=Path)
@@ -68,6 +70,12 @@ def main(argv: list[str] | None = None) -> int:
                 ),
                 normalizer_path=arguments.normalizer,
                 destination=arguments.destination,
+                trusted_executable_bindings_path=(
+                    arguments.trusted_executable_bindings
+                ),
+                expected_trusted_executable_bindings_sha256=(
+                    arguments.trusted_executable_bindings_sha256
+                ),
             )
         else:
             result = verify_production_operation_normalization_package(

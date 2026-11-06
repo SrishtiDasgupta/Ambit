@@ -1481,9 +1481,24 @@ recomputed under a digest-gated trusted launcher. That launcher imports from the
 immutable production zipapp; materialization rechecks the declared source digests
 on its stable-read bytes and binds the normalizer implementation actually loaded by
 Python. These stronger input checks do not change the canonical operation schema or
-the package's v0.1 provenance shape. It explicitly records
+the package's operation vocabulary. The normalization provenance is v0.2 when it
+optionally embeds a replayed trusted executable binding set. It explicitly records
 `scheduler_operations_derived=false`: Slurm state reconciliation cannot prove a
 controller submit/query attempt, actor, or host clock.
+
+`ambit.trusted-executable-identity-observation/v0.1` records a digest from the exact
+open executable file handle plus mount namespace, mount ID, device/inode/generation,
+size, ctime, exec PID, independently observed start or fork birth, and lifecycle
+sequence. It deliberately contains neither future source digests nor a graph vertex
+claim. `ambit.trusted-executable-identity-package/v0.1` embeds the sealed manifest,
+raw process stream, task/process projection, observations, derived bindings, and
+the exact observer and loaded package implementations. Replay derives the canonical
+process identity and
+requires exact run/host/boot/sensor/sequence/PID/birth/path agreement before emitting
+`executable-sha256:*`. A path-only or retrospectively reopened file is never
+promoted. The schema, binder, package, CLI, and normalization handoff are portable
+implementation only until the live exact-handle producer and its loss accounting
+are calibrated on White Lion.
 
 White Lion run `production-seven-channel-qualification-20261020-011` exercises
 that handoff with ten complete projected exec observations and one production

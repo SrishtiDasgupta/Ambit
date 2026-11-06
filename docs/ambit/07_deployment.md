@@ -1040,6 +1040,20 @@ replay from `/` and requires an explicit operation count and matching manifest i
 process-execute and container-launch operations only. It cannot derive scheduler
 submit/query authority from Slurm state evidence.
 
+For a future executable-complete run, first create one
+`trusted_executable_identity_package_cli` package per node from the sealed process
+manifest, process stream, task/process projection, live exact-handle observation
+stream, digest-pinned observer executable, and loaded package implementation. The
+declared trust domain must match every observation. Pass the resulting
+`executable-bindings.json` and its SHA-256 to
+`production_operation_normalization_package_cli create` as
+`--trusted-executable-bindings` and
+`--trusted-executable-bindings-sha256`. This v0.2 handoff is optional only because
+older sealed packages remain replayable; a scientific run that claims executable
+authority must provide it. No existing White Lion playbook qualifies this live
+producer yet, so do not reconstruct observations from paths or use this interface
+to upgrade retained runs.
+
 Next use `authority_operation_binding_v01.yml` to bind every normalized
 process/container operation to the exact strong task/process projection. The request
 pins the complete normalization-package manifest, its operation stream and nested

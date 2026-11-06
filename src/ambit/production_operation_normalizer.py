@@ -138,6 +138,7 @@ def _process_execution(
     event: ProcessLifecycleEvent,
     projected: ProjectedTaskExecObservation,
     executable_sha256: str | None,
+    executable_identity_artifact_id: str | None,
     process_artifact_id: str,
     projection_artifact_id: str,
 ) -> OperationRecord:
@@ -156,6 +157,16 @@ def _process_execution(
         RawEvidenceReference(
             projection_artifact_id,
             f"exec-sequence:{projected.source_sequence}",
+        ),
+        *(
+            (
+                RawEvidenceReference(
+                    executable_identity_artifact_id,
+                    f"exec-sequence:{projected.source_sequence}",
+                ),
+            )
+            if executable_identity_artifact_id is not None
+            else ()
         ),
     )
     return _operation_record(
@@ -238,7 +249,8 @@ def normalize_production_operations(
     process_records: Iterable[ProcessSensorRecord],
     process_projection: PilotTaskProcessProjection,
     apptainer_invocations: Iterable[ApptainerInvocationObservation],
-    invocation_executable_sha256s: Mapping[int, str] | None = None,
+    trusted_executable_sha256s: Mapping[int, str] | None = None,
+    trusted_executable_artifact_id: str | None = None,
     process_artifact_id: str,
     projection_artifact_id: str,
     apptainer_artifact_id: str,
@@ -321,7 +333,7 @@ def normalize_production_operations(
             "Apptainer invocation exec bindings are duplicated"
         )
     invocations_by_sequence = {item.worker_exec_sequence: item for item in invocations}
-    executable_sha256s = dict(invocation_executable_sha256s or {})
+    executable_sha256s = dict(trusted_executable_sha256s or {})
     if any(
         isinstance(sequence, bool)
         or not isinstance(sequence, int)
@@ -331,11 +343,20 @@ def normalize_production_operations(
         for sequence, digest in executable_sha256s.items()
     ):
         raise ProductionOperationNormalizationError(
-            "invocation executable digest is invalid"
+            "trusted executable digest is invalid"
         )
-    if not set(executable_sha256s).issubset(invocations_by_sequence):
+    if executable_sha256s and trusted_executable_artifact_id is None:
         raise ProductionOperationNormalizationError(
-            "executable digest lacks an exact Apptainer invocation"
+            "trusted executable evidence artifact is required"
+        )
+    executable_identity_source = (
+        _text(trusted_executable_artifact_id, "trusted_executable_artifact_id")
+        if trusted_executable_artifact_id is not None
+        else None
+    )
+    if not set(executable_sha256s).issubset(raw_execs):
+        raise ProductionOperationNormalizationError(
+            "trusted executable digest lacks an exact process exec"
         )
     for sequence, invocation in invocations_by_sequence.items():
         event = raw_execs.get(sequence)
@@ -389,6 +410,11 @@ def normalize_production_operations(
                 event=event,
                 projected=projected,
                 executable_sha256=executable_sha256s.get(sequence),
+                executable_identity_artifact_id=(
+                    executable_identity_source
+                    if sequence in executable_sha256s
+                    else None
+                ),
                 process_artifact_id=process_source,
                 projection_artifact_id=projection_source,
             )

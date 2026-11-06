@@ -447,6 +447,8 @@ def _derive(
     ):
         raise LammpsNativeExecutionAuthorityError("rank topology is invalid")
     resolved_executable_count = 0
+    unresolved_process_executable_occurrences = 0
+    unresolved_process_executable_identities: set[str] = set()
     for node in sorted(nodes, key=lambda item: str(item.get("node_name"))):
         if not isinstance(node, dict) or not isinstance(node.get("node_name"), str):
             raise LammpsNativeExecutionAuthorityError("rank topology is invalid")
@@ -498,7 +500,8 @@ def _derive(
                 process_records=process_records,
                 process_projection=projection,
                 apptainer_invocations=invocations,
-                invocation_executable_sha256s=invocation_executable_sha256s,
+                trusted_executable_sha256s=invocation_executable_sha256s,
+                trusted_executable_artifact_id="native-apptainer-invocation",
                 process_artifact_id="process-lifecycle",
                 projection_artifact_id="task-process-projection",
                 apptainer_artifact_id="native-apptainer-invocation",
@@ -534,6 +537,17 @@ def _derive(
         observations.extend(projected)
         process_count += sum(
             item.operation is Operation.PROCESS_EXECUTE for item in operations
+        )
+        unresolved_process_executable_occurrences += sum(
+            item.operation is Operation.PROCESS_EXECUTE
+            and item.resource.canonical_identity is None
+            for item in operations
+        )
+        unresolved_process_executable_identities.update(
+            item.resource.observed_identity
+            for item in operations
+            if item.operation is Operation.PROCESS_EXECUTE
+            and item.resource.canonical_identity is None
         )
         container_count += sum(
             item.operation is Operation.CONTAINER_LAUNCH for item in operations
@@ -609,6 +623,13 @@ def _derive(
         "observation_count": len(replayed),
         "unresolved_observation_count": unresolved,
         "unresolved_observation_counts_by_operation": unresolved_by_operation,
+        "unresolved_process_executable_occurrence_count": (
+            unresolved_process_executable_occurrences
+        ),
+        "unresolved_process_executable_distinct_observed_identity_count": len(
+            unresolved_process_executable_identities
+        ),
+        "unresolved_scheduler_observation_count": len(scheduler),
         "resolved_invocation_executable_count": resolved_executable_count,
         "authority_coverage": AUTHORITY_COVERAGE,
         "verification": "pass",

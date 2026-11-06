@@ -236,6 +236,10 @@ from .json_pilot_task_process_projection import (
     read_pilot_task_process_projection,
     write_pilot_task_process_projection,
 )
+from .json_trusted_executable_identity import (
+    decode_trusted_executable_identity_observations,
+    encode_trusted_executable_identity_observations,
+)
 from .json_pilot_process_parent_reconciliation import (
     PilotProcessParentReconciliationDecodeError,
     decode_pilot_process_parent_reconciliation,
@@ -655,6 +659,8 @@ __all__ = [
     "encode_pilot_task_process_projection",
     "read_pilot_task_process_projection",
     "write_pilot_task_process_projection",
+    "decode_trusted_executable_identity_observations",
+    "encode_trusted_executable_identity_observations",
     "PilotProcessParentReconciliationDecodeError",
     "decode_pilot_process_parent_reconciliation",
     "encode_pilot_process_parent_reconciliation",

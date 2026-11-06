@@ -193,7 +193,8 @@ def test_promotes_exact_invocation_executable_digest_not_its_path() -> None:
         process_records=process_stream(),
         process_projection=projection(),
         apptainer_invocations=(invocation(),),
-        invocation_executable_sha256s={4: "2" * 64},
+        trusted_executable_sha256s={4: "2" * 64},
+        trusted_executable_artifact_id="trusted-executable-identities",
         process_artifact_id="process-lifecycle-stream",
         projection_artifact_id="task-process-projection",
         apptainer_artifact_id="apptainer-invocations",
@@ -205,19 +206,40 @@ def test_promotes_exact_invocation_executable_digest_not_its_path() -> None:
         "executable-path-bytes-base64:"
     )
     assert execution.resource.canonical_identity == "executable-sha256:" + "2" * 64
+    assert execution.envelope.raw_evidence_references[-1].artifact_id == (
+        "trusted-executable-identities"
+    )
 
 
-def test_refuses_executable_digest_without_exact_invocation_sequence() -> None:
+def test_refuses_trusted_executable_digest_without_evidence_artifact() -> None:
     with pytest.raises(
         ProductionOperationNormalizationError,
-        match="executable digest lacks an exact Apptainer invocation",
+        match="trusted executable evidence artifact is required",
     ):
         normalize_production_operations(
             run_id=projection().run_id,
             process_records=process_stream(),
             process_projection=projection(),
             apptainer_invocations=(),
-            invocation_executable_sha256s={4: "2" * 64},
+            trusted_executable_sha256s={4: "2" * 64},
+            process_artifact_id="process-lifecycle-stream",
+            projection_artifact_id="task-process-projection",
+            apptainer_artifact_id="apptainer-invocations",
+        )
+
+
+def test_refuses_executable_digest_without_exact_exec_sequence() -> None:
+    with pytest.raises(
+        ProductionOperationNormalizationError,
+        match="trusted executable digest lacks an exact process exec",
+    ):
+        normalize_production_operations(
+            run_id=projection().run_id,
+            process_records=process_stream(),
+            process_projection=projection(),
+            apptainer_invocations=(),
+            trusted_executable_sha256s={5: "2" * 64},
+            trusted_executable_artifact_id="trusted-executable-identities",
             process_artifact_id="process-lifecycle-stream",
             projection_artifact_id="task-process-projection",
             apptainer_artifact_id="apptainer-invocations",
@@ -227,14 +249,15 @@ def test_refuses_executable_digest_without_exact_invocation_sequence() -> None:
 def test_refuses_noncanonical_invocation_executable_digest() -> None:
     with pytest.raises(
         ProductionOperationNormalizationError,
-        match="invocation executable digest is invalid",
+        match="trusted executable digest is invalid",
     ):
         normalize_production_operations(
             run_id=projection().run_id,
             process_records=process_stream(),
             process_projection=projection(),
             apptainer_invocations=(invocation(),),
-            invocation_executable_sha256s={4: "not-a-digest"},
+            trusted_executable_sha256s={4: "not-a-digest"},
+            trusted_executable_artifact_id="trusted-executable-identities",
             process_artifact_id="process-lifecycle-stream",
             projection_artifact_id="task-process-projection",
             apptainer_artifact_id="apptainer-invocations",

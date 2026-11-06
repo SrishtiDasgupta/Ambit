@@ -37,6 +37,9 @@ from .storage.jsonl_process_sensor_records import (
 PRODUCTION_OPERATION_NORMALIZATION_PROVENANCE_SCHEMA_V01 = (
     "ambit.production-operation-normalization-provenance/v0.1"
 )
+PRODUCTION_OPERATION_NORMALIZATION_PROVENANCE_SCHEMA_V02 = (
+    "ambit.production-operation-normalization-provenance/v0.2"
+)
 _BASE_FILES = {
     "operations.jsonl",
     "provenance.json",
@@ -44,6 +47,7 @@ _BASE_FILES = {
     "source/task-process-projection.json",
 }
 _APPTAINER_FILE = "source/apptainer-invocation.json"
+_EXECUTABLE_BINDINGS_FILE = "source/trusted-executable-bindings.json"
 _MAX_FILE_BYTES = 1024 * 1024 * 1024
 
 
@@ -157,12 +161,53 @@ def _text(value: object, field: str) -> str:
     return value
 
 
+def _executable_bindings(payload: bytes | None, run_id: str) -> dict[int, str]:
+    if payload is None:
+        return {}
+    try:
+        document = json.loads(payload)
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise ProductionOperationNormalizationPackageError(
+            "trusted executable bindings are invalid"
+        ) from exc
+    if (
+        not isinstance(document, dict)
+        or set(document) != {"schema_version", "run_id", "bindings"}
+        or document.get("schema_version")
+        != "ambit.trusted-executable-bindings/v0.1"
+        or document.get("run_id") != run_id
+        or _canonical_json(document) != payload
+        or not isinstance(document.get("bindings"), list)
+        or not document["bindings"]
+    ):
+        raise ProductionOperationNormalizationPackageError(
+            "trusted executable bindings are invalid"
+        )
+    result: dict[int, str] = {}
+    for item in document["bindings"]:
+        if (
+            not isinstance(item, dict)
+            or set(item) != {"source_sequence", "executable_sha256"}
+            or item.get("source_sequence") in result
+        ):
+            raise ProductionOperationNormalizationPackageError(
+                "trusted executable bindings are invalid"
+            )
+        result[item["source_sequence"]] = item["executable_sha256"]
+    if tuple(result) != tuple(sorted(result)):
+        raise ProductionOperationNormalizationPackageError(
+            "trusted executable bindings are invalid"
+        )
+    return result
+
+
 def _decode_sources(
     *,
     run_id: str,
     process_payload: bytes,
     projection_payload: bytes,
     apptainer_payload: bytes | None,
+    executable_bindings_payload: bytes | None,
 ) -> tuple[OperationRecord, ...]:
     try:
         records = decode_process_sensor_stream(process_payload)
@@ -190,11 +235,20 @@ def _decode_sources(
                     "Apptainer source is noncanonical"
                 )
             invocations = (invocation,)
+        executable_bindings = _executable_bindings(
+            executable_bindings_payload, run_id
+        )
         return normalize_production_operations(
             run_id=run_id,
             process_records=records,
             process_projection=projection,
             apptainer_invocations=invocations,
+            trusted_executable_sha256s=executable_bindings,
+            trusted_executable_artifact_id=(
+                "trusted-executable-identity-package"
+                if executable_bindings_payload is not None
+                else None
+            ),
             process_artifact_id="process-lifecycle-stream",
             projection_artifact_id="task-process-projection",
             apptainer_artifact_id="apptainer-invocation-observation",
@@ -244,37 +298,48 @@ def _provenance(
     process_payload: bytes,
     projection_payload: bytes,
     apptainer_payload: bytes | None,
+    executable_bindings_payload: bytes | None,
     normalizer_payload: bytes,
     operation_payload: bytes,
     operation_count: int,
 ) -> bytes:
-    return _canonical_json(
-        {
-            "schema_version": PRODUCTION_OPERATION_NORMALIZATION_PROVENANCE_SCHEMA_V01,
-            "run_id": run_id,
-            "process_stream_sha256": _sha256(process_payload),
-            "process_stream_size_bytes": len(process_payload),
-            "process_projection_sha256": _sha256(projection_payload),
-            "process_projection_size_bytes": len(projection_payload),
-            "apptainer_observation_sha256": (
-                _sha256(apptainer_payload)
-                if apptainer_payload is not None
-                else None
-            ),
-            "apptainer_observation_size_bytes": (
-                len(apptainer_payload) if apptainer_payload is not None else None
-            ),
-            "normalizer_sha256": _sha256(normalizer_payload),
-            "operation_count": operation_count,
-            "operations_sha256": _sha256(operation_payload),
-            "operations_size_bytes": len(operation_payload),
-            "scheduler_operations_derived": False,
-        }
-    )
+    document: dict[str, object] = {
+        "schema_version": (
+            PRODUCTION_OPERATION_NORMALIZATION_PROVENANCE_SCHEMA_V02
+            if executable_bindings_payload is not None
+            else PRODUCTION_OPERATION_NORMALIZATION_PROVENANCE_SCHEMA_V01
+        ),
+        "run_id": run_id,
+        "process_stream_sha256": _sha256(process_payload),
+        "process_stream_size_bytes": len(process_payload),
+        "process_projection_sha256": _sha256(projection_payload),
+        "process_projection_size_bytes": len(projection_payload),
+        "apptainer_observation_sha256": (
+            _sha256(apptainer_payload)
+            if apptainer_payload is not None
+            else None
+        ),
+        "apptainer_observation_size_bytes": (
+            len(apptainer_payload) if apptainer_payload is not None else None
+        ),
+        "normalizer_sha256": _sha256(normalizer_payload),
+        "operation_count": operation_count,
+        "operations_sha256": _sha256(operation_payload),
+        "operations_size_bytes": len(operation_payload),
+        "scheduler_operations_derived": False,
+    }
+    if executable_bindings_payload is not None:
+        document["trusted_executable_bindings_sha256"] = _sha256(
+            executable_bindings_payload
+        )
+        document["trusted_executable_bindings_size_bytes"] = len(
+            executable_bindings_payload
+        )
+    return _canonical_json(document)
 
 
 def _provenance_values(payload: bytes) -> dict[str, object]:
-    fields = {
+    common_fields = {
         "schema_version",
         "run_id",
         "process_stream_sha256",
@@ -295,12 +360,24 @@ def _provenance_values(payload: bytes) -> dict[str, object]:
         raise ProductionOperationNormalizationPackageError(
             "normalization provenance is invalid"
         ) from exc
+    schema = document.get("schema_version") if isinstance(document, dict) else None
+    fields = set(common_fields)
+    if schema == PRODUCTION_OPERATION_NORMALIZATION_PROVENANCE_SCHEMA_V02:
+        fields.update(
+            {
+                "trusted_executable_bindings_sha256",
+                "trusted_executable_bindings_size_bytes",
+            }
+        )
     if (
         not isinstance(document, dict)
         or set(document) != fields
         or _canonical_json(document) != payload
-        or document["schema_version"]
-        != PRODUCTION_OPERATION_NORMALIZATION_PROVENANCE_SCHEMA_V01
+        or schema
+        not in {
+            PRODUCTION_OPERATION_NORMALIZATION_PROVENANCE_SCHEMA_V01,
+            PRODUCTION_OPERATION_NORMALIZATION_PROVENANCE_SCHEMA_V02,
+        }
         or document["scheduler_operations_derived"] is not False
     ):
         raise ProductionOperationNormalizationPackageError(
@@ -321,6 +398,8 @@ def materialize_production_operation_normalization_package(
     expected_apptainer_observation_sha256: str | None,
     normalizer_path: Path,
     destination: Path,
+    trusted_executable_bindings_path: Path | None = None,
+    expected_trusted_executable_bindings_sha256: str | None = None,
 ) -> ProductionOperationNormalizationPackage:
     """Publish one exact normalization and independently replay it first."""
 
@@ -369,6 +448,28 @@ def materialize_production_operation_normalization_package(
         raise ProductionOperationNormalizationPackageError(
             "Apptainer observation digest disagrees"
         )
+    if (trusted_executable_bindings_path is None) != (
+        expected_trusted_executable_bindings_sha256 is None
+    ):
+        raise ProductionOperationNormalizationPackageError(
+            "trusted executable binding digest declaration disagrees"
+        )
+    executable_bindings_payload = (
+        _regular_bytes(
+            Path(trusted_executable_bindings_path),
+            "trusted executable bindings",
+        )
+        if trusted_executable_bindings_path is not None
+        else None
+    )
+    if (
+        executable_bindings_payload is not None
+        and _sha256(executable_bindings_payload)
+        != expected_trusted_executable_bindings_sha256
+    ):
+        raise ProductionOperationNormalizationPackageError(
+            "trusted executable binding digest disagrees"
+        )
     normalizer_payload = _bound_normalizer(
         _regular_bytes(Path(normalizer_path), "normalizer")
     )
@@ -377,6 +478,7 @@ def materialize_production_operation_normalization_package(
         process_payload=process_payload,
         projection_payload=projection_payload,
         apptainer_payload=apptainer_payload,
+        executable_bindings_payload=executable_bindings_payload,
     )
     operation_payload = _operations_payload(operations)
     provenance_payload = _provenance(
@@ -384,6 +486,7 @@ def materialize_production_operation_normalization_package(
         process_payload=process_payload,
         projection_payload=projection_payload,
         apptainer_payload=apptainer_payload,
+        executable_bindings_payload=executable_bindings_payload,
         normalizer_payload=normalizer_payload,
         operation_payload=operation_payload,
         operation_count=len(operations),
@@ -396,6 +499,8 @@ def materialize_production_operation_normalization_package(
     }
     if apptainer_payload is not None:
         payloads[_APPTAINER_FILE] = apptainer_payload
+    if executable_bindings_payload is not None:
+        payloads[_EXECUTABLE_BINDINGS_FILE] = executable_bindings_payload
     manifest_payload = _manifest(payloads)
     try:
         partial.mkdir(mode=0o700)
@@ -448,8 +553,12 @@ def verify_production_operation_normalization_package(
         raise ProductionOperationNormalizationPackageError(
             "normalization package cannot be listed"
         ) from exc
-    allowed = (_BASE_FILES | {"SHA256SUMS"}, _BASE_FILES | {_APPTAINER_FILE, "SHA256SUMS"})
-    if actual_files not in allowed:
+    optional_files = actual_files - _BASE_FILES - {"SHA256SUMS"}
+    if (
+        not (_BASE_FILES | {"SHA256SUMS"}).issubset(actual_files)
+        or optional_files
+        - {_APPTAINER_FILE, _EXECUTABLE_BINDINGS_FILE}
+    ):
         raise ProductionOperationNormalizationPackageError(
             "normalization package file set is invalid"
         )
@@ -468,6 +577,13 @@ def verify_production_operation_normalization_package(
         raise ProductionOperationNormalizationPackageError(
             "normalization Apptainer source presence disagrees"
         )
+    has_executable_bindings = _EXECUTABLE_BINDINGS_FILE in payloads
+    if has_executable_bindings != (
+        provenance.get("trusted_executable_bindings_sha256") is not None
+    ):
+        raise ProductionOperationNormalizationPackageError(
+            "normalization trusted executable source presence disagrees"
+        )
     normalizer_payload = _bound_normalizer(
         _regular_bytes(Path(normalizer_path), "normalizer")
     )
@@ -476,6 +592,7 @@ def verify_production_operation_normalization_package(
         process_payload=payloads["source/process.jsonl"],
         projection_payload=payloads["source/task-process-projection.json"],
         apptainer_payload=payloads.get(_APPTAINER_FILE),
+        executable_bindings_payload=payloads.get(_EXECUTABLE_BINDINGS_FILE),
     )
     expected_operation_payload = _operations_payload(operations)
     expected_provenance = _provenance(
@@ -483,6 +600,7 @@ def verify_production_operation_normalization_package(
         process_payload=payloads["source/process.jsonl"],
         projection_payload=payloads["source/task-process-projection.json"],
         apptainer_payload=payloads.get(_APPTAINER_FILE),
+        executable_bindings_payload=payloads.get(_EXECUTABLE_BINDINGS_FILE),
         normalizer_payload=normalizer_payload,
         operation_payload=expected_operation_payload,
         operation_count=len(operations),

@@ -297,6 +297,12 @@ from .dynamic_authority_bindings import (
     TrustedBindingInput,
     TrustedBindingInputSet,
 )
+from .trusted_executable_identity import (
+    TRUSTED_EXECUTABLE_IDENTITY_SCHEMA_V01,
+    TRUSTED_EXECUTABLE_MEASUREMENT_METHOD_V01,
+    TrustedExecutableIdentityObservation,
+    TrustedExecutableIdentityValidationError,
+)
 from .sensor_health_records import (
     LossReportingState,
     SensorHealthRecord,
@@ -822,6 +828,10 @@ __all__ = [
     "DynamicAuthorityBindingValidationError",
     "TrustedBindingInput",
     "TrustedBindingInputSet",
+    "TRUSTED_EXECUTABLE_IDENTITY_SCHEMA_V01",
+    "TRUSTED_EXECUTABLE_MEASUREMENT_METHOD_V01",
+    "TrustedExecutableIdentityObservation",
+    "TrustedExecutableIdentityValidationError",
     "RecordType",
     "ResourceReference",
     "ResourceType",

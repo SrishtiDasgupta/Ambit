@@ -781,6 +781,18 @@ source boundary must preserve those values without treating preregistered intent
 proof that the invocation occurred. Runtime applicability still requires an exact
 same-run observation joined to the retained rank/process identities.
 
+Executable authority is content identity, not pathname identity. For every
+`process.execute` promoted to an immutable executable resource, a trusted live
+observer must hash the exact open executable file handle and retain its kernel file
+identity, mount namespace, exec PID, observed process birth identity, process-stream
+sequence, and sealed-source digests. Post-run reopening by pathname is inadmissible.
+The replay binder derives the graph process identity from independently observed
+PID/start or PID/fork evidence and requires exact agreement with the raw lifecycle
+event and task/process projection. Missed live observations remain unresolved.
+Controller scheduler operations likewise require the existing cross-source
+controller task/process/clock and Slurm reconciliation binding; neither controller
+intent nor terminal accounting alone may fill those endpoints.
+
 The first post-import derivation is a separate non-stream source boundary. It must
 independently replay the imported allocation and controller record, require exactly
 the controller's selected Slurm job, bind the complete scheduler-operation directory,

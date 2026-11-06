@@ -5111,6 +5111,26 @@ binds caller to `ExecEvent.old_pid` and result to `ExecEvent.pid`, with a regres
 covering the de-thread transition. Fresh portable verification and immutable-runtime
 White Lion replay remain pending.
 
+### 2026-11-06: workload-neutral exact executable binding implemented locally
+
+The 14505 audit showed that 65 unresolved `process.execute` occurrences represent
+five distinct executable pathname classes, while eight Apptainer executable events
+already have exact same-run digests. Path frequency is not executable identity and
+the 65/73 occurrence ratio must not be reported as 65 independent unknown
+executables. A generic v0.1 observation now records an exact-open-file-handle digest,
+kernel file identity, mount namespace, lifecycle sequence, and independently
+observed PID/start-or-fork birth. The binder derives rather than accepts a graph
+process vertex and requires exact sealed-manifest, stream, projection, host, boot,
+sensor, sequence, process, filename, observer implementation, and trust-domain
+agreement. Its atomic package embeds and replays every source and implementation.
+Production normalization provenance
+v0.2 optionally embeds the resulting binding set and cites it on each promoted
+`process.execute`. Scheduler operations remain on the existing strict controller
+task/process/clock plus Slurm-reconciliation binder; no retrospective shortcut was
+added. This is portable implementation pending user-run tests, a live producer with
+explicit miss/loss accounting, immutable rebuild, and fresh White Lion calibration.
+No existing run or R/G/A/E result is upgraded.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces
