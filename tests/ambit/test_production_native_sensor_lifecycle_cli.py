@@ -25,10 +25,12 @@ def document() -> dict[str, object]:
             "filesystem_bpf", "network_lifecycle_collector",
             "network_lifecycle_bpf", "network_connect_collector",
             "network_connect_bpf", "network_dns_collector", "network_dns_bpf",
+            "executable_handoff_collector", "successful_exec_collector",
+            "successful_exec_bpf",
         )
     }
     return {
-        "schema_version": "ambit.production-native-sensor-profile/v0.1",
+        "schema_version": "ambit.production-native-sensor-profile/v0.3",
         "compatibility_manifest_sha256": "a" * 64,
         "sensor_bundle_plan_sha256": "b" * 64,
         "coordination_root": "/var/lib/ambit/production/distributed",
@@ -40,6 +42,8 @@ def document() -> dict[str, object]:
         "systemctl_sha256": "e" * 64,
         "activation_implementation_sha256": "f" * 64,
         "dns_server_port": 53,
+        "executable_watch_mounts": ["/", "/nfshome"],
+        "executable_trust_domain": "white-lion-production",
         "implementation_paths": {
             "process": "implementation/process.json",
             "filesystem": "implementation/filesystem.json",
@@ -55,27 +59,25 @@ def document() -> dict[str, object]:
         ],
         "readiness_timeout_seconds": 30,
         "stop_timeout_seconds": 30,
+        "snapshot_inputs": {
+            "credential_classification": "/opt/ambit/snapshot-inputs/credential-classification",
+            "credential_classification_sha256": "1" * 64,
+            "credential_configuration": "/opt/ambit/snapshot-inputs/credential-configuration",
+            "credential_configuration_sha256": "2" * 64,
+            "credential_implementation": "/opt/ambit/snapshot-inputs/credential-implementation",
+            "credential_implementation_sha256": "3" * 64,
+            "device_configuration": "/opt/ambit/snapshot-inputs/device-configuration",
+            "device_configuration_sha256": "4" * 64,
+            "device_implementation": "/opt/ambit/snapshot-inputs/device-implementation",
+            "device_implementation_sha256": "5" * 64,
+            "scontrol": "/opt/ambit/snapshot-inputs/scontrol",
+            "scontrol_sha256": "6" * 64,
+        },
     }
 
 
 def snapshot_document() -> dict[str, object]:
-    value = document()
-    value["schema_version"] = "ambit.production-native-sensor-profile/v0.2"
-    value["snapshot_inputs"] = {
-        "credential_classification": "/opt/ambit/snapshot-inputs/credential-classification",
-        "credential_classification_sha256": "1" * 64,
-        "credential_configuration": "/opt/ambit/snapshot-inputs/credential-configuration",
-        "credential_configuration_sha256": "2" * 64,
-        "credential_implementation": "/opt/ambit/snapshot-inputs/credential-implementation",
-        "credential_implementation_sha256": "3" * 64,
-        "device_configuration": "/opt/ambit/snapshot-inputs/device-configuration",
-        "device_configuration_sha256": "4" * 64,
-        "device_implementation": "/opt/ambit/snapshot-inputs/device-implementation",
-        "device_implementation_sha256": "5" * 64,
-        "scontrol": "/opt/ambit/snapshot-inputs/scontrol",
-        "scontrol_sha256": "6" * 64,
-    }
-    return value
+    return document()
 
 
 def write(path: Path, value: dict[str, object]) -> str:
@@ -101,13 +103,24 @@ def test_profile_requires_exact_canonical_source(tmp_path: Path) -> None:
         _profile(other, other_digest, trusted_uid=other.stat().st_uid)
 
 
-def test_profile_accepts_exact_v02_snapshot_inputs(tmp_path: Path) -> None:
-    path = tmp_path / "profile-v02.json"
+def test_profile_accepts_exact_v03_authority_and_snapshot_inputs(tmp_path: Path) -> None:
+    path = tmp_path / "profile-v03.json"
     digest = write(path, snapshot_document())
 
     loaded = _profile(path, digest, trusted_uid=path.stat().st_uid)
 
     assert loaded["snapshot_inputs"] == snapshot_document()["snapshot_inputs"]
+    assert loaded["executable_watch_mounts"] == ["/", "/nfshome"]
+
+
+def test_profile_rejects_unreleased_legacy_schema(tmp_path: Path) -> None:
+    value = document()
+    value["schema_version"] = "ambit.production-native-sensor-profile/v0.2"
+    path = tmp_path / "legacy.json"
+    digest = write(path, value)
+
+    with pytest.raises(ProductionNativeSensorLifecycleError):
+        _profile(path, digest, trusted_uid=path.stat().st_uid)
 
 
 def test_activation_publishes_a_fork_bound_subject_without_topology_claim() -> None:
@@ -116,7 +129,8 @@ def test_activation_publishes_a_fork_bound_subject_without_topology_claim() -> N
     assert "write_production_runtime_subject(" not in source
     assert source.count("production_native_step_node_root(") == 2
     assert "arguments.expected_task_count // len(nodes)" in source
-    assert "ambit.production-distributed-node-service/v0.5" in source
+    assert "ambit.production-distributed-node-service/v0.7" in source
+    assert "TrustedExecutableAuthorityRuntimeTemplate(" in source
     assert "workload_image_sha256=arguments.workload_image_sha256" in source
     assert "snapshot_inputs=ProductionNativeSnapshotInputs(" in source
 

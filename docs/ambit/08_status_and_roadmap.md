@@ -5191,6 +5191,22 @@ replay packaging, White Lion build and calibration, de-thread/failed-exec/loss a
 ambiguity cells, preservation, and a fresh scientific run remain mandatory. No
 historical observation or R/G/A/E value is changed.
 
+### 2026-11-06: executable authority integrated into the native lifecycle
+
+The unreleased native profile is replaced by v0.3 and the active node-service by
+v0.7. Both require the fanotify producer, successful-exec collector and BPF object,
+canonical watched mounts, and one trust domain. The root supervisor starts both
+job-scoped producers before rank release, readiness-gates them, stops permission
+admission before draining success events, and rejects incomplete or non-clean
+terminal evidence. Node evidence v0.5 binds this package separately from the three
+event streams; transfer and native import replay every covered byte. It is a
+workload-neutral executable-identity source, not an eighth R/G/A/E/U channel and
+not an LD_PRELOAD or inotify mechanism.
+
+Portable verification and White Lion calibration remain outstanding. Required
+platform cells include success, permission followed by failed exec, nonleader exec,
+queue/ring loss, mount coverage, and ambiguity rejection. No prior run is upgraded.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

@@ -13,6 +13,9 @@ from ..production_event_stream_runtime_linux import (
     ProductionEventStreamRuntimeConfiguration,
 )
 from .sensor_bundle import SensorChannel
+from ..trusted_executable_authority_runtime import (
+    TrustedExecutableAuthorityRuntimeTemplate,
+)
 
 
 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V02 = (
@@ -29,6 +32,9 @@ PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05 = (
 )
 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06 = (
     "ambit.production-distributed-node-service/v0.6"
+)
+PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07 = (
+    "ambit.production-distributed-node-service/v0.7"
 )
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
 _RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
@@ -125,6 +131,7 @@ class ProductionDistributedNodeServiceConfiguration:
     apptainer_executable_sha256: str | None = None
     apptainer_executable_sha256s: tuple[str, ...] | None = None
     snapshot_inputs: ProductionNativeSnapshotInputs | None = None
+    executable_authority: TrustedExecutableAuthorityRuntimeTemplate | None = None
     schema_version: str = PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V02
 
     def __post_init__(self) -> None:
@@ -135,6 +142,7 @@ class ProductionDistributedNodeServiceConfiguration:
                 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
                 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
                 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
+                PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07,
             }
             or not isinstance(self.run_id, str)
             or _RUN_ID.fullmatch(self.run_id) is None
@@ -189,11 +197,25 @@ class ProductionDistributedNodeServiceConfiguration:
             or self.expected_local_task_count < 1
             or (
                 self.schema_version
+                == PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07
+                and not isinstance(
+                    self.executable_authority,
+                    TrustedExecutableAuthorityRuntimeTemplate,
+                )
+            )
+            or (
+                self.schema_version
+                != PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07
+                and self.executable_authority is not None
+            )
+            or (
+                self.schema_version
                 in {
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V03,
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
+                    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07,
                 }
                 and any(
                     not isinstance(value, str)
@@ -220,7 +242,10 @@ class ProductionDistributedNodeServiceConfiguration:
             or (
                 self.workload_command_argv_sha256s is not None
                 and (
-                    self.schema_version != PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06
+                    self.schema_version not in {
+                        PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
+                        PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07,
+                    }
                     or self.workload_command_argv_sha256 is not None
                     or self.workload_command_argv_sha256s
                     != tuple(sorted(set(self.workload_command_argv_sha256s)))
@@ -236,6 +261,7 @@ class ProductionDistributedNodeServiceConfiguration:
                     self.schema_version not in {
                         PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
                         PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
+                        PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07,
                     }
                     or self.apptainer_executable_sha256 is not None
                     or self.apptainer_executable_sha256s
@@ -263,6 +289,7 @@ class ProductionDistributedNodeServiceConfiguration:
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
+                    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07,
                 }
                 and not isinstance(
                     self.snapshot_inputs, ProductionNativeSnapshotInputs
@@ -274,6 +301,7 @@ class ProductionDistributedNodeServiceConfiguration:
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
+                    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07,
                 }
                 and self.snapshot_inputs is not None
             )

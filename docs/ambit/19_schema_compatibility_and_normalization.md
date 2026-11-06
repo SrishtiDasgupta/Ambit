@@ -2275,3 +2275,19 @@ They did not carry an exact value projection and are not accepted as v0.2 inputs
 changing that semantic boundary required a version increment rather than an in-place
 wire-format mutation.
 
+### Native executable-authority lifecycle schemas
+
+`ambit.production-native-sensor-profile/v0.3` replaces the unreleased v0.2 active
+profile and requires permission producer, successful-exec collector, successful-
+exec BPF object, canonical mount set, and trust domain.
+`ambit.production-distributed-node-service/v0.7` embeds that template separately
+from the event-stream runtime.
+
+`ambit.trusted-executable-authority-capture/v0.1` binds both raw streams, their
+stderr files, and runtime provenance. The streams share run/host/boot/producer/job-
+scope identity while retaining distinct loss accounting.
+`ambit.production-distributed-node-evidence/v0.5` carries one separately named
+authority observation; transfer and native import verify its manifest and every
+covered byte. Promotion still requires the ambiguity-rejecting join with process
+lifecycle evidence. The active lifecycle accepts no v0.1/v0.2 profile.
+

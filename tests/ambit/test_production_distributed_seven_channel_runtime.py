@@ -21,7 +21,7 @@ from src.ambit.production_distributed_node_helper_linux import (
 )
 from src.ambit.production_distributed_seven_channel_runtime import (
     ProductionDistributedSevenChannelRuntimeError,
-    activate_production_distributed_seven_channel_runtime,
+    activate_production_distributed_seven_channel_runtime as _activate_runtime,
 )
 from src.ambit.production_distributed_node_supervisor_linux import (
     ProductionDistributedNodeActivationRequest,
@@ -31,6 +31,10 @@ from src.ambit.production_event_stream_activation_linux import (
     ProductionEventStreamImplementationPaths,
 )
 from src.ambit.schemas.sensor_bundle import SensorChannel
+from src.ambit.trusted_executable_authority_runtime import (
+    TrustedExecutableAuthorityRuntimeResult,
+    TrustedExecutableAuthorityRuntimeSession,
+)
 
 
 class _Session:
@@ -83,6 +87,39 @@ class _NetworkSession(_Session, NetworkChannelRuntimeSession):
         if self.stop_failure:
             raise RuntimeError("network stop failed")
         return NetworkChannelRuntimeResult(Path("/network"), "run-1", (0, 0, 0), "c" * 64)
+
+
+class _ExecutableAuthoritySession(
+    _Session, TrustedExecutableAuthorityRuntimeSession
+):
+    def stop(self) -> TrustedExecutableAuthorityRuntimeResult:
+        self.events.append("stop:executable-authority")
+        self.active = False
+        if self.stop_failure:
+            raise RuntimeError("executable authority stop failed")
+        return TrustedExecutableAuthorityRuntimeResult(
+            Path("/executable-authority"),
+            "run-1",
+            (0, 0),
+            "d" * 64,
+            3,
+            3,
+        )
+
+
+def activate_production_distributed_seven_channel_runtime(**kwargs):
+    process = kwargs["process_activator"]()
+    events = process.__dict__["events"]
+    kwargs["process_activator"] = lambda: process
+
+    def activate_authority():
+        events.append("start:executable-authority")
+        return _ExecutableAuthoritySession("executable-authority", events)
+    kwargs.setdefault(
+        "executable_authority_activator",
+        activate_authority,
+    )
+    return _activate_runtime(**kwargs)
 
 
 def _preconditions(tmp_path: Path) -> tuple[tuple[SensorChannel, Path], ...]:
@@ -140,10 +177,12 @@ def test_starts_existing_sessions_and_finalizes_in_reverse_order(tmp_path: Path)
     assert result.qualified is True
     assert events == [
         "start:process",
+        "start:executable-authority",
         "start:filesystem",
         "start:network",
         "stop:network",
         "stop:filesystem",
+        "stop:executable-authority",
         "stop:process",
     ]
 
@@ -179,10 +218,11 @@ def test_registers_and_finalizes_later_exact_network_rank(tmp_path: Path) -> Non
 
     assert observed == [request]
     assert sorted(runtime.network_sessions) == [0, 1]
-    assert events[-4:] == [
+    assert events[-5:] == [
         "stop:network-1",
         "stop:network-0",
         "stop:filesystem",
+        "stop:executable-authority",
         "stop:process",
     ]
 
@@ -224,9 +264,10 @@ def test_accepts_out_of_order_unique_network_ranks_and_seals_in_order(
 
     assert result.qualified is True
     assert [item[0] for item in observed_results[0].network] == list(range(8))
-    assert events[-10:] == [
+    assert events[-11:] == [
         *(f"stop:network-{local_task_id}" for local_task_id in reversed(range(8))),
         "stop:filesystem",
+        "stop:executable-authority",
         "stop:process",
     ]
 
@@ -397,7 +438,9 @@ def test_partial_activation_failure_aborts_owned_prefix(tmp_path: Path) -> None:
         )
 
     assert events == [
+        "start:executable-authority",
         "abort:filesystem:distributed-seven-channel-activation-failed",
+        "abort:executable-authority:distributed-seven-channel-activation-failed",
         "abort:process:distributed-seven-channel-activation-failed",
     ]
 

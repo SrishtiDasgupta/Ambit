@@ -289,6 +289,32 @@ class ProductionDistributedNodeSealer:
                     "output_directory": str(value.output_directory),
                 }
             )
+        executable_authority = results.executable_authority
+        if executable_authority is None:
+            failures.add("executable-authority-runtime-missing")
+            executable_authority_observation = None
+        else:
+            if executable_authority.run_id != self.run_id:
+                raise ProductionDistributedNodeSealerError(
+                    "executable authority run identity disagrees"
+                )
+            if any(code != 0 for code in executable_authority.collector_exit_codes):
+                failures.add("executable-authority-collector-failed")
+            executable_authority_observation = {
+                "collector_exit_codes": list(
+                    executable_authority.collector_exit_codes
+                ),
+                "handoff_observations": (
+                    executable_authority.handoff_observations
+                ),
+                "manifest_sha256": executable_authority.manifest_sha256,
+                "output_directory": str(
+                    executable_authority.output_directory
+                ),
+                "successful_exec_observations": (
+                    executable_authority.successful_exec_observations
+                ),
+            }
         preconditions = [
             {
                 "channel": channel.value,
@@ -377,18 +403,16 @@ class ProductionDistributedNodeSealer:
             "job_id": self.job_id,
             "node_name": self.node_name,
             "run_id": self.run_id,
-            "schema_version": (
-                "ambit.production-distributed-node-evidence/v0.4"
-                if invocation_observations
-                else "ambit.production-distributed-node-evidence/v0.3"
-                if snapshot_observations
-                else "ambit.production-distributed-node-evidence/v0.2"
-            ),
+            "schema_version": "ambit.production-distributed-node-evidence/v0.5",
         }
         if snapshot_observations:
             manifest["snapshot_observations"] = snapshot_observations
         if invocation_observations:
             manifest["invocation_observations"] = invocation_observations
+        if executable_authority_observation is not None:
+            manifest["executable_authority_observation"] = (
+                executable_authority_observation
+            )
         manifest_path = self.destination / "node-evidence-manifest.json"
         manifest_payload = _canonical(manifest)
         manifest_sha256 = hashlib.sha256(manifest_payload).hexdigest()

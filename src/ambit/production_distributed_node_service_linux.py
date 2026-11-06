@@ -414,6 +414,7 @@ def run_production_distributed_node_service(
         spool=spool,
         node_name=configuration.node_name,
         runtime_configuration=configuration.runtime,
+        executable_authority=configuration.executable_authority,
         implementation_paths=configuration.implementation_paths,
         channel_preconditions=configuration.channel_preconditions,
         activation_implementation=configuration.activation_implementation,

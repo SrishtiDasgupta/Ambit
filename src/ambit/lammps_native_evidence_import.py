@@ -62,6 +62,7 @@ NODE_SCHEMAS = {
     "ambit.production-distributed-node-evidence/v0.2",
     "ambit.production-distributed-node-evidence/v0.3",
     "ambit.production-distributed-node-evidence/v0.4",
+    "ambit.production-distributed-node-evidence/v0.5",
 }
 EVENT_STREAM_CHANNELS = tuple(item.value for item in tuple(SensorChannel)[:3])
 PRECONDITION_CHANNELS = tuple(item.value for item in SensorChannel)
@@ -70,6 +71,13 @@ _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _EPOCH = re.compile(r"^compatibility-sha256:[0-9a-f]{64}$")
 _MAX_FILE_BYTES = 512 * 1024 * 1024
+_EXECUTABLE_AUTHORITY_FILES = (
+    "handoff.jsonl",
+    "handoff.stderr",
+    "runtime-provenance.json",
+    "successful-exec.jsonl",
+    "successful-exec.stderr",
+)
 
 
 class LammpsNativeEvidenceImportError(ValueError):
@@ -333,6 +341,65 @@ def _inspect_node(
         EVENT_STREAM_CHANNELS
     ):
         raise LammpsNativeEvidenceImportError("event stream coverage is incomplete")
+    if node["schema_version"].endswith("/v0.5"):
+        authority = node.get("executable_authority_observation")
+        authority_manifest_payload = payloads.get(
+            "executable-authority/manifest.json"
+        )
+        if (
+            not isinstance(authority, dict)
+            or authority.get("collector_exit_codes") != [0, 0]
+            or authority_manifest_payload is None
+            or authority.get("manifest_sha256")
+            != _sha(authority_manifest_payload)
+        ):
+            raise LammpsNativeEvidenceImportError(
+                "executable authority observation is unqualified"
+            )
+        authority_manifest = _document(
+            authority_manifest_payload, "executable authority manifest"
+        )
+        authority_files = authority_manifest.get("files")
+        if (
+            authority_manifest.get("schema_version")
+            != "ambit.trusted-executable-authority-capture/v0.1"
+            or authority_manifest.get("run_id") != run_id
+            or not isinstance(authority_files, list)
+            or [
+                binding.get("name")
+                for binding in authority_files
+                if isinstance(binding, dict)
+            ]
+            != list(_EXECUTABLE_AUTHORITY_FILES)
+            or any(
+                not isinstance(binding, dict)
+                or set(binding) != {"name", "sha256", "size_bytes"}
+                or _SHA.fullmatch(str(binding.get("sha256", ""))) is None
+                or isinstance(binding.get("size_bytes"), bool)
+                or not isinstance(binding.get("size_bytes"), int)
+                or binding["size_bytes"] < 0
+                or payloads.get(
+                    f"executable-authority/{binding.get('name', '')}"
+                )
+                is None
+                or len(
+                    payloads[
+                        f"executable-authority/{binding.get('name', '')}"
+                    ]
+                )
+                != binding.get("size_bytes")
+                or _sha(
+                    payloads[
+                        f"executable-authority/{binding.get('name', '')}"
+                    ]
+                )
+                != binding.get("sha256")
+                for binding in authority_files
+            )
+        ):
+            raise LammpsNativeEvidenceImportError(
+                "executable authority package is invalid"
+            )
     result: dict[str, object] = {
         "node_name": node_name,
         "transfer_manifest_sha256": expected_manifest_sha256,
@@ -451,7 +518,7 @@ def _inspect_node(
                 "task_identities": identities,
             }
         )
-    if node["schema_version"].endswith(("/v0.3", "/v0.4")):
+    if node["schema_version"].endswith(("/v0.3", "/v0.4", "/v0.5")):
         observations = node.get("snapshot_observations")
         if (
             not isinstance(observations, list)
@@ -491,7 +558,7 @@ def _inspect_node(
                 )
             snapshot_digests[channel] = _sha(manifest_payload)
         result["snapshot_manifest_sha256s"] = snapshot_digests
-    if node["schema_version"].endswith("/v0.4"):
+    if node["schema_version"].endswith(("/v0.4", "/v0.5")):
         observations = node.get("invocation_observations")
         local_task_ids = tuple(result.get("local_task_ids", ()))
         if (

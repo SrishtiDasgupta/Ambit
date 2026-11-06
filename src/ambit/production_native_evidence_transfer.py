@@ -47,6 +47,13 @@ _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 _MAX_FILE_BYTES = 512 * 1024 * 1024
 _SCHEMA_V01 = "ambit.production-native-node-evidence-transfer/v0.1"
 _SCHEMA = "ambit.production-native-node-evidence-transfer/v0.2"
+_EXECUTABLE_AUTHORITY_FILES = (
+    "handoff.jsonl",
+    "handoff.stderr",
+    "runtime-provenance.json",
+    "successful-exec.jsonl",
+    "successful-exec.stderr",
+)
 
 
 class ProductionNativeEvidenceTransferError(RuntimeError):
@@ -101,6 +108,78 @@ def _stable(path: Path, trusted_uid: int, *, allow_empty: bool = True) -> bytes:
             "node evidence changed while read"
         )
     return payload
+
+
+def _executable_authority_sources(
+    authority: object,
+    *,
+    run_id: str,
+    trusted_uid: int,
+) -> list[tuple[str, Path]]:
+    if (
+        not isinstance(authority, dict)
+        or set(authority)
+        != {
+            "collector_exit_codes",
+            "handoff_observations",
+            "manifest_sha256",
+            "output_directory",
+            "successful_exec_observations",
+        }
+        or authority["collector_exit_codes"] != [0, 0]
+        or any(
+            isinstance(authority[name], bool)
+            or not isinstance(authority[name], int)
+            or authority[name] < 0
+            for name in ("handoff_observations", "successful_exec_observations")
+        )
+    ):
+        raise ProductionNativeEvidenceTransferError(
+            "executable authority observation is invalid"
+        )
+    authority_root = Path(str(authority["output_directory"]))
+    manifest_path = authority_root / "manifest.json"
+    manifest_payload = _stable(manifest_path, trusted_uid, allow_empty=False)
+    if hashlib.sha256(manifest_payload).hexdigest() != authority["manifest_sha256"]:
+        raise ProductionNativeEvidenceTransferError(
+            "executable authority manifest digest disagrees"
+        )
+    manifest = _document(manifest_payload, "executable authority manifest")
+    files = manifest.get("files")
+    if (
+        manifest.get("schema_version")
+        != "ambit.trusted-executable-authority-capture/v0.1"
+        or manifest.get("run_id") != run_id
+        or not isinstance(files, list)
+        or [item.get("name") for item in files if isinstance(item, dict)]
+        != list(_EXECUTABLE_AUTHORITY_FILES)
+        or any(
+            not isinstance(item, dict)
+            or set(item) != {"name", "sha256", "size_bytes"}
+            or _DIGEST.fullmatch(str(item.get("sha256", ""))) is None
+            or isinstance(item.get("size_bytes"), bool)
+            or not isinstance(item.get("size_bytes"), int)
+            or item["size_bytes"] < 0
+            for item in files
+        )
+    ):
+        raise ProductionNativeEvidenceTransferError(
+            "executable authority manifest is invalid"
+        )
+    result = [("executable-authority/manifest.json", manifest_path)]
+    for binding in files:
+        name = binding["name"]
+        source = authority_root / name
+        payload = _stable(source, trusted_uid, allow_empty=True)
+        if (
+            len(payload) != binding["size_bytes"]
+            or hashlib.sha256(payload).hexdigest() != binding["sha256"]
+        ):
+            raise ProductionNativeEvidenceTransferError(
+                "executable authority file digest disagrees"
+            )
+        result.append((f"executable-authority/{name}", source))
+    return result
 
 
 def _document(payload: bytes, label: str) -> dict[str, object]:
@@ -237,6 +316,7 @@ def build_production_native_node_evidence_bundle(
             "ambit.production-distributed-node-evidence/v0.2",
             "ambit.production-distributed-node-evidence/v0.3",
             "ambit.production-distributed-node-evidence/v0.4",
+            "ambit.production-distributed-node-evidence/v0.5",
         }
         or
         evidence.get("run_id") != terminal.run_id
@@ -395,7 +475,7 @@ def build_production_native_node_evidence_bundle(
                 "channel precondition digest disagrees"
             )
         sources.append((f"preconditions/{channel}.json", path))
-    if evidence["schema_version"].endswith(("/v0.3", "/v0.4")):
+    if evidence["schema_version"].endswith(("/v0.3", "/v0.4", "/v0.5")):
         observations = evidence.get("snapshot_observations")
         if (
             not isinstance(observations, list)
@@ -456,7 +536,7 @@ def build_production_native_node_evidence_bundle(
                 (f"snapshots/{channel}/{name}", package / name)
                 for name in sorted(payloads)
             )
-    if evidence["schema_version"].endswith("/v0.4"):
+    if evidence["schema_version"].endswith(("/v0.4", "/v0.5")):
         observations = evidence.get("invocation_observations")
         if (
             not isinstance(observations, list)
@@ -598,6 +678,30 @@ def build_production_native_node_evidence_bundle(
                     "event stream file digest disagrees"
                 )
             sources.append((f"{stream_root}/{name}", source))
+    if evidence["schema_version"].endswith("/v0.5"):
+        authority = evidence.get("executable_authority_observation")
+        if authority is None:
+            failure_codes = evidence.get("failure_codes")
+            if (
+                terminal.qualified
+                or not isinstance(failure_codes, list)
+                or not any(
+                    isinstance(code, str)
+                    and code.startswith("executable-authority-")
+                    for code in failure_codes
+                )
+            ):
+                raise ProductionNativeEvidenceTransferError(
+                    "executable authority observation is missing"
+                )
+        else:
+            sources.extend(
+                _executable_authority_sources(
+                    authority,
+                    run_id=terminal.run_id,
+                    trusted_uid=trusted_uid,
+                )
+            )
     names = tuple(item[0] for item in sources)
     if len(set(names)) != len(names):
         raise ProductionNativeEvidenceTransferError("evidence path is duplicated")

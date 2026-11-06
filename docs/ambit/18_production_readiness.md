@@ -1105,3 +1105,15 @@ the retrospective-plan implementation gap locally. A fresh White Lion
 qualification is still required; run 14502 cannot be promoted into an R/G/A/E
 result by this change.
 
+### 2026-11-06 native executable-authority lifecycle gate
+
+Native profile v0.3 and node-service v0.7 make exact executable authority a
+mandatory pre-release runtime. `FAN_OPEN_EXEC_PERM` durably records the open
+executable descriptor before allowing the attempt; the independent
+`sched_process_exec` sidecar confirms successful replacement and committed file
+identity. Node evidence is unqualified if either producer is absent, fails
+readiness, reports loss, exits nonzero, or cannot publish a clean terminal. The
+paired package remains separate from the three event-stream channels. Readiness is
+still **local implementation only** until focused/full verification and White Lion
+success, failed-exec, nonleader-exec, loss, mount, and ambiguity cells pass.
+

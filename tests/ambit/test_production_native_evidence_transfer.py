@@ -273,7 +273,7 @@ def test_bundle_retains_v03_live_snapshot_packages(tmp_path: Path) -> None:
     assert "snapshots/device-accelerator/SHA256SUMS" in names
 
 
-def test_bundle_retains_v04_per_rank_invocation_observations(
+def test_bundle_retains_v05_snapshots_invocations_and_executable_authority(
     tmp_path: Path,
 ) -> None:
     terminal_path, seal = _source(tmp_path)
@@ -343,8 +343,44 @@ def test_bundle_retains_v04_per_rank_invocation_observations(
             "task_pid": observation.task_pid,
             "workload_argv_sha256": observation.workload_argv_sha256,
         })
-    evidence["schema_version"] = "ambit.production-distributed-node-evidence/v0.4"
+    authority = tmp_path / "executable-authority"
+    authority.mkdir(mode=0o700)
+    authority_files = []
+    for name in (
+        "handoff.jsonl",
+        "handoff.stderr",
+        "runtime-provenance.json",
+        "successful-exec.jsonl",
+        "successful-exec.stderr",
+    ):
+        payload = b"" if name.endswith(".stderr") else (name + "\n").encode()
+        (authority / name).write_bytes(payload)
+        authority_files.append(
+            {
+                "name": name,
+                "sha256": hashlib.sha256(payload).hexdigest(),
+                "size_bytes": len(payload),
+            }
+        )
+    authority_manifest = _canonical(
+        {
+            "files": authority_files,
+            "run_id": "run-native-001",
+            "schema_version": (
+                "ambit.trusted-executable-authority-capture/v0.1"
+            ),
+        }
+    )
+    (authority / "manifest.json").write_bytes(authority_manifest)
+    evidence["schema_version"] = "ambit.production-distributed-node-evidence/v0.5"
     evidence["invocation_observations"] = invocation_bindings
+    evidence["executable_authority_observation"] = {
+        "collector_exit_codes": [0, 0],
+        "handoff_observations": 2,
+        "manifest_sha256": hashlib.sha256(authority_manifest).hexdigest(),
+        "output_directory": str(authority),
+        "successful_exec_observations": 2,
+    }
     evidence_payload = _canonical(evidence)
     evidence_path.write_bytes(evidence_payload)
     terminal = decode_production_distributed_capture_record(
@@ -365,8 +401,47 @@ def test_bundle_retains_v04_per_rank_invocation_observations(
     )
 
     names = {name for name, _path in bundle.sources}
+    assert "snapshots/credential-context/observation.json" in names
     assert "invocations/white-lion-node1.0.json" in names
     assert "invocations/white-lion-node1.1.json" in names
+    assert "executable-authority/handoff.jsonl" in names
+    assert "executable-authority/successful-exec.jsonl" in names
+
+    incomplete_manifest = _canonical(
+        {
+            "files": authority_files[:-1],
+            "run_id": "run-native-001",
+            "schema_version": (
+                "ambit.trusted-executable-authority-capture/v0.1"
+            ),
+        }
+    )
+    (authority / "manifest.json").write_bytes(incomplete_manifest)
+    evidence["executable_authority_observation"]["manifest_sha256"] = (
+        hashlib.sha256(incomplete_manifest).hexdigest()
+    )
+    evidence_payload = _canonical(evidence)
+    evidence_path.write_bytes(evidence_payload)
+    terminal_path.write_bytes(
+        encode_production_distributed_capture_record(
+            replace(
+                terminal,
+                evidence_manifest_sha256=hashlib.sha256(
+                    evidence_payload
+                ).hexdigest(),
+            )
+        )
+    )
+    with pytest.raises(
+        ProductionNativeEvidenceTransferError,
+        match="executable authority manifest is invalid",
+    ):
+        build_production_native_node_evidence_bundle(
+            terminal_path=terminal_path,
+            seal_root=seal,
+            step_number=0,
+            trusted_uid=terminal_path.stat().st_uid,
+        )
 
 
 def test_bundle_rejects_incomplete_task_identity_pairs(tmp_path: Path) -> None:

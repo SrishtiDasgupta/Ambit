@@ -18,10 +18,15 @@ from ..schemas.production_distributed_node_service import (
     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
+    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07,
     ProductionDistributedNodeServiceConfiguration,
     ProductionNativeSnapshotInputs,
 )
 from ..schemas.sensor_bundle import SensorChannel
+from ..trusted_executable_authority_runtime import (
+    TrustedExecutableAuthorityRuntimeError,
+    TrustedExecutableAuthorityRuntimeTemplate,
+)
 
 
 class ProductionDistributedNodeServiceDecodeError(ValueError):
@@ -48,6 +53,7 @@ _V05_FIELDS = (_V04_FIELDS - {"apptainer_executable_sha256"}) | {
 _V06_FIELDS = (_V05_FIELDS - {"workload_command_argv_sha256"}) | {
     "workload_command_argv_sha256s"
 }
+_V07_FIELDS = _V06_FIELDS | {"executable_authority"}
 _SNAPSHOT_INPUT_PATHS = {
     "credential_classification",
     "credential_configuration",
@@ -112,13 +118,17 @@ def _document(value: ProductionDistributedNodeServiceConfiguration) -> dict:
         PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
         PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
         PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
+        PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07,
     }:
         document.update(
             {
                 "workload_image_sha256": value.workload_image_sha256,
                 **(
                     {"workload_command_argv_sha256s": list(value.workload_command_argv_sha256s or ())}
-                    if value.schema_version == PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06
+                    if value.schema_version in {
+                        PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
+                        PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07,
+                    }
                     else {"workload_command_argv_sha256": value.workload_command_argv_sha256}
                 ),
                 **(
@@ -126,6 +136,7 @@ def _document(value: ProductionDistributedNodeServiceConfiguration) -> dict:
                     if value.schema_version in {
                         PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
                         PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
+                        PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07,
                     }
                     else {"apptainer_executable_sha256": value.apptainer_executable_sha256}
                 ),
@@ -135,6 +146,7 @@ def _document(value: ProductionDistributedNodeServiceConfiguration) -> dict:
         PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
         PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
         PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
+        PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07,
     }:
         assert value.snapshot_inputs is not None
         document["snapshot_inputs"] = {
@@ -144,6 +156,24 @@ def _document(value: ProductionDistributedNodeServiceConfiguration) -> dict:
                 else getattr(value.snapshot_inputs, name)
             )
             for name in _SNAPSHOT_INPUT_FIELDS
+        }
+    if value.schema_version == PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07:
+        assert value.executable_authority is not None
+        document["executable_authority"] = {
+            "handoff_collector": str(
+                value.executable_authority.handoff_collector
+            ),
+            "output_relative_path": value.executable_authority.output_relative_path,
+            "successful_exec_bpf": str(
+                value.executable_authority.successful_exec_bpf
+            ),
+            "successful_exec_collector": str(
+                value.executable_authority.successful_exec_collector
+            ),
+            "trust_domain": value.executable_authority.trust_domain,
+            "watched_mounts": [
+                str(path) for path in value.executable_authority.watched_mounts
+            ],
         }
     return document
 
@@ -193,15 +223,37 @@ def decode_production_distributed_node_service_configuration(
                 == PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06
                 and set(document) != _V06_FIELDS
             )
+            or (
+                document.get("schema_version")
+                == PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07
+                and set(document) != _V07_FIELDS
+            )
             or document.get("schema_version") not in {
                 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V02,
                 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V03,
                 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
                 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
                 PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
+                PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07,
             }
             or not isinstance(document["runtime"], dict)
             or set(document["runtime"]) != _RUNTIME_FIELDS
+            or (
+                document.get("schema_version")
+                == PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07
+                and (
+                    not isinstance(document.get("executable_authority"), dict)
+                    or set(document["executable_authority"])
+                    != {
+                        "handoff_collector",
+                        "output_relative_path",
+                        "successful_exec_bpf",
+                        "successful_exec_collector",
+                        "trust_domain",
+                        "watched_mounts",
+                    }
+                )
+            )
             or not isinstance(document["implementation_paths"], dict)
             or set(document["implementation_paths"])
             != {"process", "filesystem", "network"}
@@ -212,6 +264,7 @@ def decode_production_distributed_node_service_configuration(
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
                     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
+                    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07,
                 }
                 and (
                     not isinstance(document["snapshot_inputs"], dict)
@@ -236,11 +289,27 @@ def decode_production_distributed_node_service_configuration(
             PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
             PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V05,
             PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
+            PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07,
         }:
             snapshot_values = dict(document["snapshot_inputs"])
             for name in _SNAPSHOT_INPUT_PATHS:
                 snapshot_values[name] = Path(snapshot_values[name])
             snapshot_inputs = ProductionNativeSnapshotInputs(**snapshot_values)
+        executable_authority = None
+        if document["schema_version"] == PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07:
+            authority = document["executable_authority"]
+            executable_authority = TrustedExecutableAuthorityRuntimeTemplate(
+                handoff_collector=Path(authority["handoff_collector"]),
+                successful_exec_collector=Path(
+                    authority["successful_exec_collector"]
+                ),
+                successful_exec_bpf=Path(authority["successful_exec_bpf"]),
+                watched_mounts=tuple(
+                    Path(path) for path in authority["watched_mounts"]
+                ),
+                trust_domain=authority["trust_domain"],
+                output_relative_path=authority["output_relative_path"],
+            )
         result = ProductionDistributedNodeServiceConfiguration(
             run_id=document["run_id"],
             job_id=document["job_id"],
@@ -285,9 +354,16 @@ def decode_production_distributed_node_service_configuration(
                 if "apptainer_executable_sha256s" in document else None
             ),
             snapshot_inputs=snapshot_inputs,
+            executable_authority=executable_authority,
             schema_version=document["schema_version"],
         )
-    except (KeyError, TypeError, ValueError, UnicodeDecodeError) as exc:
+    except (
+        KeyError,
+        TypeError,
+        ValueError,
+        UnicodeDecodeError,
+        TrustedExecutableAuthorityRuntimeError,
+    ) as exc:
         raise ProductionDistributedNodeServiceDecodeError(
             "distributed node service configuration is invalid"
         ) from exc

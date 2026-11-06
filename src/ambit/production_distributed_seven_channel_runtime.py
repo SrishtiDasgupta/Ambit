@@ -30,6 +30,10 @@ from .production_event_stream_activation_linux import (
     build_production_event_stream_activations,
 )
 from .schemas.sensor_bundle import SensorChannel
+from .trusted_executable_authority_runtime import (
+    TrustedExecutableAuthorityRuntimeResult,
+    TrustedExecutableAuthorityRuntimeSession,
+)
 
 
 class ProductionDistributedSevenChannelRuntimeError(RuntimeError):
@@ -47,6 +51,7 @@ class ProductionDistributedEventStreamResults:
         | NetworkChannelRuntimeResult
         | None
     )
+    executable_authority: TrustedExecutableAuthorityRuntimeResult | None
     failure_codes: tuple[str, ...]
 
     def __post_init__(self) -> None:
@@ -107,6 +112,23 @@ class ProductionDistributedEventStreamResults:
             raise ProductionDistributedSevenChannelRuntimeError(
                 "network runtime result is invalid"
             )
+        if (
+            self.executable_authority is not None
+            and not isinstance(
+                self.executable_authority,
+                TrustedExecutableAuthorityRuntimeResult,
+            )
+            or (
+                self.executable_authority is None
+                and not any(
+                    item.startswith("executable-authority-")
+                    for item in self.failure_codes
+                )
+            )
+        ):
+            raise ProductionDistributedSevenChannelRuntimeError(
+                "executable authority runtime result is invalid"
+            )
 
 
 NodeSealer = Callable[
@@ -122,6 +144,7 @@ class ProductionDistributedSevenChannelRuntime:
     process_session: ProcessChannelRuntimeSession
     filesystem_session: FilesystemChannelRuntimeSession
     network_session: NetworkChannelRuntimeSession
+    executable_authority_session: TrustedExecutableAuthorityRuntimeSession
     rank_network_activator: Callable[
         [ProductionDistributedNodeActivationRequest], NetworkChannelRuntimeSession
     ] | None
@@ -137,12 +160,17 @@ class ProductionDistributedSevenChannelRuntime:
                 self.filesystem_session, FilesystemChannelRuntimeSession
             )
             or not isinstance(self.network_session, NetworkChannelRuntimeSession)
+            or not isinstance(
+                self.executable_authority_session,
+                TrustedExecutableAuthorityRuntimeSession,
+            )
             or not all(
                 session.is_active
                 for session in (
                     self.process_session,
                     self.filesystem_session,
                     self.network_session,
+                    self.executable_authority_session,
                 )
             )
             or not callable(self.sealer)
@@ -235,6 +263,7 @@ class ProductionDistributedSevenChannelRuntime:
                 )
             ),
             ("filesystem", self.filesystem_session),
+            ("executable-authority", self.executable_authority_session),
             ("process", self.process_session),
         ):
             if not session.is_active:
@@ -280,6 +309,7 @@ class ProductionDistributedSevenChannelRuntime:
                 )
             ),
             ("filesystem", self.filesystem_session),
+            ("executable-authority", self.executable_authority_session),
             ("process", self.process_session),
         ):
             try:
@@ -309,6 +339,14 @@ class ProductionDistributedSevenChannelRuntime:
                 else None
             ),
             network=(tuple(sorted(network_values)) if network_values else None),
+            executable_authority=(
+                values.get("executable-authority")
+                if isinstance(
+                    values.get("executable-authority"),
+                    TrustedExecutableAuthorityRuntimeResult,
+                )
+                else None
+            ),
             failure_codes=tuple(sorted(failures)),
         )
         finalization = self.sealer(results)
@@ -331,6 +369,9 @@ def activate_production_distributed_seven_channel_runtime(
     process_activator: Callable[[], ProcessChannelRuntimeSession],
     filesystem_activator: Callable[[], FilesystemChannelRuntimeSession],
     network_activator: Callable[[], NetworkChannelRuntimeSession],
+    executable_authority_activator: Callable[
+        [], TrustedExecutableAuthorityRuntimeSession
+    ],
     sealer: NodeSealer,
     rank_network_activator: Callable[
         [ProductionDistributedNodeActivationRequest], NetworkChannelRuntimeSession
@@ -348,6 +389,7 @@ def activate_production_distributed_seven_channel_runtime(
             process_activator,
             filesystem_activator,
             network_activator,
+            executable_authority_activator,
             sealer,
             activation_builder,
         )
@@ -361,6 +403,12 @@ def activate_production_distributed_seven_channel_runtime(
         if not isinstance(process, ProcessChannelRuntimeSession):
             raise TypeError("process activator result is invalid")
         sessions.append(("process", process))
+        executable_authority = executable_authority_activator()
+        if not isinstance(
+            executable_authority, TrustedExecutableAuthorityRuntimeSession
+        ):
+            raise TypeError("executable authority activator result is invalid")
+        sessions.append(("executable-authority", executable_authority))
         filesystem = filesystem_activator()
         if not isinstance(filesystem, FilesystemChannelRuntimeSession):
             raise TypeError("filesystem activator result is invalid")
@@ -382,6 +430,7 @@ def activate_production_distributed_seven_channel_runtime(
             process_session=process,
             filesystem_session=filesystem,
             network_session=network,
+            executable_authority_session=executable_authority,
             rank_network_activator=rank_network_activator,
             expected_network_rank_count=expected_network_rank_count,
             channel_preconditions=channel_preconditions,

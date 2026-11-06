@@ -26,7 +26,10 @@ def test_profile_is_cluster_wide_immutable_and_source_bound() -> None:
     assert "item.stat.checksum == item.item.value.sha256" in source
     assert "item.stat.checksum == item.item.sha256" in source
     assert "ambit_native_sensor_profile_stat.stat.mode == '0400'" in source
-    assert "ambit.production-native-sensor-profile/v0.2" in source
+    assert "ambit.production-native-sensor-profile/v0.3" in source
+    assert "executable_handoff_collector" in source
+    assert "successful_exec_collector" in source
+    assert "successful_exec_bpf" in source
     assert "ambit_native_sensor_snapshot_inputs" in source
     assert "snapshot_inputs:" in source
     assert "mode: \"0400\"" in source

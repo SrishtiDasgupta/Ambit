@@ -42,6 +42,9 @@ from .schemas.production_distributed_capture import (
 )
 from .schemas.sensor_bundle import SensorChannel
 from .schemas.production_workload_barrier import ProductionWorkloadReady
+from .trusted_executable_authority_runtime import (
+    TrustedExecutableAuthorityRuntimeTemplate,
+)
 
 
 class ProductionDistributedNodeRuntimeLinuxError(RuntimeError):
@@ -88,6 +91,7 @@ class ProductionDistributedNodeRuntimeFactory:
     spool: ProductionSlurmHookSpool
     node_name: str
     runtime_configuration: ProductionEventStreamRuntimeConfiguration
+    executable_authority: TrustedExecutableAuthorityRuntimeTemplate
     implementation_paths: ProductionEventStreamImplementationPaths
     channel_preconditions: tuple[tuple[SensorChannel, Path], ...]
     activation_implementation: Path
@@ -119,6 +123,10 @@ class ProductionDistributedNodeRuntimeFactory:
             )
             or self.runtime_configuration.run_id != self.plan.run_id
             or self.runtime_configuration.cluster_name != self.plan.cluster_name
+            or not isinstance(
+                self.executable_authority,
+                TrustedExecutableAuthorityRuntimeTemplate,
+            )
             or not isinstance(
                 self.implementation_paths,
                 ProductionEventStreamImplementationPaths,
@@ -290,6 +298,7 @@ class ProductionDistributedNodeRuntimeFactory:
             ) from exc
         for field in (
             "activate_process_job_scope",
+            "activate_executable_authority_job_scope",
             "activate_filesystem_job_scope",
             "activate_network_subject",
         ):
@@ -369,6 +378,11 @@ class ProductionDistributedNodeRuntimeFactory:
                 channel_preconditions=self.channel_preconditions,
                 process_activator=lambda: runtimes.activate_process_job_scope(
                     subject
+                ),
+                executable_authority_activator=lambda: (
+                    runtimes.activate_executable_authority_job_scope(
+                        subject, self.executable_authority
+                    )
                 ),
                 filesystem_activator=lambda: (
                     runtimes.activate_filesystem_job_scope(subject)

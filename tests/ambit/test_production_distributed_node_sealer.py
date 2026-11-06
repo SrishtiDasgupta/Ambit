@@ -22,6 +22,9 @@ from src.ambit.production_distributed_seven_channel_runtime import (
     ProductionDistributedEventStreamResults,
 )
 from src.ambit.schemas.sensor_bundle import SensorChannel
+from src.ambit.trusted_executable_authority_runtime import (
+    TrustedExecutableAuthorityRuntimeResult,
+)
 
 
 RUN = "distributed-node-seal-001"
@@ -50,6 +53,14 @@ def _results(tmp_path: Path, *, network: bool = True):
             )
             if network
             else None
+        ),
+        executable_authority=TrustedExecutableAuthorityRuntimeResult(
+            tmp_path / "executable-authority",
+            RUN,
+            (0, 0),
+            "4" * 64,
+            8,
+            8,
         ),
         failure_codes=(() if network else ("network-collector-finalization-failed",)),
     )
@@ -103,6 +114,16 @@ def test_seals_all_node_inputs_and_stream_results_write_once(
         "process-lifecycle", "filesystem", "network-service"
     ]
     assert outcome["qualified"] is True
+    assert manifest["schema_version"] == (
+        "ambit.production-distributed-node-evidence/v0.5"
+    )
+    assert manifest["executable_authority_observation"] == {
+        "collector_exit_codes": [0, 0],
+        "handoff_observations": 8,
+        "manifest_sha256": "4" * 64,
+        "output_directory": str(tmp_path / "executable-authority"),
+        "successful_exec_observations": 8,
+    }
     with pytest.raises(
         ProductionDistributedNodeSealerError,
         match="already exists",
@@ -132,7 +153,7 @@ def test_seals_live_snapshot_package_bindings(tmp_path: Path) -> None:
     manifest = json.loads(result.evidence_manifest.read_bytes())
 
     assert manifest["schema_version"] == (
-        "ambit.production-distributed-node-evidence/v0.3"
+        "ambit.production-distributed-node-evidence/v0.5"
     )
     assert [item["channel"] for item in manifest["snapshot_observations"]] == [
         "credential-context", "device-accelerator"
@@ -189,7 +210,7 @@ def test_seals_exact_per_rank_apptainer_observations(tmp_path: Path) -> None:
     manifest = json.loads(result.evidence_manifest.read_bytes())
 
     assert manifest["schema_version"] == (
-        "ambit.production-distributed-node-evidence/v0.4"
+        "ambit.production-distributed-node-evidence/v0.5"
     )
     assert [
         item["local_task_id"] for item in manifest["invocation_observations"]

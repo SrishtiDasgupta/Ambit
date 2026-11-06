@@ -35,6 +35,9 @@ from .production_event_stream_activation_linux import (
 from .production_event_stream_runtime_linux import (
     ProductionEventStreamRuntimeConfiguration,
 )
+from .trusted_executable_authority_runtime import (
+    TrustedExecutableAuthorityRuntimeTemplate,
+)
 from .production_native_node_lifecycle import production_native_step_node_root
 from .schemas.production_distributed_capture import (
     ProductionChannelCaptureScope,
@@ -136,6 +139,9 @@ def _profile(
         "filesystem_collector", "filesystem_bpf", "network_lifecycle_collector",
         "network_lifecycle_bpf", "network_connect_collector", "network_connect_bpf",
         "network_dns_collector", "network_dns_bpf", "dns_server_port",
+        "executable_handoff_collector", "successful_exec_collector",
+        "successful_exec_bpf", "executable_watch_mounts",
+        "executable_trust_domain",
         "implementation_paths", "channel_preconditions",
         "readiness_timeout_seconds", "stop_timeout_seconds",
     }
@@ -150,22 +156,17 @@ def _profile(
     schema_version = value.get("schema_version") if isinstance(value, dict) else None
     if (
         not isinstance(value, dict)
-        or schema_version not in {
-            "ambit.production-native-sensor-profile/v0.1",
-            "ambit.production-native-sensor-profile/v0.2",
-        }
-        or set(value) != (
-            required
-            if schema_version == "ambit.production-native-sensor-profile/v0.1"
-            else required | {"snapshot_inputs"}
+        or schema_version != "ambit.production-native-sensor-profile/v0.3"
+        or set(value) != required | {"snapshot_inputs"}
+        or not isinstance(value["snapshot_inputs"], dict)
+        or set(value["snapshot_inputs"]) != snapshot_fields
+        or not isinstance(value["executable_watch_mounts"], list)
+        or not value["executable_watch_mounts"]
+        or any(
+            not isinstance(path, str) for path in value["executable_watch_mounts"]
         )
-        or (
-            schema_version == "ambit.production-native-sensor-profile/v0.2"
-            and (
-                not isinstance(value["snapshot_inputs"], dict)
-                or set(value["snapshot_inputs"]) != snapshot_fields
-            )
-        )
+        or value["executable_watch_mounts"]
+        != sorted(set(value["executable_watch_mounts"]))
         or _canonical(value) != payload
     ):
         raise ProductionNativeSensorLifecycleError(
@@ -251,7 +252,7 @@ def _activate(arguments: argparse.Namespace, profile: dict[str, object]) -> None
         raise ProductionNativeSensorLifecycleError(
             "sensor activation lacks frozen workload invocation"
         )
-    if profile.get("schema_version") != "ambit.production-native-sensor-profile/v0.2":
+    if profile.get("schema_version") != "ambit.production-native-sensor-profile/v0.3":
         raise ProductionNativeSensorLifecycleError(
             "sensor activation lacks frozen snapshot inputs"
         )
@@ -370,28 +371,26 @@ def _activate(arguments: argparse.Namespace, profile: dict[str, object]) -> None
         ),
         request_timeout_seconds=profile["readiness_timeout_seconds"],
         workload_image_sha256=arguments.workload_image_sha256,
-        workload_command_argv_sha256=(
-            arguments.workload_command_argv_sha256[0]
-            if len(arguments.workload_command_argv_sha256) == 1 else None
+        workload_command_argv_sha256=None,
+        workload_command_argv_sha256s=tuple(
+            arguments.workload_command_argv_sha256
         ),
-        workload_command_argv_sha256s=(
-            tuple(arguments.workload_command_argv_sha256)
-            if len(arguments.workload_command_argv_sha256) > 1 else None
+        apptainer_executable_sha256=None,
+        apptainer_executable_sha256s=tuple(
+            arguments.apptainer_executable_sha256
         ),
-        apptainer_executable_sha256=(
-            arguments.apptainer_executable_sha256[0]
-            if len(arguments.apptainer_executable_sha256) == 1 else None
-        ),
-        apptainer_executable_sha256s=(
-            tuple(arguments.apptainer_executable_sha256)
-            if len(arguments.apptainer_executable_sha256) > 1 else None
-        ),
-        schema_version=(
-            "ambit.production-distributed-node-service/v0.6"
-            if len(arguments.workload_command_argv_sha256) > 1
-            else "ambit.production-distributed-node-service/v0.5"
-            if len(arguments.apptainer_executable_sha256) > 1
-            else "ambit.production-distributed-node-service/v0.4"
+        schema_version="ambit.production-distributed-node-service/v0.7",
+        executable_authority=TrustedExecutableAuthorityRuntimeTemplate(
+            handoff_collector=_path(profile, "executable_handoff_collector"),
+            successful_exec_collector=_path(
+                profile, "successful_exec_collector"
+            ),
+            successful_exec_bpf=_path(profile, "successful_exec_bpf"),
+            watched_mounts=tuple(
+                Path(path) for path in profile["executable_watch_mounts"]
+            ),
+            trust_domain=profile["executable_trust_domain"],
+            output_relative_path="executable-authority",
         ),
         snapshot_inputs=ProductionNativeSnapshotInputs(
             credential_classification=_path(snapshot, "credential_classification"),

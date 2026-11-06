@@ -46,6 +46,16 @@ from .process_channel_runtime_linux import (
     ProcessChannelLinuxSystemConfiguration,
 )
 from .production_runtime_subject_linux import observe_production_runtime_subject
+from .trusted_executable_authority_runtime import (
+    TrustedExecutableAuthorityRuntimeConfiguration,
+    TrustedExecutableAuthorityRuntimeSession,
+    TrustedExecutableAuthorityRuntimeTemplate,
+    activate_trusted_executable_authority_runtime,
+)
+from .trusted_executable_authority_runtime_linux import (
+    TrustedExecutableAuthorityLinuxSystem,
+    TrustedExecutableAuthorityLinuxSystemConfiguration,
+)
 from .schemas.network_sensor_records import (
     NETWORK_CAPTURE_CONTRACT_V02,
     NetworkSensorContext,
@@ -91,7 +101,7 @@ def _relative(value: object, field: str) -> str:
 
 @dataclass(frozen=True)
 class ProductionEventStreamRuntimeConfiguration:
-    """Frozen binaries, scope root, and destinations for three producers."""
+    """Frozen binaries, scope root, and destinations for native producers."""
 
     run_id: str
     coordination_root: Path
@@ -417,6 +427,7 @@ class ProductionEventStreamRuntimeActivator:
         process_system: object | None = None,
         filesystem_system: object | None = None,
         network_system: object | None = None,
+        executable_authority_system: object | None = None,
         process_activation: ProcessActivation = activate_process_channel_runtime,
         filesystem_activation: FilesystemActivation = activate_filesystem_channel_runtime,
         network_activation: NetworkActivation = activate_network_channel_runtime,
@@ -451,6 +462,14 @@ class ProductionEventStreamRuntimeActivator:
         )
         self.network_system = network_system or NetworkChannelLinuxSystem(
             NetworkChannelLinuxSystemConfiguration(configuration.cgroup_probe)
+        )
+        self.executable_authority_system = (
+            executable_authority_system
+            or TrustedExecutableAuthorityLinuxSystem(
+                TrustedExecutableAuthorityLinuxSystemConfiguration(
+                    configuration.cgroup_probe
+                )
+            )
         )
         self._process_activation = process_activation
         self._filesystem_activation = filesystem_activation
@@ -708,6 +727,54 @@ class ProductionEventStreamRuntimeActivator:
                 stop_timeout_seconds=configuration.stop_timeout_seconds,
             ),
             system=self.filesystem_system,
+        )
+
+    def activate_executable_authority_job_scope(
+        self,
+        subject: ProductionRuntimeSubject,
+        template: TrustedExecutableAuthorityRuntimeTemplate,
+    ) -> TrustedExecutableAuthorityRuntimeSession:
+        """Start paired permission and successful-exec producers for the job."""
+
+        target, target_cgroup_id = self._scope_job(
+            subject,
+            cgroup_identity_system=self.executable_authority_system,
+        )
+        configuration = self.configuration
+        if not isinstance(template, TrustedExecutableAuthorityRuntimeTemplate):
+            raise ProductionEventStreamRuntimeLinuxError(
+                "executable authority runtime template is invalid"
+            )
+        try:
+            boot_id = configuration.boot_id_path.read_text(encoding="ascii").strip()
+        except (OSError, UnicodeError) as exc:
+            raise ProductionEventStreamRuntimeLinuxError(
+                "boot identity is unavailable"
+            ) from exc
+        source_host = os.uname().nodename
+        if source_host != subject.node_name:
+            raise ProductionEventStreamRuntimeLinuxError(
+                "runtime host disagrees with trusted subject"
+            )
+        return activate_trusted_executable_authority_runtime(
+            TrustedExecutableAuthorityRuntimeConfiguration(
+                run_id=configuration.run_id,
+                output_directory=self._destination(
+                    template.output_relative_path
+                ),
+                source_host=source_host,
+                boot_id=boot_id,
+                target_cgroup=target,
+                target_cgroup_id=target_cgroup_id,
+                handoff_collector=template.handoff_collector,
+                successful_exec_collector=template.successful_exec_collector,
+                successful_exec_bpf=template.successful_exec_bpf,
+                watched_mounts=template.watched_mounts,
+                trust_domain=template.trust_domain,
+                readiness_timeout_seconds=configuration.readiness_timeout_seconds,
+                stop_timeout_seconds=configuration.stop_timeout_seconds,
+            ),
+            system=self.executable_authority_system,
         )
 
     def activate_network(

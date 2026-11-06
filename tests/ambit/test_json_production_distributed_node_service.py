@@ -14,8 +14,12 @@ from src.ambit.schemas.production_distributed_node_service import (
     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V03,
     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V04,
     PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V06,
+    PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07,
     ProductionDistributedNodeServiceConfiguration,
     ProductionNativeSnapshotInputs,
+)
+from src.ambit.trusted_executable_authority_runtime import (
+    TrustedExecutableAuthorityRuntimeTemplate,
 )
 from src.ambit.schemas.sensor_bundle import SensorChannel
 from src.ambit.storage.json_production_distributed_node_service import (
@@ -166,6 +170,33 @@ def test_v06_round_trips_exact_approved_invocation_sets() -> None:
     assert decode_production_distributed_node_service_configuration(payload) == expected
     assert b'"schema_version":"ambit.production-distributed-node-service/v0.6"' in payload
     assert b'"workload_command_argv_sha256s"' in payload
+
+
+def test_v07_round_trips_mandatory_executable_authority_template() -> None:
+    expected = ProductionDistributedNodeServiceConfiguration(
+        **{
+            **configuration().__dict__,
+            "workload_image_sha256": "f" * 64,
+            "workload_command_argv_sha256s": ("1" * 64, "2" * 64),
+            "apptainer_executable_sha256s": ("3" * 64, "4" * 64),
+            "snapshot_inputs": snapshot_inputs(),
+            "executable_authority": TrustedExecutableAuthorityRuntimeTemplate(
+                handoff_collector=Path("/opt/ambit/handoff.pyz"),
+                successful_exec_collector=Path("/opt/ambit/successful-exec"),
+                successful_exec_bpf=Path("/opt/ambit/successful-exec.bpf.o"),
+                watched_mounts=(Path("/"), Path("/nfshome")),
+                trust_domain="white-lion-production",
+                output_relative_path="executable-authority",
+            ),
+            "schema_version": PRODUCTION_DISTRIBUTED_NODE_SERVICE_SCHEMA_V07,
+        }
+    )
+
+    payload = encode_production_distributed_node_service_configuration(expected)
+
+    assert decode_production_distributed_node_service_configuration(payload) == expected
+    assert b'"schema_version":"ambit.production-distributed-node-service/v0.7"' in payload
+    assert b'"executable_authority"' in payload
 
 
 def test_rejects_noncanonical_or_tampered_configuration() -> None:

@@ -27,7 +27,10 @@
           - ambit_native_sensor_provenance_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_sensor_compatibility_manifest_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_sensor_bundle_plan_sha256 is match('^[0-9a-f]{64}$')
-          - ambit_native_sensor_artifacts.keys() | list | sort == ['activation_implementation', 'cgroup_probe', 'filesystem_bpf', 'filesystem_collector', 'network_connect_bpf', 'network_connect_collector', 'network_dns_bpf', 'network_dns_collector', 'network_lifecycle_bpf', 'network_lifecycle_collector', 'process_bpf', 'process_collector', 'runtime_identity', 'supervisor_executable', 'systemctl', 'systemd_run']
+          - ambit_native_sensor_artifacts.keys() | list | sort == ['activation_implementation', 'cgroup_probe', 'executable_handoff_collector', 'filesystem_bpf', 'filesystem_collector', 'network_connect_bpf', 'network_connect_collector', 'network_dns_bpf', 'network_dns_collector', 'network_lifecycle_bpf', 'network_lifecycle_collector', 'process_bpf', 'process_collector', 'runtime_identity', 'successful_exec_bpf', 'successful_exec_collector', 'supervisor_executable', 'systemctl', 'systemd_run']
+          - ambit_native_sensor_executable_watch_mounts == (ambit_native_sensor_executable_watch_mounts | unique | sort)
+          - ambit_native_sensor_executable_watch_mounts | length >= 1
+          - ambit_native_sensor_executable_trust_domain is match('^[a-z][a-z0-9._:-]{0,127}$')
           - ambit_native_sensor_snapshot_inputs.keys() | list | sort == ['credential_classification', 'credential_configuration', 'credential_implementation', 'device_configuration', 'device_implementation', 'scontrol']
           - ambit_native_sensor_channel_preconditions | map(attribute='channel') | list == ['process-lifecycle', 'filesystem', 'network-service', 'credential-context', 'slurm', 'apptainer', 'device-accelerator']
         fail_msg: Native sensor profile inputs are incomplete
@@ -198,7 +201,7 @@
     - name: Construct canonical native sensor profile
       ansible.builtin.set_fact:
         ambit_native_sensor_profile_document:
-          schema_version: ambit.production-native-sensor-profile/v0.2
+          schema_version: ambit.production-native-sensor-profile/v0.3
           compatibility_manifest_sha256: "{{ ambit_native_sensor_compatibility_manifest_sha256 }}"
           sensor_bundle_plan_sha256: "{{ ambit_native_sensor_bundle_plan_sha256 }}"
           coordination_root: /var/lib/ambit/production/distributed
@@ -224,6 +227,11 @@
           network_connect_bpf: "{{ ambit_native_sensor_install_root }}/network_connect_bpf"
           network_dns_collector: "{{ ambit_native_sensor_install_root }}/network_dns_collector"
           network_dns_bpf: "{{ ambit_native_sensor_install_root }}/network_dns_bpf"
+          executable_handoff_collector: "{{ ambit_native_sensor_install_root }}/executable_handoff_collector"
+          successful_exec_collector: "{{ ambit_native_sensor_install_root }}/successful_exec_collector"
+          successful_exec_bpf: "{{ ambit_native_sensor_install_root }}/successful_exec_bpf"
+          executable_watch_mounts: "{{ ambit_native_sensor_executable_watch_mounts }}"
+          executable_trust_domain: "{{ ambit_native_sensor_executable_trust_domain }}"
           dns_server_port: "{{ ambit_native_sensor_dns_server_port | int }}"
           implementation_paths:
             process: implementation/process.json

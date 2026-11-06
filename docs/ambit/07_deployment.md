@@ -1451,11 +1451,10 @@ The same artifact exposes `verify`, which requires the final-stream SHA-256, tru
 owner UID, expected run/host/boot/producer identities, and the preregistered context
 record SHA-256 before replaying canonical ordering and terminal equations.
 It uses fanotify permission events and therefore requires the corresponding trusted
-host capability. This candidate is not yet part of the deployed sensor profile.
-Do not run it manually around a scientific workload or treat its output as a
-successful-exec binding. Native lifecycle integration, a successful-exec identity
-sidecar, White Lion mount/loss calibration, preservation, and independent replay are
-required first.
+host capability. Native sensor profile v0.3 installs it as
+`executable_handoff_collector`; direct execution around a scientific workload is
+forbidden. The root supervisor starts it against the exact job cgroup and every
+explicit `executable_watch_mounts` entry before rank release.
 
 ### Successful-exec identity sidecar
 
@@ -1474,9 +1473,11 @@ poll interval, readiness descriptor, and private root-owned output boundary. It
 writes a durable context before readiness and atomically publishes only after a
 terminal record. Its output is not a digest by itself: the successful event must be
 joined to a clean fanotify permission stream and the established loss-free process
-stream. This candidate is not yet in the native sensor profile and is not
-platform-qualified. Run it only through the forthcoming trusted lifecycle
-integration and calibration playbook, not manually around a scientific run.
+stream. Native sensor profile v0.3 installs the collector and object as
+`successful_exec_collector` and `successful_exec_bpf`. Node-service v0.7 starts the
+permission and success producers with one producer identity and job-cgroup scope,
+stops permission admission first, drains successful exec second, and seals the pair
+as one authority package. White Lion calibration is still required.
 
 ## Deployment security checklist
 

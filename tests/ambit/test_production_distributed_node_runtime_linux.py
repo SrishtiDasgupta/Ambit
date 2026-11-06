@@ -32,6 +32,9 @@ from src.ambit.schemas.sensor_bundle import SensorChannel
 from src.ambit.production_snapshot_capture_linux import (
     ProductionSnapshotCaptureConfiguration,
 )
+from src.ambit.trusted_executable_authority_runtime import (
+    TrustedExecutableAuthorityRuntimeTemplate,
+)
 
 
 NOW = datetime(2026, 10, 28, 0, 0, tzinfo=timezone.utc)
@@ -134,6 +137,14 @@ def _factory(tmp_path: Path, runtime_factory):
         spool=spool,
         node_name=NODE,
         runtime_configuration=_configuration(tmp_path),
+        executable_authority=TrustedExecutableAuthorityRuntimeTemplate(
+            handoff_collector=Path("/opt/ambit/handoff.pyz"),
+            successful_exec_collector=Path("/opt/ambit/successful-exec"),
+            successful_exec_bpf=Path("/opt/ambit/successful-exec.bpf.o"),
+            watched_mounts=(Path("/"),),
+            trust_domain="white-lion-production",
+            output_relative_path="executable-authority",
+        ),
         implementation_paths=ProductionEventStreamImplementationPaths(
             "controls/process.json",
             "controls/filesystem.json",
@@ -157,6 +168,9 @@ def test_factory_binds_exact_subject_to_job_and_three_collectors(
     activator = SimpleNamespace(
         activate_process_job_scope=lambda subject: events.append(
             ("process", subject)
+        ),
+        activate_executable_authority_job_scope=lambda subject, template: events.append(
+            ("executable-authority", subject, template)
         ),
         activate_filesystem_job_scope=lambda subject: events.append(
             ("filesystem", subject)
@@ -183,6 +197,7 @@ def test_factory_binds_exact_subject_to_job_and_three_collectors(
         "activate_production_distributed_seven_channel_runtime",
         lambda **kwargs: (
             kwargs["process_activator"](),
+            kwargs["executable_authority_activator"](),
             kwargs["filesystem_activator"](),
             kwargs["network_activator"](),
             SimpleNamespace(channel_preconditions=()),
@@ -205,10 +220,10 @@ def test_factory_binds_exact_subject_to_job_and_three_collectors(
     assert observed["job_cgroup_path"] == Path(
         "/sys/fs/cgroup/system.slice/slurm/job_14270"
     )
-    assert [label for label, _ in events] == [
-        "process", "filesystem", "network"
+    assert [event[0] for event in events] == [
+        "process", "executable-authority", "filesystem", "network"
     ]
-    assert all(subject == _subject() for _, subject in events)
+    assert all(event[1] == _subject() for event in events)
 
 
 def test_factory_rejects_pid_not_bound_by_post_fork_evidence(
@@ -252,6 +267,9 @@ def test_factory_captures_live_snapshots_for_frozen_workload_before_streams(
     )
     factory = _factory(tmp_path, lambda _: SimpleNamespace(
         activate_process_job_scope=lambda subject: events.append("process"),
+        activate_executable_authority_job_scope=lambda subject, template: events.append(
+            "executable-authority"
+        ),
         activate_filesystem_job_scope=lambda subject: events.append("filesystem"),
         activate_network_subject=lambda subject, **kwargs: events.append("network"),
     ))
@@ -274,6 +292,7 @@ def test_factory_captures_live_snapshots_for_frozen_workload_before_streams(
         "activate_production_distributed_seven_channel_runtime",
         lambda **kwargs: (
             kwargs["process_activator"](),
+            kwargs["executable_authority_activator"](),
             kwargs["filesystem_activator"](),
             kwargs["network_activator"](),
             SimpleNamespace(channel_preconditions=()),
@@ -290,4 +309,6 @@ def test_factory_captures_live_snapshots_for_frozen_workload_before_streams(
     assert events[0][0] == "snapshot"
     assert events[0][1].subject == _subject()
     assert events[0][1].sif_sha256 == "1" * 64
-    assert events[1:] == ["process", "filesystem", "network"]
+    assert events[1:] == [
+        "process", "executable-authority", "filesystem", "network"
+    ]
