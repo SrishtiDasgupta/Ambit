@@ -1435,6 +1435,28 @@ restricted to node3, independently replays the sealed import before metadata
 changes, and reports the exact manifest/run-plan/run-binding digests. Direct chmod,
 copying, or resealing is forbidden.
 
+### Exact executable permission handoff
+
+The local candidate is built reproducibly on Linux with:
+
+```bash
+./scripts/prepare_trusted_executable_fanotify_v01.sh BUILD_LABEL
+```
+
+The output `ambit-trusted-executable-fanotify-v01.pyz` has a fixed producer entry
+point and records its interpreter and artifact SHA-256 values. It requires explicit
+canonical mount points, an exact cgroup scope, host and boot identities, separate
+partial/final paths in one private runtime directory, and a readiness descriptor.
+The same artifact exposes `verify`, which requires the final-stream SHA-256, trusted
+owner UID, expected run/host/boot/producer identities, and the preregistered context
+record SHA-256 before replaying canonical ordering and terminal equations.
+It uses fanotify permission events and therefore requires the corresponding trusted
+host capability. This candidate is not yet part of the deployed sensor profile.
+Do not run it manually around a scientific workload or treat its output as a
+successful-exec binding. Native lifecycle integration, a successful-exec identity
+sidecar, White Lion mount/loss calibration, preservation, and independent replay are
+required first.
+
 ## Deployment security checklist
 
 - Collector configuration is not writable by the measured user.

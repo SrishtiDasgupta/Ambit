@@ -5140,11 +5140,33 @@ hashes the descriptor with positioned reads, and rejects short reads or identity
 change across hashing. The atomic executable-identity package now binds this
 producer source rather than the downstream replay binder as its observer
 implementation. Regression tests cover the exact digest, unchanged descriptor
-offset, and attestation disagreement. This does not yet close the live producer:
-the current process-lifecycle ABI does not deliver an exec-owned handle or equivalent
-kernel attestation to this boundary and does not account for producer misses. The
+offset, and attestation disagreement. At this checkpoint the live producer remained
+open: the process-lifecycle ABI did not deliver an exec-owned handle or equivalent
+kernel attestation to this boundary and did not account for producer misses. The
 kernel handoff, loss accounting, user-run portable verification, immutable rebuild,
 and White Lion calibration remain required; no prior run is upgraded.
+
+### 2026-11-06: exact executable permission-handoff producer implemented locally
+
+The workload-neutral live producer now owns the exact open executable descriptor at
+Linux `FAN_OPEN_EXEC_PERM`. For the declared cgroup and explicit watched mounts it
+records stable descriptor digest and file identity, TGID/start identity, cgroup and
+mount identities, descriptor path bytes, boot-clock observation, and the requested
+allow disposition. The observation is fsynced before the permission response. A
+canonical terminal closes equations over every received permission, overflow,
+unexpected event, scope result, digest/write result, allow/deny/response result, and
+runtime failure; target observation failure is denied and any loss or failure makes
+the stream failed. A fixed-entry-point reproducible zipapp builder and regression
+coverage accompany the producer.
+
+This is intentionally not described as successful-exec identity. Permission can be
+granted before a later exec failure, so the handoff cannot safely be substituted for
+the existing lifecycle sequence. The remaining implementation is an exact
+file-identity sidecar at the successful `sched_process_exec` boundary plus a
+source-bound, ambiguity-rejecting join of both complete streams. Native lifecycle
+integration, White Lion fanotify/mount calibration, loss and failed-exec negative
+cells, user-run portable verification, immutable rebuild, and fresh scientific
+collection remain required. Run 14505 and all prior R/G/A/E values are unchanged.
 
 ## Design invariants
 

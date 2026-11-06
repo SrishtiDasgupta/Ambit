@@ -287,10 +287,16 @@ exact-handle observation/binding package and v0.2 normalization handoff are now
 implemented locally. They are not platform-qualified and do not upgrade run 14505.
 The exact-descriptor hashing core is also implemented locally and rejects kernel-
 attestation disagreement or descriptor mutation while preserving descriptor offset.
-It does not yet establish that the descriptor is the one selected by the exec event.
-The next gate is the loss-accounted kernel-to-userspace exec-handle handoff and its
-White Lion calibration, followed by a fresh run whose controller operations also
-pass the existing strict task/process/clock and Slurm-reconciliation binder.
+The first live handoff candidate is now implemented with `FAN_OPEN_EXEC_PERM`: it
+durably hashes the exact kernel-open handle before allowing an in-scope attempt,
+denies target execution on observation failure, and retains closed accounting for
+permission events, mount scope, overflows, writes, responses, and runtime failures.
+Its v0.1 stream correctly identifies the caller as TGID and treats the record as an
+exec permission attempt, not a successful exec. The remaining gate is integration
+and White Lion mount/loss calibration plus a separate exact-file-identity source at
+the successful `sched_process_exec` boundary. Only an unambiguous replayed join may
+upgrade the 65 occurrences; no current run is upgraded. A fresh run must also pass
+the existing strict controller task/process/clock and Slurm-reconciliation binder.
 
 **2026-11-04 live-applicability qualification diagnostic.** Release `v3-017`
 passed full-inventory deployment, promotion, and pass-through checks. Measured job

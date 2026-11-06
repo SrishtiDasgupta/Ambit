@@ -59,7 +59,10 @@ def _stable_source(path: Path, relative: str) -> bytes:
     return payload
 
 
-def _sources(repository_root: Path) -> tuple[tuple[str, bytes], ...]:
+def _sources(
+    repository_root: Path,
+    main_source: bytes = _MAIN,
+) -> tuple[tuple[str, bytes], ...]:
     package_root = repository_root / "src" / "ambit"
     if package_root.is_symlink() or not package_root.is_dir():
         raise ProductionSevenChannelZipappBuildError(
@@ -68,7 +71,11 @@ def _sources(repository_root: Path) -> tuple[tuple[str, bytes], ...]:
     paths = sorted(package_root.rglob("*.py"))
     if not paths:
         raise ProductionSevenChannelZipappBuildError("src/ambit is empty")
-    result = [("__main__.py", _MAIN)]
+    if not isinstance(main_source, bytes) or not main_source.endswith(b"\n"):
+        raise ProductionSevenChannelZipappBuildError(
+            "zipapp main source is invalid"
+        )
+    result = [("__main__.py", main_source)]
     src_init = repository_root / "src" / "__init__.py"
     if src_init.exists():
         result.append(("src/__init__.py", _stable_source(src_init, "src/__init__.py")))
@@ -80,9 +87,11 @@ def _sources(repository_root: Path) -> tuple[tuple[str, bytes], ...]:
     return tuple(result)
 
 
-def build_production_seven_channel_zipapp_v01(
+def build_ambit_python_zipapp_v01(
     repository_root: Path,
     output: Path,
+    *,
+    main_source: bytes,
 ) -> str:
     """Build one fixed-byte executable containing the active Python package."""
 
@@ -111,7 +120,7 @@ def build_production_seven_channel_zipapp_v01(
         compresslevel=9,
         strict_timestamps=True,
     ) as archive:
-        for name, payload in _sources(repository_root):
+        for name, payload in _sources(repository_root, main_source):
             info = zipfile.ZipInfo(name, _FIXED_TIME)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.create_system = 3
@@ -143,12 +152,25 @@ def build_production_seven_channel_zipapp_v01(
             descriptor = -1
         output.unlink(missing_ok=True)
         raise ProductionSevenChannelZipappBuildError(
-            "coordinator executable cannot be written"
+            "zipapp executable cannot be written"
         ) from exc
     finally:
         if descriptor >= 0:
             os.close(descriptor)
     return hashlib.sha256(result).hexdigest()
+
+
+def build_production_seven_channel_zipapp_v01(
+    repository_root: Path,
+    output: Path,
+) -> str:
+    """Build the fixed production seven-channel coordinator executable."""
+
+    return build_ambit_python_zipapp_v01(
+        repository_root,
+        output,
+        main_source=_MAIN,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -1505,14 +1505,38 @@ portion of that producer. It compares `fstat` device, inode, size, and ctime to 
 kernel-exec attestation, hashes through `pread`, and requires stable identity across
 the read. Its atomic package binds this producer implementation separately from the
 replay binder. An attestation object supplied by a caller is not independently
-trusted evidence: the process-lifecycle producer must still deliver the exact exec-
-event handle/identity and sequence through a loss-accounted kernel boundary. The
-current process ABI does not yet provide that handoff, so this addition changes no
-existing normalized or platform-qualified result.
+trusted evidence: a live kernel boundary must still supply the exact handle, and a
+separate successful-exec boundary must identify the committed exec event. The
+current process ABI does not provide successful-exec file identity, so this addition
+changes no existing normalized or platform-qualified result.
 
-White Lion run `production-seven-channel-qualification-20261020-011` exercises
-that handoff with ten complete projected exec observations and one production
-Apptainer invocation. Normalization package
+`ambit.trusted-executable-handoff/v0.1` is the first live half of that boundary.
+The standalone Linux producer uses `FAN_OPEN_EXEC_PERM` without thread-ID reporting,
+so the kernel identity is explicitly a TGID. It records one exact open-handle digest
+only after stable descriptor hashing and durably appends the observation before the
+allow response. The stream has one immutable context, ordered observations, and one
+terminal record whose equations account for every received permission, overflow,
+unexpected event, scope decision, digest/write result, allow/deny/response result,
+and runtime failure. Queue overflow or any target observation/response failure makes
+the terminal failed; target execution is denied when its exact observation cannot be
+made durable. Explicit watched mount points are preserved because fanotify coverage
+is mount-scoped. The reproducible `ambit-trusted-executable-fanotify-v01.pyz`
+artifact has its own fixed entry point and build provenance.
+
+This handoff deliberately does not populate
+`ambit.trusted-executable-identity-observation/v0.1` by itself. A permission event
+precedes the kernel's final exec decision and can exist for an exec that later
+fails. Promotion therefore still requires a second, complete successful-exec stream
+carrying exact file identity and an unambiguous process/event join. Filename,
+ordering, or boot-clock proximity cannot replace that source. The producer is local
+implementation only until it is integrated into the native lifecycle, calibrated
+for every declared mount topology on White Lion, independently replayed, and joined
+to that successful-exec source under negative ambiguity and loss cells.
+
+Separately, White Lion run `production-seven-channel-qualification-20261020-011`
+exercises the older process/Apptainer normalization path with ten complete projected
+exec observations and one production Apptainer invocation; it contains no v0.1
+executable-permission handoff evidence. Normalization package
 `production-operation-normalization-20261020-011-002` emits ten
 `process.execute` records and one `container.launch` and independently replays with
 manifest `36b0be2b…`. Binding package

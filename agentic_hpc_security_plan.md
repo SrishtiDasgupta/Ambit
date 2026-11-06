@@ -1049,6 +1049,21 @@ observed; an executable outside the preregistered set fails closed. These values
 frozen intent, not observations; same-run invocation, credential, and device
 evidence remains mandatory before R/G/A/E qualification.
 
+Successful native executable identity uses two independently loss-accounted kernel
+boundaries. A privileged `FAN_OPEN_EXEC_PERM` producer receives the kernel-open file
+descriptor, hashes that descriptor before allowing the in-scope execution attempt,
+and retains file identity, TGID/start identity, cgroup, mount namespace, mount ID,
+boot-clock time, response disposition, queue overflow, and response/write failure
+accounting. This permission event is an attempted handoff, not proof that `exec`
+committed. A separate successful-exec producer must retain the exact file identity
+at `sched_process_exec` (or an equivalently strong successful-exec boundary). Only
+an unambiguous same-process agreement between both complete streams may promote an
+executable digest to a successful `process.execute` observation. Path equality,
+timestamp proximity, PID alone, post-run reopening, or permission observation alone
+is insufficient. Failed and ambiguous attempts remain evidence but remain
+unresolved. Both streams and their terminal accounting must be preserved before a
+new scientific run can use this binding.
+
 Authority observation assembly and workflow-state resolution are topology-generic.
 One measured run may contain multiple independently replayed projection packages per
 channel and multiple source-host/boot-clock timelines.  Cross-host wall-clock order

@@ -49,6 +49,18 @@ class TrustedExecutableKernelAttestation:
             _positive(value, field, zero=zero)
 
 
+@dataclass(frozen=True)
+class TrustedExecutableHandleMeasurement:
+    """Stable content and file identity read from one already-open handle."""
+
+    device_major: int
+    device_minor: int
+    inode: int
+    file_size: int
+    ctime_ns: int
+    executable_sha256: str
+
+
 def _identity(value: os.stat_result) -> tuple[int, ...]:
     return (
         value.st_dev,
@@ -60,28 +72,21 @@ def _identity(value: os.stat_result) -> tuple[int, ...]:
     )
 
 
-def observe_trusted_executable_handle(
-    *,
+def measure_trusted_executable_handle(
     descriptor: int,
-    attestation: TrustedExecutableKernelAttestation,
-    run_id: str,
-    source_host: str,
-    boot_id: str,
-    sensor_instance_id: str,
-    source_sequence: int,
-    exec_pid: int,
-    process_start_ticks: int | None,
-    process_fork_sequence: int | None,
-    observed_filename: bytes,
-    trust_domain: str,
-) -> TrustedExecutableIdentityObservation:
-    """Hash one already-open exec handle after exact kernel identity agreement."""
+    *,
+    attestation: TrustedExecutableKernelAttestation | None = None,
+) -> TrustedExecutableHandleMeasurement:
+    """Hash a stable regular descriptor, optionally checking event identity."""
 
     if (
         isinstance(descriptor, bool)
         or not isinstance(descriptor, int)
         or descriptor < 0
-        or not isinstance(attestation, TrustedExecutableKernelAttestation)
+        or (
+            attestation is not None
+            and not isinstance(attestation, TrustedExecutableKernelAttestation)
+        )
     ):
         raise TrustedExecutableIdentityLinuxError(
             "executable handle request is invalid"
@@ -97,17 +102,18 @@ def observe_trusted_executable_handle(
             before.st_size,
             before.st_ctime_ns,
         )
-        expected = (
-            attestation.device_major,
-            attestation.device_minor,
-            attestation.inode,
-            attestation.file_size,
-            attestation.ctime_ns,
-        )
-        if observed != expected:
-            raise TrustedExecutableIdentityLinuxError(
-                "open executable handle and kernel attestation disagree"
+        if attestation is not None:
+            expected = (
+                attestation.device_major,
+                attestation.device_minor,
+                attestation.inode,
+                attestation.file_size,
+                attestation.ctime_ns,
             )
+            if observed != expected:
+                raise TrustedExecutableIdentityLinuxError(
+                    "open executable handle and kernel attestation disagree"
+                )
         digest = hashlib.sha256()
         offset = 0
         while offset < before.st_size:
@@ -131,6 +137,37 @@ def observe_trusted_executable_handle(
         raise TrustedExecutableIdentityLinuxError(
             "executable handle changed while hashed"
         )
+    return TrustedExecutableHandleMeasurement(
+        device_major=observed[0],
+        device_minor=observed[1],
+        inode=observed[2],
+        file_size=observed[3],
+        ctime_ns=observed[4],
+        executable_sha256=digest.hexdigest(),
+    )
+
+
+def observe_trusted_executable_handle(
+    *,
+    descriptor: int,
+    attestation: TrustedExecutableKernelAttestation,
+    run_id: str,
+    source_host: str,
+    boot_id: str,
+    sensor_instance_id: str,
+    source_sequence: int,
+    exec_pid: int,
+    process_start_ticks: int | None,
+    process_fork_sequence: int | None,
+    observed_filename: bytes,
+    trust_domain: str,
+) -> TrustedExecutableIdentityObservation:
+    """Hash one already-open exec handle after exact kernel identity agreement."""
+
+    measurement = measure_trusted_executable_handle(
+        descriptor,
+        attestation=attestation,
+    )
     try:
         return TrustedExecutableIdentityObservation(
             run_id=run_id,
@@ -150,7 +187,7 @@ def observe_trusted_executable_handle(
             inode_generation=attestation.inode_generation,
             file_size=attestation.file_size,
             ctime_ns=attestation.ctime_ns,
-            executable_sha256=digest.hexdigest(),
+            executable_sha256=measurement.executable_sha256,
             trust_domain=trust_domain,
         )
     except ValueError as exc:
