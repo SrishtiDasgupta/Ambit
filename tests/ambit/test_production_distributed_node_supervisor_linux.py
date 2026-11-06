@@ -138,7 +138,7 @@ class _Listener:
 
 @pytest.fixture
 def control_root() -> Path:
-    root = Path(tempfile.mkdtemp(prefix="ambit-supervisor-", dir="/private/tmp"))
+    root = Path(tempfile.mkdtemp(prefix="ambit-supervisor-", dir="/tmp"))
     root.chmod(0o700)
     try:
         yield root
