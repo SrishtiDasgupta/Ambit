@@ -1535,6 +1535,10 @@ all executable-authority roles. The restage play refuses a different source sche
 derives only the 15 roles present there, and requires the supervisor, handoff,
 successful-exec collector and successful-exec BPF as four explicit overrides. This
 does not add v0.2 acceptance to the runtime lifecycle parser.
+Unchanged v0.2 artifact sources may have exact modes `0444`, `0555`, or root-owned
+`0755`; the latter is required by the retained `systemctl` and `systemd-run`
+copies. Migration additionally requires one hard link and no group/other write
+permission before deriving their digests and declared installation modes.
 
 ## Deployment security checklist
 

@@ -5304,6 +5304,10 @@ complete snapshot inputs but predates every executable-authority field. The rest
 now accepts only that explicit migration source, derives its 15 unchanged roles,
 and requires four named v0.3 overrides plus the calibrated mount set and trust
 domain. Runtime acceptance remains v0.3-only.
+The first migration attempt stopped before staging because retained root-owned
+`systemctl` and `systemd-run` use standard mode `0755`, while the migration source
+gate admitted only `0444/0555`. The corrected gate admits exactly those three
+root-owned modes, requires link count one, and still rejects group/other writes.
 
 ## Design invariants
 

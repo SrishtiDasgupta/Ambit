@@ -96,7 +96,10 @@
           - not item.stat.islnk
           - item.stat.pw_name == 'root'
           - item.stat.gr_name == 'root'
-          - item.stat.mode in ['0444', '0555']
+          - item.stat.mode in ['0444', '0555', '0755']
+          - item.stat.nlink == 1
+          - not item.stat.wgrp
+          - not item.stat.woth
       loop: "{{ ambit_native_restage_artifact_stats.results }}"
 
     - name: Construct unchanged artifact map
