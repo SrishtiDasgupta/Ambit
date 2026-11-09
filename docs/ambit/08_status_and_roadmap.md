@@ -5217,6 +5217,9 @@ multiplicity, observations on both root and `/nfshome` mounts, and clean termina
 loss equations. It also rejects multiple digests for one kernel file identity.
 The package binds all executable inputs plus playbook/launcher digests, covers every
 retained file with SHA-256, and is independently replayed before atomic publication.
+User-owned build outputs are never executed as trusted producers: after source
+digest verification, the playbook copies them into a new private root-owned local
+staging boundary and rechecks owner, mode, type and digest before activation.
 This checkpoint is local implementation only. Portable verification, immutable
 White Lion build, and one passing node3 qualification remain required; no existing
 run or R/G/A/E/U value is upgraded.

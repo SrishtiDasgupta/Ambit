@@ -1490,6 +1490,7 @@ exec workload. Run only the wrapper
 `deploy/ansible/run_trusted_executable_authority_qualification_v01.sh`; its exact
 artifact paths and SHA-256 arguments are mandatory, and it fixes the inventory
 limit to `white-lion-node3`. The playbook creates a new immutable evidence boundary,
+copies only digest-verified inputs into a private root-owned local staging boundary,
 readiness-gates both producers around one transient cgroup, runs success,
 admitted-failure, nonleader, mount, repeated-identity and loss-accounting cells,
 then independently replays the checksums and semantic result before publication.

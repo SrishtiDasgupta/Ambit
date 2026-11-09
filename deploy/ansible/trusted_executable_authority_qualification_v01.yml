@@ -10,6 +10,8 @@
     ambit_exec_authority_final: >-
       /nfshome/user_srishti/ambit-private-evidence/{{ ambit_exec_authority_qualification_id }}
     ambit_exec_authority_partial: "{{ ambit_exec_authority_final }}.partial"
+    ambit_exec_authority_stage_root: >-
+      /var/lib/ambit/qualification-inputs/{{ ambit_exec_authority_qualification_id }}
 
   tasks:
     - name: Require one exact executable-authority qualification request
@@ -32,6 +34,7 @@
       loop:
         - "{{ ambit_exec_authority_final }}"
         - "{{ ambit_exec_authority_partial }}"
+        - "{{ ambit_exec_authority_stage_root }}"
       register: ambit_exec_authority_boundaries
 
     - name: Refuse replacement of any qualification boundary
@@ -59,6 +62,46 @@
         fail_msg: "Executable-authority artifact disagrees: {{ item.item.name }}"
       loop: "{{ ambit_exec_authority_artifacts.results }}"
 
+    - name: Create private root-owned qualification staging
+      ansible.builtin.file:
+        path: "{{ ambit_exec_authority_stage_root }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Stage exact producer and qualification artifacts locally
+      ansible.builtin.copy:
+        src: "{{ item.path }}"
+        dest: "{{ ambit_exec_authority_stage_root }}/{{ item.name }}"
+        remote_src: true
+        owner: root
+        group: root
+        mode: "{{ '0444' if item.name == 'successful_exec_bpf' else '0555' }}"
+        force: false
+      loop: "{{ ambit_exec_authority_inputs }}"
+
+    - name: Inspect staged trusted qualification artifacts
+      ansible.builtin.stat:
+        path: "{{ ambit_exec_authority_stage_root }}/{{ item.name }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_exec_authority_inputs }}"
+      register: ambit_exec_authority_staged
+
+    - name: Require exact private root-owned staged artifacts
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.checksum == item.item.sha256
+          - item.stat.mode == ('0444' if item.item.name == 'successful_exec_bpf' else '0555')
+        fail_msg: "Staged executable-authority artifact disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_exec_authority_staged.results }}"
+
     - name: Inspect exact successful calibration executable
       ansible.builtin.stat:
         path: /usr/bin/true
@@ -77,7 +120,7 @@
     - name: Run live paired-producer qualification
       ansible.builtin.command:
         argv:
-          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','qualifier') | first).path }}"
+          - "{{ ambit_exec_authority_stage_root }}/qualifier"
           - run
           - --run-id
           - "{{ ambit_exec_authority_qualification_id }}"
@@ -86,27 +129,27 @@
           - --output
           - "{{ ambit_exec_authority_partial }}"
           - --qualifier
-          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','qualifier') | first).path }}"
+          - "{{ ambit_exec_authority_stage_root }}/qualifier"
           - --qualifier-sha256
           - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','qualifier') | first).sha256 }}"
           - --handoff
-          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','handoff') | first).path }}"
+          - "{{ ambit_exec_authority_stage_root }}/handoff"
           - --handoff-sha256
           - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','handoff') | first).sha256 }}"
           - --successful-exec
-          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','successful_exec') | first).path }}"
+          - "{{ ambit_exec_authority_stage_root }}/successful_exec"
           - --successful-exec-sha256
           - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','successful_exec') | first).sha256 }}"
           - --successful-exec-bpf
-          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','successful_exec_bpf') | first).path }}"
+          - "{{ ambit_exec_authority_stage_root }}/successful_exec_bpf"
           - --successful-exec-bpf-sha256
           - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','successful_exec_bpf') | first).sha256 }}"
           - --cgroup-probe
-          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','cgroup_probe') | first).path }}"
+          - "{{ ambit_exec_authority_stage_root }}/cgroup_probe"
           - --cgroup-probe-sha256
           - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','cgroup_probe') | first).sha256 }}"
           - --nonleader-workload
-          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','nonleader_workload') | first).path }}"
+          - "{{ ambit_exec_authority_stage_root }}/nonleader_workload"
           - --nonleader-workload-sha256
           - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','nonleader_workload') | first).sha256 }}"
           - --success-executable
@@ -148,7 +191,7 @@
     - name: Independently replay every semantic qualification cell
       ansible.builtin.command:
         argv:
-          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','qualifier') | first).path }}"
+          - "{{ ambit_exec_authority_stage_root }}/qualifier"
           - verify
           - --input
           - "{{ ambit_exec_authority_partial }}"
@@ -184,5 +227,6 @@
         msg:
           - "qualification_id={{ ambit_exec_authority_qualification_id }}"
           - "package={{ ambit_exec_authority_final }}"
+          - "staged_inputs={{ ambit_exec_authority_stage_root }}"
           - "node={{ inventory_hostname }}"
           - verification=pass

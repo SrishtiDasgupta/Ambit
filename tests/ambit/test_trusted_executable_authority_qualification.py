@@ -58,6 +58,11 @@ def test_playbook_is_node3_only_source_bound_and_fail_closed() -> None:
     assert "ansible_play_hosts_all == ['white-lion-node3']" in source
     assert "ambit_exec_authority_inputs | length == 6" in source
     assert "item.stat.checksum == item.item.sha256" in source
+    assert "/var/lib/ambit/qualification-inputs/" in source
+    assert "Create private root-owned qualification staging" in source
+    assert "item.stat.pw_name == 'root'" in source
+    assert "item.stat.gr_name == 'root'" in source
+    assert 'ambit_exec_authority_stage_root }}/qualifier' in source
     assert "ambit_exec_authority_true.stat.checksum == ambit_exec_authority_true_sha256" in source
     assert "--stress-count" in source and "'128'" in source
     assert "Independently replay sealed qualification checksums" in source
