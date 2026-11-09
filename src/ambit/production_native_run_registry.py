@@ -21,6 +21,9 @@ PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06 = "ambit.production-native-run-plan/v0.6"
 PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01 = (
     "ambit.production-native-run-binding/v0.1"
 )
+PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02 = (
+    "ambit.production-native-run-binding/v0.2"
+)
 _RUN_ID = re.compile(r"^[a-z][a-z0-9_.:-]{0,127}$")
 _NAME = re.compile(r"^[A-Za-z0-9_.:-]+$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -270,11 +273,15 @@ class ProductionNativeRunBinding:
     execution_uid: int
     allocated_nodes: tuple[str, ...]
     expected_task_count: int
+    allocated_node_addresses: tuple[tuple[str, str], ...] = ()
     schema_version: str = PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01
 
     def __post_init__(self) -> None:
         if (
-            self.schema_version != PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01
+            self.schema_version not in {
+                PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01,
+                PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
+            }
             or not isinstance(self.run_id, str)
             or _RUN_ID.fullmatch(self.run_id) is None
             or isinstance(self.attempt_ordinal, bool)
@@ -301,6 +308,30 @@ class ProductionNativeRunBinding:
             or isinstance(self.expected_task_count, bool)
             or not isinstance(self.expected_task_count, int)
             or self.expected_task_count < 1
+        ):
+            raise ProductionNativeRunRegistryError("run binding is invalid")
+        if self.schema_version == PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01:
+            if self.allocated_node_addresses:
+                raise ProductionNativeRunRegistryError("run binding is invalid")
+        elif (
+            not isinstance(self.allocated_node_addresses, tuple)
+            or not self.allocated_node_addresses
+            or any(
+                not isinstance(item, tuple)
+                or len(item) != 2
+                or item[0] not in self.allocated_nodes
+                or not isinstance(item[1], str)
+                or re.fullmatch(r"network-address-sha256:[0-9a-f]{64}", item[1])
+                is None
+                for item in self.allocated_node_addresses
+            )
+        ):
+            raise ProductionNativeRunRegistryError("run binding is invalid")
+        elif (
+            self.allocated_node_addresses
+            != tuple(sorted(set(self.allocated_node_addresses)))
+            or {item[0] for item in self.allocated_node_addresses}
+            != set(self.allocated_nodes)
         ):
             raise ProductionNativeRunRegistryError("run binding is invalid")
 
@@ -440,19 +471,23 @@ def decode_production_native_run_plan(payload: bytes) -> ProductionNativeRunPlan
 def encode_production_native_run_binding(value: ProductionNativeRunBinding) -> bytes:
     if not isinstance(value, ProductionNativeRunBinding):
         raise ProductionNativeRunRegistryError("run binding is invalid")
-    return _canonical(
-        {
-            "schema_version": value.schema_version,
-            "run_id": value.run_id,
-            "attempt_ordinal": value.attempt_ordinal,
-            "cluster_name": value.cluster_name,
-            "job_id": value.job_id,
-            "step_number": value.step_number,
-            "execution_uid": value.execution_uid,
-            "allocated_nodes": list(value.allocated_nodes),
-            "expected_task_count": value.expected_task_count,
-        }
-    )
+    document = {
+        "schema_version": value.schema_version,
+        "run_id": value.run_id,
+        "attempt_ordinal": value.attempt_ordinal,
+        "cluster_name": value.cluster_name,
+        "job_id": value.job_id,
+        "step_number": value.step_number,
+        "execution_uid": value.execution_uid,
+        "allocated_nodes": list(value.allocated_nodes),
+        "expected_task_count": value.expected_task_count,
+    }
+    if value.schema_version == PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02:
+        document["allocated_node_addresses"] = [
+            {"node_name": node, "canonical_identity": identity}
+            for node, identity in value.allocated_node_addresses
+        ]
+    return _canonical(document)
 
 
 def decode_production_native_run_binding(payload: bytes) -> ProductionNativeRunBinding:
@@ -468,6 +503,10 @@ def decode_production_native_run_binding(payload: bytes) -> ProductionNativeRunB
             execution_uid=document["execution_uid"],
             allocated_nodes=tuple(document["allocated_nodes"]),
             expected_task_count=document["expected_task_count"],
+            allocated_node_addresses=tuple(
+                (item["node_name"], item["canonical_identity"])
+                for item in document.get("allocated_node_addresses", [])
+            ),
         )
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
         raise ProductionNativeRunRegistryError("run binding is invalid") from exc
@@ -587,6 +626,7 @@ class ProductionNativeRunRegistry:
         execution_uid: int,
         allocated_nodes: tuple[str, ...],
         expected_task_count: int,
+        allocated_node_addresses: tuple[tuple[str, str], ...] = (),
         observed_at_utc: datetime | None = None,
     ) -> ProductionNativeRunBinding:
         plan = self.load(run_id)
@@ -603,6 +643,11 @@ class ProductionNativeRunRegistry:
                 "run attempt workload step limit is exceeded"
             )
         binding = ProductionNativeRunBinding(
+            schema_version=(
+                PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02
+                if allocated_node_addresses
+                else PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01
+            ),
             run_id=run_id,
             attempt_ordinal=attempt_ordinal,
             cluster_name=cluster_name,
@@ -611,6 +656,7 @@ class ProductionNativeRunRegistry:
             execution_uid=execution_uid,
             allocated_nodes=allocated_nodes,
             expected_task_count=expected_task_count,
+            allocated_node_addresses=allocated_node_addresses,
         )
         if execution_uid != plan.execution_uid:
             raise ProductionNativeRunRegistryError("execution user disagrees")

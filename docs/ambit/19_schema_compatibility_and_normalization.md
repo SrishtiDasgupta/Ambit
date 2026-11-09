@@ -23,8 +23,12 @@ required `task_authority_contract_sha256`, distinct from the workflow-tool
 Version v0.4 additionally freezes the workload image, canonical workload argv, and
 Apptainer executable digests.
 
-`ambit.production-native-run-binding/v0.1` remains the immutable per-step binding
-format. A v0.1 plan retains its historical one-binding filename and one-step
+`ambit.production-native-run-binding/v0.1` remains the immutable historical
+per-step binding format. `ambit.production-native-run-binding/v0.2` additionally
+retains a complete one-to-one allocated-node-name to canonical network-address
+identity map observed from Slurm before execution. Non-IP scheduler addresses and
+incomplete, duplicate, or changed mappings fail closed. A v0.1 plan retains its
+historical one-binding filename and one-step
 semantics. A v0.2, v0.3, or v0.4 plan retains one disjoint binding per permitted
 step. The decoder
 continues to replay canonical v0.1 bytes as an implicit one-step plan; it does not
@@ -2259,14 +2263,18 @@ bindings, and the exact package implementation selected by the active Python
 loader. Authority-observation packages are deliberately not an admitted source
 kind. These schemas contain no LAMMPS topology, rank count, or workload identifier.
 
-`ambit.production-native-identity-evidence-set/v0.1` is the canonical typed input
-for controller, allocated-address, and runtime-process projections that are not
-contained in the native run binding. The generic native producer also replays native
+`ambit.production-native-identity-evidence-set/v0.1` remains the canonical typed
+input for controller and runtime-process projections not contained in the native
+run binding. Allocated addresses are no longer accepted from this supplemental
+boundary: the generic producer requires run-binding v0.2 and projects its exact
+scheduler-owned map under the separately admitted
+`trusted-scheduler-allocation` domain. The generic native producer also replays native
 run-plan v0.3 or later and rejects disagreement in run, task, authority-contract,
 cluster, execution UID, attempt topology, or task count. The replayable
-`ambit.production-native-authority-binding-input-package/v0.1` embeds all four
+`ambit.production-native-authority-binding-input-package/v0.2` embeds all four
 sources, the exact package and producer implementations, derived trusted-input set,
-and checksum manifest.
+checksum manifest, and the distinct general run-binding and scheduler-address trust
+domains.
 It does not accept observed exercised operations as binding values and contains no
 workload-specific topology.
 

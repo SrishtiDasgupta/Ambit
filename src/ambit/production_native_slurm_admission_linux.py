@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 import json
 import os
 import re
@@ -18,9 +19,15 @@ from .production_native_slurm_admission import (
     encode_production_native_slurm_admission_request,
 )
 from .production_native_run_registry import (
+    PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
     ProductionNativeRunAttempt,
     ProductionNativeRunBinding,
     ProductionNativeRunPlan,
+)
+from .schemas.network_operation_records import derive_network_address_identity
+from .schemas.network_sensor_records import (
+    NetworkAddressFamily,
+    NetworkResolvedAddress,
 )
 
 
@@ -295,6 +302,60 @@ class ProductionNativeSlurmAdmissionLinuxSystem:
             )
         return tuple(sorted(nodes))
 
+    def allocated_node_addresses(
+        self, nodes: tuple[str, ...]
+    ) -> tuple[tuple[str, str], ...]:
+        """Bind each allocated node to Slurm's exact configured IP address."""
+
+        if (
+            not isinstance(nodes, tuple)
+            or not nodes
+            or nodes != tuple(sorted(set(nodes)))
+            or any(
+                not isinstance(node, str)
+                or not node
+                or any(character.isspace() for character in node)
+                for node in nodes
+            )
+        ):
+            raise ProductionNativeSlurmAdmissionError(
+                "allocated node address request is invalid"
+            )
+        result: list[tuple[str, str]] = []
+        for node in nodes:
+            payload = self.runner(
+                (str(self.scontrol), "show", "node", node, "--oneliner")
+            )
+            try:
+                text = payload.decode("ascii").strip()
+                fields: dict[str, str] = {}
+                for token in text.split():
+                    if "=" not in token:
+                        continue
+                    key, value = token.split("=", 1)
+                    if key in fields:
+                        raise ValueError("duplicate field")
+                    fields[key] = value
+                if fields.get("NodeName") != node:
+                    raise ValueError("node identity")
+                parsed = ipaddress.ip_address(fields["NodeAddr"])
+                if parsed.is_unspecified or parsed.is_multicast or parsed.is_loopback:
+                    raise ValueError("node address")
+            except (KeyError, UnicodeDecodeError, ValueError) as exc:
+                raise ProductionNativeSlurmAdmissionError(
+                    "scheduler node address is invalid"
+                ) from exc
+            family = (
+                NetworkAddressFamily.IPV4
+                if isinstance(parsed, ipaddress.IPv4Address)
+                else NetworkAddressFamily.IPV6
+            )
+            identity = derive_network_address_identity(
+                NetworkResolvedAddress(family, str(parsed).encode("ascii"))
+            )
+            result.append((node, identity))
+        return tuple(result)
+
     def observe_allocation(
         self,
         *,
@@ -385,13 +446,16 @@ class ProductionNativeSlurmAdmissionLinuxSystem:
             raise ProductionNativeSlurmAdmissionError(
                 "ordinary allocated node list is incomplete"
             )
+        ordered_nodes = tuple(sorted(nodes))
         return ProductionNativeRunBinding(
+            schema_version=PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
             run_id=plan.run_id,
             attempt_ordinal=attempt.ordinal,
             cluster_name=plan.cluster_name,
             job_id=job_id,
             step_number=step_number,
             execution_uid=plan.execution_uid,
-            allocated_nodes=tuple(sorted(nodes)),
+            allocated_nodes=ordered_nodes,
             expected_task_count=attempt.mpi_ranks,
+            allocated_node_addresses=self.allocated_node_addresses(ordered_nodes),
         )

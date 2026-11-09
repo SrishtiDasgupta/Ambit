@@ -35,6 +35,7 @@ def _parser() -> argparse.ArgumentParser:
     create.add_argument("--producer-implementation-sha256", required=True)
     create.add_argument("--run-binding-source-artifact-id", required=True)
     create.add_argument("--run-binding-trust-domain", required=True)
+    create.add_argument("--run-binding-address-trust-domain", required=True)
     verify = commands.add_parser("verify")
     verify.add_argument("destination", type=Path)
     return parser
@@ -68,6 +69,9 @@ def main(argv: list[str] | None = None) -> int:
                     arguments.run_binding_source_artifact_id
                 ),
                 run_binding_trust_domain=arguments.run_binding_trust_domain,
+                run_binding_address_trust_domain=(
+                    arguments.run_binding_address_trust_domain
+                ),
             )
         else:
             result = verify_production_native_authority_binding_input_package(

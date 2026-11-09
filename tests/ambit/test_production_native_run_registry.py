@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from src.ambit.production_native_run_registry import (
+    PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V01,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
@@ -16,7 +17,9 @@ from src.ambit.production_native_run_registry import (
     ProductionNativeRunPlan,
     ProductionNativeRunRegistry,
     ProductionNativeRunRegistryError,
+    decode_production_native_run_binding,
     decode_production_native_run_plan,
+    encode_production_native_run_binding,
     encode_production_native_run_plan,
 )
 
@@ -145,6 +148,76 @@ def test_binds_selector_once_to_scheduler_identity_and_exact_shape(tmp_path: Pat
     assert first == second == expected
     with pytest.raises(ProductionNativeRunRegistryError, match="already bound"):
         store.bind(**{**binding_arguments, "job_id": 14382})
+
+
+def test_v02_binding_preserves_exact_scheduler_node_address_map(
+    tmp_path: Path,
+) -> None:
+    store = registry(tmp_path)
+    store.register(plan())
+    nodes = tuple(f"white-lion-node{index}" for index in range(1, 5))
+    addresses = tuple(
+        (node, f"network-address-sha256:{index:064x}")
+        for index, node in enumerate(nodes, start=1)
+    )
+
+    value = store.bind(
+        run_id="lammps-run-001",
+        attempt_ordinal=1,
+        cluster_name="white-lion",
+        job_id=14381,
+        step_number=0,
+        execution_uid=39200065,
+        allocated_nodes=nodes,
+        expected_task_count=4,
+        allocated_node_addresses=addresses,
+    )
+    payload = encode_production_native_run_binding(value)
+
+    assert value.schema_version == PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02
+    assert value.allocated_node_addresses == addresses
+    assert decode_production_native_run_binding(payload) == value
+    assert store.bind(
+        run_id="lammps-run-001",
+        attempt_ordinal=1,
+        cluster_name="white-lion",
+        job_id=14381,
+        step_number=0,
+        execution_uid=39200065,
+        allocated_nodes=nodes,
+        expected_task_count=4,
+        allocated_node_addresses=addresses,
+    ) == value
+
+
+def test_v02_binding_refuses_incomplete_or_malformed_node_address_map() -> None:
+    common = dict(
+        schema_version=PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
+        run_id="lammps-run-001",
+        attempt_ordinal=1,
+        cluster_name="white-lion",
+        job_id=14381,
+        step_number=0,
+        execution_uid=39200065,
+        allocated_nodes=("white-lion-node1", "white-lion-node2"),
+        expected_task_count=4,
+    )
+    for addresses in (
+        (("white-lion-node1", "network-address-sha256:" + "1" * 64),),
+        (
+            ("white-lion-node1", "not-an-address-identity"),
+            (
+                "white-lion-node2",
+                "network-address-sha256:" + "2" * 64,
+            ),
+        ),
+        (("white-lion-node1",),),
+    ):
+        with pytest.raises(ProductionNativeRunRegistryError, match="run binding"):
+            ProductionNativeRunBinding(
+                **common,
+                allocated_node_addresses=addresses,
+            )
 
 
 def test_binds_only_consecutive_preregistered_steps_in_one_job(tmp_path: Path) -> None:

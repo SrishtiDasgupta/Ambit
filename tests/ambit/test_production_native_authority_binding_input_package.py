@@ -159,6 +159,7 @@ def test_creates_and_replays_native_binding_input_package(tmp_path: Path) -> Non
         producer_implementation_sha256=_sha(PRODUCER),
         run_binding_source_artifact_id="native-run-binding:run-001",
         run_binding_trust_domain="trusted-native-launcher",
+        run_binding_address_trust_domain="trusted-scheduler-allocation",
     )
 
     assert created == verify_production_native_authority_binding_input_package(
@@ -187,6 +188,7 @@ def test_replay_rejects_changed_native_source(tmp_path: Path) -> None:
         producer_implementation_sha256=_sha(PRODUCER),
         run_binding_source_artifact_id="native-run-binding:run-001",
         run_binding_trust_domain="trusted-native-launcher",
+        run_binding_address_trust_domain="trusted-scheduler-allocation",
     )
     run_binding.write_bytes(run_binding.read_bytes() + b" ")
 
@@ -226,7 +228,13 @@ def test_cli_requires_explicit_native_sources_and_provenance() -> None:
             "native-run-binding:run-001",
             "--run-binding-trust-domain",
             "trusted-native-launcher",
+            "--run-binding-address-trust-domain",
+            "trusted-scheduler-allocation",
         ]
     )
 
     assert parsed.command == "create"
+    assert (
+        parsed.run_binding_address_trust_domain
+        == "trusted-scheduler-allocation"
+    )

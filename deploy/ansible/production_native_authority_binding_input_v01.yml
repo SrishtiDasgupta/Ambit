@@ -61,6 +61,7 @@
           - ambit_native_binding_input_python_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_binding_input_run_binding_source_artifact_id is match('^[A-Za-z0-9][A-Za-z0-9._:/-]+$')
           - ambit_native_binding_input_run_binding_trust_domain is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
+          - ambit_native_binding_input_run_binding_address_trust_domain is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
           - ambit_native_binding_input_expected_run_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
           - ambit_native_binding_input_expected_task_id is match('^[A-Za-z0-9][A-Za-z0-9._:-]+$')
           - ambit_native_binding_input_expected_plan_sha256 is match('^[0-9a-f]{64}$')
@@ -158,6 +159,8 @@
           - "{{ ambit_native_binding_input_run_binding_source_artifact_id }}"
           - --run-binding-trust-domain
           - "{{ ambit_native_binding_input_run_binding_trust_domain }}"
+          - --run-binding-address-trust-domain
+          - "{{ ambit_native_binding_input_run_binding_address_trust_domain }}"
         chdir: /
       environment: "{{ ambit_native_binding_input_environment }}"
       register: ambit_native_binding_input_creation

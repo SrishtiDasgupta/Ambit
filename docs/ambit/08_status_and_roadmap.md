@@ -5355,3 +5355,15 @@ When a new checkpoint is reached:
 - The diagnostic performs no service restart, file installation or identity
   rotation; its output remains diagnostic and is not measurement evidence.
 
+### 2026-11-09 — Pre-execution scheduler address binding
+
+- Added native run-binding v0.2 with exact, complete allocated-node-name to
+  canonical IP identity mappings captured from pinned Slurm state.
+- The generic authority-binding producer consumes this mapping directly under the
+  distinct `trusted-scheduler-allocation` trust domain; supplemental evidence and
+  observed network operations cannot provide this authorization input.
+- The boundary rejects hostnames in `NodeAddr`, missing or duplicate nodes,
+  loopback/unspecified/multicast addresses, changed immutable replay, and any
+  post-execution substitution. This remains locally implemented pending portable
+  tests, immutable build, deployment, and a fresh White Lion run.
+

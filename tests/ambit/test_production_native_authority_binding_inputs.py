@@ -13,6 +13,7 @@ from src.ambit.production_native_authority_binding_inputs import (
     encode_native_identity_evidence_set,
 )
 from src.ambit.production_native_run_registry import (
+    PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
     ProductionNativeRunAttempt,
     ProductionNativeRunBinding,
@@ -27,7 +28,14 @@ from src.ambit.schemas.dynamic_authority_bindings import (
     DynamicAuthorityBindingPlan,
     DynamicAuthorityBindingPlanEntry,
 )
-from src.ambit.schemas.network_operation_records import derive_network_name_identity
+from src.ambit.schemas.network_operation_records import (
+    derive_network_address_identity,
+    derive_network_name_identity,
+)
+from src.ambit.schemas.network_sensor_records import (
+    NetworkAddressFamily,
+    NetworkResolvedAddress,
+)
 
 
 def _entry(
@@ -62,6 +70,12 @@ def _plan() -> DynamicAuthorityBindingPlan:
         profile_id="profile:native",
         entries=(
             _entry(
+                "allocated-node-addresses",
+                BindingSourceKind.SCHEDULER_ALLOCATION,
+                BindingValueProjection.ALLOCATED_NODE_ADDRESSES,
+                domain="trusted-scheduler-allocation",
+            ),
+            _entry(
                 "allocated-node-names",
                 BindingSourceKind.SCHEDULER_ALLOCATION,
                 BindingValueProjection.ALLOCATED_NODE_NAMES,
@@ -89,6 +103,7 @@ def _plan() -> DynamicAuthorityBindingPlan:
 def _run_binding() -> bytes:
     return encode_production_native_run_binding(
         ProductionNativeRunBinding(
+            schema_version=PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
             run_id="run-001",
             attempt_ordinal=1,
             cluster_name="white-lion",
@@ -97,6 +112,18 @@ def _run_binding() -> bytes:
             execution_uid=39200065,
             allocated_nodes=("white-lion-node4", "white-lion-node5"),
             expected_task_count=4,
+            allocated_node_addresses=tuple(
+                (
+                    f"white-lion-node{index + 3}",
+                    derive_network_address_identity(
+                        NetworkResolvedAddress(
+                            NetworkAddressFamily.IPV4,
+                            f"10.0.1.{index + 3}".encode("ascii"),
+                        )
+                    ),
+                )
+                for index in range(1, 3)
+            ),
         )
     )
 
@@ -152,10 +179,12 @@ def test_derives_scheduler_and_runtime_inputs_without_binding_name_inference() -
         run_binding_sha256=hashlib.sha256(payload).hexdigest(),
         run_binding_trust_domain="trusted-native-launcher",
         supplemental_evidence=(process_evidence,),
+        run_binding_address_trust_domain="trusted-scheduler-allocation",
     )
     values = {item.binding_name: item for item in result.inputs}
 
     assert set(values) == {
+        "allocated-node-addresses",
         "allocated-node-names",
         "run-jobs",
         "task-processes",
@@ -168,6 +197,21 @@ def test_derives_scheduler_and_runtime_inputs_without_binding_name_inference() -
             derive_network_name_identity(item.encode("utf-8"))
             for item in ("white-lion-node4", "white-lion-node5")
         )
+    )
+    assert values["allocated-node-addresses"].canonical_identities == tuple(
+        sorted(
+            derive_network_address_identity(
+                NetworkResolvedAddress(
+                    NetworkAddressFamily.IPV4,
+                    f"10.0.1.{index}".encode("ascii"),
+                )
+            )
+            for index in (4, 5)
+        )
+    )
+    assert (
+        values["allocated-node-addresses"].trust_domain
+        == "trusted-scheduler-allocation"
     )
     assert values["task-processes"].canonical_identities == (
         "linux-process:boot-a:100:start:200",
@@ -186,6 +230,7 @@ def test_refuses_missing_process_evidence_or_unadmitted_domain() -> None:
         "run_binding_source_artifact_id": "native-run-binding:run-001",
         "run_binding_sha256": hashlib.sha256(payload).hexdigest(),
         "run_binding_trust_domain": "trusted-native-launcher",
+        "run_binding_address_trust_domain": "trusted-scheduler-allocation",
     }
     with pytest.raises(
         ProductionNativeAuthorityBindingInputError, match="evidence is absent"
@@ -223,6 +268,7 @@ def test_refuses_run_plan_task_or_topology_substitution() -> None:
         "run_binding_source_artifact_id": "native-run-binding:run-001",
         "run_binding_sha256": hashlib.sha256(binding_payload).hexdigest(),
         "run_binding_trust_domain": "trusted-native-launcher",
+        "run_binding_address_trust_domain": "trusted-scheduler-allocation",
         "supplemental_evidence": (),
     }
     changed = _plan()

@@ -28,6 +28,7 @@ def test_native_binding_input_playbook_is_single_node_and_source_bound() -> None
     assert "producer-implementation-sha256" in source
     assert "run-binding-source-artifact-id" in source
     assert "run-binding-trust-domain" in source
+    assert "run-binding-address-trust-domain" in source
     assert "trusted-native-binding-inputs-complete" in source
     assert "ambit_native_binding_input_expected_binding_names" in source
     assert "verification == 'pass'" in source

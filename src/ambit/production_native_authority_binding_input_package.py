@@ -28,10 +28,10 @@ from .storage.json_dynamic_authority_bindings import (
 )
 
 
-SCHEMA = "ambit.production-native-authority-binding-input-package/v0.1"
+SCHEMA = "ambit.production-native-authority-binding-input-package/v0.2"
 STATUS = "trusted-native-binding-inputs-complete"
 _SOURCE_SCHEMA = (
-    "ambit.production-native-authority-binding-input-package-source/v0.1"
+    "ambit.production-native-authority-binding-input-package-source/v0.2"
 )
 _MODULE_NAME = "src.ambit.production_native_authority_binding_input_package"
 _PRODUCER_MODULE_NAME = "src.ambit.production_native_authority_binding_inputs"
@@ -167,6 +167,7 @@ def _derive(
     *,
     run_binding_source_artifact_id: str,
     run_binding_trust_domain: str,
+    run_binding_address_trust_domain: str,
 ) -> tuple[dict[str, object], bytes]:
     if len(payloads) != 4:
         raise ProductionNativeAuthorityBindingInputPackageError(
@@ -184,6 +185,7 @@ def _derive(
             run_binding_source_artifact_id=run_binding_source_artifact_id,
             run_binding_sha256=_sha(binding_payload),
             run_binding_trust_domain=run_binding_trust_domain,
+            run_binding_address_trust_domain=run_binding_address_trust_domain,
             supplemental_evidence=evidence,
         )
     except (
@@ -225,6 +227,7 @@ def create_production_native_authority_binding_input_package(
     producer_implementation_sha256: str,
     run_binding_source_artifact_id: str,
     run_binding_trust_domain: str,
+    run_binding_address_trust_domain: str,
 ) -> dict[str, object]:
     paths = (
         binding_plan,
@@ -262,6 +265,9 @@ def create_production_native_authority_binding_input_package(
         or run_binding_source_artifact_id != run_binding_source_artifact_id.strip()
         or not run_binding_trust_domain.strip()
         or run_binding_trust_domain != run_binding_trust_domain.strip()
+        or not run_binding_address_trust_domain.strip()
+        or run_binding_address_trust_domain
+        != run_binding_address_trust_domain.strip()
     ):
         raise ProductionNativeAuthorityBindingInputPackageError(
             "native binding input package request is invalid"
@@ -294,6 +300,7 @@ def create_production_native_authority_binding_input_package(
         payloads,
         run_binding_source_artifact_id=run_binding_source_artifact_id,
         run_binding_trust_domain=run_binding_trust_domain,
+        run_binding_address_trust_domain=run_binding_address_trust_domain,
     )
     source = {
         "schema_version": _SOURCE_SCHEMA,
@@ -305,6 +312,7 @@ def create_production_native_authority_binding_input_package(
         "producer_implementation_sha256": producer_implementation_sha256,
         "run_binding_source_artifact_id": run_binding_source_artifact_id,
         "run_binding_trust_domain": run_binding_trust_domain,
+        "run_binding_address_trust_domain": run_binding_address_trust_domain,
     }
     partial = destination.with_name(destination.name + ".partial")
     if partial.exists() or partial.is_symlink():
@@ -361,6 +369,7 @@ def verify_production_native_authority_binding_input_package(
         "producer_implementation_sha256",
         "run_binding_source_artifact_id",
         "run_binding_trust_domain",
+        "run_binding_address_trust_domain",
         *_SOURCES,
         *(f"{name}_sha256" for name in _SOURCES),
     }
@@ -379,6 +388,7 @@ def verify_production_native_authority_binding_input_package(
                 "producer_implementation",
                 "run_binding_source_artifact_id",
                 "run_binding_trust_domain",
+                "run_binding_address_trust_domain",
             )
         )
         or any(
@@ -451,6 +461,9 @@ def verify_production_native_authority_binding_input_package(
             source["run_binding_source_artifact_id"]
         ),
         run_binding_trust_domain=str(source["run_binding_trust_domain"]),
+        run_binding_address_trust_domain=str(
+            source["run_binding_address_trust_domain"]
+        ),
     )
     if (
         _read(root / "qualification.json", "qualification") != _canonical(summary)

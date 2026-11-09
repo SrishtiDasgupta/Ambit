@@ -7,6 +7,7 @@ from src.ambit.production_native_run_admission_resolver import (
     ProductionNativeRunAdmissionResolver,
 )
 from src.ambit.production_native_run_registry import (
+    PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
     ProductionNativeRunAttempt,
     ProductionNativeRunBinding,
@@ -51,6 +52,7 @@ def test_resolves_explicit_selector_from_frozen_plan_and_actual_allocation(
         def observe_allocation(self, *, plan, attempt, job_id, step_number):
             assert attempt == plan.attempts[0]
             return ProductionNativeRunBinding(
+                schema_version=PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
                 run_id=plan.run_id,
                 attempt_ordinal=attempt.ordinal,
                 cluster_name=plan.cluster_name,
@@ -61,6 +63,13 @@ def test_resolves_explicit_selector_from_frozen_plan_and_actual_allocation(
                     f"white-lion-node{index}" for index in range(1, 5)
                 ),
                 expected_task_count=8,
+                allocated_node_addresses=tuple(
+                    (
+                        f"white-lion-node{index}",
+                        f"network-address-sha256:{index:064x}",
+                    )
+                    for index in range(1, 5)
+                ),
             )
 
     resolver = ProductionNativeRunAdmissionResolver(
@@ -91,6 +100,13 @@ def test_resolves_explicit_selector_from_frozen_plan_and_actual_allocation(
         execution_uid=os.getuid(),
         allocated_nodes=admission.allocated_nodes,
         expected_task_count=8,
+        allocated_node_addresses=tuple(
+            (
+                f"white-lion-node{index}",
+                f"network-address-sha256:{index:064x}",
+            )
+            for index in range(1, 5)
+        ),
     ).job_id == 14381
 
     second = resolver.resolve(

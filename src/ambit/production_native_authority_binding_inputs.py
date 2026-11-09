@@ -8,6 +8,7 @@ import re
 from dataclasses import dataclass
 
 from .production_native_run_registry import (
+    PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
@@ -225,6 +226,7 @@ def derive_production_native_authority_binding_inputs(
     run_binding_sha256: str,
     run_binding_trust_domain: str,
     supplemental_evidence: tuple[NativeIdentityEvidence, ...],
+    run_binding_address_trust_domain: str | None = None,
 ) -> TrustedBindingInputSet:
     """Project trusted native facts exactly as declared by a frozen plan."""
 
@@ -248,6 +250,15 @@ def derive_production_native_authority_binding_inputs(
         or not isinstance(run_binding_trust_domain, str)
         or not run_binding_trust_domain.strip()
         or run_binding_trust_domain != run_binding_trust_domain.strip()
+        or (
+            run_binding_address_trust_domain is not None
+            and (
+                not isinstance(run_binding_address_trust_domain, str)
+                or not run_binding_address_trust_domain.strip()
+                or run_binding_address_trust_domain
+                != run_binding_address_trust_domain.strip()
+            )
+        )
     ):
         raise ProductionNativeAuthorityBindingInputError(
             "native run binding provenance is invalid"
@@ -317,6 +328,25 @@ def derive_production_native_authority_binding_inputs(
             artifact_id = run_binding_source_artifact_id
             source_sha256 = run_binding_sha256
             trust_domain = run_binding_trust_domain
+        elif projection is BindingValueProjection.ALLOCATED_NODE_ADDRESSES:
+            if (
+                run_binding.schema_version
+                != PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02
+                or run_binding_address_trust_domain is None
+            ):
+                raise ProductionNativeAuthorityBindingInputError(
+                    "scheduler node address binding is absent"
+                )
+            identities = tuple(
+                sorted(
+                    identity
+                    for _, identity in run_binding.allocated_node_addresses
+                )
+            )
+            phase = BindingResolutionPhase.POST_ALLOCATION
+            artifact_id = run_binding_source_artifact_id
+            source_sha256 = run_binding_sha256
+            trust_domain = run_binding_address_trust_domain
         else:
             evidence = supplemental.get(projection)
             if evidence is None:

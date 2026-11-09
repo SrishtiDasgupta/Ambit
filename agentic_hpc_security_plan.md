@@ -1119,6 +1119,15 @@ cluster, execution UID, attempt topology, and task count. Authority observations
 never an admitted binding source, and a binding resolved after execution cannot
 contribute to `R` for that execution.
 
+The exact scheduler allocation binding also retains a one-to-one mapping from every
+allocated node name to Slurm's configured canonical IP address identity. This map is
+captured from pinned `scontrol` while the allocation is active, before workload
+execution, and is the only admitted source for an allocated-node-address dynamic
+binding. DNS lookup, later network traffic, pathname inference, and post-run
+reconstruction are not substitutes. A non-IP `NodeAddr`, incomplete node coverage,
+duplicate mapping, or changed replay fails closed as unsupported allocation
+topology.
+
 File and network policies are typed pre-execution inputs rather than lists recovered
 from observed accesses. File policy classifies exact normalized paths or bounded
 namespaces with explicit access modes. Network policy classifies exact DNS names or

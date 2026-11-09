@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from src.ambit.production_native_slurm_admission_linux import (
@@ -11,12 +12,17 @@ from src.ambit.production_native_slurm_admission import (
     encode_production_native_slurm_admission_request,
 )
 from src.ambit.production_native_run_registry import (
+    PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
     ProductionNativeRunAttempt,
     ProductionNativeRunPlan,
 )
-from datetime import datetime, timedelta, timezone
-
-
+from src.ambit.schemas.network_operation_records import (
+    derive_network_address_identity,
+)
+from src.ambit.schemas.network_sensor_records import (
+    NetworkAddressFamily,
+    NetworkResolvedAddress,
+)
 def slurm_number(value: int) -> dict[str, object]:
     return {"set": True, "infinite": False, "number": value}
 
@@ -171,7 +177,14 @@ def test_observes_ordinary_scheduler_selected_run_plan_allocation() -> None:
     def runner(arguments: tuple[str, ...]) -> bytes:
         if arguments[1:3] == ("show", "job"):
             return (json.dumps(job) + "\n").encode()
-        return b"white-lion-node1\nwhite-lion-node2\nwhite-lion-node3\nwhite-lion-node4\n"
+        if arguments[1:3] == ("show", "hostnames"):
+            return b"white-lion-node1\nwhite-lion-node2\nwhite-lion-node3\nwhite-lion-node4\n"
+        assert arguments[1:3] == ("show", "node")
+        index = int(arguments[3].removeprefix("white-lion-node"))
+        return (
+            f"NodeName={arguments[3]} NodeAddr=10.0.1.{index} "
+            "State=ALLOCATED\n"
+        ).encode("ascii")
 
     system = ProductionNativeSlurmAdmissionLinuxSystem(
         scontrol=Path("/usr/bin/scontrol"),
@@ -191,6 +204,36 @@ def test_observes_ordinary_scheduler_selected_run_plan_allocation() -> None:
         f"white-lion-node{index}" for index in range(1, 5)
     )
     assert binding.expected_task_count == 8
+    assert binding.schema_version == PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02
+    assert binding.allocated_node_addresses == tuple(
+        (
+            f"white-lion-node{index}",
+            derive_network_address_identity(
+                NetworkResolvedAddress(
+                    NetworkAddressFamily.IPV4,
+                    f"10.0.1.{index}".encode("ascii"),
+                )
+            ),
+        )
+        for index in range(1, 5)
+    )
+
+
+def test_refuses_non_ip_or_disagreeing_scheduler_node_address() -> None:
+    def runner(arguments: tuple[str, ...]) -> bytes:
+        return b"NodeName=white-lion-node4 NodeAddr=white-lion-node4\n"
+
+    system = ProductionNativeSlurmAdmissionLinuxSystem(
+        scontrol=Path("/usr/bin/scontrol"),
+        scontrol_sha256="a" * 64,
+        runner=runner,
+        verifier=lambda path, digest: True,
+    )
+
+    import pytest
+
+    with pytest.raises(Exception, match="node address"):
+        system.allocated_node_addresses(("white-lion-node4",))
 
 
 def test_reconciles_marked_held_and_released_scheduler_states() -> None:

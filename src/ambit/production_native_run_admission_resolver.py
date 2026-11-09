@@ -87,6 +87,7 @@ class ProductionNativeRunAdmissionResolver:
                 execution_uid=observed.execution_uid,
                 allocated_nodes=observed.allocated_nodes,
                 expected_task_count=observed.expected_task_count,
+                allocated_node_addresses=observed.allocated_node_addresses,
             )
         except ProductionNativeRunRegistryError as exc:
             raise ProductionNativeRunAdmissionResolverError(
