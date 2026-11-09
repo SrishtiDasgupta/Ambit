@@ -1141,4 +1141,13 @@ permission events, exactly two per dynamically linked success plus one malformed
 failed executable. The local validator now joins committed successes by exact file
 identity, proves the failed cell from its preregistered file identity and digest,
 and retains unmatched interpreter permissions as a separate auxiliary count.
+Attempt `20261109-006` confirmed both corrected classifications but failed two
+independent platform invariants. All 131 successful-exec records reported device
+`0:64513`, while the matching fanotify handles reported canonical device `252:1`;
+the producer had applied the userspace packed-device decoder to kernel-internal
+`dev_t`. The same audit observed only mount ID 31 because every controlled image
+was staged on the root filesystem. The local correction uses the kernel 12:20
+major/minor layout and adds one digest-pinned successful execution from a
+root-owned, non-user-writable `/nfshome` fixture. No platform qualification is
+claimed from `-006`.
 

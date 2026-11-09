@@ -299,6 +299,9 @@ def test_successful_exec_linux_source_is_post_exec_and_loss_accounted() -> None:
 
     assert 'SEC("raw_tracepoint/sched_process_exec")' in bpf_text
     assert "BPF_CORE_READ(binary, file)" in bpf_text
+    assert "return device >> 20U;" in bpf_text
+    assert "return device & ((1U << 20U) - 1U);" in bpf_text
+    assert "(device >> 8U) & 0xfffU" not in bpf_text
     assert "identity_read_failures" in bpf_text
     assert "bpf_program__attach_raw_tracepoint" in collector_text
     assert "ring-reservation-loss" in collector_text

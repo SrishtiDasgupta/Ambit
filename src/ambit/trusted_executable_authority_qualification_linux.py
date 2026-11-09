@@ -98,9 +98,10 @@ def validate_qualification_capture(capture: Path, workload: dict[str, object], s
     successes = tuple(item for item in successful[1:-1] if isinstance(item, TrustedSuccessfulExecObservation))
     handoff_terminal = handoff[-1]
     success_terminal = successful[-1]
-    expected_successes = stress_count + 3
+    expected_successes = stress_count + 4
     if (
         workload.get("failed_exec_errno") != errno.ENOEXEC
+        or workload.get("mount_exec") != "passed"
         or workload.get("nonleader_exec") != "passed"
         or workload.get("ordinary_exec") != "passed"
         or workload.get("stress_completed") != stress_count
@@ -178,6 +179,9 @@ def _workload(arguments: argparse.Namespace) -> int:
     nonleader = subprocess.run((str(arguments.nonleader_workload), "nonleader-exec", str(arguments.success_executable)), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
     if nonleader.returncode != 0:
         raise TrustedExecutableAuthorityQualificationError("nonleader exec cell failed")
+    mounted = subprocess.run((str(arguments.mount_success_executable),), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+    if mounted.returncode != 0:
+        raise TrustedExecutableAuthorityQualificationError("watched-mount exec cell failed")
     completed = 0
     for _ in range(arguments.stress_count):
         result = subprocess.run((str(arguments.success_executable),), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
@@ -194,6 +198,7 @@ def _workload(arguments: argparse.Namespace) -> int:
         "failed_executable_inode": failed_metadata.st_ino,
         "failed_executable_sha256": failed_digest,
         "failed_executable_size": failed_metadata.st_size,
+        "mount_exec": "passed",
         "nonleader_exec": "passed",
         "ordinary_exec": "passed",
         "stress_completed": completed,
@@ -250,8 +255,17 @@ def _verify(arguments: argparse.Namespace) -> int:
 def _run(arguments: argparse.Namespace) -> int:
     if os.geteuid() != 0 or _RUN_ID.fullmatch(arguments.run_id) is None or _UNIT.fullmatch(arguments.unit) is None:
         raise TrustedExecutableAuthorityQualificationError("qualification identity is invalid")
-    declared = ((arguments.qualifier, arguments.qualifier_sha256), (arguments.handoff, arguments.handoff_sha256), (arguments.successful_exec, arguments.successful_exec_sha256), (arguments.successful_exec_bpf, arguments.successful_exec_bpf_sha256), (arguments.cgroup_probe, arguments.cgroup_probe_sha256), (arguments.nonleader_workload, arguments.nonleader_workload_sha256), (arguments.success_executable, arguments.success_executable_sha256))
-    for path, expected in declared:
+    declared = (
+        ("qualifier", arguments.qualifier, arguments.qualifier_sha256),
+        ("handoff", arguments.handoff, arguments.handoff_sha256),
+        ("successful_exec", arguments.successful_exec, arguments.successful_exec_sha256),
+        ("successful_exec_bpf", arguments.successful_exec_bpf, arguments.successful_exec_bpf_sha256),
+        ("cgroup_probe", arguments.cgroup_probe, arguments.cgroup_probe_sha256),
+        ("nonleader_workload", arguments.nonleader_workload, arguments.nonleader_workload_sha256),
+        ("success_executable", arguments.success_executable, arguments.success_executable_sha256),
+        ("mount_success_executable", arguments.mount_success_executable, arguments.mount_success_executable_sha256),
+    )
+    for _name, path, expected in declared:
         if not path.is_absolute() or _DIGEST.fullmatch(expected) is None or _stable_sha256(path) != expected:
             raise TrustedExecutableAuthorityQualificationError(f"input digest disagrees: {path}")
     if arguments.output.exists() or arguments.output.is_symlink():
@@ -261,7 +275,7 @@ def _run(arguments: argparse.Namespace) -> int:
     _publish(failed, b"ambit-invalid-executable\n", 0o500)
     gate = arguments.output / "workload.release"
     workload_result = arguments.output / "workload-result.json"
-    launch = subprocess.run(("/usr/bin/systemd-run", "--quiet", f"--unit={arguments.unit.removesuffix('.service')}", "--property=Type=exec", str(arguments.qualifier), "workload", "--gate", str(gate), "--result", str(workload_result), "--failed-executable", str(failed), "--success-executable", str(arguments.success_executable), "--nonleader-workload", str(arguments.nonleader_workload), "--stress-count", str(arguments.stress_count), "--timeout-seconds", str(arguments.timeout_seconds)), stdin=subprocess.DEVNULL, capture_output=True, check=False)
+    launch = subprocess.run(("/usr/bin/systemd-run", "--quiet", f"--unit={arguments.unit.removesuffix('.service')}", "--property=Type=exec", str(arguments.qualifier), "workload", "--gate", str(gate), "--result", str(workload_result), "--failed-executable", str(failed), "--success-executable", str(arguments.success_executable), "--mount-success-executable", str(arguments.mount_success_executable), "--nonleader-workload", str(arguments.nonleader_workload), "--stress-count", str(arguments.stress_count), "--timeout-seconds", str(arguments.timeout_seconds)), stdin=subprocess.DEVNULL, capture_output=True, check=False)
     if launch.returncode != 0:
         raise TrustedExecutableAuthorityQualificationError("cannot start transient workload")
     control_group = ""
@@ -294,7 +308,7 @@ def _run(arguments: argparse.Namespace) -> int:
             session.abort("qualification-workload-failed")
         raise
     result = validate_qualification_capture(runtime.output_directory, workload, arguments.stress_count)
-    result.update({"run_id": arguments.run_id, "node": socket.gethostname(), "capture_manifest_sha256": runtime.manifest_sha256, "input_sha256s": {path.name: digest for path, digest in declared}, "orchestration_sha256s": {"launcher": arguments.launcher_sha256, "playbook": arguments.playbook_sha256}})
+    result.update({"run_id": arguments.run_id, "node": socket.gethostname(), "capture_manifest_sha256": runtime.manifest_sha256, "input_sha256s": {name: digest for name, _path, digest in declared}, "orchestration_sha256s": {"launcher": arguments.launcher_sha256, "playbook": arguments.playbook_sha256}})
     _publish(arguments.output / "qualification.json", _canonical(result))
     files = sorted(path for path in arguments.output.rglob("*") if path.is_file())
     manifest = b"".join(f"{_stable_sha256(path)}  {path.relative_to(arguments.output).as_posix()}\n".encode() for path in files)
@@ -307,7 +321,7 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ambit-trusted-executable-authority-qualification-v01")
     commands = parser.add_subparsers(dest="command", required=True)
     workload = commands.add_parser("workload")
-    for name in ("gate", "result", "failed_executable", "success_executable", "nonleader_workload"):
+    for name in ("gate", "result", "failed_executable", "success_executable", "mount_success_executable", "nonleader_workload"):
         workload.add_argument(f"--{name.replace('_', '-')}", type=Path, required=True)
     workload.add_argument("--stress-count", type=int, required=True)
     workload.add_argument("--timeout-seconds", type=int, required=True)
@@ -327,6 +341,8 @@ def _parser() -> argparse.ArgumentParser:
         run.add_argument(f"--{name.replace('_', '-')}-sha256", required=True)
     run.add_argument("--success-executable", type=Path, default=Path("/usr/bin/true"))
     run.add_argument("--success-executable-sha256", required=True)
+    run.add_argument("--mount-success-executable", type=Path, required=True)
+    run.add_argument("--mount-success-executable-sha256", required=True)
     run.add_argument("--watch-mount", type=Path, action="append", required=True)
     run.add_argument("--trust-domain", default="white-lion-production")
     run.add_argument("--launcher-sha256", required=True)

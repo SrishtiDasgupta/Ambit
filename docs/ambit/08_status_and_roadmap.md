@@ -5254,6 +5254,16 @@ validator matches successes and the failed file by immutable file identity, bind
 the failed-file digest, and retains the remaining interpreter permissions under an
 explicit auxiliary count. Attempt `-005` remains failed evidence.
 
+Attempt `20261109-006` retained 263 permission observations, 131 committed
+successes, one exact failed-file digest match and 131 auxiliary permissions. Its
+bounded identity audit proved why the remaining join failed: kernel `s_dev`
+encoding `252:1` was incorrectly projected as `0:64513` in every successful-exec
+record, and only one mount ID was exercised. The producer now uses the kernel
+12-major/20-minor layout, and the qualification workload adds one controlled
+success from a digest-addressed root-owned `/nfshome` fixture. These are source and
+qualification corrections pending rebuild and real-platform replay; `-006`
+remains failed evidence.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

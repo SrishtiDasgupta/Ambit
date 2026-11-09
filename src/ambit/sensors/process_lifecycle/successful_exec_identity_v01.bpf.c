@@ -66,13 +66,13 @@ static __always_inline struct ambit_successful_exec_counters_v01 *counts(void)
 
 static __always_inline ambit_success_u32 device_major(ambit_success_u32 device)
 {
-    return (device >> 8U) & 0xfffU;
+    return device >> 20U;
 }
 
 
 static __always_inline ambit_success_u32 device_minor(ambit_success_u32 device)
 {
-    return (device & 0xffU) | ((device >> 12U) & 0xffffff00U);
+    return device & ((1U << 20U) - 1U);
 }
 
 

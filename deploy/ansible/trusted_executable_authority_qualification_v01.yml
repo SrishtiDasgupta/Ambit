@@ -15,6 +15,12 @@
     ambit_exec_authority_local_parent: /var/lib/ambit/qualification-evidence
     ambit_exec_authority_local_output: >-
       {{ ambit_exec_authority_local_parent }}/{{ ambit_exec_authority_qualification_id }}
+    ambit_exec_authority_mount_fixture_parent: >-
+      /nfshome/ambit-trusted-qualification-inputs/executable-authority
+    ambit_exec_authority_mount_fixture_root: >-
+      {{ ambit_exec_authority_mount_fixture_parent }}/{{ ambit_exec_authority_true_sha256 }}
+    ambit_exec_authority_mount_fixture: >-
+      {{ ambit_exec_authority_mount_fixture_root }}/true
 
   tasks:
     - name: Require one exact executable-authority qualification request
@@ -145,6 +151,74 @@
           - not ambit_exec_authority_true.stat.islnk
           - ambit_exec_authority_true.stat.checksum == ambit_exec_authority_true_sha256
 
+    - name: Create immutable watched-mount calibration fixture
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop:
+        - path: /nfshome/ambit-trusted-qualification-inputs
+          mode: "0711"
+        - path: "{{ ambit_exec_authority_mount_fixture_parent }}"
+          mode: "0711"
+        - path: "{{ ambit_exec_authority_mount_fixture_root }}"
+          mode: "0700"
+
+    - name: Inspect trusted watched-mount fixture directories
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+      loop:
+        - path: /nfshome/ambit-trusted-qualification-inputs
+          mode: "0711"
+        - path: "{{ ambit_exec_authority_mount_fixture_parent }}"
+          mode: "0711"
+        - path: "{{ ambit_exec_authority_mount_fixture_root }}"
+          mode: "0700"
+      register: ambit_exec_authority_mount_fixture_directories
+
+    - name: Require trusted watched-mount fixture directories
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isdir
+          - not item.stat.islnk
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == item.item.mode
+      loop: "{{ ambit_exec_authority_mount_fixture_directories.results }}"
+
+    - name: Stage exact watched-mount calibration executable
+      ansible.builtin.copy:
+        src: /usr/bin/true
+        dest: "{{ ambit_exec_authority_mount_fixture }}"
+        remote_src: true
+        owner: root
+        group: root
+        mode: "0555"
+        force: false
+
+    - name: Inspect exact watched-mount calibration fixture
+      ansible.builtin.stat:
+        path: "{{ ambit_exec_authority_mount_fixture }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_exec_authority_mount_fixture_stat
+
+    - name: Require exact immutable watched-mount calibration fixture
+      ansible.builtin.assert:
+        that:
+          - ambit_exec_authority_mount_fixture_stat.stat.exists
+          - ambit_exec_authority_mount_fixture_stat.stat.isreg
+          - not ambit_exec_authority_mount_fixture_stat.stat.islnk
+          - ambit_exec_authority_mount_fixture_stat.stat.pw_name == 'root'
+          - ambit_exec_authority_mount_fixture_stat.stat.gr_name == 'root'
+          - ambit_exec_authority_mount_fixture_stat.stat.mode == '0555'
+          - ambit_exec_authority_mount_fixture_stat.stat.nlink == 1
+          - ambit_exec_authority_mount_fixture_stat.stat.checksum == ambit_exec_authority_true_sha256
+
     - name: Run live paired-producer qualification
       ansible.builtin.command:
         argv:
@@ -183,6 +257,10 @@
           - --success-executable
           - /usr/bin/true
           - --success-executable-sha256
+          - "{{ ambit_exec_authority_true_sha256 }}"
+          - --mount-success-executable
+          - "{{ ambit_exec_authority_mount_fixture }}"
+          - --mount-success-executable-sha256
           - "{{ ambit_exec_authority_true_sha256 }}"
           - --watch-mount
           - /

@@ -1497,6 +1497,14 @@ admitted-failure, nonleader, mount, repeated-identity and loss-accounting cells,
 then independently replays the checksums and semantic result. Only the sealed
 package is copied to NFS, where checksum and semantic replay run again before
 publication.
+The mount cell creates or reuses only the content-addressed `/usr/bin/true` copy
+below `/nfshome/ambit-trusted-qualification-inputs/executable-authority/`. Every
+directory in that trust root is root-owned and non-user-writable, and the file is
+rechecked for type, link count, ownership, mode and digest before the qualifier
+executes it. This is a platform calibration fixture, not scientific evidence or a
+controller-selected path. The successful-exec BPF source decodes kernel `s_dev`
+using the kernel 12-major/20-minor layout so its identity can be compared directly
+with fanotify's canonical userspace major/minor pair.
 It must not be replaced by a direct `ansible-playbook` invocation or by a LAMMPS
 run.
 

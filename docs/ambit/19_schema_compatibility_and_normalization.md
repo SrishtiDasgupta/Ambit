@@ -2321,4 +2321,11 @@ committed success to an exact permission handle by device, inode, size and ctime
 proves the controlled failed executable by that identity plus SHA-256, and retains
 all other permission handles as auxiliary observations. Auxiliary permissions are
 never promoted to successful `process.execute` observations.
+The successful-exec producer reads kernel-internal `dev_t` from `s_dev`; v0.1
+canonicalization decodes it as `major = dev >> 20` and
+`minor = dev & ((1 << 20) - 1)` before joining fanotify's userspace major/minor
+identity. Qualification also requires at least one committed success whose
+requested image resides on each declared watched mount. That image is a
+digest-addressed, root-owned fixture below a non-user-writable NFS trust root; a
+watch declaration without a corresponding execution is not coverage.
 

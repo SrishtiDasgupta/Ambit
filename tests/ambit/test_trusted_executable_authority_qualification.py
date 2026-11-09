@@ -31,7 +31,9 @@ def test_qualification_cli_has_closed_live_cell_inputs() -> None:
         '"loss_accounting": "pass"',
         '"mount_coverage": "pass"',
         '"ambiguity_rejection": "pass"',
-        "stress_count + 2",
+        "stress_count + 4",
+        'workload.get("mount_exec") != "passed"',
+        '"mount_success_executable"',
         '"auxiliary_permission_observations"',
         '"failed_executable_sha256"',
         "_stable_sha256(arguments.failed_executable)",
@@ -75,6 +77,9 @@ def test_playbook_is_node3_only_source_bound_and_fail_closed() -> None:
     assert "Replay copied shared qualification checksums" in source
     assert "Replay every copied shared qualification cell" in source
     assert "ambit_exec_authority_true.stat.checksum == ambit_exec_authority_true_sha256" in source
+    assert "Create immutable watched-mount calibration fixture" in source
+    assert "ambit_exec_authority_mount_fixture_stat.stat.pw_name == 'root'" in source
+    assert "--mount-success-executable" in source
     assert "--stress-count" in source and "'128'" in source
     assert "Independently replay sealed qualification checksums" in source
     assert "Independently replay every semantic qualification cell" in source

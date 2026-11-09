@@ -810,7 +810,8 @@ One root-owned transient cgroup must be released only after the permission and
 successful-exec producers are both ready. The same sealed cell must demonstrate an
 ordinary successful exec, one admitted permission event followed by a failed exec,
 a successful exec initiated by a nonleader thread, repeated-executable
-multiplicity without digest ambiguity, coverage across every declared mount, and
+multiplicity without digest ambiguity, one controlled successful exec from every
+declared watched mount, and
 zero unaccounted fanotify or ring-buffer loss. A second invocation must replay the
 sealed manifest and recompute these outcomes before the package can qualify a
 producer build. Passing this calibration does not qualify a scientific run; that
@@ -822,6 +823,12 @@ success to an exact permission-handle identity, prove the controlled failed imag
 by the same identity plus content digest, and retain every remaining permission as
 an auxiliary observation. Auxiliary permissions are never promoted to successful
 `process.execute` operations.
+Kernel `dev_t` values captured from `super_block.s_dev` must be decoded with the
+kernel layout (12 major bits above 20 minor bits), then compared with canonical
+userspace major/minor values. Applying the userspace packed-device decoder to the
+kernel value is inadmissible. A watched-mount cell must execute only a digest-pinned
+fixture beneath a root-owned, non-user-writable mount-local trust root; merely
+installing a fanotify mark does not establish mount coverage.
 Raw producer publication must occur on the trusted node-local filesystem whose
 atomic no-replace semantics were qualified. A shared filesystem is a transfer and
 preservation boundary only: copy the already sealed package, replay every checksum
