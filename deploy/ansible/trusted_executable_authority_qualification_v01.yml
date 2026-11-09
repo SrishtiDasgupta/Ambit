@@ -325,15 +325,14 @@
         mode: "0700"
 
     - name: Copy sealed local qualification to shared evidence boundary
-      ansible.builtin.copy:
-        src: "{{ ambit_exec_authority_local_output }}/"
-        dest: "{{ ambit_exec_authority_partial }}/"
-        remote_src: true
-        owner: root
-        group: root
-        mode: preserve
-        directory_mode: "0700"
-        force: false
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/cp
+          - --archive
+          - --no-clobber
+          - "{{ ambit_exec_authority_local_output }}/."
+          - "{{ ambit_exec_authority_partial }}/"
+      changed_when: true
 
     - name: Require root ownership throughout copied qualification
       ansible.builtin.file:

@@ -19,6 +19,7 @@ LAUNCHER = ROOT / "deploy/ansible/run_trusted_executable_authority_qualification
 PREPARER = ROOT / "scripts/prepare_trusted_executable_authority_qualification_v01.sh"
 WORKLOAD = ROOT / "src/ambit/sensors/process_lifecycle/trusted_executable_authority_qualification_workload_v01.c"
 DIAGNOSTIC = ROOT / "deploy/ansible/trusted_executable_authority_qualification_diagnostic_v01.yml"
+RESUME = ROOT / "deploy/ansible/trusted_executable_authority_qualification_resume_v01.yml"
 
 
 def test_stable_hash_allows_empty_evidence_but_not_empty_inputs(tmp_path: Path) -> None:
@@ -151,4 +152,20 @@ def test_failure_diagnostic_is_bounded_read_only_and_node3_only() -> None:
     assert "Read only the final handoff record" in source
     assert "handoff_last_record" in source
     assert "state: absent" not in source
+    assert "/usr/bin/rm" not in source
+
+
+def test_resume_preserves_failed_transfer_and_replays_before_publish() -> None:
+    source = RESUME.read_text()
+    play = yaml.safe_load(source)[0]
+
+    assert play["hosts"] == "white-lion-node3"
+    assert "ansible_play_hosts_all == ['white-lion-node3']" in source
+    assert ".transfer-001.partial" in source
+    assert "preserved_failed_transfer" in source
+    assert "/usr/bin/cp" in source
+    assert "--archive" in source
+    assert "--no-clobber" in source
+    assert source.count("--check, --strict, SHA256SUMS") == 2
+    assert source.count("verification == 'pass'") == 2
     assert "/usr/bin/rm" not in source

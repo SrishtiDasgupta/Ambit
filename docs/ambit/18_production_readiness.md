@@ -1156,4 +1156,12 @@ manifest because clean zero-length `handoff.stderr` was passed through the
 nonempty executable-input policy. The local correction separates stable hashing
 policy by role: empty sealed evidence is digest-covered and replayable, while all
 runtime inputs remain nonempty. No platform qualification is claimed from `-007`.
+Attempt `20261109-008` produced a complete node-local package whose bounded audit
+has 132 successful execs, 265 permissions, one exact failed exec, 132 auxiliary
+interpreter permissions, zero missing success identities, and mount IDs 31 and
+363. Its local manifest exists; publication stopped only because the recursive
+Ansible NFS copy omitted that manifest. The transfer correction uses a no-clobber
+copy plus checksum and semantic replay, and a separate resume boundary can publish
+the already sealed `-008` package without recollection. Platform qualification
+remains pending successful transfer replay and publication.
 

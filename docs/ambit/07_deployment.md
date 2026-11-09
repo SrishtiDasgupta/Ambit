@@ -1497,6 +1497,14 @@ admitted-failure, nonleader, mount, repeated-identity and loss-accounting cells,
 then independently replays the checksums and semantic result. Only the sealed
 package is copied to NFS, where checksum and semantic replay run again before
 publication.
+Recursive transfer uses a new private boundary and a no-clobber byte copy; checksum
+and semantic replay are mandatory before ownership transfer. If transfer fails
+after the node-local package has passed both replays, the failed NFS partial remains
+untouched. The node3-only
+`trusted_executable_authority_qualification_resume_v01.yml` can publish the same
+qualification identity through a distinct `.transfer-001.partial` boundary after
+replaying the local source and resumed copy; it never recollects or rewrites raw
+evidence.
 The mount cell creates or reuses only the content-addressed `/usr/bin/true` copy
 below `/nfshome/ambit-trusted-qualification-inputs/executable-authority/`. Every
 directory in that trust root is root-owned and non-user-writable, and the file is

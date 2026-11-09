@@ -5272,6 +5272,15 @@ selector. Manifest construction and replay now explicitly allow empty evidence
 members while retaining every file-safety and stability check; runtime inputs
 remain nonempty. Attempt `-007` remains failed evidence.
 
+Attempt `20261109-008` passed the substantive live calibration: 132 committed
+successes joined without missing identities to 265 permission observations, with
+one exact failed exec, 132 auxiliary interpreter permissions, and two observed
+mount IDs. The sealed local package and `SHA256SUMS` are present. Publication then
+failed because the recursive Ansible transfer omitted `SHA256SUMS` from the NFS
+partial. A no-clobber transfer and node3-only resume path now replay both the local
+and copied package before publishing, while preserving the failed partial and
+without recollecting evidence.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

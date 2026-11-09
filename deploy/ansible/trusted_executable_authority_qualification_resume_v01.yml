@@ -1,0 +1,176 @@
+---
+- name: Resume transfer of one sealed executable-authority qualification
+  hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+
+  vars:
+    ambit_exec_resume_local: >-
+      /var/lib/ambit/qualification-evidence/{{ ambit_exec_resume_id }}
+    ambit_exec_resume_failed_transfer: >-
+      /nfshome/user_srishti/ambit-private-evidence/{{ ambit_exec_resume_id }}.partial
+    ambit_exec_resume_transfer: >-
+      /nfshome/user_srishti/ambit-private-evidence/{{ ambit_exec_resume_id }}.transfer-001.partial
+    ambit_exec_resume_final: >-
+      /nfshome/user_srishti/ambit-private-evidence/{{ ambit_exec_resume_id }}
+    ambit_exec_resume_qualifier: >-
+      /var/lib/ambit/qualification-inputs/{{ ambit_exec_resume_id }}/qualifier
+
+  tasks:
+    - name: Require one exact transfer-resume request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-node3']
+          - ambit_exec_resume_id is match('^trusted-executable-authority-qualification-[0-9]{8}-[0-9]{3}$')
+          - ambit_exec_resume_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_exec_resume_qualifier_sha256 is match('^[0-9a-f]{64}$')
+
+    - name: Inspect exact resume boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_exec_resume_local }}"
+        - "{{ ambit_exec_resume_failed_transfer }}"
+        - "{{ ambit_exec_resume_transfer }}"
+        - "{{ ambit_exec_resume_final }}"
+      register: ambit_exec_resume_boundaries
+
+    - name: Require sealed source and preserved failed transfer
+      ansible.builtin.assert:
+        that:
+          - ambit_exec_resume_boundaries.results[0].stat.exists
+          - ambit_exec_resume_boundaries.results[0].stat.isdir
+          - not ambit_exec_resume_boundaries.results[0].stat.islnk
+          - ambit_exec_resume_boundaries.results[0].stat.pw_name == 'root'
+          - ambit_exec_resume_boundaries.results[0].stat.gr_name == 'root'
+          - ambit_exec_resume_boundaries.results[0].stat.mode == '0700'
+          - ambit_exec_resume_boundaries.results[1].stat.exists
+          - ambit_exec_resume_boundaries.results[1].stat.isdir
+          - not ambit_exec_resume_boundaries.results[1].stat.islnk
+          - not ambit_exec_resume_boundaries.results[2].stat.exists
+          - not ambit_exec_resume_boundaries.results[3].stat.exists
+
+    - name: Inspect exact retained qualifier
+      ansible.builtin.stat:
+        path: "{{ ambit_exec_resume_qualifier }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_exec_resume_qualifier_stat
+
+    - name: Require exact retained root-owned qualifier
+      ansible.builtin.assert:
+        that:
+          - ambit_exec_resume_qualifier_stat.stat.exists
+          - ambit_exec_resume_qualifier_stat.stat.isreg
+          - not ambit_exec_resume_qualifier_stat.stat.islnk
+          - ambit_exec_resume_qualifier_stat.stat.pw_name == 'root'
+          - ambit_exec_resume_qualifier_stat.stat.gr_name == 'root'
+          - ambit_exec_resume_qualifier_stat.stat.mode == '0555'
+          - ambit_exec_resume_qualifier_stat.stat.checksum == ambit_exec_resume_qualifier_sha256
+
+    - name: Replay sealed local qualification checksums
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, --check, --strict, SHA256SUMS]
+        chdir: "{{ ambit_exec_resume_local }}"
+      changed_when: false
+
+    - name: Replay sealed local qualification semantics
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_exec_resume_qualifier }}"
+          - verify
+          - --input
+          - "{{ ambit_exec_resume_local }}"
+          - --run-id
+          - "{{ ambit_exec_resume_id }}"
+          - --trusted-uid
+          - '0'
+          - --stress-count
+          - '128'
+      register: ambit_exec_resume_local_replay
+      changed_when: false
+
+    - name: Require sealed local semantic replay
+      ansible.builtin.assert:
+        that:
+          - (ambit_exec_resume_local_replay.stdout | from_json).verification == 'pass'
+
+    - name: Create new private shared transfer boundary
+      ansible.builtin.file:
+        path: "{{ ambit_exec_resume_transfer }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Copy sealed package without replacing any transfer member
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/cp
+          - --archive
+          - --no-clobber
+          - "{{ ambit_exec_resume_local }}/."
+          - "{{ ambit_exec_resume_transfer }}/"
+      changed_when: true
+
+    - name: Require root ownership throughout resumed transfer
+      ansible.builtin.file:
+        path: "{{ ambit_exec_resume_transfer }}"
+        state: directory
+        owner: root
+        group: root
+        recurse: true
+
+    - name: Replay resumed transfer checksums
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, --check, --strict, SHA256SUMS]
+        chdir: "{{ ambit_exec_resume_transfer }}"
+      changed_when: false
+
+    - name: Replay resumed transfer semantics
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_exec_resume_qualifier }}"
+          - verify
+          - --input
+          - "{{ ambit_exec_resume_transfer }}"
+          - --run-id
+          - "{{ ambit_exec_resume_id }}"
+          - --trusted-uid
+          - '0'
+          - --stress-count
+          - '128'
+      register: ambit_exec_resume_shared_replay
+      changed_when: false
+
+    - name: Require resumed semantic replay
+      ansible.builtin.assert:
+        that:
+          - (ambit_exec_resume_shared_replay.stdout | from_json).verification == 'pass'
+          - (ambit_exec_resume_shared_replay.stdout | from_json).cells == (ambit_exec_resume_local_replay.stdout | from_json).cells
+
+    - name: Transfer resumed package ownership
+      ansible.builtin.file:
+        path: "{{ ambit_exec_resume_transfer }}"
+        state: directory
+        owner: "{{ ambit_exec_resume_owner }}"
+        recurse: true
+
+    - name: Publish resumed qualification atomically
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/mv
+          - "{{ ambit_exec_resume_transfer }}"
+          - "{{ ambit_exec_resume_final }}"
+      changed_when: true
+
+    - name: Report resumed executable-authority qualification
+      ansible.builtin.debug:
+        msg:
+          qualification_id: "{{ ambit_exec_resume_id }}"
+          package: "{{ ambit_exec_resume_final }}"
+          preserved_failed_transfer: "{{ ambit_exec_resume_failed_transfer }}"
+          verification: pass
