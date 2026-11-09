@@ -5342,3 +5342,11 @@ When a new checkpoint is reached:
 - keep historical documents clearly separated from current design authority.
 
 [Next: Sensor calibration methodology](09_sensor_calibration_methodology.md)
+### 2026-11-09 — Installed native-launch configuration diagnostic
+
+- Added a read-only login-and-compute diagnostic for reconstructing exact retained
+  native-launch unit, PKI and scheduler bindings when an ephemeral controller-side
+  extra-vars file has been lost.
+- The diagnostic performs no service restart, file installation or identity
+  rotation; its output remains diagnostic and is not measurement evidence.
+

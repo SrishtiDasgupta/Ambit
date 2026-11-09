@@ -1,0 +1,120 @@
+---
+- name: Inspect the installed native launch coordinator configuration
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  tasks:
+    - name: Read the installed coordinator unit
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/systemctl
+          - cat
+          - ambit-native-launch-coordinator.service
+      register: ambit_native_launch_coordinator_unit
+      changed_when: false
+
+    - name: Inspect installed identity deployments
+      ansible.builtin.find:
+        paths: /var/lib/ambit/identity
+        file_type: directory
+        recurse: false
+        hidden: true
+      register: ambit_native_launch_identity_directories
+
+    - name: Require one installed identity deployment
+      ansible.builtin.assert:
+        that:
+          - ambit_native_launch_identity_directories.matched == 1
+        fail_msg: Installed native launch identity boundary is ambiguous
+
+    - name: Select installed identity deployment
+      ansible.builtin.set_fact:
+        ambit_native_launch_identity_root: >-
+          {{ ambit_native_launch_identity_directories.files[0].path }}
+
+    - name: Hash coordinator identity and scheduler inputs
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_native_launch_identity_root }}/ca.crt"
+        - "{{ ambit_native_launch_identity_root }}/coordinator.crt"
+        - "{{ ambit_native_launch_identity_root }}/coordinator.key"
+        - /usr/bin/scontrol
+      register: ambit_native_launch_coordinator_inputs
+
+    - name: Report installed coordinator binding
+      ansible.builtin.debug:
+        msg:
+          host: "{{ inventory_hostname }}"
+          identity_id: "{{ ambit_native_launch_identity_root | basename }}"
+          unit: "{{ ambit_native_launch_coordinator_unit.stdout }}"
+          inputs: >-
+            {{ dict(ambit_native_launch_coordinator_inputs.results |
+                    map(attribute='item') |
+                    zip(ambit_native_launch_coordinator_inputs.results |
+                        map(attribute='stat.checksum'))) }}
+          verification: diagnostic-read-only
+
+- name: Inspect installed native launch node configurations
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+  any_errors_fatal: true
+
+  tasks:
+    - name: Read the installed node unit
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/systemctl
+          - cat
+          - ambit-native-launch-node.service
+      register: ambit_native_launch_node_unit
+      changed_when: false
+
+    - name: Inspect installed identity deployments
+      ansible.builtin.find:
+        paths: /var/lib/ambit/identity
+        file_type: directory
+        recurse: false
+        hidden: true
+      register: ambit_native_launch_identity_directories
+
+    - name: Require one installed identity deployment
+      ansible.builtin.assert:
+        that:
+          - ambit_native_launch_identity_directories.matched == 1
+        fail_msg: Installed native launch identity boundary is ambiguous
+
+    - name: Select installed identity deployment
+      ansible.builtin.set_fact:
+        ambit_native_launch_identity_root: >-
+          {{ ambit_native_launch_identity_directories.files[0].path }}
+
+    - name: Hash node identity inputs
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_native_launch_identity_root }}/node.crt"
+        - "{{ ambit_native_launch_identity_root }}/node.key"
+      register: ambit_native_launch_node_inputs
+
+    - name: Report installed node binding
+      ansible.builtin.debug:
+        msg:
+          host: "{{ inventory_hostname }}"
+          identity_id: "{{ ambit_native_launch_identity_root | basename }}"
+          unit: "{{ ambit_native_launch_node_unit.stdout }}"
+          certificate_sha256: >-
+            {{ ambit_native_launch_node_inputs.results[0].stat.checksum }}
+          private_key_sha256: >-
+            {{ ambit_native_launch_node_inputs.results[1].stat.checksum }}
+          verification: diagnostic-read-only

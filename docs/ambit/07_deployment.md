@@ -1539,6 +1539,13 @@ Unchanged v0.2 artifact sources may have exact modes `0444`, `0555`, or root-own
 `0755`; the latter is required by the retained `systemctl` and `systemd-run`
 copies. Migration additionally requires one hard link and no group/other write
 permission before deriving their digests and declared installation modes.
+If the original controller-side native-launch extra-vars file is no longer
+available, run
+`production_native_launch_installed_configuration_diagnostic_v01.yml` through the
+normal wrapper with the explicit `white-lion-login:compute` limit. The playbook is
+read-only: it reports the installed coordinator and node unit bindings plus exact
+identity-file digests so a replacement source-bound deployment file can be
+constructed without guessing or rotating the retained PKI.
 
 ## Deployment security checklist
 
