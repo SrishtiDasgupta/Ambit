@@ -21,6 +21,10 @@ def test_pipeline_derives_platform_identity_and_replays_every_stage() -> None:
     assert "lammps_native_authority_source_cli" in source
     assert "lammps_native_resource_authority_cli" in source
     assert "lammps_native_execution_authority_cli" in source
+    assert "production_native_authority_binding_input_package_cli" in source
+    assert "dynamic_authority_binding_package_cli" in source
+    assert "native-identity-evidence.json" in source
+    assert "trusted-binding-inputs.json" in source
     assert "authority-binding-plan.json" in source
     assert "authority-resource-policy.json" in source
     assert "Replay sealed controller qualification manifest" in source
@@ -28,9 +32,10 @@ def test_pipeline_derives_platform_identity_and_replays_every_stage() -> None:
     assert "dynamic-authority-binding-profile-qualified" in source
     assert "scheduler-operations" in source
     assert "task-utility.json" in source
-    assert source.count("Independently replay") >= 7
+    assert source.count("Independently replay") >= 9
     assert "pass-output-validated" in source
     assert "native-resource-and-invocation-applicability-qualified" in source
+    assert "policy-resolution-federation-and-evaluation-pending" in source
     assert "--nodelist" not in source
 
 

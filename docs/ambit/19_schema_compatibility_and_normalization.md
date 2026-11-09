@@ -2022,7 +2022,7 @@ source import manifest. Its fixed status is
 does not reinterpret the four configuration-only channel preconditions as runtime
 observations.
 
-`ambit.lammps-native-rank-process-binding/v0.1` joins the v0.3 import to that exact
+`ambit.lammps-native-rank-process-binding/v0.2` joins the v0.3 import to that exact
 canonicalization. For each node it replays the canonical process lifecycle, loads
 every contiguous rank subject, and admits an anchor only when run/job/step/node,
 boot ID, PID/TGID, process start ticks, and numeric step cgroup all agree beneath
@@ -2037,6 +2037,16 @@ descendants, missing leaders, weak PID-only matches, or source substitution fail
 closed. Its fixed status is
 `native-rank-processes-bound-applicability-pending`; Apptainer, credential, device,
 filesystem, and network applicability remain separate downstream claims.
+
+The v0.2 package also emits `native-identity-evidence.json` using the generic
+`ambit.production-native-identity-evidence-set/v0.1` schema. Its sole projection is
+the canonically ordered, one-to-one set of verified rank process-lifetime
+identities. The evidence names the rank-binding index as its source, binds the
+exact index digest, resolves at `pre-execution`, and uses only the
+`trusted-native-launcher` domain. Replay re-derives these bytes from the rank joins;
+there is no hand-authored identity file and no LAMMPS parsing in the generic
+dynamic-binding layer. v0.1 packages are not silently upgraded because they lack
+this source-bound generic projection.
 
 The production-native process context consumed by this binding must target the
 exact Slurm job-root cgroup with `target_and_descendants`. A context rooted at one
@@ -2163,7 +2173,7 @@ normalized away.
 
 `ambit.lammps-native-resource-authority/v0.1` binds the exact manifests of one
 replayed `ambit.lammps-native-stream-canonicalization/v0.1` package and one replayed
-`ambit.lammps-native-rank-process-binding/v0.1` package. For every scheduler-derived
+`ambit.lammps-native-rank-process-binding/v0.2` package. For every scheduler-derived
 node it normalizes the sealed filesystem stream; for every declared local rank it
 normalizes the corresponding network stream. The existing process binders and
 multi-vertex projection rules retain unresolved and ambiguous operations rather

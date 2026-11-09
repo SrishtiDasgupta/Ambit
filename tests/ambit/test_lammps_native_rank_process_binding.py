@@ -8,6 +8,14 @@ import pytest
 from src.ambit.lammps_native_rank_process_binding import (
     LammpsNativeRankProcessBindingError,
     _derive_node,
+    _native_identity_evidence,
+)
+from src.ambit.production_native_authority_binding_inputs import (
+    decode_native_identity_evidence_set,
+)
+from src.ambit.schemas.dynamic_authority_bindings import (
+    BindingResolutionPhase,
+    BindingValueProjection,
 )
 from src.ambit.schemas.production_runtime_subject import (
     ProductionRuntimeSubject,
@@ -130,6 +138,26 @@ def test_every_rank_is_bound_to_one_verified_process_lifetime(tmp_path: Path) ->
         for item in result["rank_bindings"]
     )
 
+    evidence = decode_native_identity_evidence_set(
+        _native_identity_evidence(
+            {
+                "run_id": RUN_ID,
+                "rank_count": result["rank_count"],
+                "nodes": [result],
+            }
+        )
+    )
+    assert len(evidence) == 1
+    assert (
+        evidence[0].projection
+        is BindingValueProjection.RUNTIME_PROCESS_IDENTITIES
+    )
+    assert evidence[0].resolution_phase is BindingResolutionPhase.PRE_EXECUTION
+    assert evidence[0].trust_domain == "trusted-native-launcher"
+    assert evidence[0].canonical_identities == tuple(
+        sorted(item["process_vertex_id"] for item in result["rank_bindings"])
+    )
+
 
 def test_unobserved_preregistered_rank_fails_closed(tmp_path: Path) -> None:
     imported, canonical = _fixture(tmp_path)
@@ -148,6 +176,33 @@ def test_unobserved_preregistered_rank_fails_closed(tmp_path: Path) -> None:
             local_task_ids=(0, 1),
             native_import=imported,
             canonicalization=canonical,
+        )
+
+
+def test_generic_identity_projection_rejects_duplicate_rank_lifetimes() -> None:
+    duplicate = {
+        "local_task_id": 0,
+        "pid": 1001,
+        "process_start_ticks": 20_000,
+        "process_vertex_id": f"linux-process:{BOOT_ID}:1001:start:20000",
+        "runtime_subject_sha256": "a" * 64,
+    }
+
+    with pytest.raises(
+        LammpsNativeRankProcessBindingError,
+        match="rank process identities are not one-to-one",
+    ):
+        _native_identity_evidence(
+            {
+                "run_id": RUN_ID,
+                "rank_count": 2,
+                "nodes": [
+                    {
+                        "node_name": NODE,
+                        "rank_bindings": [duplicate, dict(duplicate)],
+                    }
+                ],
+            }
         )
 
 

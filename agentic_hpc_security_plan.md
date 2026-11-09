@@ -1779,3 +1779,17 @@ passed native transfer, import, and replay without a trace-quality rejection, so
 satisfies this capture-capacity gate. It does not yet establish an authority result:
 the derived pipeline stopped at an omitted exact v0.6 import identity in downstream
 normalization, which must be corrected and replayed before measurement admission.
+
+Dynamic authority inputs are projected at workload-adapter boundaries into generic
+schemas before resource interpretation. A workload-specific rank binder may prove
+process lifetimes, but the downstream binding engine consumes only its sealed,
+replay-derived generic identity evidence. Scheduler allocation addresses remain a
+separate scheduler-authenticated input. Neither observed resource names nor later
+timestamps may backfill these authorization inputs.
+
+Complete `G` is a distinct qualification claim. A result may publish an explicitly
+partial, demonstrated lower bound while coverage is incomplete, but it must leave
+`R-G` and `G-R` unavailable. Complete coverage requires policy-resolved operations,
+federated task attribution, exact per-host clock-domain timelines, and an admitted
+reachability mechanism for every authority class; execution observations alone do
+not prove non-reachability.

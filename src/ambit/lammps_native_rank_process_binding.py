@@ -29,6 +29,14 @@ from .pilot_task_process_projection import (
     ProjectionIdentityStatus,
     project_pilot_tasks_and_processes,
 )
+from .production_native_authority_binding_inputs import (
+    NativeIdentityEvidence,
+    encode_native_identity_evidence_set,
+)
+from .schemas.dynamic_authority_bindings import (
+    BindingResolutionPhase,
+    BindingValueProjection,
+)
 from .schemas.process_sensor_records import (
     ProcessLifecycleEvent,
     ProcessSensorContext,
@@ -49,10 +57,11 @@ from .storage.jsonl_process_sensor_records import (
 )
 
 
-SCHEMA = "ambit.lammps-native-rank-process-binding/v0.1"
+SCHEMA = "ambit.lammps-native-rank-process-binding/v0.2"
 STATUS = "native-rank-processes-bound-applicability-pending"
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _MAX_BYTES = 2 * 1024 * 1024 * 1024
+_NATIVE_LAUNCHER_TRUST_DOMAIN = "trusted-native-launcher"
 
 
 class LammpsNativeRankProcessBindingError(ValueError):
@@ -143,6 +152,58 @@ def _manifest(root: Path) -> bytes:
                 "binding contains a special file"
             )
     return "".join(lines).encode("ascii")
+
+
+def _native_identity_evidence(index: dict[str, object]) -> bytes:
+    """Project the workload-specific rank join into the generic identity schema."""
+
+    nodes = index.get("nodes")
+    run_id = index.get("run_id")
+    if not isinstance(nodes, list) or not isinstance(run_id, str) or not run_id:
+        raise LammpsNativeRankProcessBindingError(
+            "binding index cannot produce native identity evidence"
+        )
+    identities: list[str] = []
+    for node in nodes:
+        if not isinstance(node, dict) or not isinstance(
+            node.get("rank_bindings"), list
+        ):
+            raise LammpsNativeRankProcessBindingError(
+                "binding index cannot produce native identity evidence"
+            )
+        for binding in node["rank_bindings"]:
+            identity = (
+                binding.get("process_vertex_id")
+                if isinstance(binding, dict)
+                else None
+            )
+            if not isinstance(identity, str) or not identity:
+                raise LammpsNativeRankProcessBindingError(
+                    "binding index cannot produce native identity evidence"
+                )
+            identities.append(identity)
+    canonical_identities = tuple(sorted(set(identities)))
+    if (
+        not canonical_identities
+        or len(canonical_identities) != len(identities)
+        or len(canonical_identities) != index.get("rank_count")
+    ):
+        raise LammpsNativeRankProcessBindingError(
+            "rank process identities are not one-to-one"
+        )
+    index_payload = _canonical(index)
+    return encode_native_identity_evidence_set(
+        (
+            NativeIdentityEvidence(
+                projection=BindingValueProjection.RUNTIME_PROCESS_IDENTITIES,
+                canonical_identities=canonical_identities,
+                source_artifact_id=f"native-rank-process-binding:{run_id}",
+                source_sha256=_sha(index_payload),
+                trust_domain=_NATIVE_LAUNCHER_TRUST_DOMAIN,
+                resolution_phase=BindingResolutionPhase.PRE_EXECUTION,
+            ),
+        )
+    )
 
 
 def _parse_manifest(payload: bytes) -> dict[str, str]:
@@ -451,7 +512,7 @@ def create_lammps_native_rank_process_binding(
             )
             node_results.append(result)
         source_binding = {
-            "schema_version": "ambit.lammps-native-rank-process-source-binding/v0.1",
+            "schema_version": "ambit.lammps-native-rank-process-source-binding/v0.2",
             "native_import": str(source),
             "native_import_manifest_sha256": expected_native_import_manifest_sha256,
             "canonicalization": str(canonical_root),
@@ -474,6 +535,10 @@ def create_lammps_native_rank_process_binding(
         }
         _write(partial / "source-binding.json", _canonical(source_binding))
         _write(partial / "rank-process-binding-index.json", _canonical(index))
+        _write(
+            partial / "native-identity-evidence.json",
+            _native_identity_evidence(index),
+        )
         _write(partial / "SHA256SUMS", _manifest(partial))
         if verify_lammps_native_rank_process_binding(partial) != index:
             raise LammpsNativeRankProcessBindingError("created replay disagrees")
@@ -505,7 +570,7 @@ def verify_lammps_native_rank_process_binding(directory: Path) -> dict[str, obje
     )
     if (
         source_binding.get("schema_version")
-        != "ambit.lammps-native-rank-process-source-binding/v0.1"
+        != "ambit.lammps-native-rank-process-source-binding/v0.2"
         or _SHA.fullmatch(str(source_binding.get("runtime_zipapp_sha256"))) is None
     ):
         raise LammpsNativeRankProcessBindingError("source binding is invalid")
@@ -520,6 +585,9 @@ def verify_lammps_native_rank_process_binding(directory: Path) -> dict[str, obje
     index = _document(
         _read(root / "rank-process-binding-index.json", "binding index"),
         "binding index",
+    )
+    identity_evidence = _read(
+        root / "native-identity-evidence.json", "native identity evidence"
     )
     nodes = imported.get("nodes")
     if (
@@ -570,4 +638,8 @@ def verify_lammps_native_rank_process_binding(directory: Path) -> dict[str, obje
         != sum(int(item["rank_count"]) for item in replayed)
     ):
         raise LammpsNativeRankProcessBindingError("binding replay disagrees")
+    if identity_evidence != _native_identity_evidence(index):
+        raise LammpsNativeRankProcessBindingError(
+            "native identity evidence replay disagrees"
+        )
     return index

@@ -5367,3 +5367,18 @@ When a new checkpoint is reached:
   post-execution substitution. This remains locally implemented pending portable
   tests, immutable build, deployment, and a fresh White Lion run.
 
+### 2026-11-09 — Generic native identity and dynamic-binding pipeline stage
+
+- Rank/process binding v0.2 projects exact verified rank process lifetimes into
+  the workload-neutral native identity-evidence schema and reproduces those bytes
+  during package replay.
+- The resumable measurement pipeline consumes that sealed projection together
+  with native run-plan and scheduler-binding sources, creates the generic trusted
+  binding-input package, and materializes the generic dynamic-authority binding
+  package before resource-policy interpretation.
+- The checkpoint advances only to
+  `policy-resolution-federation-and-evaluation-pending`. It does not label the
+  exercised lower bound as complete `G`; complement claims remain forbidden until
+  policy resolution, federation, per-clock timelines, and complete reachability
+  independently pass.
+

@@ -1202,3 +1202,13 @@ the complete snapshot set and no executable-authority fields. The migration play
 now recognizes exactly that source boundary, derives only its unchanged roles, and
 requires the four v0.3 overrides plus calibrated mount scope and trust domain.
 
+The derived scientific pipeline now continues past native execution observation
+into workload-neutral dynamic binding. Rank binding v0.2 publishes and replays the
+generic runtime-process identity evidence set; the native input package combines
+that evidence with the exact run plan and scheduler binding, and the generic
+dynamic-binding package resolves the frozen contract and resource-policy inputs.
+This closes the identity-input orchestration gap only. Resource-policy resolution,
+observation federation, multi-clock workflow-state evaluation, and reachability
+remain downstream gates, so this checkpoint does not claim complete `G` or permit
+`R-G`/`G-R` results.
+

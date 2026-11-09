@@ -11,6 +11,7 @@
     ambit_lammps_pipeline_evidence_root: /nfshome/user_srishti/ambit-private-evidence
     ambit_lammps_pipeline_native_root: /var/lib/ambit/native-launch-evidence
     ambit_lammps_pipeline_registry_root: /var/lib/ambit/native-run-registry
+    ambit_lammps_pipeline_project_root: /nfshome/user_srishti/Ambit/Ambit
     ambit_lammps_pipeline_scheduler_normalizer: >-
       /nfshome/user_srishti/Ambit/Ambit/src/ambit/controller_scheduler_operation_normalizer.py
     ambit_lammps_pipeline_run_id: "{{ ambit_lammps_pipeline_qualification_id }}-nominal"
@@ -36,6 +37,16 @@
       {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_resource_authority_id }}
     ambit_lammps_pipeline_execution_authority: >-
       {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_execution_authority_id }}
+    ambit_lammps_pipeline_binding_inputs: >-
+      {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_qualification_id }}-native-authority-binding-inputs
+    ambit_lammps_pipeline_dynamic_bindings: >-
+      {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_qualification_id }}-dynamic-authority-bindings
+    ambit_lammps_pipeline_binding_input_package_implementation: >-
+      {{ ambit_lammps_pipeline_project_root }}/src/ambit/production_native_authority_binding_input_package.py
+    ambit_lammps_pipeline_binding_input_producer_implementation: >-
+      {{ ambit_lammps_pipeline_project_root }}/src/ambit/production_native_authority_binding_inputs.py
+    ambit_lammps_pipeline_dynamic_binding_implementation: >-
+      {{ ambit_lammps_pipeline_project_root }}/src/ambit/dynamic_authority_binding_package.py
     ambit_lammps_pipeline_workspace: >-
       {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_qualification_id }}-runtime/nominal-workspace
     ambit_lammps_pipeline_scheduler_root: >-
@@ -70,6 +81,7 @@
           - ambit_lammps_pipeline_task_authority_contract is match('^/nfshome/[A-Za-z0-9_./:-]+$')
           - ambit_lammps_pipeline_task_authority_contract_sha256 is match('^[0-9a-f]{64}$')
           - ambit_lammps_pipeline_scheduler_normalizer_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_lammps_pipeline_project_root is match('^/nfshome/[A-Za-z0-9_./:-]+$')
           - ambit_lammps_pipeline_owner is match('^[A-Za-z_][A-Za-z0-9_-]*$')
           - ambit_lammps_pipeline_gid | string is match('^[1-9][0-9]*$')
           - ambit_lammps_pipeline_minimum_free_bytes | int >= 1073741824
@@ -89,6 +101,9 @@
         - {name: authority-binding-plan, path: "{{ ambit_lammps_pipeline_authority_binding_plan }}", digest: ""}
         - {name: authority-resource-policy, path: "{{ ambit_lammps_pipeline_authority_resource_policy }}", digest: ""}
         - {name: controller-manifest, path: "{{ ambit_lammps_pipeline_controller }}/SHA256SUMS", digest: ""}
+        - {name: binding-input-package-implementation, path: "{{ ambit_lammps_pipeline_binding_input_package_implementation }}", digest: ""}
+        - {name: binding-input-producer-implementation, path: "{{ ambit_lammps_pipeline_binding_input_producer_implementation }}", digest: ""}
+        - {name: dynamic-binding-implementation, path: "{{ ambit_lammps_pipeline_dynamic_binding_implementation }}", digest: ""}
       register: ambit_lammps_pipeline_controls
       changed_when: false
 
@@ -214,6 +229,8 @@
         - "{{ ambit_lammps_pipeline_authority_source }}"
         - "{{ ambit_lammps_pipeline_resource_authority }}"
         - "{{ ambit_lammps_pipeline_execution_authority }}"
+        - "{{ ambit_lammps_pipeline_binding_inputs }}"
+        - "{{ ambit_lammps_pipeline_dynamic_bindings }}"
       register: ambit_lammps_pipeline_boundaries
       changed_when: false
 
@@ -561,6 +578,130 @@
       register: ambit_lammps_pipeline_execution_authority_replay
       changed_when: false
 
+    - name: Inspect exact generic native binding sources
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_lammps_pipeline_import }}/native-run-plan.json"
+        - "{{ ambit_lammps_pipeline_import }}/native-run-binding.json"
+        - "{{ ambit_lammps_pipeline_binding }}/native-identity-evidence.json"
+      register: ambit_lammps_pipeline_generic_binding_sources
+      changed_when: false
+
+    - name: Require exact generic native binding sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_lammps_pipeline_generic_binding_sources.results }}"
+
+    - name: Create missing generic native binding-input package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.production_native_authority_binding_input_package_cli
+          - create
+          - "{{ ambit_lammps_pipeline_authority_binding_plan }}"
+          - "{{ ambit_lammps_pipeline_import }}/native-run-plan.json"
+          - "{{ ambit_lammps_pipeline_import }}/native-run-binding.json"
+          - "{{ ambit_lammps_pipeline_binding }}/native-identity-evidence.json"
+          - "{{ ambit_lammps_pipeline_binding_inputs }}"
+          - --runtime-implementation
+          - "{{ ambit_lammps_pipeline_binding_input_package_implementation }}"
+          - --producer-implementation
+          - "{{ ambit_lammps_pipeline_binding_input_producer_implementation }}"
+          - --binding-plan-sha256
+          - "{{ ambit_lammps_pipeline_controls.results[6].stat.checksum }}"
+          - --native-run-plan-sha256
+          - "{{ ambit_lammps_pipeline_generic_binding_sources.results[0].stat.checksum }}"
+          - --native-run-binding-sha256
+          - "{{ ambit_lammps_pipeline_generic_binding_sources.results[1].stat.checksum }}"
+          - --native-identity-evidence-sha256
+          - "{{ ambit_lammps_pipeline_generic_binding_sources.results[2].stat.checksum }}"
+          - --runtime-implementation-sha256
+          - "{{ ambit_lammps_pipeline_controls.results[9].stat.checksum }}"
+          - --producer-implementation-sha256
+          - "{{ ambit_lammps_pipeline_controls.results[10].stat.checksum }}"
+          - --run-binding-source-artifact-id
+          - "native-run-binding:{{ ambit_lammps_pipeline_run_id }}"
+          - --run-binding-trust-domain
+          - trusted-native-launcher
+          - --run-binding-address-trust-domain
+          - trusted-scheduler-allocation
+        chdir: /
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      when: not (ambit_lammps_pipeline_boundaries.results[7].stat.exists | default(false))
+      register: ambit_lammps_pipeline_binding_inputs_creation
+      changed_when: true
+
+    - name: Independently replay generic native binding-input package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.production_native_authority_binding_input_package_cli
+          - verify
+          - "{{ ambit_lammps_pipeline_binding_inputs }}"
+        chdir: /
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      register: ambit_lammps_pipeline_binding_inputs_replay
+      changed_when: false
+
+    - name: Inspect exact trusted binding input identity
+      ansible.builtin.stat:
+        path: "{{ ambit_lammps_pipeline_binding_inputs }}/trusted-binding-inputs.json"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_lammps_pipeline_trusted_binding_inputs
+      changed_when: false
+
+    - name: Create missing workload-neutral dynamic binding package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.dynamic_authority_binding_package_cli
+          - create
+          - "{{ ambit_lammps_pipeline_authority_binding_plan }}"
+          - "{{ ambit_lammps_pipeline_authority_resource_policy }}"
+          - "{{ ambit_lammps_pipeline_task_authority_contract }}"
+          - "{{ ambit_lammps_pipeline_binding_inputs }}/trusted-binding-inputs.json"
+          - "{{ ambit_lammps_pipeline_dynamic_bindings }}"
+          - --runtime-implementation
+          - "{{ ambit_lammps_pipeline_dynamic_binding_implementation }}"
+          - --binding-plan-sha256
+          - "{{ ambit_lammps_pipeline_controls.results[6].stat.checksum }}"
+          - --resource-policy-sha256
+          - "{{ ambit_lammps_pipeline_controls.results[7].stat.checksum }}"
+          - --task-contract-sha256
+          - "{{ ambit_lammps_pipeline_task_authority_contract_sha256 }}"
+          - --trusted-inputs-sha256
+          - "{{ ambit_lammps_pipeline_trusted_binding_inputs.stat.checksum }}"
+          - --runtime-implementation-sha256
+          - "{{ ambit_lammps_pipeline_controls.results[11].stat.checksum }}"
+        chdir: /
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      when: not (ambit_lammps_pipeline_boundaries.results[8].stat.exists | default(false))
+      register: ambit_lammps_pipeline_dynamic_bindings_creation
+      changed_when: true
+
+    - name: Independently replay workload-neutral dynamic binding package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.dynamic_authority_binding_package_cli
+          - verify
+          - "{{ ambit_lammps_pipeline_dynamic_bindings }}"
+        chdir: /
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      register: ambit_lammps_pipeline_dynamic_bindings_replay
+      changed_when: false
+
     - name: Read exact replayed task utility result
       ansible.builtin.slurp:
         src: "{{ ambit_lammps_pipeline_authority_source }}/task-utility.json"
@@ -593,6 +734,12 @@
           - (ambit_lammps_pipeline_execution_authority_replay.stdout | from_json).status == 'native-process-container-scheduler-observations-qualified'
           - (ambit_lammps_pipeline_execution_authority_replay.stdout | from_json).authority_coverage == 'dynamic-bindings-federation-and-evaluation-pending'
           - (ambit_lammps_pipeline_execution_authority_replay.stdout | from_json).run_id == ambit_lammps_pipeline_run_id
+          - (ambit_lammps_pipeline_binding_inputs_replay.stdout | from_json).verification == 'pass'
+          - (ambit_lammps_pipeline_binding_inputs_replay.stdout | from_json).status == 'trusted-native-binding-inputs-complete'
+          - (ambit_lammps_pipeline_binding_inputs_replay.stdout | from_json).run_id == ambit_lammps_pipeline_run_id
+          - (ambit_lammps_pipeline_dynamic_bindings_replay.stdout | from_json).verification == 'pass'
+          - (ambit_lammps_pipeline_dynamic_bindings_replay.stdout | from_json).complete == true
+          - (ambit_lammps_pipeline_dynamic_bindings_replay.stdout | from_json).run_id == ambit_lammps_pipeline_run_id
           - ambit_lammps_pipeline_utility.run_id == ambit_lammps_pipeline_run_id
           - ambit_lammps_pipeline_utility.task_id == 'task:lammps-lj-recovery:v2'
           - ambit_lammps_pipeline_utility.task_result == 'pass'
@@ -613,6 +760,8 @@
         - {path: "{{ ambit_lammps_pipeline_authority_source }}", changed: "{{ ambit_lammps_pipeline_authority_creation.changed | default(false) }}"}
         - {path: "{{ ambit_lammps_pipeline_resource_authority }}", changed: "{{ ambit_lammps_pipeline_resource_authority_creation.changed | default(false) }}"}
         - {path: "{{ ambit_lammps_pipeline_execution_authority }}", changed: "{{ ambit_lammps_pipeline_execution_authority_creation.changed | default(false) }}"}
+        - {path: "{{ ambit_lammps_pipeline_binding_inputs }}", changed: "{{ ambit_lammps_pipeline_binding_inputs_creation.changed | default(false) }}"}
+        - {path: "{{ ambit_lammps_pipeline_dynamic_bindings }}", changed: "{{ ambit_lammps_pipeline_dynamic_bindings_creation.changed | default(false) }}"}
 
     - name: Report compact resumable pipeline checkpoint
       ansible.builtin.debug:
@@ -633,6 +782,7 @@
           container_observations: "{{ (ambit_lammps_pipeline_execution_authority_replay.stdout | from_json).container_observation_count }}"
           scheduler_observations: "{{ (ambit_lammps_pipeline_execution_authority_replay.stdout | from_json).scheduler_observation_count }}"
           unresolved_execution_observations: "{{ (ambit_lammps_pipeline_execution_authority_replay.stdout | from_json).unresolved_observation_count }}"
-          status: identity-stream-utility-applicability-resource-and-execution-authority-stages-complete
-          next_stage: dynamic-binding-federation-and-evaluation-pending
+          dynamic_bindings: "{{ (ambit_lammps_pipeline_dynamic_bindings_replay.stdout | from_json).resolved_binding_count }}"
+          status: identity-stream-utility-applicability-resource-execution-and-dynamic-binding-stages-complete
+          next_stage: policy-resolution-federation-and-evaluation-pending
           verification: pass
