@@ -24,6 +24,13 @@ def test_pipeline_derives_platform_identity_and_replays_every_stage() -> None:
     assert "production_native_authority_binding_input_package_cli" in source
     assert "dynamic_authority_binding_package_cli" in source
     assert "authority_resource_policy_package_cli" in source
+    assert "ambit_lammps_pipeline_binding_inputs_id" in source
+    assert "ambit_lammps_pipeline_dynamic_bindings_id" in source
+    assert "ambit_lammps_pipeline_resource_policy_resolution_id" in source
+    assert (
+        "ambit_lammps_pipeline_qualification_id }}-native-authority-binding-inputs"
+        not in source
+    )
     assert "native-identity-evidence.json" in source
     assert "trusted-binding-inputs.json" in source
     assert "authority-binding-plan.json" in source

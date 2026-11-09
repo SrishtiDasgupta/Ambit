@@ -5406,4 +5406,8 @@ When a new checkpoint is reached:
   `resource-policy-resolved-federation-pending` and reports exact disposition
   counts. Federation, workflow-clock evaluation, reachability, complete `G`, and
   complement results remain explicitly pending until their own gates pass.
+- Binding-input, dynamic-binding, and policy-resolution publication IDs are now
+  explicit pipeline inputs. Resume cannot select an earlier derived generation by
+  qualification-name coincidence; old packages remain immutable and independently
+  replayable.
 

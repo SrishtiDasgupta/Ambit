@@ -1215,6 +1215,10 @@ The next generic stage is now locally implemented: it replays the closed normali
 operation set, applies the frozen typed resource policy using complete dynamic
 bindings, retains all policy dispositions, and reprojects the exact source-bound
 authority observations. This closes the resource-policy orchestration gap only.
+The resumable pipeline now requires explicit evidence-package IDs for native
+binding inputs, dynamic bindings, and resource-policy resolution. Those publication
+boundaries are no longer inferred from the qualification ID, so a new upstream or
+implementation generation cannot silently reuse an older derived package.
 Portable verification and White Lion replay are still required, and observation
 federation, multi-clock workflow-state evaluation, and reachability remain
 downstream gates. This checkpoint therefore does not claim complete `G` or permit
