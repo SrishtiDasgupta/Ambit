@@ -20,7 +20,7 @@
       ansible.builtin.set_fact:
         ambit_native_launch_identity_ids: >-
           {{ ambit_native_launch_coordinator_unit.stdout |
-             regex_findall('/var/lib/ambit/identity/([A-Za-z0-9._-]+)/coordinator\\.crt') |
+             regex_findall('/var/lib/ambit/identity/([A-Za-z0-9._-]+)/coordinator[.]crt') |
              unique | list }}
 
     - name: Require one active coordinator identity
@@ -81,7 +81,7 @@
       ansible.builtin.set_fact:
         ambit_native_launch_identity_ids: >-
           {{ ambit_native_launch_node_unit.stdout |
-             regex_findall('/var/lib/ambit/identity/([A-Za-z0-9._-]+)/node\\.crt') |
+             regex_findall('/var/lib/ambit/identity/([A-Za-z0-9._-]+)/node[.]crt') |
              unique | list }}
 
     - name: Require one active node identity
