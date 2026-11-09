@@ -42,6 +42,7 @@ AT_FDCWD = -100
 _METADATA = struct.Struct("=IBBHQii")
 _RESPONSE = struct.Struct("=iI")
 _READ_BYTES = 256 * 1024
+_CGROUP_ROOT = Path("/sys/fs/cgroup")
 
 
 class TrustedExecutableFanotifyLinuxError(RuntimeError):
@@ -301,6 +302,19 @@ def _caller_start_ticks(pid: int) -> int:
     return value
 
 
+def _cgroup_filesystem_path(relative: str) -> str:
+    if (
+        not isinstance(relative, str)
+        or not relative.startswith("/")
+        or relative == "/"
+        or relative.endswith("/")
+        or "//" in relative
+        or any(part in {"", ".", ".."} for part in relative.split("/")[1:])
+    ):
+        raise TrustedExecutableFanotifyLinuxError("process cgroup is invalid")
+    return str(_CGROUP_ROOT.joinpath(*relative.split("/")[1:]))
+
+
 def _caller_cgroup(pid: int) -> str:
     payload = _read_proc(Path(f"/proc/{pid}/cgroup"))
     lines = payload.splitlines()
@@ -312,13 +326,7 @@ def _caller_cgroup(pid: int) -> str:
         raise TrustedExecutableFanotifyLinuxError(
             "process cgroup is invalid"
         ) from exc
-    if (
-        value != "/" and value.endswith("/")
-        or "//" in value
-        or any(part in {"", ".", ".."} for part in value.split("/")[1:])
-    ):
-        raise TrustedExecutableFanotifyLinuxError("process cgroup is invalid")
-    return value
+    return _cgroup_filesystem_path(value)
 
 
 def _scope_matches(context: TrustedExecutableHandoffContext, value: str) -> bool:
@@ -329,14 +337,25 @@ def _scope_matches(context: TrustedExecutableHandoffContext, value: str) -> bool
 
 
 def _cgroup_id(value: str) -> int:
-    path = Path("/sys/fs/cgroup") / value.removeprefix("/")
+    path = Path(value)
     try:
-        metadata = path.stat()
+        relative = path.relative_to(_CGROUP_ROOT)
+        metadata = path.lstat()
     except OSError as exc:
         raise TrustedExecutableFanotifyLinuxError(
             "process cgroup identity is unavailable"
         ) from exc
-    if not stat.S_ISDIR(metadata.st_mode) or metadata.st_ino < 1:
+    except ValueError as exc:
+        raise TrustedExecutableFanotifyLinuxError(
+            "process cgroup identity is invalid"
+        ) from exc
+    if (
+        not relative.parts
+        or ".." in relative.parts
+        or stat.S_ISLNK(metadata.st_mode)
+        or not stat.S_ISDIR(metadata.st_mode)
+        or metadata.st_ino < 1
+    ):
         raise TrustedExecutableFanotifyLinuxError(
             "process cgroup identity is invalid"
         )

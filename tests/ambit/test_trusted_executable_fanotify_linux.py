@@ -21,6 +21,7 @@ from src.ambit.trusted_executable_fanotify_linux import (
     FAN_Q_OVERFLOW,
     FanotifyEvent,
     TrustedExecutableFanotifyLinuxError,
+    _cgroup_filesystem_path,
     collect_trusted_executable_handoff,
     decode_fanotify_events,
 )
@@ -110,6 +111,19 @@ def test_decodes_permission_and_overflow_events_exactly() -> None:
     )
     with pytest.raises(TrustedExecutableFanotifyLinuxError, match="overflow"):
         decode_fanotify_events(invalid_overflow)
+
+
+def test_cgroup_membership_is_normalized_to_the_cgroup_filesystem() -> None:
+    assert _cgroup_filesystem_path(
+        "/system.slice/ambit-job.service"
+    ) == "/sys/fs/cgroup/system.slice/ambit-job.service"
+
+    for invalid in ("/", "relative", "/system.slice/../escape", "/double//slash"):
+        with pytest.raises(
+            TrustedExecutableFanotifyLinuxError,
+            match="process cgroup is invalid",
+        ):
+            _cgroup_filesystem_path(invalid)
 
 
 def test_durably_observes_target_descriptor_before_allowing(

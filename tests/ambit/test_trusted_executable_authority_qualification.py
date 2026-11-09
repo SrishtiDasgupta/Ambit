@@ -64,6 +64,10 @@ def test_playbook_is_node3_only_source_bound_and_fail_closed() -> None:
     assert "item.stat.pw_name == 'root'" in source
     assert "item.stat.gr_name == 'root'" in source
     assert 'ambit_exec_authority_stage_root }}/qualifier' in source
+    assert "/var/lib/ambit/qualification-evidence/" in source
+    assert "Copy sealed local qualification to shared evidence boundary" in source
+    assert "Replay copied shared qualification checksums" in source
+    assert "Replay every copied shared qualification cell" in source
     assert "ambit_exec_authority_true.stat.checksum == ambit_exec_authority_true_sha256" in source
     assert "--stress-count" in source and "'128'" in source
     assert "Independently replay sealed qualification checksums" in source
@@ -96,5 +100,13 @@ def test_failure_diagnostic_is_bounded_read_only_and_node3_only() -> None:
     for name in ("handoff.stderr", "successful-exec.stderr", "runtime-failure.json"):
         assert name in source
     assert "diagnostic-read-only" in source
+    assert "Consolidate bounded producer diagnostics" in source
+    assert "ambit_exec_authority_diagnostic_files.matched" in source
+    assert "Inventory retained capture files without reading event content" in source
+    assert "capture_inventory" in source
+    assert "Read only the final successful-exec partial record" in source
+    assert "successful_exec_last_record" in source
+    assert "Read only the final handoff record" in source
+    assert "handoff_last_record" in source
     assert "state: absent" not in source
     assert "/usr/bin/rm" not in source

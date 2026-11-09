@@ -1128,4 +1128,11 @@ The first live attempts also established that readiness is a framed protocol, no
 merely a byte prefix: each producer must write its one exact token and close the
 descriptor. The successful-exec collector now does so; this correction is locally
 implemented and requires a new immutable collector build and qualification.
+Qualification attempt `20261109-003` then produced 131/131 successful-exec records
+with zero ring, identity, ABI, write, or runtime loss. It exposed two distinct
+boundary issues before admission: NFS did not support the collector's atomic
+`RENAME_NOREPLACE` publication, and fanotify compared a cgroup-filesystem path with
+a hierarchy-relative `/proc` value. The local correction seals on node-local
+storage before copying and replaying on NFS and canonicalizes `/proc` membership
+into the exact `/sys/fs/cgroup` namespace. Attempt `-003` remains failed evidence.
 

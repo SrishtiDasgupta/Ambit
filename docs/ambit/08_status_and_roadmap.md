@@ -5232,6 +5232,16 @@ The collector now closes that descriptor immediately after the one exact token, 
 readiness diagnostics identify the producer boundary. Both failed partial packages
 remain evidence and do not qualify the build.
 
+Attempt `20261109-003` passed readiness and the controlled workload. The
+successful-exec side retained a clean 131/131 terminal with no reported loss, but
+NFS rejected its atomic no-replace rename; fanotify independently retained 263
+permission events but classified all as out of scope because the configured path
+was filesystem-absolute while `/proc` membership was hierarchy-relative. The local
+correction keeps atomic capture on node-local storage, copies only the sealed result
+to NFS for a second replay, and canonicalizes cgroup membership into
+`/sys/fs/cgroup` before exact scope comparison. The failed `-003.partial` remains
+unchanged and no platform qualification is yet claimed.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

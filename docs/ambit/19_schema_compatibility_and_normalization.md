@@ -2307,4 +2307,11 @@ descriptor immediately. The coordinator reads through EOF, rejecting missing,
 trailing, oversized, or producer-specific timeout responses before workload
 release. A build that keeps the descriptor open is not compatible with the active
 profile even if its eventual evidence stream would otherwise decode.
+Cgroup scope paths use the canonical cgroup-filesystem representation rooted at
+`/sys/fs/cgroup`. A hierarchy-relative value read from `/proc/<pid>/cgroup` must be
+validated and projected into that namespace before comparison; suffix matching is
+forbidden. The numeric cgroup identity is then read from that exact canonical
+directory. Producer atomic publication occurs on node-local storage. Copying to NFS
+is a separate preservation transition and requires complete checksum and semantic
+replay before the shared package is published.
 

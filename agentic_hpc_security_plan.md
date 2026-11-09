@@ -815,6 +815,11 @@ zero unaccounted fanotify or ring-buffer loss. A second invocation must replay t
 sealed manifest and recompute these outcomes before the package can qualify a
 producer build. Passing this calibration does not qualify a scientific run; that
 still requires fresh same-run capture and binding.
+Raw producer publication must occur on the trusted node-local filesystem whose
+atomic no-replace semantics were qualified. A shared filesystem is a transfer and
+preservation boundary only: copy the already sealed package, replay every checksum
+and semantic equation there, and publish it under a new outer boundary. Filesystem
+fallbacks that weaken atomic publication are not admissible.
 
 The first post-import derivation is a separate non-stream source boundary. It must
 independently replay the imported allocation and controller record, require exactly

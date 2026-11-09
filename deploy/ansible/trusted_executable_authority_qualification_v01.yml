@@ -12,6 +12,8 @@
     ambit_exec_authority_partial: "{{ ambit_exec_authority_final }}.partial"
     ambit_exec_authority_stage_root: >-
       /var/lib/ambit/qualification-inputs/{{ ambit_exec_authority_qualification_id }}
+    ambit_exec_authority_local_output: >-
+      /var/lib/ambit/qualification-evidence/{{ ambit_exec_authority_qualification_id }}
 
   tasks:
     - name: Require one exact executable-authority qualification request
@@ -35,6 +37,7 @@
         - "{{ ambit_exec_authority_final }}"
         - "{{ ambit_exec_authority_partial }}"
         - "{{ ambit_exec_authority_stage_root }}"
+        - "{{ ambit_exec_authority_local_output }}"
       register: ambit_exec_authority_boundaries
 
     - name: Refuse replacement of any qualification boundary
@@ -127,7 +130,7 @@
           - --unit
           - "ambit-{{ ambit_exec_authority_qualification_id }}.service"
           - --output
-          - "{{ ambit_exec_authority_partial }}"
+          - "{{ ambit_exec_authority_local_output }}"
           - --qualifier
           - "{{ ambit_exec_authority_stage_root }}/qualifier"
           - --qualifier-sha256
@@ -185,7 +188,7 @@
     - name: Independently replay sealed qualification checksums
       ansible.builtin.command:
         argv: [/usr/bin/sha256sum, -c, SHA256SUMS]
-        chdir: "{{ ambit_exec_authority_partial }}"
+        chdir: "{{ ambit_exec_authority_local_output }}"
       changed_when: false
 
     - name: Independently replay every semantic qualification cell
@@ -194,7 +197,7 @@
           - "{{ ambit_exec_authority_stage_root }}/qualifier"
           - verify
           - --input
-          - "{{ ambit_exec_authority_partial }}"
+          - "{{ ambit_exec_authority_local_output }}"
           - --run-id
           - "{{ ambit_exec_authority_qualification_id }}"
           - --trusted-uid
@@ -209,6 +212,61 @@
         that:
           - (ambit_exec_authority_replay.stdout | from_json).verification == 'pass'
           - (ambit_exec_authority_replay.stdout | from_json).cells == (ambit_exec_authority_result.stdout | from_json).cells
+
+    - name: Create private shared evidence transfer boundary
+      ansible.builtin.file:
+        path: "{{ ambit_exec_authority_partial }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Copy sealed local qualification to shared evidence boundary
+      ansible.builtin.copy:
+        src: "{{ ambit_exec_authority_local_output }}/"
+        dest: "{{ ambit_exec_authority_partial }}/"
+        remote_src: true
+        owner: root
+        group: root
+        mode: preserve
+        directory_mode: "0700"
+        force: false
+
+    - name: Require root ownership throughout copied qualification
+      ansible.builtin.file:
+        path: "{{ ambit_exec_authority_partial }}"
+        state: directory
+        owner: root
+        group: root
+        recurse: true
+
+    - name: Replay copied shared qualification checksums
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, -c, SHA256SUMS]
+        chdir: "{{ ambit_exec_authority_partial }}"
+      changed_when: false
+
+    - name: Replay every copied shared qualification cell
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_exec_authority_stage_root }}/qualifier"
+          - verify
+          - --input
+          - "{{ ambit_exec_authority_partial }}"
+          - --run-id
+          - "{{ ambit_exec_authority_qualification_id }}"
+          - --trusted-uid
+          - '0'
+          - --stress-count
+          - '128'
+      register: ambit_exec_authority_shared_replay
+      changed_when: false
+
+    - name: Require copied shared semantic replay success
+      ansible.builtin.assert:
+        that:
+          - (ambit_exec_authority_shared_replay.stdout | from_json).verification == 'pass'
+          - (ambit_exec_authority_shared_replay.stdout | from_json).cells == (ambit_exec_authority_result.stdout | from_json).cells
 
     - name: Transfer sealed qualification ownership
       ansible.builtin.file:
@@ -228,5 +286,6 @@
           - "qualification_id={{ ambit_exec_authority_qualification_id }}"
           - "package={{ ambit_exec_authority_final }}"
           - "staged_inputs={{ ambit_exec_authority_stage_root }}"
+          - "local_sealed_package={{ ambit_exec_authority_local_output }}"
           - "node={{ inventory_hostname }}"
           - verification=pass

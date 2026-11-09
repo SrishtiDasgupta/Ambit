@@ -43,11 +43,48 @@
           - runtime-failure.json
       register: ambit_exec_authority_diagnostic_files
 
+    - name: Inventory retained capture files without reading event content
+      ansible.builtin.find:
+        paths: "{{ ambit_exec_authority_diagnostic_root }}/capture"
+        recurse: false
+        hidden: true
+        file_type: file
+      register: ambit_exec_authority_diagnostic_inventory
+
+    - name: Read only the final successful-exec partial record
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/tail
+          - -n
+          - '1'
+          - "{{ ambit_exec_authority_diagnostic_root }}/capture/successful-exec.jsonl.partial"
+      register: ambit_exec_authority_diagnostic_success_tail
+      changed_when: false
+      failed_when: false
+
+    - name: Read only the final handoff record
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/tail
+          - -n
+          - '1'
+          - "{{ ambit_exec_authority_diagnostic_root }}/capture/handoff.jsonl"
+      register: ambit_exec_authority_diagnostic_handoff_tail
+      changed_when: false
+      failed_when: false
+
     - name: Read bounded producer diagnostics
       ansible.builtin.slurp:
         src: "{{ item.path }}"
       loop: "{{ ambit_exec_authority_diagnostic_files.files }}"
       register: ambit_exec_authority_diagnostic_content
+
+    - name: Consolidate bounded producer diagnostics
+      ansible.builtin.set_fact:
+        ambit_exec_authority_diagnostic_payload: >-
+          {{ (ambit_exec_authority_diagnostic_payload | default({})) |
+             combine({item.source: (item.content | b64decode)}) }}
+      loop: "{{ ambit_exec_authority_diagnostic_content.results }}"
 
     - name: Inspect retained transient unit state
       ansible.builtin.command:
@@ -77,5 +114,19 @@
       ansible.builtin.debug:
         msg:
           id: "{{ ambit_exec_authority_diagnostic_id }}"
+          found: "{{ ambit_exec_authority_diagnostic_files.matched }}"
+          files: "{{ ambit_exec_authority_diagnostic_payload | default({}) }}"
+          capture_inventory: >-
+            {{ ambit_exec_authority_diagnostic_inventory.files |
+               map(attribute='path') |
+               list }}
+          capture_sizes: >-
+            {{ ambit_exec_authority_diagnostic_inventory.files |
+               map(attribute='size') |
+               list }}
+          successful_exec_last_record: >-
+            {{ ambit_exec_authority_diagnostic_success_tail.stdout }}
+          handoff_last_record: >-
+            {{ ambit_exec_authority_diagnostic_handoff_tail.stdout }}
           unit: "{{ ambit_exec_authority_diagnostic_systemd.stdout_lines }}"
           verification: diagnostic-read-only

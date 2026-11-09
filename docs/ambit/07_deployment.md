@@ -1491,9 +1491,12 @@ exec workload. Run only the wrapper
 artifact paths and SHA-256 arguments are mandatory, and it fixes the inventory
 limit to `white-lion-node3`. The playbook creates a new immutable evidence boundary,
 copies only digest-verified inputs into a private root-owned local staging boundary,
-readiness-gates both producers around one transient cgroup, runs success,
+readiness-gates both producers around one transient cgroup, seals raw output on the
+node-local filesystem, runs success,
 admitted-failure, nonleader, mount, repeated-identity and loss-accounting cells,
-then independently replays the checksums and semantic result before publication.
+then independently replays the checksums and semantic result. Only the sealed
+package is copied to NFS, where checksum and semantic replay run again before
+publication.
 It must not be replaced by a direct `ansible-playbook` invocation or by a LAMMPS
 run.
 
