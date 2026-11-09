@@ -76,3 +76,6 @@ def test_launcher_uses_only_canonical_white_lion_wrapper() -> None:
     assert "--confirm-exact-inputs" in source
     assert "playbook_sha256" in source
     assert "launcher_sha256" in source
+    assert '"ambit_exec_authority_inputs":%s' in source
+    assert '"ambit_exec_authority_watch_mounts":["/","/nfshome"]' in source
+    assert 'ambit_exec_authority_inputs=$inputs' not in source

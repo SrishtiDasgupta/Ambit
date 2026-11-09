@@ -45,6 +45,9 @@ inputs="$(printf '%s\n' \
     "{\"name\":\"successful_exec_bpf\",\"path\":\"$successful_exec_bpf\",\"sha256\":\"$successful_exec_bpf_sha256\",\"modes\":[\"0400\",\"0440\",\"0444\"]}," \
     "{\"name\":\"cgroup_probe\",\"path\":\"$cgroup_probe\",\"sha256\":\"$cgroup_probe_sha256\",\"modes\":[\"0500\",\"0550\",\"0555\"]}," \
     "{\"name\":\"nonleader_workload\",\"path\":\"$nonleader_workload\",\"sha256\":\"$nonleader_workload_sha256\",\"modes\":[\"0500\",\"0550\",\"0555\"]}]" | tr -d '\n')"
+structured_extra_vars="$(printf \
+    '{"ambit_exec_authority_inputs":%s,"ambit_exec_authority_watch_mounts":["/","/nfshome"]}' \
+    "$inputs")"
 
 AMBIT_ANSIBLE_LIMIT="white-lion-node3"
 export AMBIT_ANSIBLE_LIMIT
@@ -55,5 +58,4 @@ exec "$script_dir/run_white_lion_ansible.sh" \
     -e "ambit_exec_authority_playbook_sha256=$playbook_sha256" \
     -e "ambit_exec_authority_launcher_sha256=$launcher_sha256" \
     -e "ambit_exec_authority_true_sha256=$true_sha256" \
-    -e "ambit_exec_authority_watch_mounts=['/','/nfshome']" \
-    -e "ambit_exec_authority_inputs=$inputs"
+    -e "$structured_extra_vars"
