@@ -5246,6 +5246,13 @@ evidence parent did not exist. The qualifier correctly refused to create an
 implicit trust parent. Ansible now creates that parent explicitly as root/root
 `0700` and independently verifies its type, ownership and mode. No producer result
 is claimed from `-004`.
+Attempt `20261109-005` sealed both producer streams locally and exposed an invalid
+one-permission-per-success validator assumption. Its 131 committed successes and
+263 permission events fit the exact platform formula of two permissions per
+dynamically linked success plus one malformed failed executable. The corrected
+validator matches successes and the failed file by immutable file identity, binds
+the failed-file digest, and retains the remaining interpreter permissions under an
+explicit auxiliary count. Attempt `-005` remains failed evidence.
 
 ## Design invariants
 

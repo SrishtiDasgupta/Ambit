@@ -815,6 +815,13 @@ zero unaccounted fanotify or ring-buffer loss. A second invocation must replay t
 sealed manifest and recompute these outcomes before the package can qualify a
 producer build. Passing this calibration does not qualify a scientific run; that
 still requires fresh same-run capture and binding.
+Permission-event multiplicity is not required to equal committed-success
+multiplicity: a dynamically linked image can produce a permission event for both
+the requested image and its interpreter. Calibration must join each committed
+success to an exact permission-handle identity, prove the controlled failed image
+by the same identity plus content digest, and retain every remaining permission as
+an auxiliary observation. Auxiliary permissions are never promoted to successful
+`process.execute` operations.
 Raw producer publication must occur on the trusted node-local filesystem whose
 atomic no-replace semantics were qualified. A shared filesystem is a transfer and
 preservation boundary only: copy the already sealed package, replay every checksum

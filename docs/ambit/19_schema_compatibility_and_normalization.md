@@ -2314,4 +2314,11 @@ forbidden. The numeric cgroup identity is then read from that exact canonical
 directory. Producer atomic publication occurs on node-local storage. Copying to NFS
 is a separate preservation transition and requires complete checksum and semantic
 replay before the shared package is published.
+Permission-event multiplicity is not assumed to equal successful-exec multiplicity.
+One successful dynamically linked exec can legitimately open both the requested
+image and an interpreter at the permission boundary. Qualification matches the
+committed success to an exact permission handle by device, inode, size and ctime,
+proves the controlled failed executable by that identity plus SHA-256, and retains
+all other permission handles as auxiliary observations. Auxiliary permissions are
+never promoted to successful `process.execute` observations.
 

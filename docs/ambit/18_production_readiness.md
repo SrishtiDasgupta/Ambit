@@ -1135,4 +1135,10 @@ boundary issues before admission: NFS did not support the collector's atomic
 a hierarchy-relative `/proc` value. The local correction seals on node-local
 storage before copying and replaying on NFS and canonicalizes `/proc` membership
 into the exact `/sys/fs/cgroup` namespace. Attempt `-003` remains failed evidence.
+Attempt `20261109-005` then sealed both streams locally and exposed a validator
+assumption rather than sensor loss: 131 committed successful execs generated 263
+permission events, exactly two per dynamically linked success plus one malformed
+failed executable. The local validator now joins committed successes by exact file
+identity, proves the failed cell from its preregistered file identity and digest,
+and retains unmatched interpreter permissions as a separate auxiliary count.
 

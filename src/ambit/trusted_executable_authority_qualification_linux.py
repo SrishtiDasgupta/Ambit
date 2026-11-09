@@ -85,8 +85,8 @@ def _stable_sha256(path: Path, trusted_uid: int | None = None) -> str:
     return digest.hexdigest()
 
 
-def _identity(value: object) -> tuple[int, int, int, int]:
-    return (value.device_major, value.device_minor, value.inode, value.ctime_ns)  # type: ignore[attr-defined]
+def _identity(value: object) -> tuple[int, int, int, int, int]:
+    return (value.device_major, value.device_minor, value.inode, value.file_size, value.ctime_ns)  # type: ignore[attr-defined]
 
 
 def validate_qualification_capture(capture: Path, workload: dict[str, object], stress_count: int) -> dict[str, object]:
@@ -100,16 +100,14 @@ def validate_qualification_capture(capture: Path, workload: dict[str, object], s
     success_terminal = successful[-1]
     expected_successes = stress_count + 3
     if (
-        workload != {
-            "failed_exec_errno": errno.ENOEXEC,
-            "nonleader_exec": "passed",
-            "ordinary_exec": "passed",
-            "stress_completed": stress_count,
-        }
+        workload.get("failed_exec_errno") != errno.ENOEXEC
+        or workload.get("nonleader_exec") != "passed"
+        or workload.get("ordinary_exec") != "passed"
+        or workload.get("stress_completed") != stress_count
         or not isinstance(handoff_terminal, TrustedExecutableHandoffTerminal)
         or not isinstance(success_terminal, TrustedSuccessfulExecTerminal)
         or len(successes) != expected_successes
-        or len(handles) != expected_successes + 1
+        or len(handles) <= expected_successes
         or handoff_terminal.observations_written != len(handles)
         or success_terminal.observations_written != len(successes)
         or not any(item.old_pid != item.exec_pid for item in successes)
@@ -118,14 +116,29 @@ def validate_qualification_capture(capture: Path, workload: dict[str, object], s
     handle_counts = Counter(_identity(item) for item in handles)
     success_counts = Counter(_identity(item) for item in successes)
     remainder = handle_counts - success_counts
+    failed_identity = (
+        workload.get("failed_executable_device_major"),
+        workload.get("failed_executable_device_minor"),
+        workload.get("failed_executable_inode"),
+        workload.get("failed_executable_size"),
+        workload.get("failed_executable_ctime_ns"),
+    )
+    failed_digest = workload.get("failed_executable_sha256")
+    failed_handles = tuple(
+        item
+        for item in handles
+        if _identity(item) == failed_identity
+        and item.executable_sha256 == failed_digest
+    )
     if (
         any(success_counts[key] > handle_counts[key] for key in success_counts)
-        or sum(remainder.values()) != 1
+        or len(failed_handles) != 1
+        or remainder[failed_identity] != 1
         or max(success_counts.values(), default=0) < stress_count + 2
         or len({item.mount_id for item in handles}) < 2
     ):
         raise TrustedExecutableAuthorityQualificationError("permission and success multiplicity disagrees")
-    digest_by_identity: dict[tuple[int, int, int, int], set[str]] = {}
+    digest_by_identity: dict[tuple[int, int, int, int, int], set[str]] = {}
     for item in handles:
         digest_by_identity.setdefault(_identity(item), set()).add(item.executable_sha256)
     if any(len(values) != 1 for values in digest_by_identity.values()):
@@ -142,7 +155,8 @@ def validate_qualification_capture(capture: Path, workload: dict[str, object], s
         },
         "handoff_observations": len(handles),
         "successful_exec_observations": len(successes),
-        "failed_exec_observations": sum(remainder.values()),
+        "failed_exec_observations": 1,
+        "auxiliary_permission_observations": sum(remainder.values()) - 1,
         "verification": "pass",
     }
 
@@ -170,7 +184,20 @@ def _workload(arguments: argparse.Namespace) -> int:
         if result.returncode != 0:
             raise TrustedExecutableAuthorityQualificationError("stress exec cell failed")
         completed += 1
-    _publish(arguments.result, _canonical({"failed_exec_errno": failed_errno, "nonleader_exec": "passed", "ordinary_exec": "passed", "stress_completed": completed}))
+    failed_digest = _stable_sha256(arguments.failed_executable)
+    failed_metadata = arguments.failed_executable.stat()
+    _publish(arguments.result, _canonical({
+        "failed_exec_errno": failed_errno,
+        "failed_executable_ctime_ns": failed_metadata.st_ctime_ns,
+        "failed_executable_device_major": os.major(failed_metadata.st_dev),
+        "failed_executable_device_minor": os.minor(failed_metadata.st_dev),
+        "failed_executable_inode": failed_metadata.st_ino,
+        "failed_executable_sha256": failed_digest,
+        "failed_executable_size": failed_metadata.st_size,
+        "nonleader_exec": "passed",
+        "ordinary_exec": "passed",
+        "stress_completed": completed,
+    }))
     return 0
 
 
