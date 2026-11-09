@@ -1162,6 +1162,12 @@ interpreter permissions, zero missing success identities, and mount IDs 31 and
 363. Its local manifest exists; publication stopped only because the recursive
 Ansible NFS copy omitted that manifest. The transfer correction uses a no-clobber
 copy plus checksum and semantic replay, and a separate resume boundary can publish
-the already sealed `-008` package without recollection. Platform qualification
-remains pending successful transfer replay and publication.
+the already sealed `-008` package without recollection. That resume completed:
+both checksum and semantic replays passed and the package was atomically published
+as
+`/nfshome/user_srishti/ambit-private-evidence/trusted-executable-authority-qualification-20261109-008`.
+The exact producer pair is therefore White Lion platform-qualified. Scientific use
+remains blocked until the native profile admission boundary verifies this receipt,
+requires its artifact digests to equal the staged handoff/collector/BPF digests,
+and binds the receipt into the immutable profile.
 

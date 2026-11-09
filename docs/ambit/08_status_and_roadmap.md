@@ -5280,6 +5280,13 @@ failed because the recursive Ansible transfer omitted `SHA256SUMS` from the NFS
 partial. A no-clobber transfer and node3-only resume path now replay both the local
 and copied package before publishing, while preserving the failed partial and
 without recollecting evidence.
+The resume subsequently passed both checksum and semantic replay and atomically
+published
+`trusted-executable-authority-qualification-20261109-008`; the failed original
+`.partial` remains preserved. This qualifies the exact producer pair on White Lion.
+It does not yet admit a scientific run: native profile staging must verify the
+receipt, require exact agreement with the staged executable-authority artifact
+digests, and bind that receipt into the immutable profile before LAMMPS collection.
 
 ## Design invariants
 
