@@ -12,8 +12,9 @@
     ambit_exec_authority_partial: "{{ ambit_exec_authority_final }}.partial"
     ambit_exec_authority_stage_root: >-
       /var/lib/ambit/qualification-inputs/{{ ambit_exec_authority_qualification_id }}
+    ambit_exec_authority_local_parent: /var/lib/ambit/qualification-evidence
     ambit_exec_authority_local_output: >-
-      /var/lib/ambit/qualification-evidence/{{ ambit_exec_authority_qualification_id }}
+      {{ ambit_exec_authority_local_parent }}/{{ ambit_exec_authority_qualification_id }}
 
   tasks:
     - name: Require one exact executable-authority qualification request
@@ -53,6 +54,30 @@
         checksum_algorithm: sha256
       loop: "{{ ambit_exec_authority_inputs }}"
       register: ambit_exec_authority_artifacts
+
+    - name: Create trusted node-local qualification evidence parent
+      ansible.builtin.file:
+        path: "{{ ambit_exec_authority_local_parent }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Inspect trusted node-local qualification evidence parent
+      ansible.builtin.stat:
+        path: "{{ ambit_exec_authority_local_parent }}"
+        follow: false
+      register: ambit_exec_authority_local_parent_stat
+
+    - name: Require exact trusted node-local qualification evidence parent
+      ansible.builtin.assert:
+        that:
+          - ambit_exec_authority_local_parent_stat.stat.exists
+          - ambit_exec_authority_local_parent_stat.stat.isdir
+          - not ambit_exec_authority_local_parent_stat.stat.islnk
+          - ambit_exec_authority_local_parent_stat.stat.pw_name == 'root'
+          - ambit_exec_authority_local_parent_stat.stat.gr_name == 'root'
+          - ambit_exec_authority_local_parent_stat.stat.mode == '0700'
 
     - name: Require exact regular non-symlink artifacts
       ansible.builtin.assert:

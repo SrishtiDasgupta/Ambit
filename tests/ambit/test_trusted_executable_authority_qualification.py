@@ -64,7 +64,9 @@ def test_playbook_is_node3_only_source_bound_and_fail_closed() -> None:
     assert "item.stat.pw_name == 'root'" in source
     assert "item.stat.gr_name == 'root'" in source
     assert 'ambit_exec_authority_stage_root }}/qualifier' in source
-    assert "/var/lib/ambit/qualification-evidence/" in source
+    assert "/var/lib/ambit/qualification-evidence" in source
+    assert "Create trusted node-local qualification evidence parent" in source
+    assert "ambit_exec_authority_local_parent_stat.stat.mode == '0700'" in source
     assert "Copy sealed local qualification to shared evidence boundary" in source
     assert "Replay copied shared qualification checksums" in source
     assert "Replay every copied shared qualification cell" in source

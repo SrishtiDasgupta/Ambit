@@ -5241,6 +5241,11 @@ correction keeps atomic capture on node-local storage, copies only the sealed re
 to NFS for a second replay, and canonicalizes cgroup membership into
 `/sys/fs/cgroup` before exact scope comparison. The failed `-003.partial` remains
 unchanged and no platform qualification is yet claimed.
+Attempt `20261109-004` stopped before collector activation because the new local
+evidence parent did not exist. The qualifier correctly refused to create an
+implicit trust parent. Ansible now creates that parent explicitly as root/root
+`0700` and independently verifies its type, ownership and mode. No producer result
+is claimed from `-004`.
 
 ## Design invariants
 
