@@ -1,0 +1,55 @@
+---
+- name: Identify the newest retained native sensor profile
+  hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+
+  tasks:
+    - name: Require exact single-node read-only diagnostic scope
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-node3']
+
+    - name: Locate retained native sensor profiles
+      ansible.builtin.find:
+        paths: /var/lib/ambit/deployment/native-sensor-profile
+        recurse: true
+        file_type: file
+        patterns: profile.json
+      register: ambit_native_profile_inventory
+
+    - name: Require at least one retained native sensor profile
+      ansible.builtin.assert:
+        that:
+          - ambit_native_profile_inventory.matched | int >= 1
+
+    - name: Select newest retained native sensor profile
+      ansible.builtin.set_fact:
+        ambit_native_profile_selected: >-
+          {{ (ambit_native_profile_inventory.files |
+              sort(attribute='mtime', reverse=true) | first).path }}
+
+    - name: Inspect newest retained native sensor profile
+      ansible.builtin.stat:
+        path: "{{ ambit_native_profile_selected }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_native_profile_selected_stat
+
+    - name: Require exact root-owned retained profile
+      ansible.builtin.assert:
+        that:
+          - ambit_native_profile_selected_stat.stat.isreg
+          - not ambit_native_profile_selected_stat.stat.islnk
+          - ambit_native_profile_selected_stat.stat.pw_name == 'root'
+          - ambit_native_profile_selected_stat.stat.gr_name == 'root'
+          - ambit_native_profile_selected_stat.stat.mode == '0400'
+
+    - name: Report newest retained native sensor profile
+      ansible.builtin.debug:
+        msg:
+          profile: "{{ ambit_native_profile_selected }}"
+          profile_sha256: "{{ ambit_native_profile_selected_stat.stat.checksum }}"
+          verification: diagnostic-read-only
