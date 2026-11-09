@@ -47,9 +47,27 @@
           - ambit_native_profile_selected_stat.stat.gr_name == 'root'
           - ambit_native_profile_selected_stat.stat.mode == '0400'
 
+    - name: Read newest retained native sensor profile
+      ansible.builtin.slurp:
+        src: "{{ ambit_native_profile_selected }}"
+      register: ambit_native_profile_selected_content
+
+    - name: Decode newest retained native sensor profile
+      ansible.builtin.set_fact:
+        ambit_native_profile_selected_document: >-
+          {{ ambit_native_profile_selected_content.content |
+             b64decode | from_json }}
+
     - name: Report newest retained native sensor profile
       ansible.builtin.debug:
         msg:
           profile: "{{ ambit_native_profile_selected }}"
           profile_sha256: "{{ ambit_native_profile_selected_stat.stat.checksum }}"
+          schema_version: "{{ ambit_native_profile_selected_document.schema_version }}"
+          profile_keys: "{{ ambit_native_profile_selected_document.keys() | list | sort }}"
+          snapshot_keys: >-
+            {{ (ambit_native_profile_selected_document.snapshot_inputs.keys() |
+                list | sort)
+               if ambit_native_profile_selected_document.snapshot_inputs is defined
+               else [] }}
           verification: diagnostic-read-only

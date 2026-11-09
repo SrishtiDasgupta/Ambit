@@ -56,6 +56,9 @@ def test_profile_inventory_diagnostic_is_node3_only_and_read_only() -> None:
     assert "ansible_play_hosts_all == ['white-lion-node3']" in source
     assert "diagnostic-read-only" in source
     assert "checksum_algorithm: sha256" in source
+    assert "schema_version:" in source
+    assert "profile_keys:" in source
+    assert "snapshot_keys:" in source
     assert "state: absent" not in source
     assert "/usr/bin/rm" not in source
 
