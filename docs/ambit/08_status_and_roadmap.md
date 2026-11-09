@@ -5347,6 +5347,9 @@ When a new checkpoint is reached:
 - Added a read-only login-and-compute diagnostic for reconstructing exact retained
   native-launch unit, PKI and scheduler bindings when an ephemeral controller-side
   extra-vars file has been lost.
+- Active identity selection is derived from the exact installed coordinator and
+  node unit paths. Historical retained identity directories neither create an
+  ambiguity nor become candidates for redeployment.
 - The diagnostic performs no service restart, file installation or identity
   rotation; its output remains diagnostic and is not measurement evidence.
 

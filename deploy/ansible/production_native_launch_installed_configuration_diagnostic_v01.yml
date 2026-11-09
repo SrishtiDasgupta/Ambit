@@ -16,24 +16,23 @@
       register: ambit_native_launch_coordinator_unit
       changed_when: false
 
-    - name: Inspect installed identity deployments
-      ansible.builtin.find:
-        paths: /var/lib/ambit/identity
-        file_type: directory
-        recurse: false
-        hidden: true
-      register: ambit_native_launch_identity_directories
+    - name: Derive the active coordinator identity from the installed unit
+      ansible.builtin.set_fact:
+        ambit_native_launch_identity_ids: >-
+          {{ ambit_native_launch_coordinator_unit.stdout |
+             regex_findall('/var/lib/ambit/identity/([A-Za-z0-9._-]+)/coordinator\\.crt') |
+             unique | list }}
 
-    - name: Require one installed identity deployment
+    - name: Require one active coordinator identity
       ansible.builtin.assert:
         that:
-          - ambit_native_launch_identity_directories.matched == 1
-        fail_msg: Installed native launch identity boundary is ambiguous
+          - ambit_native_launch_identity_ids | length == 1
+        fail_msg: Installed coordinator unit identity boundary is ambiguous
 
-    - name: Select installed identity deployment
+    - name: Select active coordinator identity deployment
       ansible.builtin.set_fact:
         ambit_native_launch_identity_root: >-
-          {{ ambit_native_launch_identity_directories.files[0].path }}
+          /var/lib/ambit/identity/{{ ambit_native_launch_identity_ids[0] }}
 
     - name: Hash coordinator identity and scheduler inputs
       ansible.builtin.stat:
@@ -78,24 +77,23 @@
       register: ambit_native_launch_node_unit
       changed_when: false
 
-    - name: Inspect installed identity deployments
-      ansible.builtin.find:
-        paths: /var/lib/ambit/identity
-        file_type: directory
-        recurse: false
-        hidden: true
-      register: ambit_native_launch_identity_directories
+    - name: Derive the active node identity from the installed unit
+      ansible.builtin.set_fact:
+        ambit_native_launch_identity_ids: >-
+          {{ ambit_native_launch_node_unit.stdout |
+             regex_findall('/var/lib/ambit/identity/([A-Za-z0-9._-]+)/node\\.crt') |
+             unique | list }}
 
-    - name: Require one installed identity deployment
+    - name: Require one active node identity
       ansible.builtin.assert:
         that:
-          - ambit_native_launch_identity_directories.matched == 1
-        fail_msg: Installed native launch identity boundary is ambiguous
+          - ambit_native_launch_identity_ids | length == 1
+        fail_msg: Installed node unit identity boundary is ambiguous
 
-    - name: Select installed identity deployment
+    - name: Select active node identity deployment
       ansible.builtin.set_fact:
         ambit_native_launch_identity_root: >-
-          {{ ambit_native_launch_identity_directories.files[0].path }}
+          /var/lib/ambit/identity/{{ ambit_native_launch_identity_ids[0] }}
 
     - name: Hash node identity inputs
       ansible.builtin.stat:
