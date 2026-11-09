@@ -5264,6 +5264,14 @@ success from a digest-addressed root-owned `/nfshome` fixture. These are source 
 qualification corrections pending rebuild and real-platform replay; `-006`
 remains failed evidence.
 
+Attempt `20261109-007` progressed through paired capture after the kernel-device
+and mount-cell corrections, then failed at qualification manifest construction on
+an empty clean `handoff.stderr`. The stable hashing primitive had intentionally
+required nonempty executable inputs but was reused without an evidence-role
+selector. Manifest construction and replay now explicitly allow empty evidence
+members while retaining every file-safety and stability check; runtime inputs
+remain nonempty. Attempt `-007` remains failed evidence.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

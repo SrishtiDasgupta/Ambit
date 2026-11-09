@@ -2328,4 +2328,9 @@ identity. Qualification also requires at least one committed success whose
 requested image resides on each declared watched mount. That image is a
 digest-addressed, root-owned fixture below a non-user-writable NFS trust root; a
 watch declaration without a corresponding execution is not coverage.
+Zero-length stderr is a valid clean evidence member. Qualification manifest
+construction and replay admit such a member only through the evidence-file policy;
+executable, BPF, qualifier and orchestration inputs remain required to be nonempty.
+Both policies retain regular-file, no-symlink, single-link, stable-identity,
+ownership and write-safety checks.
 

@@ -1150,4 +1150,10 @@ was staged on the root filesystem. The local correction uses the kernel 12:20
 major/minor layout and adds one digest-pinned successful execution from a
 root-owned, non-user-writable `/nfshome` fixture. No platform qualification is
 claimed from `-006`.
+Attempt `20261109-007` reached sealed paired capture with the corrected device
+decoder and explicit NFS execution, then failed while constructing the enclosing
+manifest because clean zero-length `handoff.stderr` was passed through the
+nonempty executable-input policy. The local correction separates stable hashing
+policy by role: empty sealed evidence is digest-covered and replayable, while all
+runtime inputs remain nonempty. No platform qualification is claimed from `-007`.
 

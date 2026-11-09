@@ -63,12 +63,17 @@ def _publish(path: Path, payload: bytes, mode: int = 0o400) -> None:
         os.fsync(stream.fileno())
 
 
-def _stable_sha256(path: Path, trusted_uid: int | None = None) -> str:
+def _stable_sha256(
+    path: Path,
+    trusted_uid: int | None = None,
+    *,
+    allow_empty: bool = False,
+) -> str:
     descriptor = -1
     try:
         descriptor = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0))
         before = os.fstat(descriptor)
-        if not stat.S_ISREG(before.st_mode) or before.st_size < 1 or before.st_nlink != 1 or before.st_mode & (stat.S_IWGRP | stat.S_IWOTH) or (trusted_uid is not None and before.st_uid != trusted_uid):
+        if not stat.S_ISREG(before.st_mode) or (before.st_size < 1 and not allow_empty) or before.st_nlink != 1 or before.st_mode & (stat.S_IWGRP | stat.S_IWOTH) or (trusted_uid is not None and before.st_uid != trusted_uid):
             raise OSError("unsafe")
         digest = hashlib.sha256()
         for block in iter(lambda: os.read(descriptor, 1024 * 1024), b""):
@@ -228,7 +233,7 @@ def _verify(arguments: argparse.Namespace) -> int:
         if relative.is_absolute() or not relative.parts or ".." in relative.parts or relative.as_posix() != parts[1]:
             raise TrustedExecutableAuthorityQualificationError("qualification manifest path is invalid")
         path = arguments.input / relative
-        if _stable_sha256(path, arguments.trusted_uid) != parts[0]:
+        if _stable_sha256(path, arguments.trusted_uid, allow_empty=True) != parts[0]:
             raise TrustedExecutableAuthorityQualificationError("qualification manifest digest disagrees")
         expected_paths.append(path)
     actual_paths = sorted(path for path in arguments.input.rglob("*") if path.is_file() and path.name != "SHA256SUMS")
@@ -311,7 +316,7 @@ def _run(arguments: argparse.Namespace) -> int:
     result.update({"run_id": arguments.run_id, "node": socket.gethostname(), "capture_manifest_sha256": runtime.manifest_sha256, "input_sha256s": {name: digest for name, _path, digest in declared}, "orchestration_sha256s": {"launcher": arguments.launcher_sha256, "playbook": arguments.playbook_sha256}})
     _publish(arguments.output / "qualification.json", _canonical(result))
     files = sorted(path for path in arguments.output.rglob("*") if path.is_file())
-    manifest = b"".join(f"{_stable_sha256(path)}  {path.relative_to(arguments.output).as_posix()}\n".encode() for path in files)
+    manifest = b"".join(f"{_stable_sha256(path, allow_empty=True)}  {path.relative_to(arguments.output).as_posix()}\n".encode() for path in files)
     _publish(arguments.output / "SHA256SUMS", manifest)
     print(json.dumps(result, separators=(",", ":"), sort_keys=True))
     return 0

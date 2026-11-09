@@ -2,11 +2,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 import yaml
 
 from src.ambit.trusted_executable_authority_qualification_linux import (
     SCHEMA,
+    TrustedExecutableAuthorityQualificationError,
     _parser,
+    _stable_sha256,
 )
 
 
@@ -16,6 +19,21 @@ LAUNCHER = ROOT / "deploy/ansible/run_trusted_executable_authority_qualification
 PREPARER = ROOT / "scripts/prepare_trusted_executable_authority_qualification_v01.sh"
 WORKLOAD = ROOT / "src/ambit/sensors/process_lifecycle/trusted_executable_authority_qualification_workload_v01.c"
 DIAGNOSTIC = ROOT / "deploy/ansible/trusted_executable_authority_qualification_diagnostic_v01.yml"
+
+
+def test_stable_hash_allows_empty_evidence_but_not_empty_inputs(tmp_path: Path) -> None:
+    empty = tmp_path / "clean.stderr"
+    empty.write_bytes(b"")
+
+    with pytest.raises(
+        TrustedExecutableAuthorityQualificationError,
+        match="input is unavailable or unsafe",
+    ):
+        _stable_sha256(empty)
+    assert _stable_sha256(empty, allow_empty=True) == (
+        "e3b0c44298fc1c149afbf4c8996fb924"
+        "27ae41e4649b934ca495991b7852b855"
+    )
 
 
 def test_qualification_cli_has_closed_live_cell_inputs() -> None:
