@@ -1544,8 +1544,9 @@ available, run
 `production_native_launch_installed_configuration_diagnostic_v01.yml` through the
 normal wrapper with the explicit `white-lion-login:compute` limit. The playbook is
 read-only: it reports the installed coordinator and node unit bindings plus exact
-identity-file digests so a replacement source-bound deployment file can be
-constructed without guessing or rotating the retained PKI.
+identity-file digests, active plugstack digests and promotion-tool digests so
+replacement source-bound deployment and rollback files can be constructed without
+guessing or rotating the retained PKI.
 
 ## Deployment security checklist
 

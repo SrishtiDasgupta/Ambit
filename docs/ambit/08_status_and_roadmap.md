@@ -5350,6 +5350,8 @@ When a new checkpoint is reached:
 - Active identity selection is derived from the exact installed coordinator and
   node unit paths. Historical retained identity directories neither create an
   ambiguity nor become candidates for redeployment.
+- The same read-only boundary now reports exact active plugstack and scheduler
+  promotion-tool digests for fail-closed rolling promotion and rollback.
 - The diagnostic performs no service restart, file installation or identity
   rotation; its output remains diagnostic and is not measurement evidence.
 

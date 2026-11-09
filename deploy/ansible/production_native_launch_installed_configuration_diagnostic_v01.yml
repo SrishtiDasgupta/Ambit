@@ -44,6 +44,8 @@
         - "{{ ambit_native_launch_identity_root }}/coordinator.crt"
         - "{{ ambit_native_launch_identity_root }}/coordinator.key"
         - /usr/bin/scontrol
+        - /etc/slurm/plugstack.conf
+        - /usr/bin/sbatch
       register: ambit_native_launch_coordinator_inputs
 
     - name: Report installed coordinator binding
@@ -57,6 +59,10 @@
                     map(attribute='item') |
                     zip(ambit_native_launch_coordinator_inputs.results |
                         map(attribute='stat.checksum'))) }}
+          active_plugstack_sha256: >-
+            {{ ambit_native_launch_coordinator_inputs.results[4].stat.checksum }}
+          sbatch_sha256: >-
+            {{ ambit_native_launch_coordinator_inputs.results[5].stat.checksum }}
           verification: diagnostic-read-only
 
 - name: Inspect installed native launch node configurations
@@ -103,6 +109,9 @@
       loop:
         - "{{ ambit_native_launch_identity_root }}/node.crt"
         - "{{ ambit_native_launch_identity_root }}/node.key"
+        - /etc/slurm/plugstack.conf
+        - /usr/bin/systemctl
+        - /usr/bin/scontrol
       register: ambit_native_launch_node_inputs
 
     - name: Report installed node binding
@@ -115,4 +124,10 @@
             {{ ambit_native_launch_node_inputs.results[0].stat.checksum }}
           private_key_sha256: >-
             {{ ambit_native_launch_node_inputs.results[1].stat.checksum }}
+          active_plugstack_sha256: >-
+            {{ ambit_native_launch_node_inputs.results[2].stat.checksum }}
+          systemctl_sha256: >-
+            {{ ambit_native_launch_node_inputs.results[3].stat.checksum }}
+          scontrol_sha256: >-
+            {{ ambit_native_launch_node_inputs.results[4].stat.checksum }}
           verification: diagnostic-read-only
