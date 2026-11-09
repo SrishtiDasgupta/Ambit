@@ -5382,3 +5382,14 @@ When a new checkpoint is reached:
   policy resolution, federation, per-clock timelines, and complete reachability
   independently pass.
 
+### 2026-11-09 — Replayable normalized resource-operation handoff
+
+- Native resource authority v0.2 retains the normalized filesystem and rank-scoped
+  network operation partitions that produced its authority observations.
+- A canonical index binds each partition to its channel, scheduler-derived node,
+  optional local task, operation count, relative path, and digest; package replay
+  regenerates and compares the complete set.
+- This creates a workload-neutral input boundary for generic resource-policy
+  resolution after dynamic binding. It does not classify resources by LAMMPS names
+  and does not advance the complete-`G` gate by itself.
+

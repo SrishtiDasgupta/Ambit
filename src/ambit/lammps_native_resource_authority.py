@@ -44,9 +44,9 @@ from .storage.jsonl_network_sensor_records import decode_network_sensor_stream
 from .storage.jsonl_process_sensor_records import decode_process_sensor_stream
 
 
-SCHEMA = "ambit.lammps-native-resource-authority/v0.1"
+SCHEMA = "ambit.lammps-native-resource-authority/v0.2"
 STATUS = "native-resource-authority-observations-qualified"
-AUTHORITY_COVERAGE = "process-container-scheduler-observations-pending"
+AUTHORITY_COVERAGE = "resource-policy-and-execution-observations-pending"
 TASK_ID = "task:lammps-lj-recovery:v2"
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _FILES = {
@@ -54,6 +54,7 @@ _FILES = {
     "authority-observations.jsonl",
     "qualification.json",
     "source-binding.json",
+    "normalized-operations",
 }
 _MAX_BYTES = 2 * 1024 * 1024 * 1024
 
@@ -118,6 +119,7 @@ def _sha_chunks(chunks: Iterable[bytes]) -> str:
 
 
 def _write(path: Path, payload: bytes) -> None:
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     descriptor = os.open(
         path,
         os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0),
@@ -286,9 +288,22 @@ class _AuthorityObservationSpool:
 
 
 def _manifest(root: Path) -> bytes:
+    names = []
+    for path in sorted(root.rglob("*")):
+        metadata = path.lstat()
+        if stat.S_ISLNK(metadata.st_mode):
+            raise LammpsNativeResourceAuthorityError(
+                "resource authority package contains a symlink"
+            )
+        if stat.S_ISREG(metadata.st_mode) and path.name != "SHA256SUMS":
+            names.append(path.relative_to(root).as_posix())
+        elif not stat.S_ISREG(metadata.st_mode) and not stat.S_ISDIR(metadata.st_mode):
+            raise LammpsNativeResourceAuthorityError(
+                "resource authority package contains a special file"
+            )
     return "".join(
         f"{_stable_file_sha256(root / name, name)}  {name}\n"
-        for name in sorted(_FILES - {"SHA256SUMS"})
+        for name in names
     ).encode("ascii")
 
 
@@ -311,6 +326,7 @@ def _derive(
     rank_process_binding: Path,
     *,
     observation_spool: _AuthorityObservationSpool | None = None,
+    operation_root: Path | None = None,
 ) -> tuple[dict[str, object], tuple[AuthorityObservation, ...] | None]:
     try:
         canonical = verify_lammps_native_stream_canonicalization(canonicalization)
@@ -355,6 +371,29 @@ def _derive(
     network_count = 0
     rank_count = 0
     unresolved = 0
+    operation_streams: list[dict[str, object]] = []
+
+    def retain_operations(
+        *,
+        channel: str,
+        node_name: str,
+        local_task_id: int | None,
+        relative_path: str,
+        payload: bytes,
+        count: int,
+    ) -> None:
+        if operation_root is not None:
+            _write(operation_root / relative_path, payload)
+        operation_streams.append(
+            {
+                "channel": channel,
+                "node_name": node_name,
+                "local_task_id": local_task_id,
+                "path": relative_path,
+                "sha256": _sha(payload),
+                "operation_count": count,
+            }
+        )
 
     def retain(projected: tuple[AuthorityObservation, ...]) -> None:
         nonlocal unresolved
@@ -427,11 +466,23 @@ def _derive(
                 contract_task_id=TASK_ID,
                 task_vertex_ids=task_vertices,
             )
+            filesystem_operation_payload = b"".join(
+                encode_filesystem_operation_record(item)
+                for item in filesystem_operations
+            )
         except (TypeError, ValueError) as exc:
             raise LammpsNativeResourceAuthorityError(
                 "filesystem authority derivation failed"
             ) from exc
         retain(projected)
+        retain_operations(
+            channel="filesystem",
+            node_name=node_name,
+            local_task_id=None,
+            relative_path=f"nodes/{node_name}/filesystem.jsonl",
+            payload=filesystem_operation_payload,
+            count=len(filesystem_operations),
+        )
         filesystem_count += len(projected)
         del filesystem_payload, filesystem_operations, filesystem_bindings, projected
         rank_bindings = node.get("rank_bindings")
@@ -484,11 +535,25 @@ def _derive(
                     contract_task_id=TASK_ID,
                     task_vertex_ids=task_vertices,
                 )
+                network_operation_payload = b"".join(
+                    encode_network_operation_record(item)
+                    for item in network_operations
+                )
             except (TypeError, ValueError) as exc:
                 raise LammpsNativeResourceAuthorityError(
                     "network authority derivation failed"
                 ) from exc
             retain(projected)
+            retain_operations(
+                channel="network",
+                node_name=node_name,
+                local_task_id=local_task_id,
+                relative_path=(
+                    f"nodes/{node_name}/network/rank-{local_task_id}.jsonl"
+                ),
+                payload=network_operation_payload,
+                count=len(network_operations),
+            )
             network_count += len(projected)
             del network_payload, network_operations, network_bindings, projected
         del process_payload, projection_payload, process_records, projection
@@ -518,9 +583,24 @@ def _derive(
         "network_operation_count": network_count,
         "observation_count": observation_count,
         "unresolved_observation_count": unresolved,
+        "normalized_operation_stream_count": len(operation_streams),
         "authority_coverage": AUTHORITY_COVERAGE,
         "verification": "pass",
     }
+    if operation_root is not None:
+        _write(
+            operation_root / "index.json",
+            _canonical(
+                {
+                    "schema_version": (
+                        "ambit.normalized-resource-operation-set/v0.1"
+                    ),
+                    "run_id": run_id,
+                    "task_id": TASK_ID,
+                    "streams": operation_streams,
+                }
+            ),
+        )
     return summary, canonical_observations
 
 
@@ -562,7 +642,7 @@ def create_lammps_native_resource_authority(
     ):
         raise LammpsNativeResourceAuthorityError("source selector disagrees")
     binding = {
-        "schema_version": "ambit.lammps-native-resource-authority-source-binding/v0.1",
+        "schema_version": "ambit.lammps-native-resource-authority-source-binding/v0.2",
         "canonicalization": str(canonicalization),
         "canonicalization_manifest_sha256": actual_canonical,
         "rank_process_binding": str(rank_process_binding),
@@ -581,6 +661,7 @@ def create_lammps_native_resource_authority(
             canonicalization,
             rank_process_binding,
             observation_spool=spool,
+            operation_root=partial / "normalized-operations",
         )
         if observations is not None:
             raise LammpsNativeResourceAuthorityError("spooled derivation disagrees")
@@ -619,7 +700,7 @@ def verify_lammps_native_resource_authority(directory: Path) -> dict[str, object
         not isinstance(binding, dict)
         or _canonical(binding) != _read(root / "source-binding.json", "source binding")
         or binding.get("schema_version")
-        != "ambit.lammps-native-resource-authority-source-binding/v0.1"
+        != "ambit.lammps-native-resource-authority-source-binding/v0.2"
         or _SHA.fullmatch(str(binding.get("runtime_zipapp_sha256", ""))) is None
     ):
         raise LammpsNativeResourceAuthorityError("source binding is invalid")
@@ -654,12 +735,15 @@ def verify_lammps_native_resource_authority(directory: Path) -> dict[str, object
                 canonicalization,
                 rank_binding,
                 observation_spool=spool,
+                operation_root=Path(temporary) / "normalized-operations",
             )
             if (
                 observations is not None
                 or _read(root / "qualification.json", "qualification")
                 != _canonical(summary)
                 or not spool.matches(root / "authority-observations.jsonl")
+                or _manifest(Path(temporary) / "normalized-operations")
+                != _manifest(root / "normalized-operations")
             ):
                 raise LammpsNativeResourceAuthorityError("package replay disagrees")
         finally:

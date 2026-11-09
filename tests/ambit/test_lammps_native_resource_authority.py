@@ -25,7 +25,17 @@ def _stub_derivation(
         _rank_binding: Path,
         *,
         observation_spool: object | None = None,
+        operation_root: Path | None = None,
     ) -> tuple[dict[str, object], tuple[object, ...] | None]:
+        if operation_root is not None:
+            resource_authority._write(
+                operation_root / "index.json",
+                (
+                    '{"run_id":"run-001","schema_version":'
+                    '"ambit.normalized-resource-operation-set/v0.1",'
+                    '"streams":[],"task_id":"task:lammps-lj-recovery:v2"}\n'
+                ).encode(),
+            )
         if observation_spool is None:
             return summary, observations
         observation_spool.add(observations)  # type: ignore[attr-defined]
@@ -56,6 +66,7 @@ def test_creates_and_replays_topology_generic_resource_authority(
         "network_operation_count": 1,
         "observation_count": 2,
         "unresolved_observation_count": 0,
+        "normalized_operation_stream_count": 0,
         "authority_coverage": resource_authority.AUTHORITY_COVERAGE,
         "verification": "pass",
     }
@@ -86,6 +97,7 @@ def test_creates_and_replays_topology_generic_resource_authority(
     assert (destination / "authority-observations.jsonl").read_bytes() == (
         encode_authority_observations(observations)
     )
+    assert (destination / "normalized-operations" / "index.json").is_file()
     assert set(json.loads((destination / "source-binding.json").read_bytes())) == {
         "canonicalization",
         "canonicalization_manifest_sha256",
@@ -201,7 +213,27 @@ def test_derives_every_scheduler_selected_node_and_rank(
     assert summary["filesystem_operation_count"] == 2
     assert summary["network_operation_count"] == 3
     assert summary["observation_count"] == 5
+    assert summary["normalized_operation_stream_count"] == 5
     assert len(observations) == 5
+
+    counter = iter(range(1, 6))
+    operation_root = tmp_path / "normalized-operations"
+    retained_summary, retained_observations = resource_authority._derive(
+        tmp_path,
+        tmp_path,
+        operation_root=operation_root,
+    )
+    operation_index = json.loads((operation_root / "index.json").read_bytes())
+    assert retained_summary == summary
+    assert retained_observations == observations
+    assert len(operation_index["streams"]) == 5
+    assert {
+        item["channel"] for item in operation_index["streams"]
+    } == {"filesystem", "network"}
+    assert all(
+        (operation_root / item["path"]).is_file()
+        for item in operation_index["streams"]
+    )
 
     counter = iter(range(1, 6))
     spool = resource_authority._AuthorityObservationSpool(tmp_path / "spool.sqlite3")

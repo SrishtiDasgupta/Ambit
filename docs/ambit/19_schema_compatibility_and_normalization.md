@@ -2171,7 +2171,7 @@ normalized away.
 
 ### Native LAMMPS resource-authority adapter
 
-`ambit.lammps-native-resource-authority/v0.1` binds the exact manifests of one
+`ambit.lammps-native-resource-authority/v0.2` binds the exact manifests of one
 replayed `ambit.lammps-native-stream-canonicalization/v0.1` package and one replayed
 `ambit.lammps-native-rank-process-binding/v0.2` package. For every scheduler-derived
 node it normalizes the sealed filesystem stream; for every declared local rank it
@@ -2181,7 +2181,14 @@ than assigning them by host, UID, path, or time proximity. The adapter accepts t
 topology encoded by the upstream packages and does not freeze a node or ranks-per-
 node count.
 
-The v0.1 canonical bytes are independent of the materialization strategy. Production
+The v0.2 package additionally retains every normalized filesystem and rank-scoped
+network operation stream under `normalized-operations/`, plus one canonical index
+binding channel, node, optional local task, operation count, relative path, and
+SHA-256. Creation and replay independently regenerate those streams. This is the
+workload-adapter boundary needed by the subsequent generic resource-policy stage;
+policy matching is not performed retrospectively against observation names.
+
+The observation canonical bytes are independent of the materialization strategy. Production
 creation and replay use a private SQLite spool keyed by observation record ID with a
 second uniqueness constraint on source operation record ID. Each filesystem or rank
 network partition is inserted and released before the next partition; operation and
@@ -2193,7 +2200,7 @@ part of the package, and cannot be used as evidence.
 Its `authority-observations.jsonl` is a derived, immutable, replayable source for
 resource authority only. The status
 `native-resource-authority-observations-qualified` and coverage
-`process-container-scheduler-observations-pending` deliberately do not claim that
+`resource-policy-and-execution-observations-pending` deliberately do not claim that
 process creation, container invocation, scheduler authority, federation,
 reachability, or R/G/A/E evaluation is complete. Those sources must be assembled in
 later bound stages.

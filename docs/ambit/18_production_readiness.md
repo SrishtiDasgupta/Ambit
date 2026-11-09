@@ -683,13 +683,17 @@ and explicitly partial demonstrated-reachability mechanics are now implemented
 locally. They enable an honest first unqualified A/E/U result without misreporting
 complete `G`; White Lion replay and the remaining LAMMPS source adapters are pending.
 The first of those adapters is now implemented in the resumable pipeline as
-`ambit.lammps-native-resource-authority/v0.1`. It independently replays the sealed
+`ambit.lammps-native-resource-authority/v0.2`. It independently replays the sealed
 canonical stream and rank/process packages, normalizes every filesystem and
 rank-scoped network stream selected by the scheduler, binds operations to verified
 process/task vertices, and emits loss-accounted authority observations for arbitrary
 node and rank counts. Its explicit coverage remains
-`process-container-scheduler-observations-pending`; portable verification and White
+`resource-policy-and-execution-observations-pending`; portable verification and White
 Lion replay are required before it advances any readiness gate.
+The v0.2 adapter also retains and independently regenerates the exact normalized
+operation partitions and their canonical digest index. This supplies typed path,
+endpoint, access-mode, and source-operation semantics to the generic policy stage;
+it does not itself classify an observed resource as permitted or establish `G`.
 Calibration `-025` exposed an implementation scalability failure before publication:
 the first resource derivation retained the complete multi-partition observation set
 and was killed by the operating system after approximately thirty minutes. The
