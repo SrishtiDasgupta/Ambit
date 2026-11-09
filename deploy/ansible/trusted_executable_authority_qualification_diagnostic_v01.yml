@@ -8,7 +8,7 @@
 
   vars:
     ambit_exec_authority_diagnostic_root: >-
-      /nfshome/user_srishti/ambit-private-evidence/{{ ambit_exec_authority_diagnostic_id }}.partial
+      /var/lib/ambit/qualification-evidence/{{ ambit_exec_authority_diagnostic_id }}
     ambit_exec_authority_diagnostic_unit: >-
       ambit-{{ ambit_exec_authority_diagnostic_id }}.service
 
@@ -73,6 +73,62 @@
       changed_when: false
       failed_when: false
 
+    - name: Audit exact permission and successful-exec multiplicity
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/jq
+          - -n
+          - --slurpfile
+          - handoff
+          - "{{ ambit_exec_authority_diagnostic_root }}/capture/handoff.jsonl"
+          - --slurpfile
+          - successful
+          - "{{ ambit_exec_authority_diagnostic_root }}/capture/successful-exec.jsonl"
+          - --slurpfile
+          - workload
+          - "{{ ambit_exec_authority_diagnostic_root }}/workload-result.json"
+          - |-
+            def identity:
+              [.device_major,.device_minor,.inode,.file_size,.ctime_ns]
+              | map(tostring) | join(":");
+            def counts($values):
+              $values | sort | group_by(.)
+              | map({key: .[0], value: length}) | from_entries;
+            [$handoff[] | select(.record_kind == "observation") | .payload] as $handles
+            | [$successful[] | select(.record_kind == "observation") | .payload] as $successes
+            | counts([$handles[] | identity]) as $handle_counts
+            | counts([$successes[] | identity]) as $success_counts
+            | ($workload[0]
+               | [.failed_executable_device_major,
+                  .failed_executable_device_minor,
+                  .failed_executable_inode,
+                  .failed_executable_size,
+                  .failed_executable_ctime_ns]
+               | map(tostring) | join(":")) as $failed_identity
+            | {
+                handoff_observations: ($handles | length),
+                successful_exec_observations: ($successes | length),
+                distinct_mount_ids: ([$handles[].mount_id] | unique),
+                missing_success_identities:
+                  ([$success_counts | to_entries[]
+                    | select(.value > ($handle_counts[.key] // 0))]),
+                maximum_success_multiplicity:
+                  ([$success_counts[]] | max // 0),
+                failed_identity: $failed_identity,
+                failed_permission_count: ($handle_counts[$failed_identity] // 0),
+                failed_success_count: ($success_counts[$failed_identity] // 0),
+                failed_digest_matches:
+                  ([$handles[]
+                    | select((identity == $failed_identity)
+                             and (.executable_sha256
+                                  == $workload[0].failed_executable_sha256))]
+                   | length),
+                auxiliary_permission_observations:
+                  (($handles | length) - ($successes | length) - 1)
+              }
+      register: ambit_exec_authority_diagnostic_multiplicity
+      changed_when: false
+
     - name: Read bounded producer diagnostics
       ansible.builtin.slurp:
         src: "{{ item.path }}"
@@ -128,5 +184,7 @@
             {{ ambit_exec_authority_diagnostic_success_tail.stdout }}
           handoff_last_record: >-
             {{ ambit_exec_authority_diagnostic_handoff_tail.stdout }}
+          multiplicity_audit: >-
+            {{ ambit_exec_authority_diagnostic_multiplicity.stdout | from_json }}
           unit: "{{ ambit_exec_authority_diagnostic_systemd.stdout_lines }}"
           verification: diagnostic-read-only

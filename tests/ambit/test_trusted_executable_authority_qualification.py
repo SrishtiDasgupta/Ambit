@@ -97,6 +97,17 @@ def test_launcher_uses_only_canonical_white_lion_wrapper() -> None:
     assert 'ambit_exec_authority_inputs=$inputs' not in source
 
 
+def test_diagnostic_audits_retained_identity_multiplicity_read_only() -> None:
+    source = DIAGNOSTIC.read_text()
+
+    assert "/var/lib/ambit/qualification-evidence/" in source
+    assert "Audit exact permission and successful-exec multiplicity" in source
+    assert "missing_success_identities" in source
+    assert "distinct_mount_ids" in source
+    assert "failed_digest_matches" in source
+    assert "changed_when: false" in source
+
+
 def test_failure_diagnostic_is_bounded_read_only_and_node3_only() -> None:
     source = DIAGNOSTIC.read_text()
     play = yaml.safe_load(source)[0]
