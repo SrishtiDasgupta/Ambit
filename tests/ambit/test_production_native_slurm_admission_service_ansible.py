@@ -37,6 +37,8 @@ def test_service_is_installed_once_on_login_not_in_measured_job() -> None:
     assert "groups['compute'] | sort" in text
     assert "ambit_native_admission_eligible_nodes | sort" in text
     assert "--scontrol-sha256" in text
+    assert "--address-resolver /usr/bin/getent" in text
+    assert "--address-resolver-sha256" in text
     assert "{% endfor %}\n\n          Restart=on-failure" in text
     assert "--nodelist" not in text
     assert "allocation-release" not in text

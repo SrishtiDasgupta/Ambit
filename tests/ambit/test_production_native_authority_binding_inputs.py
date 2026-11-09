@@ -13,7 +13,7 @@ from src.ambit.production_native_authority_binding_inputs import (
     encode_native_identity_evidence_set,
 )
 from src.ambit.production_native_run_registry import (
-    PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
+    PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
     ProductionNativeRunAttempt,
     ProductionNativeRunBinding,
@@ -103,7 +103,7 @@ def _plan() -> DynamicAuthorityBindingPlan:
 def _run_binding() -> bytes:
     return encode_production_native_run_binding(
         ProductionNativeRunBinding(
-            schema_version=PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
+            schema_version=PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03,
             run_id="run-001",
             attempt_ordinal=1,
             cluster_name="white-lion",
@@ -124,6 +124,15 @@ def _run_binding() -> bytes:
                 )
                 for index in range(1, 3)
             ),
+            allocated_node_address_selectors=(
+                ("white-lion-node4", "white-lion-node4"),
+                ("white-lion-node5", "white-lion-node5"),
+            ),
+            allocated_node_address_values=(
+                ("white-lion-node4", "10.0.1.4"),
+                ("white-lion-node5", "10.0.1.5"),
+            ),
+            address_resolver_sha256="f" * 64,
         )
     )
 

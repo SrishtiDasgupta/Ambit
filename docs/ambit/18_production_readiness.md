@@ -306,18 +306,20 @@ also pass the existing controller task/process/clock and Slurm binder.
 **2026-11-09 scheduler address binding correction.** The dynamic plan already
 required `allocated-node-addresses`, but the native run binding retained only node
 names. Supplying addresses from post-run network observations would make the
-authorization boundary retrospective. Run-binding v0.2 now requires pinned Slurm
-`NodeName`/`NodeAddr` observations for every allocated node while the allocation is
-active, canonicalizes exact IPv4/IPv6 identities, and binds them before workload
-execution. The workload-neutral binding-input package is v0.2 and assigns this
-projection only to `trusted-scheduler-allocation`. This is local implementation,
-not a White Lion qualification or an upgrade of prior runs; portable verification,
-a rebuilt resident launcher, and a fresh run are required.
+authorization boundary retrospective. Run-binding v0.3 now retains pinned Slurm
+`NodeName`/`NodeAddr` selectors for every allocated node while the allocation is
+active. Literal IPs are canonicalized directly; hostname selectors use only the
+digest-pinned platform resolver and must produce one canonical unicast IP. The
+selector, resolver digest, and result are bound before workload execution. The
+workload-neutral binding-input package assigns this projection only to
+`trusted-scheduler-allocation`. This is local implementation, not a White Lion
+qualification or an upgrade of prior runs; portable verification, a rebuilt
+resident launcher, and a fresh run are required.
 
 The derived pipeline now fails closed on this generation boundary before native
-import, stream canonicalization, or authority replay. It requires v0.2 plus unique,
-canonical, allocation-complete address records from the exact root-owned scheduler
-binding. Historical run `025` remains valid diagnostic evidence but cannot be
+import, stream canonicalization, or authority replay. It requires v0.3 plus unique,
+canonical, allocation-complete selector and address records from the exact
+root-owned scheduler binding. Historical run `025` remains valid diagnostic evidence but cannot be
 upgraded into a complete dynamic-authority input or complete `G`.
 
 **2026-11-04 live-applicability qualification diagnostic.** Release `v3-017`

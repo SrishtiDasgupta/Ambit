@@ -9,6 +9,7 @@ import pytest
 
 from src.ambit.production_native_run_registry import (
     PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
+    PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V01,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
@@ -21,6 +22,13 @@ from src.ambit.production_native_run_registry import (
     decode_production_native_run_plan,
     encode_production_native_run_binding,
     encode_production_native_run_plan,
+)
+from src.ambit.schemas.network_operation_records import (
+    derive_network_address_identity,
+)
+from src.ambit.schemas.network_sensor_records import (
+    NetworkAddressFamily,
+    NetworkResolvedAddress,
 )
 
 
@@ -157,7 +165,15 @@ def test_v02_binding_preserves_exact_scheduler_node_address_map(
     store.register(plan())
     nodes = tuple(f"white-lion-node{index}" for index in range(1, 5))
     addresses = tuple(
-        (node, f"network-address-sha256:{index:064x}")
+        (
+            node,
+            derive_network_address_identity(
+                NetworkResolvedAddress(
+                    NetworkAddressFamily.IPV4,
+                    f"10.0.1.{index}".encode("ascii"),
+                )
+            ),
+        )
         for index, node in enumerate(nodes, start=1)
     )
 
@@ -218,6 +234,92 @@ def test_v02_binding_refuses_incomplete_or_malformed_node_address_map() -> None:
                 **common,
                 allocated_node_addresses=addresses,
             )
+
+
+def test_v03_binding_preserves_scheduler_selectors_and_resolver_identity(
+    tmp_path: Path,
+) -> None:
+    store = registry(tmp_path)
+    store.register(plan())
+    nodes = tuple(f"white-lion-node{index}" for index in range(1, 5))
+    addresses = tuple(
+        (
+            node,
+            derive_network_address_identity(
+                NetworkResolvedAddress(
+                    NetworkAddressFamily.IPV4,
+                    f"10.0.1.{index}".encode("ascii"),
+                )
+            ),
+        )
+        for index, node in enumerate(nodes, start=1)
+    )
+    selectors = tuple((node, node) for node in nodes)
+    values = tuple(
+        (node, f"10.0.1.{index}")
+        for index, node in enumerate(nodes, start=1)
+    )
+
+    value = store.bind(
+        run_id="lammps-run-001",
+        attempt_ordinal=1,
+        cluster_name="white-lion",
+        job_id=14381,
+        step_number=0,
+        execution_uid=39200065,
+        allocated_nodes=nodes,
+        expected_task_count=4,
+        allocated_node_addresses=addresses,
+        allocated_node_address_selectors=selectors,
+        allocated_node_address_values=values,
+        address_resolver_sha256="f" * 64,
+    )
+
+    assert value.schema_version == PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03
+    assert value.allocated_node_address_selectors == selectors
+    assert decode_production_native_run_binding(
+        encode_production_native_run_binding(value)
+    ) == value
+
+
+def test_v03_binding_refuses_more_than_one_address_for_one_node() -> None:
+    nodes = ("white-lion-node1", "white-lion-node2")
+    addresses = tuple(
+        (
+            node,
+            derive_network_address_identity(
+                NetworkResolvedAddress(
+                    NetworkAddressFamily.IPV4,
+                    address.encode("ascii"),
+                )
+            ),
+        )
+        for node, address in zip(nodes, ("10.0.1.1", "10.0.1.2"))
+    )
+
+    with pytest.raises(ProductionNativeRunRegistryError, match="run binding"):
+        ProductionNativeRunBinding(
+            schema_version=PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03,
+            run_id="lammps-run-001",
+            attempt_ordinal=1,
+            cluster_name="white-lion",
+            job_id=14381,
+            step_number=0,
+            execution_uid=39200065,
+            allocated_nodes=nodes,
+            expected_task_count=2,
+            allocated_node_addresses=addresses,
+            allocated_node_address_selectors=(
+                ("white-lion-node1", "white-lion-node1"),
+                ("white-lion-node1", "white-lion-node1-alt"),
+                ("white-lion-node2", "white-lion-node2"),
+            ),
+            allocated_node_address_values=(
+                ("white-lion-node1", "10.0.1.1"),
+                ("white-lion-node2", "10.0.1.2"),
+            ),
+            address_resolver_sha256="f" * 64,
+        )
 
 
 def test_binds_only_consecutive_preregistered_steps_in_one_job(tmp_path: Path) -> None:

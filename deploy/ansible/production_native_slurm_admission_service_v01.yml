@@ -30,6 +30,7 @@
           - ambit_native_admission_provenance_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_admission_executable_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_admission_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_admission_address_resolver_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_admission_execution_uid | int > 0
           - ambit_native_admission_execution_gid | int > 0
           - ambit_native_admission_eligible_nodes | length >= 2
@@ -47,6 +48,7 @@
       loop:
         - { name: executable, path: "{{ ambit_native_admission_source }}", digest: "{{ ambit_native_admission_executable_sha256 }}", mode: "0555" }
         - { name: scontrol, path: /usr/bin/scontrol, digest: "{{ ambit_native_admission_scontrol_sha256 }}", mode: "0755" }
+        - { name: address-resolver, path: /usr/bin/getent, digest: "{{ ambit_native_admission_address_resolver_sha256 }}", mode: "0755" }
       register: ambit_native_admission_sources
 
     - name: Require exact safe native admission sources
@@ -105,7 +107,7 @@
           Group=root
           RuntimeDirectory=ambit/admission
           RuntimeDirectoryMode=0711
-          ExecStart={{ ambit_native_admission_executable }} --cluster-name {{ ambit_native_admission_cluster_name }} --socket {{ ambit_native_admission_socket }} --admission-root {{ ambit_native_admission_root }} --execution-uid {{ ambit_native_admission_execution_uid }} --execution-gid {{ ambit_native_admission_execution_gid }} --scontrol /usr/bin/scontrol --scontrol-sha256 {{ ambit_native_admission_scontrol_sha256 }}{% for node in ambit_native_admission_eligible_nodes %} --eligible-node {{ node }}{% endfor %}
+          ExecStart={{ ambit_native_admission_executable }} --cluster-name {{ ambit_native_admission_cluster_name }} --socket {{ ambit_native_admission_socket }} --admission-root {{ ambit_native_admission_root }} --execution-uid {{ ambit_native_admission_execution_uid }} --execution-gid {{ ambit_native_admission_execution_gid }} --scontrol /usr/bin/scontrol --scontrol-sha256 {{ ambit_native_admission_scontrol_sha256 }} --address-resolver /usr/bin/getent --address-resolver-sha256 {{ ambit_native_admission_address_resolver_sha256 }}{% for node in ambit_native_admission_eligible_nodes %} --eligible-node {{ node }}{% endfor %}
 
           Restart=on-failure
           RestartSec=2

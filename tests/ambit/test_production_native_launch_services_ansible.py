@@ -60,3 +60,6 @@ def test_coordinator_uses_frozen_run_registry_not_held_job_admission() -> None:
     assert "--admission-root" not in source
     assert "ambit_native_launch_admission_root" not in source
     assert "ReadWritePaths={{ ambit_native_launch_run_registry_root }}" in source
+    assert "--address-resolver /usr/bin/getent" in source
+    assert "--address-resolver-sha256" in source
+    assert "ambit_native_launch_address_resolver_sha256" in source

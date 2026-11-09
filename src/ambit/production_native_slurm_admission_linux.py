@@ -19,7 +19,7 @@ from .production_native_slurm_admission import (
     encode_production_native_slurm_admission_request,
 )
 from .production_native_run_registry import (
-    PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
+    PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03,
     ProductionNativeRunAttempt,
     ProductionNativeRunBinding,
     ProductionNativeRunPlan,
@@ -32,6 +32,9 @@ from .schemas.network_sensor_records import (
 
 
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
+_HOST_SELECTOR = re.compile(
+    r"^(?=.{1,253}$)[A-Za-z0-9_](?:[A-Za-z0-9_.-]*[A-Za-z0-9_])?$"
+)
 Runner = Callable[[tuple[str, ...]], bytes]
 Verifier = Callable[[Path, str], bool]
 
@@ -84,13 +87,13 @@ def _run(arguments: tuple[str, ...]) -> bytes:
             env={"LANG": "C", "LC_ALL": "C", "PATH": "/usr/bin:/bin"},
             timeout=15,
         )
-    except (OSError, subprocess.SubprocessError) as exc:
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
         raise ProductionNativeSlurmAdmissionError(
-            "pinned scontrol execution failed"
+            "pinned platform command execution failed"
         ) from exc
     if result.returncode != 0 or result.stderr:
         raise ProductionNativeSlurmAdmissionError(
-            "pinned scontrol execution disagrees"
+            "pinned platform command execution disagrees"
         )
     return result.stdout
 
@@ -117,6 +120,8 @@ class ProductionNativeSlurmAdmissionLinuxSystem:
 
     scontrol: Path
     scontrol_sha256: str
+    address_resolver: Path
+    address_resolver_sha256: str
     runner: Runner = _run
     verifier: Verifier = _verify
 
@@ -128,12 +133,21 @@ class ProductionNativeSlurmAdmissionLinuxSystem:
             or ".." in self.scontrol.parts
             or not isinstance(self.scontrol_sha256, str)
             or _DIGEST.fullmatch(self.scontrol_sha256) is None
+            or not isinstance(self.address_resolver, Path)
+            or not self.address_resolver.is_absolute()
+            or self.address_resolver == Path("/")
+            or ".." in self.address_resolver.parts
+            or not isinstance(self.address_resolver_sha256, str)
+            or _DIGEST.fullmatch(self.address_resolver_sha256) is None
             or not callable(self.runner)
             or not callable(self.verifier)
             or not self.verifier(self.scontrol, self.scontrol_sha256)
+            or not self.verifier(
+                self.address_resolver, self.address_resolver_sha256
+            )
         ):
             raise ProductionNativeSlurmAdmissionError(
-                "pinned scontrol is unavailable or unsafe"
+                "pinned scontrol or address resolver is unavailable or unsafe"
             )
 
     def inspect_job(self, job_id: int) -> bytes:
@@ -302,10 +316,14 @@ class ProductionNativeSlurmAdmissionLinuxSystem:
             )
         return tuple(sorted(nodes))
 
-    def allocated_node_addresses(
+    def allocated_node_address_binding(
         self, nodes: tuple[str, ...]
-    ) -> tuple[tuple[str, str], ...]:
-        """Bind each allocated node to Slurm's exact configured IP address."""
+    ) -> tuple[
+        tuple[tuple[str, str], ...],
+        tuple[tuple[str, str], ...],
+        tuple[tuple[str, str], ...],
+    ]:
+        """Bind Slurm selectors to exact canonical IP identities pre-execution."""
 
         if (
             not isinstance(nodes, tuple)
@@ -322,6 +340,8 @@ class ProductionNativeSlurmAdmissionLinuxSystem:
                 "allocated node address request is invalid"
             )
         result: list[tuple[str, str]] = []
+        selectors: list[tuple[str, str]] = []
+        values: list[tuple[str, str]] = []
         for node in nodes:
             payload = self.runner(
                 (str(self.scontrol), "show", "node", node, "--oneliner")
@@ -338,9 +358,35 @@ class ProductionNativeSlurmAdmissionLinuxSystem:
                     fields[key] = value
                 if fields.get("NodeName") != node:
                     raise ValueError("node identity")
-                parsed = ipaddress.ip_address(fields["NodeAddr"])
-                if parsed.is_unspecified or parsed.is_multicast or parsed.is_loopback:
+                selector = fields["NodeAddr"]
+                if not selector or any(character.isspace() for character in selector):
+                    raise ValueError("node address selector")
+                try:
+                    parsed_addresses = (ipaddress.ip_address(selector),)
+                except ValueError:
+                    if _HOST_SELECTOR.fullmatch(selector) is None:
+                        raise ValueError("node address selector")
+                    resolved = self.runner(
+                        (str(self.address_resolver), "ahosts", selector)
+                    )
+                    parsed_addresses = tuple(
+                        sorted(
+                            {
+                                ipaddress.ip_address(line.split()[0])
+                                for line in resolved.decode("ascii").splitlines()
+                                if line.split()
+                            },
+                            key=lambda value: (value.version, value.packed),
+                        )
+                    )
+                if (
+                    len(parsed_addresses) != 1
+                    or parsed_addresses[0].is_unspecified
+                    or parsed_addresses[0].is_multicast
+                    or parsed_addresses[0].is_loopback
+                ):
                     raise ValueError("node address")
+                parsed = parsed_addresses[0]
             except (KeyError, UnicodeDecodeError, ValueError) as exc:
                 raise ProductionNativeSlurmAdmissionError(
                     "scheduler node address is invalid"
@@ -354,7 +400,20 @@ class ProductionNativeSlurmAdmissionLinuxSystem:
                 NetworkResolvedAddress(family, str(parsed).encode("ascii"))
             )
             result.append((node, identity))
-        return tuple(result)
+            selectors.append((node, selector))
+            values.append((node, str(parsed)))
+        if len({identity for _, identity in result}) != len(nodes):
+            raise ProductionNativeSlurmAdmissionError(
+                "scheduler node addresses are not unique"
+            )
+        return tuple(result), tuple(selectors), tuple(values)
+
+    def allocated_node_addresses(
+        self, nodes: tuple[str, ...]
+    ) -> tuple[tuple[str, str], ...]:
+        """Compatibility accessor for the canonical identity projection."""
+
+        return self.allocated_node_address_binding(nodes)[0]
 
     def observe_allocation(
         self,
@@ -447,8 +506,11 @@ class ProductionNativeSlurmAdmissionLinuxSystem:
                 "ordinary allocated node list is incomplete"
             )
         ordered_nodes = tuple(sorted(nodes))
+        addresses, selectors, values = self.allocated_node_address_binding(
+            ordered_nodes
+        )
         return ProductionNativeRunBinding(
-            schema_version=PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
+            schema_version=PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03,
             run_id=plan.run_id,
             attempt_ordinal=attempt.ordinal,
             cluster_name=plan.cluster_name,
@@ -457,5 +519,8 @@ class ProductionNativeSlurmAdmissionLinuxSystem:
             execution_uid=plan.execution_uid,
             allocated_nodes=ordered_nodes,
             expected_task_count=attempt.mpi_ranks,
-            allocated_node_addresses=self.allocated_node_addresses(ordered_nodes),
+            allocated_node_addresses=addresses,
+            allocated_node_address_selectors=selectors,
+            allocated_node_address_values=values,
+            address_resolver_sha256=self.address_resolver_sha256,
         )

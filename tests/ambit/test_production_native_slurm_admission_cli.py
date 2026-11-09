@@ -23,6 +23,8 @@ def test_service_cli_has_no_scheduler_placement_override() -> None:
     source = SOURCE.read_text(encoding="utf-8")
     assert "--eligible-node" in source
     assert "--scontrol-sha256" in source
+    assert "--address-resolver" in source
+    assert "--address-resolver-sha256" in source
     assert "--nodelist" not in source
     assert "--expected-node" not in source
 

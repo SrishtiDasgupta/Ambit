@@ -11,8 +11,11 @@ def test_pipeline_derives_platform_identity_and_replays_every_stage() -> None:
 
     assert "native-run-registry" in source and "/bindings/" in source
     assert "allocated_nodes" in source
-    assert "ambit.production-native-run-binding/v0.2" in source
+    assert "ambit.production-native-run-binding/v0.3" in source
     assert "allocated_node_addresses" in source
+    assert "allocated_node_address_selectors" in source
+    assert "allocated_node_address_values" in source
+    assert "address_resolver_sha256" in source
     assert "Native scheduler binding cannot satisfy dynamic authority" in source
     assert "network-address-sha256:[0-9a-f]{64}" in source
     assert source.index(

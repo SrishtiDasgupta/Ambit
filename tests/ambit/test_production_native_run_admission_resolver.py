@@ -7,12 +7,19 @@ from src.ambit.production_native_run_admission_resolver import (
     ProductionNativeRunAdmissionResolver,
 )
 from src.ambit.production_native_run_registry import (
-    PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
+    PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
     ProductionNativeRunAttempt,
     ProductionNativeRunBinding,
     ProductionNativeRunPlan,
     ProductionNativeRunRegistry,
+)
+from src.ambit.schemas.network_operation_records import (
+    derive_network_address_identity,
+)
+from src.ambit.schemas.network_sensor_records import (
+    NetworkAddressFamily,
+    NetworkResolvedAddress,
 )
 
 
@@ -52,7 +59,7 @@ def test_resolves_explicit_selector_from_frozen_plan_and_actual_allocation(
         def observe_allocation(self, *, plan, attempt, job_id, step_number):
             assert attempt == plan.attempts[0]
             return ProductionNativeRunBinding(
-                schema_version=PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
+                schema_version=PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03,
                 run_id=plan.run_id,
                 attempt_ordinal=attempt.ordinal,
                 cluster_name=plan.cluster_name,
@@ -66,10 +73,24 @@ def test_resolves_explicit_selector_from_frozen_plan_and_actual_allocation(
                 allocated_node_addresses=tuple(
                     (
                         f"white-lion-node{index}",
-                        f"network-address-sha256:{index:064x}",
+                        derive_network_address_identity(
+                            NetworkResolvedAddress(
+                                NetworkAddressFamily.IPV4,
+                                f"10.0.1.{index}".encode("ascii"),
+                            )
+                        ),
                     )
                     for index in range(1, 5)
                 ),
+                allocated_node_address_selectors=tuple(
+                    (f"white-lion-node{index}", f"white-lion-node{index}")
+                    for index in range(1, 5)
+                ),
+                allocated_node_address_values=tuple(
+                    (f"white-lion-node{index}", f"10.0.1.{index}")
+                    for index in range(1, 5)
+                ),
+                address_resolver_sha256="f" * 64,
             )
 
     resolver = ProductionNativeRunAdmissionResolver(
@@ -103,10 +124,24 @@ def test_resolves_explicit_selector_from_frozen_plan_and_actual_allocation(
         allocated_node_addresses=tuple(
             (
                 f"white-lion-node{index}",
-                f"network-address-sha256:{index:064x}",
+                derive_network_address_identity(
+                    NetworkResolvedAddress(
+                        NetworkAddressFamily.IPV4,
+                        f"10.0.1.{index}".encode("ascii"),
+                    )
+                ),
             )
             for index in range(1, 5)
         ),
+        allocated_node_address_selectors=tuple(
+            (f"white-lion-node{index}", f"white-lion-node{index}")
+            for index in range(1, 5)
+        ),
+        allocated_node_address_values=tuple(
+            (f"white-lion-node{index}", f"10.0.1.{index}")
+            for index in range(1, 5)
+        ),
+        address_resolver_sha256="f" * 64,
     ).job_id == 14381
 
     second = resolver.resolve(

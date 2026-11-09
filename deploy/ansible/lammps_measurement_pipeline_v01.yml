@@ -202,7 +202,36 @@
         that:
           - >-
             ambit_lammps_pipeline_scheduler_binding.schema_version ==
-            'ambit.production-native-run-binding/v0.2'
+            'ambit.production-native-run-binding/v0.3'
+          - >-
+            ambit_lammps_pipeline_scheduler_binding.address_resolver_sha256 is
+            match('^[0-9a-f]{64}$')
+          - >-
+            ambit_lammps_pipeline_scheduler_binding.allocated_node_address_selectors is
+            iterable
+          - >-
+            ambit_lammps_pipeline_scheduler_binding.allocated_node_address_selectors |
+            length ==
+            ambit_lammps_pipeline_scheduler_binding.allocated_nodes | length
+          - >-
+            ambit_lammps_pipeline_scheduler_binding.allocated_node_address_selectors |
+            map(attribute='node_name') | list | sort ==
+            ambit_lammps_pipeline_scheduler_binding.allocated_nodes | sort
+          - >-
+            ambit_lammps_pipeline_scheduler_binding.allocated_node_address_values is
+            iterable
+          - >-
+            ambit_lammps_pipeline_scheduler_binding.allocated_node_address_values |
+            length ==
+            ambit_lammps_pipeline_scheduler_binding.allocated_nodes | length
+          - >-
+            ambit_lammps_pipeline_scheduler_binding.allocated_node_address_values |
+            map(attribute='node_name') | list | sort ==
+            ambit_lammps_pipeline_scheduler_binding.allocated_nodes | sort
+          - >-
+            ambit_lammps_pipeline_scheduler_binding.allocated_node_address_values |
+            map(attribute='address') | list | unique | length ==
+            ambit_lammps_pipeline_scheduler_binding.allocated_nodes | length
           - >-
             ambit_lammps_pipeline_scheduler_binding.allocated_node_addresses is
             defined
@@ -216,12 +245,17 @@
             ambit_lammps_pipeline_scheduler_binding.allocated_nodes | length
           - >-
             ambit_lammps_pipeline_scheduler_binding.allocated_node_addresses |
+            map(attribute='canonical_identity') | list | unique | length ==
+            ambit_lammps_pipeline_scheduler_binding.allocated_nodes | length
+          - >-
+            ambit_lammps_pipeline_scheduler_binding.allocated_node_addresses |
             map(attribute='node_name') | list | sort ==
             ambit_lammps_pipeline_scheduler_binding.allocated_nodes | sort
         fail_msg: >-
           Native scheduler binding cannot satisfy dynamic authority: exact
           scheduler-qualified allocated-node addresses require native run-binding
-          v0.2 and complete node coverage; collect a fresh scientific run
+          v0.3, pinned resolver provenance, and complete node coverage; collect
+          a fresh scientific run
 
     - name: Require canonical scheduler address identities
       ansible.builtin.assert:
@@ -236,6 +270,34 @@
           identity; collect a fresh scientific run
       loop: >-
         {{ ambit_lammps_pipeline_scheduler_binding.allocated_node_addresses }}
+
+    - name: Require exact scheduler address selectors
+      ansible.builtin.assert:
+        that:
+          - item.keys() | list | sort == ['node_name', 'selector']
+          - item.node_name in ambit_lammps_pipeline_scheduler_binding.allocated_nodes
+          - item.selector is string
+          - item.selector | length > 0
+          - "' ' not in item.selector"
+        fail_msg: >-
+          Native scheduler binding contains an invalid Slurm address selector;
+          collect a fresh scientific run
+      loop: >-
+        {{ ambit_lammps_pipeline_scheduler_binding.allocated_node_address_selectors }}
+
+    - name: Require exact canonical scheduler address values
+      ansible.builtin.assert:
+        that:
+          - item.keys() | list | sort == ['address', 'node_name']
+          - item.node_name in ambit_lammps_pipeline_scheduler_binding.allocated_nodes
+          - item.address is string
+          - item.address | length > 0
+          - "' ' not in item.address"
+        fail_msg: >-
+          Native scheduler binding contains an invalid canonical node address;
+          collect a fresh scientific run
+      loop: >-
+        {{ ambit_lammps_pipeline_scheduler_binding.allocated_node_address_values }}
 
     - name: Require exact nominal scheduler binding
       ansible.builtin.assert:

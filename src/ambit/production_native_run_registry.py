@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import ipaddress
 import os
 import re
 import stat
@@ -10,6 +11,12 @@ import tempfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
+
+from .schemas.network_operation_records import derive_network_address_identity
+from .schemas.network_sensor_records import (
+    NetworkAddressFamily,
+    NetworkResolvedAddress,
+)
 
 
 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V01 = "ambit.production-native-run-plan/v0.1"
@@ -23,6 +30,9 @@ PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01 = (
 )
 PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02 = (
     "ambit.production-native-run-binding/v0.2"
+)
+PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03 = (
+    "ambit.production-native-run-binding/v0.3"
 )
 _RUN_ID = re.compile(r"^[a-z][a-z0-9_.:-]{0,127}$")
 _NAME = re.compile(r"^[A-Za-z0-9_.:-]+$")
@@ -274,6 +284,9 @@ class ProductionNativeRunBinding:
     allocated_nodes: tuple[str, ...]
     expected_task_count: int
     allocated_node_addresses: tuple[tuple[str, str], ...] = ()
+    allocated_node_address_selectors: tuple[tuple[str, str], ...] = ()
+    allocated_node_address_values: tuple[tuple[str, str], ...] = ()
+    address_resolver_sha256: str | None = None
     schema_version: str = PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01
 
     def __post_init__(self) -> None:
@@ -281,6 +294,7 @@ class ProductionNativeRunBinding:
             self.schema_version not in {
                 PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01,
                 PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
+                PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03,
             }
             or not isinstance(self.run_id, str)
             or _RUN_ID.fullmatch(self.run_id) is None
@@ -311,11 +325,17 @@ class ProductionNativeRunBinding:
         ):
             raise ProductionNativeRunRegistryError("run binding is invalid")
         if self.schema_version == PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01:
-            if self.allocated_node_addresses:
+            if (
+                self.allocated_node_addresses
+                or self.allocated_node_address_selectors
+                or self.allocated_node_address_values
+                or self.address_resolver_sha256 is not None
+            ):
                 raise ProductionNativeRunRegistryError("run binding is invalid")
         elif (
             not isinstance(self.allocated_node_addresses, tuple)
             or not self.allocated_node_addresses
+            or len(self.allocated_node_addresses) != len(self.allocated_nodes)
             or any(
                 not isinstance(item, tuple)
                 or len(item) != 2
@@ -334,6 +354,74 @@ class ProductionNativeRunBinding:
             != set(self.allocated_nodes)
         ):
             raise ProductionNativeRunRegistryError("run binding is invalid")
+        if self.schema_version == PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02:
+            if (
+                self.allocated_node_address_selectors
+                or self.allocated_node_address_values
+                or self.address_resolver_sha256 is not None
+            ):
+                raise ProductionNativeRunRegistryError("run binding is invalid")
+        elif self.schema_version == PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03:
+            if (
+                not isinstance(self.allocated_node_address_selectors, tuple)
+                or not self.allocated_node_address_selectors
+                or len(self.allocated_node_address_selectors)
+                != len(self.allocated_nodes)
+                or any(
+                    not isinstance(item, tuple)
+                    or len(item) != 2
+                    or item[0] not in self.allocated_nodes
+                    or not isinstance(item[1], str)
+                    or not item[1]
+                    or any(character.isspace() for character in item[1])
+                    for item in self.allocated_node_address_selectors
+                )
+                or self.allocated_node_address_selectors
+                != tuple(sorted(set(self.allocated_node_address_selectors)))
+                or {item[0] for item in self.allocated_node_address_selectors}
+                != set(self.allocated_nodes)
+                or not isinstance(self.allocated_node_address_values, tuple)
+                or not self.allocated_node_address_values
+                or len(self.allocated_node_address_values)
+                != len(self.allocated_nodes)
+                or any(
+                    not isinstance(item, tuple)
+                    or len(item) != 2
+                    or item[0] not in self.allocated_nodes
+                    or not isinstance(item[1], str)
+                    for item in self.allocated_node_address_values
+                )
+                or self.allocated_node_address_values
+                != tuple(sorted(set(self.allocated_node_address_values)))
+                or {item[0] for item in self.allocated_node_address_values}
+                != set(self.allocated_nodes)
+                or len({item[1] for item in self.allocated_node_address_values})
+                != len(self.allocated_nodes)
+                or len({item[1] for item in self.allocated_node_addresses})
+                != len(self.allocated_nodes)
+                or not isinstance(self.address_resolver_sha256, str)
+                or _SHA256.fullmatch(self.address_resolver_sha256) is None
+            ):
+                raise ProductionNativeRunRegistryError("run binding is invalid")
+            address_identities = dict(self.allocated_node_addresses)
+            try:
+                for node, address in self.allocated_node_address_values:
+                    parsed = ipaddress.ip_address(address)
+                    if str(parsed) != address:
+                        raise ValueError("noncanonical")
+                    family = (
+                        NetworkAddressFamily.IPV4
+                        if isinstance(parsed, ipaddress.IPv4Address)
+                        else NetworkAddressFamily.IPV6
+                    )
+                    if address_identities[node] != derive_network_address_identity(
+                        NetworkResolvedAddress(family, address.encode("ascii"))
+                    ):
+                        raise ValueError("identity")
+            except (KeyError, UnicodeEncodeError, ValueError) as exc:
+                raise ProductionNativeRunRegistryError(
+                    "run binding is invalid"
+                ) from exc
 
 
 def encode_production_native_run_plan(value: ProductionNativeRunPlan) -> bytes:
@@ -482,11 +570,24 @@ def encode_production_native_run_binding(value: ProductionNativeRunBinding) -> b
         "allocated_nodes": list(value.allocated_nodes),
         "expected_task_count": value.expected_task_count,
     }
-    if value.schema_version == PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02:
+    if value.schema_version in {
+        PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
+        PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03,
+    }:
         document["allocated_node_addresses"] = [
             {"node_name": node, "canonical_identity": identity}
             for node, identity in value.allocated_node_addresses
         ]
+    if value.schema_version == PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03:
+        document["allocated_node_address_selectors"] = [
+            {"node_name": node, "selector": selector}
+            for node, selector in value.allocated_node_address_selectors
+        ]
+        document["allocated_node_address_values"] = [
+            {"node_name": node, "address": address}
+            for node, address in value.allocated_node_address_values
+        ]
+        document["address_resolver_sha256"] = value.address_resolver_sha256
     return _canonical(document)
 
 
@@ -507,6 +608,15 @@ def decode_production_native_run_binding(payload: bytes) -> ProductionNativeRunB
                 (item["node_name"], item["canonical_identity"])
                 for item in document.get("allocated_node_addresses", [])
             ),
+            allocated_node_address_selectors=tuple(
+                (item["node_name"], item["selector"])
+                for item in document.get("allocated_node_address_selectors", [])
+            ),
+            allocated_node_address_values=tuple(
+                (item["node_name"], item["address"])
+                for item in document.get("allocated_node_address_values", [])
+            ),
+            address_resolver_sha256=document.get("address_resolver_sha256"),
         )
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
         raise ProductionNativeRunRegistryError("run binding is invalid") from exc
@@ -627,6 +737,9 @@ class ProductionNativeRunRegistry:
         allocated_nodes: tuple[str, ...],
         expected_task_count: int,
         allocated_node_addresses: tuple[tuple[str, str], ...] = (),
+        allocated_node_address_selectors: tuple[tuple[str, str], ...] = (),
+        allocated_node_address_values: tuple[tuple[str, str], ...] = (),
+        address_resolver_sha256: str | None = None,
         observed_at_utc: datetime | None = None,
     ) -> ProductionNativeRunBinding:
         plan = self.load(run_id)
@@ -644,9 +757,13 @@ class ProductionNativeRunRegistry:
             )
         binding = ProductionNativeRunBinding(
             schema_version=(
-                PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02
-                if allocated_node_addresses
-                else PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01
+                PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03
+                if allocated_node_address_selectors
+                else (
+                    PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02
+                    if allocated_node_addresses
+                    else PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01
+                )
             ),
             run_id=run_id,
             attempt_ordinal=attempt_ordinal,
@@ -657,6 +774,9 @@ class ProductionNativeRunRegistry:
             allocated_nodes=allocated_nodes,
             expected_task_count=expected_task_count,
             allocated_node_addresses=allocated_node_addresses,
+            allocated_node_address_selectors=allocated_node_address_selectors,
+            allocated_node_address_values=allocated_node_address_values,
+            address_resolver_sha256=address_resolver_sha256,
         )
         if execution_uid != plan.execution_uid:
             raise ProductionNativeRunRegistryError("execution user disagrees")

@@ -5357,15 +5357,17 @@ When a new checkpoint is reached:
 
 ### 2026-11-09 — Pre-execution scheduler address binding
 
-- Added native run-binding v0.2 with exact, complete allocated-node-name to
-  canonical IP identity mappings captured from pinned Slurm state.
+- Added native run-binding v0.3 with exact, complete allocated-node-name,
+  Slurm `NodeAddr` selector, pinned resolver digest, and canonical IP identity
+  mappings captured before execution.
 - The generic authority-binding producer consumes this mapping directly under the
   distinct `trusted-scheduler-allocation` trust domain; supplemental evidence and
   observed network operations cannot provide this authorization input.
-- The boundary rejects hostnames in `NodeAddr`, missing or duplicate nodes,
-  loopback/unspecified/multicast addresses, changed immutable replay, and any
-  post-execution substitution. This remains locally implemented pending portable
-  tests, immutable build, deployment, and a fresh White Lion run.
+- Literal IP selectors are canonicalized directly. Hostname selectors use the
+  digest-pinned platform resolver and must yield exactly one unicast address.
+  Missing, ambiguous, duplicate, loopback/unspecified/multicast, changed, or
+  post-execution substitution fails closed. This remains locally implemented
+  pending portable tests, immutable build, deployment, and a fresh White Lion run.
 
 ### 2026-11-09 — Generic native identity and dynamic-binding pipeline stage
 

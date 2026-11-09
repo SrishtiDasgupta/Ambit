@@ -27,6 +27,7 @@
           - ambit_native_launch_provenance_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_launch_executable_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_launch_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_launch_address_resolver_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_launch_identity_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
           - ambit_native_launch_coordinator_port | int >= 1024
           - ambit_native_launch_coordinator_port | int <= 65535
@@ -50,6 +51,7 @@
       loop:
         - { path: "{{ ambit_native_launch_source }}", digest: "{{ ambit_native_launch_executable_sha256 }}", mode: "0555" }
         - { path: /usr/bin/scontrol, digest: "{{ ambit_native_launch_scontrol_sha256 }}", mode: "0755" }
+        - { path: /usr/bin/getent, digest: "{{ ambit_native_launch_address_resolver_sha256 }}", mode: "0755" }
         - { path: "{{ ambit_native_launch_identity_root }}/ca.crt", digest: "{{ ambit_native_launch_ca_sha256 }}", mode: "0444" }
         - { path: "{{ ambit_native_launch_identity_root }}/coordinator.crt", digest: "{{ ambit_native_launch_coordinator_certificate_sha256 }}", mode: "0444" }
         - { path: "{{ ambit_native_launch_identity_root }}/coordinator.key", digest: "{{ ambit_native_launch_coordinator_private_key_sha256 }}", mode: "0400" }
@@ -103,7 +105,7 @@
           Type=simple
           User=root
           Group=root
-          ExecStart={{ ambit_native_launch_executable }} coordinator --bind-address {{ ambit_native_launch_coordinator_bind_address }} --port {{ ambit_native_launch_coordinator_port }} --run-registry-root {{ ambit_native_launch_run_registry_root }} --evidence-root {{ ambit_native_launch_evidence_root }} --scontrol /usr/bin/scontrol --scontrol-sha256 {{ ambit_native_launch_scontrol_sha256 }} --certificate {{ ambit_native_launch_identity_root }}/coordinator.crt --private-key {{ ambit_native_launch_identity_root }}/coordinator.key --certificate-authority {{ ambit_native_launch_identity_root }}/ca.crt --authorization-timeout-seconds {{ ambit_native_launch_authorization_timeout_seconds }}{% for node in ambit_native_launch_nodes | dictsort %} --trusted-node-certificate {{ node.0 }}={{ node.1.certificate_der_sha256 }}{% endfor %}
+          ExecStart={{ ambit_native_launch_executable }} coordinator --bind-address {{ ambit_native_launch_coordinator_bind_address }} --port {{ ambit_native_launch_coordinator_port }} --run-registry-root {{ ambit_native_launch_run_registry_root }} --evidence-root {{ ambit_native_launch_evidence_root }} --scontrol /usr/bin/scontrol --scontrol-sha256 {{ ambit_native_launch_scontrol_sha256 }} --address-resolver /usr/bin/getent --address-resolver-sha256 {{ ambit_native_launch_address_resolver_sha256 }} --certificate {{ ambit_native_launch_identity_root }}/coordinator.crt --private-key {{ ambit_native_launch_identity_root }}/coordinator.key --certificate-authority {{ ambit_native_launch_identity_root }}/ca.crt --authorization-timeout-seconds {{ ambit_native_launch_authorization_timeout_seconds }}{% for node in ambit_native_launch_nodes | dictsort %} --trusted-node-certificate {{ node.0 }}={{ node.1.certificate_der_sha256 }}{% endfor %}
 
           Restart=on-failure
           RestartSec=1

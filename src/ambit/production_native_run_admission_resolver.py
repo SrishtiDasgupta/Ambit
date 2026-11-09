@@ -88,6 +88,13 @@ class ProductionNativeRunAdmissionResolver:
                 allocated_nodes=observed.allocated_nodes,
                 expected_task_count=observed.expected_task_count,
                 allocated_node_addresses=observed.allocated_node_addresses,
+                allocated_node_address_selectors=(
+                    observed.allocated_node_address_selectors
+                ),
+                allocated_node_address_values=(
+                    observed.allocated_node_address_values
+                ),
+                address_resolver_sha256=observed.address_resolver_sha256,
             )
         except ProductionNativeRunRegistryError as exc:
             raise ProductionNativeRunAdmissionResolverError(

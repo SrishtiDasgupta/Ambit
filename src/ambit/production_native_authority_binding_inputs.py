@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass
 
 from .production_native_run_registry import (
-    PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
+    PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
@@ -331,7 +331,7 @@ def derive_production_native_authority_binding_inputs(
         elif projection is BindingValueProjection.ALLOCATED_NODE_ADDRESSES:
             if (
                 run_binding.schema_version
-                != PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02
+                != PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03
                 or run_binding_address_trust_domain is None
             ):
                 raise ProductionNativeAuthorityBindingInputError(

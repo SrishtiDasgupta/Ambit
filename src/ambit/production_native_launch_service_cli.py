@@ -246,6 +246,8 @@ def serve_coordinator(arguments: argparse.Namespace) -> None:
     system = ProductionNativeSlurmAdmissionLinuxSystem(
         scontrol=arguments.scontrol,
         scontrol_sha256=arguments.scontrol_sha256,
+        address_resolver=arguments.address_resolver,
+        address_resolver_sha256=arguments.address_resolver_sha256,
     )
     registry = ProductionNativeRunRegistry(
         root=arguments.run_registry_root,
@@ -1011,6 +1013,8 @@ def _parser() -> argparse.ArgumentParser:
     coordinator.add_argument("--evidence-root", required=True, type=Path)
     coordinator.add_argument("--scontrol", required=True, type=Path)
     coordinator.add_argument("--scontrol-sha256", required=True)
+    coordinator.add_argument("--address-resolver", required=True, type=Path)
+    coordinator.add_argument("--address-resolver-sha256", required=True)
     coordinator.add_argument("--certificate", required=True, type=Path)
     coordinator.add_argument("--private-key", required=True, type=Path)
     coordinator.add_argument("--certificate-authority", required=True, type=Path)

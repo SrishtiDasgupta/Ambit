@@ -42,6 +42,8 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--eligible-node", required=True, action="append")
     parser.add_argument("--scontrol", required=True, type=Path)
     parser.add_argument("--scontrol-sha256", required=True)
+    parser.add_argument("--address-resolver", required=True, type=Path)
+    parser.add_argument("--address-resolver-sha256", required=True)
     return parser
 
 
@@ -110,6 +112,8 @@ def serve(arguments: argparse.Namespace) -> None:
     system = ProductionNativeSlurmAdmissionLinuxSystem(
         scontrol=arguments.scontrol,
         scontrol_sha256=arguments.scontrol_sha256,
+        address_resolver=arguments.address_resolver,
+        address_resolver_sha256=arguments.address_resolver_sha256,
     )
     socket_path = arguments.socket
     if (

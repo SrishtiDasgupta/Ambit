@@ -36,6 +36,13 @@ widen or rewrite those bytes. These records replace the target architecture's
 held-job admission receipt; they do not reinterpret or overwrite historical
 admission evidence.
 
+`ambit.production-native-run-binding/v0.3` retains each exact Slurm `NodeAddr`
+selector and the pinned platform-resolver SHA-256 alongside the canonical address
+identity. Literal IP selectors do not require lookup. Hostname selectors must
+resolve before execution to exactly one unicast IPv4 or IPv6 address; empty,
+ambiguous, non-unicast, or changed results fail closed. Later DNS and observed
+network traffic cannot substitute for this pre-execution authorization source.
+
 `ambit.production-native-launch-client-request/v0.4` and
 `ambit.production-native-launch-evidence/v0.2` carry the run ID and attempt ordinal
 through every callback and retained allocation admission. Their v0.3/v0.1

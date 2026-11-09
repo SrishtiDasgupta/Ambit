@@ -107,6 +107,13 @@ job cannot be upgraded in place: rebuild and deploy the current native release,
 collect a fresh job, and create a new import destination. Historical imports remain
 read-only and verify under their original schema.
 
+The persistent native coordinator and resident admission service also pin the
+platform address resolver. Deployments must supply the exact SHA-256 of
+`/usr/bin/getent` as `ambit_native_launch_address_resolver_sha256` and
+`ambit_native_admission_address_resolver_sha256`. The services use `getent ahosts`
+only when Slurm returns a hostname-valued `NodeAddr`; they retain the selector,
+resolver digest, and unique canonical unicast result before workload release.
+
 ### One-time stale native-supervisor remediation
 
 The scheduler-native lifecycle normally stops each transient node supervisor at
@@ -1406,11 +1413,12 @@ it does not yet report R/G/A/E.
 
 Before importing or replaying any large stream package, the pipeline reads the
 root-owned scheduler binding for the selected attempt. The binding must be exact
-`ambit.production-native-run-binding/v0.2`, contain one canonical
-`network-address-sha256` identity for every allocated node, contain no duplicate
-node, and cover exactly the allocated-node set. An earlier binding generation
-fails immediately with an instruction to collect a fresh scientific run. Never
-resume an old run in an attempt to synthesize this pre-execution scheduler fact.
+`ambit.production-native-run-binding/v0.3` and contain one Slurm `NodeAddr`
+selector, one canonical IP value, and one `network-address-sha256` identity for
+every allocated node, with the pinned resolver digest and exact allocated-node
+coverage. An earlier binding generation fails immediately with an instruction to
+collect a fresh scientific run. Never resume an old run in an attempt to
+synthesize this pre-execution scheduler fact.
 
 Resource-authority creation and its following independent replay each normalize all
 sealed filesystem and per-rank network partitions. On the current four-node,

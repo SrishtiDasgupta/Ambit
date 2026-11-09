@@ -12,7 +12,7 @@ from src.ambit.production_native_slurm_admission import (
     encode_production_native_slurm_admission_request,
 )
 from src.ambit.production_native_run_registry import (
-    PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02,
+    PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03,
     ProductionNativeRunAttempt,
     ProductionNativeRunPlan,
 )
@@ -43,10 +43,13 @@ def test_linux_system_uses_only_pinned_scontrol_for_inspect_and_release() -> Non
     system = ProductionNativeSlurmAdmissionLinuxSystem(
         scontrol=Path("/usr/bin/scontrol"),
         scontrol_sha256="a" * 64,
+        address_resolver=Path("/usr/bin/getent"),
+        address_resolver_sha256="b" * 64,
         runner=runner,
-        verifier=lambda path, digest: (
-            path == Path("/usr/bin/scontrol") and digest == "a" * 64
-        ),
+        verifier=lambda path, digest: (path, digest) in {
+            (Path("/usr/bin/scontrol"), "a" * 64),
+            (Path("/usr/bin/getent"), "b" * 64),
+        },
     )
 
     assert json.loads(system.inspect_job(14154))["jobs"][0]["job_id"] == 14154
@@ -75,6 +78,9 @@ def test_linux_system_rejects_shell_or_relative_scontrol() -> None:
         ProductionNativeSlurmAdmissionLinuxSystem(
             scontrol=Path("scontrol"),
             scontrol_sha256="a" * 64,
+            address_resolver=Path("/usr/bin/getent"),
+            address_resolver_sha256="b" * 64,
+            verifier=lambda path, digest: True,
         )
 
 
@@ -128,6 +134,8 @@ def test_observes_exact_scheduler_selected_running_allocation() -> None:
     system = ProductionNativeSlurmAdmissionLinuxSystem(
         scontrol=Path("/usr/bin/scontrol"),
         scontrol_sha256="a" * 64,
+        address_resolver=Path("/usr/bin/getent"),
+        address_resolver_sha256="b" * 64,
         runner=runner,
         verifier=lambda path, digest: True,
     )
@@ -189,6 +197,8 @@ def test_observes_ordinary_scheduler_selected_run_plan_allocation() -> None:
     system = ProductionNativeSlurmAdmissionLinuxSystem(
         scontrol=Path("/usr/bin/scontrol"),
         scontrol_sha256="a" * 64,
+        address_resolver=Path("/usr/bin/getent"),
+        address_resolver_sha256="b" * 64,
         runner=runner,
         verifier=lambda path, digest: True,
     )
@@ -204,7 +214,7 @@ def test_observes_ordinary_scheduler_selected_run_plan_allocation() -> None:
         f"white-lion-node{index}" for index in range(1, 5)
     )
     assert binding.expected_task_count == 8
-    assert binding.schema_version == PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V02
+    assert binding.schema_version == PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03
     assert binding.allocated_node_addresses == tuple(
         (
             f"white-lion-node{index}",
@@ -217,23 +227,113 @@ def test_observes_ordinary_scheduler_selected_run_plan_allocation() -> None:
         )
         for index in range(1, 5)
     )
+    assert binding.allocated_node_address_selectors == tuple(
+        (f"white-lion-node{index}", f"10.0.1.{index}")
+        for index in range(1, 5)
+    )
+    assert binding.allocated_node_address_values == tuple(
+        (f"white-lion-node{index}", f"10.0.1.{index}")
+        for index in range(1, 5)
+    )
+    assert binding.address_resolver_sha256 == "b" * 64
 
 
-def test_refuses_non_ip_or_disagreeing_scheduler_node_address() -> None:
+def test_resolves_hostname_selector_with_pinned_platform_resolver() -> None:
     def runner(arguments: tuple[str, ...]) -> bytes:
+        if arguments[:2] == ("/usr/bin/getent", "ahosts"):
+            assert arguments[2] == "white-lion-node4"
+            return (
+                b"10.0.1.37 STREAM white-lion-node4\n"
+                b"10.0.1.37 DGRAM white-lion-node4\n"
+            )
         return b"NodeName=white-lion-node4 NodeAddr=white-lion-node4\n"
 
     system = ProductionNativeSlurmAdmissionLinuxSystem(
         scontrol=Path("/usr/bin/scontrol"),
         scontrol_sha256="a" * 64,
+        address_resolver=Path("/usr/bin/getent"),
+        address_resolver_sha256="b" * 64,
+        runner=runner,
+        verifier=lambda path, digest: True,
+    )
+
+    addresses, selectors, values = system.allocated_node_address_binding(
+        ("white-lion-node4",)
+    )
+    assert selectors == (("white-lion-node4", "white-lion-node4"),)
+    assert values == (("white-lion-node4", "10.0.1.37"),)
+    assert addresses == ((
+        "white-lion-node4",
+        derive_network_address_identity(
+            NetworkResolvedAddress(NetworkAddressFamily.IPV4, b"10.0.1.37")
+        ),
+    ),)
+
+
+def test_refuses_ambiguous_scheduler_node_address_resolution() -> None:
+    def runner(arguments: tuple[str, ...]) -> bytes:
+        if arguments[:2] == ("/usr/bin/getent", "ahosts"):
+            return b"10.0.1.37 STREAM node\n10.0.1.38 STREAM node\n"
+        return b"NodeName=white-lion-node4 NodeAddr=white-lion-node4\n"
+
+    system = ProductionNativeSlurmAdmissionLinuxSystem(
+        scontrol=Path("/usr/bin/scontrol"),
+        scontrol_sha256="a" * 64,
+        address_resolver=Path("/usr/bin/getent"),
+        address_resolver_sha256="b" * 64,
         runner=runner,
         verifier=lambda path, digest: True,
     )
 
     import pytest
-
     with pytest.raises(Exception, match="node address"):
         system.allocated_node_addresses(("white-lion-node4",))
+
+
+def test_refuses_two_allocated_nodes_resolving_to_one_address() -> None:
+    def runner(arguments: tuple[str, ...]) -> bytes:
+        if arguments[:2] == ("/usr/bin/getent", "ahosts"):
+            return b"10.0.1.37 STREAM shared-address\n"
+        return (
+            f"NodeName={arguments[3]} NodeAddr={arguments[3]}\n"
+        ).encode("ascii")
+
+    system = ProductionNativeSlurmAdmissionLinuxSystem(
+        scontrol=Path("/usr/bin/scontrol"),
+        scontrol_sha256="a" * 64,
+        address_resolver=Path("/usr/bin/getent"),
+        address_resolver_sha256="b" * 64,
+        runner=runner,
+        verifier=lambda path, digest: True,
+    )
+
+    import pytest
+    with pytest.raises(Exception, match="not unique"):
+        system.allocated_node_addresses(
+            ("white-lion-node4", "white-lion-node5")
+        )
+
+
+def test_refuses_unsafe_hostname_selector_before_resolver_invocation() -> None:
+    calls: list[tuple[str, ...]] = []
+
+    def runner(arguments: tuple[str, ...]) -> bytes:
+        calls.append(arguments)
+        return b"NodeName=white-lion-node4 NodeAddr=../../unexpected\n"
+
+    system = ProductionNativeSlurmAdmissionLinuxSystem(
+        scontrol=Path("/usr/bin/scontrol"),
+        scontrol_sha256="a" * 64,
+        address_resolver=Path("/usr/bin/getent"),
+        address_resolver_sha256="b" * 64,
+        runner=runner,
+        verifier=lambda path, digest: True,
+    )
+
+    import pytest
+    with pytest.raises(Exception, match="node address"):
+        system.allocated_node_addresses(("white-lion-node4",))
+    assert all(arguments[0] != "/usr/bin/getent" for arguments in calls)
 
 
 def test_reconciles_marked_held_and_released_scheduler_states() -> None:
@@ -252,6 +352,8 @@ def test_reconciles_marked_held_and_released_scheduler_states() -> None:
     system = ProductionNativeSlurmAdmissionLinuxSystem(
         scontrol=Path("/usr/bin/scontrol"),
         scontrol_sha256="a" * 64,
+        address_resolver=Path("/usr/bin/getent"),
+        address_resolver_sha256="b" * 64,
         runner=runner,
         verifier=lambda path, digest: True,
     )
