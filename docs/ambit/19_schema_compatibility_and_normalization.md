@@ -2312,6 +2312,13 @@ domains.
 It does not accept observed exercised operations as binding values and contains no
 workload-specific topology.
 
+The scientific pipeline treats this as an input-generation compatibility gate,
+not a migration. Before any expensive derived stage, it requires the exact
+root-owned run binding to be v0.2 and verifies unique canonical address coverage
+equal to the allocated-node set. A v0.1 binding remains replayable under its own
+schema but is ineligible for the current dynamic-authority measurement; no
+post-execution source may fill the missing scheduler-owned values.
+
 The v0.1 dynamic-binding schemas were local, unqualified implementation drafts.
 They did not carry an exact value projection and are not accepted as v0.2 inputs;
 changing that semantic boundary required a version increment rather than an in-place

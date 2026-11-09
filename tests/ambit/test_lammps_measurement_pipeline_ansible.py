@@ -11,6 +11,13 @@ def test_pipeline_derives_platform_identity_and_replays_every_stage() -> None:
 
     assert "native-run-registry" in source and "/bindings/" in source
     assert "allocated_nodes" in source
+    assert "ambit.production-native-run-binding/v0.2" in source
+    assert "allocated_node_addresses" in source
+    assert "Native scheduler binding cannot satisfy dynamic authority" in source
+    assert "network-address-sha256:[0-9a-f]{64}" in source
+    assert source.index(
+        "Require authority-capable native scheduler binding"
+    ) < source.index("Create missing native import stage")
     assert "transfer-manifest.json" in source
     assert "--node-manifest" in source
     assert "df" in source and "avail" in source

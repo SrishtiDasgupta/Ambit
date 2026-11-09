@@ -314,6 +314,12 @@ projection only to `trusted-scheduler-allocation`. This is local implementation,
 not a White Lion qualification or an upgrade of prior runs; portable verification,
 a rebuilt resident launcher, and a fresh run are required.
 
+The derived pipeline now fails closed on this generation boundary before native
+import, stream canonicalization, or authority replay. It requires v0.2 plus unique,
+canonical, allocation-complete address records from the exact root-owned scheduler
+binding. Historical run `025` remains valid diagnostic evidence but cannot be
+upgraded into a complete dynamic-authority input or complete `G`.
+
 **2026-11-04 live-applicability qualification diagnostic.** Release `v3-017`
 passed full-inventory deployment, promotion, and pass-through checks. Measured job
 `14486` then failed closed before sensor readiness because trusted rank-subject

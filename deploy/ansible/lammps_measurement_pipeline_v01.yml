@@ -197,6 +197,46 @@
         ambit_lammps_pipeline_scheduler_binding: >-
           {{ ambit_lammps_pipeline_binding_source.content | b64decode | from_json }}
 
+    - name: Require authority-capable native scheduler binding
+      ansible.builtin.assert:
+        that:
+          - >-
+            ambit_lammps_pipeline_scheduler_binding.schema_version ==
+            'ambit.production-native-run-binding/v0.2'
+          - >-
+            ambit_lammps_pipeline_scheduler_binding.allocated_node_addresses is
+            defined
+          - >-
+            ambit_lammps_pipeline_scheduler_binding.allocated_node_addresses |
+            length ==
+            ambit_lammps_pipeline_scheduler_binding.allocated_nodes | length
+          - >-
+            ambit_lammps_pipeline_scheduler_binding.allocated_node_addresses |
+            map(attribute='node_name') | list | unique | length ==
+            ambit_lammps_pipeline_scheduler_binding.allocated_nodes | length
+          - >-
+            ambit_lammps_pipeline_scheduler_binding.allocated_node_addresses |
+            map(attribute='node_name') | list | sort ==
+            ambit_lammps_pipeline_scheduler_binding.allocated_nodes | sort
+        fail_msg: >-
+          Native scheduler binding cannot satisfy dynamic authority: exact
+          scheduler-qualified allocated-node addresses require native run-binding
+          v0.2 and complete node coverage; collect a fresh scientific run
+
+    - name: Require canonical scheduler address identities
+      ansible.builtin.assert:
+        that:
+          - item.keys() | list | sort == ['canonical_identity', 'node_name']
+          - item.node_name in ambit_lammps_pipeline_scheduler_binding.allocated_nodes
+          - >-
+            item.canonical_identity is
+            match('^network-address-sha256:[0-9a-f]{64}$')
+        fail_msg: >-
+          Native scheduler binding contains an invalid allocated-node address
+          identity; collect a fresh scientific run
+      loop: >-
+        {{ ambit_lammps_pipeline_scheduler_binding.allocated_node_addresses }}
+
     - name: Require exact nominal scheduler binding
       ansible.builtin.assert:
         that:

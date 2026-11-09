@@ -1404,6 +1404,14 @@ qualification and immutable destination IDs after an interrupted derived stage.
 The execution stage reports process, container, scheduler, and unresolved counts;
 it does not yet report R/G/A/E.
 
+Before importing or replaying any large stream package, the pipeline reads the
+root-owned scheduler binding for the selected attempt. The binding must be exact
+`ambit.production-native-run-binding/v0.2`, contain one canonical
+`network-address-sha256` identity for every allocated node, contain no duplicate
+node, and cover exactly the allocated-node set. An earlier binding generation
+fails immediately with an instruction to collect a fresh scientific run. Never
+resume an old run in an attempt to synthesize this pre-execution scheduler fact.
+
 Resource-authority creation and its following independent replay each normalize all
 sealed filesystem and per-rank network partitions. On the current four-node,
 eight-rank calibration this is intentionally a long-running two-pass stage. The

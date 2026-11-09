@@ -5411,3 +5411,14 @@ When a new checkpoint is reached:
   qualification-name coincidence; old packages remain immutable and independently
   replayable.
 
+### 2026-11-09 — Fail-fast scientific binding-generation gate
+
+- The resumable pipeline now validates the exact root-owned scheduler binding
+  before import or any expensive stream and authority replay.
+- Current measurement requires run-binding v0.2 with one unique canonical address
+  identity for every and only the allocated nodes. Missing, duplicate, malformed,
+  older-generation, or substituted records fail closed with a fresh-run message.
+- Historical run `025` remains immutable diagnostic evidence. The gate explicitly
+  prevents retrospective address synthesis and prevents another long replay from
+  being mistaken for progress toward complete `G`.
+
