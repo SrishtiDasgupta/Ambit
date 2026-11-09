@@ -5299,6 +5299,11 @@ To make that deployment reproducible, a new cluster restage play derives every
 unchanged artifact, channel precondition and snapshot input from one explicitly
 digest-bound retained profile on node3, applies only four named overrides, and
 imports the canonical profile stage. No path or digest is inferred from recency.
+The retained source was then diagnosed as exact unreleased profile v0.2: it has the
+complete snapshot inputs but predates every executable-authority field. The restage
+now accepts only that explicit migration source, derives its 15 unchanged roles,
+and requires four named v0.3 overrides plus the calibrated mount set and trust
+domain. Runtime acceptance remains v0.3-only.
 
 ## Design invariants
 

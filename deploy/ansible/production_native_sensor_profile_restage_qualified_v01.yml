@@ -10,7 +10,6 @@
     ambit_native_restage_artifact_roles:
       - activation_implementation
       - cgroup_probe
-      - executable_handoff_collector
       - filesystem_bpf
       - filesystem_collector
       - network_connect_bpf
@@ -22,9 +21,6 @@
       - process_bpf
       - process_collector
       - runtime_identity
-      - successful_exec_bpf
-      - successful_exec_collector
-      - supervisor_executable
       - systemctl
       - systemd_run
     ambit_native_restage_snapshot_roles:
@@ -45,6 +41,8 @@
           - ambit_native_restage_provenance_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_restage_overrides.keys() | list | sort == ['executable_handoff_collector', 'successful_exec_bpf', 'successful_exec_collector', 'supervisor_executable']
           - ambit_native_restage_qualification.keys() | list | sort == ['manifest_sha256', 'package', 'qualification_sha256', 'run_id']
+          - ambit_native_restage_executable_watch_mounts == ['/', '/nfshome']
+          - ambit_native_restage_executable_trust_domain == 'white-lion-production'
 
     - name: Inspect exact retained source profile
       ansible.builtin.stat:
@@ -77,8 +75,10 @@
     - name: Require compatible retained source profile
       ansible.builtin.assert:
         that:
-          - ambit_native_restage_source.schema_version == 'ambit.production-native-sensor-profile/v0.3'
-          - ambit_native_restage_source.executable_watch_mounts | length >= 1
+          - ambit_native_restage_source.schema_version == 'ambit.production-native-sensor-profile/v0.2'
+          - "'executable_handoff_collector' not in ambit_native_restage_source"
+          - "'successful_exec_collector' not in ambit_native_restage_source"
+          - "'successful_exec_bpf' not in ambit_native_restage_source"
           - ambit_native_restage_source.channel_preconditions | map(attribute='channel') | list == ['process-lifecycle', 'filesystem', 'network-service', 'credential-context', 'slurm', 'apptainer', 'device-accelerator']
 
     - name: Inspect unchanged installed artifact sources
@@ -157,8 +157,8 @@
     ambit_native_sensor_artifacts: "{{ hostvars['white-lion-node3'].ambit_native_restage_artifacts }}"
     ambit_native_sensor_channel_preconditions: "{{ hostvars['white-lion-node3'].ambit_native_restage_preconditions }}"
     ambit_native_sensor_snapshot_inputs: "{{ hostvars['white-lion-node3'].ambit_native_restage_snapshots }}"
-    ambit_native_sensor_executable_watch_mounts: "{{ hostvars['white-lion-node3'].ambit_native_restage_source.executable_watch_mounts }}"
-    ambit_native_sensor_executable_trust_domain: "{{ hostvars['white-lion-node3'].ambit_native_restage_source.executable_trust_domain }}"
+    ambit_native_sensor_executable_watch_mounts: "{{ ambit_native_restage_executable_watch_mounts }}"
+    ambit_native_sensor_executable_trust_domain: "{{ ambit_native_restage_executable_trust_domain }}"
     ambit_native_sensor_executable_authority_qualification: "{{ ambit_native_restage_qualification }}"
     ambit_native_sensor_dns_server_port: "{{ hostvars['white-lion-node3'].ambit_native_restage_source.dns_server_port }}"
     ambit_native_sensor_readiness_timeout_seconds: "{{ hostvars['white-lion-node3'].ambit_native_restage_source.readiness_timeout_seconds }}"

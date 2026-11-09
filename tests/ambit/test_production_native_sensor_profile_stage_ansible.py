@@ -71,6 +71,9 @@ def test_qualified_restage_derives_unchanged_inputs_from_exact_profile() -> None
     assert "Require exact root-owned retained source profile" in source
     assert "Construct unchanged artifact map" in source
     assert "Bind exact qualified artifact overrides" in source
+    assert "ambit.production-native-sensor-profile/v0.2" in source
+    assert "ambit_native_restage_executable_watch_mounts == ['/', '/nfshome']" in source
+    assert "ambit_native_restage_executable_trust_domain == 'white-lion-production'" in source
     assert "Construct exact channel precondition list" in source
     assert "Construct exact snapshot input map" in source
     assert "import_playbook: production_native_sensor_profile_stage_v01.yml" in source

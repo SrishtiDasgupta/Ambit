@@ -1530,6 +1530,11 @@ and rehashes every unchanged installed artifact, precondition and snapshot input
 `white-lion-node3`, applies only the four explicitly supplied qualified artifact
 overrides, and imports the normal cluster-wide profile staging play. The source
 profile remains unchanged.
+The current migration source is explicitly unreleased profile v0.2, which predates
+all executable-authority roles. The restage play refuses a different source schema,
+derives only the 15 roles present there, and requires the supervisor, handoff,
+successful-exec collector and successful-exec BPF as four explicit overrides. This
+does not add v0.2 acceptance to the runtime lifecycle parser.
 
 ## Deployment security checklist
 

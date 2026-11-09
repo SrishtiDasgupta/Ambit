@@ -1186,4 +1186,8 @@ unchanged inputs from one exact retained root-owned profile and digest, override
 only the supervisor and three qualified executable-authority artifacts, and then
 enters the normal strict staging play. It neither selects a profile by recency nor
 mutates the retained source profile.
+The retained White Lion source was read-only diagnosed as exact profile v0.2 with
+the complete snapshot set and no executable-authority fields. The migration play
+now recognizes exactly that source boundary, derives only its unchanged roles, and
+requires the four v0.3 overrides plus calibrated mount scope and trust domain.
 
