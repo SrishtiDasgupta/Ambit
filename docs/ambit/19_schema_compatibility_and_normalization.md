@@ -2333,4 +2333,11 @@ construction and replay admit such a member only through the evidence-file polic
 executable, BPF, qualifier and orchestration inputs remain required to be nonempty.
 Both policies retain regular-file, no-symlink, single-link, stable-identity,
 ownership and write-safety checks.
+The active unreleased native sensor profile v0.3 now carries an
+`executable_authority_qualification` object. It binds the qualification run ID,
+installed receipt and manifest paths and digests, and the qualified handoff,
+successful-exec collector and successful-exec BPF digests. Profile staging replays
+the complete preserved qualification package and requires its six cells, counts
+and input digests before installing the receipt. Profiles without this exact object
+or with a receipt/artifact disagreement fail closed.
 

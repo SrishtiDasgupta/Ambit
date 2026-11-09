@@ -5284,9 +5284,17 @@ The resume subsequently passed both checksum and semantic replay and atomically
 published
 `trusted-executable-authority-qualification-20261109-008`; the failed original
 `.partial` remains preserved. This qualifies the exact producer pair on White Lion.
+The final manifest and receipt digests are respectively `5afe702d9c96d859daf3c3c0ea49170706d5b3adb2130f562e77200e4d3fb5d9`
+and `6bdad9e1413e7f45060754ca2cfaa1712dcc45f7a0615e9258fe1826f5bde76f`.
 It does not yet admit a scientific run: native profile staging must verify the
 receipt, require exact agreement with the staged executable-authority artifact
 digests, and bind that receipt into the immutable profile before LAMMPS collection.
+The workload-neutral admission binding is now implemented locally. Native profile
+staging replays the complete `-008` package, checks the exact receipt, six cells,
+calibrated counts and qualified producer digests, installs the receipt root-owned,
+and embeds its identities in profile v0.3. Lifecycle parsing rejects an absent or
+malformed qualification binding. This is not yet a deployment claim; portable
+tests and a fresh profile stage remain pending.
 
 ## Design invariants
 

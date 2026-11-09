@@ -1515,6 +1515,14 @@ using the kernel 12-major/20-minor layout so its identity can be compared direct
 with fanotify's canonical userspace major/minor pair.
 It must not be replaced by a direct `ansible-playbook` invocation or by a LAMMPS
 run.
+Before `production_native_sensor_profile_stage_v01.yml` can install executable
+authority, define `ambit_native_sensor_executable_authority_qualification` with
+exactly `package`, `run_id`, `manifest_sha256`, and `qualification_sha256`. Staging
+replays the package's strict `SHA256SUMS`, requires all six qualification cells and
+the calibrated counts, and requires its handoff/collector/BPF input digests to
+equal `ambit_native_sensor_artifacts`. The receipt and manifest are then copied
+root-owned into the immutable release and their paths and digests are embedded in
+profile v0.3.
 
 ## Deployment security checklist
 

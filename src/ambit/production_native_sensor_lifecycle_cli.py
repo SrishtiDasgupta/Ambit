@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import stat
 import sys
 from datetime import datetime, timezone
@@ -71,6 +72,11 @@ _SCOPES = {
     SensorChannel.APPTAINER: ProductionChannelCaptureScope.INVOCATION,
     SensorChannel.DEVICE_ACCELERATOR: ProductionChannelCaptureScope.RESOURCE_CONDITIONAL,
 }
+
+_DIGEST = re.compile(r"^[0-9a-f]{64}$")
+_EXECUTABLE_AUTHORITY_QUALIFICATION_RUN = re.compile(
+    r"^trusted-executable-authority-qualification-[0-9]{8}-[0-9]{3}$"
+)
 
 
 def _canonical(value: object) -> bytes:
@@ -142,6 +148,7 @@ def _profile(
         "executable_handoff_collector", "successful_exec_collector",
         "successful_exec_bpf", "executable_watch_mounts",
         "executable_trust_domain",
+        "executable_authority_qualification",
         "implementation_paths", "channel_preconditions",
         "readiness_timeout_seconds", "stop_timeout_seconds",
     }
@@ -154,12 +161,43 @@ def _profile(
         "scontrol", "scontrol_sha256",
     }
     schema_version = value.get("schema_version") if isinstance(value, dict) else None
+    qualification = (
+        value.get("executable_authority_qualification")
+        if isinstance(value, dict)
+        else None
+    )
+    qualification_fields = {
+        "run_id", "manifest", "manifest_sha256", "qualification",
+        "qualification_sha256", "handoff_sha256", "successful_exec_sha256",
+        "successful_exec_bpf_sha256",
+    }
     if (
         not isinstance(value, dict)
         or schema_version != "ambit.production-native-sensor-profile/v0.3"
         or set(value) != required | {"snapshot_inputs"}
         or not isinstance(value["snapshot_inputs"], dict)
         or set(value["snapshot_inputs"]) != snapshot_fields
+        or not isinstance(qualification, dict)
+        or set(qualification) != qualification_fields
+        or not isinstance(qualification["run_id"], str)
+        or _EXECUTABLE_AUTHORITY_QUALIFICATION_RUN.fullmatch(
+            qualification["run_id"]
+        ) is None
+        or any(
+            not isinstance(qualification[field], str)
+            or _DIGEST.fullmatch(qualification[field]) is None
+            for field in (
+                "manifest_sha256", "qualification_sha256", "handoff_sha256",
+                "successful_exec_sha256", "successful_exec_bpf_sha256",
+            )
+        )
+        or any(
+            not isinstance(qualification[field], str)
+            or not Path(qualification[field]).is_absolute()
+            or Path(qualification[field]) == Path("/")
+            or ".." in Path(qualification[field]).parts
+            for field in ("manifest", "qualification")
+        )
         or not isinstance(value["executable_watch_mounts"], list)
         or not value["executable_watch_mounts"]
         or any(

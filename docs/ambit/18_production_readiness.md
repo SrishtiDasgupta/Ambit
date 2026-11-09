@@ -1170,4 +1170,15 @@ The exact producer pair is therefore White Lion platform-qualified. Scientific u
 remains blocked until the native profile admission boundary verifies this receipt,
 requires its artifact digests to equal the staged handoff/collector/BPF digests,
 and binds the receipt into the immutable profile.
+The published `SHA256SUMS` digest is
+`5afe702d9c96d859daf3c3c0ea49170706d5b3adb2130f562e77200e4d3fb5d9` and
+the receipt digest is
+`6bdad9e1413e7f45060754ca2cfaa1712dcc45f7a0615e9258fe1826f5bde76f`.
+That admission boundary is now implemented locally. Profile staging replays the
+published package, verifies the exact receipt and six passing cells, requires
+132/265/1/132 calibrated counts, and compares all three producer digests before
+installing and binding the receipt. The lifecycle parser rejects profiles without
+the exact qualification object. Portable verification and a new immutable native
+profile deployment are still required before scientific collection uses this
+qualification.
 

@@ -31,6 +31,10 @@
           - ambit_native_sensor_executable_watch_mounts == (ambit_native_sensor_executable_watch_mounts | unique | sort)
           - ambit_native_sensor_executable_watch_mounts | length >= 1
           - ambit_native_sensor_executable_trust_domain is match('^[a-z][a-z0-9._:-]{0,127}$')
+          - ambit_native_sensor_executable_authority_qualification.keys() | list | sort == ['manifest_sha256', 'package', 'qualification_sha256', 'run_id']
+          - ambit_native_sensor_executable_authority_qualification.run_id is match('^trusted-executable-authority-qualification-[0-9]{8}-[0-9]{3}$')
+          - ambit_native_sensor_executable_authority_qualification.manifest_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_sensor_executable_authority_qualification.qualification_sha256 is match('^[0-9a-f]{64}$')
           - ambit_native_sensor_snapshot_inputs.keys() | list | sort == ['credential_classification', 'credential_configuration', 'credential_implementation', 'device_configuration', 'device_implementation', 'scontrol']
           - ambit_native_sensor_channel_preconditions | map(attribute='channel') | list == ['process-lifecycle', 'filesystem', 'network-service', 'credential-context', 'slurm', 'apptainer', 'device-accelerator']
         fail_msg: Native sensor profile inputs are incomplete
@@ -52,6 +56,60 @@
           - item.item.value.sha256 is match('^[0-9a-f]{64}$')
         fail_msg: "Native sensor artifact disagrees: {{ item.item.key }}"
       loop: "{{ ambit_native_sensor_artifact_sources.results }}"
+
+    - name: Inspect executable-authority qualification receipt sources
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_native_sensor_executable_authority_qualification.package }}/SHA256SUMS"
+          sha256: "{{ ambit_native_sensor_executable_authority_qualification.manifest_sha256 }}"
+        - path: "{{ ambit_native_sensor_executable_authority_qualification.package }}/qualification.json"
+          sha256: "{{ ambit_native_sensor_executable_authority_qualification.qualification_sha256 }}"
+      register: ambit_native_sensor_executable_authority_receipt_sources
+
+    - name: Require exact executable-authority qualification receipt sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum == item.item.sha256
+      loop: "{{ ambit_native_sensor_executable_authority_receipt_sources.results }}"
+
+    - name: Replay complete executable-authority qualification package
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, --check, --strict, SHA256SUMS]
+        chdir: "{{ ambit_native_sensor_executable_authority_qualification.package }}"
+      changed_when: false
+
+    - name: Read executable-authority qualification receipt
+      ansible.builtin.slurp:
+        src: "{{ ambit_native_sensor_executable_authority_qualification.package }}/qualification.json"
+      register: ambit_native_sensor_executable_authority_receipt_source
+
+    - name: Decode executable-authority qualification receipt
+      ansible.builtin.set_fact:
+        ambit_native_sensor_executable_authority_receipt: >-
+          {{ ambit_native_sensor_executable_authority_receipt_source.content |
+             b64decode | from_json }}
+
+    - name: Require qualified exact executable-authority artifacts
+      ansible.builtin.assert:
+        that:
+          - ambit_native_sensor_executable_authority_receipt.schema_version == 'ambit.trusted-executable-authority-qualification/v0.1'
+          - ambit_native_sensor_executable_authority_receipt.run_id == ambit_native_sensor_executable_authority_qualification.run_id
+          - ambit_native_sensor_executable_authority_receipt.verification == 'pass'
+          - ambit_native_sensor_executable_authority_receipt.cells.keys() | list | sort == ['ambiguity_rejection', 'failed_exec', 'loss_accounting', 'mount_coverage', 'nonleader_exec', 'successful_exec']
+          - ambit_native_sensor_executable_authority_receipt.cells.values() | list | unique == ['pass']
+          - ambit_native_sensor_executable_authority_receipt.successful_exec_observations == 132
+          - ambit_native_sensor_executable_authority_receipt.handoff_observations == 265
+          - ambit_native_sensor_executable_authority_receipt.failed_exec_observations == 1
+          - ambit_native_sensor_executable_authority_receipt.auxiliary_permission_observations == 132
+          - ambit_native_sensor_executable_authority_receipt.input_sha256s.handoff == ambit_native_sensor_artifacts.executable_handoff_collector.sha256
+          - ambit_native_sensor_executable_authority_receipt.input_sha256s.successful_exec == ambit_native_sensor_artifacts.successful_exec_collector.sha256
+          - ambit_native_sensor_executable_authority_receipt.input_sha256s.successful_exec_bpf == ambit_native_sensor_artifacts.successful_exec_bpf.sha256
+        fail_msg: Executable-authority artifacts lack their exact passing qualification
 
     - name: Inspect every pinned snapshot input source
       ansible.builtin.stat:
@@ -102,6 +160,7 @@
         - { path: "{{ ambit_native_sensor_install_root }}", mode: "0755" }
         - { path: "{{ ambit_native_sensor_install_root }}/preconditions", mode: "0755" }
         - { path: "{{ ambit_native_sensor_install_root }}/snapshot-inputs", mode: "0755" }
+        - { path: "{{ ambit_native_sensor_install_root }}/qualification", mode: "0755" }
         - { path: /var/lib/ambit/deployment/native-sensor-profile, mode: "0755" }
         - { path: "{{ ambit_native_sensor_profile_root }}", mode: "0700" }
 
@@ -138,6 +197,21 @@
         mode: "{{ item.value.mode }}"
       loop: "{{ ambit_native_sensor_snapshot_inputs | dict2items }}"
 
+    - name: Install immutable executable-authority qualification receipt
+      ansible.builtin.copy:
+        src: "{{ item.source }}"
+        dest: "{{ ambit_native_sensor_install_root }}/qualification/{{ item.name }}"
+        remote_src: true
+        force: false
+        owner: root
+        group: root
+        mode: "0444"
+      loop:
+        - name: SHA256SUMS
+          source: "{{ ambit_native_sensor_executable_authority_qualification.package }}/SHA256SUMS"
+        - name: qualification.json
+          source: "{{ ambit_native_sensor_executable_authority_qualification.package }}/qualification.json"
+
     - name: Inspect installed immutable sensor artifacts
       ansible.builtin.stat:
         path: "{{ ambit_native_sensor_install_root }}/{{ item.key }}"
@@ -157,6 +231,29 @@
           - item.stat.checksum == item.item.value.sha256
         fail_msg: "Installed native sensor artifact disagrees: {{ item.item.key }}"
       loop: "{{ ambit_native_sensor_installed_artifacts.results }}"
+
+    - name: Inspect installed executable-authority qualification receipt
+      ansible.builtin.stat:
+        path: "{{ ambit_native_sensor_install_root }}/qualification/{{ item.name }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - name: SHA256SUMS
+          sha256: "{{ ambit_native_sensor_executable_authority_qualification.manifest_sha256 }}"
+        - name: qualification.json
+          sha256: "{{ ambit_native_sensor_executable_authority_qualification.qualification_sha256 }}"
+      register: ambit_native_sensor_installed_executable_authority_receipt
+
+    - name: Require installed executable-authority qualification receipt
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == '0444'
+          - item.stat.checksum == item.item.sha256
+      loop: "{{ ambit_native_sensor_installed_executable_authority_receipt.results }}"
 
     - name: Inspect installed immutable channel preconditions
       ansible.builtin.stat:
@@ -232,6 +329,15 @@
           successful_exec_bpf: "{{ ambit_native_sensor_install_root }}/successful_exec_bpf"
           executable_watch_mounts: "{{ ambit_native_sensor_executable_watch_mounts }}"
           executable_trust_domain: "{{ ambit_native_sensor_executable_trust_domain }}"
+          executable_authority_qualification:
+            run_id: "{{ ambit_native_sensor_executable_authority_qualification.run_id }}"
+            manifest: "{{ ambit_native_sensor_install_root }}/qualification/SHA256SUMS"
+            manifest_sha256: "{{ ambit_native_sensor_executable_authority_qualification.manifest_sha256 }}"
+            qualification: "{{ ambit_native_sensor_install_root }}/qualification/qualification.json"
+            qualification_sha256: "{{ ambit_native_sensor_executable_authority_qualification.qualification_sha256 }}"
+            handoff_sha256: "{{ ambit_native_sensor_artifacts.executable_handoff_collector.sha256 }}"
+            successful_exec_sha256: "{{ ambit_native_sensor_artifacts.successful_exec_collector.sha256 }}"
+            successful_exec_bpf_sha256: "{{ ambit_native_sensor_artifacts.successful_exec_bpf.sha256 }}"
           dns_server_port: "{{ ambit_native_sensor_dns_server_port | int }}"
           implementation_paths:
             process: implementation/process.json

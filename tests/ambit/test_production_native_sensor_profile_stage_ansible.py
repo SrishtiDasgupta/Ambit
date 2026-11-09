@@ -30,6 +30,11 @@ def test_profile_is_cluster_wide_immutable_and_source_bound() -> None:
     assert "executable_handoff_collector" in source
     assert "successful_exec_collector" in source
     assert "successful_exec_bpf" in source
+    assert "Replay complete executable-authority qualification package" in source
+    assert "Require qualified exact executable-authority artifacts" in source
+    assert "ambit_native_sensor_executable_authority_qualification" in source
+    assert "executable_authority_qualification:" in source
+    assert "successful_exec_observations == 132" in source
     assert "ambit_native_sensor_snapshot_inputs" in source
     assert "snapshot_inputs:" in source
     assert "mode: \"0400\"" in source

@@ -829,6 +829,12 @@ userspace major/minor values. Applying the userspace packed-device decoder to th
 kernel value is inadmissible. A watched-mount cell must execute only a digest-pinned
 fixture beneath a root-owned, non-user-writable mount-local trust root; merely
 installing a fanotify mark does not establish mount coverage.
+Scientific deployment must not admit executable-authority artifacts from their
+digests alone. The immutable native sensor profile must bind a published platform
+qualification receipt whose complete package manifest replays, whose calibration
+cells all pass, and whose handoff, successful-exec collector and BPF digests equal
+the staged artifacts exactly. A passing receipt for different producer bytes is
+inadmissible.
 Raw producer publication must occur on the trusted node-local filesystem whose
 atomic no-replace semantics were qualified. A shared filesystem is a transfer and
 preservation boundary only: copy the already sealed package, replay every checksum

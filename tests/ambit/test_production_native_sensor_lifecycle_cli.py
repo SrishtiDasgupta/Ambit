@@ -44,6 +44,16 @@ def document() -> dict[str, object]:
         "dns_server_port": 53,
         "executable_watch_mounts": ["/", "/nfshome"],
         "executable_trust_domain": "white-lion-production",
+        "executable_authority_qualification": {
+            "run_id": "trusted-executable-authority-qualification-20261109-008",
+            "manifest": "/opt/ambit/qualification/SHA256SUMS",
+            "manifest_sha256": "7" * 64,
+            "qualification": "/opt/ambit/qualification/qualification.json",
+            "qualification_sha256": "8" * 64,
+            "handoff_sha256": "9" * 64,
+            "successful_exec_sha256": "a" * 64,
+            "successful_exec_bpf_sha256": "b" * 64,
+        },
         "implementation_paths": {
             "process": "implementation/process.json",
             "filesystem": "implementation/filesystem.json",
@@ -111,6 +121,39 @@ def test_profile_accepts_exact_v03_authority_and_snapshot_inputs(tmp_path: Path)
 
     assert loaded["snapshot_inputs"] == snapshot_document()["snapshot_inputs"]
     assert loaded["executable_watch_mounts"] == ["/", "/nfshome"]
+    assert loaded["executable_authority_qualification"]["run_id"].endswith(
+        "20261109-008"
+    )
+
+
+def test_profile_refuses_missing_or_changed_authority_qualification(
+    tmp_path: Path,
+) -> None:
+    missing = document()
+    del missing["executable_authority_qualification"]
+    missing_path = tmp_path / "missing-qualification.json"
+    missing_digest = write(missing_path, missing)
+
+    with pytest.raises(ProductionNativeSensorLifecycleError):
+        _profile(
+            missing_path,
+            missing_digest,
+            trusted_uid=missing_path.stat().st_uid,
+        )
+
+    changed = document()
+    changed["executable_authority_qualification"]["successful_exec_bpf_sha256"] = (
+        "not-a-digest"
+    )
+    changed_path = tmp_path / "changed-qualification.json"
+    changed_digest = write(changed_path, changed)
+
+    with pytest.raises(ProductionNativeSensorLifecycleError):
+        _profile(
+            changed_path,
+            changed_digest,
+            trusted_uid=changed_path.stat().st_uid,
+        )
 
 
 def test_profile_rejects_unreleased_legacy_schema(tmp_path: Path) -> None:
