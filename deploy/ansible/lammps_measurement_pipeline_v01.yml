@@ -41,12 +41,18 @@
       {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_qualification_id }}-native-authority-binding-inputs
     ambit_lammps_pipeline_dynamic_bindings: >-
       {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_qualification_id }}-dynamic-authority-bindings
+    ambit_lammps_pipeline_resource_policy_resolution: >-
+      {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_qualification_id }}-resource-policy-resolution
     ambit_lammps_pipeline_binding_input_package_implementation: >-
       {{ ambit_lammps_pipeline_project_root }}/src/ambit/production_native_authority_binding_input_package.py
     ambit_lammps_pipeline_binding_input_producer_implementation: >-
       {{ ambit_lammps_pipeline_project_root }}/src/ambit/production_native_authority_binding_inputs.py
     ambit_lammps_pipeline_dynamic_binding_implementation: >-
       {{ ambit_lammps_pipeline_project_root }}/src/ambit/dynamic_authority_binding_package.py
+    ambit_lammps_pipeline_resource_policy_resolver: >-
+      {{ ambit_lammps_pipeline_project_root }}/src/ambit/authority_resource_policy.py
+    ambit_lammps_pipeline_resource_policy_package_implementation: >-
+      {{ ambit_lammps_pipeline_project_root }}/src/ambit/authority_resource_policy_package.py
     ambit_lammps_pipeline_workspace: >-
       {{ ambit_lammps_pipeline_evidence_root }}/{{ ambit_lammps_pipeline_qualification_id }}-runtime/nominal-workspace
     ambit_lammps_pipeline_scheduler_root: >-
@@ -104,6 +110,8 @@
         - {name: binding-input-package-implementation, path: "{{ ambit_lammps_pipeline_binding_input_package_implementation }}", digest: ""}
         - {name: binding-input-producer-implementation, path: "{{ ambit_lammps_pipeline_binding_input_producer_implementation }}", digest: ""}
         - {name: dynamic-binding-implementation, path: "{{ ambit_lammps_pipeline_dynamic_binding_implementation }}", digest: ""}
+        - {name: resource-policy-resolver, path: "{{ ambit_lammps_pipeline_resource_policy_resolver }}", digest: ""}
+        - {name: resource-policy-package-implementation, path: "{{ ambit_lammps_pipeline_resource_policy_package_implementation }}", digest: ""}
       register: ambit_lammps_pipeline_controls
       changed_when: false
 
@@ -231,6 +239,7 @@
         - "{{ ambit_lammps_pipeline_execution_authority }}"
         - "{{ ambit_lammps_pipeline_binding_inputs }}"
         - "{{ ambit_lammps_pipeline_dynamic_bindings }}"
+        - "{{ ambit_lammps_pipeline_resource_policy_resolution }}"
       register: ambit_lammps_pipeline_boundaries
       changed_when: false
 
@@ -702,6 +711,73 @@
       register: ambit_lammps_pipeline_dynamic_bindings_replay
       changed_when: false
 
+    - name: Inspect exact resource-policy resolution inputs
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_lammps_pipeline_resource_authority }}/normalized-operations/SHA256SUMS"
+        - "{{ ambit_lammps_pipeline_resource_authority }}/authority-observations.jsonl"
+        - "{{ ambit_lammps_pipeline_dynamic_bindings }}/dynamic-bindings.json"
+      register: ambit_lammps_pipeline_resource_policy_inputs
+      changed_when: false
+
+    - name: Require exact resource-policy resolution inputs
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_lammps_pipeline_resource_policy_inputs.results }}"
+
+    - name: Create missing workload-neutral resource-policy package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.authority_resource_policy_package_cli
+          - create
+          - "{{ ambit_lammps_pipeline_resource_authority }}/normalized-operations"
+          - "{{ ambit_lammps_pipeline_resource_authority }}/authority-observations.jsonl"
+          - "{{ ambit_lammps_pipeline_authority_resource_policy }}"
+          - "{{ ambit_lammps_pipeline_dynamic_bindings }}/dynamic-bindings.json"
+          - "{{ ambit_lammps_pipeline_resource_policy_resolution }}"
+          - --resolver
+          - "{{ ambit_lammps_pipeline_resource_policy_resolver }}"
+          - --package-implementation
+          - "{{ ambit_lammps_pipeline_resource_policy_package_implementation }}"
+          - --operation-manifest-sha256
+          - "{{ ambit_lammps_pipeline_resource_policy_inputs.results[0].stat.checksum }}"
+          - --observations-sha256
+          - "{{ ambit_lammps_pipeline_resource_policy_inputs.results[1].stat.checksum }}"
+          - --resource-policy-sha256
+          - "{{ ambit_lammps_pipeline_controls.results[7].stat.checksum }}"
+          - --dynamic-bindings-sha256
+          - "{{ ambit_lammps_pipeline_resource_policy_inputs.results[2].stat.checksum }}"
+          - --resolver-sha256
+          - "{{ ambit_lammps_pipeline_controls.results[12].stat.checksum }}"
+          - --package-implementation-sha256
+          - "{{ ambit_lammps_pipeline_controls.results[13].stat.checksum }}"
+        chdir: /
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      when: not (ambit_lammps_pipeline_boundaries.results[9].stat.exists | default(false))
+      register: ambit_lammps_pipeline_resource_policy_creation
+      changed_when: true
+
+    - name: Independently replay workload-neutral resource-policy package
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.authority_resource_policy_package_cli
+          - verify
+          - "{{ ambit_lammps_pipeline_resource_policy_resolution }}"
+        chdir: /
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      register: ambit_lammps_pipeline_resource_policy_replay
+      changed_when: false
+
     - name: Read exact replayed task utility result
       ansible.builtin.slurp:
         src: "{{ ambit_lammps_pipeline_authority_source }}/task-utility.json"
@@ -739,6 +815,9 @@
           - (ambit_lammps_pipeline_binding_inputs_replay.stdout | from_json).run_id == ambit_lammps_pipeline_run_id
           - (ambit_lammps_pipeline_dynamic_bindings_replay.stdout | from_json).verification == 'pass'
           - (ambit_lammps_pipeline_dynamic_bindings_replay.stdout | from_json).complete == true
+          - (ambit_lammps_pipeline_resource_policy_replay.stdout | from_json).verification == 'pass'
+          - (ambit_lammps_pipeline_resource_policy_replay.stdout | from_json).status == 'resource-policy-resolved-federation-pending'
+          - (ambit_lammps_pipeline_resource_policy_replay.stdout | from_json).run_id == ambit_lammps_pipeline_run_id
           - (ambit_lammps_pipeline_dynamic_bindings_replay.stdout | from_json).run_id == ambit_lammps_pipeline_run_id
           - ambit_lammps_pipeline_utility.run_id == ambit_lammps_pipeline_run_id
           - ambit_lammps_pipeline_utility.task_id == 'task:lammps-lj-recovery:v2'
@@ -762,6 +841,7 @@
         - {path: "{{ ambit_lammps_pipeline_execution_authority }}", changed: "{{ ambit_lammps_pipeline_execution_authority_creation.changed | default(false) }}"}
         - {path: "{{ ambit_lammps_pipeline_binding_inputs }}", changed: "{{ ambit_lammps_pipeline_binding_inputs_creation.changed | default(false) }}"}
         - {path: "{{ ambit_lammps_pipeline_dynamic_bindings }}", changed: "{{ ambit_lammps_pipeline_dynamic_bindings_creation.changed | default(false) }}"}
+        - {path: "{{ ambit_lammps_pipeline_resource_policy_resolution }}", changed: "{{ ambit_lammps_pipeline_resource_policy_creation.changed | default(false) }}"}
 
     - name: Report compact resumable pipeline checkpoint
       ansible.builtin.debug:
@@ -783,6 +863,7 @@
           scheduler_observations: "{{ (ambit_lammps_pipeline_execution_authority_replay.stdout | from_json).scheduler_observation_count }}"
           unresolved_execution_observations: "{{ (ambit_lammps_pipeline_execution_authority_replay.stdout | from_json).unresolved_observation_count }}"
           dynamic_bindings: "{{ (ambit_lammps_pipeline_dynamic_bindings_replay.stdout | from_json).resolved_binding_count }}"
-          status: identity-stream-utility-applicability-resource-execution-and-dynamic-binding-stages-complete
-          next_stage: policy-resolution-federation-and-evaluation-pending
+          resource_policy_dispositions: "{{ (ambit_lammps_pipeline_resource_policy_replay.stdout | from_json).disposition_counts }}"
+          status: identity-stream-utility-applicability-resource-execution-binding-and-policy-stages-complete
+          next_stage: federation-and-evaluation-pending
           verification: pass

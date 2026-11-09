@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from src.ambit.authority_resource_policy import (
     apply_resource_policy_resolution,
     resolve_filesystem_resource_policy,
@@ -7,13 +9,17 @@ from src.ambit.authority_resource_policy import (
 )
 from src.ambit.schemas.authority_resource_policy import (
     AuthorityResourcePolicy,
+    AuthorityResourcePolicyValidationError,
     FilesystemPathPolicy,
     NetworkScopePolicy,
     ResourcePolicyDisposition,
+    ResourcePolicyResolution,
 )
 from src.ambit.storage.json_authority_resource_policy import (
     decode_authority_resource_policy,
+    decode_resource_policy_resolution,
     encode_authority_resource_policy,
+    encode_resource_policy_resolution,
 )
 from src.ambit.schemas.filesystem_sensor_records import FilesystemAccessMode
 from src.ambit.schemas.network_sensor_records import (
@@ -213,3 +219,23 @@ def test_empty_resource_policy_is_valid_for_non_resource_bindings() -> None:
     assert decode_authority_resource_policy(
         encode_authority_resource_policy(value)
     ) == value
+
+
+def test_resource_policy_resolution_has_canonical_round_trip() -> None:
+    resolution = ResourcePolicyResolution(
+        source_operation_record_id="record-sha256:" + "a" * 64,
+        disposition=ResourcePolicyDisposition.MATCHED,
+        binding_name="task-files",
+        policy_id="repository",
+        logical_identity="authority-file-scope:repository",
+        reason_code=None,
+    )
+
+    payload = encode_resource_policy_resolution(resolution)
+
+    assert decode_resource_policy_resolution(payload) == resolution
+    with pytest.raises(
+        AuthorityResourcePolicyValidationError,
+        match="resource policy resolution is noncanonical",
+    ):
+        decode_resource_policy_resolution(payload.rstrip() + b" \n")

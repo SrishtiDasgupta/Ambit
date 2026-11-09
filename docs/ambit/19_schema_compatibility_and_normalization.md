@@ -2271,6 +2271,23 @@ typed normalized operations before digest-only authority projection. The derived
 `ambit.resource-policy-resolution/v0.1` retains the source operation identity and
 records matched, outside-policy, unresolved-evidence, or ambiguous disposition.
 
+`ambit.authority-resource-policy-package/v0.1` is the workload-neutral replay
+boundary for that matching step. It consumes the closed, independently manifested
+normalized filesystem and network operation set, the exact raw authority-observation
+stream, the frozen policy, and complete dynamic bindings. It retains one canonical
+resolution and one reprojected observation per source operation, including every
+non-matched disposition; it never deletes an exercised operation or converts a path,
+name, UID, or timestamp into authority. The package binds the exact resolver and
+package implementations selected by the active Python loader, streams the large
+observation source through a private indexed spool, and independently regenerates
+both outputs. Missing, duplicated, extra, symlinked, changed, or unmanifested input
+members fail closed. Its `resource-policy-resolved-federation-pending` status does
+not establish cross-channel identity federation, workflow-clock ordering,
+reachability, complete `G`, or any `R-G`/`G-R` result.
+The summary reports each disposition separately; its optional aggregate is named
+`nonmatched_count`, not `unresolved_count`, because an explicit outside-policy
+observation is not missing evidence.
+
 `ambit.trusted-binding-input-set/v0.2` carries authenticated post-allocation and
 pre-execution values. `ambit.dynamic-authority-bindings/v0.2` binds those values to
 the exact plan and contract with per-binding source artifact, digest, phase, and

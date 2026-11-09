@@ -5393,3 +5393,17 @@ When a new checkpoint is reached:
   resolution after dynamic binding. It does not classify resources by LAMMPS names
   and does not advance the complete-`G` gate by itself.
 
+### 2026-11-09 — Workload-neutral resource-policy resolution package
+
+- Added a generic, source-bound package that consumes the manifested normalized
+  operation set, raw authority observations, frozen resource policy, and complete
+  dynamic bindings without workload-specific matching rules.
+- The package retains and independently replays every matched, outside-policy,
+  unresolved-evidence, and ambiguous decision together with the corresponding
+  reprojected authority observation. Operation-to-observation coverage is exact;
+  missing, duplicated, extra, changed, or unsafe members fail closed.
+- The resumable scientific pipeline now reaches
+  `resource-policy-resolved-federation-pending` and reports exact disposition
+  counts. Federation, workflow-clock evaluation, reachability, complete `G`, and
+  complement results remain explicitly pending until their own gates pass.
+

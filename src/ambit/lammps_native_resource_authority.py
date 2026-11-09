@@ -291,12 +291,13 @@ def _manifest(root: Path) -> bytes:
     names = []
     for path in sorted(root.rglob("*")):
         metadata = path.lstat()
+        relative = path.relative_to(root).as_posix()
         if stat.S_ISLNK(metadata.st_mode):
             raise LammpsNativeResourceAuthorityError(
                 "resource authority package contains a symlink"
             )
-        if stat.S_ISREG(metadata.st_mode) and path.name != "SHA256SUMS":
-            names.append(path.relative_to(root).as_posix())
+        if stat.S_ISREG(metadata.st_mode) and relative != "SHA256SUMS":
+            names.append(relative)
         elif not stat.S_ISREG(metadata.st_mode) and not stat.S_ISDIR(metadata.st_mode):
             raise LammpsNativeResourceAuthorityError(
                 "resource authority package contains a special file"
@@ -601,6 +602,7 @@ def _derive(
                 }
             ),
         )
+        _write(operation_root / "SHA256SUMS", _manifest(operation_root))
     return summary, canonical_observations
 
 

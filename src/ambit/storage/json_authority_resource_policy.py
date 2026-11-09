@@ -10,6 +10,8 @@ from ..schemas.authority_resource_policy import (
     AuthorityResourcePolicyValidationError,
     FilesystemPathPolicy,
     NetworkScopePolicy,
+    ResourcePolicyDisposition,
+    ResourcePolicyResolution,
 )
 from ..schemas.filesystem_sensor_records import FilesystemAccessMode
 from ..schemas.network_sensor_records import NetworkAddressFamily, NetworkTransport
@@ -180,5 +182,66 @@ def decode_authority_resource_policy(payload: bytes) -> AuthorityResourcePolicy:
     if encode_authority_resource_policy(result) != payload:
         raise AuthorityResourcePolicyValidationError(
             "authority resource policy is noncanonical"
+        )
+    return result
+
+
+def encode_resource_policy_resolution(value: ResourcePolicyResolution) -> bytes:
+    """Encode one independently replayable policy decision as canonical JSONL."""
+
+    if not isinstance(value, ResourcePolicyResolution):
+        raise TypeError("value must be a ResourcePolicyResolution")
+    return _canonical(
+        {
+            "schema_version": value.schema_version,
+            "source_operation_record_id": value.source_operation_record_id,
+            "disposition": value.disposition.value,
+            "binding_name": value.binding_name,
+            "policy_id": value.policy_id,
+            "logical_identity": value.logical_identity,
+            "reason_code": value.reason_code,
+        }
+    )
+
+
+def decode_resource_policy_resolution(payload: bytes) -> ResourcePolicyResolution:
+    """Decode one canonical policy decision without accepting extra fields."""
+
+    try:
+        data = _exact(
+            json.loads(payload),
+            {
+                "schema_version",
+                "source_operation_record_id",
+                "disposition",
+                "binding_name",
+                "policy_id",
+                "logical_identity",
+                "reason_code",
+            },
+            "resource policy resolution",
+        )
+        result = ResourcePolicyResolution(
+            source_operation_record_id=data["source_operation_record_id"],  # type: ignore[arg-type]
+            disposition=ResourcePolicyDisposition(data["disposition"]),
+            binding_name=data["binding_name"],  # type: ignore[arg-type]
+            policy_id=data["policy_id"],  # type: ignore[arg-type]
+            logical_identity=data["logical_identity"],  # type: ignore[arg-type]
+            reason_code=data["reason_code"],  # type: ignore[arg-type]
+            schema_version=data["schema_version"],  # type: ignore[arg-type]
+        )
+    except (
+        UnicodeDecodeError,
+        json.JSONDecodeError,
+        KeyError,
+        TypeError,
+        ValueError,
+    ) as exc:
+        raise AuthorityResourcePolicyValidationError(
+            "resource policy resolution is invalid"
+        ) from exc
+    if encode_resource_policy_resolution(result) != payload:
+        raise AuthorityResourcePolicyValidationError(
+            "resource policy resolution is noncanonical"
         )
     return result

@@ -1211,8 +1211,12 @@ into workload-neutral dynamic binding. Rank binding v0.2 publishes and replays t
 generic runtime-process identity evidence set; the native input package combines
 that evidence with the exact run plan and scheduler binding, and the generic
 dynamic-binding package resolves the frozen contract and resource-policy inputs.
-This closes the identity-input orchestration gap only. Resource-policy resolution,
-observation federation, multi-clock workflow-state evaluation, and reachability
-remain downstream gates, so this checkpoint does not claim complete `G` or permit
+The next generic stage is now locally implemented: it replays the closed normalized
+operation set, applies the frozen typed resource policy using complete dynamic
+bindings, retains all policy dispositions, and reprojects the exact source-bound
+authority observations. This closes the resource-policy orchestration gap only.
+Portable verification and White Lion replay are still required, and observation
+federation, multi-clock workflow-state evaluation, and reachability remain
+downstream gates. This checkpoint therefore does not claim complete `G` or permit
 `R-G`/`G-R` results.
 

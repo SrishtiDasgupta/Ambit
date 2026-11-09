@@ -36,6 +36,10 @@ def _stub_derivation(
                     '"streams":[],"task_id":"task:lammps-lj-recovery:v2"}\n'
                 ).encode(),
             )
+            resource_authority._write(
+                operation_root / "SHA256SUMS",
+                resource_authority._manifest(operation_root),
+            )
         if observation_spool is None:
             return summary, observations
         observation_spool.add(observations)  # type: ignore[attr-defined]
@@ -98,6 +102,7 @@ def test_creates_and_replays_topology_generic_resource_authority(
         encode_authority_observations(observations)
     )
     assert (destination / "normalized-operations" / "index.json").is_file()
+    assert (destination / "normalized-operations" / "SHA256SUMS").is_file()
     assert set(json.loads((destination / "source-binding.json").read_bytes())) == {
         "canonicalization",
         "canonicalization_manifest_sha256",
