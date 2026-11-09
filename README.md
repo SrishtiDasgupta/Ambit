@@ -25,6 +25,12 @@ own and seal the paired producers as separate authority evidence; portable
 verification, independent replay qualification, and White Lion loss/ambiguity
 calibration remain required before a measurement run.
 
+A workload-neutral node3 qualifier for that pair is now implemented locally. It
+readiness-gates both producers around one transient cgroup and seals ordinary,
+failed, nonleader, mount-coverage, repeated-identity, and loss-accounting cells with
+independent semantic replay. It remains unqualified until its portable tests,
+immutable Linux build, and exact White Lion package pass.
+
 The central research question is:
 
 > How does the authority exercised by an agent-controlled HPC workflow differ from

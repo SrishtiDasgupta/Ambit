@@ -1479,6 +1479,23 @@ permission and success producers with one producer identity and job-cgroup scope
 stops permission admission first, drains successful exec second, and seals the pair
 as one authority package. White Lion calibration is still required.
 
+Build the separate platform qualifier on White Lion with:
+
+```bash
+./scripts/prepare_trusted_executable_authority_qualification_v01.sh BUILD_LABEL
+```
+
+It emits a source-complete Python qualifier and a strict-warning native nonleader
+exec workload. Run only the wrapper
+`deploy/ansible/run_trusted_executable_authority_qualification_v01.sh`; its exact
+artifact paths and SHA-256 arguments are mandatory, and it fixes the inventory
+limit to `white-lion-node3`. The playbook creates a new immutable evidence boundary,
+readiness-gates both producers around one transient cgroup, runs success,
+admitted-failure, nonleader, mount, repeated-identity and loss-accounting cells,
+then independently replays the checksums and semantic result before publication.
+It must not be replaced by a direct `ansible-playbook` invocation or by a LAMMPS
+run.
+
 ## Deployment security checklist
 
 - Collector configuration is not writable by the measured user.

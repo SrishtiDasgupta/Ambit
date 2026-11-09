@@ -5207,6 +5207,20 @@ Portable verification and White Lion calibration remain outstanding. Required
 platform cells include success, permission followed by failed exec, nonleader exec,
 queue/ring loss, mount coverage, and ambiguity rejection. No prior run is upgraded.
 
+### 2026-11-09: workload-neutral executable-authority qualifier implemented locally
+
+A dedicated node3-only qualifier now exercises the paired fanotify permission and
+`sched_process_exec` producers around one root-owned transient cgroup. Work is held
+until both readiness tokens arrive. The sealed cell requires one ordinary success,
+one admitted but failed exec, a nonleader-thread exec, 128 repeated execs with exact
+multiplicity, observations on both root and `/nfshome` mounts, and clean terminal
+loss equations. It also rejects multiple digests for one kernel file identity.
+The package binds all executable inputs plus playbook/launcher digests, covers every
+retained file with SHA-256, and is independently replayed before atomic publication.
+This checkpoint is local implementation only. Portable verification, immutable
+White Lion build, and one passing node3 qualification remain required; no existing
+run or R/G/A/E/U value is upgraded.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

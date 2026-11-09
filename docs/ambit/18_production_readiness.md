@@ -1117,3 +1117,11 @@ paired package remains separate from the three event-stream channels. Readiness 
 still **local implementation only** until focused/full verification and White Lion
 success, failed-exec, nonleader-exec, loss, mount, and ambiguity cells pass.
 
+The workload-neutral v0.1 White Lion qualifier is now implemented locally. It owns
+one transient cgroup, blocks its workload until both producers report readiness,
+and evaluates all six required cells from the raw paired capture. It preserves a
+closed SHA-256 manifest and independently recomputes the semantic outcome before
+ownership transfer. This implementation does not change readiness: focused/full
+portable verification, an immutable Linux build, and a passing node3 package are
+still required before the producer pair or native profile is platform-qualified.
+

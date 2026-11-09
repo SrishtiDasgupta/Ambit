@@ -805,6 +805,17 @@ timed-out, or failed digest observation. Until that handoff is implemented and
 calibrated, executable occurrences without an existing exact same-run observation
 remain unresolved.
 
+Executable-authority platform calibration is a separate, workload-neutral gate.
+One root-owned transient cgroup must be released only after the permission and
+successful-exec producers are both ready. The same sealed cell must demonstrate an
+ordinary successful exec, one admitted permission event followed by a failed exec,
+a successful exec initiated by a nonleader thread, repeated-executable
+multiplicity without digest ambiguity, coverage across every declared mount, and
+zero unaccounted fanotify or ring-buffer loss. A second invocation must replay the
+sealed manifest and recompute these outcomes before the package can qualify a
+producer build. Passing this calibration does not qualify a scientific run; that
+still requires fresh same-run capture and binding.
+
 The first post-import derivation is a separate non-stream source boundary. It must
 independently replay the imported allocation and controller record, require exactly
 the controller's selected Slurm job, bind the complete scheduler-operation directory,

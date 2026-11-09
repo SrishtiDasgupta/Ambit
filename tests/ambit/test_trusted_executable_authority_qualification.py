@@ -1,0 +1,78 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import yaml
+
+from src.ambit.trusted_executable_authority_qualification_linux import (
+    SCHEMA,
+    _parser,
+)
+
+
+ROOT = Path(__file__).resolve().parents[2]
+PLAYBOOK = ROOT / "deploy/ansible/trusted_executable_authority_qualification_v01.yml"
+LAUNCHER = ROOT / "deploy/ansible/run_trusted_executable_authority_qualification_v01.sh"
+PREPARER = ROOT / "scripts/prepare_trusted_executable_authority_qualification_v01.sh"
+WORKLOAD = ROOT / "src/ambit/sensors/process_lifecycle/trusted_executable_authority_qualification_workload_v01.c"
+
+
+def test_qualification_cli_has_closed_live_cell_inputs() -> None:
+    parser = _parser()
+    source = (ROOT / "src/ambit/trusted_executable_authority_qualification_linux.py").read_text()
+
+    assert parser.prog == "ambit-trusted-executable-authority-qualification-v01"
+    assert SCHEMA == "ambit.trusted-executable-authority-qualification/v0.1"
+    for value in (
+        '"successful_exec": "pass"',
+        '"failed_exec": "pass"',
+        '"nonleader_exec": "pass"',
+        '"loss_accounting": "pass"',
+        '"mount_coverage": "pass"',
+        '"ambiguity_rejection": "pass"',
+        "stress_count + 2",
+        "old_pid != item.exec_pid",
+        "len({item.mount_id for item in handles}) < 2",
+        "qualification semantic replay disagrees",
+        "qualification manifest coverage disagrees",
+    ):
+        assert value in source
+
+
+def test_nonleader_workload_executes_only_from_a_created_thread() -> None:
+    source = WORKLOAD.read_text()
+
+    assert "pthread_create" in source
+    assert "pthread_join" in source
+    assert "execve(request->path" in source
+    assert "-pthread" in PREPARER.read_text()
+    assert "-Wall -Wextra -Werror -pedantic" in PREPARER.read_text()
+
+
+def test_playbook_is_node3_only_source_bound_and_fail_closed() -> None:
+    source = PLAYBOOK.read_text()
+    play = yaml.safe_load(source)[0]
+
+    assert play["hosts"] == "white-lion-node3"
+    assert play["gather_facts"] is False
+    assert "ansible_play_hosts_all == ['white-lion-node3']" in source
+    assert "ambit_exec_authority_inputs | length == 6" in source
+    assert "item.stat.checksum == item.item.sha256" in source
+    assert "ambit_exec_authority_true.stat.checksum == ambit_exec_authority_true_sha256" in source
+    assert "--stress-count" in source and "'128'" in source
+    assert "Independently replay sealed qualification checksums" in source
+    assert "Independently replay every semantic qualification cell" in source
+    assert "state: absent" not in source
+    assert "failed_when: false" not in source
+
+
+def test_launcher_uses_only_canonical_white_lion_wrapper() -> None:
+    source = LAUNCHER.read_text()
+
+    assert 'AMBIT_ANSIBLE_LIMIT="white-lion-node3"' in source
+    assert "export AMBIT_ANSIBLE_LIMIT" in source
+    assert '"$script_dir/run_white_lion_ansible.sh"' in source
+    assert "ansible-playbook" not in source
+    assert "--confirm-exact-inputs" in source
+    assert "playbook_sha256" in source
+    assert "launcher_sha256" in source

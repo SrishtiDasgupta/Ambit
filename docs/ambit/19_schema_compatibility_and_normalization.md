@@ -2291,3 +2291,13 @@ authority observation; transfer and native import verify its manifest and every
 covered byte. Promotion still requires the ambiguity-rejecting join with process
 lifecycle evidence. The active lifecycle accepts no v0.1/v0.2 profile.
 
+`ambit.trusted-executable-authority-qualification/v0.1` is a platform-calibration
+result, not an operation or resource observation. It binds the exact producer,
+BPF, cgroup-probe, workload, successful-executable, qualifier and orchestration
+digests to one node/run. Its six cell dispositions cover success, permission then
+failed exec, nonleader exec, loss accounting, mount coverage, and repeated-identity
+ambiguity. The enclosing `SHA256SUMS` covers every retained byte except itself, and
+the verifier recomputes both manifest coverage and cell equations. This schema can
+admit the producer build after White Lion qualification; it cannot upgrade earlier
+scientific evidence.
+

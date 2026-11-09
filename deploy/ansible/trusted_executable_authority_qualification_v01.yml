@@ -1,0 +1,188 @@
+---
+- name: Qualify exact executable authority on one White Lion node
+  hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+
+  vars:
+    ambit_exec_authority_final: >-
+      /nfshome/user_srishti/ambit-private-evidence/{{ ambit_exec_authority_qualification_id }}
+    ambit_exec_authority_partial: "{{ ambit_exec_authority_final }}.partial"
+
+  tasks:
+    - name: Require one exact executable-authority qualification request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-node3']
+          - ambit_exec_authority_qualification_id is match('^trusted-executable-authority-qualification-[0-9]{8}-[0-9]{3}$')
+          - ambit_exec_authority_evidence_owner is match('^[A-Za-z_][A-Za-z0-9_-]{0,63}$')
+          - ambit_exec_authority_playbook_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_exec_authority_launcher_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_exec_authority_true_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_exec_authority_inputs | length == 6
+          - ambit_exec_authority_watch_mounts == ['/','/nfshome']
+        fail_msg: Executable-authority qualification inputs are incomplete
+
+    - name: Inspect unused final and partial boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_exec_authority_final }}"
+        - "{{ ambit_exec_authority_partial }}"
+      register: ambit_exec_authority_boundaries
+
+    - name: Refuse replacement of any qualification boundary
+      ansible.builtin.assert:
+        that: not item.stat.exists
+        fail_msg: Executable-authority qualification boundary already exists
+      loop: "{{ ambit_exec_authority_boundaries.results }}"
+
+    - name: Inspect exact qualification artifacts
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_exec_authority_inputs }}"
+      register: ambit_exec_authority_artifacts
+
+    - name: Require exact regular non-symlink artifacts
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.checksum == item.item.sha256
+          - item.stat.mode in item.item.modes
+        fail_msg: "Executable-authority artifact disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_exec_authority_artifacts.results }}"
+
+    - name: Inspect exact successful calibration executable
+      ansible.builtin.stat:
+        path: /usr/bin/true
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_exec_authority_true
+
+    - name: Require exact successful calibration executable
+      ansible.builtin.assert:
+        that:
+          - ambit_exec_authority_true.stat.exists
+          - ambit_exec_authority_true.stat.isreg
+          - not ambit_exec_authority_true.stat.islnk
+          - ambit_exec_authority_true.stat.checksum == ambit_exec_authority_true_sha256
+
+    - name: Run live paired-producer qualification
+      ansible.builtin.command:
+        argv:
+          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','qualifier') | first).path }}"
+          - run
+          - --run-id
+          - "{{ ambit_exec_authority_qualification_id }}"
+          - --unit
+          - "ambit-{{ ambit_exec_authority_qualification_id }}.service"
+          - --output
+          - "{{ ambit_exec_authority_partial }}"
+          - --qualifier
+          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','qualifier') | first).path }}"
+          - --qualifier-sha256
+          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','qualifier') | first).sha256 }}"
+          - --handoff
+          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','handoff') | first).path }}"
+          - --handoff-sha256
+          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','handoff') | first).sha256 }}"
+          - --successful-exec
+          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','successful_exec') | first).path }}"
+          - --successful-exec-sha256
+          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','successful_exec') | first).sha256 }}"
+          - --successful-exec-bpf
+          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','successful_exec_bpf') | first).path }}"
+          - --successful-exec-bpf-sha256
+          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','successful_exec_bpf') | first).sha256 }}"
+          - --cgroup-probe
+          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','cgroup_probe') | first).path }}"
+          - --cgroup-probe-sha256
+          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','cgroup_probe') | first).sha256 }}"
+          - --nonleader-workload
+          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','nonleader_workload') | first).path }}"
+          - --nonleader-workload-sha256
+          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','nonleader_workload') | first).sha256 }}"
+          - --success-executable
+          - /usr/bin/true
+          - --success-executable-sha256
+          - "{{ ambit_exec_authority_true_sha256 }}"
+          - --watch-mount
+          - /
+          - --watch-mount
+          - /nfshome
+          - --launcher-sha256
+          - "{{ ambit_exec_authority_launcher_sha256 }}"
+          - --playbook-sha256
+          - "{{ ambit_exec_authority_playbook_sha256 }}"
+          - --stress-count
+          - '128'
+          - --timeout-seconds
+          - '180'
+      register: ambit_exec_authority_result
+      changed_when: true
+
+    - name: Require every live calibration cell to pass
+      ansible.builtin.assert:
+        that:
+          - (ambit_exec_authority_result.stdout | from_json).verification == 'pass'
+          - (ambit_exec_authority_result.stdout | from_json).cells.successful_exec == 'pass'
+          - (ambit_exec_authority_result.stdout | from_json).cells.failed_exec == 'pass'
+          - (ambit_exec_authority_result.stdout | from_json).cells.nonleader_exec == 'pass'
+          - (ambit_exec_authority_result.stdout | from_json).cells.loss_accounting == 'pass'
+          - (ambit_exec_authority_result.stdout | from_json).cells.mount_coverage == 'pass'
+          - (ambit_exec_authority_result.stdout | from_json).cells.ambiguity_rejection == 'pass'
+
+    - name: Independently replay sealed qualification checksums
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, -c, SHA256SUMS]
+        chdir: "{{ ambit_exec_authority_partial }}"
+      changed_when: false
+
+    - name: Independently replay every semantic qualification cell
+      ansible.builtin.command:
+        argv:
+          - "{{ (ambit_exec_authority_inputs | selectattr('name','equalto','qualifier') | first).path }}"
+          - verify
+          - --input
+          - "{{ ambit_exec_authority_partial }}"
+          - --run-id
+          - "{{ ambit_exec_authority_qualification_id }}"
+          - --trusted-uid
+          - '0'
+          - --stress-count
+          - '128'
+      register: ambit_exec_authority_replay
+      changed_when: false
+
+    - name: Require independent semantic replay success
+      ansible.builtin.assert:
+        that:
+          - (ambit_exec_authority_replay.stdout | from_json).verification == 'pass'
+          - (ambit_exec_authority_replay.stdout | from_json).cells == (ambit_exec_authority_result.stdout | from_json).cells
+
+    - name: Transfer sealed qualification ownership
+      ansible.builtin.file:
+        path: "{{ ambit_exec_authority_partial }}"
+        state: directory
+        owner: "{{ ambit_exec_authority_evidence_owner }}"
+        recurse: true
+
+    - name: Publish qualification atomically
+      ansible.builtin.command:
+        argv: [/usr/bin/mv, "{{ ambit_exec_authority_partial }}", "{{ ambit_exec_authority_final }}"]
+      changed_when: true
+
+    - name: Report executable-authority qualification
+      ansible.builtin.debug:
+        msg:
+          - "qualification_id={{ ambit_exec_authority_qualification_id }}"
+          - "package={{ ambit_exec_authority_final }}"
+          - "node={{ inventory_hostname }}"
+          - verification=pass
