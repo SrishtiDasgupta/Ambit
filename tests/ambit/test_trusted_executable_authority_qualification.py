@@ -128,6 +128,8 @@ def test_diagnostic_audits_retained_identity_multiplicity_read_only() -> None:
     assert "missing_success_identities" in source
     assert "distinct_mount_ids" in source
     assert "failed_digest_matches" in source
+    assert "Inventory retained qualification boundary" in source
+    assert "boundary_inventory" in source
     assert "changed_when: false" in source
 
 

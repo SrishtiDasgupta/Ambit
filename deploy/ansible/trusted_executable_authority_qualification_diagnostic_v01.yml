@@ -51,6 +51,14 @@
         file_type: file
       register: ambit_exec_authority_diagnostic_inventory
 
+    - name: Inventory retained qualification boundary
+      ansible.builtin.find:
+        paths: "{{ ambit_exec_authority_diagnostic_root }}"
+        recurse: false
+        hidden: true
+        file_type: file
+      register: ambit_exec_authority_diagnostic_boundary_inventory
+
     - name: Read only the final successful-exec partial record
       ansible.builtin.command:
         argv:
@@ -178,6 +186,14 @@
                list }}
           capture_sizes: >-
             {{ ambit_exec_authority_diagnostic_inventory.files |
+               map(attribute='size') |
+               list }}
+          boundary_inventory: >-
+            {{ ambit_exec_authority_diagnostic_boundary_inventory.files |
+               map(attribute='path') |
+               list }}
+          boundary_sizes: >-
+            {{ ambit_exec_authority_diagnostic_boundary_inventory.files |
                map(attribute='size') |
                list }}
           successful_exec_last_record: >-
