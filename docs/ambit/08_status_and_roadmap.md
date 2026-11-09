@@ -5295,6 +5295,10 @@ calibrated counts and qualified producer digests, installs the receipt root-owne
 and embeds its identities in profile v0.3. Lifecycle parsing rejects an absent or
 malformed qualification binding. This is not yet a deployment claim; portable
 tests and a fresh profile stage remain pending.
+To make that deployment reproducible, a new cluster restage play derives every
+unchanged artifact, channel precondition and snapshot input from one explicitly
+digest-bound retained profile on node3, applies only four named overrides, and
+imports the canonical profile stage. No path or digest is inferred from recency.
 
 ## Design invariants
 

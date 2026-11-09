@@ -1523,6 +1523,13 @@ the calibrated counts, and requires its handoff/collector/BPF input digests to
 equal `ambit_native_sensor_artifacts`. The receipt and manifest are then copied
 root-owned into the immutable release and their paths and digests are embedded in
 profile v0.3.
+For an existing immutable profile, use
+`production_native_sensor_profile_restage_qualified_v01.yml` instead of rebuilding
+its large input map manually. It accepts one exact profile path and digest, derives
+and rehashes every unchanged installed artifact, precondition and snapshot input on
+`white-lion-node3`, applies only the four explicitly supplied qualified artifact
+overrides, and imports the normal cluster-wide profile staging play. The source
+profile remains unchanged.
 
 ## Deployment security checklist
 

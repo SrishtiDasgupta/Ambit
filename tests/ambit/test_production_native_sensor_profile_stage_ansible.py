@@ -8,6 +8,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 PLAYBOOK = ROOT / "deploy/ansible/production_native_sensor_profile_stage_v01.yml"
 DIAGNOSTIC = ROOT / "deploy/ansible/production_native_sensor_profile_inventory_diagnostic_v01.yml"
+RESTAGE = ROOT / "deploy/ansible/production_native_sensor_profile_restage_qualified_v01.yml"
 
 
 def test_profile_is_cluster_wide_immutable_and_source_bound() -> None:
@@ -55,5 +56,21 @@ def test_profile_inventory_diagnostic_is_node3_only_and_read_only() -> None:
     assert "ansible_play_hosts_all == ['white-lion-node3']" in source
     assert "diagnostic-read-only" in source
     assert "checksum_algorithm: sha256" in source
+    assert "state: absent" not in source
+    assert "/usr/bin/rm" not in source
+
+
+def test_qualified_restage_derives_unchanged_inputs_from_exact_profile() -> None:
+    source = RESTAGE.read_text(encoding="utf-8")
+
+    assert "hosts: white-lion-node3" in source
+    assert "ambit_native_restage_source_profile_sha256" in source
+    assert "Require exact root-owned retained source profile" in source
+    assert "Construct unchanged artifact map" in source
+    assert "Bind exact qualified artifact overrides" in source
+    assert "Construct exact channel precondition list" in source
+    assert "Construct exact snapshot input map" in source
+    assert "import_playbook: production_native_sensor_profile_stage_v01.yml" in source
+    assert "ambit_native_sensor_executable_authority_qualification" in source
     assert "state: absent" not in source
     assert "/usr/bin/rm" not in source

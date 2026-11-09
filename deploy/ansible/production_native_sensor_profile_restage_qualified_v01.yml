@@ -1,0 +1,165 @@
+---
+- name: Derive one qualified native sensor profile from an exact retained profile
+  hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+
+  vars:
+    ambit_native_restage_artifact_roles:
+      - activation_implementation
+      - cgroup_probe
+      - executable_handoff_collector
+      - filesystem_bpf
+      - filesystem_collector
+      - network_connect_bpf
+      - network_connect_collector
+      - network_dns_bpf
+      - network_dns_collector
+      - network_lifecycle_bpf
+      - network_lifecycle_collector
+      - process_bpf
+      - process_collector
+      - runtime_identity
+      - successful_exec_bpf
+      - successful_exec_collector
+      - supervisor_executable
+      - systemctl
+      - systemd_run
+    ambit_native_restage_snapshot_roles:
+      - credential_classification
+      - credential_configuration
+      - credential_implementation
+      - device_configuration
+      - device_implementation
+      - scontrol
+
+  tasks:
+    - name: Require exact restage inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-node3']
+          - ambit_native_restage_source_profile is match('^/var/lib/ambit/deployment/native-sensor-profile/[0-9a-f]{64}/profile.json$')
+          - ambit_native_restage_source_profile_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_restage_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_restage_overrides.keys() | list | sort == ['executable_handoff_collector', 'successful_exec_bpf', 'successful_exec_collector', 'supervisor_executable']
+          - ambit_native_restage_qualification.keys() | list | sort == ['manifest_sha256', 'package', 'qualification_sha256', 'run_id']
+
+    - name: Inspect exact retained source profile
+      ansible.builtin.stat:
+        path: "{{ ambit_native_restage_source_profile }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_native_restage_source_profile_stat
+
+    - name: Require exact root-owned retained source profile
+      ansible.builtin.assert:
+        that:
+          - ambit_native_restage_source_profile_stat.stat.isreg
+          - not ambit_native_restage_source_profile_stat.stat.islnk
+          - ambit_native_restage_source_profile_stat.stat.pw_name == 'root'
+          - ambit_native_restage_source_profile_stat.stat.gr_name == 'root'
+          - ambit_native_restage_source_profile_stat.stat.mode == '0400'
+          - ambit_native_restage_source_profile_stat.stat.checksum == ambit_native_restage_source_profile_sha256
+
+    - name: Read exact retained source profile
+      ansible.builtin.slurp:
+        src: "{{ ambit_native_restage_source_profile }}"
+      register: ambit_native_restage_source_profile_content
+
+    - name: Decode exact retained source profile
+      ansible.builtin.set_fact:
+        ambit_native_restage_source: >-
+          {{ ambit_native_restage_source_profile_content.content |
+             b64decode | from_json }}
+
+    - name: Require compatible retained source profile
+      ansible.builtin.assert:
+        that:
+          - ambit_native_restage_source.schema_version == 'ambit.production-native-sensor-profile/v0.3'
+          - ambit_native_restage_source.executable_watch_mounts | length >= 1
+          - ambit_native_restage_source.channel_preconditions | map(attribute='channel') | list == ['process-lifecycle', 'filesystem', 'network-service', 'credential-context', 'slurm', 'apptainer', 'device-accelerator']
+
+    - name: Inspect unchanged installed artifact sources
+      ansible.builtin.stat:
+        path: "{{ ambit_native_restage_source[item] }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_native_restage_artifact_roles }}"
+      register: ambit_native_restage_artifact_stats
+
+    - name: Require safe unchanged installed artifact sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode in ['0444', '0555']
+      loop: "{{ ambit_native_restage_artifact_stats.results }}"
+
+    - name: Construct unchanged artifact map
+      ansible.builtin.set_fact:
+        ambit_native_restage_artifacts: >-
+          {{ (ambit_native_restage_artifacts | default({})) |
+             combine({item.item: {'path': item.stat.path,
+                                  'sha256': item.stat.checksum,
+                                  'mode': item.stat.mode}}) }}
+      loop: "{{ ambit_native_restage_artifact_stats.results }}"
+
+    - name: Bind exact qualified artifact overrides
+      ansible.builtin.set_fact:
+        ambit_native_restage_artifacts: >-
+          {{ ambit_native_restage_artifacts |
+             combine(ambit_native_restage_overrides) }}
+
+    - name: Inspect retained channel precondition sources
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_native_restage_source.channel_preconditions }}"
+      register: ambit_native_restage_precondition_stats
+
+    - name: Construct exact channel precondition list
+      ansible.builtin.set_fact:
+        ambit_native_restage_preconditions: >-
+          {{ (ambit_native_restage_preconditions | default([])) +
+             [{'channel': item.item.channel,
+               'path': item.stat.path,
+               'sha256': item.stat.checksum}] }}
+      loop: "{{ ambit_native_restage_precondition_stats.results }}"
+
+    - name: Inspect retained snapshot input sources
+      ansible.builtin.stat:
+        path: "{{ ambit_native_restage_source.snapshot_inputs[item] }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_native_restage_snapshot_roles }}"
+      register: ambit_native_restage_snapshot_stats
+
+    - name: Construct exact snapshot input map
+      ansible.builtin.set_fact:
+        ambit_native_restage_snapshots: >-
+          {{ (ambit_native_restage_snapshots | default({})) |
+             combine({item.item: {'path': item.stat.path,
+                                  'sha256': item.stat.checksum,
+                                  'mode': item.stat.mode}}) }}
+      loop: "{{ ambit_native_restage_snapshot_stats.results }}"
+
+- import_playbook: production_native_sensor_profile_stage_v01.yml
+  vars:
+    ambit_native_sensor_provenance_sha256: "{{ ambit_native_restage_provenance_sha256 }}"
+    ambit_native_sensor_expected_nodes: "{{ groups[ambit_native_sensor_compute_group | default('compute')] }}"
+    ambit_native_sensor_compatibility_manifest_sha256: "{{ hostvars['white-lion-node3'].ambit_native_restage_source.compatibility_manifest_sha256 }}"
+    ambit_native_sensor_bundle_plan_sha256: "{{ hostvars['white-lion-node3'].ambit_native_restage_source.sensor_bundle_plan_sha256 }}"
+    ambit_native_sensor_artifacts: "{{ hostvars['white-lion-node3'].ambit_native_restage_artifacts }}"
+    ambit_native_sensor_channel_preconditions: "{{ hostvars['white-lion-node3'].ambit_native_restage_preconditions }}"
+    ambit_native_sensor_snapshot_inputs: "{{ hostvars['white-lion-node3'].ambit_native_restage_snapshots }}"
+    ambit_native_sensor_executable_watch_mounts: "{{ hostvars['white-lion-node3'].ambit_native_restage_source.executable_watch_mounts }}"
+    ambit_native_sensor_executable_trust_domain: "{{ hostvars['white-lion-node3'].ambit_native_restage_source.executable_trust_domain }}"
+    ambit_native_sensor_executable_authority_qualification: "{{ ambit_native_restage_qualification }}"
+    ambit_native_sensor_dns_server_port: "{{ hostvars['white-lion-node3'].ambit_native_restage_source.dns_server_port }}"
+    ambit_native_sensor_readiness_timeout_seconds: "{{ hostvars['white-lion-node3'].ambit_native_restage_source.readiness_timeout_seconds }}"
+    ambit_native_sensor_stop_timeout_seconds: "{{ hostvars['white-lion-node3'].ambit_native_restage_source.stop_timeout_seconds }}"

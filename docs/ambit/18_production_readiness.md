@@ -1181,4 +1181,9 @@ installing and binding the receipt. The lifecycle parser rejects profiles withou
 the exact qualification object. Portable verification and a new immutable native
 profile deployment are still required before scientific collection uses this
 qualification.
+The cluster restage orchestration is also implemented locally. It derives all
+unchanged inputs from one exact retained root-owned profile and digest, overrides
+only the supervisor and three qualified executable-authority artifacts, and then
+enters the normal strict staging play. It neither selects a profile by recency nor
+mutates the retained source profile.
 
