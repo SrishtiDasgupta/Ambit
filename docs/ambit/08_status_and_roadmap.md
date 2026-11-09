@@ -5224,6 +5224,14 @@ This checkpoint is local implementation only. Portable verification, immutable
 White Lion build, and one passing node3 qualification remain required; no existing
 run or R/G/A/E/U value is upgraded.
 
+The first staged node3 attempt correctly rejected user-owned build artifacts. The
+second established the root-owned trust transition, then exposed a producer
+protocol defect: the successful-exec collector wrote its readiness token without
+closing the descriptor, while the coordinator correctly required token plus EOF.
+The collector now closes that descriptor immediately after the one exact token, and
+readiness diagnostics identify the producer boundary. Both failed partial packages
+remain evidence and do not qualify the build.
+
 ## Design invariants
 
 Future changes must preserve these rules unless a new version explicitly replaces

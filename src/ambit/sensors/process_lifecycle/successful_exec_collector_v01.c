@@ -915,8 +915,12 @@ int main(int argc, char **argv)
         || start_runtime(&collector) != 0
     )
         goto done;
-    if (write_all(options.ready_fd, "ready\n", 6U) != 0)
+    if (
+        write_all(options.ready_fd, "ready\n", 6U) != 0
+        || close(options.ready_fd) != 0
+    )
         goto done;
+    options.ready_fd = -1;
     while (!stop_requested && !collector.callback_failed) {
         poll_result = ring_buffer__poll(
             collector.ring, (int)options.poll_milliseconds

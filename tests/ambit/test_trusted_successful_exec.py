@@ -303,6 +303,9 @@ def test_successful_exec_linux_source_is_post_exec_and_loss_accounted() -> None:
     assert "bpf_program__attach_raw_tracepoint" in collector_text
     assert "ring-reservation-loss" in collector_text
     assert "counter-disagreement" in collector_text
+    assert 'write_all(options.ready_fd, "ready\\n", 6U)' in collector_text
+    assert "close(options.ready_fd)" in collector_text
+    assert "options.ready_fd = -1" in collector_text
 
 
 def test_successful_exec_builder_is_directly_executable() -> None:

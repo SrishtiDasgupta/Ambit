@@ -2301,3 +2301,10 @@ the verifier recomputes both manifest coverage and cell equations. This schema c
 admit the producer build after White Lion qualification; it cannot upgrade earlier
 scientific evidence.
 
+Producer readiness is outside the raw evidence schema but inside the qualified
+lifecycle contract. Both v0.1 producers emit one fixed token and close the inherited
+descriptor immediately. The coordinator reads through EOF, rejecting missing,
+trailing, oversized, or producer-specific timeout responses before workload
+release. A build that keeps the descriptor open is not compatible with the active
+profile even if its eventual evidence stream would otherwise decode.
+

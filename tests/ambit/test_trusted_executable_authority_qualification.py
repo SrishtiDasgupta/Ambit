@@ -15,6 +15,7 @@ PLAYBOOK = ROOT / "deploy/ansible/trusted_executable_authority_qualification_v01
 LAUNCHER = ROOT / "deploy/ansible/run_trusted_executable_authority_qualification_v01.sh"
 PREPARER = ROOT / "scripts/prepare_trusted_executable_authority_qualification_v01.sh"
 WORKLOAD = ROOT / "src/ambit/sensors/process_lifecycle/trusted_executable_authority_qualification_workload_v01.c"
+DIAGNOSTIC = ROOT / "deploy/ansible/trusted_executable_authority_qualification_diagnostic_v01.yml"
 
 
 def test_qualification_cli_has_closed_live_cell_inputs() -> None:
@@ -84,3 +85,16 @@ def test_launcher_uses_only_canonical_white_lion_wrapper() -> None:
     assert '"ambit_exec_authority_inputs":%s' in source
     assert '"ambit_exec_authority_watch_mounts":["/","/nfshome"]' in source
     assert 'ambit_exec_authority_inputs=$inputs' not in source
+
+
+def test_failure_diagnostic_is_bounded_read_only_and_node3_only() -> None:
+    source = DIAGNOSTIC.read_text()
+    play = yaml.safe_load(source)[0]
+
+    assert play["hosts"] == "white-lion-node3"
+    assert "ansible_play_hosts_all == ['white-lion-node3']" in source
+    for name in ("handoff.stderr", "successful-exec.stderr", "runtime-failure.json"):
+        assert name in source
+    assert "diagnostic-read-only" in source
+    assert "state: absent" not in source
+    assert "/usr/bin/rm" not in source

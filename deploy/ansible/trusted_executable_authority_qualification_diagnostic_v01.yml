@@ -1,0 +1,81 @@
+---
+- name: Inspect one retained executable-authority qualification failure
+  hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+
+  vars:
+    ambit_exec_authority_diagnostic_root: >-
+      /nfshome/user_srishti/ambit-private-evidence/{{ ambit_exec_authority_diagnostic_id }}.partial
+    ambit_exec_authority_diagnostic_unit: >-
+      ambit-{{ ambit_exec_authority_diagnostic_id }}.service
+
+  tasks:
+    - name: Require one exact read-only diagnostic request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-node3']
+          - ambit_exec_authority_diagnostic_id is match('^trusted-executable-authority-qualification-[0-9]{8}-[0-9]{3}$')
+
+    - name: Inspect retained failure boundary
+      ansible.builtin.stat:
+        path: "{{ ambit_exec_authority_diagnostic_root }}"
+        follow: false
+      register: ambit_exec_authority_diagnostic_boundary
+
+    - name: Require retained root-owned failure boundary
+      ansible.builtin.assert:
+        that:
+          - ambit_exec_authority_diagnostic_boundary.stat.exists
+          - ambit_exec_authority_diagnostic_boundary.stat.isdir
+          - not ambit_exec_authority_diagnostic_boundary.stat.islnk
+
+    - name: Locate bounded producer diagnostics
+      ansible.builtin.find:
+        paths: "{{ ambit_exec_authority_diagnostic_root }}"
+        recurse: true
+        file_type: file
+        patterns:
+          - handoff.stderr
+          - successful-exec.stderr
+          - runtime-failure.json
+      register: ambit_exec_authority_diagnostic_files
+
+    - name: Read bounded producer diagnostics
+      ansible.builtin.slurp:
+        src: "{{ item.path }}"
+      loop: "{{ ambit_exec_authority_diagnostic_files.files }}"
+      register: ambit_exec_authority_diagnostic_content
+
+    - name: Inspect retained transient unit state
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/systemctl
+          - show
+          - "{{ ambit_exec_authority_diagnostic_unit }}"
+          - --property=ActiveState
+          - --property=SubState
+          - --property=Result
+          - --property=ExecMainCode
+          - --property=ExecMainStatus
+          - --property=ControlGroup
+      register: ambit_exec_authority_diagnostic_systemd
+      changed_when: false
+      failed_when: false
+
+    - name: Report bounded producer diagnostic files
+      ansible.builtin.debug:
+        msg:
+          path: "{{ item.source }}"
+          content: "{{ item.content | b64decode }}"
+          verification: diagnostic-read-only
+      loop: "{{ ambit_exec_authority_diagnostic_content.results }}"
+
+    - name: Report retained transient unit diagnostic
+      ansible.builtin.debug:
+        msg:
+          id: "{{ ambit_exec_authority_diagnostic_id }}"
+          unit: "{{ ambit_exec_authority_diagnostic_systemd.stdout_lines }}"
+          verification: diagnostic-read-only

@@ -116,7 +116,12 @@ def successful_exec_command(
     )
 
 
-def _ready(descriptor: int, expected: bytes, timeout_seconds: float) -> None:
+def _ready(
+    descriptor: int,
+    expected: bytes,
+    timeout_seconds: float,
+    producer: str,
+) -> None:
     deadline = time.monotonic() + timeout_seconds
     payload = bytearray()
     try:
@@ -124,12 +129,12 @@ def _ready(descriptor: int, expected: bytes, timeout_seconds: float) -> None:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise TrustedExecutableAuthorityRuntimeError(
-                    "collector readiness timed out"
+                    f"{producer} collector readiness timed out"
                 )
             readable, _, _ = select.select((descriptor,), (), (), remaining)
             if not readable:
                 raise TrustedExecutableAuthorityRuntimeError(
-                    "collector readiness timed out"
+                    f"{producer} collector readiness timed out"
                 )
             block = os.read(descriptor, 4096)
             if not block:
@@ -137,13 +142,13 @@ def _ready(descriptor: int, expected: bytes, timeout_seconds: float) -> None:
             payload.extend(block)
             if len(payload) > 4096:
                 raise TrustedExecutableAuthorityRuntimeError(
-                    "collector readiness response is oversized"
+                f"{producer} collector readiness response is oversized"
                 )
     finally:
         os.close(descriptor)
     if bytes(payload) != expected:
         raise TrustedExecutableAuthorityRuntimeError(
-            "collector readiness token is invalid"
+            f"{producer} collector readiness token is invalid"
         )
 
 
@@ -240,11 +245,21 @@ class TrustedExecutableAuthorityLinuxSystem:
         handoff_fd = handle.handoff_ready_fd
         handle.handoff_ready_fd = None
         deadline = time.monotonic() + timeout_seconds
-        _ready(handoff_fd, _HANDOFF_READY, max(0.001, deadline - time.monotonic()))
+        _ready(
+            handoff_fd,
+            _HANDOFF_READY,
+            max(0.001, deadline - time.monotonic()),
+            "handoff",
+        )
         success_fd = handle.successful_exec_ready_fd
         assert success_fd is not None
         handle.successful_exec_ready_fd = None
-        _ready(success_fd, _SUCCESS_READY, max(0.001, deadline - time.monotonic()))
+        _ready(
+            success_fd,
+            _SUCCESS_READY,
+            max(0.001, deadline - time.monotonic()),
+            "successful-exec",
+        )
         if handle.handoff.poll() is not None or handle.successful_exec.poll() is not None:
             raise TrustedExecutableAuthorityRuntimeError(
                 "collector exited before activation completed"

@@ -1124,4 +1124,8 @@ closed SHA-256 manifest and independently recomputes the semantic outcome before
 ownership transfer. This implementation does not change readiness: focused/full
 portable verification, an immutable Linux build, and a passing node3 package are
 still required before the producer pair or native profile is platform-qualified.
+The first live attempts also established that readiness is a framed protocol, not
+merely a byte prefix: each producer must write its one exact token and close the
+descriptor. The successful-exec collector now does so; this correction is locally
+implemented and requires a new immutable collector build and qualification.
 

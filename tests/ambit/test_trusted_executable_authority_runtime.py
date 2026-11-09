@@ -183,6 +183,16 @@ def test_linux_commands_bind_both_producers_to_one_identity(tmp_path: Path) -> N
     assert request.producer_instance_id in successful
 
 
+def test_linux_readiness_errors_identify_the_stalled_producer() -> None:
+    source = Path(
+        "src/ambit/trusted_executable_authority_runtime_linux.py"
+    ).read_text()
+
+    assert '"handoff"' in source
+    assert '"successful-exec"' in source
+    assert "f\"{producer} collector readiness timed out\"" in source
+
+
 def test_runtime_rejects_two_clean_streams_with_different_producers(
     tmp_path: Path,
 ) -> None:
