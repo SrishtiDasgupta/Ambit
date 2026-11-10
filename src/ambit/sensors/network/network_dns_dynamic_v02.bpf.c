@@ -135,6 +135,10 @@ static __always_inline int query_bytes(struct msghdr *message,
          * comparisons whose upper-bit proof is lost by older verifiers. */
         asm volatile("" : "+r"(size));
         if (size > 0U) {
+            /* copied accumulates across unrolled vectors. Preserve its own
+             * direct range check too: a relational copied+size proof alone
+             * does not bound a map-value pointer on the target verifier. */
+            asm volatile("" : "+r"(copied));
             if (copied >= AMBIT_DNS2_PAYLOAD_BYTES || size > AMBIT_DNS2_PAYLOAD_BYTES
                 || size > AMBIT_DNS2_PAYLOAD_BYTES - copied
                 || bpf_probe_read_user(record->query_payload + copied, size,

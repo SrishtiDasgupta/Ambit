@@ -1,5 +1,10 @@
 # AMBIT Production Readiness and Release Gates
 
+Dynamic DNS qualification `20261111-002` still failed before readiness, now on
+the destination offset rather than negative helper length. An explicit compiler
+barrier preserves the offset range check in the candidate. No successful native
+load or dynamic DNS qualification is claimed; a fresh build/run is required.
+
 Dynamic DNS qualification `20261111-001` failed before readiness because the
 kernel verifier could not establish a non-negative query-copy helper length.
 Native compilation succeeded, but native loading is not qualified. The candidate

@@ -6,6 +6,11 @@
 
 ## Dynamic DNS caller correction candidate — 2026-11-10
 
+Qualification `20261111-002` exposed a second verifier proof failure on the
+accumulated destination offset. Its direct `<512` check is now preserved with
+a compiler barrier as well as the length check. The payload limit, iterator
+coverage, ABI and fail-closed behavior remain unchanged; loading is unqualified.
+
 The first native qualification (`20261111-001`) was rejected by the kernel
 verifier before readiness. Query iterator copying now keeps offsets and helper
 lengths unsigned at full register width, with an explicit compiler barrier and

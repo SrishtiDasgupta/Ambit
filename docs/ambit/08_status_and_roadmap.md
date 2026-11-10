@@ -1,5 +1,14 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Dynamic DNS destination-offset verifier correction
+
+Qualification `20261111-002` cleared the negative-length rejection but failed
+before readiness on the accumulated destination offset: the verifier retained
+an offset maximum of 1024. The copy offset now also crosses a compiler barrier
+before its direct `<512` check, preserving an independent pointer bound alongside
+the length and remaining-capacity checks. No capture limits or evidence are
+changed. Native load and qualification remain pending.
+
 ## 2026-11-11 — Dynamic DNS native verifier bounds
 
 The first dynamic DNS build compiled, but qualification `20261111-001` failed

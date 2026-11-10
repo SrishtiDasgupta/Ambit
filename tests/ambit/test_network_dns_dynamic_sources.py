@@ -76,5 +76,8 @@ def test_query_copy_bounds_use_full_width_helper_arguments():
     assert "ambit_dns2_u64 copied = 0;" in query
     assert "ambit_dns2_u64 size;" in query
     assert 'asm volatile("" : "+r"(size));' in query
+    assert 'asm volatile("" : "+r"(copied));' in query
+    assert query.index('asm volatile("" : "+r"(copied));') < query.index(
+        "copied >= AMBIT_DNS2_PAYLOAD_BYTES") < query.index("bpf_probe_read_user(")
     assert "size > AMBIT_DNS2_PAYLOAD_BYTES - copied" in query
     assert "copied + size >" not in query
