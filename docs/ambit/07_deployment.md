@@ -49,6 +49,16 @@ contents or prepared source modes, and does not create a workload profile or sub
 a job. Keep the installed profile/deployment hashes from the saved local report.
 Service/socket availability remains separate from actual platform qualification.
 
+The current local launcher now requires v0.3 profiles containing both process and
+filesystem capture profiles for new live runs. This does not update an installed
+receiver in place. The retained process-only receiver and nominal qualification
+stay on their original archives. A future receiver promotion must stage a new
+root-owned immutable filesystem profile and qualify both sources on the target
+host; the process-only qualification cannot be reused as paired-channel admission.
+`controller_capture_cli verify-filesystem` independently replays a new filesystem
+package with the exact directory/manifest and original producer/runtime pins.
+See [controller filesystem capture](33_controller_capture.md).
+
 ## Bounded controller capture qualification
 
 The installation log `temp/controller-capture-install-20261110-001.log` records

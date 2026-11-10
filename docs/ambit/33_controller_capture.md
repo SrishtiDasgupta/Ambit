@@ -11,8 +11,8 @@ controllers can use the same interfaces. An adapter supplies tool calls,
 request/result bytes and proposed stages; its scientific validator remains a
 separate task-specific component.
 
-The current launch path captures trusted process-lifetime enrollment,
-root-received declarations and the existing process-lifecycle channel. It does
+The current local launch path captures trusted process-lifetime enrollment,
+root-received declarations and the existing process-lifecycle and filesystem channels. It does
 **not** provide every controller sensor family, confirm that a declared phase
 happened, or establish complete `G`. Every receipt and sealed summary keeps
 `full_workflow_qualified=false`.
@@ -80,19 +80,22 @@ credentials and cgroup path/inode.
 
 Each `<run-id>.json` launch profile has a closed schema: argv, environment, cwd,
 positive GID, exact cgroup, output directory, ELF executable SHA-256, socket and
-timeout. Current launch-plan v0.2 additionally requires a process-capture profile
-path and SHA-256. The older enrollment-only v0.1 plan is rejected for new launches;
-there is no silent capture downgrade. Execution UID comes from the registry. Reserved capture environment keys
+timeout. New live launch-plan v0.3 requires process and filesystem capture profile
+paths and SHA-256 values. Process-only v0.2 remains decodable for source replay
+but cannot start a new launch in the current runtime; original qualified archives
+keep their original behavior. Enrollment-only v0.1 is rejected. There is no live
+capture downgrade. Execution UID comes from the registry. Reserved capture environment keys
 cannot be overridden. Profiles are root-owned `0400` under a private `0700` root.
 Environment values are not copied into capture receipts; their profile digest is
 retained. Pinning the interpreter does not prove that every controller dependency
 or task input was measured or frozen.
 
 The root launcher opens and hashes the approved regular ELF executable and retains
-that descriptor. It arms the existing process collector and waits for its complete
-readiness handshake before spawning a blocked bootstrap with dropped UID/GID and no
+that descriptor. It arms the existing process and filesystem collectors and waits
+for both readiness handshakes before spawning a blocked bootstrap with dropped UID/GID and no
 supplementary groups. Root moves it into the approved initially empty cgroup,
-observes its lifetime, commits enrollment, then releases descriptor-based exec.
+observes its lifetime, commits enrollment, checks the filesystem context against
+that enrollment, then releases descriptor-based exec.
 Enrollment therefore precedes the controller program. The bootstrap belongs to
 trusted setup. Its procfs executable digest is a snapshot, not a successful-exec
 event. Exec preserves the process lifetime; later snapshots can legitimately show
@@ -147,10 +150,63 @@ Detected loss remains a replayable failed channel with explicit counters.
 
 Process return code, process-channel quality, proposed stages and scientific
 utility remain separate. A zero controller return code cannot override failed
-capture. Even a clean process channel leaves filesystem, network, executable
+capture. Even a clean process channel leaves filesystem qualification, network, executable
 authority pairing, applicable snapshots, process projection, scheduler binding and
 corroborated state as separate controller integration/admission work. This receipt
 does not attribute every event to the contract task merely by matching PID or UID.
+
+## Controller filesystem capture
+
+`controller_filesystem_capture` reuses the existing native filesystem runtime and
+channel finalizer/verifier. The source profile
+`ambit.controller-filesystem-capture-profile/v0.1` freezes installed collector/BPF/
+cgroup-probe paths and digests, the existing 262,144-byte ring / 1,000-microsecond
+drain operating point and bounded timeouts. It follows the same immutable artifact
+custody checks as controller process capture. No Slurm job or step is invented.
+The root-owned launch plan supplies the exact target cgroup and profile; the
+measured controller cannot configure either producer.
+
+The filesystem collector starts after process capture and before bootstrap spawn.
+After enrollment, the live source context must agree on host, boot, task/run,
+cluster, collector identity and cgroup path/inode before controller release. The
+launcher checks the owned collector handle for early exit while waiting for the
+controller and again before stop. An early exit prevents clean launch publication.
+On normal completion, subtree quiescence precedes filesystem drain, then process
+drain. On failure, owned child/subtree termination precedes aborting both captures;
+failure of one abort cannot skip the other cleanup attempt.
+
+The outer filesystem package retains immutable native and canonical bytes,
+original profile and private launch reference, enrollment binding, collector exit
+and timing evidence, summary and a complete checksum manifest. Replay reconstructs
+the canonical channel and checks original native bytes, producer provenance,
+profile, enrollment and interval bounds. Independent `verify-filesystem` uses the
+same administration/runtime/producer pins as `verify-process`, plus the directory
+and expected manifest digest. An edited interval or resealed source substitution
+cannot supply the missing independent bindings.
+
+The existing filesystem finalizer synthesizes terminal health time from the last
+operation exit (or capture start if empty). That value is not collector stop time.
+The wrapper preserves it and separately retains trusted BOOTTIME observations of
+readiness, controller completion, stop request while live and completed stop.
+Readiness must precede enrollment; stop request/completion must follow controller
+completion. An operation beyond the trusted stop boundary cannot be sealed.
+Host/boot/BOOTTIME domain is explicit. The source's existing artifact-size and
+normalization limits remain in force; unlimited capture volume is not claimed.
+
+Launch result/receipt v0.3 bind both process and filesystem package markers.
+`event_channels_clean` combines their trace-quality flags only; return code,
+proposed phase capture and scientific utility remain separate. Detected filesystem
+loss can therefore accompany a zero task exit, with `event_channels_clean=false`.
+Every receipt keeps `full_workflow_qualified=false`. Collection does not yet derive
+filesystem-to-contract authority bindings from names, UID or scope alone.
+
+This integration is locally implemented with regression tests supplied for user
+execution. It is not covered by the earlier process-only nominal receipt. Keep
+that receiver/qualifier on their original pinned archives. A new receiver epoch
+requires frozen filesystem profiles and paired-channel platform qualification;
+the original process-only qualification cannot admit v0.3 launch coverage.
+Controller network/executable-authority/applicable snapshots, corroborated state,
+cross-source scheduler qualification and complete G remain separate gates.
 
 ## Controller ancestry and contract-task attribution
 

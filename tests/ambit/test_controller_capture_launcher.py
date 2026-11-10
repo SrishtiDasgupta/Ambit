@@ -36,6 +36,17 @@ def test_launch_profile_requires_process_capture_instead_of_silently_downgrading
         decode_controller_launch_plan((json.dumps(legacy, sort_keys=True, separators=(",", ":")) + "\n").encode())
 
 
+def test_new_launch_profile_requires_both_frozen_channel_profiles() -> None:
+    from src.ambit.controller_capture import _canonical
+    value = {**profile(), "schema_version": "ambit.controller-launch-plan/v0.3",
+             "filesystem_capture_profile": "/var/lib/ambit/controller-profiles/filesystem.json",
+             "filesystem_capture_profile_sha256": "c" * 64}
+    assert decode_controller_launch_plan(_canonical(value)) == value
+    for key in ("filesystem_capture_profile", "filesystem_capture_profile_sha256", "process_capture_profile", "process_capture_profile_sha256"):
+        with pytest.raises(ValueError, match="launch plan"):
+            decode_controller_launch_plan(_canonical({name: item for name, item in value.items() if name != key}))
+
+
 @pytest.mark.parametrize("change", ["uid", "environment", "path", "command", "unknown"])
 def test_launch_profile_rejects_credential_overrides_and_ambiguous_inputs(change: str) -> None:
     value = profile()

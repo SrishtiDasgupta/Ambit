@@ -10,6 +10,26 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Controller filesystem source integrated into new live launch
+
+The user reported completion of the streaming-evaluation test/push handoff. The
+next local increment requires process and filesystem profile pins in live launch
+v0.3, arms both producers before spawn/release, checks filesystem context against
+trusted enrollment, and observes collector liveness through completion. It reuses
+the existing filesystem producer/finalizer and retains native/channel evidence,
+losses, original controls and explicit host BOOTTIME boundaries for independent
+replay. Filesystem terminal health time remains last-operation time, not stop.
+Result/receipt v0.3 bind both markers and keep combined event quality separate from
+task exit and utility. All owned captures receive cleanup attempts after failure.
+
+Portable regressions cover profile requirements, startup failure, early exit,
+context substitution, failed traces with zero task exit, interval substitution,
+operations beyond stop, and native source replay. Tests remain unrun by the agent;
+no Python, pytest or git commands were executed. Earlier qualified archives are
+unchanged and do not admit this integration. New profile/deployment and paired
+platform qualification remain required; network/executable authority, snapshots,
+state/scheduler integration and complete G remain open.
+
 ### 2026-11-10 — Streaming regression fixture and archive help checks corrected
 
 The user reported 49 passes and two failures in the focused suite. The tamper

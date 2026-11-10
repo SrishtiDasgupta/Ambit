@@ -11,6 +11,23 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 controller filesystem integration: after the user reported completion
+of the streaming-evaluator test/push handoff, the next local increment connects
+the existing filesystem producer to trusted controller launch. New live launch
+v0.3 requires both frozen process and filesystem profiles. Both readiness barriers
+precede spawn/release; filesystem context is checked against enrollment, early
+collector exit prevents publication, and subtree quiescence precedes drain.
+Source replay binds native/channel bytes, original controls, losses and separately
+observed BOOTTIME readiness/stop boundaries. The existing filesystem terminal
+timestamp remains last-operation time and is not relabelled as stop time.
+
+Tests are supplied for user execution and were not run by the agent. The previous
+process-only receiver/qualifier archives and nominal receipt remain unchanged;
+they do not qualify this new filesystem integration. A fresh receiver epoch,
+installed filesystem profile and paired-source platform qualification are required
+before live use of v0.3. Other controller channels, state/scheduler integration and
+complete G remain open. See [controller filesystem capture](33_controller_capture.md).
+
 2026-11-10 streaming-evaluator focused retest: the user reported 49 passes and two
 failures. Both were test setup/assertion defects: the resealed-binding fixture
 attempted to overwrite a sealed `0400` file, and archive help assertions expected

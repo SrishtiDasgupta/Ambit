@@ -84,6 +84,11 @@ def _ready(descriptor: int, timeout: int) -> bytes:
 class FilesystemChannelLinuxSystem:
     """Start, verify, stop, and reap the native filesystem collector."""
 
+    def collector_is_alive(self, handle: object) -> bool:
+        """Check the owned child handle; a PID string alone is not liveness evidence."""
+        return (isinstance(handle, FilesystemChannelLinuxCollectorHandle)
+                and not handle.stop_requested and handle.process.poll() is None)
+
     def __init__(self, configuration: FilesystemChannelLinuxSystemConfiguration) -> None:
         self._configuration = configuration
 

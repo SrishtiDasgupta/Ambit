@@ -10,6 +10,23 @@ schemas or adapters are already implemented.
 
 ## Native run-plan compatibility epoch
 
+New live `ambit.controller-launch-plan/v0.3` adds mandatory
+`filesystem_capture_profile` and `filesystem_capture_profile_sha256` to the prior
+process-profile fields. Launch result/receipt v0.3 bind both channel markers and
+retain `event_channels_clean` separately from task exit, proposals and utility.
+Process-only v0.2 is accepted by the decoder for original source replay; the new
+live launcher rejects it before activation. Original archives/receipts are not
+rewritten, promoted or silently reconfigured.
+
+`controller_filesystem_capture` owns `ambit.controller-filesystem-capture-profile/v0.1`,
+`ambit.controller-filesystem-capture-binding/v0.1`,
+`ambit.controller-filesystem-launch-source/v0.1` and
+`ambit.controller-filesystem-capture/v0.1`. Existing filesystem raw ABI, channel
+schemas and operating point are unchanged. The summary's last-operation timestamp
+retains the native finalizer's meaning; independent trusted readiness/stop times
+carry the interval proof. These timestamps cannot be substituted for each other.
+Coverage remains controller-filesystem-only, with full-workflow qualification false.
+
 `task_authority_stream` owns `ambit.task-authority-stream-summary/v0.1`;
 `task_authority_stream_package` owns `ambit.task-authority-stream-input/v0.1`.
 Classification JSONL rows contain exactly the existing batch report classification

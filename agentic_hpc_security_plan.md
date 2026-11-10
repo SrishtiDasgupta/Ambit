@@ -1887,3 +1887,18 @@ hosts does not synchronize their clocks. A run-wide occurrence-limited rule whos
 matching attempts span incomparable host clocks must fail closed until an admitted
 cross-host ordering representation exists. Parallel source replay cannot reset
 occurrence counters or change which records are classified.
+
+Controller filesystem collection reuses the existing host producer, with the same
+frozen operating point and no invented Slurm identity. New live launch profiles
+must require both process and filesystem source profiles. Both collectors must be
+ready before controller creation/release; the controller subtree must be quiescent
+before drain. An observed early collector exit prevents clean launch publication.
+Readiness and stop boundaries are trusted host BOOTTIME observations, separately
+bound to enrollment and the original launch. The filesystem channel's synthesized
+terminal health timestamp is its last operation time, not proof of collector stop;
+it must never be relabelled as a live capture interval endpoint. Native/canonical
+bytes, losses and failed channels remain independently replayable. This integration
+does not admit controller network, executable authority, applicable snapshots,
+corroborated workflow state or complete G. Original process-only captures remain
+replayable through their pinned epochs; they cannot silently satisfy the new live
+launch requirements.
