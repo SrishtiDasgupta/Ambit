@@ -1,0 +1,164 @@
+# Generic controller enrollment, launch and phase capture
+
+[Documentation index](README.md) · [Readiness](18_production_readiness.md)
+
+## Scope and trust
+
+`captured_controller`, `controller_capture`, the Linux observer, transport and
+launch service have no application-specific imports or task-name rules. A frozen
+native run plan supplies the task and execution UID. Both deterministic and agent
+controllers can use the same interfaces. An adapter supplies tool calls,
+request/result bytes and proposed stages; its scientific validator remains a
+separate task-specific component.
+
+This increment captures a trusted process-lifetime enrollment and root-received
+controller declarations. It does **not** provide the complete controller kernel
+trace, confirm that a declared phase happened, or establish complete `G`. Every
+receipt and sealed summary keeps `full_workflow_qualified=false`.
+
+Trusted setup freezes a launch profile, starts a root-owned receiver and owns the
+run registry. The measured user selects an approved run ID. Neither the user
+request nor a phase message can enroll an arbitrary PID, set collector options,
+change scope, choose privileged argv, or submit observed state. Ordinary submission
+requires no Ansible invocation:
+
+```bash
+python -m src.ambit.controller_launch_cli start RUN_ID --socket /run/ambit/controller/service.sock
+python -m src.ambit.controller_launch_cli status RUN_ID --socket /run/ambit/controller/service.sock
+```
+
+These are interface examples for a deployed, admitted runtime. This increment has
+not yet been White Lion qualified; do not start scientific replicates through it
+before the remaining readiness gates pass.
+
+## Generic controller adapter
+
+```python
+from pathlib import Path
+from src.ambit.captured_controller import CapturedController
+from src.ambit.controller_capture_transport import ControllerCaptureClient
+from src.ambit.schemas.state_change_records import WorkflowStageV02
+
+controller = CapturedController(ControllerCaptureClient(
+    run_id=run_id, socket_path=Path(capture_socket),
+))
+result = controller.execute(
+    stage=WorkflowStageV02.PREPARE,
+    request=request_bytes,
+    action=prepare_workflow,
+    encode_result=encode_result_bytes,
+)
+```
+
+Capture must acknowledge the begin declaration before the action runs. Capture
+failure propagates without silently dispatching or retrying the action. The end
+declaration commits result bytes by hash. An exception is a controller-declared
+outcome, not proof of platform failure. `finish` takes an explicit terminal
+declaration; neither return code zero nor this declaration proves task utility.
+The controller must retain the corresponding request/result bytes in its journal
+if downstream replay needs their contents.
+
+Controllers using the generic `WorkflowToolCall` / `WorkflowToolExchange` protocol
+can call `before_tool` and `after_tool` directly. The LAMMPS harness does so for both
+its deterministic and agent adapters, including denied calls. Both CLIs accept
+`AMBIT_CONTROLLER_CAPTURE_SOCKET` or their explicit socket argument. Uncaptured
+engineering invocations cannot satisfy this new capture gate.
+
+Portable regressions exercise the same core for an actual CSV sum and a Unix
+socket diagnostic, with different frozen task identities. Simulated trusted
+subject snapshots test interface generality and replay semantics, not privileged
+platform coverage or admission of another scientific workload.
+
+## Trusted launch and process binding
+
+The service accepts canonical `start` or `status` requests with one run selector.
+Linux `SO_PEERCRED` supplies the UID, which must equal the frozen run UID.
+Authorization to select a run does not make UID sufficient for attribution. Phase
+capture additionally requires the exact enrolled host, boot ID, PID, start ticks,
+credentials and cgroup path/inode.
+
+Each `<run-id>.json` launch profile has a closed schema: argv, environment, cwd,
+positive GID, exact cgroup, output directory, ELF executable SHA-256, socket and
+timeout. Execution UID comes from the registry. Reserved capture environment keys
+cannot be overridden. Profiles are root-owned `0400` under a private `0700` root.
+Environment values are not copied into capture receipts; their profile digest is
+retained. Pinning the interpreter does not prove that every controller dependency
+or task input was measured or frozen.
+
+The root launcher opens and hashes the approved regular ELF executable and retains
+that descriptor. A blocked bootstrap starts with dropped UID/GID and no
+supplementary groups. Root moves it into the approved initially empty cgroup,
+observes its lifetime, commits enrollment, then releases descriptor-based exec.
+Enrollment therefore precedes the controller program. The bootstrap belongs to
+trusted setup. Its procfs executable digest is a snapshot, not a successful-exec
+event. Exec preserves the process lifetime; later snapshots can legitimately show
+another executable digest.
+
+The receiver has four bounded request workers; launches use a separate pool of at
+most two. A waiting launch cannot consume a proposal worker. Repeated starts for
+the same active run return its existing future. Receiver restart or pre-existing
+enrollment never silently relaunches a controller. Lifetime replacement requires
+a separately designed, evidence-bound restart protocol.
+
+Timeout or shutdown terminates the owned direct process group and preserves the
+prefix. This does not guarantee termination of descendants that deliberately
+escape that group. Complete descendant supervision and controller sensor
+activation remain admission requirements.
+
+## Evidence, clocks and publication
+
+The Linux observer checks procfs stat/status/cgroup and boot identity before and
+after observation, hashes the kernel `/proc/PID/exe` descriptor, and rejects
+lifetime, credential or scope disagreement. Arbitrary command/name bytes are not
+identity. Numeric fields remain strict; symlinked cgroup components fail closed.
+No Slurm job is invented for a login-side controller.
+
+Root receipt timestamps use **CLOCK_BOOTTIME**, with explicit source and domain
+`linux-boottime:<boot-id>` plus the source host. The existing process BPF producer
+uses the same primitive, but that alone does not admit a join. The older scheduler
+gateway uses Python's monotonic clock with a less precise `linux-boot` label.
+These labels must not be silently equated: qualified clock provenance/mapping is
+required before combined timeline evaluation. No cross-host or historical clock
+boundaries are inferred from wall time or stage names.
+
+Each run retains its frozen plan, enrollment, append-only phase journal and summary.
+The hash chain begins at the enrollment bytes. Requests have contiguous sequences;
+an identical latest request receives the same acknowledgement, while changed
+requests at that sequence fail. Every record retains the observed subject and
+payload hash. Limits are 64 KiB per record and 64 MiB per journal. Exhaustion fails
+capture instead of silently dropping declarations.
+
+Terminal declaration seals the journal `0400`, independently replays semantics and
+writes `SHA256SUMS` last. Private directories are `0700`, active journals `0600`,
+other evidence files `0400`. Interrupted boundaries remain unsealed and are not
+results. Verification replays the registry, plan, bytes, chain, identity and summary.
+A consistently resealed edit from proposed to observed is rejected.
+
+`proposals` emits only `StateEvidenceKind.PROPOSED`, folding consecutive identical
+stage declarations while retaining every raw frame. Root authenticates who
+declared a stage and when it accepted the message. Independent process, scheduler
+and channel evidence must corroborate observed transitions under admitted clocks
+before the state-aware evaluator can use them.
+
+## Operator and acceptance boundary
+
+The root-only `controller_capture_cli` offers `serve`, `launch`, `enroll`, `verify`
+and `proposals`. Every action requires a complete root-owned `0555` runtime archive,
+its SHA-256, interpreter SHA-256, registry root and capture root. Loaded AMBIT
+modules must originate in that archive. Run from outside the checkout with only
+the admitted archive on PYTHONPATH. `serve` also needs the profile root and a
+root-owned socket parent `0750` with the selected group; the socket is `0660`.
+Runtime parents must be readable by the dropped bootstrap UID. Root-only capture,
+profile and output roots stay outside user-writable trust roots.
+
+Explicit `enroll` requires PID, expected start ticks, executable digest and a fresh
+trusted snapshot. It cannot prove capture preceded earlier actions. Use the gated
+launch when that ordering is required. Site deployment can use the White Lion
+Ansible wrapper; ordinary run selection uses the neutral CLI above.
+
+Before experiments, qualify the real receiver, dropped-UID gate, cgroup/clock
+behavior, disallowed peers, interruption and duplicates on White Lion. Integrate
+the enrolled lifetime with controller process traces and scheduler reconciliation,
+activate the existing controller sensor families, derive corroborated per-host
+state, and close streaming evaluation and reachability. This reusable boundary
+does not claim those remaining implementations or qualifications are complete.

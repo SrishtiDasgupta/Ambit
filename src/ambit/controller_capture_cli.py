@@ -1,0 +1,174 @@
+"""Root-only controller enrollment, capture receiver, gated launch and replay."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import signal
+import socket
+import stat
+import subprocess
+import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from .controller_capture import ControllerCaptureStore, _canonical
+from .controller_capture_launcher_linux import launch_controller
+from .controller_capture_linux import observe_controller_process
+from .controller_capture_transport import handle_controller_capture_request, peer_identity, receive_line
+from .controller_launch_service import ControllerLaunchService
+from .production_native_run_evidence import _file
+from .production_native_run_evidence_cli import require_pinned_runtime
+from .production_native_run_registry import ProductionNativeRunRegistry, ProductionNativeRunRegistryError
+from .storage.jsonl_canonical_records import encode_canonical_record
+
+
+def _configuration(arguments: argparse.Namespace) -> ControllerCaptureStore:
+    if sys.platform != "linux" or os.geteuid() != 0:
+        raise ValueError("controller capture administration requires Linux root")
+    require_pinned_runtime(arguments.runtime, arguments.runtime_sha256)
+    metadata = arguments.runtime.lstat()
+    if metadata.st_uid != 0 or stat.S_IMODE(metadata.st_mode) != 0o555:
+        raise ValueError("controller capture runtime must be an immutable root-owned archive")
+    interpreter = Path(sys.executable).resolve()
+    if interpreter.stat().st_uid != 0 or _file(interpreter) != arguments.python_sha256:
+        raise ValueError("controller capture interpreter digest disagrees")
+    registry = ProductionNativeRunRegistry(root=arguments.registry_root, read_only=True)
+    return ControllerCaptureStore(root=arguments.capture_root, registry=registry,
+                                   runtime_sha256=arguments.runtime_sha256)
+
+
+def _connection(connection: socket.socket, store: ControllerCaptureStore, launches: ControllerLaunchService) -> None:
+    with connection:
+        connection.settimeout(10)
+        try:
+            pid, uid, _gid = peer_identity(connection)
+            payload = receive_line(connection)
+            value = json.loads(payload)
+            if isinstance(value, dict) and value.get("schema_version") == "ambit.controller-launch-request/v0.1":
+                result = launches.handle(payload=payload, peer_uid=uid)
+            else:
+                result = handle_controller_capture_request(store=store, peer_pid=pid, peer_uid=uid, payload=payload)
+        except (OSError, TypeError, ValueError, RuntimeError):
+            result = _canonical({"verification": "fail", "reason": "controller-capture-rejected"})
+        try:
+            connection.sendall(result)
+        except OSError:
+            pass
+
+
+def _worker(connection: socket.socket, store: ControllerCaptureStore, launches: ControllerLaunchService,
+            slots: threading.BoundedSemaphore) -> None:
+    try:
+        _connection(connection, store, launches)
+    finally:
+        slots.release()
+
+
+def serve_controller_capture(*, store: ControllerCaptureStore, socket_path: Path, socket_gid: int,
+                             profile_root: Path, runtime: Path) -> None:
+    """Serve a closed proposal endpoint; enrollment is not a client operation."""
+    parent = socket_path.parent
+    metadata = parent.lstat()
+    if (not socket_path.is_absolute() or ".." in socket_path.parts
+            or not stat.S_ISDIR(metadata.st_mode) or stat.S_ISLNK(metadata.st_mode)
+            or metadata.st_uid != 0 or metadata.st_gid != socket_gid
+            or stat.S_IMODE(metadata.st_mode) != 0o750 or socket_path.exists() or socket_path.is_symlink()):
+        raise ValueError("controller capture socket boundary is unsafe or already exists")
+    stopped = threading.Event()
+    launches = ControllerLaunchService(store=store, profile_root=profile_root, runtime=runtime, stopped=stopped)
+    previous = {number: signal.signal(number, lambda signum, frame: stopped.set())
+                for number in (signal.SIGINT, signal.SIGTERM)}
+    identity = None
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as server:
+            server.bind(str(socket_path))
+            os.chown(socket_path, 0, socket_gid)
+            os.chmod(socket_path, 0o660)
+            metadata = socket_path.lstat()
+            identity = (metadata.st_dev, metadata.st_ino)
+            server.listen(16)
+            server.settimeout(1)
+            slots = threading.BoundedSemaphore(4)
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                while not stopped.is_set():
+                    if not slots.acquire(timeout=1):
+                        continue
+                    try:
+                        connection, _address = server.accept()
+                    except socket.timeout:
+                        slots.release()
+                        continue
+                    pool.submit(_worker, connection, store, launches, slots)
+    finally:
+        launches.close()
+        for number, handler in previous.items():
+            signal.signal(number, handler)
+        if identity is not None:
+            metadata = socket_path.lstat()
+            if stat.S_ISSOCK(metadata.st_mode) and metadata.st_uid == 0 and (metadata.st_dev, metadata.st_ino) == identity:
+                socket_path.unlink()
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name in ("serve", "enroll", "launch", "verify", "proposals"):
+        command = commands.add_parser(name)
+        for field in ("registry-root", "capture-root", "runtime"):
+            command.add_argument("--" + field, type=Path, required=True)
+        command.add_argument("--runtime-sha256", required=True)
+        command.add_argument("--python-sha256", required=True)
+        if name in {"enroll", "verify", "proposals"}:
+            command.add_argument("--run-id", required=True)
+        if name == "serve":
+            command.add_argument("--socket", type=Path, required=True)
+            command.add_argument("--socket-gid", type=int, required=True)
+            command.add_argument("--launch-plan-root", type=Path, required=True)
+        elif name == "enroll":
+            command.add_argument("--pid", type=int, required=True)
+            command.add_argument("--expected-start-ticks", type=int, required=True)
+            command.add_argument("--expected-executable-sha256", required=True)
+        elif name == "launch":
+            command.add_argument("--launch-plan", type=Path, required=True)
+            command.add_argument("--launch-plan-sha256", required=True)
+        elif name == "proposals":
+            command.add_argument("--output", type=Path, required=True)
+    arguments = parser.parse_args(argv)
+    try:
+        store = _configuration(arguments)
+        if arguments.command == "serve":
+            serve_controller_capture(store=store, socket_path=arguments.socket, socket_gid=arguments.socket_gid,
+                                      profile_root=arguments.launch_plan_root, runtime=arguments.runtime)
+            return 0
+        if arguments.command == "enroll":
+            subject = observe_controller_process(pid=arguments.pid)
+            if (subject.process_start_ticks != arguments.expected_start_ticks
+                    or subject.executable_sha256 != arguments.expected_executable_sha256):
+                raise ValueError("controller enrollment selector disagrees with host observation")
+            result = store.enroll(run_id=arguments.run_id, subject=subject, requester_uid=0)
+        elif arguments.command == "launch":
+            result = launch_controller(store=store, launch_plan=arguments.launch_plan,
+                                       launch_plan_sha256=arguments.launch_plan_sha256, runtime=arguments.runtime)
+        elif arguments.command == "proposals":
+            store._directory(arguments.output.parent)
+            records = store.proposals(arguments.run_id)
+            payload = b"".join(encode_canonical_record(value) for value in sorted(records, key=lambda item: item.envelope.record_id))
+            store._write(arguments.output, payload)
+            result = {**store.verify(arguments.run_id), "proposal_stream_sha256": hashlib.sha256(payload).hexdigest(),
+                      "output": str(arguments.output)}
+        else:
+            result = store.verify(arguments.run_id)
+        require_pinned_runtime(arguments.runtime, arguments.runtime_sha256)
+    except (OSError, TypeError, ValueError, RuntimeError, ProductionNativeRunRegistryError, subprocess.SubprocessError) as exc:
+        print(f"ambit-controller-capture: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 65
+    print(json.dumps(result, sort_keys=True, separators=(",", ":")))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

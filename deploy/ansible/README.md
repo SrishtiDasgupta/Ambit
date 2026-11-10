@@ -1,5 +1,15 @@
 # AMBIT White Lion pilot orchestration
 
+## Generic controller launch boundary
+
+The locally implemented [controller capture interface](../../docs/ambit/33_controller_capture.md)
+separates trusted site setup from ordinary workflow start. The neutral user CLI
+selects one approved run ID through a root-authenticated socket; it neither needs
+Ansible nor supplies collector configuration. A root-owned frozen launch profile,
+registry and receiver remain site responsibilities. This increment has no new
+deployment playbook or White Lion qualification; do not present its proposal
+receipts as complete controller traces or state-aware measurements.
+
 ## All-step worker derivation and shared run merge
 
 After all-step custody is qualified, the trusted host can invoke

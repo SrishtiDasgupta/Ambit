@@ -51,9 +51,9 @@ def _stable_read(path: Path, label: str) -> bytes:
 
 def _process_start_ticks(payload: bytes, expected_pid: int) -> int:
     try:
-        text = payload.decode("ascii").strip()
-        opening = text.index("(")
-        closing = text.rindex(")")
+        text = payload.strip()
+        opening = text.index(b"(")
+        closing = text.rindex(b")")
         if int(text[:opening].strip()) != expected_pid:
             raise ValueError("pid")
         fields = text[closing + 1 :].strip().split()
@@ -71,15 +71,15 @@ def _process_start_ticks(payload: bytes, expected_pid: int) -> int:
 
 def _process_tgid(payload: bytes, expected_pid: int) -> int:
     try:
-        fields: dict[str, str] = {}
-        for line in payload.decode("ascii").splitlines():
-            key, separator, value = line.partition(":")
-            if separator and key in {"Pid", "Tgid"}:
+        fields: dict[bytes, bytes] = {}
+        for line in payload.splitlines():
+            key, separator, value = line.partition(b":")
+            if separator and key in {b"Pid", b"Tgid"}:
                 if key in fields:
                     raise ValueError("duplicate")
                 fields[key] = value.strip()
-        pid = int(fields["Pid"])
-        tgid = int(fields["Tgid"])
+        pid = int(fields[b"Pid"])
+        tgid = int(fields[b"Tgid"])
     except (KeyError, UnicodeDecodeError, ValueError) as exc:
         raise ProductionRuntimeSubjectLinuxError(
             "process status identity is invalid"

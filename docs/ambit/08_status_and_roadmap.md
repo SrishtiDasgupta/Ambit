@@ -10,6 +10,25 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Generic controller enrollment and proposed phase capture
+
+The user reports the preceding all-step derivation/merge tests passed and were
+pushed. The next local increment introduces a workload-neutral action interface,
+root-authenticated phase receiver, exact procfs lifetime enrollment, gated
+dropped-UID controller launch and ordinary-user approved-run selection. LAMMPS
+deterministic and agent adapters use the same transport. Regressions also exercise
+a CSV summary and socket diagnostic without a LAMMPS controller or core branch.
+Launches use a separate bounded pool from phase requests. Restart never implicitly
+relaunches an enrolled run. New tests are supplied but unexecuted by the agent.
+
+Capture retains immutable, chained proposals with explicit CLOCK_BOOTTIME
+provenance. It does not label declarations observed, infer phases for old evidence,
+or assert complete controller sensor coverage. An older scheduler clock's label
+cannot establish equivalence. Root launch and transport require White Lion
+qualification; controller traces, corroborated timelines, reconciliation,
+evaluation and reachability remain acceptance work. The generic design is owned
+by [document 33](33_controller_capture.md), not the named scientific case study.
+
 ## 2026-11-10 all-step worker derivation and shared-source merge implemented locally
 
 The user reports all tests passed and pushed the preceding source-custody increment.

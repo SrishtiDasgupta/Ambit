@@ -69,6 +69,19 @@ def test_observe_production_runtime_subject_binds_live_kernel_facts(
     assert result.executable_sha256 == hashlib.sha256(b"ELF-fixture").hexdigest()
 
 
+def test_process_identity_does_not_depend_on_command_name_encoding(tmp_path: Path) -> None:
+    proc, cgroup, boot_id = _linux_fixture(tmp_path)
+    path = proc / "1234/stat"
+    path.write_bytes(path.read_bytes().replace(b"worker with spaces", b"worker)\xff"))
+    path = proc / "1234/status"
+    path.write_bytes(path.read_bytes().replace(b"Name:\tworker", b"Name:\tworker\xff"))
+    result = observe_production_runtime_subject(
+        run_id="independent-workflow", cluster_name="white-lion", job_id=14156, step_id="14156.0",
+        node_name="white-lion-node3", pid=1234, proc_root=proc, cgroup_root=cgroup, boot_id_path=boot_id,
+    )
+    assert result.pid == 1234 and result.process_start_ticks == 4242
+
+
 def test_observer_rejects_changed_process_lifetime(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

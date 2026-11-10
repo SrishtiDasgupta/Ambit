@@ -10,6 +10,27 @@ schemas or adapters are already implemented.
 
 ## Native run-plan compatibility epoch
 
+Controller capture introduces closed v0.1 identities
+`ambit.controller-process-observation`, `ambit.controller-enrollment`,
+`ambit.controller-phase-capture` and `ambit.controller-capture-summary`.
+Enrollment pins the native plan, runtime and optional launch-profile digest.
+Frames are canonical, hash-linked, lifetime-bound and proposed. The normalizer
+emits existing v0.2 state-change records with PROPOSED evidence only; raw source
+provenance retains host and explicit `linux-boottime:<boot-id>` / CLOCK_BOOTTIME.
+These records cannot independently admit an observed timeline or alias the older
+scheduler gateway's ambiguous `linux-boot` label. Old journals are not upgraded.
+
+`ambit.controller-launch-plan/v0.1` is a root-owned input. Launch request/response
+v0.1 carry an approved selector and status; release v0.1 is a private inherited
+pipe frame to a dropped-UID bootstrap. Launch result/receipt v0.1 separate process
+return code and capture scope from task utility and full-workflow qualification.
+Capture request/response v0.1 allow proposed frames and a trusted readiness probe.
+See [the focused protocol](33_controller_capture.md) for ownership and bounds.
+
+The shared procfs parser ignores arbitrary command/name bytes while strictly
+validating PID, TGID and start ticks. Names were never identity evidence. This
+changes no serialized subject schema or numeric lifetime/ownership/scope check.
+
 `ambit.production-native-run-evidence/v0.2` adds the closed coverage value
 `all-registered-step-derived` and defines each step fingerprint over every regular
 child file, including its own checksum manifest. Source custody retains

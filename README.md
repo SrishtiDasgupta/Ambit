@@ -8,6 +8,11 @@ processes, and resources. It then compares observed operations with a versioned
 task-authority contract while preserving provenance, uncertainty, and measurement
 loss.
 
+The [generic controller capture interface](docs/ambit/33_controller_capture.md)
+provides workload-neutral enrollment, approved run selection and phase proposals.
+LAMMPS is a case adapter; controller trace and state admission remain explicit
+qualification gates.
+
 Dynamic authority binding is workload-neutral: immutable pre-run plans and typed
 file/network policies are materialized only from declared trusted platform sources
 before execution. Scientific workloads contribute contracts, declarative policies,

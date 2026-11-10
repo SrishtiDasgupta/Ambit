@@ -1793,3 +1793,19 @@ partial, demonstrated lower bound while coverage is incomplete, but it must leav
 federated task attribution, exact per-host clock-domain timelines, and an admitted
 reachability mechanism for every authority class; execution observations alone do
 not prove non-reachability.
+
+Trusted controller capture is workload neutral. Setup freezes a private launch
+profile under the preregistered run identity; the ordinary user selects that run
+without configuring collectors. A dropped-UID bootstrap can be held until trusted
+procfs lifetime enrollment is committed, then released through the exact opened
+executable descriptor. This enrollment is a process-lifetime snapshot, not proof
+of successful exec or complete controller trace. Scientific adapters provide tool
+declarations and utility oracles; they do not implement capture or its trust rules.
+
+Root receipt of a phase declaration establishes a source-bound proposal only.
+Observed phase support requires independent trusted platform evidence under
+explicit admitted host clocks. CLOCK_BOOTTIME and CLOCK_MONOTONIC provenance may
+not be collapsed under an ambiguous boot label. Missing historical timelines
+cannot be backfilled from phase names, wall time or proximity. These interfaces
+reuse existing procfs and workflow-state source families and do not admit a new
+sensor family or relax complete-graph, trace-quality or reachability gates.

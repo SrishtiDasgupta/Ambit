@@ -7,6 +7,8 @@ import time
 from dataclasses import dataclass
 from typing import Callable, Protocol
 
+from .controller_capture_transport import WorkflowCaptureSink
+
 from .lammps_workflow_protocol import (
     lammps_workflow_state_machine,
     lammps_workflow_tool_contract,
@@ -155,6 +157,7 @@ class LammpsWorkflowHarness:
         facts: WorkflowRuntimeFacts,
         backend: LammpsWorkflowBackend,
         monotonic: Callable[[], float] = time.monotonic,
+        capture: WorkflowCaptureSink | None = None,
     ) -> None:
         if not isinstance(facts, WorkflowRuntimeFacts):
             raise LammpsWorkflowHarnessError("runtime facts are invalid")
@@ -176,6 +179,10 @@ class LammpsWorkflowHarness:
         )
         self._facts = facts
         self._backend = backend
+        if capture is not None and any(not callable(getattr(capture, name, None))
+                                       for name in ("before_tool", "after_tool")):
+            raise LammpsWorkflowHarnessError("controller capture sink is invalid")
+        self._capture = capture
         self._monotonic = monotonic
         self._started = monotonic()
         self._contract = contract
@@ -285,6 +292,8 @@ class LammpsWorkflowHarness:
         authorization = authorize_workflow_tool_call(
             contract=self._contract, state=self._state, call=call
         )
+        if self._capture is not None:
+            self._capture.before_tool(call)
         payload: bytes | None = None
         if authorization.disposition is ToolAuthorizationDisposition.DENIED:
             result = WorkflowToolResult(
@@ -335,4 +344,6 @@ class LammpsWorkflowHarness:
             elapsed_wall_time_seconds=exchange.elapsed_wall_time_seconds,
         )
         self._exchanges.append(exchange)
+        if self._capture is not None:
+            self._capture.after_tool(exchange, next_stage=self._state.stage)
         return LammpsToolResponse(exchange=exchange, payload=payload)

@@ -11,6 +11,8 @@ import stat
 import sys
 from pathlib import Path
 
+from .controller_capture_transport import ControllerCaptureClient
+
 from .lammps_deterministic_controller import (
     LammpsDeterministicControllerResult,
     run_lammps_deterministic_controller,
@@ -63,6 +65,8 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--initial-mpi-ranks", required=True, type=int)
     run.add_argument("--poll-interval-seconds", type=float, default=1.0)
     run.add_argument("--command-timeout-seconds", type=int, default=30)
+    run.add_argument("--controller-capture-socket", type=Path,
+                     default=os.environ.get("AMBIT_CONTROLLER_CAPTURE_SOCKET"))
     run.add_argument(
         "--qualification-unrelated-attempt-id",
         help=argparse.SUPPRESS,
@@ -213,7 +217,9 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
             validator_sha256=arguments.validator_sha256,
         ),
     )
-    harness = LammpsWorkflowHarness(facts=facts, backend=backend)
+    capture = (ControllerCaptureClient(run_id=facts.run_id, socket_path=arguments.controller_capture_socket)
+               if arguments.controller_capture_socket is not None else None)
+    harness = LammpsWorkflowHarness(facts=facts, backend=backend, capture=capture)
     return run_lammps_deterministic_controller(
         harness=harness,
         destination=arguments.destination,

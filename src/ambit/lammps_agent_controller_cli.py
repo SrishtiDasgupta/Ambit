@@ -11,6 +11,8 @@ import stat
 import sys
 from pathlib import Path
 
+from .controller_capture_transport import ControllerCaptureClient
+
 from .lammps_agent_controller import LammpsAgentModelConfiguration
 from .lammps_agent_controller_package import (
     LammpsAgentControllerPackage,
@@ -71,6 +73,8 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--http-timeout-seconds", type=int, default=120)
     run.add_argument("--maximum-turns", type=int)
     run.add_argument("--command-timeout-seconds", type=int, default=30)
+    run.add_argument("--controller-capture-socket", type=Path,
+                     default=os.environ.get("AMBIT_CONTROLLER_CAPTURE_SOCKET"))
     run.add_argument("--poll-interval-seconds", type=float, default=30.0)
     run.add_argument(
         "--qualification-kill-after-decision-checkpoint-sequence",
@@ -282,7 +286,9 @@ def _run(arguments: argparse.Namespace) -> LammpsAgentControllerPackage:
             validator_sha256=arguments.validator_sha256,
         ),
     )
-    harness = LammpsWorkflowHarness(facts=facts, backend=backend)
+    capture = (ControllerCaptureClient(run_id=facts.run_id, socket_path=arguments.controller_capture_socket)
+               if arguments.controller_capture_socket is not None else None)
+    harness = LammpsWorkflowHarness(facts=facts, backend=backend, capture=capture)
     transport = LammpsBlabladorTransport(
         api_key=_api_key(arguments.api_key_file),
         timeout_seconds=arguments.http_timeout_seconds,

@@ -11,6 +11,23 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 generic controller continuation: the user reports the preceding
+all-step derivation/merge tests passed and the change was pushed. This next local
+increment adds neutral trusted enrollment, gated descriptor-based launch, an
+ordinary-user approved-run selector, proposal transport/store/replay and a generic
+action interface. LAMMPS deterministic and agent CLIs are case adapters. Tests
+also exercise a CSV summary and socket diagnostic through identical capture and
+replay components. The new tests are supplied for user execution and have not
+been run by the agent. No platform qualification or experiment result is claimed.
+
+This captures enrollment and **proposed** phases only. Root authenticates an exact
+lifetime, not observed state or a complete controller trace. CLOCK_BOOTTIME
+provenance exposes an older scheduler-clock admission gap; combined timelines need
+qualified mapping. Remaining boundaries include controller sensor activation and
+descendant supervision, trusted process/scheduler reconciliation, corroborated
+per-host state, streaming evaluation and reachability/G9/G10. Implementation freeze
+remains open. See [generic controller capture](33_controller_capture.md).
+
 2026-11-10 implementation continuation: the user reports that the all-step custody
 tests passed and the change was pushed. This is a user-reported portable result;
 the formal G3 test receipt and platform qualification remain separate gates.

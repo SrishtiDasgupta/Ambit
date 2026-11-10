@@ -10,6 +10,15 @@ For terminology, see the [glossary](02_glossary.md).
 
 ## Evidence lifecycle
 
+The [generic controller capture boundary](33_controller_capture.md) supplies
+trusted process-lifetime enrollment and root-received proposed stages through a
+controller-neutral API. Users select a frozen run; trusted setup owns its launch
+profile and receiver. Regressions exercise two unrelated workflows. LAMMPS is one
+adapter, not a capture-core dependency. Procfs snapshots do not prove successful
+exec; declarations remain proposed until corroborated. Explicit CLOCK_BOOTTIME
+provenance cannot silently alias older scheduler clocks. Controller kernel traces
+and state/scheduler integration remain open.
+
 The next processing boundary is now represented by `native_step_derivation` and
 `production_native_run_derivation_cli`. Every registered imported step is replayed
 into exact node/rank canonical channels, rank/process projections, paired executable

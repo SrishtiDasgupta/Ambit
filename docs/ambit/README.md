@@ -90,6 +90,9 @@ to a stable section without searching through one large file.
 32. [LAMMPS experiment-epoch admission](32_lammps_experiment_epoch_admission.md) —
     fixed semantic evidence roles, fail-closed G1--G10 derivation, atomic package
     replay, trusted White Lion launch, and remaining final-epoch blockers.
+33. [Generic controller capture](33_controller_capture.md) — workload-neutral
+    controller interface, approved run selection, trusted lifetime enrollment,
+    proposed phase capture and replay, and remaining platform admission gates.
 
 Document 14 is the chronological record of the identity pilot, including historical
 runs and defects. Document 15 is the concise normative reference for the current

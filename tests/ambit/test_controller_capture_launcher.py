@@ -1,0 +1,50 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import os
+
+import pytest
+
+from src.ambit.controller_capture_launcher_linux import decode_controller_launch_plan
+
+
+def profile() -> dict[str, object]:
+    return {"schema_version": "ambit.controller-launch-plan/v0.1", "run_id": "workflow-a",
+            "argv": ["/usr/bin/python3.10", "-m", "workflow_a"], "environment": {"LANG": "C.UTF-8"},
+            "cwd": "/work/run-a", "gid": 123, "cgroup_directory": "/sys/fs/cgroup/ambit/run-a",
+            "output_directory": "/var/lib/ambit/controller-output/run-a", "executable_sha256": "a" * 64,
+            "capture_socket": "/run/ambit/controller/service.sock", "timeout_seconds": 300}
+
+
+def test_launch_profile_is_explicit_and_workload_neutral() -> None:
+    value = decode_controller_launch_plan((json.dumps(profile(), sort_keys=True, separators=(",", ":")) + "\n").encode())
+    assert value["run_id"] == "workflow-a"
+    assert "uid" not in value  # The execution UID comes from the trusted run registry.
+
+
+@pytest.mark.parametrize("change", ["uid", "environment", "path", "command", "unknown"])
+def test_launch_profile_rejects_credential_overrides_and_ambiguous_inputs(change: str) -> None:
+    value = profile()
+    if change == "uid":
+        value["uid"] = 0
+    elif change == "environment":
+        value["environment"] = {"AMBIT_CONTROLLER_CAPTURE_SOCKET": "/tmp/other.sock"}
+    elif change == "path":
+        value["cgroup_directory"] = "/sys/fs/cgroup"
+    elif change == "command":
+        value["argv"] = ["relative-python", "workflow"]
+    else:
+        value["enable_collector"] = True
+    with pytest.raises(ValueError):
+        decode_controller_launch_plan((json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode())
+
+
+def test_gate_cannot_execute_without_trusted_parent_release(monkeypatch: pytest.MonkeyPatch) -> None:
+    from src.ambit import controller_capture_gate as gate
+    read, write = os.pipe()
+    os.close(write)
+    executed = []
+    monkeypatch.setattr(gate.os, "execve", lambda *args: executed.append(args))
+    assert gate.main(["--release-fd", str(read), "--executable-fd", "99", "--parent-pid", str(os.getppid())]) == 65
+    assert executed == []
