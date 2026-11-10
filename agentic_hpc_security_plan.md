@@ -1913,3 +1913,15 @@ pathname or UID matches alone are insufficient. Probe bytes are engineering
 oracles, not scientific utility or authority permissions. Each capture and the
 combined qualification must independently replay before admission. Failures keep
 their prefixes and stop the owned receiver and cgroups. No Slurm work is submitted.
+
+Paired failure qualification must exercise actual reader loss and shutdown rather
+than insert invented health counters. A root-only isolated qualifier may stop an
+exact, lifetime-pinned collector reader while bounded kernel-observed work proceeds,
+then resume it and require positive independently replayed loss plus failed channel
+quality despite successful task exit. Kernel capture and userspace reader are
+distinct; no lost event is reconstructed from workload intent. The paused lifetime,
+executable, receiver parent, original context and BOOTTIME stress window must bind
+the injection. A receiver-interruption cell must prove that an owned descendant
+which changes session/process group also exits, retain native failure prefixes,
+and refuse successful launch/channel publication. These are engineering gates;
+they do not validate task-relative permission, scientific utility or complete G.

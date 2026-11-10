@@ -11,6 +11,24 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 paired failure qualification locally implemented: the explicit fault
+suite pauses the exact ready process or filesystem reader using Linux pidfd
+signalling, generates bounded real work and requires positive replayed loss with
+failed channel quality despite successful task exit. No terminal counters are
+fabricated. A separate receiver-interruption cell creates a descendant in another
+session/process group, corroborates its birth/lifetime and requires pidfd-observed
+exit plus an empty original cgroup. Raw abort prefixes must remain available and
+successful launch/channel markers absent. Independent replay checks native failure
+manifests, context, original worker/plan controls and injection timing.
+
+The existing login-host qualification playbook selects this suite only with
+`ambit_controller_qualifier_suite=fault`; nominal remains the default. Source staging
+and private receiver ownership are shared, not duplicated per application. Regression
+and archive tests are supplied for user execution; the agent ran no Python, pytest
+or git. Fault-suite platform qualification is pending. This does not close other
+controller channels, scheduler/state integration or complete G, and does not change
+the task-relative authority oracle.
+
 2026-11-10 paired nominal controller capture qualified on White Lion login:
 `temp/controller-capture-qualification-20261110-paired-001.log` reports 30 successful
 tasks, 6 changes, no failures and 78.849 seconds elapsed. Separate semantic replay

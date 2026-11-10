@@ -157,6 +157,31 @@ It requires no new receiver deployment. See
 [streaming classification](34_streaming_task_classification.md) for its inputs and
 remaining state/platform/measurement gates.
 
+## Paired failure qualification
+
+The same paired qualification playbook additionally accepts
+`ambit_controller_qualifier_suite=fault`. Select it explicitly with a fresh ID and
+a newly prepared complete runtime containing `controller_capture_fault_qualification`.
+Reuse the unchanged, source-bound process controls and corrected filesystem
+artifacts from the nominal qualification; no sensor rebuild is required unless
+their sources change. Build the new archive on White Lion login with:
+
+```bash
+./scripts/prepare_production_seven_channel_v01.sh \
+  20261110-controller-fault-qualification-001
+```
+
+Pin the new archive/provenance in a fresh private extra-vars file, retain the same
+filesystem pins, and add `ambit_controller_qualifier_suite: fault`. Run the existing
+wrapper from the Mac with `AMBIT_ANSIBLE_LIMIT=white-lion-login` and save its output
+to a new log. Cluster configuration uses noninteractive sudo; do not add an
+unnecessary `--ask-become-pass`. The suite submits no Slurm jobs and leaves the
+installed service unchanged. Its three cases deliberately produce process loss,
+filesystem loss and receiver interruption, then independently replay their evidence.
+The 750-second administrative ceiling remains bounded. A passing fault report
+does not upgrade the interrupted prefixes to complete capture or admit complete G.
+Real-platform fault-suite execution is pending.
+
 ## Platform terminology
 
 - **White Lion** is the experimental platform.

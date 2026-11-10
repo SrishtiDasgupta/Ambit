@@ -10,6 +10,23 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Paired loss and interruption qualification implemented
+
+After the user pulled the nominal result, a generic fault suite was implemented
+through the existing isolated receiver and source staging. Process/filesystem
+reader pauses use lifetime-bound pidfds and bounded actual fork/open stress; a
+passing loss cell requires positive native counters, failed target quality and a
+successful engineering task. Signal/context/phase evidence is independently
+replayed. The interruption cell tests a child which changes session/process group
+and ignores SIGTERM, requires actual scope cleanup/exit evidence and retains both
+native abort prefixes without success publication. No loss records are synthesized.
+Portable regressions cover channel replay, false-clean results, identity/clock
+substitution, retained abort files and incomplete descendant cleanup. The complete
+archive exposes a separate fault CLI; the login-host playbook has a closed suite
+selector with nominal default. Tests and platform execution are pending user runs;
+the agent ran no Python, pytest or git. Existing nominal receipts remain immutable.
+Authority-oracle work remains deferred at the user's explicit instruction.
+
 ### 2026-11-10 — Paired nominal controller capture passed on White Lion
 
 The saved `controller-capture-qualification-20261110-paired-001.log` reports

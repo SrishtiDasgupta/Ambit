@@ -483,6 +483,43 @@ The combined manifest is
 This does not qualify interruption/loss injection, broader authority coverage or
 complete G; the installed process-only service remains on its prior epoch.
 
+### Paired failure qualification
+
+`controller_capture_fault_qualification` adds a separate, explicit engineering
+suite using the same isolated staging and ordinary-user launch interface. Its
+closed case set is `process-loss`, `filesystem-loss`, `receiver-interruption`.
+Fault contracts, worker controls and launch plans are frozen before each launch.
+No scientific authority or utility oracle is changed by this suite.
+
+For loss, the qualifier obtains the collector PID from its actual ready context,
+opens a Linux pidfd and verifies the stable process lifetime, root credentials,
+executable digest, host/boot and receiver-parent identity. It sends SIGSTOP through
+that descriptor and observes the stopped state. With the reader paused, bounded
+work generates 4096 fork/wait pairs or 8192 successful opens. BPF remains active;
+the suite requires actual positive native loss accounting after SIGCONT. The
+retained pause must contain the stress interval and agree with the enrolled phase
+journal. A zero task exit must coexist with failed target-channel quality and
+combined `event_channels_clean=false`. A clean or zero-loss result fails the loss
+qualification rather than counting as successful injection. Raw counters are not
+edited. Both native/channel packages are independently replayed.
+
+For interruption, a held worker creates a child which changes session/process
+group and ignores SIGTERM. Trusted procfs lifetime/scope snapshots and a kernel
+fork record corroborate that descendant. Shutdown targets only the isolated
+receiver; pidfd exit observations and the original cgroup inode/empty state must
+confirm cleanup of both worker and escaped child. Neither launch nor channels may
+publish a success marker. Native abort manifests must cover every retained failure
+file. The interruption prefix stays incomplete even when the outer engineering
+assessment is sealed successfully. Independent replay reconstructs these checks;
+it does not retroactively complete the interrupted capture.
+
+The suite uses schema `ambit.controller-capture-fault-qualification/v0.1` and status
+`paired-controller-loss-and-interruption-cells-passed`, with scientific measurement
+and full-workflow qualification false. Unsupported pidfd signalling fails closed.
+An interrupted administrative run preserves its prefix; retries require new IDs.
+Portable regressions are supplied for user execution. Real-platform execution of
+this fault suite is pending; the nominal paired receipt does not admit it.
+
 ### Earlier process-only nominal capture qualification
 
 `controller_capture_qualification` drives the installed root receiver through

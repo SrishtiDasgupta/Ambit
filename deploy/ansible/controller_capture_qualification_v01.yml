@@ -7,6 +7,15 @@
   any_errors_fatal: true
 
   vars:
+    ambit_controller_qualifier_suite: nominal
+    ambit_controller_qualifier_modules:
+      nominal: src.ambit.controller_capture_qualification
+      fault: src.ambit.controller_capture_fault_qualification
+    ambit_controller_qualifier_statuses:
+      nominal: paired-controller-process-filesystem-and-peer-cells-passed
+      fault: paired-controller-loss-and-interruption-cells-passed
+    ambit_controller_qualifier_module: "{{ ambit_controller_qualifier_modules[ambit_controller_qualifier_suite] }}"
+    ambit_controller_qualifier_expected_status: "{{ ambit_controller_qualifier_statuses[ambit_controller_qualifier_suite] }}"
     ambit_controller_qualifier_release_inputs:
       runtime_sha256: "{{ ambit_controller_qualifier_runtime_sha256 }}"
       filesystem_collector_sha256: "{{ ambit_controller_qualifier_filesystem_collector_sha256 }}"
@@ -58,6 +67,7 @@
         that:
           - ansible_play_hosts_all | length == 1
           - inventory_hostname == (groups['login'] | first)
+          - ambit_controller_qualifier_suite in ['nominal', 'fault']
           - ambit_controller_qualifier_id is defined
           - ambit_controller_qualifier_build_root is defined
           - ambit_controller_qualifier_runtime_sha256 is defined
@@ -325,7 +335,7 @@
           - -c
           - "{{ ambit_controller_qualifier_bootstrap }}"
           - "{{ ambit_controller_qualifier_runtime }}"
-          - src.ambit.controller_capture_qualification
+          - "{{ ambit_controller_qualifier_module }}"
           - run
           - --configuration
           - "{{ ambit_controller_qualifier_control }}/configuration.json"
@@ -351,7 +361,7 @@
           - -c
           - "{{ ambit_controller_qualifier_bootstrap }}"
           - "{{ ambit_controller_qualifier_runtime }}"
-          - src.ambit.controller_capture_qualification
+          - "{{ ambit_controller_qualifier_module }}"
           - verify
           - --configuration
           - "{{ ambit_controller_qualifier_control }}/configuration.json"
@@ -372,14 +382,35 @@
       ansible.builtin.assert:
         that:
           - ambit_controller_qualifier_created == ambit_controller_qualifier_verified
-          - ambit_controller_qualifier_verified.status == 'paired-controller-process-filesystem-and-peer-cells-passed'
+          - ambit_controller_qualifier_verified.status == ambit_controller_qualifier_expected_status
           - ambit_controller_qualifier_verified.isolated_receiver == true
           - ambit_controller_qualifier_verified.cells | length == 3
-          - ambit_controller_qualifier_verified.cells | map(attribute='filesystem_channel_clean') | list == [true, true, true]
-          - ambit_controller_qualifier_verified.cells | map(attribute='filesystem_lost_record_count') | list == [0, 0, 0]
           - ambit_controller_qualifier_verified.full_workflow_qualified == false
           - ambit_controller_qualifier_verified.scientific_measurement == false
           - ambit_controller_qualifier_verified.slurm_submissions == 0
+
+    - name: Require clean nominal paired sources
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_qualifier_verified.cells | map(attribute='filesystem_channel_clean') | list == [true, true, true]
+          - ambit_controller_qualifier_verified.cells | map(attribute='filesystem_lost_record_count') | list == [0, 0, 0]
+      when: ambit_controller_qualifier_suite == 'nominal'
+
+    - name: Require demonstrated loss and interruption handling
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_qualifier_verified.cells[0].case == 'process-loss'
+          - ambit_controller_qualifier_verified.cells[1].case == 'filesystem-loss'
+          - ambit_controller_qualifier_verified.cells[2].case == 'receiver-interruption'
+          - ambit_controller_qualifier_verified.cells[0].target_lost_record_count > 0
+          - ambit_controller_qualifier_verified.cells[1].target_lost_record_count > 0
+          - ambit_controller_qualifier_verified.cells[0].task_returncode == 0
+          - ambit_controller_qualifier_verified.cells[1].task_returncode == 0
+          - ambit_controller_qualifier_verified.cells[0].event_channels_clean == false
+          - ambit_controller_qualifier_verified.cells[1].event_channels_clean == false
+          - ambit_controller_qualifier_verified.cells[2].escaped_session_descendants_exited == 1
+          - ambit_controller_qualifier_verified.cells[2].successful_launch_published == false
+      when: ambit_controller_qualifier_suite == 'fault'
 
     - name: Report scoped controller capture qualification
       ansible.builtin.debug:

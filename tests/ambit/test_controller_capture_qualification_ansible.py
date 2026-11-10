@@ -36,7 +36,7 @@ def test_root_qualifier_is_immutable_and_replay_is_a_separate_process():
     for task, action in ((run, "run"), (replay, "verify")):
         argv = task["ansible.builtin.command"]["argv"]
         assert argv[:3] == ["/usr/bin/python3.10", "-I", "-S"]
-        assert "src.ambit.controller_capture_qualification" in argv
+        assert "{{ ambit_controller_qualifier_module }}" in argv
         assert action in argv
         assert "--configuration-sha256" in argv
         assert task["args"]["chdir"] == "/"
@@ -51,8 +51,7 @@ def test_output_requires_scoped_results_and_preserves_unknown_full_workflow():
     assert any("full_workflow_qualified == false" in item for item in checks)
     assert any("scientific_measurement == false" in item for item in checks)
     assert any("slurm_submissions == 0" in item for item in checks)
-    assert any("paired-controller-process-filesystem-and-peer-cells-passed" in item for item in checks)
-    assert any("filesystem_lost_record_count" in item for item in checks)
+    assert any("ambit_controller_qualifier_expected_status" in item for item in checks)
     assert any("ambit_controller_qualifier_created == ambit_controller_qualifier_verified" in item for item in checks)
 
 
@@ -71,3 +70,18 @@ def test_filesystem_operating_point_is_pinned_before_running_and_release_covers_
     assert any("checksum" in item and "item.item.sha256" in item for item in installed)
     names = [item["name"] for item in value["tasks"]]
     assert names.index("Freeze filesystem operating point before any controller starts") < names.index("Run bounded controller capture qualification")
+
+
+def test_fault_suite_is_explicit_closed_and_uses_the_same_source_bound_staging():
+    value = play()
+    variables = value["vars"]
+    assert variables["ambit_controller_qualifier_suite"] == "nominal"
+    assert variables["ambit_controller_qualifier_modules"] == {
+        "nominal": "src.ambit.controller_capture_qualification", "fault": "src.ambit.controller_capture_fault_qualification"}
+    tasks = {item["name"]: item for item in value["tasks"]}
+    checks = tasks["Require one explicit controller qualification request"]["ansible.builtin.assert"]["that"]
+    assert "ambit_controller_qualifier_suite in ['nominal', 'fault']" in checks
+    assert "ambit_controller_qualifier_suite == 'nominal'" in tasks["Require clean nominal paired sources"]["when"]
+    checks = tasks["Require demonstrated loss and interruption handling"]["ansible.builtin.assert"]["that"]
+    assert any("target_lost_record_count > 0" in item for item in checks)
+    assert any("escaped_session_descendants_exited == 1" in item for item in checks)

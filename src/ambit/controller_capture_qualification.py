@@ -389,8 +389,8 @@ def _wait(configuration: dict[str, object], run_id: str,
     raise TimeoutError("qualification controller wait timed out")
 
 
-def run_qualification(configuration: dict[str, object]) -> dict[str, object]:
-    """Drive an isolated receiver via the real ordinary-user start/status path."""
+def _prepare_boundary(configuration: dict[str, object], cases: tuple[str, ...]) -> tuple[ControllerCaptureStore, Path, Path, Path]:
+    """Create fresh engineering boundaries; callers own every started process."""
     configuration = _validate_configuration(configuration)
     if sys.platform != "linux" or os.geteuid() != 0:
         raise ValueError("controller platform qualification requires Linux root")
@@ -402,7 +402,7 @@ def run_qualification(configuration: dict[str, object]) -> dict[str, object]:
     root, work, cgroups = (_OUTPUT / configuration["qualification_id"], _WORK / configuration["qualification_id"], _CGROUP / configuration["qualification_id"])
     socket_directory = _socket(configuration).parent
     for path in (root, work, cgroups, socket_directory,
-                 *(_REGISTRY / "plans" / (configuration["qualification_id"] + "-" + case + ".json") for case in CASES)):
+                 *(_REGISTRY / "plans" / (configuration["qualification_id"] + "-" + case + ".json") for case in cases)):
         if path.exists() or path.is_symlink():
             raise FileExistsError("qualification boundary already exists: " + str(path))
     metadata = _OUTPUT.lstat()
@@ -430,6 +430,13 @@ def run_qualification(configuration: dict[str, object]) -> dict[str, object]:
     socket_directory.chmod(0o750)
     cells = root / "cells"
     cells.mkdir(mode=0o700)
+    return store, root, work, cgroups
+
+
+def run_qualification(configuration: dict[str, object]) -> dict[str, object]:
+    """Drive an isolated receiver via the real ordinary-user start/status path."""
+    store, root, work, cgroups = _prepare_boundary(configuration, CASES)
+    registered, cells = store.registry, root / "cells"
     active = None
     receiver = None
     directory = root

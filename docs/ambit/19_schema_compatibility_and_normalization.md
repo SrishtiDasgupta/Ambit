@@ -10,6 +10,20 @@ schemas or adapters are already implemented.
 
 ## Native run-plan compatibility epoch
 
+`controller_capture_fault_qualification` owns
+`ambit.controller-capture-fault-qualification/v0.1`,
+`ambit.controller-capture-fault-contract/v0.1`,
+`ambit.controller-capture-fault-worker/v0.1`,
+`ambit.controller-receiver-interruption/v0.1` and its administrative failure record.
+`controller_capture_fault_controls` owns `ambit.controller-collector-pause/v0.1`.
+The engineering suite reuses qualification configuration v0.2 and live launch v0.3,
+without changing sensor ABI/channel schemas or weakening native loss accounting.
+Nominal/fault status and selected administration CLI distinguish the suites; fresh
+IDs prevent either from reopening or upgrading the other's evidence. A passing
+fault engineering report preserves failed channel quality/incomplete interrupted
+prefixes and keeps full-workflow qualification false. Historical replay checks the
+root-observed pidfd/clock/scope records; it does not repeat fault signals.
+
 Current paired qualification uses `ambit.controller-capture-qualification-configuration/v0.2`,
 `ambit.controller-capture-qualification/v0.2`, engineering contract v0.2 and worker
 configuration v0.2. It requires launch v0.3, both channel receipts and frozen
