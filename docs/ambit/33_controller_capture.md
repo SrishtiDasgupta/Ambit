@@ -341,9 +341,9 @@ digest is a diagnostic snapshot, not an authorization decision.
 
 No controller, collector, service or Slurm operation is started; no configuration,
 evidence or ownership is changed. The output always says `qualification=pending`
-and `full_workflow_qualified=false`. An integrated controller platform qualification
-runner still needs to be implemented and exercised; the existing standalone
-scheduler gateway qualifier does not test this complete launch/capture path.
+and `full_workflow_qualified=false`. The bounded qualification runner described
+below still needs to be exercised; the existing standalone scheduler gateway
+qualifier does not test this complete launch/capture path.
 Retain the local preflight log for input selection and review. This is a diagnostic
 playbook change; the already prepared runtime archive does not need rebuilding
 for the preflight itself.
@@ -386,10 +386,51 @@ is created. The existing native services and registry contents are retained.
 The installation report checks active service and socket ownership/access, and
 returns the exact installed profile/deployment pins. It does not exercise the
 authenticated protocol, release gate, BPF loading, capture, loss accounting or
-scheduler attribution. An integrated platform qualification runner is still needed
-to test those paths. In particular, copying a process build previously used on
+scheduler attribution. The bounded qualification runner below tests nominal launch,
+capture and peer checks, with further gates left explicit. Copying a process build used on
 compute nodes does not establish its behavior on the login host's kernel. The
 report keeps `qualification=pending` and `full_workflow_qualified=false`.
+
+### Bounded nominal capture qualification
+
+`controller_capture_qualification` drives the installed root receiver through
+`controller_launch_cli start/status` under the selected ordinary-user credentials.
+It uses two unrelated engineering workloads (an in-memory table summary and a
+local socket diagnostic) and a deliberately failing workload. Each launches eight
+real `/usr/bin/true` children. Five proposal payloads and their frozen contracts
+have exact expected hashes. The root qualifier holds each worker after its first
+proposal, sends a valid next proposal from a different same-UID process, requires
+explicit rejection and verifies that the trusted journal did not change. It then
+releases the enrolled worker. UID/name/path coincidence is not peer identity.
+
+Each cell requires the actual source-bound launch receipt, clean independently
+replayed process capture, zero accounted loss, enrolled root exec/exit and all
+eight child fork/exec/exit lifecycles. The neutral host process projection must
+attribute those task lifetimes to the frozen engineering contract. A missing
+child exit or a loss report fails qualification even with zero workload exit.
+The deliberate exit `7` is expected task failure and can coexist with clean capture.
+No process trace or scheduler binding is synthesized by the qualifier.
+
+The report, frozen contracts/plans, launch/capture packages and peer evidence are
+sealed with a complete checksum manifest. A separate process reconstructs the
+assessment and checks the externally supplied manifest pin, original registry and
+enrollment, frozen launch configuration, raw/channel replay, proposal hashes and
+worker oracle. Original receiver and current qualifier archives retain separate
+pins. Root-owned read-only snapshots of interpreter/child/runuser bytes support
+historical identity replay without executing snapshots. Installed immutable sensor
+and producer artifacts remain required. Failures retain an unsealed prefix with
+bounded diagnostics; no retry overwrites it. Cleanup targets only a cgroup created
+by this run and checked against its recorded inode.
+
+The qualifier uses a separate archive and no Slurm submission. Its preregistered
+native attempt ceiling is unused; it is not an observed allocation. Public worker
+controls are kept outside the private `/var/lib/ambit` ancestor. A scoped pass is
+`nominal-controller-capture-and-peer-cells-passed`, with scientific measurement and
+full-workflow qualification false. Interruption/loss-injection, other controller
+authority channels, scheduler cross-source qualification, corroborated state and
+evaluation, and complete G remain explicit gates. This runner is locally implemented
+with regression tests supplied for user execution; no real-platform receipt is
+claimed yet. See [deployment procedure](07_deployment.md).
 
 `verify-process` additionally requires `--directory` and the expected outer
 `--manifest-sha256`. It independently replays the native/channel pair and its

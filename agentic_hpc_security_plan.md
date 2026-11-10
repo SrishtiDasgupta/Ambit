@@ -1857,3 +1857,21 @@ or observed workflow state. New canonical operation identities must bind their
 trusted controller-attribution evidence; older binding packages are not upgraded
 by relabelling. The reused Slurm result/report adapter does not replace upstream
 snapshot reconciliation and qualification.
+
+Controller engineering qualification precedes scientific collection. A bounded
+runner must exercise the real ordinary-user run-selection interface and trusted
+receiver against unrelated workloads and a declared failure, preserving task exit
+separately from capture quality. Same-UID sibling rejection must be tested with a
+valid next proposal while the enrolled controller is held; the trusted journal
+must remain unchanged. Independent replay reconstructs raw lifecycle/loss coverage
+and proposal hashes rather than accepting the runner's pass declaration.
+Qualification contracts are explicitly non-scientific. Their native plan attempt
+fields are unused preregistered ceilings, never invented scheduler allocations;
+no Slurm submission or binding is created by these controller-only cells.
+
+The qualifier and original producer have separately pinned runtime identities.
+Historical helper bytes may be retained as immutable snapshots for future replay,
+without executing those snapshots or relabelling the original runtime. Qualification
+failures retain unsealed prefixes; retries use fresh identities. Passing bounded
+nominal cells does not close interruption/loss-injection, other controller channels,
+cross-source scheduler qualification, corroborated state/evaluation or complete G.

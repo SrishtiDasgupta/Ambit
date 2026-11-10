@@ -11,6 +11,29 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 receiver installation observed: the saved
+`temp/controller-capture-install-20261110-001.log` reports 29 successful tasks,
+6 changes and zero failures on `white-lion-login`. Two socket readiness retries
+preceded success. The service was active and its socket was root-owned, GID
+39200065 and mode `0660`. Deployment identity
+`0a59c299a529e0b5c6e2d83a6a6269eec58549a1b9964e993930be3d9b1bc4a1`
+retains runtime `d710d68c…d6cfd` and process-profile digest
+`8b0644b47d24063a69ff6ca04bfb05e8df2292f7a929af4ed6e8d36158a5b9f2`.
+This establishes installation availability only.
+
+A bounded controller qualification runner is now locally implemented. Through
+the ordinary-user start/status interface it exercises two unrelated engineering
+workloads, a deliberate failure, real child process lifecycles, and a same-UID
+sibling proposal rejection while the enrolled worker is held. Semantic replay
+checks the original enrollment, launch, raw process channel, loss accounting,
+contract and proposal hashes. A separate qualifier archive leaves the installed
+receiver epoch unchanged. Portable regression tests and a login-host playbook are
+supplied; neither tests nor this real-platform qualification were run by the agent.
+Interruption/loss injection, other controller authority channels, scheduler
+cross-source qualification, corroborated state/evaluation and complete G remain
+open. The engineering report always marks scientific measurement and full workflow
+qualification false. See [qualification scope](33_controller_capture.md).
+
 2026-11-10 controller-host preflight observed: the saved local log
 `temp/controller-capture-preflight-20261110-001.log` reports 13 successful tasks,
 zero changes and zero failures on `white-lion-login`. Runtime/provenance pins
@@ -25,8 +48,8 @@ BPF and probe candidates. A new local installer checks exact pins and installs
 root-owned immutable copies, a canonical process profile and a candidate receiver
 unit. It refuses changed existing releases/units, starts no workflow and leaves
 first-install boot activation disabled. Tests are supplied for user execution; no
-Python, pytest or git commands were run by the agent. Installation has not yet
-been observed. Receiver availability, authenticated launch/capture qualification,
+Python, pytest or git commands were run by the agent. Installation availability
+has since been observed as recorded above. Authenticated launch/capture qualification,
 the other controller channels/state/evaluator integration and complete G remain
 separate gates. See [controller installation](33_controller_capture.md).
 
@@ -37,7 +60,7 @@ and provenance-file SHA-256
 for `production-seven-channel-20261110-controller-scheduler-001`. This records a
 reported build, not a new platform qualification receipt or measurement result.
 
-The audit found no integrated controller platform qualification runner. A local
+The initial audit found no integrated controller platform qualification runner. A local
 read-only preflight now checks the exact build pins and reports prerequisites on
 the login/submission host, including bounded process-source discovery. It does not
 launch a workload, attach BPF, alter services or admit source candidates. Tests are

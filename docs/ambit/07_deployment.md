@@ -21,8 +21,8 @@ build. All three must be supplied together.
 The report checks source digests and inventories platform paths, available storage
 and bounded prepared process-artifact candidates. It installs nothing, executes no
 runtime or scheduler command, loads no BPF and admits no qualification. Preserve
-its stdout/stderr in a local log for review. The integrated controller qualification
-runner remains an open implementation gate; this preflight must not be described
+its stdout/stderr in a local log for review. The bounded controller qualification
+runner below still requires real-platform execution; this preflight must not be described
 as testing the controller launch path. See [controller capture](33_controller_capture.md)
 for the trust boundary and remaining acceptance conditions.
 
@@ -48,6 +48,62 @@ separate operation. It does not change native admission/launch services, registr
 contents or prepared source modes, and does not create a workload profile or submit
 a job. Keep the installed profile/deployment hashes from the saved local report.
 Service/socket availability remains separate from actual platform qualification.
+
+## Bounded controller capture qualification
+
+The installation log `temp/controller-capture-install-20261110-001.log` records
+29 successful tasks, 6 changes and no failures. Its receiver keeps the original
+`production-seven-channel-20261110-controller-scheduler-001` runtime. The new
+qualifier is built separately on the White Lion login host after pushing the
+implementation from the Mac and pulling it there:
+
+```bash
+cd /nfshome/user_srishti/Ambit/Ambit
+./scripts/prepare_production_seven_channel_v01.sh \
+  20261110-controller-qualification-001
+```
+
+Record the new archive and provenance SHA-256 values; do not reuse the receiver's
+archive digest for the qualifier. The playbook
+`deploy/ansible/controller_capture_qualification_v01.yml` consumes these inputs:
+
+| Extra variable | Meaning |
+| --- | --- |
+| `ambit_controller_qualifier_id` | Fresh `controller-capture-qualification-…` identity |
+| `ambit_controller_qualifier_build_root` | Exact prepared build directory |
+| `ambit_controller_qualifier_runtime_sha256` | New qualifier archive pin |
+| `ambit_controller_qualifier_provenance_sha256` | New build-provenance file pin |
+| `ambit_controller_qualifier_execution_uid` / `execution_gid` | Positive integer worker credentials; both use the full qualifier prefix |
+| `ambit_controller_qualifier_receiver` | Exact map: `runtime`, `runtime_sha256`, `python_sha256`, `process_profile`, `process_profile_sha256`, `deployment`, `deployment_sha256` |
+
+The receiver map comes from the successful installed release. The playbook checks
+these root-owned files before setup and snapshots pinned system helper identities.
+It installs the qualifier under its own `/opt/ambit/controller-qualification`
+release, freezes configuration and runs one bounded qualification followed by a
+separate semantic verifier. It does not restart or replace the installed receiver.
+Three cells share its ordinary-user run-selection and proposal interface. Results
+stay root-private under `/var/lib/ambit/qualification-evidence/<id>`. Public root-owned
+worker controls live separately below `/var/lib/ambit-controller-qualification-work`;
+the private `/var/lib/ambit` parent is never opened to the worker.
+
+Once the new pins have been recorded in a local private extra-vars file, invoke
+from the Mac, retaining the complete output:
+
+```bash
+cd /Users/di54nuv/CodeBase/Container_Vulner
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/controller_capture_qualification_v01.yml \
+  -e @temp/controller-capture-qualification-20261110-001.json \
+  > temp/controller-capture-qualification-20261110-001.log 2>&1
+```
+
+The example extra-vars file must first be created using the actual new build pins.
+The driver has bounded waits; the administrative run has a 750-second ceiling.
+Any failure leaves its exact prefix for diagnosis; a retry requires a fresh ID.
+A scoped pass verifies nominal capture, process coverage and sibling rejection
+only. It retains proposed workflow state and explicit remaining gates; it is not
+a scientific measurement or complete-G qualification. No Slurm job is submitted.
 
 ## Platform terminology
 

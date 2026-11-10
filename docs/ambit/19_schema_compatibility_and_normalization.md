@@ -10,6 +10,26 @@ schemas or adapters are already implemented.
 
 ## Native run-plan compatibility epoch
 
+`controller_capture_qualification` owns
+`ambit.controller-capture-qualification-configuration/v0.1`,
+`ambit.controller-capture-qualification/v0.1`,
+`ambit.controller-capture-engineering-contract/v0.1` and its failure record.
+The worker owns `ambit.controller-capture-qualification-worker-configuration/v0.1`
+and `ambit.controller-capture-qualification-worker/v0.1`. These are engineering
+control/oracle/assessment documents, not scientific task contracts or new sensor
+records. They reuse unchanged controller launch v0.2, capture, process-channel and
+host-projection representations. Native run plans preregister unused attempt
+ceilings; the qualifier creates no Slurm job/step binding or allocation claim.
+
+The qualifier archive and original receiver archive have separate pinned identities.
+Read-only replay reconstructs the assessment from retained raw sources and the
+original registry/enrollment. Stable copies of the interpreter, child and runuser
+bytes bind historical helper identities; replay does not execute these copies or
+require current OS helper bytes to equal the historical ones. Installed immutable
+collector/profile/receiver sources must still be available and unchanged. No old
+evidence or producer digest is rewritten or upgraded. A passing engineering
+assessment has explicit remaining gates and keeps full-workflow qualification false.
+
 `ambit.controller-capture-deployment/v0.1` is a site deployment identity, not a
 raw observation or qualification schema. Its canonical bytes bind the selected
 artifact/interpreter digests, private control roots, socket GID, deployment policy

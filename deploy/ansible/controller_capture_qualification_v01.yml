@@ -1,0 +1,294 @@
+---
+- name: Qualify ordinary-user controller launch and process capture on the login host
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_controller_qualifier_install_root: "/opt/ambit/controller-qualification/{{ ambit_controller_qualifier_runtime_sha256 }}"
+    ambit_controller_qualifier_runtime: "{{ ambit_controller_qualifier_install_root }}/runtime.pyz"
+    ambit_controller_qualifier_control: "/var/lib/ambit/deployment/controller-qualification/{{ ambit_controller_qualifier_id }}"
+    ambit_controller_qualifier_output: "/var/lib/ambit/qualification-evidence/{{ ambit_controller_qualifier_id }}"
+    ambit_controller_qualifier_configuration:
+      schema_version: ambit.controller-capture-qualification-configuration/v0.1
+      qualification_id: "{{ ambit_controller_qualifier_id }}"
+      runtime: "{{ ambit_controller_qualifier_runtime }}"
+      runtime_sha256: "{{ ambit_controller_qualifier_runtime_sha256 }}"
+      producer_runtime: "{{ ambit_controller_qualifier_receiver.runtime }}"
+      producer_runtime_sha256: "{{ ambit_controller_qualifier_receiver.runtime_sha256 }}"
+      python_sha256: "{{ ambit_controller_qualifier_receiver.python_sha256 }}"
+      process_profile: "{{ ambit_controller_qualifier_receiver.process_profile }}"
+      process_profile_sha256: "{{ ambit_controller_qualifier_receiver.process_profile_sha256 }}"
+      deployment: "{{ ambit_controller_qualifier_receiver.deployment }}"
+      deployment_sha256: "{{ ambit_controller_qualifier_receiver.deployment_sha256 }}"
+      execution_uid: "{{ ambit_controller_qualifier_execution_uid }}"
+      execution_gid: "{{ ambit_controller_qualifier_execution_gid }}"
+      cluster_name: white-lion
+      child_executable_sha256: "{{ ambit_controller_qualifier_helpers.results[1].stat.checksum }}"
+      runuser_sha256: "{{ ambit_controller_qualifier_helpers.results[2].stat.checksum }}"
+    ambit_controller_qualifier_configuration_bytes: "{{ ambit_controller_qualifier_configuration | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+    ambit_controller_qualifier_bootstrap: "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name='__main__')"
+
+  tasks:
+    - name: Require one explicit controller qualification request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == (groups['login'] | first)
+          - ambit_controller_qualifier_id is defined
+          - ambit_controller_qualifier_build_root is defined
+          - ambit_controller_qualifier_runtime_sha256 is defined
+          - ambit_controller_qualifier_provenance_sha256 is defined
+          - ambit_controller_qualifier_execution_uid is defined
+          - ambit_controller_qualifier_execution_gid is defined
+          - ambit_controller_qualifier_receiver is defined
+          - ambit_controller_qualifier_id is match('^controller-capture-qualification-[A-Za-z0-9._-]{1,70}$')
+          - ambit_controller_qualifier_build_root is match('^/nfshome/[A-Za-z0-9_./-]+$')
+          - "'..' not in ambit_controller_qualifier_build_root.split('/')"
+          - ambit_controller_qualifier_runtime_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_qualifier_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_qualifier_execution_uid is integer
+          - ambit_controller_qualifier_execution_uid > 0
+          - ambit_controller_qualifier_execution_gid is integer
+          - ambit_controller_qualifier_execution_gid > 0
+          - ambit_controller_qualifier_receiver.keys() | list | sort == ['deployment', 'deployment_sha256', 'process_profile', 'process_profile_sha256', 'python_sha256', 'runtime', 'runtime_sha256']
+          - ambit_controller_qualifier_receiver.runtime_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_qualifier_receiver.process_profile_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_qualifier_receiver.deployment_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_qualifier_receiver.python_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Controller qualification requires a fresh ID and exact qualifier and installed receiver inputs
+
+    - name: Inspect exact qualifier build sources
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - {path: "{{ ambit_controller_qualifier_build_root }}/ambit-production-seven-channel-v01.pyz", sha256: "{{ ambit_controller_qualifier_runtime_sha256 }}", mode: '0555'}
+        - {path: "{{ ambit_controller_qualifier_build_root }}/build-provenance.txt", sha256: "{{ ambit_controller_qualifier_provenance_sha256 }}", mode: '0444'}
+      register: ambit_controller_qualifier_sources
+
+    - name: Require exact regular read-only qualification sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.nlink | default(0) == 1
+          - item.stat.mode | default('') == item.item.mode
+          - item.stat.checksum | default('') == item.item.sha256
+      loop: "{{ ambit_controller_qualifier_sources.results }}"
+      loop_control:
+        label: "{{ item.item.path }}"
+
+    - name: Inspect source helper identities before qualification setup
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: [/usr/bin/python3.10, /usr/bin/true, /usr/sbin/runuser]
+      register: ambit_controller_qualifier_helpers
+
+    - name: Require root-owned pinned system helper inputs
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.uid | default(-1) == 0
+          - item.stat.nlink | default(0) == 1
+          - item.stat.mode | default('') == '0755'
+          - item.stat.checksum | default('') is match('^[0-9a-f]{64}$')
+      loop: "{{ ambit_controller_qualifier_helpers.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Require installed receiver interpreter identity
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_qualifier_helpers.results[0].stat.checksum == ambit_controller_qualifier_receiver.python_sha256
+
+    - name: Inspect pinned installed receiver controls before setup
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - {path: "{{ ambit_controller_qualifier_receiver.runtime }}", sha256: "{{ ambit_controller_qualifier_receiver.runtime_sha256 }}", mode: '0555'}
+        - {path: "{{ ambit_controller_qualifier_receiver.process_profile }}", sha256: "{{ ambit_controller_qualifier_receiver.process_profile_sha256 }}", mode: '0400'}
+        - {path: "{{ ambit_controller_qualifier_receiver.deployment }}", sha256: "{{ ambit_controller_qualifier_receiver.deployment_sha256 }}", mode: '0400'}
+      register: ambit_controller_qualifier_receiver_sources
+
+    - name: Require unchanged trusted receiver controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.uid | default(-1) == 0
+          - item.stat.nlink | default(0) == 1
+          - item.stat.mode | default('') == item.item.mode
+          - item.stat.checksum | default('') == item.item.sha256
+      loop: "{{ ambit_controller_qualifier_receiver_sources.results }}"
+      loop_control:
+        label: "{{ item.item.path }}"
+
+    - name: Inspect fresh qualification boundary and existing qualifier runtime
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - "{{ ambit_controller_qualifier_output }}"
+        - "{{ ambit_controller_qualifier_control }}"
+        - "{{ ambit_controller_qualifier_runtime }}"
+      register: ambit_controller_qualifier_boundaries
+
+    - name: Refuse reused qualification controls or changed installed qualifier
+      ansible.builtin.assert:
+        that:
+          - not ambit_controller_qualifier_boundaries.results[0].stat.exists
+          - not ambit_controller_qualifier_boundaries.results[1].stat.exists
+          - >-
+            not ambit_controller_qualifier_boundaries.results[2].stat.exists or
+            (ambit_controller_qualifier_boundaries.results[2].stat.isreg | default(false) and
+             not (ambit_controller_qualifier_boundaries.results[2].stat.islnk | default(true)) and
+             ambit_controller_qualifier_boundaries.results[2].stat.uid | default(-1) == 0 and
+             ambit_controller_qualifier_boundaries.results[2].stat.mode | default('') == '0555' and
+             ambit_controller_qualifier_boundaries.results[2].stat.checksum | default('') == ambit_controller_qualifier_runtime_sha256)
+
+    - name: Inspect qualification setup directory boundaries
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+      loop:
+        - {path: /opt/ambit/controller-qualification, mode: '0755'}
+        - {path: "{{ ambit_controller_qualifier_install_root }}", mode: '0755'}
+        - {path: /var/lib/ambit/deployment/controller-qualification, mode: '0700'}
+        - {path: "{{ ambit_controller_qualifier_control }}", mode: '0700'}
+        - {path: /var/lib/ambit/qualification-evidence, mode: '0700'}
+      register: ambit_controller_qualifier_directories
+
+    - name: Require safe existing setup directories
+      ansible.builtin.assert:
+        that:
+          - >-
+            not item.stat.exists or
+            (item.stat.isdir | default(false) and not (item.stat.islnk | default(true)) and
+             item.stat.uid | default(-1) == 0 and item.stat.mode | default('') == item.item.mode)
+      loop: "{{ ambit_controller_qualifier_directories.results }}"
+      loop_control:
+        label: "{{ item.item.path }}"
+
+    - name: Create only missing qualification setup directories
+      ansible.builtin.file:
+        path: "{{ item.item.path }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "{{ item.item.mode }}"
+      when: not item.stat.exists
+      loop: "{{ ambit_controller_qualifier_directories.results }}"
+      loop_control:
+        label: "{{ item.item.path }}"
+
+    - name: Install immutable qualification runtime
+      ansible.builtin.copy:
+        src: "{{ ambit_controller_qualifier_build_root }}/ambit-production-seven-channel-v01.pyz"
+        dest: "{{ ambit_controller_qualifier_runtime }}"
+        remote_src: true
+        force: false
+        owner: root
+        group: root
+        mode: '0555'
+
+    - name: Inspect installed qualification runtime
+      ansible.builtin.stat:
+        path: "{{ ambit_controller_qualifier_runtime }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_controller_qualifier_installed
+
+    - name: Require exact trusted qualifier before executing it
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_qualifier_installed.stat.isreg
+          - not ambit_controller_qualifier_installed.stat.islnk
+          - ambit_controller_qualifier_installed.stat.uid == 0
+          - ambit_controller_qualifier_installed.stat.nlink == 1
+          - ambit_controller_qualifier_installed.stat.mode == '0555'
+          - ambit_controller_qualifier_installed.stat.checksum == ambit_controller_qualifier_runtime_sha256
+
+    - name: Freeze qualification configuration before any controller starts
+      ansible.builtin.copy:
+        dest: "{{ ambit_controller_qualifier_control }}/configuration.json"
+        content: "{{ ambit_controller_qualifier_configuration_bytes }}"
+        force: false
+        owner: root
+        group: root
+        mode: '0400'
+
+    - name: Run bounded controller capture qualification
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - "{{ ambit_controller_qualifier_bootstrap }}"
+          - "{{ ambit_controller_qualifier_runtime }}"
+          - src.ambit.controller_capture_qualification
+          - run
+          - --configuration
+          - "{{ ambit_controller_qualifier_control }}/configuration.json"
+          - --configuration-sha256
+          - "{{ ambit_controller_qualifier_configuration_bytes | hash('sha256') }}"
+      args:
+        chdir: /
+      async: 750
+      poll: 5
+      register: ambit_controller_qualifier_run
+      changed_when: true
+
+    - name: Decode created qualification result
+      ansible.builtin.set_fact:
+        ambit_controller_qualifier_created: "{{ ambit_controller_qualifier_run.stdout | from_json }}"
+
+    - name: Independently replay controller capture qualification
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - "{{ ambit_controller_qualifier_bootstrap }}"
+          - "{{ ambit_controller_qualifier_runtime }}"
+          - src.ambit.controller_capture_qualification
+          - verify
+          - --configuration
+          - "{{ ambit_controller_qualifier_control }}/configuration.json"
+          - --configuration-sha256
+          - "{{ ambit_controller_qualifier_configuration_bytes | hash('sha256') }}"
+          - --manifest-sha256
+          - "{{ ambit_controller_qualifier_created.manifest_sha256 }}"
+      args:
+        chdir: /
+      changed_when: false
+      register: ambit_controller_qualifier_replay
+
+    - name: Decode independent qualification replay
+      ansible.builtin.set_fact:
+        ambit_controller_qualifier_verified: "{{ ambit_controller_qualifier_replay.stdout | from_json }}"
+
+    - name: Require exact scoped qualification replay
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_qualifier_created == ambit_controller_qualifier_verified
+          - ambit_controller_qualifier_verified.status == 'nominal-controller-capture-and-peer-cells-passed'
+          - ambit_controller_qualifier_verified.cells | length == 3
+          - ambit_controller_qualifier_verified.full_workflow_qualified == false
+          - ambit_controller_qualifier_verified.scientific_measurement == false
+          - ambit_controller_qualifier_verified.slurm_submissions == 0
+
+    - name: Report scoped controller capture qualification
+      ansible.builtin.debug:
+        msg: "{{ ambit_controller_qualifier_verified }}"

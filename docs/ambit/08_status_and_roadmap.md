@@ -10,6 +10,26 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Receiver installation observed; bounded capture qualification implemented
+
+The saved installer log completed with 29 successful tasks, 6 changes and no
+failures; socket readiness polling eventually passed. Deployment `0a59c299…bc4a1`
+retains runtime `d710d68c…d6cfd` and process profile `8b0644b4…5b9f2`. Service and
+socket availability were observed; successful controller capture remains unproven.
+
+A new generic engineering runner uses the ordinary-user CLI against that receiver
+for table-summary, local socket diagnostic and deliberate-failure cells. Each
+spawns eight real children and tests rejection of a different same-UID process
+while the enrolled controller is held. The independent verifier reconstructs
+contracts, proposal hashes, loss accounting and root/child birth-exec-exit evidence.
+No Slurm job is submitted. Zero task exit cannot override incomplete capture;
+the deliberately nonzero task exit remains distinct from clean trace quality.
+Historical helper bytes are snapshotted; qualifier/producer epochs remain separate.
+Tests and a bounded login-host playbook are supplied for user execution, with no
+Python, pytest or git execution by the agent. No platform receipt or scientific
+R/G/A/E/U result is claimed. Remaining controller/state/evaluator and complete-G
+gates are unchanged.
+
 ### 2026-11-10 — Login preflight observed; immutable receiver installer implemented
 
 The saved preflight completed on the login host with 13 successful tasks, no

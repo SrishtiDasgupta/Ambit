@@ -1,0 +1,513 @@
+"""Bounded platform qualification of ordinary-user controller launch and process capture.
+
+No Slurm job is submitted. Native attempt fields are unused preregistered ceilings,
+not observed allocations. This engineering qualifier cannot publish scientific G.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import pwd
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Callable
+
+from .controller_capture import ControllerCaptureStore, _canonical
+from .controller_capture_launcher_linux import _probe_receiver, _controller_scope_populated, _terminate_controller_scope
+from .controller_capture_qualification_worker import CASES, expected_result, phase_requests, worker, peer_probe
+from .controller_process_capture import _manifest, _artifacts, decode_controller_process_profile, verify_controller_process_capture
+from .host_process_projection import derive_host_process_projection
+from .pilot_task_ancestry_normalizer import VerifiedProcessAnchor
+from .production_native_run_evidence import _file
+from .production_native_run_evidence_cli import require_pinned_runtime
+from .production_native_run_registry import (
+    ProductionNativeRunAttempt, ProductionNativeRunPlan, ProductionNativeRunRegistry,
+    decode_production_native_run_plan, encode_production_native_run_plan,
+)
+from .schemas.process_sensor_records import ProcessEventKind, ProcessLifecycleEvent
+from .storage.jsonl_process_sensor_records import decode_process_sensor_stream
+
+
+_SCHEMA = "ambit.controller-capture-qualification/v0.1"
+_CONFIG = "ambit.controller-capture-qualification-configuration/v0.1"
+_INPUT_FIELDS = {"schema_version", "qualification_id", "runtime", "runtime_sha256", "producer_runtime",
+                 "producer_runtime_sha256", "python_sha256", "process_profile", "process_profile_sha256",
+                 "deployment", "deployment_sha256", "execution_uid", "execution_gid", "cluster_name",
+                 "child_executable_sha256", "runuser_sha256"}
+_REGISTRY = Path("/var/lib/ambit/native-run-registry")
+_CAPTURE = Path("/var/lib/ambit/controller-capture/evidence")
+_LAUNCH = Path("/var/lib/ambit/controller-capture/launch-plans")
+_OUTPUT = Path("/var/lib/ambit/qualification-evidence")
+_WORK = Path("/var/lib/ambit-controller-qualification-work")
+_CGROUP = Path("/sys/fs/cgroup/ambit-controller-qualification")
+_SOCKET = Path("/run/ambit/controller/service.sock")
+_CHILD = Path("/usr/bin/true")
+_PYTHON = Path("/usr/bin/python3.10")
+_RUNUSER = Path("/usr/sbin/runuser")
+_BOOTSTRAP = "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name='__main__')"
+_CHILDREN = 8
+
+
+def _sha(payload: bytes) -> str:
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _trusted_metadata(path: Path, mode: int, uid: int = 0) -> os.stat_result:
+    if not path.is_absolute() or ".." in path.parts:
+        raise ValueError("qualification input path is invalid")
+    for parent in path.parents:
+        metadata = parent.lstat()
+        if not stat.S_ISDIR(metadata.st_mode) or metadata.st_uid != uid or metadata.st_mode & 0o022:
+            raise ValueError("qualification input directory is unsafe")
+    metadata = path.lstat()
+    if (not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != uid or metadata.st_nlink != 1
+            or stat.S_IMODE(metadata.st_mode) != mode):
+        raise ValueError("qualification input is unsafe")
+    return metadata
+
+
+def trusted_file(path: Path, *, mode: int, uid: int = 0) -> bytes:
+    """Read one stable, single-link trusted control file without following a link."""
+    metadata = _trusted_metadata(path, mode, uid)
+    payload = _file(path, read=True)
+    if (metadata.st_dev, metadata.st_ino, metadata.st_size, metadata.st_mtime_ns, metadata.st_ctime_ns) != (
+            path.lstat().st_dev, path.lstat().st_ino, path.lstat().st_size, path.lstat().st_mtime_ns, path.lstat().st_ctime_ns):
+        raise ValueError("qualification input changed while read")
+    return payload
+
+
+def qualification_contract(case: str, child_count: int) -> dict[str, object]:
+    expected_result(case, child_count)
+    return {"schema_version": "ambit.controller-capture-engineering-contract/v0.1", "case": case,
+            "task_id": "task:controller-capture-qualification:" + case, "child_count": child_count,
+            "expected_returncode": 7 if case == "declared-failure" else 0,
+            "scope": "controller-launch-process-and-peer-checks", "slurm_submissions": 0,
+            "scientific_measurement": False}
+
+
+def verify_cell(*, store: ControllerCaptureStore, directory: Path, source: dict[str, object]) -> dict[str, object]:
+    """Reconstruct a cell from its actual launch, kernel stream and enrollment."""
+    if set(source) != {"case", "run_id", "child_count", "launch_output", "launch_manifest_sha256", "launch_profile", "launch_profile_sha256"}:
+        raise ValueError("qualification cell source fields disagree")
+    case, count = source["case"], source["child_count"]
+    contract = _canonical(qualification_contract(case, count))
+    if store._read(directory / "contract.json") != contract:
+        raise ValueError("qualification contract disagrees")
+    plan_bytes = store._read(directory / "run-plan.json")
+    plan = decode_production_native_run_plan(plan_bytes)
+    if (plan.run_id != source["run_id"] or plan.task_id != qualification_contract(case, count)["task_id"]
+            or plan.task_contract_sha256 != _sha(contract) or encode_production_native_run_plan(store.registry.load(plan.run_id)) != plan_bytes):
+        raise ValueError("qualification frozen run plan disagrees")
+    output = Path(source["launch_output"])
+    store._directory(output)
+    if {path.name for path in output.iterdir()} != {"launch-result.json", "stdout.raw", "stderr.raw", "process-capture", "SHA256SUMS"}:
+        raise ValueError("qualification launch inventory disagrees")
+    tree = _manifest(output, store.trusted_uid)
+    marker = store._read(output / "SHA256SUMS")
+    expected_marker = b"".join(f"{_file(output / name)}  {name}\n".encode()
+        for name in ("launch-result.json", "stderr.raw", "stdout.raw", "process-capture/SHA256SUMS"))
+    if marker != expected_marker or _sha(marker) != source["launch_manifest_sha256"]:
+        raise ValueError("qualification launch manifest disagrees")
+    profile = store._read(Path(source["launch_profile"]))
+    if _sha(profile) != source["launch_profile_sha256"] or json.loads(profile)["output_directory"] != str(output):
+        raise ValueError("qualification launch configuration disagrees")
+    report_payload = store._read(output / "launch-result.json")
+    report = json.loads(report_payload)
+    if (report.get("schema_version") != "ambit.controller-launch-result/v0.2" or report.get("run_id") != plan.run_id
+            or report.get("launch_plan_sha256") != source["launch_profile_sha256"]
+            or report.get("process_returncode") != qualification_contract(case, count)["expected_returncode"]
+            or report.get("full_workflow_qualified") is not False or _canonical(report) != report_payload
+            or store._read(output / "stdout.raw") != _canonical(expected_result(case, count)) or store._read(output / "stderr.raw")):
+        raise ValueError("qualification launch result or worker oracle disagrees")
+    capture = store.verify(plan.run_id)
+    if capture != report["controller_capture"] or capture["record_count"] != 5 or capture["workflow_state"] != "proposals-only":
+        raise ValueError("qualification proposal capture disagrees")
+    journal = tuple(json.loads(line) for line in store._read(store._root(plan.run_id) / "phase-journal.jsonl").splitlines())
+    for record, (stage, kind, payload) in zip(journal, phase_requests(case, count)):
+        request = record["request"]
+        if (request["stage"], request["kind"], request["payload_sha256"]) != (stage, kind, _sha(payload)):
+            raise ValueError("qualification proposal request disagrees")
+    process = verify_controller_process_capture(store=store, directory=output / "process-capture",
+        expected_manifest_sha256=report["process_capture"]["manifest_sha256"])
+    if process != report["process_capture"] or not process["process_channel_clean"]:
+        raise ValueError("qualification process channel is not clean")
+    binding = json.loads(store._read(output / "process-capture/binding.json"))
+    if report["pid"] != binding["controller_pid"]:
+        raise ValueError("qualification controller PID disagrees")
+    payload = _file(output / "process-capture/channel/process.jsonl", read=True)
+    projection = derive_host_process_projection(run_id=plan.run_id, contract_task_id=plan.task_id, process_payload=payload,
+        anchor=VerifiedProcessAnchor(binding["controller_pid"], binding["controller_start_ticks"], binding["target_cgroup_id"], "trusted-controller-enrollment"),
+        enrolled_boottime_ns=binding["enrolled_boottime_ns"], controller_finished_boottime_ns=process["controller_finished_boottime_ns"])
+    events = [item for item in decode_process_sensor_stream(payload) if isinstance(item, ProcessLifecycleEvent)]
+    children = {item.event.child_pid for item in events if item.event_kind is ProcessEventKind.FORK and item.common.tgid == binding["controller_pid"]}
+    executions = {item.common.tgid for item in events if item.event_kind is ProcessEventKind.EXEC}
+    exits = {item.common.pid for item in events if item.event_kind is ProcessEventKind.EXIT}
+    attributed = {item.process_vertex_id for item in projection.attributions if item.contract_task_id == plan.task_id}
+    child_vertices = {item.process_vertex_id for item in projection.projection.process_vertices if item.tgid in children}
+    if (len(children) != count or not children <= executions or not children <= exits or not child_vertices <= attributed
+            or binding["controller_pid"] not in exits or process["event_count"] != 3 * count + 2
+            or len(projection.projection.task_vertices) != count + 1 or len(projection.projection.process_vertices) != count + 1
+            or any(item.contract_task_id != plan.task_id for item in projection.attributions)
+            or store.registry.load_bindings(plan.run_id)):
+        raise ValueError("qualification child birth exec exit or attribution coverage disagrees")
+    if tree != _manifest(output, store.trusted_uid):
+        raise ValueError("qualification source changed during replay")
+    return {"case": case, "run_id": plan.run_id, "process_returncode": report["process_returncode"],
+            "process_channel_clean": True, "event_count": process["event_count"], "observed_child_count": len(children),
+            "lost_record_count": process["lost_record_count"], "source_host": process["source_host"], "boot_id": binding["boot_id"],
+            "kernel_release": decode_process_sensor_stream(payload)[0].kernel_release, "clock_domain_id": process["clock_domain_id"],
+            "workflow_state": "proposals-only", "full_workflow_qualified": False}
+
+
+def _validate_configuration(value: object) -> dict[str, object]:
+    if not isinstance(value, dict) or set(value) != _INPUT_FIELDS or value["schema_version"] != _CONFIG:
+        raise ValueError("qualification configuration fields disagree")
+    if not isinstance(value["qualification_id"], str) or re.fullmatch(r"controller-capture-qualification-[A-Za-z0-9._-]{1,70}", value["qualification_id"]) is None:
+        raise ValueError("qualification ID is invalid")
+    if any(type(value[name]) is not int or value[name] < 1 for name in ("execution_uid", "execution_gid")):
+        raise ValueError("qualification execution identity is invalid")
+    for name in value:
+        if name.endswith("sha256") and (not isinstance(value[name], str) or re.fullmatch(r"[0-9a-f]{64}", value[name]) is None):
+            raise ValueError("qualification digest is invalid")
+    for name in ("runtime", "producer_runtime", "process_profile", "deployment"):
+        path = value[name]
+        if not isinstance(path, str) or not Path(path).is_absolute() or ".." in Path(path).parts:
+            raise ValueError("qualification source path is invalid")
+    if not isinstance(value["cluster_name"], str) or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", value["cluster_name"]) is None:
+        raise ValueError("qualification cluster identity is invalid")
+    return value
+
+
+def _check_sources(configuration: dict[str, object], snapshots: Path | None = None) -> None:
+    inputs = [(Path(configuration["runtime"]), configuration["runtime_sha256"], 0o555),
+            (Path(configuration["producer_runtime"]), configuration["producer_runtime_sha256"], 0o555),
+            (Path(configuration["process_profile"]), configuration["process_profile_sha256"], 0o400),
+            (Path(configuration["deployment"]), configuration["deployment_sha256"], 0o400)]
+    inputs.extend((snapshots / name if snapshots is not None else path, digest, 0o400 if snapshots is not None else 0o755)
+        for name, path, digest in (("python", _PYTHON, configuration["python_sha256"]),
+                                  ("child", _CHILD, configuration["child_executable_sha256"]),
+                                  ("runuser", _RUNUSER, configuration["runuser_sha256"])))
+    for path, digest, mode in inputs:
+        _trusted_metadata(path, mode)
+        if _file(path) != digest:
+            raise ValueError("qualification artifact digest disagrees")
+    deployment = json.loads(trusted_file(Path(configuration["deployment"]), mode=0o400))
+    profile = decode_controller_process_profile(trusted_file(Path(configuration["process_profile"]), mode=0o400))
+    _artifacts(profile, 0)
+    if (deployment.get("schema_version") != "ambit.controller-capture-deployment/v0.1"
+            or deployment["runtime_sha256"] != configuration["producer_runtime_sha256"] or deployment["python_sha256"] != configuration["python_sha256"]
+            or deployment["socket_gid"] != configuration["execution_gid"]):
+        raise ValueError("qualification receiver deployment disagrees")
+    if (any(profile[key] != deployment["process_operating_point"][key] for key in deployment["process_operating_point"])
+            or profile["collector_sha256"] != deployment["collector_sha256"] or profile["bpf_object_sha256"] != deployment["bpf_sha256"]
+            or profile["cgroup_probe_sha256"] != deployment["cgroup_probe_sha256"]):
+        raise ValueError("qualification process profile is not bound to the deployment")
+
+
+def _snapshot_binaries(configuration: dict[str, object], root: Path) -> None:
+    root.mkdir(mode=0o700)
+    for name, source, expected in (("python", _PYTHON, configuration["python_sha256"]),
+                                    ("child", _CHILD, configuration["child_executable_sha256"]),
+                                    ("runuser", _RUNUSER, configuration["runuser_sha256"])):
+        before = _trusted_metadata(source, 0o755)
+        descriptor = os.open(source, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+        with os.fdopen(descriptor, "rb") as input_stream:
+            target = os.open(root / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o400)
+            with os.fdopen(target, "wb") as output_stream:
+                shutil.copyfileobj(input_stream, output_stream, 1024 * 1024)
+                output_stream.flush()
+                os.fsync(output_stream.fileno())
+                after = os.fstat(input_stream.fileno())
+        if ((before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) !=
+                (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns) or _file(root / name) != expected):
+            raise ValueError("qualification binary changed during snapshot")
+
+
+def _client(configuration: dict[str, object], module: str, arguments: list[str]) -> dict[str, object]:
+    account = pwd.getpwuid(configuration["execution_uid"])
+    result = subprocess.run([str(_RUNUSER), "--user", account.pw_name, "--", str(_PYTHON), "-I", "-S", "-c", _BOOTSTRAP,
+                            configuration["runtime"], module, *arguments], cwd="/", env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
+                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20, check=False)
+    if result.returncode or result.stderr:
+        raise ValueError("ordinary-user qualification client failed")
+    response = json.loads(result.stdout)
+    if not isinstance(response, dict):
+        raise ValueError("ordinary-user qualification client response is invalid")
+    return response
+
+
+def _worker_configuration(configuration: dict[str, object], case: str) -> dict[str, object]:
+    run_id = configuration["qualification_id"] + "-" + case
+    root = _WORK / configuration["qualification_id"] / case
+    return {"schema_version": "ambit.controller-capture-qualification-worker-configuration/v0.1", "case": case,
+            "run_id": run_id, "child_count": _CHILDREN, "socket": str(_SOCKET), "ready": str(root / "data/ready"),
+            "release": str(root / "release"), "execution_uid": configuration["execution_uid"], "execution_gid": configuration["execution_gid"],
+            "runtime": configuration["runtime"], "runtime_sha256": configuration["runtime_sha256"],
+            "child_executable": str(_CHILD), "child_executable_sha256": configuration["child_executable_sha256"]}
+
+
+def _public_write(store: ControllerCaptureStore, path: Path, payload: bytes) -> None:
+    store._write(path, payload, mode=0o444)
+    path.chmod(0o444)
+
+
+def _launch_document(configuration: dict[str, object], case: str) -> dict[str, object]:
+    worker_config = _worker_configuration(configuration, case)
+    control = _WORK / configuration["qualification_id"] / case / "worker.json"
+    return {"schema_version": "ambit.controller-launch-plan/v0.2", "run_id": worker_config["run_id"],
+            "argv": [str(_PYTHON), "-I", "-S", "-c", _BOOTSTRAP, configuration["runtime"],
+                     "src.ambit.controller_capture_qualification", "worker", "--configuration", str(control),
+                     "--configuration-sha256", _sha(_canonical(worker_config))],
+            "environment": {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
+            "cwd": str(control.parent / "data"), "gid": configuration["execution_gid"],
+            "cgroup_directory": str(_CGROUP / configuration["qualification_id"] / case),
+            "output_directory": str(_OUTPUT / configuration["qualification_id"] / "cells" / case / "launch"),
+            "executable_sha256": configuration["python_sha256"], "capture_socket": str(_SOCKET), "timeout_seconds": 90,
+            "process_capture_profile": configuration["process_profile"], "process_capture_profile_sha256": configuration["process_profile_sha256"]}
+
+
+def _wait(configuration: dict[str, object], run_id: str,
+          predicate: Callable[[dict[str, object]], bool], timeout: int = 120) -> dict[str, object]:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        value = _client(configuration, "src.ambit.controller_launch_cli", ["status", run_id, "--socket", str(_SOCKET)])
+        if value["disposition"] in {"launch-failed", "enrolled-replay-required"}:
+            raise ValueError("qualification controller launch failed; capture prefix retained")
+        if predicate(value):
+            return value
+        time.sleep(0.25)
+    raise TimeoutError("qualification controller wait timed out")
+
+
+def run_qualification(configuration: dict[str, object]) -> dict[str, object]:
+    """Drive the installed receiver via the real ordinary-user start/status path."""
+    configuration = _validate_configuration(configuration)
+    if sys.platform != "linux" or os.geteuid() != 0:
+        raise ValueError("controller platform qualification requires Linux root")
+    if Path(sys.executable).resolve() != _PYTHON:
+        raise ValueError("qualification must run under its pinned system interpreter")
+    _check_sources(configuration)
+    pwd.getpwuid(configuration["execution_uid"])
+    _probe_receiver(_SOCKET, configuration["producer_runtime_sha256"])
+    registered = ProductionNativeRunRegistry(root=_REGISTRY)
+    store = ControllerCaptureStore(root=_CAPTURE, registry=registered, runtime_sha256=configuration["producer_runtime_sha256"])
+    root, work, cgroups = (_OUTPUT / configuration["qualification_id"], _WORK / configuration["qualification_id"], _CGROUP / configuration["qualification_id"])
+    for path in (root, work, cgroups, *(_LAUNCH / (configuration["qualification_id"] + "-" + case + ".json") for case in CASES),
+                 *(store._root(configuration["qualification_id"] + "-" + case) for case in CASES),
+                 *(_REGISTRY / "plans" / (configuration["qualification_id"] + "-" + case + ".json") for case in CASES)):
+        if path.exists() or path.is_symlink():
+            raise FileExistsError("qualification boundary already exists: " + str(path))
+    store._directory(_OUTPUT)
+    root.mkdir(mode=0o700)
+    store._write(root / "configuration.json", _canonical(configuration))
+    _snapshot_binaries(configuration, root / "input-binaries")
+    for path in (_WORK, _CGROUP):
+        if not path.exists():
+            path.mkdir(mode=0o755)
+            path.chmod(0o755)
+        metadata = path.lstat()
+        if not stat.S_ISDIR(metadata.st_mode) or metadata.st_uid != 0 or stat.S_IMODE(metadata.st_mode) != 0o755:
+            raise ValueError("qualification control root is unsafe")
+    work.mkdir(mode=0o755)
+    work.chmod(0o755)
+    cgroups.mkdir(mode=0o755)
+    cgroups.chmod(0o755)
+    cells = root / "cells"
+    cells.mkdir(mode=0o700)
+    active = None
+    try:
+        for case in CASES:
+            directory = cells / case
+            directory.mkdir(mode=0o700)
+            public = work / case
+            public.mkdir(mode=0o755)
+            public.chmod(0o755)
+            data = public / "data"
+            data.mkdir(mode=0o700)
+            os.chown(data, configuration["execution_uid"], configuration["execution_gid"])
+            data.chmod(0o700)
+            cgroup = cgroups / case
+            cgroup.mkdir(mode=0o755)
+            cgroup.chmod(0o755)
+            active = (cgroup, cgroup.stat().st_ino)
+            worker_config = _worker_configuration(configuration, case)
+            _public_write(store, public / "worker.json", _canonical(worker_config))
+            contract = qualification_contract(case, _CHILDREN)
+            store._write(directory / "contract.json", _canonical(contract))
+            now = datetime.now(timezone.utc)
+            plan = ProductionNativeRunPlan(run_id=worker_config["run_id"], cluster_name=configuration["cluster_name"],
+                execution_uid=configuration["execution_uid"], task_id=contract["task_id"], task_contract_sha256=_sha(_canonical(contract)),
+                created_at_utc=now, expires_at_utc=now + timedelta(minutes=15),
+                attempts=(ProductionNativeRunAttempt(1, 1, 1, 1, 128, 60),))
+            registered.register(plan)
+            store._write(directory / "run-plan.json", encode_production_native_run_plan(plan))
+            profile = _canonical(_launch_document(configuration, case))
+            profile_path = _LAUNCH / (plan.run_id + ".json")
+            store._write(profile_path, profile)
+            started = _client(configuration, "src.ambit.controller_launch_cli", ["start", plan.run_id, "--socket", str(_SOCKET)])
+            if started["disposition"] not in {"running", "completed"}:
+                raise ValueError("qualification ordinary-user start was not accepted")
+            _wait(configuration, plan.run_id, lambda value: (data / "ready").exists(), timeout=60)
+            before = store._read(store._root(plan.run_id) / "phase-journal.jsonl", journal=True)
+            if len(before.splitlines()) != 1:
+                raise ValueError("qualification worker was not held after its first proposal")
+            probe = _client(configuration, "src.ambit.controller_capture_qualification", ["peer-probe", "--configuration", str(public / "worker.json"),
+                            "--configuration-sha256", _sha(_canonical(worker_config))])
+            if (probe.get("rejected") is not True or probe.get("execution_uid") != configuration["execution_uid"]
+                    or store._read(store._root(plan.run_id) / "phase-journal.jsonl", journal=True) != before):
+                raise ValueError("same-UID sibling proposal was not rejected without a journal append")
+            store._write(directory / "peer-probe.json", _canonical(probe))
+            _public_write(store, public / "release", b"release\n")
+            completed = _wait(configuration, plan.run_id, lambda value: value["disposition"] == "completed")
+            receipt = completed["result"]
+            source = {"case": case, "run_id": plan.run_id, "child_count": _CHILDREN, "launch_output": str(directory / "launch"),
+                      "launch_manifest_sha256": receipt["manifest_sha256"], "launch_profile": str(profile_path), "launch_profile_sha256": _sha(profile)}
+            store._write(directory / "source.json", _canonical(source))
+            assessment = verify_cell(store=store, directory=directory, source=source)
+            store._write(directory / "assessment.json", _canonical(assessment))
+            active = None
+        _check_sources(configuration)
+        report = _replay(configuration, root, store)
+        store._write(root / "qualification.json", _canonical(report))
+        marker = _manifest(root, 0)
+        store._write(root / "SHA256SUMS", marker)
+        store._sync_directories(root, root.parent)
+        return {**report, "manifest_sha256": _sha(marker), "package": str(root)}
+    except BaseException as exc:
+        failure = {"schema_version": "ambit.controller-capture-qualification-failure/v0.1",
+                   "exception_type": type(exc).__name__, "detail": str(exc), "qualification_id": configuration["qualification_id"]}
+        try:
+            if active is not None and _controller_scope_populated(active[0]):
+                _terminate_controller_scope(*active)
+        except (OSError, ValueError) as cleanup:
+            failure["cleanup_failure"] = str(cleanup)
+        failure["case"] = case
+        diagnostics = {}
+        for relative in ("launch/stderr.raw", "launch/process-capture/native/collector.stderr"):
+            path = directory / relative
+            try:
+                metadata = path.lstat()
+                if stat.S_ISREG(metadata.st_mode) and metadata.st_uid == 0 and metadata.st_nlink == 1:
+                    descriptor = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+                    with os.fdopen(descriptor, "rb") as stream:
+                        diagnostics[relative] = {"prefix": stream.read(2048).decode("utf-8", errors="replace"),
+                                                 "size_at_read": metadata.st_size, "truncated": metadata.st_size > 2048}
+            except OSError:
+                continue
+        failure["diagnostic_snapshots"] = diagnostics
+        store._write(root / "failure.json", _canonical(failure))
+        raise
+
+
+def _replay(configuration: dict[str, object], root: Path, store: ControllerCaptureStore) -> dict[str, object]:
+    _check_sources(configuration, root / "input-binaries")
+    if {path.name for path in (root / "input-binaries").iterdir()} != {"python", "child", "runuser"}:
+        raise ValueError("qualification binary snapshot inventory disagrees")
+    if {path.name for path in (root / "cells").iterdir()} != set(CASES):
+        raise ValueError("qualification case coverage disagrees")
+    results = []
+    for case in CASES:
+        directory = root / "cells" / case
+        if {path.name for path in directory.iterdir()} != {"contract.json", "run-plan.json", "peer-probe.json", "source.json", "assessment.json", "launch"}:
+            raise ValueError("qualification cell inventory disagrees")
+        source = json.loads(store._read(directory / "source.json"))
+        expected_profile = _canonical(_launch_document(configuration, case))
+        if (source["case"] != case or source["run_id"] != configuration["qualification_id"] + "-" + case
+                or source["child_count"] != _CHILDREN or source["launch_output"] != str(directory / "launch")
+                or source["launch_profile"] != str(_LAUNCH / (source["run_id"] + ".json"))
+                or source["launch_profile_sha256"] != _sha(expected_profile)
+                or store._read(Path(source["launch_profile"])) != expected_profile):
+            raise ValueError("qualification frozen worker launch disagrees")
+        public = _WORK / configuration["qualification_id"] / case
+        if (trusted_file(public / "worker.json", mode=0o444) != _canonical(_worker_configuration(configuration, case))
+                or trusted_file(public / "release", mode=0o444) != b"release\n"):
+            raise ValueError("qualification worker controls disagree")
+        result = verify_cell(store=store, directory=directory, source=source)
+        plan = decode_production_native_run_plan(store._read(directory / "run-plan.json"))
+        if (plan.execution_uid != configuration["execution_uid"] or plan.cluster_name != configuration["cluster_name"]
+                or plan.attempts != (ProductionNativeRunAttempt(1, 1, 1, 1, 128, 60),)):
+            raise ValueError("qualification unused attempt ceiling disagrees")
+        if store._read(directory / "assessment.json") != _canonical(result):
+            raise ValueError("qualification cell assessment semantic replay disagrees")
+        probe = json.loads(store._read(directory / "peer-probe.json"))
+        root_pid = json.loads(store._read(directory / "launch/launch-result.json"))["pid"]
+        if (set(probe) != {"rejected", "execution_uid", "probe_pid"} or probe["rejected"] is not True
+                or probe["execution_uid"] != configuration["execution_uid"] or type(probe["probe_pid"]) is not int
+                or probe["probe_pid"] < 1 or probe["probe_pid"] == root_pid):
+            raise ValueError("qualification sibling rejection evidence disagrees")
+        results.append(result)
+    if len({(item["source_host"], item["boot_id"], item["kernel_release"]) for item in results}) != 1:
+        raise ValueError("qualification host boot or kernel changes across cells")
+    return {"schema_version": _SCHEMA, "qualification_id": configuration["qualification_id"],
+            "status": "nominal-controller-capture-and-peer-cells-passed", "cells": results,
+            "source_host": results[0]["source_host"], "boot_id": results[0]["boot_id"], "kernel_release": results[0]["kernel_release"],
+            "producer_runtime_sha256": configuration["producer_runtime_sha256"], "qualifier_runtime_sha256": configuration["runtime_sha256"],
+            "scope": "controller-launch-process-and-peer-checks", "slurm_submissions": 0,
+            "full_workflow_qualified": False, "scientific_measurement": False,
+            "remaining_gates": ["interruption-and-loss-injection", "other-controller-authority-channels", "scheduler-cross-source-qualification",
+                                "corroborated-state-and-evaluation", "complete-G"], "verification": "pass"}
+
+
+def verify_qualification(*, configuration: dict[str, object], root: Path, expected_manifest_sha256: str) -> dict[str, object]:
+    configuration = _validate_configuration(configuration)
+    if root != _OUTPUT / configuration["qualification_id"] or {path.name for path in root.iterdir()} != {"configuration.json", "input-binaries", "cells", "qualification.json", "SHA256SUMS"}:
+        raise ValueError("qualification package boundary disagrees")
+    registered = ProductionNativeRunRegistry(root=_REGISTRY, read_only=True)
+    store = ControllerCaptureStore(root=_CAPTURE, registry=registered, runtime_sha256=configuration["producer_runtime_sha256"])
+    store._directory(root)
+    marker = store._read(root / "SHA256SUMS")
+    if _sha(marker) != expected_manifest_sha256 or marker != _manifest(root, 0) or store._read(root / "configuration.json") != _canonical(configuration):
+        raise ValueError("qualification package manifest or configuration disagrees")
+    report = _replay(configuration, root, store)
+    if store._read(root / "qualification.json") != _canonical(report) or marker != _manifest(root, 0):
+        raise ValueError("qualification package semantic replay disagrees")
+    return {**report, "manifest_sha256": expected_manifest_sha256, "package": str(root)}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name in ("run", "verify", "worker", "peer-probe"):
+        command = commands.add_parser(name)
+        command.add_argument("--configuration", required=True, type=Path)
+        command.add_argument("--configuration-sha256", required=True)
+        if name == "verify":
+            command.add_argument("--manifest-sha256", required=True)
+    arguments = parser.parse_args(argv)
+    try:
+        mode = 0o444 if arguments.command in {"worker", "peer-probe"} else 0o400
+        payload = trusted_file(arguments.configuration, mode=mode)
+        if _sha(payload) != arguments.configuration_sha256:
+            raise ValueError("qualification configuration digest disagrees")
+        configuration = json.loads(payload)
+        if _canonical(configuration) != payload:
+            raise ValueError("qualification configuration is not canonical")
+        require_pinned_runtime(Path(configuration["runtime"]), configuration["runtime_sha256"])
+        if arguments.command == "worker":
+            return worker(configuration)
+        if arguments.command == "peer-probe":
+            result = peer_probe(configuration)
+        else:
+            if sys.platform != "linux" or os.geteuid() != 0:
+                raise ValueError("qualification administration requires Linux root")
+            result = run_qualification(configuration) if arguments.command == "run" else verify_qualification(
+                configuration=configuration, root=_OUTPUT / configuration["qualification_id"], expected_manifest_sha256=arguments.manifest_sha256)
+        require_pinned_runtime(Path(configuration["runtime"]), configuration["runtime_sha256"])
+    except (OSError, ValueError, TypeError, RuntimeError, KeyError, subprocess.SubprocessError) as exc:
+        print(f"ambit-controller-capture-qualification: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 65
+    print(_canonical(result).decode(), end="")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
