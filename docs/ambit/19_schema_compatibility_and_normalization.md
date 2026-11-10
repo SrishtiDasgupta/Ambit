@@ -10,6 +10,23 @@ schemas or adapters are already implemented.
 
 ## Native run-plan compatibility epoch
 
+`task_authority_stream` owns `ambit.task-authority-stream-summary/v0.1`;
+`task_authority_stream_package` owns `ambit.task-authority-stream-input/v0.1`.
+Classification JSONL rows contain exactly the existing batch report classification
+objects in timestamp/record-ID order. Batch report/contract schemas and their
+evaluator version remain unchanged; both paths share one classification kernel.
+The stream path additionally refuses occurrence-limited matches across incomparable
+host clocks. It does not claim a cross-host causal order from local timestamps.
+
+The source binding pins original observation streams/receipts, state-package
+and complete dynamic-binding package manifests, copied canonical contract/bindings, loaded adapter/evaluator/stream/package/
+reconstructor sources and the current complete runtime archive. State packages
+are independently reconstructed into the existing timeline-set representation;
+no proposed phase is promoted by the streaming path. New packages keep platform
+admission separate and reachability not assessed. They cannot replace the existing
+authority-measurement schema with event counts or supply missing G/U evidence.
+See [streaming classification](34_streaming_task_classification.md).
+
 `controller_capture_qualification` owns
 `ambit.controller-capture-qualification-configuration/v0.1`,
 `ambit.controller-capture-qualification/v0.1`,

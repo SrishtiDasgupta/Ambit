@@ -11,6 +11,43 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 streaming-evaluator focused retest: the user reported 49 passes and two
+failures. Both were test setup/assertion defects: the resealed-binding fixture
+attempted to overwrite a sealed `0400` file, and archive help assertions expected
+subcommand options at the top level. The local correction changes only tests:
+the disposable fixture restores `0400` custody after tampering and requires the
+semantic replay rejection; archive checks now cover top-level, create and verify
+help separately. Production permissions, schemas and rejection behavior are
+unchanged. Retesting is pending; the agent ran no Python, pytest or git commands.
+
+2026-11-10 nominal controller capture qualified on the login host: the saved log
+`temp/controller-capture-qualification-20261110-001.log` reports 23 successful
+tasks, 4 changes and zero failures in 61.661 seconds. Table-summary, socket-diagnostic
+and declared-failure cells each captured eight child lifecycles and 26 process
+events with zero recorded loss. Return codes were respectively 0, 0 and 7; all
+three process channels were clean. Sibling rejection and separate semantic replay
+passed. The exact package is
+`/var/lib/ambit/qualification-evidence/controller-capture-qualification-20261110-001`,
+manifest SHA-256
+`757d7c5ac20520f8e61a0855e164290501f8adb5b6481649966fc9e4a16c63b4`.
+Producer runtime remains `d710d68c…d6cfd`; qualifier runtime is
+`1a57f49a1c168638ba93ca00b1291a05ad470c26671c7ea2cc1db1a2eafad137`.
+This closes the nominal controller launch/process/peer cells on kernel
+`5.15.0-179-generic`, boot `14cb03b8-5370-48fc-a01b-9e76a1b33281`.
+It does not close interruption/loss injection, other controller channels, scheduler
+cross-source qualification, corroborated state/evaluation or complete G.
+
+A generic disk-spooled classifier/package and native-run bridge are now locally
+implemented. They share the batch classification kernel, replay all registered
+steps and one shared assembly, preserve global occurrence counts, reconstruct
+per-host state packages and independently replay classified output. The bridge
+checks the frozen registry task/contract before processing. Incomparable-clock
+occurrence budgets fail closed. Tests are supplied for user execution; no Python,
+pytest or git commands were run by the agent. This closes a local large-stream
+implementation gap, not platform evaluator admission, missing state production,
+reachability or full measurement readiness. See
+[streaming classification](34_streaming_task_classification.md).
+
 2026-11-10 receiver installation observed: the saved
 `temp/controller-capture-install-20261110-001.log` reports 29 successful tasks,
 6 changes and zero failures on `white-lion-login`. Two socket readiness retries
@@ -29,6 +66,7 @@ checks the original enrollment, launch, raw process channel, loss accounting,
 contract and proposal hashes. A separate qualifier archive leaves the installed
 receiver epoch unchanged. Portable regression tests and a login-host playbook are
 supplied; neither tests nor this real-platform qualification were run by the agent.
+The user has since run the nominal platform cells successfully, as recorded above.
 Interruption/loss injection, other controller authority channels, scheduler
 cross-source qualification, corroborated state/evaluation and complete G remain
 open. The engineering report always marks scientific measurement and full workflow

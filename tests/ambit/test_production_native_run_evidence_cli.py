@@ -64,23 +64,28 @@ def test_cli_loads_only_the_pinned_archive_before_readonly_registry_access(tmp_p
     assert not (tmp_path / "absent-registry").exists()
 
 
-@pytest.mark.parametrize("name,actions", [
-    ("production_native_run_derivation_cli", (b"create", b"verify")),
-    ("native_run_observation_federation_cli", (b"create", b"verify")),
-    ("controller_capture_cli", (b"launch", b"verify", b"proposals", b"verify-process", b"project-process", b"verify-projection",
+@pytest.mark.parametrize("name,command,actions", [
+    ("production_native_run_derivation_cli", (), (b"create", b"verify")),
+    ("native_run_observation_federation_cli", (), (b"create", b"verify")),
+    ("native_run_task_authority_cli", (), (b"create", b"verify")),
+    ("native_run_task_authority_cli", ("create",),
+     (b"--workflow-state", b"--scratch-root", b"--bindings-package", b"--bindings-manifest-sha256", b"--workers")),
+    ("native_run_task_authority_cli", ("verify",), (b"--manifest-sha256", b"--scratch-root", b"--workers")),
+    ("controller_capture_cli", (), (b"launch", b"verify", b"proposals", b"verify-process", b"project-process", b"verify-projection",
                                 b"reconcile-scheduler", b"verify-scheduler")),
-    ("controller_launch_cli", (b"start", b"status")),
-    ("controller_capture_qualification", (b"run", b"verify", b"worker", b"peer-probe")),
+    ("controller_launch_cli", (), (b"start", b"status")),
+    ("controller_capture_qualification", (), (b"run", b"verify", b"worker", b"peer-probe")),
 ])
 def test_new_run_processing_clis_are_importable_from_the_complete_archive(
-    tmp_path: Path, name: str, actions: tuple[bytes, ...],
+    tmp_path: Path, name: str, command: tuple[str, ...], actions: tuple[bytes, ...],
 ) -> None:
     from src.ambit.production_seven_channel_zipapp import build_production_seven_channel_zipapp_v01
     archive = tmp_path / "runtime.pyz"
     build_production_seven_channel_zipapp_v01(Path(__file__).resolve().parents[2], archive)
-    result = subprocess.run([sys.executable, "-m", "src.ambit." + name, "--help"], cwd=tmp_path,
+    result = subprocess.run([sys.executable, "-m", "src.ambit." + name, *command, "--help"], cwd=tmp_path,
                             env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"),
                                  "PYTHONPATH": str(archive), "PYTHONDONTWRITEBYTECODE": "1"},
                             capture_output=True, check=False)
     assert result.returncode == 0, result.stderr.decode()
-    assert all(action in result.stdout for action in actions)
+    missing = [action.decode("ascii") for action in actions if action not in result.stdout]
+    assert not missing, f"{name} {' '.join(command)} help omits {missing}:\n{result.stdout.decode()}"

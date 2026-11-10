@@ -93,6 +93,10 @@ to a stable section without searching through one large file.
 33. [Generic controller capture](33_controller_capture.md) — workload-neutral
     controller interface, approved run selection, trusted lifetime enrollment,
     proposed phase capture and replay, and remaining platform admission gates.
+34. [Streaming task-authority classification](34_streaming_task_classification.md)
+    — shared evaluator semantics, disk-backed observation ordering and duplicate
+    checks, whole native-run source replay, per-host state resolution, immutable
+    classification packages and independent verification.
 
 Document 14 is the chronological record of the identity pilot, including historical
 runs and defects. Document 15 is the concise normative reference for the current

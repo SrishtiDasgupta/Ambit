@@ -1875,3 +1875,15 @@ without executing those snapshots or relabelling the original runtime. Qualifica
 failures retain unsealed prefixes; retries use fresh identities. Passing bounded
 nominal cells does not close interruption/loss-injection, other controller channels,
 cross-source scheduler qualification, corroborated state/evaluation or complete G.
+
+Large-run classification must preserve the frozen evaluator semantics while keeping
+observation storage, global duplicate checks and deterministic ordering on disk.
+Every registered step and the shared run assembly must be independently replayed
+before admission. Source digests and a successful classifier do not establish
+platform qualification, complete graph coverage, reachability G or utility U.
+Workflow state is resolved only on its exact source-host/clock domain; missing or
+untrusted intervals remain unresolved. Sorting local timestamps from different
+hosts does not synchronize their clocks. A run-wide occurrence-limited rule whose
+matching attempts span incomparable host clocks must fail closed until an admitted
+cross-host ordering representation exists. Parallel source replay cannot reset
+occurrence counters or change which records are classified.

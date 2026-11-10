@@ -429,8 +429,14 @@ controls are kept outside the private `/var/lib/ambit` ancestor. A scoped pass i
 full-workflow qualification false. Interruption/loss-injection, other controller
 authority channels, scheduler cross-source qualification, corroborated state and
 evaluation, and complete G remain explicit gates. This runner is locally implemented
-with regression tests supplied for user execution; no real-platform receipt is
-claimed yet. See [deployment procedure](07_deployment.md).
+with regression tests supplied for user execution. The user subsequently ran
+`controller-capture-qualification-20261110-001` on the login host: all three cells,
+same-UID sibling rejection and independent replay passed. Each cell retained eight
+child lifecycles and 26 events with zero recorded loss; declared task failure was
+exit 7 with a clean process channel. The package manifest is
+`757d7c5ac20520f8e61a0855e164290501f8adb5b6481649966fc9e4a16c63b4`.
+This receipt closes only the named nominal cells. See [deployment procedure](07_deployment.md)
+and [the current readiness ledger](18_production_readiness.md).
 
 `verify-process` additionally requires `--directory` and the expected outer
 `--manifest-sha256`. It independently replays the native/channel pair and its

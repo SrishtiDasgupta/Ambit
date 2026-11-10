@@ -10,6 +10,41 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Streaming regression fixture and archive help checks corrected
+
+The user reported 49 passes and two failures in the focused suite. The tamper
+fixture had tried to write a sealed `0400` binding file without first making its
+disposable test copy writable. It now restores `0400` after changing both data and
+manifest and requires the precise semantic replay rejection. The archive import
+test had looked for subcommand options in top-level help. It now independently
+checks top-level, create and verify help from the complete archive and reports
+missing options explicitly. These are test-only corrections; no runtime schema,
+permission check, evaluator behavior or platform gate is changed. The agent has
+not executed Python, pytest or git; retesting remains pending.
+
+### 2026-11-10 — Nominal controller capture passed; streaming evaluation bridge implemented
+
+The user ran `controller-capture-qualification-20261110-001`; its saved local log
+reports 23 successful tasks, no failures and a separate semantic replay. Each of
+the three workload/failure cells captured eight children and 26 events, with zero
+recorded loss. The expected task failure remained exit 7 with clean capture.
+Sibling rejection passed. Manifest `757d7c5a…c63b4` binds the node-local package;
+producer/qualifier epochs remain `d710d68c…d6cfd` and `1a57f49a…ad137`.
+Only nominal controller launch/process/peer behavior is qualified by this receipt.
+
+The next local increment shares the batch evaluator's classification kernel with
+a disk-spooled path. SQLite enforces global record/source uniqueness and deterministic
+ordering while rule counters persist across every source. A replayable package
+binds state packages and exact contract/bindings; independent verification repeats
+upstream replay and reconstructs all derived output. A workload-neutral native-run
+adapter checks the frozen task/contract and reuses all registered step replays plus
+one shared assembly. The CLI pins the complete archive and supports explicit scratch
+placement and two upstream replay workers by default. Unsupported cross-host
+occurrence ordering fails before classification publication. Regression tests were
+written for parity, failures, source substitution, missing evidence, clocks, bulk-read
+avoidance and adapter coverage; they remain unrun by the agent. Controller channels,
+state production/admission, full measurements, reachability and complete G remain open.
+
 ### 2026-11-10 — Receiver installation observed; bounded capture qualification implemented
 
 The saved installer log completed with 29 successful tasks, 6 changes and no

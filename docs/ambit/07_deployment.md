@@ -105,6 +105,18 @@ A scoped pass verifies nominal capture, process coverage and sibling rejection
 only. It retains proposed workflow state and explicit remaining gates; it is not
 a scientific measurement or complete-G qualification. No Slurm job is submitted.
 
+The user ran qualification `controller-capture-qualification-20261110-001`; the
+saved local log reports all three cells and separate replay passed, with 26 process
+events/eight children and zero recorded loss per cell. Its manifest is
+`757d7c5ac20520f8e61a0855e164290501f8adb5b6481649966fc9e4a16c63b4`.
+Keep that original receiver and qualifier epoch unchanged. The next generic
+classification implementation uses `src.ambit.native_run_task_authority_cli`
+as an ordinary postprocessing command, with original source replay, dynamic-binding
+package replay, per-host state packages and an explicitly selected scratch root.
+It requires no new receiver deployment. See
+[streaming classification](34_streaming_task_classification.md) for its inputs and
+remaining state/platform/measurement gates.
+
 ## Platform terminology
 
 - **White Lion** is the experimental platform.
