@@ -1,0 +1,167 @@
+---
+- name: Inspect trusted controller qualification prerequisites on the submission host
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_controller_preflight_runtime: >-
+      {{ ambit_controller_preflight_build_root }}/ambit-production-seven-channel-v01.pyz
+    ambit_controller_preflight_provenance: >-
+      {{ ambit_controller_preflight_build_root }}/build-provenance.txt
+    ambit_controller_preflight_build_parent: "{{ ambit_controller_preflight_build_root | dirname }}"
+
+  tasks:
+    - name: Require one explicit login-host preflight and exact build pins
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == (groups['login'] | first)
+          - ambit_controller_preflight_build_root is defined
+          - ambit_controller_preflight_runtime_sha256 is defined
+          - ambit_controller_preflight_provenance_sha256 is defined
+          - ambit_controller_preflight_build_root is match('^/nfshome/[A-Za-z0-9_./-]+$')
+          - "'..' not in ambit_controller_preflight_build_root.split('/')"
+          - ambit_controller_preflight_runtime_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_preflight_provenance_sha256 is match('^[0-9a-f]{64}$')
+        fail_msg: Controller preflight requires one login host and the exact prepared runtime and provenance pins
+
+    - name: Inspect exact prepared controller runtime and provenance
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - path: "{{ ambit_controller_preflight_runtime }}"
+          sha256: "{{ ambit_controller_preflight_runtime_sha256 }}"
+          mode: "0555"
+        - path: "{{ ambit_controller_preflight_provenance }}"
+          sha256: "{{ ambit_controller_preflight_provenance_sha256 }}"
+          mode: "0444"
+      register: ambit_controller_preflight_sources
+
+    - name: Require unchanged regular prepared runtime sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.mode | default('') == item.item.mode
+          - item.stat.checksum | default('') == item.item.sha256
+        fail_msg: "Prepared controller source disagrees: {{ item.item.path }}"
+      loop: "{{ ambit_controller_preflight_sources.results }}"
+      loop_control:
+        label: "{{ item.item.path }}"
+
+    - name: Read login-host kernel and boot identity
+      ansible.builtin.slurp:
+        src: "{{ item }}"
+      loop:
+        - /proc/sys/kernel/osrelease
+        - /proc/sys/kernel/random/boot_id
+      register: ambit_controller_preflight_identity
+
+    - name: Inspect controller-host interpreter and platform prerequisite paths
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        checksum_algorithm: sha256
+        get_checksum: "{{ item == '/usr/bin/python3.10' }}"
+      loop:
+        - /usr/bin/python3.10
+        - /sys/fs/cgroup/cgroup.controllers
+        - /sys/fs/cgroup/system.slice/cgroup.kill
+        - /sys/kernel/btf/vmlinux
+        - /sys/kernel/tracing/events/sched/sched_process_fork
+        - /sys/kernel/tracing/events/sched/sched_process_exec
+        - /sys/kernel/tracing/events/sched/sched_process_exit
+        - /sys/kernel/debug/tracing/events/sched/sched_process_fork
+        - /sys/kernel/debug/tracing/events/sched/sched_process_exec
+        - /sys/kernel/debug/tracing/events/sched/sched_process_exit
+        - /var/lib/ambit/native-run-registry
+        - /run/ambit/controller/service.sock
+      register: ambit_controller_preflight_platform
+
+    - name: Summarize prerequisite path observations
+      ansible.builtin.set_fact:
+        ambit_controller_preflight_paths: >-
+          {{ (ambit_controller_preflight_paths | default([])) +
+             [{'path': item.item, 'exists': item.stat.exists | default(false),
+               'islnk': item.stat.islnk | default(false),
+               'isreg': item.stat.isreg | default(false),
+               'issock': item.stat.issock | default(false),
+               'uid': item.stat.uid | default(none), 'mode': item.stat.mode | default(none),
+               'sha256': item.stat.checksum | default(none)}] }}
+      loop: "{{ ambit_controller_preflight_platform.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Inspect prepared process source build directories
+      ansible.builtin.find:
+        paths: "{{ ambit_controller_preflight_build_parent }}"
+        patterns: ['process-channel-production-*', 'pilot-process-sensor-v01']
+        file_type: directory
+        recurse: false
+        follow: false
+      register: ambit_controller_preflight_process_candidates
+
+    - name: Select bounded prepared process source candidates
+      ansible.builtin.set_fact:
+        ambit_controller_preflight_process_builds: >-
+          {{ (ambit_controller_preflight_process_candidates.files | map(attribute='path') | sort | list)[-3:] }}
+
+    - name: Inspect bounded process collector BPF and cgroup probe candidates
+      ansible.builtin.find:
+        paths: "{{ ambit_controller_preflight_process_builds }}"
+        patterns: ['ambit-process-collector-v01', 'process_lifecycle_v01.bpf.o', 'ambit-calibration-cgroup-id-v01']
+        file_type: file
+        recurse: false
+        follow: false
+      when: ambit_controller_preflight_process_builds | length > 0
+      register: ambit_controller_preflight_process_files
+
+    - name: Inspect discovered process artifact identities
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_controller_preflight_process_files.files | default([]) }}"
+      loop_control:
+        label: "{{ item.path }}"
+      register: ambit_controller_preflight_artifacts
+
+    - name: Summarize process candidates without promoting them to admitted sources
+      ansible.builtin.set_fact:
+        ambit_controller_preflight_process_artifacts: >-
+          {{ (ambit_controller_preflight_process_artifacts | default([])) +
+             [{'path': item.item.path, 'sha256': item.stat.checksum | default(none),
+               'uid': item.stat.uid | default(none), 'mode': item.stat.mode | default(none),
+               'isreg': item.stat.isreg | default(false), 'islnk': item.stat.islnk | default(false)}] }}
+      loop: "{{ ambit_controller_preflight_artifacts.results }}"
+      loop_control:
+        label: "{{ item.item.path }}"
+
+    - name: Inspect login-host root and evidence-storage capacity
+      ansible.builtin.command:
+        argv: [/usr/bin/df, -B1, '--output=target,avail,pcent', /var/tmp, /nfshome]
+      changed_when: false
+      register: ambit_controller_preflight_capacity
+
+    - name: Report controller-host prerequisites without admitting a qualification
+      ansible.builtin.debug:
+        msg:
+          host: "{{ inventory_hostname }}"
+          kernel: "{{ ambit_controller_preflight_identity.results[0].content | b64decode | trim }}"
+          boot_id: "{{ ambit_controller_preflight_identity.results[1].content | b64decode | trim }}"
+          runtime: "{{ ambit_controller_preflight_runtime }}"
+          runtime_sha256: "{{ ambit_controller_preflight_runtime_sha256 }}"
+          provenance_sha256: "{{ ambit_controller_preflight_provenance_sha256 }}"
+          build_verification: source-digests-match
+          paths: "{{ ambit_controller_preflight_paths }}"
+          process_build_candidates: "{{ ambit_controller_preflight_process_builds }}"
+          process_artifact_candidates: "{{ ambit_controller_preflight_process_artifacts | default([]) }}"
+          capacity: "{{ ambit_controller_preflight_capacity.stdout_lines }}"
+          qualification: pending
+          full_workflow_qualified: false
+          verification: diagnostic-read-only

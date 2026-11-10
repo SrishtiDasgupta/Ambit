@@ -322,6 +322,32 @@ before the state-aware evaluator can use them.
 
 ## Operator and acceptance boundary
 
+White Lion's read-only `controller_capture_preflight_v01.yml` inspects the login
+host because that is the intended controller/submission host. Invoke it on the Mac
+through `run_white_lion_ansible.sh` with explicit
+`AMBIT_ANSIBLE_LIMIT=white-lion-login`; the wrapper's compute-node default does not
+select this host. Supply `ambit_controller_preflight_build_root`,
+`ambit_controller_preflight_runtime_sha256` and
+`ambit_controller_preflight_provenance_sha256`. These pins must match the prepared
+runtime and build provenance; no missing value is filled from an older release.
+
+The preflight reads kernel/boot identity, the actual system Python file digest,
+cgroup-v2/subtree-kill paths, BTF/tracepoint paths, registry/socket presence, storage
+capacity, and at most three sorted prepared process-build directories. It reports
+collector/BPF/cgroup-probe candidate digests without admitting them. Presence of a
+path does not demonstrate working cgroup control, eBPF loading, collector loss
+properties, an authenticated receiver or source custody. The observed interpreter
+digest is a diagnostic snapshot, not an authorization decision.
+
+No controller, collector, service or Slurm operation is started; no configuration,
+evidence or ownership is changed. The output always says `qualification=pending`
+and `full_workflow_qualified=false`. An integrated controller platform qualification
+runner still needs to be implemented and exercised; the existing standalone
+scheduler gateway qualifier does not test this complete launch/capture path.
+Retain the local preflight log for input selection and review. This is a diagnostic
+playbook change; the already prepared runtime archive does not need rebuilding
+for the preflight itself.
+
 The root-only `controller_capture_cli` offers `serve`, `launch`, `enroll`, `verify`,
 `verify-process`, `project-process`, `verify-projection`, `reconcile-scheduler`,
 `verify-scheduler` and `proposals`.

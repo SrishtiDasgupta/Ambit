@@ -10,6 +10,22 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Controller runtime built; qualification prerequisites exposed
+
+The user supplied the prepared controller/scheduler runtime (`d710d68c…d6cfd`) and
+build-provenance file (`a75557ea…f08c`). The existing site playbooks qualify the
+standalone scheduler gateway, not the integrated controller receiver, gated launch
+and process capture. That integrated qualification runner is still missing.
+
+A read-only login-host preflight now checks exact build pins and reports kernel,
+boot, interpreter, cgroup/BTF/tracepoint paths, registry/socket presence, capacity
+and bounded process-artifact candidates. It requires explicit Mac-wrapper login
+selection, starts no workload/collector/service and makes no mutations. Regression
+checks guard the remote read-only action set, complete pin requirements, bounded
+discovery and diagnostic-only status. Tests have not been run by the agent. No
+platform gate, complete G or experiment result is claimed; no rebuild is needed
+for this playbook-only diagnostic addition.
+
 ### 2026-11-10 — Trusted controller attribution integrated with scheduler binding
 
 The user pushed neutral controller attribution. The next local increment replays

@@ -10,6 +10,13 @@ schemas or adapters are already implemented.
 
 ## Native run-plan compatibility epoch
 
+The White Lion controller preflight is diagnostic-only and introduces no raw,
+canonical or package schema change. It records matching build pins, host capability
+path observations and prepared-source candidates with qualification pending. It
+does not upgrade legacy evidence, freeze authorization inputs or establish that
+an observed path is usable. The previously built archive retains its original pin;
+adding this local playbook does not require relabelling or rebuilding it.
+
 `controller_scheduler_reconciliation` owns
 `ambit.controller-scheduler-reconciliation-input/v0.1` and
 `ambit.controller-scheduler-reconciliation/v0.1`. The former pins original

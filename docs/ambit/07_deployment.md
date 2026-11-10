@@ -7,6 +7,25 @@ This document separates the White Lion calibration arrangement, the implemented
 temporary Slurm-integrated pilot, the still-planned persistent campaign mechanism,
 and weaker userspace-only profiles on restricted production clusters.
 
+## Controller qualification preflight
+
+`deploy/ansible/controller_capture_preflight_v01.yml` is a read-only prerequisite
+inspection for the controller/submission host. Run it from the Mac through the
+White Lion wrapper with `AMBIT_ANSIBLE_LIMIT=white-lion-login`. This explicit host
+selection is necessary because the wrapper defaults to compute nodes. Required
+extra variables are `ambit_controller_preflight_build_root`,
+`ambit_controller_preflight_runtime_sha256` and
+`ambit_controller_preflight_provenance_sha256` from one prepared seven-channel
+build. All three must be supplied together.
+
+The report checks source digests and inventories platform paths, available storage
+and bounded prepared process-artifact candidates. It installs nothing, executes no
+runtime or scheduler command, loads no BPF and admits no qualification. Preserve
+its stdout/stderr in a local log for review. The integrated controller qualification
+runner remains an open implementation gate; this preflight must not be described
+as testing the controller launch path. See [controller capture](33_controller_capture.md)
+for the trust boundary and remaining acceptance conditions.
+
 ## Platform terminology
 
 - **White Lion** is the experimental platform.

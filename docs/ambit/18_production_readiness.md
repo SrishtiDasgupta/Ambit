@@ -11,6 +11,22 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 prepared controller/scheduler runtime: the user supplied runtime SHA-256
+`d710d68cd6296cbd831f4d32878286d18bd8648dd404c3d64bc97ca9520d6cfd`
+and provenance-file SHA-256
+`a75557eaf776da6cc60ef410a460319b490372419797d9521d2ba45405f4f08c`
+for `production-seven-channel-20261110-controller-scheduler-001`. This records a
+reported build, not a new platform qualification receipt or measurement result.
+
+The audit found no integrated controller platform qualification runner. A local
+read-only preflight now checks the exact build pins and reports prerequisites on
+the login/submission host, including bounded process-source discovery. It does not
+launch a workload, attach BPF, alter services or admit source candidates. Tests are
+supplied for user execution; the agent ran no Python, pytest or git commands. The
+next acceptance boundary remains real trusted launch/capture and scheduler replay,
+followed by the other controller/state/evaluation and complete-G gates. See
+[controller preflight and acceptance](33_controller_capture.md).
+
 2026-11-10 trusted controller/scheduler integration: following the user's pushed
 process attribution, a local candidate connects that independently replayed package
 to full gateway replay and the existing Slurm reconciliation/binding adapters.
