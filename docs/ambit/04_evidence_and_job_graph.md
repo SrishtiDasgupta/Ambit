@@ -10,6 +10,35 @@ For terminology, see the [glossary](02_glossary.md).
 
 ## Evidence lifecycle
 
+The generic `production_native_run_evidence` package now materializes every actual
+registered step through a trusted source adapter. It snapshots the frozen plan and
+binding inventory, checks them against the trusted registry before and after
+independent replay, and rejects a resealed package that omits a registered step.
+Two spawned workers are the default; `max_workers=1` selects serial replay. Each
+step retains a separate binding, source package, digest and replay report. No
+successful subset is published when another step fails. Publication reserves a
+fresh destination and links its checksum manifest last; an interrupted boundary
+without that manifest is inadmissible. Failed private staging is preserved.
+
+The native-transfer adapter uses `production_native_step_import`, a shared codec
+extracted from the named qualification importer. Its new generic schema requires
+the plan/contract task identities to agree and live invocation evidence for every
+rank. It does not inspect workload names or derive commands from step numbers.
+The existing named LAMMPS entry point is a thin adapter retaining its explicit
+qualification contract and serialized schemas. The current transfer adapter admits
+distributed allocations with at least two nodes and uniform ranks per node; the
+run-level engine accepts other declared topologies through separate trusted
+adapters. This is an implemented source-custody boundary, not platform admission.
+
+The CLI requires the exact runtime archive and its expected SHA-256, checks that
+loaded AMBIT dependencies originate in that archive, and retains its digest with
+the core and adapter source bytes. The core API assumes its trusted caller has
+performed the equivalent runtime admission. Both create and replay require the
+trusted registry; a self-consistent output manifest is not its own authority.
+Controller/scheduler evidence is explicitly a separate source to avoid duplicating
+it per step. This increment does not normalize/federate all steps, bind the
+controller, reconstruct missing host-clock state, or establish complete G.
+
 Qualification 027 exposed two missing derivation boundaries. The native registry
 contains steps 0 and 1 for job 14512, and both steps have retained node packages,
 but the existing pipeline imports only step 0. The inventory establishes presence,

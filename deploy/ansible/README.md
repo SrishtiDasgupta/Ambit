@@ -1,5 +1,43 @@
 # AMBIT White Lion pilot orchestration
 
+## Generic all-registered-step source custody
+
+`src.ambit.production_native_run_evidence_cli` is a trusted offline host interface,
+independent of Ansible. It submits no jobs and requires permission to read the
+trusted registry and native transfer evidence. Ordinary measured users continue to
+submit workflows through Slurm; this is an evidence-processing entry point.
+Build a fresh complete runtime with `scripts/prepare_production_seven_channel_v01.sh`
+after portable tests pass. Historical pinned runtimes cannot provide this new CLI.
+Both commands require the archive path and expected digest and refuse dependencies
+loaded from a checkout instead of that archive. Run from outside the repository
+with `PYTHONPATH` set to the archive. The interpreter must be the admitted host
+Python 3.10+ executable.
+
+Interface template (all paths/digests must come from trusted build and run records):
+
+```bash
+cd /
+PYTHONPATH="$AMBIT_RUNTIME" /usr/bin/python3.10 \
+  -m src.ambit.production_native_run_evidence_cli create "$AMBIT_DESTINATION" \
+  --run-id "$AMBIT_RUN_ID" --registry-root "$AMBIT_REGISTRY" \
+  --source-root "$AMBIT_NATIVE_SOURCE" \
+  --compatibility-manifest "$AMBIT_COMPATIBILITY" \
+  --compatibility-sha256 "$AMBIT_COMPATIBILITY_SHA256" \
+  --task-authority-contract "$AMBIT_AUTHORITY_CONTRACT" \
+  --task-authority-contract-sha256 "$AMBIT_AUTHORITY_CONTRACT_SHA256" \
+  --runtime "$AMBIT_RUNTIME" --runtime-sha256 "$AMBIT_RUNTIME_SHA256" --workers 2
+```
+
+Independent replay uses `verify` with the same arguments except `--run-id`; it
+obtains the run identity from the sealed plan and checks it against the trusted
+registry. Creation accepts no step selector. Every actual registered step must
+pass. Select one worker when memory/storage capacity cannot accommodate two child
+verifiers. Imports copy retained evidence, so check destination capacity first.
+The `.partial` directory and any interrupted destination lacking `SHA256SUMS` are
+inadmissible and must not be overwritten. A final package reports source custody,
+not complete graph coverage, evaluation, or G9/G10 admission. Full-step authority
+derivation and the shared controller/state sources remain subsequent integration.
+
 ## Replayed native observation federation
 
 `lammps_native_observation_federation_v01.yml` consumes execution v0.3 and

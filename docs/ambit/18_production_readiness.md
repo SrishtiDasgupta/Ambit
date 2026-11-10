@@ -11,6 +11,23 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 next increment: generic all-registered-step source ingestion is
+implemented locally in `production_native_run_evidence` with a typed source adapter,
+two bounded spawn workers by default, exact registry anchoring, independent child
+replay, and manifest-last publication. The shared native-transfer codec now lives
+in `production_native_step_import`; generic imports bind the preregistered task and
+invocations without a workload-name check. The named qualification adapter retains
+its existing schema identities. Regressions cover two task/command types, missing
+or substituted steps, failed workers, interrupted publication and runtime identity.
+Tests are supplied for user execution and have not been run by the agent.
+
+This closes no platform gate yet. Qualification 027 still has only a selected-step
+derived federation. A rebuilt runtime must import and independently replay both
+registered steps before their complete normalization and authority derivation can
+be integrated. Scheduler reconciliation, shared controller attribution, host-local
+state timelines and reachability admission remain pending. The new package reports
+`coverage=all-registered-step-sources` and `full_workflow_qualified=false` explicitly.
+
 2026-11-10 audited blockers (these supersede any inference that a successful
 selected-step pipeline establishes a complete workflow measurement):
 

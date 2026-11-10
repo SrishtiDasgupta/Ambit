@@ -10,6 +10,29 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+## 2026-11-10 generic all-step source custody implemented locally
+
+The next source-ingestion increment enumerates the trusted run registry rather
+than choosing step zero. It binds every actual step to its own independently
+replayed source package and defaults to two spawned workers. A missing/failed step
+prevents successful-subset publication. Replays compare the retained inventory to
+the trusted registry, including a consistent resealed-subset rejection. Runtime
+archive identity, core/adapter source identity, fresh destinations and manifest-last
+publication are explicit. Interrupted staging remains available for diagnosis.
+
+The native-transfer codec is extracted into `production_native_step_import`.
+New generic imports require matching frozen task/contract identities and live
+per-rank invocation evidence; the named LAMMPS entry point becomes a thin adapter.
+Regression fixtures exercise two distinct tasks and commands through the real
+verifier. Tests are supplied but not executed by the agent. No sealed evidence is
+rewritten and no platform qualification or scientific result is claimed.
+
+The remaining integration is per-step normalization/authority derivation, one
+shared controller/scheduler source, trusted host-state reconstruction, and
+reachability/admission closure. The new source-custody report explicitly leaves
+full workflow qualification false. Qualification 027's existing federation remains
+selected-step evidence until those new stages independently pass.
+
 ## 2026-11-10 large-stream source federation integration implemented locally
 
 User-run focused verification exposed a CLI exception-boundary error in the new

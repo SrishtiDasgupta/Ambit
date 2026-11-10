@@ -10,6 +10,26 @@ schemas or adapters are already implemented.
 
 ## Native run-plan compatibility epoch
 
+`ambit.production-native-run-evidence/v0.1` inventories every actual registered
+step, preserving the canonical plan and bindings, per-step source trees and replay
+reports, core/adapter source bytes, and pinned runtime SHA-256. Replay requires the
+trusted registry and rejects missing, substituted, or newly registered steps even
+if the output manifest and summary were resealed consistently. Its scope is
+`all-registered-step-sources`; it does not assert scheduler reconciliation,
+controller attribution, state completeness or reachability. The checksum manifest
+is the publication marker and is installed last without replacing an existing
+destination. An interrupted unsealed boundary must be preserved, not reused.
+
+`ambit.production-native-step-import/v0.1` is the generic transfer adapter's child
+format, with status `native-step-imported-not-authority-measured`. It requires a
+v0.4/v0.5/v0.6 invocation-bound plan, matching task authority contract, exact
+allocation/rank membership and live invocation coverage. It currently admits at
+least two nodes with uniform ranks per node. Unsupported topology fails closed.
+The generic verifier accepts this new identity only; the named LAMMPS verifier
+retains its old identities and rejects generic output. Sharing the transfer codec
+does not widen downstream canonicalizer or authority-package input contracts.
+Those integrations require explicit admission rather than a schema alias.
+
 `ambit.production-native-step-selection/v0.1` is a diagnostic over a verified plan,
 the supplied trusted registry binding inventory, and an exact selected subset.
 It binds plan and registry record digests and reports omitted registered steps.
