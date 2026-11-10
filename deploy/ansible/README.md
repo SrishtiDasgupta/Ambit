@@ -1,5 +1,39 @@
 # AMBIT White Lion pilot orchestration
 
+## Replayed native observation federation
+
+`lammps_native_observation_federation_v01.yml` consumes existing execution v0.2 and
+resource-policy v0.1 packages through the generic source replay/federation engine.
+This is offline derivation; it starts no controller or Slurm job. Portable tests and
+a rebuilt immutable runtime must precede its first platform qualification.
+
+The variables file must explicitly supply `ambit_federation_run_id`,
+`ambit_federation_destination` (a fresh absolute `/nfshome/...` directory),
+`ambit_federation_execution`, `ambit_federation_execution_manifest_sha256`,
+`ambit_federation_resource_policy`,
+`ambit_federation_resource_policy_manifest_sha256`, `ambit_federation_runtime`,
+`ambit_federation_runtime_sha256`, `ambit_federation_python_sha256`,
+`ambit_federation_normalizer`, and `ambit_federation_normalizer_sha256`.
+The default interpreter is `/usr/bin/python3.10`. The playbook pins its sources,
+checks `/var/tmp` capacity, runs creation and independent semantic replay through
+bounded async polling, and publishes only matching results. A failed `.partial`
+directory is preserved. It must not be reused as a successful output.
+
+From the Mac, invoke only through the fixed wrapper:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/lammps_native_observation_federation_v01.yml \
+  -e @/absolute/path/to/pinned-federation-variables.yml
+```
+
+The result retains source and runtime bindings and reports
+`coverage=stream-integrity-only`. It does not resolve missing identities or produce
+an admitted task-authority measurement. Attribution, host-clock state evidence,
+task-authority input integration, and reachability admission remain separate
+requirements. Do not interpret this output's checksum manifest as a G9 receipt.
+
 ## Resumable LAMMPS measurement pipeline
 
 `run_lammps_measurement_pipeline_v01.sh` is the high-level deterministic LAMMPS

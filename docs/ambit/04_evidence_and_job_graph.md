@@ -10,6 +10,52 @@ For terminology, see the [glossary](02_glossary.md).
 
 ## Evidence lifecycle
 
+The large-stream federation primitive is
+`src/ambit/authority_observation_stream_federation.py`. It merges canonical
+observation streams after the caller replays their upstream packages and pins the
+exact stream digests. A private disk-backed uniqueness index rejects duplicate
+observation IDs and source-operation IDs, including collisions across sources.
+Each stream must be in canonical record-ID order and belong to the declared run.
+Stable no-follow reads verify its digest and file identity; lines above 1 MiB fail
+closed. Memory use is bounded by one observation and SQLite's configured cache.
+Scratch follows the host temporary-directory policy; capacity must be checked by
+the trusted launcher before a scientific-scale merge.
+
+The output preserves original canonical lines, including null task/resource
+identities and exact host/clock pairs. It is published without replacement only
+after every input passes validation. Independent replay reconstructs the merge
+from pinned sources and rejects even a substituted output with a newly computed
+digest. The report explicitly says `coverage=stream-integrity-only`.
+
+The source bridge `authority_observation_stream_source_replay.py` now accepts
+adapters registered by trusted code. Every adapter must replay its complete upstream
+package and return the run and observation count. The bridge validates the pinned
+manifest before and after replay, obtains the stream digest from its exact manifest
+entry, and checks the replayed count while streaming. Both creation and independent
+verification repeat this procedure. Unknown adapters, mixed runs, changed manifests,
+stream substitutions, and count disagreements fail closed before publication.
+
+`lammps_native_observation_federation_cli.py` is a thin adapter selecting the existing
+native execution and generic resource-policy package verifiers. Workload knowledge
+remains outside the merger. The dedicated
+`deploy/ansible/lammps_native_observation_federation_v01.yml` pins Python, runtime,
+normalizer, and upstream manifests; performs creation and independent replay with
+bounded async polling; retains source bindings; and publishes its manifest last.
+The sealed `runtime-binding.json` retains the pinned Python, runtime and normalizer
+paths and digests alongside those upstream bindings.
+Use the canonical Mac wrapper with `AMBIT_ANSIBLE_LIMIT=white-lion-login`.
+The launcher uses `/var/tmp` for disposable disk scratch, checks capacity before
+replay, and preserves a failed `.partial` boundary. Source packages remain retained
+dependencies and are replayed again by the verifier; the outer checksum manifest
+alone cannot replace that semantic verification.
+
+This primitive and bridge do not supply controller attribution, workflow-state
+reconstruction, or reachability evidence. Their output is not yet admitted by the
+task-authority package or automatically executed by the existing native pipeline.
+Platform qualification remains pending user-run tests and White Lion replay. Combining
+streams cannot resolve the 65 process and 16 scheduler observations in qualification
+027 merely by placing them in one file.
+
 ```mermaid
 flowchart LR
     P[1. Freeze run plan]

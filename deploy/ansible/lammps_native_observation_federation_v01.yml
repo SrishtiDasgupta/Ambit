@@ -1,0 +1,185 @@
+---
+- name: Federate replayed native observation sources through the shared engine
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    ambit_federation_python: /usr/bin/python3.10
+    ambit_federation_timeout_seconds: 10800
+    ambit_federation_minimum_free_bytes: 2147483648
+    ambit_federation_stage: "{{ ambit_federation_destination }}.partial"
+    ambit_federation_environment:
+      PATH: /usr/bin:/bin
+      LANG: C
+      PYTHONPATH: "{{ ambit_federation_runtime }}"
+      PYTHONDONTWRITEBYTECODE: "1"
+      TMPDIR: /var/tmp
+  tasks:
+    - name: Require one explicit source federation request
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'white-lion-login'
+          - ambit_federation_run_id is match('^[A-Za-z0-9_.:-]+$')
+          - ambit_federation_destination is match('^/nfshome/[A-Za-z0-9_./:-]+$')
+          - "'..' not in ambit_federation_destination.split('/')"
+          - ambit_federation_timeout_seconds | int > 0
+          - ambit_federation_minimum_free_bytes | int > 0
+
+    - name: Inspect local scratch capacity before source replay
+      ansible.builtin.command:
+        argv: [/usr/bin/df, -B1, --output=avail, /var/tmp]
+      register: ambit_federation_capacity
+      changed_when: false
+
+    - name: Require bounded scratch capacity
+      ansible.builtin.assert:
+        that:
+          - ambit_federation_capacity.stdout_lines[-1] | trim | int >= ambit_federation_minimum_free_bytes | int
+
+    - name: Inspect exact trusted federation controls
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - {path: "{{ ambit_federation_python }}", sha256: "{{ ambit_federation_python_sha256 }}"}
+        - {path: "{{ ambit_federation_runtime }}", sha256: "{{ ambit_federation_runtime_sha256 }}"}
+        - {path: "{{ ambit_federation_normalizer }}", sha256: "{{ ambit_federation_normalizer_sha256 }}"}
+        - {path: "{{ ambit_federation_execution }}/SHA256SUMS", sha256: "{{ ambit_federation_execution_manifest_sha256 }}"}
+        - {path: "{{ ambit_federation_resource_policy }}/SHA256SUMS", sha256: "{{ ambit_federation_resource_policy_manifest_sha256 }}"}
+      register: ambit_federation_controls
+
+    - name: Require unchanged safe federation controls
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.item.sha256 is match('^[0-9a-f]{64}$')
+          - item.stat.checksum == item.item.sha256
+      loop: "{{ ambit_federation_controls.results }}"
+
+    - name: Inspect unused publication boundaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop: ["{{ ambit_federation_stage }}", "{{ ambit_federation_destination }}"]
+      register: ambit_federation_boundaries
+
+    - name: Require unused publication boundaries
+      ansible.builtin.assert:
+        that:
+          - not (item.stat.exists | default(false))
+          - not (item.stat.islnk | default(false))
+      loop: "{{ ambit_federation_boundaries.results }}"
+
+    - name: Construct fixed source federation arguments
+      ansible.builtin.set_fact:
+        ambit_federation_common_argv:
+          - "{{ ambit_federation_stage }}/authority-observations.jsonl"
+          - --run-id
+          - "{{ ambit_federation_run_id }}"
+          - --execution
+          - "{{ ambit_federation_execution }}"
+          - --execution-manifest-sha256
+          - "{{ ambit_federation_execution_manifest_sha256 }}"
+          - --resource-policy
+          - "{{ ambit_federation_resource_policy }}"
+          - --resource-policy-manifest-sha256
+          - "{{ ambit_federation_resource_policy_manifest_sha256 }}"
+          - --scheduler-normalizer
+          - "{{ ambit_federation_normalizer }}"
+          - --scheduler-normalizer-sha256
+          - "{{ ambit_federation_normalizer_sha256 }}"
+
+    - name: Create private publication staging directory
+      ansible.builtin.command:
+        argv: [/usr/bin/mkdir, --mode=0700, "{{ ambit_federation_stage }}"]
+      changed_when: true
+
+    - name: Replay upstream sources and create source federation
+      ansible.builtin.command:
+        argv: "{{ [ambit_federation_python, '-m', 'src.ambit.lammps_native_observation_federation_cli', 'create'] + ambit_federation_common_argv }}"
+        chdir: /
+      environment: "{{ ambit_federation_environment }}"
+      async: "{{ ambit_federation_timeout_seconds | int }}"
+      poll: 15
+      register: ambit_federation_creation
+      changed_when: true
+
+    - name: Independently replay source federation
+      ansible.builtin.command:
+        argv: "{{ [ambit_federation_python, '-m', 'src.ambit.lammps_native_observation_federation_cli', 'verify'] + ambit_federation_common_argv + ['--output-sha256', (ambit_federation_creation.stdout | from_json).output_sha256] }}"
+        chdir: /
+      environment: "{{ ambit_federation_environment }}"
+      async: "{{ ambit_federation_timeout_seconds | int }}"
+      poll: 15
+      register: ambit_federation_replay
+      changed_when: false
+
+    - name: Require identical replay with explicit interpretation boundary
+      ansible.builtin.assert:
+        that:
+          - (ambit_federation_creation.stdout | from_json) == (ambit_federation_replay.stdout | from_json)
+          - (ambit_federation_replay.stdout | from_json).coverage == 'stream-integrity-only'
+          - (ambit_federation_replay.stdout | from_json).run_id == ambit_federation_run_id
+
+    - name: Retain replayed federation source binding
+      ansible.builtin.copy:
+        content: "{{ ambit_federation_replay.stdout }}\n"
+        dest: "{{ ambit_federation_stage }}/source-binding.json"
+        mode: '0400'
+        force: false
+
+    - name: Retain pinned replay implementation identities
+      ansible.builtin.copy:
+        content: >-
+          {{ {'python': ambit_federation_python,
+              'python_sha256': ambit_federation_python_sha256,
+              'runtime': ambit_federation_runtime,
+              'runtime_sha256': ambit_federation_runtime_sha256,
+              'normalizer': ambit_federation_normalizer,
+              'normalizer_sha256': ambit_federation_normalizer_sha256}
+             | to_json }}
+        dest: "{{ ambit_federation_stage }}/runtime-binding.json"
+        mode: '0400'
+        force: false
+
+    - name: Compute exact federation checksum entries
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, authority-observations.jsonl, source-binding.json, runtime-binding.json]
+        chdir: "{{ ambit_federation_stage }}"
+      register: ambit_federation_checksums
+      changed_when: false
+
+    - name: Seal federation checksum manifest last
+      ansible.builtin.copy:
+        content: "{{ ambit_federation_checksums.stdout }}\n"
+        dest: "{{ ambit_federation_stage }}/SHA256SUMS"
+        mode: '0400'
+        force: false
+
+    - name: Publish replayed federation directory
+      ansible.builtin.command:
+        argv: [/usr/bin/mv, --no-clobber, --no-target-directory, "{{ ambit_federation_stage }}", "{{ ambit_federation_destination }}"]
+      changed_when: true
+
+    - name: Check staging directory was published without a concurrent collision
+      ansible.builtin.stat:
+        path: "{{ ambit_federation_stage }}"
+        follow: false
+      register: ambit_federation_after_publish
+
+    - name: Require successful publication
+      ansible.builtin.assert:
+        that:
+          - not (ambit_federation_after_publish.stat.exists | default(false))
+
+    - name: Report replayed source federation
+      ansible.builtin.debug:
+        msg:
+          directory: "{{ ambit_federation_destination }}"
+          report: "{{ ambit_federation_replay.stdout | from_json }}"
+          next_stage: attribution-timeline-and-evaluation-pending

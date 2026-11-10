@@ -10,6 +10,20 @@ schemas or adapters are already implemented.
 
 ## Native run-plan compatibility epoch
 
+Large-stream federation preserves `AuthorityObservation` canonical bytes without
+changing the observation schema. Its report is a stream-integrity diagnostic, not
+an authority-measurement schema or admission receipt. Inputs bind distinct source
+labels and SHA-256 values; record and source-operation uniqueness is global, while
+timestamps remain local to their source host/clock domains. Null bindings remain
+null. The current v0.3 task-authority package still consumes its admitted assembly
+format; this primitive does not silently widen that input contract.
+Its source-replay bridge uses a closed trusted-code adapter registry. Native
+execution v0.2 and resource-policy v0.1 are mapped by the LAMMPS CLI into a common
+replayed run/count descriptor; no shared engine branch inspects workload names.
+The outer `source-binding.json` diagnostic retains adapter IDs, upstream paths and
+manifest hashes, observation hashes and counts, and the exact merged hash. It is
+not a G9 receipt or evidence of complete graph/reachability coverage.
+
 `ambit.production-native-run-plan/v0.1` freezes the public run selector, execution
 UID, task contract digest, and each permitted attempt resource envelope before a
 measured controller starts. It permits exactly one normal workload step per

@@ -10,6 +10,25 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+## 2026-11-10 large-stream source federation integration implemented locally
+
+Qualification 027/job 14512 finished binding and resource-policy stages with
+independent replay. It remains engineering qualification rather than an experiment
+replicate. The source bridge now connects native execution and generic resource
+policy packages to a shared streaming merger through trusted-code adapters. It
+replays upstream semantics, pins manifests before/after replay, checks stream digests
+and counts, preserves unknown identities and host clocks, and rejects duplicate
+record or operation IDs using disk scratch. A dedicated launcher pins controls,
+polls bounded async tasks, retains source bindings and publishes a manifest last.
+Tests supplied for filesystem and network workloads use the same merge and existing
+state evaluator with different contracts and topology. Python/pytest execution is
+left to the user; no portable or platform pass is claimed for this change.
+
+Next integration boundaries remain trusted attribution, host-clock timelines,
+task-authority package input admission, and independently supported reachability.
+Federation alone cannot resolve unknown identities or close G9/G10. The experiment
+epoch and matched deterministic/agentic collection follow those gates.
+
 ## 2026-11-02 final LAMMPS v2 fixture and MPI producers implemented locally
 
 - Added a source-bound v2 task-fixture qualification that executes the exact frozen

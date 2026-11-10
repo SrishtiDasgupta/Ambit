@@ -11,6 +11,35 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 finish-line checkpoint: user-retained qualification 027/job 14512
+completed the native pipeline through dynamic binding and resource-policy
+resolution with zero Ansible failures. Execution-authority independently replayed
+in 4m59s; resource-policy replay completed in 37m20s. This is qualification evidence,
+not an admitted experiment replicate. The pipeline has not produced a federated,
+state-evaluated measurement package or a complete reachability claim.
+
+The large-stream federation primitive, source replay bridge, and thin native adapter
+are now implemented locally, with regressions supplied but not yet executed. The
+bridge invokes registered upstream semantic verifiers, binds exact manifests and
+stream digests, checks per-source observation counts, and independently repeats the
+merge with a disk-backed uniqueness index. A dedicated Mac-wrapper playbook pins
+controls, uses bounded async polling, and retains source bindings in a manifest-last
+directory. Workload tests exercise the same merge and evaluator for a one-node file
+workflow and a three-node network diagnostic workflow, retaining unknown identity
+and attempted-versus-succeeded distinctions. They provide stream integrity only.
+Generic task-authority package integration and White Lion qualification remain open.
+The existing projection federation and task-authority package cannot yet directly
+consume the native execution/resource-policy outputs as one complete measurement.
+
+The current closure sequence is: integrate those adapters; derive trusted
+controller/process attribution and per-host state timelines; evaluate the contract;
+audit reachability mechanisms for each authority class; independently replay and
+preserve the G9 receipt; derive G10 operations readiness; then admit a new experiment
+epoch. Missing reachability leaves G partial and disables R-G/G-R. Neither the 81
+unresolved execution records nor the 1,360 policy-stage unresolved resource records
+can be converted to permitted or excess by federation alone. Experiment admission
+and matched controller collection remain subsequent gates.
+
 Effective 2026-10-13, new pilot feature development is frozen. Pilot changes are
 allowed only for correctness, evidence preservation, or migration into a generic
 production interface. All seven source-bound channel admissions, the clean White
