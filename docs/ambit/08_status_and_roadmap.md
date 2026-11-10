@@ -1,5 +1,16 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Correct arbitrary controller socket scope before lifecycle wiring
+
+Inspection found exact-only production socket filters and a two-ID qualification
+scope set. Added a separate kernel-cgroup-array subtree variant to both socket
+producer builds and a descriptor/inode/filesystem-checked collector interface.
+Added matching semantics regressions before implementation and a reproducible
+two-pass builder. Shell syntax passed; the agent did not run Python, pytest or
+git. Native build, descendant/sibling platform cells and combined controller
+lifecycle qualification remain required. This closes an implementation design
+gap, not a platform gate; no existing scientific evidence is reclassified.
+
 ## 2026-11-11 — Generic dynamic network evidence composition
 
 Added `network_channel_dynamic_capture` and regression tests before its

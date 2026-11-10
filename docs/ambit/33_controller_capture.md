@@ -281,6 +281,12 @@ snapshots, all-step scheduler/state integration and complete G remain open.
 
 ## Controller ancestry and contract-task attribution
 
+Socket scope audit: the existing exact-cgroup production runtime cannot be used
+to claim controller subtree capture. The older two-ID scope qualification mode
+also cannot cover descendants created later. The new socket subtree build uses
+a pinned cgroup descriptor and kernel membership; it must pass descendant and
+excluded-sibling cells before being wired into the complete controller lifecycle.
+
 The dynamic DNS producer passed its declared caller/wire and loss engineering
 cells in `network-dns-dynamic-qualification-20261111-004`; see
 [network semantics](24_network_service_sensor_semantics.md). The old single-subject

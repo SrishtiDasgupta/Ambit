@@ -1,5 +1,13 @@
 # AMBIT Schema Compatibility and Normalization
 
+Socket subtree build (2026-11-11): configuration `scope_match=2` is the new
+kernel-cgroup-subtree mode. Existing 0 (exact) and 1 (frozen two-ID scope probe)
+are not reinterpreted. The subtree collector requires `BPF_OBJECT CGROUP_DIRECTORY
+TARGET_CGROUP_ID RAW_OUTPUT TERMINAL_OUTPUT READY_FD`; it is separately built and
+digest-bound. Socket event ABI v0.3 and terminal fields are unchanged. Its build
+provenance, not a new event wire layout, distinguishes the capture mechanism.
+No live launch schema or existing package is upgraded by this source increment.
+
 ## Dynamic network composition — 2026-11-11
 
 `network_channel_dynamic_capture` combines socket-operation v0.3 decoders with

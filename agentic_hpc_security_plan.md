@@ -2,6 +2,16 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+Controller network subtree admission (2026-11-11): controller scope includes
+descendant cgroups created after collector readiness. An exact-cgroup filter or
+a frozen list of two test cgroups cannot establish that coverage. Socket capture
+must use kernel membership relative to a pinned cgroup-v2 directory descriptor,
+with root identity checked before readiness. Qualification must exercise the
+root, pre-existing and subsequently created nested descendants, and excluded
+siblings, alongside loss and interruption accounting. Portable matching tests do
+not establish this platform claim. No affected scientific collection is admitted
+before the integrated lifecycle passes these checks.
+
 **Status:** Active and canonical  
 **Plan freeze date:** 2026-09-29  
 **Target venue:** ISC High Performance 2027 Research Papers  

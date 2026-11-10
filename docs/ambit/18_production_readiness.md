@@ -1,5 +1,13 @@
 # AMBIT Production Readiness and Release Gates
 
+Controller-network integration audit found an additional native blocker: current
+production socket filtering is exact-cgroup, and the older scope probe only
+admits two prelisted IDs. A new descriptor-anchored socket subtree build is
+implemented, with portable matching tests and reproducible preparation supplied.
+It is not compiled or qualified on White Lion yet. DNS qualification alone does
+not close this socket-scope gate. Combined lifecycle/replay and integrated
+controller qualification remain outstanding.
+
 Dynamic network composition is locally implemented with portable regression
 tests supplied for user execution. It requires both socket producers and dynamic
 DNS, preserves each terminal and pending DNS attempts, and propagates any source

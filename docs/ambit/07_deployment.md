@@ -9,6 +9,21 @@ and weaker userspace-only profiles on restricted production clusters.
 
 ## Dynamic DNS caller qualification
 
+Socket subtree prerequisite (2026-11-11): the existing production socket binaries
+are exact-cgroup only; their two-ID scope calibration is not general descendant
+coverage. After portable tests pass and sources are pulled, prepare the separate
+candidate on White Lion login with:
+
+```bash
+AMBIT_VMLINUX_H="$PWD/build/vmlinux.h" \
+  ./scripts/prepare_network_socket_subtree_v01.sh 20261111-controller-network-001
+```
+
+This produces `build/network-socket-subtree-20261111-controller-network-001`
+with transfer/shutdown collectors and BPF objects, source checksums and build
+provenance. It does not install or activate them. Preserve the emitted pins;
+subtree and combined lifecycle platform qualification remain required.
+
 The dynamic DNS v0.2 candidate fixes the original producer's configured-subject
 limitation. It needs a new native build and a complete Python runtime containing
 its decoder and engineering runner. No dynamic caller coverage is admitted until

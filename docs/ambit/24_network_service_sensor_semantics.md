@@ -1,5 +1,25 @@
 # Network-Service Sensor Semantics
 
+## Socket subtree candidate — 2026-11-11
+
+Inspection before controller integration found that production socket collectors
+admit exact cgroup IDs, while the older scope qualification mode admits only two
+frozen IDs. That mode is not arbitrary subtree coverage. A separately built
+`AMBIT_NETOP3_SUBTREE` variant now uses a one-entry cgroup array and the kernel
+`bpf_current_task_under_cgroup` helper. Configuration scope value 2 selects this
+behavior; value 1 retains its existing frozen-set meaning only in its own build.
+The builds are mutually exclusive. The new collector opens a no-follow cgroup
+directory, checks cgroup-v2 filesystem and inode identity against the declared
+target, installs its descriptor before attachment/readiness, and closes it during
+cleanup. Missing membership or helper errors do not admit a task.
+
+Both transfer and connect/shutdown objects reuse the existing event hooks, ABI,
+loss counters and 4 MiB ring. The source-bound builder
+`scripts/prepare_network_socket_subtree_v01.sh` compiles both artifacts twice and
+requires byte-identical results. This is a new, unqualified native artifact set.
+Root, old/new nested descendants, excluded siblings, loss and interruption must
+be tested on-platform before complete controller network coverage is claimed.
+
 ## Dynamic DNS qualification receipt — 2026-11-11
 
 Qualification `network-dns-dynamic-qualification-20261111-004` on White Lion login

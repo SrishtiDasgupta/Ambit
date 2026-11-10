@@ -107,6 +107,13 @@ typedef ambit_netq_u64 ambit_collector_u64;
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+#if defined(AMBIT_NETWORK_SOCKET_SUBTREE_COLLECTOR)
+#include <linux/magic.h>
+#include <sys/vfs.h>
+#if defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
+#error "subtree and frozen scope-set collectors are mutually exclusive"
+#endif
+#endif
 
 /*
  * This is deliberately a qualification collector, not the eventual general
@@ -671,7 +678,11 @@ static int write_terminal(
 
 static void usage(FILE *stream)
 {
-#if defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
+#if defined(AMBIT_NETWORK_SOCKET_SUBTREE_COLLECTOR)
+    fprintf(stream,
+        "usage: " AMBIT_COLLECTOR_NAME " BPF_OBJECT CGROUP_DIRECTORY "
+        "TARGET_CGROUP_ID RAW_OUTPUT TERMINAL_OUTPUT READY_FD\n");
+#elif defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
     fprintf(stream,
         "usage: " AMBIT_COLLECTOR_NAME " BPF_OBJECT exact|target-and-descendants "
         "TARGET_CGROUP_ID WORKLOAD_CGROUP_ID RAW_OUTPUT TERMINAL_OUTPUT READY_FD\n");
@@ -704,6 +715,14 @@ int main(int argc, char **argv)
     struct ring_buffer *ring = NULL;
     const ambit_collector_u32 zero = 0U;
     ambit_collector_u64 target_cgroup_id;
+#if defined(AMBIT_NETWORK_SOCKET_SUBTREE_COLLECTOR)
+    int cgroup_fd = -1;
+    int tree_fd;
+    struct stat cgroup_stat;
+    struct statfs cgroup_fs;
+    const char *raw_path;
+    const char *terminal_path;
+#endif
 #if defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
     ambit_collector_u64 workload_cgroup_id;
     const ambit_collector_u8 admitted = 1U;
@@ -730,7 +749,19 @@ int main(int argc, char **argv)
         usage(stdout);
         return 0;
     }
-#if defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
+#if defined(AMBIT_NETWORK_SOCKET_SUBTREE_COLLECTOR)
+    if (argc != 7 || !canonical_absolute_path(argv[1])
+        || !canonical_absolute_path(argv[2])
+        || parse_u64(argv[3], &target_cgroup_id) != 0
+        || !canonical_absolute_path(argv[4]) || !canonical_absolute_path(argv[5])
+        || strcmp(argv[4], argv[5]) == 0 || parse_fd(argv[6], &ready_fd) != 0
+        || ready_fd <= STDERR_FILENO || geteuid() != 0U) {
+        usage(stderr);
+        return 64;
+    }
+    raw_path = argv[4];
+    terminal_path = argv[5];
+#elif defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
     if (argc != 8 || !canonical_absolute_path(argv[1])
         || (strcmp(argv[2], "exact") != 0
             && strcmp(argv[2], "target-and-descendants") != 0)
@@ -763,6 +794,16 @@ int main(int argc, char **argv)
             close(output.descriptor);
         return 74;
     }
+#if defined(AMBIT_NETWORK_SOCKET_SUBTREE_COLLECTOR)
+    cgroup_fd = open(argv[2], O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
+    if (cgroup_fd < 0 || fstat(cgroup_fd, &cgroup_stat) != 0
+        || fstatfs(cgroup_fd, &cgroup_fs) != 0
+        || cgroup_fs.f_type != CGROUP2_SUPER_MAGIC
+        || (ambit_collector_u64)cgroup_stat.st_ino != target_cgroup_id) {
+        runtime_status = 72;
+        goto cleanup;
+    }
+#endif
     object = bpf_object__open_file(argv[1], NULL);
     if (libbpf_get_error(object) != 0) {
         object = NULL;
@@ -786,6 +827,14 @@ int main(int argc, char **argv)
 #endif
     config.abi_version = AMBIT_COLLECTOR_ABI;
     config.target_cgroup_id = target_cgroup_id;
+#if defined(AMBIT_NETWORK_SOCKET_SUBTREE_COLLECTOR)
+    config.scope_match = 2U;
+    tree_fd = map_fd(object, "ambit_net_tree");
+    if (tree_fd < 0 || bpf_map_update_elem(tree_fd, &zero, &cgroup_fd, BPF_ANY) != 0) {
+        runtime_status = 72;
+        goto cleanup;
+    }
+#endif
 #if defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
     config.scope_match = (ambit_collector_u32)scope_match;
     scope_fd = map_fd(object, "ambit_netop3_lifecycle_scope");
@@ -940,5 +989,9 @@ cleanup:
 #endif
     ring_buffer__free(ring);
     bpf_object__close(object);
+#if defined(AMBIT_NETWORK_SOCKET_SUBTREE_COLLECTOR)
+    if (cgroup_fd >= 0)
+        close(cgroup_fd);
+#endif
     return status;
 }

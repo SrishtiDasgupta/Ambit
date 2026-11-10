@@ -107,6 +107,17 @@ struct {
     __type(value, struct ambit_network_socket_operation_config_v03);
 } ambit_netop3_lifecycle_config SEC(".maps");
 
+#if defined(AMBIT_NETOP3_SUBTREE) && defined(AMBIT_NETOP3_SCOPE_SET)
+#error "subtree and frozen scope-set builds are mutually exclusive"
+#endif
+#if defined(AMBIT_NETOP3_SUBTREE)
+struct {
+    __uint(type, BPF_MAP_TYPE_CGROUP_ARRAY);
+    __uint(max_entries, 1);
+    __type(key, ambit_netop3_u32);
+    __type(value, ambit_netop3_u32);
+} ambit_net_tree SEC(".maps");
+#endif
 #if defined(AMBIT_NETOP3_SCOPE_SET)
 struct {
     __uint(type, BPF_MAP_TYPE_HASH);
@@ -273,6 +284,10 @@ static __always_inline int matched(void)
         return 0;
     if (config->scope_match == 0U)
         return config->target_cgroup_id == current;
+#if defined(AMBIT_NETOP3_SUBTREE)
+    if (config->scope_match == 2U)
+        return bpf_current_task_under_cgroup(&ambit_net_tree, 0U) == 1;
+#endif
 #if defined(AMBIT_NETOP3_SCOPE_SET)
     if (config->scope_match == 1U)
         return bpf_map_lookup_elem(&ambit_netop3_lifecycle_scope, &current) != 0;
