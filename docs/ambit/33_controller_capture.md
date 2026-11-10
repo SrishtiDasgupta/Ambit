@@ -264,8 +264,18 @@ all three nominal cells and separate semantic replay on White Lion login in
 sources clean, 26 process events and 1977 filesystem events per cell, and expected
 task exits 0/0/7. Manifest
 `639934d6e91a6da1e861ecc5ad5c7fc2322bc928301e1d6d5f9e22903cc0e9be`
-binds the package under runtime `eb807128…37aac27`. The new epoch's fault suite
-remains pending; the installed receiver was not promoted. Tests
+binds the package under runtime `eb807128…37aac27`.
+The same runtime's `controller-capture-qualification-20261110-exec-fault-002`
+subsequently passed actual process/filesystem reader-loss and receiver-interruption
+cells plus separate replay in 93.704 seconds, manifest
+`bef9c5c2cf371e5f9b6d276859cab01d02b76df92b8f43c17256675d788cb5cd`.
+Process loss of 5852 records left executable identities unresolved despite clean
+paired streams; filesystem loss of 7809 records kept filesystem quality failed
+while complete observed exec binding remained available. Task exits were zero.
+Interruption exited both owned processes, emptied the cgroup and retained raw
+failure prefixes without successful publication. This does not inject loss into
+the executable collectors or qualify arbitrary failures. The installed receiver
+was not promoted. Tests
 are supplied for user execution and were not run by the agent. Network, applicable
 snapshots, all-step scheduler/state integration and complete G remain open.
 

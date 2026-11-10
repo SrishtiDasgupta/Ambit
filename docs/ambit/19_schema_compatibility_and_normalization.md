@@ -38,7 +38,13 @@ preserves the observed return code separately from trace quality and scientific 
 The three named nominal cells for this epoch passed on White Lion login under
 runtime `eb807128a2b262ed942e6df606ab0b05ca7b25b54da10bfbc48a7b9da37aac27`,
 manifest `639934d6e91a6da1e861ecc5ad5c7fc2322bc928301e1d6d5f9e22903cc0e9be`.
-Executable-enabled fault qualification remains pending. Prior versions listed
+The same archive's fault report v0.2 passed process/filesystem reader-loss and
+receiver-interruption cells on that login boot, with independent semantic replay.
+Its package manifest is
+`bef9c5c2cf371e5f9b6d276859cab01d02b76df92b8f43c17256675d788cb5cd`.
+Process loss preserved clean executable source streams with unresolved identities;
+filesystem loss preserved complete executable binding with failed filesystem
+quality. Neither was promoted to clean combined capture. Prior versions listed
 below describe the retained earlier epochs and receipts; they are not upgraded.
 Fault report v0.2 additionally records executable source/binding status under the
 new live epoch; the retained v0.1 fault report stays on its original archive.

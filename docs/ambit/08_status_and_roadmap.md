@@ -10,6 +10,28 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Executable-enabled controller fault cells passed on White Lion
+
+The saved `controller-capture-qualification-20261110-exec-fault-002.log` reports
+37 successful tasks, five changes, zero failures and one expected skip in 93.704
+seconds. Separate semantic replay passed in 3.666 seconds and matched creation.
+Process loss of 5852 records kept process quality failed and executable identities
+unresolved despite clean executable sources. Filesystem loss of 7809 records kept
+filesystem/combined quality failed while complete process/executable evidence
+still supported its observed exec bindings. Both task exits were zero.
+Interruption exited both owned processes, including the separate-session child,
+emptied the cgroup and retained failure prefixes without successful publication.
+
+Manifest `bef9c5c2cf371e5f9b6d276859cab01d02b76df92b8f43c17256675d788cb5cd`
+binds the fresh fault package under runtime `eb807128…37aac27`, the same archive
+as the nominal receipt. The earlier overlong-ID request remains preserved as a
+configuration rejection. These results close only the three named fault cells
+on the recorded login boot; executable-collector loss was not injected. The
+installed receiver was not promoted. Controller network/applicable snapshots,
+scheduler/state/reachability and complete G remain open; scientific comparison
+and oracle work were not performed. The agent inspected the local saved log and
+ran no Python, pytest or git.
+
 ### 2026-11-10 — Fault request stopped before capture on socket-path length
 
 The agent-supplied `controller-capture-qualification-20261110-executable-fault-001`

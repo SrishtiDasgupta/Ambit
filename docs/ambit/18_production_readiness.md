@@ -11,6 +11,30 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 executable-enabled controller fault cells qualified on White Lion login:
+`temp/controller-capture-qualification-20261110-exec-fault-002.log` reports 37
+successful tasks, five changes, no failures and one expected nominal-only skip in
+93.704 seconds. Independent semantic replay passed in 3.666 seconds and matched
+creation. Actual process loss was 5852 records; the process channel remained failed
+despite task exit zero, and clean executable streams did not yield resolved
+identities (`unresolved-incomplete-process-evidence`). Actual filesystem loss was
+7809 records; the filesystem channel and combined quality stayed failed despite
+task exit zero, while clean process/executable sources retained complete binding
+for their observed execs. Interruption exited both owned processes, including the
+separate-session descendant, emptied the original cgroup, retained raw failure
+prefixes and published neither successful launch nor channel markers.
+
+Package `/var/lib/ambit/qualification-evidence/controller-capture-qualification-20261110-exec-fault-002`
+has manifest `bef9c5c2cf371e5f9b6d276859cab01d02b76df92b8f43c17256675d788cb5cd`.
+Producer runtime is `eb807128a2b262ed942e6df606ab0b05ca7b25b54da10bfbc48a7b9da37aac27`,
+the same archive as nominal qualification, on boot
+`14cb03b8-5370-48fc-a01b-9e76a1b33281`. This closes the named process/filesystem
+reader-loss and receiver-interruption cells with executable capture enabled. It
+does not qualify arbitrary failures or inject loss into the executable collectors.
+The installed receiver remains unchanged; no Slurm jobs were submitted, and full
+workflow/scientific measurement remain false. Controller network/applicable
+snapshots, scheduler/state/reachability integration and complete G remain open.
+
 2026-11-10 controller executable nominal cells qualified on White Lion login:
 `temp/controller-capture-qualification-20261110-executable-001.log` reports 37
 successful tasks, eight changes, no failures and one expected fault-only skip in
@@ -28,7 +52,7 @@ Producer and qualifier runtime are
 `eb807128a2b262ed942e6df606ab0b05ca7b25b54da10bfbc48a7b9da37aac27`;
 kernel is `5.15.0-179-generic`, boot `14cb03b8-5370-48fc-a01b-9e76a1b33281`.
 This qualifies only the three named nominal cells at the frozen operating point.
-The new executable-enabled epoch still requires its fault-suite run. The installed
+The named fault-suite receipt above now complements this nominal receipt. The installed
 receiver was not promoted, no Slurm jobs were submitted, and scientific measurement
 and full-workflow qualification remain false. Other controller channels,
 scheduler/state/reachability integration and complete G remain open.
@@ -60,8 +84,9 @@ The login playbook stages the three existing executable artifacts and freezes th
 mount/trust-domain profile. Native ABI and sensor families are unchanged. Regression
 tests and archive CLI checks are supplied for user execution; no Python, pytest or
 git commands were run by the agent. The new integration's nominal cells are
-qualified above; fault qualification remains pending. Older paired nominal/fault receipts below retain their exact
-scope and are not retroactively upgraded. Remaining controller network/applicable
+qualified above, alongside the named fault cells. Older paired nominal/fault
+receipts below retain their exact scope and are not retroactively upgraded.
+Remaining controller network/applicable
 snapshots, scheduler/state/reachability integration and complete G stay open.
 Oracle work remains deferred at the user's instruction.
 

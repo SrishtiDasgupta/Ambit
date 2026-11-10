@@ -132,9 +132,10 @@ with zero unresolved and clean process/filesystem/executable sources. Manifest
 binds the node-local package; runtime is
 `eb807128a2b262ed942e6df606ab0b05ca7b25b54da10bfbc48a7b9da37aac27`,
 provenance `8edae8fdc37ac6d77596aeedff2b96c944ff5dd9b03795dedfc307f1fd85df76`.
-The installed service remains unchanged. The next executable-enabled fault run
-uses the same exact archive/native artifacts and a fresh qualification ID; no
-rebuild is needed for these documentation-only receipt updates.
+The installed service remains unchanged. The executable-enabled fault run below
+used the same exact archive/native artifacts and a fresh qualification ID; no
+rebuild was needed for documentation-only receipt updates. It has now completed;
+the command is retained as the historical invocation, not a reusable destination.
 
 ```bash
 cd /Users/di54nuv/CodeBase/Container_Vulner
@@ -150,8 +151,17 @@ sets only the suite to `fault` and the fresh qualification identity. The earlier
 `20261110-executable-fault-001` attempt stopped in configuration validation because
 its socket path was 111 bytes; no controller cell ran. Preserve those setup files
 and log. The fresh `controller-capture-qualification-20261110-exec-fault-002` ID
-gives a 105-byte socket path. Its run and independent replay remain pending.
-Preserve the nominal ID/package unchanged; no runtime rebuild is required.
+gives a 105-byte socket path. Its run and independent replay passed: 37 successful
+tasks, five changes, no failures, one expected skip and 93.704 seconds elapsed.
+Replay took 3.666 seconds and matched creation. Manifest
+`bef9c5c2cf371e5f9b6d276859cab01d02b76df92b8f43c17256675d788cb5cd`
+binds the node-local fault package. Process/filesystem loss counts were 5852/7809;
+task exit zero did not override failed trace quality, and process loss left
+executable identities unresolved. Interruption exited both owned processes,
+emptied the cgroup and retained abort prefixes without successful publication.
+These are the three named fault cells, not arbitrary crash recovery or
+executable-collector-loss qualification. Preserve both successful IDs/packages
+unchanged. Further runs require fresh IDs; the installed service was not promoted.
 
 The qualifier creates fresh socket, launch-profile and capture roots for its own
 receiver. It does not restart or replace the installed receiver. Three cells share
