@@ -12,6 +12,15 @@ Detailed design belongs in the focused documents linked throughout this page.
 
 ## 2026-11-10 large-stream source federation integration implemented locally
 
+The next local increment adds a configurable spawned-process pool for independent
+upstream replays. The native adapter defaults to two workers; the generic API
+supports an explicit bounded limit. All pins are checked before dispatch, every
+source must pass before merge publication, and canonical output remains identical
+to serial execution. Tests exercise actual child-process overlap, equality with
+serial output, invalid limits, and failed-worker publication rejection. Tests are
+provided for user execution, not claimed passed. Per-verifier ancestor replay is
+still repeated; evidence-bound DAG reuse is not implemented by this change.
+
 Qualification 027/job 14512 finished binding and resource-policy stages with
 independent replay. It remains engineering qualification rather than an experiment
 replicate. The source bridge now connects native execution and generic resource

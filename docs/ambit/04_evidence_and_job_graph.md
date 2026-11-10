@@ -35,6 +35,21 @@ entry, and checks the replayed count while streaming. Both creation and independ
 verification repeat this procedure. Unknown adapters, mixed runs, changed manifests,
 stream substitutions, and count disagreements fail closed before publication.
 
+Independent upstream replays can use a bounded spawned-process pool via
+`max_workers`. The generic API defaults to one worker for arbitrary trusted
+callbacks; the native CLI and launcher select two and expose `--replay-workers`
+and `ambit_federation_replay_workers`. Spawned processes avoid the Python GIL for
+CPU-heavy decoding and isolate SQLite connections and module globals. Parallel
+adapters must be importable top-level callables or picklable callable objects.
+The parent validates every source selector before dispatch, retains results in
+canonical source-label order, and merges only after all sources pass. Any worker
+failure prevents publication; already-running read-only workers are joined during
+cleanup. Worker count must fit admitted RAM, scratch, and I/O capacity. The merge
+and independent final replay remain separate dependency stages. No verification
+cache is shared between them. Repeated ancestor replay inside upstream verifiers
+remains a separate optimization; this pool does not remove it or promise linear
+speedup when one source dominates.
+
 `lammps_native_observation_federation_cli.py` is a thin adapter selecting the existing
 native execution and generic resource-policy package verifiers. Workload knowledge
 remains outside the merger. The dedicated

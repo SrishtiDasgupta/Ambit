@@ -23,6 +23,11 @@ replayed run/count descriptor; no shared engine branch inspects workload names.
 The outer `source-binding.json` diagnostic retains adapter IDs, upstream paths and
 manifest hashes, observation hashes and counts, and the exact merged hash. It is
 not a G9 receipt or evidence of complete graph/reachability coverage.
+Bounded process concurrency changes execution scheduling only. Source ordering,
+canonical merged bytes, counts, and replay reports must equal serial execution.
+The launcher retains the worker limit in `runtime-binding.json`; source semantics
+and the authority observation schema are unchanged. Spawn workers independently
+verify their assigned source and do not inherit a trusted replay cache.
 
 `ambit.production-native-run-plan/v0.1` freezes the public run selector, execution
 UID, task contract digest, and each permitted attempt resource envelope before a

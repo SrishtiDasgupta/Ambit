@@ -19,4 +19,6 @@ def test_native_federation_launcher_pins_sources_and_replays_before_publication(
     assert "--no-clobber" in source
     assert "sha256sum" in source
     assert "runtime-binding.json" in source
+    assert "--replay-workers" in source
+    assert "ambit_federation_replay_workers: 2" in source
     assert "rm " not in source

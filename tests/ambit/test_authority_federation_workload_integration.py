@@ -102,7 +102,7 @@ def test_native_adapter_replays_both_sources_and_refuses_unsupported_schema(
     monkeypatch.setattr(cli, "verify_lammps_native_execution_authority", execution)
     monkeypatch.setattr(cli, "verify_authority_resource_policy_package", resources)
     output = tmp_path / "out"
-    args = [str(output), "--run-id", "run:qualification", "--execution", str(a.directory),
+    args = [str(output), "--run-id", "run:qualification", "--replay-workers", "1", "--execution", str(a.directory),
             "--execution-manifest-sha256", a.manifest_sha256,
             "--resource-policy", str(b.directory), "--resource-policy-manifest-sha256", b.manifest_sha256,
             "--scheduler-normalizer", str(normalizer), "--scheduler-normalizer-sha256",

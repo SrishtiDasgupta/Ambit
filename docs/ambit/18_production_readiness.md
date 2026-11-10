@@ -28,6 +28,12 @@ directory. Workload tests exercise the same merge and evaluator for a one-node f
 workflow and a three-node network diagnostic workflow, retaining unknown identity
 and attempted-versus-succeeded distinctions. They provide stream integrity only.
 Generic task-authority package integration and White Lion qualification remain open.
+Bounded process-parallel source replay is subsequently implemented locally with a
+default of two workers in the native CLI/launcher and an explicit override for
+resource-limited hosts. Tests require two distinct child PIDs to overlap, exact
+serial/parallel output equality, and no publication on worker failure. These tests
+have not yet been user-executed and the concurrent mode is not platform-qualified.
+The running serial federation continues to use its previously pinned runtime.
 The existing projection federation and task-authority package cannot yet directly
 consume the native execution/resource-policy outputs as one complete measurement.
 

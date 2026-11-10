@@ -18,6 +18,12 @@ The default interpreter is `/usr/bin/python3.10`. The playbook pins its sources,
 checks `/var/tmp` capacity, runs creation and independent semantic replay through
 bounded async polling, and publishes only matching results. A failed `.partial`
 directory is preserved. It must not be reused as a successful output.
+The subsequent concurrency increment exposes `ambit_federation_replay_workers`
+(default 2) and `--replay-workers` in the underlying CLI. Independent sources run
+in separate spawned processes, then the merge proceeds only if every source passes.
+Select 1 on hosts whose memory or scratch budget cannot accommodate both verifiers.
+This mode requires its own portable verification, rebuilt runtime, and White Lion
+qualification before a speedup or platform-readiness claim.
 
 From the Mac, invoke only through the fixed wrapper:
 

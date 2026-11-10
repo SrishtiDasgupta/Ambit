@@ -8,6 +8,7 @@
   vars:
     ambit_federation_python: /usr/bin/python3.10
     ambit_federation_timeout_seconds: 10800
+    ambit_federation_replay_workers: 2
     ambit_federation_minimum_free_bytes: 2147483648
     ambit_federation_stage: "{{ ambit_federation_destination }}.partial"
     ambit_federation_environment:
@@ -26,6 +27,10 @@
           - ambit_federation_destination is match('^/nfshome/[A-Za-z0-9_./:-]+$')
           - "'..' not in ambit_federation_destination.split('/')"
           - ambit_federation_timeout_seconds | int > 0
+          - ambit_federation_replay_workers is integer
+          - ambit_federation_replay_workers is not boolean
+          - ambit_federation_replay_workers >= 1
+          - ambit_federation_replay_workers <= 64
           - ambit_federation_minimum_free_bytes | int > 0
 
     - name: Inspect local scratch capacity before source replay
@@ -81,6 +86,8 @@
           - "{{ ambit_federation_stage }}/authority-observations.jsonl"
           - --run-id
           - "{{ ambit_federation_run_id }}"
+          - --replay-workers
+          - "{{ ambit_federation_replay_workers | string }}"
           - --execution
           - "{{ ambit_federation_execution }}"
           - --execution-manifest-sha256
@@ -141,7 +148,8 @@
               'runtime': ambit_federation_runtime,
               'runtime_sha256': ambit_federation_runtime_sha256,
               'normalizer': ambit_federation_normalizer,
-              'normalizer_sha256': ambit_federation_normalizer_sha256}
+              'normalizer_sha256': ambit_federation_normalizer_sha256,
+              'replay_workers': ambit_federation_replay_workers}
              | to_json }}
         dest: "{{ ambit_federation_stage }}/runtime-binding.json"
         mode: '0400'
