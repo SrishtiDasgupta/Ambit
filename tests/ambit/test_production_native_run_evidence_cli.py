@@ -76,6 +76,7 @@ def test_cli_loads_only_the_pinned_archive_before_readonly_registry_access(tmp_p
     ("controller_launch_cli", (), (b"start", b"status")),
     ("controller_capture_qualification", (), (b"run", b"verify", b"worker", b"peer-probe")),
     ("controller_capture_fault_qualification", (), (b"run", b"verify", b"worker")),
+    ("network_dns_dynamic_qualification", (), (b"run", b"verify", b"--configuration-sha256", b"--manifest-sha256")),
 ])
 def test_new_run_processing_clis_are_importable_from_the_complete_archive(
     tmp_path: Path, name: str, command: tuple[str, ...], actions: tuple[bytes, ...],

@@ -1,0 +1,46 @@
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / "src/ambit/sensors/network"
+
+
+def test_dynamic_abi_c_layout_matches_independent_decoder(tmp_path):
+    compiler = shutil.which("cc")
+    if compiler is None:
+        pytest.skip("C compiler is unavailable")
+    source = tmp_path / "abi.c"
+    source.write_text('#include <stddef.h>\n#include "network_dns_dynamic_abi_v02.h"\n'
+        '_Static_assert(sizeof(struct ambit_dns2_record) == 1184, "size");\n'
+        '_Static_assert(offsetof(struct ambit_dns2_record, query_payload) == 160, "query offset");\n'
+        '_Static_assert(offsetof(struct ambit_dns2_record, response_payload) == 672, "response offset");\n'
+        'int main(void) {return 0;}\n')
+    result = subprocess.run([compiler, "-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsyntax-only",
+        "-I", str(SOURCE), str(source)], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+
+
+def test_dynamic_producer_has_no_configured_subject_and_covers_batch_bypass():
+    abi = (SOURCE / "network_dns_dynamic_abi_v02.h").read_text()
+    source = (SOURCE / "network_dns_dynamic_v02.bpf.c").read_text()
+    config = abi.split("struct ambit_dns2_config {", 1)[1].split("};", 1)[0]
+    assert all(name not in config for name in ("pid", "tgid", "uid", "comm"))
+    for hook in ("sock_sendmsg", "inet_sendmsg", "inet6_sendmsg"):
+        assert f'SEC("fentry/{hook}")' in source and f'SEC("fexit/{hook}")' in source
+    assert "bpf_get_current_pid_tgid" in source and "bpf_get_socket_cookie" in source
+    assert "bpf_current_task_under_cgroup" in source and "start_boottime" in source
+    assert "sender_payload_mismatches" in source and "BPF_NOEXIST" in source
+
+
+def test_preparation_is_new_immutable_reproducible_epoch():
+    source = (ROOT / "scripts/prepare_network_dns_dynamic_v02.sh").read_text()
+    assert "for build_pass in first second" in source
+    assert "-Wall -Wextra -Werror -pedantic" in source
+    assert '[ -s "$vmlinux_header" ]' in source and '[ ! -L "$vmlinux_header" ]' in source
+    assert 'cmp "$temporary/first.bpf.o" "$temporary/second.bpf.o"' in source
+    assert "runtime-source-SHA256SUMS" in source

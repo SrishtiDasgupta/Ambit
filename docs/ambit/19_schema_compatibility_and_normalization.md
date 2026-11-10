@@ -10,6 +10,24 @@ schemas or adapters are already implemented.
 
 ## Native run-plan compatibility epoch
 
+Dynamic DNS candidate v0.2 is a new source epoch within the network family.
+`network_dns_dynamic_abi_v02.h` owns the 1184-byte record layout and explicit
+query-response / failed-send / wire-query variants. The v0.1 configured-subject
+ABI is not accepted by `network_dns_dynamic_capture`. Its separate native terminal
+schema is `ambit.network-dns-dynamic-terminal/v0.2`; caller/join/pending counters
+cannot be coerced into the older aggregate network health schema.
+`DynamicDnsCapture` retains the original terminal and raw record identities,
+separating pending query attempts from projected resolution/failed-send events.
+Projected events identify `socket-call-and-packet-dns-v02` or
+`socket-send-failed-dns-v02`; actor time is the observed query time, with response
+time retained in the raw record. No older package or timestamp is rewritten.
+The engineering runner owns configuration/report
+`ambit.network-dns-dynamic-qualification-configuration/v0.2` and
+`ambit.network-dns-dynamic-qualification/v0.2`; it reuses the existing pause evidence
+schema for actual reader-loss injection. This source is locally implemented,
+not yet kernel-qualified or integrated into the controller/authority adapters.
+The live controller launch epoch remains v0.4 until new source admission/integration.
+
 The shared executable identity/join API accepts `process_stream_payload` alongside
 decoded records. It is mandatory for host process projections and must decode to
 those exact records. Source-qualified child identities must contain its original

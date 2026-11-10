@@ -281,6 +281,13 @@ snapshots, all-step scheduler/state integration and complete G remain open.
 
 ## Controller ancestry and contract-task attribution
 
+The next network integration is gated on the dynamic DNS producer described in
+[network semantics](24_network_service_sensor_semantics.md). The old single-subject
+DNS configuration cannot represent arbitrary controller children. Its replacement
+must pass the new actual-caller/wire and loss cells before controller profiles and
+launch schemas can require it. A clean socket subset is not complete network
+coverage. Current live launch v0.4 and existing qualified evidence remain unchanged.
+
 `host_process_scope` and `host_process_projection` supply neutral cgroup scope
 and causal process attribution through the shared ancestry/projection engines.
 Their input has no Slurm job/step fields and no application selector. The engine

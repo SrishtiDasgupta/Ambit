@@ -10,6 +10,29 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Dynamic DNS caller correction and engineering qualification implemented
+
+After controller executable nominal/fault qualification, source inspection found
+that the old DNS producer stamps packet records with one configured process.
+The user explicitly required fixing that gap before treating network coverage as
+complete. A new network-family epoch now witnesses actual socket-send callers and
+matches wire queries/responses by cookie/transaction and exact endpoints. Nested
+send hooks have explicit ownership, including INET batch paths. It preserves raw
+wire-query attempts before response, failed sends separately, actual caller birth
+times, and explicit ambiguous/missing/pending/loss counters. A bounded decoder
+supports ordinary IN DNS, CNAME/compression and EDNS without relabelling old data.
+
+New semantic/ABI/replay regressions, double-build preparation and a five-cell root
+qualification runner/login-host playbook are supplied. Real source gates include
+changing blocked-child procfs identities, IPv4/IPv6, nested cgroups, denied send,
+duplicate key, wrong peer, unanswered query and pidfd-paused native reader loss.
+Independent replay requires source-bound results and keeps scientific measurement
+and complete-workflow qualification false. Only local C header size/offset
+compilation and shell syntax were checked by the agent; Python, pytest and git
+were not run. User tests, White Lion builds/loading and new platform calibration
+remain pending. The existing controller runtime/receiver and qualified captures
+are unchanged; dynamic DNS/controller integration and complete G remain open.
+Oracle work stays deferred.
 ### 2026-11-10 — Executable-enabled controller fault cells passed on White Lion
 
 The saved `controller-capture-qualification-20261110-exec-fault-002.log` reports

@@ -1937,3 +1937,26 @@ capture finalization so that a later binding failure cannot erase the task outco
 New live runs require these inputs; old evidence remains on its original schema/
 runtime and cannot gain coverage through replay. This does not change the authority
 oracle or admit remaining network/snapshot/state/reachability gates.
+
+Dynamic controller DNS attribution must replace the original single-configured-
+subject calibration topology. A new producer epoch must witness the actual socket
+send caller (host-local task/process birth times, credentials, cgroup, network
+namespace and socket cookie) and corroborate that witness against the query bytes
+observed on the wire. Responses join only through the socket/transaction key and
+reversed packet endpoints, never a global transaction number, configured root PID
+or temporal proximity. Concurrent duplicate keys, missing witnesses, changed user
+buffers, unsupported packet/iterator topology, pending queries and source losses
+remain explicit incompleteness. The query actor is attributed at observed query
+time, not later response time. New artifacts and source-bound engineering
+qualification are required; the prior narrow producer is not relabelled. DNS
+coverage is limited to the declared UDP server port and supported IP framing;
+encrypted resolution and DNS over TCP cannot be claimed from that capture.
+Observed wire queries are retained before responses exist. Failed sends, wire
+query attempts and matched responses are separate raw record types. Pending or
+ambiguous resolution cannot erase the already observed query or be relabelled as
+successful resolution. The native caller/join counters remain in their own
+versioned terminal record rather than being forced into an aggregate health
+schema which cannot represent them. Platform qualification must corroborate
+callers with independent blocked-child procfs observations and exercise actual
+duplicate keys, wrong peers, unanswered queries and reader overflow before
+controller integration/admission.

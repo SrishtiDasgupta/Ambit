@@ -4,6 +4,90 @@
 [Documentation index](README.md) ·
 [Readiness authority](18_production_readiness.md)
 
+## Dynamic DNS caller correction candidate — 2026-11-10
+
+The original DNS calibration producer copies a single preregistered subject into
+its packet records. It is not a dynamic controller DNS collector. The new
+`network_dns_dynamic_v02.bpf.c` / `network_dns_dynamic_collector_v02.c` candidate
+removes PID/TGID/UID/GID/comm from configuration. It extends the existing network
+sensor family; it does not inherit the original producer's qualification.
+The native candidate, portable decoder and source-bound engineering runner are
+implemented; compilation on White Lion and real-platform qualification remain
+pending. It is not yet installed in the controller launch path or admitted for G.
+
+The caller witness comes from the actual socket-send call: task/process birth
+BOOTTIME, PID/TGID, credentials, comm, current cgroup, socket network namespace and
+kernel socket cookie. The shared send engine observes `sock_sendmsg`,
+`inet_sendmsg` and `inet6_sendmsg`, with an owning-hook record to avoid counting
+nested calls twice. The INET hooks also cover batched sends that bypass the outer
+security-checked call. This design follows the pinned Linux 5.15
+[socket implementation](https://github.com/torvalds/linux/blob/v5.15/net/socket.c),
+[IPv4 send path](https://github.com/torvalds/linux/blob/v5.15/net/ipv4/af_inet.c)
+and [iterator layout](https://github.com/torvalds/linux/blob/v5.15/include/linux/uio.h).
+These source references are design evidence, not a substitute for loading and
+calibrating the programs on the target kernel.
+
+Query egress must corroborate that witness with the exact socket cookie,
+transaction, server endpoint and captured user/wire query prefix. Changed bytes
+or missing witnesses are failures. Responses require the same socket/transaction
+and reversed IP addresses/ports. A concurrent duplicate key poisons that key;
+the producer never chooses a caller by timestamp proximity, UID or configured
+controller identity. The packet hooks never obtain a query caller from an ingress
+softirq's current task. Caller attribution occurs at query time, before a child
+can exit while waiting for a response.
+
+The closed 1184-byte ABI has three distinct record types:
+
+| Type | Evidence | Interpretation |
+| --- | --- | --- |
+| 1 | Caller-bound wire query plus matched response | Resolution outcome and returned addresses |
+| 2 | Caller-bound failed socket-send attempt, with errno | Observed attempted query; no wire success or response |
+| 3 | Caller-bound observed wire query, retained immediately | Query attempt; no resolution outcome is invented |
+
+Unanswered queries therefore preserve their query bytes/caller, even though
+resolution remains incomplete. Replay cross-checks type-1 query metadata against
+its retained type-3 source where present; clean capture requires complete pairs.
+Source loss stays failed with its original counters. The decoder retains socket
+cookies, exact task/process birth times, query/response times, endpoints and raw
+payloads. `network_dns_dynamic_capture` projects only actual resolution/failed-send
+outcomes to typed network events; pending wire-query attempts remain separately
+typed. It does not supply a fabricated successful outcome to an existing adapter.
+
+The v0.2 terminal retains missing/conflicting witnesses, payload mismatches,
+unsupported topology, identity-read errors, pending queries/callers/calls, ring
+loss and userspace errors. `DynamicDnsCapture` retains that original terminal.
+The old aggregate health schema cannot express all these counters and is not
+silently reused. Source cleanliness and completeness of the workflow graph remain
+separate. A declared clean terminal which disagrees with evidence is rejected.
+
+The operating point is a 4 MiB ring with 25 ms userspace poll. Scope is explicitly
+exact cgroup or target-and-descendants; the latter uses the existing kernel
+cgroup-array predicate and inherited packet attachment. IP framing supports UDP
+over IPv4 and IPv6 base headers at one frozen server port. The payload prefix is
+bounded to 512 bytes and four input vectors. Oversized/truncated or unsupported
+iterator/framing cases remain incomplete. DNS/TCP, IP fragmentation/IPv6 extension
+headers, encrypted resolution and broader resolver topology are not admitted by
+this candidate. The decoder supports bounded ordinary IN questions, compressed
+response names, CNAME-linked addresses and EDNS OPT; unrelated additional
+addresses do not become answers for the queried name.
+
+The root-only engineering runner uses unrelated dropped-UID children, independently
+observed while blocked before release. It compares PID/birth/cgroup/credentials/
+namespace to actual raw records. Five cells exercise changing IPv4/IPv6 callers
+in parent/nested cgroups (same transaction number on distinct sockets), a denied
+send, an ambiguous outstanding key, a wrong response peer, an unanswered query,
+and actual reader loss. The reader-loss cell uses the shared lifetime-pinned
+pidfd pause machinery and 5000 real query/response exchanges; positive native
+loss is required. Source quality may correctly fail while the engineering task
+exits zero. Separate semantic replay checks retained evidence without signalling
+or rerunning workloads. The package keeps full-workflow qualification and scientific
+measurement false. This runner does not test separate network namespaces or
+multi-process sharing of one socket; those are not platform claims from its cells.
+
+See [deployment](07_deployment.md#dynamic-dns-caller-qualification) for builds and
+the reviewed login-host administrative invocation. This is a calibration path,
+not the ordinary user's job submission interface.
+
 This document freezes the current raw semantic boundary for the AMBIT
 `network-service` channel. It defines what a producer may report before a White Lion
 capability probe selects Linux hooks. The current checkpoint is a portable semantic

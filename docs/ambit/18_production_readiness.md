@@ -11,6 +11,29 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 dynamic DNS caller correction locally implemented, not platform-qualified:
+the existing single-subject DNS producer cannot admit a controller and changing
+children. A new network-family producer epoch records actual socket-call caller
+birth/credentials/cgroup/namespace/cookie and checks them against wire queries;
+responses require the exact socket/transaction and reversed endpoints. Wire-query
+attempts, failed sends and matched outcomes remain distinct. Missing/ambiguous
+witnesses, unsupported topology, pending queries and loss cannot become clean.
+The new terminal retains these counters without inventing aggregate health values.
+The controller v0.4 launcher and installed receiver are unchanged; neither has
+gained DNS coverage by this implementation.
+
+Portable regressions, reproducible Linux native preparation and a source-bound
+five-cell engineering runner/playbook are supplied. Its actual caller proof uses
+independent blocked-child procfs snapshots, not workload names or proposed PIDs.
+It exercises IPv4/IPv6 callers, parent/nested cgroups, failed sends, duplicate
+keys, wrong peers, unanswered queries and real pidfd-paused reader overflow, then
+separately replays the package. The agent checked the C ABI size/offsets with the
+local compiler and shell syntax only; no Python, pytest or git was run. Native
+compilation/loading and all new platform cells remain pending user execution.
+Do not promote the candidate or integrate it into G before those gates pass.
+The scope limits and remaining controller/graph gates are unchanged; oracle work
+remains deferred. See [network semantics](24_network_service_sensor_semantics.md).
+
 2026-11-10 executable-enabled controller fault cells qualified on White Lion login:
 `temp/controller-capture-qualification-20261110-exec-fault-002.log` reports 37
 successful tasks, five changes, no failures and one expected nominal-only skip in

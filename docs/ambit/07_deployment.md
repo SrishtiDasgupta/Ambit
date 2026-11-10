@@ -7,6 +7,73 @@ This document separates the White Lion calibration arrangement, the implemented
 temporary Slurm-integrated pilot, the still-planned persistent campaign mechanism,
 and weaker userspace-only profiles on restricted production clusters.
 
+## Dynamic DNS caller qualification
+
+The dynamic DNS v0.2 candidate fixes the original producer's configured-subject
+limitation. It needs a new native build and a complete Python runtime containing
+its decoder and engineering runner. No dynamic caller coverage is admitted until
+the new native hooks load and all declared cells plus independent replay pass.
+The existing controller runtime and qualified evidence remain on their original
+epochs. See [network semantics](24_network_service_sensor_semantics.md) for exact
+scope limits and source identities.
+
+On White Lion login, after pulling the tested change, select the reviewed regular
+nonempty BTF-derived header explicitly and use fresh build labels:
+
+```bash
+cd /nfshome/user_srishti/Ambit/Ambit
+AMBIT_VMLINUX_H="$PWD/build/vmlinux.h" \
+  ./scripts/prepare_network_dns_dynamic_v02.sh 20261110-dynamic-dns-001
+./scripts/prepare_production_seven_channel_v01.sh 20261110-dynamic-dns-001
+```
+
+The native builder rejects empty/symlink headers and existing destinations,
+compiles collector/BPF twice, requires byte-identical results and records header,
+artifact, compiler/libbpf and source-manifest hashes. The collector uses a 4 MiB
+ring and 25 ms poll. It takes cgroup/scope/port, output paths and readiness FD,
+with no configured process identity. A build is not a kernel qualification.
+
+Record the printed pins in a fresh private extra-vars file. Required variables:
+
+| Variable (prefix `ambit_dns_dynamic_`) | Value |
+| --- | --- |
+| `id` | Fresh `network-dns-dynamic-qualification-…` ID, suffix at most 45 safe characters |
+| `runtime_build_root`, `runtime_sha256`, `runtime_provenance_sha256` | Exact complete Python build and both printed pins |
+| `native_build_root`, `collector_sha256`, `bpf_sha256` | Exact dynamic DNS native build and artifact pins |
+| `native_provenance_sha256`, `native_source_manifest_sha256` | Printed native provenance/source-manifest pins |
+| `python_sha256` | Trusted `/usr/bin/python3.10` digest on the selected host |
+| `execution_uid`, `execution_gid` | Positive integer dropped worker credentials |
+
+Run the reviewed administrative playbook from the Mac through the fixed wrapper:
+
+```bash
+cd /Users/di54nuv/CodeBase/Container_Vulner
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/network_dns_dynamic_qualification_v02.yml \
+  -e @temp/network-dns-dynamic-qualification-20261110-001.json \
+  > temp/network-dns-dynamic-qualification-20261110-001.log 2>&1
+```
+
+That input file must be prepared from the actual new build pins before execution.
+The playbook stages exact read-only artifacts under a digest-named root-owned
+release, verifies installed custody, freezes a private configuration and requires
+unused control/evidence IDs. It runs five bounded real engineering cells with
+independent blocked-child observations and separate semantic replay. Four fault
+cells must retain failed source quality even when their workers exit zero; the
+reader-loss cell must show positive native ring loss. Its ordinary caller cell
+must preserve five distinct actual callers, four completed resolutions and one
+denied send across IPv4/IPv6 and parent/nested cgroups. All five use transaction
+ID `0x1234` on different sockets, so transaction-only joins cannot pass that gate.
+
+Output stays root-private at `/var/lib/ambit/qualification-evidence/<id>`, with
+raw files, contexts, procfs/control/pidfd-pause observations, native terminals,
+per-cell assessments and the checksum manifest written last. Failure prefixes
+stay unsealed and retries require a fresh ID. Replay checks sources without
+repeating workload execution or fault signals. This procedure submits no Slurm
+jobs and publishes no scientific R/G/A/E/U results. Controller-network launch
+integration and complete G remain pending even if this candidate passes.
+
 ## Controller qualification preflight
 
 `deploy/ansible/controller_capture_preflight_v01.yml` is a read-only prerequisite
