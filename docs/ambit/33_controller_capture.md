@@ -517,8 +517,14 @@ The suite uses schema `ambit.controller-capture-fault-qualification/v0.1` and st
 `paired-controller-loss-and-interruption-cells-passed`, with scientific measurement
 and full-workflow qualification false. Unsupported pidfd signalling fails closed.
 An interrupted administrative run preserves its prefix; retries require new IDs.
-Portable regressions are supplied for user execution. Real-platform execution of
-this fault suite is pending; the nominal paired receipt does not admit it.
+The user ran `controller-capture-qualification-20261110-fault-001` successfully on
+White Lion login: real loss counters were 5852 for process and 7809 for filesystem,
+with affected channel quality false, other channel quality true and task exit zero.
+Interruption exited both owned processes including the separate-session child,
+emptied the cgroup and preserved abort prefixes without successful publication.
+Independent replay matched creation. The 72.767-second run has manifest
+`c96ab3d83cfe2fc2b199d8b76d188082d34a3d05f4cbc371a6a95c91aaf13d53`.
+This qualifies the named three fault cells, not arbitrary crash recovery or complete G.
 
 ### Earlier process-only nominal capture qualification
 

@@ -10,6 +10,20 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Paired loss and interruption cells passed on White Lion
+
+The saved fault log reports 31 successful tasks, six changes, no failures and one
+expected skip in 72.767 seconds. Independent semantic replay matched creation.
+Real injected reader loss produced 5852 process records lost and 7809 filesystem
+records lost in their respective cells. Each affected channel remained failed
+despite zero task exit; the other channel stayed clean. Interruption exited both
+owned processes, including a descendant in another session, emptied the cgroup and
+retained native abort prefixes without successful launch/channel publication.
+The manifest is `c96ab3d83cfe2fc2b199d8b76d188082d34a3d05f4cbc371a6a95c91aaf13d53`,
+runtime `9cd36be4…95f48e`. This closes only the named paired fault boundary on
+White Lion login. The installed receiver was not promoted. Other controller
+authority sources, scheduler/state integration and complete G remain open.
+
 ### 2026-11-10 — Paired loss and interruption qualification implemented
 
 After the user pulled the nominal result, a generic fault suite was implemented

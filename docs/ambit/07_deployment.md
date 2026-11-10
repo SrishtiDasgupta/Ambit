@@ -180,7 +180,14 @@ installed service unchanged. Its three cases deliberately produce process loss,
 filesystem loss and receiver interruption, then independently replay their evidence.
 The 750-second administrative ceiling remains bounded. A passing fault report
 does not upgrade the interrupted prefixes to complete capture or admit complete G.
-Real-platform fault-suite execution is pending.
+The user executed `controller-capture-qualification-20261110-fault-001` successfully:
+31 tasks passed, zero failed, with independent replay and an expected nominal-only
+skip. Elapsed time was 72.767 seconds. Manifest
+`c96ab3d83cfe2fc2b199d8b76d188082d34a3d05f4cbc371a6a95c91aaf13d53`
+binds the node-local package. Both reader-loss cells demonstrated incomplete
+capture despite zero task exit, and the interruption cell passed scope cleanup
+and retained-prefix checks. Preserve this ID/package and use fresh IDs for later
+qualification; this does not establish complete G or promote the installed service.
 
 ## Platform terminology
 

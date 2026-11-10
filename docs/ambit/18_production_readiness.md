@@ -11,6 +11,27 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 paired loss/interruption cells qualified on White Lion login:
+`temp/controller-capture-qualification-20261110-fault-001.log` reports 31 successful
+tasks, six changes, zero failures and one expected nominal-only skip in 72.767
+seconds. Separate semantic replay passed in 4.219 seconds and matched creation.
+The process-loss cell observed 5852 lost records with failed process quality and
+clean filesystem quality; the filesystem-loss cell observed 7809 lost records
+with failed filesystem quality and clean process quality. Both engineering tasks
+exited zero while combined event quality remained false. The interruption cell
+confirmed exit of both owned processes, including the separate-session descendant,
+empty cgroup state, retained raw abort prefixes and absence of successful launch/
+channel publication. These close the three named fault cells for the recorded host/
+boot and operating points; they do not establish arbitrary crash recovery or
+complete graph coverage.
+
+Package `/var/lib/ambit/qualification-evidence/controller-capture-qualification-20261110-fault-001`
+has manifest `c96ab3d83cfe2fc2b199d8b76d188082d34a3d05f4cbc371a6a95c91aaf13d53`,
+runtime `9cd36be49b9598b54888cadb4c6f4f21407f4ffefc1fbebf73fe6d728795f48e`,
+boot `14cb03b8-5370-48fc-a01b-9e76a1b33281`. The installed receiver was unchanged.
+Other controller authority channels, scheduler/state integration and complete G
+remain open. Scientific measurement and full-workflow qualification remain false.
+
 2026-11-10 paired failure qualification locally implemented: the explicit fault
 suite pauses the exact ready process or filesystem reader using Linux pidfd
 signalling, generates bounded real work and requires positive replayed loss with
@@ -25,7 +46,7 @@ The existing login-host qualification playbook selects this suite only with
 `ambit_controller_qualifier_suite=fault`; nominal remains the default. Source staging
 and private receiver ownership are shared, not duplicated per application. Regression
 and archive tests are supplied for user execution; the agent ran no Python, pytest
-or git. Fault-suite platform qualification is pending. This does not close other
+or git. The scoped fault-suite receipt is recorded above. This does not close other
 controller channels, scheduler/state integration or complete G, and does not change
 the task-relative authority oracle.
 
@@ -50,7 +71,8 @@ and collector `2e14278242d37125e25d48c19add5aa512051f68fcd2cfeb484767bf067358e3`
 The corrected producer's device/object join passed those probes. The installed
 process-only service was not promoted by this run. No Slurm job was submitted;
 scientific measurement and full-workflow qualification remain false. The next
-paired qualification gate is interruption and loss-injection behavior.
+paired qualification gate was interruption and loss-injection behavior; the named
+three-cell receipt above now closes that boundary.
 
 2026-11-10 paired controller qualification implemented: the new v0.2 qualifier
 starts its own root receiver using the new archive and fresh socket/capture/profile
