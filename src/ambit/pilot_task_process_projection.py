@@ -7,7 +7,9 @@ import re
 from dataclasses import dataclass
 
 from .pilot_process_scope_normalizer import ProcessScopeRole
+from .host_process_scope import HostProcessScopeRole, ScopeRole, unresolved_scope_role
 from .pilot_task_ancestry_normalizer import (
+    HOST_TASK_ANCESTRY_SCHEMA_V01,
     PilotTaskAncestryNormalization,
     ProcessIdentityKind,
     TaskClassification,
@@ -20,6 +22,7 @@ PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02 = (
 PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V03 = (
     "ambit.pilot-task-process-projection/v0.3"
 )
+HOST_TASK_PROCESS_PROJECTION_SCHEMA_V01 = "ambit.host-task-process-projection/v0.1"
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -70,24 +73,24 @@ def _identity_status(value: ProjectionIdentityStatus) -> None:
         raise PilotTaskProcessProjectionError("identity status is invalid")
 
 
-def _scope_roles(value: tuple[ProcessScopeRole, ...]) -> None:
+def _scope_roles(value: tuple[ScopeRole, ...]) -> None:
     if (
         not isinstance(value, tuple)
         or not value
-        or not all(isinstance(item, ProcessScopeRole) for item in value)
+        or not all(isinstance(item, (ProcessScopeRole, HostProcessScopeRole)) for item in value)
         or len(value) != len(set(value))
     ):
         raise PilotTaskProcessProjectionError("scope roles are invalid")
 
 
 def _classification_status(
-    roles: tuple[ProcessScopeRole, ...], status: ProjectionScopeClassificationStatus
+    roles: tuple[ScopeRole, ...], status: ProjectionScopeClassificationStatus
 ) -> None:
     if not isinstance(status, ProjectionScopeClassificationStatus):
         raise PilotTaskProcessProjectionError("classification status is invalid")
-    has_unclassified = ProcessScopeRole.UNRESOLVED_JOB_DESCENDANT in roles
+    has_unclassified = any(unresolved_scope_role(role) for role in roles)
     has_verified = any(
-        role is not ProcessScopeRole.UNRESOLVED_JOB_DESCENDANT for role in roles
+        not unresolved_scope_role(role) for role in roles
     )
     expected = (
         ProjectionScopeClassificationStatus.MIXED
@@ -114,7 +117,7 @@ class ProjectedTaskVertex:
     reason: str
     first_sequence: int
     last_sequence: int
-    scope_roles: tuple[ProcessScopeRole, ...]
+    scope_roles: tuple[ScopeRole, ...]
 
     def __post_init__(self) -> None:
         _text(self.task_vertex_id, "task_vertex_id")
@@ -150,7 +153,7 @@ class ProjectedProcessVertex:
     identity_status: ProjectionIdentityStatus
     scope_classification_status: ProjectionScopeClassificationStatus
     reason: str
-    scope_roles: tuple[ProcessScopeRole, ...]
+    scope_roles: tuple[ScopeRole, ...]
 
     def __post_init__(self) -> None:
         _text(self.process_vertex_id, "process_vertex_id")
@@ -330,7 +333,7 @@ class ProjectedTaskExecObservation:
     executable_vertex_id: None
     executable_vertex_disposition: ExecutableVertexDisposition
     reason: str
-    scope_role: ProcessScopeRole
+    scope_role: ScopeRole
 
     def __post_init__(self) -> None:
         _positive(self.source_sequence, "source_sequence")
@@ -361,7 +364,7 @@ class ProjectedTaskExecObservation:
                 "executable disposition is invalid"
             )
         _text(self.reason, "reason")
-        if not isinstance(self.scope_role, ProcessScopeRole):
+        if not isinstance(self.scope_role, (ProcessScopeRole, HostProcessScopeRole)):
             raise PilotTaskProcessProjectionError("exec scope role is invalid")
 
 
@@ -384,6 +387,7 @@ class PilotTaskProcessProjection:
         if self.schema_version not in (
             PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02,
             PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V03,
+            HOST_TASK_PROCESS_PROJECTION_SCHEMA_V01,
         ):
             raise PilotTaskProcessProjectionError("unsupported projection schema")
         if (
@@ -415,6 +419,11 @@ class PilotTaskProcessProjection:
                 isinstance(item, expected) for item in values
             ):
                 raise PilotTaskProcessProjectionError(f"{name} are invalid")
+        role_type = HostProcessScopeRole if self.schema_version == HOST_TASK_PROCESS_PROJECTION_SCHEMA_V01 else ProcessScopeRole
+        roles = [role for item in (*self.task_vertices, *self.process_vertices) for role in item.scope_roles]
+        roles.extend(item.scope_role for item in self.exec_observations)
+        if any(not isinstance(role, role_type) for role in roles):
+            raise PilotTaskProcessProjectionError("projection scope roles disagree with schema")
         task_ids = [item.task_vertex_id for item in self.task_vertices]
         process_ids = [item.process_vertex_id for item in self.process_vertices]
         source_tasks = [item.source_task_id for item in self.task_vertices]
@@ -564,11 +573,11 @@ def _binding_status(*statuses: ProjectionIdentityStatus) -> ProjectionEndpointBi
 
 
 def _classification_for_roles(
-    roles: tuple[ProcessScopeRole, ...],
+    roles: tuple[ScopeRole, ...],
 ) -> ProjectionScopeClassificationStatus:
-    has_unclassified = ProcessScopeRole.UNRESOLVED_JOB_DESCENDANT in roles
+    has_unclassified = any(unresolved_scope_role(role) for role in roles)
     has_verified = any(
-        role is not ProcessScopeRole.UNRESOLVED_JOB_DESCENDANT for role in roles
+        not unresolved_scope_role(role) for role in roles
     )
     if has_unclassified and has_verified:
         return ProjectionScopeClassificationStatus.MIXED
@@ -578,17 +587,19 @@ def _classification_for_roles(
 
 
 def _task_vertex_id(
-    task, identity_status: ProjectionIdentityStatus, process, boot_id: str
+    task, identity_status: ProjectionIdentityStatus, process, boot_id: str, source_namespace: str | None = None,
 ) -> str:
     if identity_status is ProjectionIdentityStatus.VERIFIED_START:
         assert process is not None and process.canonical_identity is not None
         start = process.canonical_identity.rsplit(":start:", 1)[1]
         return f"linux-task:{boot_id}:{task.pid}:start:{start}"
     if identity_status is ProjectionIdentityStatus.OBSERVED_BIRTH:
-        return f"linux-task:{boot_id}:{task.pid}:fork:{task.birth_sequence}"
+        source = f"birth-source:{source_namespace}:" if source_namespace is not None else ""
+        return f"linux-task:{boot_id}:{task.pid}:{source}fork:{task.birth_sequence}"
+    source = f"source:{source_namespace}:" if source_namespace is not None else ""
     return (
         f"observed-linux-task:{boot_id}:{task.pid}:"
-        f"{task.tgid}:span:{task.first_sequence}-{task.last_sequence}"
+        f"{task.tgid}:{source}span:{task.first_sequence}-{task.last_sequence}"
     )
 
 
@@ -626,7 +637,8 @@ def project_pilot_tasks_and_processes(
             else "birth was not observed; identity is limited to an observed PID/TGID span"
         )
         vertex = ProjectedTaskVertex(
-            _task_vertex_id(task, identity_status, process, ancestry.boot_id),
+            _task_vertex_id(task, identity_status, process, ancestry.boot_id,
+                            ancestry.process_stream_sha256 if ancestry.schema_version == HOST_TASK_ANCESTRY_SCHEMA_V01 else None),
             task.task_id, task.pid, task.tgid,
             task.classification, identity_status,
             _classification_for_roles(task.scope_roles), reason, task.first_sequence,
@@ -796,6 +808,7 @@ def project_pilot_tasks_and_processes(
         tuple(task_vertices), tuple(process_vertices), tuple(memberships),
         tuple(task_forks), tuple(process_spawns), tuple(verified_parent_links),
         tuple(execs), candidates,
-        PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V03 if verified_parent_links
+        HOST_TASK_PROCESS_PROJECTION_SCHEMA_V01 if ancestry.schema_version == HOST_TASK_ANCESTRY_SCHEMA_V01
+        else PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V03 if verified_parent_links
         else PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02,
     )

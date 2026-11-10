@@ -8,8 +8,9 @@ import os
 import tempfile
 from pathlib import Path
 
-from ..pilot_process_scope_normalizer import ProcessScopeRole
+from ..host_process_scope import decode_scope_role
 from ..pilot_task_ancestry_normalizer import (
+    HOST_TASK_ANCESTRY_SCHEMA_V01,
     PILOT_TASK_ANCESTRY_SCHEMA_V01,
     PILOT_TASK_ANCESTRY_SCHEMA_V02,
     ExecutableObservation,
@@ -57,7 +58,7 @@ def _data(value: PilotTaskAncestryNormalization) -> dict[str, object]:
             } for e in x.executions],
         } for x in value.processes],
     }
-    if value.schema_version == PILOT_TASK_ANCESTRY_SCHEMA_V02:
+    if value.schema_version in {PILOT_TASK_ANCESTRY_SCHEMA_V02, HOST_TASK_ANCESTRY_SCHEMA_V01}:
         result["verified_parent_links"] = [{
             "child_process_id": x.child_process_id,
             "parent_process_id": x.parent_process_id,
@@ -83,13 +84,14 @@ def decode_pilot_task_ancestry(payload: bytes) -> PilotTaskAncestryNormalization
         if not isinstance(d, dict) or d.get("schema_version") not in (
             PILOT_TASK_ANCESTRY_SCHEMA_V01,
             PILOT_TASK_ANCESTRY_SCHEMA_V02,
+            HOST_TASK_ANCESTRY_SCHEMA_V01,
         ):
             raise ValueError("schema")
         expected = {
             "schema_version", "run_id", "boot_id", "sensor_instance_id",
             "process_stream_sha256", "tasks", "processes", "graph_process_candidates",
         }
-        if d["schema_version"] == PILOT_TASK_ANCESTRY_SCHEMA_V02:
+        if d["schema_version"] in {PILOT_TASK_ANCESTRY_SCHEMA_V02, HOST_TASK_ANCESTRY_SCHEMA_V01}:
             expected.add("verified_parent_links")
         if set(d) != expected:
             raise ValueError("fields")
@@ -97,7 +99,7 @@ def decode_pilot_task_ancestry(payload: bytes) -> PilotTaskAncestryNormalization
             x["task_id"], x["pid"], x["tgid"], TaskClassification(x["classification"]),
             x["process_id"], x["birth_sequence"], x["parent_pid"],
             x["first_sequence"], x["last_sequence"],
-            tuple(ProcessScopeRole(r) for r in x["scope_roles"]),
+            tuple(decode_scope_role(r, host_schema=d["schema_version"] == HOST_TASK_ANCESTRY_SCHEMA_V01) for r in x["scope_roles"]),
         ) for x in d["tasks"] if isinstance(x, dict) and set(x) == {
             "task_id", "pid", "tgid", "classification", "process_id",
             "birth_sequence", "parent_pid", "first_sequence", "last_sequence", "scope_roles",
@@ -119,13 +121,13 @@ def decode_pilot_task_ancestry(payload: bytes) -> PilotTaskAncestryNormalization
                 executions.append(ExecutableObservation(
                     e["source_sequence"], e["calling_task_pid"], e["resulting_pid"],
                     raw, e["filename_truncated"], e["executable_path"],
-                    ProcessScopeRole(e["scope_role"]),
+                    decode_scope_role(e["scope_role"], host_schema=d["schema_version"] == HOST_TASK_ANCESTRY_SCHEMA_V01),
                 ))
             processes.append(LinuxProcessObservation(
                 x["process_id"], x["tgid"], ProcessIdentityKind(x["identity_kind"]),
                 x["canonical_identity"], x["parent_process_id"],
                 tuple(x["member_task_ids"]), tuple(executions),
-                tuple(ProcessScopeRole(r) for r in x["scope_roles"]),
+                tuple(decode_scope_role(r, host_schema=d["schema_version"] == HOST_TASK_ANCESTRY_SCHEMA_V01) for r in x["scope_roles"]),
             ))
         links = tuple(
             NormalizedVerifiedProcessParentLink(

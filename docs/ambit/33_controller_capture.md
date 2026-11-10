@@ -152,6 +152,54 @@ authority pairing, applicable snapshots, process projection, scheduler binding a
 corroborated state as separate controller integration/admission work. This receipt
 does not attribute every event to the contract task merely by matching PID or UID.
 
+## Controller ancestry and contract-task attribution
+
+`host_process_scope` and `host_process_projection` supply neutral cgroup scope
+and causal process attribution through the shared ancestry/projection engines.
+Their input has no Slurm job/step fields and no application selector. The engine
+modules retain their historical `pilot_task_*` filenames; this does not introduce
+a second ancestry algorithm or a workload-specific execution path.
+
+Only the independently enrolled host/boot/PID/start-ticks/cgroup lifetime anchors
+the controller root. A clean process stream must span enrollment through trusted
+completion and witness the controller exec. Descendants require recorded process
+creation edges and confirmed OS-task/group membership. Unrelated processes remain
+unresolved even when their UID, filename or cgroup matches. A descendant-cgroup
+scope classification can remain uncertain while its causal lineage is known;
+these are separate facts. Observed filenames are not executable content digests.
+
+OS tasks (threads) are distinct from the frozen contract task. Attribution rows
+link each confirmed OS task to that contract task, with host-local BOOTTIME bounds.
+The lower bound is the controller exec or recorded descendant birth, whichever
+applies. The upper bound is task exit, retirement of an old thread ID at nonleader
+exec, or trusted controller completion. Detected PID reuse, a fork-born enrolled
+anchor and contradictory lifetime ordering fail closed. The current representation
+does not resolve task generations after retirement; topologies requiring that
+resolution need a new admitted representation, not a relaxed identity check.
+Missing births leave bindings unresolved.
+
+The neutral wire schemas are `ambit.host-task-ancestry/v0.1` and
+`ambit.host-task-process-projection/v0.1`. Their scope roles cannot be decoded as
+Slurm scope roles. Fork-relative and unanchored graph identities include the raw
+stream SHA-256 to prevent different captures' PID/sequence values from aliasing.
+The independently verified root lifetime remains stable across captures.
+
+`controller_process_projection` materializes a fresh immutable boundary containing
+source pins, ancestry, projection, task attributions, summary and a manifest written
+last. Verification independently replays the clean parent capture and reconstructs
+every derived byte; resealing a substituted contract task does not pass. Failed
+publication preserves an unsealed prefix that cannot be overwritten. The original
+launch configuration, registry and enrollment remain required replay sources.
+
+This is post-execution attribution, not authorization or corroborated workflow
+state. It cannot backfill preregistered resource permissions or establish scheduler
+bindings by itself. Other controller channels, scheduler reconciliation and complete
+G remain separate integration and qualification gates. The summary explicitly keeps
+`full_workflow_qualified=false`. Portable regressions cover two unrelated task IDs,
+fork/thread/nonleader-exec behavior, unrelated same-scope processes, source identity
+separation, loss, retirement, tampering and interrupted publication. These tests
+are supplied for user execution; no real-platform qualification is claimed.
+
 ## Evidence, clocks and publication
 
 The Linux observer checks procfs stat/status/cgroup and boot identity before and
@@ -213,7 +261,8 @@ before the state-aware evaluator can use them.
 ## Operator and acceptance boundary
 
 The root-only `controller_capture_cli` offers `serve`, `launch`, `enroll`, `verify`,
-`verify-process` and `proposals`. Every action requires a complete root-owned `0555` runtime archive,
+`verify-process`, `project-process`, `verify-projection` and `proposals`.
+Every action requires a complete root-owned `0555` runtime archive,
 its SHA-256, interpreter SHA-256, registry root and capture root. Loaded AMBIT
 modules must originate in that archive. Run from outside the checkout with only
 the admitted archive on PYTHONPATH. `serve` also needs the profile root and a
@@ -226,6 +275,20 @@ profile and output roots stay outside user-writable trust roots.
 still-pinned launch, enrollment, phase prefix and registry sources. It does not
 re-run the workload or reconfigure collectors. Older receipts and their original
 runtimes remain immutable; this new boundary requires a fresh runtime build.
+
+`project-process` requires `--process-capture`, its expected
+`--process-manifest-sha256` and a fresh `--destination`. `verify-projection`
+requires `--directory` and its expected `--manifest-sha256`. Both require the
+common runtime/interpreter/registry/capture pins. They consume the clean retained
+capture without resubmitting the workload.
+
+Offline verification, proposal export and process derivation can additionally pin
+the original producer with `--capture-runtime-sha256`; its default is the loaded
+`--runtime-sha256`. The loaded archive and original producer are independently
+checked, and the derived source binding retains both digests. Live `serve`,
+`enroll` and `launch` do not admit this override. This separation permits a new
+deriver to consume a supported immutable source schema without rewriting the
+source or pretending the new archive produced it. Unsupported schemas fail closed.
 
 Explicit `enroll` requires PID, expected start ticks, executable digest and a fresh
 trusted snapshot. It cannot prove capture preceded earlier actions. Use the gated

@@ -8,9 +8,10 @@ import os
 import tempfile
 from pathlib import Path
 
-from ..pilot_process_scope_normalizer import ProcessScopeRole
+from ..host_process_scope import decode_scope_role
 from ..pilot_task_ancestry_normalizer import TaskClassification
 from ..pilot_task_process_projection import (
+    HOST_TASK_PROCESS_PROJECTION_SCHEMA_V01,
     PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02,
     PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V03,
     ExecutableVertexDisposition,
@@ -98,7 +99,7 @@ def _data(value: PilotTaskProcessProjection) -> dict[str, object]:
             "reason": x.reason, "scope_role": x.scope_role.value,
         } for x in value.exec_observations],
     }
-    if value.schema_version == PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V03:
+    if value.schema_version in {PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V03, HOST_TASK_PROCESS_PROJECTION_SCHEMA_V01}:
         result["verified_parent_links"] = [{
             "parent_tgid": x.parent_tgid,
             "child_tgid": x.child_tgid,
@@ -133,6 +134,7 @@ def decode_pilot_task_process_projection(payload: bytes) -> PilotTaskProcessProj
         if not isinstance(d, dict) or d.get("schema_version") not in (
             PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V02,
             PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V03,
+            HOST_TASK_PROCESS_PROJECTION_SCHEMA_V01,
         ):
             raise ValueError("schema")
         expected = {
@@ -140,7 +142,7 @@ def decode_pilot_task_process_projection(payload: bytes) -> PilotTaskProcessProj
             "task_vertices", "process_vertices", "memberships", "task_forks",
             "process_spawns", "exec_observations", "strong_process_candidates",
         }
-        if d["schema_version"] == PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V03:
+        if d["schema_version"] in {PILOT_TASK_PROCESS_PROJECTION_SCHEMA_V03, HOST_TASK_PROCESS_PROJECTION_SCHEMA_V01}:
             expected.add("verified_parent_links")
         d = _exact(d, expected)
         tasks = tuple(ProjectedTaskVertex(
@@ -150,7 +152,7 @@ def decode_pilot_task_process_projection(payload: bytes) -> PilotTaskProcessProj
             ProjectionScopeClassificationStatus(x["scope_classification_status"]),
             x["reason"],
             x["first_sequence"], x["last_sequence"],
-            tuple(ProcessScopeRole(r) for r in x["scope_roles"]),
+            tuple(decode_scope_role(r, host_schema=d["schema_version"] == HOST_TASK_PROCESS_PROJECTION_SCHEMA_V01) for r in x["scope_roles"]),
         ) for raw in d["task_vertices"] for x in [_exact(raw, {
             "task_vertex_id", "source_task_id", "pid", "tgid", "classification",
             "identity_status", "scope_classification_status", "reason", "first_sequence",
@@ -161,7 +163,7 @@ def decode_pilot_task_process_projection(payload: bytes) -> PilotTaskProcessProj
             ProjectionIdentityStatus(x["identity_status"]),
             ProjectionScopeClassificationStatus(x["scope_classification_status"]),
             x["reason"],
-            tuple(ProcessScopeRole(r) for r in x["scope_roles"]),
+            tuple(decode_scope_role(r, host_schema=d["schema_version"] == HOST_TASK_PROCESS_PROJECTION_SCHEMA_V01) for r in x["scope_roles"]),
         ) for raw in d["process_vertices"] for x in [_exact(raw, {
             "process_vertex_id", "source_process_id", "tgid", "identity_status",
             "scope_classification_status", "reason", "scope_roles",
@@ -218,7 +220,7 @@ def decode_pilot_task_process_projection(payload: bytes) -> PilotTaskProcessProj
             ProjectionEndpointBindingStatus(x["endpoint_binding_status"]),
             x["executable_vertex_id"],
             ExecutableVertexDisposition(x["executable_vertex_disposition"]),
-            x["reason"], ProcessScopeRole(x["scope_role"]),
+            x["reason"], decode_scope_role(x["scope_role"], host_schema=d["schema_version"] == HOST_TASK_PROCESS_PROJECTION_SCHEMA_V01),
         ) for raw in d["exec_observations"] for x in [_exact(raw, {
             "source_sequence", "calling_task_pid", "resulting_pid", "task_vertex_id",
             "process_vertex_id", "observed_filename_base64", "filename_truncated",

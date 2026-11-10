@@ -12,6 +12,7 @@ from .pilot_process_scope_normalizer import (
     PilotProcessScopeNormalization,
     ProcessScopeRole,
 )
+from .host_process_scope import HostProcessScopeNormalization, HostProcessScopeRole, ScopeRole
 from .schemas.process_sensor_records import (
     ExecEvent,
     ForkEvent,
@@ -30,6 +31,7 @@ class PilotTaskAncestryNormalizationError(ValueError):
 
 PILOT_TASK_ANCESTRY_SCHEMA_V01 = "ambit.pilot-task-ancestry/v0.1"
 PILOT_TASK_ANCESTRY_SCHEMA_V02 = "ambit.pilot-task-ancestry/v0.2"
+HOST_TASK_ANCESTRY_SCHEMA_V01 = "ambit.host-task-ancestry/v0.1"
 
 
 class TaskClassification(str, enum.Enum):
@@ -106,7 +108,7 @@ class ExecutableObservation:
     observed_filename: bytes
     filename_truncated: bool
     executable_path: str | None
-    scope_role: ProcessScopeRole
+    scope_role: ScopeRole
 
 
 @dataclass(frozen=True)
@@ -120,7 +122,7 @@ class LinuxTaskObservation:
     parent_pid: int | None
     first_sequence: int
     last_sequence: int
-    scope_roles: tuple[ProcessScopeRole, ...]
+    scope_roles: tuple[ScopeRole, ...]
 
 
 @dataclass(frozen=True)
@@ -132,7 +134,7 @@ class LinuxProcessObservation:
     parent_process_id: str | None
     member_task_ids: tuple[str, ...]
     executions: tuple[ExecutableObservation, ...]
-    scope_roles: tuple[ProcessScopeRole, ...]
+    scope_roles: tuple[ScopeRole, ...]
 
 
 @dataclass(frozen=True)
@@ -151,12 +153,18 @@ class PilotTaskAncestryNormalization:
         if self.schema_version not in (
             PILOT_TASK_ANCESTRY_SCHEMA_V01,
             PILOT_TASK_ANCESTRY_SCHEMA_V02,
+            HOST_TASK_ANCESTRY_SCHEMA_V01,
         ):
             raise PilotTaskAncestryNormalizationError("unsupported ancestry schema")
         if self.schema_version == PILOT_TASK_ANCESTRY_SCHEMA_V01 and self.verified_parent_links:
             raise PilotTaskAncestryNormalizationError(
                 "v0.1 ancestry cannot contain verified parent links"
             )
+        role_type = HostProcessScopeRole if self.schema_version == HOST_TASK_ANCESTRY_SCHEMA_V01 else ProcessScopeRole
+        roles = [role for item in (*self.tasks, *self.processes) for role in item.scope_roles]
+        roles.extend(event.scope_role for process in self.processes for event in process.executions)
+        if any(not isinstance(role, role_type) for role in roles):
+            raise PilotTaskAncestryNormalizationError("ancestry scope roles disagree with schema")
         if not isinstance(self.verified_parent_links, tuple) or not all(
             isinstance(item, NormalizedVerifiedProcessParentLink)
             for item in self.verified_parent_links
@@ -209,7 +217,7 @@ def normalize_pilot_task_ancestry(
     *,
     boot_id: str,
     records: Iterable[ProcessSensorRecord],
-    scope_normalization: PilotProcessScopeNormalization,
+    scope_normalization: PilotProcessScopeNormalization | HostProcessScopeNormalization,
     verified_anchors: tuple[VerifiedProcessAnchor, ...],
     verified_parent_links: tuple[VerifiedProcessParentLink, ...] = (),
 ) -> PilotTaskAncestryNormalization:
@@ -237,9 +245,10 @@ def normalize_pilot_task_ancestry(
 
     tgid_by_pid: dict[int, int] = {}
     sequences_by_pid: dict[int, list[int]] = {}
-    roles_by_pid: dict[int, set[ProcessScopeRole]] = {}
-    births: dict[int, tuple[int, int, int, ProcessScopeRole]] = {}
+    roles_by_pid: dict[int, set[ScopeRole]] = {}
+    births: dict[int, tuple[int, int, int, ScopeRole]] = {}
     executions_by_tgid: dict[int, list[ExecutableObservation]] = {}
+    host_scope = isinstance(scope_normalization, HostProcessScopeNormalization)
     for item in events:
         sequence = item.common.sequence
         role = scope_by_sequence[sequence].scope_role
@@ -334,11 +343,13 @@ def normalize_pilot_task_ancestry(
             identity = f"linux-process:{boot_id}:{tgid}:start:{anchor.process_start_ticks}"
         elif tgid in births:
             kind = ProcessIdentityKind.FORK_BORN
-            identity = f"linux-process:{boot_id}:{tgid}:fork:{births[tgid][0]}"
+            source = f"birth-source:{scope_normalization.process_stream_sha256}:" if host_scope else ""
+            identity = f"linux-process:{boot_id}:{tgid}:{source}fork:{births[tgid][0]}"
         else:
             kind = ProcessIdentityKind.UNRESOLVED_ROOT
             identity = None
-        process_ids[tgid] = identity or f"observed-process:{boot_id}:{tgid}"
+        source = f":source:{scope_normalization.process_stream_sha256}" if host_scope else ""
+        process_ids[tgid] = identity or f"observed-process:{boot_id}:{tgid}{source}"
         identity_kinds[tgid] = kind
         canonical[tgid] = identity
 
@@ -400,6 +411,7 @@ def normalize_pilot_task_ancestry(
         scope_normalization.run_id, boot_id, context.sensor_instance_id,
         scope_normalization.process_stream_sha256, tuple(tasks), tuple(processes), candidates,
         normalized_parent_links,
-        PILOT_TASK_ANCESTRY_SCHEMA_V02 if normalized_parent_links
+        HOST_TASK_ANCESTRY_SCHEMA_V01 if isinstance(scope_normalization, HostProcessScopeNormalization)
+        else PILOT_TASK_ANCESTRY_SCHEMA_V02 if normalized_parent_links
         else PILOT_TASK_ANCESTRY_SCHEMA_V01,
     )

@@ -11,6 +11,22 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 controller process attribution: following the pushed process-source
+integration, a local candidate derives controller ancestry and contract-task
+bindings from that clean pinned source. It reuses shared process algorithms with
+neutral host scope, exact enrolled roots, observed fork/membership links,
+source-qualified relative identities and bounded task lifetimes. Unrelated
+same-UID/path/cgroup processes remain unresolved. Loss, detected PID reuse and
+resealed substitutions cannot establish attribution. Producer and derivation
+runtime pins are separate; offline replay does not relabel old sources.
+
+Regression tests and independent replay commands are supplied but have not been
+executed by the agent. No White Lion qualification or full-workflow claim is made.
+Scheduler reconciliation, existing controller authority-family activation,
+corroborated per-host state, evaluator integration and complete-G/reachability gates
+remain open. This increment does not create resource authorization retrospectively.
+See [controller process attribution](33_controller_capture.md).
+
 2026-11-10 controller process-source integration: the user pushed the clock and
 gateway archive correction. Current local launch-plan v0.2 now requires a pinned
 process-capture profile, arms the existing process producer before controller

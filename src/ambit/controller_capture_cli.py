@@ -18,6 +18,7 @@ from pathlib import Path
 from .controller_capture import ControllerCaptureStore, _canonical
 from .controller_capture_launcher_linux import launch_controller
 from .controller_process_capture import verify_controller_process_capture
+from .controller_process_projection import materialize_controller_process_projection, verify_controller_process_projection
 from .controller_capture_linux import observe_controller_process
 from .controller_capture_transport import handle_controller_capture_request, peer_identity, receive_line
 from .controller_launch_service import ControllerLaunchService
@@ -38,8 +39,9 @@ def _configuration(arguments: argparse.Namespace) -> ControllerCaptureStore:
     if interpreter.stat().st_uid != 0 or _file(interpreter) != arguments.python_sha256:
         raise ValueError("controller capture interpreter digest disagrees")
     registry = ProductionNativeRunRegistry(root=arguments.registry_root, read_only=True)
+    producer_digest = getattr(arguments, "capture_runtime_sha256", None)
     return ControllerCaptureStore(root=arguments.capture_root, registry=registry,
-                                   runtime_sha256=arguments.runtime_sha256)
+                                   runtime_sha256=arguments.runtime_sha256 if producer_digest is None else producer_digest)
 
 
 def _connection(connection: socket.socket, store: ControllerCaptureStore, launches: ControllerLaunchService) -> None:
@@ -117,12 +119,15 @@ def serve_controller_capture(*, store: ControllerCaptureStore, socket_path: Path
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("serve", "enroll", "launch", "verify", "proposals", "verify-process"):
+    for name in ("serve", "enroll", "launch", "verify", "proposals", "verify-process", "project-process", "verify-projection"):
         command = commands.add_parser(name)
         for field in ("registry-root", "capture-root", "runtime"):
             command.add_argument("--" + field, type=Path, required=True)
         command.add_argument("--runtime-sha256", required=True)
         command.add_argument("--python-sha256", required=True)
+        if name in {"verify", "proposals", "verify-process", "project-process", "verify-projection"}:
+            command.add_argument("--capture-runtime-sha256",
+                                 help="Expected original capture producer digest; defaults to the loaded runtime digest")
         if name in {"enroll", "verify", "proposals"}:
             command.add_argument("--run-id", required=True)
         if name == "serve":
@@ -138,9 +143,13 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--launch-plan-sha256", required=True)
         elif name == "proposals":
             command.add_argument("--output", type=Path, required=True)
-        elif name == "verify-process":
+        elif name in {"verify-process", "verify-projection"}:
             command.add_argument("--directory", type=Path, required=True)
             command.add_argument("--manifest-sha256", required=True)
+        elif name == "project-process":
+            command.add_argument("--process-capture", type=Path, required=True)
+            command.add_argument("--process-manifest-sha256", required=True)
+            command.add_argument("--destination", type=Path, required=True)
     arguments = parser.parse_args(argv)
     try:
         store = _configuration(arguments)
@@ -160,6 +169,13 @@ def main(argv: list[str] | None = None) -> int:
         elif arguments.command == "verify-process":
             result = verify_controller_process_capture(store=store, directory=arguments.directory,
                                                        expected_manifest_sha256=arguments.manifest_sha256)
+        elif arguments.command == "project-process":
+            result = materialize_controller_process_projection(store=store, process_capture=arguments.process_capture,
+                process_capture_manifest_sha256=arguments.process_manifest_sha256,
+                destination=arguments.destination, runtime_sha256=arguments.runtime_sha256)
+        elif arguments.command == "verify-projection":
+            result = verify_controller_process_projection(store=store, directory=arguments.directory,
+                expected_manifest_sha256=arguments.manifest_sha256, runtime_sha256=arguments.runtime_sha256)
         elif arguments.command == "proposals":
             store._directory(arguments.output.parent)
             records = store.proposals(arguments.run_id)

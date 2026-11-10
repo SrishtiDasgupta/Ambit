@@ -10,6 +10,24 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Neutral controller ancestry and contract-task attribution
+
+After the user pushed process-source integration, the next local increment adds
+neutral host-scope inputs to the existing ancestry/projection algorithms, with no
+Slurm placeholders or application-name inference. Exact trusted enrollment anchors
+the root; recorded fork and OS-task/group membership establish descendants. Relative
+identities include their source stream digest. Attribution windows stop at observed
+exit/old-thread retirement or trusted completion. Detected PID reuse fails closed;
+unrelated same-scope processes remain unresolved.
+
+A fresh manifest-bound derived package independently replays the source capture,
+ancestry and each task binding. Producer and derivation runtime pins stay separate.
+Root-only CLI actions create/replay this boundary; collection cannot override its
+producer epoch. Tests were written before the new behavior and cover neutral
+task IDs, causal lineage, nonleader exec, uncertainty, loss, tampering and failed
+publication. Python, pytest and git were not run by the agent. Platform acceptance,
+controller-family/scheduler/state integration and complete G remain open.
+
 ### 2026-11-10 — Generic controller process-source integration
 
 The clock/archive change was pushed. The next local increment connects the

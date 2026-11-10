@@ -10,6 +10,14 @@ For terminology, see the [glossary](02_glossary.md).
 
 ## Evidence lifecycle
 
+The neutral controller process projection replays a clean trusted capture and
+derives OS-task/process vertices and temporally bounded contract-task attribution.
+Only enrolled lifetime anchors and recorded causal ancestry establish membership;
+UID, name, path and cgroup coincidence do not. Unknowns remain explicit. Relative
+identities are source-qualified, and source producer and derivation runtime pins
+remain distinct. This is attribution evidence, not retrospective authorization,
+phase corroboration or complete G. See [the focused boundary](33_controller_capture.md).
+
 Current controller launch now arms the existing process-lifecycle collector before
 controller creation/release. A separate manifest-bound process capture links the
 native stream to the exact trusted enrollment, frozen task/launch/profile, host,

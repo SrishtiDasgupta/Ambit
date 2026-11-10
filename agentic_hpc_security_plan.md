@@ -1830,3 +1830,19 @@ scientific utility remain independent. A single clean process channel does not
 establish all controller authority families, exact task attribution, corroborated
 state or complete G. New receipts bind original launch configuration by reference
 and digest without copying private environment values into evidence packages.
+
+Controller process attribution is a post-execution derivation from independently
+enrolled lifetime roots and observed process creation/membership. Neutral host scope
+must not invent Slurm job identities. OS-task identities, contract-task attribution,
+scope classification and executable content identity are distinct. Same UID, path,
+name or cgroup does not establish lineage. Birth-relative graph identities must
+bind the source stream, and attribution intervals must respect observed exit or
+thread retirement and trusted controller completion. Detected identity reuse or
+unsupported generations fail closed. These outputs cannot authorize observed
+resources retrospectively or turn proposed phases into observed state.
+
+Immutable capture-producer and derivation-runtime identities are independently
+pinned. A newer derivation may consume an explicitly supported source schema while
+retaining its original producer pin; it must not rewrite raw evidence, alias unknown
+schemas or claim old collection used the new runtime. Independent semantic replay
+must reconstruct derived ancestry and contract-task attribution before admission.

@@ -10,6 +10,25 @@ schemas or adapters are already implemented.
 
 ## Native run-plan compatibility epoch
 
+Neutral controller derivation adds `ambit.host-task-ancestry/v0.1` and
+`ambit.host-task-process-projection/v0.1`. The shared ancestry/projection model and
+codecs own them. A separate host-role enum distinguishes verified target cgroup
+from unresolved descendant cgroup; legacy Slurm-role enums and serialized counts
+are unchanged. Decoders reject role/schema substitution. Host fork-relative and
+unanchored graph IDs include the process-stream digest; verified start-ticks roots
+retain their independent lifetime identity. Legacy evidence is not rewritten or
+silently converted.
+
+`ambit.host-process-task-attribution/v0.1` is a derived, replay-checked mapping of
+OS-task vertices to the frozen contract task, with BOOTTIME lifetime bounds and
+explicit unresolved rows. It is not a resource policy or observed phase timeline.
+`ambit.controller-process-projection-input/v0.1` pins the complete parent capture
+manifest, original producer runtime and current derivation runtime separately.
+`ambit.controller-process-projection/v0.1` summarizes that sealed derived boundary
+with full-workflow qualification explicitly false. Source/schema support must be
+admitted independently of runtime digest equality. Current CLI live capture cannot
+override its producer identity; only offline readers can supply the original pin.
+
 Current `ambit.controller-launch-plan/v0.2` requires a process-capture profile
 path/digest; the old enrollment-only v0.1 creation path is retired. Launch result
 and receipt v0.2 add the separately qualified process-channel result while retaining
