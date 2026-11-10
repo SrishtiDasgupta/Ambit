@@ -67,3 +67,14 @@ def test_preparation_is_new_immutable_reproducible_epoch():
     assert '[ -s "$vmlinux_header" ]' in source and '[ ! -L "$vmlinux_header" ]' in source
     assert 'cmp "$temporary/first.bpf.o" "$temporary/second.bpf.o"' in source
     assert "runtime-source-SHA256SUMS" in source
+
+
+def test_query_copy_bounds_use_full_width_helper_arguments():
+    source = (SOURCE / "network_dns_dynamic_v02.bpf.c").read_text()
+    query = source.split("static __always_inline int query_bytes(", 1)[1].split(
+        "static __always_inline int server(", 1)[0]
+    assert "ambit_dns2_u64 copied = 0;" in query
+    assert "ambit_dns2_u64 size;" in query
+    assert 'asm volatile("" : "+r"(size));' in query
+    assert "size > AMBIT_DNS2_PAYLOAD_BYTES - copied" in query
+    assert "copied + size >" not in query

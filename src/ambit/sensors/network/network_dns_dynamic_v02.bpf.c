@@ -112,27 +112,31 @@ static __always_inline int query_bytes(struct msghdr *message,
     ambit_dns2_u64 remaining = BPF_CORE_READ(message, msg_iter.count);
     ambit_dns2_u64 skip = BPF_CORE_READ(message, msg_iter.iov_offset);
     ambit_dns2_u64 segments = BPF_CORE_READ(message, msg_iter.nr_segs);
-    ambit_dns2_u32 copied = 0;
-    ambit_dns2_u32 wanted;
+    ambit_dns2_u64 copied = 0;
+    ambit_dns2_u64 wanted;
     int index;
     if (BPF_CORE_READ(message, msg_iter.iter_type) != 0U || vectors == 0 || remaining < 12U)
         return -1;
-    wanted = remaining > AMBIT_DNS2_PAYLOAD_BYTES ? AMBIT_DNS2_PAYLOAD_BYTES : (ambit_dns2_u32)remaining;
+    wanted = remaining > AMBIT_DNS2_PAYLOAD_BYTES ? AMBIT_DNS2_PAYLOAD_BYTES : remaining;
     record->query_payload_truncated = remaining > AMBIT_DNS2_PAYLOAD_BYTES;
 #pragma unroll
     for (index = 0; index < 4; index++) {
         struct iovec vector = {};
         ambit_dns2_u64 available;
-        ambit_dns2_u32 size;
+        ambit_dns2_u64 size;
         if (copied >= wanted || (ambit_dns2_u64)index >= segments)
             break;
         if (bpf_probe_read_kernel(&vector, sizeof(vector), vectors + index) != 0 || skip > vector.iov_len)
             return -1;
         available = vector.iov_len - skip;
-        size = available > wanted - copied ? wanted - copied : (ambit_dns2_u32)available;
+        size = available > wanted - copied ? wanted - copied : available;
+        /* Keep the helper's length and its bounds in 64-bit registers. The
+         * barrier prevents LLVM from replacing these checks with narrower
+         * comparisons whose upper-bit proof is lost by older verifiers. */
+        asm volatile("" : "+r"(size));
         if (size > 0U) {
             if (copied >= AMBIT_DNS2_PAYLOAD_BYTES || size > AMBIT_DNS2_PAYLOAD_BYTES
-                || copied + size > AMBIT_DNS2_PAYLOAD_BYTES
+                || size > AMBIT_DNS2_PAYLOAD_BYTES - copied
                 || bpf_probe_read_user(record->query_payload + copied, size,
                     (const char *)vector.iov_base + skip) != 0)
                 return -1;

@@ -1,5 +1,15 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Dynamic DNS native verifier bounds
+
+The first dynamic DNS build compiled, but qualification `20261111-001` failed
+before readiness: the kernel verifier rejected the query iterator's second
+user-read length (`R2 min value is negative`). Query-copy offsets and lengths now
+use full-width unsigned values with explicit helper bounds and a compiler
+barrier; the capacity check uses subtraction after validating the offset.
+No raw evidence, ABI, or acceptance criteria changed. A fresh native build and
+qualification are required; this source correction is not platform validation.
+
 ## 2026-11-11 — Dynamic DNS strict-build correction
 
 White Lion compilation rejected the implicit unused `ctx` parameter in all six

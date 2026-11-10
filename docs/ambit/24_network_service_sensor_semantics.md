@@ -6,6 +6,13 @@
 
 ## Dynamic DNS caller correction candidate — 2026-11-10
 
+The first native qualification (`20261111-001`) was rejected by the kernel
+verifier before readiness. Query iterator copying now keeps offsets and helper
+lengths unsigned at full register width, with an explicit compiler barrier and
+subtraction-based remaining-capacity check. This preserves the four-vector,
+512-byte capture boundary and existing failure accounting; it does not change
+the wire ABI or admit new topology. Fresh platform qualification remains pending.
+
 Build correction (2026-11-11): all six tracing wrappers explicitly discard
 libbpf's unused implicit `ctx` parameter under `-Werror`. Arguments, event
 semantics and ABI are unchanged; native compilation and qualification must still

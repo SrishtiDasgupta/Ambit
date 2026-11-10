@@ -1,5 +1,10 @@
 # AMBIT Production Readiness and Release Gates
 
+Dynamic DNS qualification `20261111-001` failed before readiness because the
+kernel verifier could not establish a non-negative query-copy helper length.
+Native compilation succeeded, but native loading is not qualified. The candidate
+now uses full-width unsigned copy bounds; fresh build/load/replay remain required.
+
 2026-11-11 dynamic DNS build status: the reported six unused implicit tracing
 context parameters have been explicitly discarded without disabling warnings.
 The corrected native producer still requires a successful White Lion build and
