@@ -11,6 +11,29 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 paired nominal controller capture qualified on White Lion login:
+`temp/controller-capture-qualification-20261110-paired-001.log` reports 30 successful
+tasks, 6 changes, no failures and 78.849 seconds elapsed. Separate semantic replay
+passed in 4.063 seconds and its result equalled creation. Table-summary,
+socket-diagnostic and declared-failure each retained 26 process events/eight child
+lifecycles; filesystem counts were 1971, 1966 and 1971. Both channels had zero
+recorded loss. Each cell confirmed exactly one read, write and ENOENT probe with
+the required actor/object/interval joins. Task exits were 0, 0 and 7, respectively.
+Sibling rejection passed under the scoped verifier. These results qualify the
+named nominal paired cells on kernel `5.15.0-179-generic`, boot
+`14cb03b8-5370-48fc-a01b-9e76a1b33281`, not interruption/loss-injection or complete G.
+
+Package `/var/lib/ambit/qualification-evidence/controller-capture-qualification-20261110-paired-001`
+has manifest `a1b6f7d4a9c0c162faf5ca45f9149ef895760e9bff4aacd02bf1d5cc976d8e30`.
+Both isolated producer and qualifier used runtime
+`a9fb38f44d6336526e59f8480230563311568bf5d2397f84c87b045acb7383ad`;
+filesystem BPF was `c112abd96ab04a9fe773a8f6fc3def0760629f9e8719b2b82beeca39f3d344de`
+and collector `2e14278242d37125e25d48c19add5aa512051f68fcd2cfeb484767bf067358e3`.
+The corrected producer's device/object join passed those probes. The installed
+process-only service was not promoted by this run. No Slurm job was submitted;
+scientific measurement and full-workflow qualification remain false. The next
+paired qualification gate is interruption and loss-injection behavior.
+
 2026-11-10 paired controller qualification implemented: the new v0.2 qualifier
 starts its own root receiver using the new archive and fresh socket/capture/profile
 roots. It leaves the installed process-only service and its qualification untouched.
@@ -21,14 +44,15 @@ and exact successful read/write and ENOENT opens inside the enrolled execute int
 Device/inode/mount-namespace identity, actor/cgroup/flags and independent BOOTTIME
 intervals are checked; names alone do not establish the joins. A separate process
 replays both sources and the combined report. The owned receiver is stopped before
-sealing. Regression tests are supplied, not run by the agent. Paired White Lion
-qualification remains pending; no additional platform gate or complete G is claimed.
+sealing. Regression tests are supplied, not run by the agent. The nominal White Lion
+receipt is recorded above; remaining failure/platform gates and complete G stay open.
 
 Review of that object join found that the existing filesystem BPF producer decoded
 kernel `super_block.s_dev` using the userspace device layout. The native helper now
 uses Linux's 20 minor-bit layout, with compiled regression vectors supplied for
 user execution and its source pinned in build provenance. ABI fields are unchanged;
-a fresh filesystem build and new platform object-identity qualification are required.
+a fresh filesystem build was required. Its nominal platform object-identity probes
+now passed in the receipt above; no broader device/topology coverage is inferred.
 Old raw evidence is not rewritten or silently reinterpreted as a corrected capture.
 
 2026-11-10 controller filesystem integration: after the user reported completion

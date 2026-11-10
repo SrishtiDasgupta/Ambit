@@ -473,8 +473,15 @@ cleanup targets only owned cgroups/receiver processes. The frozen public control
 private registry and installed artifacts remain required for replay. The scoped
 result is `paired-controller-process-filesystem-and-peer-cells-passed`, with
 full-workflow qualification and scientific measurement false. No Slurm job is
-submitted. Paired platform execution is pending; the earlier nominal receipt below
-does not establish it.
+submitted. The user ran `controller-capture-qualification-20261110-paired-001`
+on White Lion login: all three paired nominal cells and independent replay passed
+in 78.849 seconds, with zero reported loss. Each retained eight children and 26
+process events; filesystem counts were 1971/1966/1971. Each read/write/ENOENT probe
+passed the required object/actor/interval joins. Expected task exits were 0/0/7.
+The combined manifest is
+`a1b6f7d4a9c0c162faf5ca45f9149ef895760e9bff4aacd02bf1d5cc976d8e30`.
+This does not qualify interruption/loss injection, broader authority coverage or
+complete G; the installed process-only service remains on its prior epoch.
 
 ### Earlier process-only nominal capture qualification
 

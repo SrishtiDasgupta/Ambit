@@ -11,6 +11,13 @@ boundary device numbers; the builder pins that header in provenance. The raw ABI
 layout and meaning of major/minor fields remain unchanged, but a fresh producer
 build and real-platform qualification are required. Previous raw evidence is
 immutable; checksums of an older capture do not establish correct device identity.
+The fresh BPF `c112abd96ab04a9fe773a8f6fc3def0760629f9e8719b2b82beeca39f3d344de`
+subsequently passed read/write/ENOENT object probes in the three paired controller
+cells on White Lion login (`controller-capture-qualification-20261110-paired-001`).
+Independent replay passed under manifest
+`a1b6f7d4a9c0c162faf5ca45f9149ef895760e9bff4aacd02bf1d5cc976d8e30`.
+That receipt qualifies the recorded nominal object joins, not every filesystem,
+device class, fault mode or complete authority graph.
 
 [Previous: Common sensor bundle](16_common_sensor_bundle.md) ·
 [Documentation index](README.md) · [Project README](../../README.md)

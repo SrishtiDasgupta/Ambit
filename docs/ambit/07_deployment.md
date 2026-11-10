@@ -127,6 +127,12 @@ AMBIT_ANSIBLE_LIMIT=white-lion-login \
 The example extra-vars file must first be created using the actual new build pins.
 The driver has bounded waits; the administrative run has a 750-second ceiling.
 Any failure leaves its exact prefix for diagnosis; a retry requires a fresh ID.
+The user executed the paired example above successfully: 30 tasks passed, none
+failed, elapsed 78.849 seconds, including separate semantic replay. Manifest
+`a1b6f7d4a9c0c162faf5ca45f9149ef895760e9bff4aacd02bf1d5cc976d8e30`
+binds the node-local package. The three cells passed both channels and all probes
+with zero reported loss. Keep the existing package/ID immutable; it is not a reusable
+run destination. The next required paired gate is interruption/loss injection.
 A scoped v0.2 pass additionally requires read/write/ENOENT probes linked through
 the enrolled process lifetime and execute interval, exact cgroup, flags and kernel
 device/inode/mount-namespace evidence. Frozen root-controlled probe sources stay

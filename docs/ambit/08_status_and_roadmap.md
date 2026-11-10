@@ -10,6 +10,22 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Paired nominal controller capture passed on White Lion
+
+The saved `controller-capture-qualification-20261110-paired-001.log` reports
+30 successful tasks, 6 changes and zero failures in 78.849 seconds. Creation and
+separate semantic replay matched. Each cell retained eight children/26 process
+events; filesystem event counts were 1971/1966/1971. Both channels reported zero
+loss, all read/write/ENOENT object probes passed, and sibling rejection passed.
+The expected failure remained task exit 7 with clean capture. Package manifest is
+`a1b6f7d4a9c0c162faf5ca45f9149ef895760e9bff4aacd02bf1d5cc976d8e30`;
+producer/qualifier archive is `a9fb38f4…7383ad`. The freshly built filesystem
+BPF `c112abd9…3d344de` includes the kernel-device decoding correction.
+This qualifies only the nominal paired cells on White Lion login's recorded
+kernel/boot. No installed receiver promotion or Slurm submission occurred.
+Interruption/loss injection, other authority channels, state/evaluation and
+complete G remain open; no scientific authority comparison is claimed.
+
 ### 2026-11-10 — Paired controller capture qualification implemented
 
 The next generic engineering qualifier uses an isolated root receiver with fresh
