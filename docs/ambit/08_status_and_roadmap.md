@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Dynamic DNS five-cell platform gate passed
+
+Inspected the saved `network-dns-dynamic-qualification-20261111-004.log`:
+21 tasks, no failures, all five cases and independent semantic replay passed.
+Manifest `44c9391342d3289eb8247f2071ab8389e9ca4667b291a31024406d077108ed60`.
+Ordinary five-caller capture was clean; duplicate key, wrong peer, pending query
+and deliberate reader loss remained explicitly incomplete. Reader loss accounted
+for all 10,000 query/response records as 3,518 retained plus 6,482 failed ring
+reservations. Detailed source pins and limits are in the network semantics page.
+Next boundary: controller-network integration and its qualification. Complete G
+and agent/baseline scientific results are not yet established.
+
 ## 2026-11-11 — Dynamic DNS packet helper length bounds
 
 Qualification `20261111-003` failed before readiness in `dns2_query`, rather

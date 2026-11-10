@@ -1,5 +1,28 @@
 # Network-Service Sensor Semantics
 
+## Dynamic DNS qualification receipt — 2026-11-11
+
+Qualification `network-dns-dynamic-qualification-20261111-004` on White Lion login
+passed the five declared engineering cells and independent semantic replay.
+Root-private package: `/var/lib/ambit/qualification-evidence/network-dns-dynamic-qualification-20261111-004`.
+Manifest SHA256: `44c9391342d3289eb8247f2071ab8389e9ca4667b291a31024406d077108ed60`.
+Runtime: `531396e7df5205214e5d98ff2cfd859a94176ab88505e244f10621c75731f245`.
+Collector: `26c5bebc0ec44649f61850a8266c61d9a134bb4304ea1e1485f37591ff09c4bd`.
+BPF: `2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e`.
+Native provenance: `c9d31f137234d977b8e2740b510f8d8776b3b5afb5309f0108ba872c1257f0dc`.
+Native source manifest: `071e5ade13076a5cd40bbf91b5c6091926b852171680a4df04ecfb189b010584`.
+
+Ordinary dynamic callers: five callers, four completed resolutions, one denied
+send, nine native records, zero loss/pending failures. Duplicate-key conflict,
+wrong peer and unanswered query each remained incomplete without a resolution
+outcome. Paused-reader loss: 5,000 queries and responses, 3,518 retained records,
+6,482 ring reservation failures, incomplete source quality. Every worker exited
+zero; expected fault detection, not clean capture, is the fault-cell success
+criterion. The saved local qualification log records separate replay and equal
+reconstructed results. No complete-workflow or scientific measurement claim is
+made. Earlier candidate/pending entries below describe preceding attempts;
+controller-network integration remains outstanding.
+
 [Previous: Pilot RC1 repeat acceptance](23_pilot_rc1_repeat_acceptance.md) ·
 [Documentation index](README.md) ·
 [Readiness authority](18_production_readiness.md)

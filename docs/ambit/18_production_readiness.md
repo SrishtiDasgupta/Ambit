@@ -1,5 +1,20 @@
 # AMBIT Production Readiness and Release Gates
 
+## Dynamic DNS engineering qualification accepted — 2026-11-11
+
+White Lion login qualification `network-dns-dynamic-qualification-20261111-004`
+passed all five declared cells and separate semantic replay (21 tasks, no failures;
+38.724 seconds total, replay 3.353 seconds). Manifest:
+`44c9391342d3289eb8247f2071ab8389e9ca4667b291a31024406d077108ed60`.
+The ordinary case retained five callers, four query/response pairs and one denied
+send: nine native records, five outcomes, no loss or pending identities. Duplicate
+key, wrong peer and pending query remained incomplete with no resolution outcomes.
+Deliberate reader loss retained 3,518 records and reported 6,482 ring reservation
+failures for 5,000 queries and responses; source quality remained incomplete despite
+worker exit zero. This supersedes the candidate load-pending status below only
+for these engineering cells. Controller-network integration, complete G and
+scientific measurements remain pending.
+
 Dynamic DNS qualification `20261111-003` failed at verifier loading of
 `dns2_query` on its packet-copy length. Both packet directions now preserve
 explicit length checks in the candidate. This is still not a successful load or
