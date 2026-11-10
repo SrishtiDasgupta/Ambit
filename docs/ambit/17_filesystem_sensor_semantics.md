@@ -1,5 +1,17 @@
 # AMBIT Filesystem Sensor Semantics
 
+2026-11-10 device-identity correction: `super_block.s_dev` is a kernel-internal
+`dev_t`, with 20 minor bits. The producer now emits its major/minor components
+using the kernel layout rather than decoding it as userspace `stat.st_dev`.
+The independent engineering probe compares those components against `os.major`/
+`os.minor` of the root-controlled object. See the authoritative
+[Linux 5.15 definitions](https://github.com/torvalds/linux/blob/v5.15/include/linux/kdev_t.h).
+The shared native helper has compiled regression vectors for block, anonymous and
+boundary device numbers; the builder pins that header in provenance. The raw ABI
+layout and meaning of major/minor fields remain unchanged, but a fresh producer
+build and real-platform qualification are required. Previous raw evidence is
+immutable; checksums of an older capture do not establish correct device identity.
+
 [Previous: Common sensor bundle](16_common_sensor_bundle.md) ·
 [Documentation index](README.md) · [Project README](../../README.md)
 

@@ -1902,3 +1902,14 @@ does not admit controller network, executable authority, applicable snapshots,
 corroborated workflow state or complete G. Original process-only captures remain
 replayable through their pinned epochs; they cannot silently satisfy the new live
 launch requirements.
+
+Paired controller process/filesystem qualification uses an isolated root receiver,
+fresh capture/profile/socket namespaces and the ordinary-user selection interface.
+It must not replace the installed receiver merely to run a calibration. Frozen,
+root-controlled probe objects exercise successful read/write opens and ENOENT.
+Evidence must join the independently enrolled process lifetime, exact cgroup and
+host clock, execution proposal interval, access flags and kernel object identity;
+pathname or UID matches alone are insufficient. Probe bytes are engineering
+oracles, not scientific utility or authority permissions. Each capture and the
+combined qualification must independently replay before admission. Failures keep
+their prefixes and stop the owned receiver and cgroups. No Slurm work is submitted.

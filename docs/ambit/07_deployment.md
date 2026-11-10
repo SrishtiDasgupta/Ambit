@@ -70,12 +70,19 @@ implementation from the Mac and pulling it there:
 ```bash
 cd /nfshome/user_srishti/Ambit/Ambit
 ./scripts/prepare_production_seven_channel_v01.sh \
-  20261110-controller-qualification-001
+  20261110-controller-paired-qualification-001
 ```
 
 Record the new archive and provenance SHA-256 values; do not reuse the receiver's
 archive digest for the qualifier. The playbook
 `deploy/ansible/controller_capture_qualification_v01.yml` consumes these inputs:
+
+Build a fresh filesystem sensor for this qualification. The device-identity helper
+was corrected to decode kernel `s_dev` before emitting major/minor fields; an older
+prepared BPF artifact cannot establish that correction. The existing builder is
+`scripts/prepare_filesystem_sensor_v01.sh`, with an explicitly selected nonempty,
+regular, non-symlink `AMBIT_VMLINUX_H` and a fresh label. It reports all artifact
+and provenance hashes. No sensor family or raw ABI was added.
 
 | Extra variable | Meaning |
 | --- | --- |
@@ -83,15 +90,24 @@ archive digest for the qualifier. The playbook
 | `ambit_controller_qualifier_build_root` | Exact prepared build directory |
 | `ambit_controller_qualifier_runtime_sha256` | New qualifier archive pin |
 | `ambit_controller_qualifier_provenance_sha256` | New build-provenance file pin |
+| `ambit_controller_qualifier_filesystem_build_root` | Reviewed filesystem-sensor build containing `ambit-filesystem-collector-v01` and `filesystem_open_v01.bpf.o` |
+| `ambit_controller_qualifier_filesystem_collector_sha256` / `ambit_controller_qualifier_filesystem_bpf_sha256` | Exact read-only source pins from that build |
 | `ambit_controller_qualifier_execution_uid` / `execution_gid` | Positive integer worker credentials; both use the full qualifier prefix |
 | `ambit_controller_qualifier_receiver` | Exact map: `runtime`, `runtime_sha256`, `python_sha256`, `process_profile`, `process_profile_sha256`, `deployment`, `deployment_sha256` |
 
-The receiver map comes from the successful installed release. The playbook checks
-these root-owned files before setup and snapshots pinned system helper identities.
-It installs the qualifier under its own `/opt/ambit/controller-qualification`
-release, freezes configuration and runs one bounded qualification followed by a
-separate semantic verifier. It does not restart or replace the installed receiver.
-Three cells share its ordinary-user run-selection and proposal interface. Results
+The receiver map comes from the successful installed release and supplies pinned
+process-profile/deployment controls; it does not select the new capture producer.
+The playbook checks those root-owned files before setup and snapshots pinned system
+helper identities. The new qualifier and isolated receiver use the same new archive.
+The installation identity binds that archive, both filesystem artifacts and the
+original process profile. The filesystem profile reuses the old pinned cgroup probe
+and freezes ring size 262144, drain interval 1000 microseconds and 30-second ready/
+stop timeouts. Sources must be regular single-link `0555` collector / `0444` BPF
+files; installed artifacts are root-owned and independently checked before execution.
+
+The qualifier creates fresh socket, launch-profile and capture roots for its own
+receiver. It does not restart or replace the installed receiver. Three cells share
+the ordinary-user run-selection and proposal interface. Results
 stay root-private under `/var/lib/ambit/qualification-evidence/<id>`. Public root-owned
 worker controls live separately below `/var/lib/ambit-controller-qualification-work`;
 the private `/var/lib/ambit` parent is never opened to the worker.
@@ -104,15 +120,23 @@ cd /Users/di54nuv/CodeBase/Container_Vulner
 AMBIT_ANSIBLE_LIMIT=white-lion-login \
   ./deploy/ansible/run_white_lion_ansible.sh \
   deploy/ansible/controller_capture_qualification_v01.yml \
-  -e @temp/controller-capture-qualification-20261110-001.json \
-  > temp/controller-capture-qualification-20261110-001.log 2>&1
+  -e @temp/controller-capture-qualification-20261110-paired-001.json \
+  > temp/controller-capture-qualification-20261110-paired-001.log 2>&1
 ```
 
 The example extra-vars file must first be created using the actual new build pins.
 The driver has bounded waits; the administrative run has a 750-second ceiling.
 Any failure leaves its exact prefix for diagnosis; a retry requires a fresh ID.
-A scoped pass verifies nominal capture, process coverage and sibling rejection
-only. It retains proposed workflow state and explicit remaining gates; it is not
+A scoped v0.2 pass additionally requires read/write/ENOENT probes linked through
+the enrolled process lifetime and execute interval, exact cgroup, flags and kernel
+device/inode/mount-namespace evidence. Frozen root-controlled probe sources stay
+under the public control tree and must remain available, unchanged, for replay.
+Root ownership prevents the worker from replacing directory entries; the output
+is writable only through the worker group during the cell and is frozen after exit.
+The temporary receiver is stopped before sealing its diagnostic files and the
+combined manifest. Separate semantic replay reconstructs both native channels.
+Interruption/loss-injection and further controller channels remain open.
+It retains proposed workflow state and explicit remaining gates; it is not
 a scientific measurement or complete-G qualification. No Slurm job is submitted.
 
 The user ran qualification `controller-capture-qualification-20261110-001`; the

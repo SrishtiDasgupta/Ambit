@@ -85,6 +85,7 @@ file "$cgroup_probe" | grep -F "ELF 64-bit" >/dev/null
     echo "vmlinux_header_sha256=$(sha256sum "$vmlinux_header" | cut -d ' ' -f 1)"
     for source_name in \
         filesystem_abi_v01.h \
+        filesystem_device_identity_v01.h \
         filesystem_open_v01.bpf.c \
         filesystem_collector_v01.c \
         filesystem_runtime_v01.h \

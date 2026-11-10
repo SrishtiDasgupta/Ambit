@@ -44,6 +44,30 @@ def test_unavailable_capture_prevents_worker_actions():
     assert executed == []
 
 
+def test_filesystem_operations_are_inside_the_execute_phase_before_child_execs():
+    capture = Capture()
+    actions = []
+    def probes():
+        assert len(capture.events) == 3
+        assert capture.events[-1]["kind"] == "begin-tool"
+        actions.append("probes")
+    run_workload(case="table-summary", child_count=1, capture=capture, wait_release=lambda: None,
+                 filesystem_probe=probes, spawn_child=lambda: actions.append("child"))
+    assert actions == ["probes", "child"]
+
+
+def test_probe_failure_cannot_publish_a_successful_worker_oracle():
+    capture = Capture()
+    children = []
+    def fail():
+        raise OSError("probe unavailable")
+    with pytest.raises(OSError, match="probe unavailable"):
+        run_workload(case="declared-failure", child_count=1, capture=capture, wait_release=lambda: None,
+                     filesystem_probe=fail, spawn_child=lambda: children.append(True))
+    assert children == []
+    assert all(event["kind"] != "terminal" for event in capture.events)
+
+
 @pytest.mark.parametrize("case,count", [("other", 8), ("table-summary", 0), ("table-summary", True), ("table-summary", 33)])
 def test_worker_has_a_closed_bounded_qualification_case_set(case, count):
     with pytest.raises(ValueError):

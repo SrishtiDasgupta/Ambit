@@ -10,6 +10,17 @@ schemas or adapters are already implemented.
 
 ## Native run-plan compatibility epoch
 
+Current paired qualification uses `ambit.controller-capture-qualification-configuration/v0.2`,
+`ambit.controller-capture-qualification/v0.2`, engineering contract v0.2 and worker
+configuration v0.2. It requires launch v0.3, both channel receipts and frozen
+`ambit.controller-filesystem-qualification-probes/v0.1` controls. The assessment
+keeps failed opens distinct from task failure, channel loss and scientific utility.
+Its isolated receiver and qualifier use the same new archive; the previous
+deployment remains a pinned source for process controls and is not relabelled as
+the new producer. Original v0.1 qualifications retain their original archives;
+the new root runner accepts only the paired configuration. Pure process-cell
+verification remains an internal test/replay helper, not a live downgrade.
+
 New live `ambit.controller-launch-plan/v0.3` adds mandatory
 `filesystem_capture_profile` and `filesystem_capture_profile_sha256` to the prior
 process-profile fields. Launch result/receipt v0.3 bind both channel markers and
@@ -26,6 +37,13 @@ schemas and operating point are unchanged. The summary's last-operation timestam
 retains the native finalizer's meaning; independent trusted readiness/stop times
 carry the interval proof. These timestamps cannot be substituted for each other.
 Coverage remains controller-filesystem-only, with full-workflow qualification false.
+
+The filesystem producer's device-number extraction now follows kernel `dev_t`
+(`s_dev`, 20 minor bits), rather than userspace stat encoding. Raw ABI v0.1 remains
+672 bytes with major/minor component fields; no field changes meaning. Corrected
+bytes require a new BPF artifact digest, build provenance and platform qualification.
+Old captures stay immutable and cannot be upgraded by changing their derived labels.
+See [filesystem semantics](17_filesystem_sensor_semantics.md).
 
 `task_authority_stream` owns `ambit.task-authority-stream-summary/v0.1`;
 `task_authority_stream_package` owns `ambit.task-authority-stream-input/v0.1`.

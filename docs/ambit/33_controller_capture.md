@@ -447,7 +447,36 @@ capture and peer checks, with further gates left explicit. Copying a process bui
 compute nodes does not establish its behavior on the login host's kernel. The
 report keeps `qualification=pending` and `full_workflow_qualified=false`.
 
-### Bounded nominal capture qualification
+### Paired process/filesystem qualification
+
+The current qualifier v0.2 uses a temporary root receiver from the same new archive
+as the qualifier, with fresh socket/capture/profile roots. It does not replace the
+previously qualified process-only service. The existing source-bound process
+profile and a newly frozen filesystem profile are mandatory. The login-host
+playbook installs exact filesystem collector/BPF bytes and reuses the process
+profile's pinned cgroup probe. The installation identity covers all these pins.
+
+Each of the three engineering workloads additionally opens a root-controlled
+input for read, an existing root-controlled output for write/truncate, and an
+absent file expecting ENOENT. The directory is not worker-writable. Before launch,
+the contract binds a probe plan with input/output device/inode, mount namespace
+and expected bytes. The worker performs ordinary opens; no trace is synthesized.
+After exit, output is frozen and checked. Independent replay requires matching
+kernel actor, UID/GID, cgroup, access flags, result/errno and exact object evidence
+inside the enrolled root lifetime and execute-phase journal interval. Paths select
+probe candidates; path equality alone cannot confirm an object or attribution.
+
+Both channel receipts must replay cleanly with zero recorded loss. The isolated
+receiver is stopped with bounded waits before diagnostic files and the combined
+package are sealed. Failures retain their unsealed prefix and bounded diagnostics;
+cleanup targets only owned cgroups/receiver processes. The frozen public controls,
+private registry and installed artifacts remain required for replay. The scoped
+result is `paired-controller-process-filesystem-and-peer-cells-passed`, with
+full-workflow qualification and scientific measurement false. No Slurm job is
+submitted. Paired platform execution is pending; the earlier nominal receipt below
+does not establish it.
+
+### Earlier process-only nominal capture qualification
 
 `controller_capture_qualification` drives the installed root receiver through
 `controller_launch_cli start/status` under the selected ordinary-user credentials.

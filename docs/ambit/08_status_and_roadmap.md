@@ -10,6 +10,30 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Paired controller capture qualification implemented
+
+The next generic engineering qualifier uses an isolated root receiver with fresh
+socket/capture/profile roots and the same new pinned archive as its verifier.
+The existing process-only receiver remains unchanged. A login-host playbook pins
+and installs existing filesystem artifacts, freezes the paired operating point and
+runs three unrelated engineering cells through ordinary-user selection/proposals.
+Each requires clean process/filesystem sources, child birth/exec/exit coverage,
+sibling rejection and successful read/write/ENOENT probes joined by enrolled
+lifetime, cgroup, execute-phase interval, flags and kernel object identity. Root
+probe controls are frozen before launch; output is frozen after completion.
+The owned receiver is stopped before sealing, and separate semantic replay checks
+both channels and the combined package. Regression tests are supplied for user
+execution. No Python, pytest or git commands were run by the agent. This is locally
+implemented, not yet platform-qualified; remaining channels, failure injection,
+state/evaluation and complete G stay open.
+
+During source review, exact object probes exposed a kernel/userspace device layout
+confusion in the existing filesystem producer. The extraction helper now follows
+Linux `s_dev` major/minor encoding. The 672-byte ABI is unchanged; the builder pins
+the new helper header, and compiled native regression vectors cover common and
+boundary devices. A fresh filesystem build is required before paired qualification.
+No old trace is rewritten, and the correction has not been platform-qualified.
+
 ### 2026-11-10 — Controller filesystem source integrated into new live launch
 
 The user reported completion of the streaming-evaluation test/push handoff. The

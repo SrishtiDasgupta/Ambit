@@ -43,8 +43,13 @@ class System(fixtures.ControllerSystem):
         return handle
 
 
-def cell(tmp_path, monkeypatch, *, case="table-summary", loss=0, missing_exit=False):
-    contract = _canonical(qualification_contract(case, 8))
+def cell(tmp_path, monkeypatch, *, case="table-summary", loss=0, missing_exit=False, paired=False, filesystem_loss=0):
+    probes = None
+    if paired:
+        from tests.ambit.test_controller_qualification_filesystem_probes import fixture as probe_fixture
+        probes, probe_records, _binding = probe_fixture(tmp_path)
+    probe_payload = None if probes is None else _canonical(probes)
+    contract = _canonical(qualification_contract(case, 8, filesystem_probe_sha256=None if probe_payload is None else hashlib.sha256(probe_payload).hexdigest()))
     def store(root):
         registered = registry(root)
         frozen = replace(plan(run_id="controller-qualification-cell"),
@@ -64,6 +69,12 @@ def cell(tmp_path, monkeypatch, *, case="table-summary", loss=0, missing_exit=Fa
     launch.mkdir(mode=0o700)
     launch_profile = json.loads(options["launch_plan_path"].read_bytes())
     launch_profile["output_directory"] = str(launch)
+    if paired:
+        filesystem_profile = {**_profile, "schema_version": "ambit.controller-filesystem-capture-profile/v0.1", "drain_interval_microseconds": 1000}
+        filesystem_profile_path = tmp_path / "filesystem-profile.json"
+        captured._write(filesystem_profile_path, _canonical(filesystem_profile))
+        launch_profile.update(schema_version="ambit.controller-launch-plan/v0.3", gid=39200065, filesystem_capture_profile=str(filesystem_profile_path),
+                              filesystem_capture_profile_sha256=hashlib.sha256(_canonical(filesystem_profile)).hexdigest())
     options["launch_plan_path"].chmod(0o600)
     options["launch_plan_path"].write_bytes(_canonical(launch_profile))
     options["launch_plan_path"].chmod(0o400)
@@ -72,20 +83,45 @@ def cell(tmp_path, monkeypatch, *, case="table-summary", loss=0, missing_exit=Fa
     system = System(loss=loss, exit_code=4 if loss else 0)
     system.missing_exit = missing_exit
     session = activate_controller_process_capture(**options, system=system)
+    if paired:
+        from src.ambit.controller_filesystem_capture import activate_controller_filesystem_capture
+        from src.ambit.filesystem_sensor_abi import encode_filesystem_open_record
+        from tests.ambit.test_controller_filesystem_capture import System as FilesystemSystem
+        from tests.ambit.test_filesystem_sensor_capture import terminal
+        class PairedSystem(FilesystemSystem):
+            def start_collector(self, request):
+                handle = super().start_collector(request)
+                values = [replace(item, entry_boot_ns=145 + 3 * index, object_boot_ns=146 + 3 * index if item.object_enriched else 0,
+                                  exit_boot_ns=147 + 3 * index, uid=39200065, gid=39200065)
+                          for index, item in enumerate(probe_records)]
+                request.raw_output.write_bytes(b"".join(encode_filesystem_open_record(item) for item in values))
+                report = terminal(count=3, disposition="detected-incomplete" if filesystem_loss else "clean")
+                report.update(objects_enriched=2, kernel_operations_observed=3 + filesystem_loss,
+                              ring_reservation_failures=filesystem_loss)
+                request.terminal_output.write_bytes(_canonical(report))
+                return handle
+        filesystem_session = activate_controller_filesystem_capture(**{**options,
+            "profile_path": filesystem_profile_path, "profile_sha256": launch_profile["filesystem_capture_profile_sha256"],
+            "output_directory": launch / "filesystem-capture"}, system=PairedSystem(loss=filesystem_loss, exit_code=1 if filesystem_loss else 0))
     captured.enroll(run_id=frozen.run_id, subject=subject(), requester_uid=os.getuid(), launch_plan_sha256=options["launch_plan_sha256"])
     for number, (stage, kind, payload) in enumerate(phase_requests(case, 8), 1):
         captured.record(run_id=frozen.run_id, request={"sequence": number, "stage": stage, "kind": kind,
             "payload_sha256": hashlib.sha256(payload).hexdigest()}, peer_pid=1234, peer_uid=39200065, subject=subject())
+    filesystem_receipt = filesystem_session.stop(controller_finished_boottime_ns=200) if paired else None
     receipt = session.stop(controller_finished_boottime_ns=200)
     report = {"schema_version": "ambit.controller-launch-result/v0.2", "run_id": frozen.run_id,
               "pid": 1234, "process_returncode": 7 if case == "declared-failure" else 0,
               "launch_plan_sha256": options["launch_plan_sha256"], "controller_capture": captured.verify(frozen.run_id),
               "process_capture": receipt, "capture_scope": "enrollment-proposals-and-controller-process-channel",
               "full_workflow_qualified": False}
+    if paired:
+        report.update(schema_version="ambit.controller-launch-result/v0.3", filesystem_capture=filesystem_receipt,
+                      event_channels_clean=filesystem_receipt["filesystem_channel_clean"] and receipt["process_channel_clean"])
+        captured._write(directory / "filesystem-probes.json", probe_payload)
     for name, payload in (("launch-result.json", _canonical(report)), ("stdout.raw", _canonical(expected_result(case, 8))), ("stderr.raw", b"")):
         captured._write(launch / name, payload)
     marker = b"".join(f"{hashlib.sha256((launch / name).read_bytes()).hexdigest()}  {name}\n".encode()
-        for name in ("launch-result.json", "stderr.raw", "stdout.raw", "process-capture/SHA256SUMS"))
+        for name in ("launch-result.json", "stderr.raw", "stdout.raw", "process-capture/SHA256SUMS", *(("filesystem-capture/SHA256SUMS",) if paired else ())))
     captured._write(launch / "SHA256SUMS", marker)
     captured._write(directory / "contract.json", contract)
     captured._write(directory / "run-plan.json", encode_production_native_run_plan(frozen))
@@ -93,6 +129,23 @@ def cell(tmp_path, monkeypatch, *, case="table-summary", loss=0, missing_exit=Fa
               "launch_manifest_sha256": hashlib.sha256(marker).hexdigest(),
               "launch_profile": str(options["launch_plan_path"]), "launch_profile_sha256": options["launch_plan_sha256"]}
     return captured, directory, source
+
+
+@pytest.mark.parametrize("case", ["table-summary", "socket-diagnostic", "declared-failure"])
+def test_paired_cell_replays_both_native_channels_and_exact_object_probes(tmp_path, monkeypatch, case):
+    captured, directory, source = cell(tmp_path, monkeypatch, paired=True, case=case)
+    result = verify_cell(store=captured, directory=directory, source=source, filesystem=True)
+    assert result["filesystem_probe_counts"] == {"read": 1, "write": 1, "missing": 1}
+    assert result["filesystem_event_count"] == 3
+    assert result["filesystem_lost_record_count"] == 0
+    assert result["process_returncode"] == (7 if case == "declared-failure" else 0)
+    assert result["full_workflow_qualified"] is False
+
+
+def test_paired_cell_refuses_filesystem_loss_with_successful_task(tmp_path, monkeypatch):
+    captured, directory, source = cell(tmp_path, monkeypatch, paired=True, filesystem_loss=1)
+    with pytest.raises(ValueError, match="filesystem source is not clean"):
+        verify_cell(store=captured, directory=directory, source=source, filesystem=True)
 
 
 @pytest.mark.parametrize("case", ["table-summary", "socket-diagnostic", "declared-failure"])
@@ -169,13 +222,14 @@ def test_qualification_clients_use_the_ordinary_user_interface(tmp_path, monkeyp
 
 
 def configuration():
-    return {"schema_version": "ambit.controller-capture-qualification-configuration/v0.1",
+    return {"schema_version": "ambit.controller-capture-qualification-configuration/v0.2",
             "qualification_id": "controller-capture-qualification-fixture", "runtime": "/opt/qualifier/runtime.pyz",
-            "runtime_sha256": "e" * 64, "producer_runtime": "/opt/receiver/runtime.pyz", "producer_runtime_sha256": "d" * 64,
+            "runtime_sha256": "e" * 64, "producer_runtime": "/opt/qualifier/runtime.pyz", "producer_runtime_sha256": "e" * 64,
             "python_sha256": "a" * 64, "process_profile": "/var/lib/ambit/profile.json", "process_profile_sha256": "b" * 64,
             "deployment": "/var/lib/ambit/deployment.json", "deployment_sha256": "c" * 64,
             "execution_uid": 39200065, "execution_gid": 39200065, "cluster_name": "fixture",
-            "child_executable_sha256": "f" * 64, "runuser_sha256": "1" * 64}
+            "child_executable_sha256": "f" * 64, "runuser_sha256": "1" * 64,
+            "filesystem_profile": "/var/lib/ambit/filesystem.json", "filesystem_profile_sha256": "2" * 64}
 
 
 @pytest.mark.parametrize("change", [{"execution_uid": 0}, {"execution_gid": True}, {"runtime": "/opt/../tmp/runtime.pyz"},
@@ -189,9 +243,59 @@ def test_qualification_configuration_rejects_unsafe_or_ambiguous_inputs(change):
 def test_worker_controls_are_readable_without_opening_private_capture_roots():
     from src.ambit.controller_capture_qualification import _launch_document, _validate_configuration
     config = _validate_configuration(configuration())
-    launch = _launch_document(config, "table-summary")
+    launch = _launch_document(config, "table-summary", {})
     assert launch["cwd"].startswith("/var/lib/ambit-controller-qualification-work/")
     assert launch["output_directory"].startswith("/var/lib/ambit/qualification-evidence/")
     assert launch["argv"][5] == config["runtime"]
-    assert launch["argv"][5] != config["producer_runtime"]
+    assert launch["schema_version"] == "ambit.controller-launch-plan/v0.3"
+    assert launch["capture_socket"] != "/run/ambit/controller/service.sock"
+    assert launch["filesystem_capture_profile_sha256"] == config["filesystem_profile_sha256"]
     assert launch["process_capture_profile_sha256"] == config["process_profile_sha256"]
+
+
+def test_isolated_receiver_uses_its_own_socket_capture_and_profile_roots(monkeypatch, tmp_path):
+    import src.ambit.controller_capture_qualification as module
+    calls = []
+    config = configuration()
+    class Handle:
+        pid = 456
+        def poll(self): return None
+    def spawn(argv, **kwargs):
+        calls.append((argv, kwargs))
+        return Handle()
+    monkeypatch.setattr(module.subprocess, "Popen", spawn)
+    monkeypatch.setattr(module, "_probe_receiver", lambda path, digest: calls.append((path, digest)))
+    result = module._start_receiver(config, tmp_path)
+    assert result.pid == 456
+    argv, options = calls[0]
+    assert "serve" in argv
+    assert str(module._capture_root(config)) in argv
+    assert str(module._launch_root(config)) in argv
+    assert str(module._socket(config)) in argv
+    assert "/run/ambit/controller/service.sock" not in argv
+    assert options["start_new_session"] is True
+    assert calls[1] == (module._socket(config), config["runtime_sha256"])
+
+
+def test_receiver_cleanup_is_bounded_and_does_not_target_a_service(monkeypatch):
+    import src.ambit.controller_capture_qualification as module
+    actions = []
+    class Handle:
+        pid = 456
+        def poll(self): return None
+        def wait(self, timeout):
+            actions.append(("wait", timeout))
+            return 0
+    monkeypatch.setattr(module.os, "killpg", lambda pid, sig: actions.append((pid, sig)))
+    module._stop_receiver(Handle())
+    assert actions == [(456, module.signal.SIGTERM), ("wait", 100)]
+
+
+def test_receiver_failure_does_not_count_as_a_clean_stop():
+    import src.ambit.controller_capture_qualification as module
+    class Handle:
+        pid = 456
+        def poll(self): return 65
+        def wait(self, timeout): return 65
+    with pytest.raises(ValueError, match="exit code is not clean"):
+        module._stop_receiver(Handle())

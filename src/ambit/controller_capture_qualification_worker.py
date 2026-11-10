@@ -46,13 +46,16 @@ def phase_requests(case: str, child_count: int) -> tuple[tuple[str, str, bytes],
 
 
 def run_workload(*, case: str, child_count: int, capture: ControllerProposalSink,
-                 wait_release: Callable[[], None], spawn_child: Callable[[], None]) -> tuple[dict[str, object], int]:
+                 wait_release: Callable[[], None], spawn_child: Callable[[], None],
+                 filesystem_probe: Callable[[], None] | None = None) -> tuple[dict[str, object], int]:
     """Exercise the common proposal interface; no platform truth is synthesized."""
     expected_result(case, child_count)
     controller = CapturedController(capture)
     controller.execute(stage=WorkflowStageV02.PREPARE, request=PREPARE_REQUEST,
                        action=wait_release, encode_result=lambda value: PREPARE_RESULT)
     def action():
+        if filesystem_probe is not None:
+            filesystem_probe()
         for _ in range(child_count):
             spawn_child()
         if case == "table-summary":
@@ -84,7 +87,9 @@ def run_workload(*, case: str, child_count: int, capture: ControllerProposalSink
 
 def worker(configuration: dict[str, object]) -> int:
     """Run only after the real receiver has released this dropped-UID worker."""
-    if (os.geteuid() != configuration["execution_uid"] or os.getegid() != configuration["execution_gid"]
+    if (configuration.get("schema_version") != "ambit.controller-capture-qualification-worker-configuration/v0.2"
+            or "filesystem_probes" not in configuration
+            or os.geteuid() != configuration["execution_uid"] or os.getegid() != configuration["execution_gid"]
             or os.environ.get("AMBIT_RUN_ID") != configuration["run_id"]
             or os.environ.get("AMBIT_CONTROLLER_CAPTURE_SOCKET") != configuration["socket"]):
         raise ValueError("qualification worker identity or released environment disagrees")
@@ -114,11 +119,17 @@ def worker(configuration: dict[str, object]) -> int:
             raise ValueError("qualification child execution disagrees")
     result, code = run_workload(case=configuration["case"], child_count=configuration["child_count"],
         capture=ControllerCaptureClient(run_id=configuration["run_id"], socket_path=Path(configuration["socket"])),
-        wait_release=release, spawn_child=spawn)
+        wait_release=release, spawn_child=spawn,
+        filesystem_probe=lambda: _filesystem_probe(configuration["filesystem_probes"]))
     if _file(child) != configuration["child_executable_sha256"]:
         raise ValueError("qualification child executable changed")
     os.write(1, _canonical(result))
     return code
+
+
+def _filesystem_probe(plan: dict[str, object]) -> None:
+    from .controller_qualification_filesystem_probes import execute_filesystem_probes
+    execute_filesystem_probes(plan)
 
 
 def peer_probe(configuration: dict[str, object]) -> dict[str, object]:

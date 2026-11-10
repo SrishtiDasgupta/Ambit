@@ -5,6 +5,7 @@
 #include <bpf/bpf_tracing.h>
 
 #include "filesystem_abi_v01.h"
+#include "filesystem_device_identity_v01.h"
 
 #define AMBIT_FILESYSTEM_BOOTSTRAP_RING_BYTES_V01 4096U
 
@@ -136,16 +137,6 @@ static __always_inline void canonicalize_resolved_path_tail(
     }
 }
 
-static __always_inline ambit_fs_u32 device_major(ambit_fs_u32 device)
-{
-    return (device >> 8U) & 0xfffU;
-}
-
-static __always_inline ambit_fs_u32 device_minor(ambit_fs_u32 device)
-{
-    return (device & 0xffU) | ((device >> 12U) & 0xffffff00U);
-}
-
 SEC("tracepoint/syscalls/sys_enter_openat")
 int on_sys_enter_openat(struct trace_event_raw_sys_enter *context)
 {
@@ -240,8 +231,8 @@ int BPF_PROG(on_security_file_open, struct file *file)
     superblock = BPF_CORE_READ(inode, i_sb);
     device = (ambit_fs_u32)BPF_CORE_READ(superblock, s_dev);
     object.inode = (ambit_fs_u64)BPF_CORE_READ(inode, i_ino);
-    object.device_major = device_major(device);
-    object.device_minor = device_minor(device);
+    object.device_major = ambit_filesystem_device_major_v01(device);
+    object.device_minor = ambit_filesystem_device_minor_v01(device);
     vfsmount = BPF_CORE_READ(file, f_path.mnt);
     mount = (struct mount *)((char *)vfsmount - __builtin_offsetof(struct mount, mnt));
     object.mount_id = (ambit_fs_u32)BPF_CORE_READ(mount, mnt_id);

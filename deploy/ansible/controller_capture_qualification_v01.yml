@@ -1,5 +1,5 @@
 ---
-- name: Qualify ordinary-user controller launch and process capture on the login host
+- name: Qualify paired controller process and filesystem capture on the login host
   hosts: login
   gather_facts: false
   become: true
@@ -7,20 +7,41 @@
   any_errors_fatal: true
 
   vars:
-    ambit_controller_qualifier_install_root: "/opt/ambit/controller-qualification/{{ ambit_controller_qualifier_runtime_sha256 }}"
+    ambit_controller_qualifier_release_inputs:
+      runtime_sha256: "{{ ambit_controller_qualifier_runtime_sha256 }}"
+      filesystem_collector_sha256: "{{ ambit_controller_qualifier_filesystem_collector_sha256 }}"
+      filesystem_bpf_sha256: "{{ ambit_controller_qualifier_filesystem_bpf_sha256 }}"
+      process_profile_sha256: "{{ ambit_controller_qualifier_receiver.process_profile_sha256 }}"
+    ambit_controller_qualifier_release: "{{ ambit_controller_qualifier_release_inputs | to_json(sort_keys=True, separators=[',', ':']) | hash('sha256') }}"
+    ambit_controller_qualifier_install_root: "/opt/ambit/controller-qualification/{{ ambit_controller_qualifier_release }}"
     ambit_controller_qualifier_runtime: "{{ ambit_controller_qualifier_install_root }}/runtime.pyz"
     ambit_controller_qualifier_control: "/var/lib/ambit/deployment/controller-qualification/{{ ambit_controller_qualifier_id }}"
     ambit_controller_qualifier_output: "/var/lib/ambit/qualification-evidence/{{ ambit_controller_qualifier_id }}"
+    ambit_controller_qualifier_filesystem_profile:
+      schema_version: ambit.controller-filesystem-capture-profile/v0.1
+      collector: "{{ ambit_controller_qualifier_install_root }}/filesystem-collector"
+      collector_sha256: "{{ ambit_controller_qualifier_filesystem_collector_sha256 }}"
+      bpf_object: "{{ ambit_controller_qualifier_install_root }}/filesystem.bpf.o"
+      bpf_object_sha256: "{{ ambit_controller_qualifier_filesystem_bpf_sha256 }}"
+      cgroup_probe: "{{ ambit_controller_qualifier_process_profile.cgroup_probe }}"
+      cgroup_probe_sha256: "{{ ambit_controller_qualifier_process_profile.cgroup_probe_sha256 }}"
+      ring_capacity_bytes: 262144
+      drain_interval_microseconds: 1000
+      readiness_timeout_seconds: 30
+      stop_timeout_seconds: 30
+    ambit_controller_qualifier_filesystem_profile_bytes: "{{ ambit_controller_qualifier_filesystem_profile | to_json(sort_keys=True, separators=[',', ':']) }}\n"
     ambit_controller_qualifier_configuration:
-      schema_version: ambit.controller-capture-qualification-configuration/v0.1
+      schema_version: ambit.controller-capture-qualification-configuration/v0.2
       qualification_id: "{{ ambit_controller_qualifier_id }}"
       runtime: "{{ ambit_controller_qualifier_runtime }}"
       runtime_sha256: "{{ ambit_controller_qualifier_runtime_sha256 }}"
-      producer_runtime: "{{ ambit_controller_qualifier_receiver.runtime }}"
-      producer_runtime_sha256: "{{ ambit_controller_qualifier_receiver.runtime_sha256 }}"
+      producer_runtime: "{{ ambit_controller_qualifier_runtime }}"
+      producer_runtime_sha256: "{{ ambit_controller_qualifier_runtime_sha256 }}"
       python_sha256: "{{ ambit_controller_qualifier_receiver.python_sha256 }}"
       process_profile: "{{ ambit_controller_qualifier_receiver.process_profile }}"
       process_profile_sha256: "{{ ambit_controller_qualifier_receiver.process_profile_sha256 }}"
+      filesystem_profile: "{{ ambit_controller_qualifier_control }}/filesystem-profile.json"
+      filesystem_profile_sha256: "{{ ambit_controller_qualifier_filesystem_profile_bytes | hash('sha256') }}"
       deployment: "{{ ambit_controller_qualifier_receiver.deployment }}"
       deployment_sha256: "{{ ambit_controller_qualifier_receiver.deployment_sha256 }}"
       execution_uid: "{{ ambit_controller_qualifier_execution_uid }}"
@@ -44,9 +65,16 @@
           - ambit_controller_qualifier_execution_uid is defined
           - ambit_controller_qualifier_execution_gid is defined
           - ambit_controller_qualifier_receiver is defined
+          - ambit_controller_qualifier_filesystem_build_root is defined
+          - ambit_controller_qualifier_filesystem_collector_sha256 is defined
+          - ambit_controller_qualifier_filesystem_bpf_sha256 is defined
           - ambit_controller_qualifier_id is match('^controller-capture-qualification-[A-Za-z0-9._-]{1,70}$')
           - ambit_controller_qualifier_build_root is match('^/nfshome/[A-Za-z0-9_./-]+$')
           - "'..' not in ambit_controller_qualifier_build_root.split('/')"
+          - ambit_controller_qualifier_filesystem_build_root is match('^/nfshome/[A-Za-z0-9_./-]+$')
+          - "'..' not in ambit_controller_qualifier_filesystem_build_root.split('/')"
+          - ambit_controller_qualifier_filesystem_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_qualifier_filesystem_bpf_sha256 is match('^[0-9a-f]{64}$')
           - ambit_controller_qualifier_runtime_sha256 is match('^[0-9a-f]{64}$')
           - ambit_controller_qualifier_provenance_sha256 is match('^[0-9a-f]{64}$')
           - ambit_controller_qualifier_execution_uid is integer
@@ -68,6 +96,8 @@
       loop:
         - {path: "{{ ambit_controller_qualifier_build_root }}/ambit-production-seven-channel-v01.pyz", sha256: "{{ ambit_controller_qualifier_runtime_sha256 }}", mode: '0555'}
         - {path: "{{ ambit_controller_qualifier_build_root }}/build-provenance.txt", sha256: "{{ ambit_controller_qualifier_provenance_sha256 }}", mode: '0444'}
+        - {path: "{{ ambit_controller_qualifier_filesystem_build_root }}/ambit-filesystem-collector-v01", sha256: "{{ ambit_controller_qualifier_filesystem_collector_sha256 }}", mode: '0555'}
+        - {path: "{{ ambit_controller_qualifier_filesystem_build_root }}/filesystem_open_v01.bpf.o", sha256: "{{ ambit_controller_qualifier_filesystem_bpf_sha256 }}", mode: '0444'}
       register: ambit_controller_qualifier_sources
 
     - name: Require exact regular read-only qualification sources
@@ -142,6 +172,20 @@
         - "{{ ambit_controller_qualifier_control }}"
         - "{{ ambit_controller_qualifier_runtime }}"
       register: ambit_controller_qualifier_boundaries
+
+    - name: Read pinned process profile for the shared cgroup probe
+      ansible.builtin.slurp:
+        src: "{{ ambit_controller_qualifier_receiver.process_profile }}"
+      register: ambit_controller_qualifier_process_profile_source
+
+    - name: Require exact process profile bytes before deriving filesystem controls
+      ansible.builtin.assert:
+        that:
+          - (ambit_controller_qualifier_process_profile_source.content | b64decode | hash('sha256')) == ambit_controller_qualifier_receiver.process_profile_sha256
+
+    - name: Decode pinned process profile
+      ansible.builtin.set_fact:
+        ambit_controller_qualifier_process_profile: "{{ ambit_controller_qualifier_process_profile_source.content | b64decode | from_json }}"
 
     - name: Refuse reused qualification controls or changed installed qualifier
       ansible.builtin.assert:
@@ -218,6 +262,51 @@
           - ambit_controller_qualifier_installed.stat.mode == '0555'
           - ambit_controller_qualifier_installed.stat.checksum == ambit_controller_qualifier_runtime_sha256
 
+    - name: Install immutable filesystem collector inputs
+      ansible.builtin.copy:
+        src: "{{ ambit_controller_qualifier_filesystem_build_root }}/{{ item.source }}"
+        dest: "{{ ambit_controller_qualifier_install_root }}/{{ item.destination }}"
+        remote_src: true
+        force: false
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop:
+        - {source: ambit-filesystem-collector-v01, destination: filesystem-collector, mode: '0555'}
+        - {source: filesystem_open_v01.bpf.o, destination: filesystem.bpf.o, mode: '0444'}
+
+    - name: Inspect installed filesystem collector identities
+      ansible.builtin.stat:
+        path: "{{ ambit_controller_qualifier_install_root }}/{{ item.name }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - {name: filesystem-collector, sha256: "{{ ambit_controller_qualifier_filesystem_collector_sha256 }}", mode: '0555'}
+        - {name: filesystem.bpf.o, sha256: "{{ ambit_controller_qualifier_filesystem_bpf_sha256 }}", mode: '0444'}
+      register: ambit_controller_qualifier_filesystem_installed
+
+    - name: Require exact trusted filesystem collector before execution
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.uid | default(-1) == 0
+          - item.stat.nlink | default(0) == 1
+          - item.stat.mode | default('') == item.item.mode
+          - item.stat.checksum | default('') == item.item.sha256
+      loop: "{{ ambit_controller_qualifier_filesystem_installed.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Freeze filesystem operating point before any controller starts
+      ansible.builtin.copy:
+        dest: "{{ ambit_controller_qualifier_control }}/filesystem-profile.json"
+        content: "{{ ambit_controller_qualifier_filesystem_profile_bytes }}"
+        force: false
+        owner: root
+        group: root
+        mode: '0400'
+
     - name: Freeze qualification configuration before any controller starts
       ansible.builtin.copy:
         dest: "{{ ambit_controller_qualifier_control }}/configuration.json"
@@ -283,8 +372,11 @@
       ansible.builtin.assert:
         that:
           - ambit_controller_qualifier_created == ambit_controller_qualifier_verified
-          - ambit_controller_qualifier_verified.status == 'nominal-controller-capture-and-peer-cells-passed'
+          - ambit_controller_qualifier_verified.status == 'paired-controller-process-filesystem-and-peer-cells-passed'
+          - ambit_controller_qualifier_verified.isolated_receiver == true
           - ambit_controller_qualifier_verified.cells | length == 3
+          - ambit_controller_qualifier_verified.cells | map(attribute='filesystem_channel_clean') | list == [true, true, true]
+          - ambit_controller_qualifier_verified.cells | map(attribute='filesystem_lost_record_count') | list == [0, 0, 0]
           - ambit_controller_qualifier_verified.full_workflow_qualified == false
           - ambit_controller_qualifier_verified.scientific_measurement == false
           - ambit_controller_qualifier_verified.slurm_submissions == 0

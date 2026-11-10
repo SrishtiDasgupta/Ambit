@@ -11,6 +11,26 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 paired controller qualification implemented: the new v0.2 qualifier
+starts its own root receiver using the new archive and fresh socket/capture/profile
+roots. It leaves the installed process-only service and its qualification untouched.
+The login-host playbook pins and installs the existing filesystem collector/BPF
+and freezes a source-bound filesystem profile. Each of the three engineering cells
+requires both sources clean, eight child lifecycles, same-UID sibling rejection,
+and exact successful read/write and ENOENT opens inside the enrolled execute interval.
+Device/inode/mount-namespace identity, actor/cgroup/flags and independent BOOTTIME
+intervals are checked; names alone do not establish the joins. A separate process
+replays both sources and the combined report. The owned receiver is stopped before
+sealing. Regression tests are supplied, not run by the agent. Paired White Lion
+qualification remains pending; no additional platform gate or complete G is claimed.
+
+Review of that object join found that the existing filesystem BPF producer decoded
+kernel `super_block.s_dev` using the userspace device layout. The native helper now
+uses Linux's 20 minor-bit layout, with compiled regression vectors supplied for
+user execution and its source pinned in build provenance. ABI fields are unchanged;
+a fresh filesystem build and new platform object-identity qualification are required.
+Old raw evidence is not rewritten or silently reinterpreted as a corrected capture.
+
 2026-11-10 controller filesystem integration: after the user reported completion
 of the streaming-evaluator test/push handoff, the next local increment connects
 the existing filesystem producer to trusted controller launch. New live launch
