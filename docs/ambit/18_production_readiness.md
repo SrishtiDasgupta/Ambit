@@ -11,6 +11,25 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 controller-host preflight observed: the saved local log
+`temp/controller-capture-preflight-20261110-001.log` reports 13 successful tasks,
+zero changes and zero failures on `white-lion-login`. Runtime/provenance pins
+matched. Kernel `5.15.0-179-generic` exposes cgroup-v2, subtree-kill, BTF and process
+tracepoint paths; the private native registry exists. The controller receiver socket
+was absent. Available space was 2,149,584,896 bytes on root and 13,455,327,232 bytes
+on shared storage. These are diagnostic observations, not capture qualification.
+
+The writable pilot collector (`0775`) remains unadmitted. The reviewed production
+build `process-channel-production-wl-20261014-002` supplies read-only collector,
+BPF and probe candidates. A new local installer checks exact pins and installs
+root-owned immutable copies, a canonical process profile and a candidate receiver
+unit. It refuses changed existing releases/units, starts no workflow and leaves
+first-install boot activation disabled. Tests are supplied for user execution; no
+Python, pytest or git commands were run by the agent. Installation has not yet
+been observed. Receiver availability, authenticated launch/capture qualification,
+the other controller channels/state/evaluator integration and complete G remain
+separate gates. See [controller installation](33_controller_capture.md).
+
 2026-11-10 prepared controller/scheduler runtime: the user supplied runtime SHA-256
 `d710d68cd6296cbd831f4d32878286d18bd8648dd404c3d64bc97ca9520d6cfd`
 and provenance-file SHA-256

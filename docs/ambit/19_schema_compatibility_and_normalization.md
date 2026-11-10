@@ -10,6 +10,16 @@ schemas or adapters are already implemented.
 
 ## Native run-plan compatibility epoch
 
+`ambit.controller-capture-deployment/v0.1` is a site deployment identity, not a
+raw observation or qualification schema. Its canonical bytes bind the selected
+artifact/interpreter digests, private control roots, socket GID, deployment policy
+and process operating point; their SHA-256 selects an immutable installation root.
+The receiver installer reuses `ambit.controller-process-capture-profile/v0.1` with
+the existing 262,144-byte ring and 100,000-microsecond drain settings. It changes no
+Python runtime module, raw schema or older evidence. Existing mismatched releases
+and units are refused rather than rewritten. The previously built runtime archive
+retains its original digest. Installation availability is not platform admission.
+
 The White Lion controller preflight is diagnostic-only and introduces no raw,
 canonical or package schema change. It records matching build pins, host capability
 path observations and prepared-source candidates with qualification pending. It

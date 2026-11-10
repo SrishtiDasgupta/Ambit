@@ -1,0 +1,419 @@
+---
+- name: Install a pinned candidate controller receiver on the submission host
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    ambit_controller_install_identity:
+      schema_version: ambit.controller-capture-deployment/v0.1
+      runtime_sha256: "{{ ambit_controller_install_runtime_sha256 }}"
+      provenance_sha256: "{{ ambit_controller_install_provenance_sha256 }}"
+      collector_sha256: "{{ ambit_controller_install_collector_sha256 }}"
+      bpf_sha256: "{{ ambit_controller_install_bpf_sha256 }}"
+      cgroup_probe_sha256: "{{ ambit_controller_install_cgroup_probe_sha256 }}"
+      python: /usr/bin/python3.10
+      python_sha256: "{{ ambit_controller_install_python_sha256 }}"
+      socket_gid: "{{ ambit_controller_install_socket_gid }}"
+      registry_root: /var/lib/ambit/native-run-registry
+      capture_root: /var/lib/ambit/controller-capture/evidence
+      launch_plan_root: /var/lib/ambit/controller-capture/launch-plans
+      socket: /run/ambit/controller/service.sock
+      deployment_policy: candidate-no-boot-activation-v0.1
+      process_operating_point:
+        ring_capacity_bytes: 262144
+        drain_interval_microseconds: 100000
+        readiness_timeout_seconds: 30
+        stop_timeout_seconds: 30
+    ambit_controller_install_identity_bytes: "{{ ambit_controller_install_identity | to_json(sort_keys=True, separators=[',', ':'], ensure_ascii=False) }}\n"
+    ambit_controller_install_release: "{{ ambit_controller_install_identity_bytes | hash('sha256') }}"
+    ambit_controller_install_root: "/opt/ambit/controller-capture/{{ ambit_controller_install_release }}"
+    ambit_controller_install_metadata: "/var/lib/ambit/deployment/controller-capture/{{ ambit_controller_install_release }}"
+    ambit_controller_install_sources:
+      - {src: "{{ ambit_controller_install_build_root }}/ambit-production-seven-channel-v01.pyz", name: runtime.pyz, sha256: "{{ ambit_controller_install_runtime_sha256 }}", mode: '0555'}
+      - {src: "{{ ambit_controller_install_build_root }}/build-provenance.txt", name: build-provenance.txt, sha256: "{{ ambit_controller_install_provenance_sha256 }}", mode: '0444'}
+      - {src: "{{ ambit_controller_install_process_build_root }}/ambit-process-collector-v01", name: process-collector, sha256: "{{ ambit_controller_install_collector_sha256 }}", mode: '0555'}
+      - {src: "{{ ambit_controller_install_process_build_root }}/process_lifecycle_v01.bpf.o", name: process.bpf.o, sha256: "{{ ambit_controller_install_bpf_sha256 }}", mode: '0444'}
+      - {src: "{{ ambit_controller_install_process_build_root }}/ambit-calibration-cgroup-id-v01", name: cgroup-probe, sha256: "{{ ambit_controller_install_cgroup_probe_sha256 }}", mode: '0555'}
+    ambit_controller_install_process_profile:
+      schema_version: ambit.controller-process-capture-profile/v0.1
+      collector: "{{ ambit_controller_install_root }}/process-collector"
+      collector_sha256: "{{ ambit_controller_install_collector_sha256 }}"
+      bpf_object: "{{ ambit_controller_install_root }}/process.bpf.o"
+      bpf_object_sha256: "{{ ambit_controller_install_bpf_sha256 }}"
+      cgroup_probe: "{{ ambit_controller_install_root }}/cgroup-probe"
+      cgroup_probe_sha256: "{{ ambit_controller_install_cgroup_probe_sha256 }}"
+      ring_capacity_bytes: 262144
+      drain_interval_microseconds: 100000
+      readiness_timeout_seconds: 30
+      stop_timeout_seconds: 30
+    ambit_controller_install_profile_bytes: "{{ ambit_controller_install_process_profile | to_json(sort_keys=True, separators=[',', ':'], ensure_ascii=False) }}\n"
+    ambit_controller_install_unit: |
+      [Unit]
+      Description=AMBIT trusted controller capture candidate
+      After=network.target
+
+      [Service]
+      Type=simple
+      User=root
+      Group={{ ambit_controller_install_socket_gid }}
+      UMask=0077
+      WorkingDirectory=/
+      RuntimeDirectory=ambit/controller
+      RuntimeDirectoryMode=0750
+      ExecStart=/usr/bin/python3.10 -I -S -c "import runpy,sys; sys.path.insert(0,'{{ ambit_controller_install_root }}/runtime.pyz'); runpy.run_module('src.ambit.controller_capture_cli',run_name='__main__')" serve --registry-root /var/lib/ambit/native-run-registry --capture-root /var/lib/ambit/controller-capture/evidence --runtime {{ ambit_controller_install_root }}/runtime.pyz --runtime-sha256 {{ ambit_controller_install_runtime_sha256 }} --python-sha256 {{ ambit_controller_install_python_sha256 }} --socket /run/ambit/controller/service.sock --socket-gid {{ ambit_controller_install_socket_gid }} --launch-plan-root /var/lib/ambit/controller-capture/launch-plans
+      Restart=no
+      KillMode=control-group
+      TimeoutStopSec=90
+
+      [Install]
+      WantedBy=multi-user.target
+
+  tasks:
+    - name: Require explicit controller receiver installation inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == (groups['login'] | first)
+          - ambit_controller_install_build_root is defined
+          - ambit_controller_install_process_build_root is defined
+          - ambit_controller_install_runtime_sha256 is defined
+          - ambit_controller_install_provenance_sha256 is defined
+          - ambit_controller_install_collector_sha256 is defined
+          - ambit_controller_install_bpf_sha256 is defined
+          - ambit_controller_install_cgroup_probe_sha256 is defined
+          - ambit_controller_install_python_sha256 is defined
+          - ambit_controller_install_socket_gid is defined
+          - ambit_controller_install_build_root is match('^/nfshome/[A-Za-z0-9_./-]+$')
+          - ambit_controller_install_process_build_root is match('^/nfshome/[A-Za-z0-9_./-]+$')
+          - "'..' not in ambit_controller_install_build_root.split('/')"
+          - "'..' not in ambit_controller_install_process_build_root.split('/')"
+          - ambit_controller_install_runtime_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_install_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_install_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_install_bpf_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_install_cgroup_probe_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_install_python_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_install_socket_gid is integer
+          - ambit_controller_install_socket_gid > 0
+        fail_msg: Controller receiver installation inputs are incomplete
+
+    - name: Require canonical controller deployment and profile documents before mutation
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_install_identity_bytes is string
+          - ambit_controller_install_profile_bytes is string
+          - (ambit_controller_install_identity_bytes | from_json) == ambit_controller_install_identity
+          - (ambit_controller_install_profile_bytes | from_json) == ambit_controller_install_process_profile
+          - >-
+            ambit_controller_install_identity_bytes ==
+            ((ambit_controller_install_identity_bytes | from_json | to_json(sort_keys=True, separators=[',', ':'], ensure_ascii=False)) ~ '\n')
+          - >-
+            ambit_controller_install_profile_bytes ==
+            ((ambit_controller_install_profile_bytes | from_json | to_json(sort_keys=True, separators=[',', ':'], ensure_ascii=False)) ~ '\n')
+          - ambit_controller_install_identity_bytes.endswith('\n')
+          - ambit_controller_install_profile_bytes.endswith('\n')
+          - (ambit_controller_install_profile_bytes | from_json).ring_capacity_bytes is integer
+          - (ambit_controller_install_profile_bytes | from_json).drain_interval_microseconds is integer
+          - ambit_controller_install_release is match('^[0-9a-f]{64}$')
+        fail_msg: Controller deployment metadata is not a canonical typed JSON document
+
+    - name: Inspect exact prepared receiver and process sources
+      ansible.builtin.stat:
+        path: "{{ item.src }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_controller_install_sources }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: ambit_controller_install_source_stats
+
+    - name: Require exact safe installation source bytes
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.nlink | default(0) == 1
+          - item.stat.mode | default('') == item.item.mode
+          - item.stat.checksum | default('') == item.item.sha256
+        fail_msg: "Controller installation source disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_controller_install_source_stats.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Inspect fixed interpreter and existing registry
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: [/usr/bin/python3.10, /var/lib/ambit/native-run-registry]
+      register: ambit_controller_install_prerequisites
+
+    - name: Require trusted interpreter and private registry without rewriting either
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_install_prerequisites.results[0].stat.isreg | default(false)
+          - not (ambit_controller_install_prerequisites.results[0].stat.islnk | default(true))
+          - ambit_controller_install_prerequisites.results[0].stat.uid | default(-1) == 0
+          - ambit_controller_install_prerequisites.results[0].stat.mode | default('') == '0755'
+          - ambit_controller_install_prerequisites.results[0].stat.checksum | default('') == ambit_controller_install_python_sha256
+          - ambit_controller_install_prerequisites.results[1].stat.isdir | default(false)
+          - not (ambit_controller_install_prerequisites.results[1].stat.islnk | default(true))
+          - ambit_controller_install_prerequisites.results[1].stat.uid | default(-1) == 0
+          - ambit_controller_install_prerequisites.results[1].stat.mode | default('') == '0700'
+
+    - name: Require the explicitly selected socket group to exist
+      ansible.builtin.getent:
+        database: group
+        key: "{{ ambit_controller_install_socket_gid | string }}"
+        fail_key: true
+
+    - name: Inspect existing receiver unit before any deployment mutation
+      ansible.builtin.stat:
+        path: /etc/systemd/system/ambit-controller-capture.service
+        follow: false
+        checksum_algorithm: sha256
+      register: ambit_controller_install_existing_unit
+
+    - name: Refuse replacing a different controller receiver unit
+      ansible.builtin.assert:
+        that:
+          - >-
+            not ambit_controller_install_existing_unit.stat.exists or
+            (ambit_controller_install_existing_unit.stat.isreg | default(false) and
+             not (ambit_controller_install_existing_unit.stat.islnk | default(true)) and
+             ambit_controller_install_existing_unit.stat.uid | default(-1) == 0 and
+             ambit_controller_install_existing_unit.stat.mode | default('') == '0644' and
+             ambit_controller_install_existing_unit.stat.checksum | default('') == (ambit_controller_install_unit | hash('sha256')))
+        fail_msg: A different receiver unit requires a separate quiescent promotion; installation will not restart or replace it
+
+    - name: Inspect existing installed artifact paths
+      ansible.builtin.stat:
+        path: "{{ ambit_controller_install_root }}/{{ item.name }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_controller_install_sources }}"
+      register: ambit_controller_install_existing_artifacts
+
+    - name: Refuse changed existing installed artifacts
+      ansible.builtin.assert:
+        that:
+          - >-
+            not item.stat.exists or
+            (item.stat.isreg | default(false) and not (item.stat.islnk | default(true)) and
+             item.stat.uid | default(-1) == 0 and item.stat.nlink | default(0) == 1 and
+             item.stat.mode | default('') == item.item.mode and
+             item.stat.checksum | default('') == item.item.sha256)
+        fail_msg: "Existing controller release artifact disagrees: {{ item.item.name }}"
+      loop: "{{ ambit_controller_install_existing_artifacts.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Inspect existing immutable deployment metadata
+      ansible.builtin.stat:
+        path: "{{ ambit_controller_install_metadata }}/{{ item.name }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - {name: deployment.json, sha256: "{{ ambit_controller_install_release }}"}
+        - {name: process-profile.json, sha256: "{{ ambit_controller_install_profile_bytes | hash('sha256') }}"}
+      register: ambit_controller_install_existing_metadata
+
+    - name: Refuse changed existing deployment metadata
+      ansible.builtin.assert:
+        that:
+          - >-
+            not item.stat.exists or
+            (item.stat.isreg | default(false) and not (item.stat.islnk | default(true)) and
+             item.stat.uid | default(-1) == 0 and item.stat.nlink | default(0) == 1 and
+             item.stat.mode | default('') == '0400' and item.stat.checksum | default('') == item.item.sha256)
+      loop: "{{ ambit_controller_install_existing_metadata.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Inspect trusted deployment directories
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+      loop:
+        - {path: /opt/ambit, mode: '0755'}
+        - {path: /opt/ambit/controller-capture, mode: '0755'}
+        - {path: "{{ ambit_controller_install_root }}", mode: '0755'}
+        - {path: /var/lib/ambit, mode: '0700', strict_mode: false}
+        - {path: /var/lib/ambit/deployment, mode: '0700', strict_mode: false}
+        - {path: /var/lib/ambit/deployment/controller-capture, mode: '0700'}
+        - {path: "{{ ambit_controller_install_metadata }}", mode: '0700'}
+        - {path: /var/lib/ambit/controller-capture, mode: '0700'}
+        - {path: /var/lib/ambit/controller-capture/evidence, mode: '0700'}
+        - {path: /var/lib/ambit/controller-capture/launch-plans, mode: '0700'}
+        - {path: /run/ambit, mode: '0755', strict_mode: false}
+      register: ambit_controller_install_directories
+
+    - name: Refuse unsafe existing deployment directories
+      ansible.builtin.assert:
+        that:
+          - >-
+            not item.stat.exists or
+            (item.stat.isdir | default(false) and not (item.stat.islnk | default(true)) and
+             item.stat.uid | default(-1) == 0 and not item.stat.wgrp and not item.stat.woth and
+             (not (item.item.strict_mode | default(true)) or item.stat.mode == item.item.mode) and
+             (item.item.path != '/run/ambit' or item.stat.xoth or
+              (item.stat.gid == ambit_controller_install_socket_gid and item.stat.xgrp)))
+      loop: "{{ ambit_controller_install_directories.results }}"
+      loop_control:
+        label: "{{ item.item.path }}"
+
+    - name: Create only missing trusted deployment directories
+      ansible.builtin.file:
+        path: "{{ item.item.path }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "{{ item.item.mode }}"
+      when: not item.stat.exists
+      loop: "{{ ambit_controller_install_directories.results }}"
+      loop_control:
+        label: "{{ item.item.path }}"
+
+    - name: Copy immutable controller receiver and sensor artifacts
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ ambit_controller_install_root }}/{{ item.name }}"
+        remote_src: true
+        force: false
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop: "{{ ambit_controller_install_sources }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Inspect all installed controller artifacts
+      ansible.builtin.stat:
+        path: "{{ ambit_controller_install_root }}/{{ item.name }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_controller_install_sources }}"
+      register: ambit_controller_install_artifacts
+
+    - name: Require all installed artifact ownership modes and digests
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.uid | default(-1) == 0
+          - item.stat.nlink | default(0) == 1
+          - item.stat.mode | default('') == item.item.mode
+          - item.stat.checksum | default('') == item.item.sha256
+      loop: "{{ ambit_controller_install_artifacts.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Write immutable controller process profile
+      ansible.builtin.copy:
+        dest: "{{ ambit_controller_install_metadata }}/process-profile.json"
+        content: "{{ ambit_controller_install_profile_bytes }}"
+        force: false
+        owner: root
+        group: root
+        mode: '0400'
+
+    - name: Write immutable receiver deployment identity
+      ansible.builtin.copy:
+        dest: "{{ ambit_controller_install_metadata }}/deployment.json"
+        content: "{{ ambit_controller_install_identity_bytes }}"
+        force: false
+        owner: root
+        group: root
+        mode: '0400'
+
+    - name: Install the exact candidate controller receiver unit
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/ambit-controller-capture.service
+        content: "{{ ambit_controller_install_unit }}"
+        force: false
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Inspect final receiver unit and deployment metadata before activation
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - {path: "{{ ambit_controller_install_metadata }}/process-profile.json", mode: '0400', sha256: "{{ ambit_controller_install_profile_bytes | hash('sha256') }}"}
+        - {path: "{{ ambit_controller_install_metadata }}/deployment.json", mode: '0400', sha256: "{{ ambit_controller_install_release }}"}
+        - {path: /etc/systemd/system/ambit-controller-capture.service, mode: '0644', sha256: "{{ ambit_controller_install_unit | hash('sha256') }}"}
+      register: ambit_controller_install_final_metadata
+
+    - name: Require exact installed receiver controls before activation
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.uid | default(-1) == 0
+          - item.stat.nlink | default(0) == 1
+          - item.stat.mode | default('') == item.item.mode
+          - item.stat.checksum | default('') == item.item.sha256
+      loop: "{{ ambit_controller_install_final_metadata.results }}"
+      loop_control:
+        label: "{{ item.item.path }}"
+
+    - name: Start the candidate controller receiver without enabling boot activation
+      ansible.builtin.systemd_service:
+        name: ambit-controller-capture.service
+        daemon_reload: true
+        enabled: false
+        state: started
+      when: not ambit_controller_install_existing_unit.stat.exists
+
+    - name: Ensure an unchanged installed receiver is active without changing boot policy
+      ansible.builtin.systemd_service:
+        name: ambit-controller-capture.service
+        daemon_reload: true
+        state: started
+      when: ambit_controller_install_existing_unit.stat.exists
+
+    - name: Inspect the settled controller receiver socket
+      ansible.builtin.stat:
+        path: /run/ambit/controller/service.sock
+        follow: false
+      register: ambit_controller_install_socket
+      until: ambit_controller_install_socket.stat.exists | default(false)
+      retries: 30
+      delay: 1
+
+    - name: Require exact receiver socket ownership and access
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_install_socket.stat.issock | default(false)
+          - not (ambit_controller_install_socket.stat.islnk | default(true))
+          - ambit_controller_install_socket.stat.uid | default(-1) == 0
+          - ambit_controller_install_socket.stat.gid | default(-1) == ambit_controller_install_socket_gid
+          - ambit_controller_install_socket.stat.mode | default('') == '0660'
+
+    - name: Inspect receiver unit activity
+      ansible.builtin.command:
+        argv: [/usr/bin/systemctl, is-active, ambit-controller-capture.service]
+      changed_when: false
+
+    - name: Report receiver availability separately from qualification
+      ansible.builtin.debug:
+        msg:
+          host: "{{ inventory_hostname }}"
+          runtime: "{{ ambit_controller_install_root }}/runtime.pyz"
+          runtime_sha256: "{{ ambit_controller_install_runtime_sha256 }}"
+          process_profile: "{{ ambit_controller_install_metadata }}/process-profile.json"
+          process_profile_sha256: "{{ ambit_controller_install_profile_bytes | hash('sha256') }}"
+          deployment: "{{ ambit_controller_install_metadata }}/deployment.json"
+          deployment_sha256: "{{ ambit_controller_install_release }}"
+          capture_root: /var/lib/ambit/controller-capture/evidence
+          launch_plan_root: /var/lib/ambit/controller-capture/launch-plans
+          socket: /run/ambit/controller/service.sock
+          service: ambit-controller-capture.service
+          qualification: pending
+          full_workflow_qualified: false
+          verification: installed-artifacts-and-socket-checked

@@ -26,6 +26,29 @@ runner remains an open implementation gate; this preflight must not be described
 as testing the controller launch path. See [controller capture](33_controller_capture.md)
 for the trust boundary and remaining acceptance conditions.
 
+## Controller receiver installation
+
+The candidate receiver installer is
+`deploy/ansible/controller_capture_install_v01.yml`, also run from the Mac with
+`AMBIT_ANSIBLE_LIMIT=white-lion-login`. Required variables, all under the
+`ambit_controller_install_` prefix, are `build_root`, `process_build_root`,
+`runtime_sha256`, `provenance_sha256`, `collector_sha256`, `bpf_sha256`,
+`cgroup_probe_sha256`, `python_sha256` and integer `socket_gid`. Use one reviewed
+process build and the preflight's exact file pins; candidate discovery order is
+not an admission rule. A writable pilot executable is not accepted as an immutable
+source by this installer.
+
+Installation copies verified bytes into an immutable root-owned release, freezes
+the process profile, creates private controller control roots and starts
+`ambit-controller-capture.service`. Its socket is `/run/ambit/controller/service.sock`.
+First installation leaves boot activation disabled. Matching reapplication starts
+the service if needed without changing boot policy or restarting an active receiver.
+The installer refuses a different existing unit; quiescent release promotion is a
+separate operation. It does not change native admission/launch services, registry
+contents or prepared source modes, and does not create a workload profile or submit
+a job. Keep the installed profile/deployment hashes from the saved local report.
+Service/socket availability remains separate from actual platform qualification.
+
 ## Platform terminology
 
 - **White Lion** is the experimental platform.

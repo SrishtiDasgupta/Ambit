@@ -10,6 +10,25 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Login preflight observed; immutable receiver installer implemented
+
+The saved preflight completed on the login host with 13 successful tasks, no
+changes and no failures. Build pins matched. Kernel 5.15.0-179 exposes the requisite
+cgroup/BTF/tracepoint paths and the native registry exists, but the controller
+receiver socket was absent. Root/shared free space was approximately 2.15/13.46 GB.
+This checks prerequisites only. The writable pilot executable is not selected;
+production process build `wl-20261014-002` provides exact read-only source pins.
+
+A local receiver installer now binds those pins to a root-owned immutable release,
+canonical private process/deployment profiles and a candidate systemd receiver.
+It rejects changed existing artifacts/units, checks installed bytes before startup,
+creates no workload profile and starts no Slurm job. First installation disables
+boot activation; matching reapplication preserves boot policy and active execution.
+Tests guard source pins, immutable custody, activation ordering and the distinction
+between socket availability and qualification. They remain unexecuted by the agent.
+The runtime needs no rebuild for these site-playbook additions. Actual trusted
+launch/capture qualification and the remaining measurement gates are still open.
+
 ### 2026-11-10 — Controller runtime built; qualification prerequisites exposed
 
 The user supplied the prepared controller/scheduler runtime (`d710d68c…d6cfd`) and

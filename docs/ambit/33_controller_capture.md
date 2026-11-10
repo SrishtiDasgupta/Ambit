@@ -359,6 +359,38 @@ root-owned socket parent `0750` with the selected group; the socket is `0660`.
 Runtime parents must be readable by the dropped bootstrap UID. Root-only capture,
 profile and output roots stay outside user-writable trust roots.
 
+`controller_capture_install_v01.yml` stages a candidate receiver on the login host
+through the same Mac wrapper and explicit login limit. It consumes exact runtime,
+build-provenance, process collector/BPF/probe and interpreter pins, plus the
+administratively selected socket GID. It checks the existing private native run
+registry and NSS group before mutation. Prepared sources must be regular,
+single-link, non-symlink files with exact read-only modes and SHA-256 digests.
+User-owned build files are source candidates, not the executing trusted installation.
+
+The playbook copies those bytes into a root-owned content-addressed release under
+`/opt/ambit/controller-capture`, with `0555` executables and `0444` BPF/provenance.
+The release identity binds artifact/interpreter pins, control roots, socket GID,
+deployment policy and process operating point. A canonical `0400` process profile
+and deployment identity live in a private deployment directory. Existing artifacts,
+metadata or receiver units with different bytes/ownership/modes fail closed; they
+are not overwritten or repaired in place. Post-copy checks precede activation.
+
+Private capture and launch-profile roots are created separately. The receiver unit
+uses isolated system Python, the installed archive, exact runtime/interpreter pins,
+root ownership and a group-controlled Unix socket. First installation starts the
+candidate with boot activation disabled; reapplication preserves existing boot
+policy and never restarts an already active matching receiver. A different unit
+requires a separate quiescent promotion. No controller launch profile or Slurm job
+is created. The existing native services and registry contents are retained.
+
+The installation report checks active service and socket ownership/access, and
+returns the exact installed profile/deployment pins. It does not exercise the
+authenticated protocol, release gate, BPF loading, capture, loss accounting or
+scheduler attribution. An integrated platform qualification runner is still needed
+to test those paths. In particular, copying a process build previously used on
+compute nodes does not establish its behavior on the login host's kernel. The
+report keeps `qualification=pending` and `full_workflow_qualified=false`.
+
 `verify-process` additionally requires `--directory` and the expected outer
 `--manifest-sha256`. It independently replays the native/channel pair and its
 still-pinned launch, enrollment, phase prefix and registry sources. It does not
