@@ -9,6 +9,26 @@ and weaker userspace-only profiles on restricted production clusters.
 
 ## Dynamic DNS caller qualification
 
+### Socket subtree membership runner
+
+After the socket subtree native build succeeds, build the complete runtime
+containing `network_socket_subtree_qualification` with
+`scripts/prepare_production_seven_channel_v01.sh`. Run the new administrative
+`deploy/ansible/network_socket_subtree_qualification_v01.yml` from the Mac through
+the fixed wrapper with `AMBIT_ANSIBLE_LIMIT=white-lion-login`.
+All variables use prefix `ambit_socket_tree_`: `id` (fresh
+`network-socket-subtree-qualification-…`), `uid`, `gid`, `python_sha256`,
+`runtime_root`, `runtime_sha256`, `runtime_provenance_sha256`, `native_root`,
+`transfer_sha256`, `shutdown_sha256`, `transfer_bpf_sha256`,
+`shutdown_bpf_sha256`, `native_provenance_sha256`, and
+`native_source_manifest_sha256`. Use actual prepared artifact pins; neither
+source paths nor defaults supply authority. The playbook stages root-owned
+immutable artifacts and a fresh canonical configuration, runs the four bounded
+scope probes, then separately replays. It never submits Slurm jobs or promotes
+the installed controller. Failed attempts are preserved under fresh output IDs.
+This gate checks membership only; it explicitly does not qualify loss,
+interruption, integrated controller coverage or scientific measurements.
+
 Socket subtree prerequisite (2026-11-11): the existing production socket binaries
 are exact-cgroup only; their two-ID scope calibration is not general descendant
 coverage. After portable tests pass and sources are pulled, prepare the separate

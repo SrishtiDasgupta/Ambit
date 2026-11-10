@@ -1,5 +1,14 @@
 # AMBIT Schema Compatibility and Normalization
 
+Socket subtree engineering qualification uses configuration schema
+`ambit.network-socket-subtree-qualification-configuration/v0.1` and report schema
+`ambit.network-socket-subtree-qualification/v0.1`. Configuration freezes the
+runtime, interpreter, both native collectors/BPF objects and dropped credentials.
+Packages retain original socket v0.3 records/terminals, root-observed worker and
+collector procfs identities, readiness/create/release/stop ordering, and an outer
+manifest written last. `verify` reconstructs the same narrow report. Native wire
+schemas and existing live controller launches are unchanged.
+
 Socket subtree build (2026-11-11): configuration `scope_match=2` is the new
 kernel-cgroup-subtree mode. Existing 0 (exact) and 1 (frozen two-ID scope probe)
 are not reinterpreted. The subtree collector requires `BPF_OBJECT CGROUP_DIRECTORY

@@ -2,6 +2,28 @@
 
 ## Socket subtree candidate — 2026-11-11
 
+Native preparation `network-socket-subtree-20261111-controller-network-002`
+completed. Transfer collector/BPF hashes are
+`c75fbb3fb2d5239d4fdde3812f15e8029fdbcc81709b69d00a2bcabbbb13a70f` /
+`4c888024b3a363242ce40d02c2b4bc4ac8a8430981e26f18fe00a7e0a7facedc`;
+shutdown collector/BPF hashes are
+`f231c73b93b86fde7ec988c88d64b64a0d06bfb213ea8948b3886773d8293131` /
+`4d2174feb35a1cfdb021829e07e44779eb4404a8a313809cc5c6755d10de9fb7`.
+Provenance: `0786edf761e5af31d69c3ab5ebe42811e19e95ea23279ebfd7113c1f7f04bb84`.
+Sources: `09125b24a58bc7e420046c87d219baaca2933c1fc996caff5268a27ee381afd7`.
+Compilation is not qualification.
+
+`network_socket_subtree_qualification` and its same-named v01 administrative
+playbook now provide root, existing-child, late-nested-child and outside-sibling
+TCP probes. The late nested cgroup is created after both collector readiness
+tokens. Each dropped worker is independently observed while blocked, released,
+bounded and reaped; required operation sets are checked against its retained
+identity, cgroup and BOOTTIME interval. Both producer terminals must be clean,
+each included group must have required operations, and sibling events are
+rejected. Replay re-reads immutable sources and reconstructs the results without
+running workers. This new runner is locally implemented, not platform-qualified;
+its report explicitly excludes loss/interruption and complete workflow claims.
+
 The first subtree build exposed strict-warning failures in shared endpoint
 helpers and tracing wrappers. Unsigned loop indices, signed capacity comparisons
 after negative-result rejection, and explicit unused-context handling correct

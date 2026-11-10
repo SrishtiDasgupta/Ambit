@@ -1,5 +1,16 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Socket subtree build and membership qualification runner
+
+Recorded successful native build `20261111-controller-network-002`. Implemented
+a bounded generic TCP membership qualifier and trusted login playbook, with
+independent source replay. Root, existing child, descendant created after native
+readiness and outside sibling are explicit cases. Portable regressions cover
+missing coverage, sibling inclusion, altered actor/interval and task failure;
+archive-help coverage includes the new entrypoint. YAML syntax passed locally;
+Python/pytest/git were not run by the agent. New runner platform execution,
+loss/interruption and controller-network lifecycle integration remain pending.
+
 ## 2026-11-11 — Shared socket strict-warning corrections
 
 The new subtree builder's `-Wextra` exposed signed comparisons and implicit

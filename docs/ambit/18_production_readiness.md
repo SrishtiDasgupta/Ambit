@@ -1,5 +1,12 @@
 # AMBIT Production Readiness and Release Gates
 
+Socket subtree native build `20261111-controller-network-002` succeeded. A
+source-pinned membership qualification runner and login-side playbook are now
+implemented for root/existing-child/late-nested-child inclusion and sibling
+exclusion, with separate semantic replay. User tests and native execution of this
+runner remain pending. This supersedes compilation-pending notes below, not the
+unqualified loading, loss/interruption or integrated controller lifecycle gates.
+
 Socket subtree build attempt `20261111-controller-network-001` failed compilation
 under `-Wextra` in shared socket code. Signedness and unused implicit-context
 corrections are implemented without disabling warnings. No socket subtree native
