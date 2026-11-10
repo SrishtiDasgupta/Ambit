@@ -11,6 +11,24 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 trusted controller/scheduler integration: following the user's pushed
+process attribution, a local candidate connects that independently replayed package
+to full gateway replay and the existing Slurm reconciliation/binding adapters.
+Confirmation requires exact enrolled parent lifetime, host/boot/BOOTTIME agreement,
+contained operation intervals and an observed gateway child. The operation retains
+its original outcome; disagreement leaves raw operation bytes and explicit unknowns.
+Canonical authority-binding support and a contract-task assessment bind the trusted
+projection manifest. Independent replay rebuilds the derived outputs.
+
+Current admitted topology is direct invocation by the independently enrolled
+controller. An intermediate parent without an independent lifetime anchor remains
+unresolved. The Slurm adapter consumes a pinned result/report pair; it does not
+replace upstream raw-snapshot reconciliation or qualification. New regression and
+archive tests are supplied but unexecuted by the agent. No Python, pytest or git
+commands were run. Platform qualification, existing controller authority channels,
+corroborated state, complete job-graph/evaluator integration and reachability/G
+remain open. See [the scheduler boundary](33_controller_capture.md).
+
 2026-11-10 controller process attribution: following the pushed process-source
 integration, a local candidate derives controller ancestry and contract-task
 bindings from that clean pinned source. It reuses shared process algorithms with

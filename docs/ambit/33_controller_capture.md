@@ -200,6 +200,68 @@ fork/thread/nonleader-exec behavior, unrelated same-scope processes, source iden
 separation, loss, retirement, tampering and interrupted publication. These tests
 are supplied for user execution; no real-platform qualification is claimed.
 
+## Scheduler reconciliation with trusted controller attribution
+
+`controller_scheduler_reconciliation` connects the replayed controller process
+package to the existing scheduler-operation binder. It admits no workload selector
+or application-specific job naming convention. Its inputs are the controller
+projection package/manifest, full gateway package/manifest, exact Slurm
+reconciliation result/report digests, and loaded-normalizer source. Input evidence
+boundaries require private trusted-owner directories and trusted tree custody.
+Caller-supplied JSON or a checksum alone does not replace upstream replay.
+Trusted ownership and replay establish custody and consistency, not the missing
+platform qualification of the gateway publisher or controller executable-authority
+path. Copying user-editable evidence into a root-owned directory is not a
+qualification procedure. Those collection/admission gates must be demonstrated
+before treating a confirmed local correlation as a scientific platform result.
+
+The controller package is independently reconstructed from its native capture and
+frozen enrollment. The gateway verifier replays request, completion, raw stdout and
+stderr, canonical operation and normalizer provenance. The existing Slurm adapter
+checks the pinned reconciliation result/report pair and source-reference bindings;
+this adapter consumes the already reconciled upstream result, not a fresh replay
+of the four raw scheduler snapshots. Retain those upstream sources and their
+qualification separately. A disagreement or incomplete reconciliation cannot
+promote an operation.
+
+Confirmation additionally requires the gateway observation's source host, explicit
+BOOTTIME domain, boot ID and parent PID/start-ticks to match the independently
+enrolled controller. Its entire request/completion interval must be contained
+inside the controller task's attribution window. A directly observed process
+spawn must link that controller to the gateway, and the gateway task's attribution
+window must contain the operation too. Interval upper bounds are exclusive;
+equality with retirement/completion is unresolved. Same UID, executable filename,
+cgroup or timestamp proximity does not supply a missing causal edge. Gateway
+start-ticks remain a gateway-observed claim; its kernel projection identity is the
+observed fork birth, not a synthesized verified-start vertex.
+
+The current admitted parent topology is an independently enrolled controller
+calling its gateway directly. An intermediate helper that only has a fork-relative
+identity remains unresolved as the gateway's parent. Supporting such a parent
+requires independently anchored lifetime evidence and a corresponding binding
+representation. The implementation does not fabricate start ticks or relabel
+fork-relative vertices to make the older binder accept them. This limitation is
+explicit and is independent of the workload.
+
+Each fresh derived boundary retains exact source/runtime pins, assessment, binding,
+canonical operation, canonical authority-operation bindings and support, followed
+by its manifest. A confirmed operation receives a new producer/record identity
+whose evidence references include the complete trusted controller-attribution
+manifest. The assessment links the OS task to the frozen contract task. An
+unresolved result retains the original operation bytes and exports no confirmed
+task support. Reported operation host/clock and controller host/clock remain
+separate even on disagreement. Source outcomes and return codes are preserved:
+confirmed attribution of a failed query does not make the query successful.
+
+Creation and independent replay reconstruct all outputs; resealing an altered
+contract-task assessment does not pass. Source trees and enrollment controls are
+rechecked before publication. Failure preserves an unsealed prefix and never
+overwrites a previous attempt. A new derivation does not resubmit a workflow.
+Capture, process projection and scheduler derivation each retain their own runtime
+pin. This integration is a local candidate only: other controller authority
+channels, observed workflow state, complete graph admission, evaluation and G
+remain open. No platform or scientific-result claim follows from these tests.
+
 ## Evidence, clocks and publication
 
 The Linux observer checks procfs stat/status/cgroup and boot identity before and
@@ -261,7 +323,8 @@ before the state-aware evaluator can use them.
 ## Operator and acceptance boundary
 
 The root-only `controller_capture_cli` offers `serve`, `launch`, `enroll`, `verify`,
-`verify-process`, `project-process`, `verify-projection` and `proposals`.
+`verify-process`, `project-process`, `verify-projection`, `reconcile-scheduler`,
+`verify-scheduler` and `proposals`.
 Every action requires a complete root-owned `0555` runtime archive,
 its SHA-256, interpreter SHA-256, registry root and capture root. Loaded AMBIT
 modules must originate in that archive. Run from outside the checkout with only
@@ -289,6 +352,15 @@ checked, and the derived source binding retains both digests. Live `serve`,
 `enroll` and `launch` do not admit this override. This separation permits a new
 deriver to consume a supported immutable source schema without rewriting the
 source or pretending the new archive produced it. Unsupported schemas fail closed.
+
+`reconcile-scheduler` requires `--controller-projection`, its
+`--controller-projection-manifest-sha256`, and `--projection-runtime-sha256`;
+`--gateway` and `--gateway-manifest-sha256`; `--slurm-reconciliation`,
+`--slurm-result-sha256` and `--slurm-report-sha256`; `--scheduler-normalizer`
+and a fresh `--destination`. `verify-scheduler` takes `--directory` and its
+expected `--manifest-sha256`. Both use the common administration pins; the current
+loaded archive uses `--runtime-sha256`, while `--capture-runtime-sha256` selects
+the original collection epoch. Independent replay preserves all three pins.
 
 Explicit `enroll` requires PID, expected start ticks, executable digest and a fresh
 trusted snapshot. It cannot prove capture preceded earlier actions. Use the gated

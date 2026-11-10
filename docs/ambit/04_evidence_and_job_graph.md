@@ -10,6 +10,15 @@ For terminology, see the [glossary](02_glossary.md).
 
 ## Evidence lifecycle
 
+The trusted controller/scheduler bridge now consumes the replayed controller
+attribution package, complete gateway evidence and the pinned Slurm reconciliation
+pair. Exact enrolled lifetime, host/clock, operation windows and gateway-child
+lineage are additional prerequisites to promotion. It publishes canonical
+authority-operation bindings/support and a separate frozen-contract-task link;
+unknowns retain their original operation bytes. This is a local integration with
+an explicit direct-controller parent topology, not complete G or observed state.
+See [scheduler reconciliation](33_controller_capture.md).
+
 The neutral controller process projection replays a clean trusted capture and
 derives OS-task/process vertices and temporally bounded contract-task attribution.
 Only enrolled lifetime anchors and recorded causal ancestry establish membership;

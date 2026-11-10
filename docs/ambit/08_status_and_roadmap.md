@@ -10,6 +10,26 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Trusted controller attribution integrated with scheduler binding
+
+The user pushed neutral controller attribution. The next local increment replays
+that trusted package, the complete gateway package and the pinned Slurm
+reconciliation pair before deriving scheduler authority. It reuses the existing
+scheduler binder, adds exact host/boot/lifetime windows and recorded gateway-child
+support, and preserves unknowns and failed outcomes. Intermediate gateway parents
+without independently enrolled lifetimes remain unresolved. No synthetic Slurm
+identity, start-ticks upgrade, workload selector or new sensor is introduced.
+
+A fresh producer/operation identity includes the trusted attribution manifest;
+canonical authority bindings/support and the contract-task assessment are sealed
+together. Independent semantic replay reconstructs each output. CLI actions create
+or verify this boundary with distinct capture, projection and derivation runtime
+pins. Tests were written before behavior changes and cover submit/query/cancel,
+host/time/identity/job disagreement, unrelated same-scope processes, incomplete
+Slurm evidence, failed command outcomes, tampering and interrupted publication.
+The agent ran no Python, pytest or git commands. Platform and complete-workflow
+qualification remain open; this is not an R/G/A/E/U experiment result.
+
 ### 2026-11-10 — Neutral controller ancestry and contract-task attribution
 
 After the user pushed process-source integration, the next local increment adds

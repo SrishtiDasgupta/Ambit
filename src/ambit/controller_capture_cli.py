@@ -19,6 +19,9 @@ from .controller_capture import ControllerCaptureStore, _canonical
 from .controller_capture_launcher_linux import launch_controller
 from .controller_process_capture import verify_controller_process_capture
 from .controller_process_projection import materialize_controller_process_projection, verify_controller_process_projection
+from .controller_scheduler_reconciliation import (
+    materialize_controller_scheduler_reconciliation, verify_controller_scheduler_reconciliation,
+)
 from .controller_capture_linux import observe_controller_process
 from .controller_capture_transport import handle_controller_capture_request, peer_identity, receive_line
 from .controller_launch_service import ControllerLaunchService
@@ -119,13 +122,15 @@ def serve_controller_capture(*, store: ControllerCaptureStore, socket_path: Path
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("serve", "enroll", "launch", "verify", "proposals", "verify-process", "project-process", "verify-projection"):
+    for name in ("serve", "enroll", "launch", "verify", "proposals", "verify-process", "project-process", "verify-projection",
+                 "reconcile-scheduler", "verify-scheduler"):
         command = commands.add_parser(name)
         for field in ("registry-root", "capture-root", "runtime"):
             command.add_argument("--" + field, type=Path, required=True)
         command.add_argument("--runtime-sha256", required=True)
         command.add_argument("--python-sha256", required=True)
-        if name in {"verify", "proposals", "verify-process", "project-process", "verify-projection"}:
+        if name in {"verify", "proposals", "verify-process", "project-process", "verify-projection",
+                    "reconcile-scheduler", "verify-scheduler"}:
             command.add_argument("--capture-runtime-sha256",
                                  help="Expected original capture producer digest; defaults to the loaded runtime digest")
         if name in {"enroll", "verify", "proposals"}:
@@ -143,13 +148,19 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--launch-plan-sha256", required=True)
         elif name == "proposals":
             command.add_argument("--output", type=Path, required=True)
-        elif name in {"verify-process", "verify-projection"}:
+        elif name in {"verify-process", "verify-projection", "verify-scheduler"}:
             command.add_argument("--directory", type=Path, required=True)
             command.add_argument("--manifest-sha256", required=True)
         elif name == "project-process":
             command.add_argument("--process-capture", type=Path, required=True)
             command.add_argument("--process-manifest-sha256", required=True)
             command.add_argument("--destination", type=Path, required=True)
+        elif name == "reconcile-scheduler":
+            for field in ("controller-projection", "gateway", "slurm-reconciliation", "scheduler-normalizer", "destination"):
+                command.add_argument("--" + field, type=Path, required=True)
+            for field in ("controller-projection-manifest-sha256", "projection-runtime-sha256", "gateway-manifest-sha256",
+                          "slurm-result-sha256", "slurm-report-sha256"):
+                command.add_argument("--" + field, required=True)
     arguments = parser.parse_args(argv)
     try:
         store = _configuration(arguments)
@@ -175,6 +186,18 @@ def main(argv: list[str] | None = None) -> int:
                 destination=arguments.destination, runtime_sha256=arguments.runtime_sha256)
         elif arguments.command == "verify-projection":
             result = verify_controller_process_projection(store=store, directory=arguments.directory,
+                expected_manifest_sha256=arguments.manifest_sha256, runtime_sha256=arguments.runtime_sha256)
+        elif arguments.command == "reconcile-scheduler":
+            result = materialize_controller_scheduler_reconciliation(store=store,
+                controller_projection=arguments.controller_projection,
+                controller_projection_manifest_sha256=arguments.controller_projection_manifest_sha256,
+                projection_runtime_sha256=arguments.projection_runtime_sha256,
+                gateway=arguments.gateway, gateway_manifest_sha256=arguments.gateway_manifest_sha256,
+                slurm_reconciliation=arguments.slurm_reconciliation, slurm_result_sha256=arguments.slurm_result_sha256,
+                slurm_report_sha256=arguments.slurm_report_sha256, normalizer_path=arguments.scheduler_normalizer,
+                runtime_sha256=arguments.runtime_sha256, destination=arguments.destination)
+        elif arguments.command == "verify-scheduler":
+            result = verify_controller_scheduler_reconciliation(store=store, directory=arguments.directory,
                 expected_manifest_sha256=arguments.manifest_sha256, runtime_sha256=arguments.runtime_sha256)
         elif arguments.command == "proposals":
             store._directory(arguments.output.parent)

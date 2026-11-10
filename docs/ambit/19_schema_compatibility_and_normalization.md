@@ -10,6 +10,24 @@ schemas or adapters are already implemented.
 
 ## Native run-plan compatibility epoch
 
+`controller_scheduler_reconciliation` owns
+`ambit.controller-scheduler-reconciliation-input/v0.1` and
+`ambit.controller-scheduler-reconciliation/v0.1`. The former pins original
+capture/runtime, process projection/runtime, complete gateway manifest, Slurm
+result/report, loaded-normalizer source and current derivation runtime separately.
+The assessment retains controller and operation host/clock fields separately,
+explicit status/reason, the frozen contract-task link, and full-workflow false.
+Unknown parent topologies and missing lifetime/causal support remain unresolved.
+
+The underlying raw gateway v0.2, scheduler binding v0.2 and canonical operation and
+authority-binding schemas are unchanged. Confirmation adds a new canonical producer
+`ambit-controller-scheduler-reconciliation` v0.1 and a fresh operation identity
+containing the trusted controller-attribution manifest reference. An unresolved
+operation is byte-identical to its original source. Existing binding packages are
+not relabelled as having passed the additional trusted-parent checks. Independent
+replay verifies the full new boundary and original source pins. No historical raw
+evidence or old package is rewritten.
+
 Neutral controller derivation adds `ambit.host-task-ancestry/v0.1` and
 `ambit.host-task-process-projection/v0.1`. The shared ancestry/projection model and
 codecs own them. A separate host-role enum distinguishes verified target cgroup

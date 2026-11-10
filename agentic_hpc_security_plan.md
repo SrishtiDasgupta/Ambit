@@ -1846,3 +1846,14 @@ pinned. A newer derivation may consume an explicitly supported source schema whi
 retaining its original producer pin; it must not rewrite raw evidence, alias unknown
 schemas or claim old collection used the new runtime. Independent semantic replay
 must reconstruct derived ancestry and contract-task attribution before admission.
+
+Scheduler attribution from a trusted controller package must check source host,
+explicit clock domain, independently enrolled parent lifetime, operation interval
+containment and recorded gateway-child lineage, in addition to scheduler-origin
+job reconciliation. A fork-relative parent cannot be silently upgraded to a
+verified start-ticks identity. Unsupported parent topologies remain unresolved.
+Confirmed attribution preserves failed command outcomes and does not imply utility
+or observed workflow state. New canonical operation identities must bind their
+trusted controller-attribution evidence; older binding packages are not upgraded
+by relabelling. The reused Slurm result/report adapter does not replace upstream
+snapshot reconciliation and qualification.
