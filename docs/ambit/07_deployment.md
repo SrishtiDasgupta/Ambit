@@ -115,6 +115,10 @@ trust domain `white-lion-production`, 1 MiB ring and 25 ms poll. These artifact 
 also enter the immutable release identity. Configuration/report v0.3 drives live
 launch v0.4 and requires nine resolved executable identities per nominal cell.
 Use a fresh ID/archive label such as `20261110-controller-executable-qualification-001`.
+The complete qualification ID must also fit the Unix socket path: with the default
+`/run/ambit/controller-qualification/<id>/service.sock` layout, it must be at most
+58 ASCII bytes. Runtime validation enforces the full path limit before starting
+any cell. The ID regex alone is not sufficient to establish this path constraint.
 The existing collector/BPF builds can be reused unchanged; no new sensor build is
 required. Current playbook inputs differ from the historical examples below: do
 not rerun older extra-vars files against the new playbook or overwrite old IDs.
@@ -137,13 +141,17 @@ cd /Users/di54nuv/CodeBase/Container_Vulner
 AMBIT_ANSIBLE_LIMIT=white-lion-login \
   ./deploy/ansible/run_white_lion_ansible.sh \
   deploy/ansible/controller_capture_qualification_v01.yml \
-  -e @temp/controller-capture-qualification-20261110-executable-fault-001.json \
-  > temp/controller-capture-qualification-20261110-executable-fault-001.log 2>&1
+  -e @temp/controller-capture-qualification-20261110-exec-fault-002.json \
+  > temp/controller-capture-qualification-20261110-exec-fault-002.log 2>&1
 ```
 
 The new private input file retains the nominal archive/native/receiver pins and
-sets only the suite to `fault` and the fresh qualification identity. Its run and
-independent replay remain pending. Preserve the nominal ID/package unchanged.
+sets only the suite to `fault` and the fresh qualification identity. The earlier
+`20261110-executable-fault-001` attempt stopped in configuration validation because
+its socket path was 111 bytes; no controller cell ran. Preserve those setup files
+and log. The fresh `controller-capture-qualification-20261110-exec-fault-002` ID
+gives a 105-byte socket path. Its run and independent replay remain pending.
+Preserve the nominal ID/package unchanged; no runtime rebuild is required.
 
 The qualifier creates fresh socket, launch-profile and capture roots for its own
 receiver. It does not restart or replace the installed receiver. Three cells share

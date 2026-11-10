@@ -10,6 +10,18 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Fault request stopped before capture on socket-path length
+
+The agent-supplied `controller-capture-qualification-20261110-executable-fault-001`
+ID produced a 111-byte Unix socket path. Runtime configuration validation rejected
+it before boundary preparation or controller execution; the saved log reports
+return code 65 from that check, not an observed fault-cell failure. Native artifacts
+and the nominal result are unchanged. A fresh private input file selects
+`controller-capture-qualification-20261110-exec-fault-002` with the same archive
+and pins and a 105-byte socket path. Deployment instructions now document the
+default layout's 58-byte qualification-ID ceiling. That new run remains pending;
+old setup files and logs are preserved. No Python, pytest or git was run by the agent.
+
 ### 2026-11-10 — Controller executable nominal cells passed on White Lion
 
 The saved executable qualification log reports 37 successful tasks, eight changes,
