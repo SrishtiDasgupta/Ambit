@@ -1,5 +1,17 @@
 # AMBIT Production Readiness and Release Gates
 
+## Socket subtree membership gate passed — 2026-11-11
+
+Saved White Lion login log for `network-socket-subtree-qualification-20261111-001`
+confirms root, existing-child and late-created nested-child inclusion, outside
+sibling exclusion, and separate semantic replay. Both sources were clean:
+15 transfer/lifecycle events and 6 connect/shutdown events. Manifest:
+`484b33d82b46dde9a07c8affbaa15a53f3bfbbb7dd27fdad9bb288e4b5496aec`.
+All 19 tasks passed in 37.939 seconds; independent replay took 3.124 seconds.
+This supersedes membership/load-pending notes below for the exact declared
+probes only. Loss/interruption, combined controller-network lifecycle and complete
+G remain unqualified.
+
 Socket subtree native build `20261111-controller-network-002` succeeded. A
 source-pinned membership qualification runner and login-side playbook are now
 implemented for root/existing-child/late-nested-child inclusion and sibling

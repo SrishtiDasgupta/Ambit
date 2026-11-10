@@ -1,5 +1,16 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Socket subtree membership platform receipt accepted
+
+Inspected `temp/network-socket-subtree-qualification-20261111-001.log`: all four
+scope probes and independent semantic replay passed, 19 tasks without failure,
+37.939 seconds total. Both native streams clean: transfer/lifecycle 15 events,
+connect/shutdown 6 events. Manifest:
+`484b33d82b46dde9a07c8affbaa15a53f3bfbbb7dd27fdad9bb288e4b5496aec`.
+No loss/interruption or full-workflow claim is made. Next implementation boundary
+is the combined controller-network lifecycle and its source-bound replay and
+fault qualification; native membership no longer blocks that work.
+
 ## 2026-11-11 — Socket subtree build and membership qualification runner
 
 Recorded successful native build `20261111-controller-network-002`. Implemented

@@ -2,6 +2,19 @@
 
 ## Socket subtree candidate — 2026-11-11
 
+**Membership receipt:** `network-socket-subtree-qualification-20261111-001`
+passed on White Lion login, including independent semantic replay. Package:
+`/var/lib/ambit/qualification-evidence/network-socket-subtree-qualification-20261111-001`.
+Manifest: `484b33d82b46dde9a07c8affbaa15a53f3bfbbb7dd27fdad9bb288e4b5496aec`.
+Runtime: `349bd824d6ccdc5cd139445ca3c0ea25346ce5b9879e32dfcac143e76794adad`.
+Runtime provenance: `ab48df651b79399888ded0105725555aede9ba8b37ba67caa97d16688fd64ebb`.
+The native build pins below apply unchanged. Both streams were clean: 15
+transfer/lifecycle events and 6 connect/shutdown events across root, existing
+child and nested child created after readiness; sibling events were excluded.
+The local saved log confirms 19 tasks passed and replay equality. This qualifies
+these membership probes, not loss/interruption or integrated workflow capture.
+The implementation-pending descriptions below record the preceding state.
+
 Native preparation `network-socket-subtree-20261111-controller-network-002`
 completed. Transfer collector/BPF hashes are
 `c75fbb3fb2d5239d4fdde3812f15e8029fdbcc81709b69d00a2bcabbbb13a70f` /
