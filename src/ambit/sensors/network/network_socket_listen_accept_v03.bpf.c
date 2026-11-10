@@ -302,7 +302,7 @@ static __always_inline int endpoint_from_user(
     struct sockaddr_scratch_v03 *scratch;
     ambit_netop3_u16 family;
     long result;
-    int index;
+    ambit_netop3_u32 index;
 
     scratch = bpf_map_lookup_elem(&ambit_netop3_lifecycle_scratch, &key);
     if (scratch == 0 || address == 0 || size < 2U
@@ -379,9 +379,9 @@ static __always_inline int endpoint_from_user(
         (const char *)address + 2);
     if (result <= 1)
         return -1;
-    endpoint->length = result > sizeof(endpoint->address)
+    endpoint->length = result > (long)sizeof(endpoint->address)
         ? sizeof(endpoint->address) : (ambit_netop3_u16)result - 1U;
-    if (result > sizeof(endpoint->address))
+    if (result > (long)sizeof(endpoint->address))
         endpoint->kind |= AMBIT_NETWORK_SOCKET_ENDPOINT_TRUNCATED_V03;
     return 0;
 }
@@ -394,7 +394,7 @@ static __always_inline int endpoint_from_kernel_address(
     struct sockaddr_scratch_v03 *scratch;
     ambit_netop3_u16 family;
     long result;
-    int index;
+    ambit_netop3_u32 index;
 
     scratch = bpf_map_lookup_elem(&ambit_netop3_lifecycle_scratch, &key);
     if (scratch == 0 || address == 0 || size < 2U
@@ -471,9 +471,9 @@ static __always_inline int endpoint_from_kernel_address(
         sizeof(endpoint->address), (const char *)address + 2);
     if (result <= 1)
         return -1;
-    endpoint->length = result > sizeof(endpoint->address)
+    endpoint->length = result > (long)sizeof(endpoint->address)
         ? sizeof(endpoint->address) : (ambit_netop3_u16)result - 1U;
-    if (result > sizeof(endpoint->address))
+    if (result > (long)sizeof(endpoint->address))
         endpoint->kind |= AMBIT_NETWORK_SOCKET_ENDPOINT_TRUNCATED_V03;
     return 0;
 }
@@ -536,9 +536,9 @@ static __always_inline int endpoint_from_kernel_unix_peer(
         (const char *)&address->name + 2);
     if (result <= 1)
         return -1;
-    endpoint->length = result > sizeof(endpoint->address)
+    endpoint->length = result > (long)sizeof(endpoint->address)
         ? sizeof(endpoint->address) : (ambit_netop3_u16)result - 1U;
-    if (result > sizeof(endpoint->address))
+    if (result > (long)sizeof(endpoint->address))
         endpoint->kind |= AMBIT_NETWORK_SOCKET_ENDPOINT_TRUNCATED_V03;
     return 0;
 }
@@ -661,7 +661,7 @@ static __always_inline void identity(
 {
     const ambit_netop3_u64 pid_tgid = bpf_get_current_pid_tgid();
     const ambit_netop3_u64 uid_gid = bpf_get_current_uid_gid();
-    int index;
+    ambit_netop3_u32 index;
     pending->entry_boot_ns = bpf_ktime_get_boot_ns();
     pending->cgroup_id = bpf_get_current_cgroup_id();
     pending->entry_cpu = bpf_get_smp_processor_id();
@@ -1024,6 +1024,7 @@ SEC("fentry/security_socket_socketpair")
 int BPF_PROG(on_security_socketpair_v03, struct socket *first,
     struct socket *second)
 {
+    (void)ctx;
     const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
     const ambit_netop3_u8 verified = 1U;
     struct socketpair_pending_v03 *pending;
@@ -1111,7 +1112,10 @@ int on_enter_bind_v03(struct trace_event_raw_sys_enter *context)
 
 SEC("fentry/security_socket_bind")
 int BPF_PROG(on_security_bind_v03, struct socket *socket, struct sockaddr *address, int length)
-{ (void)address; (void)length; return matched() ? remember_detail(socket) : 0; }
+{
+    (void)ctx; (void)address; (void)length;
+    return matched() ? remember_detail(socket) : 0;
+}
 
 SEC("tracepoint/syscalls/sys_exit_bind")
 int on_exit_bind_v03(struct trace_event_raw_sys_exit *context)
@@ -1145,7 +1149,10 @@ int on_enter_listen_v03(struct trace_event_raw_sys_enter *context)
 
 SEC("fentry/security_socket_listen")
 int BPF_PROG(on_security_listen_v03, struct socket *socket, int backlog)
-{ (void)backlog; return matched() ? remember_detail(socket) : 0; }
+{
+    (void)ctx; (void)backlog;
+    return matched() ? remember_detail(socket) : 0;
+}
 
 SEC("tracepoint/syscalls/sys_exit_listen")
 int on_exit_listen_v03(struct trace_event_raw_sys_exit *context)
@@ -1191,6 +1198,7 @@ SEC("fexit/inet_accept")
 int BPF_PROG(on_inet_accept_exit_v03, struct socket *socket,
     struct socket *new_socket, int flags, bool kernel, int result)
 {
+    (void)ctx;
     (void)socket;
     (void)flags;
     (void)kernel;
@@ -1201,6 +1209,7 @@ SEC("fexit/unix_accept")
 int BPF_PROG(on_unix_accept_exit_v03, struct socket *socket,
     struct socket *new_socket, int flags, bool kernel, int result)
 {
+    (void)ctx;
     (void)socket;
     (void)flags;
     (void)kernel;

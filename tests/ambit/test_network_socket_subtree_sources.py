@@ -1,11 +1,25 @@
 from pathlib import Path
 import shutil
 import subprocess
+import re
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = ROOT / "src/ambit/sensors/network"
+
+
+def test_shared_socket_hooks_and_lengths_are_strict_warning_safe():
+    bodies = []
+    for name in ("listen_accept", "transfer", "shutdown"):
+        source = (SOURCES / f"network_socket_{name}_v03.bpf.c").read_text()
+        bodies.extend(re.findall(r"int BPF_PROG\(.*?\n\{(.*?)\n\}", source, re.S))
+        assert "result > sizeof(endpoint->address)" not in source
+    assert len(bodies) == 10
+    assert all("(void)ctx;" in body for body in bodies)
+    shared = (SOURCES / "network_socket_listen_accept_v03.bpf.c").read_text()
+    assert "int index;" not in shared
+    assert shared.count("result > (long)sizeof(endpoint->address)") == 6
 
 
 def test_subtree_matching_delegates_dynamic_membership_to_kernel_helper(tmp_path):

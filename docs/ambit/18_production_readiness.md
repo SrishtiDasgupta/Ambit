@@ -1,5 +1,10 @@
 # AMBIT Production Readiness and Release Gates
 
+Socket subtree build attempt `20261111-controller-network-001` failed compilation
+under `-Wextra` in shared socket code. Signedness and unused implicit-context
+corrections are implemented without disabling warnings. No socket subtree native
+load or platform qualification has passed yet.
+
 Controller-network integration audit found an additional native blocker: current
 production socket filtering is exact-cgroup, and the older scope probe only
 admits two prelisted IDs. A new descriptor-anchored socket subtree build is

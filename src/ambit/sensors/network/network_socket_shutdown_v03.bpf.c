@@ -39,6 +39,7 @@ SEC("fentry/security_socket_connect")
 int BPF_PROG(on_security_connect_v03, struct socket *socket,
     struct sockaddr *address, int length)
 {
+    (void)ctx;
     const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
     struct pending_v03 *pending;
 
@@ -122,6 +123,7 @@ int on_enter_shutdown_v03(struct trace_event_raw_sys_enter *context)
 SEC("fentry/security_socket_shutdown")
 int BPF_PROG(on_security_shutdown_v03, struct socket *socket, int how)
 {
+    (void)ctx;
     (void)how;
     return matched() ? remember_detail(socket) : 0;
 }

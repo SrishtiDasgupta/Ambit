@@ -2,6 +2,12 @@
 
 ## Socket subtree candidate — 2026-11-11
 
+The first subtree build exposed strict-warning failures in shared endpoint
+helpers and tracing wrappers. Unsigned loop indices, signed capacity comparisons
+after negative-result rejection, and explicit unused-context handling correct
+these without changing ABI, capture scope or endpoint semantics. Native build
+and platform qualification remain pending.
+
 Inspection before controller integration found that production socket collectors
 admit exact cgroup IDs, while the older scope qualification mode admits only two
 frozen IDs. That mode is not arbitrary subtree coverage. A separately built

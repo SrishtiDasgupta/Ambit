@@ -118,6 +118,7 @@ SEC("fentry/security_socket_connect")
 int BPF_PROG(on_security_connect_for_transfer_v03, struct socket *socket,
     struct sockaddr *address, int length)
 {
+    (void)ctx;
     const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
     struct pending_v03 *pending;
     const ambit_netop3_u8 verified = 1U;
@@ -176,6 +177,7 @@ SEC("fentry/security_socket_sendmsg")
 int BPF_PROG(on_security_sendmsg_v03, struct socket *socket,
     struct msghdr *message, int size)
 {
+    (void)ctx;
     (void)message;
     (void)size;
     return matched() ? remember_detail(socket) : 0;
@@ -211,6 +213,7 @@ SEC("fentry/security_socket_recvmsg")
 int BPF_PROG(on_security_recvmsg_v03, struct socket *socket,
     struct msghdr *message, int size, int flags)
 {
+    (void)ctx;
     (void)message;
     (void)size;
     (void)flags;

@@ -1,5 +1,14 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Shared socket strict-warning corrections
+
+The new subtree builder's `-Wextra` exposed signed comparisons and implicit
+unused tracing contexts in shared socket sources. Loop indices now use unsigned
+types, positive helper results compare against a signed constant capacity, and
+all ten tracing wrappers explicitly discard unused `ctx`. Negative-result guards
+and capture semantics are unchanged. Strict warnings remain enabled. Regression
+checks cover both socket objects; native rebuild and qualification remain pending.
+
 ## 2026-11-11 — Correct arbitrary controller socket scope before lifecycle wiring
 
 Inspection found exact-only production socket filters and a two-ID qualification
