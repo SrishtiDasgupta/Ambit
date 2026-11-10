@@ -6,6 +6,7 @@ import pytest
 
 from src.ambit.schemas.controller_scheduler_operation import (
     CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V01,
+    CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V02,
     ControllerSchedulerOperation,
     ControllerSchedulerOperationError,
     ControllerSchedulerOperationKind,
@@ -25,13 +26,13 @@ def operation(
     query = kind is not ControllerSchedulerOperationKind.SUBMIT
     completed = outcome is not ControllerSchedulerOperationOutcome.UNKNOWN
     return ControllerSchedulerOperation(
-        schema_version=CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V01,
+        schema_version=CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V02,
         run_id="production-run-001",
         operation_id="scheduler-operation-000001",
         source_sequence=1,
         source_host="white-lion-login",
         boot_id="12345678-1234-1234-1234-123456789abc",
-        clock_domain_id="linux-boot:12345678-1234-1234-1234-123456789abc",
+        clock_domain_id="linux-boottime:12345678-1234-1234-1234-123456789abc",
         controller_pid=4000,
         controller_process_start_ticks=9000,
         controller_observed_identity=(
@@ -90,6 +91,24 @@ def test_controller_scheduler_operation_round_trip_is_canonical() -> None:
     assert encode_controller_scheduler_operation(
         decode_controller_scheduler_operation(payload)
     ) == payload
+
+
+def test_current_scheduler_source_requires_explicit_clock_primitive() -> None:
+    value = operation()
+    assert value.clock_source == "CLOCK_BOOTTIME"
+    assert b'"clock_source":"CLOCK_BOOTTIME"' in encode_controller_scheduler_operation(value)
+    for change in ({"clock_source": None}, {"clock_source": "CLOCK_MONOTONIC"},
+                   {"clock_domain_id": "linux-boot:" + value.boot_id}):
+        with pytest.raises(ControllerSchedulerOperationError, match="clock"):
+            replace(value, **change)
+
+
+def test_legacy_source_decodes_without_inventing_clock_provenance() -> None:
+    legacy = replace(operation(), schema_version=CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V01,
+                     clock_source=None, clock_domain_id="linux-boot:" + operation().boot_id)
+    payload = encode_controller_scheduler_operation(legacy)
+    assert b'"clock_source"' not in payload
+    assert decode_controller_scheduler_operation(payload) == legacy
 
 
 def test_unknown_attempt_preserves_started_operation_without_completion() -> None:

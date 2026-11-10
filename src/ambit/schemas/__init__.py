@@ -90,6 +90,7 @@ from .controller_scheduler_operation_recovery import (
 )
 from .controller_scheduler_operation_binding import (
     CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V01,
+    CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V02,
     ControllerSchedulerOperationBinding,
     ControllerSchedulerOperationBindingError,
     ControllerSchedulerOperationBindingStatus,
@@ -774,6 +775,7 @@ __all__ = [
     "ControllerSchedulerOperationRecoveryError",
     "ControllerSchedulerOperationRecoveryPhase",
     "CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V01",
+    "CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V02",
     "ControllerSchedulerOperationBinding",
     "ControllerSchedulerOperationBindingError",
     "ControllerSchedulerOperationBindingStatus",

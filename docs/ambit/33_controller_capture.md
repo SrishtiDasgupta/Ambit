@@ -114,12 +114,35 @@ identity. Numeric fields remain strict; symlinked cgroup components fail closed.
 No Slurm job is invented for a login-side controller.
 
 Root receipt timestamps use **CLOCK_BOOTTIME**, with explicit source and domain
-`linux-boottime:<boot-id>` plus the source host. The existing process BPF producer
-uses the same primitive, but that alone does not admit a join. The older scheduler
-gateway uses Python's monotonic clock with a less precise `linux-boot` label.
-These labels must not be silently equated: qualified clock provenance/mapping is
-required before combined timeline evaluation. No cross-host or historical clock
-boundaries are inferred from wall time or stage names.
+`linux-boottime:<boot-id>` plus the source host. The common `host_clock` module
+now supplies both controller receipt timestamps and new scheduler gateway v0.2
+timestamps. It never falls back to another primitive when BOOTTIME is unavailable.
+The existing numeric `*_monotonic_ns` fields remain elapsed-clock values; the
+explicit `clock_source`, not that field-name shorthand, identifies the primitive.
+The existing process BPF producer also uses BOOTTIME; that alone does not admit
+identity, coverage, or timeline joins.
+
+The older scheduler gateway v0.1 used Python's monotonic clock with a less precise
+`linux-boot` label. Current binding cannot confirm those clocks. New diagnostics
+give them an `unqualified-clock-sha256:<observation-digest>` domain rather than
+aliasing them to BOOTTIME. Historical raw bytes stay unchanged and their original
+derived packages retain the exact runtime for replay. No cross-host or historical
+clock boundaries are inferred from wall time or stage names.
+
+Scheduler binding v0.2 retains source host, clock primitive and domain through
+authority-binding output. Its confirmed task/process/job interpretation still
+requires the independent process projection and scheduler-origin reconciliation;
+the clock correction supplies neither of those sources. New gateway creation,
+replay and interruption recovery also require declared normalizer bytes to match
+the loaded implementation. A source-file digest is not accepted as a substitute
+for the code that actually ran.
+
+The separate narrow scheduler-gateway archive includes the shared host-clock,
+procfs subject reader/schema and loaded-implementation verifier. Its build lists
+runtime, schema and storage members explicitly rather than grouping them by tuple
+indices. Regression checks audit static AMBIT imports inside the artifact and run
+archive-only normalizer replay in isolated Python outside the checkout. These are
+packaging checks, not Linux or scheduler qualification.
 
 Each run retains its frozen plan, enrollment, append-only phase journal and summary.
 The hash chain begins at the enrollment bytes. Requests have contiguous sequences;

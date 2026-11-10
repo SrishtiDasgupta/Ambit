@@ -6,9 +6,13 @@ import enum
 import re
 from dataclasses import dataclass
 
+from ..host_clock import HostClockDomain, HostClockSource
 
 CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V01 = (
     "ambit.controller-scheduler-operation-binding/v0.1"
+)
+CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V02 = (
+    "ambit.controller-scheduler-operation-binding/v0.2"
 )
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
 _RECORD_ID = re.compile(r"^record-sha256:[0-9a-f]{64}$")
@@ -50,10 +54,13 @@ class ControllerSchedulerOperationBinding:
     slurm_job_identity: str | None
     slurm_source_snapshot_ids: tuple[str, ...]
     reason: str
-    schema_version: str = CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V01
+    schema_version: str = CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V02
+    source_host: str | None = None
+    clock_domain_id: str | None = None
+    clock_source: str | None = None
 
     def __post_init__(self) -> None:
-        if self.schema_version != CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V01:
+        if self.schema_version not in {CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V01, CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V02}:
             raise ControllerSchedulerOperationBindingError(
                 "unsupported scheduler-operation binding schema"
             )
@@ -80,6 +87,22 @@ class ControllerSchedulerOperationBinding:
                 )
         if not isinstance(self.status, ControllerSchedulerOperationBindingStatus):
             raise ControllerSchedulerOperationBindingError("status is invalid")
+        if self.schema_version == CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V01:
+            if any(value is not None for value in (self.source_host, self.clock_source, self.clock_domain_id)):
+                raise ControllerSchedulerOperationBindingError("legacy clock provenance cannot be synthesized")
+        else:
+            _text(self.source_host, "source_host")
+            if self.clock_source is None:
+                if (self.status is not ControllerSchedulerOperationBindingStatus.UNRESOLVED
+                        or self.clock_domain_id != "unqualified-clock-sha256:" + self.source_observation_sha256):
+                    raise ControllerSchedulerOperationBindingError("unqualified clock forbids confirmed binding")
+            else:
+                try:
+                    clock = HostClockDomain.from_domain_id(self.source_host, self.clock_domain_id, self.clock_source)
+                    if clock.source is not HostClockSource.BOOTTIME:
+                        raise ValueError("primitive")
+                except ValueError as exc:
+                    raise ControllerSchedulerOperationBindingError("scheduler binding clock provenance disagrees") from exc
         optional = (
             self.controller_task_vertex_id,
             self.controller_process_vertex_id,

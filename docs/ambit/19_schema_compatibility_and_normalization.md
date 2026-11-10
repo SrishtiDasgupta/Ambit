@@ -10,6 +10,32 @@ schemas or adapters are already implemented.
 
 ## Native run-plan compatibility epoch
 
+The narrow scheduler gateway's runtime closure now includes `host_clock`,
+`production_runtime_subject_linux`, `schemas.production_runtime_subject` and
+`runtime_implementation_identity`. This corrects packaging of the current clock
+epoch without changing its schemas. The new member set changes the archive digest;
+use a fresh immutable build and retain earlier archives under their original pins.
+Import coverage and isolated normalizer replay are packaging acceptance checks.
+
+`ambit.controller-scheduler-operation/v0.2` adds required `clock_source` with the
+closed value `CLOCK_BOOTTIME` and requires domain `linux-boottime:<boot-id>`.
+Creation uses the common explicit host-clock reader. No MONOTONIC fallback or
+legacy label alias is allowed. The v0.1 decoder preserves its original field set,
+requires absent primitive provenance, and does not upgrade it. New schemas are the
+current creation path, not a parallel legacy creation option.
+
+`ambit.controller-scheduler-operation-binding/v0.2` retains source host, primitive
+and domain. Confirmed output requires explicit BOOTTIME provenance and retains it
+in the authority binding, replacing the earlier generic `boot:<id>` output label.
+Old source evidence remains unresolved with reason
+`scheduler-clock-provenance-unavailable` and an opaque domain bound to the exact
+observation digest. Historical v0.1 binding records can be decoded but cannot be
+adapted as current confirmed authority inputs. Normalizer/binder 0.2 outputs and
+changed derived clock domains require new destinations and source pins. Original
+raw and derived artifacts remain immutable and use their original pinned runtime
+for semantic replay. Gateway creation, replay and recovery now reject declared
+normalizer bytes that differ from the loaded module.
+
 Controller capture introduces closed v0.1 identities
 `ambit.controller-process-observation`, `ambit.controller-enrollment`,
 `ambit.controller-phase-capture` and `ambit.controller-capture-summary`.

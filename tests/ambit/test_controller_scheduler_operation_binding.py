@@ -14,6 +14,7 @@ from src.ambit.controller_scheduler_operation_normalizer import (
     normalize_controller_scheduler_operation,
 )
 from src.ambit.schemas.controller_scheduler_operation import (
+    CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V01,
     ControllerSchedulerOperationKind,
 )
 from src.ambit.schemas.controller_scheduler_operation_binding import (
@@ -54,7 +55,7 @@ def sources(
         operation(kind=kind),
         run_id=projected.run_id,
         boot_id=projected.boot_id,
-        clock_domain_id=f"linux-boot:{projected.boot_id}",
+        clock_domain_id=f"linux-boottime:{projected.boot_id}",
         controller_pid=100,
         controller_process_start_ticks=10_000,
         controller_observed_identity=(
@@ -136,6 +137,32 @@ def test_submit_binds_controller_task_clock_and_scheduler_job() -> None:
     assert len(result.operation.envelope.raw_evidence_references) == 3
 
 
+def test_same_boot_does_not_upgrade_an_ambiguous_legacy_clock() -> None:
+    observed, _canonical, projected, reconciled, _digests = sources()
+    observed = replace(observed, schema_version=CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V01,
+                       clock_source=None, clock_domain_id="linux-boot:" + observed.boot_id)
+    canonical = normalize_controller_scheduler_operation(observed, artifact_id="controller-scheduler-operation")
+    result = bind_controller_scheduler_operation(
+        observation=observed, operation=canonical, controller_projection=projected,
+        slurm_reconciliation=reconciled,
+        source_observation_sha256=hashlib.sha256(encode_controller_scheduler_operation(observed)).hexdigest(),
+        source_operation_sha256=hashlib.sha256(encode_canonical_record(canonical)).hexdigest(),
+        source_gateway_manifest_sha256="d" * 64,
+        source_controller_projection_sha256=hashlib.sha256(encode_pilot_task_process_projection(projected)).hexdigest(),
+        source_slurm_reconciliation_sha256=hashlib.sha256(encode_slurm_reconciliation_result(reconciled)).hexdigest(),
+        source_slurm_reconciliation_report_sha256="e" * 64,
+    )
+    assert result.binding.status is ControllerSchedulerOperationBindingStatus.UNRESOLVED
+    assert result.binding.reason == "scheduler-clock-provenance-unavailable"
+    assert result.binding.clock_source is None
+    bindings, _support = derive_controller_scheduler_authority_bindings(
+        result=result, controller_projection=projected,
+        source_operation_stream_sha256=hashlib.sha256(encode_canonical_record(result.operation)).hexdigest(),
+        source_controller_projection_sha256=result.binding.source_controller_projection_sha256,
+    )
+    assert bindings.bindings[0].clock_domain_id.startswith("unqualified-clock-sha256:")
+
+
 def test_cancel_binds_to_the_target_slurm_job() -> None:
     result = bind(kind=ControllerSchedulerOperationKind.CANCEL)
 
@@ -169,6 +196,7 @@ def test_confirmed_scheduler_binding_adapts_to_authority_projection_input() -> N
     assert len(bindings.bindings) == 1
     authority = bindings.bindings[0]
     assert authority.status is AuthorityOperationBindingStatus.CONFIRMED_TASK
+    assert authority.clock_domain_id == "linux-boottime:" + observed.boot_id
     assert authority.task_vertex_id == result.binding.controller_task_vertex_id
     assert len(authority.supporting_record_ids) == 1
     assert len(support.supports) == 1

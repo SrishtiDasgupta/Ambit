@@ -19,6 +19,12 @@ exec; declarations remain proposed until corroborated. Explicit CLOCK_BOOTTIME
 provenance cannot silently alias older scheduler clocks. Controller kernel traces
 and state/scheduler integration remain open.
 
+New scheduler evidence and capture receipts now use the same explicit BOOTTIME
+reader. Scheduler binding v0.2 preserves that host/primitive/domain through the
+authority interface. Old ambiguous clock labels remain unqualified and cannot
+establish a confirmed binding. Matching clocks are a prerequisite for joining
+sources, not proof of controller identity or an observed workflow phase.
+
 The next processing boundary is now represented by `native_step_derivation` and
 `production_native_run_derivation_cli`. Every registered imported step is replayed
 into exact node/rank canonical channels, rank/process projections, paired executable

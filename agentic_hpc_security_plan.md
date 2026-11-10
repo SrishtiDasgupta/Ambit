@@ -1809,3 +1809,12 @@ not be collapsed under an ambiguous boot label. Missing historical timelines
 cannot be backfilled from phase names, wall time or proximity. These interfaces
 reuse existing procfs and workflow-state source families and do not admit a new
 sensor family or relax complete-graph, trace-quality or reachability gates.
+
+Current scheduler gateway collection uses the same explicit CLOCK_BOOTTIME
+primitive as controller receipt capture, with source host and boot identity
+retained through binding. An old ambiguous clock label cannot become confirmed
+from boot-ID equality. Such evidence remains clock-unqualified in new diagnostics;
+no historical offsets or corrected timestamps are synthesized. Matching primitive
+provenance does not supply process/task attribution, observed state, trace
+completeness or synchronization across hosts. New collection and derivation epochs
+must pin the changed schemas and implementations before qualification.

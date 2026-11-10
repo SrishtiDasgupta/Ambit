@@ -6,6 +6,7 @@ import json
 
 from ..schemas.controller_scheduler_operation_binding import (
     CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V01,
+    CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V02,
     ControllerSchedulerOperationBinding,
     ControllerSchedulerOperationBindingError,
     ControllerSchedulerOperationBindingStatus,
@@ -38,9 +39,15 @@ def encode_controller_scheduler_operation_binding(
 ) -> bytes:
     if not isinstance(value, ControllerSchedulerOperationBinding):
         raise TypeError("value must be a controller scheduler-operation binding")
+    clocks = (
+        {} if value.schema_version == CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V01
+        else {"source_host": value.source_host, "clock_domain_id": value.clock_domain_id,
+              "clock_source": value.clock_source}
+    )
     return (
         json.dumps(
             {
+                **clocks,
                 "schema_version": value.schema_version,
                 "run_id": value.run_id,
                 "source_operation_record_id": value.source_operation_record_id,
@@ -87,9 +94,14 @@ def decode_controller_scheduler_operation_binding(
         document = json.loads(payload)
         if (
             not isinstance(document, dict)
-            or set(document) != _FIELDS
-            or document["schema_version"]
-            != CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V01
+            or set(document) != _FIELDS | (
+                {"source_host", "clock_domain_id", "clock_source"}
+                if document.get("schema_version") == CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V02
+                else set()
+            )
+            or document["schema_version"] not in {
+                CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V01, CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V02,
+            }
             or not isinstance(document["slurm_source_snapshot_ids"], list)
         ):
             raise ControllerSchedulerOperationBindingError(
@@ -97,6 +109,9 @@ def decode_controller_scheduler_operation_binding(
             )
         value = ControllerSchedulerOperationBinding(
             schema_version=document["schema_version"],
+            source_host=document.get("source_host"),
+            clock_domain_id=document.get("clock_domain_id"),
+            clock_source=document.get("clock_source"),
             run_id=document["run_id"],
             source_operation_record_id=document["source_operation_record_id"],
             bound_operation_record_id=document["bound_operation_record_id"],

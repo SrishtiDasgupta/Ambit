@@ -4,6 +4,7 @@ from tests.ambit.test_controller_scheduler_operation import operation
 
 from src.ambit.controller_scheduler_operation_normalizer import (
     normalize_controller_scheduler_operation,
+    scheduler_operation_clock_domain,
 )
 from src.ambit.schemas.controller_scheduler_operation import (
     ControllerSchedulerOperationKind,
@@ -65,3 +66,15 @@ def test_unknown_attempt_stays_attempted_with_unknown_result() -> None:
     )
     assert value.outcome is OperationOutcome.UNKNOWN
     assert value.result_code is None
+
+
+def test_scheduler_authority_clock_never_aliases_legacy_boot_labels() -> None:
+    from dataclasses import replace
+    from src.ambit.schemas.controller_scheduler_operation import CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V01
+    source = operation()
+    assert scheduler_operation_clock_domain(source) == "linux-boottime:" + source.boot_id
+    legacy = replace(source, schema_version=CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V01,
+                     clock_source=None, clock_domain_id="linux-boot:" + source.boot_id)
+    unknown = scheduler_operation_clock_domain(legacy)
+    assert unknown.startswith("unqualified-clock-sha256:")
+    assert unknown != scheduler_operation_clock_domain(replace(legacy, operation_id="another-operation"))

@@ -32,7 +32,7 @@ class FakeSystem:
         self.index = 0
         self.argv: tuple[str, ...] | None = None
 
-    def monotonic_ns(self) -> int:
+    def boottime_ns(self) -> int:
         value = self.times[self.index]
         self.index += 1
         return value
@@ -88,6 +88,7 @@ def execute(
     system: FakeSystem,
     kind: ControllerSchedulerOperationKind = ControllerSchedulerOperationKind.SUBMIT,
     target_job_id: int | None = None,
+    normalizer_path: Path | None = None,
 ) -> ControllerSchedulerOperationResult:
     command, digest = executable(
         tmp_path,
@@ -114,7 +115,7 @@ def execute(
         if kind is ControllerSchedulerOperationKind.CANCEL
         else (str(command), "show", "job", str(target_job_id), "--json"),
         destination=tmp_path / "evidence",
-        normalizer_path=Path(
+        normalizer_path=normalizer_path or Path(
             "src/ambit/controller_scheduler_operation_normalizer.py"
         ).resolve(),
         timeout_seconds=10,
@@ -122,9 +123,32 @@ def execute(
     )
 
 
+def test_declared_normalizer_must_match_loaded_code_before_scheduler_execution(tmp_path: Path) -> None:
+    normalizer = tmp_path / "different-normalizer.py"
+    normalizer.write_bytes(b"# This file is not the loaded normalizer.\n")
+    normalizer.chmod(0o400)
+    system = FakeSystem(ControllerSchedulerCommandResult(0, b"14154\n", b""))
+    with pytest.raises(ControllerSchedulerOperationLinuxError, match="loaded implementation"):
+        execute(tmp_path, system=system, normalizer_path=normalizer)
+    assert system.argv is None
+    assert not (tmp_path / "evidence.partial").exists()
+
+
+def test_replay_cannot_pin_an_unrelated_normalizer_file(tmp_path: Path) -> None:
+    result = execute(tmp_path, system=FakeSystem(ControllerSchedulerCommandResult(0, b"14154\n", b"")))
+    normalizer = tmp_path / "different-normalizer.py"
+    normalizer.write_bytes(b"# Unrelated implementation.\n")
+    normalizer.chmod(0o400)
+    with pytest.raises(ControllerSchedulerOperationLinuxError, match="loaded implementation"):
+        verify_controller_scheduler_operation_package(result.destination, normalizer_path=normalizer)
+
+
 def test_execute_and_replay_successful_submit(tmp_path: Path) -> None:
     system = FakeSystem(ControllerSchedulerCommandResult(0, b"14154\n", b""))
     result = execute(tmp_path, system=system)
+    assert result.observation.schema_version == "ambit.controller-scheduler-operation/v0.2"
+    assert result.observation.clock_source == "CLOCK_BOOTTIME"
+    assert result.observation.clock_domain_id == "linux-boottime:" + system.boot_id()
     assert result.observation.claimed_submitted_job_id == 14154
     assert result.operation.operation is Operation.SCHEDULER_SUBMIT
     assert result.command_stdout == b"14154\n"

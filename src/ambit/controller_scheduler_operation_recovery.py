@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .controller_scheduler_operation_linux import (
+    _normalizer_payload,
     _read_regular,
     _write_once,
     verify_controller_scheduler_operation_package,
@@ -208,7 +209,7 @@ def _derive(
         raise ControllerSchedulerOperationRecoveryError(
             "source partial request is invalid"
         ) from exc
-    normalizer = _read_regular(Path(normalizer_path), "normalizer")
+    normalizer = _normalizer_payload(Path(normalizer_path))
     confirmed = phase_index == len(_PROGRESSION) - 1
     if confirmed:
         try:

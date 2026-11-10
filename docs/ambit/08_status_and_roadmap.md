@@ -10,6 +10,30 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Scheduler gateway archive dependency closure
+
+The user reported one archive smoke-test failure with 92 focused tests passing.
+The clock change introduced four dependencies absent from the narrow archive.
+The correction adds those members, replaces fragile positional groups with named
+source groups, and supplies static import coverage and isolated archive-only
+normalizer replay regressions. CLI smoke checks run outside the checkout and
+retain stderr in assertion failures. The agent has not executed the new tests;
+schema semantics and platform qualification claims are unchanged.
+
+### 2026-11-10 — Explicit shared host-clock provenance
+
+The controller capture change was pushed. The next local increment replaces the
+scheduler gateway's ambiguous clock boundary with current v0.2 evidence using
+the same explicit BOOTTIME reader as controller receipts. A host clock identity
+includes host, boot and primitive; no fallback or implicit conversion exists.
+Binding v0.2 preserves the source clock through the authority interface. Old v0.1
+clock claims remain unresolved in new diagnostics, with exact-observation opaque
+domains. Historical raw and derived outputs are preserved under their pinned
+runtimes. Gateway normalizer declarations must now match the loaded code during
+creation, replay and interruption recovery. New semantic regressions are supplied
+but have not been run by the agent. Real-platform qualification, controller trace
+integration, corroborated state and the measurement gates remain open.
+
 ### 2026-11-10 — Generic controller enrollment and proposed phase capture
 
 The user reports the preceding all-step derivation/merge tests passed and were

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 from ..schemas.controller_scheduler_operation import (
-    CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V01,
+    CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V02,
     ControllerSchedulerOperation,
     ControllerSchedulerOperationError,
     ControllerSchedulerOperationKind,
@@ -53,7 +53,7 @@ def _document(value: ControllerSchedulerOperation) -> dict[str, object]:
         raise ControllerSchedulerOperationError(
             "value must be a controller scheduler operation"
         )
-    return {
+    document = {
         "schema_version": value.schema_version,
         "run_id": value.run_id,
         "operation_id": value.operation_id,
@@ -85,6 +85,9 @@ def _document(value: ControllerSchedulerOperation) -> dict[str, object]:
         "stderr_sha256": value.stderr_sha256,
         "claimed_submitted_job_id": value.claimed_submitted_job_id,
     }
+    if value.schema_version == CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V02:
+        document["clock_source"] = value.clock_source
+    return document
 
 
 def encode_controller_scheduler_operation(
@@ -107,12 +110,20 @@ def decode_controller_scheduler_operation(
 ) -> ControllerSchedulerOperation:
     try:
         document = json.loads(payload)
-        if not isinstance(document, dict) or set(document) != _FIELDS:
+        if not isinstance(document, dict):
+            raise ControllerSchedulerOperationError("controller scheduler operation fields are invalid")
+        expected = _FIELDS | (
+            {"clock_source"}
+            if document.get("schema_version") == CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V02
+            else set()
+        )
+        if set(document) != expected:
             raise ControllerSchedulerOperationError(
                 "controller scheduler operation fields are invalid"
             )
         value = ControllerSchedulerOperation(
             schema_version=document["schema_version"],
+            clock_source=document.get("clock_source"),
             run_id=document["run_id"],
             operation_id=document["operation_id"],
             source_sequence=document["source_sequence"],

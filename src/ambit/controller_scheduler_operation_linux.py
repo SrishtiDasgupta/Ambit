@@ -8,11 +8,13 @@ import os
 import socket
 import stat
 import subprocess
-import time
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Protocol
 
+from .host_clock import HostClockSource, HostClockDomain, read_host_clock_ns
+from .production_runtime_subject_linux import _process_start_ticks, ProductionRuntimeSubjectLinuxError
+from .runtime_implementation_identity import require_loaded_module_source, RuntimeImplementationIdentityError
 from .controller_scheduler_operation_normalizer import (
     normalize_controller_scheduler_operation,
 )
@@ -48,6 +50,16 @@ class ControllerSchedulerOperationLinuxError(RuntimeError):
     """Raised when scheduler operation evidence cannot be safely completed."""
 
 
+def _normalizer_payload(path: Path) -> bytes:
+    payload = _read_regular(path, "normalizer")
+    try:
+        return require_loaded_module_source(
+            module_name="src.ambit.controller_scheduler_operation_normalizer", declared_payload=payload,
+        )
+    except RuntimeImplementationIdentityError as exc:
+        raise ControllerSchedulerOperationLinuxError("normalizer source disagrees with loaded implementation") from exc
+
+
 @dataclass(frozen=True)
 class ControllerSchedulerCommandResult:
     returncode: int
@@ -56,7 +68,7 @@ class ControllerSchedulerCommandResult:
 
 
 class ControllerSchedulerOperationSystem(Protocol):
-    def monotonic_ns(self) -> int: ...
+    def boottime_ns(self) -> int: ...
 
     def source_host(self) -> str: ...
 
@@ -74,8 +86,8 @@ class ControllerSchedulerOperationSystem(Protocol):
 
 
 class _ProductionSystem:
-    def monotonic_ns(self) -> int:
-        return time.monotonic_ns()
+    def boottime_ns(self) -> int:
+        return read_host_clock_ns(HostClockSource.BOOTTIME)
 
     def source_host(self) -> str:
         return socket.gethostname()
@@ -93,10 +105,8 @@ class _ProductionSystem:
 
     def process_start_ticks(self, pid: int) -> int:
         try:
-            value = Path(f"/proc/{pid}/stat").read_text(encoding="ascii")
-            fields = value[value.rindex(") ") + 2 :].split()
-            result = int(fields[19])
-        except (OSError, ValueError, IndexError) as exc:
+            result = _process_start_ticks(Path(f"/proc/{pid}/stat").read_bytes(), pid)
+        except (OSError, ProductionRuntimeSubjectLinuxError) as exc:
             raise ControllerSchedulerOperationLinuxError(
                 "controller process identity is unavailable"
             ) from exc
@@ -343,7 +353,7 @@ def execute_controller_scheduler_operation(
         raise ControllerSchedulerOperationLinuxError(
             "scheduler submission requires --parsable"
         )
-    normalizer_payload = _read_regular(Path(normalizer_path), "normalizer")
+    normalizer_payload = _normalizer_payload(Path(normalizer_path))
     final = Path(destination)
     partial = final.with_name(final.name + ".partial")
     if not final.is_absolute() or final.parent.is_symlink() or not final.parent.is_dir():
@@ -358,14 +368,15 @@ def execute_controller_scheduler_operation(
     gateway_pid = runtime.gateway_pid()
     gateway_start_ticks = runtime.process_start_ticks(gateway_pid)
     boot_id = runtime.boot_id()
-    started = runtime.monotonic_ns()
+    source_host = runtime.source_host()
+    started = runtime.boottime_ns()
     request = ControllerSchedulerOperation(
         run_id=run_id,
         operation_id=operation_id,
         source_sequence=source_sequence,
-        source_host=runtime.source_host(),
+        source_host=source_host,
         boot_id=boot_id,
-        clock_domain_id=f"linux-boot:{boot_id}",
+        clock_domain_id=HostClockDomain(source_host, boot_id, HostClockSource.BOOTTIME).domain_id,
         controller_pid=parent_pid,
         controller_process_start_ticks=parent_start_ticks,
         controller_observed_identity=(
@@ -422,7 +433,7 @@ def execute_controller_scheduler_operation(
         submitted_job_id = _submitted_job_id(result.stdout)
     completed = replace(
         request,
-        finished_monotonic_ns=runtime.monotonic_ns(),
+        finished_monotonic_ns=runtime.boottime_ns(),
         outcome=(
             ControllerSchedulerOperationOutcome.SUCCEEDED
             if result.returncode == 0
@@ -548,7 +559,7 @@ def verify_controller_scheduler_operation_package(
         raise ControllerSchedulerOperationLinuxError(
             "canonical operation replay disagrees"
         )
-    normalizer_payload = _read_regular(Path(normalizer_path), "normalizer")
+    normalizer_payload = _normalizer_payload(Path(normalizer_path))
     expected_provenance = _provenance(
         request=payloads["request.json"],
         observation=payloads["observation.json"],

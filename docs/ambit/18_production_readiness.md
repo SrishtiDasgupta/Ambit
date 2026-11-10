@@ -11,6 +11,29 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 scheduler archive correction: the user reported 92 passing focused
+tests and one gateway archive import failure after the clock change. The narrow
+builder had omitted four new shared dependencies. The local correction includes
+them, replaces index-based member grouping with explicit groups, and adds static
+import coverage plus isolated archive-only normalizer replay tests. The existing
+CLI checks now run outside the checkout and report stderr on failure. These
+changes are unexecuted by the agent; portable retesting and a fresh immutable build
+are required. No platform gate or measurement claim changes.
+
+2026-11-10 host-clock integration: after the controller capture change was pushed,
+the next local increment makes its BOOTTIME reader shared with the generic
+scheduler gateway. Gateway evidence v0.2 and scheduler binding v0.2 explicitly
+retain primitive, host and boot domain. Current binding refuses to confirm an old
+ambiguous clock merely because its boot ID matches. New authority diagnostics use
+opaque unqualified domains for v0.1 evidence; no old raw data is rewritten.
+Normalizer provenance now checks the loaded implementation during gateway
+creation, replay and recovery. The normalizer and binder versions are 0.2.
+Regressions are supplied for user execution; the agent has executed no Python,
+pytest or git commands. Clock/provenance corrections are not a controller trace,
+state reconstruction, platform qualification or authority result. A fresh runtime
+and qualification remain required, followed by the previously listed integration
+and reachability gates. See [the clock boundary](33_controller_capture.md).
+
 2026-11-10 generic controller continuation: the user reports the preceding
 all-step derivation/merge tests passed and the change was pushed. This next local
 increment adds neutral trusted enrollment, gated descriptor-based launch, an

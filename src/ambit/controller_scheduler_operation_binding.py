@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from .controller_scheduler_operation_normalizer import (
     CONTROLLER_SCHEDULER_OPERATION_NORMALIZER_ID,
     normalize_controller_scheduler_operation,
+    scheduler_operation_clock_domain,
 )
 from .identifiers import RawEvidenceReference, canonical_record_id
 from .pilot_task_process_projection import (
@@ -28,10 +29,12 @@ from .schemas.authority_operation_bindings import (
     AuthorityOperationBindingStatus,
 )
 from .schemas.controller_scheduler_operation import (
+    CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V02,
     ControllerSchedulerOperation,
     ControllerSchedulerOperationKind,
 )
 from .schemas.controller_scheduler_operation_binding import (
+    CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V02,
     ControllerSchedulerOperationBinding,
     ControllerSchedulerOperationBindingError,
     ControllerSchedulerOperationBindingStatus,
@@ -54,7 +57,7 @@ from .storage.jsonl_canonical_records import encode_canonical_record
 CONTROLLER_SCHEDULER_OPERATION_BINDER_ID = (
     "ambit-controller-scheduler-operation-binder"
 )
-CONTROLLER_SCHEDULER_OPERATION_BINDER_VERSION = "0.1"
+CONTROLLER_SCHEDULER_OPERATION_BINDER_VERSION = "0.2"
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -117,7 +120,10 @@ def derive_controller_scheduler_authority_bindings(
     operation = result.operation
     envelope = operation.envelope
     if (
-        operation.operation
+        result.binding.schema_version != CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V02
+        or result.binding.source_host != envelope.source_host
+        or result.binding.clock_domain_id is None
+        or operation.operation
         not in {
             Operation.SCHEDULER_SUBMIT,
             Operation.SCHEDULER_QUERY,
@@ -205,7 +211,7 @@ def derive_controller_scheduler_authority_bindings(
                 operation_source_sequence=envelope.source_sequence,
                 operation_monotonic_time_ns=envelope.observed_monotonic_time_ns,
                 source_host=envelope.source_host,
-                clock_domain_id=f"boot:{controller_projection.boot_id}",
+                clock_domain_id=result.binding.clock_domain_id,
                 status=status,
                 task_vertex_id=task_vertex_id,
                 supporting_record_ids=support_ids,
@@ -402,7 +408,9 @@ def bind_controller_scheduler_operation(
         )
 
     reason: str | None = None
-    if observation.boot_id != controller_projection.boot_id:
+    if observation.schema_version != CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V02:
+        reason = "scheduler-clock-provenance-unavailable"
+    elif observation.boot_id != controller_projection.boot_id:
         reason = "controller-clock-domain-disagrees"
     elif slurm_reconciliation.disposition is not SlurmReconciliationDisposition.CONSISTENT:
         reason = "slurm-reconciliation-not-consistent"
@@ -455,6 +463,9 @@ def bind_controller_scheduler_operation(
 
     if reason is not None:
         binding = ControllerSchedulerOperationBinding(
+            source_host=observation.source_host,
+            clock_domain_id=scheduler_operation_clock_domain(observation),
+            clock_source=observation.clock_source,
             run_id=observation.run_id,
             source_operation_record_id=operation.envelope.record_id,
             bound_operation_record_id=operation.envelope.record_id,
@@ -499,6 +510,9 @@ def bind_controller_scheduler_operation(
         slurm_reconciliation_sha256=source_slurm_reconciliation_sha256,
     )
     binding = ControllerSchedulerOperationBinding(
+        source_host=observation.source_host,
+        clock_domain_id=observation.clock_domain_id,
+        clock_source=observation.clock_source,
         run_id=observation.run_id,
         source_operation_record_id=operation.envelope.record_id,
         bound_operation_record_id=derived.envelope.record_id,

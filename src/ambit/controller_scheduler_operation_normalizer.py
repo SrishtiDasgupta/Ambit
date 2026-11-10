@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
+
 from .identifiers import RawEvidenceReference, canonical_record_id
+from .storage.json_controller_scheduler_operation import encode_controller_scheduler_operation
 from .schemas.canonical_records import CanonicalRecordEnvelope, RecordType
 from .schemas.controller_scheduler_operation import (
     ControllerSchedulerOperation,
@@ -27,7 +30,17 @@ from .schemas.operation_records import (
 CONTROLLER_SCHEDULER_OPERATION_NORMALIZER_ID = (
     "ambit-controller-scheduler-operation-normalizer"
 )
-CONTROLLER_SCHEDULER_OPERATION_NORMALIZER_VERSION = "0.1"
+CONTROLLER_SCHEDULER_OPERATION_NORMALIZER_VERSION = "0.2"
+
+
+def scheduler_operation_clock_domain(value: ControllerSchedulerOperation) -> str:
+    """Preserve explicit clock provenance; an old label is not a conversion."""
+    if not isinstance(value, ControllerSchedulerOperation):
+        raise ControllerSchedulerOperationError("scheduler observation is invalid")
+    if value.clock_source is not None:
+        return value.clock_domain_id
+    digest = hashlib.sha256(encode_controller_scheduler_operation(value)).hexdigest()
+    return "unqualified-clock-sha256:" + digest
 
 
 def normalize_controller_scheduler_operation(

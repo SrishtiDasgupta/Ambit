@@ -24,6 +24,7 @@ from .controller_scheduler_operation_linux import (
     ControllerSchedulerOperationLinuxError,
     verify_controller_scheduler_operation_package,
 )
+from .controller_scheduler_operation_normalizer import scheduler_operation_clock_domain
 from .lammps_native_authority_source import (
     LammpsNativeAuthoritySourceError,
     verify_lammps_native_authority_source,
@@ -395,7 +396,7 @@ def _scheduler_observations(
             "run_id": operation.envelope.run_id,
             "task_id": None,
             "source_host": raw.source_host,
-            "clock_domain_id": raw.clock_domain_id,
+            "clock_domain_id": scheduler_operation_clock_domain(raw),
             "observed_monotonic_time_ns": raw.started_monotonic_ns,
             "operation": operation.operation.value,
             "resource_type": operation.resource.resource_type.value,
@@ -412,7 +413,7 @@ def _scheduler_observations(
                 run_id=operation.envelope.run_id,
                 task_id=None,
                 source_host=raw.source_host,
-                clock_domain_id=raw.clock_domain_id,
+                clock_domain_id=scheduler_operation_clock_domain(raw),
                 observed_monotonic_time_ns=raw.started_monotonic_ns,
                 operation=operation.operation.value,
                 resource_type=operation.resource.resource_type.value,

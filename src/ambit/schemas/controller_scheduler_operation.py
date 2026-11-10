@@ -7,11 +7,15 @@ import re
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
+from ..host_clock import HostClockDomain, HostClockSource
 from .operation_records import DecisionSourceType
 
 
 CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V01 = (
     "ambit.controller-scheduler-operation/v0.1"
+)
+CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V02 = (
+    "ambit.controller-scheduler-operation/v0.2"
 )
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
 _BOOT_ID = re.compile(
@@ -103,10 +107,11 @@ class ControllerSchedulerOperation:
     stderr_size_bytes: int | None
     stderr_sha256: str | None
     claimed_submitted_job_id: int | None
-    schema_version: str = CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V01
+    schema_version: str = CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V02
+    clock_source: str | None = HostClockSource.BOOTTIME.value
 
     def __post_init__(self) -> None:
-        if self.schema_version != CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V01:
+        if self.schema_version not in {CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V01, CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V02}:
             raise ControllerSchedulerOperationError("unsupported schema_version")
         for field in (
             "run_id",
@@ -120,8 +125,16 @@ class ControllerSchedulerOperation:
             raise ControllerSchedulerOperationError("operation_id is invalid")
         if not isinstance(self.boot_id, str) or _BOOT_ID.fullmatch(self.boot_id) is None:
             raise ControllerSchedulerOperationError("boot_id is invalid")
-        if self.clock_domain_id != f"linux-boot:{self.boot_id}":
-            raise ControllerSchedulerOperationError("clock_domain_id disagrees")
+        if self.schema_version == CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V01:
+            if self.clock_source is not None or self.clock_domain_id != f"linux-boot:{self.boot_id}":
+                raise ControllerSchedulerOperationError("legacy clock provenance cannot be synthesized")
+        else:
+            try:
+                clock = HostClockDomain.from_domain_id(self.source_host, self.clock_domain_id, self.clock_source)
+                if clock.source is not HostClockSource.BOOTTIME or clock.boot_id != self.boot_id:
+                    raise ValueError("primitive or boot")
+            except ValueError as exc:
+                raise ControllerSchedulerOperationError("scheduler clock provenance disagrees") from exc
         _positive(self.source_sequence, "source_sequence")
         _positive(self.controller_pid, "controller_pid")
         _positive(

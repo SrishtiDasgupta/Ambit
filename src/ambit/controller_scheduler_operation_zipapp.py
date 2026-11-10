@@ -13,34 +13,43 @@ from pathlib import Path
 
 _SHEBANG = b"#!/usr/bin/python3.10\n"
 _FIXED_TIME = (1980, 1, 1, 0, 0, 0)
-_SOURCES = (
+_RUNTIME_SOURCES = (
     "src/ambit/controller_scheduler_operation_cli.py",
     "src/ambit/controller_scheduler_operation_linux.py",
     "src/ambit/controller_scheduler_operation_normalizer.py",
     "src/ambit/controller_scheduler_operation_recovery.py",
+    "src/ambit/host_clock.py",
     "src/ambit/identifiers.py",
+    "src/ambit/production_runtime_subject_linux.py",
+    "src/ambit/runtime_implementation_identity.py",
+)
+_SCHEMA_SOURCES = (
     "src/ambit/schemas/binding_records.py",
     "src/ambit/schemas/canonical_records.py",
     "src/ambit/schemas/controller_scheduler_operation.py",
     "src/ambit/schemas/controller_scheduler_operation_recovery.py",
     "src/ambit/schemas/operation_records.py",
+    "src/ambit/schemas/production_runtime_subject.py",
     "src/ambit/schemas/run_artifacts.py",
     "src/ambit/schemas/runtime_relationship_records.py",
     "src/ambit/schemas/sensor_health_records.py",
     "src/ambit/schemas/state_change_records.py",
+)
+_STORAGE_SOURCES = (
     "src/ambit/storage/json_controller_scheduler_operation.py",
     "src/ambit/storage/json_controller_scheduler_operation_recovery.py",
     "src/ambit/storage/jsonl_canonical_records.py",
 )
+_SOURCES = (*_RUNTIME_SOURCES, *_SCHEMA_SOURCES, *_STORAGE_SOURCES)
 CONTROLLER_SCHEDULER_OPERATION_ZIPAPP_MEMBERS_V01 = (
     "__main__.py",
     "src/__init__.py",
     "src/ambit/__init__.py",
-    *_SOURCES[:5],
+    *_RUNTIME_SOURCES,
     "src/ambit/schemas/__init__.py",
-    *_SOURCES[5:14],
+    *_SCHEMA_SOURCES,
     "src/ambit/storage/__init__.py",
-    *_SOURCES[14:],
+    *_STORAGE_SOURCES,
 )
 _SYNTHETIC = {
     "__main__.py": (

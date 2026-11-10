@@ -473,6 +473,7 @@ CONTROLLER_SCHEDULER_RECOVERY_SERVICE_EXPORTS = (
 
 CONTROLLER_SCHEDULER_BINDING_SCHEMA_EXPORTS = (
     "CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V01",
+    "CONTROLLER_SCHEDULER_OPERATION_BINDING_SCHEMA_V02",
     "ControllerSchedulerOperationBinding",
     "ControllerSchedulerOperationBindingError",
     "ControllerSchedulerOperationBindingStatus",

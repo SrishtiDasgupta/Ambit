@@ -35,3 +35,15 @@ def test_unresolved_binding_cannot_retain_promoted_identity() -> None:
             status=ControllerSchedulerOperationBindingStatus.UNRESOLVED,
             bound_operation_record_id=value.source_operation_record_id,
         )
+
+
+def test_confirmed_binding_keeps_exact_host_clock_and_cannot_drop_primitive() -> None:
+    value = bind().binding
+    assert value.schema_version == "ambit.controller-scheduler-operation-binding/v0.2"
+    assert value.source_host == "white-lion-login"
+    assert value.clock_source == "CLOCK_BOOTTIME"
+    assert value.clock_domain_id.startswith("linux-boottime:")
+    for change in ({"clock_source": None}, {"clock_source": "CLOCK_MONOTONIC"},
+                   {"clock_domain_id": "boot:" + value.clock_domain_id.split(":", 1)[1]}):
+        with pytest.raises(ControllerSchedulerOperationBindingError, match="clock"):
+            replace(value, **change)

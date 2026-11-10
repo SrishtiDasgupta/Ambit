@@ -14,7 +14,6 @@ import os
 import re
 import stat
 import threading
-import time
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -22,6 +21,7 @@ from pathlib import Path
 from typing import Callable
 
 from .identifiers import RawEvidenceReference, canonical_record_id
+from .host_clock import HostClockSource, read_host_clock_ns
 from .production_native_run_registry import (
     ProductionNativeRunRegistry, encode_production_native_run_plan,
 )
@@ -44,9 +44,7 @@ _TERMINAL = {WorkflowStageV02.TERMINAL_SUCCESS, WorkflowStageV02.TERMINAL_FAILUR
 
 
 def _boot_time_ns() -> int:
-    if not hasattr(time, "CLOCK_BOOTTIME"):
-        raise ValueError("controller host capture requires Linux CLOCK_BOOTTIME")
-    return time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+    return read_host_clock_ns(HostClockSource.BOOTTIME)
 
 
 def _canonical(value: object) -> bytes:
