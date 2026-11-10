@@ -28,7 +28,7 @@ class _ExecutionAdapter:
     def __call__(self, directory: Path) -> ReplayedAuthorityStream:
         report = verify_lammps_native_execution_authority(directory, scheduler_normalizer=self.normalizer)
         if (report["verification"] != "pass"
-                or report["schema_version"] != "ambit.lammps-native-execution-authority/v0.2"):
+                or report["schema_version"] != "ambit.lammps-native-execution-authority/v0.3"):
             raise AuthoritySourceReplayError("execution adapter returned unsupported evidence")
         return ReplayedAuthorityStream(str(report["run_id"]), report["observation_count"])
 
@@ -59,12 +59,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     requests = (
-        AuthoritySourceRequest("execution", "native-execution-v02", args.execution,
+        AuthoritySourceRequest("execution", "native-execution-v03", args.execution,
                                args.execution_manifest_sha256),
         AuthoritySourceRequest("resources", "resource-policy-v01", args.resource_policy,
                                args.resource_policy_manifest_sha256),
     )
-    adapters = {"native-execution-v02": _ExecutionAdapter(args.scheduler_normalizer),
+    adapters = {"native-execution-v03": _ExecutionAdapter(args.scheduler_normalizer),
                 "resource-policy-v01": _resource_policy_adapter}
     try:
         # Verify the exact normalizer before either upstream replayer executes it.

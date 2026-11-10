@@ -10,6 +10,22 @@ schemas or adapters are already implemented.
 
 ## Native run-plan compatibility epoch
 
+`ambit.production-native-step-selection/v0.1` is a diagnostic over a verified plan,
+the supplied trusted registry binding inventory, and an exact selected subset.
+It binds plan and registry record digests and reports omitted registered steps.
+Its scope is `registered-step-selection-only`; scheduler reconciliation remains
+pending and `full_workflow_qualified` remains false even when every registered step
+is selected. It changes no preregistered plan or scheduler binding schema.
+
+`ambit.lammps-native-execution-authority/v0.3` consumes retained paired permission
+and successful-exec capture through the workload-neutral exact-identity join.
+Its source binding is v0.2. It adds `resolved_paired_executable_count` separately
+from `resolved_invocation_executable_count`, and refuses missing or disagreeing
+capture instead of falling back to invocation-only identity. New derived output
+must use a fresh destination. Historical v0.2 results are not upgraded; their exact
+pinned runtime remains necessary for replay. The native federation CLI now selects
+the v0.3 adapter explicitly for new derivations.
+
 Large-stream federation preserves `AuthorityObservation` canonical bytes without
 changing the observation schema. Its report is a stream-integrity diagnostic, not
 an authority-measurement schema or admission receipt. Inputs bind distinct source

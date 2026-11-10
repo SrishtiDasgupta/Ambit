@@ -11,6 +11,25 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 audited blockers (these supersede any inference that a successful
+selected-step pipeline establishes a complete workflow measurement):
+
+| Boundary | Observed condition | Required acceptance |
+|---|---|---|
+| All-step coverage | Job 14512 has registered steps 0 and 1 with retained packages on four nodes each; import/federation represents step 0 only | Independently replay every required step's sources, derive each step, and federate shared controller/scheduler observations exactly once |
+| Executable identity | v0.2 execution derivation ignored retained paired executable captures and resolved only eight invocation executables | Rebuild v0.3 derivation, validate generic exact-handle/success/lifecycle joins, and publish/replay fresh derived output; do not predict zero unresolved records before platform replay |
+| Controller attribution | Sixteen scheduler records retain observed process identities and scheduler claims, but no confirmed controller/task binding | Bind through trusted process-birth/run enrollment and scheduler evidence; no UID/path/time-only inference |
+| State reconstruction | Audit found the controller stage journal but no host-local timeline files; journal records contain no absolute host monotonic boundaries | Establish corroborated per-host/clock timelines from retained trusted sources, or correct capture before a fresh qualification; never manufacture an EXECUTE interval |
+| Resource uncertainty | 703 merged observations have null task identity and 3,397 have null initiator/resource identity; these counts overlap | Retain causes and unsupported cases through evaluation; do not equate policy outside matches with exercised excess |
+| Reachability and admission | No admitted complete G or final G9/G10 measurement/operations closure | Qualify declared reachability mechanisms and complete admission receipts before experiment collection |
+
+The first local corrections add a generic registry step-selection assessment and
+read-only inventory/CLI, expose partial workflow graph coverage in the selected-step
+pipeline, and connect retained paired executable captures to the generic normalizer
+through execution-authority v0.3. Tests are supplied for user execution; these
+changes are not yet platform-qualified and do not close the table's remaining
+blockers. A diagnostic pass does not constitute experiment admission.
+
 2026-11-10 finish-line checkpoint: user-retained qualification 027/job 14512
 completed the native pipeline through dynamic binding and resource-policy
 resolution with zero Ansible failures. Execution-authority independently replayed

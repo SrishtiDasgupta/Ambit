@@ -197,6 +197,23 @@
         ambit_lammps_pipeline_scheduler_binding: >-
           {{ ambit_lammps_pipeline_binding_source.content | b64decode | from_json }}
 
+    - name: Account for all registered steps before selected-step derivation
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_lammps_pipeline_python }}"
+          - -m
+          - src.ambit.production_native_step_coverage_cli
+          - --registry-root
+          - "{{ ambit_lammps_pipeline_registry_root }}"
+          - --run-id
+          - "{{ ambit_lammps_pipeline_run_id }}"
+          - --selected-step
+          - '1:0'
+        chdir: /
+      environment: "{{ ambit_lammps_pipeline_environment }}"
+      register: ambit_lammps_pipeline_step_selection
+      changed_when: false
+
     - name: Require authority-capable native scheduler binding
       ansible.builtin.assert:
         that:
@@ -952,6 +969,8 @@
       ansible.builtin.debug:
         msg:
           run_id: "{{ ambit_lammps_pipeline_run_id }}"
+          registered_step_selection: "{{ ambit_lammps_pipeline_step_selection.stdout | from_json }}"
+          workflow_graph_coverage: partial
           job_id: "{{ ambit_lammps_pipeline_scheduler_binding.job_id }}"
           node_count: "{{ ambit_lammps_pipeline_scheduler_binding.allocated_nodes | length }}"
           rank_count: "{{ ambit_lammps_pipeline_scheduler_binding.expected_task_count }}"

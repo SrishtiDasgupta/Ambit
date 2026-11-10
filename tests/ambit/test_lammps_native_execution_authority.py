@@ -25,6 +25,38 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def test_native_capture_supplies_all_verified_executable_digests(tmp_path: Path) -> None:
+    from src.ambit.storage.json_trusted_executable_handoff import encode_trusted_executable_handoff_stream
+    from src.ambit.storage.json_trusted_successful_exec import encode_trusted_successful_exec_stream
+    from tests.ambit.test_trusted_successful_exec import _sources
+    handoff, success = _sources()
+    root = tmp_path / "nodes" / "white-lion-node3" / "executable-authority"
+    root.mkdir(parents=True)
+    (root / "handoff.jsonl").write_bytes(encode_trusted_executable_handoff_stream(handoff))
+    (root / "successful-exec.jsonl").write_bytes(encode_trusted_successful_exec_stream(success))
+    values = execution_authority._native_executable_bindings(
+        native_import=tmp_path, node_name="white-lion-node3",
+        process_records=process_stream(), projection=projection(),
+        invocation_digests={4: "a" * 64},
+    )
+    assert values == {4: "a" * 64}
+    with pytest.raises(execution_authority.LammpsNativeExecutionAuthorityError, match="disagrees"):
+        execution_authority._native_executable_bindings(
+            native_import=tmp_path, node_name="white-lion-node3",
+            process_records=process_stream(), projection=projection(),
+            invocation_digests={4: "b" * 64},
+        )
+
+
+def test_missing_paired_capture_fails_closed_instead_of_reusing_invocation_digest(tmp_path: Path) -> None:
+    with pytest.raises(execution_authority.LammpsNativeExecutionAuthorityError):
+        execution_authority._native_executable_bindings(
+            native_import=tmp_path, node_name="white-lion-node3",
+            process_records=process_stream(), projection=projection(),
+            invocation_digests={4: "a" * 64},
+        )
+
+
 def test_creates_and_replays_native_execution_authority(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

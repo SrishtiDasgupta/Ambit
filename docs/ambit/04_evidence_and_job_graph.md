@@ -10,6 +10,39 @@ For terminology, see the [glossary](02_glossary.md).
 
 ## Evidence lifecycle
 
+Qualification 027 exposed two missing derivation boundaries. The native registry
+contains steps 0 and 1 for job 14512, and both steps have retained node packages,
+but the existing pipeline imports only step 0. The inventory establishes presence,
+not successful semantic replay of step 1. A same-run registry inventory and explicit
+step selection report must precede derivation. The generic
+`assess_production_native_step_selection` checks plan identity, attempt/job uniqueness,
+allocation shape, contiguous registered step numbers, and exact selected bindings.
+It reports unselected registered steps. `max_workload_steps` is a ceiling; it must
+never be expanded into invented executed steps. Even selecting every registered
+step does not prove complete scheduler coverage, state evidence, or reachability.
+The read-only coverage CLI and pipeline checkpoint now expose that limited scope.
+The CLI returns exit code 65 and a stderr diagnostic for registry validation
+failures, including unknown step selectors and unsafe or absent registry
+directories. It emits no success JSON on rejection and creates no registry data.
+
+The second omission was unused paired executable evidence. The generic
+`derive_trusted_executable_bindings` now joins permission handles, successful execs,
+lifecycle records, and exact process projections before supplying digests to the
+normalizer. Execution-authority v0.3 consumes those retained captures rather than
+resolving only the eight independently observed Apptainer invocations. Every such
+invocation must agree with the paired digest for its exact exec sequence. Missing
+captures, changed identities, loss, or multiplicity disagreement fail closed.
+Fresh derived destinations and a rebuilt runtime are required; v0.2 outputs retain
+their original semantics and must be replayed with their pinned runtime.
+
+No host-local workflow timelines were found in the inspected 027 boundaries. The
+controller journal records stage order and elapsed call duration, not the local
+monotonic stage boundaries required for attribution on each host. A complete
+evaluation still requires independently supported host/clock state reconstruction,
+trusted controller binding, full-step source replay, and admitted reachability.
+The existing merge must not fill those gaps by assigning an entire run to EXECUTE,
+equating identities from paths/PIDs alone, or interpreting null identities as denial.
+
 The large-stream federation primitive is
 `src/ambit/authority_observation_stream_federation.py`. It merges canonical
 observation streams after the caller replays their upstream packages and pins the

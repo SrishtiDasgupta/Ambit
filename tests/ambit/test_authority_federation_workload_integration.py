@@ -94,7 +94,7 @@ def test_native_adapter_replays_both_sources_and_refuses_unsupported_schema(
     def execution(directory: Path, **kwargs: object) -> dict[str, object]:
         calls.append("execution")
         return {"run_id": "run:qualification", "observation_count": 1, "verification": "pass",
-                "schema_version": "ambit.lammps-native-execution-authority/v0.2"}
+                "schema_version": "ambit.lammps-native-execution-authority/v0.3"}
     def resources(directory: Path) -> dict[str, object]:
         calls.append("resources")
         return {"run_id": "run:qualification", "observation_count": 1, "verification": "pass",

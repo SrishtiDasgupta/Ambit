@@ -10,6 +10,10 @@ def test_pipeline_derives_platform_identity_and_replays_every_stage() -> None:
     source = PLAYBOOK.read_text(encoding="utf-8")
 
     assert "native-run-registry" in source and "/bindings/" in source
+    assert "production_native_step_coverage_cli" in source
+    assert "registered_step_selection:" in source
+    assert "workflow_graph_coverage: partial" in source
+    assert source.index("Account for all registered steps") < source.index("Create missing native import stage")
     assert "allocated_nodes" in source
     assert "ambit.production-native-run-binding/v0.3" in source
     assert "allocated_node_addresses" in source

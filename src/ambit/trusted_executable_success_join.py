@@ -7,6 +7,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 
 from .pilot_task_process_projection import PilotTaskProcessProjection
+from .trusted_executable_identity import bind_trusted_executable_identities
 from .schemas.process_sensor_records import (
     ExecEvent,
     ProcessEventKind,
@@ -48,6 +49,33 @@ from .storage.json_trusted_successful_exec import (
 
 class TrustedExecutableSuccessJoinError(ValueError):
     """Raised when permission and successful-exec evidence cannot agree."""
+
+
+def derive_trusted_executable_bindings(
+    *, run_id: str, process_records: Iterable[ProcessSensorRecord],
+    process_projection: PilotTaskProcessProjection,
+    handoff_records: tuple[TrustedExecutableHandoffRecord, ...],
+    successful_exec_records: tuple[TrustedSuccessfulExecRecord, ...],
+) -> dict[int, str]:
+    """Join qualified permission/success/lifecycle evidence for any workload.
+
+    Materialize an input iterator once, then use the same validated lifecycle
+    stream for the file-identity join and the exact process/task binding.
+    """
+    try:
+        stream = validate_process_sensor_stream(process_records)
+        observations = derive_trusted_executable_identities(
+            run_id=run_id, process_records=stream, process_projection=process_projection,
+            handoff_records=handoff_records, successful_exec_records=successful_exec_records,
+        )
+        if not observations:
+            return {}
+        return bind_trusted_executable_identities(
+            run_id=run_id, process_records=stream, process_projection=process_projection,
+            observations=observations,
+        )
+    except (TypeError, ValueError) as exc:
+        raise TrustedExecutableSuccessJoinError("executable authority binding failed") from exc
 
 
 def _birth(value: str, boot_id: str, pid: int) -> tuple[int | None, int | None]:

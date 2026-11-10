@@ -12,6 +12,31 @@ Detailed design belongs in the focused documents linked throughout this page.
 
 ## 2026-11-10 large-stream source federation integration implemented locally
 
+User-run focused verification exposed a CLI exception-boundary error in the new
+step-selection diagnostic: the registry's domain error inherits RuntimeError and
+escaped the CLI's ValueError/OSError handler for an intentionally unregistered
+step. The handler now catches that explicit domain type and retains exit code 65,
+stderr diagnostics, empty success output, and read-only behavior. Regressions cover
+unknown/malformed selectors and absent registry subdirectories. User rerun is
+required; no validation rule or schema was relaxed.
+
+Federation of qualification 027 independently replayed and published 1,489,537
+observations on White Lion with zero failed/unreachable tasks. Its scope remains
+stream integrity. Follow-up audits showed that the native registry and retained
+packages contain two steps, while derivation selected step 0 only; no host-local
+workflow timeline files were found. The execution adapter also ignored retained
+paired executable capture. These findings are explicit readiness blockers.
+
+The local correction introduces workload-neutral registry step accounting with a
+read-only inventory and CLI, reports omitted steps before selected-step derivation,
+and exposes partial workflow graph coverage. The generic permission/success/
+lifecycle identity join now supplies executable bindings to execution-authority
+v0.3, cross-checking each independent invocation digest. New tests cover omitted
+steps, exact allocation/attempt identity, read-only operation, single-pass stream
+iterators, and changed/missing executable evidence. User tests, rebuilt-runtime
+replay, all-step derivation, trusted controller/state bindings, and reachability
+admission remain required. No historical source or result is rewritten.
+
 The next local increment adds a configurable spawned-process pool for independent
 upstream replays. The native adapter defaults to two workers; the generic API
 supports an explicit bounded limit. All pins are checked before dispatch, every

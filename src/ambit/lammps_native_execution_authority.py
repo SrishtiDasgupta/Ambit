@@ -73,6 +73,9 @@ from .storage.json_task_authority import (
     decode_authority_observations,
     encode_authority_observations,
 )
+from .storage.json_trusted_executable_handoff import decode_trusted_executable_handoff_stream
+from .storage.json_trusted_successful_exec import decode_trusted_successful_exec_stream
+from .trusted_executable_success_join import derive_trusted_executable_bindings
 from .storage.jsonl_canonical_records import encode_canonical_record
 from .storage.jsonl_process_sensor_records import (
     ProcessSensorRecord,
@@ -82,7 +85,7 @@ from .storage.jsonl_process_sensor_records import (
 )
 
 
-SCHEMA = "ambit.lammps-native-execution-authority/v0.2"
+SCHEMA = "ambit.lammps-native-execution-authority/v0.3"
 STATUS = "native-process-container-scheduler-observations-qualified"
 AUTHORITY_COVERAGE = "dynamic-bindings-federation-and-evaluation-pending"
 TASK_ID = "task:lammps-lj-recovery:v2"
@@ -95,7 +98,7 @@ _FILES = {
 }
 _MAX_BYTES = 2 * 1024 * 1024 * 1024
 _SOURCE_BINDING_SCHEMA = (
-    "ambit.lammps-native-execution-authority-source-binding/v0.1"
+    "ambit.lammps-native-execution-authority-source-binding/v0.2"
 )
 _UPSTREAM_ERRORS = (
     ApptainerInvocationObservationError,
@@ -314,6 +317,28 @@ def _native_invocations(
     return tuple(results), executable_sha256s
 
 
+def _native_executable_bindings(
+    *, native_import: Path, node_name: str,
+    process_records: tuple[ProcessSensorRecord, ...],
+    projection: PilotTaskProcessProjection, invocation_digests: dict[int, str],
+) -> dict[int, str]:
+    root = native_import / "nodes" / node_name / "executable-authority"
+    try:
+        values = derive_trusted_executable_bindings(
+            run_id=projection.run_id, process_records=process_records,
+            process_projection=projection,
+            handoff_records=decode_trusted_executable_handoff_stream(
+                _read(root / "handoff.jsonl", "executable permission capture")),
+            successful_exec_records=decode_trusted_successful_exec_stream(
+                _read(root / "successful-exec.jsonl", "successful executable capture")),
+        )
+    except (TypeError, ValueError) as exc:
+        raise LammpsNativeExecutionAuthorityError("paired executable authority replay failed") from exc
+    if any(values.get(sequence) != digest for sequence, digest in invocation_digests.items()):
+        raise LammpsNativeExecutionAuthorityError("paired executable authority disagrees with invocation")
+    return values
+
+
 def _scheduler_observations(
     authority_source: Path,
     scheduler_normalizer: Path,
@@ -447,6 +472,7 @@ def _derive(
     ):
         raise LammpsNativeExecutionAuthorityError("rank topology is invalid")
     resolved_executable_count = 0
+    resolved_paired_executable_count = 0
     unresolved_process_executable_occurrences = 0
     unresolved_process_executable_identities: set[str] = set()
     for node in sorted(nodes, key=lambda item: str(item.get("node_name"))):
@@ -495,18 +521,24 @@ def _derive(
                 projection_sha256=_sha(projection_payload),
                 native_manifest_sha256=native_manifest_sha256,
             )
+            executable_sha256s = _native_executable_bindings(
+                native_import=native_import, node_name=node_name,
+                process_records=process_records, projection=projection,
+                invocation_digests=invocation_executable_sha256s,
+            )
             operations = normalize_production_operations(
                 run_id=str(native["run_id"]),
                 process_records=process_records,
                 process_projection=projection,
                 apptainer_invocations=invocations,
-                trusted_executable_sha256s=invocation_executable_sha256s,
-                trusted_executable_artifact_id="native-apptainer-invocation",
+                trusted_executable_sha256s=executable_sha256s,
+                trusted_executable_artifact_id="native-paired-executable-authority",
                 process_artifact_id="process-lifecycle",
                 projection_artifact_id="task-process-projection",
                 apptainer_artifact_id="native-apptainer-invocation",
             )
             resolved_executable_count += len(invocation_executable_sha256s)
+            resolved_paired_executable_count += len(executable_sha256s)
         except _UPSTREAM_ERRORS as exc:
             raise LammpsNativeExecutionAuthorityError(
                 "node execution observation replay failed: "
@@ -631,6 +663,7 @@ def _derive(
         ),
         "unresolved_scheduler_observation_count": len(scheduler),
         "resolved_invocation_executable_count": resolved_executable_count,
+        "resolved_paired_executable_count": resolved_paired_executable_count,
         "authority_coverage": AUTHORITY_COVERAGE,
         "verification": "pass",
     }

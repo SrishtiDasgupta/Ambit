@@ -35,6 +35,7 @@ from src.ambit.trusted_executable_identity import (
 from src.ambit.trusted_executable_success_join import (
     TrustedExecutableSuccessJoinError,
     derive_trusted_executable_identities,
+    derive_trusted_executable_bindings,
 )
 from tests.ambit.test_production_operation_normalizer import (
     process_stream,
@@ -180,6 +181,26 @@ def test_derives_digest_only_after_exact_successful_file_identity() -> None:
         process_projection=projection(),
         observations=observations,
     ) == {4: "a" * 64}
+
+
+def test_generic_success_join_supplies_normalizer_bindings_from_a_single_pass_iterable() -> None:
+    handoff, successful = _sources()
+    assert derive_trusted_executable_bindings(
+        run_id=projection().run_id,
+        process_records=iter(process_stream()), process_projection=projection(),
+        handoff_records=handoff, successful_exec_records=successful,
+    ) == {4: "a" * 64}
+
+
+def test_generic_success_join_rejects_changed_file_identity_without_fallback() -> None:
+    handoff, successful = _sources()
+    changed = (successful[0], replace(successful[1], inode=999), successful[-1])
+    with pytest.raises(TrustedExecutableSuccessJoinError):
+        derive_trusted_executable_bindings(
+            run_id=projection().run_id,
+            process_records=process_stream(), process_projection=projection(),
+            handoff_records=handoff, successful_exec_records=changed,
+        )
 
 
 def test_refuses_successful_exec_without_matching_exact_handle() -> None:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import ipaddress
 import os
 import re
@@ -625,10 +626,85 @@ def decode_production_native_run_binding(payload: bytes) -> ProductionNativeRunB
     return value
 
 
+def assess_production_native_step_selection(
+    *, plan: ProductionNativeRunPlan,
+    registered: tuple[ProductionNativeRunBinding, ...],
+    selected: tuple[ProductionNativeRunBinding, ...],
+) -> dict[str, object]:
+    """Account for selected bindings against all supplied registry bindings.
+
+    This checks registry coverage only. Scheduler reconciliation, node-package
+    replay, state evidence, and reachability remain independent requirements.
+    A maximum step count is an authorization ceiling, never proof of execution.
+    """
+    if (not isinstance(plan, ProductionNativeRunPlan)
+            or not isinstance(registered, tuple) or not isinstance(selected, tuple)
+            or any(not isinstance(item, ProductionNativeRunBinding)
+                   for item in (*registered, *selected))):
+        raise ProductionNativeRunRegistryError("step selection inputs are invalid")
+    attempts = {item.ordinal: item for item in plan.attempts}
+    by_step: dict[tuple[int, int], ProductionNativeRunBinding] = {}
+    jobs: dict[tuple[str, int], int] = {}
+    allocations: dict[int, tuple[object, ...]] = {}
+    for item in registered:
+        attempt = attempts.get(item.attempt_ordinal)
+        key = (item.attempt_ordinal, item.step_number)
+        if (attempt is None or item.run_id != plan.run_id
+                or item.cluster_name != plan.cluster_name
+                or item.execution_uid != plan.execution_uid
+                or item.step_number >= attempt.max_workload_steps
+                or len(item.allocated_nodes) != attempt.nodes
+                or item.expected_task_count != attempt.mpi_ranks or key in by_step):
+            raise ProductionNativeRunRegistryError("registered step binding disagrees with plan")
+        job = (item.cluster_name, item.job_id)
+        if job in jobs and jobs[job] != item.attempt_ordinal:
+            raise ProductionNativeRunRegistryError("scheduler job is shared across attempts")
+        jobs[job] = item.attempt_ordinal
+        allocation = (item.cluster_name, item.job_id, tuple(sorted(item.allocated_nodes)),
+                      item.expected_task_count, item.execution_uid)
+        if allocations.setdefault(item.attempt_ordinal, allocation) != allocation:
+            raise ProductionNativeRunRegistryError("attempt allocation changed between steps")
+        by_step[key] = item
+    for ordinal in allocations:
+        steps = sorted(step for attempt, step in by_step if attempt == ordinal)
+        if steps != list(range(len(steps))):
+            raise ProductionNativeRunRegistryError("registered step sequence has a gap")
+    selected_keys: set[tuple[int, int]] = set()
+    for item in selected:
+        key = (item.attempt_ordinal, item.step_number)
+        if key in selected_keys or by_step.get(key) != item:
+            raise ProductionNativeRunRegistryError("selected binding is duplicated or disagrees with registry")
+        selected_keys.add(key)
+
+    def identity(item: ProductionNativeRunBinding) -> dict[str, object]:
+        return {"attempt_ordinal": item.attempt_ordinal, "cluster_name": item.cluster_name,
+                "job_id": item.job_id, "step_number": item.step_number}
+
+    return {
+        "schema_version": "ambit.production-native-step-selection/v0.1",
+        "run_id": plan.run_id,
+        "plan_sha256": hashlib.sha256(encode_production_native_run_plan(plan)).hexdigest(),
+        "scope": "registered-step-selection-only",
+        "registered_step_count": len(by_step),
+        "selected_step_count": len(selected_keys),
+        "registered_steps": [
+            {**identity(by_step[key]), "binding_sha256": hashlib.sha256(
+                encode_production_native_run_binding(by_step[key])).hexdigest()}
+            for key in sorted(by_step)
+        ],
+        "selected_steps": [identity(by_step[key]) for key in sorted(selected_keys)],
+        "unselected_registered_steps": [identity(by_step[key])
+                                        for key in sorted(set(by_step) - selected_keys)],
+        "all_registered_steps_selected": bool(by_step) and selected_keys == set(by_step),
+        "full_workflow_qualified": False,
+        "scheduler_reconciliation": "pending",
+    }
+
+
 class ProductionNativeRunRegistry:
     """Root-owned write-once registry for plans and scheduler bindings."""
 
-    def __init__(self, *, root: Path, trusted_uid: int = 0) -> None:
+    def __init__(self, *, root: Path, trusted_uid: int = 0, read_only: bool = False) -> None:
         if (
             not isinstance(root, Path)
             or not root.is_absolute()
@@ -637,18 +713,21 @@ class ProductionNativeRunRegistry:
             or isinstance(trusted_uid, bool)
             or not isinstance(trusted_uid, int)
             or trusted_uid < 0
+            or not isinstance(read_only, bool)
         ):
             raise ProductionNativeRunRegistryError("registry root is invalid")
         self._root = root
         self._trusted_uid = trusted_uid
+        self._read_only = read_only
         self._require_directory(root, 0o700, "registry root")
         self._plans = root / "plans"
         self._bindings = root / "bindings"
         for path in (self._plans, self._bindings):
-            try:
-                path.mkdir(mode=0o700)
-            except FileExistsError:
-                pass
+            if not read_only:
+                try:
+                    path.mkdir(mode=0o700)
+                except FileExistsError:
+                    pass
             self._require_directory(path, 0o700, "registry directory")
 
     def _require_directory(self, path: Path, mode: int, field: str) -> None:
@@ -689,6 +768,8 @@ class ProductionNativeRunRegistry:
         return payload
 
     def _write_once(self, path: Path, payload: bytes) -> None:
+        if self._read_only:
+            raise ProductionNativeRunRegistryError("registry was opened read-only")
         descriptor, temporary_name = tempfile.mkstemp(
             dir=path.parent,
             prefix=f".{path.name}.",
@@ -724,6 +805,27 @@ class ProductionNativeRunRegistry:
         return decode_production_native_run_plan(
             self._read(self._plans / f"{run_id}.json", "run plan")
         )
+
+    def load_bindings(self, run_id: str) -> tuple[ProductionNativeRunBinding, ...]:
+        """Read one run's whole binding inventory without creating or updating it."""
+        plan = self.load(run_id)
+        paths = tuple(sorted(self._bindings.glob(f"{run_id}.attempt-*.json")))
+        values = []
+        for path in paths:
+            binding = decode_production_native_run_binding(self._read(path, "run binding"))
+            expected_name = (
+                f"{run_id}.attempt-{binding.attempt_ordinal}.json"
+                if plan.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V01
+                else f"{run_id}.attempt-{binding.attempt_ordinal}.step-{binding.step_number}.json"
+            )
+            if binding.run_id != run_id or path.name != expected_name:
+                raise ProductionNativeRunRegistryError("registry binding locator disagrees")
+            values.append(binding)
+        if paths != tuple(sorted(self._bindings.glob(f"{run_id}.attempt-*.json"))):
+            raise ProductionNativeRunRegistryError("registry binding inventory changed during read")
+        result = tuple(sorted(values, key=lambda item: (item.attempt_ordinal, item.step_number)))
+        assess_production_native_step_selection(plan=plan, registered=result, selected=())
+        return result
 
     def bind(
         self,

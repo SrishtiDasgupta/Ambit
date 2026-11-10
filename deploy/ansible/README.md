@@ -2,7 +2,7 @@
 
 ## Replayed native observation federation
 
-`lammps_native_observation_federation_v01.yml` consumes existing execution v0.2 and
+`lammps_native_observation_federation_v01.yml` consumes execution v0.3 and
 resource-policy v0.1 packages through the generic source replay/federation engine.
 This is offline derivation; it starts no controller or Slurm job. Portable tests and
 a rebuilt immutable runtime must precede its first platform qualification.
@@ -41,6 +41,16 @@ task-authority input integration, and reachability admission remain separate
 requirements. Do not interpret this output's checksum manifest as a G9 receipt.
 
 ## Resumable LAMMPS measurement pipeline
+
+The current pipeline selects attempt 1, step 0. It now inventories all bindings for
+the run with `production_native_step_coverage_cli` before expensive derivation and
+reports omitted steps and `workflow_graph_coverage=partial` in its checkpoint.
+This diagnostic does not turn a selected-step run into whole-workflow evidence.
+Qualification 027 has retained step 1 sources that must be separately replayed and
+derived. Do not rerun this pipeline expecting it to enumerate and process every
+step automatically; that orchestration and full graph admission remain open.
+Execution-authority v0.3 requires paired executable capture and fresh derived
+destinations. It must not be pointed at an existing v0.2 destination for reuse.
 
 `run_lammps_measurement_pipeline_v01.sh` is the high-level deterministic LAMMPS
 entry point. It optionally runs controller qualification and then derives the
