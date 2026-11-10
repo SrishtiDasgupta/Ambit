@@ -1,5 +1,12 @@
 # AMBIT Production Readiness and Release Gates
 
+Dynamic network composition is locally implemented with portable regression
+tests supplied for user execution. It requires both socket producers and dynamic
+DNS, preserves each terminal and pending DNS attempts, and propagates any source
+failure. This new composition path is not yet connected to controller launch or
+platform-qualified as a combined lifecycle. The DNS engineering receipt below
+remains limited to its five actual cells.
+
 ## Dynamic DNS engineering qualification accepted — 2026-11-11
 
 White Lion login qualification `network-dns-dynamic-qualification-20261111-004`

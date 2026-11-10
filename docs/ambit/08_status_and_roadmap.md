@@ -1,5 +1,15 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Generic dynamic network evidence composition
+
+Added `network_channel_dynamic_capture` and regression tests before its
+implementation. The exact three-role producer set is mandatory; source contexts,
+bytes, terminals and sequence namespaces remain distinct. Cross-host/scope
+substitution, duplicated producers, wrong socket operations and old DNS terminal
+substitution are rejected. Pending DNS queries survive without invented outcomes;
+any failed producer makes combined evidence incomplete. Tests were not run by the
+agent. Controller lifecycle integration and its platform gate remain open.
+
 ## 2026-11-11 — Dynamic DNS five-cell platform gate passed
 
 Inspected the saved `network-dns-dynamic-qualification-20261111-004.log`:

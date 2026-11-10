@@ -281,12 +281,19 @@ snapshots, all-step scheduler/state integration and complete G remain open.
 
 ## Controller ancestry and contract-task attribution
 
-The next network integration is gated on the dynamic DNS producer described in
+The dynamic DNS producer passed its declared caller/wire and loss engineering
+cells in `network-dns-dynamic-qualification-20261111-004`; see
 [network semantics](24_network_service_sensor_semantics.md). The old single-subject
-DNS configuration cannot represent arbitrary controller children. Its replacement
-must pass the new actual-caller/wire and loss cells before controller profiles and
-launch schemas can require it. A clean socket subset is not complete network
-coverage. Current live launch v0.4 and existing qualified evidence remain unchanged.
+DNS configuration cannot represent arbitrary controller children.
+`network_channel_dynamic_capture` now composes all three native producer roles
+with separate contexts, source bytes and terminals. Missing or repeated roles,
+cross-host/cgroup sources and operations outside a socket producer's role are
+rejected. DNS pending queries remain attempts, and any failed source makes the
+combined result incomplete. This composition layer does not establish artifact
+custody or controller lifetime coverage: root lifecycle wiring, frozen launch
+profiles, source-bound publication/replay and integrated platform qualification
+remain required. A clean socket subset is not complete network coverage. Current
+live launch v0.4 and existing qualified evidence remain unchanged.
 
 `host_process_scope` and `host_process_projection` supply neutral cgroup scope
 and causal process attribution through the shared ancestry/projection engines.

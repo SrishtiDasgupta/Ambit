@@ -1,5 +1,18 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Dynamic network composition — 2026-11-11
+
+`network_channel_dynamic_capture` combines socket-operation v0.3 decoders with
+the dynamic DNS v0.2 decoder. It requires the exact three producer roles and
+distinct producer instance IDs under matching host/boot/kernel/BTF/cgroup scope.
+Each source retains its original context, raw and terminal bytes. Events retain
+their producer-local sequence and role; BOOTTIME ordering is presentation, not
+causal attribution. DNS wire queries stay separate from resolution outcomes.
+The v0.2 DNS terminal is never coerced into the older aggregate health schema;
+combined cleanliness requires every source to be clean. No persistent package
+schema or live controller launch version changes in this increment. Artifact
+custody, interval coverage and integrated replay remain the lifecycle's duties.
+
 [Previous: Production readiness](18_production_readiness.md) ·
 [Documentation index](README.md) ·
 [Next: Repository and release boundaries](20_repository_and_release_boundaries.md)
